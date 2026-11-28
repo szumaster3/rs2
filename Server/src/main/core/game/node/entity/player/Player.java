@@ -590,6 +590,7 @@ public class Player extends Entity {
     @Override
     public void update() {
         super.update();
+        if (getSession() == null || !getSession().isActive()) return;
         if (playerFlag.isUpdateSceneGraph()) {
             updateSceneGraph(false);
         }
@@ -873,6 +874,9 @@ public class Player extends Entity {
         renderInfo.getLocalPlayers().clear();
         renderInfo.getLocalPlayerIndices().clear();
         renderInfo.getLocalNpcIndices().clear();
+        // Static182.method3388 retains NpcList; a count-zero frame must remove
+        // the old client NPCs before any slot can be admitted again.
+        renderInfo.requestNpcReset();
         renderInfo.setLastLocation(null);
         renderInfo.setOnFirstCycle(true);
         Arrays.fill(renderInfo.getAppearanceStamps(), 0);

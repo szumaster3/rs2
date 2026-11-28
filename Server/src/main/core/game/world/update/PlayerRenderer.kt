@@ -10,6 +10,7 @@ object PlayerRenderer {
     @JvmStatic
     fun render(player: Player) {
         val session = player.session ?: return
+        if (!session.isActive) return
         val view = session.playerInfo ?: return
         val local = player.renderInfo.localPlayers
         val indices = player.renderInfo.localPlayerIndices

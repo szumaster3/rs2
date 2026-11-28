@@ -24,7 +24,9 @@ object NPCRenderer {
      */
     @JvmStatic
     fun render(player: Player) {
-        player.session.write(encode(player, RegionManager.getLocalNpcs(player), player.playerFlags.isUpdateSceneGraph))
+        val session = player.session ?: return
+        if (!session.isActive) return
+        session.write(encode(player, RegionManager.getLocalNpcs(player), player.playerFlags.isUpdateSceneGraph))
     }
 
     // Npc.move uses N,NE,E,SE,S,SW,W,NW; spawn angle = (wire + 4) * 2048 mod 16384.
@@ -37,6 +39,15 @@ object NPCRenderer {
         val limit = 1 shl (bits - 1)
         val info = player.renderInfo
         val localNPCs = info.localNpcs
+        if (info.consumeNpcReset()) {
+            // Protocol.readNpcInfo treats all entries beyond count zero as removed.
+            // Do not spawn any NPCs in this frame: readNpcInfoPacket would otherwise
+            // retain a stale object at a reused slot because its lastCycle is refreshed.
+            info.localNpcIndices.clear()
+            localNPCs.clear()
+            buffer.setBitAccess().putBits(8, 0).putBits(15, 32767).setByteAccess()
+            return buffer
+        }
         val previous = info.localNpcIndices.toMap()
         val next = LinkedHashMap<Int, NPC>()
         val maskBuffer = IoBuffer(-1, PacketHeader.NORMAL, ByteBuffer.allocate(ServerProt.MAX_PAYLOAD_SIZE))

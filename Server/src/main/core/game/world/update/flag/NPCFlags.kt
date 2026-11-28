@@ -105,11 +105,7 @@ sealed class NPCFlags(
                 logInvalidType(context, typeOf<Entity>())
                 return
             }
-            if (context == null) {
-                buffer.p2(-1)
-            } else {
-                buffer.p2(context.clientIndex)
-            }
+            buffer.p2(faceEntityIndex(context))
         }
     }
 

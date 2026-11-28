@@ -27,6 +27,7 @@ class UpdateMasks(val owner: Entity) {
     private val updating = AtomicBoolean()
     private var presenceFlags = 0
     private var syncedPresenceFlags = 0
+    private var lastFaceEntityIndex = -1
     private val elements = arrayOfNulls<MaskElement?>(SIZE)
     private val syncedElements = arrayOfNulls<MaskElement?>(SIZE)
 
@@ -90,6 +91,7 @@ class UpdateMasks(val owner: Entity) {
             syncedPresenceFlags = syncedPresenceFlags or provider.presenceFlag
         }
         elements[provider.ordinal] = MaskElement(provider, queuedContext)
+        if (flag == EntityFlag.FaceEntity) lastFaceEntityIndex = faceEntityIndex(context as Entity?)
         presenceFlags = presenceFlags or provider.presenceFlag
         return true
     }
@@ -197,6 +199,18 @@ class UpdateMasks(val owner: Entity) {
      * @param entity The entity.
      */
     fun prepare(entity: Entity) {
+        // A persistent facing target can be removed or reindexed without another
+        // gameplay face() call. Refresh the wire target or explicitly clear it.
+        val faceOrdinal = EntityFlags.getOrdinal(type, EntityFlag.FaceEntity)
+        val target = syncedElements.getOrNull(faceOrdinal)?.context as? Entity
+        if (target != null) {
+            val index = faceEntityIndex(target)
+            if (index == -1) {
+                if (register(EntityFlag.FaceEntity, null)) unregisterSynced(faceOrdinal)
+            } else if (index != lastFaceEntityIndex) {
+                register(EntityFlag.FaceEntity, target, true)
+            }
+        }
         // Persist the actual traversal mode before rendering, without changing run settings.
         if (entity is Player) {
             // Movement has already been processed by Entity.tick(). Validate against

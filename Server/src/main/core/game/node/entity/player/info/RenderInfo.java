@@ -21,9 +21,19 @@ public final class RenderInfo {
     // Slots as last sent to the client. Node.index may change after a repository removal/reinsert.
     private final Map<Integer, Player> localPlayerIndices = new LinkedHashMap<>();
     private final Map<Integer, NPC> localNpcIndices = new LinkedHashMap<>();
+    private boolean npcResetPending;
 
     public Map<Integer, Player> getLocalPlayerIndices() { return localPlayerIndices; }
     public Map<Integer, NPC> getLocalNpcIndices() { return localNpcIndices; }
+
+    /** Reconnect resets GPI but the 578 client retains its local NPC array. */
+    public void requestNpcReset() { npcResetPending = true; }
+
+    public boolean consumeNpcReset() {
+        if (!npcResetPending) return false;
+        npcResetPending = false;
+        return true;
+    }
 
     private final long[] appearanceStamps = new long[ServerConstants.MAX_PLAYERS];
     private Entity[] maskUpdates = new Entity[256];

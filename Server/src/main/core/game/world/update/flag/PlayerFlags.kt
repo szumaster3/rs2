@@ -201,11 +201,7 @@ sealed class PlayerFlags(
                 logInvalidType(context, typeOf<Entity>())
                 return
             }
-            if (context == null) {
-                buffer.p2add(-1)
-            } else {
-                buffer.p2add(context.clientIndex)
-            }
+            buffer.p2add(faceEntityIndex(context))
         }
     }
 
