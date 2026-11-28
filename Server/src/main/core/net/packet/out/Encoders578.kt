@@ -579,21 +579,25 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         }
     }, immediate = true),
     UPDATE_ZONE_PARTIAL_FOLLOWS(encode<AreaPositionContext> { context ->
-        val scene = context.player.playerFlags.lastSceneGraph
+        val session = context.player.session ?: return@encode
+        if (!session.isActive) return@encode
+        val scene = context.player.playerFlags.lastSceneGraph ?: return@encode
         val l = context.location
         val x = l.getSceneX(scene)
         val y = l.getSceneY(scene)
         if (x !in 0..96 || y !in 0..96 || l.z !in 0..3) return@encode
         val buffer = IoBuffer(ServerProt.UPDATE_ZONE_PARTIAL_FOLLOWS).putA(l.z).putC(y).putS(x)
-        context.player.session.write(buffer)
+        session.write(buffer)
     }),
     UPDATE_ZONE_FULL_FOLLOWS(encode<ClearChunkContext> { context ->
-        val l = context.player.playerFlags.lastSceneGraph
+        val session = context.player.session ?: return@encode
+        if (!session.isActive) return@encode
+        val l = context.player.playerFlags.lastSceneGraph ?: return@encode
         val x = context.chunk.currentBase.getSceneX(l)
         val y = context.chunk.currentBase.getSceneY(l)
         if (x in 0..96 && y in 0..96 && context.chunk.currentBase.z in 0..3) {
             val buffer = IoBuffer(ServerProt.UPDATE_ZONE_FULL_FOLLOWS).put(x).putC(y).putA(context.chunk.currentBase.z)
-            context.player.session.write(buffer)
+            session.write(buffer)
         }
     }, immediate = true),
     CONSTRUCT_SCENERY(encode<BuildSceneryContext> { context ->
@@ -639,12 +643,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         if (g.id !in 0..65534 || g.height !in 0..255 || g.delay !in 0..65535) return@encode
         val target = context.location.transform(context.offsetX, context.offsetY, 0)
         val offsetHash = (target.chunkOffsetX shl 4) or target.chunkOffsetY
-        val scene = context.player.playerFlags.lastSceneGraph
-        val base = target.chunkBase
-        val x = base.getSceneX(scene)
-        val y = base.getSceneY(scene)
-        if (x !in 0..96 || y !in 0..96 || target.z != context.player.location.z) return@encode
-        val buffer = ZoneProt.MAP_ANIM.start(ZoneProt.enclosed(x, y, target.z))
+        val buffer = ZoneProt.MAP_ANIM.start(checkedZone(context.player, target) ?: return@encode)
             .put(offsetHash)
             .putShort(g.id)
             .put(g.height)
@@ -877,8 +876,9 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         private fun tileHash(l: Location): Int = (l.chunkOffsetX shl 4) or l.chunkOffsetY
 
         private fun checkedZone(player: Player, location: Location): IoBuffer? {
+            if (player.session?.isActive != true) return null
             val base = location.chunkBase
-            val scene = player.playerFlags.lastSceneGraph
+            val scene = player.playerFlags.lastSceneGraph ?: return null
             val x = base.getSceneX(scene)
             val y = base.getSceneY(scene)
             if (x !in 0..96 || y !in 0..96 || location.z != player.location.z) return null

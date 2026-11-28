@@ -2,18 +2,26 @@ package core.game.world.map;
 
 import core.game.node.entity.player.Player;
 import core.game.node.item.GroundItem;
+import core.game.node.item.GroundItemManager;
 import core.game.node.item.Item;
 import core.game.node.scenery.Scenery;
 import core.game.world.map.build.DynamicRegion;
 import core.game.world.map.build.LandscapeParser;
 import core.game.world.map.build.RegionFlags;
 import core.game.world.update.flag.UpdateFlag;
+import core.game.world.update.flag.chunk.AnimateObjectUpdateFlag;
+import core.game.world.update.flag.chunk.GraphicUpdateFlag;
+import core.game.world.update.flag.chunk.ProjectileUpdateFlag;
+import core.net.IoSession;
+import core.net.packet.ServerProt;
 import core.net.packet.IoBuffer;
 import core.net.packet.out.Encoders578;
 import core.tools.Log;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.nio.ByteBuffer;
+import java.util.function.Consumer;
 
 import static core.api.ContentAPIKt.log;
 
@@ -103,6 +111,9 @@ public class RegionChunk {
     public void clear() {
         flags.clear();
         if (items != null && plane.getRegion() instanceof DynamicRegion) {
+            // Region.unload clears the chunks before DynamicRegion.flagInactive
+            // can inspect their items. Unregister them while they are still accessible.
+            GroundItemManager.getItems().removeAll(items);
             items.clear();
             items = null;
         }
@@ -115,21 +126,26 @@ public class RegionChunk {
      */
     public void synchronize(Player player) {
         if (!isInScene(player)) return;
-        IoBuffer buffer = Encoders578.chunkUpdateBuffer(player, currentBase);
-        if (appendUpdate(player, buffer)) {
-            player.getSession().write(buffer);
+        ZoneBatch batch = new ZoneBatch(player, currentBase);
+        appendUpdate(player, batch);
+        // Persistent scenery/items are already represented by the snapshot.
+        // Only transient updates still need to be replayed on a newly visible chunk.
+        for (UpdateFlag<?> flag : flags.toArray(new UpdateFlag<?>[0])) {
+            if (flag instanceof ProjectileUpdateFlag || flag instanceof GraphicUpdateFlag
+                    || flag instanceof AnimateObjectUpdateFlag) {
+                batch.append(buffer -> flag.writeDynamic(buffer, player));
+            }
         }
+        batch.flush();
     }
 
     /**
      * Writes the region chunk update data on the buffer.
      *
      * @param player The player we're updating for.
-     * @param buffer The buffer to write on.
-     * @return {@code True} if an update occured.
+     * @param batch The bounded zone packet writer.
      */
-    protected boolean appendUpdate(Player player, IoBuffer buffer) {
-        boolean updated = false;
+    protected void appendUpdate(Player player, ZoneBatch batch) {
         int baseX = currentBase.getLocalX();
         int baseY = currentBase.getLocalY();
         for (int x = 0; x < SIZE; x++) {
@@ -140,27 +156,23 @@ public class RegionChunk {
                 }
                 Scenery stat = plane.getObjects()[baseX + x][baseY + y];
                 if (!dyn.isRenderable() && stat != null) {
-                    Encoders578.writeSceneryRemoval(buffer, stat);
-                    updated = true;
+                    batch.append(buffer -> Encoders578.writeSceneryRemoval(buffer, stat));
                 } else if (dyn != stat) {
                     if (stat != null) {
-                        Encoders578.writeSceneryRemoval(buffer, stat);
+                        batch.append(buffer -> Encoders578.writeSceneryRemoval(buffer, stat));
                     }
-                    Encoders578.writeSceneryAddition(buffer, dyn);
-                    updated = true;
+                    batch.append(buffer -> Encoders578.writeSceneryAddition(buffer, dyn));
                 }
             }
         }
         ArrayList<GroundItem> totalItems = drawItems(items, player);
         for (GroundItem item : totalItems) {
-            if (item != null && item.isActive() && item.getLocation() != null) {
+            if (item != null && item.isActive() && !item.isRemoved() && item.getLocation() != null) {
                 if (!item.isPrivate() || item.droppedBy(player)) {
-                    Encoders578.writeGroundItemAddition(buffer, item);
-                    updated = true;
+                    batch.append(buffer -> Encoders578.writeGroundItemAddition(buffer, item));
                 }
             }
         }
-        return updated;
     }
 
 
@@ -226,21 +238,61 @@ public class RegionChunk {
      */
     public void update(Player player) {
         if (isUpdated() && isInScene(player)) {
-            IoBuffer buffer = Encoders578.chunkUpdateBuffer(player, currentBase);
-            Object[] flagsArray = flags.toArray();
-            int size = flagsArray.length;
-            for (int i = 0; i < size; i++) {
-                UpdateFlag<?> flag = (UpdateFlag<?>) flagsArray[i];
-                flag.writeDynamic(buffer, player);
+            ZoneBatch batch = new ZoneBatch(player, currentBase);
+            for (UpdateFlag<?> flag : flags.toArray(new UpdateFlag<?>[0])) {
+                batch.append(buffer -> flag.writeDynamic(buffer, player));
             }
-            player.getSession().write(buffer);
+            batch.flush();
         }
     }
 
     private boolean isInScene(Player player) {
         Location scene = player.getPlayerFlags().getLastSceneGraph();
+        if (scene == null || player.getSession() == null || !player.getSession().isActive()) return false;
         int x = currentBase.getSceneX(scene), y = currentBase.getSceneY(scene);
         return currentBase.getZ() == player.getLocation().getZ() && x >= 0 && x <= 96 && y >= 0 && y <= 96;
+    }
+
+    /** Writes complete enclosed records, repeating the three-byte zone header per frame. */
+    protected static final class ZoneBatch {
+        private final Player player;
+        private final IoSession session;
+        private final Location base;
+        private final IoBuffer scratch = new IoBuffer();
+        private IoBuffer packet;
+
+        private ZoneBatch(Player player, Location base) {
+            this.player = player;
+            this.session = player.getSession();
+            this.base = base;
+
+        }
+
+        void append(Consumer<IoBuffer> writer) {
+            scratch.clear();
+            writer.accept(scratch);
+            ByteBuffer record = scratch.toByteBuffer().duplicate();
+            record.flip();
+            if (!record.hasRemaining()) return;
+            if (record.remaining() > ServerProt.MAX_PAYLOAD_SIZE - 3) {
+                throw new IllegalArgumentException("Zone record exceeds client payload capacity");
+            }
+            if (packet != null && packet.toByteBuffer().position() + record.remaining() > ServerProt.MAX_PAYLOAD_SIZE) {
+                flush();
+            }
+            if (packet == null) {
+                packet = Encoders578.chunkUpdateBuffer(player, base);
+            }
+            packet.put(record);
+        }
+
+        void flush() {
+            if (packet != null && packet.toByteBuffer().position() > 3 && session != null && session.isActive()
+                    && player.getSession() == session) {
+                session.write(packet);
+            }
+            packet = null;
+        }
     }
 
     /**

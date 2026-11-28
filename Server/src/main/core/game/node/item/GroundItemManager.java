@@ -86,6 +86,7 @@ public final class GroundItemManager {
             item.getPlugin().remove(item.getDropper(), item, ItemPlugin.DROP);
         }
         item.setRemoved(false);
+        item.setRevealPending(item.isPrivate());
         RegionManager.getRegionPlane(item.getLocation()).add(item);
         if (GROUND_ITEMS.add(item)) {
             return item;
@@ -163,9 +164,10 @@ public final class GroundItemManager {
                     RegionManager.getRegionPlane(item.getLocation()).remove(item);
                 }
 
-            } else if (!item.isRemainPrivate() && item.getDecayTime() - GameWorld.getTicks() == 100) {
+            } else if (item.isRevealPending() && !item.isPrivate() && !item.isRemoved()) {
+                item.setRevealPending(false);
                 RegionManager.getRegionChunk(item.getLocation())
-                        .flag(new ItemUpdateFlag(item, ItemUpdateFlag.CONSTRUCT_TYPE));
+                        .flag(new ItemUpdateFlag(item, ItemUpdateFlag.REVEAL_TYPE));
             }
         }
     }

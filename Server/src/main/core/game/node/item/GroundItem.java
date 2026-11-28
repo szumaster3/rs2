@@ -40,6 +40,17 @@ public class GroundItem extends Item {
 
     public boolean forceVisible;
 
+    /** Set on creation if this stack still needs a private-to-public transition. */
+    private boolean revealPending;
+
+    public boolean isRevealPending() {
+        return revealPending;
+    }
+
+    public void setRevealPending(boolean revealPending) {
+        this.revealPending = revealPending;
+    }
+
     /**
      * Constructs a new {@code GroundItem} {@code Object}.
      *

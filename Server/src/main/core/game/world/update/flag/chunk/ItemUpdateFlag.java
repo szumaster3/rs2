@@ -30,6 +30,9 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
      */
     public static final int UPDATE_AMOUNT_TYPE = 2;
 
+    /** A formerly private item becomes public; its owner already has the stack. */
+    public static final int REVEAL_TYPE = 3;
+
     /**
      * The ground item to update.
      */
@@ -70,14 +73,21 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
 
     @Override
     public void writeDynamic(IoBuffer buffer, Entity e) {
-        if (!isRemove() && item.droppedBy((Player) e)) {
-            return;
-        }
-        if (isConstruct() && item.getDropper() != null && item.getDropper().isActive()) {
-            ZoneProt.reveal(buffer, item.getId(), item.getAmount(),
-                    (item.getLocation().getChunkOffsetX() << 4) | item.getLocation().getChunkOffsetY(),
-                    item.getDropper().getIndex());
-            return;
+        if (!(e instanceof Player)) return;
+        Player observer = (Player) e;
+        if (type == REVEAL_TYPE) {
+            if (item.droppedBy(observer)) return;
+            Player owner = item.getDropper();
+            // OBJ_REVEAL excludes the current client self index, not an account UID.
+            // Since the owner has already been filtered, OBJ_ADD is sufficient
+            // if no current owner index can safely be supplied.
+            if (owner != null && owner.isActive() && owner.getIndex() != observer.getIndex()
+                    && owner.getIndex() >= 1 && owner.getIndex() <= 2047) {
+                ZoneProt.reveal(buffer, item.getId(), item.getAmount(),
+                        (item.getLocation().getChunkOffsetX() << 4) | item.getLocation().getChunkOffsetY(),
+                        owner.getIndex());
+                return;
+            }
         }
         write(buffer);
     }
@@ -86,7 +96,7 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
     public void write(IoBuffer buffer) {
         if (isRemove()) {
             Encoders578.writeGroundItemRemoval(buffer, item);
-        } else if (isConstruct()) {
+        } else if (isConstruct() || type == REVEAL_TYPE) {
             Encoders578.writeGroundItemAddition(buffer, item);
         } else {
             Encoders578.writeGroundItemAmount(buffer, item, oldAmount);

@@ -252,6 +252,7 @@ public class Projectile {
         this.source = source;
         this.sourceLocation = getLocation(source);
         this.victim = victim;
+        this.endLocation = null;
         this.speed = (int) (baseSpeed + sourceLocation.getDistance(victim.getLocation()) * modifiedSpeed);
         if (npc) {
             this.distance = source.size() << 5;
@@ -298,6 +299,7 @@ public class Projectile {
         this.source = source;
         this.sourceLocation = getLocation(source);
         this.endLocation = l;
+        this.victim = null;
         this.speed = (int) (baseSpeed + sourceLocation.getDistance(l) * modifiedSpeed);
         if (npc) {
             this.distance = source.size() << 5;

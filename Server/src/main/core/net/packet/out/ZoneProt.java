@@ -5,6 +5,8 @@ import core.net.packet.ServerProt;
 import core.net.packet.IoBuffer;
 import core.net.packet.PacketHeader;
 
+import java.nio.ByteBuffer;
+
 public enum ZoneProt {
     LOC_ADD_CHANGE(0, ServerProt.LOC_ADD_CHANGE),
     MAP_PROJANIM(1, ServerProt.MAP_PROJANIM),
@@ -36,7 +38,8 @@ public enum ZoneProt {
     }
 
     public static IoBuffer enclosed(int x, int z, int plane) {
-        return new IoBuffer(ServerProt.UPDATE_ZONE_PARTIAL_ENCLOSED, PacketHeader.SHORT).putS(x).put(plane).putC(z);
+        return new IoBuffer(ServerProt.UPDATE_ZONE_PARTIAL_ENCLOSED, PacketHeader.SHORT,
+                ByteBuffer.allocate(ServerProt.MAX_PAYLOAD_SIZE)).putS(x).put(plane).putC(z);
     }
 
     public static IoBuffer reveal(IoBuffer enclosed, int item, int count, int tile, int receiver) {

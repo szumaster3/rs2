@@ -5,7 +5,6 @@ import core.game.node.item.GroundItem;
 import core.game.node.scenery.Constructed;
 import core.game.node.scenery.Scenery;
 import core.game.world.map.build.LandscapeParser;
-import core.net.packet.IoBuffer;
 import core.net.packet.out.Encoders578;
 
 import java.util.ArrayList;
@@ -52,14 +51,12 @@ public class BuildRegionChunk extends RegionChunk {
     }
 
     @Override
-    protected boolean appendUpdate(Player player, IoBuffer buffer) {
-        boolean updated = false;
+    protected void appendUpdate(Player player, ZoneBatch batch) {
         for (Scenery[][] layer : objects) {
             for (Scenery[] column : layer) {
                 for (Scenery object : column) {
                     if (object != null && !object.isRenderable()) {
-                        Encoders578.writeSceneryRemoval(buffer, object);
-                        updated = true;
+                        batch.append(buffer -> Encoders578.writeSceneryRemoval(buffer, object));
                     }
                 }
             }
@@ -68,22 +65,19 @@ public class BuildRegionChunk extends RegionChunk {
             for (Scenery[] column : layer) {
                 for (Scenery object : column) {
                     if (object instanceof Constructed && object.isRenderable()) {
-                        Encoders578.writeSceneryAddition(buffer, object);
-                        updated = true;
+                        batch.append(buffer -> Encoders578.writeSceneryAddition(buffer, object));
                     }
                 }
             }
         }
         ArrayList<GroundItem> totalItems = drawItems(items, player);
         for (GroundItem item : totalItems) {
-            if (item != null && item.isActive() && item.getLocation() != null) {
+            if (item != null && item.isActive() && !item.isRemoved() && item.getLocation() != null) {
                 if (!item.isPrivate() || item.droppedBy(player)) {
-                    Encoders578.writeGroundItemAddition(buffer, item);
-                    updated = true;
+                    batch.append(buffer -> Encoders578.writeGroundItemAddition(buffer, item));
                 }
             }
         }
-        return updated;
     }
 
     @Override
