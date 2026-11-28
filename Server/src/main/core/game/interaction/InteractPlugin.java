@@ -315,7 +315,7 @@ public class InteractPlugin {
 	 * @return The option on that slot, or {@code null} if there was no option.
 	 */
 	public Option get(int index) {
-		return options[index];
+		return index >= 0 && index < options.length ? options[index] : null;
 	}
 
 	/**

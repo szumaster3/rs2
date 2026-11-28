@@ -396,7 +396,7 @@ class RegionPlane(
         var groundItem: GroundItem? = null
         for (item in getChunkItems(l.localX, l.localY)) {
             val g = item
-            if (g.id == itemId && l == g.location && !g.isRemoved) {
+            if (g.id == itemId && l == g.location && !g.isRemoved && g.isActive) {
                 if (groundItem != null && (!g.isPrivate || player == null)) {
                     continue
                 }

@@ -227,14 +227,14 @@ public final class Decoders578 {
             case ClientProt.IF_ON_NPC: {
                 int source = payload.getInt(); boolean run = readModifier(payload, 3);
                 int item = leA(payload), slot = le(payload), npc = be(payload);
-                if (!active(player, source) || npc <= 0 || npc >= core.ServerConstants.MAX_NPCS) return null;
+                if (!active(player, source) || npc <= 0 || npc > Math.min(32766, core.ServerConstants.MAX_NPCS)) return null;
                 return withSelection(item == 65535 ? new Packet.ComponentNpcAction(player, source >>> 16, source & 65535, npc)
                         : new Packet.UseWithNpc(player, item, npc, source >>> 16, slot), source, null, slot, run);
             }
             case ClientProt.IF_ON_PLAYER: {
                 int source = Integer.reverseBytes(payload.getInt()); boolean run = readModifier(payload, 3);
                 int slot = le(payload), item = leA(payload), target = le(payload);
-                if (!active(player, source) || target <= 0 || target >= core.ServerConstants.MAX_PLAYERS) return null;
+                if (!active(player, source) || target <= 0 || target > Math.min(2047, core.ServerConstants.MAX_PLAYERS)) return null;
                 return withSelection(item == 65535 ? new Packet.ComponentPlayerAction(player, target, source >>> 16, source & 65535)
                         : new Packet.UseWithPlayer(player, item, target, source >>> 16, slot), source, null, slot, run);
             }

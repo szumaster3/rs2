@@ -28,6 +28,7 @@ import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.info.login.LoginConfiguration
 import core.game.node.entity.player.link.SpellButtonMapping
 import core.game.node.entity.player.link.SpellBookManager
+import core.game.node.item.GroundItem
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
@@ -395,14 +396,36 @@ object PacketProcessor {
     private fun resolveNpc(player: Player, index: Int): NPC? {
         if (index !in 1..minOf(32766, ServerConstants.MAX_NPCS)) return null
         val npc = player.renderInfo.localNpcIndices[index] ?: return null
-        return npc.takeIf { it.index == index && Repository.npcs[index] === it && it.isActive && !it.isHidden(player) }
+        return npc.takeIf { it.index == index && Repository.npcs[index] === it && it.isActive &&
+            it.location.z == player.location.z && !it.isHidden(player) }
     }
 
     private fun resolvePlayer(player: Player, index: Int, allowSelf: Boolean = false): Player? {
         if (index !in 1..minOf(2047, ServerConstants.MAX_PLAYERS)) return null
         if (index == player.index) return player.takeIf { allowSelf && it.isActive }
         val other = player.renderInfo.localPlayerIndices[index] ?: return null
-        return other.takeIf { it.index == index && Repository.players[index] === it && it.isActive && !it.isInvisible }
+        return other.takeIf { it.index == index && Repository.players[index] === it && it.isActive &&
+            it.location.z == player.location.z && !it.isInvisible }
+    }
+
+    // Client Protocol.method4427 sends absolute X/Z from the current 104x104 scene.
+    // Reject invalid coordinates before RegionManager can load or index a remote region.
+    private fun sceneLocation(player: Player, x: Int, z: Int): Location? {
+        if (x !in 0..16383 || z !in 0..16383 || player.location.z !in 0..3) return null
+        val scene = player.playerFlags.lastSceneGraph ?: return null
+        val location = Location.create(x, z, player.location.z)
+        return location.takeIf { it.getSceneX(scene) in 0..103 && it.getSceneY(scene) in 0..103 }
+    }
+
+    private fun resolveGroundItem(player: Player, id: Int, x: Int, z: Int): GroundItem? {
+        val location = sceneLocation(player, x, z) ?: return null
+        return GroundItemManager.get(id, location, player)?.takeIf { it.isActive && !it.isRemoved }
+    }
+
+    private fun resolveScenery(player: Player, id: Int, x: Int, z: Int): Scenery? {
+        val location = sceneLocation(player, x, z) ?: return null
+        val scenery = RegionManager.getObject(location.z, location.x, location.y, id) ?: return null
+        return scenery.takeIf { it.id == id && it.isActive && it.isRenderable && it.location == location }
     }
 
     private fun activeWidget(player: Player, hash: Int): Boolean =
@@ -519,7 +542,7 @@ object PacketProcessor {
             player = pkt.player
             child = pkt.child
             iface = pkt.iface
-            target = GroundItemManager.get(pkt.itemId, Location.create(pkt.x, pkt.y, player.location.z), player)
+            target = resolveGroundItem(player, pkt.itemId, pkt.x, pkt.y)
                 ?: return sendClearMinimap(player).also { sendMessage(player, "Too late!") }
             targetId = pkt.itemId
             type = SpellListener.GROUND_ITEM
@@ -534,7 +557,7 @@ object PacketProcessor {
             player = pkt.player
             child = pkt.child
             iface = pkt.iface
-            target = RegionManager.getObject(player.location.z, pkt.x, pkt.y, pkt.sceneryId) ?: return sendClearMinimap(player)
+            target = resolveScenery(player, pkt.sceneryId, pkt.x, pkt.y) ?: return sendClearMinimap(player)
             targetId = pkt.sceneryId
             type = SpellListener.OBJECT
         } else if (pkt is Packet.ComponentNpcAction) {
@@ -753,8 +776,7 @@ object PacketProcessor {
             val container = if (source == null) pkt.player.inventory else nativeContainer(pkt.player, source) ?: return
             if (container !== pkt.player.inventory) return
             item = container[pkt.slot] ?: return sendClearMinimap(pkt.player)
-            node = RegionManager.getObject(pkt.player.location.z, pkt.x, pkt.y, pkt.sceneryId) ?: return sendClearMinimap(pkt.player)
-            if (node.id != pkt.sceneryId) return sendClearMinimap(pkt.player)
+            node = resolveScenery(pkt.player, pkt.sceneryId, pkt.x, pkt.y) ?: return sendClearMinimap(pkt.player)
             childNode = node.asScenery().getChild(pkt.player)
             itemId = pkt.itemId
             nodeId = node.id
@@ -773,7 +795,7 @@ object PacketProcessor {
             val container = selectedContainer(pkt, pkt.player, pkt.iface) ?: return
             item = container[pkt.slot] ?: return
             itemId = pkt.usedId
-            node = GroundItemManager.get(pkt.withId, Location.create(pkt.x, pkt.y, pkt.player.location.z), pkt.player)
+            node = resolveGroundItem(pkt.player, pkt.withId, pkt.x, pkt.y)
                 ?: return
             nodeId = pkt.withId
             type = IntType.GROUND_ITEM
@@ -818,13 +840,10 @@ object PacketProcessor {
     }
 
     private fun processGroundItemAction(pkt: Packet.GroundItemAction) {
-        val item = GroundItemManager.get(pkt.id, Location.create(pkt.x, pkt.y, pkt.player.location.z), pkt.player)
         val player = pkt.player
+        if (player.locks.isInteractionLocked()) return sendClearMinimap(player)
+        val item = resolveGroundItem(player, pkt.id, pkt.x, pkt.y) ?: return sendClearMinimap(player)
         player.scripts.reset()
-
-        if (item == null) {
-            return sendClearMinimap(player)
-        }
         val option = item.interaction[pkt.optIndex]
         if (option == null) {
             InteractPlugin.handleInvalidInteraction(player, item, Option.NULL)
@@ -841,9 +860,11 @@ object PacketProcessor {
 
     private fun processPlayerAction(pkt: Packet.PlayerAction) {
         val player = pkt.player
+        if (player.locks.isInteractionLocked()) return sendClearMinimap(player)
         val other = resolvePlayer(player, pkt.otherIndex) ?: return sendClearMinimap(player)
+        // SET_INTERACTION populates the observing client's own menu (Static243.options).
+        val option = player.interaction[pkt.optIndex] ?: return sendClearMinimap(player)
         player.scripts.reset()
-        val option = other.interaction[pkt.optIndex] ?: return sendClearMinimap(player)
         if (!InteractionListeners.run(-1, IntType.PLAYER, option.name.lowercase(), player, other)) {
             other.interaction.handle(player, option)
         }
@@ -851,14 +872,16 @@ object PacketProcessor {
 
     private fun processSceneryAction(pkt: Packet.SceneryAction) {
         val player = pkt.player
-        var scenery = RegionManager.getObject(player.location.z, pkt.x, pkt.y, pkt.id)
+        if (player.locks.isInteractionLocked()) return sendClearMinimap(player)
+        val location = sceneLocation(player, pkt.x, pkt.y) ?: return sendClearMinimap(player)
+        var scenery = resolveScenery(player, pkt.id, pkt.x, pkt.y)
         var objId = pkt.id
 
-        //what follows is a series of hardcoded crimes against humanity
-        if (pkt.id == 6898)
-            scenery = Scenery(6898, Location(3219, 9618))
-        if (pkt.id == 6899)
-            scenery = Scenery(6899, Location(3221, 9618))
+        // Retain the historical cellar compatibility only at its original tiles.
+        if (scenery == null && location.z == 0 && location.y == 9618 &&
+            ((pkt.id == 6898 && location.x == 3219) || (pkt.id == 6899 && location.x == 3221))) {
+            scenery = Scenery(pkt.id, location)
+        }
 
         // Random Event Maze chests are overridden by the walls, which needs to be hacked in.
         // if ((scenery?.id == 3626 || scenery?.id == 3635) && (objId in 3635..3636)) {
@@ -867,9 +890,11 @@ object PacketProcessor {
 
         // Family crest levers don't have varps associated with them, so their state is validated with attributes
         // instead, and they always appear as their down/odd variant in the server's map
-        if (objId in 2421..2426 && objId % 2 == 0) {
-            scenery = Scenery(objId - 1, Location(pkt.x, pkt.y, player.location.z))
-            objId -= 1
+        if (scenery == null && objId in 2421..2426 && objId % 2 == 0 &&
+            player.getAttribute("family-crest:witchaven-lever:${objId - 1}", false)) {
+            // Accept the historical alternate visual ID only if the corresponding base exists.
+            scenery = resolveScenery(player, objId - 1, pkt.x, pkt.y)
+            if (scenery != null) objId -= 1
         }
 
         if (scenery == null || scenery.id != objId || !scenery.isActive) {
@@ -906,6 +931,7 @@ object PacketProcessor {
     }
 
     private fun processNpcAction(pkt: Packet.NpcAction) {
+        if (pkt.player.locks.isInteractionLocked()) return sendClearMinimap(pkt.player)
         val npc = resolveNpc(pkt.player, pkt.npcIndex) ?: return sendClearMinimap(pkt.player)
 
         val wrapperChild = npc.getShownNPC(pkt.player)
