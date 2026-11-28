@@ -79,6 +79,7 @@ class InterfaceComponent {
     @JvmField var dragDeadTime: Int = 0
     @JvmField var dragRender: Boolean = false
     @JvmField var events: Int = 0
+    @JvmField var targetParam: Int = -1
     @JvmField var targetVerb: String? = null
     @JvmField var opSuffix: String? = null
     @JvmField var option: String? = null
@@ -422,10 +423,9 @@ class InterfaceComponent {
             unknownLocal_5 = -1
             def.targetVerb = data.getJagString()
             if (((def.events shr 11) and 0x7F) != 0) {
-                unknownLocal_5 = data.g2()
+                // Component.method4106: first target field is ServerActiveProperties.targetParam.
+                def.targetParam = data.g2().let { if (it == 65535) -1 else it }
                 def.unknownProp_9 = data.g2()
-                if (unknownLocal_5 == 65535)
-                    unknownLocal_5 = -1
                 if (def.unknownProp_9 == 65535)
                     def.unknownProp_9 = -1
                 def.unknownProp_10 = data.g2()

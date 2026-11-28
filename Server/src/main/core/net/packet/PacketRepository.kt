@@ -38,6 +38,21 @@ object PacketRepository {
                 }
                 player.interfaceManager.recordInterfaceMove(context.source, context.destination)
             }
+            if (context is PacketContext.AccessMaskContext &&
+                (encoder == Encoders578.SET_INTERFACE_SETTINGS || encoder == Encoders578.WIDGETSTRUCT_SETTING)) {
+                val isParam = encoder == Encoders578.WIDGETSTRUCT_SETTING
+                if (context.interfaceId !in 0..65535 || context.childId !in 0..65535 ||
+                    core.cache.Cache.getIndexes()[3]?.getFileData(context.interfaceId, context.childId) == null ||
+                    context.offset !in -1..65534 || context.length !in context.offset..65534 ||
+                    (isParam && context.id !in 0..65535)) {
+                    log(PacketRepository::class.java, Log.WARN, "Rejected ${encoder.name} for invalid component/range/value ${context.interfaceId}:${context.childId}")
+                    return
+                }
+                // Preserve queue order with IF_OPENSUB / IF_CLOSESUB / IF_MOVESUB.
+                // WIDGETSTRUCT_SETTING reads an unsigned param (no 65535 -> -1 conversion).
+                player.interfaceManager.recordActiveProperties(
+                    (context.interfaceId shl 16) or context.childId, context.offset, context.length, context.id, isParam)
+            }
             PacketWriteQueue.handle(encoder, context)
         } catch (e: Exception) {
             log(PacketRepository::class.java, Log.ERR, "Error writing packet ${encoder.name}: ${e.stackTraceToString()}")

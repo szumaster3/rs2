@@ -11,6 +11,7 @@ import core.ServerConstants
 import core.api.*
 import core.api.utils.Vector
 import core.cache.def.impl.ObjType
+import core.cache.def.impl.ParamType
 import core.cache.def.impl.NpcType
 import core.cache.def.impl.LocType
 import core.cache.def.impl.InterfaceComponent
@@ -434,8 +435,26 @@ object PacketProcessor {
     private fun activeWidget(player: Player, hash: Int): Boolean =
         player.interfaceManager.getComponent(hash ushr 16)?.isHidden == false
 
-    // Only static spellbook components are checked against cache events here. Dynamic
-    // inventory children receive per-slot SET_INTERFACE_SETTINGS instead.
+    // The client filters NPC, ground-item and scenery targets using targetParam's
+    // integer default. Player and component target menus do not apply this filter.
+    private fun allowsTargetParam(player: Player, param: Int, target: Node): Boolean {
+        if (param == -1 || (target !is NPC && target !is Scenery && target !is GroundItem)) return true
+        val defaultValue = ParamType.forId(param)?.defaultInt ?: 0
+        return when (target) {
+            is NPC -> {
+                val id = target.definition.getVisibleMorphId(player)
+                id != -1 && NpcType.forId(id).getParam(param, defaultValue) != defaultValue
+            }
+            is Scenery -> {
+                val id = target.definition.getVisibleMorphId(player)
+                id != -1 && LocType.forId(id).getParam(param, defaultValue) != defaultValue
+            }
+            is GroundItem -> target.definition.getParam(param, defaultValue) != defaultValue
+            else -> true
+        }
+    }
+
+    // Static spellbook components use cache properties unless the server overrides them.
     private fun allowsSpellTarget(selection: Packet.NativeSelection, iface: Int, child: Int, type: Int,
                                   player: Player, target: Node): Boolean {
         if (selection.source != ((iface shl 16) or child) || selection.sourceSlot != 65535) return false
@@ -451,7 +470,9 @@ object PacketProcessor {
         }
         // Component.method4106 / ServerActiveProperties.getTargetMask; menu builders
         // Static327, Static241, Static184 and Static6 distinguish these target types.
-        return ((component.events ushr 11) and mask) != 0
+        val properties = player.interfaceManager.activeProperties(selection.source, -1)
+        return ((properties.events ushr 11) and mask) != 0 &&
+            allowsTargetParam(player, properties.targetParam, target)
     }
 
     // Cache 578: inventory_init / script1448 (inv_93), script1450 (inv_95), script787 (inv_94).
@@ -476,6 +497,8 @@ object PacketProcessor {
         if (item.id != pkt.sourceItem) return
         if (pkt.source == pkt.target) {
             if (container !== player.inventory && container !== player.bank) return
+            // Static45: the actual drop child must allow drag targeting (bit 21).
+            if ((player.interfaceManager.activeProperties(pkt.target, pkt.targetSlot).events and (1 shl 21)) == 0) return
             // inventory_init creates graphic children 0..27 and rectangle children 28..55.
             // inventory_drag maps the latter back to inv_93 slots; rectangles have no objId.
             val rectangleTarget = pkt.source == (149 shl 16) && pkt.targetSlot in 28..55
@@ -600,7 +623,11 @@ object PacketProcessor {
             // Item-target spell listeners operate on inventory slots; do not cast on bank/equipment.
             if (container !== player.inventory) return
             // The current native inventory is the only configured component target (bit 22).
-            if (pkt.nativeSelection != null && pkt.nativeSelection?.target != (149 shl 16)) return
+            if (pkt.nativeSelection != null) {
+                val hash = pkt.nativeSelection?.target ?: return
+                if (hash != (149 shl 16) ||
+                    (player.interfaceManager.activeProperties(hash, pkt.slot).events and (1 shl 22)) == 0) return
+            }
             target = container[pkt.slot] ?: return
             targetId = pkt.itemId
             type = SpellListener.ITEM
@@ -840,8 +867,24 @@ object PacketProcessor {
         }
 
         if (node !is Item && !node.isActive) return sendClearMinimap(player)
-        // Inventory's native source mask enables other-player, not self-player targeting.
-        if (pkt.nativeSelection != null && node === player) return sendClearMinimap(player)
+        // Native inventory selections carry the created source slot, not static slot -1.
+        // Check the actual per-slot target settings before running any content listener.
+        pkt.nativeSelection?.let { selection ->
+            val properties = player.interfaceManager.activeProperties(selection.source, selection.sourceSlot)
+            val mask = when (type) {
+                IntType.GROUND_ITEM -> 0x1
+                IntType.NPC -> 0x2
+                IntType.SCENERY -> 0x4
+                IntType.PLAYER -> if (node === player) 0x10 else 0x8
+                IntType.ITEM -> 0x20
+            }
+            if (((properties.events ushr 11) and mask) == 0 ||
+                !allowsTargetParam(player, properties.targetParam, node)) return sendClearMinimap(player)
+            if (pkt is Packet.UseWithItem) {
+                val hash = selection.target ?: return
+                if ((player.interfaceManager.activeProperties(hash, pkt.usedWithSlot).events and (1 shl 22)) == 0) return
+            }
+        }
         if (item.id != itemId)
             return sendClearMinimap(player)
         if (node.id != nodeId)

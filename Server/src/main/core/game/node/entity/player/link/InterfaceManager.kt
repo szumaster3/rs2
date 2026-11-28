@@ -6,6 +6,7 @@ import content.data.GameAttributes
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.isQuestComplete
 import core.api.log
+import core.cache.def.impl.InterfaceComponent
 import core.game.component.CloseEvent
 import core.game.component.Component
 import core.game.component.InterfaceType
@@ -565,10 +566,57 @@ class InterfaceManager(val player: Player) {
     private data class Attachment(val id: Int, val walkable: Boolean)
     private val attachments = linkedMapOf<Int, Attachment>()
 
+    data class ActiveProperties(val events: Int, val targetParam: Int)
+    private data class PropertyRange(val first: Int, val last: Int, val value: Int)
+    private val eventOverrides = mutableMapOf<Int, List<PropertyRange>>()
+    private val paramOverrides = mutableMapOf<Int, List<PropertyRange>>()
+
+    // Replace only the covered interval, preserving the other ranges and the other field.
+    // Static components use slot -1; created children use non-negative slot indices.
+    @Synchronized
+    fun recordActiveProperties(hash: Int, first: Int, last: Int, value: Int, targetParam: Boolean) {
+        prepareAttachmentSession()
+        require(first in -1..65534 && last in first..65534)
+        val overrides = if (targetParam) paramOverrides else eventOverrides
+        val updated = mutableListOf<PropertyRange>()
+        for (range in overrides[hash].orEmpty()) {
+            if (range.last < first || range.first > last) {
+                updated.add(range)
+            } else {
+                if (range.first < first) updated.add(range.copy(last = first - 1))
+                if (range.last > last) updated.add(range.copy(first = last + 1))
+            }
+        }
+        updated.add(PropertyRange(first, last, value))
+        overrides[hash] = updated
+    }
+
+    @Synchronized
+    fun activeProperties(hash: Int, slot: Int): ActiveProperties {
+        prepareAttachmentSession()
+        if (slot !in -1..65534) return ActiveProperties(0, -1)
+        // Protocol SET_INTERFACE_SETTINGS / WIDGETSTRUCT_SETTING: a new created child
+        // starts at (events=0, targetParam=-1); static components inherit cache defaults.
+        val definition = if (slot == -1) InterfaceComponent.forId(hash ushr 16, hash and 65535) else null
+        val events = eventOverrides[hash]?.firstOrNull { slot in it.first..it.last }?.value
+            ?: definition?.events ?: 0
+        val param = paramOverrides[hash]?.firstOrNull { slot in it.first..it.last }?.value
+            ?: definition?.targetParam ?: -1
+        return ActiveProperties(events, param)
+    }
+
+    private fun clearActiveProperties(group: Int) {
+        eventOverrides.keys.removeAll { it ushr 16 == group }
+        paramOverrides.keys.removeAll { it ushr 16 == group }
+    }
+
+    @Synchronized
     private fun prepareAttachmentSession() {
         val session = player.session
         if (attachmentSession !== session) {
             attachments.clear()
+            eventOverrides.clear()
+            paramOverrides.clear()
             attachmentSession = session
             temporaryRoot = null
             logoutButtonHidden = false
@@ -577,6 +625,7 @@ class InterfaceManager(val player: Player) {
 
     private fun attachmentKey(parent: Int, child: Int): Int = (parent shl 16) or child
 
+    @Synchronized
     fun recordInterfaceAttachment(parent: Int, child: Int, id: Int, walkable: Boolean) {
         prepareAttachmentSession()
         val key = attachmentKey(parent, child)
@@ -584,6 +633,7 @@ class InterfaceManager(val player: Player) {
         attachments[key] = Attachment(id, walkable)
     }
 
+    @Synchronized
     fun removeInterfaceAttachment(parent: Int, child: Int) {
         prepareAttachmentSession()
         removeAttachment(attachmentKey(parent, child))
@@ -591,11 +641,15 @@ class InterfaceManager(val player: Player) {
 
     private fun removeAttachment(key: Int) {
         val old = attachments.remove(key) ?: return
+        // Static276.method4655 -> Static138.method2580 removes group property overrides,
+        // even when IF_OPENSUB replaces a subinterface with the same group id.
+        clearActiveProperties(old.id)
         // Static276.method4655 closes nested type-3 subinterfaces of the removed group.
         attachments.filter { (hash, value) -> hash ushr 16 == old.id && value.walkable }
             .keys.toList().forEach { removeAttachment(it) }
     }
 
+    @Synchronized
     fun recordInterfaceMove(source: Int, destination: Int) {
         prepareAttachmentSession()
         if (source == destination) return
