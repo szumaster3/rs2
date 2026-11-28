@@ -2,6 +2,7 @@ package content.global.plugins.iface.ge
 
 import core.api.*
 import core.game.component.Component
+import core.game.dialogue.ObjDialogue
 import core.game.dialogue.InputType
 import core.game.ge.*
 import core.game.interaction.InterfaceListener
@@ -34,16 +35,10 @@ class StockMarket : InterfaceListener {
         }
 
         onClose(Components.STOCKMARKET_105) { player, _ ->
-            player.packetDispatch.sendRunScript(571, "")
             player.interfaceManager.closeChatbox()
             player.interfaceManager.closeSingleTab()
             removeAttribute(player, "ge-temp")
             setAttribute(player, "ge-index", -1)
-            return@onClose true
-        }
-
-        onClose(Components.EXCHANGE_SEARCH_389) { player, _ ->
-            player.packetDispatch.sendRunScript(571, "")
             return@onClose true
         }
 
@@ -115,9 +110,7 @@ class StockMarket : InterfaceListener {
                 }
                 194 -> {
                     if (!tempOffer.sell) {
-                        openChatbox(player, Components.EXCHANGE_SEARCH_389)
-                        if (player.interfaceManager.chatbox?.id == Components.EXCHANGE_SEARCH_389)
-                            player.packetDispatch.sendRunScript(570, "s", "Grand Exchange Item Search")
+                        openItemSearch(player, component, tempOffer, openedIndex)
                     }
                     return@onNative true
                 }
@@ -148,13 +141,11 @@ class StockMarket : InterfaceListener {
                     openedIndex = intArrayOf(30, 46, 62, 81, 100, 119).indexOf(button)
                     openedOffer = ExchangeHistory.getInstance(player).getOffer(openedIndex)
                     if (openedOffer != null) return@onNative true
-                    setAttribute(player, "ge-temp", GrandExchangeOffer().also { it.index = openedIndex; it.player = player })
+                    val offer = GrandExchangeOffer().also { it.index = openedIndex; it.player = player }
+                    setAttribute(player, "ge-temp", offer)
                     setAttribute(player, "ge-index", openedIndex)
                     updateVarbits(player, null, openedIndex)
-                    openChatbox(player, Components.EXCHANGE_SEARCH_389)
-                    if (player.interfaceManager.chatbox?.id == 389) {
-                        player.packetDispatch.sendRunScript(570, "s", "Grand Exchange Item Search")
-                    }
+                    openItemSearch(player, component, offer, openedIndex)
                     return@onNative true
                 }
 
@@ -378,6 +369,30 @@ class StockMarket : InterfaceListener {
             amount += player.inventory.getAmount(Item(item.definition.noteId))
         }
         return amount
+    }
+
+    private fun openItemSearch(player: Player, component: Component, offer: GrandExchangeOffer, index: Int) {
+        val session = player.session
+        ObjDialogue.open(player, "Grand Exchange Item Search") { itemId ->
+            if (player.session !== session || player.interfaceManager.opened !== component || component.isHidden ||
+                index !in 0..5 || getAttribute(player, "ge-index", -1) != index ||
+                getAttribute<GrandExchangeOffer?>(player, "ge-temp", null) !== offer ||
+                offer.index != index || offer.sell || getVarp(player, 1113) != 0 ||
+                ExchangeHistory.getInstance(player).offerRecords[index] != null) return@open
+            if (!PriceIndex.canTrade(itemId)) {
+                sendMessage(player, "That item is blacklisted from the grand exchange.")
+                return@open
+            }
+            offer.itemID = itemId
+            offer.sell = false
+            offer.player = player
+            offer.amount = 1
+            offer.offeredValue = GrandExchange.getRecommendedPrice(itemId, false)
+            offer.index = index
+            updateVarbits(player, offer, index, false)
+            setAttribute(player, "ge-temp", offer)
+            player.packetDispatch.sendString(GrandExchange.getOfferStats(itemId, false), 105, 142)
+        }
     }
 
     companion object {

@@ -3,7 +3,6 @@ package core.net.packet
 import core.game.interaction.InterfaceOperation
 
 import content.data.GameAttributes
-import content.global.plugins.iface.ge.StockMarket
 import content.global.skill.magic.SpellListener
 import content.global.skill.magic.SpellListeners
 import content.global.skill.magic.SpellUtils
@@ -17,11 +16,7 @@ import core.cache.def.impl.LocType
 import core.game.container.Container
 import core.game.container.impl.BankContainer
 import core.game.event.ButtonClickEvent
-import core.game.ge.GrandExchange.Companion.getOfferStats
-import core.game.ge.GrandExchange.Companion.getRecommendedPrice
-import core.game.ge.ExchangeHistory
-import core.game.ge.GrandExchangeOffer
-import core.game.ge.PriceIndex
+import core.game.dialogue.ObjDialogue
 import core.game.interaction.*
 import core.game.node.Node
 import core.game.node.entity.npc.NPC
@@ -87,7 +82,7 @@ object PacketProcessor {
         is Packet.InteractWalk, is Packet.TrackingAfkTimeout,
         is Packet.PlayerPrefsUpdate, is Packet.PacketCountUpdate,
         is Packet.UnhandledOp, is Packet.DecodingError, is Packet.NoProcess,
-        is Packet.TransmitVerifyAck -> true
+        is Packet.TransmitVerifyAck, is Packet.GESetOfferItem -> true
         is Packet.InputPromptResponse -> pkt.wireOpcode != ClientProt.RESUME_P_COUNTDIALOG &&
             pkt.wireOpcode != ClientProt.RESUME_P_NAMEDIALOG && pkt.wireOpcode != ClientProt.RESUME_P_STRINGDIALOG
         else -> false
@@ -249,30 +244,7 @@ object PacketProcessor {
 
             is Packet.TrackFinished -> pkt.player.musicPlayer.onTrackFinished(pkt.trackId)
 
-            is Packet.GESetOfferItem -> {
-                if (!pkt.player.interfaceManager.hasMainComponent(Components.STOCKMARKET_105) ||
-                    pkt.player.interfaceManager.chatbox?.id != Components.EXCHANGE_SEARCH_389 ||
-                    pkt.player.locks.isInteractionLocked()) return
-                val index = pkt.player.getAttribute("ge-index", -1)
-                if (index !in 0..5 || pkt.itemId == 65535 || ObjType.getDefinitions()[pkt.itemId]?.id != pkt.itemId) return
-                if (getVarp(pkt.player, 1113) != 0 || ExchangeHistory.getInstance(pkt.player).offerRecords[index] != null) return
-                val offer = pkt.player.getAttribute<GrandExchangeOffer?>("ge-temp", null) ?: return
-                if (offer.index != index || offer.sell) return
-                if (!PriceIndex.canTrade(pkt.itemId)) {
-                    sendMessage(pkt.player, "That item is blacklisted from the grand exchange.")
-                    return
-                }
-                offer.itemID = pkt.itemId
-                offer.sell = false
-                offer.player = pkt.player
-                offer.amount = 1
-                offer.offeredValue = getRecommendedPrice(pkt.itemId, false)
-                offer.index = index
-                StockMarket.updateVarbits(pkt.player, offer, index, false)
-                pkt.player.setAttribute("ge-temp", offer)
-                pkt.player.packetDispatch.sendString(getOfferStats(pkt.itemId, false), 105, 142)
-                pkt.player.interfaceManager.closeChatbox()
-            }
+            is Packet.ObjDialogResponse -> ObjDialogue.resume(pkt.player, pkt.itemId)
 
             is Packet.Command -> {
                 PlayerMonitor.log(pkt.player, LogType.COMMAND, pkt.commandLine)

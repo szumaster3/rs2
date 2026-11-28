@@ -214,7 +214,6 @@ public final class BankContainer extends Container {
 		player.getInventory().getListeners().remove(listener);
 		player.getInterfaceManager().closeSingleTab();
 		player.removeAttribute("search");
-		player.getPacketDispatch().sendRunScript(571, "");
 	}
 
 	/**

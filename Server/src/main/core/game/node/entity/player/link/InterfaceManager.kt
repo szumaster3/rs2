@@ -9,6 +9,7 @@ import core.api.log
 import core.game.component.CloseEvent
 import core.game.component.Component
 import core.game.component.InterfaceType
+import core.game.dialogue.ObjDialogue
 import core.game.event.InterfaceCloseEvent
 import core.game.event.InterfaceOpenEvent
 import core.game.node.entity.combat.equipment.WeaponInterface
@@ -539,6 +540,8 @@ class InterfaceManager(val player: Player) {
      * @param component The component to open.
      */
     fun openChatbox(component: Component) {
+        // A replaced object-search chatbox must clear its hooks before detachment.
+        chatbox?.takeIf { it !== component }?.let { ObjDialogue.cancel(player, it) }
         if (component.id == DEFAULT_CHATBOX) {
             openDefaultChatFrame()
             chatbox = component

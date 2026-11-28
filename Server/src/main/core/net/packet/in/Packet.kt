@@ -50,6 +50,8 @@ sealed class Packet {
     data class ChatMessage(val player: Player, val effects: Int, val message: String, val clan: Boolean = false) : Packet()
     data class ChatSetting(val player: Player, val public: Int, val private: Int, val trade: Int) : Packet()
     data class Command(val player: Player, val commandLine: String) : Packet()
+    data class ObjDialogResponse(val player: Player, val itemId: Int) : Packet()
+    // Historical 530 packet model; native replies use ObjDialogResponse.
     data class GESetOfferItem(val player: Player, val itemId: Int) : Packet()
     data class TrackFinished(val player: Player, val trackId: Int) : Packet()
     data class ReportAbuse(val player: Player, val target: String, val rule: Int, val modMute: Boolean, val comment: String = "") : Packet()

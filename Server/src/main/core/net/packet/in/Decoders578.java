@@ -284,7 +284,8 @@ public final class Decoders578 {
                 int slot = le(payload), component = payload.getInt(), z = leA(payload);
                 int item = le(payload), x = leA(payload);
                 if (!active(player, component) || x > 16383 || z > 16383) return null;
-                // UNRESOLVED: no confirmed tile-target listener or spell mapping.
+                // Static45 / Static327: menu action 51 requires target mask 0x40.
+                // UNRESOLVED: no confirmed server-side tile-target content; do not treat as walking.
                 return null;
             }
             case ClientProt.URL_REQUEST: { // ScriptRunner opcode 5400: two CP1252 strings and a mode byte.
@@ -301,7 +302,7 @@ public final class Decoders578 {
                 // UNRESOLVED: world-map click server behavior. This is not a movement command.
                 return null;
             }
-            case ClientProt.RESUME_P_OBJDIALOG: return new Packet.GESetOfferItem(player, be(payload)); // Generic wire reply; current game-thread caller is GE search only.
+            case ClientProt.RESUME_P_OBJDIALOG: return new Packet.ObjDialogResponse(player, be(payload)); // ScriptRunner 3110: resume_objdialog.
             default:
                 throw new IllegalArgumentException("Unhandled revision 578 opcode " + opcode);
         }
