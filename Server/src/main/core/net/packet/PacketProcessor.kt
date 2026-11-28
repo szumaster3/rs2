@@ -458,19 +458,25 @@ object PacketProcessor {
         if (item.id != pkt.sourceItem) return
         if (pkt.source == pkt.target) {
             if (container !== player.inventory && container !== player.bank) return
-            if (pkt.targetSlot !in 0 until container.capacity() || pkt.sourceSlot == pkt.targetSlot) return
-            val target = container[pkt.targetSlot]
-            if ((target?.id ?: 65535) != pkt.targetItem) return
+            // inventory_init creates graphic children 0..27 and rectangle children 28..55.
+            // inventory_drag maps the latter back to inv_93 slots; rectangles have no objId.
+            val rectangleTarget = pkt.source == (149 shl 16) && pkt.targetSlot in 28..55
+            val targetSlot = if (rectangleTarget) pkt.targetSlot - 28 else pkt.targetSlot
+            if (targetSlot !in 0 until container.capacity() || pkt.sourceSlot == targetSlot) return
+            val target = container[targetSlot]
+            if (rectangleTarget) {
+                if (pkt.targetItem != 65535) return
+            } else if ((target?.id ?: 65535) != pkt.targetItem) return
             if (container === player.bank) {
                 // Empty cells are hidden by script1456. Cross-tab inserts need boundary updates.
                 if (target == null) return
-                if (player.bank.isInsertItems && player.bank.getTabByItemSlot(pkt.sourceSlot) != player.bank.getTabByItemSlot(pkt.targetSlot)) {
-                    player.bank.moveToTab(pkt.sourceSlot, player.bank.getTabByItemSlot(pkt.targetSlot), pkt.targetSlot)
+                if (player.bank.isInsertItems && player.bank.getTabByItemSlot(pkt.sourceSlot) != player.bank.getTabByItemSlot(targetSlot)) {
+                    player.bank.moveToTab(pkt.sourceSlot, player.bank.getTabByItemSlot(targetSlot), targetSlot)
                 } else {
-                    switchItem(pkt.sourceSlot, pkt.targetSlot, container, player.bank.isInsertItems, player)
+                    switchItem(pkt.sourceSlot, targetSlot, container, player.bank.isInsertItems, player)
                 }
             } else if (pkt.source == (149 shl 16) || pkt.source == (763 shl 16)) {
-                switchItem(pkt.sourceSlot, pkt.targetSlot, container, false, player)
+                switchItem(pkt.sourceSlot, targetSlot, container, false, player)
             }
             return
         }

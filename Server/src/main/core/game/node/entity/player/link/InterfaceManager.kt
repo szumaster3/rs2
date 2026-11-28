@@ -501,8 +501,11 @@ class InterfaceManager(val player: Player) {
         if (component.id == 149) {
             val mask = core.api.IfaceSettingsBuilder().enableOptions(0, 1, 2, 6, 7, 9)
                 .setUseOnSettings(true, true, true, true, false, true)
-                .enableSlotSwitch().enableNullSlotSwitch().build()
+                .enableSlotSwitch().enableNullSlotSwitch().setInterfaceEventsDepth(1).build()
             core.api.sendIfaceSettings(player, mask, 0, 149, 0, 27)
+            // inventory_init creates a second layer of 28 rectangle drop targets.
+            // ServerActiveProperties.method1853 checks bit 21 on the actual destination child.
+            core.api.sendIfaceSettings(player, core.api.IfaceSettingsBuilder().enableSlotSwitch().build(), 0, 149, 28, 55)
         }
         val button = Gameframe.tabButton(windowPaneId, if (slot == 14) 99 else protocolTabIndex(slot))
         if (button != null) core.api.sendIfaceSettings(player, 2, button, windowPaneId, -1, -1)

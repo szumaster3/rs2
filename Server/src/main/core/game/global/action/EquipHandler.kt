@@ -52,11 +52,7 @@ class EquipHandler : InteractionListener {
                 return
             }
 
-            // If unequipping the weapon, clear the weapon display in the interface
-            if (slot == EquipmentContainer.SLOT_WEAPON) {
-                player.packetDispatch.sendString("", 92, 0)
-            }
-
+            // The combat tab derives its weapon text from inv_94 after a successful change.
             val maximumAdd = player.inventory.getMaximumAdd(item)
             if (maximumAdd < item.amount) {
                 sendMessage(player, "Not enough free space in your inventory.")

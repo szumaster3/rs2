@@ -117,8 +117,8 @@ public final class EquipmentContainer extends Container {
             }
         }
 
+        // 884:0 derives the weapon name from inv_94 via CS2 script1132/1133.
         super.replace(newItem, equipmentSlot, fire);
-        setWeaponInterfaceWeaponName(newItem);
         return true;
     }
 
@@ -134,17 +134,6 @@ public final class EquipmentContainer extends Container {
             return false;
         }
         return newItem.getDefinition().hasRequirement(player, true, true);
-    }
-
-    /**
-     * Updates the weapon interface name when a new weapon is equipped.
-     *
-     * @param newItem The weapon item being equipped.
-     */
-    private void setWeaponInterfaceWeaponName(Item newItem) {
-        if (newItem.getSlot() == SLOT_WEAPON) {
-            player.getPacketDispatch().sendString(newItem.getName(), 92, 0);
-        }
     }
 
     private boolean tryUnequipCurrent(ArrayList<Item> current, Item newItem, int preferredSlot) {

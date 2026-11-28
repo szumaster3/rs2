@@ -156,7 +156,9 @@ public final class BankContainer extends Container {
 			player.getBankPinManager().openType(1);
 			return;
 		}
-		player.getInterfaceManager().openComponent(762).setCloseEvent((player, c) -> {
+		Component bankComponent = player.getInterfaceManager().openComponent(762);
+		if (bankComponent == null) return;
+		bankComponent.setCloseEvent((player, c) -> {
 			BankContainer.this.close();
 			return true;
 		});
@@ -165,8 +167,7 @@ public final class BankContainer extends Container {
 		player.getInventory().refresh();
 		player.getInventory().getListeners().add(listener);
 		setVarp(player, 1249, lastAmountX);
-		int settings = new IfaceSettingsBuilder().enableOptions(new IntRange(0, 5)).enableOption(9).enableSlotSwitch().build();
-		player.getPacketDispatch().sendIfaceSettings(settings, 0, 763, 0, 27);
+        initializeNativeBankWidgets(player);
 		open = true;
 	}
 	
@@ -178,7 +179,9 @@ public final class BankContainer extends Container {
 			player.getBankPinManager().openType(1);
 			return;
 		}
-		player.getInterfaceManager().openComponent(762).setCloseEvent((player1, c) -> {
+		Component bankComponent = player.getInterfaceManager().openComponent(762);
+		if (bankComponent == null) return;
+		bankComponent.setCloseEvent((player1, c) -> {
 			BankContainer.this.close();
 			return true;
 		});
@@ -187,12 +190,21 @@ public final class BankContainer extends Container {
 		player.getInventory().refresh();
 		player.getInventory().getListeners().add(player.getBank().listener);
 		setVarp(player, 1249, lastAmountX);
-		player.getPacketDispatch().sendIfaceSettings(new IfaceSettingsBuilder().enableOptions(new IntRange(0, 6)).enableOption(9).enableSlotSwitch().setInterfaceEventsDepth(2).build(), 87, 762, 0, SIZE - 1);
-		int settings = new IfaceSettingsBuilder().enableOptions(new IntRange(0,5)).enableOption(9).enableSlotSwitch().build();
-		player.getPacketDispatch().sendIfaceSettings(settings, 0, 763, 0, 27);
-		player.getPacketDispatch().sendRunScript(1451, "");
+        initializeNativeBankWidgets(player);
 		open = true;
 	}
+
+    /** Shared 578 bank widget setup for normal and explicit-player opens. */
+    private void initializeNativeBankWidgets(Player viewer) {
+        int bankSettings = new IfaceSettingsBuilder().enableOptions(new IntRange(0, 6)).enableOption(9)
+                .enableSlotSwitch().setInterfaceEventsDepth(2).build();
+        viewer.getPacketDispatch().sendIfaceSettings(bankSettings, 87, 762, 0, SIZE - 1);
+        // script1448 creates graphic children directly under 763:0; one parent is sufficient.
+        int sideSettings = new IfaceSettingsBuilder().enableOptions(new IntRange(0, 5)).enableOption(9)
+                .enableSlotSwitch().setInterfaceEventsDepth(1).build();
+        viewer.getPacketDispatch().sendIfaceSettings(sideSettings, 0, 763, 0, 27);
+        viewer.getPacketDispatch().sendRunScript(1451, "");
+    }
 
 	/**
 	 * Closes the bank.
