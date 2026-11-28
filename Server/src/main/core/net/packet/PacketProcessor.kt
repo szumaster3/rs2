@@ -308,7 +308,10 @@ object PacketProcessor {
             is Packet.ContinueOption -> {
                 val player = pkt.player
                 val component = player.interfaceManager.chatbox ?: return
-                if (component.id != pkt.iface) return
+                if (component.id != pkt.iface || component.isHidden) return
+                if (!allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, 0)) return
+                // Continue is deliberately independent of the ordinary component lock:
+                // dialogue and tutorial progression can use it while other buttons are locked.
                 player.debug("[CONTINUE OPT]----------")
                 player.debug("Iface: ${pkt.iface}")
                 player.debug("Child: ${pkt.child}")
@@ -746,6 +749,28 @@ object PacketProcessor {
         }
     }
 
+    // Protocol.method4681 checks isButtonEnabled(op - 1) even when onOp exists.
+    // Static6.method142 exposes Continue only for events bit 0. Both are keyed by
+    // (component hash, activeComponentId), not by the parent widget alone.
+    private fun allowsWidgetOperation(player: Player, iface: Int, child: Int, slot: Int, bit: Int): Boolean {
+        if (iface !in 0..65535 || child !in 0..65535 || slot !in -1..65534 || bit !in 0..10) return false
+        val definition = InterfaceComponent.forId(iface, child) ?: return false
+        if (definition.type == null || definition.version != 3) return false
+        val hash = (iface shl 16) or child
+        return (player.interfaceManager.activeProperties(hash, slot).events and (1 shl bit)) != 0
+    }
+
+    // Only apply server-container identity checks to cache/CS2-confirmed item widgets.
+    // Other dynamic widgets may display catalogue items, prices or non-item children.
+    private fun validButtonItem(pkt: Packet.IfAction): Boolean {
+        val hash = (pkt.iface shl 16) or pkt.child
+        if (hash != (149 shl 16) && hash != (763 shl 16) &&
+            hash != ((762 shl 16) or 87) && hash != ((667 shl 16) or 14)) return true
+        val container = nativeContainer(pkt.player, hash) ?: return false
+        if (pkt.slot !in 0 until container.capacity()) return false
+        return container[pkt.slot]?.id == pkt.itemId
+    }
+
     private fun processIfAction(pkt: Packet.IfAction) {
         if (pkt.optIndex !in 0..9) return
         val listenerOperation = InterfaceOperation.listenerId(pkt.optIndex)
@@ -756,15 +781,17 @@ object PacketProcessor {
         player.debug("Slot: ${pkt.slot}, ItemID: ${pkt.itemId}")
         player.debug("RCM Index: ${pkt.optIndex}, Op: ${ClientProt.name(pkt.wireOpcode)}")
         player.debug("-------------------------------------")
+        if (player.locks.isComponentLocked()) return
+        val initial = player.interfaceManager.getComponent(pkt.iface) ?: return
+        if (initial.isHidden || !allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, pkt.optIndex + 1) ||
+            !validButtonItem(pkt)) return
         if (pkt.iface != 900 && player.dialogueInterpreter.dialogue != null && pkt.iface != 64 && pkt.iface != 746 && pkt.iface != 548)
             player.dialogueInterpreter.close()
-        if (player.locks.isComponentLocked())
-            return
-        if (player.zoneMonitor.clickButton(pkt.iface, pkt.child, pkt.slot, pkt.itemId, listenerOperation))
-            return
+        // Closing a dialogue may replace the active interface or its access masks.
         val c = player.interfaceManager.getComponent(pkt.iface) ?: return
-        if (c.isHidden)
-            return
+        if (c.isHidden || player.locks.isComponentLocked() ||
+            !allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, pkt.optIndex + 1) || !validButtonItem(pkt)) return
+        if (player.zoneMonitor.clickButton(pkt.iface, pkt.child, pkt.slot, pkt.itemId, listenerOperation)) return
         // Inventory 149:0 uses dynamic IF_BUTTON children in revision 578.
         // inventory_init maps item options 1,2,3,4,5 to widget operations 1,2,3,7,8.
         if (pkt.iface == Components.INVENTORY_149 && pkt.child == 0) {

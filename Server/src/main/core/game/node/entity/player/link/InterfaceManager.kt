@@ -773,10 +773,16 @@ class InterfaceManager(val player: Player) {
         if (componentId == 259 && isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, 3), 259)) {
             return Component(259)
         }
-        if (componentId == Components.FILTERBUTTONS_751 || componentId == Components.TOPSTAT_RUN_750 || componentId == Components.TOPSTAT_LORE_747) {
-            //Chatbox settings, run orb & summoning orb.
-            return Component(componentId)
+        // These directly attached widgets do not have a persistent gameplay Component.
+        // Do not synthesize one for a closed/absent orb (notably pre-Wolf Whistle).
+        prepareAttachmentSession()
+        val directChild = when (componentId) {
+            Components.FILTERBUTTONS_751 -> if (isResizable) 15 else 20
+            Components.TOPSTAT_RUN_750 -> if (isResizable) 171 else 137
+            Components.TOPSTAT_LORE_747 -> if (isResizable) 172 else 139
+            else -> return null
         }
+        if (isAttached(windowPaneId, directChild, componentId)) return Component(componentId)
         return null
     }
 

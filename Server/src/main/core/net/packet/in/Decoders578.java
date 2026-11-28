@@ -54,9 +54,10 @@ public final class Decoders578 {
                 int component = payload.getInt();
                 int item = (Byte.toUnsignedInt(payload.get()) << 8)
                         | ((Byte.toUnsignedInt(payload.get()) - 128) & 255);
-                int slot = payload.getShort();
+                // Static185.method3398 writes p2(activeComponentId); only 65535 is -1.
+                int slot = be(payload);
                 return new Packet.IfAction(player, opcode, option, component >>> 16,
-                        component & 65535, slot, item == 65535 ? -1 : item);
+                        component & 65535, slot == 65535 ? -1 : slot, item == 65535 ? -1 : item);
             }
             // NPC options: Static241 menu order and Protocol.java wire writes.
             case ClientProt.OPNPC1: { boolean run = readModifier(payload, 2); return withRun(new Packet.NpcAction(player, 0, le(payload)), run); }
@@ -75,8 +76,10 @@ public final class Decoders578 {
             case ClientProt.OPOBJ_EXAMINE: return new Packet.ItemExamine(player, be(payload));
             case ClientProt.IF_BUTTON_CONTINUE: {
                 int component = payload.getInt();
-                int slot = (short) leA(payload);
-                return new Packet.ContinueOption(player, component >>> 16, component & 65535, slot, opcode);
+                // Protocol.method2045 writes p2_alt3(activeComponentId).
+                int slot = leA(payload);
+                return new Packet.ContinueOption(player, component >>> 16, component & 65535,
+                        slot == 65535 ? -1 : slot, opcode);
             }
             case ClientProt.CLOSE_MODAL:
                 return new Packet.CloseIface(player);

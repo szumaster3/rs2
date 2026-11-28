@@ -95,9 +95,12 @@ public final class DialogueInterpreter {
     }
 
     public void handle(int componentId, int buttonId) {
-        player.setAttribute("chatbox-buttonid", buttonId);
         Dialogue current = dialogue;
         if (current == null) return;
+        // Option interfaces 228/230/232/234 use child IDs 2..(topic count + 1).
+        // Reject a stale/out-of-range topic selection before changing dialogue state.
+        if (!activeTopics.isEmpty() && buttonId >= 2 && buttonId - 2 >= activeTopics.size()) return;
+        player.setAttribute("chatbox-buttonid", buttonId);
 
         DialogueFile file = current.file;
         if ((file != null && file.getCurrentStage() == END_DIALOGUE) || current.stage == END_DIALOGUE) {
