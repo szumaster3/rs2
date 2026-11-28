@@ -310,7 +310,7 @@ class LunarSpell : SpellListener("lunar") {
         onCast(LunarSpells.FERTILE_SOIL, OBJECT) { player, node ->
             requires(player, 83, arrayOf(Item(Items.ASTRAL_RUNE_9075, 3), Item(Items.NATURE_RUNE_561, 2), Item(Items.EARTH_RUNE_557, 15)),)
             node?.let {
-                if (CompostBins.forObjectID(node.id) != null) {
+                if (CompostBins.forObject(node.asScenery()) != null) {
                     sendMessage(player, "No, that would be silly.")
                     return@onCast
                 }

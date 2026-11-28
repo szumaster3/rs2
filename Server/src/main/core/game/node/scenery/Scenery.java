@@ -165,7 +165,10 @@ public class Scenery extends Node {
         if (definition.childrenIds != null && definition.childrenIds.length > 0) {
             this.childs = new Scenery[definition.childrenIds.length];
             for (int i = 0; i < childs.length; i++) {
-                childs[i] = transform(definition.childrenIds[i]);
+                int childId = definition.childrenIds[i];
+                // -1 is the client's absent morph, not a scenery definition.
+                if (childId < 0 || childId == id) continue;
+                childs[i] = transform(childId);
                 childs[i].wrapper = this;
             }
         } else {
@@ -227,7 +230,7 @@ public class Scenery extends Node {
         if (childs != null) {
             LocType def = definition.getChildObject(player);
             for (Scenery child : childs) {
-                if (child.getId() == def.getId()) {
+                if (child != null && child.getId() == def.getId()) {
                     return child;
                 }
             }
@@ -242,10 +245,7 @@ public class Scenery extends Node {
      * @param index  The child object.
      */
     public void setChildIndex(Player player, int index) {
-        LocType def = getDefinition();
-        if (childs == null && wrapper != null) {
-            def = wrapper.getDefinition();
-        }
+        LocType def = getMorphDefinition();
         if (def.getVarbitID() > -1) {
             VarbitType config = def.getConfigFile();
             if (config != null) {
@@ -460,6 +460,11 @@ public class Scenery extends Node {
             return this;
         }
         return wrapper;
+    }
+
+    /** Returns the instance's morph controller rather than shared leaf metadata. */
+    public LocType getMorphDefinition() {
+        return childs == null && wrapper != null ? wrapper.getDefinition() : definition;
     }
 
     /**

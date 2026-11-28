@@ -84,7 +84,7 @@ class CanoePlugin : InteractionListener, InterfaceListener {
                     }
 
                     1 -> {
-                        setVarbit(player, scenery.definition.configFile!!, canoe.floating.varbit)
+                        setVarbit(player, scenery.morphDefinition.configFile!!, canoe.floating.varbit)
                         resetAnimator(player)
                         return@queueScript stopExecuting(player)
                     }

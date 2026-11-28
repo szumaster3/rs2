@@ -146,7 +146,7 @@ class NpcType(id: Int): Definition<NPC>() {
             } else if (configId != -1) {
                 configValue = getVarp(player, configId)
             }
-        } else {
+        } else if (configFileId != -1 || configId != -1) {
             configValue = 0
         }
         if (configValue < 0 || configValue >= childNPCIds!!.size - 1 || childNPCIds!![configValue] == -1) {

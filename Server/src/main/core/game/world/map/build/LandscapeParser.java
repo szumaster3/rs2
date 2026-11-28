@@ -98,7 +98,7 @@ public final class LandscapeParser {
         Region.load(plane.getRegion());
         LocType def = object.getDefinition();
         object.setActive(true);
-        boolean add = storeObjects || !landscape || def.getChildObject(null).hasActions();
+        boolean add = storeObjects || !landscape || def.hasActions();
         if (add) {
             addPlaneObject(plane, object, localX, localY, landscape, storeObjects);
         }
@@ -164,7 +164,7 @@ public final class LandscapeParser {
     private static void addPlaneObject(RegionPlane plane, Scenery object, int localX, int localY, boolean landscape, boolean storeAll) {
         if (landscape && !storeAll) {
             Scenery current = plane.getObjects()[localX][localY];
-            if (current != null && current.getDefinition().getChildObject(null).hasOptions(!object.getDefinition().getChildObject(null).hasOptions(false))) {
+            if (current != null && current.getDefinition().hasMorphOptions(!object.getDefinition().hasMorphOptions(false))) {
                 return;
             }
         }

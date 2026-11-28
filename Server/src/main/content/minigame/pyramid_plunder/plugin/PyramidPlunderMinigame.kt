@@ -123,7 +123,7 @@ class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener
                     sendMessage(player, "You successfully loot the urn!")
                     rewardXP(player, Skills.THIEVING, PlunderUtils.getUrnXp(player, false))
                     addItemOrDrop(player, PlunderUtils.rollArtifact(player, 1))
-                    setVarbit(player, node.asScenery().definition.varbitID, 1)
+                    setVarbit(player, node.asScenery().morphDefinition.varbitID, 1)
                 }
                 return@queueScript stopExecuting(player)
             }
@@ -137,7 +137,7 @@ class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener
             lock(player, 1)
             queueScript(player, 1, QueueStrength.SOFT) {
                 animate(player, urnBitAnim)
-                setVarbit(player, urn.definition.varbitID, 2)
+                setVarbit(player, urn.morphDefinition.varbitID, 2)
                 animateScenery(urn, snakeUrnAnim)
                 return@queueScript stopExecuting(player)
             }
@@ -152,7 +152,7 @@ class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener
             lock(player, 2)
             animate(player, charmAnim)
             queueScript(player, 1, QueueStrength.SOFT) {
-                setVarbit(player, node.asScenery().definition.varbitID, 3)
+                setVarbit(player, node.asScenery().morphDefinition.varbitID, 3)
                 sendMessage(player, "You charm the snake with your music.")
                 return@queueScript stopExecuting(player)
             }
@@ -175,7 +175,7 @@ class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener
                     sendMessage(player, "You successfully loot the urn.")
                     addItemOrDrop(player, PlunderUtils.rollArtifact(player, 1))
                     rewardXP(player, Skills.THIEVING, PlunderUtils.getUrnXp(player, false) * 0.66)
-                    setVarbit(player, node.asScenery().definition.varbitID, 1)
+                    setVarbit(player, node.asScenery().morphDefinition.varbitID, 1)
                 }
                 return@queueScript stopExecuting(player)
             }
@@ -207,7 +207,7 @@ class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener
                             return true
                         }
                         runTask(player, 3) {
-                            setVarbit(player, node.asScenery().definition.varbitID, 1)
+                            setVarbit(player, node.asScenery().morphDefinition.varbitID, 1)
                             rewardXP(player, Skills.STRENGTH, PlunderUtils.getSarcophagusXp(player))
                             if (RandomFunction.roll(25)) {
                                 val mummy =
@@ -250,7 +250,7 @@ class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener
                     rewardXP(player, Skills.THIEVING, PlunderUtils.getChestXp(player))
                     if (!PlunderUtils.rollSceptre(player)) addItemOrDrop(player, PlunderUtils.rollArtifact(player, 3))
                 }
-                setVarbit(player, node.asScenery().definition.varbitID, 1)
+                setVarbit(player, node.asScenery().morphDefinition.varbitID, 1)
             }
             return@on true
         }
@@ -276,7 +276,7 @@ class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener
                 }
             runTask(player, duration) {
                 if (RandomFunction.roll(rate)) {
-                    val varbitId = node.asScenery().definition.varbitID
+                    val varbitId = node.asScenery().morphDefinition.varbitID
                     val door = PlunderUtils.getDoor(player)
 
                     if (door == -1) {

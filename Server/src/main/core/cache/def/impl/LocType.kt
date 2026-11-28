@@ -212,7 +212,8 @@ class LocType : Definition<Scenery>() {
                 val childId = childrenIds!![i]
                 if (childId == -1) continue
                 val def = forId(childId)
-                // Preserve a child morph's own selector, not the parent's selector.
+                // Historical ID-only content still consumes this inherited metadata.
+                // Instance-aware content must use Scenery.getMorphDefinition instead.
                 if (def.childrenIds == null) def.varbitID = varbitID
             }
         }
@@ -235,18 +236,14 @@ class LocType : Definition<Scenery>() {
         if (interactable > 0) {
             return true
         }
-        if (childrenIds == null) {
-            return hasOptions(false)
-        }
-        for (i in childrenIds!!.indices) {
-            if (childrenIds!![i] != -1) {
-                var def = forId(childrenIds!![i])
-                if (def.hasOptions(false)) {
-                    return true
-                }
-            }
-        }
-        return hasOptions(false)
+        return hasMorphOptions(false)
+    }
+
+    // Map loading must retain the wrapper if any selectable definition has an option.
+    // Static327 resolves one morph for the current menu; loading cannot assume varp=0 forever.
+    fun hasMorphOptions(examine: Boolean): Boolean {
+        if (hasOptions(examine)) return true
+        return childrenIds?.any { it >= 0 && it != id && forId(it).hasOptions(examine) } == true
     }
 
     // Client LocType.method1533 returns null when both the indexed and fallback morph are absent.
@@ -259,7 +256,7 @@ class LocType : Definition<Scenery>() {
             } else if (configId != -1) {
                 configValue = getVarp(player, configId)
             }
-        } else {
+        } else if (varbitID != -1 || configId != -1) {
             configValue = 0
         }
         return getMorphIdAtIndex(configValue)
@@ -267,10 +264,8 @@ class LocType : Definition<Scenery>() {
 
     fun getChildObject(player: Player?): LocType {
         val childId = getVisibleMorphId(player)
-        val childDef = if (childId == -1 || childId == id) this else forId(childId)
-        // Retain legacy leaf metadata used by content, but never overwrite a morph selector.
-        if (childDef !== this && childDef.childrenIds == null) childDef.varbitID = varbitID
-        return childDef
+        // Resolving a player's morph must not mutate the shared definition of another wrapper.
+        return if (childId == -1 || childId == id) this else forId(childId)
     }
 
     private fun getMorphIdAtIndex(index: Int): Int {
@@ -369,7 +364,7 @@ class LocType : Definition<Scenery>() {
             for (objectId in 0 until Cache.getObjectDefinitionsSize()) {
                 val data = Cache.getIndexes()[16]!!.getFileData(getContainerId(objectId), objectId and 0xff, null)
                 if (data == null) {
-                    LocType.getDefinitions().put(objectId, LocType())
+                    LocType.getDefinitions().put(objectId, LocType().apply { id = objectId })
                     continue
                 }
                 var def = LocType.parseDefinition(objectId, ByteBuffer.wrap(data))

@@ -99,7 +99,7 @@ enum class FarmingPatch(
         }
 
         @JvmStatic
-        fun forObject(obj: Scenery): FarmingPatch? = forObjectID(obj.id)
+        fun forObject(obj: Scenery): FarmingPatch? = patches[obj.morphDefinition.varbitID]
 
         @JvmStatic
         fun forObjectID(id: Int): FarmingPatch? {

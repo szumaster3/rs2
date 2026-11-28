@@ -19,7 +19,7 @@ enum class CompostBins(
         val bins = values().associateBy { it.varbit }
 
         @JvmStatic
-        fun forObject(obj: Scenery): CompostBins? = forObjectID(obj.id)
+        fun forObject(obj: Scenery): CompostBins? = bins[obj.morphDefinition.varbitID]
 
         @JvmStatic
         fun forObjectID(id: Int): CompostBins? {

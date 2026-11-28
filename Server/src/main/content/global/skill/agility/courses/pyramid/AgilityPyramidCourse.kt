@@ -770,7 +770,7 @@ class AgilityPyramidCourse : AgilityCourse {
             value: Int,
             save: Boolean,
         ) {
-            addConfig(player, scenery.id, value, save)
+            addConfig(player, scenery.morphDefinition.id, value, save)
         }
     }
 }
