@@ -13,6 +13,7 @@ import core.api.utils.Vector
 import core.cache.def.impl.ObjType
 import core.cache.def.impl.NpcType
 import core.cache.def.impl.LocType
+import core.cache.def.impl.InterfaceComponent
 import core.game.container.Container
 import core.game.container.impl.BankContainer
 import core.game.event.ButtonClickEvent
@@ -397,7 +398,8 @@ object PacketProcessor {
         if (index !in 1..minOf(32766, ServerConstants.MAX_NPCS)) return null
         val npc = player.renderInfo.localNpcIndices[index] ?: return null
         return npc.takeIf { it.index == index && Repository.npcs[index] === it && it.isActive &&
-            it.location.z == player.location.z && !it.isHidden(player) }
+            it.location.z == player.location.z && !it.isHidden(player) &&
+            it.definition.getVisibleMorphId(player) != -1 }
     }
 
     private fun resolvePlayer(player: Player, index: Int, allowSelf: Boolean = false): Player? {
@@ -425,11 +427,32 @@ object PacketProcessor {
     private fun resolveScenery(player: Player, id: Int, x: Int, z: Int): Scenery? {
         val location = sceneLocation(player, x, z) ?: return null
         val scenery = RegionManager.getObject(location.z, location.x, location.y, id) ?: return null
-        return scenery.takeIf { it.id == id && it.isActive && it.isRenderable && it.location == location }
+        return scenery.takeIf { it.id == id && it.isActive && it.isRenderable && it.location == location &&
+            it.definition.getVisibleMorphId(player) != -1 }
     }
 
     private fun activeWidget(player: Player, hash: Int): Boolean =
         player.interfaceManager.getComponent(hash ushr 16)?.isHidden == false
+
+    // Only static spellbook components are checked against cache events here. Dynamic
+    // inventory children receive per-slot SET_INTERFACE_SETTINGS instead.
+    private fun allowsSpellTarget(selection: Packet.NativeSelection, iface: Int, child: Int, type: Int,
+                                  player: Player, target: Node): Boolean {
+        if (selection.source != ((iface shl 16) or child) || selection.sourceSlot != 65535) return false
+        val component = InterfaceComponent.forId(iface, child) ?: return false
+        if (component.version != 3 || component.type == null) return false
+        val mask = when (type) {
+            SpellListener.GROUND_ITEM -> 0x1
+            SpellListener.NPC -> 0x2
+            SpellListener.OBJECT -> 0x4
+            SpellListener.PLAYER -> if (target === player) 0x10 else 0x8
+            SpellListener.ITEM -> 0x20
+            else -> return false
+        }
+        // Component.method4106 / ServerActiveProperties.getTargetMask; menu builders
+        // Static327, Static241, Static184 and Static6 distinguish these target types.
+        return ((component.events ushr 11) and mask) != 0
+    }
 
     // Cache 578: inventory_init / script1448 (inv_93), script1450 (inv_95), script787 (inv_94).
     private fun nativeContainer(player: Player, hash: Int): Container? {
@@ -576,6 +599,8 @@ object PacketProcessor {
                 ?: if (pkt.nativeSelection == null) player.inventory else return
             // Item-target spell listeners operate on inventory slots; do not cast on bank/equipment.
             if (container !== player.inventory) return
+            // The current native inventory is the only configured component target (bit 22).
+            if (pkt.nativeSelection != null && pkt.nativeSelection?.target != (149 shl 16)) return
             target = container[pkt.slot] ?: return
             targetId = pkt.itemId
             type = SpellListener.ITEM
@@ -592,6 +617,7 @@ object PacketProcessor {
             return
         val book = SpellUtils.getBookNameFromInterface(iface)
         if (book != "none" && player.spellBookManager.spellBook != iface) return
+        if (book != "none" && selection != null && !allowsSpellTarget(selection, iface, child, type, player, target)) return
         val spellButton = if (iface == 192 || iface == 193 || iface == 430)
             SpellButtonMapping.getSpellId(iface, child) ?: return
         else child
@@ -748,6 +774,8 @@ object PacketProcessor {
     private fun selectedContainer(pkt: Packet, player: Player, iface: Int, target: Boolean = false): Container? {
         val native = pkt.nativeSelection ?: return getLikelyContainerForIface(player, iface)
         val hash = if (target) native.target ?: return null else native.source
+        // 763:0 has bank transfer operations, not the inventory Use/target permissions.
+        if (hash != (149 shl 16)) return null
         val container = nativeContainer(player, hash) ?: return null
         // Native use-with content consumes inventory items; bank/equipment targets require explicit listeners.
         return container.takeIf { it === player.inventory }
@@ -773,7 +801,7 @@ object PacketProcessor {
             player = pkt.player
         } else if (pkt is Packet.UseWithScenery) {
             val source = pkt.nativeSelection?.source
-            val container = if (source == null) pkt.player.inventory else nativeContainer(pkt.player, source) ?: return
+            val container = if (source == null) pkt.player.inventory else selectedContainer(pkt, pkt.player, source ushr 16) ?: return
             if (container !== pkt.player.inventory) return
             item = container[pkt.slot] ?: return sendClearMinimap(pkt.player)
             node = resolveScenery(pkt.player, pkt.sceneryId, pkt.x, pkt.y) ?: return sendClearMinimap(pkt.player)
@@ -812,6 +840,8 @@ object PacketProcessor {
         }
 
         if (node !is Item && !node.isActive) return sendClearMinimap(player)
+        // Inventory's native source mask enables other-player, not self-player targeting.
+        if (pkt.nativeSelection != null && node === player) return sendClearMinimap(player)
         if (item.id != itemId)
             return sendClearMinimap(player)
         if (node.id != nodeId)

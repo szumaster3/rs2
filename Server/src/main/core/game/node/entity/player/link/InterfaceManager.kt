@@ -502,7 +502,7 @@ class InterfaceManager(val player: Player) {
         if (component.id == 149) {
             val mask = core.api.IfaceSettingsBuilder().enableOptions(0, 1, 2, 6, 7, 9)
                 .setUseOnSettings(true, true, true, true, false, true)
-                .enableSlotSwitch().enableNullSlotSwitch().setInterfaceEventsDepth(1).build()
+                .enableSlotSwitch().enableNullSlotSwitch().enableUseOnSelf().setInterfaceEventsDepth(1).build()
             core.api.sendIfaceSettings(player, mask, 0, 149, 0, 27)
             // inventory_init creates a second layer of 28 rectangle drop targets.
             // ServerActiveProperties.method1853 checks bit 21 on the actual destination child.

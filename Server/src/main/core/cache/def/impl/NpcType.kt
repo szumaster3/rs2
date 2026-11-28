@@ -136,10 +136,9 @@ class NpcType(id: Int): Definition<NPC>() {
         options = arrayOfNulls<String>(5)
     }
 
-    fun getChildNPC(player: Player?): NpcType {
-        if (childNPCIds == null || childNPCIds!!.size < 1) {
-            return this
-        }
+    // Client NpcType.getMultiNpc / method2091: -1 is an absent morph, not the base NPC.
+    fun getVisibleMorphId(player: Player?): Int {
+        if (childNPCIds == null || childNPCIds!!.isEmpty()) return id
         var configValue = -1
         if (player != null) {
             if (configFileId != -1) {
@@ -151,13 +150,15 @@ class NpcType(id: Int): Definition<NPC>() {
             configValue = 0
         }
         if (configValue < 0 || configValue >= childNPCIds!!.size - 1 || childNPCIds!![configValue] == -1) {
-            var objectId = childNPCIds!![childNPCIds!!.size - 1]
-            if (objectId != -1) {
-                return forId(objectId)
-            }
-            return this
+            return childNPCIds!!.last()
         }
-        return forId(childNPCIds!![configValue])
+        return childNPCIds!![configValue]
+    }
+
+    fun getChildNPC(player: Player?): NpcType {
+        val visibleId = getVisibleMorphId(player)
+        // Preserve the historical non-null gameplay accessor; packet callers check visibility first.
+        return if (visibleId == -1 || visibleId == id) this else forId(visibleId)
     }
     internal fun parse(buffer: ByteBuffer) {
         while (true) {

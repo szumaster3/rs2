@@ -209,8 +209,11 @@ class LocType : Definition<Scenery>() {
         }
         if (childrenIds != null) {
             for (i in childrenIds!!.indices) {
-                var def = forId(childrenIds!![i])
-                def.varbitID = varbitID
+                val childId = childrenIds!![i]
+                if (childId == -1) continue
+                val def = forId(childId)
+                // Preserve a child morph's own selector, not the parent's selector.
+                if (def.childrenIds == null) def.varbitID = varbitID
             }
         }
         if (opcode75Value == -1) {
@@ -246,10 +249,9 @@ class LocType : Definition<Scenery>() {
         return hasOptions(false)
     }
 
-    fun getChildObject(player: Player?): LocType {
-        if (childrenIds == null || childrenIds!!.size < 1) {
-            return this
-        }
+    // Client LocType.method1533 returns null when both the indexed and fallback morph are absent.
+    fun getVisibleMorphId(player: Player?): Int {
+        if (childrenIds == null || childrenIds!!.isEmpty()) return id
         var configValue = -1
         if (player != null) {
             if (varbitID != -1) {
@@ -260,23 +262,27 @@ class LocType : Definition<Scenery>() {
         } else {
             configValue = 0
         }
-        var childDef = getChildObjectAtIndex(configValue)
-        childDef.varbitID = this.varbitID
+        return getMorphIdAtIndex(configValue)
+    }
+
+    fun getChildObject(player: Player?): LocType {
+        val childId = getVisibleMorphId(player)
+        val childDef = if (childId == -1 || childId == id) this else forId(childId)
+        // Retain legacy leaf metadata used by content, but never overwrite a morph selector.
+        if (childDef !== this && childDef.childrenIds == null) childDef.varbitID = varbitID
         return childDef
     }
 
+    private fun getMorphIdAtIndex(index: Int): Int {
+        val ids = childrenIds ?: return id
+        if (ids.isEmpty()) return id
+        return if (index !in 0 until ids.lastIndex || ids[index] == -1) ids.last() else ids[index]
+    }
+
     fun getChildObjectAtIndex(index: Int): LocType {
-        if (childrenIds == null || childrenIds!!.size < 1) {
-            return this
-        }
-        if (index < 0 || index >= childrenIds!!.size - 1 || childrenIds!![index] == -1) {
-            var objectId = childrenIds!![childrenIds!!.size - 1]
-            if (objectId != -1) {
-                return forId(objectId)
-            }
-            return this
-        }
-        return forId(childrenIds!![index])
+        val childId = getMorphIdAtIndex(index)
+        // Farming/map callers retain their historical non-null definition API.
+        return if (childId == -1 || childId == id) this else forId(childId)
     }
 
 

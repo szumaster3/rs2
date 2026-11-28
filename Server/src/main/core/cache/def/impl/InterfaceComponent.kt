@@ -78,6 +78,7 @@ class InterfaceComponent {
     @JvmField var dragDeadZone: Int = 0
     @JvmField var dragDeadTime: Int = 0
     @JvmField var dragRender: Boolean = false
+    @JvmField var events: Int = 0
     @JvmField var targetVerb: String? = null
     @JvmField var opSuffix: String? = null
     @JvmField var option: String? = null
@@ -371,7 +372,7 @@ class InterfaceComponent {
             }
             def.hidden = data.g1() == 1
             parseIf3Type(def, data)
-            var unknownLocal_1 = data.g3()
+            def.events = data.g3()
             var unknownLocal_2 = data.g1()
             var unknownLocal_3: Int
             if (unknownLocal_2 != 0) {
@@ -420,7 +421,7 @@ class InterfaceComponent {
             def.dragRender = data.g1() == 1
             unknownLocal_5 = -1
             def.targetVerb = data.getJagString()
-            if (((unknownLocal_1 shr 11) and 0x7F) != 0) {
+            if (((def.events shr 11) and 0x7F) != 0) {
                 unknownLocal_5 = data.g2()
                 def.unknownProp_9 = data.g2()
                 if (unknownLocal_5 == 65535)

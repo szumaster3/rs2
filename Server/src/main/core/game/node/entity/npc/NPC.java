@@ -180,15 +180,7 @@ public class NPC extends Entity {
         interactPlugin.setDefault();
         configure();
         setDefaultBehavior();
-        if (definition.childNPCIds != null) {
-            children = new NPC[definition.childNPCIds.length];
-            for (int i = 0; i < children.length; i++) {
-                NPC npc = children[i] = new NPC(definition.childNPCIds[i]);
-                npc.interactPlugin.setDefault();
-                npc.index = index;
-                npc.size = size;
-            }
-        }
+        refreshMorphChildren();
         behavior.onCreation(this);
         // FIXME: hack around MovementPulse's constructor getting run while behavior is null when behavior is set between NPC constructor and init.
         // FIXME: Commented out as a fix. most npcs were not being able to attack with range/magic due to setting the combat pulse.
@@ -687,6 +679,7 @@ public class NPC extends Entity {
         initConfig();
         configure();
         interactPlugin.setDefault();
+        refreshMorphChildren();
         if (id == originalId) {
             int ordinal = EntityFlags.getOrdinal(EFlagType.NPC, EntityFlag.TypeSwap);
             getUpdateMasks().unregisterSynced(ordinal);
@@ -959,13 +952,27 @@ public class NPC extends Entity {
      * @param player the player
      * @return the shown npc
      */
+    private void refreshMorphChildren() {
+        int[] ids = definition.childNPCIds;
+        children = ids == null ? null : new NPC[ids.length];
+        if (ids == null) return;
+        for (int i = 0; i < ids.length; i++) {
+            if (ids[i] == -1 || ids[i] == id) continue;
+            NPC child = children[i] = new NPC(ids[i]);
+            child.interactPlugin.setDefault();
+            child.index = index;
+            child.size = size;
+        }
+    }
+
     public NPC getShownNPC(Player player) {
         if (children == null) {
             return this;
         }
-        int npcId = definition.getChildNPC(player).getId();
+        int npcId = definition.getVisibleMorphId(player);
+        if (npcId == -1 || npcId == id) return this;
         for (NPC npc : children) {
-            if (npc.getId() == npcId) {
+            if (npc != null && npc.getId() == npcId) {
                 return npc;
             }
         }
