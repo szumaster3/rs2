@@ -373,10 +373,6 @@ public abstract class GameShell extends Applet implements Runnable, FocusListene
 			}
 			this.aBoolean94 = false;
 		}
-		@Pc(48) PrivilegedRequest local48 = signlink.unloadNatives(applet.getClass());
-		while (local48.status == 0) {
-			ThreadUtils.sleep(100L);
-		}
 		if (canvas != null) {
 			try {
 				canvas.removeFocusListener(this);

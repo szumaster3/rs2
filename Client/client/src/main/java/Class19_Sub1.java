@@ -432,24 +432,6 @@ public final class Class19_Sub1 extends RasteriserBase implements Interface8 {
 		}
 		this.aCanvas2.setIgnoreRepaint(true);
 		try {
-			if (Static22.aBoolean31 == null || !Static22.aBoolean31) {
-				if (arg4 == null) {
-					System.loadLibrary("jawt");
-					System.loadLibrary("jaggl");
-					Static22.aBoolean31 = Boolean.TRUE;
-				} else {
-					@Pc(219) PrivilegedRequest local219 = arg4.loadGlNatives(this.getClass());
-					while (local219.status == 0) {
-						ThreadUtils.sleep(100L);
-					}
-					if (local219.status == 1) {
-						Static22.aBoolean31 = Boolean.TRUE;
-					}
-				}
-			}
-			if (Static22.aBoolean31 == null || !Static22.aBoolean31) {
-				throw new RuntimeException("");
-			}
 			this.aContext1 = new context();
 			if (!this.aContext1.choosePixelFormat(this.aCanvas2, arg3, 0)) {
 				throw new RuntimeException("");

@@ -108,7 +108,7 @@ public final class Static160 {
 			@Pc(58) Constructor local58 = local6.getConstructor(Canvas.class, TextureProviderInterface.class, Integer.TYPE, Integer.TYPE, Signlink.class);
 			return (RasteriserBase) local58.newInstance(arg0, arg2, Integer.valueOf(arg4), new Integer(arg3), arg1);
 		} catch (@Pc(91) Exception local91) {
-			throw new RuntimeException();
+			throw new RuntimeException("OpenGL renderer initialisation failed", local91);
 		}
 	}
 

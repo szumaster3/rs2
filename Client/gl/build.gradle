@@ -14,4 +14,6 @@ tasks.withType(JavaCompile) {
 
 dependencies {
     compileOnly project(path: ':deob-annotations')
+    implementation files(rootProject.file('lib/jogl-all.jar'), rootProject.file('lib/gluegen-rt.jar'))
+    runtimeOnly fileTree(dir: rootProject.file('lib'), include: '*-natives-*.jar')
 }

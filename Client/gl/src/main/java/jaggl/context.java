@@ -1,102 +1,104 @@
 package jaggl;
 
+import com.jogamp.nativewindow.awt.AWTGraphicsConfiguration;
+import com.jogamp.nativewindow.awt.JAWTWindow;
+import jogamp.newt.awt.NewtFactoryAWT;
+import com.jogamp.opengl.GLCapabilities;
+import com.jogamp.opengl.GLContext;
+import com.jogamp.opengl.GLDrawable;
+import com.jogamp.opengl.GLDrawableFactory;
+import com.jogamp.opengl.GLProfile;
 import java.awt.Component;
-import java.util.HashSet;
-import javax.media.opengl.GL;
-import org.openrs2.deob.annotation.OriginalArg;
-import org.openrs2.deob.annotation.OriginalClass;
-import org.openrs2.deob.annotation.OriginalMember;
-import org.openrs2.deob.annotation.Pc;
 
-@OriginalClass("gl!jaggl/context")
 public final class context {
+    private JAWTWindow window;
+    private GLDrawable drawable;
+    private GLContext nativeContext;
+    private opengl gl;
 
-	@OriginalMember(owner = "gl!jaggl/context", name = "b", descriptor = "Lgl!jaggl/context;")
-	private static context glContext = null;
+    public boolean choosePixelFormat(Component component, int samples, int unused) {
+        if (!component.isDisplayable()) {
+            return false;
+        }
+        GLProfile profile = GLProfile.get(GLProfile.GL2);
+        GLCapabilities capabilities = new GLCapabilities(profile);
+        capabilities.setDoubleBuffered(true);
+        capabilities.setDepthBits(24);
+        if (samples > 0) {
+            capabilities.setSampleBuffers(true);
+            capabilities.setNumSamples(samples);
+        }
+        AWTGraphicsConfiguration config = AWTGraphicsConfiguration.create(
+                component.getGraphicsConfiguration(), capabilities, capabilities);
+        window = NewtFactoryAWT.getNativeWindow(component, config);
+        int lock = window.lockSurface();
+        if (lock <= 0) {
+            return false;
+        }
+        try {
+            drawable = GLDrawableFactory.getFactory(profile).createGLDrawable(window);
+            drawable.setRealized(true);
+            return true;
+        } finally {
+            window.unlockSurface();
+        }
+    }
 
-	@OriginalMember(owner = "gl!jaggl/context", name = "nativeid", descriptor = "J")
-	private long nativeid;
+    public boolean createContext() {
+        nativeContext = drawable.createContext(null);
+        return nativeContext != null;
+    }
 
-	@OriginalMember(owner = "gl!jaggl/context", name = "extensionsString", descriptor = "Ljava/util/HashSet;")
-	private HashSet extensionsString = null;
+    public boolean makeCurrent() {
+        if (nativeContext.makeCurrent() == GLContext.CONTEXT_NOT_CURRENT) {
+            return false;
+        }
+        if (gl == null) {
+            gl = new opengl(nativeContext.getGL().getGL2());
+        }
+        return true;
+    }
 
-	@OriginalMember(owner = "gl!jaggl/context", name = "gl", descriptor = "Lgl!jaggl/opengl;")
-	private opengl gl = new opengl(this);
+    public opengl getGL() {
+        if (gl == null) {
+            throw new IllegalStateException("OpenGL context is not current");
+        }
+        return gl;
+    }
 
-	@OriginalMember(owner = "gl!jaggl/context", name = "createContext", descriptor = "()Z")
-	public native boolean createContext();
+    public boolean releaseContext() {
+        if (nativeContext != null && GLContext.getCurrent() == nativeContext) {
+            nativeContext.release();
+        }
+        return true;
+    }
 
-	@OriginalMember(owner = "gl!jaggl/context", name = "releaseContext", descriptor = "()Z")
-	public native boolean releaseContext();
+    public boolean swapBuffers() {
+        drawable.swapBuffers();
+        return true;
+    }
 
-	@OriginalMember(owner = "gl!jaggl/context", name = "destroy", descriptor = "()Z")
-	public native boolean destroy();
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "swapBuffers", descriptor = "()Z")
-	public native boolean swapBuffers();
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "<init>", descriptor = "()V")
-	public context() {
-		this.init(this.gl);
-	}
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "getLastError", descriptor = "()I")
-	private native int getLastError();
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "setSwapInterval", descriptor = "(I)V")
-	public native void setSwapInterval(@OriginalArg(0) int arg0);
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "getExtensionsString", descriptor = "()Ljava/lang/String;")
-	private native String getExtensionsString();
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "getAlphaBits", descriptor = "()I")
-	private native int getAlphaBits();
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "init", descriptor = "(Lgl!jaggl/opengl;)V")
-	private native void init(@OriginalArg(0) opengl arg0);
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "choosePixelFormat1", descriptor = "(Ljava/awt/Component;II)Z")
-	public native boolean choosePixelFormat1(@OriginalArg(0) Component arg0, @OriginalArg(1) int arg1, @OriginalArg(2) int arg2);
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "makeCurrent1", descriptor = "()Z")
-	private native boolean makeCurrent1();
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "isExtensionAvailable", descriptor = "(Ljava/lang/String;)Z")
-	public boolean isExtensionAvailable(@OriginalArg(0) String arg0) {
-		if (this.extensionsString == null) {
-			@Pc(17) String local17 = this.gl.glGetString(GL.GL_EXTENSIONS) + " " + this.getExtensionsString();
-			@Pc(21) String[] local21 = local17.split(" ");
-			this.extensionsString = new HashSet(local21.length);
-			for (@Pc(30) int local30 = 0; local30 < local21.length; local30++) {
-				this.extensionsString.add(local21[local30]);
-			}
-		}
-		return this.extensionsString.contains(arg0);
-	}
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "makeCurrent", descriptor = "()Z")
-	public boolean makeCurrent() {
-		this.extensionsString = null;
-		@Pc(5) boolean local5 = this.makeCurrent1();
-		if (local5) {
-			glContext = this;
-		}
-		return local5;
-	}
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "choosePixelFormat", descriptor = "(Ljava/awt/Component;II)Z")
-	public boolean choosePixelFormat(@OriginalArg(0) Component arg0, @OriginalArg(1) int arg1, @OriginalArg(2) int arg2) {
-		return this.choosePixelFormat1(arg0, arg1, arg2);
-	}
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "choosePixelFormat0", descriptor = "(Ljava/awt/Component;)Z")
-	private native boolean choosePixelFormat0(@OriginalArg(0) Component arg0);
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "getGL", descriptor = "()Lgl!jaggl/opengl;")
-	public opengl getGL() {
-		return this.gl;
-	}
-
-	@OriginalMember(owner = "gl!jaggl/context", name = "deleteContext", descriptor = "()Z")
-	private native boolean deleteContext();
+    public boolean destroy() {
+        try {
+            releaseContext();
+            if (nativeContext != null) {
+                nativeContext.destroy();
+            }
+        } finally {
+            nativeContext = null;
+            gl = null;
+            try {
+                if (drawable != null) {
+                    drawable.setRealized(false);
+                }
+            } finally {
+                drawable = null;
+                if (window != null) {
+                    window.destroy();
+                    window = null;
+                }
+            }
+        }
+        return true;
+    }
 }

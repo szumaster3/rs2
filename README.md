@@ -1,6 +1,16 @@
-# rs2
+<div align="center">
+  <h1>rs2</h1>
 
-A RuneScape server based on [2009scape server](https://gitlab.com/2009scape/2009scape) (RuneScape build 578, 2009-12-21).
+  <img src="https://imgur.com/UFcEYjc.png"  alt="rs2">
+
+  <p>
+    A RuneScape server based on the
+    <a href="https://gitlab.com/2009scape/2009scape">2009scape server</a>
+    (RuneScape build 578, dated 2009-12-21).
+  </p>
+</div>
+
+___
 
 > Not affiliated with Jagex or the upstream 2009scape team. Upstream offers no support for self-hosted servers; neither does this fork beyond its issue tracker.
 
