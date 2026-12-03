@@ -45,21 +45,21 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
 
     override fun defineInterfaceListeners() {
 
-        on(Components.CRAFTING_SPINNING_459) { player, _, opcode, buttonID, _, _ ->
-            val spin = CraftingDefinition.Spinning.forId(buttonID) ?: return@on true
+        onNative(Components.CRAFTING_SPINNING_459) { player, _, operation, buttonID, _, _ ->
+            if (operation !in InterfaceOperation.OP1..InterfaceOperation.OP4) return@onNative false
+            val spin = CraftingDefinition.Spinning.forId(buttonID) ?: return@onNative false
 
             if (!inInventory(player, spin.need, 1)) {
                 sendMessage(player, "You need ${getItemName(spin.need).lowercase()} to make this.")
-                return@on true
+                return@onNative true
             }
 
             val wheel = getAttribute(player, "current_spinning_wheel", Scenery(0, Location(0, 0, 0)))
 
-            val amount = when (opcode) {
-                155 -> 1
-                196 -> 5
-                124 -> amountInInventory(player, spin.need)
-                199 -> {
+            val amount = when (operation) {
+                InterfaceOperation.OP2 -> 5
+                InterfaceOperation.OP3 -> amountInInventory(player, spin.need)
+                InterfaceOperation.OP4 -> {
                     sendInputDialogue(player, true, "Enter the amount:") { value ->
                         val valueAmount =
                             if (value is String) {
@@ -76,7 +76,7 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
                         handleSpinning(player, spin, wheel, valueAmount)
                     }
 
-                    return@on true
+                    return@onNative true
                 }
 
                 else -> 1
@@ -84,7 +84,7 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
 
             closeInterface(player)
             handleSpinning(player, spin, wheel, amount)
-            return@on true
+            return@onNative true
         }
     }
 

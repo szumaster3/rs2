@@ -153,11 +153,12 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
         }
         super.init();
         startFollowing();
+        // Attach the native follower interface before its varp-transmit hooks run.
+        owner.getInterfaceManager().openInfoBars();
         sendConfiguration();
         if (call) {
             call();
         }
-        owner.getInterfaceManager().openInfoBars();
         if (getZoneMonitor().isInZone("Wilderness")) {
             transform();
         }
@@ -615,11 +616,13 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
     public void dismiss() {
         clear();
         getPulseManager().clear();
-        owner.getInterfaceManager().removeTabs(7);
+        // Do not close logical slot 7 (Objective). Reset the native follower tab instead.
+        owner.getInterfaceManager().closeFollowerDetails();
         owner.getFamiliarManager().setFamiliar(null);
         setVarp(owner, 448, -1);
         setVarp(owner, 1176, 0);
         setVarp(owner, 1175, 182986);
+        setVarp(owner, 1177, 0);
         setVarp(owner, 1174, -1);
         owner.getAppearance().sync();
         owner.getInterfaceManager().setViewedTab(3);

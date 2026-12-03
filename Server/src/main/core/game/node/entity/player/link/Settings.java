@@ -1,23 +1,120 @@
 package core.game.node.entity.player.link;
 
-import core.net.packet.ServerProt;
-
 import com.google.gson.JsonObject;
+import core.cache.def.impl.SeqType;
+import core.game.node.entity.combat.DeathTask;
+import core.game.node.entity.impl.Animator;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
 import core.game.system.config.ItemConfigParser;
+import core.game.world.GameWorld;
+import core.game.world.update.flag.context.Animation;
 import core.net.packet.IoBuffer;
+import core.net.packet.ServerProt;
+import shared.consts.Animations;
 
 import java.nio.ByteBuffer;
 
-import static core.api.ContentAPIKt.setVarp;
+import static core.api.ContentAPIKt.*;
 
 /**
  * The type Settings.
  */
 public final class Settings {
+    private static final int REST_BEGIN = Animations.REST_PLAYER_SIT_STRAIGHT_BEGIN_2716;
+    private static final int REST_END = Animations.REST_PLAYER_SIT_STRAIGHT_END_2921;
     private final Player player;
     private double runEnergy = 100.0;
+    private boolean resting;
+    private int restBeginUntil = -1;
+    private int restEndUntil = -1;
+
+    public boolean isResting() {
+        return resting;
+    }
+
+    // TODO: VERIFY
+    public void startRest() {
+        if (resting || isRestBlocked()) return;
+
+        Animation begin = new Animation(REST_BEGIN, Animator.Priority.HIGH);
+        if (!player.animate(begin)) return;
+
+        player.getWalkingQueue().reset();
+        player.getWalkingQueue().getQueue().clear();
+
+        resting = true;
+        restEndUntil = -1;
+        restBeginUntil = GameWorld.getTicks() + restDuration(begin, 4);
+        setVarp(player, 173, 3);
+        player.updateAppearance();
+    }
+
+    public void stopRest() {
+        if (resting) setRunToggled(runToggled);
+    }
+
+    /**
+     * Switch the initial action sequence to the persistent sitting.
+     */
+    public void updateRest() {
+        if (!resting) return;
+        Animation current = player.getAnimator().getAnimation();
+        int currentId = current == null ? -1 : current.getId();
+        if (isRestBlocked() || currentId != (restBeginUntil == -1 ? -1 : REST_BEGIN)) {
+            stopRest();
+            return;
+        }
+        if (restBeginUntil != -1 && GameWorld.getTicks() >= restBeginUntil) {
+            if (player.animate(Animation.RESET)) restBeginUntil = -1;
+        }
+    }
+
+    /**
+     * Allow a queued walk to start only after the stand-up sequence has played.
+     */
+    public boolean isStandingUpFromRest() {
+        if (restEndUntil == -1) return false;
+        Animation current = player.getAnimator().getAnimation();
+        if (GameWorld.getTicks() >= restEndUntil || isRestBlocked()
+                || current == null || current.getId() != REST_END) {
+            restEndUntil = -1;
+            return false;
+        }
+        return true;
+    }
+
+    private static int restDuration(Animation animation, int fallback) {
+        SeqType sequence = animation.getDefinition();
+        return sequence == null || sequence.getCycles() == 0 ? fallback : sequence.getFullDurationTicks();
+    }
+
+    private boolean isRestBlocked() {
+        return player.inCombat() || player.isTeleporting() || player.getProperties().isTeleporting()
+                || player.getLocks().isMovementLocked() || DeathTask.isDead(player)
+                || player.getAppearance().getNpcId() != -1 || player.getAppearance().isRidingMinecart();
+    }
+
+    private void finishRest() {
+        if (!resting) return;
+        Animation current = player.getAnimator().getAnimation();
+        int currentId = current == null ? -1 : current.getId();
+        boolean ownsAnimation = currentId == REST_BEGIN || (restBeginUntil == -1 && currentId == -1);
+        resting = false;
+        restBeginUntil = -1;
+        restEndUntil = -1;
+        player.updateAppearance();
+
+        // Never replace another action (combat, teleport, death, skill, etc.).
+        if (!ownsAnimation) return;
+        if (!isRestBlocked()) {
+            Animation end = new Animation(REST_END, Animator.Priority.HIGH);
+            if (player.animate(end)) restEndUntil = GameWorld.getTicks() + restDuration(end, 2);
+        } else if (currentId == REST_BEGIN) {
+            player.animate(Animation.RESET);
+        }
+    }
+
     private double weight;
     private int brightness = 2;
     private int musicVolume;
@@ -59,7 +156,7 @@ public final class Settings {
         setVarp(player, 287, splitPrivateChat ? 1 : 0);
         setVarp(player, 427, acceptAid ? 1 : 0);
         setVarp(player, 172, !player.getProperties().isRetaliating() ? 1 : 0);
-        setVarp(player, 173, runToggled ? 1 : 0);
+        setVarp(player, 173, resting ? 3 : runToggled ? 1 : 0);
         setVarp(player, 1054, clanChatSetting);
         setVarp(player, 1055, assistSetting);
         setVarp(player, 300, specialEnergy * 10);
@@ -326,6 +423,7 @@ public final class Settings {
      * @param enabled the enabled
      */
     public void setRunToggled(boolean enabled) {
+        finishRest();
         runToggled = enabled;
         setVarp(player, 173, runToggled ? 1 : 0);
     }

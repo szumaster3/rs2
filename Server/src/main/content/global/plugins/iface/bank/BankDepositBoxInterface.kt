@@ -12,6 +12,8 @@ import shared.consts.Components
 class BankDepositBoxInterface : InterfaceListener {
     companion object {
         private const val ITEM_LAYER = 17
+        private const val BUTTON_DEPOSIT_INVENTORY = 18
+        private const val BUTTON_DEPOSIT_EQUIPMENT = 20
         private const val BUTTON_DEPOSIT_BOB = 22
         private const val OP_AMOUNT_ONE = InterfaceOperation.OP1
         private const val OP_AMOUNT_FIVE = InterfaceOperation.OP2
@@ -52,6 +54,25 @@ class BankDepositBoxInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
         onNative(Components.BANK_DEPOSIT_BOX_11, ::handleDepositBoxMenu)
+        onNative(Components.BANK_DEPOSIT_BOX_11, BUTTON_DEPOSIT_INVENTORY) { player, _, operation, _, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            if (player.inventory.isEmpty) {
+                sendMessage(player, "You have nothing in your inventory that you can deposit.")
+            } else {
+                dumpContainer(player, player.inventory)
+                player.bank.refreshDepositBoxInterface()
+            }
+            true
+        }
+        onNative(Components.BANK_DEPOSIT_BOX_11, BUTTON_DEPOSIT_EQUIPMENT) { player, _, operation, _, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            if (player.equipment.isEmpty) {
+                sendMessage(player, "You have no equipment that you can deposit.")
+            } else {
+                dumpContainer(player, player.equipment)
+            }
+            true
+        }
         onNative(Components.BANK_DEPOSIT_BOX_11, BUTTON_DEPOSIT_BOB) { player, _, opcode, _, _, _ ->
             if (opcode == InterfaceOperation.OP1) dumpBeastOfBurden(player)
             return@onNative true

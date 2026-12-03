@@ -534,6 +534,7 @@ class PlayerSaver(val player: Player) {
             val quest = JsonObject()
             quest.addProperty("questId", it.key.toString())
             quest.addProperty("questStage", it.value.toString())
+            if (player.questRepository.isAdminStage(it.key)) quest.addProperty("adminOverride", true)
             questStages.add(quest)
         }
         quests.add("questStages", questStages)

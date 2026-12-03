@@ -356,6 +356,7 @@ enum class Emotes(
         lockedMessage = "This emote can be unlocked by playing a Thanksgiving holiday event.",
     ) {
         override fun play(player: Player) {
+            lock(player, 16)
             queueScript(player, 1, QueueStrength.NORMAL) { stage ->
                 when (stage) {
                     0 -> {
@@ -380,7 +381,15 @@ enum class Emotes(
                 }
             }
         }
-    };
+    },
+    // https://www.youtube.com/watch?v=VZ-EowX_Dps
+    DRAMATIC_POINT(
+        buttonId = 48,
+        animation = Animations.XMAS09_POINT_AT_GRAVE_12658,
+        graphics = shared.consts.Graphics.XMAS09_EMOTE_SPOTANIM_780,
+        lockedMessage = "This emote can be unlocked by playing a Christmas holiday event.",
+    ),
+    ;
 
     /**
      * Plays the emote.

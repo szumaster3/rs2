@@ -101,8 +101,9 @@ class TradeModule(
                     player!!.packetDispatch.sendString("", MAIN_INTERFACE.id, i)
                 }
                 player!!.packetDispatch.sendString("Trading With: " + target!!.username, Components.TRADEMAIN_335, 15)
+                player!!.packetDispatch.sendVarcString(203, target!!.username)
                 player!!.packetDispatch.sendString(
-                    target!!.username + " has " +
+                    "has " +
                         (if (target!!.inventory.freeSlots() == 0) "no" else target!!.inventory.freeSlots()) +
                         " free inventory slots.",
                     Components.TRADEMAIN_335,

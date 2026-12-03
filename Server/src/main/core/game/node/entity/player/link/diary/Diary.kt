@@ -109,7 +109,12 @@ class Diary(
     fun open(player: Player, selectedLevel: Int? = null) {
         // Revision 578 journal has 300 text rows at components 16..315.
         val lines = mutableListOf<String>()
-        lines.add("${type.displayName} Area Tasks")
+        if (type != DiaryType.LUMBRIDGE) {
+            lines.add("")
+            lines.add("${BLUE}Members only</col>")
+            lines.add("")
+        }
+        lines.add("${JOURNAL_HEADING}${type.displayName} Area Tasks</col>")
         if (type.info.isNotEmpty() && !isStarted) {
             lines.addAll(type.info.split("<br><br>"))
         }
@@ -117,7 +122,7 @@ class Diary(
         type.achievements.forEachIndexed { level, achievements ->
             if (selectedLevel != null && selectedLevel != level) return@forEachIndexed
             if (type == DiaryType.ARDOUGNE && level == 3 && !isStarted(3)) return@forEachIndexed
-            lines.add(getLevel(level))
+            lines.add("${JOURNAL_HEADING}${getLevel(level)}</col>")
             lines.add("")
             achievements.forEachIndexed { index, task ->
                 task.split("<br><br>").filter { it.isNotBlank() }.forEach { line ->
@@ -131,7 +136,7 @@ class Diary(
             openInterface(player, DIARY_COMPONENT)
         }
         if (player.interfaceManager.opened?.id != DIARY_COMPONENT) return
-        sendString(player, "Achievement Diary - ${type.displayName}", 2)
+        sendString(player, "${RED}Achievement Diary - ${type.displayName}</col>", 2)
         setComponentVisibility(player, DIARY_COMPONENT, 11, true)
         setComponentVisibility(player, DIARY_COMPONENT, 316, true)
         for (row in 0 until 300) {
@@ -362,6 +367,7 @@ class Diary(
         const val DIARY_COMPONENT: Int = Components.QUESTJOURNAL_SCROLL_275
 
 
+        private const val JOURNAL_HEADING = "<col=993300>"
         private const val RED = "<col=8A0808>"
         private const val BLUE = "<col=08088A>"
         private const val YELLOW = "<col=F7FE2E>"

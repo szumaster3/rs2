@@ -103,6 +103,9 @@ public final class Pet extends Familiar {
 
             if (growth >= 100.0) {
                 growNextStage();
+                if (owner.getFamiliarManager().getFamiliar() != this) {
+                    return;
+                }
             }
         }
 

@@ -107,8 +107,34 @@ class QuestType private constructor(val id: Int) {
             "Rum Deal" -> "A Rum Deal"
             "The Dig Site" -> "Dig Site"
             "The Fremennik Isles" -> "Fremennik Isles"
+            "Darkness of Hallowvale" -> "The Darkness of Hallowvale"
+            "Forgettable Tale..." -> "Forgettable Tale of a Drunken Dwarf"
+            "Garden of Tranquillity" -> "Garden of Tranquility"
+            "Ratcatchers" -> "Rat Catchers"
+            "The Slug Menace" -> "Slug Menace"
+            "The Great Brain Robbery" -> "Great Brain Robbery"
+            "As a First Resort" -> "As A First Resort..."
+            "The Tale of the Muspah" -> "Tale of the Muspah"
+            "The Curse of Arrav" -> "Curse of Arrav"
+            "The Chosen Commander" -> "Chosen Commander"
             else -> name
         }]?.singleOrNull()
+
+        /**
+         * The dynamic child slot in the native quest tab (190:18).
+         */
+        private val journalDefinitions by lazy {
+            EnumType.get(2252).dataStore.mapNotNull { (slot, value) ->
+                val structId = value as? Int ?: return@mapNotNull null
+                val name = StructType.get(structId).getParam(845, null as String?) ?: return@mapNotNull null
+                val definition = forName(name) ?: return@mapNotNull null
+                slot to definition
+            }.toMap()
+        }
+
+        @JvmStatic fun forSlot(slot: Int): QuestType? = journalDefinitions[slot]
+
+        @JvmStatic fun hasJournalEntry(id: Int): Boolean = journalDefinitions.values.any { it.id == id }
 
         @JvmStatic fun nameOf(id: Int): String = requireNotNull(forId(id)?.name) { "Missing quest name for cache ID $id" }
 

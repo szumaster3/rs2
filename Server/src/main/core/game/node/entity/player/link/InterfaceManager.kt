@@ -454,16 +454,52 @@ class InterfaceManager(val player: Player) {
         )
         //Summoning bar
         if (isQuestComplete(player, Quests.WOLF_WHISTLE.questName) && settings?.isMembers == true) {
-            PacketRepository.send(
-                Encoders578.IF_OPENSUB,
-                InterfaceContext(player, windowPaneId, if (isResizable) 172 else 139, Components.TOPSTAT_LORE_747, true)
-            )
-            // The orb's Follower Details hook selects tab 95 only if it has a subinterface.
-            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId,
-                Gameframe.tabChild(windowPaneId, 95), Components.LORE_STATS_SIDE_662, true))
+            // subchanged and script810 read varbit 4280 when attaching the orb.
+            if (core.api.getVarbit(player, 4280) != 1) core.api.setVarbit(player, 4280, 1)
+            prepareAttachmentSession()
+            val orbChild = if (isResizable) 172 else 139
+            if (!isAttached(windowPaneId, orbChild, Components.TOPSTAT_LORE_747)) {
+                PacketRepository.send(Encoders578.IF_OPENSUB,
+                    InterfaceContext(player, windowPaneId, orbChild, Components.TOPSTAT_LORE_747, true))
+            }
+            // CS2 script2457 requires an attached subinterface at native tab 95.
+            // Do not leave an empty or stale Follower Details tab when no follower exists.
+            val detailsChild = Gameframe.tabChild(windowPaneId, 95)
+            if (player.familiarManager.hasFamiliar()) {
+                if (!isAttached(windowPaneId, detailsChild, Components.LORE_STATS_SIDE_662)) {
+                    PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId,
+                        detailsChild, Components.LORE_STATS_SIDE_662, true))
+                }
+            } else {
+                closeFollowerDetails()
+            }
         }
         setMultiwayIndicator(player.properties.isMultiZone)
         // Split PM parent is not verified for revision 578.
+    }
+
+    /** Select the native Follower Details tab without replacing the Objective tab. */
+    fun showFollowerDetails() {
+        prepareAttachmentSession()
+        if (!Gameframe.isGameframe(windowPaneId)) return
+        if (!player.familiarManager.hasFamiliar()) return
+        if (isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, 95), Components.LORE_STATS_SIDE_662)) {
+            player.packetDispatch.sendRunScript(115, "i", 95)
+        }
+    }
+
+    /** Detach the follower UI and clear the orb's follower actions and graphic. */
+    fun closeFollowerDetails() {
+        prepareAttachmentSession()
+        if (!Gameframe.isGameframe(windowPaneId)) return
+        val child = Gameframe.tabChild(windowPaneId, 95)
+        if (!isAttached(windowPaneId, child, Components.LORE_STATS_SIDE_662)) return
+        if (isAttached(windowPaneId, if (isResizable) 172 else 139, Components.TOPSTAT_LORE_747)) {
+            // script2471 uses the old NPC varp to clear the previous special-move icon.
+            player.packetDispatch.sendRunScript(2471, "")
+        }
+        PacketRepository.send(Encoders578.IF_CLOSESUB, InterfaceContext(player, windowPaneId,
+            child, Components.LORE_STATS_SIDE_662, true))
     }
 
     /**
@@ -504,6 +540,7 @@ class InterfaceManager(val player: Player) {
         if (component.id == Components.PRAYER_271) {
             // The client defaults varcs to -1. prayer_load_buttons installs Activate only in mode 0.
             core.api.setVarc(player, 181, 0)
+            player.removeAttribute("quick-prayer-edit")
         }
         component.open(player)
         tabs[slot] = component
@@ -511,6 +548,7 @@ class InterfaceManager(val player: Player) {
         if (component.id == Components.PRAYER_271) {
             // prayer_load_buttons creates the normal prayer children from enum_2279.
             core.api.sendIfaceSettings(player, 2, 8, component.id, 0, 26)
+            core.api.sendIfaceSettings(player, 2, 42, component.id, 0, 26)
         }
         if (component.id == 149) {
             val mask = core.api.IfaceSettingsBuilder().enableOptions(0, 1, 2, 6, 7, 9)
@@ -803,6 +841,7 @@ class InterfaceManager(val player: Player) {
         val directChild = when (componentId) {
             Components.FILTERBUTTONS_751 -> if (isResizable) 15 else 20
             Components.TOPSTAT_RUN_750 -> if (isResizable) 171 else 137
+            Components.TOPSTAT_PRAYER_749 -> if (isResizable) 170 else 136
             Components.TOPSTAT_LORE_747 -> if (isResizable) 172 else 139
             Components.LORE_STATS_SIDE_662 -> Gameframe.tabChild(windowPaneId, 95)
             else -> return null

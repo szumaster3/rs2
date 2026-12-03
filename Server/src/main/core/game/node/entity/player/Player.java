@@ -509,6 +509,7 @@ public class Player extends Entity {
     @Override
     public void tick() {
         super.tick();
+        settings.updateRest();
         musicPlayer.tick();
         if (getAttribute("fire:immune", 0) > 0) {
             int time = getAttribute("fire:immune", 0) - GameWorld.getTicks();

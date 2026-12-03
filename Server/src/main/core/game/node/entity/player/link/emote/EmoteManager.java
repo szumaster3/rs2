@@ -5,6 +5,7 @@ import core.game.node.entity.player.Player;
 import java.util.ArrayList;
 import java.util.List;
 
+import static core.api.ContentAPIKt.setVarbit;
 import static core.api.ContentAPIKt.setVarp;
 
 /**
@@ -40,6 +41,7 @@ public class EmoteManager {
      * Also ensures the Skillcape emote is always unlocked.
      */
     public void refresh() {
+        setVarbit(player, 6936, isUnlocked(Emotes.DRAMATIC_POINT) ? 1 : 0, false);
         int value1 = 0;
         if (isUnlocked(Emotes.IDEA)) value1 += 4;
         if (isUnlocked(Emotes.FLAP)) value1 += 1;

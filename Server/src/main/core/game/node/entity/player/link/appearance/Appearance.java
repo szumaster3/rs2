@@ -18,6 +18,7 @@ import shared.consts.Items;
  * The type Appearance.
  */
 public final class Appearance {
+    private static final int RESTING_BAS = 1551;
     private final Player player;
     private final int[] animationCache = new int[]{AppearanceCache.STAND_ANIM, AppearanceCache.STAND_TURN_ANIM, AppearanceCache.WALK_ANIM, AppearanceCache.TURN_180_AIM, AppearanceCache.TURN_90_CW, AppearanceCache.TUNR_90_CWW, AppearanceCache.RUN_ANIM};
     private final int[] iconCache = new int[]{-1, -1};
@@ -554,6 +555,7 @@ public final class Appearance {
      * @return the render animation
      */
     public int getRenderAnimation() {
+        if (player.getSettings().isResting()) return RESTING_BAS;
         if (player.getAttribute("render-anim-override") != null)
             return player.getAttribute("render-anim-override", renderAnimationId);
         return renderAnimationId;

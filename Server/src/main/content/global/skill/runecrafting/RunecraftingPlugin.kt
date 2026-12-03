@@ -25,6 +25,8 @@ import core.plugin.ClassScanner.definePlugin
 import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Components
+import shared.consts.NPCs
+import shared.consts.Scenery
 
 @Initializable
 class RunecraftingPlugin : OptionHandler() {
@@ -33,14 +35,13 @@ class RunecraftingPlugin : OptionHandler() {
         addNodes()
         definePlugin(RunePouchPlugin())
         definePlugin(CombinationHandler())
-        LocType.forId(2492).handlers["option:use"] = this
-        NpcType.forId(553).handlers["option:teleport"] = this
-        NpcType.forId(2328).handlers["option:teleport"] = this
-        LocType.forId(26849).handlers["option:climb"] = this
-        LocType.forId(26850).handlers["option:climb"] = this
-        LocType.forId(268).handlers["option:climb"] = this
-        LocType.forId(26844).handlers["option:squeeze-through"] = this
-        LocType.forId(26845).handlers["option:squeeze-through"] = this
+        LocType.forId(Scenery.PORTAL_2492).handlers["option:enter"] = this
+        NpcType.forId(NPCs.AUBURY_553).handlers["option:teleport"] = this
+        NpcType.forId(NPCs.CROMPERTY_2328).handlers["option:teleport"] = this
+        LocType.forId(Scenery.LADDER_26849).handlers["option:climb"] = this
+        LocType.forId(Scenery.LADDER_26850).handlers["option:climb"] = this
+        LocType.forId(Scenery.CRACK_26844).handlers["option:squeeze-through"] = this
+        LocType.forId(Scenery.CRACK_26845).handlers["option:squeeze-through"] = this
         return this
     }
 

@@ -104,7 +104,7 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
          */
         private fun handleCrossGangplank(player: Player, node: Node) {
             lock(player, 1)
-            forceMove(player, player.location, node.location, 30, 30, null)
+            forceMove(player, player.location, node.location, 0, 30, null)
 
             val data = Gangplank.forId(node.id)
             if (data != null) {

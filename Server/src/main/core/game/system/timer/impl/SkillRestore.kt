@@ -26,6 +26,10 @@ class SkillRestore :
 
         for (i in 0 until 24) {
             if (i == Skills.PRAYER || i == Skills.SUMMONING) continue
+            if (i == Skills.HITPOINTS && entity is Player && entity.settings.isResting &&
+                ticksSinceLastRestore[i] == 33 && skills.lifepoints in 1 until skills.maximumLifepoints) {
+                skills.heal(1)
+            }
             if (ticksSinceLastRestore[i]++ >= restoreTicks[i]) {
                 if (i == Skills.HITPOINTS && entity.skills.lifepoints < entity.skills.maximumLifepoints) {
                     skills.heal(getHealAmount(entity))

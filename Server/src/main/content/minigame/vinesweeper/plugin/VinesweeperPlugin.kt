@@ -19,6 +19,7 @@ import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.interaction.MovementPulse
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.DeathTask
@@ -217,16 +218,16 @@ class VinesweeperPlugin :
     }
 
     override fun defineInterfaceListeners() {
-        on(IFACE) { player, _, opcode, buttonID, _, _ ->
-            when (opcode) {
-                Opcode.VALUE.value -> {
+        onNative(IFACE) { player, _, operation, buttonID, _, _ ->
+            when (operation) {
+                InterfaceOperation.OP1 -> {
                     when (buttonID) {
                         TRADE_FOR_XP_BUTTON -> {
-                            player.packetDispatch.sendInterfaceConfig(686, 60, false)
+                            player.packetDispatch.sendInterfaceConfig(IFACE, XP_CONFIRM_LAYER, false)
                         }
 
                         XP_CONFIRM -> {
-                            player.packetDispatch.sendInterfaceConfig(686, 60, true)
+                            player.packetDispatch.sendInterfaceConfig(IFACE, XP_CONFIRM_LAYER, true)
                             val level = player.skills.getStaticLevel(Skills.FARMING)
 
                             val points_per_xp =
@@ -243,41 +244,42 @@ class VinesweeperPlugin :
                         }
 
                         XP_DENY -> {
-                            player.packetDispatch.sendInterfaceConfig(686, 60, true)
+                            player.packetDispatch.sendInterfaceConfig(IFACE, XP_CONFIRM_LAYER, true)
                         }
 
                         else -> {
-                            val reward = REWARDS[buttonID] ?: return@on true
+                            val reward = REWARDS[buttonID] ?: return@onNative false
                             sendMessage(player, "${Item(reward.itemID).name}: ${reward.points} vinesweeper points.")
                         }
                     }
                 }
 
-                Opcode.BUY1.value -> {
+                InterfaceOperation.OP2 -> {
                     buy(player, buttonID, 1)
-                    return@on true
+                    return@onNative true
                 }
 
-                Opcode.BUY5.value -> {
+                InterfaceOperation.OP3 -> {
                     buy(player, buttonID, 5)
-                    return@on true
+                    return@onNative true
                 }
 
-                Opcode.BUY10.value -> {
+                InterfaceOperation.OP4 -> {
                     buy(player, buttonID, 10)
-                    return@on true
+                    return@onNative true
                 }
 
-                Opcode.BUYX.value -> {
+                InterfaceOperation.OP5 -> {
+                    if (buttonID !in REWARDS) return@onNative false
                     sendInputDialogue(player, true, "Enter the amount:") { amount ->
                         buy(player, buttonID, amount as Int)
                     }
-                    return@on true
+                    return@onNative true
                 }
 
-                else -> {}
+                else -> return@onNative false
             }
-            return@on true
+            return@onNative true
         }
     }
 
@@ -317,19 +319,10 @@ class VinesweeperPlugin :
         val NUMBERS = intArrayOf(29447, 29448, 29449, 29450, 29451, 29452, 29453, 29454, 29455)
 
         val IFACE = 686
-        val TRADE_FOR_XP_BUTTON = 53
-        val XP_CONFIRM = 72
-        val XP_DENY = 73
-
-        enum class Opcode(
-            val value: Int,
-        ) {
-            VALUE(155),
-            BUY1(196),
-            BUY5(124),
-            BUY10(199),
-            BUYX(234),
-        }
+        val TRADE_FOR_XP_BUTTON = 54
+        private const val XP_CONFIRM_LAYER = 61
+        val XP_CONFIRM = 73
+        val XP_DENY = 74
 
         data class Reward(
             val itemID: Int,
@@ -344,29 +337,29 @@ class VinesweeperPlugin :
                 21 to Reward(Items.WATERMELON_SEED_5321, 680),
                 22 to Reward(Items.GUAM_SEED_5291, 10),
                 23 to Reward(Items.MARRENTILL_SEED_5292, 10),
-                24 to Reward(Items.RANARR_SEED_5295, 4000),
-                25 to Reward(Items.KWUARM_SEED_5299, 1000),
-                26 to Reward(Items.TARROMIN_SEED_5293, 10),
-                27 to Reward(Items.NASTURTIUM_SEED_5098, 10),
-                28 to Reward(Items.WOAD_SEED_5099, 30),
-                29 to Reward(Items.LIMPWURT_SEED_5100, 70),
-                30 to Reward(Items.ASGARNIAN_SEED_5308, 5),
-                31 to Reward(Items.KRANDORIAN_SEED_5310, 20),
-                32 to Reward(Items.REDBERRY_SEED_5101, 5),
-                33 to Reward(Items.CADAVABERRY_SEED_5102, 5),
-                34 to Reward(Items.DWELLBERRY_SEED_5103, 5),
-                35 to Reward(Items.JANGERBERRY_SEED_5104, 10),
-                36 to Reward(Items.WHITEBERRY_SEED_5105, 25),
-                37 to Reward(Items.POISON_IVY_SEED_5106, 30),
-                38 to Reward(Items.ACORN_5312, 100),
-                39 to Reward(Items.WILLOW_SEED_5313, 1800),
-                40 to Reward(Items.MAPLE_SEED_5314, 12000),
-                41 to Reward(Items.PINEAPPLE_SEED_5287, 10000),
-                42 to Reward(Items.YEW_SEED_5315, 29000),
-                43 to Reward(Items.PALM_TREE_SEED_5289, 35000),
-                44 to Reward(Items.SPIRIT_SEED_5317, 55000),
-                45 to Reward(Items.COMPOST_POTION_4_6470, 5000),
-                46 to Reward(Items.FLAG_12625, 50),
+                25 to Reward(Items.RANARR_SEED_5295, 4000),
+                26 to Reward(Items.KWUARM_SEED_5299, 1000),
+                27 to Reward(Items.TARROMIN_SEED_5293, 10),
+                28 to Reward(Items.NASTURTIUM_SEED_5098, 10),
+                29 to Reward(Items.WOAD_SEED_5099, 30),
+                30 to Reward(Items.LIMPWURT_SEED_5100, 70),
+                31 to Reward(Items.ASGARNIAN_SEED_5308, 5),
+                32 to Reward(Items.KRANDORIAN_SEED_5310, 20),
+                33 to Reward(Items.REDBERRY_SEED_5101, 5),
+                34 to Reward(Items.CADAVABERRY_SEED_5102, 5),
+                35 to Reward(Items.DWELLBERRY_SEED_5103, 5),
+                36 to Reward(Items.JANGERBERRY_SEED_5104, 10),
+                37 to Reward(Items.WHITEBERRY_SEED_5105, 25),
+                38 to Reward(Items.POISON_IVY_SEED_5106, 30),
+                39 to Reward(Items.ACORN_5312, 100),
+                40 to Reward(Items.WILLOW_SEED_5313, 1800),
+                41 to Reward(Items.MAPLE_SEED_5314, 12000),
+                42 to Reward(Items.PINEAPPLE_SEED_5287, 10000),
+                43 to Reward(Items.YEW_SEED_5315, 29000),
+                44 to Reward(Items.PALM_TREE_SEED_5289, 35000),
+                45 to Reward(Items.SPIRIT_SEED_5317, 55000),
+                46 to Reward(Items.COMPOST_POTION_4_6470, 5000),
+                47 to Reward(Items.FLAG_12625, 50),
             )
 
         fun buy(

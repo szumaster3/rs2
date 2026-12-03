@@ -49,6 +49,7 @@ class ServantCutscene(
 
             3 -> {
                 timedUpdate(9)
+                player.packetDispatch.sendVarcUpdate(679, 1)
                 moveCamera(dir.camMoveX, dir.camMoveY, 300, 2)
             }
 

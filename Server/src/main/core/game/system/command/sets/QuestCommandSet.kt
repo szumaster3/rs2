@@ -1,11 +1,11 @@
 package core.game.system.command.sets
 
 import core.api.sendMessage
-import core.api.updateQuestTab
 import core.game.component.Component
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.entity.player.link.quest.QuestJournal
+import core.cache.def.impl.QuestType
 import core.game.system.command.Privilege
 import core.game.world.repository.Repository
 import core.plugin.Initializable
@@ -53,24 +53,26 @@ class QuestCommandSet : CommandSet(Privilege.ADMIN) {
          * Command for setting a specific quest stage.
          */
 
-        define(name = "setqueststage", Privilege.ADMIN) { player, args ->
-            if (args.size < 3) {
-                reject(player, "You must specify the index# of a quest, and a stage number!")
+        define(name = "setqueststage", privilege = Privilege.ADMIN,
+            usage = "::setqueststage <slot> <stage>", description = "Sets a quest stage by quest list slot") { player, args ->
+            if (args.size != 3) {
+                reject(player, "Usage: ::setqueststage <slot> <stage>")
+                return@define
             }
-            val quest = args[1].toIntOrNull() ?: reject(player, "INVALID QUEST")
-            val stage = args[2].toIntOrNull() ?: reject(player, "INVALID STAGE")
-            val questObject = player.questRepository.forIndex(quest as Int)
-            if (questObject == null) {
-                reject(player, "$quest did not match anything in the quest repository!")
-            } else {
-                player.questRepository.setStageNonmonotonic(questObject, stage as Int)
-                if (stage == 0) {
-                    questObject.reset(player)
-                }
-                questObject.updateVarps(player)
-                updateQuestTab(player)
-                notify(player, "<col=209dff>Setting " + questObject.name + " to stage $stage</col>")
+            val slot = args[1].toIntOrNull()
+            val stage = args[2].toIntOrNull()
+            if (slot == null || stage == null || stage !in 0..100) {
+                reject(player, "Specify a quest list slot and a stage between 0 and 100.")
+                return@define
             }
+            val definition = QuestType.forSlot(slot)
+            if (definition == null) {
+                reject(player, "No quest at slot $slot. Use Slot from interface 190:18, not Button.")
+                return@define
+            }
+            player.questRepository.setStageFromCommand(definition, stage)
+            val note = if (player.questRepository.forIndex(definition.id) == null) " (status only: no quest plugin)" else ""
+            notify(player, "<col=209dff>${definition.name}: stage $stage (slot $slot, cache ID ${definition.id})$note</col>")
         }
 
         /*

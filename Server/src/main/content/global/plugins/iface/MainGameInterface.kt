@@ -24,7 +24,13 @@ class MainGameInterface : InterfaceListener {
         }
 
         onNative(RUN_BUTTON){player, _, operation, buttonID, _, _ ->
-            if (buttonID == 1 && operation == InterfaceOperation.OP1) player.settings.toggleRun()
+            if (buttonID == 1) when (operation) {
+                InterfaceOperation.OP1 -> player.settings.toggleRun()
+                InterfaceOperation.OP2 -> {
+                    if (player.settings.isResting) player.settings.stopRest()
+                    else player.settings.startRest()
+                }
+            }
             return@onNative true
         }
 

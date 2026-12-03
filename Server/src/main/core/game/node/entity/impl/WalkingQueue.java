@@ -2,6 +2,7 @@ package core.game.node.entity.impl;
 
 import core.game.node.entity.Entity;
 import core.game.node.entity.player.Player;
+import core.game.node.entity.player.link.Settings;
 import core.game.node.entity.skill.Skills;
 import core.game.node.item.GroundItem;
 import core.game.node.item.Item;
@@ -86,13 +87,26 @@ public final class WalkingQueue {
             return;
         }
         if (updateTeleport()) {
+            if (isPlayer) ((Player) entity).getSettings().stopRest();
             return;
         }
         if (isPlayer && updateRegion(entity.getLocation(), true)) {
             return;
         }
         if (hasTimerActive(entity, "frozen")) return;
+        if (isPlayer) {
+            Settings settings = ((Player) entity).getSettings();
+            Point next = walkingQueue.peek();
+            if (next != null && (next.getDirection() != null || walkingQueue.size() > 1)) {
+                settings.stopRest();
+                if (settings.isStandingUpFromRest()) {
+                    updateRunEnergy(false);
+                    return;
+                }
+            }
+        }
         Point point = walkingQueue.poll();
+        if (isPlayer && (point != null || entity.inCombat())) ((Player) entity).getSettings().stopRest();
         boolean drawPath = entity.getAttribute("routedraw", false);
         if (point == null) {
             updateRunEnergy(false);
@@ -200,6 +214,7 @@ public final class WalkingQueue {
      * @return The energy restore rate.
      */
     private double getEnergyRestore(Player player) {
+        if (player.getSettings().isResting()) return 2.8 * 0.6;
         double rate = 100 / ((175 - (player.getSkills().getLevel(Skills.AGILITY))) / 0.6);
         return rate;
     }

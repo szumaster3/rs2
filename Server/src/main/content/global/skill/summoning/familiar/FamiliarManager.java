@@ -7,7 +7,6 @@ import content.global.skill.summoning.pets.Pet;
 import content.global.skill.summoning.pets.PetDetails;
 import content.global.skill.summoning.pets.Pets;
 import core.cache.def.impl.ObjType;
-import core.game.component.Component;
 import core.game.container.Container;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.player.Player;
@@ -111,10 +110,11 @@ public final class FamiliarManager {
      * Login.
      */
     public void login() {
+        // Preserve the existing head-animation initialization before sending follower data.
+        setVarbit(player, 4282, 7);
         if (hasFamiliar()) {
             familiar.init();
         }
-        player.getFamiliarManager().setConfig(243269632);
     }
 
     /**
@@ -290,8 +290,7 @@ public final class FamiliarManager {
      */
     public void morphFamiliar(Location location) {
         familiar.init(location, false);
-        player.getInterfaceManager().openTab(new Component(662));
-        player.getInterfaceManager().setViewedTab(7);
+        player.getInterfaceManager().showFollowerDetails();
     }
 
     /**
@@ -299,8 +298,7 @@ public final class FamiliarManager {
      */
     public void spawnFamiliar() {
         familiar.init();
-        player.getInterfaceManager().openTab(new Component(662));
-        player.getInterfaceManager().setViewedTab(7);
+        player.getInterfaceManager().showFollowerDetails();
     }
 
     /**

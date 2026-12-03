@@ -492,7 +492,7 @@ public class BankPinManager {
      * Draw login message.
      */
     public void drawLoginMessage() {
-        player.getPacketDispatch().sendString(status.getLoginMessage(this), 378, 62);
+        player.getPacketDispatch().sendString(status.getLoginMessage(this), 378, 172);
         checkPendingActivity();
     }
 

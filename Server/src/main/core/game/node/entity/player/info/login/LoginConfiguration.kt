@@ -49,6 +49,7 @@ object LoginConfiguration {
         player.interfaceManager.openWindowsPane(Component(378))
         player.packetDispatch.sendLastLoginInfo()
         sendString(player, "Welcome to ${GameWorld.settings?.name}", 378, 4)
+        player.bankPinManager.drawLoginMessage()
         sendIfaceSettings(player, 2, 18, 378, -1, -1)
     }
 

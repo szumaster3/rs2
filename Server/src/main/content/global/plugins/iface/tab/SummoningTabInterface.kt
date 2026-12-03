@@ -29,11 +29,20 @@ class SummoningTabInterface : InterfaceListener {
         }
 
         onNative(Components.TOPSTAT_LORE_747) { player, _, operation, button, slot, _ ->
-            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
-            when (button) {
-                17 -> callFollower(player)
-                18 -> dismissFollower(player, immediate = false)
-                19 -> takeBurden(player)
+            if (slot != -1) return@onNative false
+            when (operation) {
+                InterfaceOperation.OP1 -> when (button) {
+                    17 -> callFollower(player)
+                    18 -> dismissFollower(player, immediate = false)
+                    19 -> takeBurden(player)
+                    else -> return@onNative castFromOrb(player, button)
+                }
+                InterfaceOperation.OP6 -> when (button) {
+                    10 -> callFollower(player)
+                    11 -> dismissFollower(player, immediate = false)
+                    12 -> takeBurden(player)
+                    else -> return@onNative false
+                }
                 else -> return@onNative false
             }
             true
@@ -77,9 +86,21 @@ class SummoningTabInterface : InterfaceListener {
         // The script774 load hook carries the scroll object for this Cast component.
         val load = definition.scripts?.unknown ?: return false
         if (load.id != 774) return false
+        return castSpecialMove(player, load.args?.getOrNull(8) as? Int ?: return false)
+    }
+
+    private fun castFromOrb(player: Player, button: Int): Boolean {
+        val definition = InterfaceComponent.forId(Components.TOPSTAT_LORE_747, button) ?: return false
+        if (definition.ops?.getOrNull(0) != "Cast") return false
+        val load = definition.scripts?.unknown ?: return false
+        if (load.id != 2472) return false
+        return castSpecialMove(player, load.args?.getOrNull(6) as? Int ?: return false)
+    }
+
+    private fun castSpecialMove(player: Player, scrollItemId: Int): Boolean {
         val familiar = player.familiarManager.familiar ?: return false
         val scroll = SummoningScroll.forPouch(familiar.pouchId) ?: return false
-        if (load.args?.getOrNull(8) != scroll.itemId) return false
+        if (scrollItemId != scroll.itemId) return false
         familiar.executeSpecialMove(FamiliarSpecial(player))
         return true
     }

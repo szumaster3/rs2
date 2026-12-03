@@ -3,6 +3,7 @@ package content.region.fremennik.rellekka.quest.viking.plugin
 import content.data.GameAttributes
 import core.api.*
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import shared.consts.Components
 
@@ -48,9 +49,11 @@ class SeerLockInterface : InterfaceListener {
             return@onClose true
         }
 
-        on(doorLockInterface) { player, _, _, buttonID, _, _ ->
+        onNative(doorLockInterface) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            if (buttonID != enterButton && buttonID !in letterBacks && buttonID !in letterForwards) return@onNative false
             handleButtonClick(player, buttonID)
-            return@on true
+            true
         }
     }
 
@@ -75,11 +78,7 @@ class SeerLockInterface : InterfaceListener {
     private fun updateLetter(player: Player, index: Int, change: Int) {
         val letterKey = "riddle-letter-${index + 1}"
         val currentValue = getAttribute(player, letterKey, 0)
-        if (currentValue == 0 && change < 0) {
-            setAttribute(player, letterKey, 25)
-        } else {
-            player.incrementAttribute(letterKey, change)
-        }
+        setAttribute(player, letterKey, Math.floorMod(currentValue + change, letters.size))
     }
 
     private fun checkRiddleSolution(player: Player) {

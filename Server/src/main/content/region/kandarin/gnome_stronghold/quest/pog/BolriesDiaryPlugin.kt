@@ -13,8 +13,8 @@ class BolriesDiaryPlugin : ComponentPlugin() {
 
     companion object {
         private const val CHAPTER_ONE   = 8
-        private const val CHAPTER_TWO   = 13
-        private const val CHAPTER_THREE = 19
+        private const val CHAPTER_TWO   = 10
+        private const val CHAPTER_THREE = 12
     }
 
     override fun newInstance(arg: Any?): Plugin<Any> {

@@ -41,12 +41,12 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
             limitScrolling(player, line, true)
         }
 
-        if (stage >= 1) {
+        if (stage in 1..9) {
             line(player, "I accepted the challenge of finding the lost crystals.", line++, true)
             line++
             line(player, "I need to collect some evidence by !!searching the bushes??.", line++, allInInventory(player, *evidences) || stage >= 2)
 
-            if (evidences.all { inInventory(player, it) }) {
+            if (stage >= 2 || evidences.all { inInventory(player, it) }) {
                 line(player, "I have collected all the evidences.", line++, true)
             } else {
                 evidences.forEach { itemId ->
@@ -56,11 +56,11 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
                     }
                 }
             }
-            line(player, "I should take them to the !!Watchtower Wizard??.", line++)
+            line(player, "I should take them to the !!Watchtower Wizard??.", line++, stage >= 2)
             line++
         }
 
-        if(stage == 10) {
+        if (stage in 10..19) {
             line(player, "I accepted the challenge of finding the lost crystals.", line++, true)
             line++
             line(player, "I have spoken to Watchtower Wizard.", line++, true)
@@ -77,7 +77,7 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
             line++
         }
 
-        if (stage >= 20) {
+        if (stage in 20..59) {
             line(player, "I accepted the challenge of finding the lost crystals.", line++, true)
             line++
             line(player, "I have spoken to Watchtower Wizard.", line++, true)
@@ -92,7 +92,7 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
             line++
         }
 
-        if (stage == 60) {
+        if (stage in 60..69) {
             line(player, "I accepted the challenge of finding the lost crystals.", line++, true)
             line++
             line(player, "I have spoken to Watchtower Wizard.", line++, true)
@@ -110,7 +110,7 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
             line(player, "and find the other !!crystals??.", line++)
         }
 
-        if(stage == 70) {
+        if (stage in 70..74) {
             line(player, "I accepted the challenge of finding the lost crystals.", line++, true)
             line++
             line(player, "I have spoken to Watchtower Wizard.", line++, true)
@@ -130,7 +130,7 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
             line(player, "he has any advice for me.", line++)
         }
 
-        if(stage == 75) {
+        if (stage in 75..79) {
             line(player, "I accepted the challenge of finding the lost crystals.", line++, true)
             line++
             line(player, "I have spoken to Watchtower Wizard.", line++, true)
@@ -168,7 +168,7 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
             }
         }
 
-        if(stage == 80) {
+        if (stage in 80..84) {
             line(player, "I accepted the challenge of finding the lost crystals.", line++, true)
             line++
             line(player, "I have spoken to Watchtower Wizard.", line++, true)
@@ -191,7 +191,7 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
             line++
         }
 
-        if(stage == 85) {
+        if (stage in 85..89) {
             line(player, "I accepted the challenge of finding the lost crystals.", line++, true)
             line++
             line(player, "I have spoken to Watchtower Wizard.", line++, true)
@@ -216,7 +216,7 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
             line(player, "I need to defeat the ogre shamans.", line++)
         }
 
-        if(stage == 90) {
+        if (stage in 90..94) {
             line(player, "I accepted the challenge of finding the lost crystals.", line++, true)
             line++
             line(player, "I have spoken to Watchtower Wizard.", line++, true)
@@ -244,7 +244,7 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
             line++
         }
 
-        if(stage == 95) {
+        if (stage >= 95) {
             line(player, "I accepted the challenge of finding the lost crystals.", line++, true)
             line++
             line(player, "I have spoken to Watchtower Wizard.", line++, true)
@@ -270,20 +270,28 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
             line++
             line(player, "I have returned all the crystals to the Watchtower Wizard.", line++, true)
             line++
-            line(player, "I need to use the four power crystals on", line++)
-            line(player, "the pillars of the !!shield generator??", line++)
-            line(player, "and throw the lever to activate the system.", line++)
-        }
-
-        if (stage == 100) {
-            line(player, "I helped the wizards in Yanille, and rescued the lost crystals.", line++, true)
-            line(player, "I defeated the ogres and their minions.", line++, true)
-            line(player, "I read the scroll and gained a new teleport spell.", line++, getAttribute(player, GameAttributes.WATCHTOWER_TELEPORT, false))
-            line++
-            line(player, "I can return to the !!Watchtower?? at any time. My task here is done.", line++)
-            line++
-            line(player, "<col=FF0000>QUEST COMPLETE!</col>", line, false)
-            limitScrolling(player, line, false)
+            if (stage < 100) {
+                line(player, "I need to use the four power crystals on", line++)
+                line(player, "the pillars of the !!shield generator??", line++)
+                line(player, "and throw the lever to activate the system.", line++)
+            } else {
+                line(player, "I placed the four power crystals on the pillars", line++, true)
+                line(player, "and pulled the lever to activate the shield generator.", line++, true)
+                line++
+                line(player, "I helped the wizards in Yanille, and rescued the lost crystals.", line++, true)
+                line(player, "I defeated the ogres and their minions.", line++, true)
+                line++
+                if (getAttribute(player, GameAttributes.WATCHTOWER_TELEPORT, false)) {
+                    line(player, "I read the scroll and gained a new teleport spell.", line++, true)
+                } else {
+                    line(player, "I can read the spell scroll to learn the Watchtower teleport.", line++)
+                }
+                line++
+                line(player, "I can return to the !!Watchtower?? at any time. My task here is done.", line++)
+                line++
+                line(player, "<col=FF0000>QUEST COMPLETE!</col>", line++, false)
+                limitScrolling(player, line, false)
+            }
         }
     }
 
