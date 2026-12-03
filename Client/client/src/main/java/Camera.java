@@ -50,6 +50,24 @@ public class Camera {
 	@OriginalMember(owner = "client!wo", name = "K", descriptor = "I")
 	public static int anInt4897 = 2;
 
+	private static int zoom = 600;
+
+	public static int zoomDistance(int pitch) {
+		return (pitch >> 3) * 3 + zoom;
+	}
+
+	/**
+	 * Handle Ctrl + wheel.
+	 */
+	public static boolean updateMouseWheelZoom(int rotation) {
+		if (rotation == 0 || client.config == null || !client.config.mouseWheelZoom
+				|| client.gameState != 30 || cameraType != 1 || Static333.method6318()) {
+			return false;
+		}
+		zoom = (int) Math.max(1L, Math.min(2000L, zoom + (long) rotation * 50L));
+		return true;
+	}
+
 	@OriginalMember(owner = "client!cu", name = "a", descriptor = "(IIIIZII)V")
 	public static void moveto(@OriginalArg(1) int arg0, @OriginalArg(2) int arg1, @OriginalArg(3) int arg2, @OriginalArg(4) boolean arg3, @OriginalArg(5) int arg4, @OriginalArg(6) int arg5) {
 		Static19.anInt535 = arg0;

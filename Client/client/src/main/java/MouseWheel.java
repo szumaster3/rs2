@@ -19,4 +19,7 @@ public abstract class MouseWheel {
 
 	@OriginalMember(owner = "client!kp", name = "a", descriptor = "(I)I")
 	public abstract int getRotation();
+
+	/** Drain wheel input received while Ctrl (without Shift) was held. */
+	public abstract int getZoomRotation();
 }

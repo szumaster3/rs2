@@ -11,11 +11,17 @@ public final class JavaMouseWheel extends MouseWheel implements MouseWheelListen
 
 	@OriginalMember(owner = "client!m", name = "f", descriptor = "I")
 	private int rotation = 0;
+	private int zoomRotation = 0;
 
 	@OriginalMember(owner = "client!m", name = "mouseWheelMoved", descriptor = "(Ljava/awt/event/MouseWheelEvent;)V")
 	@Override
 	public synchronized void mouseWheelMoved(@OriginalArg(0) MouseWheelEvent arg0) {
-		this.rotation += arg0.getWheelRotation();
+		// Ctrl + Shift remains available for the native staff plane-change shortcut.
+		if (arg0.isControlDown() && !arg0.isShiftDown()) {
+			this.zoomRotation += arg0.getWheelRotation();
+		} else {
+			this.rotation += arg0.getWheelRotation();
+		}
 	}
 
 	@OriginalMember(owner = "client!m", name = "a", descriptor = "(BLjava/awt/Component;)V")
@@ -36,5 +42,12 @@ public final class JavaMouseWheel extends MouseWheel implements MouseWheelListen
 		@Pc(2) int local2 = this.rotation;
 		this.rotation = 0;
 		return local2;
+	}
+
+	@Override
+	public synchronized int getZoomRotation() {
+		int rotation = this.zoomRotation;
+		this.zoomRotation = 0;
+		return rotation;
 	}
 }

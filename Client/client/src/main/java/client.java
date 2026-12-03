@@ -33,6 +33,7 @@ public final class client extends GameShell {
 	public static final Class205[] aClass205Array1 = new Class205[29];
 	@OriginalMember(owner = "client!ke", name = "t", descriptor = "I")
 	public static int worldListWorldId = 1;
+	public static ClientConfig config;
 	@OriginalMember(owner = "client!lq", name = "I", descriptor = "Lclient!rt;")
 	public static ModeEnvironment modeWhat;
 	@OriginalMember(owner = "client!r", name = "M", descriptor = "I")
@@ -231,8 +232,16 @@ public final class client extends GameShell {
 	@OriginalMember(owner = "client!client", name = "main", descriptor = "([Ljava/lang/String;)V")
 	public static void main(@OriginalArg(0) String[] args) {
 		try {
+			config = ClientConfig.load();
+		} catch (IOException ex) {
+			System.err.println(ex.getMessage());
+			System.exit(1);
+			return;
+		}
+		try {
+			worldListWorldId = config.world;
 			if (args.length == 4) {
-				worldListWorldId = Integer.parseInt(args[0]);
+				// The legacy world argument is retained for launcher compatibility only.
 
 				if (args[1].equals("live")) {
 					modeWhat = MODE_ENV_LIVE;
@@ -263,8 +272,7 @@ public final class client extends GameShell {
 					printUsage("game");
 				}
 			} else {
-				// default arguments "1 live english game0"
-				worldListWorldId = 1;
+				// Default environment, language and game; the world comes from config.json.
 				modeWhat = MODE_ENV_LIVE;
 				language = 0;
 				game = GAME_RS;
@@ -739,7 +747,13 @@ public final class client extends GameShell {
 		if (!this.isHostnameValid()) {
 			return;
 		}
-		worldListWorldId = Integer.parseInt(this.getParameter("worldid"));
+		try {
+			config = ClientConfig.load();
+		} catch (IOException ex) {
+			System.err.println(ex.getMessage());
+			return;
+		}
+		worldListWorldId = config.world;
 		modeWhere = ModeWhere.get(Integer.parseInt(this.getParameter("modewhere")));
 		if (!ModeWhere.isExternalMode(modeWhere) && ModeWhere.MODE_WHERE_LIVE != modeWhere) {
 			modeWhere = ModeWhere.MODE_WHERE_LIVE;
@@ -840,9 +854,14 @@ public final class client extends GameShell {
 		audioLogic();
 		Keyboard.instance.mainLogic();
 		Mouse.instance.mainLogic();
-		if (MouseWheel.instance != null) {
-			@Pc(81) int local81 = MouseWheel.instance.getRotation();
-			MouseWheel.wheelRotation = local81;
+		int zoomRotation = 0;
+		MouseWheel.wheelRotation = 0;
+		MouseWheel wheel = MouseWheel.instance;
+		if (wheel != null) {
+			synchronized (wheel) {
+				MouseWheel.wheelRotation = wheel.getRotation();
+				zoomRotation = wheel.getZoomRotation();
+			}
 		}
 		if (Rasteriser.instance != null) {
 			Rasteriser.instance.method2848((int) MonotonicClock.currentTimeMillis());
@@ -870,6 +889,10 @@ public final class client extends GameShell {
 			} else if (Static330.method5654(local169)) {
 				Mouse.clickButton = local163;
 			}
+		}
+		// Consume only the dedicated zoom input; ordinary scroll still reaches CS2 hooks.
+		if (!Camera.updateMouseWheelZoom(zoomRotation)) {
+			MouseWheel.wheelRotation += zoomRotation;
 		}
 		if (Static333.method6318()) {
 			Static105.method2209();
@@ -908,11 +931,6 @@ public final class client extends GameShell {
 	private void method1402() {
 		if (Static284.anInt5362 < js5NetQueue.errors) {
 			Static311.anInt5811 = 5 * 50 * (js5NetQueue.errors - 1);
-			if (port == alternatePort) {
-				port = defaultPort;
-			} else {
-				port = alternatePort;
-			}
 			if (Static311.anInt5811 > 3000) {
 				Static311.anInt5811 = 3000;
 			}
@@ -945,7 +963,7 @@ public final class client extends GameShell {
 		}
 		try {
 			if (js5ConnectState == 0) {
-				js5SocketRequest = GameShell.signlink.openSocket(hostname, port);
+				js5SocketRequest = GameShell.signlink.openSocket(config.ipAddress, config.js5Port);
 				js5ConnectState++;
 			}
 			if (js5ConnectState == 1) {
@@ -1154,6 +1172,14 @@ public final class client extends GameShell {
 		}
 	}
 
+	/** Update the game endpoint without changing the World List or JS5 endpoint. */
+	public static void configureGameConnection(int worldId) {
+		int gamePort = config.gamePort(worldId);
+		worldListWorldId = worldId;
+		hostname = config.ipAddress;
+		defaultPort = alternatePort = port = gamePort;
+	}
+
 	@OriginalMember(owner = "client!client", name = "b", descriptor = "(B)V")
 	@Override
 	protected void method1387() {
@@ -1167,25 +1193,10 @@ public final class client extends GameShell {
 			Static26.aByteArrayArray3 = new byte[50][];
 		}
 		preferences = new Preferences(GameShell.signlink);
-		if (modeWhere == ModeWhere.MODE_WHERE_LIVE) {
-			worldListHostname = this.getCodeBase().getHost();
-			worldListDefaultPort = 43594;
-			worldListAlternatePort = 43595;
-		} else if (ModeWhere.isExternalMode(modeWhere)) {
-			worldListHostname = this.getCodeBase().getHost();
-			worldListDefaultPort = 43595;
-			worldListAlternatePort = 43595;
-		} else if (modeWhere == ModeWhere.MODE_WHERE_LOCAL) {
-			worldListHostname = "127.0.0.1";
-			worldListDefaultPort = 43595;
-			worldListAlternatePort = 43595;
-		}
-		alternatePort = worldListDefaultPort;
-		hostname = worldListHostname;
-		worldListPort = worldListDefaultPort;
-		defaultPort = worldListAlternatePort;
+		worldListHostname = config.ipManagement;
+		worldListDefaultPort = worldListAlternatePort = worldListPort = config.worldListPort;
+		configureGameConnection(worldListWorldId);
 		aShortArray79 = Static223.aShortArray78 = Static258.aShortArray95 = Static147.aShortArray54 = new short[256];
-		port = worldListPort;
 		if (Static215.anInt3795 == 3) {
 			Player.worldId = worldListWorldId;
 		}
@@ -1230,9 +1241,8 @@ public final class client extends GameShell {
 			Static317.aClass205_6 = null;
 			Static18.aClass207_1 = null;
 		}
-		if (ModeWhere.MODE_WHERE_LIVE != modeWhere) {
-			Cheat.displayfps = true;
-		}
+		Static318.forceTweening = config.tween;
+		Cheat.displayfps = config.fps;
 		Static290.aString56 = (GAME_RS == game ? Static221.aClass79_99 : Static221.aClass79_98).getLocalized(language);
 	}
 
