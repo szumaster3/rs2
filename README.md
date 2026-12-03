@@ -1,14 +1,10 @@
-<div align="center">
-  <h1>rs2</h1>
+<h1>rs2</h1>
 
-  <img src="https://imgur.com/UFcEYjc.png"  alt="rs2">
-
-  <p>
-    A RuneScape server based on the
-    <a href="https://gitlab.com/2009scape/2009scape">2009scape server</a>
-    (RuneScape build 578, dated 2009-12-21).
-  </p>
-</div>
+<p>
+A RuneScape server based on the
+<a href="https://gitlab.com/2009scape/2009scape">2009scape server</a>
+(RuneScape build 578, dated 2009-12-21).
+</p>
 
 ___
 

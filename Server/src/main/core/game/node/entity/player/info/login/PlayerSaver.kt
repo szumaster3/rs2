@@ -3,6 +3,7 @@ package core.game.node.entity.player.info.login
 import com.google.gson.Gson
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import content.global.plugins.iface.tab.ObjectiveInterface
 import content.global.skill.summoning.familiar.BurdenBeast
 import content.global.skill.summoning.pets.Pet
 import core.ServerConstants
@@ -51,6 +52,7 @@ class PlayerSaver(val player: Player) {
         saveBoltPouch(saveFile)
         saveCostumeRoom(saveFile)
         saveVersion(saveFile)
+        saveObjective(saveFile)
         contentHooks.forEach { it.savePlayer(player, saveFile) }
         return saveFile
     }
@@ -72,6 +74,16 @@ class PlayerSaver(val player: Player) {
         } catch (e: IOException) {
             e.printStackTrace()
         }
+    }
+
+    fun saveObjective(root: JsonObject) {
+        val objective = ObjectiveInterface.current(player) ?: return
+        root.add(ObjectiveInterface.ATTRIBUTE, JsonObject().apply {
+            addProperty("type", objective.type)
+            addProperty("id", objective.id)
+            addProperty("level", objective.level)
+            addProperty("startXp", objective.startXp)
+        })
     }
 
     fun savePouches(root: JsonObject) {

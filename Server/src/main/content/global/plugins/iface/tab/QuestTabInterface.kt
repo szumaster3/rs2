@@ -16,8 +16,15 @@ class QuestTabInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
         onNative(190, 18) { player, _, operation, _, slot, _ ->
-            if (operation != InterfaceOperation.OP1) return@onNative false
             val definition = QuestType.forSlot(slot) ?: return@onNative false
+            val hasOverview = ObjectiveInterface.questHasOverview(slot)
+            val objectiveOperation = if (hasOverview) InterfaceOperation.OP3 else InterfaceOperation.OP2
+            if (operation == objectiveOperation) {
+                if (player.interfaceManager.getComponent(ObjectiveInterface.ID) == null) return@onNative false
+                ObjectiveInterface.selectQuest(player, slot)
+                return@onNative true
+            }
+            if (operation != InterfaceOperation.OP1) return@onNative false
             val id = definition.id
             player.debug("Quest: ${definition.name}, Slot: $slot, Cache ID: $id (::setqueststage $slot <stage>)")
             val quest = player.questRepository.forIndex(id)

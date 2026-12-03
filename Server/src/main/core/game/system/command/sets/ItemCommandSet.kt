@@ -50,6 +50,19 @@ class ItemCommandSet : CommandSet(Privilege.ADMIN) {
         }
 
         /*
+         * Command for giving the player a hammer.
+         */
+
+        define(
+            name = "hammer",
+            privilege = Privilege.ADMIN,
+            usage = "::hammer",
+            description = "Giving the player a hammer"
+        ) { p, _ ->
+            addItem(p, Items.HAMMER_2347)
+        }
+
+        /*
          * Command for giving the player a spade.
          */
 

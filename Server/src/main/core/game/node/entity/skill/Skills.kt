@@ -2,6 +2,7 @@ package core.game.node.entity.skill
 
 import com.google.gson.JsonArray
 import content.data.GameAttributes
+import content.global.plugins.iface.tab.ObjectiveInterface
 import content.global.plugins.item.equipment.brawling_gloves.BrawlingGloves.Companion.forSkill
 import content.global.plugins.item.equipment.brawling_gloves.BrawlingGlovesManager
 import core.api.getWorldTicks
@@ -228,6 +229,7 @@ class Skills(
         if (entity is Player) {
             PacketRepository.send(Encoders578.UPDATE_STAT, SkillContext(entity, slot))
             entity.dispatch(XPGainEvent(slot, experienceAdd))
+            ObjectiveInterface.skillChanged(entity, slot)
         }
         if (ticks - lastUpdate >= 200) {
             val diffs = ArrayList<Pair<Int, Double>>()
@@ -739,6 +741,7 @@ class Skills(
                 .toDouble()
         if (entity is Player) {
             PacketRepository.send(Encoders578.UPDATE_STAT, SkillContext(entity, skill))
+            ObjectiveInterface.skillChanged(entity, skill)
         }
     }
 

@@ -10,11 +10,24 @@ import core.game.node.entity.player.info.Rights
 
 class BlackjackListener : InteractionListener {
 
-    private val npcs = (BlackjackNPC.values().flatMap { it.npcIds.asList() } + BlackjackNPC.WRAPPER_IDS.asList()).toIntArray()
+    companion object {
+        val npcs =
+            (BlackjackNPC.values().flatMap { it.npcIds.asList() } + BlackjackNPC.WRAPPER_IDS.asList()).toIntArray()
+    }
 
     override fun defineListeners() {
         on(npcs, IntType.NPC, "lure") { player, node ->
             if (canBlackjack(player)) BlackjackUtils.lure(player, node.asNpc())
+            // TODO
+            //Lure
+            //Player: Psst. come here, I want to show you something.
+
+            // If the bandit is fooled:
+            //Bandit: What is it?
+            //Player: It's a surprise! Follow me.
+
+            // If the bandit is not fooled:
+            //Bandit: Go away! I'm busy.
             return@on true
         }
 
@@ -25,6 +38,10 @@ class BlackjackListener : InteractionListener {
                 BlackjackUtils.notify(player, npc)
                 return@on true
             }
+
+            // TODO
+            //  If there is another bandit or brigand around:
+            // "Perhaps I shouldn't do this just yet. I think another bandit will see me."
 
             if (getUsedOption(player) != "knock-out") return@on false
 

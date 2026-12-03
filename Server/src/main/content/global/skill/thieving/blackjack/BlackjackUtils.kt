@@ -65,7 +65,7 @@ object BlackjackUtils {
         if (player.inCombat() || isUnconscious(npc)) return
 
         if (getEquippedBlackjack(player) == null) {
-            sendMessage(player, "You need a blackjack to do this.")
+            sendPlayerDialogue(player, "I need a different weapon to do this." + "I want to knock them out, not kill them.")
             return
         }
 

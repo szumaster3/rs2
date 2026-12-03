@@ -300,8 +300,8 @@ public final class RugMerchantDialogue extends Dialogue {
             setVarp(player, 499, 0);
             setAttribute(player, GameAttributes.RE_LOCK, true);
             player.getImpactHandler().setDisabledTicks(GameWorld.getTicks() + 200);
-            player.getInterfaceManager().removeTabs(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13);
             player.getEquipment().replace(new Item(Items.MAGIC_CARPET_5614), EquipmentContainer.SLOT_WEAPON);
+            player.getInterfaceManager().removeTabs(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13);
             player.getInterfaceManager().setLogoutButtonHidden(true);
             playAudio(player, Sounds.CARPET_RISE_1196);
             playJingle(player, 132);

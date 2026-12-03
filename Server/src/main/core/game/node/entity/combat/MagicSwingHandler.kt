@@ -1,5 +1,6 @@
 package core.game.node.entity.combat
 
+import core.game.event.SpellCastEvent
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.equipment.ArmourSet
 import core.game.node.entity.combat.equipment.WeaponInterface
@@ -53,6 +54,7 @@ open class MagicSwingHandler(
         state: BattleState?,
     ): Int {
         var spell = entity!!.properties.spell
+        val autocast = spell == null
 
         if (spell == null) {
             if (entity.properties.autocastSpell.also { spell = it } == null) {
@@ -96,6 +98,10 @@ open class MagicSwingHandler(
         if (state.estimatedHit > victim.skills.lifepoints) state.estimatedHit = victim.skills.lifepoints
         if (state.estimatedHit + state.secondaryHit > victim.skills.lifepoints) {
             state.secondaryHit -= ((state.estimatedHit + state.secondaryHit) - victim.skills.lifepoints)
+        }
+        // Manual casts already dispatch this event in MagicSpell.castSpell().
+        if (autocast && entity is Player) {
+            entity.dispatch(SpellCastEvent(spell!!.book, spell!!.spellId, victim))
         }
         return ticks
     }

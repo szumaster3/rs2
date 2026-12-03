@@ -16,8 +16,13 @@ import shared.consts.Vars
 class StatsTabInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
         onNative(Components.STATS_320) { player, _, operation, buttonID, slot, _ ->
-            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            if (slot != -1) return@onNative false
             val config = skillMap[buttonID] ?: return@onNative false
+            if (operation == InterfaceOperation.OP2) {
+                ObjectiveInterface.promptSkill(player, config)
+                return@onNative true
+            }
+            if (operation != InterfaceOperation.OP1) return@onNative false
             setAttribute(player, "skillMenu", config.configID)
 
             if (getAttribute(player, "levelup:${config.skillID}", false)) {

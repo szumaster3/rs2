@@ -4,6 +4,7 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import content.global.plugins.iface.tab.NotesInterface
+import content.global.plugins.iface.tab.ObjectiveInterface
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.isQuestComplete
 import core.api.log
@@ -334,13 +335,12 @@ class InterfaceManager(val player: Player) {
      */
     fun removeTutorialTabs() {
         removeTabs(*(0..13).toList().toIntArray())
-        for (index in intArrayOf(3, 15)) {
-            PacketRepository.send(Encoders578.IF_CLOSESUB, InterfaceContext(player, windowPaneId,
-                (if (isResizable) 33 else 152) + index, 0, true))
-        }
     }
 
     fun removeTabs(vararg tabs: Int) {
+        // Legacy content removes the quest tab when restricting access to journals.
+        // Area Tasks and Notes have their own native slots in revision 578.
+        if (2 in tabs) closeExtraTabs()
         var changeViewedTab = false
         for (slot in tabs) {
             if (slot == currentTabIndex) {
@@ -374,8 +374,13 @@ class InterfaceManager(val player: Player) {
      * Restores all default tabs if missing or hidden.
      */
     fun restoreTabs() {
-        openExtraTab(3, 259)
-        openExtraTab(15, NotesInterface.ID)
+        prepareAttachmentSession()
+        if (!isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, AREA_TASKS_TAB), Components.AREA_TASK_259)) {
+            openExtraTab(AREA_TASKS_TAB, Components.AREA_TASK_259)
+        }
+        if (!isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, NOTES_TAB), NotesInterface.ID)) {
+            openExtraTab(NOTES_TAB, NotesInterface.ID)
+        }
         for (i in tabs.indices) {
             val tab = tabs[i]
             if (tab == null) {
@@ -418,8 +423,8 @@ class InterfaceManager(val player: Player) {
         openTab(5, Component(Components.PRAYER_271))
         openTab(6, Component(player.spellBookManager.spellBook))
         openTab(7, Component(891))
-        openExtraTab(3, 259)
-        openExtraTab(15, 34)
+        openExtraTab(AREA_TASKS_TAB, Components.AREA_TASK_259)
+        openExtraTab(NOTES_TAB, NotesInterface.ID)
         openTab(8, Component(Components.FRIENDS2_550))
         openTab(9, Component(Components.IGNORE2_551))
         openTab(10, Component(Components.CLANJOIN_589))
@@ -512,13 +517,18 @@ class InterfaceManager(val player: Player) {
             val tab = tabs[slot] ?: continue
             if (close(tab)) tabs[slot] = null
         }
-        for (index in intArrayOf(3, 15)) {
+        closeExtraTabs()
+        // Logout remains available unless the caller explicitly hides it.
+    }
+
+    private fun closeExtraTabs() {
+        prepareAttachmentSession()
+        for (index in intArrayOf(AREA_TASKS_TAB, NOTES_TAB)) {
             val child = Gameframe.tabChild(windowPaneId, index)
             val attachment = attachments[attachmentKey(windowPaneId, child)] ?: continue
             PacketRepository.send(Encoders578.IF_CLOSESUB, InterfaceContext(player, windowPaneId,
                 child, attachment.id, attachment.walkable))
         }
-        // Logout remains available unless the caller explicitly hides it.
     }
 
     /**
@@ -544,7 +554,8 @@ class InterfaceManager(val player: Player) {
         }
         component.open(player)
         tabs[slot] = component
-        if (component.id == 190) core.api.sendIfaceSettings(player, 2, 18, 190, 0, 166)
+        if (component.id == 190) ObjectiveInterface.enableQuestOptions(player)
+        if (component.id == ObjectiveInterface.ID) ObjectiveInterface.sync(player)
         if (component.id == Components.PRAYER_271) {
             // prayer_load_buttons creates the normal prayer children from enum_2279.
             core.api.sendIfaceSettings(player, 2, 8, component.id, 0, 26)
@@ -828,8 +839,8 @@ class InterfaceManager(val player: Player) {
             }
         }
         val extraTab = when (componentId) {
-            259 -> 3
-            NotesInterface.ID -> 15
+            Components.AREA_TASK_259 -> AREA_TASKS_TAB
+            NotesInterface.ID -> NOTES_TAB
             else -> null
         }
         if (extraTab != null && isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, extraTab), componentId)) {
@@ -960,19 +971,19 @@ class InterfaceManager(val player: Player) {
     }
 
     fun openDiaryTab() {
-        openExtraTab(3, 259)
+        openExtraTab(AREA_TASKS_TAB, Components.AREA_TASK_259)
     }
 
     private fun openExtraTab(index: Int, id: Int) {
         PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId,
-            (if (isResizable) 33 else 152) + index, id, true))
+            Gameframe.tabChild(windowPaneId, index), id, true))
         Gameframe.tabButton(windowPaneId, index)?.let {
             core.api.sendIfaceSettings(player, 2, it, windowPaneId, -1, -1)
         }
-        if (id == 259) {
+        if (id == Components.AREA_TASK_259) {
             for (child in 2..34) {
                 if (child in 6..9) continue
-                core.api.sendIfaceSettings(player, 2, child, 259, -1, -1)
+                core.api.sendIfaceSettings(player, 2, child, Components.AREA_TASK_259, -1, -1)
             }
             player.achievementDiaryManager.diaries.forEach { it.drawStatus(player) }
         }
@@ -994,6 +1005,9 @@ class InterfaceManager(val player: Player) {
     }
 
     companion object {
+        private const val AREA_TASKS_TAB = 3
+        private const val NOTES_TAB = 15
+
         private val CHATBOX_TYPES = setOf(InterfaceType.DIALOGUE, InterfaceType.CHATBOX,
             InterfaceType.CS_CHATBOX, InterfaceType.FULL_CHATBOX)
 

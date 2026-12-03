@@ -1,8 +1,8 @@
 package core.game.node.entity.player.info.login
 
-import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import content.global.plugins.iface.tab.ObjectiveInterface
 import core.ServerConstants
 import core.Util
 import core.api.PersistPlayer
@@ -76,12 +76,26 @@ class PlayerSaveParser(val player: Player) {
         parseBoltPouch()
         parseCostumeRoom()
         parseVersion()
+        parseObjective()
     }
 
     fun runContentHooks() {
         if (read)
             contentHooks.forEach { it.parsePlayer(player, saveFile!!) }
         player.details.saveParsed = true
+    }
+
+    fun parseObjective() {
+        val record = saveFile?.get(ObjectiveInterface.ATTRIBUTE)?.takeIf { it.isJsonObject }?.asJsonObject ?: return
+        val objective = runCatching {
+            ObjectiveInterface.Objective(
+                record.get("type").asInt,
+                record.get("id").asInt,
+                record.get("level").asInt,
+                record.get("startXp").asInt
+            )
+        }.getOrNull() ?: return
+        ObjectiveInterface.restore(player, objective)
     }
 
     fun parseVarps() {

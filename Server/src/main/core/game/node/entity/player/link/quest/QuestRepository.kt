@@ -1,6 +1,7 @@
 package core.game.node.entity.player.link.quest
 
 import com.google.gson.JsonObject
+import content.global.plugins.iface.tab.ObjectiveInterface
 import core.cache.def.impl.VarpType
 import core.cache.def.impl.VarbitType
 import core.api.log
@@ -118,6 +119,7 @@ class QuestRepository(private val player: Player) {
         }
         // ql4_init registers this varp as the quest list refresh trigger.
         setVarp(player, 1384, getVarp(player, 1384) xor 1)
+        ObjectiveInterface.questChanged(player)
     }
 
     /**
