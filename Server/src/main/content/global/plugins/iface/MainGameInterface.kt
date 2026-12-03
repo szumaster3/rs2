@@ -60,6 +60,7 @@ class MainGameInterface : InterfaceListener {
         }
         val posHash = player.location.z shl 28 or (player.location.x shl 14) or player.location.y
         player.packetDispatch.sendVarcUpdate(622.toShort(), posHash)
+        player.packetDispatch.sendVarcUpdate(674, posHash)
         player.interfaceManager.openTemporaryRoot(Component(755))
     }
 }
