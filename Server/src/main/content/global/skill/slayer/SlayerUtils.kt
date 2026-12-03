@@ -1,6 +1,5 @@
 package content.global.skill.slayer
 
-import core.api.setVarp
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager.SpellBook
@@ -85,7 +84,6 @@ object SlayerUtils {
         } else if (master == SlayerMaster.VANNAKA) {
             player.achievementDiaryManager.finishTask(player, DiaryType.VARROCK, 1, 14)
         }
-        setVarp(player, 2502, SlayerManager.getInstance(player).flags.taskFlags shr 4)
     }
 
     /**

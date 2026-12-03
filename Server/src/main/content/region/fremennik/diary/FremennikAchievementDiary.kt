@@ -1,5 +1,6 @@
 package content.region.fremennik.diary
 
+import content.global.plugins.iface.AppearanceInterface
 import content.global.travel.fairyring.FairyRing
 import content.minigame.barbassault.dialogue.CaptainCainDialogue
 import content.region.fremennik.rellekka.dialogue.RellekkaHuntingExpertDialogue
@@ -301,7 +302,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         event: InterfaceCloseEvent,
     ) {
         when (event.component.id) {
-            Components.YRSA_SHOE_STORE_200 ->
+            AppearanceInterface.YRSA_SHOE_STORE_INTERFACE_ID ->
                 if (player.viewport.region!!.id == 10297) {
                     finishTask(
                         player,

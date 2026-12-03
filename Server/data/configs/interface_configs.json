@@ -348,6 +348,18 @@
     "tabIndex": "-1"
   },
   {
+    "id": "206",
+    "interfaceType": "0",
+    "walkable": "false",
+    "tabIndex": "-1"
+  },
+  {
+    "id": "207",
+    "interfaceType": "3",
+    "walkable": "false",
+    "tabIndex": "-1"
+  },
+  {
     "id": "209",
     "interfaceType": "8",
     "walkable": "true",
@@ -595,7 +607,7 @@
   },
   {
     "id": "309",
-    "interfaceType": "4",
+    "interfaceType": "0",
     "walkable": "false",
     "tabIndex": "-1"
   },
@@ -902,6 +914,12 @@
   {
     "id": "498",
     "interfaceType": "0",
+    "walkable": "false",
+    "tabIndex": "-1"
+  },
+  {
+    "id": "513",
+    "interfaceType": "9",
     "walkable": "false",
     "tabIndex": "-1"
   },
@@ -1384,5 +1402,11 @@
     "interfaceType": "2",
     "walkable": "true",
     "tabIndex": "7"
+  },
+  {
+    "id": "895",
+    "interfaceType": "0",
+    "walkable": "false",
+    "tabIndex": "-1"
   }
 ]

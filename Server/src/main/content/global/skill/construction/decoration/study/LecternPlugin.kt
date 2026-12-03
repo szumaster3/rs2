@@ -5,7 +5,9 @@ import content.global.skill.construction.Decoration
 import content.region.misthalin.varrock.diary.VarrockAchievementDiary
 import core.api.*
 import core.cache.def.impl.LocType
+import core.game.dialogue.InputType
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation.*
 import core.game.interaction.OptionHandler
 import core.game.interaction.QueueStrength
 import core.game.node.Node
@@ -82,7 +84,7 @@ class LecternPlugin : OptionHandler() {
                 requiredItemsList.filter { item ->
                     val staff = MagicStaff.forId(item.id)
                     val hasStaff = staff != null && anyInEquipment(player, *staff.staves)
-                    !hasStaff && !inInventory(player, item.id)
+                    !hasStaff && !inInventory(player, item.id, item.amount)
                 }
 
             val productName = getItemName(tabItem).lowercase()
@@ -132,15 +134,16 @@ class LecternPlugin : OptionHandler() {
      */
     class MagicTabletInterface : InterfaceListener {
 
-        private val decorationVars =
+        // script2678 selects the enabled tablet models using varclient_943.
+        private val lecternTypes =
             mapOf(
-                Decoration.OAK_LECTERN to (0 to 0),
-                Decoration.EAGLE_LECTERN to (1 to 0),
-                Decoration.DEMON_LECTERN to (0 to 1),
-                Decoration.TEAK_EAGLE_LECTERN to (2 to 0),
-                Decoration.TEAK_DEMON_LECTERN to (0 to 2),
-                Decoration.MAHOGANY_EAGLE_LECTERN to (3 to 0),
-                Decoration.MAHOGANY_DEMON_LECTERN to (0 to 3)
+                Decoration.OAK_LECTERN to 1,
+                Decoration.EAGLE_LECTERN to 2,
+                Decoration.DEMON_LECTERN to 3,
+                Decoration.TEAK_EAGLE_LECTERN to 4,
+                Decoration.TEAK_DEMON_LECTERN to 5,
+                Decoration.MAHOGANY_EAGLE_LECTERN to 6,
+                Decoration.MAHOGANY_DEMON_LECTERN to 7,
             )
 
         override fun defineInterfaceListeners() {
@@ -150,62 +153,66 @@ class LecternPlugin : OptionHandler() {
                     Decoration.forObjectId(
                         getAttribute(player, GameAttributes.CON_LECTERN_OBJECT, 0)
                     )
-                val (v1, v2) = decorationVars[deco] ?: (0 to 0)
-                setVarp(player, 261, v1)
-                setVarp(player, 262, v2)
+                setVarc(player, 943, lecternTypes[deco] ?: 0)
                 return@onOpen true
             }
 
-            on(Components.POH_MAGIC_TABLETS_400) { player, _, _, buttonID, _, _ ->
-                val ttb = TeleportTabButton.forId(buttonID) ?: return@on true
+            onNative(Components.POH_MAGIC_TABLETS_400) { player, _, operation, button, slot, _ ->
+                if (slot != -1) return@onNative false
+                val tablet = TeleportTabButton.forId(button) ?: return@onNative false
+                val amount = when (operation) {
+                    OP1 -> 1
+                    OP2 -> 5
+                    OP3 -> 10
+                    OP4 -> {
+                        sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { value ->
+                            val requested = value as? Int ?: return@sendInputDialogue
+                            if (requested > 0) makeTablets(player, tablet, requested)
+                        }
+                        return@onNative true
+                    }
+                    OP5 -> amountInInventory(player, SOFT_CLAY.id)
+                    else -> return@onNative false
+                }
+                makeTablets(player, tablet, amount)
+                true
+            }
+        }
 
-                if (!ttb.checkRequirements(player)) {
-                    resetAnimator(player)
-                    return@on true
+        private fun makeTablets(player: Player, tablet: TeleportTabButton, amount: Int) {
+            if (!player.interfaceManager.hasMainComponent(Components.POH_MAGIC_TABLETS_400)) return
+            if (!tablet.checkRequirements(player)) {
+                resetAnimator(player)
+                return
+            }
+            if (amount <= 0 || !player.interfaceManager.close()) return
+            val lectern = getAttribute(player, GameAttributes.CON_LECTERN_OBJECT, 0)
+            var remaining = amount.coerceAtMost(amountInInventory(player, SOFT_CLAY.id))
+
+            queueScript(player, 1, QueueStrength.NORMAL) { stage ->
+                if (getAttribute(player, GameAttributes.CON_LECTERN_OBJECT, 0) != lectern ||
+                    !tablet.checkRequirements(player)) return@queueScript stopExecuting(player)
+                if (stage % 2 == 0) {
+                    val hasStaff = MagicStaff.values().any { staff -> anyInEquipment(player, *staff.staves) }
+                    player.animate(Animation(if (hasStaff) 4068 else 4067))
+                    return@queueScript delayScript(player, 3)
                 }
 
-                closeInterface(player)
-
-                val required =
-                    ttb.requiredItemsList.filterNot { item ->
-                        MagicStaff.forId(item.id)?.let { staff ->
-                            anyInEquipment(player, *staff.staves)
-                        } ?: false
-                    }
-
-                queueScript(player, 1, QueueStrength.NORMAL) { stage ->
-                    if (!ttb.checkRequirements(player)) return@queueScript stopExecuting(player)
-                    if (!removeItems(player, required)) return@queueScript stopExecuting(player)
-
-                    when (stage) {
-                        0 -> {
-                            val hasStaff = MagicStaff.values().any { staff -> anyInEquipment(player, *staff.staves) }
-                            val animationId = if (hasStaff) 4068 else 4067
-                            player.animate(Animation(animationId))
-                            return@queueScript delayScript(player, 3)
-                        }
-                        1 -> {
-                            rewardXP(player, Skills.MAGIC, ttb.xp)
-                            addItemOrDrop(player, ttb.tabItem)
-                            val obj = getAttribute(player, GameAttributes.CON_LECTERN_OBJECT, 0)
-                            if (
-                                ttb == TeleportTabButton.VARROCK &&
-                                obj in
-                                setOf(
-                                    Decoration.MAHOGANY_EAGLE_LECTERN.objectId,
-                                    Decoration.MAHOGANY_DEMON_LECTERN.objectId
-                                )
-                            ) {
-                                finishDiaryTask(player, DiaryType.VARROCK, 2, VarrockAchievementDiary.Companion.HardTasks.MAKE_VARROCK_TELEPORT_TABLET_OR_MAHOGANY_LECTERN)
-                                setVarbit(player, 4035, 1, true)
-                            }
-                            return@queueScript stopExecuting(player)
-                        }
-                        else -> return@queueScript stopExecuting(player)
-                    }
+                val ingredients = tablet.requiredItemsList.filterNot { item ->
+                    val staff = MagicStaff.forId(item.id)
+                    staff != null && anyInEquipment(player, *staff.staves)
                 }
-
-                return@on true
+                if (!removeItems(player, ingredients)) return@queueScript stopExecuting(player)
+                rewardXP(player, Skills.MAGIC, tablet.xp)
+                addItemOrDrop(player, tablet.tabItem)
+                if (tablet == TeleportTabButton.VARROCK &&
+                    (lectern == Decoration.MAHOGANY_EAGLE_LECTERN.objectId ||
+                        lectern == Decoration.MAHOGANY_DEMON_LECTERN.objectId)) {
+                    finishDiaryTask(player, DiaryType.VARROCK, 2, VarrockAchievementDiary.Companion.HardTasks.MAKE_VARROCK_TELEPORT_TABLET_OR_MAHOGANY_LECTERN)
+                    setVarbit(player, 4035, 1, true)
+                }
+                remaining--
+                if (remaining > 0) delayScript(player, 1) else stopExecuting(player)
             }
         }
 

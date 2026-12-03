@@ -5,20 +5,24 @@ import com.google.gson.JsonObject
 import core.api.*
 import core.cache.def.impl.EnumType
 import core.cache.def.impl.ObjType
+import core.game.container.access.InterfaceContainer
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.net.packet.PacketRepository
-import core.net.packet.out.Encoders578
-import core.net.packet.out.PacketContext.ContainerContext
 import shared.consts.Components
 import shared.consts.Items
 
 class StorageBoxInterface : InterfaceListener {
     companion object {
         private const val INTERFACE = Components.COMPONENT_467
-        private const val COMPONENT = 164
+        private const val ICONS = 12
+        private const val FIRST_NAME = 15
+        private const val FIRST_BUTTON = 16
+        private const val TITLE = 136
         private const val SIZE = 30
+        private const val PAGED_SIZE = SIZE - 2
+        private const val TYPE_ATTRIBUTE = "con:storage:type"
         private const val BUTTON_MORE = Items.MORE_10165
         private const val BUTTON_BACK = Items.BACK_10166
 
@@ -35,78 +39,49 @@ class StorageBoxInterface : InterfaceListener {
     }
 
     override fun defineInterfaceListeners() {
-        on(INTERFACE) { player, _, _, buttonId, _, _ ->
-            val typeName = getAttribute(player, "con:storage:type", null) as? String ?: return@on true
-            val type = StorableType.valueOf(typeName)
-            handleInteraction(player, buttonId, type)
-            return@on true
+        onNative(INTERFACE) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            // interface_467 alternates a name and a Select rectangle for each row.
+            val offset = button - FIRST_BUTTON
+            if (offset !in 0 until SIZE * 2 || offset % 2 != 0) return@onNative false
+            val type = player.getAttribute<StorableType>(TYPE_ATTRIBUTE) ?: return@onNative false
+            handleInteraction(player, offset / 2, type)
+            true
+        }
+        onClose(INTERFACE) { player, _ ->
+            removeAttribute(player, TYPE_ATTRIBUTE)
+            true
         }
     }
 
     private fun getContainer(player: Player, type: StorableType): StorageContainer = player.getCostumeRoomState().getContainer(type)
 
-    private fun getPageSlots(allItems: List<Storable>, pageIndex: Int): List<Any?> {
-        val totalPages = (allItems.size + SIZE - 1) / SIZE
-        val slots = MutableList<Any?>(SIZE) { null }
-
-        val pageSize = when
-        {
-            totalPages <= 1 -> SIZE
-            pageIndex == 0 -> SIZE - 1
-            pageIndex == totalPages - 1 -> SIZE - 1
-            else -> SIZE - 2
+    private fun getPageSlots(allItems: List<Storable>, pageIndex: Int): List<Any> {
+        val pageSize = if (allItems.size <= SIZE) SIZE else PAGED_SIZE
+        val start = pageIndex * pageSize
+        return buildList {
+            addAll(allItems.drop(start).take(pageSize))
+            if (start + pageSize < allItems.size) add("MORE")
+            if (pageIndex > 0) add("BACK")
         }
-
-        val pageItems = allItems.drop(pageIndex * pageSize).take(pageSize)
-        var index = 0
-        pageItems.forEach { slots[index++] = it }
-
-        when {
-            totalPages <= 1 -> { // Nothing.
-            }
-            pageIndex == 0 -> {
-                slots[index++] = "MORE"
-            }
-            pageIndex in 1 until totalPages - 1 -> {
-                slots[index++] = "MORE"
-                slots[index++] = "BACK"
-            }
-            pageIndex == totalPages - 1 -> {
-                slots[index++] = "BACK"
-            }
-        }
-
-        return slots
     }
 
-    private fun handleInteraction(player: Player, buttonId: Int, type: StorableType) {
+    private fun handleInteraction(player: Player, slotIndex: Int, type: StorableType) {
         val container = getContainer(player, type)
-        val tier = container.getTier(type)
-        val allItems = StorableRepository.getItems(type, tier)
-        val pageIndex = container.getPageIndex(type)
-        val slots = getPageSlots(allItems, pageIndex)
-        val slotIndex = when (buttonId) {
-            in 56..(56 + (SIZE - 1) * 2) step 2 -> (buttonId - 56) / 2
-            in 165..223 step 2 -> (buttonId - 165) / 2
-            else -> return
-        }
-
+        val allItems = StorableRepository.getItems(type, container.getTier(type))
+        val slots = getPageSlots(allItems, container.getPageIndex(type))
         when (val clicked = slots.getOrNull(slotIndex)) {
             "MORE" -> {
-                container.nextPage(type, allItems.size, SIZE)
-                openInterface(player, INTERFACE)
-                updateInterface(player, type)
+                container.nextPage(type, allItems.size, PAGED_SIZE)
+                openStorageForType(player, type)
             }
 
             "BACK" -> {
                 container.prevPage(type)
-                openInterface(player, INTERFACE)
-                updateInterface(player, type)
+                openStorageForType(player, type)
             }
 
-            is Storable -> {
-                processItem(player, clicked, type)
-            }
+            is Storable -> processItem(player, clicked, type)
         }
     }
 
@@ -182,71 +157,54 @@ class StorageBoxInterface : InterfaceListener {
         updateInterface(player, type)
     }
 
-    private fun updateInterface(player: Player, type: StorableType) {
+    private fun updateInterface(player: Player, type: StorableType, populateIcons: Boolean = false) {
         val container = getContainer(player, type)
-        val tier = container.getTier(type)
-        val allItems = StorableRepository.getItems(type, tier)
+        val allItems = StorableRepository.getItems(type, container.getTier(type))
         val stored = container.getItems(type).toSet()
-        val pageIndex = container.getPageIndex(type)
+        val slots = getPageSlots(allItems, container.getPageIndex(type))
 
-        val slots = getPageSlots(allItems, pageIndex)
-
-        sendString(player, boxTitle(player, type), INTERFACE, 225)
-
-        val itemsArray = slots.mapNotNull { slot ->
-
-            when (slot){
-                is Storable -> Item(slot.displayId)
-                "MORE" -> Item(BUTTON_MORE)
-                "BACK" -> Item(BUTTON_BACK)
-                else -> null
+        if (populateIcons) {
+            sendString(player, boxTitle(player, type), INTERFACE, TITLE)
+            val items = List(SIZE) { index ->
+                when (val slot = slots.getOrNull(index)) {
+                    is Storable -> Item(slot.displayId)
+                    "MORE" -> Item(BUTTON_MORE)
+                    "BACK" -> Item(BUTTON_BACK)
+                    else -> null
+                }
             }
-        }.toTypedArray()
+            // The 1848-pixel icon layer and script 150 produce the same 62-pixel row spacing as IF3.
+            InterfaceContainer.generateItems(player, items, interfaceIndex = INTERFACE, childIndex = ICONS, x = 1, y = SIZE)
+            sendIfaceSettings(player, 0, ICONS, INTERFACE, 0, SIZE - 1)
+        }
 
-        PacketRepository.send(
-            Encoders578.CONTAINER_PACKET,
-            ContainerContext(player, INTERFACE, COMPONENT, SIZE, itemsArray, false)
-        )
-
+        val namesMap = EnumType.get(380)
         repeat(SIZE) { index ->
-            val obj = slots[index]
-            val namesMap = EnumType.get(380)
-            val result = when (obj) {
+            val obj = slots.getOrNull(index)
+            val name = when (obj) {
                 is Storable -> {
                     val displayName = namesMap.getString(obj.displayId) ?: getItemName(obj.displayId)
                     val fullName = if (type == StorableType.BOOK) {
-                        val examine = ObjType.forId(obj.displayId)?.examine ?: ""
+                        val examine = ObjType.forId(obj.displayId)?.examine.orEmpty()
                         "$displayName<br>${core.tools.YELLOW}$examine</col>"
-                    } else { displayName }
-                    val available = Storable.isAvailable(player, obj, stored)
-                    fullName to !available
+                    } else {
+                        displayName
+                    }
+                    if (Storable.isAvailable(player, obj, stored)) fullName else "<col=807864>$fullName</col>"
                 }
-                "MORE" -> "More..." to false
-                "BACK" -> "Back..." to false
-                else -> "" to true
+                "MORE" -> "More..."
+                "BACK" -> "Back..."
+                else -> ""
             }
-
-            val nameComp = 55 + index * 2
-            val iconComp = 165 + index * 2
-            val hiddenIconComp = 166 + index * 2
-
-            sendString(player, result.first, INTERFACE, nameComp)
-            sendInterfaceConfig(player, INTERFACE, nameComp, false)
-
-            if (obj is Storable) {
-                sendInterfaceConfig(player, INTERFACE, iconComp, result.second)
-                sendInterfaceConfig(player, INTERFACE, hiddenIconComp, !result.second)
-            } else {
-                sendInterfaceConfig(player, INTERFACE, iconComp, true)
-                sendInterfaceConfig(player, INTERFACE, hiddenIconComp, true)
-            }
+            sendString(player, name, INTERFACE, FIRST_NAME + index * 2)
+            setComponentVisibility(player, INTERFACE, FIRST_BUTTON + index * 2, obj == null)
         }
     }
 
     private fun openStorageForType(player: Player, type: StorableType) {
-        setAttribute(player, "con:storage:type", type.name)
-        openInterface(player, INTERFACE)
-        updateInterface(player, type)
+        if (player.interfaceManager.openComponent(INTERFACE) == null) return
+        setAttribute(player, TYPE_ATTRIBUTE, type)
+        updateInterface(player, type, populateIcons = true)
     }
 
     private fun boxName(type: StorableType): String = when (type) {

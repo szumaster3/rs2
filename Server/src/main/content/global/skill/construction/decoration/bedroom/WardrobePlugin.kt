@@ -1,12 +1,12 @@
 package content.global.skill.construction.decoration.bedroom
 
+import content.global.plugins.iface.AppearanceInterface
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import shared.consts.Animations
-import shared.consts.Components
 import shared.consts.Scenery as Objects
 
 class WardrobePlugin : InteractionListener {
@@ -24,22 +24,19 @@ class WardrobePlugin : InteractionListener {
 
     private fun openWardrobe(player: Player, node: Scenery) {
         when (node.id) {
-            Objects.SHOE_BOX_13155 -> openInterface(player, Components.YRSA_SHOE_STORE_200, node.name, 13)
+            Objects.SHOE_BOX_13155 -> {
+                val iface = AppearanceInterface.YRSA_SHOE_STORE_INTERFACE_ID
+                if (player.interfaceManager.openComponent(iface) != null) {
+                    sendString(player, node.name, iface, 83)
+                }
+            }
             else -> {
-                val (component, stringComponent) = if (player.appearance.isMale)
-                    Components.THESSALIA_CLOTHES_MALE_591 to 179
-                else
-                    Components.THESSALIA_CLOTHES_FEMALE_594 to 180
-
-                openInterface(player, component, node.name, stringComponent)
+                val iface = AppearanceInterface.THESSALIA_INTERFACE_ID
+                if (player.interfaceManager.openComponent(iface) != null) {
+                    sendString(player, node.name, iface, 95)
+                }
             }
         }
-    }
-
-    private fun openInterface(player: Player, component: Int, name: String, stringComponent: Int) {
-        sendString(player, name, component, stringComponent)
-        setComponentVisibility(player, component, stringComponent, true)
-        openInterface(player, component)
     }
 
     companion object {

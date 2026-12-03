@@ -1,5 +1,6 @@
 package content.global.plugins.iface.tab
 
+import content.global.plugins.iface.PriceCheckerInterface
 import content.global.skill.summoning.familiar.BurdenBeast
 import core.api.*
 
@@ -71,11 +72,11 @@ class EquipmentTabInterface : InterfaceListener {
             val equipmentSlot = WORN_SLOTS[buttonID]
             if (equipmentSlot != null) {
                 if (slot == -1) handleEquipmentOperation(player, operation, equipmentSlot, itemID)
-            } else if (operation == InterfaceOperation.OP1) {
+            } else if (operation == InterfaceOperation.OP1 && slot == -1) {
                 when (buttonID) {
                     39 -> openInterface(player, Components.EQUIP_SCREEN2_667)
                     45 -> openInterface(player, ITEMS_KEPT_ON_DEATH_102)
-                    // 42 is Price-checker; migrate separately, not to the old death screen.
+                    42 -> PriceCheckerInterface.open(player)
                 }
             }
             return@onNative true

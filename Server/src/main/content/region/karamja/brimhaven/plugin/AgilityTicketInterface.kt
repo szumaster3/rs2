@@ -2,6 +2,7 @@ package content.region.karamja.brimhaven.plugin
 
 import core.api.*
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.tools.StringUtils
@@ -21,30 +22,37 @@ class AgilityTicketInterface : InterfaceListener {
     }
 
     private val rewardsMap = mapOf(
-        21 to RewardData(tickets = 1, experience = 240.0),
-        22 to RewardData(tickets = 10, experience = 2480.0),
-        23 to RewardData(tickets = 25, experience = 6500.0),
-        24 to RewardData(tickets = 100, experience = 28000.0),
-        25 to RewardData(tickets = 1000, experience = 320000.0),
+        24 to RewardData(tickets = 1, experience = 240.0),
+        25 to RewardData(tickets = 10, experience = 2480.0),
+        26 to RewardData(tickets = 25, experience = 6500.0),
+        27 to RewardData(tickets = 100, experience = 28000.0),
+        28 to RewardData(tickets = 1000, experience = 320000.0),
         8 to RewardData(tickets = 3, reward = Item(CLEAN_TOADFLAX)),
         9 to RewardData(tickets = 10, reward = Item(SNAPDRAGON)),
-        10 to RewardData(tickets = 800, reward = Item(PIRATE_HOOK))
+        10 to RewardData(tickets = 800, reward = Item(PIRATE_HOOK)),
+        13 to RewardData(tickets = 5, reward = Item(CLEAN_WERGALI)),
     )
 
     override fun defineInterfaceListeners() {
-        on(Components.AGILITYARENA_TRADE_6) { player, _, _, buttonID, _, _ ->
-            val data = rewardsMap[buttonID] ?: return@on true
+        onNative(Components.AGILITYARENA_TRADE_6) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            val data = rewardsMap[buttonID] ?: return@onNative false
 
-            if (!inInventory(player, ARENA_TICKET, data.tickets)) {
+            val tickets = amountInInventory(player, ARENA_TICKET)
+            if (tickets < data.tickets) {
                 val costName = data.displayName ?: "Agility experience"
                 sendMessage(player, "$costName costs ${data.tickets} tickets.")
-                return@on true
+                return@onNative true
+            }
+            if (data.reward != null && tickets > data.tickets && freeSlots(player) == 0) {
+                sendMessage(player, "You don't have enough inventory space for this reward.")
+                return@onNative true
             }
 
             val removed = removeItem(player, Item(ARENA_TICKET, data.tickets))
             if (!removed) {
                 sendMessage(player, "Failed to remove tickets from your inventory.")
-                return@on true
+                return@onNative true
             }
 
             if (data.experience > 0.0) {
@@ -68,5 +76,6 @@ class AgilityTicketInterface : InterfaceListener {
         private const val PIRATE_HOOK = Items.PIRATES_HOOK_2997
         private const val CLEAN_TOADFLAX = Items.CLEAN_TOADFLAX_2998
         private const val SNAPDRAGON = Items.CLEAN_SNAPDRAGON_3000
+        private const val CLEAN_WERGALI = 14854 // agilityarena_set_model, 578 dump.obj
     }
 }

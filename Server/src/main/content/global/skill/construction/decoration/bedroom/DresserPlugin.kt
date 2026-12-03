@@ -1,10 +1,10 @@
 package content.global.skill.construction.decoration.bedroom
 
+import content.global.plugins.iface.AppearanceInterface
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import shared.consts.Animations
-import shared.consts.Components
 import shared.consts.Scenery
 
 class DresserPlugin : InteractionListener {
@@ -12,13 +12,9 @@ class DresserPlugin : InteractionListener {
         on(DRESSER_FURNITURE_IDS, IntType.SCENERY, "preen") { player, node ->
             animate(player, Animations.POH_POSE_AT_DRESSER_3670)
 
-            val isMale = player.appearance.isMale
-            val interfaceId = if (isMale) Components.HAIRDRESSER_MALE_596 else Components.HAIRDRESSER_FEMALE_592
-            val stringComponentId = if (isMale) 64 else 18
-            val configId = if (isMale) 197 else 202
+            val interfaceId = AppearanceInterface.HAIRDRESSER_INTERFACE_ID
             openInterface(player, interfaceId)
-            sendString(player, node.name, interfaceId, stringComponentId)
-            sendInterfaceConfig(player, interfaceId, configId, true)
+            sendString(player, node.name, interfaceId, 20)
             playAudio(player, 939)
             return@on true
         }

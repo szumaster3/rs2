@@ -8,12 +8,12 @@ import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.npc.NPC
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Graphics
 import core.tools.END_DIALOGUE
-import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.NPCs
 
@@ -67,9 +67,10 @@ class NPCContactInterface : InterfaceListener {
     val random = randomDialogue.random()
 
     override fun defineInterfaceListeners() {
-        on(Components.NPC_CONTACT_429) { player, _, _, buttonID, _, _ ->
+        onNative(Components.NPC_CONTACT_429) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             when (buttonID) {
-                35 -> {
+                35, 51 -> {
                     closeInterface(player)
 
                     val dialogue = randomDialogue.filter { dialogue ->
@@ -81,11 +82,12 @@ class NPCContactInterface : InterfaceListener {
                         openDialogue(player, random)
                     }
 
-                    return@on true
+                    return@onNative true
                 }
             }
 
-            var index = when (buttonID) {
+            // Interface 429 exposes both the portrait and text row for these contacts.
+            val index = when (buttonID) {
                 10, 38 -> 0
                 11, 39 -> 1
                 12, 40 -> 2
@@ -97,11 +99,10 @@ class NPCContactInterface : InterfaceListener {
                 28, 46 -> 8
                 30, 47 -> 9
                 29, 48 -> 10
-                32, 33 -> 11
-                34, 49 -> 12
-                else -> -1
+                31, 32 -> 11
+                33, 49 -> 12
+                else -> return@onNative false
             }
-            if (index == -1) index = RandomFunction.random(contactNPCs.size)
             player.getAttribute<() -> Unit>("contact-caller")?.invoke()
             player.interfaceManager.close()
             var npcId = contactNPCs[index]
@@ -111,7 +112,7 @@ class NPCContactInterface : InterfaceListener {
             }
 
             player.dialogueInterpreter.open(npcId, NPC(npcId, Location(0, 0)))
-            return@on true
+            true
         }
     }
 

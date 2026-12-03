@@ -63,9 +63,15 @@ object AutocastManager {
     )
 
     fun handle(player: Player, book: Int, button: Int, option: Int): Boolean {
-        if (book != 192 && book != 193) return false
+        // All three books expose the same defensive-casting varbit through script1128.
+        val defensiveButton = when (book) {
+            192 -> 2
+            193 -> 18
+            430 -> 20
+            else -> return false
+        }
         if (player.spellBookManager.spellBook != book) return true
-        if (button == (if (book == 192) 2 else 18) && option == 0) {
+        if (button == defensiveButton && option == 0) {
             setVarbit(player, 2668, if (getVarbit(player, 2668) == 0) 1 else 0)
             if (player.properties.autocastSpell != null) restore(player)
             return true

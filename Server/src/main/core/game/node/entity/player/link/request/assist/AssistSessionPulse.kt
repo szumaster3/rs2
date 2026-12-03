@@ -98,7 +98,7 @@ class AssistSessionPulse : Pulse, RequestModule {
             player!!,
             "Assist System XP Display - You are assisting " + partner!!.username + "",
             Components.REQ_ASSIST_301,
-            101
+            73
         )
         sendString(player!!, "", Components.REQ_ASSIST_301, 10)
         visualize(player!!, ANIMATION, GRAPHICS)

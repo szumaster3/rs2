@@ -3034,10 +3034,13 @@ fun sendItemSelect(
 ) {
     player.interfaceManager.openSingleTab(Component(Components.ITEM_SELECT_12))
     val scriptArgs = arrayOf((12 shl 16) + 18, 93, 4, 7, 0, -1, "", "", "", "", "", "", "", "", "")
-    for (i in 0 until min(9, options.size)) scriptArgs[6 + i] = options[i]
+    val visibleOptions = IfaceSettingsBuilder().enableOption(9)
+    for (i in 0 until min(9, options.size)) {
+        scriptArgs[6 + i] = options[i]
+        if (options[i].isNotBlank()) visibleOptions.enableOption(i)
+    }
     runcs2(player, 150, *scriptArgs)
-    val settings = IfaceSettingsBuilder().enableOptions(0 until 9).build()
-    player.packetDispatch.sendIfaceSettings(settings, 18, Components.ITEM_SELECT_12, 0, 28)
+    player.packetDispatch.sendIfaceSettings(visibleOptions.build(), 18, Components.ITEM_SELECT_12, 0, player.inventory.capacity() - 1)
     setAttribute(player, "itemselect-callback", callback)
     setAttribute(player, "itemselect-keepalive", keepAlive)
 }
@@ -4017,6 +4020,7 @@ fun closeDialogue(player: Player) {
  * as well as the logic for item creation and maximum amount calculations.
  */
 class SkillDialogueBuilder {
+    var amountTitle: String? = null
     internal lateinit var player: Player
     internal var items: Array<Item> = arrayOf<Item>()
     internal var creationCallback: (itemId: Int, amount: Int) -> Unit = { _, _ -> }
@@ -4094,6 +4098,8 @@ fun sendSkillDialogue(
         }
 
     object : SkillDialogueHandler(player, type, *builder.items) {
+        override val amountTitle = builder.amountTitle
+
         /**
          * Handles the creation of an item when selected in the dialogue.
          *

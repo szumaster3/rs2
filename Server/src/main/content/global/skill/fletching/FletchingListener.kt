@@ -641,9 +641,8 @@ class FletchingListener : InteractionListener {
             if (!clockReady(player, Clocks.SKILLING)) return@onUseWith true
             val gem = FletchingDefinition.GemBolt.gemToBolt[with.id] ?: return@onUseWith true
 
-            sendString(player, "How many gems would you like to cut into bolt tips?", Components.SKILL_MULTI1_309, 7)
-
             sendSkillDialogue(player) {
+                amountTitle = "How many gems would you like to cut into bolt tips?"
                 withItems(gem.tip)
 
                 create { _, amount ->

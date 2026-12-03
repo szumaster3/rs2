@@ -4,7 +4,6 @@ import content.global.skill.slayer.SlayerManager
 import content.global.skill.slayer.SlayerMaster
 import content.global.skill.slayer.SlayerUtils
 import content.global.skill.slayer.Tasks
-import core.api.setVarp
 import core.game.node.entity.npc.NPC
 import core.game.system.command.Privilege
 import core.plugin.Initializable
@@ -74,7 +73,6 @@ class SlayerCommandSet : CommandSet(Privilege.ADMIN) {
                 SlayerUtils.assign(player, task, SlayerMaster.values().random())
             }
             if (amount != null) slayer.amount = amount
-            setVarp(player, 2502, slayer.flags.taskFlags shr 4)
         }
     }
 }

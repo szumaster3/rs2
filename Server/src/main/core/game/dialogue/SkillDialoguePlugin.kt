@@ -1,6 +1,9 @@
 package core.game.dialogue
 
 import core.api.sendInputDialogue
+import core.api.setVarc
+import core.game.node.item.Item
+import core.game.dialogue.SkillDialogueHandler.SkillDialogue
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 
@@ -11,40 +14,61 @@ import core.plugin.Initializable
 class SkillDialoguePlugin(player: Player? = null) : Dialogue(player) {
 
     private lateinit var handler: SkillDialogueHandler
-
     override fun newInstance(player: Player?): Dialogue = SkillDialoguePlugin(player)
 
     override fun open(vararg args: Any?): Boolean {
         handler = args[0] as SkillDialogueHandler
-        handler.display()
-        handler.type?.let { player.interfaceManager.openChatbox(it.interfaceId) }
+        val type = handler.type ?: return false
+        val products = handler.productNames()
+        if (products.size !in 1..6) return false
+        // script951 selects Make All in mode 100 and hides Make X in mode 1.
+        val mode = if (type == SkillDialogue.ONE_OPTION && products.size == 1) 100 else products.size
+        setVarc(player, 754, mode)
+        player.packetDispatch.sendVarcString(131, handler.amountTitle ?: "What would you like to make?")
+        for ((index, name) in products.withIndex()) {
+            setVarc(player, 755 + index, (handler.data[index] as Item).id)
+            player.packetDispatch.sendVarcString(132 + index, name)
+        }
+        player.interfaceManager.openChatbox(PRODUCTION)
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        val type = handler.type ?: return true
-        val amount = type.getAmount(handler, buttonId)
-        val index = type.getIndex(handler, buttonId)
-
+        if (interfaceId != PRODUCTION) return false
+        // DialogueInterpreter subtracts one from the pause-button child in script952.
+        val child = buttonId + 1
+        val first = when (child) {
+            in 21..26 -> 21
+            in 27..32 -> 27
+            in 33..38 -> 33
+            in 39..44 -> 39
+            else -> return false
+        }
+        val index = child - first
+        if (index !in handler.data.indices) return false
+        val makeAll = handler.data.size == 1 && handler.type == SkillDialogue.ONE_OPTION
+        if (first == 21 && handler.data.size == 1 && !makeAll) return false
         end()
-
-        if (amount != -1) {
-            handler.create(amount, index)
-        } else {
-            sendInputDialogue(player, true, "Enter the amount:") { value ->
-                val inputAmount = when (value) {
-                    is String -> value.toIntOrNull()
-                    is Number -> value.toInt()
-                    else -> null
-                }
-
-                if (inputAmount != null) {
-                    handler.create(inputAmount, index)
+        when (first) {
+            39 -> handler.create(1, index)
+            33 -> handler.create(5, index)
+            27 -> handler.create(if (makeAll) handler.getAll(index) else 10, index)
+            21 -> {
+                sendInputDialogue(player, true, "Enter the amount:") { value ->
+                    val input = when (value) {
+                        is String -> value.toIntOrNull()
+                        is Number -> value.toInt()
+                        else -> null
+                    }
+                    if (input != null && input > 0) handler.create(input, index)
                 }
             }
         }
-
         return true
+    }
+
+    private companion object {
+        const val PRODUCTION = 513
     }
 
     override fun getIds(): IntArray = intArrayOf(SkillDialogueHandler.SKILL_DIALOGUE)

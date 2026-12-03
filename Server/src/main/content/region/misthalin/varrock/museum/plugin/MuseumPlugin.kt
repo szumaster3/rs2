@@ -2,7 +2,6 @@ package content.region.misthalin.varrock.museum.plugin
 
 import content.data.Quests
 
-import content.data.GameAttributes
 import content.region.misthalin.dig_site.dialogue.GateGuardDialogue
 import content.region.misthalin.varrock.museum.plugin.MusemInterfaceListener.Companion.NATURAL_HISTORY_EXAM_533
 import core.api.*
@@ -61,7 +60,7 @@ class MuseumPlugin : InteractionListener{
          */
 
         on(Items.MUSEUM_MAP_11184, IntType.ITEM, "look-at") { player, _ ->
-            openInterface(player, Components.VM_MUSEUM_MAP_527)
+            openInterface(player, MuseumMapFloor.DIG_SITE.interfaceId)
             return@on true
         }
 
@@ -139,12 +138,13 @@ class MuseumPlugin : InteractionListener{
                     sendMessage(player, "You don't have enough space in your inventory.")
                 }
             } else {
-                when (node.id) {
-                    Scenery.MAP_24390 -> setAttribute(player, GameAttributes.MUSEUM_FLOOR_MAP_ATTRIBUTE, "main")
-                    Scenery.MAP_24391 -> setAttribute(player, GameAttributes.MUSEUM_FLOOR_MAP_ATTRIBUTE, "second")
-                    Scenery.MAP_24392 -> setAttribute(player, GameAttributes.MUSEUM_FLOOR_MAP_ATTRIBUTE, "top")
+                val floor = when (node.id) {
+                    Scenery.MAP_24390 -> MuseumMapFloor.DIG_SITE
+                    Scenery.MAP_24391 -> MuseumMapFloor.TIMELINE_FIRST
+                    Scenery.MAP_24392 -> MuseumMapFloor.TIMELINE_SECOND
+                    else -> return@on false
                 }
-                openInterface(player, Components.VM_MUSEUM_MAP_527)
+                openInterface(player, floor.interfaceId)
             }
             return@on true
         }

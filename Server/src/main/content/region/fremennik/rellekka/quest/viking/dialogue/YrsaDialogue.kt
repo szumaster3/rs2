@@ -3,6 +3,7 @@ package content.region.fremennik.rellekka.quest.viking.dialogue
 import content.data.Quests
 
 import content.data.GameAttributes
+import content.global.plugins.iface.AppearanceInterface
 import content.region.fremennik.diary.dialogue.YrsaDiaryDialogue
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
@@ -14,7 +15,6 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
-import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -105,7 +105,7 @@ class YrsaDialogue(player: Player? = null) : Dialogue(player) {
             33 -> {
                 end()
                 if (player.equipment.isEmpty) {
-                    openInterface(player, Components.YRSA_SHOE_STORE_200)
+                    openInterface(player, AppearanceInterface.YRSA_SHOE_STORE_INTERFACE_ID)
                 } else if (hasBoots != null) {
                     npc("You'll have to take what you're wearing on your feet off", "first.")
                 } else {

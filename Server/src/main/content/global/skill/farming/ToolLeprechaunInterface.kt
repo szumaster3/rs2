@@ -3,6 +3,7 @@ package content.global.skill.farming
 import core.api.*
 import core.game.dialogue.InputType
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation.*
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import shared.consts.Components
@@ -24,17 +25,21 @@ class ToolLeprechaunInterface : InterfaceListener {
             return@onClose true
         }
 
-        on(FARMING_TOOLS) { player, _, opcode, buttonID, _, _ ->
+        onNative(FARMING_TOOLS) { player, _, operation, buttonID, slot, _ ->
+            if (slot != -1) return@onNative false
+            // interface_125 passes each slot's item to farming_tools_main_update.
+            if (buttonID in 11..21 && operation != OP1) return@onNative false
+            if (buttonID in 3..9 && operation !in OP1..OP4) return@onNative false
             when (buttonID) {
-                33 -> doWithdrawal(player, Items.RAKE_5341, ::setHasRake, ::hasRake)
-                34 -> doWithdrawal(player, Items.SEED_DIBBER_5343, ::setHasDibber, ::hasDibber)
-                35 -> doWithdrawal(player, Items.SPADE_952, ::setHasSpade, ::hasSpade)
-                36 -> {
+                21 -> doWithdrawal(player, Items.RAKE_5341, ::setHasRake, ::hasRake)
+                19 -> doWithdrawal(player, Items.SEED_DIBBER_5343, ::setHasDibber, ::hasDibber)
+                17 -> doWithdrawal(player, Items.SPADE_952, ::setHasSpade, ::hasSpade)
+                13 -> {
                     val sec = if (hasMagicSecateurs(player)) Items.MAGIC_SECATEURS_7409 else Items.SECATEURS_5329
                     doWithdrawal(player, sec, ::setHasSecateurs, ::hasSecateurs)
                 }
 
-                37 -> {
+                11 -> {
                     if (!hasWateringCan(player)) {
                         sendMessage(player, "You haven't got a watering can stored in here!")
                     } else {
@@ -44,20 +49,26 @@ class ToolLeprechaunInterface : InterfaceListener {
                         if (addItem(player, getWateringCan(player))) setNoWateringCan(player)
                     }
                 }
-                38 -> doWithdrawal(player, Items.GARDENING_TROWEL_5325, ::setHasGardeningTrowel, ::hasGardeningTrowel)
-                39 -> doStackedWithdrawal(player, Items.BUCKET_1925, getAmount(opcode), ::updateBuckets, ::getNumBuckets)
-                40 -> doStackedWithdrawal(player, Items.COMPOST_6032, getAmount(opcode), ::updateCompost, ::getNumCompost)
-                41 -> doStackedWithdrawal(player, Items.SUPERCOMPOST_6034, getAmount(opcode), ::updateSuperCompost, ::getNumSuperCompost)
+                15 -> doWithdrawal(player, Items.GARDENING_TROWEL_5325, ::setHasGardeningTrowel, ::hasGardeningTrowel)
+                7 -> doStackedWithdrawal(player, Items.BUCKET_1925, getAmount(operation), ::updateBuckets, ::getNumBuckets)
+                5 -> doStackedWithdrawal(player, Items.COMPOST_6032, getAmount(operation), ::updateCompost, ::getNumCompost)
+                3 -> doStackedWithdrawal(player, Items.SUPERCOMPOST_6034, getAmount(operation), ::updateSuperCompost, ::getNumSuperCompost)
+                9 -> doStackedWithdrawal(player, SCARECROW, getAmount(operation), ::updateScarecrows, ::getNumScarecrows)
+                else -> return@onNative false
             }
-            return@on true
+            true
         }
 
-        on(TOOLS_SIDE) { player, _, opcode, buttonID, _, _ ->
+        onNative(TOOLS_SIDE) { player, _, operation, buttonID, slot, _ ->
+            if (slot != -1) return@onNative false
+            // interface_126 passes each slot's item to farming_tools_side_update.
+            if (buttonID in 4..19 && operation != OP1) return@onNative false
+            if (buttonID in 22..31 && operation !in OP1..OP4) return@onNative false
             when (buttonID) {
-                18 -> doDeposit(player, Items.RAKE_5341, ::setHasRake, ::hasRake)
-                19 -> doDeposit(player, Items.SEED_DIBBER_5343, ::setHasDibber, ::hasDibber)
-                20 -> doDeposit(player, Items.SPADE_952, ::setHasSpade, ::hasSpade)
-                21 -> {
+                4 -> doDeposit(player, Items.RAKE_5341, ::setHasRake, ::hasRake)
+                7 -> doDeposit(player, Items.SEED_DIBBER_5343, ::setHasDibber, ::hasDibber)
+                10 -> doDeposit(player, Items.SPADE_952, ::setHasSpade, ::hasSpade)
+                13 -> {
                     if (!inInventory(player, Items.SECATEURS_5329) &&
                         !inInventory(player, Items.MAGIC_SECATEURS_7409))
                     {
@@ -77,7 +88,7 @@ class ToolLeprechaunInterface : InterfaceListener {
                     }
                 }
 
-                22 -> {
+                16 -> {
                     val can = getHighestCan(player)
                     if (can == null) {
                         sendMessage(player, "You haven't got a watering can to store.")
@@ -89,18 +100,20 @@ class ToolLeprechaunInterface : InterfaceListener {
                     }
                 }
 
-                23 -> doDeposit(player, Items.GARDENING_TROWEL_5325, ::setHasGardeningTrowel, ::hasGardeningTrowel)
-                24 -> doStackedDeposit(player, Items.BUCKET_1925, getAmount(opcode), ::updateBuckets, ::getNumBuckets)
-                25 -> doStackedDeposit(player, Items.COMPOST_6032, getAmount(opcode), ::updateCompost, ::getNumCompost)
-                26 -> doStackedDeposit(
+                19 -> doDeposit(player, Items.GARDENING_TROWEL_5325, ::setHasGardeningTrowel, ::hasGardeningTrowel)
+                22 -> doStackedDeposit(player, Items.BUCKET_1925, getAmount(operation), ::updateBuckets, ::getNumBuckets)
+                25 -> doStackedDeposit(player, SCARECROW, getAmount(operation), ::updateScarecrows, ::getNumScarecrows)
+                28 -> doStackedDeposit(player, Items.COMPOST_6032, getAmount(operation), ::updateCompost, ::getNumCompost)
+                31 -> doStackedDeposit(
                     player,
                     Items.SUPERCOMPOST_6034,
-                    getAmount(opcode),
+                    getAmount(operation),
                     ::updateSuperCompost,
                     ::getNumSuperCompost,
                 )
+                else -> return@onNative false
             }
-            return@on true
+            true
         }
     }
 
@@ -145,7 +158,12 @@ class ToolLeprechaunInterface : InterfaceListener {
         player ?: return
         val hasAmount = amountInInventory(player, item)
         var finalAmount = amount
-        val spaceLeft = (if (item == Items.BUCKET_1925) 31 else 255) - quantityCheckMethod.invoke(player)
+        val capacity = when (item) {
+            Items.BUCKET_1925 -> 31
+            SCARECROW -> 4
+            else -> 255
+        }
+        val spaceLeft = capacity - quantityCheckMethod.invoke(player)
 
         if (hasAmount == 0) {
             val itemName = if (item == Items.BUCKET_1925) "buckets" else getItemName(item).lowercase()
@@ -154,14 +172,11 @@ class ToolLeprechaunInterface : InterfaceListener {
         }
 
         if (amount == -2) {
-            sendInputDialogue(player, true, "Enter the amount:") { value ->
-                var amt = value as Int
-                if (amt > hasAmount) {
-                    amt = hasAmount
-                }
-                if (amt > spaceLeft) {
-                    amt = spaceLeft
-                }
+            sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { value ->
+                if (!player.interfaceManager.hasMainComponent(FARMING_TOOLS)) return@sendInputDialogue
+                val requested = value as? Int ?: return@sendInputDialogue
+                val amt = minOf(requested, amountInInventory(player, item), capacity - quantityCheckMethod.invoke(player))
+                if (amt <= 0) return@sendInputDialogue
                 if (removeItem(player, Item(item, amt))) updateQuantityMethod.invoke(player, amt)
             }
             return
@@ -187,8 +202,9 @@ class ToolLeprechaunInterface : InterfaceListener {
             return
         }
 
-        removeItem(player, Item(item, finalAmount))
-        updateQuantityMethod.invoke(player, finalAmount)
+        if (finalAmount > 0 && removeItem(player, Item(item, finalAmount))) {
+            updateQuantityMethod.invoke(player, finalAmount)
+        }
     }
 
     private fun doStackedWithdrawal(player: Player?, item: Int, amount: Int, updateQuantityMethod: (Player?, Int) -> Unit, quantityCheckMethod: (Player?) -> Int) {
@@ -204,17 +220,13 @@ class ToolLeprechaunInterface : InterfaceListener {
 
         if (amount == -2) {
             sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { value ->
-                var amt = value as Int
-                if (amt > hasAmount) {
-                    amt = hasAmount
-                }
-                if (amt > freeSlots(player)) {
-                    amt = freeSlots(player)
-                }
+                if (!player.interfaceManager.hasMainComponent(FARMING_TOOLS)) return@sendInputDialogue
+                val requested = value as? Int ?: return@sendInputDialogue
+                if (requested <= 0) return@sendInputDialogue
+                val amt = minOf(requested, quantityCheckMethod.invoke(player), freeSlots(player))
                 if (amt <= 0) {
                     sendMessage(player, "You don't have enough inventory space for that.")
-                } else {
-                    addItem(player, item, amt)
+                } else if (addItem(player, item, amt)) {
                     updateQuantityMethod.invoke(player, -amt)
                 }
             }
@@ -230,15 +242,14 @@ class ToolLeprechaunInterface : InterfaceListener {
             sendMessage(player, "You don't have enough inventory space for that.")
             return
         }
-        addItem(player, item, finalAmount)
-        updateQuantityMethod.invoke(player, -finalAmount)
+        if (addItem(player, item, finalAmount)) updateQuantityMethod.invoke(player, -finalAmount)
     }
 
-    fun getAmount(opcode: Int): Int = when (opcode) {
-        155 -> 1
-        196 -> 5
-        124 -> -1
-        199 -> -2
+    private fun getAmount(operation: Int): Int = when (operation) {
+        OP1 -> 1
+        OP2 -> 5
+        OP3 -> -1
+        OP4 -> -2
         else -> 0
     }
 
@@ -317,11 +328,22 @@ class ToolLeprechaunInterface : InterfaceListener {
 
     private fun getNumSuperCompost(player: Player?): Int = getVarbit(player!!, 1443)
 
+    private fun getNumScarecrows(player: Player?): Int = getVarbit(player!!, SCARECROW_COUNT)
+
+    private fun updateScarecrows(player: Player?, amount: Int) {
+        setVarbit(player!!, SCARECROW_COUNT, getNumScarecrows(player) + amount, true)
+    }
+
     private fun updateSuperCompost(player: Player?, amount: Int) {
         setVarbit(player!!, 1443, getNumSuperCompost(player) + amount, true)
     }
 
     private fun hasMagicSecateurs(player: Player?): Boolean = getVarbit(player!!, Vars.VARBIT_FARMING_TOOL_SECATEURS_TYPE_1848) == 1
+
+    private companion object {
+        const val SCARECROW = 6059
+        const val SCARECROW_COUNT = 1778
+    }
 
     private fun setHasMagicSecateurs(player: Player?, hasMagic: Boolean) {
         setVarbit(player!!, Vars.VARBIT_FARMING_TOOL_SECATEURS_TYPE_1848, if (hasMagic) 1 else 0, true)

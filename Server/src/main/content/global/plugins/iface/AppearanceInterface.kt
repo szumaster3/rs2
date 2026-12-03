@@ -2,10 +2,13 @@ package content.global.plugins.iface
 
 import content.region.other.tutorial_island.plugin.CharacterDesign
 import core.api.*
+import core.cache.def.impl.EnumType
+import core.cache.def.impl.StructType
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.appearance.Gender
@@ -35,19 +38,41 @@ class AppearanceInterface : InterfaceListener {
          * Hairdresser.
          */
 
-        listOf(HAIRDRESSER_MALE_INTERFACE_ID, HAIRDRESSER_FEMALE_INTERFACE_ID).forEach { iface ->
-            onOpen(iface) { player, c ->
-                openHairdresserShop(player, c.id)
-                return@onOpen true
+        onOpen(HAIRDRESSER_INTERFACE_ID) { player, component ->
+            openHairdresserShop(player, component)
+            true
+        }
+        onNative(HAIRDRESSER_INTERFACE_ID) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1) return@onNative false
+            if (slot == -1) {
+                val tab = HairTab.values().firstOrNull { it.button == button }
+                if (tab != null && (tab != HairTab.BEARD || player.isMale)) {
+                    setAttribute(player, HAIRDRESSER_TAB, tab)
+                    showHairSelection(player, tab)
+                    return@onNative true
+                }
+                if (button != 8) return@onNative false
+                pay(player, HAIRDRESSER_INTERFACE_ID)
+                return@onNative true
             }
-            on(iface) { player, _, _, button, _, _ ->
-                handleHairdresserButtons(player, iface, button)
-                return@on true
+            if (button == HAIRDRESSER_PALETTE) return@onNative selectHairColour(player, slot)
+            val tab = getAttribute(player, HAIRDRESSER_TAB, HairTab.HAIR)
+            val styles = tab.styles(player)
+            // script2358 creates one set of icons followed by their labels.
+            if (button != tab.list || slot !in 0 until styles.size * 2) return@onNative false
+            val value = styles[slot % styles.size] as? Int ?: return@onNative false
+            val look = tab.look(value) ?: return@onNative false
+            when (tab) {
+                HairTab.HAIR -> updateHairLook(player, look)
+                HairTab.BEARD -> updateBeardLook(player, look)
             }
-            onClose(iface) { p, _ ->
-                closeHairdresserShop(p)
-                return@onClose true
-            }
+            refreshAppearance(player)
+            showHairSelection(player, tab)
+            true
+        }
+        onClose(HAIRDRESSER_INTERFACE_ID) { player, _ ->
+            closeHairdresserShop(player)
+            true
         }
 
         /*
@@ -58,34 +83,49 @@ class AppearanceInterface : InterfaceListener {
             openMakeoverShop(player, component)
             return@onOpen true
         }
-        on(MAKEOVER_MAGE_INTERFACE_ID) { player, _, _, button, _, _ ->
+        onNative(MAKEOVER_MAGE_INTERFACE_ID) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            // interface_205 passes these gender and colour values to the makeover CS2 hooks.
             when (button) {
-                in SKIN_COLOR_BUTTON_COMPONENT_IDS -> updateSkin(player, button)
-                113,
-                101 -> updateGender(player, true)
-                114,
-                103 -> updateGender(player, false)
+                14, 16 -> updateGender(player, Gender.MALE)
+                15, 17 -> updateGender(player, Gender.FEMALE)
+                20 -> updateSkin(player, 7)
+                in 21..27 -> updateSkin(player, button - 21)
                 MAKEOVER_CONFIRM_COMPONENT_ID -> makeoverPay(player)
+                else -> return@onNative false
             }
-            return@on true
+            true
         }
 
         /*
          * Clothes.
          */
 
-        listOf(THESSALIA_MALE_INTERFACE_ID to true, THESSALIA_FEMALE_INTERFACE_ID to false).forEach {
-                (iface, male) ->
-            onOpen(iface) { player, _ ->
-                openClothesShop(player, male)
-                return@onOpen true
-            }
-            on(iface) { player, c, _, button, _, _ ->
-                handleClothesButtons(player, c.id, button, male)
-                return@on true
-            }
-            onClose(iface) { player, _ -> closeClothesShop(player) }
+        onOpen(THESSALIA_INTERFACE_ID) { player, component ->
+            openClothesShop(player, component)
+            true
         }
+        onNative(THESSALIA_INTERFACE_ID) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1) return@onNative false
+            if (slot == -1) {
+                val tab = BodyPart.values().firstOrNull { it.tab == button }
+                if (tab != null) {
+                    setAttribute(player, PLAYER_KIT_TYPE_ATTRIBUTE, tab)
+                    showClothesColour(player, tab)
+                    return@onNative true
+                }
+                if (button != 87) return@onNative false
+                pay(player, THESSALIA_INTERFACE_ID)
+                return@onNative true
+            }
+            val part = getAttribute(player, PLAYER_KIT_TYPE_ATTRIBUTE, BodyPart.TORSO)
+            when (button) {
+                part.styleComponent -> selectClothesStyle(player, part, slot)
+                TAILOR_PALETTE -> selectClothesColour(player, part, slot)
+                else -> false
+            }
+        }
+        onClose(THESSALIA_INTERFACE_ID) { player, _ -> closeClothesShop(player) }
 
         /*
          * Shoe store.
@@ -96,71 +136,135 @@ class AppearanceInterface : InterfaceListener {
                 closeShoeShop(p)
                 true
             }
-            openShoeShop(player)
+            openShoeShop(player, c)
             return@onOpen true
         }
-        on(YRSA_SHOE_STORE_INTERFACE_ID) { player, _, _, button, _, _ ->
-            when (button) {
-                14 -> shoePay(player)
-                in YRSA_SELECT_BUTTONS_COMPONENT_IDS -> updateFeet(player, button)
-            }
-            return@on true
+        onNative(YRSA_SHOE_STORE_INTERFACE_ID, YRSA_PALETTE) { player, _, operation, _, slot, _ ->
+            val colours = YRSA_COLOR_BUTTONS_COMPONENT_IDS
+            // script345 creates the swatches first and their text labels immediately after them.
+            if (operation != InterfaceOperation.OP1 || slot !in 0 until colours.size * 2) return@onNative false
+            val selection = slot % colours.size
+            setVarc(player, YRSA_COLOUR_VARC, selection)
+            updateFeetColor(player, colours[selection])
+            refreshAppearance(player)
+            true
         }
-
-        /*
-         * Rainald arm guards.
-         */
+        onNative(YRSA_SHOE_STORE_INTERFACE_ID, 86) { player, _, operation, _, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            shoePay(player)
+            true
+        }
 
         onOpen(REINALD_BRACELETS_INTERFACE_ID) { player, component ->
             setAttribute(player, PLAYER_KIT_WRIST_SAVE_ATTRIBUTE, player.appearance.wrists.look)
+            setAttribute(player, REINALD_TAB, WristTab.SILVER)
             player.toggleWardrobe(true)
             component.setUncloseEvent { p, _ ->
                 closeBraceShop(p)
                 true
             }
-            return@onOpen true
+            runTask(player, 1) {
+                if (player.interfaceManager.opened !== component) return@runTask
+                val options = IfaceSettingsBuilder().enableOption(0).build()
+                for (tab in WristTab.values()) {
+                    val count = tab.styles(player).size
+                    if (count > 0) sendIfaceSettings(player, options, tab.list, component.id, 0, count * 2 - 1)
+                }
+                showWristSelection(player, getAttribute(player, REINALD_TAB, WristTab.SILVER))
+                if (player.houseManager.isInHouse(player)) sendString(player, "Free", component.id, 91)
+            }
+            true
         }
-        on(REINALD_BRACELETS_INTERFACE_ID) { player, _, _, buttonId, _, _ ->
-            WRISTS_MODELS[buttonId]?.let { modelId -> updateArmguards(player, modelId) }
-                ?: run { if (buttonId == 117) pay(player, REINALD_BRACELETS_INTERFACE_ID) }
-            return@on true
-        }
-    }
-
-    /**
-     * Opens the hairdresser interface.
-     */
-    private fun openHairdresserShop(player: Player, iface: Int) {
-        player.toggleWardrobe(true)
-        val female = iface == HAIRDRESSER_FEMALE_INTERFACE_ID
-        val childModel = if (female) 17 else 62
-        val childHead = if (female) 146 else 61
-
-        setAttribute(player, PLAYER_KIT_HAIR_SAVE_ATTRIBUTE, player.appearance.hair.look)
-        setAttribute(player, PLAYER_KIT_BEARD_SAVE_ATTRIBUTE, player.appearance.beard.look)
-        setAttribute(player, PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE, player.appearance.hair.color)
-        setAttribute(player, PLAYER_KIT_BEARD_SETTINGS_ATTRIBUTE, false)
-
-        sendPlayerOnInterface(player, iface, childModel)
-        sendPlayerOnInterface(player, iface, childHead)
-        sendAnimationOnInterface(player, FaceAnim.HAPPY.animationId, iface, childHead)
-        Component(iface).setUncloseEvent { p, _ ->
-            closeHairdresserShop(p)
+        onNative(REINALD_BRACELETS_INTERFACE_ID) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1) return@onNative false
+            if (slot == -1) {
+                val tab = WristTab.values().firstOrNull { it.button == button }
+                if (tab != null) {
+                    setAttribute(player, REINALD_TAB, tab)
+                    showWristSelection(player, tab)
+                    return@onNative true
+                }
+                if (button != 90) return@onNative false
+                pay(player, REINALD_BRACELETS_INTERFACE_ID)
+                return@onNative true
+            }
+            val tab = getAttribute(player, REINALD_TAB, WristTab.SILVER)
+            val styles = tab.styles(player)
+            // Scripts 327 and 328 place the labels after the model children.
+            if (button != tab.list || slot !in 0 until styles.size * 2) return@onNative false
+            val look = styles[slot % styles.size] as? Int ?: return@onNative false
+            updateWristsLook(player, look)
+            refreshAppearance(player)
+            showWristSelection(player, tab)
             true
         }
     }
 
-    /**
-     * Handles button interactions for hairdresser.
-     */
-    private fun handleHairdresserButtons(player: Player, comp: Int, button: Int) {
-        when (button) {
-            199 -> setAttribute(player, PLAYER_KIT_BEARD_SETTINGS_ATTRIBUTE, false)
-            200 -> setAttribute(player, PLAYER_KIT_BEARD_SETTINGS_ATTRIBUTE, true)
-            196, 274, 100, 68 -> pay(player, comp)
-            else -> if (comp == HAIRDRESSER_MALE_INTERFACE_ID) updateHairMale(player, button)
-                else updateHairFemale(player, button)
+    private fun openHairdresserShop(player: Player, component: Component) {
+        player.toggleWardrobe(true)
+        setAttribute(player, PLAYER_KIT_HAIR_SAVE_ATTRIBUTE, player.appearance.hair.look)
+        setAttribute(player, PLAYER_KIT_BEARD_SAVE_ATTRIBUTE, player.appearance.beard.look)
+        setAttribute(player, PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE, player.appearance.hair.color)
+        setAttribute(player, HAIRDRESSER_TAB, HairTab.HAIR)
+        runTask(player, 1) {
+            if (player.interfaceManager.opened !== component) return@runTask
+            val options = IfaceSettingsBuilder().enableOption(0).build()
+            for (tab in HairTab.values()) {
+                if (tab == HairTab.BEARD && !player.isMale) continue
+                val count = tab.styles(player).size
+                if (count > 0) sendIfaceSettings(player, options, tab.list, component.id, 0, count * 2 - 1)
+            }
+            // script2367 adds the selectable graphics after the colour rectangles.
+            val count = EnumType.get(2343).dataStore.size
+            if (count > 0) sendIfaceSettings(player, options, HAIRDRESSER_PALETTE, component.id, count, count * 2 - 1)
+            showHairSelection(player, getAttribute(player, HAIRDRESSER_TAB, HairTab.HAIR))
+            showHairColour(player)
+            if (player.houseManager.isInHouse(player)) sendString(player, "Free", component.id, 9)
         }
+        refreshAppearance(player)
+    }
+
+    private fun selectHairColour(player: Player, slot: Int): Boolean {
+        val count = EnumType.get(2343).dataStore.size
+        if (slot !in count until count * 2) return false
+        val colour = EnumType.get(2345).dataStore[slot - count] as? Int ?: return false
+        updateHairColor(player, colour)
+        refreshAppearance(player)
+        showHairColour(player)
+        return true
+    }
+
+    private fun showHairColour(player: Player) {
+        val colour = player.appearance.hair.color
+        val selection = EnumType.get(2345).dataStore.entries.firstOrNull { it.value == colour }?.key ?: 0
+        setVarc(player, 777, selection)
+        player.packetDispatch.sendRunScript(2370, "I", (HAIRDRESSER_INTERFACE_ID shl 16) or HAIRDRESSER_PALETTE)
+    }
+
+    private fun showHairSelection(player: Player, tab: HairTab) {
+        val look = if (tab == HairTab.HAIR) player.appearance.hair.look else player.appearance.beard.look
+        val selected = tab.styles(player).entries.firstOrNull { (_, value) ->
+            value is Int && tab.look(value) == look
+        }?.key ?: 0
+        setVarc(player, tab.varc, selected)
+        player.packetDispatch.sendRunScript(tab.refreshScript, "I", (HAIRDRESSER_INTERFACE_ID shl 16) or tab.list)
+    }
+
+    private enum class HairTab(val button: Int, val list: Int, val varc: Int, val refreshScript: Int) {
+        HAIR(16, 7, 774, 2359),
+        BEARD(15, 6, 775, 2360);
+
+        fun styles(player: Player) = EnumType.get(
+            when {
+                this == BEARD -> 703
+                player.isMale -> 2338
+                else -> 2341
+            }
+        ).dataStore
+
+        // script2740 reads the uncovered hairstyle from the structs used by script2358.
+        fun look(value: Int): Int? =
+            if (this == BEARD) value else StructType.get(value).dataStore[788] as? Int
     }
 
     /**
@@ -178,6 +282,7 @@ class AppearanceInterface : InterfaceListener {
             refreshAppearance(player)
         }
         removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
+        removeAttribute(player, HAIRDRESSER_TAB)
     }
 
     /**
@@ -190,37 +295,10 @@ class AppearanceInterface : InterfaceListener {
             refreshAppearance(player)
         }
         removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
+        removeAttribute(player, PLAYER_KIT_WRIST_SAVE_ATTRIBUTE)
+        removeAttribute(player, REINALD_TAB)
         player.toggleWardrobe(false)
         playJingle(player, 266)
-    }
-
-    /**
-     * Converts a bracelet model id into the appearance index for the players gender.
-     *
-     * @param id The bracelet model.
-     * @param p The player.
-     * @return The appearance index.
-     */
-    private fun calculateBraceletIndex(id: Int, p: Player): Int {
-        var base =
-            when (id) {
-                27704 -> 117
-                27708 -> 118
-                27697 -> 119
-                27700 -> 120
-                27699 -> 123
-                27709 -> 124
-                27707 -> 121
-                27705 -> 122
-                27706 -> 125
-                27702 -> 126
-                27703 -> if (p.isMale) 33 else 67
-                27698 -> if (p.isMale) 84 else 127
-                0 -> if (p.isMale) 34 else 68
-                else -> 0
-            }
-        if (!p.isMale && id !in listOf(27703, 27698, 0)) base += 42
-        return base
     }
 
     /**
@@ -232,23 +310,12 @@ class AppearanceInterface : InterfaceListener {
      * Opens the makeover mage interface.
      */
     private fun openMakeoverShop(player: Player, component: Component) {
-        sendNpcOnInterface(player, 1, component.id, MAKEOVER_MODEL_MALE_COMPONENT_ID)
-        sendNpcOnInterface(player, 5, component.id, MAKEOVER_MODEL_FEMALE_COMPONENT_ID)
-        sendAnimationOnInterface(
-            player,
-            FaceAnim.NEUTRAL.animationId,
-            component.id, MAKEOVER_MODEL_MALE_COMPONENT_ID
-        )
-        sendAnimationOnInterface(
-            player,
-            FaceAnim.NEUTRAL.animationId,
-            component.id, MAKEOVER_MODEL_FEMALE_COMPONENT_ID
-        )
         if (inInventory(player, Items.MAKEOVER_VOUCHER_5606)) {
             sendString(player, "USE MAKEOVER VOUCHER", component.id, MAKEOVER_CONFIRM_COMPONENT_ID)
         }
-        setAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, player.appearance.skin.color)
-        setVarp(player, 262, player.appearance.skin.color)
+        // makeover_headsetup creates the previews. The resynch hooks read these two varbits.
+        updateGender(player, player.appearance.gender)
+        updateSkin(player, player.appearance.skin.color)
         player.toggleWardrobe(true)
         component.setUncloseEvent { p, _ ->
             p.toggleWardrobe(false)
@@ -272,52 +339,73 @@ class AppearanceInterface : InterfaceListener {
     /**
      * Opens clothes shop interface.
      */
-    private fun openClothesShop(player: Player, male: Boolean) {
+    private fun openClothesShop(player: Player, component: Component) {
         setAttribute(player, PLAYER_KIT_TORSO_SAVE_ATTRIBUTE, player.appearance.torso.look)
         setAttribute(player, PLAYER_KIT_TORSO_COLOR_SAVE_ATTRIBUTE, player.appearance.torso.color)
         setAttribute(player, PLAYER_KIT_ARMS_SAVE_ATTRIBUTE, player.appearance.arms.look)
         setAttribute(player, PLAYER_KIT_ARMS_COLOR_SAVE_ATTRIBUTE, player.appearance.arms.color)
         setAttribute(player, PLAYER_KIT_LEGS_SAVE_ATTRIBUTE, player.appearance.legs.look)
         setAttribute(player, PLAYER_KIT_LEGS_COLOR_SAVE_ATTRIBUTE, player.appearance.legs.color)
+        setAttribute(player, PLAYER_KIT_TYPE_ATTRIBUTE, BodyPart.TORSO)
         player.toggleWardrobe(true)
-        val componentId = CLOTHES_DISPLAY_COMPONENT_ID
-        val iface = if (male) THESSALIA_MALE_INTERFACE_ID else THESSALIA_FEMALE_INTERFACE_ID
-        sendPlayerOnInterface(player, iface, componentId)
+
+        runTask(player, 1) {
+            if (player.interfaceManager.opened !== component) return@runTask
+            val mask = IfaceSettingsBuilder().enableOption(0).build()
+            for (part in BodyPart.values()) {
+                val styles = part.styles(player)
+                val style = when (part) {
+                    BodyPart.TORSO -> player.appearance.torso.look
+                    BodyPart.ARMS -> player.appearance.arms.look
+                    BodyPart.LEGS -> player.appearance.legs.look
+                }
+                val index = styles.entries.firstOrNull { it.value == style }?.key ?: 0
+                setVarc(player, part.styleVarc, index)
+                sendIfaceSettings(player, mask, part.styleComponent, component.id, 0, styles.size * 2 - 1)
+            }
+            // script2367 creates the colour rectangles first and the Select overlays second.
+            val colours = EnumType.get(TAILOR_PALETTE_ENUM).dataStore.size
+            sendIfaceSettings(player, mask, TAILOR_PALETTE, component.id, colours, colours * 2 - 1)
+            showClothesColour(player, BodyPart.TORSO)
+            player.packetDispatch.sendRunScript(333, "")
+            player.packetDispatch.sendRunScript(2370, "I", (component.id shl 16) or TAILOR_PALETTE)
+            if (player.houseManager.isInHouse(player)) sendString(player, "Free", component.id, 88)
+        }
     }
 
-    /**
-     * Handles button interactions for clothes shop.
-     */
-    private fun handleClothesButtons(player: Player, comp: Int, button: Int, male: Boolean) {
-        if (button in listOf(180, 181, 297)) {
-            pay(player, comp)
-            return
+    private fun selectClothesStyle(player: Player, part: BodyPart, slot: Int): Boolean {
+        val styles = part.styles(player)
+        // script339 lays out the same style indices once for the icons and again for the labels.
+        if (slot !in 0 until styles.size * 2) return false
+        val index = slot % styles.size
+        val look = styles[index] as? Int ?: return false
+        when (part) {
+            BodyPart.TORSO -> updateTorsoLook(player, look)
+            BodyPart.ARMS -> updateArmsLook(player, look)
+            BodyPart.LEGS -> updateLegsLook(player, look)
         }
-        val part =
-            when (comp to button) {
-                THESSALIA_MALE_INTERFACE_ID to 182, THESSALIA_FEMALE_INTERFACE_ID to 183 -> BodyPart.TORSO
+        setVarc(player, part.styleVarc, index)
+        refreshAppearance(player)
+        return true
+    }
 
-                THESSALIA_MALE_INTERFACE_ID to 183, THESSALIA_FEMALE_INTERFACE_ID to 184 -> BodyPart.ARMS
+    private fun selectClothesColour(player: Player, part: BodyPart, slot: Int): Boolean {
+        val count = EnumType.get(TAILOR_PALETTE_ENUM).dataStore.size
+        if (slot !in count until count * 2) return false
+        val index = slot - count
+        val colour = EnumType.get(if (part == BodyPart.LEGS) 2351 else 2349).dataStore[index] as? Int
+            ?: return false
+        if (part == BodyPart.LEGS) updateLegsColor(player, colour) else updateTorsoColor(player, colour)
+        setVarc(player, TAILOR_COLOUR_VARC, index)
+        refreshAppearance(player)
+        return true
+    }
 
-                THESSALIA_MALE_INTERFACE_ID to 184, THESSALIA_FEMALE_INTERFACE_ID to 185 -> BodyPart.LEGS
-                else -> null
-            }
-        part?.let { setAttribute(player, PLAYER_KIT_TYPE_ATTRIBUTE, it) }
-        when (button) {
-            in (if (male) maleTorsoButtonRange else femaleTorsoButtonRange) ->
-                updateAppearance(player, button, male, BodyPart.TORSO)
-
-            in (if (male) maleArmsButtonRange else femaleArmsButtonRange) ->
-                updateAppearance(player, button, male, BodyPart.ARMS)
-
-            in (if (male) maleLegsButtonRange else femaleLegsButtonRange) ->
-                updateAppearance(player, button, male, BodyPart.LEGS)
-
-            in (if (male) maleClothesColorButtonRange else femaleClothesColorButtonRange) -> {
-                val type = getAttribute(player, PLAYER_KIT_TYPE_ATTRIBUTE, BodyPart.TORSO)
-                updateColor(player, button, male, type)
-            }
-        }
+    private fun showClothesColour(player: Player, part: BodyPart) {
+        val legs = part == BodyPart.LEGS
+        val colour = if (legs) player.appearance.legs.color else player.appearance.torso.color
+        val index = EnumType.get(if (legs) 2352 else 2350).dataStore[colour] as? Int ?: 0
+        setVarc(player, TAILOR_COLOUR_VARC, index)
     }
 
     /**
@@ -336,6 +424,7 @@ class AppearanceInterface : InterfaceListener {
             updateLegsLook(player, getAttribute(player, PLAYER_KIT_LEGS_SAVE_ATTRIBUTE, 0))
             updateLegsColor(player, getAttribute(player, PLAYER_KIT_LEGS_COLOR_SAVE_ATTRIBUTE, 0))
             refreshAppearance(player)
+        } else if (!player.houseManager.isInHouse(player)) {
             runTask(player, 2) { sendNPCDialogue(player, NPCs.THESSALIA_548, "A marvellous choice. You look splendid!") }
         }
 
@@ -346,17 +435,20 @@ class AppearanceInterface : InterfaceListener {
     /**
      * Opens Yrsa shoe store.
      */
-    private fun openShoeShop(player: Player) {
+    private fun openShoeShop(player: Player, component: Component) {
         val original = player.appearance.feet.color
         player.toggleWardrobe(true)
         setAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE, original)
-        for (i in YRSA_FEET_MODEL_IDS.indices) {
-            sendItemOnInterface(
-                player, YRSA_SHOE_STORE_INTERFACE_ID, YRSA_SELECT_BUTTONS_COMPONENT_IDS[i], YRSA_FEET_MODEL_IDS[i]
-            )
+        val selected = YRSA_COLOR_BUTTONS_COMPONENT_IDS.indexOf(original).coerceAtLeast(0)
+        runTask(player, 1) {
+            if (player.interfaceManager.opened !== component) return@runTask
+            setVarc(player, YRSA_COLOUR_VARC, selected)
+            // script346 initializes the radio selection and model, even if the Varc already matches.
+            player.packetDispatch.sendRunScript(346, "I", (component.id shl 16) or YRSA_PALETTE)
+            val options = IfaceSettingsBuilder().enableOption(0).build()
+            sendIfaceSettings(player, options, YRSA_PALETTE, component.id, 0, YRSA_COLOR_BUTTONS_COMPONENT_IDS.size * 2 - 1)
+            if (player.houseManager.isInHouse(player)) sendString(player, "Free", component.id, 87)
         }
-        val text = if (!player.houseManager.isInHouse(player)) "CONFIRM (500 GOLD)" else "CONFIRM (FREE)"
-        sendString(player, text, YRSA_SHOE_STORE_INTERFACE_ID, 14)
         refreshAppearance(player)
     }
 
@@ -377,213 +469,57 @@ class AppearanceInterface : InterfaceListener {
         refreshAppearance(player)
     }
 
-    private enum class BodyPart {
-        TORSO,
-        ARMS,
-        LEGS
+    // script336 chooses the identity-kit enum for each 578 gender and clothing tab.
+    private enum class BodyPart(
+        val tab: Int,
+        val styleComponent: Int,
+        val styleVarc: Int,
+        private val maleEnum: Int,
+        private val femaleEnum: Int,
+    ) {
+        TORSO(91, 81, 779, 690, 1591),
+        ARMS(92, 83, 780, 711, 693),
+        LEGS(93, 85, 781, 1586, 1607);
+
+        fun styles(player: Player) = EnumType.get(if (player.appearance.isMale) maleEnum else femaleEnum).dataStore
     }
 
-    /**
-     * Updates the appearance.
-     *
-     * @param player The player.
-     * @param button The button.
-     * @param male Whether the interface version is male.
-     * @param part The body part being updated.
-     */
-    private fun updateAppearance(player: Player, button: Int, male: Boolean, part: BodyPart) {
-        val (range, array) =
-            when (part to male) {
-                BodyPart.TORSO to true -> maleTorsoButtonRange to maleTorsoIDs
-                BodyPart.ARMS to true -> maleArmsButtonRange to maleSleeveIDs
-                BodyPart.LEGS to true -> maleLegsButtonRange to maleLegIDs
-                BodyPart.TORSO to false -> femaleTorsoButtonRange to femaleTopIDs
-                BodyPart.ARMS to false -> femaleArmsButtonRange to femaleArmIDs
-                BodyPart.LEGS to false -> femaleLegsButtonRange to femaleLegIDs
-                else -> return
-            }
-        val index = button - range.first
-        if (index !in array.indices) return
-
-        when (part) {
-            BodyPart.TORSO -> player.appearance.torso.changeLook(array[index])
-            BodyPart.ARMS -> player.appearance.arms.changeLook(array[index])
-            BodyPart.LEGS -> player.appearance.legs.changeLook(array[index])
-        }
-        refreshAppearance(player)
+    private fun showWristSelection(player: Player, tab: WristTab) {
+        val look = player.appearance.wrists.look
+        val selected = tab.styles(player).entries.firstOrNull { it.value == look }?.key ?: 0
+        setVarc(player, tab.varc, selected)
+        val hash = (REINALD_BRACELETS_INTERFACE_ID shl 16) or tab.list
+        player.packetDispatch.sendRunScript(tab.refreshScript, "I", hash)
     }
 
-    /**
-     * Updates wrist appearance preview.
-     *
-     * @param player The player previewing bracelets.
-     * @param modelId The bracelet.
-     */
-    private fun updateArmguards(player: Player, modelId: Int) {
-        val appearanceIndex = calculateBraceletIndex(modelId, player)
-        sendModelOnInterface(
-            player,
-            Components.REINALD_SMITHING_EMPORIUM_593, BRACELET_PREVIEW_COMPONENT_ID,
-            modelId,
-            1
-        )
-        setComponentVisibility(
-            player,
-            Components.REINALD_SMITHING_EMPORIUM_593, BRACELET_PREVIEW_COMPONENT_ID,
-            modelId == 0
-        )
-        updateWristsLook(player, appearanceIndex)
-        player.debug("Using wrist appearance id =[$appearanceIndex]")
-        refreshAppearance(player)
-        sendPlayerOnInterface(player, Components.REINALD_SMITHING_EMPORIUM_593, 60)
+    private enum class WristTab(
+        val button: Int,
+        val list: Int,
+        val varc: Int,
+        val refreshScript: Int,
+        private val maleEnum: Int,
+        private val femaleEnum: Int,
+    ) {
+        SILVER(87, 85, 785, 329, 2357, 2367),
+        GOLD(88, 86, 784, 330, 2355, 2365);
+
+        fun styles(player: Player) = EnumType.get(if (player.isMale) maleEnum else femaleEnum).dataStore
     }
 
-    /**
-     * Updates the color of the selected body part.
-     *
-     * @param player The player.
-     * @param button The button id.
-     * @param male Whether the interface version is male.
-     * @param type The body part whose color is being updated.
-     */
-    private fun updateColor(player: Player, button: Int, male: Boolean, type: BodyPart) {
-        val subtract = if (male) maleClothesColorButtonRange.first else femaleClothesColorButtonRange.first
-        val index = button - subtract
-        val colorArray =
-            when (type) {
-                BodyPart.ARMS, BodyPart.TORSO -> torsoColors
-
-                BodyPart.LEGS -> legColors
-            }
-        if (index in colorArray.indices) {
-            when (type) {
-                BodyPart.ARMS,
-                BodyPart.TORSO -> player.appearance.torso.changeColor(colorArray[index])
-                BodyPart.LEGS -> player.appearance.legs.changeColor(colorArray[index])
-            }
-            refreshAppearance(player)
-        } else player.debug("Invalid color: button=$button, index=$index, male=$male, type=$type")
-    }
-
-    /**
-     * Updates hair or hair-color selection for the female hairdresser interface.
-     *
-     * @param player The player.
-     * @param button The button id.
-     */
-    private fun updateHairFemale(player: Player, button: Int) {
-        when (button) {
-            in femaleColorButtonRange -> updateHairColor(player, button, HAIRDRESSER_FEMALE_INTERFACE_ID)
-
-            in femaleStyleButtonRange -> updateHair(player, button, HAIRDRESSER_FEMALE_INTERFACE_ID)
-        }
-    }
-
-    /**
-     * Updates hair, beard, or hair-color for the male hairdresser interface.
-     *
-     * @param player The player.
-     * @param button The button id.
-     */
-    private fun updateHairMale(player: Player, button: Int) {
-        val beardMode = getAttribute(player, PLAYER_KIT_BEARD_SETTINGS_ATTRIBUTE, false)
-        when {
-            beardMode && button !in maleColorButtonRange -> updateBeard(player, button)
-            button in maleColorButtonRange -> updateHairColor(player, button, HAIRDRESSER_MALE_INTERFACE_ID)
-
-            button in maleStyleButtonRange -> updateHair(player, button, HAIRDRESSER_MALE_INTERFACE_ID)
-        }
-    }
-
-    /**
-     * Updates beard style.
-     *
-     * @param player The player.
-     * @param button The button id.
-     */
-    private fun updateBeard(player: Player, button: Int) {
-        var offset = 105
-        when (button) {
-            123 -> offset += 2
-            126 -> offset += 4
-            129 -> offset += 6
-        }
-        val index = MALE_FACIAL[button - offset]
-        updateBeardLook(player, index)
-        refreshAppearance(player)
-    }
-
-    /**
-     * Updates hairstyle look.
-     *
-     * @param player The player.
-     * @param button The button id.
-     * @param iface The interface version (male/female).
-     */
-    private fun updateHair(player: Player, button: Int, iface: Int) {
-        val base = if (iface == HAIRDRESSER_MALE_INTERFACE_ID) 65 else 148
-        val array = if (iface == HAIRDRESSER_MALE_INTERFACE_ID) MALE_HAIR else FEMALE_HAIR
-        val subtractor = if (button in listOf(89, 90)) base + 2 else base
-        updateHairLook(player, array[button - subtractor])
-        refreshAppearance(player)
-    }
-
-    /**
-     * Updates hair color.
-     *
-     * @param player The player.
-     * @param button The button id.
-     * @param iface The interface version (male/female).
-     */
-    private fun updateHairColor(player: Player, button: Int, iface: Int) {
-        val offset = if (iface == HAIRDRESSER_MALE_INTERFACE_ID) 229 else 73
-        updateHairColor(player, HAIR_COLORS[button - offset])
-        refreshAppearance(player)
-    }
-
-    /**
-     * Updates the player feet color.
-     *
-     * @param player The player.
-     * @param button The button id.
-     */
-    private fun updateFeet(player: Player, button: Int) {
-        val idx = button - 15
-        setVarp(player, 261, button - 14)
-        updateFeetColor(player, YRSA_COLOR_BUTTONS_COMPONENT_IDS[idx])
-        refreshAppearance(player)
-    }
-
-    /**
-     * Saves the selected gender.
-     *
-     * @param player The player.
-     * @param male True for male.
-     */
-    private fun updateGender(player: Player, male: Boolean) {
-        setAttribute(
-            player, PLAYER_KIT_GENDER_SAVE_ATTIBUTE,
-            if (male) Gender.MALE.ordinal else Gender.FEMALE.ordinal
-        )
+    private fun updateGender(player: Player, gender: Gender) {
+        setAttribute(player, PLAYER_KIT_GENDER_SAVE_ATTIBUTE, gender.ordinal)
+        setVarbit(player, MAKEOVER_GENDER_VARBIT, if (gender == Gender.MALE) 0 else 1)
     }
 
     /**
      * Updates the skin color.
      *
      * @param player The player.
-     * @param button The button id.
+     * @param colour The colour index passed to makeover_colour.
      */
-    private fun updateSkin(player: Player, button: Int) {
-        val newIndex =
-            when (button) {
-                in 93..99 -> button - 92
-                100 -> 8
-                else -> return
-            }
-        val newSkin = button - SKIN_COLOR_BUTTON_COMPONENT_IDS.first
-        setAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, newSkin)
-        setVarp(player, 262, newIndex)
-        refreshAppearance(player)
+    private fun updateSkin(player: Player, colour: Int) {
+        setAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, colour)
+        setVarbit(player, MAKEOVER_COLOUR_VARBIT, colour)
     }
 
     /**
@@ -626,7 +562,7 @@ class AppearanceInterface : InterfaceListener {
     private fun pay(player: Player, shop: Int) {
         val changed =
             when (shop) {
-                HAIRDRESSER_FEMALE_INTERFACE_ID, HAIRDRESSER_MALE_INTERFACE_ID -> {
+                HAIRDRESSER_INTERFACE_ID -> {
                     val hair = getAttribute(player, PLAYER_KIT_HAIR_SAVE_ATTRIBUTE, -1)
                     val hairColor = getAttribute(player, PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE, -1)
                     val beard = getAttribute(player, PLAYER_KIT_BEARD_SAVE_ATTRIBUTE, -1)
@@ -641,13 +577,15 @@ class AppearanceInterface : InterfaceListener {
                     original != player.appearance.wrists.look
                 }
 
-                THESSALIA_FEMALE_INTERFACE_ID, THESSALIA_MALE_INTERFACE_ID -> {
+                THESSALIA_INTERFACE_ID -> {
                     val torso = getAttribute(player, PLAYER_KIT_TORSO_SAVE_ATTRIBUTE, -1)
                     val arms = getAttribute(player, PLAYER_KIT_ARMS_SAVE_ATTRIBUTE, -1)
                     val legs = getAttribute(player, PLAYER_KIT_LEGS_SAVE_ATTRIBUTE, -1)
                     torso != player.appearance.torso.look ||
                             arms != player.appearance.arms.look ||
-                            legs != player.appearance.legs.look
+                            legs != player.appearance.legs.look ||
+                            getAttribute(player, PLAYER_KIT_TORSO_COLOR_SAVE_ATTRIBUTE, -1) != player.appearance.torso.color ||
+                            getAttribute(player, PLAYER_KIT_LEGS_COLOR_SAVE_ATTRIBUTE, -1) != player.appearance.legs.color
                 }
                 else -> {
                     log(this.javaClass, Log.WARN, "Invalid shop =[$shop].")
@@ -662,10 +600,10 @@ class AppearanceInterface : InterfaceListener {
 
         val price =
             when (shop) {
-                HAIRDRESSER_FEMALE_INTERFACE_ID, HAIRDRESSER_MALE_INTERFACE_ID -> HAIR_CHANGE_PRICE
+                HAIRDRESSER_INTERFACE_ID -> HAIR_CHANGE_PRICE
 
                 REINALD_BRACELETS_INTERFACE_ID -> WRISTS_CHANGE_PRICE
-                THESSALIA_FEMALE_INTERFACE_ID, THESSALIA_MALE_INTERFACE_ID -> CLOTHES_PRICE
+                THESSALIA_INTERFACE_ID -> CLOTHES_PRICE
                 else -> 0
             }
 
@@ -673,10 +611,10 @@ class AppearanceInterface : InterfaceListener {
         if (!inHouse && !removeItem(player, price)) {
             val message =
                 when (shop) {
-                    THESSALIA_FEMALE_INTERFACE_ID, THESSALIA_MALE_INTERFACE_ID -> "You need 1,000 gold coins to change your clothes."
+                    THESSALIA_INTERFACE_ID -> "You need 2,000 gold coins to change your clothes."
 
                     REINALD_BRACELETS_INTERFACE_ID -> "You need 500 gold coins to change your armguards."
-                    HAIRDRESSER_FEMALE_INTERFACE_ID, HAIRDRESSER_MALE_INTERFACE_ID -> "You need 2,000 gold coins to change your hairstyle."
+                    HAIRDRESSER_INTERFACE_ID -> "You need 2,000 gold coins to change your hairstyle."
                     else -> "You cannot afford this."
                 }
             sendMessage(player, message)
@@ -791,7 +729,7 @@ class AppearanceInterface : InterfaceListener {
         val PLAYER_KIT_HAIR_SAVE_ATTRIBUTE = "player_kit:hair"
         val PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE = "player_kit:hair-color"
         val PLAYER_KIT_BEARD_SAVE_ATTRIBUTE = "player_kit:beard"
-        val PLAYER_KIT_BEARD_SETTINGS_ATTRIBUTE = "player_kit:beard-setting"
+        private const val HAIRDRESSER_TAB = "player_kit:hair-tab"
         val PLAYER_KIT_TORSO_SAVE_ATTRIBUTE = "player_kit:torso"
         val PLAYER_KIT_TORSO_COLOR_SAVE_ATTRIBUTE = "player_kit:torso-color"
         val PLAYER_KIT_ARMS_SAVE_ATTRIBUTE = "player_kit:arms"
@@ -804,20 +742,23 @@ class AppearanceInterface : InterfaceListener {
          * ║ INTERFACE IDS                              ║
          * ╚════════════════════════════════════════════╝ */
         const val APPEARANCE_INTERFACE_ID           = CharacterDesign.INTERFACE_ID // All.
-        const val YRSA_SHOE_STORE_INTERFACE_ID      = Components.YRSA_SHOE_STORE_200 // Feet appearance.
+        const val YRSA_SHOE_STORE_INTERFACE_ID      = 728 // player_kit_feet
         const val MAKEOVER_MAGE_INTERFACE_ID        = Components.MAKEOVER_MAGE_205 // Skin & gender appearance.
-        const val REINALD_BRACELETS_INTERFACE_ID    = Components.REINALD_SMITHING_EMPORIUM_593 // Wrists appearance.
-        const val THESSALIA_MALE_INTERFACE_ID       = Components.THESSALIA_CLOTHES_MALE_591 // Clothes (male) appearance.
-        const val THESSALIA_FEMALE_INTERFACE_ID     = Components.THESSALIA_CLOTHES_FEMALE_594 // Clothes (female) appearance.
-        const val HAIRDRESSER_MALE_INTERFACE_ID     = Components.HAIRDRESSER_MALE_596 // Hair (male) appearance.
-        const val HAIRDRESSER_FEMALE_INTERFACE_ID   = Components.HAIRDRESSER_FEMALE_592 // Hair (female) appearance.
+        const val REINALD_BRACELETS_INTERFACE_ID = 725
+        private const val REINALD_TAB = "player_kit:wrist-tab"
+        const val THESSALIA_INTERFACE_ID = 729 // player_kit_tailor
+        private const val TAILOR_PALETTE = 79
+        private const val TAILOR_PALETTE_ENUM = 2347
+        private const val TAILOR_COLOUR_VARC = 777
+        const val HAIRDRESSER_INTERFACE_ID = 309
+        private const val HAIRDRESSER_PALETTE = 4
 
         /* ╔════════════════════════════════════════════╗
          * ║ PRICES                                     ║
          * ╚════════════════════════════════════════════╝ */
         val WRISTS_CHANGE_PRICE = Item(Items.COINS_995, 500)
         val FEET_CHANGE_PRICE   = Item(Items.COINS_995, 500)
-        val CLOTHES_PRICE       = Item(Items.COINS_995, 1000)
+        val CLOTHES_PRICE       = Item(Items.COINS_995, 2000)
         val HAIR_CHANGE_PRICE   = Item(Items.COINS_995, 2000)
         val MAKEOVER_PRICE      = Item(Items.COINS_995, 3000)
         val MAKEOVER_VOUCHER    = Item(Items.MAKEOVER_VOUCHER_5606, 1)
@@ -825,78 +766,27 @@ class AppearanceInterface : InterfaceListener {
         /* ╔════════════════════════════════════════════╗
          * ║ YRSA SHOE STORE INTERFACE COMPONENT IDS    ║
          * ╚════════════════════════════════════════════╝ */
-        val YRSA_SELECT_BUTTONS_COMPONENT_IDS   = intArrayOf(15, 16, 17, 18, 19, 20)
+        private const val YRSA_PALETTE = 84
+        private const val YRSA_COLOUR_VARC = 782
         val YRSA_COLOR_BUTTONS_COMPONENT_IDS    = intArrayOf(0, 1, 2, 3, 4, 5)
-        val YRSA_FEET_MODEL_IDS                 = intArrayOf(3680, 3681, 3682, 3683, 3684, 3685)// Pictures
 
         /* ╔════════════════════════════════════════════╗
          * ║ MAKEOVER MAGE INTERFACE COMPONENT IDS      ║
          * ╚════════════════════════════════════════════╝ */
-        const val MAKEOVER_MODEL_MALE_COMPONENT_ID      = 90
-        const val MAKEOVER_MODEL_FEMALE_COMPONENT_ID    = 92
-        const val MAKEOVER_CONFIRM_COMPONENT_ID         = 88
-        val SKIN_COLOR_BUTTON_COMPONENT_IDS             = 93..100
+        const val MAKEOVER_CONFIRM_COMPONENT_ID = 36
+        private const val MAKEOVER_GENDER_VARBIT = 6098
+        private const val MAKEOVER_COLOUR_VARBIT = 6099
 
         /* ╔════════════════════════════════════════════╗
          * ║ THESSALIA CLOTHES INTERFACE COMPONENT IDS  ║
          * ╚════════════════════════════════════════════╝ */
-        const val CLOTHES_DISPLAY_COMPONENT_ID  = 59
-        val maleTorsoButtonRange                = (185..198)
-        val femaleTorsoButtonRange              = (186..196)
-        val maleArmsButtonRange                 = (199..210)
-        val femaleArmsButtonRange               = (197..207)
-        val maleLegsButtonRange                 = (211..221)
-        val femaleLegsButtonRange               = (208..222)
-        val maleClothesColorButtonRange         = (252..280)
-        val femaleClothesColorButtonRange       = (253..281)
-
-        val maleTorsoIDs    = intArrayOf(111, 113, 114, 115, 21, 116, 18, 19, 20, 112, 24, 23, 24, 25)
-        val maleSleeveIDs   = intArrayOf(107, 108, 29, 106, 110, 109, 28, 26, 27, 105, 30, 31)
-        val maleLegIDs      = intArrayOf(36, 85, 37, 40, 89, 90, 86, 88, 39, 38, 87)
-        val femaleTopIDs    = intArrayOf(153, 155, 156, 157, 154, 158, 56, 57, 58, 59, 60)
-        val femaleArmIDs    = intArrayOf(149, 150, 65, 148, 151, 152, 64, 61, 63, 147, 62)
-        val femaleLegIDs    = intArrayOf(129, 130, 128, 74, 133, 134, 71, 131, 132, 75, 73, 76)
         val legColors       = intArrayOf(24, 23, 3, 22, 13, 12, 7, 19, 5, 1, 10, 14, 25, 9, 0, 26, 21, 8, 20, 15, 11, 28, 27, 4, 6, 18, 17, 2, 16)
         val torsoColors     = intArrayOf(24, 23, 2, 22, 12, 11, 6, 19, 4, 0, 9, 13, 25, 8, 15, 26, 21, 7, 20, 14, 10, 28, 27, 3, 5, 18, 17, 1, 16)
 
         /* ╔════════════════════════════════════════════╗
          * ║ HAIRDRESSER INTERFACE COMPONENT IDS        ║
          * ╚════════════════════════════════════════════╝ */
-        val maleColorButtonRange    = 229..253
-        val femaleColorButtonRange  = 73..97
-        val maleStyleButtonRange    = 65..90
-        val femaleStyleButtonRange  = 148..181
-
-        private val FEMALE_HAIR_STYLES  = intArrayOf(45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 242, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280)
-        private val MALE_HAIR_STYLES    = intArrayOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 91, 92, 93, 94, 95, 96, 97, 246, 262, 251, 265, 252, 257, 247, 253)
-        private val MALE_FACIAL_STYLES  = intArrayOf(10, 11, 12, 13, 14, 15, 16, 17, 98, 99, 100, 101, 102, 103, 104, 305, 306, 307, 308)
         val HAIR_COLORS                 = intArrayOf(20, 19, 10, 18, 4, 5, 15, 7, 0, 6, 21, 9, 22, 17, 8, 16, 11, 24, 23, 3, 2, 1, 14, 13, 12)
-
-        // Full arrays.
-        val MALE_HAIR = MALE_HAIR_STYLES
-        val FEMALE_HAIR = FEMALE_HAIR_STYLES
-        val MALE_FACIAL = MALE_FACIAL_STYLES
-
-        /* ╔════════════════════════════════════════════╗
-         * ║ REINALD BRACELETS INTERFACE COMPONENT IDS  ║
-         * ╚════════════════════════════════════════════╝ */
-        const val BRACELET_PREVIEW_COMPONENT_ID = 69
-        val WRISTS_MODELS = mapOf(
-            122 to 0,
-            123 to 27703,
-            124 to 27704,
-            125 to 27706,
-            126 to 27707,
-            127 to 27697,
-            128 to 27699,
-            129 to 0,
-            130 to 27698,
-            131 to 27708,
-            132 to 27702,
-            133 to 27705,
-            134 to 27700,
-            135 to 27709
-        )
 
         /* ╔════════════════════════════════════════════╗
          * ║ APPEARANCE INTERFACE COMPONENT IDS         ║

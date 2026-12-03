@@ -1,11 +1,11 @@
 package content.region.other.keldagrim.dialogue
 
+import content.global.plugins.iface.AppearanceInterface
 import core.api.openInterface
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
-import shared.consts.Components
 import shared.consts.NPCs
 
 /**
@@ -24,7 +24,7 @@ class ReinaldDialogue(player: Player? = null) : Dialogue(player) {
                     if (!player.equipment.isEmpty) {
                         npcl(FaceAnim.OLD_DEFAULT, "You're not able to try on my clothes with all that armour. Take it off and then speak to me again.")
                     } else {
-                        openInterface(player, Components.REINALD_SMITHING_EMPORIUM_593)
+                        openInterface(player, AppearanceInterface.REINALD_BRACELETS_INTERFACE_ID)
                     }
                 }
 

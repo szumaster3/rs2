@@ -1,5 +1,7 @@
 package core.net.packet
 
+import content.global.plugins.iface.tab.NotesInterface
+
 import core.game.interaction.InterfaceOperation
 
 import content.data.GameAttributes
@@ -494,6 +496,14 @@ object PacketProcessor {
         val player = pkt.player
         if (player.locks.isInteractionLocked() || player.locks.isComponentLocked() ||
             !activeWidget(player, pkt.target)) return
+        if (NotesInterface.acceptsDrop(pkt.source, pkt.target)) {
+            // interface_34 declares static candrop targets; notes_build creates text rows.
+            if (pkt.sourceItem == 65535 && pkt.targetItem == 65535 && pkt.targetSlot == 65535 &&
+                (player.interfaceManager.activeProperties(pkt.target, -1).events and (1 shl 21)) != 0) {
+                NotesInterface.handleDrop(player, pkt.sourceSlot, pkt.target)
+            }
+            return
+        }
         val container = nativeContainer(player, pkt.source) ?: return
         if (pkt.sourceSlot !in 0 until container.capacity()) return
         val item = container[pkt.sourceSlot] ?: return

@@ -216,7 +216,6 @@ class SlayerManager(val player: Player? = null) : LoginListener, PersistPlayer, 
 
     fun decrementAmount(amount: Int) {
         flags.decrementTaskAmount(amount)
-        setVarp(player!!, 2502, flags.taskFlags shr 4)
     }
 
     fun hasStarted(): Boolean = flags.completedTasks > 0 || flags.getTaskAmount() > 0

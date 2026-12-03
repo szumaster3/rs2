@@ -31,7 +31,8 @@ class GnomecopterTicketPlugin : OptionHandler() {
             GnomeCopterDestination.CASTLE_WARS
         )
 
-        player.interfaceManager.open(Component(Components.CARPET_TICKET_729))
+        val ticket = Components.BLANK_SCROLL_222
+        if (player.interfaceManager.open(Component(ticket)) == null) return true
 
         var info = "Gnomecopter ticket:"
         info += "<br>" + destination.displayName
@@ -40,7 +41,7 @@ class GnomecopterTicketPlugin : OptionHandler() {
         for (i in 3 until 8) {
             info += RandomFunction.randomize(10)
         }
-        sendString(player, info, Components.CARPET_TICKET_729, 2)
+        sendString(player, info, ticket, 3)
         return true
     }
 }

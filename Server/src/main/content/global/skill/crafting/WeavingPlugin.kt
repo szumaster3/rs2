@@ -10,7 +10,6 @@ import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
 import shared.consts.Animations
-import shared.consts.Components
 import shared.consts.Sounds
 
 class WeavingPlugin : InteractionListener {
@@ -119,8 +118,6 @@ class WeavingPlugin : InteractionListener {
                     }
                 }
             }.open()
-            sendRepositionOnInterface(player, Components.SKILL_MAKE_304, 2, 56, 32)
-            sendRepositionOnInterface(player, Components.SKILL_MAKE_304, 3, 207, 32)
             return@on true
         }
     }

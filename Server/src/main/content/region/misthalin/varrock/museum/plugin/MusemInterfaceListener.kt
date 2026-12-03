@@ -1,8 +1,8 @@
 package content.region.misthalin.varrock.museum.plugin
 
-import content.data.GameAttributes
 import core.api.*
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.tools.colorize
 import shared.consts.Components
@@ -33,34 +33,13 @@ class MusemInterfaceListener : InterfaceListener {
             return@onOpen true
         }
 
-        /*
-         * Handles opening the museum map interface.
-         */
-
-        onOpen(Components.VM_MUSEUM_MAP_527) { player, _ ->
-            showMapFloor(player, getAttribute(player, GameAttributes.MUSEUM_FLOOR_MAP_ATTRIBUTE, "main"))
-            removeAttribute(player, GameAttributes.MUSEUM_FLOOR_MAP_ATTRIBUTE)
-            return@onOpen true
-        }
-
-        /*
-         * Handles switching between floors in the museum map interface.
-         */
-
-        on(Components.VM_MUSEUM_MAP_527) { player, _, _, buttonID, _, _ ->
-            showMapFloor(
-                player,
-                when (buttonID) {
-                    in mapButtonsToBasement -> "basement"
-                    in mapButtonsToMainFloor -> "main"
-                    in mapButtonsToSecondFloor -> "second"
-                    in mapButtonsToTopFloor -> "top"
-                    else -> return@on true
-                },
-            )
-            return@on true
-        }
-
+        // Each 578 floor has its own IF3, with both a staircase and a level-navigation button.
+        mapStairs(MuseumMapFloor.NATURAL_HISTORY, MuseumMapFloor.DIG_SITE, 38, 39)
+        mapStairs(MuseumMapFloor.DIG_SITE, MuseumMapFloor.NATURAL_HISTORY, 35, 39)
+        mapStairs(MuseumMapFloor.DIG_SITE, MuseumMapFloor.TIMELINE_FIRST, 36, 38)
+        mapStairs(MuseumMapFloor.TIMELINE_FIRST, MuseumMapFloor.DIG_SITE, 40, 43)
+        mapStairs(MuseumMapFloor.TIMELINE_FIRST, MuseumMapFloor.TIMELINE_SECOND, 41, 42)
+        mapStairs(MuseumMapFloor.TIMELINE_SECOND, MuseumMapFloor.TIMELINE_FIRST, 28, 29)
         /*
          * Handles the response to the Natural History exam questions.
          */
@@ -107,37 +86,24 @@ class MusemInterfaceListener : InterfaceListener {
         setVarbit(player, Vars.VARBIT_VARROCK_MUSEUM_CENSUS_5390, 0)
     }
 
-    private fun showMapFloor(player: Player, floor: String) {// Author: Bonesy.
-        when (floor) {
-            "basement" -> {
-                setComponentVisibility(player, Components.VM_MUSEUM_MAP_527, 2, true)
-                setComponentVisibility(player, Components.VM_MUSEUM_MAP_527, 7, false)
-            }
-
-            "main" -> {
-                setComponentVisibility(player, Components.VM_MUSEUM_MAP_527, 3, true)
-                setComponentVisibility(player, Components.VM_MUSEUM_MAP_527, 7, true)
-                setComponentVisibility(player, Components.VM_MUSEUM_MAP_527, 2, false)
-            }
-
-            "second" -> {
-                setComponentVisibility(player, Components.VM_MUSEUM_MAP_527, 2, true)
-                setComponentVisibility(player, Components.VM_MUSEUM_MAP_527, 5, true)
-                setComponentVisibility(player, Components.VM_MUSEUM_MAP_527, 3, false)
-            }
-
-            "top" -> {
-                setComponentVisibility(player, Components.VM_MUSEUM_MAP_527, 3, true)
-                setComponentVisibility(player, Components.VM_MUSEUM_MAP_527, 5, false)
+    private fun mapStairs(from: MuseumMapFloor, to: MuseumMapFloor, vararg buttons: Int) {
+        buttons.forEach { button ->
+            onNative(from.interfaceId, button) { player, _, operation, _, slot, _ ->
+                if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+                openInterface(player, to.interfaceId)
+                true
             }
         }
     }
 
     companion object {
         const val NATURAL_HISTORY_EXAM_533 = 533
-        private val mapButtonsToBasement    = intArrayOf(41, 186)
-        private val mapButtonsToMainFloor   = intArrayOf(117, 120, 187, 188)
-        private val mapButtonsToSecondFloor = intArrayOf(42, 44, 152, 153)
-        private val mapButtonsToTopFloor    = intArrayOf(42, 44, 118, 119)
     }
+}
+
+internal enum class MuseumMapFloor(val interfaceId: Int) {
+    NATURAL_HISTORY(81),
+    DIG_SITE(83),
+    TIMELINE_FIRST(80),
+    TIMELINE_SECOND(82),
 }

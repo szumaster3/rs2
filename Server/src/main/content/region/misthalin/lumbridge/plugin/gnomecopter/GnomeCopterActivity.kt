@@ -81,7 +81,6 @@ class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) 
         val destination = GnomeCopterDestination.default()
         setAttribute(player, "gc:route", destination)
         setAttribute(player, "gc:flying", true)
-        setAttribute(player, "gc:page", 0)
 
 
         player.lock()
@@ -89,7 +88,7 @@ class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) 
 
         sendMessage(player, "The gnomecopter accepts the ticket and sets off for ${destination.name}.")
 
-        IntroductionPageManager.sendPage(player, destination.tab, 0)
+        IntroductionPageManager.sendIntroduction(player, destination.tab)
 
         player.faceLocation(player.location.transform(0, 3, 0))
         scenery.charge = 88

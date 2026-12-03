@@ -1,95 +1,70 @@
 package content.global.skill.summoning
 
+import content.global.skill.summoning.SummoningCreator.FIRST_RECIPE
+import content.global.skill.summoning.SummoningCreator.ICONS_PER_RECIPE
+import content.global.skill.summoning.SummoningCreator.INTERFACE
+import content.global.skill.summoning.SummoningCreator.ITEM_ICON_OFFSET
+import content.global.skill.summoning.SummoningCreator.LAST_RECIPE
+import content.global.skill.summoning.SummoningCreator.MODE_ATTRIBUTE
+import content.global.skill.summoning.SummoningCreator.POUCH_ENUM
+import content.global.skill.summoning.SummoningCreator.POUCH_GRID
+import content.global.skill.summoning.SummoningCreator.POUCH_PREVIEW_ENUM
+import content.global.skill.summoning.SummoningCreator.SCROLL_ENUM
+import content.global.skill.summoning.SummoningCreator.SCROLL_GRID
+import content.global.skill.summoning.SummoningCreator.SCROLL_PREVIEW_ENUM
 import core.api.*
-import core.game.component.Component
+import core.cache.def.impl.EnumType
+import core.game.dialogue.InputType
 import core.game.interaction.InterfaceListener
-import core.game.node.entity.player.Player
-import shared.consts.Components
+import core.game.interaction.InterfaceOperation.*
 
-/**
- * Handles the Summoning skill interface.
- */
 class SummoningInterface : InterfaceListener {
-
     override fun defineInterfaceListeners() {
-        on(Components.SUMMONING_POUCHES_669) { player, component, opcode, button, slot, itemId ->
-            handleSummoningInterface(player, component, opcode, button, slot, itemId)
-        }
-        on(Components.SUMMONING_SCROLLS_673) { player, component, opcode, button, slot, itemId ->
-            handleSummoningInterface(player, component, opcode, button, slot, itemId)
-        }
-    }
-
-    /**
-     * Handles interaction events on the Summoning interface components.
-     */
-    private fun handleSummoningInterface(
-        player: Player, component: Component, opcode: Int, button: Int, slot: Int, itemId: Int): Boolean
-    {
-        when (button) {
-            17, 18 -> {
-                closeInterface(player)
-                SummoningCreator.configure(player, button == 17)
-                return true
-            }
+        onClose(INTERFACE) { player, _ ->
+            removeAttribute(player, MODE_ATTRIBUTE)
+            true
         }
 
-        when (opcode) {
-            155, 196, 124, 199 -> {
-                val pouch = getPouch(component, slot)
-                SummoningCreator.create(player, getItemAmount(opcode), pouch)
-                return true
+        onNative(INTERFACE) { player, _, operation, button, child, itemId ->
+            val pouch = player.getAttribute<Boolean?>(MODE_ATTRIBUTE) ?: return@onNative false
+            if (child == -1 && operation == OP1) {
+                if ((pouch && button == 20) || (!pouch && button == 22)) {
+                    SummoningCreator.configure(player, !pouch)
+                    return@onNative true
+                }
+                return@onNative false
             }
-            234 -> {
-                sendInputDialogue(player, true, "Enter the amount:") { value: Any ->
-                    val pouch = getPouch(component, slot)
-                    if (value is Int && value > 0) {
-                        SummoningCreator.create(player, value, pouch)
-                    } else {
-                        sendMessage(player, "Please enter a valid integer amount greater than zero.")
+            if (button != (if (pouch) POUCH_GRID else SCROLL_GRID)) return@onNative false
+
+            // script759 and script765 create five children per recipe, with menu ops on the third.
+            val offset = child - ITEM_ICON_OFFSET
+            if (offset < 0 || offset % ICONS_PER_RECIPE != 0) return@onNative false
+            val recipe = FIRST_RECIPE + offset / ICONS_PER_RECIPE
+            if (recipe !in FIRST_RECIPE..LAST_RECIPE) return@onNative false
+            val result = EnumType.get(if (pouch) POUCH_ENUM else SCROLL_ENUM).dataStore[recipe] as? Int
+                ?: return@onNative false
+            val preview = EnumType.get(if (pouch) POUCH_PREVIEW_ENUM else SCROLL_PREVIEW_ENUM).dataStore[recipe] as? Int
+            if (itemId != result && itemId != preview) return@onNative false
+            val product = if (pouch) SummoningPouch.get(result) else SummoningScroll.forItemId(result)
+            if (product == null) return@onNative false
+
+            when (operation) {
+                OP1 -> SummoningCreator.create(player, 1, product)
+                OP2 -> SummoningCreator.create(player, 5, product)
+                OP3 -> SummoningCreator.create(player, 10, product)
+                OP4 -> SummoningCreator.create(player, 28, product)
+                OP5 -> sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { value ->
+                    val amount = value as? Int ?: return@sendInputDialogue
+                    if (amount > 0 && player.interfaceManager.hasMainComponent(INTERFACE) &&
+                        player.getAttribute<Boolean?>(MODE_ATTRIBUTE) == pouch) {
+                        SummoningCreator.create(player, amount, product)
                     }
                 }
-                return true
+                OP6 -> sendMessage(player, itemDefinition(result).examine)
+                OP7 -> if (product is SummoningPouch) SummoningCreator.list(player, product) else return@onNative false
+                else -> return@onNative false
             }
-            166 ->
-                if (slot == 51) {
-                    sendMessages(
-                        player,
-                        "This pouch requires 1 phoenix quill, 1 crimson charm, 165 spirit shards, and completion",
-                        "of 'In Pyre Need'."
-                    )
-                } else {
-                    SummoningPouch.forSlot(slot)?.let { SummoningCreator.list(player, it) }
-                }
-            168 -> sendMessage(player, itemDefinition(SummoningScroll.forId(slot)!!.itemId).examine)
+            true
         }
-
-        return true
     }
-
-    /**
-     * Returns the Summoning pouch or scroll corresponding to the clicked component and slot.
-     *
-     * @param component The interface component clicked.
-     * @param slot The slot index clicked.
-     * @return The corresponding [SummoningPouch] or [SummoningScroll] object.
-     */
-    private fun getPouch(component: Component, slot: Int) =
-        if (component.id == Components.SUMMONING_POUCHES_669) SummoningPouch.forSlot(slot)
-        else SummoningScroll.forId(slot)
-
-    /**
-     * Maps opcodes to the corresponding default item amount to create.
-     *
-     * @param opcode The action opcode triggered by the player.
-     * @return The default number of items to create for this opcode, or -1 if invalid.
-     */
-    private fun getItemAmount(opcode: Int) =
-        when (opcode) {
-            155 -> 1
-            196 -> 5
-            124 -> 10
-            199 -> 28
-            else -> -1
-        }
 }

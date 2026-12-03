@@ -1,5 +1,6 @@
 package content.region.asgarnia.falador.dialogue
 
+import content.global.plugins.iface.AppearanceInterface
 import core.api.openInterface
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue
@@ -21,7 +22,7 @@ class HairdresserDialogue(player: Player? = null) : Dialogue(player) {
         if (args.size == 2) {
             if (player.equipment[EquipmentContainer.SLOT_HAT] == null && player.equipment[EquipmentContainer.SLOT_WEAPON] == null && player.equipment[EquipmentContainer.SLOT_SHIELD] == null) {
                 end()
-                openInterface(player, if (player.isMale) 596 else 592)
+                openInterface(player, AppearanceInterface.HAIRDRESSER_INTERFACE_ID)
             } else if (player.equipment[EquipmentContainer.SLOT_HAT] != null || player.equipment[EquipmentContainer.SLOT_WEAPON] != null || player.equipment[EquipmentContainer.SLOT_SHIELD] != null) {
                 npc(FaceAnim.SCARED, (if (player.isMale) "Sir, " else "Madam, ") + "I can't cut your hair with those things pointing", "at me. Please take them off and speak to me again.").also { stage = END_DIALOGUE }
             } else {
@@ -60,7 +61,7 @@ class HairdresserDialogue(player: Player? = null) : Dialogue(player) {
             8 -> npc(FaceAnim.ANNOYED, "Well, come back when you do. I'm not running a", "charity here!").also { stage = END_DIALOGUE }
             9 -> {
                 end()
-                openInterface(player, if (player.isMale) 596 else 592)
+                openInterface(player, AppearanceInterface.HAIRDRESSER_INTERFACE_ID)
             }
             10 -> npc(FaceAnim.NEUTRAL, "Very well. Come back if you change your mind.").also { stage = END_DIALOGUE }
         }

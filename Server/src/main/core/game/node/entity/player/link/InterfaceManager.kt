@@ -3,6 +3,7 @@ package core.game.node.entity.player.link
 import content.data.Quests
 
 import content.data.GameAttributes
+import content.global.plugins.iface.tab.NotesInterface
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.isQuestComplete
 import core.api.log
@@ -374,7 +375,7 @@ class InterfaceManager(val player: Player) {
      */
     fun restoreTabs() {
         openExtraTab(3, 259)
-        openExtraTab(15, 34)
+        openExtraTab(15, NotesInterface.ID)
         for (i in tabs.indices) {
             val tab = tabs[i]
             if (tab == null) {
@@ -788,8 +789,13 @@ class InterfaceManager(val player: Player) {
                 return c
             }
         }
-        if (componentId == 259 && isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, 3), 259)) {
-            return Component(259)
+        val extraTab = when (componentId) {
+            259 -> 3
+            NotesInterface.ID -> 15
+            else -> null
+        }
+        if (extraTab != null && isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, extraTab), componentId)) {
+            return Component(componentId)
         }
         // These directly attached widgets do not have a persistent gameplay Component.
         // Do not synthesize one for a closed/absent orb (notably pre-Wolf Whistle).
@@ -930,6 +936,9 @@ class InterfaceManager(val player: Player) {
                 core.api.sendIfaceSettings(player, 2, child, 259, -1, -1)
             }
             player.achievementDiaryManager.diaries.forEach { it.drawStatus(player) }
+        }
+        if (id == NotesInterface.ID) {
+            NotesInterface.sync(player)
         }
     }
 

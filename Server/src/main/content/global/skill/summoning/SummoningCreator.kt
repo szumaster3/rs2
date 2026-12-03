@@ -1,7 +1,7 @@
 package content.global.skill.summoning
 
 import core.api.*
-import core.cache.def.impl.CS2Mapping
+import core.cache.def.impl.EnumType
 import core.game.component.Component
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.SkillPulse
@@ -10,7 +10,6 @@ import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.map.RegionManager.getObject
 import shared.consts.Animations
-import shared.consts.Components
 import shared.consts.Sounds
 
 /**
@@ -18,43 +17,18 @@ import shared.consts.Sounds
  */
 object SummoningCreator {
 
-    /**
-     * Represents the params used for the access mask on the pouch creating
-     * interface.
-     */
-    private val POUCH_PARAMS = arrayOf(
-        "List<col=ff9040>", "Infuse-X<col=ff9040>", "Infuse-All<col=ff9040>", "Infuse-10<col=ff9040>", "Infuse-5<col=ff9040>", "Infuse<col=ff9040>",
-        20, 4, (Components.SUMMONING_POUCHES_669 shl 16) or 15
-    )
-
-    /**
-     * Represents the params used for the access mask on the scroll creating
-     * interface.
-     */
-    private val SCROLL_PARAMS = arrayOf(
-        "Transform-X<col=ff9040>", "Transform-All<col=ff9040>", "Transform-10<col=ff9040>", "Transform-5<col=ff9040>", "Transform<col=ff9040>",
-        20, 4, (Components.SUMMONING_SCROLLS_673 shl 16) or 15
-    )
-
-    /**
-     * The component representing the summoning pouch interface.
-     */
-    private val SUMMONING_COMPONENT = Component(Components.SUMMONING_POUCHES_669)
-
-    /**
-     * The component representing the summoning scroll interface.
-     */
-    private val SCROLL_COMPONENT = Component(Components.SUMMONING_SCROLLS_673)
-
-    /**
-     * The client script for init the lore interface inventory.
-     */
-    private const val LORE_INTERFACE_INV_INIT_SCRIPT = 757
-
-    /**
-     * The procedure for init the lore interface inventory.
-     */
-    private const val LORE_INTERFACE_INV_INIT_PROC = 765
+    internal const val INTERFACE = 79
+    internal const val POUCH_GRID = 16
+    internal const val SCROLL_GRID = 17
+    internal const val FIRST_RECIPE = 1
+    internal const val LAST_RECIPE = 78
+    internal const val ICONS_PER_RECIPE = 5
+    internal const val ITEM_ICON_OFFSET = 2
+    internal const val POUCH_ENUM = 1182
+    internal const val SCROLL_ENUM = 1188
+    internal const val POUCH_PREVIEW_ENUM = 1183
+    internal const val SCROLL_PREVIEW_ENUM = 1184
+    internal const val MODE_ATTRIBUTE = "summoning:pouch-mode"
 
     /**
      * Opens the summoning creation interface.
@@ -67,18 +41,41 @@ object SummoningCreator {
      */
     @JvmStatic
     fun configure(player: Player, pouch: Boolean) {
-        val component = if (pouch) SUMMONING_COMPONENT else SCROLL_COMPONENT
-        val scriptParams = if (pouch) POUCH_PARAMS else SCROLL_PARAMS
-        val settings = if (pouch) 190 else 126
-        val interfaceId = if (pouch) 669 else 673
+        if (player.interfaceManager.hasMainComponent(INTERFACE)) {
+            if (player.getAttribute<Boolean?>(MODE_ATTRIBUTE) == pouch) return
+        } else if (player.interfaceManager.open(Component(INTERFACE)) == null) {
+            return
+        }
+        player.setAttribute(MODE_ATTRIBUTE, pouch)
 
-        player.interfaceManager.open(component)
-        player.packetDispatch.sendRunScript(
-            if (pouch) LORE_INTERFACE_INV_INIT_SCRIPT else LORE_INTERFACE_INV_INIT_PROC,
-            if (pouch) "Iiissssss" else "Iiisssss",
-            *scriptParams,
-        )
-        player.packetDispatch.sendIfaceSettings(settings, 15, interfaceId, 0, 78)
+        for (child in intArrayOf(14, POUCH_GRID, 18, 20, 21, 24, 25)) {
+            setComponentVisibility(player, INTERFACE, child, !pouch)
+        }
+        for (child in intArrayOf(15, SCROLL_GRID, 19, 22, 23, 26, 27)) {
+            setComponentVisibility(player, INTERFACE, child, pouch)
+        }
+
+        val grid = if (pouch) POUCH_GRID else SCROLL_GRID
+        val hash = (INTERFACE shl 16) or grid
+        val verb = if (pouch) "Infuse" else "Transform"
+        // CS2 757 and 763 take the grid, column count, unused layout argument, and recipe bounds.
+        // Eight tiles at the 53-pixel script step fit the 453-pixel pane in interface_79.
+        val options = arrayOf("$verb-X", "$verb-All", "$verb-10", "$verb-5", verb)
+        if (pouch) {
+            player.packetDispatch.sendRunScript(
+                757, "Iiiiissssss", "List", *options, LAST_RECIPE, FIRST_RECIPE, 20, 8, hash,
+            )
+        } else {
+            player.packetDispatch.sendRunScript(
+                763, "Iiiiisssss", *options, LAST_RECIPE, FIRST_RECIPE, 20, 8, hash,
+            )
+        }
+        // lore_interface_inv_draw_slot assigns ops 1..5, Examine to 6, and the optional List to 7.
+        val mask = IfaceSettingsBuilder().enableOptions(0..(if (pouch) 6 else 5)).build()
+        for (recipe in FIRST_RECIPE..LAST_RECIPE) {
+            val child = (recipe - FIRST_RECIPE) * ICONS_PER_RECIPE + ITEM_ICON_OFFSET
+            sendIfaceSettings(player, mask, grid, INTERFACE, child, child)
+        }
     }
 
 
@@ -102,7 +99,7 @@ object SummoningCreator {
      */
     @JvmStatic
     fun list(player: Player, pouch: SummoningPouch) {
-        sendMessage(player, "${CS2Mapping.forId(1186)?.map?.get(pouch.pouchId) as? String}")
+        EnumType.get(1187).getString(pouch.pouchId)?.let { sendMessage(player, it) }
     }
 
     class CreatePulse(player: Player?, private val type: SummoningNode, private val amount: Int) : SkillPulse<Item?>(player, null) {

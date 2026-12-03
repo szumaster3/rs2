@@ -9,6 +9,7 @@ import core.game.event.ItemUnequipEvent
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.item.GroundItemManager
@@ -21,13 +22,13 @@ import shared.consts.Items
 private const val BOLT_POUCH = Items.BOLT_POUCH_9433
 private const val MAX_SLOTS = 4
 private const val ARROWS_SLOT = EquipmentContainer.SLOT_ARROWS
-private val WIELD_BOLT_SLOTS = intArrayOf(3, 7, 11, 15)
-private val REMOVE_BOLT_SLOTS = intArrayOf(4, 8, 12, 16)
-private const val UNWIELD_BOLT_SLOT = 19
+// interface_433 has one two-operation control per pouch slot.
+private val POUCH_BUTTONS = intArrayOf(1, 3, 5, 7)
+private const val UNWIELD_BOLT_SLOT = 9
 
 private val boltQtyVarbits = intArrayOf(2469,2470,2471,2472)
-private val boltNameTextIds = intArrayOf(25, 26, 27, 28)
-private val modelComponentIds = intArrayOf(2, 6, 10, 14)
+private val boltNameTextIds = intArrayOf(16, 17, 18, 19)
+private val modelComponentIds = intArrayOf(2, 4, 6, 8)
 
 class BoltPouchPlugin : InterfaceListener, InteractionListener
 {
@@ -53,7 +54,8 @@ class BoltPouchPlugin : InterfaceListener, InteractionListener
 
     override fun defineListeners() {
         on(BOLT_POUCH, IntType.ITEM, "open") { player, _ ->
-            openInterface(player, Components.XBOWS_POUCH_433)
+            if (player.interfaceManager.openComponent(Components.XBOWS_POUCH_433) == null) return@on true
+            updateBoltPouchDisplay(player)
             player.hook(ItemEquipEvent::class.java, equipHook)
             player.hook(ItemUnequipEvent::class.java, unequipHook)
             return@on true
@@ -126,21 +128,19 @@ class BoltPouchPlugin : InterfaceListener, InteractionListener
 
     override fun defineInterfaceListeners()
     {
-        on(Components.XBOWS_POUCH_433) { player, _, _, buttonID, _, _ ->
+        onNative(Components.XBOWS_POUCH_433) { player, _, operation, buttonID, slot, _ ->
+            if (slot != -1 || !inInventory(player, BOLT_POUCH)) return@onNative false
             val manager = player.boltPouchManager
-            when (buttonID)
-            {
-                in WIELD_BOLT_SLOTS -> {
-                    val pouchSlot = WIELD_BOLT_SLOTS.indexOf(buttonID)
+            val pouchSlot = POUCH_BUTTONS.indexOf(buttonID)
+            when {
+                pouchSlot >= 0 && operation == InterfaceOperation.OP2 -> {
                     when {
                         !manager.hasBolts(pouchSlot) -> sendMessage(player, "You don't have any bolts in this slot.")
                         manager.wieldBolts(pouchSlot) -> sendMessage(player, "You wield some bolts from your bolt pouch.")
                     }
-                    updateBoltPouchDisplay(player)
                 }
 
-                in REMOVE_BOLT_SLOTS -> {
-                    val pouchSlot = REMOVE_BOLT_SLOTS.indexOf(buttonID)
+                pouchSlot >= 0 && operation == InterfaceOperation.OP1 -> {
                     when {
                         !manager.hasBolts(pouchSlot) -> sendMessage(player, "There's nothing to remove in this slot.")
                         freeSlots(player) == 0 -> sendMessage(player, "You don't have enough space in your inventory.")
@@ -149,32 +149,26 @@ class BoltPouchPlugin : InterfaceListener, InteractionListener
                             sendMessage(player, "You remove all the bolts from the $ordinal slot of your bolt pouch.")
                         }
                     }
-                    updateBoltPouchDisplay(player)
                 }
 
-                UNWIELD_BOLT_SLOT -> {
+                buttonID == UNWIELD_BOLT_SLOT && operation == InterfaceOperation.OP1 -> {
                     val ammo = player.equipment.get(ARROWS_SLOT)
 
                     when {
                         ammo == null || ammo.amount == 0 -> sendMessage(player, "You're not wielding any bolts.")
-                        freeSlots(player) == 0 -> sendMessage(player, "You don't have enough space in your inventory.")
+                        !hasSpaceFor(player, ammo) -> sendMessage(player, "You don't have enough space in your inventory.")
                         else -> {
                             player.equipment.remove(ammo)
                             player.inventory.add(ammo)
                         }
                     }
 
-                    updateBoltPouchDisplay(player)
                 }
-                else -> return@on false
+                else -> return@onNative false
             }
 
-            return@on true
-        }
-
-        onOpen(Components.XBOWS_POUCH_433) { player, _ ->
             updateBoltPouchDisplay(player)
-            return@onOpen true
+            true
         }
 
         onClose(Components.XBOWS_POUCH_433) { player, _ ->
@@ -184,49 +178,26 @@ class BoltPouchPlugin : InterfaceListener, InteractionListener
         }
     }
 
-    fun updateBoltPouchDisplay(player: Player)
-    {
+    fun updateBoltPouchDisplay(player: Player) {
         val manager = player.boltPouchManager
-        val current = player.equipment.get(ARROWS_SLOT)
+        val ammo = player.equipment.get(ARROWS_SLOT)
         val iface = Components.XBOWS_POUCH_433
-
-        /*
-         * Equipped bolts.
-         */
-
-        sendItemOnInterface(player,iface,18,current?.id?:-1,90)
-        sendString(player,current?.name?:"Nothing",iface,29)
-
-        val ammoAmount =current?.amount?:0
-
-        if (ammoAmount == 0)
-        {
-            sendString(player, "0", iface, 24)
-        }
-        else
-        {
-            sendString(player,colorize("%G${current.amount}"),iface,24)
+        val isOpen = player.interfaceManager.hasMainComponent(iface)
+        if (isOpen) {
+            val amount = ammo?.amount ?: 0
+            sendItemOnInterface(player, iface, 10, ammo?.id ?: -1, amount)
+            sendString(player, ammo?.name ?: "Nothing", iface, 20)
+            sendString(player, if (amount == 0) "0" else colorize("%G$amount"), iface, 15)
         }
 
-        /*
-         * Pouch slots.
-         */
-
-        for (i in 0 until MAX_SLOTS)
-        {
-            val boltId = manager.getBolt(i)
-            val amount = manager.getAmount(i)
-            setVarbit(player,boltQtyVarbits[i],amount,true)
-            if (boltId<=0)
-            {
-                sendString(player,"Nothing",iface,boltNameTextIds[i])
-                sendItemOnInterface(player, iface, modelComponentIds[i], -1)
-            }
-            else
-            {
-                sendString(player,getItemName(boltId),iface,boltNameTextIds[i])
-                sendItemOnInterface(player, iface, modelComponentIds[i],boltId,90)
-            }
+        for (slot in 0 until MAX_SLOTS) {
+            val boltId = manager.getBolt(slot)
+            val amount = manager.getAmount(slot)
+            // xbows_pouch_num reads these varbits and draws the four counters.
+            setVarbit(player, boltQtyVarbits[slot], amount, true)
+            if (!isOpen) continue
+            sendString(player, if (boltId > 0) getItemName(boltId) else "Nothing", iface, boltNameTextIds[slot])
+            sendItemOnInterface(player, iface, modelComponentIds[slot], if (boltId > 0) boltId else -1, amount)
         }
     }
 }

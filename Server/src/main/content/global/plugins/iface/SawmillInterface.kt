@@ -4,6 +4,7 @@ import content.global.skill.construction.items.PlankType
 import content.region.misthalin.varrock.diary.VarrockAchievementDiary
 import core.api.*
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
@@ -20,50 +21,35 @@ class SawmillInterface : InterfaceListener
     override fun defineInterfaceListeners()
     {
 
-        on(Components.POH_SAWMILL_403) { player, _, _, buttonID, _, _ ->
-            val plank = when (buttonID)
-            {
-                in 102..107 -> PlankType.WOOD
-                in 109..113 -> PlankType.OAK
-                in 115..119 -> PlankType.TEAK
-                in 121..125 -> PlankType.MAHOGANY
-                             else -> return@on true
+        onNative(Components.POH_SAWMILL_403) { player, _, operation, buttonID, slot, _ ->
+            if (slot != -1) return@onNative false
+            // 578 interface_403 names the four plank buttons in opbase.
+            val plank = when (buttonID) {
+                12 -> PlankType.WOOD
+                13 -> PlankType.OAK
+                14 -> PlankType.TEAK
+                15 -> PlankType.MAHOGANY
+                else -> return@onNative false
             }
 
-            val fullIndex = when (plank)
-            {
-                PlankType.WOOD     -> 107
-                PlankType.OAK      -> 113
-                PlankType.TEAK     -> 119
-                PlankType.MAHOGANY -> 125
-            }
-
-            val index =
-                if (plank == PlankType.WOOD) {
-                    fullIndex - buttonID - if (buttonID != 107) 1 else 0
-                } else {
-                    fullIndex - buttonID
-                }
-
-            val amount = when (index) {
-                0 -> 1
-                1 -> 5
-                2 -> 10
-                3 -> -1
-                4 -> amountInInventory(player, plank.log)
-                else -> return@on true
-            }
-
-            if (amount == -1) {
+            if (operation == InterfaceOperation.OP4) {
                 sendInputDialogue(player, true, "Enter the amount:") { value ->
                     val input = (value as? Int) ?: return@sendInputDialogue
+                    if (input <= 0) return@sendInputDialogue
                     createPlank(player, plank, input)
                 }
-                return@on true
+                return@onNative true
             }
 
+            val amount = when (operation) {
+                InterfaceOperation.OP1 -> 1
+                InterfaceOperation.OP2 -> 5
+                InterfaceOperation.OP3 -> 10
+                InterfaceOperation.OP5 -> amountInInventory(player, plank.log)
+                else -> return@onNative false
+            }
             createPlank(player, plank, amount)
-            return@on true
+            true
         }
     }
 

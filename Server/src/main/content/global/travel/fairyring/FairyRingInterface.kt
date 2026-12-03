@@ -5,6 +5,7 @@ import content.data.Quests
 import core.api.*
 import core.game.event.FairyRingDialEvent
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
 import core.game.node.entity.player.link.warning.WarningManager
@@ -37,13 +38,12 @@ class FairyRingInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
         onOpen(RINGS_IFACE) { player, _ ->
             openSingleTab(player, LOG_IFACE_ID)
-            saveVarp(player, VARP_F_RING)
-            return@onOpen true
-        }
-
-        onOpen(LOG_IFACE_ID) { player, _ ->
             drawLog(player)
-            return@onOpen true
+            saveVarp(player, VARP_F_RING)
+            // script957 refreshes the log after the interface and destination text have arrived.
+            val log = LOG_IFACE_ID shl 16
+            player.packetDispatch.sendRunScript(957, "III", log or 12, log or 79, log or 13)
+            true
         }
 
         onClose(RINGS_IFACE) { player, _ ->
@@ -51,7 +51,8 @@ class FairyRingInterface : InterfaceListener {
             return@onClose true
         }
 
-        on(RINGS_IFACE) { player, _, _, buttonID, _, _ ->
+        onNative(RINGS_IFACE) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             when (buttonID) {
                 23 -> increment(player, 1)
                 25 -> increment(player, 2)
@@ -59,14 +60,32 @@ class FairyRingInterface : InterfaceListener {
                 24 -> decrement(player, 1)
                 26 -> decrement(player, 2)
                 28 -> decrement(player, 3)
-                21 -> confirm(player)
+                21, 22 -> confirm(player)
+                else -> return@onNative false
             }
-            return@on true
+            true
         }
 
-        on(LOG_IFACE_ID, 12) { player, _, _, _, _, _ ->
-            toggleSortOrder(player)
-            return@on true
+        onNative(LOG_IFACE_ID) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1 ||
+                !player.interfaceManager.hasMainComponent(RINGS_IFACE)) return@onNative false
+            if (button == 12) {
+                toggleSortOrder(player)
+                return@onNative true
+            }
+            // interface_735 lists the destination codes. Only discovered entries are selectable.
+            val ring = FairyRing.values().firstOrNull { it.childId == button && it.tip.isNotEmpty() }
+                ?: return@onNative false
+            if (!player.savedData.globalData.hasTravelLog(ring.ordinal)) return@onNative false
+            val code = ring.name.lowercase()
+            val first = RING_1.indexOf(code[0])
+            val second = RING_2.indexOf(code[1])
+            val third = RING_3.indexOf(code[2])
+            if (first < 0 || second < 0 || third < 0) return@onNative false
+            setVarbit(player, VB_RING_1, first, true)
+            setVarbit(player, VB_RING_2, second, true)
+            setVarbit(player, VB_RING_3, third, true)
+            true
         }
     }
 
@@ -85,8 +104,7 @@ class FairyRingInterface : InterfaceListener {
 
     private fun toggleSortOrder(player: Player) {
         val curSort = getVarbit(player, VB_LOG_SORT_ORDER) == 0
-        setVarbit(player, VB_LOG_SORT_ORDER, if (curSort) 1 else 0)
-        drawLog(player)
+        setVarbit(player, VB_LOG_SORT_ORDER, if (curSort) 1 else 0, true)
     }
 
     private fun increment(player: Player, ring: Int) {
@@ -104,7 +122,7 @@ class FairyRingInterface : InterfaceListener {
             } else {
                 curIndex + 1
             }
-        setVarbit(player, vbit, nextIndex)
+        setVarbit(player, vbit, nextIndex, true)
     }
 
     private fun decrement(player: Player, ring: Int) {
@@ -122,7 +140,7 @@ class FairyRingInterface : InterfaceListener {
             } else {
                 curIndex - 1
             }
-        setVarbit(player, vbit, nextIndex)
+        setVarbit(player, vbit, nextIndex, true)
     }
 
     private fun confirm(player: Player) {

@@ -5,6 +5,7 @@ import content.data.Quests
 import core.Util.random
 import core.api.*
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.system.command.Privilege
 import shared.consts.Components
@@ -36,16 +37,26 @@ class BalloonFlightInterface : InterfaceListener, Commands {
             return@onOpen true
         }
 
-        on(Components.ZEP_INTERFACE_SIDE_471) { player: Player, c, _, buttonID: Int, _, _ ->
+        onNative(Components.ZEP_INTERFACE_SIDE_471) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            val buttonID = when (button) {
+                9 -> 4   // Sandbags
+                5 -> 9   // Logs
+                25 -> 5  // Relax
+                27 -> 6  // Tug
+                19 -> 10 // Emergency tug
+                16 -> 8  // Bail
+                else -> return@onNative false
+            }
 
             val routeId = getAttribute(player, "zep_current_route", -1)
-            if (routeId == -1) return@on true
+            if (routeId == -1) return@onNative true
 
-            val routeData = BalloonRouteConfiguration.ROUTES[routeId] ?: return@on true
+            val routeData = BalloonRouteConfiguration.ROUTES[routeId] ?: return@onNative true
             val stepAttr = "zep_current_step_$routeId"
             val step = getAttribute(player, stepAttr, 1)
 
-            val stage = routeData.stages.getOrNull(step - 1) ?: return@on true
+            val stage = routeData.stages.getOrNull(step - 1) ?: return@onNative true
 
             val progressAttr = "zep_sequence_progress_${routeId}_$step"
             val index = getAttribute(player, progressAttr, 0)
@@ -75,7 +86,7 @@ class BalloonFlightInterface : InterfaceListener, Commands {
                 closeInterface(player)
                 closeSingleTab(player)
                 sendMessage(player, "You bail, but land safely on Entrana.")
-                return@on true
+                return@onNative true
             }
 
             /*
@@ -90,7 +101,7 @@ class BalloonFlightInterface : InterfaceListener, Commands {
                     else -> BalloonCrashHandler.crashAtWoodlandSite(player, BalloonCrashHandler.WoodlandExit.values().random())
                 }
 
-                return@on true
+                return@onNative true
             }
 
             BalloonUtils.getSoundForButton(player, buttonID)
@@ -124,10 +135,10 @@ class BalloonFlightInterface : InterfaceListener, Commands {
                     }
                 }
 
-                return@on true
+                return@onNative true
             }
 
-            return@on true
+            return@onNative true
         }
     }
 

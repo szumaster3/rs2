@@ -3,6 +3,7 @@ package content.global.skill.magic.iface
 import content.global.skill.magic.SpellUtils
 import core.api.*
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.interaction.QueueStrength
 import core.game.node.entity.combat.spell.Runes
 import core.game.node.entity.skill.Skills
@@ -18,57 +19,47 @@ import shared.consts.Sounds
  */
 class BoltEnchantInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        on(Components.XBOWS_ENCHANT_BOLT_432) { player, _, _, buttonID, _, itemID ->
-            val bolts = Bolts.boltMap[buttonID] ?: return@on true
-            val staff = SpellUtils.usingStaff(player, itemID)
-            closeInterface(player)
+        onNative(Components.XBOWS_ENCHANT_BOLT_432) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            // interface_432 labels each static slot Enchant and supplies the rune costs through xbows_init.
+            val bolts = Bolts.boltMap[button] ?: return@onNative false
+            if (!player.interfaceManager.close()) return@onNative true
 
-            if (getStatLevel(player, Skills.MAGIC) < bolts.level) {
-                sendMessage(player, "You need a level of " + bolts.level + " to cast this spell.")
-                return@on true
-            }
-
-            for (item in bolts.runes) {
-                if (!inInventory(player, item.id) && !staff) {
-                    sendMessage(player, "You do not have enough runes to cast this spell.")
-                    return@on true
-                }
-            }
-
-            val amount = amountInInventory(player, bolts.bolt)
-            if (amount < 1) {
-                sendMessage(player, "You don't have any bolts to enchant.")
-                return@on true
-            }
-            val add = Item(bolts.enchanted)
-            if (amount > 10 && !hasSpaceFor(player, add)) {
-                sendMessage(player, "Not enough space in your inventory.")
-                return@on true
-            }
-            visualize(player, Animations.HUMAN_XBOW_ENCHANT_ARROWTIP_4462, 759)
             queueScript(player, 1, QueueStrength.SOFT) {
-                var enchant = amount
-                if (enchant > 10) {
-                    enchant = 10
+                if (getStatLevel(player, Skills.MAGIC) < bolts.level) {
+                    sendMessage(player, "You need a level of ${bolts.level} to cast this spell.")
+                    return@queueScript stopExecuting(player)
                 }
-                add.amount = enchant
-                removeItem(player, Item(bolts.bolt, enchant))
-                addItem(player, bolts.enchanted, enchant)
-                for (item in bolts.runes) {
-                    if (!inInventory(player, item.id) && !staff) {
-                        sendMessage(player, "You do not have enough " + item.name + "s to cast this spell.")
-                        return@queueScript stopExecuting(player)
-                    }
-                    if (!staff) {
-                        removeItem(player, item)
-                    }
+
+                val owned = amountInInventory(player, bolts.bolt)
+                val count = minOf(owned, 10)
+                if (count == 0) {
+                    sendMessage(player, "You don't have any bolts to enchant.")
+                    return@queueScript stopExecuting(player)
                 }
+                val enchanted = Item(bolts.enchanted, count)
+                if (owned > count && !hasSpaceFor(player, enchanted)) {
+                    sendMessage(player, "Not enough space in your inventory.")
+                    return@queueScript stopExecuting(player)
+                }
+
+                val runes = mutableListOf<Item?>()
+                if (!bolts.runes.all { SpellUtils.hasRune(player, it, runes, message = true) }) {
+                    return@queueScript stopExecuting(player)
+                }
+                val inputs = (runes.filterNotNull() + Item(bolts.bolt, count)).toTypedArray()
+                if (!player.inventory.containsItems(*inputs) || !player.inventory.remove(*inputs)) {
+                    return@queueScript stopExecuting(player)
+                }
+
+                visualize(player, Animations.HUMAN_XBOW_ENCHANT_ARROWTIP_4462, 759)
+                addItemOrDrop(player, enchanted.id, enchanted.amount)
                 rewardXP(player, Skills.MAGIC, bolts.exp)
                 playAudio(player, Sounds.ENCHANTED_TIPPING_2921)
                 sendMessage(player, "The magic of the runes coaxes out the true nature of the gem tips.")
-                return@queueScript stopExecuting(player)
+                stopExecuting(player)
             }
-            return@on true
+            true
         }
     }
 

@@ -67,7 +67,6 @@ private class EnchantedGemDialogue : DialogueFile() {
                     } else {
                         npcl(expression, "You're currently assigned to kill ${getSlayerTaskName(player!!)}s; only ${getSlayerTaskKillsRemaining(player!!)} more to go.")
                     }
-                    setVarp(player!!, 2502, getSlayerTaskFlags(player!!) shr 4)
                     stage = 1
                 }
             }

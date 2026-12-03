@@ -1,8 +1,8 @@
 package content.region.misthalin.varrock.diary
 
-import content.data.Quests
-
 import content.data.GameAttributes
+import content.data.Quests
+import content.global.plugins.iface.AppearanceInterface
 import content.global.skill.magic.TeleportMethod
 import content.global.skill.prayer.Bones
 import content.global.travel.canoe.CanoePlugin
@@ -365,7 +365,7 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
 
     override fun onInterfaceOpened(player: Player, event: InterfaceOpenEvent) {
         when (event.component.id) {
-            Components.THESSALIA_CLOTHES_MALE_591, Components.THESSALIA_CLOTHES_FEMALE_594 -> {
+            AppearanceInterface.THESSALIA_INTERFACE_ID -> {
                 if (player.viewport.region!!.id == 12853) {
                     finishTask(
                         player,

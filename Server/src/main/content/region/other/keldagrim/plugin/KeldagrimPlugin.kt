@@ -1,12 +1,12 @@
 package content.region.other.keldagrim.plugin
 
+import content.global.plugins.iface.AppearanceInterface
 import content.minigame.blastfurnace.dialogue.BlastFusionHammerDialogue
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.link.TeleportManager
 import core.game.world.map.Location
-import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
@@ -44,7 +44,7 @@ class KeldagrimPlugin : InteractionListener {
          */
 
         on(REINALD, IntType.NPC, "change-armguards") { player, _ ->
-            openInterface(player, Components.REINALD_SMITHING_EMPORIUM_593)
+            openInterface(player, AppearanceInterface.REINALD_BRACELETS_INTERFACE_ID)
             return@on true
         }
 
