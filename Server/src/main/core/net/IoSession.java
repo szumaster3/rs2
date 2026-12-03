@@ -189,11 +189,11 @@ public class IoSession {
                 int isaac = isaacPair.getOutput().getNextValue();
                 int encrypted = (opcode + isaac) & 0xFF;
 
-                System.out.println(
-                        "[SERVER OUT] " + ServerProt.name(opcode) + " opcode: " + opcode
-                                + ", encrypted: " + encrypted
-                                + ", size: " + buffer.remaining()
-                );
+                //System.out.println(
+                //        "[SERVER OUT] " + ServerProt.name(opcode) + " opcode: " + opcode
+                //                + ", encrypted: " + encrypted
+                //                + ", size: " + buffer.remaining()
+                //);
 
                 buffer.put(start, (byte) encrypted);
                 if (opcode == ServerProt.OPEN_URL) {
