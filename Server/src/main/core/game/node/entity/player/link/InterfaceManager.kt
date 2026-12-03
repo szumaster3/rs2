@@ -565,10 +565,11 @@ class InterfaceManager(val player: Player) {
             chatbox = component
             val definition = component.definition!!
             when {
-                // The IF3 portrait and option layouts scale their rows to the chatbox height.
+                // These IF3 layouts scale their rows to the chatbox height.
                 // subchanged displays the full-size dialogue on 752:13.
                 component.id in 64..71 || component.id in 228..235 || component.id in 241..248 ||
-                    component.id == 372 || component.id == 421 -> definition.type = InterfaceType.FULL_CHATBOX
+                    component.id == Components.MESSAGE5_214 || component.id == 372 || component.id == 421 ->
+                    definition.type = InterfaceType.FULL_CHATBOX
                 definition.type !in CHATBOX_TYPES -> {
                     log(this.javaClass, Log.WARN, "Set interface type to CHATBOX for component ${component.id}, definition requires updating!")
                     definition.type = InterfaceType.DIALOGUE

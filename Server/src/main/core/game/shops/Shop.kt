@@ -172,6 +172,11 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         setVarc(player, 741, item.id)
         setVarc(player, 743, if (price.amount >= 0) price.id else -1)
         setVarc(player, 744, price.amount)
+        // objreq_info_draw renders unset client strings as "null".
+        player.packetDispatch.sendVarcString(25, item.definition.examine.orEmpty())
+        for (id in intArrayOf(26, 34, 35, 36, 52)) {
+            player.packetDispatch.sendVarcString(id, "")
+        }
         player.packetDispatch.sendRunScript(916, "")
     }
 
