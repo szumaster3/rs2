@@ -2,6 +2,7 @@ package content.global.random.event.freaky_forester
 
 import content.data.GameAttributes
 import content.data.RandomEvent
+import content.global.random.event.CostumeReward
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.world.map.zone.ZoneBorders
@@ -51,14 +52,14 @@ object FreakyForesterUtils {
     }
 
     fun reward(player: Player) {
-        val hasHat = hasAnItem(player, Items.LEDERHOSEN_HAT_6182).container != null
-        val hasTop = hasAnItem(player, Items.LEDERHOSEN_TOP_6180).container != null
-        val hasShort = hasAnItem(player, Items.LEDERHOSEN_SHORTS_6181).container != null
+        val hasHat = CostumeReward.hasEarned(player, Items.LEDERHOSEN_HAT_6182)
+        val hasTop = CostumeReward.hasEarned(player, Items.LEDERHOSEN_TOP_6180)
+        val hasShort = CostumeReward.hasEarned(player, Items.LEDERHOSEN_SHORTS_6181)
         sendNPCDialogue(player, FREAK_NPC, "You get a lederhosen item as a reward for your help, many thanks!")
         when {
-            (!hasHat) -> addItemOrDrop(player, Items.LEDERHOSEN_HAT_6182, 1)
-            (!hasTop) -> addItemOrDrop(player, Items.LEDERHOSEN_TOP_6180, 1)
-            (!hasShort) -> addItemOrDrop(player, Items.LEDERHOSEN_SHORTS_6181, 1)
+            (!hasHat) -> CostumeReward.earn(player, Items.LEDERHOSEN_HAT_6182)
+            (!hasTop) -> CostumeReward.earn(player, Items.LEDERHOSEN_TOP_6180)
+            (!hasShort) -> CostumeReward.earn(player, Items.LEDERHOSEN_SHORTS_6181)
             else -> {
                 sendNPCDialogue(player, FREAK_NPC, "You get some money for your help, many thanks!")
                 addItemOrDrop(player, Items.COINS_995, 500)

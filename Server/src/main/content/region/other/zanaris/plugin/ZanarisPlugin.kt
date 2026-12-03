@@ -130,7 +130,7 @@ class ZanarisPlugin : InteractionListener {
          * Handles scenery interactions around Zanaris.
          */
 
-        on(Scenery.PORTAL_12260, IntType.SCENERY, "use") { player, _ ->
+        on(Scenery.PORTAL_12260, IntType.SCENERY, "enter") { player, _ ->
             val animDuration = animationDuration(Animation(Animations.CONTACT_FADE_OUT_2755))
 
             lock(player, 3)

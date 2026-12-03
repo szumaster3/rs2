@@ -143,11 +143,11 @@ class MorytaniaPlugin : InteractionListener, MapArea {
             return@on true
         }
 
-        on(Scenery.TREE_5005, IntType.SCENERY, "climb up", "climb down") { player, node ->
+        on(Scenery.TREE_5005, IntType.SCENERY, "climb", "climb down") { player, node ->
             val isAtFirstLocation = node.location == Location(3502, 3431)
 
             val (climbType, targetLocation) = when (getUsedOption(player)) {
-                "climb up" -> ClimbActionHandler.CLIMB_UP to
+                "climb" -> ClimbActionHandler.CLIMB_UP to
                         if (isAtFirstLocation) Location(3502, 3430, 0) else Location(3502, 3427, 0)
                 "climb down" -> ClimbActionHandler.CLIMB_DOWN to
                         if (isAtFirstLocation) Location(3503, 3431, 0) else Location(3502, 3425, 0)

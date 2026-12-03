@@ -2,6 +2,7 @@ package content.global.random.event.mime
 
 import content.data.GameAttributes
 import content.data.RandomEvent
+import content.global.random.event.CostumeReward
 import core.api.*
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
@@ -40,34 +41,34 @@ object MimeUtils {
     }
 
     fun reward(player: Player) {
-        val hasMask = hasAnItem(player, Items.MIME_MASK_3057).container != null
-        val hasTop = hasAnItem(player, Items.MIME_TOP_3058).container != null
-        val hasLegs = hasAnItem(player, Items.MIME_LEGS_3059).container != null
-        val hasBoots = hasAnItem(player, Items.MIME_BOOTS_3061).container != null
-        val hasGloves = hasAnItem(player, Items.MIME_GLOVES_3060).container != null
+        val hasMask = CostumeReward.hasEarned(player, Items.MIME_MASK_3057)
+        val hasTop = CostumeReward.hasEarned(player, Items.MIME_TOP_3058)
+        val hasLegs = CostumeReward.hasEarned(player, Items.MIME_LEGS_3059)
+        val hasBoots = CostumeReward.hasEarned(player, Items.MIME_BOOTS_3061)
+        val hasGloves = CostumeReward.hasEarned(player, Items.MIME_GLOVES_3060)
         when {
             (!hasMask) -> {
                 sendDialogue(player, "You can now use Lean on air emote!")
-                addItemOrDrop(player, Items.MIME_MASK_3057, 1)
+                CostumeReward.earn(player, Items.MIME_MASK_3057)
                 unlockEmote(player, 28)
             }
 
             (!hasTop) -> {
                 sendDialogue(player, "You can now use Climb Rope emote!")
-                addItemOrDrop(player, Items.MIME_TOP_3058, 1)
+                CostumeReward.earn(player, Items.MIME_TOP_3058)
                 unlockEmote(player, 27)
             }
 
             (!hasLegs) -> {
                 sendDialogue(player, "You can now use GlassProduct Wall emote!")
-                addItemOrDrop(player, Items.MIME_LEGS_3059, 1)
+                CostumeReward.earn(player, Items.MIME_LEGS_3059)
                 unlockEmote(player, 29)
             }
 
-            (!hasBoots) && (!hasGloves) -> {
+            !hasBoots || !hasGloves -> {
                 sendDialogue(player, "You can now use GlassProduct Box emote!")
-                addItemOrDrop(player, Items.MIME_GLOVES_3060, 1)
-                addItemOrDrop(player, Items.MIME_BOOTS_3061, 1)
+                val pieces = listOfNotNull(Items.MIME_GLOVES_3060.takeUnless { hasGloves }, Items.MIME_BOOTS_3061.takeUnless { hasBoots })
+                CostumeReward.earn(player, *pieces.toIntArray())
                 unlockEmote(player, 26)
             }
 

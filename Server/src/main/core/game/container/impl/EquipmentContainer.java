@@ -118,6 +118,13 @@ public final class EquipmentContainer extends Container {
         }
 
         // 884:0 derives the weapon name from inv_94 via CS2 script1132/1133.
+        // Royal frog clothing changes to match the wearer only after a successful equip.
+        int costumeId = newItem.getId();
+        if (player.isMale() && (costumeId == 6186 || costumeId == 6187)) {
+            newItem = new Item(costumeId - 2, newItem.getAmount(), newItem.getCharge());
+        } else if (!player.isMale() && (costumeId == 6184 || costumeId == 6185)) {
+            newItem = new Item(costumeId + 2, newItem.getAmount(), newItem.getCharge());
+        }
         super.replace(newItem, equipmentSlot, fire);
         return true;
     }

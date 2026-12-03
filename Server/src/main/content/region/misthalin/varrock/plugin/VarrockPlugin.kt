@@ -1,6 +1,8 @@
 package content.region.misthalin.varrock.plugin
 
+
 import content.data.Quests
+import content.global.plugins.iface.ClaimRewardInterface
 
 import content.global.skill.thieving.ThievingDefinition
 import content.region.kandarin.east_ardougne.quest.biohazard.dialogue.GuidorsWifeQuestDialogue
@@ -35,9 +37,12 @@ class VarrockPlugin : InteractionListener {
     override fun defineListeners() {
 
         /*
-         * Handles talking to Iffie in Varrock clothes store.
+         * Handles interaction with Iffie in Varrock clothes store.
          */
-
+        on(NPCs.IFFIE_5914, IntType.NPC, "claim-costume") { player, _ ->
+            openInterface(player, ClaimRewardInterface.ID)
+            return@on true
+        }
         on(NPCs.IFFIE_5914, IntType.NPC, "talk-to") { player, node ->
             sendNPCDialogueLines(
                 player,
@@ -403,7 +408,7 @@ class VarrockPlugin : InteractionListener {
          * Handles hunt for surok related tp.
          */
 
-        on(Scenery.PORTAL_28780, IntType.SCENERY, "use") { player, _ ->
+        on(Scenery.PORTAL_28780, IntType.SCENERY, "enter") { player, _ ->
             visualize(player, -1, Graphics.CURSE_IMPACT_110)
             queueScript(player, 1, QueueStrength.SOFT) {
                 teleport(player, Location(3326, 5469, 0))

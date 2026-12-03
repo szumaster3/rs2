@@ -30,6 +30,15 @@ class EnchantedGemPlugin : InteractionListener {
 
             return@on true
         }
+
+        on(Items.ENCHANTED_GEM_4155, IntType.ITEM, "kills-left") { player, _ ->
+            if (hasSlayerTask(player)) {
+                sendMessage(player, "Slayer task: ${getSlayerTaskName(player)}. Kills left: ${getSlayerTaskKillsRemaining(player)}.")
+            } else {
+                sendMessage(player, "You don't have an active Slayer task.")
+            }
+            return@on true
+        }
     }
 }
 

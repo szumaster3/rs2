@@ -8,7 +8,6 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
-import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
 
@@ -36,20 +35,10 @@ class ThessaliaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> {
-                if (inInventory(player, Items.RANDOM_EVENT_GIFT_6183)) {
-                    options("What do you have?", "No, thank you.", "I have a frog token...").also { stage++ }
-                } else {
-                    options("What do you have?", "No, thank you.").also { stage++ }
-                }
-            }
-
+            0 -> options("What do you have?", "No, thank you.").also { stage++ }
             1 -> when (buttonId) {
                 1 -> player(FaceAnim.ASKING, "What do you have?").also { stage = 10 }
                 2 -> player(FaceAnim.NEUTRAL, "No, thank you.").also { stage = END_DIALOGUE }
-                3 -> if (inInventory(player, Items.RANDOM_EVENT_GIFT_6183)) {
-                    npc(FaceAnim.FRIENDLY, "That entitles you to a free costume!", "Do you want a frog mask or a " + (if (player.isMale) "prince" else "princess") + " outfit?").also { stage = 52 }
-                }
             }
             10 -> npc(FaceAnim.HAPPY, "I have a number of fine pieces of clothing on sale or,", "if you prefer, I can offer you an exclusive", "total clothing makeover?").also { stage++ }
             11 -> options("Tell me more about this makeover.", "I'd just like to buy some clothes.").also { stage++ }
@@ -90,27 +79,7 @@ class ThessaliaDialogue(player: Player? = null) : Dialogue(player) {
                 openNpcShop(player, NPCs.THESSALIA_548)
             }
             51 -> npc("Well, please return if you change your mind.").also { stage = END_DIALOGUE }
-            52 -> options("Frog mask, please!", "" + (if (player.isMale) "Prince" else "Princess") + " outfit, please!").also { stage++ }
-            53 -> when (buttonId) {
-                1 -> {
-                    if (removeItem(player, Items.RANDOM_EVENT_GIFT_6183)) {
-                        end()
-                        npc(FaceAnim.FRIENDLY, "There you go.")
-                        addItemOrDrop(player, Items.FROG_MASK_6188, 1)
-                    }
-                }
-                2 -> {
-                    npc(FaceAnim.FRIENDLY, "There you go.")
-                    if (player.isMale && removeItem(player, Items.RANDOM_EVENT_GIFT_6183)) {
-                        addItemOrDrop(player, Items.PRINCE_TUNIC_6184, 1)
-                        addItemOrDrop(player, Items.PRINCE_LEGGINGS_6185, 1)
-                    } else if (removeItem(player, Items.RANDOM_EVENT_GIFT_6183)) {
-                        addItemOrDrop(player, Items.PRINCESS_BLOUSE_6186, 1)
-                        addItemOrDrop(player, Items.PRINCESS_SKIRT_6187, 1)
-                    }
-                    end()
-                }
-            }
+
         }
         return true
     }

@@ -2,6 +2,7 @@ package content.global.random.event.frog_princess
 
 import content.data.GameAttributes
 import content.data.RandomEvent
+import content.global.random.event.CostumeReward
 import core.api.*
 import core.game.dialogue.FaceAnim
 import core.game.interaction.QueueStrength
@@ -81,8 +82,8 @@ object FrogUtils {
                     npc.reTransform()
                     cleanup(player)
                     openInterface(player, Components.FADE_FROM_BLACK_170)
-                    addItemOrDrop(player, Items.RANDOM_EVENT_GIFT_6183)
-                    sendMessage(player, "You've received a frog token!")
+                    CostumeReward.FROG.giveGift(player)
+                    sendMessage(player, "You've received a random event gift!")
                     return@queueScript stopExecuting(player)
                 }
                 else -> return@queueScript stopExecuting(player)

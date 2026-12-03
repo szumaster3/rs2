@@ -56,5 +56,10 @@ class NardahPlugin: InteractionListener {
             openDialogue(player, ZahurDialogue(), node.asNpc())
             return@on true
         }
+
+        on(NPCs.ZAHUR_3037, IntType.NPC, "3dose-potions") { player, _ ->
+            decantToThreeDoses(player)
+            return@on true
+        }
     }
 }

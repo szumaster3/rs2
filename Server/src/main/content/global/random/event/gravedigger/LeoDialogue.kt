@@ -1,6 +1,7 @@
 package content.global.random.event.gravedigger
 
 import content.data.GameAttributes
+import content.global.random.event.CostumeReward
 import core.api.*
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
@@ -73,10 +74,10 @@ class LeoDialogue : DialogueFile() {
                 )
                 queueScript(player!!, 2, QueueStrength.SOFT) {
                     val missingItem = rewardIds
-                        .firstOrNull { hasAnItem(player!!, it).container == null }
+                        .firstOrNull { !CostumeReward.hasEarned(player!!, it) }
 
                     if (missingItem != null) {
-                        addItemOrDrop(player!!, missingItem, 1)
+                        CostumeReward.earn(player!!, missingItem)
                     } else {
                         addItemOrDrop(player!!, Items.COINS_995, 500)
                         if (!hasEmote(player!!, Emotes.ZOMBIE_DANCE)) unlockEmote(player!!, Emotes.ZOMBIE_DANCE)

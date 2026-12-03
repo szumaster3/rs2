@@ -229,7 +229,7 @@ class DesertTreasureListeners : InteractionListener {
         }
 
         // Portal, which only appears after DT
-        on(Scenery.PORTAL_6551, SCENERY, "use") { player, _ ->
+        on(Scenery.PORTAL_6551, SCENERY, "enter") { player, _ ->
             teleport(player, Location(3233, 2887, 0))
             return@on true
         }

@@ -69,7 +69,7 @@ class CropCircleController : TickListener, InteractionListener {
             return@on true
         }
 
-        on(EXIT_PORTAL, IntType.SCENERY, "leave", "quick-leave") { player, node ->
+        on(EXIT_PORTAL, IntType.SCENERY, "exit", "quick-leave") { player, node ->
             var exit = getAttribute(player, EXIT_LOCATION_ATTRIBUTE, Location.create(3158, 3300, 0))
             lock(player, 1)
             runTask(player, 0) {

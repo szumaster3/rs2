@@ -50,7 +50,6 @@ import core.net.packet.out.PacketContext.MinimapStateContext
 import core.net.packet.out.PacketContext.MusicContext
 import core.net.packet.out.PacketContext.PlayerContext
 import core.net.packet.out.PacketContext.PositionedGraphicContext
-import core.net.packet.out.PacketContext.ResetInterfaceContext
 import core.net.packet.out.PacketContext.RunScriptContext
 import core.net.packet.out.PacketContext.SceneGraphContext
 import core.net.packet.out.PacketContext.SkillContext
@@ -63,7 +62,6 @@ import core.net.packet.out.PacketContext.WalkOptionContext
 import core.net.packet.out.PacketContext.WindowsPaneContext
 import core.tools.StringUtils.encryptPlayerChat
 import core.tools.StringUtils.stringToLong
-import java.net.Inet4Address
 import kotlin.math.ceil
 
 private inline fun <reified T : PacketContext> encode(crossinline writer: (T) -> Unit): (PacketContext) -> Unit = { context ->
@@ -209,10 +207,6 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         buffer.putShort(context.componentId)
         context.player.session.write(buffer)
     }),
-    @Deprecated("No verified equivalent in ServerProt; migrate callers individually.")
-    RESET_INTERFACE(encode<ResetInterfaceContext> { context ->
-        System.err.println("[Protocol578] Unsupported RESET_INTERFACE for interface ${context.interfaceId}")
-    }),
     SET_INTERFACE_SETTINGS(encode<AccessMaskContext> { context ->
         if (!validComponent578(context.interfaceId, context.childId)) return@encode
         if (context.offset !in -1..65534 || context.length !in context.offset..65534) return@encode
@@ -287,9 +281,11 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         context.player.session.write(buffer)
     }),
     INTERFACE_SET_MODEL_ROTATION(encode<InterfaceSetModelRotationContext> { context ->
-        // The legacy opcode 207 is outside the revision 578 protocol.
-        // No equivalent for independent continuous model rotation has been verified.
-        System.err.println("[Protocol578] Unsupported INTERFACE_SET_MODEL_ROTATION for ${context.id}:${context.componentId}")
+        if (!validComponent578(context.id, context.componentId)) return@encode
+        val component = (context.id shl 16) or context.componentId
+        // CS2 65 (set_spinner) takes x, y, z and the widget. The packet writes these in reverse order.
+        RUNCLIENTSCRIPT.write(RunScriptContext(context.player, 65, "iiii",
+            component, 0, context.yaw.toShort().toInt(), context.pitch.toShort().toInt()))
     }),
     IF_DELAYED_STATE_13(encode<PacketContext.ComponentValueContext> { context ->
         if (!validComponent578(context.interfaceId, context.childId)) return@encode

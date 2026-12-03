@@ -327,7 +327,7 @@ class FremennikTrialsPlugin : InteractionListener {
          * Handles interaction with swensen room portals.
          */
 
-        on(PORTALIDs, IntType.SCENERY, "use") { player, portal ->
+        on(PORTALIDs, IntType.SCENERY, "enter") { player, portal ->
             player.properties?.teleportLocation =
                 when (portal.id) {
                     Objects.PORTAL_2273 -> DestRoom(2639, 10012, 2645, 10018).getCenter()
@@ -430,6 +430,11 @@ class FremennikTrialsPlugin : InteractionListener {
         /*
          * Handles interaction with shop NPCs.
          */
+
+        on(NPCs.YRSA_1301, IntType.NPC, "change-shoes") { player, node ->
+            openDialogue(player, node.id, node.asNpc(), true)
+            return@on true
+        }
 
         on(SHOPNPCS, IntType.NPC, "Trade") { player, npc ->
             if (isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {

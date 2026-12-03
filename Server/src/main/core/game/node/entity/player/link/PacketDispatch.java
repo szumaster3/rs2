@@ -581,8 +581,8 @@ public final class PacketDispatch {
      *
      * @param id          the interface id.
      * @param componentId the child component.
-     * @param pitch       the pitch rotation value.
-     * @param yaw         the yaw rotation value.
+     * @param pitch       the signed pitch increment per client tick.
+     * @param yaw         the signed yaw increment per client tick.
      */
     public void sendInterfaceAnimateRotation(int id, int componentId, int pitch, int yaw) {
         PacketRepository.send(Encoders578.INTERFACE_SET_MODEL_ROTATION, new InterfaceSetModelRotationContext(player, id, componentId, pitch, yaw));
@@ -662,10 +662,11 @@ public final class PacketDispatch {
         sendScriptConfig(id, value, type, params);
     }
 
-    /** Historical API retained for compatibility only; never queue an unsupported frame. */
-    @Deprecated
+    /** Restarts the animations of an active interface through the 578 open packets. */
     public void resetInterface(int id) {
-        log(getClass(), Log.WARN, "Unsupported legacy RESET_INTERFACE for interface " + id);
+        if (!player.getInterfaceManager().resetInterfaceAnimations(id)) {
+            log(getClass(), Log.WARN, "Cannot reopen interface " + id + " to reset its animations");
+        }
     }
 
     public void sendLastLoginInfo() {

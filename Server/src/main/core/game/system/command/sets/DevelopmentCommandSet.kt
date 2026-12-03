@@ -558,7 +558,10 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
 
         define(name = "testpacket", Privilege.ADMIN, usage = "::testpacket <interfaceId>") { player, args ->
             val interfaceId = args.getOrNull(1)?.toIntOrNull() ?: return@define reject(player, "Please provide a valid interface ID.")
-            sendMessage(player, "RESET_INTERFACE is unsupported in revision 578 (interface $interfaceId). No packet sent.")
+            if (!player.interfaceManager.resetInterfaceAnimations(interfaceId)) {
+                return@define reject(player, "Interface $interfaceId is not open or cannot be reopened safely.")
+            }
+            sendMessage(player, "Queued an animation reset for interface $interfaceId.")
         }
 
         /*

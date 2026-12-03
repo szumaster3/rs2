@@ -343,8 +343,6 @@ sealed class PacketContext {
         val sceneY: Int = location.getSceneY(player.playerFlags.lastSceneGraph)
     }
 
-    class ResetInterfaceContext(override val player: Player, val interfaceId: Int) : PacketContext()
-
     class RunScriptContext(
         override val player: Player,
         val id: Int,

@@ -115,7 +115,7 @@ class ChaosTunnelPlugin : MapArea, InteractionListener {
          * Handles entering magical portals inside the tunnels.
          */
 
-        on(Objects.PORTAL_28779, IntType.SCENERY, "use") { player, node ->
+        on(Objects.PORTAL_28779, IntType.SCENERY, "enter") { player, node ->
             val scenery = node as Scenery
 
             when (scenery.location) {

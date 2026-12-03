@@ -2,6 +2,7 @@ package content.region.morytania.port_phasmatys.plugin
 
 import content.global.skill.prayer.Bones
 import core.api.*
+import core.game.dialogue.DialogueFile
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.impl.PulseType
@@ -19,6 +20,7 @@ import shared.consts.Sounds
 class BoneGrinderPlugin : InteractionListener {
 
     companion object {
+        private const val AUTOMATIC_GRINDER = "/save:bone-grinder:automatic"
         private const val LOADED_BONE_KEY = "/save:bonegrinder-bones"
         private const val BONE_HOPPER_KEY = "/save:bonegrinder-hopper"
         private const val BONE_BIN_KEY = "/save:bonegrinder-bin"
@@ -34,6 +36,24 @@ class BoneGrinderPlugin : InteractionListener {
         on(Scenery.HOPPER_11162, IntType.SCENERY, "fill") { player, _ -> handleFill(player) }
         on(Scenery.BONE_GRINDER_11163, IntType.SCENERY, "wind") { player, _ -> handleWind(player) }
         on(Scenery.BONE_GRINDER_11163, IntType.SCENERY, "status") { player, _ -> handleStatus(player) }
+        on(Scenery.BONE_GRINDER_11163, IntType.SCENERY, "settings") { player, _ ->
+            openDialogue(player, object : DialogueFile() {
+                override fun handle(componentID: Int, buttonID: Int) {
+                    if (stage == 0) {
+                        val mode = if (getAttribute(player, AUTOMATIC_GRINDER, true)) "automatic" else "manual"
+                        options("Automatic", "Manual", "Cancel", title = "Bone grinder mode: $mode")
+                        stage++
+                    } else {
+                        end()
+                        if (buttonID !in 1..2) return
+                        setAttribute(player, AUTOMATIC_GRINDER, buttonID == 1)
+                        val mode = if (buttonID == 1) "automatic" else "manual"
+                        sendMessage(player, "The bone grinder is now set to $mode.")
+                    }
+                }
+            })
+            return@on true
+        }
         on(Scenery.BIN_11164, IntType.SCENERY, "empty") { player, _ -> handleEmpty(player) }
         onUseWith(IntType.SCENERY, Scenery.HOPPER_11162, *boneIDs) { player, _, _ -> handleFill(player)
             return@onUseWith true
@@ -60,7 +80,7 @@ class BoneGrinderPlugin : InteractionListener {
 
         val fillPulse = createFillPulse(player, bone)
 
-        if (inInventory(player, bone.itemId)) {
+        if (getAttribute(player, AUTOMATIC_GRINDER, true)) {
             runAutoCycle(player, fillPulse)
         } else {
             player.pulseManager.run(fillPulse, PulseType.CUSTOM_1)
@@ -229,7 +249,7 @@ class BoneGrinderPlugin : InteractionListener {
 
                     6 -> {
                         face(player, Location(3660, 3526))
-                        handleFill(player)
+                        if (getAttribute(player, AUTOMATIC_GRINDER, true)) handleFill(player)
                         return true
                     }
                 }

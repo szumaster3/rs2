@@ -29,6 +29,15 @@ class YrsaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
+        if (args.getOrNull(1) == true) {
+            if (isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
+                offerShoeChange()
+            } else {
+                npc(FaceAnim.HALF_GUILTY, "Only Fremenniks may change their shoes here.")
+                stage = END_DIALOGUE
+            }
+            return true
+        }
         when {
             inInventory(player, Items.FISCAL_STATEMENT_3708, 1) -> {
                 playerl(FaceAnim.HAPPY, "Hello. Can I have those boots now? Here is a written statement from Brundt outlining future tax burdens upon Fremennik merchants and shopkeepers for the year.")
@@ -97,7 +106,7 @@ class YrsaDialogue(player: Player? = null) : Dialogue(player) {
             }
             31 -> when (buttonId) {
                 1 -> playerl(FaceAnim.HAPPY, "I'd like to buy some clothes").also { stage = 36 }
-                2 -> npc(FaceAnim.HAPPY, "It costs 500 coins to change your shoe colour. Just", "select what colour you would like from this catalogue", "and then give me the 500 coins.").also { stage = 33 }
+                2 -> offerShoeChange()
                 3 -> openDialogue(player, YrsaDiaryDialogue()).also { stage = END_DIALOGUE }
                 4 -> playerl(FaceAnim.HAPPY, "Nothing, thanks.").also { stage++ }
             }
@@ -119,6 +128,11 @@ class YrsaDialogue(player: Player? = null) : Dialogue(player) {
             }
         }
         return true
+    }
+
+    private fun offerShoeChange() {
+        npc(FaceAnim.HAPPY, "It costs 500 coins to change your shoe colour. Just", "select what colour you would like from this catalogue", "and then give me the 500 coins.")
+        stage = 33
     }
 
     override fun getIds(): IntArray = intArrayOf(NPCs.YRSA_1301)

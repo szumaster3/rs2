@@ -8,6 +8,7 @@ import content.global.plugins.iface.tab.ObjectiveInterface
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.isQuestComplete
 import core.api.log
+import core.cache.Cache
 import core.cache.def.impl.InterfaceComponent
 import core.game.component.CloseEvent
 import core.game.component.Component
@@ -20,6 +21,7 @@ import core.game.node.entity.player.Player
 import core.game.world.GameWorld.settings
 import core.net.IoSession
 import core.net.packet.PacketRepository
+import core.net.packet.out.PacketContext.AccessMaskContext
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.InterfaceContext
 import core.net.packet.out.PacketContext.WindowsPaneContext
@@ -692,6 +694,39 @@ class InterfaceManager(val player: Player) {
     }
 
     private fun attachmentKey(parent: Int, child: Int): Int = (parent shl 16) or child
+
+    @Synchronized
+    fun resetInterfaceAnimations(id: Int): Boolean {
+        if (id !in 0..65535 || player.session?.isActive != true || player.isArtificial) return false
+        prepareAttachmentSession()
+        if (id == (temporaryRoot ?: windowsPane?.id)) {
+            PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, id, 0))
+            return true
+        }
+
+        val (key, attachment) = attachments.entries.firstOrNull { it.value.id == id } ?: return false
+        val parent = key ushr 16
+        val child = key and 65535
+        val index = Cache.getIndexes()[3] ?: return false
+        if (index.getFileData(parent, child) == null) return false
+        // Reopening a subinterface closes its nested type-3 attachments on the client.
+        if (attachments.any { (hash, nested) -> hash ushr 16 == id && nested.walkable }) return false
+
+        val eventRanges = eventOverrides.filterKeys { it ushr 16 == id }
+        val paramRanges = paramOverrides.filterKeys { it ushr 16 == id }
+        PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, parent, child, id, attachment.walkable))
+        for ((encoder, properties) in listOf(
+            Encoders578.SET_INTERFACE_SETTINGS to eventRanges,
+            Encoders578.WIDGETSTRUCT_SETTING to paramRanges,
+        )) {
+            for ((hash, ranges) in properties) {
+                for (range in ranges) {
+                    PacketRepository.send(encoder, AccessMaskContext(player, range.value, hash and 65535, id, range.first, range.last))
+                }
+            }
+        }
+        return true
+    }
 
     @Synchronized
     fun recordInterfaceAttachment(parent: Int, child: Int, id: Int, walkable: Boolean) {

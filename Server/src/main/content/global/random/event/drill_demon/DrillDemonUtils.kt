@@ -2,6 +2,7 @@ package content.global.random.event.drill_demon
 
 import content.data.GameAttributes
 import content.data.RandomEvent
+import content.global.random.event.CostumeReward
 import core.api.*
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
@@ -103,13 +104,13 @@ object DrillDemonUtils {
     @JvmStatic
     fun reward(player: Player) {
         queueScript(player, 2, QueueStrength.SOFT) {
-            val hasHat = hasAnItem(player, Items.CAMO_HELMET_6656).container != null
-            val hasShirt = hasAnItem(player, Items.CAMO_TOP_6654).container != null
-            val hasPants = hasAnItem(player, Items.CAMO_BOTTOMS_6655).container != null
+            val hasHat = CostumeReward.hasEarned(player, Items.CAMO_HELMET_6656)
+            val hasShirt = CostumeReward.hasEarned(player, Items.CAMO_TOP_6654)
+            val hasPants = CostumeReward.hasEarned(player, Items.CAMO_BOTTOMS_6655)
             when {
-                !hasHat -> addItemOrDrop(player, Items.CAMO_HELMET_6656)
-                !hasShirt -> addItemOrDrop(player, Items.CAMO_TOP_6654)
-                !hasPants -> addItemOrDrop(player, Items.CAMO_BOTTOMS_6655)
+                !hasHat -> CostumeReward.earn(player, Items.CAMO_HELMET_6656)
+                !hasShirt -> CostumeReward.earn(player, Items.CAMO_TOP_6654)
+                !hasPants -> CostumeReward.earn(player, Items.CAMO_BOTTOMS_6655)
                 else -> addItemOrDrop(player, Items.COINS_995, 500)
             }
             return@queueScript stopExecuting(player)

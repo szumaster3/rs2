@@ -60,7 +60,7 @@ class ClivetDialogue(player: Player? = null) : Dialogue(player) {
                 22 -> npcl(FaceAnim.ANNOYED, "Then you are a fool. Go back to your small minded moundane little life, you will never know the glories you could have tasted as one of us!").also { stage++ }
                 23 -> {
                     end()
-                    setAttribute(player, "save:hazeelcult:carnillean", true)
+                    setAttribute(player, "/save:hazeelcult:carnillean", true)
                     setAttribute(player, "hazeelcult:sewer-left", 0)
                     setQuestStage(player, Quests.HAZEEL_CULT.questName, 2)
                     runTask(player, 1) {
