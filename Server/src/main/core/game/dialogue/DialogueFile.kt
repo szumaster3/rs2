@@ -108,7 +108,7 @@ abstract class DialogueFile {
     /**
      * Displays dialogue options.
      */
-    open fun options(vararg options: String?, title: String = "Select an Option") {
+    open fun options(vararg options: String?, title: String = DialogueInterpreter.DEFAULT_OPTION_TITLE) {
         interpreter!!.sendOptions(title, *options)
     }
 
@@ -156,7 +156,7 @@ abstract class DialogueFile {
      * Displays selectable dialogue topics.
      * @return true if no topics are available, otherwise false.
      */
-    fun showTopics(vararg topics: Topic<*>, title: String = "Select an Option"): Boolean {
+    fun showTopics(vararg topics: Topic<*>, title: String = DialogueInterpreter.DEFAULT_OPTION_TITLE): Boolean {
         val validTopics = ArrayList<String>()
         topics.filter { if(it is IfTopic) it.showCondition else true }.forEach {
                 topic -> interpreter!!.activeTopics.add(topic)

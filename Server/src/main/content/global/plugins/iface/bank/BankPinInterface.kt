@@ -1,6 +1,7 @@
 package content.global.plugins.iface.bank
 
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import shared.consts.Components
 
 /**
@@ -10,7 +11,8 @@ import shared.consts.Components
  */
 class BankPinInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        on(Components.BANKPIN_SETTINGS_14) { player, _, _, buttonID, _, _ ->
+        onNative(Components.BANKPIN_SETTINGS_14) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             val manager = player.bankPinManager
             when (buttonID) {
                 60, 62 -> if (!manager.hasPin()) {
@@ -25,16 +27,15 @@ class BankPinInterface : InterfaceListener {
 
                 89, 91 -> manager.handleConfirmInterface(buttonID)
                 61, 64 -> manager.switchRecovery()
+                else -> return@onNative false
             }
-            return@on true
+            true
         }
 
-        on(Components.BANKPIN_MAIN_13) { player, _, _, buttonID, _, _ ->
-            when (buttonID) {
-                30 -> {}
-                else -> player.bankPinManager.updateTempPin(buttonID - 1)
-            }
-            return@on true
+        onNative(Components.BANKPIN_MAIN_13) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1 || buttonID !in 1..10) return@onNative false
+            player.bankPinManager.updateTempPin(buttonID - 1)
+            true
         }
     }
 }

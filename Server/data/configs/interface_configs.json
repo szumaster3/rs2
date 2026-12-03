@@ -804,6 +804,12 @@
     "tabIndex": "-1"
   },
   {
+    "id": "449",
+    "interfaceType": "3",
+    "walkable": "false",
+    "tabIndex": "-1"
+  },
+  {
     "id": "462",
     "interfaceType": "3",
     "walkable": "false",

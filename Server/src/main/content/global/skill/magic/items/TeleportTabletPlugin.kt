@@ -3,6 +3,7 @@ package content.global.skill.magic.items
 import content.data.Quests
 
 import content.data.GameAttributes
+import content.global.skill.construction.HouseOptionInterface
 import core.api.*
 import core.cache.def.impl.ObjType
 import core.game.interaction.IntType
@@ -115,8 +116,9 @@ class TeleportTabletPlugin : InteractionListener {
 
 
         on(Items.TELEPORT_TO_HOUSE_8013, IntType.ITEM, "break") { player, node ->
-            var hasHouse = player.houseManager.location.exitLocation != null
-            if (!hasHouse) {
+            val house = player.houseManager
+            val portal = house.location.exitLocation
+            if (portal == null) {
                 sendMessage(player, "You must have a house to teleport to before attempting that.")
                 return@on false
             }
@@ -128,11 +130,12 @@ class TeleportTabletPlugin : InteractionListener {
             player.locks.lockComponent(8)
             player.lock(8)
             if (inInventory(player, node.id)) {
-                player.houseManager.preEnter(player, false)
-                val location = player.houseManager.getEnterLocation()
+                val outside = getVarbit(player, HouseOptionInterface.TELEPORT_OUTSIDE_VARBIT) == 1
+                if (!outside) house.preEnter(player, false)
+                val location = if (outside) portal else house.enterLocation
                 if (teleport(player, location, TeleportManager.TeleportType.TELETABS)) {
                     removeItem(player, Item(node.id, 1))
-                    player.houseManager.postEnter(player, false)
+                    if (!outside) house.postEnter(player, false)
                 }
             }
             return@on true

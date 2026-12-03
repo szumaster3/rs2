@@ -3146,37 +3146,33 @@ fun dumpContainer(
     val bank = player.bank
     var dumpedCount = 0
 
-    run beginDepositing@{
-        container.toArray().filterNotNull().forEach { item ->
-            if (!bank.hasSpaceFor(item)) {
-                val message =
-                    if (item.id ==
-                        Items.COINS_995
-                    ) {
-                        "You have ran out of Bank Space. Please make more room."
-                    } else {
-                        "You have no more space in your bank."
-                    }
-                sendMessage(player, message)
-                return@beginDepositing
-            }
-
-            if (!bank.canAdd(item)) {
-                sendMessage(player, "A magical force prevents you from banking the ${item.name}.")
-                return@forEach
-            } else {
-                if (container is EquipmentContainer) {
-                    if (!InteractionListeners.run(item.id, player, item, false)) {
-                        sendMessage(player, "A magical force prevents you from removing your ${item.name}.")
-                        return@forEach
-                    }
-                }
-
-                container.remove(item)
-                bank.add(unnote(item), true)
-                dumpedCount++
-            }
+    for (slot in 0 until container.capacity()) {
+        val item = container[slot] ?: continue
+        if (!bank.canAdd(item)) {
+            sendMessage(player, "A magical force prevents you from banking the ${item.name}.")
+            continue
         }
+
+        val deposit = unnote(item)
+        if (!bank.hasSpaceFor(deposit) || bank.getAddSlot(deposit) == -1) {
+            val message = if (item.id == Items.COINS_995) {
+                "You have ran out of Bank Space. Please make more room."
+            } else {
+                "You have no more space in your bank."
+            }
+            sendMessage(player, message)
+            break
+        }
+
+        if (container is EquipmentContainer && !InteractionListeners.run(item.id, player, item, false)) {
+            sendMessage(player, "A magical force prevents you from removing your ${item.name}.")
+            continue
+        }
+
+        if (container[slot] !== item || !container.remove(item, slot, false)) continue
+        bank.add(deposit, true)
+        container.update()
+        dumpedCount++
     }
 
     player.bank.refresh()

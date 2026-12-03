@@ -1,75 +1,86 @@
 package content.global.plugins.iface.tab
 
+import content.global.skill.summoning.SummoningScroll
+import content.global.skill.summoning.familiar.BurdenBeast
+import content.global.skill.summoning.familiar.FamiliarSpecial
+import content.global.skill.summoning.pets.Pet
 import core.api.sendMessage
+import core.cache.def.impl.InterfaceComponent
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
+import core.game.node.entity.player.Player
 import shared.consts.Components
 
-/**
- * Handles summoning tab interface
- * @author Vexia, Avi Weinstock
- */
 class SummoningTabInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        on(Components.LORE_STATS_SIDE_662) { player, _, opcode, buttonID, _, _ ->
-            when (buttonID) {
-                51 -> {
-                    if (player.familiarManager.hasFamiliar()) {
-                        player.familiarManager.familiar.call()
-                    } else {
-                        sendMessage(player, "You don't have a follower.")
-                    }
+        onNative(Components.LORE_STATS_SIDE_662) { player, _, operation, button, slot, _ ->
+            if (slot != -1) return@onNative false
+            when (button) {
+                49 -> if (operation == InterfaceOperation.OP1) callFollower(player)
+                51 -> when (operation) {
+                    InterfaceOperation.OP1 -> dismissFollower(player, immediate = false)
+                    InterfaceOperation.OP2 -> dismissFollower(player, immediate = true)
+                    else -> return@onNative false
                 }
-
-                67 -> {
-                    if (player.familiarManager.hasFamiliar()) {
-                        if (player.familiarManager.familiar.isInvisible || !player.familiarManager.familiar.location.withinDistance(player.location)) {
-                            sendMessage(player, "Your familiar is too far away to use that Scroll, or it cannot see you.")
-                            return@on true
-                        }
-                        if (!player.familiarManager.familiar.isBurdenBeast) {
-                            sendMessage(player, "Your familiar is not a beast of burden.")
-                            return@on true
-                        }
-                        val beast =
-                            player.familiarManager.familiar as content.global.skill.summoning.familiar.BurdenBeast
-                        if (beast.container.isEmpty()) {
-                            sendMessage(player, "Your familiar is not carrying any items.")
-                            return@on true
-                        }
-                        beast.withdrawAll()
-                        return@on true
-                    }
-                    sendMessage(player, "You don't have a follower.")
-                }
-
-                53 -> {
-                    if (player.familiarManager.hasFamiliar()) {
-                        if (opcode == 155) {
-                            player.dialogueInterpreter.open("dismiss_dial")
-                        } else if (opcode == 196) {
-                            if (player.familiarManager.familiar is content.global.skill.summoning.pets.Pet) {
-                                val pet = player.familiarManager.familiar as content.global.skill.summoning.pets.Pet
-                                player.familiarManager.removeDetails(pet.getItemIdHash())
-                            }
-                            player.familiarManager.dismiss()
-                        }
-                    } else {
-                        sendMessage(player, "You don't have a follower.")
-                    }
-                }
-
-                else -> {
-                    if (player.familiarManager.hasFamiliar()) {
-                        player.familiarManager.familiar.executeSpecialMove(
-                            content.global.skill.summoning.familiar
-                                .FamiliarSpecial(player),
-                        )
-                    } else {
-                        sendMessage(player, "You don't have a follower.")
-                    }
-                }
+                67 -> if (operation == InterfaceOperation.OP1) takeBurden(player)
+                else -> return@onNative operation == InterfaceOperation.OP1 && castFromDetails(player, button)
             }
-            return@on true
+            true
         }
+
+        onNative(Components.TOPSTAT_LORE_747) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            when (button) {
+                17 -> callFollower(player)
+                18 -> dismissFollower(player, immediate = false)
+                19 -> takeBurden(player)
+                else -> return@onNative false
+            }
+            true
+        }
+    }
+
+    private fun callFollower(player: Player) {
+        val familiar = player.familiarManager.familiar
+        if (familiar == null) sendMessage(player, "You don't have a follower.")
+        else familiar.call()
+    }
+
+    private fun dismissFollower(player: Player, immediate: Boolean) {
+        val manager = player.familiarManager
+        val familiar = manager.familiar
+        if (familiar == null) {
+            sendMessage(player, "You don't have a follower.")
+        } else if (immediate) {
+            if (familiar is Pet) manager.removeDetails(familiar.getItemIdHash())
+            manager.dismiss()
+        } else {
+            player.dialogueInterpreter.open("dismiss_dial")
+        }
+    }
+
+    private fun takeBurden(player: Player) {
+        val familiar = player.familiarManager.familiar
+        when {
+            familiar == null -> sendMessage(player, "You don't have a follower.")
+            familiar.isInvisible || !familiar.location.withinDistance(player.location) ->
+                sendMessage(player, "Your familiar is too far away to use that Scroll, or it cannot see you.")
+            familiar !is BurdenBeast -> sendMessage(player, "Your familiar is not a beast of burden.")
+            familiar.container.isEmpty() -> sendMessage(player, "Your familiar is not carrying any items.")
+            else -> familiar.withdrawAll()
+        }
+    }
+
+    private fun castFromDetails(player: Player, button: Int): Boolean {
+        val definition = InterfaceComponent.forId(Components.LORE_STATS_SIDE_662, button) ?: return false
+        if (definition.ops?.getOrNull(0) != "Cast") return false
+        // The script774 load hook carries the scroll object for this Cast component.
+        val load = definition.scripts?.unknown ?: return false
+        if (load.id != 774) return false
+        val familiar = player.familiarManager.familiar ?: return false
+        val scroll = SummoningScroll.forPouch(familiar.pouchId) ?: return false
+        if (load.args?.getOrNull(8) != scroll.itemId) return false
+        familiar.executeSpecialMove(FamiliarSpecial(player))
+        return true
     }
 }

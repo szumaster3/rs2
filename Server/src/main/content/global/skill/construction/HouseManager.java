@@ -206,8 +206,8 @@ public final class HouseManager {
     }
 
     private void updateVarbits(Player player, boolean build) {
-        setVarp(player, 261, build ? 1 : 0);
-        setVarp(player, 262, getRoomAmount());
+        // Interface 398 script2680 reads building mode from varbit 2176 (varp 740).
+        setVarbit(player, 2176, build ? 1 : 0, false);
     }
 
     private void unlockMusicTrack(Player player) {

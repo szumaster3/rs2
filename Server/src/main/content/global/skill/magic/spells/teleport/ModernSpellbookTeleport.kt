@@ -3,6 +3,7 @@ package content.global.skill.magic.spells.teleport
 import content.data.Quests
 
 import content.data.GameAttributes
+import content.global.skill.construction.HouseOptionInterface
 import content.global.skill.magic.SpellListener
 import content.global.skill.magic.TeleportMethod
 import content.global.skill.magic.spells.ModernSpells
@@ -170,25 +171,31 @@ class ModernSpellbookTeleport : SpellListener("modern") {
             return
         }
 
-        val hasHouse = player.houseManager.location.exitLocation != null
-        if (!hasHouse) {
+        val house = player.houseManager
+        val portal = house.location.exitLocation
+        if (portal == null) {
+            player.removeAttribute("spell:runes")
             sendMessage(player, "You must have bought a house before you can use the spell.")
             return
         }
 
-        player.houseManager.preEnter(player, false)
-
-        val enterLocation = player.houseManager.getEnterLocation()
+        val outside = getVarbit(player, HouseOptionInterface.TELEPORT_OUTSIDE_VARBIT) == 1
+        if (!outside) house.preEnter(player, false)
+        val enterLocation = if (outside) portal else house.enterLocation
         val teleType = TeleportManager.TeleportType.NORMAL
-        player.teleporter.send(enterLocation, teleType)
+        if (!player.teleporter.send(enterLocation, teleType)) {
+            player.removeAttribute("spell:runes")
+            return
+        }
 
         removeRunes(player)
         addXP(player, 30.0)
         setDelay(player, true)
+        if (outside) return
 
         GameWorld.Pulser.submit(object : Pulse(4, player) {
             override fun pulse(): Boolean {
-                player.houseManager.postEnter(player, false)
+                house.postEnter(player, false)
                 return true
             }
         })

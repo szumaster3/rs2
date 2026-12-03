@@ -3,9 +3,9 @@ package content.minigame.fistofguthix.plugin
 import core.api.*
 import core.cache.def.impl.ObjType
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.tools.Log
 import shared.consts.Components
 import shared.consts.Items
 
@@ -67,40 +67,28 @@ class FOGRewardInterface : InterfaceListener {
     }
 
     override fun defineInterfaceListeners() {
-        on(Components.FOG_REWARDS_732) { player, _, opcode, button, _, _ ->
-            val stock = FOGShopItem.fromButton(button) ?: run {
-                log(this::class.java, Log.WARN, "Unhandled button ID for FOG interface: $button")
-                return@on true
-            }
+        onNative(Components.FOG_REWARDS_732) { player, _, operation, button, slot, _ ->
+            val stock = FOGShopItem.fromButton(button) ?: return@onNative true
+            if (slot != -1) return@onNative true
 
-            val action: (() -> Unit)? = when {
-                button >= 139 && opcode == 124 -> { { sendMessage(player, ObjType.forId(stock.itemId).examine.replace("100", "")) } }
-                opcode in listOf(196, 124, 199) -> { { handlePurchase(player, stock, opcode) } }
-                opcode == 155 -> { { sendMessage(player, "${getItemName(stock.itemId).replace("100", "")} costs ${stock.price} tokens.") } }
-                opcode == 234 -> { { sendMessage(player, ObjType.forId(stock.itemId).examine.replace("100", "")) } }
-                else -> null
+            // Interface 732 gives the gloves Information on OP3, and the equipment on OP5.
+            val singlePurchase = stock.buttonId >= FOGShopItem.IritGloves.buttonId
+            when (operation) {
+                InterfaceOperation.OP1 -> sendMessage(player, "${getItemName(stock.itemId).replace("100", "")} costs ${stock.price} tokens.")
+                InterfaceOperation.OP2 -> handlePurchase(player, stock, 1)
+                InterfaceOperation.OP3 -> if (singlePurchase) sendInformation(player, stock) else handlePurchase(player, stock, 5)
+                InterfaceOperation.OP4 -> if (!singlePurchase) handlePurchase(player, stock, 10)
+                InterfaceOperation.OP5 -> if (!singlePurchase) sendInformation(player, stock)
             }
-
-            action?.invoke()
-            return@on true
+            true
         }
     }
 
-    /**
-     * Handles the purchase of a shop item.
-     *
-     * @param player The player buying the item.
-     * @param stock The shop item being purchased.
-     * @param opcode The purchase type (1x, 5x, 10x).
-     */
-    private fun handlePurchase(player: Player, stock: FOGShopItem, opcode: Int) {
-        val multiplier = when (opcode) {
-            196 -> 1
-            124 -> 5
-            199 -> 10
-            else -> return
-        }
+    private fun sendInformation(player: Player, stock: FOGShopItem) {
+        sendMessage(player, ObjType.forId(stock.itemId).examine.replace("100", ""))
+    }
 
+    private fun handlePurchase(player: Player, stock: FOGShopItem, multiplier: Int) {
         val priceItem = Item(Items.FIST_OF_GUTHIX_TOKEN_12852, stock.price * multiplier)
 
         if (!player.inventory.containsItem(priceItem)) {

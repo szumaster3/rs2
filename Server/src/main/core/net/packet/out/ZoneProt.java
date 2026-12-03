@@ -43,6 +43,11 @@ public enum ZoneProt {
     }
 
     public static IoBuffer reveal(IoBuffer enclosed, int item, int count, int tile, int receiver) {
-        return OBJ_REVEAL.start(enclosed).putLEShort(count).putLEShortA(receiver).putS(tile).putLEShortA(item);
+        return OBJ_REVEAL.start(enclosed).putLEShort(groundItemCount(count)).putLEShortA(receiver).putS(tile).putLEShortA(item);
+    }
+
+    // Protocol.readZonePacket reads all three ground stack counts as unsigned shorts.
+    static int groundItemCount(int count) {
+        return Math.max(0, Math.min(count, 0xFFFF));
     }
 }

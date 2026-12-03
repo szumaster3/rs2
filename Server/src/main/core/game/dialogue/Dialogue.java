@@ -254,7 +254,7 @@ public abstract class Dialogue implements Plugin<Player> {
      * @param options option texts
      */
     public void options(final String... options) {
-        interpreter.sendOptions("Select an Option", options);
+        interpreter.sendOptions(DialogueInterpreter.DEFAULT_OPTION_TITLE, options);
     }
 
     /**

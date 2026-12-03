@@ -1,7 +1,10 @@
 package content.global.skill.construction
 
 import core.api.sendMessage
+import core.api.setVarbit
+import core.api.setVarc
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.link.warning.WarningManager
 import core.game.node.entity.player.link.warning.WarningType
 import shared.consts.Components
@@ -12,35 +15,33 @@ import shared.consts.Components
 class HouseOptionInterface : InterfaceListener {
 
     companion object {
-        private const val BUILD_MODE_ON = 14
+        const val TELEPORT_OUTSIDE_VARBIT = 6450
+        private const val BUILD_MODE_ON = 15
         private const val BUILD_MODE_OFF = 1
-        private const val EXPEL_GUESTS = 15
-        private const val LEAVE_HOUSE = 13
+        private const val TELEPORT_OUTSIDE = 25
+        private const val TELEPORT_INSIDE = 26
+        private const val EXPEL_GUESTS = 27
+        private const val LEAVE_HOUSE = 29
     }
 
     override fun defineInterfaceListeners() {
-        on(Components.POH_HOUSE_OPTIONS_398) { player, _, _, buttonID, _, _ ->
+        onOpen(Components.POH_HOUSE_OPTIONS_398) { player, _ ->
+            // Component.open calls the hook before IF_OPENSUB. script2681 reads varc 944 on load.
+            setVarc(player, 944, player.houseManager.roomAmount)
+            true
+        }
+        onNative(Components.POH_HOUSE_OPTIONS_398) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             when (buttonID) {
                 BUILD_MODE_ON -> {
                     WarningManager.trigger(player, WarningType.PLAYER_OWNED_HOUSES) {
-                        if (player.houseManager.isInHouse(player)) {
-                            player.houseManager.toggleBuildingMode(player, true)
-                        } else {
-                            player.houseManager.toggleBuildingMode(player, true)
-                        }
+                        player.houseManager.toggleBuildingMode(player, true)
                     }
-                    return@on true
                 }
-
-                BUILD_MODE_OFF -> {
-                    player.houseManager.toggleBuildingMode(player, false)
-                    return@on true
-                }
-
-                EXPEL_GUESTS -> {
-                    player.houseManager.expelGuests(player)
-                    return@on true
-                }
+                BUILD_MODE_OFF -> player.houseManager.toggleBuildingMode(player, false)
+                TELEPORT_OUTSIDE -> setVarbit(player, TELEPORT_OUTSIDE_VARBIT, 1, save = true)
+                TELEPORT_INSIDE -> setVarbit(player, TELEPORT_OUTSIDE_VARBIT, 0, save = true)
+                EXPEL_GUESTS -> if (player.houseManager.isInHouse(player)) player.houseManager.expelGuests(player)
 
                 LEAVE_HOUSE -> {
                     if (!player.houseManager.isInHouse(player)) {
@@ -48,11 +49,11 @@ class HouseOptionInterface : InterfaceListener {
                     } else {
                         HouseManager.leave(player)
                     }
-                    return@on true
                 }
 
-                else -> return@on false
+                else -> return@onNative false
             }
+            true
         }
     }
 }

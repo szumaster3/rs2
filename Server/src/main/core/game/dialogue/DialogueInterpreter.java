@@ -26,6 +26,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static core.api.ContentAPIKt.setTitle;
 import static core.tools.DialogueHelperKt.END_DIALOGUE;
 
 /**
@@ -35,6 +36,7 @@ import static core.tools.DialogueHelperKt.END_DIALOGUE;
  */
 @PluginManifest(type = PluginType.DIALOGUE)
 public final class DialogueInterpreter {
+    public static final String DEFAULT_OPTION_TITLE = "Choose an option:";//https://youtu.be/pThgiVIOmnw?si=IvwtCvsG-7hPfuqs&t=68
     private static final Map<Integer, Dialogue> PLUGINS = new HashMap<>();
     static final Pattern GENDERED_SUBSTITUTION = Pattern.compile("@g\\[([^,]*),([^\\]]*)\\]");
 
@@ -360,7 +362,11 @@ public final class DialogueInterpreter {
         if (options.length < 2 || options.length > 5) return null;
         int interfaceId = 224 + 2 * options.length;
         player.getInterfaceManager().openChatbox(interfaceId);
-        if (title != null) player.getPacketDispatch().sendString(title.toString(), interfaceId, 1);
+        String header = title == null ? DEFAULT_OPTION_TITLE : title.toString();
+        if (header.equalsIgnoreCase("Select an Option")) header = DEFAULT_OPTION_TITLE;
+        player.getPacketDispatch().sendString(header, interfaceId, 1);
+        // The wider sword layers are already in the 578 cache, initially hidden.
+        setTitle(player, options.length);
         for (int i = 0; i < options.length; i++) {
             player.getPacketDispatch().sendString(options[i].toString(), interfaceId, i + 2);
         }

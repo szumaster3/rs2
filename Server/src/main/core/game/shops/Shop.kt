@@ -8,6 +8,7 @@ import core.game.container.ContainerEvent
 import core.game.container.ContainerType
 import core.game.event.ItemShopPurchaseEvent
 import core.game.event.ItemShopSellEvent
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.shops.Shops.Companion.logShop
@@ -28,29 +29,24 @@ import kotlin.math.roundToInt
  */
 data class ShopItem(var itemId: Int, var amount: Int, val restockRate: Int = 100)
 
+internal data class ShopSelection(val main: Boolean, val slot: Int, val itemId: Int)
+
 /**
  * A listener for shop container updates, used to send interface updates to the player.
  */
-class ShopListener(val player: Player) : ContainerListener {
-    var enabled = false
-
-    /**
-     * Called when the container changes.
-     */
+internal class ShopListener(private val player: Player, private val shop: Shop, private val mainStock: Container) : ContainerListener {
     override fun update(c: Container?, event: ContainerEvent?) {
-        if (event == null || event.isClear) {
-            refresh(c)
-            return
-        }
-        PacketRepository.send(Encoders578.CONTAINER_PACKET, ContainerContext(player, -1, -1, 92, event.items, false, *event.slots))
+        refresh(c)
     }
 
-    /**
-     * Refreshes the entire container.
-     */
     override fun refresh(c: Container?) {
-        if (c == null) return
-        PacketRepository.send(Encoders578.CONTAINER_PACKET, ContainerContext(player, -1, -1, 92, c.toArray(), c.capacity(), false))
+        if (getAttribute<Shop?>(player, "shop", null) !== shop) return
+        shop.refreshStock(player, mainStock)
+    }
+
+    fun detach() {
+        mainStock.listeners.remove(this)
+        if (shop.general) shop.playerStock.listeners.remove(this)
     }
 }
 
@@ -67,7 +63,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     /**
      * Container for general (player-sellable) stock.
      */
-    val playerStock = if (general) generalPlayerStock else Container(40, ContainerType.SHOP)
+    val playerStock = if (general) generalPlayerStock else Container(BASE_STOCK_CAPACITY, ContainerType.SHOP)
 
     /**
      * Map of players or global key to a flag indicating whether the shop should be restocked.
@@ -90,98 +86,126 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
      */
     fun openFor(player: Player) {
         if (player.interfaceManager.open(Component(Components.SHOP_TEMPLATE_620)) == null) return
-        val cont = getContainer(player)
+        val mainStock = getContainer(player)
+        val listener = ShopListener(player, this, mainStock)
         sendString(player, title, Components.SHOP_TEMPLATE_620, 20)
         sendInterfaceConfig(player, Components.SHOP_TEMPLATE_620, 19, !general)
         setAttribute(player, "shop", this)
-        setAttribute(player, "shop-cont", cont)
-        player.interfaceManager.openSingleTab(Component(Components.SHOP_TEMPLATE_SIDE_621))
-        showTab(player, true)
+        setAttribute(player, "shop-cont", mainStock)
+        setAttribute(player, "shop-listener", listener)
+        mainStock.listeners.add(listener)
+        if (general) playerStock.listeners.add(listener)
+
+        openInventoryPanel(player)
+        val settings = IfaceSettingsBuilder().enableOptions(InterfaceOperation.OP1..InterfaceOperation.OP6)
+            .enableOption(InterfaceOperation.OP10).build()
+        if (displayStockSlots > 0) {
+            player.packetDispatch.sendIfaceSettings(settings, STOCK_LAYER, Components.SHOP_TEMPLATE_620, 0,
+                (displayStockSlots - 1) * CHILDREN_PER_TILE)
+        }
+        setVarp(player, SHOP_CURRENCY_VARP, currency)
+        setVarp(player, SAMPLE_STOCK_VARP, -1)
+        refreshStock(player, mainStock, initialize = true)
+        setVarp(player, MAIN_STOCK_VARP, stockViewInv)
+        player.packetDispatch.sendRunScript(2716, "II", SHOP_SCROLLBAR_HASH, SHOP_STOCK_HASH)
         logShop("Opening shop [Title: $title, Player: ${player.username}]")
     }
 
-    /**
-     * Shows the main or player stock tab in the shop for the player.
-     */
-    fun showTab(player: Player, main: Boolean) {
-        if (player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_620) == null) return
-        val cont = if (main) getAttribute<Container?>(player, "shop-cont", null) ?: return else playerStock
-
-        val listener = listenerInstances[player.details.uid] ?: return
-        val mainStock = getAttribute<Container?>(player, "shop-cont", null) ?: return
-        mainStock.listeners.remove(listener)
-        playerStock.listeners.remove(listener)
-        cont.listeners.add(listener)
-
-        val settings = IfaceSettingsBuilder().enableOptions(0..9).build()
-
-        player.packetDispatch.sendIfaceSettings(
-            settings,
-            if (main) 23 else 24,
-            Components.SHOP_TEMPLATE_620,
-            0,
-            cont.capacity(),
-        )
-        player.packetDispatch.sendRunScript(
-            150,
-            "IviiiIsssssssss",
-            "",
-            "",
-            "",
-            "",
-            "Buy X",
-            "Buy 10",
-            "Buy 5",
-            "Buy 1",
-            "Value",
-            -1,
-            0,
-            4,
-            10,
-            92,
-            (Components.SHOP_TEMPLATE_620 shl 16) or if (main) 23 else 24,
-        )
-        player.packetDispatch.sendInterfaceConfig(Components.SHOP_TEMPLATE_620, 23, !main)
-        player.packetDispatch.sendInterfaceConfig(Components.SHOP_TEMPLATE_620, 24, main)
-        player.packetDispatch.sendInterfaceConfig(Components.SHOP_TEMPLATE_620, 29, !main)
-        player.packetDispatch.sendInterfaceConfig(Components.SHOP_TEMPLATE_620, 25, main)
-        player.packetDispatch.sendInterfaceConfig(Components.SHOP_TEMPLATE_620, 27, main)
-        player.packetDispatch.sendInterfaceConfig(Components.SHOP_TEMPLATE_620, 26, !main)
-
-        if (!main) {
-            playerStock.refresh()
-        } else {
-            cont.refresh()
+    internal fun refreshStock(player: Player, mainStock: Container, initialize: Boolean = false) {
+        val items = arrayOfNulls<Item>(displayStockSlots)
+        for (slot in 0 until mainStockSlots) items[slot] = mainStock[slot]
+        if (general) {
+            for (slot in 0 until playerStock.capacity()) items[mainStockSlots + slot] = playerStock[slot]
         }
-
-        setAttribute(player, "shop-main", main)
+        if (initialize) {
+            // CS2 2721 reads baseline stock counts from these 40 client variables.
+            for (slot in 0 until BASE_STOCK_CAPACITY) {
+                setVarc(player, FIRST_BASE_STOCK_VARC + slot, stock.getOrNull(slot)?.amount?.coerceAtLeast(0) ?: 0)
+            }
+        }
+        for (slot in items.indices) {
+            val item = items[slot] ?: continue
+            if (item.amount < 0) items[slot] = Item(item.id, 0)
+        }
+        PacketRepository.send(Encoders578.CONTAINER_PACKET, ContainerContext(player, -1, -1, stockViewInv, items, false))
+        if (player.interfaceManager.getComponent(ITEM_INFO_INTERFACE) != null) refreshItemInfo(player)
     }
+
+    private fun openInventoryPanel(player: Player) {
+        val group = Components.SHOP_TEMPLATE_SIDE_621
+        player.interfaceManager.openSingleTab(Component(group))
+        val settings = IfaceSettingsBuilder().enableOptions(InterfaceOperation.OP1..InterfaceOperation.OP5)
+            .enableOption(InterfaceOperation.OP10).build()
+        player.packetDispatch.sendIfaceSettings(settings, 0, group, 0, player.inventory.capacity() - 1)
+        player.inventory.refresh()
+        player.packetDispatch.sendRunScript(
+            150, "IviiiIsssssssss",
+            "", "", "", "", "Sell X", "Sell 10", "Sell 5", "Sell 1", "Value",
+            -1, 0, 7, 4, 93, group shl 16,
+        )
+    }
+
+    internal fun showItemInfo(player: Player, selection: ShopSelection) {
+        setAttribute(player, "shop-selection", selection)
+        if (player.interfaceManager.getComponent(ITEM_INFO_INTERFACE) == null) {
+            player.interfaceManager.closeSingleTab()
+            player.interfaceManager.openSingleTab(Component(ITEM_INFO_INTERFACE))
+        }
+        refreshItemInfo(player)
+    }
+
+    internal fun closeItemInfo(player: Player) {
+        removeAttribute(player, "shop-selection")
+        player.interfaceManager.closeSingleTab()
+        openInventoryPanel(player)
+    }
+
+    private fun refreshItemInfo(player: Player) {
+        val selection = getAttribute<ShopSelection?>(player, "shop-selection", null) ?: return
+        val item = getSelectedItem(player, selection)
+        if (item == null) {
+            closeItemInfo(player)
+            return
+        }
+        val price = getBuyPrice(player, selection.slot, selection.main)
+        // objreq_draw (916) uses these varcs for the item, currency and server price.
+        setVarc(player, 741, item.id)
+        setVarc(player, 743, if (price.amount >= 0) price.id else -1)
+        setVarc(player, 744, price.amount)
+        player.packetDispatch.sendRunScript(916, "")
+    }
+
+    private val mainStockSlots: Int get() = minOf(stock.size, BASE_STOCK_CAPACITY)
+    private val displayStockSlots: Int get() = mainStockSlots + if (general) playerStock.capacity() else 0
+    private val stockViewInv: Int get() = if (general) GENERAL_STOCK_VIEW_INV else MAIN_STOCK_VIEW_INV
+
+    internal fun stockSelection(player: Player, childSlot: Int): ShopSelection? {
+        // CS2 2723 creates six children per stock slot. Its operation tile has no objId.
+        if (childSlot < 0 || childSlot % CHILDREN_PER_TILE != 0) return null
+        val displaySlot = childSlot / CHILDREN_PER_TILE
+        val main = displaySlot < mainStockSlots
+        if (!main && !general) return null
+        val slot = if (main) displaySlot else displaySlot - mainStockSlots
+        val item = getStockContainer(player, main)?.get(slot) ?: return null
+        return ShopSelection(main, slot, item.id)
+    }
+
+    internal fun getSelectedItem(player: Player, selection: ShopSelection): Item? =
+        getStockContainer(player, selection.main)?.get(selection.slot)?.takeIf { it.id == selection.itemId }
+
+    private fun getStockContainer(player: Player, main: Boolean): Container? =
+        if (main) getAttribute<Container?>(player, "shop-cont", null) else playerStock
 
     /**
      * Gets the shop container.
      */
     fun getContainer(player: Player): Container {
-        val container = if (getServerConfig().getBoolean(Shops.personalizedShops, false) && !forceShared) {
-            stockInstances[player.details.uid] ?: generateStockContainer().also {
-                stockInstances[player.details.uid] = it
-            }
-        } else {
-            stockInstances[ServerConstants.SERVER_NAME.hashCode()]
-                ?: generateStockContainer().also { stockInstances[ServerConstants.SERVER_NAME.hashCode()] = it }
-        }
-
-        val listener = listenerInstances[player.details.uid]
-
-        if (listener != null && listener.player != player) {
-            container.listeners.remove(listener)
-        }
-
-        if (listener == null || listener.player != player) {
-            listenerInstances[player.details.uid] = ShopListener(player)
-        }
-
-        return container
+        return stockInstances.getOrPut(stockKey(player)) { generateStockContainer() }
     }
+
+    private fun stockKey(player: Player): Int =
+        if (getServerConfig().getBoolean(Shops.personalizedShops, false) && !forceShared) player.details.uid
+        else ServerConstants.SERVER_NAME.hashCode()
 
     /**
      * Generates a new container based on the initial stock defined in the shop.
@@ -189,7 +213,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
      * @return A newly populated stock container.
      */
     private fun generateStockContainer(): Container {
-        val container = Container(40, ContainerType.SHOP)
+        val container = Container(BASE_STOCK_CAPACITY, ContainerType.SHOP)
         for (item in stock) {
             container.add(Item(item.itemId, item.amount))
             restockRates[item.itemId] = item.restockRate
@@ -226,10 +250,8 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     /**
      * Gets the cost in currency for a player to buy an item from the shop.
      */
-    fun getBuyPrice(player: Player, slot: Int): Item {
-        val isMainStock = getAttribute(player, "shop-main", true)
-        val cont =
-            if (isMainStock) getAttribute<Container?>(player, "shop-cont", null) ?: return Item(-1, -1) else playerStock
+    fun getBuyPrice(player: Player, slot: Int, isMainStock: Boolean = getAttribute(player, "shop-main", true)): Item {
+        val cont = getStockContainer(player, isMainStock) ?: return Item(-1, -1)
         val item = cont[slot]
 
         if (item == null || (isMainStock && stock.getOrNull(slot)?.itemId != item.id)) {
@@ -372,15 +394,9 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         return price
     }
 
-    fun buy(player: Player, slot: Int, amount: Int): TransactionStatus {
+    fun buy(player: Player, slot: Int, amount: Int, isMainStock: Boolean = getAttribute(player, "shop-main", true)): TransactionStatus {
         if (amount !in 1..Integer.MAX_VALUE) return TransactionStatus.Failure("Invalid amount: $amount")
-        val isMainStock = getAttribute(player, "shop-main", true)
-        val cont = if (isMainStock) {
-            (getAttribute<Container?>(player, "shop-cont", null)
-                ?: return TransactionStatus.Failure("Invalid shop-cont attr"))
-        } else {
-            playerStock
-        }
+        val cont = getStockContainer(player, isMainStock) ?: return TransactionStatus.Failure("Invalid shop-cont attr")
         val inStock = cont[slot] ?: return TransactionStatus.Failure("Empty shop slot: $slot")
         if (isMainStock && stock.getOrNull(slot)?.itemId != inStock.id)
             return TransactionStatus.Failure("Shop stock slot no longer matches its configuration")
@@ -391,7 +407,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         val item = Item(inStock.id, minOf(amount, inStock.amount))
         // Paying with the last coins may free an inventory slot. Price that one item before attempting payment.
         item.amount = minOf(item.amount, player.inventory.getMaximumAdd(item).coerceAtLeast(1))
-        val cost = getBuyPrice(player, slot)
+        val cost = getBuyPrice(player, slot, isMainStock)
         if (cost.id == 65535 || cost.amount < 0) {
             sendMessage(player, "This shop cannot sell that item.")
             return TransactionStatus.Failure("Shop cannot sell this item")
@@ -422,11 +438,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                     cont.update()
                 }
                 addItem(player, item.id, item.amount)
-                if (getServerConfig().getBoolean(Shops.personalizedShops, false)) {
-                    needsUpdate[player.details.uid] = true
-                } else {
-                    needsUpdate[ServerConstants.SERVER_NAME.hashCode()] = true
-                }
+                if (isMainStock) needsUpdate[stockKey(player)] = true
             } else return TransactionStatus.Failure("Unable to remove purchase currency")
         } else {
             when (currency) {
@@ -514,22 +526,12 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                 addItem(player, item.id, item.amount)
                 return TransactionStatus.Failure("Did not have enough inventory space")
             }
-            if (container == playerStock && getAttribute(player, "shop-main", false)) {
-                showTab(player, false)
-            } else if (!getAttribute(player, "shop-main", false) && container != playerStock) {
-                showTab(player, true)
-            }
             addItem(player, profit.id, profit.amount)
             if (!item.definition.isUnnoted) {
                 item.id = item.noteChange
             }
             container.add(item)
-            container.refresh()
-            if (getServerConfig().getBoolean(Shops.personalizedShops, false)) {
-                needsUpdate[player.details.uid] = true
-            } else {
-                needsUpdate[ServerConstants.SERVER_NAME.hashCode()] = true
-            }
+            if (!isPlayerStock) needsUpdate[stockKey(player)] = true
         } else return TransactionStatus.Failure("Unable to remove sold items")
 
         player.dispatch(ItemShopSellEvent(item.id, item.amount, profit))
@@ -563,15 +565,24 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     }
 
     companion object {
+        internal const val STOCK_LAYER = 25
+        internal const val ITEM_INFO_INTERFACE = 449
+        private const val SHOP_STOCK_HASH = (Components.SHOP_TEMPLATE_620 shl 16) or STOCK_LAYER
+        private const val SHOP_SCROLLBAR_HASH = (Components.SHOP_TEMPLATE_620 shl 16) or 32
+        // Cache InvTypes with 40 and 100 slots for regular and combined stock views.
+        private const val MAIN_STOCK_VIEW_INV = 228
+        private const val GENERAL_STOCK_VIEW_INV = 510
+        private const val CHILDREN_PER_TILE = 6
+        private const val BASE_STOCK_CAPACITY = 40
+        private const val FIRST_BASE_STOCK_VARC = 946
+        private const val MAIN_STOCK_VARP = 118
+        private const val SAMPLE_STOCK_VARP = 1496
+        private const val SHOP_CURRENCY_VARP = 532
+
         /**
          * Shared container for player-sold items in general stores.
          */
-        val generalPlayerStock = Container(40, ContainerType.SHOP)
-
-        /**
-         * Maps shop ids to their active ShopListener instances.
-         */
-        val listenerInstances = HashMap<Int, ShopListener>()
+        val generalPlayerStock = Container(BASE_STOCK_CAPACITY, ContainerType.SHOP)
 
         /**
          * Items with fixed prices that don't fluctuate based on stock (both buy & sell price).

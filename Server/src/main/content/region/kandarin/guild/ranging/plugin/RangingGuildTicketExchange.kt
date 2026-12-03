@@ -6,6 +6,7 @@ import core.api.removeItem
 import core.api.sendMessage
 import core.game.container.access.InterfaceContainer.generateItems
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.item.Item
 import shared.consts.Components
 import shared.consts.Items
@@ -21,24 +22,21 @@ class RangingGuildTicketExchange : InterfaceListener {
             return@onOpen true
         }
 
-        on(Components.RANGING_GUILD_TICKET_EXCHANGE_278) { player, _, opcode, _, slot, _ ->
+        onNative(Components.RANGING_GUILD_TICKET_EXCHANGE_278, 16) { player, _, operation, _, slot, itemId ->
             val exchange = RangingGuildStock.itemsMap[slot]
+            if (exchange == null || exchange.item.id != itemId) return@onNative true
 
-            if (exchange == null) {
-                sendMessage(player, "Invalid exchange slot.")
-                return@on true
-            }
-
-            when (opcode) {
-                9 -> {
+            // Script 150 receives the menu strings in reverse wire order: Value, Buy, then Examine on OP10.
+            when (operation) {
+                InterfaceOperation.OP10 -> {
                     // Examine item.
                     sendMessage(player, itemDefinition(exchange.item.id).examine)
                 }
-                155 -> {
+                InterfaceOperation.OP1 -> {
                     // Show value.
                     sendMessage(player, exchange.value)
                 }
-                196 -> {
+                InterfaceOperation.OP2 -> {
                     // Exchange tickets for item.
                     val requiredTickets = exchange.tickets
                     if (freeSlots(player) < 1) {
@@ -51,7 +49,7 @@ class RangingGuildTicketExchange : InterfaceListener {
                     }
                 }
             }
-            return@on true
+            true
         }
     }
 }

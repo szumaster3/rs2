@@ -2,6 +2,8 @@ package content.global.plugins.iface.tab
 
 import core.api.*
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
+import core.game.node.entity.player.Player
 import core.game.node.entity.skill.LevelUp
 import core.game.node.entity.skill.Skills
 import shared.consts.Components
@@ -13,8 +15,10 @@ import shared.consts.Vars
  */
 class StatsTabInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        on(Components.STATS_320) { player, _, _, buttonID, _, _ ->
-            val config = skillMap[buttonID] ?: return@on true
+        onNative(Components.STATS_320) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            val config = skillMap[buttonID] ?: return@onNative false
+            setAttribute(player, "skillMenu", config.configID)
 
             if (getAttribute(player, "levelup:${config.skillID}", false)) {
                 removeAttributes(player, "levelup:${config.skillID}")
@@ -22,23 +26,29 @@ class StatsTabInterface : InterfaceListener {
                 setVarp(player, Vars.VARP_STATS_TAB_1230, ADVANCE_CONFIGS[config.skillID])
                 openInterface(player, Components.STATS_TAB_741)
             } else {
-                openInterface(player, Components.SKILL_GUIDE_V2_499)
-                setVarp(player, Vars.VARP_ADVANCED_CONFIG_965, config.configID)
-                setAttribute(player, "skillMenu", config.configID)
+                openSkillGuide(player, config.configID)
             }
-            return@on true
+            true
         }
 
-        on(Components.SKILL_GUIDE_V2_499) { player, _, _, buttonID, _, _ ->
-            setVarbit(player, Vars.VARBIT_SKILL_MENU_BUTTON_3288, getAttribute(player, "skillMenu", -1))
+        onNative(Components.SKILL_GUIDE_V2_499) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1 || buttonID !in 10..25) return@onNative false
             setVarbit(player, Vars.VARBIT_SKILL_MENU_BUTTON_3289, buttonID - 10)
-            return@on true
+            true
         }
 
-        on(Components.GAME_INTERFACE_740, 3) { player, _, _, _, _, _ ->
-            closeInterface(player)
-            return@on true
+        onNative(Components.STATS_TAB_741, 10) { player, _, operation, _, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            val config = getAttribute(player, "skillMenu", -1)
+            if (config > 0) openSkillGuide(player, config)
+            true
         }
+    }
+
+    private fun openSkillGuide(player: Player, config: Int) {
+        // Varp 965 carries the skill in bits 0–9 and the subsection in bits 10–14.
+        setVarp(player, Vars.VARP_ADVANCED_CONFIG_965, config)
+        openInterface(player, Components.SKILL_GUIDE_V2_499)
     }
 
     companion object {

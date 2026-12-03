@@ -83,7 +83,10 @@ sealed class PacketContext {
         override val player: Player,
         val item: Item,
         val oldAmount: Int = 0,
-    ) : PacketContext()
+    ) : PacketContext() {
+        // The write queue can flush several changes to the same mutable stack together.
+        val amount = item.amount
+    }
 
     class BuildSceneryContext(override val player: Player, val scenery: Scenery) : PacketContext()
 

@@ -1,16 +1,17 @@
 package content.minigame.mage_training.plugin
 
 import core.api.*
-import core.game.component.CloseEvent
-import core.game.component.Component
 import core.game.container.Container
 import core.game.container.ContainerType
-import core.game.container.access.InterfaceContainer.generateItems
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
+import core.net.packet.PacketRepository
+import core.net.packet.out.Encoders578
+import core.net.packet.out.PacketContext.ContainerContext
 import shared.consts.Components
 import shared.consts.Items
 
@@ -20,16 +21,6 @@ import shared.consts.Items
 class MTAShopPlugin : InterfaceListener {
     private val container = Container(ITEMS.size, ContainerType.SHOP)
     private val viewers: MutableList<Player> = ArrayList(100)
-
-    private val component: Component =
-        Component(Components.MAGICTRAINING_SHOP_197).setUncloseEvent(
-            CloseEvent { player, _ ->
-                if (player != null) {
-                    viewers.remove(player)
-                }
-                true
-            }
-        )
 
     init {
         container.add(*ITEMS)
@@ -54,15 +45,12 @@ class MTAShopPlugin : InterfaceListener {
      */
     private fun update() {
         for (player in viewers) {
-            if (!player.isActive) continue
-            player.generateItems(
-                container.toList(),
-                Components.MAGICTRAINING_SHOP_197,16,
-                listOf("Buy", "Value"),
-                4,
-                7
-            )
+            if (player.isActive) sendStock(player)
         }
+    }
+
+    private fun sendStock(player: Player) {
+        PacketRepository.send(Encoders578.CONTAINER_PACKET, ContainerContext(player, -1, -1, STOCK_INV, container, false))
     }
 
     /**
@@ -151,13 +139,17 @@ class MTAShopPlugin : InterfaceListener {
     }
 
     override fun defineInterfaceListeners() {
-        onOpen(Components.MAGICTRAINING_SHOP_197) { player, _ ->
+        onOpen(Components.MAGICTRAINING_SHOP_197) { player, component ->
             viewers.add(player)
-            update()
-            MTAZone.updatePoints(player)
             Pulser.submit(
                 object : Pulse(1, player) {
                     override fun pulse(): Boolean {
+                        if (player.interfaceManager.getComponent(Components.MAGICTRAINING_SHOP_197) !== component) return true
+                        val settings = IfaceSettingsBuilder().enableOption(InterfaceOperation.OP1)
+                            .enableOption(InterfaceOperation.OP2).enableOption(InterfaceOperation.OP10).build()
+                        player.packetDispatch.sendIfaceSettings(settings, STOCK_LAYER, Components.MAGICTRAINING_SHOP_197,
+                            0, container.capacity() - 1)
+                        sendStock(player)
                         MTAZone.updatePoints(player)
                         return true
                     }
@@ -168,23 +160,25 @@ class MTAShopPlugin : InterfaceListener {
 
         onClose(Components.MAGICTRAINING_SHOP_197) { player, _ ->
             viewers.remove(player)
-            update()
             return@onClose true
         }
 
-        on(Components.MAGICTRAINING_SHOP_197) { player, _, opcode, _, slot, _ ->
-            val item = container[slot] ?: return@on true
-            when (opcode) {
-                155 -> value(player, item, slot)
-                196 -> buy(player, item, slot)
-                else -> sendMessage(player, item.definition.examine)
+        onNative(Components.MAGICTRAINING_SHOP_197, STOCK_LAYER) { player, _, operation, _, slot, itemId ->
+            val item = container[slot] ?: return@onNative true
+            if (item.id != itemId) return@onNative true
+            when (operation) {
+                InterfaceOperation.OP1 -> value(player, item, slot)
+                InterfaceOperation.OP2 -> buy(player, item, slot)
+                InterfaceOperation.OP10 -> sendMessage(player, item.definition.examine)
             }
-            update()
-            return@on true
+            return@onNative true
         }
     }
 
     companion object {
+        private const val STOCK_LAYER = 16
+        private const val STOCK_INV = 347
+
         @JvmStatic
         val ITEMS = arrayOf(
             Item(Items.BEGINNER_WAND_6908, 100),

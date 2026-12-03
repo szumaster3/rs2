@@ -17,9 +17,8 @@ class PrisonPeteInterface : InterfaceListener {
         onOpen(Components.MACRO_PRISON_PETE_273) { player, _ ->
             val model = PrisonPeteUtils.modelList.random()
             val npcId = PrisonPeteUtils.MODEL_TO_NPC[model] ?: -1
-            val rot = (4..16).random()
+            // Interface 273:3 starts the spinner in its revision 578 on-load script (2113).
             sendModelOnInterface(player, Components.MACRO_PRISON_PETE_273, 3, model)
-            player.packetDispatch.sendInterfaceAnimateRotation(Components.MACRO_PRISON_PETE_273, 3, rot, rot)
             setAttribute(player, PrisonPeteUtils.EXPECTED_NPC, npcId)
             return@onOpen true
         }

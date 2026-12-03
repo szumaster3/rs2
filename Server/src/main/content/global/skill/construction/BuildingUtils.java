@@ -1,8 +1,6 @@
 package content.global.skill.construction;
 
 import content.global.skill.construction.items.NailType;
-import core.cache.def.impl.ObjType;
-import core.game.component.Component;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.skill.Skills;
 import core.game.node.item.Item;
@@ -14,12 +12,8 @@ import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.Region;
 import core.game.world.update.flag.context.Animation;
-import core.net.packet.PacketRepository;
-import core.net.packet.out.Encoders578;
-import core.net.packet.out.PacketContext.ContainerContext;
 import core.tools.Log;
 import org.jetbrains.annotations.NotNull;
-import shared.consts.Components;
 import shared.consts.Items;
 
 import java.util.ArrayList;
@@ -76,8 +70,6 @@ public final class BuildingUtils {
      */
     public static final int WATERING_CAN = Items.WATERING_CAN_8_5340;
 
-    private static final int[] BUILD_INDEXES = {0, 2, 4, 6, 1, 3, 5};
-
     /**
      * Opens the building furniture interface.
      *
@@ -85,65 +77,7 @@ public final class BuildingUtils {
      * @param hotspot The hotspot.
      */
     public static void openBuildInterface(Player player, BuildHotspot hotspot) {
-        player.getInterfaceManager().open(new Component(Components.POH_BUILD_FURNITURE_396));
-        Item[] items = new Item[7];
-
-        int c261Value = 0;
-
-        for (int menuIndex = 0; menuIndex < 7; menuIndex++) {
-            int itemsStringOffset = 97 + (menuIndex * 5);
-
-            //97 +
-            if (menuIndex >= hotspot.getDecorations().length || (hotspot.getDecorations()[menuIndex] != null && hotspot.getDecorations()[menuIndex].isInvisibleNode())) {
-                for (int j = 0; j < 5; j++) {
-                    player.getPacketDispatch().sendString("", Components.POH_BUILD_FURNITURE_396, itemsStringOffset + j);
-                }
-                player.getPacketDispatch().sendString("", Components.POH_BUILD_FURNITURE_396, 140 + menuIndex);
-                c261Value += (1 << (menuIndex + 1));
-                continue;
-            }
-
-            Decoration decoration = hotspot.getDecorations()[menuIndex];
-            items[BUILD_INDEXES[menuIndex]] = new Item(decoration.getInterfaceItem());
-            player.getPacketDispatch().sendString(ObjType.forId(decoration.getInterfaceItem()).getName(), 396, itemsStringOffset);
-            boolean hasRequirements = player.getSkills().getLevel(Skills.CONSTRUCTION) >= decoration.getLevel();
-            for (int j = 0; j < 4; j++) {
-                if (j >= decoration.getItems().length) {
-                    if (j == decoration.getItems().length && decoration.getNailAmount() > 0) {
-                        player.getPacketDispatch().sendString("Nails: " + decoration.getNailAmount(), Components.POH_BUILD_FURNITURE_396, (itemsStringOffset + 1) + j);
-                    } else {
-                        player.getPacketDispatch().sendString("", Components.POH_BUILD_FURNITURE_396, (itemsStringOffset + 1) + j);
-                    }
-                } else {
-                    Item item = decoration.getItems()[j];
-                    if (!player.getInventory().containsItem(item)) {
-                        hasRequirements = false;
-                    }
-                    String s = item.getName() + ": " + item.getAmount();
-                    /*if (j > 1 && (decoration == Decoration.RUNE_CASE1 || decoration == Decoration.RUNE_CASE2)) {
-                        if (j == 3) {
-                            offset--;
-                            item = decoration.getItems()[++j];
-                            s = item.getName() + ": " + item.getAmount();
-                        }
-                        item = decoration.getItems()[j + 1];
-                        s += ", " + item.getName() + ": " + item.getAmount();
-                        player.getPacketDispatch().sendString(s, 396, 15 + offset + j);
-                        continue;
-                    }*/
-                    player.getPacketDispatch().sendString(s, Components.POH_BUILD_FURNITURE_396, (itemsStringOffset + 1) + j);
-                }
-            }
-            if (hasRequirements) {
-                c261Value += (1 << (menuIndex + 1));
-            }
-            setVarp(player, 1485 + menuIndex, hasRequirements || player.isStaff() ? 1 : 0);
-            player.getPacketDispatch().sendString("Level " + decoration.getLevel(), Components.POH_BUILD_FURNITURE_396, 140 + menuIndex);
-            //player.getPacketDispatch().sendItemZoomOnInterface(items[i].protocol(), 50000, 396, 49 + i);
-        }
-
-        setVarp(player, 261, c261Value);
-        PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, Components.POH_BUILD_FURNITURE_396, 132, 8, items, false));
+        BuildInterface.openFurniture(player, hotspot, Integer.MAX_VALUE);
     }
 
     /**

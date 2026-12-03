@@ -615,7 +615,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     CONSTRUCT_GROUND_ITEM(encode<BuildItemContext> { context ->
         val player = context.player
         val item = context.item
-        val buffer = writeGroundItemAddition(checkedZone(player, item.location) ?: return@encode, item)
+        val buffer = writeGroundItemAddition(checkedZone(player, item.location) ?: return@encode, item, context.amount)
         player.details.session.write(buffer)
     }),
     CLEAR_GROUND_ITEM(encode<BuildItemContext> { context ->
@@ -627,8 +627,10 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     UPDATE_GROUND_ITEM_AMOUNT(encode<BuildItemContext> { context ->
         val player = context.player
         val item = context.item
-        val buffer = writeGroundItemAmount(checkedZone(player, item.location) ?: return@encode, item, context.oldAmount)
-        player.details.session.write(buffer)
+        val buffer = checkedZone(player, item.location) ?: return@encode
+        val headerEnd = buffer.toByteBuffer().position()
+        writeGroundItemAmount(buffer, item, context.oldAmount, context.amount)
+        if (buffer.toByteBuffer().position() > headerEnd) player.session.write(buffer)
     }),
     ANIMATE_OBJECT_PACKET(encode<AnimateObjectContext> { context ->
         val player = context.player
@@ -937,9 +939,10 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         }
 
         @JvmStatic
-        fun writeGroundItemAddition(buffer: IoBuffer, item: Item): IoBuffer {
+        @JvmOverloads
+        fun writeGroundItemAddition(buffer: IoBuffer, item: Item, amount: Int = item.amount): IoBuffer {
             val l = item.location
-            ZoneProt.OBJ_ADD.start(buffer).putShort(item.id).putShortA(item.amount)
+            ZoneProt.OBJ_ADD.start(buffer).putShort(item.id).putShortA(ZoneProt.groundItemCount(amount))
                 .put((l.chunkOffsetX shl 4) or (l.chunkOffsetY and 0x7))
             return buffer
         }
@@ -963,9 +966,12 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
 
     
         @JvmStatic
-        fun writeGroundItemAmount(buffer: IoBuffer, item: Item, oldAmount: Int): IoBuffer {
+        fun writeGroundItemAmount(buffer: IoBuffer, item: Item, oldAmount: Int, amount: Int): IoBuffer {
+            val oldCount = ZoneProt.groundItemCount(oldAmount)
+            val newCount = ZoneProt.groundItemCount(amount)
+            if (oldCount == newCount) return buffer
             val l = item.location
-            ZoneProt.OBJ_COUNT.start(buffer).put((l.chunkOffsetX shl 4) or (l.chunkOffsetY and 0x7)).putShort(item.id).putShort(oldAmount).putShort(item.amount)
+            ZoneProt.OBJ_COUNT.start(buffer).put(tileHash(l)).putShort(item.id).putShort(oldCount).putShort(newCount)
             return buffer
         }
     }

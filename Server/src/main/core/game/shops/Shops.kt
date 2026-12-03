@@ -247,89 +247,55 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
     }
 
     override fun defineInterfaceListeners() {
-        // Compatibility path only: the 578 main shop layout is CS2 2716/2723, not this historic grid.
-        // Keep the existing stock model until a verified per-shop InvType mapping is available.
-        onNative(Components.SHOP_TEMPLATE_620) { player, component, operation, buttonID, slot, itemId ->
+        onNative(Components.SHOP_TEMPLATE_620, Shop.STOCK_LAYER) { player, _, operation, _, slot, itemId ->
             val shop = getAttribute<Shop?>(player, "shop", null) ?: return@onNative true
-            if (player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_620) !== component || component.isHidden) return@onNative true
-            val isMainStock = getAttribute(player, "shop-main", true)
-            val main = getAttribute<core.game.container.Container?>(player, "shop-cont", null) ?: return@onNative true
-            // Legacy tabs are not native 578 buttons. Do not interpret clicks on 578 stock/key widgets as transactions.
-            if (operation == InterfaceOperation.OP1 && slot == -1 && buttonID in 25..26) {
-                if (buttonID == 25 || shop.general) shop.showTab(player, buttonID == 25)
-                return@onNative true
-            }
-            if (buttonID != (if (isMainStock) 23 else 24)) return@onNative true
-            val source = if (isMainStock) main else shop.playerStock
-            val item = source[slot] ?: return@onNative true
-            if (item.id != itemId) return@onNative true
-            if (operation == InterfaceOperation.OP10) {
-                sendMessage(player, item.definition.examine)
-                return@onNative true
-            }
-            if (operation !in InterfaceOperation.OP1..InterfaceOperation.OP5) return@onNative true
-            val session = player.session
-            fun buy(amount: Int) {
-                if (amount <= 0 || player.session !== session || component.isHidden ||
-                    player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_620) !== component ||
-                    getAttribute<Shop?>(player, "shop", null) !== shop ||
-                    getAttribute<core.game.container.Container?>(player, "shop-cont", null) !== main ||
-                    getAttribute(player, "shop-main", true) != isMainStock || source[slot] !== item || item.id != itemId) return
-                shop.buy(player, slot, amount)
-            }
+            if (itemId != -1) return@onNative true
+            val selection = shop.stockSelection(player, slot) ?: return@onNative true
             when (operation) {
-                InterfaceOperation.OP1 -> {
-                    val price = shop.getBuyPrice(player, slot)
-                    if (price.amount >= 0 && price.id != 65535)
-                        sendMessage(player, "${item.name}: This item currently costs ${price.amount} ${price.name.lowercase()}.")
-                }
-                InterfaceOperation.OP2 -> buy(1)
-                InterfaceOperation.OP3 -> buy(5)
-                InterfaceOperation.OP4 -> buy(10)
-                InterfaceOperation.OP5 -> sendInputDialogue(player, InputType.AMOUNT, "Enter the amount to buy:") { value ->
-                    (value as? Int)?.let { buy(it) }
-                }
+                InterfaceOperation.OP1 -> shop.showItemInfo(player, selection)
+                InterfaceOperation.OP2 -> shop.buy(player, selection.slot, 1, selection.main)
+                InterfaceOperation.OP3 -> shop.buy(player, selection.slot, 5, selection.main)
+                InterfaceOperation.OP4 -> shop.buy(player, selection.slot, 10, selection.main)
+                InterfaceOperation.OP5 -> shop.buy(player, selection.slot, 50, selection.main)
+                InterfaceOperation.OP6 -> shop.buy(player, selection.slot, 500, selection.main)
+                InterfaceOperation.OP10 -> shop.getSelectedItem(player, selection)?.let { sendMessage(player, it.definition.examine) }
             }
             true
         }
 
-        onOpen(Components.SHOP_TEMPLATE_SIDE_621) { player, _ ->
-            val settings = IfaceSettingsBuilder().enableOptions(0..4).enableOption(9).build()
-            player.packetDispatch.sendIfaceSettings(settings, 0, Components.SHOP_TEMPLATE_SIDE_621, 0, 27)
-            player.packetDispatch.sendRunScript(
-                150,
-                "IviiiIsssssssss",
-                "",
-                "",
-                "",
-                "",
-                "Sell X",
-                "Sell 10",
-                "Sell 5",
-                "Sell 1",
-                "Value",
-                -1,
-                0,
-                7,
-                4,
-                93,
-                Components.SHOP_TEMPLATE_SIDE_621 shl 16,
-            )
-            return@onOpen true
+        onNative(Shop.ITEM_INFO_INTERFACE) { player, _, operation, button, slot, _ ->
+            val shop = getAttribute<Shop?>(player, "shop", null) ?: return@onNative true
+            val main = player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_620) ?: return@onNative true
+            if (main.isHidden || slot != -1) return@onNative true
+            if (button == 1 && operation == InterfaceOperation.OP1) {
+                shop.closeItemInfo(player)
+                return@onNative true
+            }
+            if (button != 21) return@onNative true
+            val selection = getAttribute<ShopSelection?>(player, "shop-selection", null) ?: return@onNative true
+            if (shop.getSelectedItem(player, selection) == null) return@onNative true
+            val amount = when (operation) {
+                InterfaceOperation.OP1 -> 1
+                InterfaceOperation.OP2 -> 5
+                InterfaceOperation.OP3 -> 10
+                InterfaceOperation.OP4 -> 50
+                else -> return@onNative true
+            }
+            shop.buy(player, selection.slot, amount, selection.main)
+            true
         }
 
         onClose(Components.SHOP_TEMPLATE_620) { player, _ ->
-            val shop = getAttribute<Shop?>(player, "shop", null)
-            val listener = Shop.listenerInstances[player.details.uid]
-            if (listener != null && listener.player === player) {
-                getAttribute<core.game.container.Container?>(player, "shop-cont", null)?.listeners?.remove(listener)
-                shop?.playerStock?.listeners?.remove(listener)
-            }
+            getAttribute<ShopListener?>(player, "shop-listener", null)?.detach()
             removeAttribute(player, "shop")
             removeAttribute(player, "shop-cont")
             removeAttribute(player, "shop-main")
-            if (player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_SIDE_621) != null)
+            removeAttribute(player, "shop-listener")
+            removeAttribute(player, "shop-selection")
+            if (player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_SIDE_621) != null ||
+                player.interfaceManager.getComponent(Shop.ITEM_INFO_INTERFACE) != null) {
                 player.interfaceManager.closeSingleTab()
+            }
             return@onClose true
         }
 

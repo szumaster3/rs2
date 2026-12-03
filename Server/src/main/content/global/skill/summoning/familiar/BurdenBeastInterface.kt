@@ -2,77 +2,56 @@ package content.global.skill.summoning.familiar
 
 import core.api.sendInputDialogue
 import core.game.component.Component
-import core.game.container.Container
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
-import core.game.node.item.Item
 import shared.consts.Components
 
 class BurdenBeastInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
-        on(Components.LORE_BANK_SIDE_665) { player, component, opcode, buttonID, slot, _ ->
-            handleBurdenBeast(player, component, slot, buttonID, opcode)
-            return@on true
+        onNative(Components.LORE_BANK_SIDE_665, 0) { player, component, operation, _, slot, itemId ->
+            transfer(player, component, operation, slot, itemId, withdraw = false)
+            true
         }
-        on(Components.LORE_BANK_671) { player, component, opcode, buttonID, slot, _ ->
-            handleBurdenBeast(player, component, slot, buttonID, opcode)
-            return@on true
+        onNative(Components.LORE_BANK_671, 27) { player, component, operation, _, slot, itemId ->
+            transfer(player, component, operation, slot, itemId, withdraw = true)
+            true
+        }
+        onNative(Components.LORE_BANK_671, 29) { player, _, operation, _, slot, _ ->
+            if (operation == InterfaceOperation.OP1 && slot == -1) {
+                (player.familiarManager.familiar as? BurdenBeast)?.withdrawAll()
+            }
+            true
         }
     }
 
-    companion object {
-        /**
-         * Handles item interactions between the player inventory and the familiar storage.
-         */
-        private fun handleBurdenBeast(player: Player, component: Component, slot: Int, button: Int, opcode: Int): Boolean {
-            val familiarManager = player.familiarManager
-            if (!familiarManager.hasFamiliar() || familiarManager.familiar?.isBurdenBeast != true) {
-                return false
-            }
+    private fun transfer(player: Player, component: Component, operation: Int, slot: Int, itemId: Int, withdraw: Boolean) {
+        val main = player.interfaceManager.getComponent(Components.LORE_BANK_671) ?: return
+        if (main.isHidden) return
+        val beast = player.familiarManager.familiar as? BurdenBeast ?: return
+        val container = if (withdraw) beast.container else player.inventory
+        val item = container[slot] ?: return
+        if (item.id != itemId) return
 
-            val beast = familiarManager.familiar as BurdenBeast
-            val withdraw = component.id == Components.LORE_BANK_671
-            val container: Container = if (withdraw) beast.container else player.inventory
-            val item: Item? = if (slot in 0 until container.capacity()) container.get(slot) else null
-
-            if (item == null && button != 29) {
-                return true
-            }
-
-            when (opcode) {
-                155 -> {
-                    if (button == 29) {
-                        beast.withdrawAll()
-                        return true
-                    }
-                    item?.let { beast.transfer(it, 1, withdraw) }
-                    return true
-                }
-                196 -> {
-                    item?.let { beast.transfer(it, 5, withdraw) }
-                    return true
-                }
-                124 -> {
-                    item?.let { beast.transfer(it, 10, withdraw) }
-                    return true
-                }
-                199 -> {
-                    item?.let { beast.transfer(it, container.getAmount(it), withdraw) }
-                    return true
-                }
-                234 -> {
-                    sendInputDialogue(player, true, "Enter the amount:") { value ->
-                        item?.let { beast.transfer(it, value.hashCode(), withdraw) }
-                        Unit
-                    }
-                }
-                9 -> {
-                    item?.definition?.let { player.packetDispatch.sendMessage(it.examine) }
-                    return true
+        // Script 150 creates one item child per slot, with the supplied menu in OP1–OP5.
+        when (operation) {
+            InterfaceOperation.OP1 -> beast.transfer(item, 1, withdraw)
+            InterfaceOperation.OP2 -> beast.transfer(item, 5, withdraw)
+            InterfaceOperation.OP3 -> beast.transfer(item, 10, withdraw)
+            InterfaceOperation.OP4 -> beast.transfer(item, container.getAmount(item), withdraw)
+            InterfaceOperation.OP5 -> {
+                val session = player.session
+                sendInputDialogue(player, true, "Enter the amount:") { value ->
+                    val amount = value as? Int ?: return@sendInputDialogue
+                    if (amount <= 0 || player.session !== session || player.familiarManager.familiar !== beast ||
+                        main.isHidden || player.interfaceManager.getComponent(main.id) !== main ||
+                        component.isHidden || player.interfaceManager.getComponent(component.id) !== component ||
+                        container[slot] !== item || item.id != itemId) return@sendInputDialogue
+                    beast.transfer(item, amount, withdraw)
                 }
             }
-            return false
+            InterfaceOperation.OP10 -> player.packetDispatch.sendMessage(item.definition.examine)
         }
     }
 }

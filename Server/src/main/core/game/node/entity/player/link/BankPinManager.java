@@ -9,9 +9,7 @@ import core.game.node.entity.player.Player;
 import core.game.world.GameWorld;
 import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
-import core.net.packet.out.PacketContext.ChildPositionContext;
 import core.net.packet.out.PacketContext.StringContext;
-import core.tools.RandomFunction;
 import shared.consts.Components;
 import shared.consts.Sounds;
 
@@ -402,13 +400,7 @@ public class BankPinManager {
         }
         setVarp(player, 562, bitValue);
         setVarp(player, 563, digits.get(8) | digits.get(9) << 4 | stage << 26);
-        for (int i = 0; i < 9; i++) {
-            int child = (i > 2 ? i + 1 : i) + 11;
-            int positionX = 37 + ((i % 3) * 95) + RandomFunction.random(2, 45);
-            int positionY = 157 + ((i / 3) * 70) - RandomFunction.random(3, 48);
-            PacketRepository.send(Encoders578.IF_SETPOSITION, new ChildPositionContext(player, 13, child, positionX, positionY));
-        }
-        PacketRepository.send(Encoders578.IF_SETPOSITION, new ChildPositionContext(player, 13, 14, 308 + RandomFunction.random(2, 45), 155 - RandomFunction.random(3, 45)));
+        // IF3 13 pairs each digit label with its button. script700 updates the labels from these varps.
     }
 
     private void setPin() {

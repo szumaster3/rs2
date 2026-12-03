@@ -457,6 +457,9 @@ class InterfaceManager(val player: Player) {
                 Encoders578.IF_OPENSUB,
                 InterfaceContext(player, windowPaneId, if (isResizable) 172 else 139, Components.TOPSTAT_LORE_747, true)
             )
+            // The orb's Follower Details hook selects tab 95 only if it has a subinterface.
+            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId,
+                Gameframe.tabChild(windowPaneId, 95), Components.LORE_STATS_SIDE_662, true))
         }
         setMultiwayIndicator(player.properties.isMultiZone)
         // Split PM parent is not verified for revision 578.
@@ -497,9 +500,17 @@ class InterfaceManager(val player: Player) {
             log(this.javaClass, Log.WARN, "Set interface type to TAB for component " + component.id + ", definition requires updating!")
             component.definition.type = InterfaceType.TAB
         }
+        if (component.id == Components.PRAYER_271) {
+            // The client defaults varcs to -1. prayer_load_buttons installs Activate only in mode 0.
+            core.api.setVarc(player, 181, 0)
+        }
         component.open(player)
         tabs[slot] = component
         if (component.id == 190) core.api.sendIfaceSettings(player, 2, 18, 190, 0, 166)
+        if (component.id == Components.PRAYER_271) {
+            // prayer_load_buttons creates the normal prayer children from enum_2279.
+            core.api.sendIfaceSettings(player, 2, 8, component.id, 0, 26)
+        }
         if (component.id == 149) {
             val mask = core.api.IfaceSettingsBuilder().enableOptions(0, 1, 2, 6, 7, 9)
                 .setUseOnSettings(true, true, true, true, false, true)
@@ -552,12 +563,18 @@ class InterfaceManager(val player: Player) {
                 closeAttachment(previous)
             }
             chatbox = component
-            if (chatbox!!.definition!!.type != InterfaceType.DIALOGUE && chatbox!!.definition!!.type != InterfaceType.CHATBOX && chatbox!!.definition!!.type != InterfaceType.CS_CHATBOX) {
-                log(this.javaClass, Log.WARN, "Set interface type to CHATBOX for component " + component.id + ", definition requires updating!")
-                chatbox!!.definition!!.type = InterfaceType.DIALOGUE
+            val definition = component.definition!!
+            when {
+                // The IF3 portrait and option layouts scale their rows to the chatbox height.
+                // subchanged displays the full-size dialogue on 752:13.
+                component.id in 64..71 || component.id in 228..235 || component.id in 241..248 ||
+                    component.id == 372 || component.id == 421 -> definition.type = InterfaceType.FULL_CHATBOX
+                definition.type !in CHATBOX_TYPES -> {
+                    log(this.javaClass, Log.WARN, "Set interface type to CHATBOX for component ${component.id}, definition requires updating!")
+                    definition.type = InterfaceType.DIALOGUE
+                }
             }
-            if (component.id == 372 || component.id == 421) component.definition!!.type = InterfaceType.FULL_CHATBOX
-            chatbox!!.open(player)
+            component.open(player)
         }
     }
 
@@ -780,6 +797,7 @@ class InterfaceManager(val player: Player) {
             Components.FILTERBUTTONS_751 -> if (isResizable) 15 else 20
             Components.TOPSTAT_RUN_750 -> if (isResizable) 171 else 137
             Components.TOPSTAT_LORE_747 -> if (isResizable) 172 else 139
+            Components.LORE_STATS_SIDE_662 -> Gameframe.tabChild(windowPaneId, 95)
             else -> return null
         }
         if (isAttached(windowPaneId, directChild, componentId)) return Component(componentId)
@@ -927,6 +945,9 @@ class InterfaceManager(val player: Player) {
     }
 
     companion object {
+        private val CHATBOX_TYPES = setOf(InterfaceType.DIALOGUE, InterfaceType.CHATBOX,
+            InterfaceType.CS_CHATBOX, InterfaceType.FULL_CHATBOX)
+
         // Preserve logical server slots used by existing content.
         @JvmStatic
         fun protocolTabIndex(slot: Int): Int = when (slot) {

@@ -1,6 +1,7 @@
 package content.global.plugins.iface.tab
 
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.equipment.WeaponInterface
@@ -18,8 +19,8 @@ class CombatTabInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
 
-        on(884) { player, _, _, buttonID, _, _ ->
-            handleButton(player, buttonID)
+        onNative(884) { player, _, operation, buttonID, slot, _ ->
+            operation == InterfaceOperation.OP1 && slot == -1 && handleButton(player, buttonID)
         }
     }
 

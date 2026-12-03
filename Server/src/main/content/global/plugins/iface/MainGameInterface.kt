@@ -18,10 +18,9 @@ class MainGameInterface : InterfaceListener {
     val REPORT_ABUSE = 594 // snapshot_main_v2 (verified cache name hash; report UI in group 594)
 
     override fun defineInterfaceListeners() {
-        on(FILTER_BUTTONS){player, _, _, buttonID, _, _ ->
-            if(buttonID == 28)
-                openReport(player)
-            return@on true
+        onNative(FILTER_BUTTONS, 28) { player, _, operation, _, slot, _ ->
+            if (operation == InterfaceOperation.OP1 && slot == -1) openReport(player)
+            true
         }
 
         onNative(RUN_BUTTON){player, _, operation, buttonID, _, _ ->
@@ -29,26 +28,20 @@ class MainGameInterface : InterfaceListener {
             return@onNative true
         }
 
-        on(TOPLEVEL_FS){player, _, _, buttonID, _, _ ->
-            if (buttonID == 174)
-                if(!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
-                    openInterface(player, 764)
-                } else {
-                    configureWorldMap(player)
-                }
-            return@on true
+        // The fixed and resizable IF3 roots expose World Map as OP1 on these static components.
+        onNative(TOPLEVEL_FS, 174) { player, _, operation, _, slot, _ ->
+            if (operation == InterfaceOperation.OP1 && slot == -1) openMapOrTutorialObjectives(player)
+            true
         }
+        onNative(TOPLEVEL, 130) { player, _, operation, _, slot, _ ->
+            if (operation == InterfaceOperation.OP1 && slot == -1) openMapOrTutorialObjectives(player)
+            true
+        }
+    }
 
-        on(TOPLEVEL){player, _, _, buttonID, _, _ ->
-            if (buttonID == 130) {
-                if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
-                    openInterface(player, 764)
-                } else {
-                    configureWorldMap(player)
-                }
-            }
-            return@on true
-        }
+    private fun openMapOrTutorialObjectives(player: Player) {
+        if (getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) configureWorldMap(player)
+        else openInterface(player, 764)
     }
 
     fun openReport(player: Player) {

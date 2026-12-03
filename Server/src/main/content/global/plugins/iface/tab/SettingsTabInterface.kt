@@ -4,6 +4,7 @@ import core.api.openInterface
 import core.api.openSingleTab
 import core.api.sendMessage
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import shared.consts.Components
 
 /**
@@ -11,7 +12,8 @@ import shared.consts.Components
  */
 class SettingsTabInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        on(Components.OPTIONS_261) { player, _, _, buttonID, _, _ ->
+        onNative(Components.OPTIONS_261) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative true
             when (buttonID) {
                 RUN -> player.settings.toggleRun()
                 CHAT_EFFECTS -> player.settings.toggleChatEffects()
@@ -27,7 +29,7 @@ class SettingsTabInterface : InterfaceListener {
                 GRAPHICS -> openInterface(player, Components.GRAPHICS_OPTIONS_742)
                 AUDIO -> openInterface(player, Components.SOUND_OPTIONS_743)
             }
-            return@on true
+            return@onNative true
         }
     }
 

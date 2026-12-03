@@ -185,7 +185,8 @@ abstract class BurdenBeast : Familiar {
             sendMessage(owner, "Your familiar is not carrying any items that you can withdraw.")
             return
         }
-        owner.interfaceManager.open(Component(Components.LORE_BANK_671))?.closeEvent = CloseEvent { player, _ ->
+        val component = owner.interfaceManager.open(Component(Components.LORE_BANK_671)) ?: return
+        component.closeEvent = CloseEvent { player, _ ->
             player.interfaceManager.closeSingleTab()
             return@CloseEvent true
         }
@@ -195,18 +196,18 @@ abstract class BurdenBeast : Familiar {
         owner.generateItems(
             Components.LORE_BANK_SIDE_665, 0,
             listOf("Store-X", "Store-All", "Store-10", "Store-5", "Store-1"),
-            7,
             4,
+            7,
             93
         )
         owner.generateItems(
+            container.toArray().toList(),
             Components.LORE_BANK_671, 27,
             listOf("Withdraw-X", "Withdraw-All", "Withdraw-10", "Withdraw-5", "Withdraw-1"),
             5,
             6,
             30
         )
-        container.refresh()
     }
 
 }

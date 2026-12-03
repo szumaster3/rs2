@@ -1,6 +1,5 @@
 package content.global.plugins.iface.bank
 
-import content.global.dialogue.BankDepositDialogue
 import content.global.dialogue.BankHelpDialogue
 import core.ServerConstants
 import core.api.*
@@ -24,6 +23,8 @@ class BankInterface : InterfaceListener {
         private const val BANK_V2_MAIN_BUTTON_CLOSE = 10
         private const val BANK_V2_MAIN_BUTTON_INSERT_MODE = 15
         private const val BANK_V2_MAIN_BUTTON_NOTE_MODE = 19
+        private const val BANK_V2_MAIN_BUTTON_INVENTORY_DEPOSIT = 27
+        private const val BANK_V2_MAIN_BUTTON_EQUIPMENT_DEPOSIT = 29
         private const val BANK_V2_MAIN_BUTTON_BOB_DEPOSIT = 31
         private const val BANK_V2_MAIN_BUTTON_SEARCH_BANK = 17
         private const val BANK_V2_MAIN_BUTTON_HELP = 38
@@ -169,7 +170,21 @@ class BankInterface : InterfaceListener {
                 return@onNative true
             when (buttonID) {
                 BANK_V2_MAIN_BUTTON_HELP -> openDialogue(player, BankHelpDialogue())
-                BANK_V2_MAIN_BUTTON_BOB_DEPOSIT -> openDialogue(player, BankDepositDialogue())
+                BANK_V2_MAIN_BUTTON_INVENTORY_DEPOSIT -> if (slot == -1) {
+                    if (player.inventory.isEmpty) {
+                        sendMessage(player, "You have nothing in your inventory that you can deposit.")
+                    } else {
+                        dumpContainer(player, player.inventory)
+                    }
+                }
+                BANK_V2_MAIN_BUTTON_EQUIPMENT_DEPOSIT -> if (slot == -1) {
+                    if (player.equipment.isEmpty) {
+                        sendMessage(player, "You have no equipment that you can deposit.")
+                    } else {
+                        dumpContainer(player, player.equipment)
+                    }
+                }
+                BANK_V2_MAIN_BUTTON_BOB_DEPOSIT -> if (slot == -1) dumpBeastOfBurden(player)
                 BANK_V2_MAIN_BUTTON_INSERT_MODE -> player.bank.isInsertItems = !player.bank.isInsertItems
                 BANK_V2_MAIN_BUTTON_NOTE_MODE -> player.bank.isNoteItems = !player.bank.isNoteItems
                 BANK_V2_MAIN_BUTTON_SEARCH_BANK -> setAttribute(player, "search", true)

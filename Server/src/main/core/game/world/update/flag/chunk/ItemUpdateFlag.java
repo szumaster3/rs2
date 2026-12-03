@@ -46,7 +46,8 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
     /**
      * The old amount.
      */
-    private int oldAmount;
+    private final int oldAmount;
+    private final int amount;
 
     /**
      * Constructs a new {@code ItemContext} {@code Object}.
@@ -69,6 +70,7 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
         this.item = item;
         this.type = type;
         this.oldAmount = oldAmount;
+        this.amount = item.getAmount();
     }
 
     @Override
@@ -83,7 +85,7 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
             // if no current owner index can safely be supplied.
             if (owner != null && owner.isActive() && owner.getIndex() != observer.getIndex()
                     && owner.getIndex() >= 1 && owner.getIndex() <= 2047) {
-                ZoneProt.reveal(buffer, item.getId(), item.getAmount(),
+                ZoneProt.reveal(buffer, item.getId(), amount,
                         (item.getLocation().getChunkOffsetX() << 4) | item.getLocation().getChunkOffsetY(),
                         owner.getIndex());
                 return;
@@ -97,9 +99,9 @@ public final class ItemUpdateFlag extends UpdateFlag<Object> {
         if (isRemove()) {
             Encoders578.writeGroundItemRemoval(buffer, item);
         } else if (isConstruct() || type == REVEAL_TYPE) {
-            Encoders578.writeGroundItemAddition(buffer, item);
+            Encoders578.writeGroundItemAddition(buffer, item, amount);
         } else {
-            Encoders578.writeGroundItemAmount(buffer, item, oldAmount);
+            Encoders578.writeGroundItemAmount(buffer, item, oldAmount, amount);
         }
     }
 

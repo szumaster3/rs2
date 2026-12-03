@@ -7,6 +7,7 @@ import core.api.openInterface
 import core.api.sendString
 import core.game.component.Component
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.player.link.quest.*
@@ -23,14 +24,15 @@ import kotlin.math.min
 class QuestTabInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
-        on(190) { player, _, _, buttonID, slot, _ ->
-            if (buttonID != 18) return@on false
-            val id = journalSlots[slot] ?: return@on false
+        onNative(190, 18) { player, _, operation, _, slot, _ ->
+            if (operation != InterfaceOperation.OP1) return@onNative false
+            val id = journalSlots[slot] ?: return@onNative false
             val quest = player.questRepository.forIndex(id)
             if (quest == null) {
-                val definition = QuestType.forId(id) ?: return@on false
+                val definition = QuestType.forId(id) ?: return@onNative false
+                val name = definition.name ?: return@onNative false
                 openInterface(player, Components.QUESTJOURNAL_SCROLL_275)
-                QuestJournal.clear(player, definition.name ?: return@on false)
+                QuestJournal.clear(player, name)
                 var row = 0
                 for (requirement in definition.skills) {
                     QuestJournal.writeRow(player, row++, "Level ${requirement.level} ${requirement.skill}")
@@ -42,21 +44,22 @@ class QuestTabInterface : InterfaceListener {
                 if (definition.requiredQuestPoints > 0) QuestJournal.writeRow(player, row++, "${definition.requiredQuestPoints} Quest Points")
                 QuestJournal.writeRow(player, row, "This quest is not implemented.")
                 QuestJournal.finish(player)
-                return@on true
+                return@onNative true
             }
             openInterface(player, Components.QUESTJOURNAL_SCROLL_275)
             quest.drawJournal(player, quest.getStage(player))
             QuestJournal.finish(player)
-            return@on true
+            true
         }
 
-        on(Components.AREA_TASK_259) { player, _, _, buttonID, _, _ ->
-            val type = DiaryType.forChild(buttonID) ?: return@on false
-            val diary = player.achievementDiaryManager.getDiary(type) ?: return@on false
+        onNative(Components.AREA_TASK_259) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            val type = DiaryType.forChild(buttonID) ?: return@onNative false
+            val diary = player.achievementDiaryManager.getDiary(type) ?: return@onNative false
             val level = type.childIds.indexOf(buttonID) - 1
-            if (type == DiaryType.ARDOUGNE && level == 3 && !diary.isStarted(3)) return@on false
+            if (type == DiaryType.ARDOUGNE && level == 3 && !diary.isStarted(3)) return@onNative false
             diary.open(player, level.takeIf { it >= 0 })
-            return@on true
+            true
         }
     }
 

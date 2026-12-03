@@ -1,128 +1,72 @@
 package content.global.skill.construction
 
+import content.data.GameAttributes
 import core.api.*
 import core.cache.def.impl.ObjType
+import core.game.component.Component
+import core.game.container.access.InterfaceContainer.generateItems
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import core.game.node.scenery.Scenery
-import core.tools.Log
 import shared.consts.Components
-import shared.consts.Items
 
 class BuildInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
 
-        on(Components.POH_BUILD_FURNITURE_396) { player, _, _, button, slot, itemId ->
-            if (button == BUILD_BUTTON) {
-                handleBuildFurniture(player, slot, itemId)
-                return@on true
+        onNative(Components.POH_BUILD_FURNITURE_396, FURNITURE_GRID) { player, _, operation, _, slot, itemId ->
+            if (operation != InterfaceOperation.OP1) return@onNative false
+            handleBuildFurniture(player, slot, itemId)
+            true
+        }
+        onClose(Components.POH_BUILD_FURNITURE_396) { player, _ ->
+            removeAttribute(player, FURNITURE_CHOICES)
+            true
+        }
+
+        onNative(Components.POH_BUILD_SCREEN_402) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            val index = button - 87
+            if (index !in ROOMS.indices) return@onNative false
+            val house = player.houseManager
+            val door = player.getAttribute<Scenery>("con:hsobject") ?: return@onNative true
+            if (!house.isBuildingMode || !house.isInHouse(player) || !door.isActive || !BuildingUtils.isDoorHotspot(door)) {
+                return@onNative true
             }
-
-            return@on false
-        }
-
-        on(Components.POH_HOUSE_OPTIONS_398) { player, _, _, button, _, _ ->
-            return@on handleHouseOptions(player, button)
-        }
-
-        onOpen(Components.POH_BUILD_SCREEN_402) { player, _ ->
-            val coins = amountInInventory(player, Items.COINS_995)
-
-            COINS_VALUE_TO_CHILD
-                .filter { coins >= it.first }
-                .forEach { (amount, childIds) ->
-                    childIds.forEach { childId ->
-                        sendString(player, core.tools.YELLOW + "$amount coins", Components.POH_BUILD_SCREEN_402, childId)
-                    }
-                }
-
-            return@onOpen true
-        }
-
-        on(Components.POH_BUILD_SCREEN_402) { player, _, _, button, _, _ ->
-            val index = button - BASE_BUTTON_ID
-            log(javaClass, Log.FINE, "BuildRoom Interface Index: [$index]")
-
-            RoomProperties.values().getOrNull(index)?.let {
-                openDialogue(player, "con:room", it)
-            }
-
-            return@on true
+            val room = ROOMS[index]
+            if (room == null) sendMessage(player, "That room is not available.")
+            else openDialogue(player, "con:room", room)
+            true
         }
     }
 
     private fun handleBuildFurniture(player: Player, slot: Int, itemId: Int) {
+        val choices = getAttribute<List<Decoration?>>(player, FURNITURE_CHOICES, emptyList())
+        val decoration = choices.getOrNull(slot) ?: return
+        if (decoration.interfaceItem != itemId) return
+        val hotspot = player.getAttribute<Hotspot>(GameAttributes.CON_HOTSPOT) ?: return
         closeInterface(player)
 
-        val hotspot = player.getAttribute<Hotspot>("con:hotspot")
-        val scenery = player.getAttribute<Scenery>("con:hsobject")
-
-        if (hotspot == null && hotspot?.hotspot != BuildHotspot.FLATPACK) {
-            log(javaClass, Log.ERR, "Construction failed: hotspot=[$hotspot], scenery=[$scenery]")
-            return
-        }
-
-        val index = decorationIndex(slot)
-        val decorations = hotspot?.hotspot?.decorations ?: return
-
-        if (index !in decorations.indices) {
-            log(javaClass, Log.ERR, "Invalid decoration index [$index/${decorations.size}]")
-            return
-        }
-
         val debug = player.isStaff
-        val decoration = getDecoration(hotspot, decorations, index, itemId)
-
         if (hotspot.hotspot == BuildHotspot.FLATPACK) {
+            if (!debug && decoration.level > getAttribute(player, GameAttributes.CON_FLATPACK_TIER, 0)) {
+                sendMessage(player, "You need a better workbench to make that flatpack.")
+                return
+            }
             if (debug || checkRequirements(player, decoration)) {
                 BuildingUtils.createFlatpack(player, decoration, debug)
             }
             return
         }
 
+        val scenery = player.getAttribute<Scenery>("con:hsobject") ?: return
+        if (!scenery.isActive || !player.houseManager.isBuildingMode || !player.houseManager.isInHouse(player)) return
         if (!debug && !checkRequirements(player, decoration)) return
-
-        scenery?.let {
-            BuildingUtils.buildDecoration(player, hotspot, decoration, it)
-        }
+        BuildingUtils.buildDecoration(player, hotspot, decoration, scenery)
     }
-
-    private fun handleHouseOptions(player: Player, button: Int): Boolean = when (button) {
-        BUILD_MODE_ON -> {
-            player.houseManager.toggleBuildingMode(player, true)
-            true
-        }
-
-        BUILD_MODE_OFF -> {
-            player.houseManager.toggleBuildingMode(player, false)
-            true
-        }
-
-        EXPEL_GUESTS -> {
-            player.houseManager.expelGuests(player)
-            true
-        }
-
-        LEAVE_HOUSE -> {
-            if (!player.houseManager.isInHouse(player)) {
-                sendMessage(player, "You can't do this outside of your house.")
-            } else {
-                HouseManager.leave(player)
-            }
-            true
-        }
-
-        else -> false
-    }
-
-    private fun decorationIndex(slot: Int): Int = ((slot and 1) * 4) + (slot shr 1)
-
-    private fun getDecoration(
-        hotspot: Hotspot, decorations: Array<Decoration>, index: Int, itemId: Int
-    ): Decoration = if (hotspot.hotspot == BuildHotspot.FLATPACK) Decoration.forInterfaceItemId(itemId)
-    else decorations[index]
 
     private fun checkRequirements(player: Player, deco: Decoration): Boolean {
         if (getStatLevel(player, Skills.CONSTRUCTION) < deco.level) {
@@ -159,28 +103,51 @@ class BuildInterface : InterfaceListener {
     }
 
     companion object {
-        // POH_BUILD_FURNITURE_396
-        private const val BUILD_BUTTON = 132
+        private const val FURNITURE_GRID = 11
+        private const val FURNITURE_CHOICES = "con:furniture-choices"
+        private val FURNITURE_SLOTS = intArrayOf(0, 2, 4, 6, 1, 3, 5)
 
-        // POH_HOUSE_OPTIONS_398
-        private const val BUILD_MODE_ON = 14
-        private const val BUILD_MODE_OFF = 1
-        private const val EXPEL_GUESTS = 15
-        private const val LEAVE_HOUSE = 13
+        @JvmStatic
+        fun openFurniture(player: Player, catalogue: BuildHotspot, levelLimit: Int) {
+            val id = Components.POH_BUILD_FURNITURE_396
+            val rows = FURNITURE_SLOTS.indices.map { row ->
+                catalogue.decorations.getOrNull(row)?.takeUnless { it.isInvisibleNode }
+            }
+            val choices = MutableList<Decoration?>(FURNITURE_SLOTS.size) { null }
+            val level = minOf(getStatLevel(player, Skills.CONSTRUCTION), levelLimit)
+            for ((row, decoration) in rows.withIndex()) {
+                // script2676 reads the row's varp on load and hides the red cross when it is set.
+                val available = decoration == null || player.isStaff ||
+                    (level >= decoration.level && player.inventory.containsItems(*decoration.items))
+                setVarp(player, 1485 + row, if (available) 1 else 0)
+                choices[FURNITURE_SLOTS[row]] = decoration
+            }
+            if (player.interfaceManager.open(Component(id)) == null) return
+            setAttribute(player, FURNITURE_CHOICES, choices)
+            for ((row, decoration) in rows.withIndex()) {
+                val nameChild = 14 + row * 5
+                sendString(player, decoration?.let { getItemName(it.interfaceItem) }.orEmpty(), id, nameChild)
+                val materials = decoration?.items?.map { "${it.name}: ${it.amount}" }.orEmpty()
+                val lines = if (decoration != null && decoration.nailAmount > 0) {
+                    materials + "Nails: ${decoration.nailAmount}"
+                } else materials
+                for (line in 0..3) sendString(player, lines.getOrNull(line).orEmpty(), id, nameChild + 1 + line)
+                sendString(player, decoration?.let { "Level ${it.level}" }.orEmpty(), id, 56 + row)
+            }
+            // Script 150 creates a 2×4 item grid aligned with the IF3 materials and level fields.
+            val items = choices.map { it?.let { decoration -> Item(decoration.interfaceItem) } }
+            generateItems(player, items, listOf("Build"), id, FURNITURE_GRID, 2, 4, 8)
+        }
 
-        // POH_BUILD_SCREEN_402
-        private const val BASE_BUTTON_ID = 160
-        private val COINS_VALUE_TO_CHILD = arrayOf(
-            1000    to listOf(138, 139),
-            5000    to listOf(140, 141),
-            10000   to listOf(142, 143, 144),
-            25000   to listOf(145, 146, 147),
-            50000   to listOf(148, 149, 150),
-            100000  to listOf(151),
-            75000   to listOf(152),
-            150000  to listOf(153, 154),
-            7500    to listOf(155, 156, 157),
-            250000  to listOf(159)
+        // IF3 402:87–108. Menagerie has a client entry with no RoomProperties implementation.
+        private val ROOMS = arrayOf(
+            RoomProperties.PARLOUR, RoomProperties.GARDEN, RoomProperties.KITCHEN,
+            RoomProperties.DINING_ROOM, RoomProperties.WORKSHOP, RoomProperties.BEDROOM,
+            RoomProperties.SKILL_HALL, RoomProperties.GAMES_ROOM, RoomProperties.COMBAT_ROOM,
+            RoomProperties.QUEST_HALL, null, RoomProperties.STUDY_ROOM, RoomProperties.COSTUME_ROOM,
+            RoomProperties.CHAPEL, RoomProperties.PORTAL_CHAMBER, RoomProperties.FORMAL_GARDEN,
+            RoomProperties.THRONE_ROOM, RoomProperties.OUBILETTE, RoomProperties.DUNGEON_CORRIDOR,
+            RoomProperties.DUNGEON_JUNCTION, RoomProperties.DUNGEON_STAIRS, RoomProperties.TREASURE_ROOM
         )
     }
 }

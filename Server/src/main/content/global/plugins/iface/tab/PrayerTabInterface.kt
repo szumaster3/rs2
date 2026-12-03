@@ -6,6 +6,7 @@ import core.api.getAttribute
 import core.api.sendDialogue
 import core.api.sendMessage
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.tools.DARK_BLUE
@@ -17,21 +18,21 @@ import shared.consts.Components
  */
 class PrayerTabInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        on(Components.PRAYER_271) { player, _, _, buttonID, slot, _ ->
-            if (buttonID != 8 || getVarbit(player, 6840) != 0) return@on true
-            val type = PrayerType.fromSlot(slot) ?: return@on true
+        onNative(Components.PRAYER_271, 8) { player, _, operation, _, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || getVarbit(player, 6840) != 0) return@onNative true
+            val type = PrayerType.fromSlot(slot) ?: return@onNative true
 
             if (!additionalPrayers(player, type)) {
-                return@on true
+                return@onNative true
             }
 
             if (isPrayerLocked(player)) {
                 type.toggle(player, false)
-                return@on true
+                return@onNative true
             }
 
             player.prayer.toggle(type)
-            return@on true
+            true
         }
     }
 
