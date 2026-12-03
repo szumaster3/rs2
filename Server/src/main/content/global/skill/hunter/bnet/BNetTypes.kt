@@ -29,7 +29,7 @@ enum class BNetTypes(
     ),
     SAPPHIRE_GLACIALIS(
         BNetNode(
-            intArrayOf(NPCs.BUTTERFLY_GLACIALIS_5084, NPCs.PHARAOH_QUEEN_7499),
+            intArrayOf(NPCs.BUTTERFLY_GLACIALIS_5084),
             intArrayOf(25, 85, 80),
             doubleArrayOf(34.0, 400.0, 70.0),
             arrayOf(
@@ -41,7 +41,7 @@ enum class BNetTypes(
     ),
     SNOWY_KNIGHT(
         BNetNode(
-            intArrayOf(NPCs.BUTTERFLY_SNOWY_5083, NPCs.MOM2_GOLEM_HEAD_7498),
+            intArrayOf(NPCs.BUTTERFLY_SNOWY_5083),
             intArrayOf(35, 90, 85),
             doubleArrayOf(44.0, 500.0, 100.0),
             arrayOf(

@@ -28,7 +28,7 @@ object PitfallDefinition {
     /**
      * NPC IDs for Sabre-Toothed Kyatt.
      */
-    val KYATT_IDS = intArrayOf(NPCs.SABRE_TOOTHED_KYATT_5103, NPCs.MOM2_STONE_GOLEM_7497)
+    val KYATT_IDS = intArrayOf(NPCs.SABRE_TOOTHED_KYATT_5103)
 
     /**
      * Represents all beasts caught in pitfalls.

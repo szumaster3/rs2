@@ -122,7 +122,7 @@ class ElunedDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.ELUNED_1679)
+    override fun getIds(): IntArray = intArrayOf(NPCs.ELUNED_1679, NPCs.ELUNED_404, 2376)
 
     private fun crystalTeleportPrice(timesRecharged: Int): Int = (750 - 150 * timesRecharged).coerceAtLeast(150)
 }

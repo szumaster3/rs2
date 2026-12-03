@@ -27,7 +27,7 @@ class FrogDialogue(player: Player? = null) : Dialogue(player) {
             stage = END_DIALOGUE
         } else {
             when (stage) {
-                0 -> sendNPCDialogue(p, NPCs.H_A_M_AGENT_WALTON_2471, "Well, we'll see how you like being a frog!", FaceAnim.OLD_NORMAL).also { stage++ }
+                0 -> sendNPCDialogue(p, FrogUtils.FROG_HERALD_NPC, "Well, we'll see how you like being a frog!", FaceAnim.OLD_NORMAL).also { stage++ }
                 1 -> transformPlayerIntoFrog(p)
             }
         }

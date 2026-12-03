@@ -47,7 +47,7 @@ class MonkeyMadnessPlugin : InteractionListener {
             return@on true
         }
 
-        on(intArrayOf(NPCs.WAYDAR_1408, NPCs.MM_WAYDAR_CUTSCENE_1409, NPCs.MASTER_OF_RACES_1410), IntType.NPC, "talk-to") { player, npc ->
+        on(intArrayOf(NPCs.WAYDAR_1408, NPCs.MM_WAYDAR_CUTSCENE_1409), IntType.NPC, "talk-to") { player, npc ->
             when (player.location.getRegionId()) {
                 9626 -> openDialogue(player, WaydarDialogue(), npc)
                 11562 -> openDialogue(player, WaydarCrashIslandDialogue(), npc)

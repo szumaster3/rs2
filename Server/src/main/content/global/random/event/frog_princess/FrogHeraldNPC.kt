@@ -5,13 +5,12 @@ import core.api.openDialogue
 import core.api.utils.WeightBasedTable
 import core.game.node.entity.npc.NPC
 import core.tools.RandomFunction
-import shared.consts.NPCs
 
 /**
  * Represents Frog herald random event NPC.
  * @author szu
  */
-class FrogHeraldNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(NPCs.H_A_M_AGENT_WALTON_2471) {
+class FrogHeraldNPC(override var loot: WeightBasedTable? = null) : RandomEventNPC(FrogUtils.FROG_HERALD_NPC) {
 
     private val phrases = arrayOf(
         "@name, the Frog @gender needs your help.",

@@ -132,7 +132,6 @@ class ShopNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, locatio
             NPCs.ARHEIN_563,
             NPCs.RANGING_GUILD_ARMOUR_SALESMAN_682,
             NPCs.AUREL_3541,
-            NPCs.GLOMEM_CUTSCENE_MAWNIS_7396,
             NPCs.DT_BANDIT_SHOPKEEPER_1917,
             NPCs.BOB_519,
             NPCs.BOLKOY_471,

@@ -9,13 +9,12 @@ import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
 import core.game.system.timer.impl.AntiMacro
 import core.tools.RandomFunction
-import shared.consts.NPCs
 
 /**
  * Represents the Strange plant NPC behavior.
  * @author Zerken
  */
-class StrangePlantBehavior : NPCBehavior(NPCs.LUNAR_PIRATE_CAPTAIN_2OPS_408) {
+class StrangePlantBehavior : NPCBehavior() {
     override fun canBeAttackedBy(
         self: NPC,
         attacker: Entity,

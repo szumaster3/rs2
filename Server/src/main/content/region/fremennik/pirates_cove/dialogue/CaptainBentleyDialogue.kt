@@ -52,5 +52,5 @@ class CaptainBentleyDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun newInstance(player: Player?): Dialogue = CaptainBentleyDialogue(player)
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.CHOSEN_BANDOS_AVATAR_4540)
+    override fun getIds(): IntArray = intArrayOf(NPCs.LUNAR_PIRATE_CAPTAIN_1OP_407, NPCs.LUNAR_PIRATE_CAPTAIN_2OPS_408)
 }

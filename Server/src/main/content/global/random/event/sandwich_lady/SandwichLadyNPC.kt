@@ -5,7 +5,6 @@ import content.global.random.RandomEventNPC
 import core.api.utils.WeightBasedTable
 import core.game.node.entity.npc.NPC
 import core.tools.RandomFunction
-import shared.consts.NPCs
 
 /**
  * Represents the Sandwich lady NPC.
@@ -13,7 +12,11 @@ import shared.consts.NPCs
  */
 class SandwichLadyNPC(
     override var loot: WeightBasedTable? = null,
-) : RandomEventNPC(NPCs.CHOSEN_ZANIK_CUTSCENE_PENDANT_3117) {
+) : RandomEventNPC(SANDWICH_LADY_NPC) {
+    companion object {
+        private const val SANDWICH_LADY_NPC = 8629
+    }
+
     val phrases =
         arrayOf(
             "Hello, @name, can you hear me?",

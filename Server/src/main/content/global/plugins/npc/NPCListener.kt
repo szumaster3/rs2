@@ -2,6 +2,7 @@ package content.global.plugins.npc
 
 import content.global.activity.trails.plugin.AnagramScroll
 import content.global.activity.trails.plugin.ChallengeClueScroll
+import content.global.random.RandomEventNPC
 import content.global.random.RandomEvents
 import content.minigame.gnomecooking.dialogue.GCCompletionDialogue
 import content.minigame.gnomecooking.plugin.GC_BASE_ATTRIBUTE
@@ -98,7 +99,7 @@ class NPCListener : InteractionListener {
                 return@on true
             }
 
-            if (RandomEvents.randomIDs.contains(node.id)) {
+            if (npc is RandomEventNPC && RandomEvents.randomIDs.contains(node.id)) {
                 if (AntiMacro.getEventNpc(player) == null ||
                     AntiMacro.getEventNpc(player) != node.asNpc() ||
                     AntiMacro

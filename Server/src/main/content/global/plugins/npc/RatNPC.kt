@@ -51,7 +51,6 @@ class RatNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location
             NPCs.SOS_WAR_RAT_4415,
             NPCs.EASTER08_RAT_7202,
             NPCs.EASTER08_RAT3_7204,
-            NPCs.EASTER09_BIRD_ASLEEP_7417,
             NPCs.EASTER08_RAT2_7461,
         )
         private val RAT_TAIL = Item(Items.RATS_TAIL_300, 1)
