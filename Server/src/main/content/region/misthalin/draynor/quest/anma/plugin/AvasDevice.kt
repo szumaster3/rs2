@@ -34,7 +34,7 @@ class AvasDevice : InteractionListener, EventHook<TickEvent> {
             if (attractEnabled(player)) player.unhook(this)
             return@onUnequip true
         }
-        on(devices, IntType.ITEM, "operate") { player, _ ->
+        on(devices, IntType.ITEM, "toggle") { player, _ ->
             val attract = !attractEnabled(player)
             setAttribute(player, ATTRACT_ENABLED, attract)
             sendMessage(
