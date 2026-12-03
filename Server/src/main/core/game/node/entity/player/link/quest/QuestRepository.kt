@@ -22,7 +22,9 @@ class QuestRepository(private val player: Player) {
 
         @JvmStatic
         fun register(quest: Quest) {
-            check(QUESTS.values.none { it.index == quest.index }) { "Duplicate quest definition ${quest.index}" }
+            val existing = QUESTS.values.firstOrNull { it.index == quest.index }
+            if (existing === quest) return
+            check(existing == null) { "Duplicate quest definition ${quest.index}" }
             QUESTS[quest.name] = quest
         }
 

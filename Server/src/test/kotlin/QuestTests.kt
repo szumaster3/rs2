@@ -12,11 +12,15 @@ class QuestTests {
         testPlayer = TestUtils.getMockPlayer("test")
     }
 
-    class TestQuest : Quest("Test Quest", 0, 0, 1, 1, 0, 1, 2) {
+    class TestQuest : Quest(0, 0, 0, 1, 1, 0, 1, 2) {
         override fun newInstance(`object`: Any?): Quest = this
     }
 
-    val testQuest = TestQuest()
+    private companion object {
+        val sharedTestQuest = TestQuest()
+    }
+
+    val testQuest = sharedTestQuest
 
     @Test fun getIndexShouldNotThrowException() {
         Assertions.assertDoesNotThrow {
@@ -56,8 +60,8 @@ class QuestTests {
             IllegalStateException::class.java,
             {
                 QuestRepository.register(testQuest)
-                finishQuest(testPlayer, "Test Quest")
-                finishQuest(testPlayer, "Test Quest")
+                finishQuest(testPlayer, testQuest.name)
+                finishQuest(testPlayer, testQuest.name)
             },
             "Quest completed twice without throwing an exception or threw wrong exception!",
         )

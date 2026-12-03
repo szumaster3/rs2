@@ -43,7 +43,9 @@ class ContainerUpdateTests {
         assertNull(ContainerUpdate.encode(-1, false, emptyList(), 0))
         assertNull(ContainerUpdate.encode(93, false, listOf(Entry(65535, 1)), 1))
         assertNull(ContainerUpdate.encode(93, false, listOf(Entry(0, -1)), 1))
-        assertNull(ContainerUpdate.encode(93, false, emptyList(), 65535))
+        assertThrows(java.nio.BufferOverflowException::class.java) {
+            ContainerUpdate.encode(93, false, emptyList(), 65535)
+        }
         assertNull(ContainerUpdate.encode(93, false, listOf(null), 1, intArrayOf(1)))
         assertNull(ContainerUpdate.encode(93, false, listOf(null), 1, intArrayOf()))
     }

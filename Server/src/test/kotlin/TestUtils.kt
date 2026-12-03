@@ -32,6 +32,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
+import core.game.world.update.NPCRenderer
 import core.game.world.update.UpdateSequence
 import core.net.IoSession
 import core.net.packet.IoBuffer
@@ -154,13 +155,15 @@ object TestUtils {
                     core.net.packet.`in`.Packet
                         .ItemAction(player, optionIndex, target.id, target.slot, iface, child),
                 )
-            is NPC ->
+            is NPC -> {
+                NPCRenderer.render(player)
                 PacketProcessor.enqueue(
                     player,
                     player.session,
                     core.net.packet.`in`.Packet
                         .NpcAction(player, optionIndex, target.clientIndex),
                 )
+            }
             is Scenery ->
                 PacketProcessor.enqueue(
                     player,
