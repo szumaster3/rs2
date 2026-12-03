@@ -20,6 +20,8 @@ import core.cache.def.impl.InterfaceComponent
 import core.game.container.Container
 import core.game.container.impl.BankContainer
 import core.game.event.ButtonClickEvent
+import core.game.event.ComponentTileEvent
+import core.game.event.WorldMapClickEvent
 import core.game.dialogue.ObjDialogue
 import core.game.interaction.*
 import core.game.node.Node
@@ -164,6 +166,21 @@ object PacketProcessor {
             is Packet.ComponentGroundItemAction -> processComponentUseWith(pkt)
 
             is Packet.NativeDrag -> processNativeDrag(pkt)
+            is Packet.ComponentTileAction -> {
+                val player = pkt.player
+                if (player.locks.isInteractionLocked() || player.locks.isComponentLocked() || !activeWidget(player, pkt.source)) return
+                val properties = player.interfaceManager.activeProperties(pkt.source, pkt.slot)
+                if (((properties.events ushr 11) and 0x40) == 0) return
+                val location = sceneLocation(player, pkt.x, pkt.z) ?: return
+                player.dispatch(ComponentTileEvent(pkt.source, pkt.slot, pkt.item, location))
+            }
+            is Packet.WorldMapClick -> {
+                if (pkt.player.interfaceManager.getComponent(Components.WORLDMAP_755)?.isHidden != false) return
+                val coordinate = pkt.coordinate
+                val location = Location.create((coordinate ushr 14) and 0x3fff, coordinate and 0x3fff, coordinate ushr 28)
+                pkt.player.session.clientInfo.reports.lastMapSelection = location
+                pkt.player.dispatch(WorldMapClickEvent(location))
+            }
 
             is Packet.TrackingMouseClick,
             is Packet.TrackingFocus,
@@ -171,6 +188,20 @@ object PacketProcessor {
             is Packet.TrackingDisplayUpdate -> processTrackingPacket(pkt)
 
             is Packet.Ping -> pkt.player.session.lastPing = System.currentTimeMillis()
+            is Packet.HostPing -> pkt.player.session.clientInfo.reports.hostPingMillis = pkt.millis
+            is Packet.ClientPreferences -> with(pkt.player.session.clientInfo.reports) {
+                brightness = pkt.brightness
+                effectsVolume = pkt.effectsVolume
+                musicVolume = pkt.musicVolume
+                areaVolume = pkt.areaVolume
+            }
+            is Packet.InputCounts -> with(pkt.player.session.clientInfo.reports) {
+                keyPresses += pkt.keyPresses
+                mouseMoves += pkt.mouseMoves
+            }
+            is Packet.MapLoadReport -> with(pkt.player.session.clientInfo.reports) {
+                if (pkt.desktopFrame) desktopMapLoads++ else completedMapBuilds++
+            }
             is Packet.JoinClan -> {
                 if (pkt.clanName.isEmpty()) {
                     // ClanChat.leave sends an empty frame even when no channel is joined.
@@ -373,7 +404,7 @@ object PacketProcessor {
 
     private fun processTrackingPacket(pkt: Packet) {
         when (pkt) {
-            is Packet.TrackingFocus -> {}
+            is Packet.TrackingFocus -> pkt.player.session.clientInfo.reports.focused = pkt.isFocused
             is Packet.TrackingDisplayUpdate -> {
                 pkt.player.session.clientInfo.screenWidth = pkt.screenWidth
                 pkt.player.session.clientInfo.screenHeight = pkt.screenHeight
@@ -385,13 +416,14 @@ object PacketProcessor {
                // pkt.player.packetDispatch.sendLogout()
             }
 
-            is Packet.TrackingCameraPos -> {
-                //TODO Refactor the player monitor to be actually useful and log this
+            is Packet.TrackingCameraPos -> with(pkt.player.session.clientInfo.reports) {
+                cameraYaw = pkt.x
+                cameraPitch = pkt.y
             }
 
-            is Packet.TrackingMouseClick -> {
-                //TODO see above todo
-
+            is Packet.TrackingMouseClick -> with(pkt.player.session.clientInfo.reports) {
+                val button = if (pkt.isRightClick) "right" else "left"
+                lastClick = "$button (${pkt.x}, ${pkt.y}), ${pkt.delay * 50} ms"
             }
 
             else -> {}

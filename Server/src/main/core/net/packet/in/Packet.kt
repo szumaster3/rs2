@@ -7,6 +7,8 @@ sealed class Packet {
     var nativeSelection: NativeSelection? = null
     var interactionRun: Boolean? = null
     data class NativeSelection(val source: Int, val target: Int?, val sourceSlot: Int)
+    data class ComponentTileAction(val player: Player, val source: Int, val slot: Int, val item: Int, val x: Int, val z: Int) : Packet()
+    data class WorldMapClick(val player: Player, val coordinate: Int) : Packet()
     data class NativeDrag(val player: Player, val source: Int, val sourceItem: Int, val sourceSlot: Int,
                           val target: Int, val targetItem: Int, val targetSlot: Int) : Packet()
     data class ItemAction(val player: Player, val optIndex: Int, val itemId: Int, val slot: Int, val iface: Int, val child: Int) : Packet()
@@ -33,6 +35,10 @@ sealed class Packet {
     data class AddIgnore @JvmOverloads constructor(val player: Player, val username: String, val temporary: Boolean = false) : Packet()
     data class RemoveIgnore(val player: Player, val username: String) : Packet()
     data class TrackingFocus(val player: Player, val isFocused: Boolean) : Packet()
+    data class HostPing(val player: Player, val millis: Int) : Packet()
+    data class ClientPreferences(val player: Player, val brightness: Int, val effectsVolume: Int, val musicVolume: Int, val areaVolume: Int) : Packet()
+    data class InputCounts(val player: Player, val keyPresses: Int, val mouseMoves: Int) : Packet()
+    data class MapLoadReport(val player: Player, val desktopFrame: Boolean) : Packet()
     data class TrackingCameraPos(val player: Player, val x: Int, val y: Int) : Packet()
     data class TrackingDisplayUpdate(val player: Player, val windowMode: Int, val screenWidth: Int, val screenHeight: Int, val displayMode: Int) : Packet()
     data class TrackingAfkTimeout(val player: Player) : Packet()

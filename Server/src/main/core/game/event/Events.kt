@@ -22,6 +22,8 @@ data class LitFireEvent(val logId: Int) : Event
 data class LitLightSourceEvent(val litLightSourceId: Int) : Event
 data class InteractionEvent(val target: Node, val option: String) : Event
 data class ButtonClickEvent(val iface: Int, val buttonId: Int) : Event
+data class ComponentTileEvent(val component: Int, val slot: Int, val item: Int, val location: Location) : Event
+data class WorldMapClickEvent(val location: Location) : Event
 data class DialogueOpenEvent(val dialogue: Dialogue) : Event
 data class DialogueOptionSelectionEvent(val dialogue: Any, val currentStage: Int, val optionId: Int) : Event
 data class DialogueCloseEvent(val dialogue: Dialogue) : Event

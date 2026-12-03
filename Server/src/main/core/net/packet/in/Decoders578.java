@@ -86,33 +86,39 @@ public final class Decoders578 {
             case ClientProt.EVENT_KEYBOARD: // EVENT_KEYBOARD: Protocol.mainLogic, key byte + BE elapsed u16.
                 if (payload.remaining() % 3 != 0 || payload.remaining() > 225)
                     throw new IllegalArgumentException("Invalid keyboard telemetry length");
-                while (payload.hasRemaining()) {
-                    payload.get();
-                    payload.getShort();
-                }
-                return null; // Local singleplayer does not retain keyboard telemetry.
-            case ClientProt.CLIENT_PREFERENCES: // Preferences.encode: version 16, 39 bytes including version.
+                int keyPresses = payload.remaining() / 3;
+                payload.position(payload.limit());
+                return new Packet.InputCounts(player, keyPresses, 0);
+            case ClientProt.CLIENT_PREFERENCES: { // Preferences.encode: version 16, 39 bytes including version.
                 if (payload.remaining() != 39 || Byte.toUnsignedInt(payload.get()) != 16)
                     throw new IllegalArgumentException("Invalid revision 578 preferences payload");
+                int brightness = Byte.toUnsignedInt(payload.get());
+                payload.position(payload.position() + 14);
+                int effectsVolume = Byte.toUnsignedInt(payload.get());
+                int musicVolume = Byte.toUnsignedInt(payload.get());
+                int areaVolume = Byte.toUnsignedInt(payload.get());
                 payload.position(payload.limit());
-                return null; // Client graphics/audio preferences are not player settings.
+                return new Packet.ClientPreferences(player, brightness, effectsVolume, musicVolume, areaVolume);
+            }
             case ClientProt.EVENT_MOUSE_MOVE: // EVENT_MOUSE_MOVE: compressed records in Protocol.mainLogic.
+                int mouseMoves = 0;
                 while (payload.hasRemaining()) {
                     int prefix = Byte.toUnsignedInt(payload.get());
                     if (prefix < 128) payload.get();
                     else if (prefix < 192) payload.getShort();
                     else if (prefix < 224) payload.getInt();
                     else { payload.get(); payload.getInt(); }
+                    mouseMoves++;
                 }
-                return null; // Validate record boundaries; do not retain mouse movement.
+                return new Packet.InputCounts(player, 0, mouseMoves);
             case ClientProt.FACE_HERE: // Stellar Dawn-only Face here action; not a RuneScape action.
                 payload.position(payload.limit());
                 return null;
             case ClientProt.EVENT_FRAME_MAP_LOADED: // EVENT_FRAME_MAP_LOADED: desktop frame telemetry, LoginManager.java (1057001181).
-                payload.getInt();
-                return null;
+                if (payload.getInt() != 1057001181) return null;
+                return new Packet.MapLoadReport(player, true);
             case ClientProt.MAP_BUILD_COMPLETE: // Client finished building the map. No reply is required.
-                return null;
+                return new Packet.MapLoadReport(player, false);
             case ClientProt.WINDOW_STATUS: { // Protocol.method2002: window mode, canvas size, antialiasing mode.
                 int mode = Byte.toUnsignedInt(payload.get());
                 int width = be(payload), height = be(payload);
@@ -132,8 +138,7 @@ public final class Decoders578 {
             case ClientProt.EVENT_APPLET_FOCUS:
                 return new Packet.TrackingFocus(player, readModifier(payload, 0));
             case ClientProt.EVENT_HOST_PING:
-                payload.getShort(); // Host ping result, Protocol.java:3412-3420.
-                return null;
+                return new Packet.HostPing(player, be(payload));
             case ClientProt.MESSAGE_QUICKCHAT_PUBLIC: {
                 if (payload.remaining() < 3) return null;
                 int channel = Byte.toUnsignedInt(payload.get());
@@ -284,12 +289,11 @@ public final class Decoders578 {
                 return null;
             }
             case ClientProt.IF_ON_TILE: { // Protocol.method4427, menu action 51: selected component on tile.
-                int slot = le(payload), component = payload.getInt(), z = leA(payload);
-                int item = le(payload), x = leA(payload);
+                int item = le(payload), component = payload.getInt(), z = leA(payload);
+                int slot = le(payload), x = leA(payload);
                 if (!active(player, component) || x > 16383 || z > 16383) return null;
-                // Static45 / Static327: menu action 51 requires target mask 0x40.
-                // UNRESOLVED: no confirmed server-side tile-target content; do not treat as walking.
-                return null;
+                return new Packet.ComponentTileAction(player, component, slot == 65535 ? -1 : slot,
+                        item == 65535 ? -1 : item, x, z);
             }
             case ClientProt.URL_REQUEST: { // ScriptRunner opcode 5400: two CP1252 strings and a mode byte.
                 ByteBufferUtils.getString(payload);
@@ -302,8 +306,7 @@ public final class Decoders578 {
             case ClientProt.WORLD_MAP_CLICK: { // Protocol.mainLogic / Static45: packed source coordinate, little-endian.
                 int coordinate = Integer.reverseBytes(payload.getInt());
                 if ((coordinate >>> 28) > 3) return null;
-                // UNRESOLVED: world-map click server behavior. This is not a movement command.
-                return null;
+                return new Packet.WorldMapClick(player, coordinate);
             }
             case ClientProt.RESUME_P_OBJDIALOG: return new Packet.ObjDialogResponse(player, be(payload)); // ScriptRunner 3110: resume_objdialog.
             default:

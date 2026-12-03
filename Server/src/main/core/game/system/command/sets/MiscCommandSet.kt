@@ -59,10 +59,20 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
         define(
             name = "debug",
             privilege = Privilege.ADMIN,
-            usage = "::debug",
-            description = "Toggles debug mode.",
-        ) { player, _ ->
-            player.toggleDebug()
+            usage = "::debug [client]",
+            description = "Toggles debug mode or shows this client's session reports.",
+        ) { player, args ->
+            if (args.getOrNull(1) == "client") {
+                val reports = player.session.clientInfo.reports
+                notify(player, "Host ping (ms): ${reports.hostPingMillis ?: "-"}, focus: ${reports.focused ?: "-"}, camera yaw/pitch: ${reports.cameraYaw ?: "-"}/${reports.cameraPitch ?: "-"}")
+                notify(player, "Keys: ${reports.keyPresses}, mouse moves: ${reports.mouseMoves}, last click: ${reports.lastClick ?: "-"}")
+                notify(player, "Completed map builds: ${reports.completedMapBuilds}, desktop load reports: ${reports.desktopMapLoads}")
+                if (reports.brightness != null) {
+                    notify(player, "Brightness: ${reports.brightness}, volume (effects/music/area): ${reports.effectsVolume}/${reports.musicVolume}/${reports.areaVolume}")
+                }
+            } else {
+                player.toggleDebug()
+            }
         }
 
         /*
@@ -98,9 +108,14 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
         define(
             name = "loc",
             privilege = Privilege.STANDARD,
-            usage = "::loc",
-            description = "Prints quite a lot of information about your current location."
-        ){ player, _->
+            usage = "::loc [map]",
+            description = "Shows your current location or the coordinates last selected on the world map."
+        ){ player, args ->
+            if (args.getOrNull(1) == "map") {
+                val location = player.session.clientInfo.reports.lastMapSelection
+                notify(player, if (location == null) "No world map location selected." else "World map: ${location.x}, ${location.y}, level ${location.z}")
+                return@define
+            }
             val l = player.location
             val r = player.viewport.region
             var obj: Scenery? = null

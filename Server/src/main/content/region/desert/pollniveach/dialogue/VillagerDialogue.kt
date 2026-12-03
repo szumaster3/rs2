@@ -76,7 +76,6 @@ class VillagerDialogue(player: Player? = null) : Dialogue(player) {
     override fun newInstance(player: Player?): Dialogue = VillagerDialogue(player)
 
     override fun getIds(): IntArray = intArrayOf(
-        1887, // Wrapper
         NPCs.FEUD_VILLAGER_1_1_1888, // Male
         NPCs.FEUD_VILLAGER_1_2_1889,
         NPCs.FEUD_VILLAGER_1_3_1890,

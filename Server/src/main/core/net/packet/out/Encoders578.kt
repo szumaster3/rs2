@@ -291,6 +291,13 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         // No equivalent for independent continuous model rotation has been verified.
         System.err.println("[Protocol578] Unsupported INTERFACE_SET_MODEL_ROTATION for ${context.id}:${context.componentId}")
     }),
+    IF_DELAYED_STATE_13(encode<PacketContext.ComponentValueContext> { context ->
+        if (!validComponent578(context.interfaceId, context.childId)) return@encode
+        val hash = context.interfaceId shl 16 or context.childId
+        val verify = context.player.interfaceManager.getPacketCount(1)
+        context.player.session.write(IoBuffer(ServerProt.IF_DELAYED_STATE_13)
+            .putLEShortA(context.value and 0xffff).putIntA(hash).putShort(verify).putLEShortA(context.value ushr 16))
+    }),
     IF_SETCOLOUR(encode<PacketContext.ComponentValueContext> { context ->
         if (!validComponent578(context.interfaceId, context.childId) || context.value !in 0..32767) return@encode
         val hash = context.interfaceId shl 16 or context.childId

@@ -4,6 +4,11 @@ package core.game.node.entity.player.info;
  * The type Client info.
  */
 public final class ClientInfo {
+    private final ClientReports reports = new ClientReports();
+
+    public ClientReports getReports() {
+        return reports;
+    }
 
     private int displayMode;
 
