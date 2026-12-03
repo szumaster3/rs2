@@ -47,7 +47,7 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
                 return@on true
             }
 
-            teleport(player, Location.create(3182, 9758, 0), TeleportManager.TeleportType.INSTANT)
+            teleport(player, Location.create(3182, 9766, 0), TeleportManager.TeleportType.INSTANT)
             return@on true
         }
 
@@ -55,8 +55,8 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
          * Handles climbing up ladder inside the Champion's Guild.
          */
 
-        on(Scenery.LADDER_10554, IntType.SCENERY, "climb-up") { player, _ ->
-            teleport(player, Location.create(3185, 9758, 0), TeleportManager.TeleportType.INSTANT)
+        on(Scenery.LADDER_10560, IntType.SCENERY, "climb-up") { player, _ ->
+            teleport(player, Location.create(3191, 3355, 0), TeleportManager.TeleportType.INSTANT)
             return@on true
         }
 
@@ -121,11 +121,11 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
      * Handles passing through the gate and initiating the challenge.
      */
     private fun handlePortcullisInteraction(player: Player, node: Node) {
-        if (player.location.x == 3181 && player.location.y == 9758) {
+        if (player.location.x == 3181 && player.location.y == 9766) {
             player.impactHandler.disabledTicks = 3
             animateScenery(node.asScenery(), 2976)
             playAudio(player, Sounds.PORTCULLIS_OPEN_83)
-            forceMove(player, player.location, Location(3182, 9758, 0), 0, 30, Direction.EAST, 819)
+            forceMove(player, player.location, Location.create(3182, 9766, 0), 0, 30, Direction.EAST, 819)
             return
         }
 
@@ -137,7 +137,7 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
         player.impactHandler.disabledTicks = 3
         animateScenery(node.asScenery(), 2976)
         playAudio(player, Sounds.PORTCULLIS_CLOSE_82, 6)
-        forceMove(player, player.location, Location.create(3180, 9758, 0), 0, 60, Direction.WEST, 819)
+        forceMove(player, player.location, Location.create(3180, 9766, 0), 0, 60, Direction.WEST, 819)
         initChampionSpawn(player)
     }
 
@@ -174,7 +174,7 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
 
     override fun defineDestinationOverrides() {
         setDest(IntType.SCENERY, intArrayOf(Scenery.TRAPDOOR_10559), "climb-down") { _, _ ->
-            return@setDest Location(3191, 3355, 0)
+            return@setDest Location.create(3189, 9766, 0)
         }
     }
 

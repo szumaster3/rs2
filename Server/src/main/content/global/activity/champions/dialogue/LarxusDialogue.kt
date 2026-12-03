@@ -109,7 +109,7 @@ class LarxusDialogueFile(private val challengeStart: Boolean = false, private va
             )
             2 -> {
                 npcl(FaceAnim.NEUTRAL, "Your challenger is ready, please go down through the trapdoor when you're ready.")
-                val trapdoorLoc = getScenery(Location.create(3184, 9758, 0))
+                val trapdoorLoc = getScenery(Location.create(3184, 9766, 0))
                 replaceScenery(trapdoorLoc!!.asScenery(), Scenery.CHAMPION_STATUE_10557, 100)
                 scrollItem.let { item ->
                     val usedScroll = player!!.inventory.getItem(item)

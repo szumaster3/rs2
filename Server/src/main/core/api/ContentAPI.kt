@@ -696,17 +696,7 @@ fun replaceScenery(
             null -> toReplace.location
             else -> loc
         }
-    val rot =
-        when (rotation) {
-            Direction.NORTH_WEST -> 0
-            Direction.NORTH -> 1
-            Direction.NORTH_EAST -> 2
-            Direction.EAST -> 4
-            Direction.SOUTH_EAST -> 7
-            Direction.SOUTH -> 6
-            Direction.SOUTH_WEST -> 5
-            Direction.WEST -> 3
-        }
+    val rot = rotation.toSceneryRotation()
     if (forTicks == -1) {
         SceneryBuilder.replace(toReplace, toReplace.transform(with, rot, newLoc))
     } else {

@@ -3,6 +3,7 @@ package core.game.world.objectparser
 import core.ServerConstants
 import core.api.StartupListener
 import core.game.node.scenery.Scenery
+import core.game.world.map.Direction
 import core.game.world.map.build.LandscapeParser
 import org.w3c.dom.Element
 import org.w3c.dom.Node
@@ -40,19 +41,17 @@ class ObjectParser : StartupListener {
                             if (parseElement.hasAttribute("type")) {
                                 objType = parseElement.getAttribute("type").toInt()
                             }
-                            val rawDir = parseElement.getAttribute("direction")
-                            val dir = when (rawDir) {
-                                "n"  -> 1
-                                "ne" -> 2
-                                "nw" -> 0
-                                "w"  -> 3
-                                "e"  -> 4
-                                "sw" -> 5
-                                "se" -> 7
-                                "s"  -> 6
-                                else -> 1
+                            val direction = when (parseElement.getAttribute("direction")) {
+                                "nw" -> Direction.NORTH_WEST
+                                "ne" -> Direction.NORTH_EAST
+                                "w" -> Direction.WEST
+                                "e" -> Direction.EAST
+                                "sw" -> Direction.SOUTH_WEST
+                                "s" -> Direction.SOUTH
+                                "se" -> Direction.SOUTH_EAST
+                                else -> Direction.NORTH
                             }
-                            LandscapeParser.addScenery(Scenery(id, x, y, z, objType, dir))
+                            LandscapeParser.addScenery(Scenery(id, x, y, z, objType, direction.toSceneryRotation()))
                         }
                         "remove" -> {
                             val id = parseElement.getAttribute("id").toInt()

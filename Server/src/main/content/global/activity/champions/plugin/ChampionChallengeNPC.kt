@@ -162,7 +162,7 @@ class ChampionChallengeNPC(id: Int = 0, location: Location? = null) : AbstractNP
             }
 
             val champion = ChampionChallengeNPC(entry.npcId).apply {
-                location = location(3170, 9758, 0)
+                location = location(3170, 9766, 0)
                 isWalks = true
                 isNeverWalks = false
                 isRespawn = false

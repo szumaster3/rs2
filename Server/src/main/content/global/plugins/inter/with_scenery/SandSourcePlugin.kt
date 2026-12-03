@@ -121,6 +121,7 @@ class SandSourcePlugin : InteractionListener {
      * Handles sand pile state change after collecting sand.
      */
     private fun handleSandPile(with: Node) {
+        val pile = with.asScenery()
         val nextId = when (with.id) {
             Scenery.SAND_2977 -> Scenery.SAND_2978
             Scenery.SAND_2978 -> Scenery.SAND_2979
@@ -128,12 +129,12 @@ class SandSourcePlugin : InteractionListener {
         }
 
         if (nextId != null) {
-            replaceScenery(with.asScenery(), nextId, -1)
+            replaceScenery(pile, nextId, -1)
         } else {
-            removeScenery(with.asScenery())
+            removeScenery(pile)
             submitWorldPulse(object : Pulse(PILE_RESPAWN_TICKS) {
                 override fun pulse(): Boolean {
-                    addScenery(Scenery.SAND_2977, with.location, with.direction.ordinal)
+                    addScenery(pile.transform(Scenery.SAND_2977))
                     return true
                 }
             })

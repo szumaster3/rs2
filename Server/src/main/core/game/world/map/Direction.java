@@ -191,7 +191,7 @@ public enum Direction {
      * @return the direction.
      */
     public Direction getOpposite() {
-        return Direction.get(toInteger() + 2 & 3);
+        return getDirection(-stepX, -stepY);
     }
 
     /**
@@ -233,6 +233,28 @@ public enum Direction {
      */
     public int toInteger() {
         return value;
+    }
+
+    /**
+     * Converts a legacy scenery direction to the two-bit rotation sent to the client.
+     * The labels match the original XML and scenery replacement API.
+     */
+    public int toSceneryRotation() {
+        switch (this) {
+            case NORTH_WEST:
+            case EAST:
+                return 0;
+            case NORTH:
+            case SOUTH_WEST:
+                return 1;
+            case NORTH_EAST:
+            case SOUTH:
+                return 2;
+            case WEST:
+            case SOUTH_EAST:
+                return 3;
+        }
+        throw new AssertionError(this);
     }
 
     /**

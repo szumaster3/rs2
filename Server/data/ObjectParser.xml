@@ -1,8 +1,5 @@
 <parsing>
 
-    <!-- Edgeville Lever - Wilderness Teleport.  -->
-    <ObjectAction mode="add" id="1814" x="3090" y="3475" z="0" type="4" direction="nw"/>
-
     <!-- Flax - under Tree Gnome Stronghold bank.  -->
     <ObjectAction mode="add" id="2646" x="2445" y="3413" z="0" direction="nw"/>
     <ObjectAction mode="add" id="2646" x="2447" y="3414" z="0" direction="e"/>
@@ -63,22 +60,15 @@
     <!-- Wooden Cart - Tree Gnome Stronghold bank. -->
     <ObjectAction mode="add" id="308" x="2458" y="3410" z="0" direction="e"/>
 
-    <!-- Bed - Necromancer Tower - (correct facing).  -->
-    <ObjectAction mode="remove" id="432" x="2669" y="3238" z="1"/>
-    <ObjectAction mode="add" id="432" x="2669" y="3238" z="1" direction="n"/>
-
     <!-- Lava maze fishing spots - Wilderness. -->
     <ObjectAction mode="remove" id="14428" x="3070" y="3839" z="0"/>
     <ObjectAction mode="remove" id="14428" x="3071" y="3839" z="0"/>
-    <ObjectAction mode="add" id="14440" x="3070" y="3839" z="0"/>
+    <ObjectAction mode="add" id="14440" x="3070" y="3839" z="0" type="22"/>
 
     <!-- Rock - Enchanted Valley. -->
     <ObjectAction mode="add" id="31059" x="3024" y="4491" z="0"/>
     <ObjectAction mode="add" id="31060" x="3025" y="4491" z="0"/>
 
-    <!-- Mystery statue - Leon d'Cour throne. -->
-    <ObjectAction mode="add" id="10561" x="3168" y="9766" z="0" type="10" direction="e"/>
-
-    <!-- Prison pete object - Unlike most other NPCs, Prison Pete cannot be walked through. -->
+    <!-- Prison Pete's invisible blocker. Type 10 clips the tile without displaying the door model (type 0). -->
     <ObjectAction mode="add" id="26189" x="2092" y="4466" z="0" type="10" direction="e"/>
 </parsing>
