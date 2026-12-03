@@ -7,6 +7,7 @@ import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.Node
+import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
 import core.game.node.item.Item
@@ -27,6 +28,18 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
 
     override fun getRestrictions(): Array<ZoneRestriction> =
         arrayOf(ZoneRestriction.CANNON, ZoneRestriction.FIRES, ZoneRestriction.RANDOM_EVENTS)
+
+    override fun areaEnter(entity: Entity) {
+        if (entity !is Player) return
+
+        for (champion in ChampionDefinition.values()) {
+            val victoryVarbit = champion.varbitId ?: continue
+            val bannerVarbit = champion.bannerVarbitId ?: continue
+            if (getVarbit(entity, victoryVarbit) == 1 && getVarbit(entity, bannerVarbit) == 0) {
+                setVarbit(entity, bannerVarbit, 1, true)
+            }
+        }
+    }
 
     override fun defineListeners() {
 
@@ -167,9 +180,15 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
      * Show text for each of the champion scroll.
      */
     private fun displayScroll(player: Player, item: Item) {
-        val content = championScrollsContent[item.id] ?: return
-        openInterface(player, Components.BLANK_SCROLL_222)
-        sendString(player, content.joinToString("<br>"), Components.BLANK_SCROLL_222, 4)
+        val (message, signature) = championScrollsContent[item.id] ?: return
+        val interfaceId = Components.CHAMPIONS_SCROLL_63
+        openInterface(player, interfaceId)
+        sendString(player, "Champion's Challenge", interfaceId, 2)
+        sendString(player, message, interfaceId, 3)
+        sendString(player, signature, interfaceId, 6)
+        for (componentId in intArrayOf(5, 7, 8)) {
+            setComponentVisibility(player, interfaceId, componentId, true)
+        }
     }
 
     override fun defineDestinationOverrides() {
@@ -188,16 +207,16 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
          * Displays the champion scroll content.
          */
         private val championScrollsContent = mapOf(
-            Items.CHAMPIONS_SCROLL_6798 to arrayOf("I challenge you to a duel, come to the arena", "beneath the Champion's Guild and fight me if you", "dare.", "", "Champion of Earth Warriors"),
-            Items.CHAMPIONS_SCROLL_6799 to arrayOf("Come and duel me at the Champions' Guild, I'll", "make sure nothing goes to waste.", "", "Champion of Ghouls"),
-            Items.CHAMPIONS_SCROLL_6800 to arrayOf("Get yourself to the Champions' Guild, if you dare", "to face me puny human.", "", "Champion of Giants"),
-            Items.CHAMPIONS_SCROLL_6801 to arrayOf("Fight me if you think you can human, I'll wait", "for you in the Champion's Guild.", "", "Champion of Goblins"),
-            Items.CHAMPIONS_SCROLL_6802 to arrayOf("You won't defeat me, though you're welcome to", "try at the Champions' Guild.", "", "Champion of Hobgoblins"),
-            Items.CHAMPIONS_SCROLL_6803 to arrayOf("How about picking on someone your own size? I'll", "see you at the Champion's Guild.", "", "Champion of Imps"),
-            Items.CHAMPIONS_SCROLL_6804 to arrayOf("You think you can defeat me? Come to the", "Champion's Guild and prove it!", "", "Champion of Jogres"),
-            Items.CHAMPIONS_SCROLL_6805 to arrayOf("Come to the Champion's Guild so I can banish", "you mortal!", "", "Champion of Lesser Demons"),
-            Items.CHAMPIONS_SCROLL_6806 to arrayOf("I'll be waiting at the Champions' Guild to collect", "your bones.", "", "Champion of Skeletons"),
-            Items.CHAMPIONS_SCROLL_6807 to arrayOf("You come to Champions' Guild, you fight me, I", "squish you, I get brains!", "", "Champion of Zombies"),
+            Items.CHAMPIONS_SCROLL_6798 to ("I challenge you to a duel, come to the arena beneath the Champion's Guild and fight me if you dare." to "Champion of Earth Warriors"),
+            Items.CHAMPIONS_SCROLL_6799 to ("Come and duel me at the Champions' Guild, I'll make sure nothing goes to waste." to "Champion of Ghouls"),
+            Items.CHAMPIONS_SCROLL_6800 to ("Get yourself to the Champions' Guild, if you dare to face me puny human." to "Champion of Giants"),
+            Items.CHAMPIONS_SCROLL_6801 to ("Fight me if you think you can human, I'll wait for you in the Champion's Guild." to "Champion of Goblins"),
+            Items.CHAMPIONS_SCROLL_6802 to ("You won't defeat me, though you're welcome to try at the Champions' Guild." to "Champion of Hobgoblins"),
+            Items.CHAMPIONS_SCROLL_6803 to ("How about picking on someone your own size? I'll see you at the Champion's Guild." to "Champion of Imps"),
+            Items.CHAMPIONS_SCROLL_6804 to ("You think you can defeat me? Come to the Champion's Guild and prove it!" to "Champion of Jogres"),
+            Items.CHAMPIONS_SCROLL_6805 to ("Come to the Champion's Guild so I can banish you mortal!" to "Champion of Lesser Demons"),
+            Items.CHAMPIONS_SCROLL_6806 to ("I'll be waiting at the Champions' Guild to collect your bones." to "Champion of Skeletons"),
+            Items.CHAMPIONS_SCROLL_6807 to ("You come to Champions' Guild, you fight me, I squish you, I get brains!" to "Champion of Zombies"),
         )
 
         /**

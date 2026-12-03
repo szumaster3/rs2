@@ -84,7 +84,8 @@ class ChampionChallengeNPC(id: Int = 0, location: Location? = null) : AbstractNP
             removeAttributes(killer, ACTIVE_CHAMPION_KEY, GameAttributes.PRAYER_LOCK)
             lock(killer, 2)
             playJingle(killer, 85)
-            openInterface(killer, Components.CHAMPIONS_SCROLL_63)
+            val interfaceId = Components.CHAMPIONS_SCROLL_63
+            openInterface(killer, interfaceId)
 
             val config = ChampionDefinition.values().firstOrNull { it.npcId == id } ?: return
             val defeatAll =
@@ -96,13 +97,24 @@ class ChampionChallengeNPC(id: Int = 0, location: Location? = null) : AbstractNP
                 removeItem(killer, scrollId)
             }
 
-            sendString(killer, "Well done, you defeated the ${getNPCName(id)}!", Components.CHAMPIONS_SCROLL_63, 2)
-            sendItemZoomOnInterface(killer, Components.CHAMPIONS_SCROLL_63, 3, config.scrollId, 260)
-            sendString(killer, "${config.xp.toInt()} Slayer Xp", Components.CHAMPIONS_SCROLL_63, 6)
-            sendString(killer, "${config.xp.toInt()} Hitpoint Xp", Components.CHAMPIONS_SCROLL_63, 7)
+            sendString(killer, "Congratulations!", interfaceId, 2)
+            sendString(killer, "Well done, you defeated the ${getNPCName(id)}!", interfaceId, 3)
+            sendString(killer, "You are awarded:", interfaceId, 6)
+
+            val rewardXp = config.xp.toInt()
+            // Client script 1617 reads these varps when refreshing the reward labels.
+            setVarp(killer, HITPOINT_REWARD_XP_VARP, rewardXp)
+            setVarp(killer, SLAYER_REWARD_XP_VARP, rewardXp)
+            // Populate the labels on every open, even when the varp values are unchanged.
+            sendString(killer, "$rewardXp Slayer XP", interfaceId, 7)
+            sendString(killer, "$rewardXp Hitpoint XP", interfaceId, 8)
+            for (componentId in intArrayOf(5, 7, 8)) {
+                setComponentVisibility(killer, interfaceId, componentId, false)
+            }
 
             // Reward and placement of banners on the wall.
             config.varbitId?.let { setVarbit(killer, it, 1, true) }
+            config.bannerVarbitId?.let { setVarbit(killer, it, 1, true) }
             rewardXP(killer, Skills.HITPOINTS, config.xp)
             rewardXP(killer, Skills.SLAYER, config.xp)
 
@@ -127,6 +139,8 @@ class ChampionChallengeNPC(id: Int = 0, location: Location? = null) : AbstractNP
 
     companion object {
         private const val ACTIVE_CHAMPION_KEY = "active_champion_npc"
+        private const val HITPOINT_REWARD_XP_VARP = 620
+        private const val SLAYER_REWARD_XP_VARP = 621
 
         /**
          * The list of banned items for earth warrior champion.

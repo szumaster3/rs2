@@ -39,6 +39,7 @@ enum class SpecialLadder(private val location: Location, private val destination
     BLACK_KNIGHT_CATACOMBS_LADDER_UP(Location.create(3017, 9922, 1), Location.create(1869, 4237, 0)),
     CATHERBY_BLACK_DRAGONS_LADDER_UP(Location.create(2841, 9824, 0), Location.create(2842, 3423, 0)),
     TRAVERLEY_DUNGEON_LADDER_UP(Location.create(2884, 9797, 0), Location.create(2884, 3398, 0)),
+    CHAMPION_CHALLENGE_LADDER_UP(Location.create(3183, 9766, 0), Location.create(3185, 9766, 0)),
     CHAMPION_CHALLENGE_LADDER_DOWN(Location.create(3190, 3355, 0), Location.create(3189, 9766, 0)),
     CASTLEWARS_SARADOMIN_MAIN_FLOOR_STAIRS_DOWN(Location.create(2419, 3080, 1), Location.create(2419, 3077, 0)),
     CASTLEWARS_SARADOMIN_MAIN_FLOOR_STAIRS_UP(Location.create(2428, 3081, 1), Location.create(2430, 3080, 2)),
