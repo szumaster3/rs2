@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import content.global.skill.construction.HouseOptionInterface
 import core.api.*
-import core.cache.def.impl.ObjType
+import core.cache.def.impl.ItemDefinition
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -94,7 +94,7 @@ class TeleportTabletPlugin : InteractionListener {
                         return@on true
                     }
 
-                    if (tab == Items.LAW_ALTAR_TELEPORT_13608 && !ObjType.canEnterEntrana(player)) {
+                    if (tab == Items.LAW_ALTAR_TELEPORT_13608 && !ItemDefinition.canEnterEntrana(player)) {
                         sendMessage(player, "You can't take weapons and armour into the law rift.")
                         return@on true
                     }

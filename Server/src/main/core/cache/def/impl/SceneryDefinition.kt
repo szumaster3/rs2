@@ -11,7 +11,7 @@ import core.game.world.GameWorld
 import java.nio.ByteBuffer
 import java.util.HashMap
 
-class LocType : Definition<Scenery>() {
+class SceneryDefinition : Definition<Scenery>() {
     private var cacheParams: MutableMap<Int, Any>? = null
 
     fun getParam(key: Int, defaultValue: Int): Int = cacheParams?.get(key) as? Int ?: defaultValue
@@ -121,10 +121,10 @@ class LocType : Definition<Scenery>() {
     private var retextureSource: ShortArray? = null
     var walkingFlag: Int = 0
         private set
-    val configFile: VarbitType?
+    val configFile: ConfigFileDefinition?
         get() {
             if (varbitID != -1) {
-                return VarbitType.forSceneryId(varbitID)
+                return ConfigFileDefinition.forSceneryId(varbitID)
             }
             return null
         }
@@ -182,7 +182,7 @@ class LocType : Definition<Scenery>() {
         var configValue = -1
         if (player != null) {
             if (varbitID != -1) {
-                configValue = VarbitType.forSceneryId(varbitID).getValue(player)
+                configValue = ConfigFileDefinition.forSceneryId(varbitID).getValue(player)
             } else if (configId != -1) {
                 configValue = getVarp(player, configId)
             }
@@ -192,7 +192,7 @@ class LocType : Definition<Scenery>() {
         return getMorphIdAtIndex(configValue)
     }
 
-    fun getChildObject(player: Player?): LocType {
+    fun getChildObject(player: Player?): SceneryDefinition {
         val childId = getVisibleMorphId(player)
         // Resolving a player's morph must not mutate the shared definition of another wrapper.
         return if (childId == -1 || childId == id) this else forId(childId)
@@ -204,7 +204,7 @@ class LocType : Definition<Scenery>() {
         return if (index !in 0 until ids.lastIndex || ids[index] == -1) ids.last() else ids[index]
     }
 
-    fun getChildObjectAtIndex(index: Int): LocType {
+    fun getChildObjectAtIndex(index: Int): SceneryDefinition {
         val childId = getMorphIdAtIndex(index)
         // Farming/map callers retain their historical non-null definition API.
         return if (childId == -1 || childId == id) this else forId(childId)
@@ -240,10 +240,10 @@ class LocType : Definition<Scenery>() {
     fun getClipType(): Int = clipType
 
     companion object {
-        private val definitions: MutableMap<Int, LocType> = HashMap<Int, LocType>()
+        private val definitions: MutableMap<Int, SceneryDefinition> = HashMap<Int, SceneryDefinition>()
 
         @JvmStatic
-        fun getDefinitions(): MutableMap<Int, LocType> = definitions
+        fun getDefinitions(): MutableMap<Int, SceneryDefinition> = definitions
         private val OPTION_HANDLERS: MutableMap<String, OptionHandler?> = HashMap<String, OptionHandler?>()
         @Throws(Throwable::class)
         @JvmStatic
@@ -253,22 +253,22 @@ class LocType : Definition<Scenery>() {
             for (objectId in 0 until Cache.getObjectDefinitionsSize()) {
                 val data = Cache.getIndexes()[16]!!.getFileData(getContainerId(objectId), objectId and 0xff, null)
                 if (data == null) {
-                    LocType.getDefinitions().put(objectId, LocType().apply { id = objectId; configureObject(allowMembers) })
+                    SceneryDefinition.getDefinitions().put(objectId, SceneryDefinition().apply { id = objectId; configureObject(allowMembers) })
                     continue
                 }
-                var def = LocType.parseDefinition(objectId, ByteBuffer.wrap(data), allowMembers)
+                var def = SceneryDefinition.parseDefinition(objectId, ByteBuffer.wrap(data), allowMembers)
 
-                LocType.getDefinitions().put(objectId, def)
+                SceneryDefinition.getDefinitions().put(objectId, def)
             }
         }
 
         @JvmStatic
-        fun forId(objectId: Int): LocType {
+        fun forId(objectId: Int): SceneryDefinition {
             var def = definitions.get(objectId)
             if (def != null) {
                 return def
             }
-            def = LocType()
+            def = SceneryDefinition()
             definitions[objectId] = def
             def.id = objectId
             def.configureObject(GameWorld.settings?.isMembers ?: true)
@@ -277,8 +277,8 @@ class LocType : Definition<Scenery>() {
 
         @JvmStatic
         @JvmOverloads
-        fun parseDefinition(objectId: Int, buffer: ByteBuffer, allowMembers: Boolean = true, replaceModels: Boolean = false): LocType {
-            var def = LocType()
+        fun parseDefinition(objectId: Int, buffer: ByteBuffer, allowMembers: Boolean = true, replaceModels: Boolean = false): SceneryDefinition {
+            var def = SceneryDefinition()
             def.id = objectId
             while (true) {
                 if (!buffer.hasRemaining()) {

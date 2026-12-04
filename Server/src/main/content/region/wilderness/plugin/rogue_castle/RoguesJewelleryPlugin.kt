@@ -3,7 +3,7 @@ package content.region.wilderness.plugin.rogue_castle
 import content.data.Quests
 
 import core.api.*
-import core.cache.def.impl.ObjType
+import core.cache.def.impl.ItemDefinition
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
@@ -26,7 +26,7 @@ class RoguesJewelleryPlugin : InteractionListener {
 
             val amount = amountInInventory(player, used.id)
             if (amount <= 0) return@onUseWith false
-            val def = ObjType.forId(used.id)
+            val def = ItemDefinition.forId(used.id)
 
             openDialogue(
                 player,
@@ -64,7 +64,7 @@ class RoguesJewelleryPlugin : InteractionListener {
             for (id in BASE_JEWELLERY) {
                 temp[idx++] = id
 
-                val noteId = ObjType.forId(id).noteId
+                val noteId = ItemDefinition.forId(id).noteId
                 if (noteId > 0) {
                     temp[idx++] = noteId
                 }

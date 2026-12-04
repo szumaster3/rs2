@@ -1,6 +1,6 @@
 package core.game.world.update.flag.context;
 
-import core.cache.def.impl.SeqType;
+import core.cache.def.impl.AnimationDefinition;
 import core.game.node.entity.impl.Animator.Priority;
 import core.game.node.scenery.Scenery;
 
@@ -34,7 +34,7 @@ public class Animation {
     /**
      * The animation definitions.
      */
-    private SeqType definition;
+    private AnimationDefinition definition;
 
     /**
      * The object to animate.
@@ -96,9 +96,9 @@ public class Animation {
      *
      * @return The animation definitions.
      */
-    public SeqType getDefinition() {
+    public AnimationDefinition getDefinition() {
         if (definition == null) {
-            definition = SeqType.forId(id);
+            definition = AnimationDefinition.forId(id);
         }
         return definition;
     }
@@ -109,7 +109,7 @@ public class Animation {
      * @return The duration in ticks.
      */
     public int getDuration() {
-        SeqType def = getDefinition();
+        AnimationDefinition def = getDefinition();
         return def != null ? def.getDurationTicks() : 1;
     }
 

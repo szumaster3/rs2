@@ -5,7 +5,7 @@ import content.global.skill.summoning.familiar.BurdenBeast
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import content.global.skill.summoning.pets.Pet
 import core.api.sendMessage
-import core.cache.def.impl.InterfaceComponent
+import core.cache.def.impl.IfaceDefinition
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
@@ -81,7 +81,7 @@ class SummoningTabInterface : InterfaceListener {
     }
 
     private fun castFromDetails(player: Player, button: Int): Boolean {
-        val definition = InterfaceComponent.forId(Components.LORE_STATS_SIDE_662, button) ?: return false
+        val definition = IfaceDefinition.forId(Components.LORE_STATS_SIDE_662, button) ?: return false
         if (definition.ops?.getOrNull(0) != "Cast") return false
         // The script774 load hook carries the scroll object for this Cast component.
         val load = definition.scripts?.unknown ?: return false
@@ -90,7 +90,7 @@ class SummoningTabInterface : InterfaceListener {
     }
 
     private fun castFromOrb(player: Player, button: Int): Boolean {
-        val definition = InterfaceComponent.forId(Components.TOPSTAT_LORE_747, button) ?: return false
+        val definition = IfaceDefinition.forId(Components.TOPSTAT_LORE_747, button) ?: return false
         if (definition.ops?.getOrNull(0) != "Cast") return false
         val load = definition.scripts?.unknown ?: return false
         if (load.id != 2472) return false

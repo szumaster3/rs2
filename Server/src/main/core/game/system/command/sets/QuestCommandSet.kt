@@ -5,7 +5,7 @@ import core.game.component.Component
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.QuestRepository
 import core.game.node.entity.player.link.quest.QuestJournal
-import core.cache.def.impl.QuestType
+import core.cache.def.impl.QuestDefinition
 import core.game.system.command.Privilege
 import core.game.world.repository.Repository
 import core.plugin.Initializable
@@ -65,7 +65,7 @@ class QuestCommandSet : CommandSet(Privilege.ADMIN) {
                 reject(player, "Specify a quest list slot and a stage between 0 and 100.")
                 return@define
             }
-            val definition = QuestType.forSlot(slot)
+            val definition = QuestDefinition.forSlot(slot)
             if (definition == null) {
                 reject(player, "No quest at slot $slot. Use Slot from interface 190:18, not Button.")
                 return@define

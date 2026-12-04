@@ -1,7 +1,7 @@
 package content.global.skill.summoning
 
 import core.api.*
-import core.cache.def.impl.EnumType
+import core.cache.def.impl.DataMap
 import core.game.component.Component
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.SkillPulse
@@ -99,7 +99,7 @@ object SummoningCreator {
      */
     @JvmStatic
     fun list(player: Player, pouch: SummoningPouch) {
-        EnumType.get(1187).getString(pouch.pouchId)?.let { sendMessage(player, it) }
+        (DataMap.get(1187).dataStore[pouch.pouchId] as? String)?.let { sendMessage(player, it) }
     }
 
     class CreatePulse(player: Player?, private val type: SummoningNode, private val amount: Int) : SkillPulse<Item?>(player, null) {

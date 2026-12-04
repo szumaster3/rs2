@@ -5,7 +5,7 @@ import core.cache.misc.buffer.ByteBufferUtils
 import java.nio.ByteBuffer
 
 /** Revision 578 config index 2, group 35 (QuestType / QuestTypeList). */
-class QuestType private constructor(val id: Int) {
+class QuestDefinition private constructor(val id: Int) {
     var name: String? = null
         private set
     var sortName: String? = null
@@ -84,10 +84,10 @@ class QuestType private constructor(val id: Int) {
     }
 
     companion object {
-        @JvmStatic fun fromBytes(id: Int, data: ByteArray): QuestType =
-            QuestType(id).apply { decode(ByteBuffer.wrap(data)) }
+        @JvmStatic fun fromBytes(id: Int, data: ByteArray): QuestDefinition =
+            QuestDefinition(id).apply { decode(ByteBuffer.wrap(data)) }
 
-        @JvmStatic fun forId(id: Int): QuestType? {
+        @JvmStatic fun forId(id: Int): QuestDefinition? {
             if (id < 0) return null
             return definitions[id]
         }
@@ -98,7 +98,7 @@ class QuestType private constructor(val id: Int) {
             definitions.values.filter { it.name != null }.groupBy { it.name!! }
         }
 
-        @JvmStatic fun forName(name: String): QuestType? =
+        @JvmStatic fun forName(name: String): QuestDefinition? =
             definitionsByName[when (name) {
             "Elemental Workshop I" -> "The Elemental Workshop"
             "Elemental Workshop II" -> "The Elemental Workshop 2"
@@ -124,23 +124,23 @@ class QuestType private constructor(val id: Int) {
          * The dynamic child slot in the native quest tab (190:18).
          */
         private val journalDefinitions by lazy {
-            EnumType.get(2252).dataStore.mapNotNull { (slot, value) ->
+            DataMap.get(2252).dataStore.mapNotNull { (slot, value) ->
                 val structId = value as? Int ?: return@mapNotNull null
-                val name = StructType.get(structId).getParam(845, null as String?) ?: return@mapNotNull null
+                val name = Struct.get(structId).getParam(845, null as String?) ?: return@mapNotNull null
                 val definition = forName(name) ?: return@mapNotNull null
                 slot to definition
             }.toMap()
         }
 
-        @JvmStatic fun forSlot(slot: Int): QuestType? = journalDefinitions[slot]
+        @JvmStatic fun forSlot(slot: Int): QuestDefinition? = journalDefinitions[slot]
 
         @JvmStatic fun hasJournalEntry(id: Int): Boolean = journalDefinitions.values.any { it.id == id }
 
         @JvmStatic fun nameOf(id: Int): String = requireNotNull(forId(id)?.name) { "Missing quest name for cache ID $id" }
 
-        @JvmStatic fun loadAll(): Map<Int, QuestType> = definitions
+        @JvmStatic fun loadAll(): Map<Int, QuestDefinition> = definitions
 
-        private fun decodeAll(): Map<Int, QuestType> {
+        private fun decodeAll(): Map<Int, QuestDefinition> {
             val index = checkNotNull(Cache.getIndexes().getOrNull(2)) { "Config index is unavailable" }
             val ids = checkNotNull(index.getFileIds(35)) { "Quest config group is unavailable" }
             return ids.associateWith { fromBytes(it, checkNotNull(index.getFileData(35, it)) { "Missing quest definition $it" }) }

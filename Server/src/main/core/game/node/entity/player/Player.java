@@ -11,7 +11,7 @@ import content.global.skill.summoning.familiar.FamiliarManager;
 import content.global.skill.summoning.item.EnchantedHeadgearManager;
 import core.GlobalStatistics;
 import core.ServerConstants;
-import core.cache.def.impl.ObjType;
+import core.cache.def.impl.ItemDefinition;
 import core.game.component.Component;
 import core.game.container.Container;
 import core.game.container.ContainerType;
@@ -574,10 +574,10 @@ public class Player extends Entity {
 
             // Add cannon items' value if the player is constructing a cannon.
             if (this.getAttribute("dmc", null) != null) {
-                totalWealth += ObjType.forId(Items.CANNON_BASE_6).getCost();
-                totalWealth += ObjType.forId(Items.CANNON_STAND_8).getCost();
-                totalWealth += ObjType.forId(Items.CANNON_BARRELS_10).getCost();
-                totalWealth += ObjType.forId(Items.CANNON_FURNACE_12).getCost();
+                totalWealth += ItemDefinition.forId(Items.CANNON_BASE_6).getCost();
+                totalWealth += ItemDefinition.forId(Items.CANNON_STAND_8).getCost();
+                totalWealth += ItemDefinition.forId(Items.CANNON_BARRELS_10).getCost();
+                totalWealth += ItemDefinition.forId(Items.CANNON_FURNACE_12).getCost();
             }
 
             long diff = previousWealth == -1 ? 0L : totalWealth - previousWealth;

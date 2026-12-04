@@ -3,9 +3,9 @@ package core.net.packet.out
 import core.net.packet.ServerProt
 
 import core.cache.Cache
-import core.cache.def.impl.VarpType
-import core.cache.def.impl.VarcType
-import core.cache.def.impl.VarbitType
+import core.cache.def.impl.VarpDefinition
+import core.cache.def.impl.VarcDefinition
+import core.cache.def.impl.ConfigFileDefinition
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.audio.Audio
 import core.game.node.entity.skill.Skills
@@ -424,7 +424,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
 
     // Variables and containers
     CONFIG(encode<ConfigContext> { context ->
-        if (context.id !in 0..65535 || !VarpType.exists(context.id)) {
+        if (context.id !in 0..65535 || !VarpDefinition.exists(context.id)) {
             System.err.println("[Protocol578] Rejected unknown varp ${context.id}, value=${context.value}")
             return@encode
         }
@@ -448,7 +448,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             System.err.println("[Protocol] Rejected legacy script config arguments for varc ${context.id}")
             return@encode
         }
-        if (!VarcType.exists(context.id)) {
+        if (!VarcDefinition.exists(context.id)) {
             System.err.println("[Protocol578] Rejected unknown varc ${context.id}")
             return@encode
         }
@@ -456,7 +456,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         context.player.details.session.write(buffer)
     }),
     VARBIT(encode<VarbitContext> { context ->
-        if (context.varbitId !in 0..65535 || !VarbitType.exists(context.varbitId)) {
+        if (context.varbitId !in 0..65535 || !ConfigFileDefinition.exists(context.varbitId)) {
             System.err.println("[Protocol578] Rejected unknown varbit ${context.varbitId}, value=${context.value}")
             return@encode
         }
@@ -473,14 +473,14 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     }),
     VARC_UPDATE(encode<VarcUpdateContext> { context ->
         val player = context.player
-        if (!VarcType.exists(context.varcId)) {
+        if (!VarcDefinition.exists(context.varcId)) {
             System.err.println("[Protocol578] Rejected unknown varc ${context.varcId}")
             return@encode
         }
         player.session.write(varc(context.varcId, context.value, player.interfaceManager.getPacketCount(1)))
     }),
     VARC_STRING_UPDATE(encode<VarcStringUpdateContext> { context ->
-        if (!VarcType.stringExists(context.varcId) || '\u0000' in context.value) {
+        if (!VarcDefinition.stringExists(context.varcId) || '\u0000' in context.value) {
             System.err.println("[Protocol578] Rejected varc string ${context.varcId}")
             return@encode
         }

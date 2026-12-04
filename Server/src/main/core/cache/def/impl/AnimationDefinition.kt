@@ -10,7 +10,7 @@ import java.nio.ByteBuffer
  * @author Emperor
  */
 /** Sequence definition (client Class157.java / SeqTypes; semantic name, not an original recovered symbol). */
-class SeqType {
+class AnimationDefinition {
     var maxLoops: Int = 99
     var frameIds: IntArray = intArrayOf()
     var preAnimationMovement: Int = -1
@@ -134,17 +134,17 @@ class SeqType {
     }
 
     companion object {
-        private val animDefs: MutableMap<Int, SeqType> = HashMap()
+        private val animDefs: MutableMap<Int, AnimationDefinition> = HashMap()
 
         @JvmStatic
-        fun forId(emoteId: Int): SeqType? {
+        fun forId(emoteId: Int): AnimationDefinition? {
             try {
                 var defs = animDefs[emoteId]
                 if (defs != null) {
                     return defs
                 }
                 val data = Cache.getIndexes()[20]!!.getFileData(emoteId ushr 7, emoteId and 0x7f, null)
-                defs = SeqType()
+                defs = AnimationDefinition()
                 if (data != null) {
                     val buffer = ByteBuffer.wrap(data)
                     defs.readValueLoop(buffer)

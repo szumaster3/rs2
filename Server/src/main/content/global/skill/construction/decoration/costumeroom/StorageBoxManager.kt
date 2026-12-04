@@ -3,8 +3,8 @@ package content.global.skill.construction.decoration.costumeroom
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import core.api.*
-import core.cache.def.impl.EnumType
-import core.cache.def.impl.ObjType
+import core.cache.def.impl.DataMap
+import core.cache.def.impl.ItemDefinition
 import core.game.container.access.InterfaceContainer
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
@@ -178,14 +178,14 @@ class StorageBoxInterface : InterfaceListener {
             sendIfaceSettings(player, 0, ICONS, INTERFACE, 0, SIZE - 1)
         }
 
-        val namesMap = EnumType.get(380)
+        val namesMap = DataMap.get(380)
         repeat(SIZE) { index ->
             val obj = slots.getOrNull(index)
             val name = when (obj) {
                 is Storable -> {
-                    val displayName = namesMap.getString(obj.displayId) ?: getItemName(obj.displayId)
+                    val displayName = namesMap.dataStore[obj.displayId] as? String ?: getItemName(obj.displayId)
                     val fullName = if (type == StorableType.BOOK) {
-                        val examine = ObjType.forId(obj.displayId)?.examine.orEmpty()
+                        val examine = ItemDefinition.forId(obj.displayId)?.examine.orEmpty()
                         "$displayName<br>${core.tools.YELLOW}$examine</col>"
                     } else {
                         displayName

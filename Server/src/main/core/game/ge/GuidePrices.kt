@@ -1,7 +1,7 @@
 package core.game.ge
 
 import core.api.*
-import core.cache.def.impl.EnumType
+import core.cache.def.impl.DataMap
 import core.game.component.Component
 import core.game.ge.GrandExchange.Companion.getRecommendedPrice
 import core.game.node.entity.player.Player
@@ -179,7 +179,7 @@ object GuidePrices {
         }
 
         fun nativeItems(): List<Int> {
-            val enum = EnumType.get(737 + nativeCategory)
+            val enum = DataMap.get(737 + nativeCategory)
             return enum.dataStore.toSortedMap().values.mapNotNull { it as? Int }
         }
 
@@ -194,7 +194,7 @@ object GuidePrices {
             // CS2 1167 creates icon/text child pairs; enum 737 maps the corresponding static timer widgets.
             // CS2 1169 installs the clock-gated 1168 on the timer widget, so no server/client clock guessing is needed.
             val mask = IfaceSettingsBuilder().enableOption(0).build()
-            val timerWidgets = EnumType.get(737).dataStore
+            val timerWidgets = DataMap.get(737).dataStore
             for ((index, itemId) in items.withIndex()) {
                 val icon = index * 2
                 player.packetDispatch.sendIfaceSettings(mask, 16, INTERFACE_ID, icon, icon)

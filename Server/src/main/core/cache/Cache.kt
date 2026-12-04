@@ -2,8 +2,8 @@ package core.cache
 
 import core.ServerConstants
 import core.api.log
-import core.cache.def.impl.ObjType
-import core.cache.def.impl.LocType
+import core.cache.def.impl.ItemDefinition
+import core.cache.def.impl.SceneryDefinition
 import core.tools.Log
 import java.io.File
 import java.io.RandomAccessFile
@@ -16,8 +16,8 @@ object Cache {
     @JvmStatic
     fun init(path: String) {
         openIndexes(path)
-        ObjType.parse()
-        LocType.parse()
+        ItemDefinition.parse()
+        SceneryDefinition.parse()
     }
 
     internal fun openIndexes(path: String) {

@@ -9,7 +9,7 @@ import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.isQuestComplete
 import core.api.log
 import core.cache.Cache
-import core.cache.def.impl.InterfaceComponent
+import core.cache.def.impl.IfaceDefinition
 import core.game.component.CloseEvent
 import core.game.component.Component
 import core.game.component.InterfaceType
@@ -667,7 +667,7 @@ class InterfaceManager(val player: Player) {
         if (slot !in -1..65534) return ActiveProperties(0, -1)
         // Protocol SET_INTERFACE_SETTINGS / WIDGETSTRUCT_SETTING: a new created child
         // starts at (events=0, targetParam=-1); static components inherit cache defaults.
-        val definition = if (slot == -1) InterfaceComponent.forId(hash ushr 16, hash and 65535) else null
+        val definition = if (slot == -1) IfaceDefinition.forId(hash ushr 16, hash and 65535) else null
         val events = eventOverrides[hash]?.firstOrNull { slot in it.first..it.last }?.value
             ?: definition?.events ?: 0
         val param = paramOverrides[hash]?.firstOrNull { slot in it.first..it.last }?.value

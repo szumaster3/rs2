@@ -1,6 +1,6 @@
 package content.global.plugins.iface.tab
 
-import core.cache.def.impl.QuestType
+import core.cache.def.impl.QuestDefinition
 import core.api.openInterface
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
@@ -16,7 +16,7 @@ class QuestTabInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
         onNative(190, 18) { player, _, operation, _, slot, _ ->
-            val definition = QuestType.forSlot(slot) ?: return@onNative false
+            val definition = QuestDefinition.forSlot(slot) ?: return@onNative false
             val hasOverview = ObjectiveInterface.questHasOverview(slot)
             val objectiveOperation = if (hasOverview) InterfaceOperation.OP3 else InterfaceOperation.OP2
             if (operation == objectiveOperation) {
@@ -37,7 +37,7 @@ class QuestTabInterface : InterfaceListener {
                     QuestJournal.writeRow(player, row++, "Level ${requirement.level} ${requirement.skill}")
                 }
                 for (required in definition.prerequisiteQuests) {
-                    val name = QuestType.forId(required)?.name ?: continue
+                    val name = QuestDefinition.forId(required)?.name ?: continue
                     QuestJournal.writeRow(player, row++, name)
                 }
                 if (definition.requiredQuestPoints > 0) QuestJournal.writeRow(player, row++, "${definition.requiredQuestPoints} Quest Points")

@@ -1,6 +1,6 @@
 package core.game.dialogue
 
-import core.cache.def.impl.ObjType
+import core.cache.def.impl.ItemDefinition
 import core.game.component.CloseEvent
 import core.game.component.Component
 import core.game.node.entity.player.Player
@@ -44,7 +44,7 @@ object ObjDialogue {
         if (player.session !== pending.session || !pending.session.isActive ||
             player.interfaceManager.chatbox !== pending.component || pending.component.isHidden) return
         if (player.locks.isInteractionLocked() || player.locks.isComponentLocked()) return
-        if (itemId !in 0..65534 || ObjType.getDefinitions()[itemId]?.id != itemId) return
+        if (itemId !in 0..65534 || ItemDefinition.getDefinitions()[itemId]?.id != itemId) return
         // CS2 closes the search locally after resume_objdialog. Close the matching
         // server attachment and consume the registration before invoking content.
         player.interfaceManager.closeChatbox()

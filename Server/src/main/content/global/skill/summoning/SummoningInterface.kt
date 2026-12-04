@@ -13,7 +13,7 @@ import content.global.skill.summoning.SummoningCreator.SCROLL_ENUM
 import content.global.skill.summoning.SummoningCreator.SCROLL_GRID
 import content.global.skill.summoning.SummoningCreator.SCROLL_PREVIEW_ENUM
 import core.api.*
-import core.cache.def.impl.EnumType
+import core.cache.def.impl.DataMap
 import core.game.dialogue.InputType
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation.*
@@ -41,9 +41,9 @@ class SummoningInterface : InterfaceListener {
             if (offset < 0 || offset % ICONS_PER_RECIPE != 0) return@onNative false
             val recipe = FIRST_RECIPE + offset / ICONS_PER_RECIPE
             if (recipe !in FIRST_RECIPE..LAST_RECIPE) return@onNative false
-            val result = EnumType.get(if (pouch) POUCH_ENUM else SCROLL_ENUM).dataStore[recipe] as? Int
+            val result = DataMap.get(if (pouch) POUCH_ENUM else SCROLL_ENUM).dataStore[recipe] as? Int
                 ?: return@onNative false
-            val preview = EnumType.get(if (pouch) POUCH_PREVIEW_ENUM else SCROLL_PREVIEW_ENUM).dataStore[recipe] as? Int
+            val preview = DataMap.get(if (pouch) POUCH_PREVIEW_ENUM else SCROLL_PREVIEW_ENUM).dataStore[recipe] as? Int
             if (itemId != result && itemId != preview) return@onNative false
             val product = if (pouch) SummoningPouch.get(result) else SummoningScroll.forItemId(result)
             if (product == null) return@onNative false

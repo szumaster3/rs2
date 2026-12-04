@@ -2,12 +2,12 @@ package core.game.node.entity.player.link.quest
 
 import com.google.gson.JsonObject
 import content.global.plugins.iface.tab.ObjectiveInterface
-import core.cache.def.impl.VarpType
-import core.cache.def.impl.VarbitType
+import core.cache.def.impl.VarpDefinition
+import core.cache.def.impl.ConfigFileDefinition
 import core.api.log
 import core.api.getVarp
 import core.api.getVarbit
-import core.cache.def.impl.QuestType
+import core.cache.def.impl.QuestDefinition
 import core.api.setVarbit
 import core.api.setVarp
 import core.game.node.entity.player.Player
@@ -56,7 +56,7 @@ class QuestRepository(private val player: Player) {
             val questId = quest.get("questId").asInt
             val questStage = quest.get("questStage").asInt
             quests[questId] = questStage
-            if (quest.get("adminOverride")?.asBoolean == true && QuestType.hasJournalEntry(questId)) {
+            if (quest.get("adminOverride")?.asBoolean == true && QuestDefinition.hasJournalEntry(questId)) {
                 adminStages.add(questId)
             }
         }
@@ -69,7 +69,7 @@ class QuestRepository(private val player: Player) {
      */
     fun syncronizeTab(player: Player) {
         setVarp(player, 101, points)
-        setVarp(player, 904, QuestType.loadAll().values.sumOf { it.questPoints })
+        setVarp(player, 904, QuestDefinition.loadAll().values.sumOf { it.questPoints })
 
         for (quest in QUESTS.values) {
             val stage = getStage(quest)
@@ -77,7 +77,7 @@ class QuestRepository(private val player: Player) {
             val progress = definition.varps + definition.varbits
             // Shared/multi-variable quests require their existing explicit gameplay configuration.
             val native = progress.singleOrNull()
-            val shared = native != null && QuestType.loadAll().values.any { other ->
+            val shared = native != null && QuestDefinition.loadAll().values.any { other ->
                 other.id != definition.id && (if (definition.varbits.isNotEmpty()) other.varbits else other.varps).any { it.variable == native.variable }
             }
             val custom = quest.javaClass.getMethod("getConfig", Player::class.java, Int::class.javaPrimitiveType!!).declaringClass != Quest::class.java
@@ -102,7 +102,7 @@ class QuestRepository(private val player: Player) {
                 setVarbit(player, config[1], config[2])
             } else {
                 // Original VARP quests: {questVarpId, valueToSet}
-                if (!VarpType.exists(config[0])) {
+                if (!VarpDefinition.exists(config[0])) {
                     log(javaClass, Log.WARN, "Quest ${quest.name}: unmapped varp ${config[0]}")
                 } else {
                     setVarp(player, config[0], config[1])
@@ -114,7 +114,7 @@ class QuestRepository(private val player: Player) {
         // Apply only explicit command overrides after normal quest-specific configuration.
         // Cache-only quests have no gameplay plugin, but their list status is still persisted.
         for (id in adminStages) {
-            val definition = QuestType.forId(id) ?: continue
+            val definition = QuestDefinition.forId(id) ?: continue
             synchronizeStage(definition, getStage(id))
         }
         // ql4_init registers this varp as the quest list refresh trigger.
@@ -155,15 +155,15 @@ class QuestRepository(private val player: Player) {
     }
 
     private fun writeVarbit(variable: Int, value: Int) {
-        if (!VarbitType.exists(variable) || getVarbit(player, variable) == value) return
-        val definition = VarbitType.forId(variable)
+        if (!ConfigFileDefinition.exists(variable) || getVarbit(player, variable) == value) return
+        val definition = ConfigFileDefinition.forId(variable)
         setVarbit(player, definition, value, player.saveVarp[definition.varpId] == true)
     }
 
     /**
-     * QuestType is the source of progress data; only ql4_getprogress differences are handled here.
+     * QuestDefinition is the source of progress data; only ql4_getprogress differences are handled here.
      */
-    private fun synchronizeStage(definition: QuestType, stage: Int) {
+    private fun synchronizeStage(definition: QuestDefinition, stage: Int) {
         val wanted = when {
             stage == 0 -> 0
             stage >= 100 -> 2
@@ -183,7 +183,7 @@ class QuestRepository(private val player: Player) {
                 122, 33 -> 2
                 else -> 1
             }
-            // The quest-list completion thresholds differ from QuestType in these cases.
+            // The quest-list completion thresholds differ from QuestDefinition in these cases.
             val listCompleted = when (definition.id) {
                 93 -> 10  // Waterfall Quest
                 146 -> 280 // One Small Favour
@@ -278,8 +278,8 @@ class QuestRepository(private val player: Player) {
     /**
      * Administrative state change only; does not execute finish() or grant quest rewards.
      */
-    fun setStageFromCommand(definition: QuestType, stage: Int) {
-        require(stage in 0..100 && QuestType.hasJournalEntry(definition.id))
+    fun setStageFromCommand(definition: QuestDefinition, stage: Int) {
+        require(stage in 0..100 && QuestDefinition.hasJournalEntry(definition.id))
         val quest = forIndex(definition.id)
         adminStages.remove(definition.id)
         quests[definition.id] = stage
@@ -313,7 +313,7 @@ class QuestRepository(private val player: Player) {
 
         for (id in adminStages) {
             if (forIndex(id) == null && getStage(id) >= 100) {
-                total += QuestType.forId(id)?.questPoints ?: 0
+                total += QuestDefinition.forId(id)?.questPoints ?: 0
             }
         }
         points = total
@@ -356,7 +356,7 @@ class QuestRepository(private val player: Player) {
         val quest = getQuest(name)
 
         if (quest == null) {
-            val definition = QuestType.forName(name)
+            val definition = QuestDefinition.forName(name)
             if (definition != null && isAdminStage(definition.id)) return getStage(definition.id) >= 100
             log(
                 this.javaClass, Log.ERR, "Error can't check if quest is complete for $name"
@@ -374,7 +374,7 @@ class QuestRepository(private val player: Player) {
         val quest = getQuest(name)
 
         if (quest == null) {
-            val definition = QuestType.forName(name)
+            val definition = QuestDefinition.forName(name)
             if (definition != null && isAdminStage(definition.id)) return getStage(definition.id) > 0
             log(
                 this.javaClass, Log.ERR, "Error can't check if quest is complete for $name"
@@ -391,7 +391,7 @@ class QuestRepository(private val player: Player) {
     fun getStage(name: String): Int {
         val quest = getQuest(name)
         if (quest != null) return getStage(quest)
-        val definition = QuestType.forName(name) ?: return 0
+        val definition = QuestDefinition.forName(name) ?: return 0
         return if (isAdminStage(definition.id)) getStage(definition.id) else 0
     }
 
@@ -414,6 +414,6 @@ class QuestRepository(private val player: Player) {
      * Gets a quest by name.
      */
     fun getQuest(name: String): Quest? {
-        return QUESTS[name] ?: QuestType.forName(name)?.let { forIndex(it.id) }
+        return QUESTS[name] ?: QuestDefinition.forName(name)?.let { forIndex(it.id) }
     }
 }

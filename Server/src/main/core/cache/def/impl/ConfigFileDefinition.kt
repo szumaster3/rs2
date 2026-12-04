@@ -6,7 +6,7 @@ import core.game.node.entity.player.Player
 import java.nio.ByteBuffer
 
 /** Client VarbitType opcode 1: base varp ID, start bit and inclusive end bit. */
-class VarbitType(val id: Int) {
+class ConfigFileDefinition(val id: Int) {
     var varpId = 0
         private set
     var startBit = 0
@@ -40,17 +40,17 @@ class VarbitType(val id: Int) {
     "ConfigFileDefinition [id=$id, configId=$varpId, bitShift=$startBit, bitSize=$endBit]"
 
     companion object {
-        private val definitions = HashMap<Int, VarbitType>()
+        private val definitions = HashMap<Int, ConfigFileDefinition>()
 
         @JvmStatic
         fun exists(id: Int): Boolean = id >= 0 && Cache.getIndexes().getOrNull(22)?.validFile(id ushr 10, id and 0x3FF) == true
 
-        @JvmStatic fun forSceneryId(id: Int): VarbitType = forId(id)
-        @JvmStatic fun forNPCId(id: Int): VarbitType = forId(id)
-        @JvmStatic fun forItemId(id: Int): VarbitType = forId(id)
+        @JvmStatic fun forSceneryId(id: Int): ConfigFileDefinition = forId(id)
+        @JvmStatic fun forNPCId(id: Int): ConfigFileDefinition = forId(id)
+        @JvmStatic fun forItemId(id: Int): ConfigFileDefinition = forId(id)
         @JvmStatic
-        fun forId(id: Int): VarbitType = definitions.getOrPut(id) {
-            VarbitType(id).apply {
+        fun forId(id: Int): ConfigFileDefinition = definitions.getOrPut(id) {
+            ConfigFileDefinition(id).apply {
                 val data = Cache.getIndexes()[22]!!.getFileData(id ushr 10, id and 0x3FF)
                 if (data != null) {
                     decode(ByteBuffer.wrap(data))
@@ -60,9 +60,9 @@ class VarbitType(val id: Int) {
 
         @JvmStatic
         fun create(varpId: Int, varbitId: Int, startBit: Int, endBit: Int) {
-            definitions[varbitId] = VarbitType(varpId, varbitId, startBit, endBit)
+            definitions[varbitId] = ConfigFileDefinition(varpId, varbitId, startBit, endBit)
         }
 
-        @JvmStatic fun getMapping(): MutableMap<Int, VarbitType> = definitions
+        @JvmStatic fun getMapping(): MutableMap<Int, ConfigFileDefinition> = definitions
     }
 }

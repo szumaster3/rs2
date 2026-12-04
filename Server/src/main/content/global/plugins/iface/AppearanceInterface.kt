@@ -2,8 +2,8 @@ package content.global.plugins.iface
 
 import content.region.other.tutorial_island.plugin.CharacterDesign
 import core.api.*
-import core.cache.def.impl.EnumType
-import core.cache.def.impl.StructType
+import core.cache.def.impl.DataMap
+import core.cache.def.impl.Struct
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
@@ -215,7 +215,7 @@ class AppearanceInterface : InterfaceListener {
                 if (count > 0) sendIfaceSettings(player, options, tab.list, component.id, 0, count * 2 - 1)
             }
             // script2367 adds the selectable graphics after the colour rectangles.
-            val count = EnumType.get(2343).dataStore.size
+            val count = DataMap.get(2343).dataStore.size
             if (count > 0) sendIfaceSettings(player, options, HAIRDRESSER_PALETTE, component.id, count, count * 2 - 1)
             showHairSelection(player, getAttribute(player, HAIRDRESSER_TAB, HairTab.HAIR))
             showHairColour(player)
@@ -225,9 +225,9 @@ class AppearanceInterface : InterfaceListener {
     }
 
     private fun selectHairColour(player: Player, slot: Int): Boolean {
-        val count = EnumType.get(2343).dataStore.size
+        val count = DataMap.get(2343).dataStore.size
         if (slot !in count until count * 2) return false
-        val colour = EnumType.get(2345).dataStore[slot - count] as? Int ?: return false
+        val colour = DataMap.get(2345).dataStore[slot - count] as? Int ?: return false
         updateHairColor(player, colour)
         refreshAppearance(player)
         showHairColour(player)
@@ -236,7 +236,7 @@ class AppearanceInterface : InterfaceListener {
 
     private fun showHairColour(player: Player) {
         val colour = player.appearance.hair.color
-        val selection = EnumType.get(2345).dataStore.entries.firstOrNull { it.value == colour }?.key ?: 0
+        val selection = DataMap.get(2345).dataStore.entries.firstOrNull { it.value == colour }?.key ?: 0
         setVarc(player, 777, selection)
         player.packetDispatch.sendRunScript(2370, "I", (HAIRDRESSER_INTERFACE_ID shl 16) or HAIRDRESSER_PALETTE)
     }
@@ -254,7 +254,7 @@ class AppearanceInterface : InterfaceListener {
         HAIR(16, 7, 774, 2359),
         BEARD(15, 6, 775, 2360);
 
-        fun styles(player: Player) = EnumType.get(
+        fun styles(player: Player) = DataMap.get(
             when {
                 this == BEARD -> 703
                 player.isMale -> 2338
@@ -264,7 +264,7 @@ class AppearanceInterface : InterfaceListener {
 
         // script2740 reads the uncovered hairstyle from the structs used by script2358.
         fun look(value: Int): Int? =
-            if (this == BEARD) value else StructType.get(value).dataStore[788] as? Int
+            if (this == BEARD) value else Struct.get(value).dataStore[788] as? Int
     }
 
     /**
@@ -364,7 +364,7 @@ class AppearanceInterface : InterfaceListener {
                 sendIfaceSettings(player, mask, part.styleComponent, component.id, 0, styles.size * 2 - 1)
             }
             // script2367 creates the colour rectangles first and the Select overlays second.
-            val colours = EnumType.get(TAILOR_PALETTE_ENUM).dataStore.size
+            val colours = DataMap.get(TAILOR_PALETTE_ENUM).dataStore.size
             sendIfaceSettings(player, mask, TAILOR_PALETTE, component.id, colours, colours * 2 - 1)
             showClothesColour(player, BodyPart.TORSO)
             player.packetDispatch.sendRunScript(333, "")
@@ -390,10 +390,10 @@ class AppearanceInterface : InterfaceListener {
     }
 
     private fun selectClothesColour(player: Player, part: BodyPart, slot: Int): Boolean {
-        val count = EnumType.get(TAILOR_PALETTE_ENUM).dataStore.size
+        val count = DataMap.get(TAILOR_PALETTE_ENUM).dataStore.size
         if (slot !in count until count * 2) return false
         val index = slot - count
-        val colour = EnumType.get(if (part == BodyPart.LEGS) 2351 else 2349).dataStore[index] as? Int
+        val colour = DataMap.get(if (part == BodyPart.LEGS) 2351 else 2349).dataStore[index] as? Int
             ?: return false
         if (part == BodyPart.LEGS) updateLegsColor(player, colour) else updateTorsoColor(player, colour)
         setVarc(player, TAILOR_COLOUR_VARC, index)
@@ -404,7 +404,7 @@ class AppearanceInterface : InterfaceListener {
     private fun showClothesColour(player: Player, part: BodyPart) {
         val legs = part == BodyPart.LEGS
         val colour = if (legs) player.appearance.legs.color else player.appearance.torso.color
-        val index = EnumType.get(if (legs) 2352 else 2350).dataStore[colour] as? Int ?: 0
+        val index = DataMap.get(if (legs) 2352 else 2350).dataStore[colour] as? Int ?: 0
         setVarc(player, TAILOR_COLOUR_VARC, index)
     }
 
@@ -481,7 +481,7 @@ class AppearanceInterface : InterfaceListener {
         ARMS(92, 83, 780, 711, 693),
         LEGS(93, 85, 781, 1586, 1607);
 
-        fun styles(player: Player) = EnumType.get(if (player.appearance.isMale) maleEnum else femaleEnum).dataStore
+        fun styles(player: Player) = DataMap.get(if (player.appearance.isMale) maleEnum else femaleEnum).dataStore
     }
 
     private fun showWristSelection(player: Player, tab: WristTab) {
@@ -503,7 +503,7 @@ class AppearanceInterface : InterfaceListener {
         SILVER(87, 85, 785, 329, 2357, 2367),
         GOLD(88, 86, 784, 330, 2355, 2365);
 
-        fun styles(player: Player) = EnumType.get(if (player.isMale) maleEnum else femaleEnum).dataStore
+        fun styles(player: Player) = DataMap.get(if (player.isMale) maleEnum else femaleEnum).dataStore
     }
 
     private fun updateGender(player: Player, gender: Gender) {

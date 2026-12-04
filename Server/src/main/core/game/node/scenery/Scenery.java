@@ -1,7 +1,7 @@
 package core.game.node.scenery;
 
-import core.cache.def.impl.LocType;
-import core.cache.def.impl.VarbitType;
+import core.cache.def.impl.SceneryDefinition;
+import core.cache.def.impl.ConfigFileDefinition;
 import core.game.interaction.DestinationFlag;
 import core.game.interaction.InteractPlugin;
 import core.game.node.Node;
@@ -43,7 +43,7 @@ public class Scenery extends Node {
     /**
      * The object's definition.
      */
-    private final LocType definition;
+    private final SceneryDefinition definition;
 
     /**
      * The restore pulse.
@@ -146,7 +146,7 @@ public class Scenery extends Node {
      * @param rotation The rotation.
      */
     public Scenery(int id, Location location, int type, int rotation) {
-        super(LocType.forId(id).getName(), location);
+        super(SceneryDefinition.forId(id).getName(), location);
         if (rotation < 0) {
             rotation += 4;
         }
@@ -160,7 +160,7 @@ public class Scenery extends Node {
         this.id = id;
         this.location = location;
         this.type = type;
-        this.definition = LocType.forId(id);
+        this.definition = SceneryDefinition.forId(id);
         super.size = definition.sizeX;
         if (definition.childrenIds != null && definition.childrenIds.length > 0) {
             this.childs = new Scenery[definition.childrenIds.length];
@@ -228,7 +228,7 @@ public class Scenery extends Node {
      */
     public Scenery getChild(Player player) {
         if (childs != null) {
-            LocType def = definition.getChildObject(player);
+            SceneryDefinition def = definition.getChildObject(player);
             for (Scenery child : childs) {
                 if (child != null && child.getId() == def.getId()) {
                     return child;
@@ -245,9 +245,9 @@ public class Scenery extends Node {
      * @param index  The child object.
      */
     public void setChildIndex(Player player, int index) {
-        LocType def = getMorphDefinition();
+        SceneryDefinition def = getMorphDefinition();
         if (def.getVarbitID() > -1) {
-            VarbitType config = def.getConfigFile();
+            ConfigFileDefinition config = def.getConfigFile();
             if (config != null) {
                 setVarbit(player, def.getVarbitID(), index);
             }
@@ -357,7 +357,7 @@ public class Scenery extends Node {
      *
      * @return The definition.
      */
-    public LocType getDefinition() {
+    public SceneryDefinition getDefinition() {
         return definition;
     }
 
@@ -463,7 +463,7 @@ public class Scenery extends Node {
     }
 
     /** Returns the instance's morph controller rather than shared leaf metadata. */
-    public LocType getMorphDefinition() {
+    public SceneryDefinition getMorphDefinition() {
         return childs == null && wrapper != null ? wrapper.getDefinition() : definition;
     }
 

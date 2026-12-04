@@ -260,7 +260,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                                 for (y in 0 until RegionPlane.REGION_SIZE) {
 
                                     val scenery = grid[x][y] ?: continue
-                                    val def = LocType.forId(scenery.id) ?: continue
+                                    val def = SceneryDefinition.forId(scenery.id) ?: continue
                                     val defName = def.name?.lowercase() ?: continue
 
                                     if (!defName.contains(nameQuery)) continue
@@ -317,7 +317,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                                     val scenery = grid[x][y] ?: continue
                                     if (scenery.id != id) continue
 
-                                    val def = LocType.forId(scenery.id)
+                                    val def = SceneryDefinition.forId(scenery.id)
                                     val loc = scenery.location
                                     writer.write(
                                         "[${scenery.id}] - (${loc.x}, ${loc.y}, ${loc.z}) " +
@@ -347,7 +347,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                 return@define
             }
 
-            val sceneryDef = LocType.forId(sceneryId)
+            val sceneryDef = SceneryDefinition.forId(sceneryId)
             if (sceneryDef == null) {
                 reject(player, "Scenery definition $sceneryId not found.")
                 return@define
@@ -373,7 +373,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                 }
 
                 for (itemId in 0 until Cache.getItemDefinitionsSize()) {
-                    val def = ObjType.forId(itemId) ?: continue
+                    val def = ItemDefinition.forId(itemId) ?: continue
 
                     val itemModels: List<Int> = buildList {
                         def.interfaceModelId?.let { add(it) }
@@ -423,7 +423,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
 
                 val total = Cache.getItemDefinitionsSize()
                 for (itemId in 0 until total) {
-                    val def = ObjType.forId(itemId) ?: continue
+                    val def = ItemDefinition.forId(itemId) ?: continue
 
                     val itemModel = def.interfaceModelId ?: continue
                     if (itemModel == modelId) {
@@ -509,7 +509,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                         for (x in 0 until RegionPlane.REGION_SIZE) {
                             for (y in 0 until RegionPlane.REGION_SIZE) {
                                 val scenery = grid[x][y] ?: continue
-                                val def = LocType.forId(scenery.id) ?: continue
+                                val def = SceneryDefinition.forId(scenery.id) ?: continue
                                 def.options?.filterNotNull()?.forEach { option ->
                                     val lowerOption = option.lowercase()
                                     if (optionMap.containsKey(lowerOption)) {
@@ -565,7 +565,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                         for (x in 0 until RegionPlane.REGION_SIZE) {
                             for (y in 0 until RegionPlane.REGION_SIZE) {
                                 val scenery = grid[x][y] ?: continue
-                                val def = LocType.forId(scenery.id) ?: continue
+                                val def = SceneryDefinition.forId(scenery.id) ?: continue
                                 def.options?.filterNotNull()?.forEach { optionsSet.add(it.lowercase()) }
                             }
                         }
@@ -613,7 +613,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                             for (x in 0 until RegionPlane.REGION_SIZE) {
                                 for (y in 0 until RegionPlane.REGION_SIZE) {
                                     val scenery = grid[x][y] ?: continue
-                                    val def = LocType.forId(scenery.id) ?: continue
+                                    val def = SceneryDefinition.forId(scenery.id) ?: continue
 
                                     val matchedOption = def.options?.firstOrNull { it.equals(option, ignoreCase = true) }
                                     if (matchedOption != null) {
@@ -666,7 +666,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
                         ?: continue
 
                     val firstNpcDescription = ids.mapNotNull { npcId ->
-                        NpcType.forId(npcId)
+                        NPCDefinition.forId(npcId)
                     }.firstOrNull()?.let { "${it.name} (level: ${it.combatLevel})" }
 
                     if (firstNpcDescription != null) {
@@ -710,7 +710,7 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
             for (configElement in configs) {
                 val e = configElement.asJsonObject
                 val npcId = e.get("npc_id").asInt
-                val npcName = NpcType.forId(npcId)?.name ?: "null"
+                val npcName = NPCDefinition.forId(npcId)?.name ?: "null"
 
                 val locData = e.get("loc_data").asString
                 val points = locData.split("-").map { it.trim() }.filter { it.isNotEmpty() }

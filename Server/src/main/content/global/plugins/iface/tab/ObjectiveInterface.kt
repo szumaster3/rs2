@@ -1,9 +1,9 @@
 package content.global.plugins.iface.tab
 
 import core.api.*
-import core.cache.def.impl.EnumType
-import core.cache.def.impl.QuestType
-import core.cache.def.impl.StructType
+import core.cache.def.impl.DataMap
+import core.cache.def.impl.QuestDefinition
+import core.cache.def.impl.Struct
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
@@ -77,8 +77,8 @@ class ObjectiveInterface : InterfaceListener {
 
         internal fun current(player: Player): Objective? = getAttribute<Objective?>(player, ATTRIBUTE, null)
         private fun skill(objective: Objective) = SKILLS.getValue(objective.id).skillID
-        private fun quest(objective: Objective) = QuestType.forSlot(objective.id)
-        private fun questStruct(slot: Int): StructType? = (EnumType.get(QUEST_STRUCTS).dataStore[slot] as? Int)?.let { StructType.get(it) }
+        private fun quest(objective: Objective) = QuestDefinition.forSlot(objective.id)
+        private fun questStruct(slot: Int): Struct? = (DataMap.get(QUEST_STRUCTS).dataStore[slot] as? Int)?.let { Struct.get(it) }
         private fun valid(objective: Objective): Boolean = when (objective.type) {
             SKILL -> objective.id in SKILLS && objective.level in 2..99 && objective.startXp in 0..200000000
             QUEST -> quest(objective)?.name != null
@@ -94,7 +94,7 @@ class ObjectiveInterface : InterfaceListener {
         fun enableQuestOptions(player: Player) {
             // ql4_init_general assigns Set Objective as OP2 or OP3 depending on param_694.
             sendIfaceSettings(player, 6, 18, 190, 0, 166)
-            for (slot in EnumType.get(QUEST_STRUCTS).dataStore.keys) {
+            for (slot in DataMap.get(QUEST_STRUCTS).dataStore.keys) {
                 if (questHasOverview(slot)) sendIfaceSettings(player, 10, 18, 190, slot, slot)
             }
         }
@@ -170,7 +170,7 @@ class ObjectiveInterface : InterfaceListener {
                 if (level >= 99 || !skillAvailable(config)) null else Objective(SKILL, config.configID, (level + 5).coerceAtMost(99),
                     player.skills.getExperience(config.skillID).toInt())
             }.shuffled()
-            val quests = EnumType.get(QUEST_STRUCTS).dataStore.keys.map { Objective(QUEST, it) }
+            val quests = DataMap.get(QUEST_STRUCTS).dataStore.keys.map { Objective(QUEST, it) }
                 .filter { available(player, it) }.shuffled()
             val previous = getAttribute(player, CHOICES, emptyList<Objective>())
             val candidates = (skills.take(4) + quests.take(2) + (skills.drop(4) + quests.drop(2)).shuffled()).distinct()

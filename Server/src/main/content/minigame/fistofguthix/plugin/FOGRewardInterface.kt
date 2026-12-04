@@ -1,7 +1,7 @@
 package content.minigame.fistofguthix.plugin
 
 import core.api.*
-import core.cache.def.impl.ObjType
+import core.cache.def.impl.ItemDefinition
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
@@ -85,7 +85,7 @@ class FOGRewardInterface : InterfaceListener {
     }
 
     private fun sendInformation(player: Player, stock: FOGShopItem) {
-        sendMessage(player, ObjType.forId(stock.itemId).examine.replace("100", ""))
+        sendMessage(player, ItemDefinition.forId(stock.itemId).examine.replace("100", ""))
     }
 
     private fun handlePurchase(player: Player, stock: FOGShopItem, multiplier: Int) {

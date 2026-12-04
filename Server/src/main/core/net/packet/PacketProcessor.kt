@@ -12,11 +12,11 @@ import content.global.skill.summoning.familiar.FamiliarSpecial
 import core.ServerConstants
 import core.api.*
 import core.api.utils.Vector
-import core.cache.def.impl.ObjType
-import core.cache.def.impl.ParamType
-import core.cache.def.impl.NpcType
-import core.cache.def.impl.LocType
-import core.cache.def.impl.InterfaceComponent
+import core.cache.def.impl.ItemDefinition
+import core.cache.def.impl.ParamDefinition
+import core.cache.def.impl.NPCDefinition
+import core.cache.def.impl.SceneryDefinition
+import core.cache.def.impl.IfaceDefinition
 import core.game.container.Container
 import core.game.container.impl.BankContainer
 import core.game.event.ButtonClickEvent
@@ -363,7 +363,7 @@ object PacketProcessor {
             //if (!getAttribute(GameAttributes.TUTORIAL_COMPLETE, false)) {
             //    packetDispatch.sendRunScript(102, "s", messages[0]);
             is Packet.ItemExamine -> {
-                val def = ObjType.forId(pkt.id) ?: return
+                val def = ItemDefinition.forId(pkt.id) ?: return
                 pkt.player.debug("[ITEM] ID: ${pkt.id} Value: ${def.cost} Model: ${def.interfaceModelId}")
                 if (!pkt.player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false))
                     pkt.player.packetDispatch.sendRunScript(102, "s", def.examine)
@@ -373,7 +373,7 @@ object PacketProcessor {
             }
 
             is Packet.SceneryExamine -> {
-                val def = LocType.forId(pkt.id) ?: return
+                val def = SceneryDefinition.forId(pkt.id) ?: return
                 pkt.player.debug("[SCENERY]---------------------")
                 pkt.player.debug("ID: ${pkt.id}")
                 def.configFile?.let { pkt.player.debug("Varbit: ${it.id}") }
@@ -385,7 +385,7 @@ object PacketProcessor {
             }
 
             is Packet.NpcExamine -> {
-                val def = NpcType.forId(pkt.id)
+                val def = NPCDefinition.forId(pkt.id)
                 pkt.player.debug("[NPC]-------------------------")
                 pkt.player.debug("ID: ${pkt.id}")
                 if (def.configFileId != -1)
@@ -476,15 +476,15 @@ object PacketProcessor {
     // integer default. Player and component target menus do not apply this filter.
     private fun allowsTargetParam(player: Player, param: Int, target: Node): Boolean {
         if (param == -1 || (target !is NPC && target !is Scenery && target !is GroundItem)) return true
-        val defaultValue = ParamType.forId(param)?.defaultInt ?: 0
+        val defaultValue = ParamDefinition.forId(param)?.defaultInt ?: 0
         return when (target) {
             is NPC -> {
                 val id = target.definition.getVisibleMorphId(player)
-                id != -1 && NpcType.forId(id).getParam(param, defaultValue) != defaultValue
+                id != -1 && NPCDefinition.forId(id).getParam(param, defaultValue) != defaultValue
             }
             is Scenery -> {
                 val id = target.definition.getVisibleMorphId(player)
-                id != -1 && LocType.forId(id).getParam(param, defaultValue) != defaultValue
+                id != -1 && SceneryDefinition.forId(id).getParam(param, defaultValue) != defaultValue
             }
             is GroundItem -> target.definition.getParam(param, defaultValue) != defaultValue
             else -> true
@@ -495,7 +495,7 @@ object PacketProcessor {
     private fun allowsSpellTarget(selection: Packet.NativeSelection, iface: Int, child: Int, type: Int,
                                   player: Player, target: Node): Boolean {
         if (selection.source != ((iface shl 16) or child) || selection.sourceSlot != 65535) return false
-        val component = InterfaceComponent.forId(iface, child) ?: return false
+        val component = IfaceDefinition.forId(iface, child) ?: return false
         if (component.version != 3 || component.type == null) return false
         val mask = when (type) {
             SpellListener.GROUND_ITEM -> 0x1
@@ -796,7 +796,7 @@ object PacketProcessor {
     // (component hash, activeComponentId), not by the parent widget alone.
     private fun allowsWidgetOperation(player: Player, iface: Int, child: Int, slot: Int, bit: Int): Boolean {
         if (iface !in 0..65535 || child !in 0..65535 || slot !in -1..65534 || bit !in 0..10) return false
-        val definition = InterfaceComponent.forId(iface, child) ?: return false
+        val definition = IfaceDefinition.forId(iface, child) ?: return false
         if (definition.type == null || definition.version != 3) return false
         val hash = (iface shl 16) or child
         return (player.interfaceManager.activeProperties(hash, slot).events and (1 shl bit)) != 0

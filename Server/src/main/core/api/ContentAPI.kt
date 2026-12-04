@@ -591,7 +591,7 @@ fun animationDuration(animation: Animation): Int = animation.definition.duration
  * @return The number of cycles the animation takes.
  */
 fun animationCycles(animation: Int): Int {
-    val def = SeqType.forId(animation)
+    val def = AnimationDefinition.forId(animation)
     return def!!.cycles
 }
 
@@ -711,7 +711,7 @@ fun replaceScenery(
  * @param id The ID of the item.
  * @return The name of the item.
  */
-fun getItemName(id: Int): String = ObjType.forId(id).name
+fun getItemName(id: Int): String = ItemDefinition.forId(id).name
 
 /**
  * Checks if the player has space in their inventory for an item.
@@ -1749,7 +1749,7 @@ fun getVarp(
  */
 fun getVarbit(
     player: Player,
-    def: VarbitType,
+    def: ConfigFileDefinition,
 ): Int {
     val mask = def.mask
     val current = getVarp(player, def.varpId)
@@ -1767,8 +1767,8 @@ fun getVarbit(
     player: Player,
     varbitId: Int,
 ): Int {
-    if (!VarbitType.exists(varbitId)) return 0
-    val def = VarbitType.forId(varbitId)
+    if (!ConfigFileDefinition.exists(varbitId)) return 0
+    val def = ConfigFileDefinition.forId(varbitId)
     return getVarbit(player, def)
 }
 
@@ -1787,7 +1787,7 @@ fun setVarp(
     value: Int,
     save: Boolean = false,
 ) {
-    if (!VarpType.exists(varpIndex)) {
+    if (!VarpDefinition.exists(varpIndex)) {
         logWithStack(ContentAPI::class.java, Log.ERR, "Unknown varp $varpIndex (value=$value)")
         return
     }
@@ -1833,11 +1833,11 @@ fun unsaveVarp(
 @JvmOverloads
 fun setVarbit(
     player: Player,
-    def: VarbitType,
+    def: ConfigFileDefinition,
     value: Int,
     save: Boolean = false,
 ) {
-    if (!VarpType.exists(def.varpId) || def.startBit !in 0..31 || def.endBit !in def.startBit..31) {
+    if (!VarpDefinition.exists(def.varpId) || def.startBit !in 0..31 || def.endBit !in def.startBit..31) {
         logWithStack(ContentAPI::class.java, Log.ERR, "Invalid varbit ${def.id}: base varp ${def.varpId}, bits ${def.startBit}..${def.endBit}")
         return
     }
@@ -1862,12 +1862,12 @@ fun setVarbit(
     value: Int,
     save: Boolean = false,
 ) {
-    if (!VarbitType.exists(varbitId)) {
+    if (!ConfigFileDefinition.exists(varbitId)) {
         logWithStack(ContentAPI::class.java, Log.ERR, "Trying to setVarbit $varbitId, which doesn't seem to exist.")
         return
     }
 
-    setVarbit(player, VarbitType.forId(varbitId), value, save)
+    setVarbit(player, ConfigFileDefinition.forId(varbitId), value, save)
 }
 
 /**
@@ -1881,7 +1881,7 @@ fun setVarbit(
 @JvmOverloads
 fun incrementVarbit(
     player: Player,
-    def: VarbitType,
+    def: ConfigFileDefinition,
     amount: Int = 1,
     save: Boolean = false,
 ) {
@@ -1906,12 +1906,12 @@ fun incrementVarbit(
     amount: Int = 1,
     save: Boolean = false,
 ) {
-    if (!VarbitType.exists(varbitId)) {
+    if (!ConfigFileDefinition.exists(varbitId)) {
         logWithStack(ContentAPI::class.java, Log.ERR, "Trying to incrementVarbit $varbitId, which doesn't seem to exist.")
         return
     }
 
-    incrementVarbit(player, VarbitType.forId(varbitId), amount, save)
+    incrementVarbit(player, ConfigFileDefinition.forId(varbitId), amount, save)
 }
 
 /**
@@ -1936,7 +1936,7 @@ fun setVarc(
  */
 fun reinitVarps(player: Player) {
     for ((index, value) in player.varpMap) {
-        if (!VarpType.exists(index)) {
+        if (!VarpDefinition.exists(index)) {
             log(ContentAPI::class.java, Log.WARN, "Skipping legacy saved varp $index (value=$value); retained in profile")
             continue
         }
@@ -2061,7 +2061,7 @@ fun stopWalk(entity: Entity) {
  * @return An array of child object IDs for the given scenery.
  */
 fun getChildren(scenery: Int): IntArray =
-    LocType
+    SceneryDefinition
         .forId(scenery)
         .childrenIds!!
         .filter { it != -1 }
@@ -2883,9 +2883,9 @@ fun sendItemZoomOnInterface(
  * Retrieves the scenery definition for a given ID.
  *
  * @param id The ID of the scenery.
- * @return The [LocType] object corresponding to the ID.
+ * @return The [SceneryDefinition] object corresponding to the ID.
  */
-fun sceneryDefinition(id: Int): LocType = LocType.forId(id)
+fun sceneryDefinition(id: Int): SceneryDefinition = SceneryDefinition.forId(id)
 
 /**
  * Registers a map zone with specified borders.
@@ -4435,9 +4435,9 @@ fun isValidGroundItem(node: GroundItem): Boolean = GroundItemManager.getItems().
  * Retrieves the item definition for a given item id.
  *
  * @param id The id for the item.
- * @return The [ObjType] associated with the provided item id.
+ * @return The [ItemDefinition] associated with the provided item id.
  */
-fun itemDefinition(id: Int): ObjType = ObjType.forId(id)
+fun itemDefinition(id: Int): ItemDefinition = ItemDefinition.forId(id)
 
 /**
  * Checks if all specified items are present in the player's inventory.
@@ -4460,7 +4460,7 @@ fun allInInventory(
  * @param id The NPC id.
  * @return The name of the NPC as a String.
  */
-fun getNPCName(id: Int): String = NpcType.forId(id).name
+fun getNPCName(id: Int): String = NPCDefinition.forId(id).name
 
 /**
  * Decants items in a container, organizing them by dosage and creating new items with the correct dosage.
@@ -4738,7 +4738,7 @@ fun openDoor(player: Player, node: Scenery, openId: Int) {
  * @param id The id for the scenery object.
  * @return The name.
  */
-fun getSceneryName(id: Int): String = LocType.forId(id).name
+fun getSceneryName(id: Int): String = SceneryDefinition.forId(id).name
 
 /**
  * Cures the poison effect from an entity if it is currently poisoned.

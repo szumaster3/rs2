@@ -12,10 +12,11 @@ import core.game.system.config.NPCConfigParser
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.StringUtils
+import core.game.world.GameWorld
 import java.nio.ByteBuffer
 import java.util.HashMap
 
-class NpcType(id: Int): Definition<NPC>() {
+class NPCDefinition(id: Int): Definition<NPC>() {
     private var cacheParams: MutableMap<Int, Any>? = null
 
     fun getParam(key: Int, defaultValue: Int): Int = cacheParams?.get(key) as? Int ?: defaultValue
@@ -39,21 +40,9 @@ class NpcType(id: Int): Definition<NPC>() {
     @JvmField var headIcons: Int = -1
     @JvmField var isVisibleOnMap: Boolean = true
     var dropTables: NPCDropTables = NPCDropTables(this)
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt833: Int = -1
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt836: Int = -1
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt837: Int = -1
     @JvmField var opcode107Enabled: Boolean = true
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt842: Int = -1
     @JvmField var configFileId: Int = -1
     @JvmField var childNPCIds: IntArray? = null
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt846: Int = -1
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt850: Int = 255
     @JvmField var shadowTransparency1: Byte = (-96).toByte()
     @JvmField var opcode109Enabled: Boolean = true
     @JvmField var turnSpeed: Int = 32
@@ -69,33 +58,13 @@ class NpcType(id: Int): Definition<NPC>() {
     @JvmField var retextureDestination: ShortArray? = null
     @JvmField var modelIds: IntArray? = IntArray(0)
     @JvmField var ambient: Int = 0
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt870: Int = -1
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt871: Int = -1
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt872: Int = -1
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt874: Int = -1
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt875: Int = 0
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt876: Int = -1
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt879: Int = -1
     @JvmField var retextureSource: ShortArray? = null
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt884: Int = -1
     @JvmField var configId: Int = -1
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt889: Int = -1
     @JvmField var headModelIds: IntArray? = null
     @JvmField var shadowColour2: Short = 0.toShort()
     @JvmField var recolourSource: ShortArray? = null
     @JvmField var contrast: Int = 0
     @JvmField var resizeVertical: Int = 128
-    // Legacy unmapped field: no confirmed 578 cache opcode or semantic mapping.
-    @JvmField var anInt901: Int = -1
     @JvmField var standAnimation: Int = -1
     @JvmField var walkAnimation: Int = -1
     @JvmField var renderAnimationId: Int = 0
@@ -118,14 +87,14 @@ class NpcType(id: Int): Definition<NPC>() {
     val varbitOffset: Int
         get() {
             if (configFileId != -1) {
-                return VarbitType.forNPCId(configFileId).startBit
+                return ConfigFileDefinition.forNPCId(configFileId).startBit
             }
             return -1
         }
     val varbitSize: Int
         get() {
             if (configFileId != -1) {
-                return VarbitType.forNPCId(configFileId).endBit - VarbitType.forNPCId(configFileId).startBit
+                return ConfigFileDefinition.forNPCId(configFileId).endBit - ConfigFileDefinition.forNPCId(configFileId).startBit
             }
             return -1
         }
@@ -142,7 +111,7 @@ class NpcType(id: Int): Definition<NPC>() {
         var configValue = -1
         if (player != null) {
             if (configFileId != -1) {
-                configValue = VarbitType.forNPCId(configFileId).getValue(player)
+                configValue = ConfigFileDefinition.forNPCId(configFileId).getValue(player)
             } else if (configId != -1) {
                 configValue = getVarp(player, configId)
             }
@@ -155,7 +124,7 @@ class NpcType(id: Int): Definition<NPC>() {
         return childNPCIds!![configValue]
     }
 
-    fun getChildNPC(player: Player?): NpcType {
+    fun getChildNPC(player: Player?): NPCDefinition {
         val visibleId = getVisibleMorphId(player)
         // Preserve the historical non-null gameplay accessor; packet callers check visibility first.
         return if (visibleId == -1 || visibleId == id) this else forId(visibleId)
@@ -181,16 +150,6 @@ class NpcType(id: Int): Definition<NPC>() {
             }
             2 -> name = ByteBufferUtils.getString(buffer)
             12 -> size = buffer.get().toInt() and 0xFF
-            13 -> standAnimation = buffer.getShort().toInt()
-            14 -> walkAnimation = buffer.getShort().toInt()
-            15 -> turnAnimation = buffer.getShort().toInt()
-            16 -> buffer.getShort()
-            17 -> {
-                walkAnimation = buffer.getShort().toInt()
-                turn180Animation = buffer.getShort().toInt()
-                turnCWAnimation = buffer.getShort().toInt()
-                turnCCWAnimation = buffer.getShort().toInt()
-            }
             30, 31, 32, 33, 34 -> options[opcode - 30] = ByteBufferUtils.getString(buffer)
             40 -> {
                 val length = buffer.get().toInt() and 0xFF
@@ -297,11 +256,7 @@ class NpcType(id: Int): Definition<NPC>() {
             122 -> hitBarSpriteId = buffer.short.toInt() and 0xffff
             123 -> buffer.getShort()
             125 -> buffer.get()
-            126 -> {
-                buffer.getShort()
-                renderAnimationId = buffer.getShort().toInt()
-            }
-            127 -> renderAnimationId = buffer.getShort().toInt()
+            127 -> renderAnimationId = buffer.short.toInt() and 0xffff
             128 -> buffer.get()
             134 -> {
                 buffer.getShort()
@@ -320,7 +275,10 @@ class NpcType(id: Int): Definition<NPC>() {
             142 -> mapElementId = buffer.short.toInt() and 0xffff
             140 -> buffer.get()
             141, 143 -> Unit
-            in 150..154 -> options[opcode - 150] = ByteBufferUtils.getString(buffer)
+            in 150..154 -> {
+                val option = ByteBufferUtils.getString(buffer)
+                options[opcode - 150] = if (GameWorld.settings?.isMembers != false) option else null
+            }
             160 -> questIds = IntArray(buffer.get().toInt() and 0xff) { buffer.short.toInt() and 0xffff }
             249 -> {
                 cacheParams = DefinitionParams.read(buffer, cacheParams)
@@ -391,7 +349,7 @@ class NpcType(id: Int): Definition<NPC>() {
 
     fun getConfigId(): Int {
         if (configFileId != -1) {
-            return VarbitType.forNPCId(configFileId).varpId
+            return ConfigFileDefinition.forNPCId(configFileId).varpId
         } else
         return configFileId
     }
@@ -404,39 +362,19 @@ class NpcType(id: Int): Definition<NPC>() {
 
     fun getRenderAnimationId(): Int = renderAnimationId
 
-    fun getAnInt833(): Int = anInt833
-
-    fun getAnInt837(): Int = anInt837
-
     fun getChildNPCIds(): IntArray? = childNPCIds
 
     fun getHeadIcons(): Int = headIcons
-
-    fun getAnInt842(): Int = anInt842
-
-    fun getAnInt836(): Int = anInt836
 
     fun getConfigFileId(): Int = configFileId
 
     fun isVisibleOnMap(): Boolean = isVisibleOnMap
 
-    fun getAnInt884(): Int = anInt884
-
-    fun getAnInt875(): Int = anInt875
-
     fun getTurnSpeed(): Int = turnSpeed
 
     fun getResizeVertical(): Int = resizeVertical
 
-    fun getAnInt901(): Int = anInt901
-
-    fun getAnInt872(): Int = anInt872
-
     fun getModelIds(): IntArray? = modelIds
-
-    fun getAnInt876(): Int = anInt876
-
-    fun getAnInt850(): Int = anInt850
 
     fun getContrast(): Int = contrast
 
@@ -444,35 +382,23 @@ class NpcType(id: Int): Definition<NPC>() {
 
     fun getStandAnimation(): Int = standAnimation
 
-    fun getAnInt846(): Int = anInt846
-
     fun getResizeHorizontal(): Int = resizeHorizontal
 
     fun getAmbient(): Int = ambient
-
-    fun getAnInt874(): Int = anInt874
-
-    fun getAnInt889(): Int = anInt889
-
-    fun getAnInt871(): Int = anInt871
-
-    fun getAnInt870(): Int = anInt870
-
-    fun getAnInt879(): Int = anInt879
 
     fun getWalkAnimation(): Int = walkAnimation
 
     fun setRenderAnimationId(value: Int) { renderAnimationId = value }
 
     companion object {
-        private val DEFINITIONS: MutableMap<Int, NpcType> = HashMap<Int, NpcType>()
+        private val DEFINITIONS: MutableMap<Int, NPCDefinition> = HashMap<Int, NPCDefinition>()
         private val OPTION_HANDLERS: MutableMap<String, OptionHandler?> = HashMap<String, OptionHandler?>()
 
         @JvmStatic
-        fun forId(id: Int): NpcType {
+        fun forId(id: Int): NPCDefinition {
             var def = DEFINITIONS.get(id)
             if (def == null) {
-                def = NpcType(id)
+                def = NPCDefinition(id)
                 val data = Cache.getIndexes()[18]!!.getFileData(id.ushr(7), id and 0x7f, null)
                 if (data != null) def.parse(ByteBuffer.wrap(data))
                 DEFINITIONS.put(id, def)
@@ -489,6 +415,6 @@ class NpcType(id: Int): Definition<NPC>() {
         @JvmStatic
         fun getOptionHandlers(): MutableMap<String, OptionHandler?> = OPTION_HANDLERS
         @JvmStatic
-        fun getDefinitions(): MutableMap<Int, NpcType> = DEFINITIONS
+        fun getDefinitions(): MutableMap<Int, NPCDefinition> = DEFINITIONS
     }
 }

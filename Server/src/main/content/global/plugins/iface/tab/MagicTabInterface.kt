@@ -5,7 +5,7 @@ import content.global.skill.magic.SpellListeners
 import core.api.getAttribute
 import core.api.getVarbit
 import core.api.setVarbit
-import core.cache.def.impl.InterfaceComponent
+import core.cache.def.impl.IfaceDefinition
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.combat.spell.MagicSpell
@@ -38,7 +38,7 @@ class MagicTabInterface : InterfaceListener {
                     setVarbit(player, controls.sortVarbit, sortOrder, true)
                     return@onNative true
                 }
-                val label = InterfaceComponent.forId(book.interfaceId, buttonID)?.ops?.getOrNull(0)?.substringBefore('<')
+                val label = IfaceDefinition.forId(book.interfaceId, buttonID)?.ops?.getOrNull(0)?.substringBefore('<')
                 if (label != "Cast") return@onNative false
                 if (GameWorld.ticks < getAttribute(player, "magic:delay", -1)) return@onNative true
                 val spellId = SpellButtonMapping.getSpellId(book.interfaceId, buttonID) ?: return@onNative false

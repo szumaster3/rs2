@@ -20,8 +20,8 @@ import java.nio.ByteBuffer
 import java.util.*
 import shared.consts.Items
 
-class ObjType : Definition<Item>() {
-    /** ObjType opcode 65: searchable by the client's tradeable-only item finder. */
+class ItemDefinition : Definition<Item>() {
+    /** ItemDefinition opcode 65: searchable by the client's tradeable-only item finder. */
     var cacheTradeable: Boolean = false
         private set
     var modelRotationZ: Int = 0
@@ -33,11 +33,27 @@ class ObjType : Definition<Item>() {
     var questIds: IntArray? = null
         private set
     var interfaceModelId: Int = 0
-    var zoom2d: Int = 0
+    var zoom2d: Int = 2000
     var xAngle2d: Int = 0
     var yAngle2d: Int = 0
-    var modelOffset1: Int = 0
-    var modelOffset2: Int = 0
+    var xOffset2d: Int = 0
+    var zOffset2d: Int = 0
+    var resizeX: Int = 128
+        private set
+    var resizeY: Int = 128
+        private set
+    var resizeZ: Int = 128
+        private set
+    var ambient: Int = 0
+        private set
+    var contrast: Int = 0
+        private set
+    data class WornModelOffset(val x: Int = 0, val y: Int = 0, val z: Int = 0)
+    var maleWornModelOffset = WornModelOffset()
+        private set
+    var femaleWornModelOffset = WornModelOffset()
+        private set
+
     private var stackable: Boolean = false
     var cost: Int = 1
     /** Legacy server API; the cache stores a single cost value (opcode 12). */
@@ -59,10 +75,9 @@ class ObjType : Definition<Item>() {
     var retextureSource: ShortArray? = null
     var retextureDestination: ShortArray? = null
     var recolourPaletteIndices: ByteArray? = null
-    var unknownArray2: IntArray? = null
     var isUnnoted: Boolean = true
     var maleWornModelId3: Int = -1
-    var femaleWornModelId3: Int = 0
+    var femaleWornModelId3: Int = -1
     var noteId: Int = -1
     var noteTemplateId: Int = -1
     var stackIds: IntArray? = null
@@ -163,25 +178,28 @@ class ObjType : Definition<Item>() {
         options = arrayOf<String?>(null, null, null, null, "drop")
     }
 
-    fun transferNoteDefinition(reference: ObjType?, templateReference: ObjType?) {
+    fun transferNoteDefinition(reference: ItemDefinition?, templateReference: ItemDefinition?) {
         isMembersOnly = reference!!.isMembersOnly
         interfaceModelId = templateReference!!.interfaceModelId
         originalModelColors = templateReference.originalModelColors
         name = reference.name
-        modelOffset2 = templateReference.modelOffset2
+        zOffset2d = templateReference.zOffset2d
         retextureSource = templateReference.retextureSource
         cost = reference.cost
         yAngle2d = templateReference.yAngle2d
         stackable = true
         isUnnoted = false
+        xOffset2d = templateReference.xOffset2d
+        modelRotationZ = templateReference.modelRotationZ
+        recolourPaletteIndices = templateReference.recolourPaletteIndices
+        retextureDestination = templateReference.retextureDestination
         modifiedModelColors = templateReference.modifiedModelColors
         xAngle2d = templateReference.xAngle2d
         zoom2d = templateReference.zoom2d
-        retextureSource = templateReference.retextureSource
         handlers.put(ItemConfigParser.TRADEABLE, true)
     }
 
-    fun transferLendDefinition(reference: ObjType?, templateReference: ObjType?) {
+    fun transferLendDefinition(reference: ItemDefinition?, templateReference: ItemDefinition?) {
         femaleWornModelId1 = reference!!.femaleWornModelId1
         maleWornModelId2 = reference.maleWornModelId2
         isMembersOnly = reference.isMembersOnly
@@ -196,32 +214,31 @@ class ObjType : Definition<Item>() {
         maleWornModelId1 = reference.maleWornModelId1
         maleWornModelId3 = reference.maleWornModelId3
         teamId = reference.teamId
-        modelOffset2 = templateReference.modelOffset2
+        zOffset2d = templateReference.zOffset2d
         clientScriptData = reference.clientScriptData
         modifiedModelColors = reference.modifiedModelColors
         femaleWornModelId3 = reference.femaleWornModelId3
-        modelOffset1 = templateReference.modelOffset1
+        xOffset2d = templateReference.xOffset2d
         retextureSource = reference.retextureSource
         cost = 0
         zoom2d = templateReference.zoom2d
-        options = arrayOfNulls<String>(5)
         femaleWornModelId2 = reference.femaleWornModelId2
-
-
-            options = reference.options.clone()
-
+        maleWornModelOffset = reference.maleWornModelOffset
+        femaleWornModelOffset = reference.femaleWornModelOffset
+        modelRotationZ = templateReference.modelRotationZ
+        options = reference.options.clone()
     }
 
-    fun transferRecolourDefinition(reference: ObjType?, templateReference: ObjType?) {
+    fun transferRecolourDefinition(reference: ItemDefinition?, templateReference: ItemDefinition?) {
         femaleWornModelId2 = reference!!.femaleWornModelId2
         options = arrayOfNulls<String>(5)
         yAngle2d = templateReference!!.yAngle2d
         name = reference.name
         maleWornModelId1 = reference.maleWornModelId1
-        modelOffset2 = templateReference.modelOffset2
+        zOffset2d = templateReference.zOffset2d
         femaleWornModelId1 = reference.femaleWornModelId1
         maleWornModelId2 = reference.maleWornModelId2
-        modelOffset1 = templateReference.modelOffset1
+        xOffset2d = templateReference.xOffset2d
         recolourPaletteIndices = reference.recolourPaletteIndices
         stackable = reference.stackable
         xAngle2d = templateReference.xAngle2d
@@ -309,7 +326,7 @@ class ObjType : Definition<Item>() {
     fun hasPlugin(): Boolean = itemPlugin != null
 
     companion object {
-        private val DEFINITIONS: MutableMap<Int, ObjType> = HashMap<Int, ObjType>()
+        private val DEFINITIONS: MutableMap<Int, ItemDefinition> = HashMap<Int, ItemDefinition>()
         private val OPTION_HANDLERS: MutableMap<String, OptionHandler?> = HashMap<String, OptionHandler?>()
 
         @JvmStatic
@@ -317,30 +334,30 @@ class ObjType : Definition<Item>() {
             for (itemId in 0 until Cache.getItemDefinitionsSize()) {
                 val data = Cache.getIndexes()[19]!!.getFileData(itemId.ushr(8), itemId and 0xFF, null)
                 if (data == null) {
-                    ObjType.getDefinitions().put(itemId, ObjType())
+                    ItemDefinition.getDefinitions().put(itemId, ItemDefinition())
                     continue
                 }
-                var def = ObjType.parseDefinition(itemId, ByteBuffer.wrap(data))
+                var def = ItemDefinition.parseDefinition(itemId, ByteBuffer.wrap(data))
 
                 if (itemId == 14958)
                     def.isStackable = true
-                ObjType.getDefinitions().put(itemId, def)
+                ItemDefinition.getDefinitions().put(itemId, def)
             }
-            ObjType.defineTemplates()
+            ItemDefinition.defineTemplates()
         }
 
         @JvmStatic
-        fun forId(itemId: Int): ObjType {
+        fun forId(itemId: Int): ItemDefinition {
             var def = DEFINITIONS.get(itemId)
             if (def != null) {
                 return def
             }
-            return ObjType()
+            return ItemDefinition()
         }
 
         @JvmStatic
-        fun parseDefinition(itemId: Int, buffer: ByteBuffer): ObjType {
-            var def = ObjType()
+        fun parseDefinition(itemId: Int, buffer: ByteBuffer): ItemDefinition {
+            var def = ItemDefinition()
             def.id = itemId
             while (true) {
                 var opcode = buffer.get().toInt() and 0xFF
@@ -350,8 +367,6 @@ class ObjType : Definition<Item>() {
                     def.interfaceModelId = buffer.getShort().toInt() and 0xFFFF
                 } else if (opcode == 2) {
                     def.name = ByteBufferUtils.getString(buffer)
-                } else if (opcode == 3) {
-                    def.handlers.put("examine", ByteBufferUtils.getString(buffer))
                 } else if (opcode == 4) {
                     def.zoom2d = buffer.getShort().toInt() and 0xFFFF
                 } else if (opcode == 5) {
@@ -359,16 +374,10 @@ class ObjType : Definition<Item>() {
                 } else if (opcode == 6) {
                     def.yAngle2d = buffer.getShort().toInt() and 0xFFFF
                 } else if (opcode == 7) {
-                    def.modelOffset1 = buffer.getShort().toInt() and 0xFFFF
-                    if (def.modelOffset1 > 32767)
-                        def.modelOffset1 -= 65536
+                    def.xOffset2d = buffer.short.toInt()
                 } else if (opcode == 8) {
-                    def.modelOffset2 = buffer.getShort().toInt() and 0xFFFF
-                    if (def.modelOffset2 > 32767) {
-                        def.modelOffset2 -= 65536
-                    }
-                } else if (opcode == 10)
-                {} else if (opcode == 11) {
+                    def.zOffset2d = buffer.short.toInt()
+                } else if (opcode == 11) {
                     def.stackable = true
                 } else if (opcode == 12) {
                     def.cost = ((buffer.get().toInt() and 0xFF) shl 24) + ((buffer.get().toInt() and 0xFF) shl 16) + ((buffer.get().toInt() and 0xFF) shl 8) + (buffer.get().toInt() and 0xFF)
@@ -437,15 +446,15 @@ class ObjType : Definition<Item>() {
                     def.stackIds!![opcode - 100] = buffer.getShort().toInt() and 0xFFFF
                     def.stackAmounts!![opcode - 100] = buffer.getShort().toInt() and 0xFFFF
                 } else if (opcode == 110) {
-                    buffer.getShort()
+                    def.resizeX = buffer.short.toInt() and 0xffff
                 } else if (opcode == 111) {
-                    buffer.getShort()
+                    def.resizeY = buffer.short.toInt() and 0xffff
                 } else if (opcode == 112) {
-                    buffer.getShort()
+                    def.resizeZ = buffer.short.toInt() and 0xffff
                 } else if (opcode == 113) {
-                    buffer.get()
+                    def.ambient = buffer.get().toInt()
                 } else if (opcode == 114) {
-                    buffer.get()
+                    def.contrast = buffer.get() * 5
                 } else if (opcode == 115) {
                     def.teamId = buffer.get().toInt() and 0xff
                 } else if (opcode == 121) {
@@ -453,13 +462,9 @@ class ObjType : Definition<Item>() {
                 } else if (opcode == 122) {
                     def.lendTemplateId = buffer.getShort().toInt() and 0xFFFF
                 } else if (opcode == 125) {
-                    buffer.get()
-                    buffer.get()
-                    buffer.get()
+                    def.maleWornModelOffset = readWornModelOffset(buffer)
                 } else if (opcode == 126) {
-                    buffer.get()
-                    buffer.get()
-                    buffer.get()
+                    def.femaleWornModelOffset = readWornModelOffset(buffer)
                 } else if (opcode == 127) {
                     val option = buffer.get().toInt() and 0xff
                     def.groundCursorOptions[option] = buffer.short.toInt() and 0xffff
@@ -490,6 +495,13 @@ class ObjType : Definition<Item>() {
                 }
             }
             return def
+        }
+
+        private fun readWornModelOffset(buffer: ByteBuffer): WornModelOffset {
+            val x = buffer.get().toInt()
+            val z = buffer.get().toInt()
+            val y = buffer.get().toInt()
+            return WornModelOffset(x, y, z)
         }
 
         @JvmStatic
@@ -662,7 +674,7 @@ class ObjType : Definition<Item>() {
             "satchel", "naval", " partyhat"
         )
         @JvmStatic
-        fun getDefinitions(): MutableMap<Int, ObjType> = DEFINITIONS
+        fun getDefinitions(): MutableMap<Int, ItemDefinition> = DEFINITIONS
 
         @JvmStatic
         fun getOptionHandler(nodeId: Int, name: String?): OptionHandler? =

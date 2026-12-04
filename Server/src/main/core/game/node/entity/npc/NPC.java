@@ -5,7 +5,7 @@ import content.global.skill.slayer.Tasks;
 import content.global.skill.summoning.familiar.Familiar;
 import core.api.utils.PlayerStatsCounter;
 import core.api.utils.Vector;
-import core.cache.def.impl.NpcType;
+import core.cache.def.impl.NPCDefinition;
 import core.game.dialogue.Dialogue;
 import core.game.event.NPCKillEvent;
 import core.game.interaction.InteractPlugin;
@@ -49,7 +49,7 @@ import java.util.List;
 public class NPC extends Entity {
     private int id;
     private final int originalId;
-    private NpcType definition;
+    private NPCDefinition definition;
     private boolean walks;
     private boolean aggressive;
     private boolean respawn = true;
@@ -114,10 +114,10 @@ public class NPC extends Entity {
      * @param direction the direction
      */
     protected NPC(int id, Location location, Direction direction) {
-        super(NpcType.forId(id).getName(), location);
+        super(NPCDefinition.forId(id).getName(), location);
         this.id = id;
         this.originalId = id;
-        this.definition = NpcType.forId(id);
+        this.definition = NPCDefinition.forId(id);
         super.size = definition.size;
         super.direction = direction;
         super.interactPlugin = new InteractPlugin(this);
@@ -672,7 +672,7 @@ public class NPC extends Entity {
      */
     public NPC transform(int id) {
         this.id = id;
-        this.definition = NpcType.forId(id);
+        this.definition = NPCDefinition.forId(id);
         super.name = definition.getName();
         super.size = definition.size;
         super.interactPlugin = new InteractPlugin(this);
@@ -749,7 +749,7 @@ public class NPC extends Entity {
      *
      * @return the definition
      */
-    public NpcType getDefinition() {
+    public NPCDefinition getDefinition() {
         return definition;
     }
 
@@ -758,7 +758,7 @@ public class NPC extends Entity {
      *
      * @param definition the definition
      */
-    public void setDefinition(NpcType definition) {
+    public void setDefinition(NPCDefinition definition) {
         this.definition = definition;
     }
 

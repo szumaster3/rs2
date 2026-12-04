@@ -1,7 +1,7 @@
 package content.global.plugins.iface.ge
 
 import core.api.*
-import core.cache.def.impl.EnumType
+import core.cache.def.impl.DataMap
 import core.game.component.Component
 import core.game.interaction.InterfaceListener
 import core.game.node.entity.player.Player
@@ -21,7 +21,7 @@ class ExchangeItemSets : InterfaceListener {
         /** Client uses enum keys 1..N and zero-based dynamic child indices. */
         internal fun setId(slot: Int): Int? {
             if (slot !in 0..73) return null
-            return EnumType.get(1087).dataStore[slot + 1] as? Int
+            return DataMap.get(1087).dataStore[slot + 1] as? Int
         }
 
         @JvmStatic

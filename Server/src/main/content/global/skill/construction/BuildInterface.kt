@@ -2,7 +2,7 @@ package content.global.skill.construction
 
 import content.data.GameAttributes
 import core.api.*
-import core.cache.def.impl.ObjType
+import core.cache.def.impl.ItemDefinition
 import core.game.component.Component
 import core.game.container.access.InterfaceContainer.generateItems
 import core.game.interaction.InterfaceListener
@@ -89,7 +89,7 @@ class BuildInterface : InterfaceListener {
             }
 
             if (!inInventory(player, tool, 1)) {
-                val name = ObjType.forId(tool).name
+                val name = ItemDefinition.forId(tool).name
                 sendMessage(player, "You need a $name to build this.")
                 return false
             }

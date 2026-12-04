@@ -2,7 +2,7 @@ package core.game.system.command.sets
 
 import core.api.Commands
 import core.cache.def.impl.ComponentType
-import core.cache.def.impl.InterfaceComponent
+import core.cache.def.impl.IfaceDefinition
 import core.game.system.command.Privilege
 
 class IfCommandSet : Commands {
@@ -23,7 +23,7 @@ class IfCommandSet : Commands {
             val id = args.getOrNull(1)?.toIntOrNull() ?: -1
             if (id == -1) reject(player, "Must supply a valid interface ID!")
 
-            val def = InterfaceComponent.forId(id)
+            val def = IfaceDefinition.forId(id)
             notify(player, logToConsole = true, message = "Triggers for $def:")
 
             for (child in def!!.children!!) {
@@ -57,7 +57,7 @@ class IfCommandSet : Commands {
             val id = args.getOrNull(1)?.toIntOrNull() ?: -1
             if (id == -1) reject(player, "Must supply a valid interface ID!")
 
-            val def = InterfaceComponent.forId(id)
+            val def = IfaceDefinition.forId(id)
             notify(player, logToConsole = true, message = "Text for $def:")
 
             for (child in def!!.children!!) {
@@ -80,7 +80,7 @@ class IfCommandSet : Commands {
             val id = args.getOrNull(1)?.toIntOrNull() ?: -1
             if (id == -1) reject(player, "Must supply a valid interface ID!")
 
-            val def = InterfaceComponent.forId(id)
+            val def = IfaceDefinition.forId(id)
             notify(player, logToConsole = true, message = "Models for $def:")
 
             for (child in def!!.children!!) {

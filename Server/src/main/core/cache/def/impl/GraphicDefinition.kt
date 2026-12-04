@@ -4,14 +4,14 @@ import core.cache.Cache
 import java.nio.ByteBuffer
 import java.util.HashMap
 
-class SpotAnimType {
+class GraphicDefinition {
     @JvmField var retextureDestination: ShortArray? = null
     @JvmField var recolourSource: ShortArray? = null
     @JvmField var ambient: Int = 0
     @JvmField var alignToTerrain: Boolean = false
     @JvmField var defaultModel: Int = 0
     @JvmField var resizeHorizontal: Int = 128
-    /** SpotAnimType opcode 10: allows sequence looping and movement-dependent playback. */
+    /** GraphicDefinition opcode 10: allows sequence looping and movement-dependent playback. */
     var loopsSequence: Boolean = false
     @JvmField var resizeVertical: Int = 128
     @JvmField var animationId: Int = -1
@@ -20,10 +20,7 @@ class SpotAnimType {
     @JvmField var rotation: Int = 0
     @JvmField var retextureSource: ShortArray? = null
     @JvmField var recolourDestination: ShortArray? = null
-    @JvmField var byteValue: Byte = 0
-    @JvmField var intValue: Int = -1
-    /** SpotAnimType opcode 10: allows sequence looping and movement-dependent playback. */
-    val sequenceDefinition: SeqType? get() = if (animationId == -1) null else SeqType.forId(animationId)
+    val sequenceDefinition: AnimationDefinition? get() = if (animationId == -1) null else AnimationDefinition.forId(animationId)
 
     internal fun readValueLoop(buffer: ByteBuffer) {
         while (true) {
@@ -42,7 +39,7 @@ class SpotAnimType {
             6 -> rotation = buffer.short.toInt() and 0xffff
             7 -> ambient = buffer.get().toInt() and 0xff
             8 -> contrast = buffer.get().toInt() and 0xff
-            9 -> alignToTerrain = true // SpotAnimType.aBoolean178
+            9 -> alignToTerrain = true // GraphicDefinition.aBoolean178
             10 -> loopsSequence = true
             40, 41 -> {
                 val count = buffer.get().toInt() and 0xff
@@ -65,16 +62,16 @@ class SpotAnimType {
     }
 
     companion object {
-        private val graphicDefinitions: MutableMap<Int, SpotAnimType> = HashMap<Int, SpotAnimType>()
+        private val graphicDefinitions: MutableMap<Int, GraphicDefinition> = HashMap<Int, GraphicDefinition>()
 
         @JvmStatic
-        fun forId(gfxId: Int): SpotAnimType {
+        fun forId(gfxId: Int): GraphicDefinition {
             var def = graphicDefinitions.get(gfxId)
             if (def != null) {
                 return def
             }
             val data = Cache.getIndexes()[21]!!.getFileData(gfxId.ushr(8), gfxId and 0xff, null)
-            def = SpotAnimType()
+            def = GraphicDefinition()
             def.graphicsId = gfxId
             if (data != null) {
                 val buffer = ByteBuffer.wrap(data)

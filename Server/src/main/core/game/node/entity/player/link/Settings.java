@@ -1,7 +1,7 @@
 package core.game.node.entity.player.link;
 
 import com.google.gson.JsonObject;
-import core.cache.def.impl.SeqType;
+import core.cache.def.impl.AnimationDefinition;
 import core.game.node.entity.combat.DeathTask;
 import core.game.node.entity.impl.Animator;
 import core.game.node.entity.player.Player;
@@ -85,7 +85,7 @@ public final class Settings {
     }
 
     private static int restDuration(Animation animation, int fallback) {
-        SeqType sequence = animation.getDefinition();
+        AnimationDefinition sequence = animation.getDefinition();
         return sequence == null || sequence.getCycles() == 0 ? fallback : sequence.getFullDurationTicks();
     }
 

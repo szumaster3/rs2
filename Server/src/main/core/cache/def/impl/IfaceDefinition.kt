@@ -8,7 +8,7 @@ import java.util.Arrays
 import java.util.HashMap
 
 /** Cache component (client Component.java); distinct from the gameplay Component class. */
-class InterfaceComponent {
+class IfaceDefinition {
     @JvmField var id: Int = 0
     @JvmField var type: ComponentType? = null
     @JvmField var version: Int = 0
@@ -100,7 +100,7 @@ class InterfaceComponent {
     @JvmField var invOptions: Array<String?>? = null
     @JvmField var scripts: LinkedScripts? = null
     @JvmField var triggers: ScriptTriggers? = null
-    @JvmField var children: Array<InterfaceComponent?>? = null
+    @JvmField var children: Array<IfaceDefinition?>? = null
     @JvmField var parent: Int = 0
     override fun toString(): String {
         if (parent == id) {
@@ -111,10 +111,10 @@ class InterfaceComponent {
     }
 
     companion object {
-        private val defCache: HashMap<Int, InterfaceComponent> = HashMap<Int, InterfaceComponent>()
+        private val defCache: HashMap<Int, IfaceDefinition> = HashMap<Int, IfaceDefinition>()
 
         @JvmStatic
-        fun forId(id: Int): InterfaceComponent? {
+        fun forId(id: Int): IfaceDefinition? {
             if (id ushr 16 != 0) return forId(id ushr 16, id and 0xffff)
             defCache[id]?.let { return it }
             val def = loadAndParse(id) ?: return null
@@ -123,14 +123,14 @@ class InterfaceComponent {
         }
 
         @JvmStatic
-        fun forId(id: Int, child: Int): InterfaceComponent? {
+        fun forId(id: Int, child: Int): IfaceDefinition? {
             return forId(id)?.children?.getOrNull(child)
         }
-        private fun loadAndParse(id: Int): InterfaceComponent? {
-            var def = InterfaceComponent()
+        private fun loadAndParse(id: Int): IfaceDefinition? {
+            var def = IfaceDefinition()
             var childCount = Cache.getIndexes()[3]!!.getFilesSize(id)
             if (childCount < 0) return null
-            def.children = arrayOfNulls<InterfaceComponent>(childCount)
+            def.children = arrayOfNulls<IfaceDefinition>(childCount)
             def.id = id
             def.parent = id
             for (i in 0 until childCount) {
@@ -138,8 +138,8 @@ class InterfaceComponent {
             }
             return def
         }
-        private fun parseChild(id: Int, childIndex: Int): InterfaceComponent? {
-            var def = InterfaceComponent()
+        private fun parseChild(id: Int, childIndex: Int): IfaceDefinition? {
+            var def = IfaceDefinition()
             def.id = childIndex + (id shl 16)
             def.parent = id
             var dataRaw = Cache.getIndexes()[3]!!.getFileData(id, childIndex)
@@ -148,14 +148,14 @@ class InterfaceComponent {
             return def
         }
 
-        internal fun decodeComponent(def: InterfaceComponent, buffer: ByteBuffer) {
+        internal fun decodeComponent(def: IfaceDefinition, buffer: ByteBuffer) {
             val data = IoBuffer(-1, PacketHeader.NORMAL, buffer)
             if (buffer.get(buffer.position()).toInt() == -1)
                 decodeIf3(def, data)
             else
                 decodeIf1(def, data)
         }
-        private fun decodeIf1(def: InterfaceComponent?, data: IoBuffer?) {
+        private fun decodeIf1(def: IfaceDefinition?, data: IoBuffer?) {
             data!!.g1()
             def!!.version = 1
             def.type = ComponentType.values()[data.g1()]
@@ -347,7 +347,7 @@ class InterfaceComponent {
                 flags = flags or 0x1
             }
         }
-        private fun decodeIf3(def: InterfaceComponent?, data: IoBuffer?) {
+        private fun decodeIf3(def: IfaceDefinition?, data: IoBuffer?) {
             data!!.g1()
             def!!.version = 3
             var type = data.g1()
@@ -488,7 +488,7 @@ class InterfaceComponent {
             }
             return triggers
         }
-        private fun parseIf3Type(def: InterfaceComponent?, data: IoBuffer?) {
+        private fun parseIf3Type(def: IfaceDefinition?, data: IoBuffer?) {
             when (def!!.type) {
                 ComponentType.SCROLLABLE -> {
                     def.scrollMaxH = data!!.g2()

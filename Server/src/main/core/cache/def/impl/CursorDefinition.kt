@@ -3,8 +3,8 @@ package core.cache.def.impl
 import core.cache.Cache
 import java.nio.ByteBuffer
 
-/** Revision 578 CursorType: config index 2, group 33. Graphic references sprite index 8. */
-class CursorType private constructor(val id: Int) {
+/** Revision 578 CursorDefinition: config index 2, group 33. Graphic references sprite index 8. */
+class CursorDefinition private constructor(val id: Int) {
     var graphic: Int = 0
         private set
     var hotspotX: Int = 0
@@ -13,14 +13,14 @@ class CursorType private constructor(val id: Int) {
         private set
 
     companion object {
-        @JvmStatic fun forId(id: Int): CursorType? {
+        @JvmStatic fun forId(id: Int): CursorDefinition? {
             if (id < 0) return null
             val data = Cache.getIndexes().getOrNull(2)?.getFileData(33, id) ?: return null
             return parse(id, data)
         }
 
-        @JvmStatic fun parse(id: Int, data: ByteArray): CursorType {
-            val result = CursorType(id)
+        @JvmStatic fun parse(id: Int, data: ByteArray): CursorDefinition {
+            val result = CursorDefinition(id)
             val buffer = ByteBuffer.wrap(data)
             while (true) {
                 when (val opcode = buffer.get().toInt() and 0xff) {

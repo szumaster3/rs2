@@ -2,7 +2,7 @@ package core.game.ge
 
 import core.ServerConstants
 import core.api.getAttribute
-import core.cache.def.impl.ObjType
+import core.cache.def.impl.ItemDefinition
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.world.repository.Repository
@@ -267,7 +267,7 @@ class GrandExchangeOffer {
      * @return A string describing the offer.
      */
     override fun toString(): String =
-        "[name=" + ObjType.forId(itemID).name + ", itemId=" + itemID + ", amount=" + amount + ", completedAmount=" + completedAmount + ", offeredValue=" + offeredValue + ", index=" + index + ", sell=" + sell + ", state=" + offerState + ", withdraw=" + withdraw.contentToString() + ", totalCoinExchange=" + totalCoinExchange + ", playerUID=" + playerUID + "]"
+        "[name=" + ItemDefinition.forId(itemID).name + ", itemId=" + itemID + ", amount=" + amount + ", completedAmount=" + completedAmount + ", offeredValue=" + offeredValue + ", index=" + index + ", sell=" + sell + ", state=" + offerState + ", withdraw=" + withdraw.contentToString() + ", totalCoinExchange=" + totalCoinExchange + ", playerUID=" + playerUID + "]"
 
     companion object {
         /**
@@ -353,7 +353,7 @@ class GrandExchangeOffer {
     fun cacheValue(): Int {
         var value = 0
         if (sell) {
-            value += ObjType.forId(itemID).value * amountLeft
+            value += ItemDefinition.forId(itemID).value * amountLeft
         } else {
             value += offeredValue * amountLeft
         }

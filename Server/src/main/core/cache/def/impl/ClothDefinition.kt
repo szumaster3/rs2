@@ -8,7 +8,7 @@ import java.nio.ByteBuffer
  *
  * @author Emperor
  */
-class IdkType {
+class ClothDefinition {
     var bodyPart: Int = 0
         private set
 
@@ -78,9 +78,10 @@ class IdkType {
                 }
             }
 
-            else -> if (opcode >= 60 && opcode < 70) {
+            in 60 until 60 + headModelIds.size -> {
                 headModelIds[opcode - 60] = buffer.getShort().toInt() and 0xFFFF
-            } else error("Unknown IDK opcode $opcode at ${buffer.position() - 1}")
+            }
+            else -> error("Unknown IDK opcode $opcode at ${buffer.position() - 1}")
         }
     }
 
@@ -91,8 +92,8 @@ class IdkType {
          * @param clothId The clothing id.
          * @return The definition.
          */
-        fun forId(clothId: Int): IdkType {
-            val def = IdkType()
+        fun forId(clothId: Int): ClothDefinition {
+            val def = ClothDefinition()
             val bs = Cache.getIndexes()[2]!!.getFileData(3, clothId, null)
             if (bs != null) {
                 def.load(ByteBuffer.wrap(bs))

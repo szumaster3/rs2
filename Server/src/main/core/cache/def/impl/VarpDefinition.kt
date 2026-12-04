@@ -4,7 +4,7 @@ import core.cache.Cache
 import java.nio.ByteBuffer
 
 /** Player variable definition (client Class171.java / VarpTypes; opcode 5 = client code). */
-class VarpType {
+class VarpDefinition {
     var clientCode = 0
         private set
 
@@ -21,9 +21,9 @@ class VarpType {
     companion object {
         fun exists(id: Int): Boolean = id >= 0 && Cache.getIndexes().getOrNull(2)?.validFile(16, id) == true
 
-        fun forId(id: Int): VarpType? {
+        fun forId(id: Int): VarpDefinition? {
             val data = Cache.getIndexes()[2]!!.getFileData(16, id) ?: return null
-            return VarpType().apply { decode(ByteBuffer.wrap(data)) }
+            return VarpDefinition().apply { decode(ByteBuffer.wrap(data)) }
         }
     }
 }

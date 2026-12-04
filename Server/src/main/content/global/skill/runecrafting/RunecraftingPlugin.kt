@@ -7,9 +7,9 @@ import content.global.skill.runecrafting.item.Talisman
 import content.global.travel.EssenceTeleport.home
 import content.global.travel.EssenceTeleport.teleport
 import core.api.*
-import core.cache.def.impl.ObjType
-import core.cache.def.impl.NpcType
-import core.cache.def.impl.LocType
+import core.cache.def.impl.ItemDefinition
+import core.cache.def.impl.NPCDefinition
+import core.cache.def.impl.SceneryDefinition
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.OptionHandler
 import core.game.interaction.QueueStrength
@@ -35,13 +35,13 @@ class RunecraftingPlugin : OptionHandler() {
         addNodes()
         definePlugin(RunePouchPlugin())
         definePlugin(CombinationHandler())
-        LocType.forId(Scenery.PORTAL_2492).handlers["option:enter"] = this
-        NpcType.forId(NPCs.AUBURY_553).handlers["option:teleport"] = this
-        NpcType.forId(NPCs.CROMPERTY_2328).handlers["option:teleport"] = this
-        LocType.forId(Scenery.LADDER_26849).handlers["option:climb"] = this
-        LocType.forId(Scenery.LADDER_26850).handlers["option:climb"] = this
-        LocType.forId(Scenery.CRACK_26844).handlers["option:squeeze-through"] = this
-        LocType.forId(Scenery.CRACK_26845).handlers["option:squeeze-through"] = this
+        SceneryDefinition.forId(Scenery.PORTAL_2492).handlers["option:enter"] = this
+        NPCDefinition.forId(NPCs.AUBURY_553).handlers["option:teleport"] = this
+        NPCDefinition.forId(NPCs.CROMPERTY_2328).handlers["option:teleport"] = this
+        SceneryDefinition.forId(Scenery.LADDER_26849).handlers["option:climb"] = this
+        SceneryDefinition.forId(Scenery.LADDER_26850).handlers["option:climb"] = this
+        SceneryDefinition.forId(Scenery.CRACK_26844).handlers["option:squeeze-through"] = this
+        SceneryDefinition.forId(Scenery.CRACK_26845).handlers["option:squeeze-through"] = this
         return this
     }
 
@@ -112,11 +112,11 @@ class RunecraftingPlugin : OptionHandler() {
 
     private fun addNodes() {
         for (altar in Altar.values()) {
-            LocType.forId(altar.scenery).handlers["option:craft-rune"] = this
-            LocType.forId(altar.exit).handlers["option:use"] = this
+            SceneryDefinition.forId(altar.scenery).handlers["option:craft-rune"] = this
+            SceneryDefinition.forId(altar.exit).handlers["option:use"] = this
         }
         for (talisman in Talisman.values()) {
-            ObjType.forId(talisman.item).handlers["option:locate"] = this
+            ItemDefinition.forId(talisman.item).handlers["option:locate"] = this
         }
     }
 

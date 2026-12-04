@@ -2,7 +2,7 @@ package content.global.plugins.iface
 
 import content.global.random.event.CostumeReward
 import core.api.*
-import core.cache.def.impl.ObjType
+import core.cache.def.impl.ItemDefinition
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation.*
 import core.net.packet.PacketRepository
@@ -30,7 +30,7 @@ class ClaimRewardInterface : InterfaceListener {
             if (itemId != item) return@onNative false
             when (operation) {
                 OP1 -> reward.claim(player, item)
-                OP10 -> sendMessage(player, ObjType.forId(item).examine)
+                OP10 -> sendMessage(player, ItemDefinition.forId(item).examine)
                 else -> return@onNative false
             }
             true
