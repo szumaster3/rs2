@@ -23,8 +23,7 @@ enum class CompostBins(
 
         @JvmStatic
         fun forObjectID(id: Int): CompostBins? {
-            val objDef = LocType.forId(id)
-            return bins[objDef.varbitID]
+            return bins[LocType.findMorphVarbit(id, bins.keys)]
         }
     }
 

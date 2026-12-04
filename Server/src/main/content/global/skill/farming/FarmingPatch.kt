@@ -103,8 +103,7 @@ enum class FarmingPatch(
 
         @JvmStatic
         fun forObjectID(id: Int): FarmingPatch? {
-            val objDef = LocType.forId(id)
-            return patches[objDef.varbitID]
+            return patches[LocType.findMorphVarbit(id, patches.keys)]
         }
 
         fun getSceneryDefByVarbit(id: Int): LocType? = nodeMap[id]

@@ -247,8 +247,6 @@ public class IoSession {
             if (!active) {
                 return;
             }
-            System.out.println("[DEBUG] Disconnecting session: " + this);
-            new Exception("Disconnect trace").printStackTrace();
             active = false;
             key.cancel();
             SocketChannel channel = (SocketChannel) key.channel();
