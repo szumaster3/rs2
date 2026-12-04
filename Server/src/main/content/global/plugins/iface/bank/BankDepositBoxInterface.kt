@@ -2,7 +2,6 @@ package content.global.plugins.iface.bank
 
 import core.api.*
 import core.game.component.Component
-import core.game.dialogue.InputType
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
@@ -24,7 +23,7 @@ class BankDepositBoxInterface : InterfaceListener {
     }
 
     private fun handleDepositBoxMenu(player: Player, component: Component, opcode: Int, buttonID: Int, slot: Int, itemID: Int): Boolean {
-        if (buttonID != ITEM_LAYER) return true
+        if (buttonID != ITEM_LAYER || slot !in 0 until player.inventory.capacity()) return true
         val item = player.inventory.get(slot) ?: return true
 
         if (item.id != itemID) return true
@@ -34,14 +33,15 @@ class BankDepositBoxInterface : InterfaceListener {
             return true
         }
 
+        val session = player.session
         runWorldTask {
-            if (player.interfaceManager.getComponent(Components.BANK_DEPOSIT_BOX_11) !== component ||
+            if (player.session !== session || player.interfaceManager.getComponent(Components.BANK_DEPOSIT_BOX_11) !== component ||
                 component.isHidden || player.inventory.get(slot) !== item || item.id != itemID) return@runWorldTask
             when (opcode) {
                 OP_AMOUNT_ONE -> player.bank.addItem(slot, 1)
                 OP_AMOUNT_FIVE -> player.bank.addItem(slot, 5)
                 OP_AMOUNT_TEN -> player.bank.addItem(slot, 10)
-                OP_AMOUNT_X -> BankUtils.transferX(player, slot, false, player.bank::refreshDepositBoxInterface)
+                OP_AMOUNT_X -> BankUtils.transferX(player, component, slot, false, player.bank::refreshDepositBoxInterface)
                 OP_AMOUNT_ALL -> player.bank.addItem(slot, player.inventory.getAmount(item))
                 else -> player.debug("Unknown deposit box menu opcode $opcode")
             }
@@ -73,8 +73,8 @@ class BankDepositBoxInterface : InterfaceListener {
             }
             true
         }
-        onNative(Components.BANK_DEPOSIT_BOX_11, BUTTON_DEPOSIT_BOB) { player, _, opcode, _, _, _ ->
-            if (opcode == InterfaceOperation.OP1) dumpBeastOfBurden(player)
+        onNative(Components.BANK_DEPOSIT_BOX_11, BUTTON_DEPOSIT_BOB) { player, _, opcode, _, slot, _ ->
+            if (opcode == InterfaceOperation.OP1 && slot == -1) dumpBeastOfBurden(player)
             return@onNative true
         }
     }

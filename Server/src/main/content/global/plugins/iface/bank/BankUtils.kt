@@ -1,23 +1,27 @@
 package content.global.plugins.iface.bank
 
 import core.api.sendInputDialogue
+import core.game.component.Component
 import core.game.dialogue.InputType
 import core.game.node.entity.player.Player
+import shared.consts.Components
 
 object BankUtils {
-    fun transferX(player: Player, slot: Int, withdraw: Boolean, after: (() -> Unit)? = null) {
+    fun transferX(player: Player, widget: Component, slot: Int, withdraw: Boolean, after: (() -> Unit)? = null) {
         val container = if (withdraw) player.bank else player.inventory
+        if (slot !in 0 until container.capacity()) return
         val item = container.get(slot) ?: return
         val itemId = item.id
         val session = player.session
-        val ifaceId = if (player.bank.isOpen) 762 else if (!withdraw) 11 else return
-        val widget = player.interfaceManager.getComponent(ifaceId) ?: return
+        val requiresOpenBank = widget.id != Components.BANK_DEPOSIT_BOX_11
+        if (player.interfaceManager.getComponent(widget.id) !== widget || widget.isHidden ||
+            (requiresOpenBank && !player.bank.isOpen)) return
         sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { value ->
             val number = value.toString().toIntOrNull() ?: return@sendInputDialogue
             if (number <= 0 || player.session !== session ||
-                player.interfaceManager.getComponent(ifaceId) !== widget || widget.isHidden ||
+                player.interfaceManager.getComponent(widget.id) !== widget || widget.isHidden ||
                 container.get(slot) !== item || item.id != itemId ||
-                (ifaceId == 762 && !player.bank.isOpen)) return@sendInputDialogue
+                (requiresOpenBank && !player.bank.isOpen)) return@sendInputDialogue
 
             if (withdraw) {
                 player.bank.takeItem(slot, number)

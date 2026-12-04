@@ -1,7 +1,7 @@
 package content.global.plugins.iface.ge
 
 import core.api.*
-import core.cache.def.impl.CS2Mapping
+import core.cache.def.impl.DataMap
 import core.game.component.Component
 import core.game.ge.ExchangeHistory
 import core.game.ge.GuidePrices
@@ -19,6 +19,8 @@ import shared.consts.Sounds
 class GEInterface : InterfaceListener {
 
     companion object {
+        private const val ITEM_SET_DESCRIPTIONS = 1089
+
         /** enum 1080, script662: six offer layers, two actionable children (0,2) each. */
         internal fun collectionOfferIndex(button: Int): Int? =
             intArrayOf(18, 23, 28, 36, 44, 52).indexOf(button).takeIf { it >= 0 }
@@ -169,11 +171,8 @@ class GEInterface : InterfaceListener {
              */
 
             InterfaceOperation.OP1 -> {
-                val mapping = CS2Mapping.forId(1089)
-                if (mapping != null) {
-                    val message = mapping.map?.get(set.itemId) as? String ?: ""
-                    sendMessage(player, message)
-                }
+                val description = DataMap.get(ITEM_SET_DESCRIPTIONS).dataStore[set.itemId] as? String
+                if (description != null) sendMessage(player, description)
             }
         }
     }

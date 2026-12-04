@@ -1,7 +1,6 @@
 package content.global.plugins.iface.bank
 
 import content.global.dialogue.BankHelpDialogue
-import core.ServerConstants
 import core.api.*
 import core.game.component.Component
 import core.game.container.Container
@@ -20,7 +19,7 @@ import shared.consts.Items
 class BankInterface : InterfaceListener {
 
     companion object {
-        private const val BANK_V2_MAIN_BUTTON_CLOSE = 10
+        private const val BANK_V2_HELP_BUTTON_CLOSE = 10
         private const val BANK_V2_MAIN_BUTTON_INSERT_MODE = 15
         private const val BANK_V2_MAIN_BUTTON_NOTE_MODE = 19
         private const val BANK_V2_MAIN_BUTTON_INVENTORY_DEPOSIT = 27
@@ -55,29 +54,6 @@ class BankInterface : InterfaceListener {
     }
 
     /**
-     * Handles opening of the main bank interface.
-     */
-    private fun handleBankOpen(player: Player, component: Component): Boolean {
-        val settings = IfaceSettingsBuilder()
-            .enableOptions(0..6)
-            .enableOption(9)
-            .enableSlotSwitch()
-            .setInterfaceEventsDepth(2)
-            .build()
-
-        player.packetDispatch.sendIfaceSettings(
-            settings,
-            BANK_V2_MENU_ELEMENT,
-            Components.BANK_V2_MAIN_762,
-            0,
-            ServerConstants.BANK_SIZE - 1
-        )
-
-        resetSearch(player)
-        return true
-    }
-
-    /**
      * Handles tab interactions in the bank.
      */
     private fun handleTabInteraction(player: Player, opcode: Int, buttonID: Int): Boolean {
@@ -97,10 +73,10 @@ class BankInterface : InterfaceListener {
      */
     private fun handleContainerMenu(
         player: Player,
+        component: Component,
         opcode: Int,
         slot: Int,
         from: Container,
-        to: Container,
         isWithdraw: Boolean
     ): Boolean {
         val item = from.get(slot) ?: return true
@@ -113,7 +89,7 @@ class BankInterface : InterfaceListener {
             BankItemAction.WITHDRAW_FIVE -> transfer(player, slot, 5, isWithdraw)
             BankItemAction.WITHDRAW_TEN -> transfer(player, slot, 10, isWithdraw)
             BankItemAction.WITHDRAW_LAST_X -> transfer(player, slot, player.bank.lastAmountX, isWithdraw)
-            BankItemAction.WITHDRAW_X -> BankUtils.transferX(player, slot, isWithdraw)
+            BankItemAction.WITHDRAW_X -> BankUtils.transferX(player, component, slot, isWithdraw)
             BankItemAction.WITHDRAW_ALL -> transfer(player, slot, from.getAmount(item), isWithdraw)
             BankItemAction.WITHDRAW_ALL_BUT_ONE -> if (isWithdraw) transfer(player, slot, from.getAmount(item) - 1, true)
             BankItemAction.EXAMINE -> sendExamine(player, item.id, item.definition.name, item.definition.examine, from)
@@ -155,13 +131,16 @@ class BankInterface : InterfaceListener {
          * Handles opening main bank interface
          */
 
-        onOpen(Components.BANK_V2_MAIN_762, ::handleBankOpen)
+        onOpen(Components.BANK_V2_MAIN_762) { player, _ ->
+            resetSearch(player)
+            true
+        }
 
         /*
          * Handles button interactions in main bank
          */
 
-        onNative(Components.BANK_V2_MAIN_762) { player, _, opcode, buttonID, slot, itemID ->
+        onNative(Components.BANK_V2_MAIN_762) { player, component, opcode, buttonID, slot, itemID ->
             if (getVarbit(player, 4895) == 2 && getVarp(player, 281) < 1000 && getVarbit(player, 4931) < 30) {
                 return@onNative false
             }
@@ -188,7 +167,9 @@ class BankInterface : InterfaceListener {
                 BANK_V2_MAIN_BUTTON_INSERT_MODE -> player.bank.isInsertItems = !player.bank.isInsertItems
                 BANK_V2_MAIN_BUTTON_NOTE_MODE -> player.bank.isNoteItems = !player.bank.isNoteItems
                 BANK_V2_MAIN_BUTTON_SEARCH_BANK -> setAttribute(player, "search", true)
-                BANK_V2_MENU_ELEMENT -> if (player.bank.get(slot)?.id == itemID) handleContainerMenu(player, opcode, slot, player.bank, player.inventory, true)
+                BANK_V2_MENU_ELEMENT -> if (slot in 0 until player.bank.capacity() && player.bank.get(slot)?.id == itemID) {
+                    handleContainerMenu(player, component, opcode, slot, player.bank, true)
+                }
                 in BANK_TABS -> handleTabInteraction(player, opcode, buttonID)
             }
             return@onNative true
@@ -198,8 +179,8 @@ class BankInterface : InterfaceListener {
          * Handles bank help interface (close button)
          */
 
-        onNative(Components.BANK_V2_HELP_767) { player, _, _, buttonID, _, _ ->
-            if (buttonID == BANK_V2_MAIN_BUTTON_CLOSE) openBankAccount(player)
+        onNative(Components.BANK_V2_HELP_767) { player, _, operation, buttonID, slot, _ ->
+            if (buttonID == BANK_V2_HELP_BUTTON_CLOSE && operation == InterfaceOperation.OP1 && slot == -1) openBankAccount(player)
             return@onNative true
         }
 
@@ -207,8 +188,10 @@ class BankInterface : InterfaceListener {
          * Handles depositing items from side inventory panel
          */
 
-        onNative(Components.BANK_V2_SIDE_763) { player, _, opcode, child, slot, itemID ->
-            if (player.bank.isOpen && child == 0 && player.inventory.get(slot)?.id == itemID) handleContainerMenu(player, opcode, slot, player.inventory, player.bank, false)
+        onNative(Components.BANK_V2_SIDE_763) { player, component, opcode, child, slot, itemID ->
+            if (player.bank.isOpen && child == 0 && slot in 0 until player.inventory.capacity() && player.inventory.get(slot)?.id == itemID) {
+                handleContainerMenu(player, component, opcode, slot, player.inventory, false)
+            }
             return@onNative true
         }
     }

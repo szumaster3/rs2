@@ -556,6 +556,7 @@ class InterfaceManager(val player: Player) {
         }
         component.open(player)
         tabs[slot] = component
+        if (component.id == Components.EMOTES_464) player.packetDispatch.sendRunScript(EMOTE_REFRESH_SCRIPT, "")
         if (component.id == 190) ObjectiveInterface.enableQuestOptions(player)
         if (component.id == ObjectiveInterface.ID) ObjectiveInterface.sync(player)
         if (component.id == Components.PRAYER_271) {
@@ -1041,6 +1042,7 @@ class InterfaceManager(val player: Player) {
 
     companion object {
         private const val AREA_TASKS_TAB = 3
+        private const val EMOTE_REFRESH_SCRIPT = 1750
         private const val NOTES_TAB = 15
 
         private val CHATBOX_TYPES = setOf(InterfaceType.DIALOGUE, InterfaceType.CHATBOX,
