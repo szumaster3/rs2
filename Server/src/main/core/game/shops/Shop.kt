@@ -34,14 +34,36 @@ internal data class ShopSelection(val main: Boolean, val slot: Int, val itemId: 
 /**
  * A listener for shop container updates, used to send interface updates to the player.
  */
-internal class ShopListener(private val player: Player, private val shop: Shop, private val mainStock: Container) : ContainerListener {
+internal class ShopListener(
+    private val player: Player,
+    private val shop: Shop,
+    private val mainStock: Container,
+    private val component: Component,
+) : ContainerListener {
+    private val session = player.session
+    private val restrictedStockSlots = mutableSetOf<Int>()
+
     override fun update(c: Container?, event: ContainerEvent?) {
         refresh(c)
     }
 
     override fun refresh(c: Container?) {
-        if (getAttribute<Shop?>(player, "shop", null) !== shop) return
-        shop.refreshStock(player, mainStock)
+        if (player.session !== session || getAttribute<ShopListener?>(player, "shop-listener", null) !== this ||
+            player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_620) !== component) return
+        shop.refreshStock(player, mainStock, this)
+    }
+
+    fun updateStockMasks(items: Array<Item?>) {
+        for ((slot, item) in items.withIndex()) {
+            val restricted = item != null && !Shop.allowsBulkStockPurchase(item)
+            val changed = if (restricted) restrictedStockSlots.add(slot) else restrictedStockSlots.remove(slot)
+            if (!changed) continue
+            val child = slot * Shop.CHILDREN_PER_TILE
+            player.packetDispatch.sendIfaceSettings(
+                if (restricted) Shop.SINGLE_PURCHASE_MASK else Shop.STOCK_PURCHASE_MASK,
+                Shop.STOCK_LAYER, Components.SHOP_TEMPLATE_620, child, child,
+            )
+        }
     }
 
     fun detach() {
@@ -85,9 +107,9 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
      * Opens the shop interface for the given player.
      */
     fun openFor(player: Player) {
-        if (player.interfaceManager.open(Component(Components.SHOP_TEMPLATE_620)) == null) return
+        val component = player.interfaceManager.open(Component(Components.SHOP_TEMPLATE_620)) ?: return
         val mainStock = getContainer(player)
-        val listener = ShopListener(player, this, mainStock)
+        val listener = ShopListener(player, this, mainStock, component)
         sendString(player, title, Components.SHOP_TEMPLATE_620, 20)
         sendInterfaceConfig(player, Components.SHOP_TEMPLATE_620, 19, !general)
         setAttribute(player, "shop", this)
@@ -97,21 +119,19 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         if (general) playerStock.listeners.add(listener)
 
         openInventoryPanel(player)
-        val settings = IfaceSettingsBuilder().enableOptions(InterfaceOperation.OP1..InterfaceOperation.OP6)
-            .enableOption(InterfaceOperation.OP10).build()
         if (displayStockSlots > 0) {
-            player.packetDispatch.sendIfaceSettings(settings, STOCK_LAYER, Components.SHOP_TEMPLATE_620, 0,
+            player.packetDispatch.sendIfaceSettings(STOCK_PURCHASE_MASK, STOCK_LAYER, Components.SHOP_TEMPLATE_620, 0,
                 (displayStockSlots - 1) * CHILDREN_PER_TILE)
         }
         setVarp(player, SHOP_CURRENCY_VARP, currency)
         setVarp(player, SAMPLE_STOCK_VARP, -1)
-        refreshStock(player, mainStock, initialize = true)
+        refreshStock(player, mainStock, listener, initialize = true)
         setVarp(player, MAIN_STOCK_VARP, stockViewInv)
         player.packetDispatch.sendRunScript(2716, "II", SHOP_SCROLLBAR_HASH, SHOP_STOCK_HASH)
         logShop("Opening shop [Title: $title, Player: ${player.username}]")
     }
 
-    internal fun refreshStock(player: Player, mainStock: Container, initialize: Boolean = false) {
+    internal fun refreshStock(player: Player, mainStock: Container, listener: ShopListener, initialize: Boolean = false) {
         val items = arrayOfNulls<Item>(displayStockSlots)
         for (slot in 0 until mainStockSlots) items[slot] = mainStock[slot]
         if (general) {
@@ -127,6 +147,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             val item = items[slot] ?: continue
             if (item.amount < 0) items[slot] = Item(item.id, 0)
         }
+        listener.updateStockMasks(items)
         PacketRepository.send(Encoders578.CONTAINER_PACKET, ContainerContext(player, -1, -1, stockViewInv, items, false))
         if (player.interfaceManager.getComponent(ITEM_INFO_INTERFACE) != null) refreshItemInfo(player)
     }
@@ -171,7 +192,8 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         // objreq_draw (916) uses these varcs for the item, currency and server price.
         setVarc(player, 741, item.id)
         setVarc(player, 743, if (price.amount >= 0) price.id else -1)
-        setVarc(player, 744, price.amount)
+        // objreq_buy_pane displays “None available” for a zero cost.
+        setVarc(player, 744, if (item.amount <= 0 && price.amount >= 0) 0 else price.amount)
         // objreq_info_draw renders unset client strings as "null".
         player.packetDispatch.sendVarcString(25, item.definition.examine.orEmpty())
         for (id in intArrayOf(26, 34, 35, 36, 52)) {
@@ -577,7 +599,20 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         // Cache InvTypes with 40 and 100 slots for regular and combined stock views.
         private const val MAIN_STOCK_VIEW_INV = 228
         private const val GENERAL_STOCK_VIEW_INV = 510
-        private const val CHILDREN_PER_TILE = 6
+        internal const val CHILDREN_PER_TILE = 6
+        private const val SINGLE_PURCHASE_PARAM = 258
+        private const val SINGLE_PURCHASE_VARIANT_PARAM = 259
+        internal val STOCK_PURCHASE_MASK = IfaceSettingsBuilder()
+            .enableOptions(InterfaceOperation.OP1..InterfaceOperation.OP6)
+            .enableOption(InterfaceOperation.OP10).build()
+        internal val SINGLE_PURCHASE_MASK = IfaceSettingsBuilder()
+            .enableOptions(InterfaceOperation.OP1..InterfaceOperation.OP2)
+            .enableOption(InterfaceOperation.OP10).build()
+
+        // CS2 2723 omits Buy 5/10/50/500 from the stock tile for either parameter.
+        internal fun allowsBulkStockPurchase(item: Item): Boolean =
+            item.definition.getParam(SINGLE_PURCHASE_PARAM, 0) != 1 &&
+                item.definition.getParam(SINGLE_PURCHASE_VARIANT_PARAM, 0) != 1
         private const val BASE_STOCK_CAPACITY = 40
         private const val FIRST_BASE_STOCK_VARC = 946
         private const val MAIN_STOCK_VARP = 118

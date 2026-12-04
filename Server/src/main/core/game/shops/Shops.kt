@@ -251,6 +251,9 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
             val shop = getAttribute<Shop?>(player, "shop", null) ?: return@onNative true
             if (itemId != -1) return@onNative true
             val selection = shop.stockSelection(player, slot) ?: return@onNative true
+            val item = shop.getSelectedItem(player, selection) ?: return@onNative true
+            if (operation in InterfaceOperation.OP3..InterfaceOperation.OP6 && !Shop.allowsBulkStockPurchase(item))
+                return@onNative true
             when (operation) {
                 InterfaceOperation.OP1 -> shop.showItemInfo(player, selection)
                 InterfaceOperation.OP2 -> shop.buy(player, selection.slot, 1, selection.main)
@@ -258,7 +261,7 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
                 InterfaceOperation.OP4 -> shop.buy(player, selection.slot, 10, selection.main)
                 InterfaceOperation.OP5 -> shop.buy(player, selection.slot, 50, selection.main)
                 InterfaceOperation.OP6 -> shop.buy(player, selection.slot, 500, selection.main)
-                InterfaceOperation.OP10 -> shop.getSelectedItem(player, selection)?.let { sendMessage(player, it.definition.examine) }
+                InterfaceOperation.OP10 -> sendMessage(player, item.definition.examine)
             }
             true
         }
