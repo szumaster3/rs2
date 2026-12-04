@@ -780,8 +780,8 @@ class AppearanceInterface : InterfaceListener {
         /* ╔════════════════════════════════════════════╗
          * ║ THESSALIA CLOTHES INTERFACE COMPONENT IDS  ║
          * ╚════════════════════════════════════════════╝ */
-        val legColors       = intArrayOf(24, 23, 3, 22, 13, 12, 7, 19, 5, 1, 10, 14, 25, 9, 0, 26, 21, 8, 20, 15, 11, 28, 27, 4, 6, 18, 17, 2, 16)
-        val torsoColors     = intArrayOf(24, 23, 2, 22, 12, 11, 6, 19, 4, 0, 9, 13, 25, 8, 15, 26, 21, 7, 20, 14, 10, 28, 27, 3, 5, 18, 17, 1, 16)
+        val legColors by lazy { DataMap.get(CharacterDesign.LEG_PALETTE_ENUM).indexedIntValues() }
+        val torsoColors by lazy { DataMap.get(CharacterDesign.TORSO_PALETTE_ENUM).indexedIntValues() }
 
         /* ╔════════════════════════════════════════════╗
          * ║ HAIRDRESSER INTERFACE COMPONENT IDS        ║

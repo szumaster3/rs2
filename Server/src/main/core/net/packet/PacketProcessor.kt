@@ -569,12 +569,10 @@ object PacketProcessor {
         // Static bank tab headers: enum_1613; the target is not an inventory slot.
         if (pkt.source != ((762 shl 16) or 87) || (pkt.target ushr 16) != 762 ||
             pkt.targetSlot != 65535 || pkt.targetItem != 65535) return
-        val tab = when (val child = pkt.target and 65535) {
-            56 -> 10 // View all: move to the ungrouped bank section.
-            54, 52, 50, 48, 46, 44, 42, 40 -> (56 - child) / 2
-            else -> return
-        }
-        player.bank.moveToTab(pkt.sourceSlot, tab, -1)
+        val tab = BankContainer.tabIndexForButton(pkt.target and 65535)
+        if (tab < 0) return
+        // View all moves to the ungrouped bank section.
+        player.bank.moveToTab(pkt.sourceSlot, if (tab == 0) BankContainer.TAB_SIZE - 1 else tab, -1)
     }
 
     // Historical implementation kept for reference until deletion is authorized.

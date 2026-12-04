@@ -1,15 +1,17 @@
 package core.game.node.entity.player.link.diary
 
 import content.data.items.LampItem
+import core.cache.def.impl.DataMap
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 import java.util.*
 
 enum class DiaryType(
     val displayName: String,
-    val childIds: IntArray,
+    private val clientDiaryIndex: Int,
     val levelNames: Array<String>,
     val achievements: Array<Array<String>>,
     val rewards: Array<Array<Item>>,
@@ -18,7 +20,7 @@ enum class DiaryType(
 ) {
     KARAMJA(
         "Karamja",
-        intArrayOf(10,11,12,13),
+        0,
         arrayOf("Easy", "Medium", "Hard"),
         arrayOf(
             arrayOf(
@@ -78,7 +80,7 @@ enum class DiaryType(
     ),
     VARROCK(
         "Varrock",
-        intArrayOf(14,15,16,17),
+        1,
         arrayOf("Easy", "Medium", "Hard"),
         arrayOf(
             arrayOf(
@@ -152,7 +154,7 @@ enum class DiaryType(
     ),
     LUMBRIDGE(
         "Lumbridge",
-        intArrayOf(2,3,4,5),
+        2,
         arrayOf("Beginner", "Easy", "Medium"),
         arrayOf(
             arrayOf(
@@ -227,7 +229,7 @@ enum class DiaryType(
     ),
     FALADOR(
         "Falador",
-        intArrayOf(22,23,24,25),
+        4,
         arrayOf("Easy", "Medium", "Hard"),
         arrayOf(
             arrayOf(
@@ -285,7 +287,7 @@ enum class DiaryType(
     ),
     FREMENNIK(
         "Fremennik",
-        intArrayOf(18,19,20,21),
+        3,
         arrayOf("Easy", "Medium", "Hard"),
         arrayOf(
             arrayOf(
@@ -335,7 +337,7 @@ enum class DiaryType(
     ),
     SEERS_VILLAGE(
         "Seers' Village",
-        intArrayOf(26,27,28,29),
+        5,
         arrayOf("Easy", "Medium", "Hard"),
         arrayOf(
             arrayOf(
@@ -390,7 +392,7 @@ enum class DiaryType(
     ),
     ARDOUGNE(
         "Ardougne",
-        intArrayOf(30, 31, 32, 33, 34),
+        6,
         arrayOf("Easy", "Medium", "Hard", "Elite"),
         arrayOf(
             arrayOf(
@@ -444,6 +446,18 @@ enum class DiaryType(
         intArrayOf(NPCs.DOCTOR_ORBON_290, NPCs.PMOD_TOWN_CRIER_EAST_ARDOYNE_6138, NPCs.ALECK_5110)
     );
 
+    // CS2 1539 selects one ordered component enum per diary.
+    val childIds: IntArray by lazy {
+        val enumId = DataMap.get(DIARY_COMPONENT_ENUMS).getInt(clientDiaryIndex)
+        val widgets = DataMap.get(enumId).indexedIntValues()
+        for (index in widgets.indices) {
+            val widget = widgets[index]
+            check(widget ushr 16 == Components.AREA_TASK_259) { "Invalid diary component $widget for $name" }
+            widgets[index] = widget and 0xffff
+        }
+        widgets
+    }
+
     /**
      * Returns the NPC id associated with a diary level.
      *
@@ -483,6 +497,8 @@ enum class DiaryType(
     fun getAchievements(level: Int): Array<String> = achievements[level]
 
     companion object {
+        private const val DIARY_COMPONENT_ENUMS = 1633
+
         /**
          * Returns the diary type for child id.
          *

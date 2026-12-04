@@ -69,19 +69,15 @@ class QuestRepository(private val player: Player) {
      */
     fun syncronizeTab(player: Player) {
         setVarp(player, 101, points)
-        setVarp(player, 904, QuestDefinition.loadAll().values.sumOf { it.questPoints })
+        setVarp(player, 904, QuestDefinition.totalQuestPoints)
 
         for (quest in QUESTS.values) {
             val stage = getStage(quest)
             val definition = checkNotNull(quest.definition)
-            val progress = definition.varps + definition.varbits
             // Shared/multi-variable quests require their existing explicit gameplay configuration.
-            val native = progress.singleOrNull()
-            val shared = native != null && QuestDefinition.loadAll().values.any { other ->
-                other.id != definition.id && (if (definition.varbits.isNotEmpty()) other.varbits else other.varps).any { it.variable == native.variable }
-            }
-            val custom = quest.javaClass.getMethod("getConfig", Player::class.java, Int::class.javaPrimitiveType!!).declaringClass != Quest::class.java
-            if (native != null && !shared && !custom) {
+            val native = definition.unsharedProgress()
+            if (native != null &&
+                quest.javaClass.getMethod("getConfig", Player::class.java, Int::class.javaPrimitiveType!!).declaringClass == Quest::class.java) {
                 val bit = definition.varbits.isNotEmpty()
                 val current = if (bit) getVarbit(player, native.variable) else getVarp(player, native.variable)
                 val value = when {
@@ -170,7 +166,7 @@ class QuestRepository(private val player: Player) {
             else -> 1
         }
         if (definition.id !in setOf(8, 31, 63, 92)) {
-            val config = (definition.varps + definition.varbits).singleOrNull() ?: return
+            val config = definition.singleProgress() ?: return
             // In Aid of the Myreque: the quest list reads the packed progress bits of varp 705.
             val bit = definition.varbits.isNotEmpty() || definition.id == 21
             val variable = if (definition.id == 21) 1990 else config.variable

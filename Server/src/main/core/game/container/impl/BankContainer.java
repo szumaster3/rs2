@@ -3,9 +3,9 @@ package core.game.container.impl;
 import core.api.ContainerListener;
 import core.api.IfaceSettingsBuilder;
 import core.game.container.access.InterfaceContainer;
-import kotlin.Unit;
 import kotlin.ranges.IntRange;
 import core.ServerConstants;
+import core.cache.def.impl.DataMap;
 import core.game.component.Component;
 import core.game.container.*;
 import core.game.node.entity.player.Player;
@@ -17,9 +17,6 @@ import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.ContainerContext;
 import shared.consts.Components;
 import shared.consts.Vars;
-
-import java.nio.ByteBuffer;
-import java.util.ArrayList;
 import java.util.List;
 
 import static core.api.ContentAPIKt.*;
@@ -44,6 +41,15 @@ public final class BankContainer extends Container {
 	 * The bank side interface id.
 	 */
 	public static final int BANK_V2_MAIN_SIDE = Components.BANK_V2_SIDE_763;
+
+	private static final int TAB_HEADER_ENUM = 1613;
+
+	/** Returns the server tab index for a static bank header, or -1 for other widgets. */
+	public static int tabIndexForButton(int button) {
+		if (button < 0 || button > 0xffff) return -1;
+		int clientTab = DataMap.get(TAB_HEADER_ENUM).getInt((BANK_V2_MAIN << 16) | button);
+		return clientTab >= 1 && clientTab <= TAB_SIZE - 2 ? clientTab - 1 : -1;
+	}
 
 	/**
 	 * The bank child id.

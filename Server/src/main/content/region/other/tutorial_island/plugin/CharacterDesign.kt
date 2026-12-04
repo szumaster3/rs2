@@ -1,6 +1,8 @@
 package content.region.other.tutorial_island.plugin
 
 import core.api.*
+import core.cache.def.impl.DataMap
+import core.cache.def.impl.Struct
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.appearance.Gender
 import core.tools.RandomFunction
@@ -66,35 +68,36 @@ object CharacterDesign {
     const val INTERFACE_ID = 900
     const val CONFIRM = 81
     private val categories = intArrayOf(33, 37, 41, 45, 49, 53, 57, 61)
-    // Generated from CS2 2739 and cache enums/struct param 788 (uncovered hair).
-    private val maleKits = arrayOf(
-        intArrayOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 91, 92, 93, 94, 95, 96, 97, 261, 262, 263, 264, 265, 266, 267, 268, 309, 314, 313, 310, 315, 312),
-        intArrayOf(14, 11, 12, 13, 10, 15, 16, 17, 98, 99, 100, 101, 102, 103, 104, 305, 306, 307, 308),
-        intArrayOf(111, 113, 114, 115, 112, 116, 18, 19, 20, 21, 22, 23, 24, 25),
-        intArrayOf(105, 108, 106, 107, 109, 110, 28, 26, 27, 29, 30, 31),
-        intArrayOf(34, 33, 84, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126),
-        intArrayOf(36, 85, 37, 89, 90, 40, 86, 88, 39, 38, 87),
-        intArrayOf(42, 43)
-    )
-    private val femaleKits = arrayOf(
-        intArrayOf(45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280, 353, 356, 362, 354, 355, 359, 357),
-        intArrayOf(),
-        intArrayOf(153, 155, 156, 157, 154, 158, 56, 57, 58, 59, 60),
-        intArrayOf(147, 150, 148, 149, 151, 152, 64, 61, 63, 65, 62),
-        intArrayOf(68, 67, 127, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168),
-        intArrayOf(129, 130, 128, 74, 133, 134, 77, 131, 132, 75, 73, 76, 72, 70, 71, 363),
-        intArrayOf(79, 80)
-    )
-    private val palette = arrayOf(
-        intArrayOf(7, 0, 1, 2, 3, 4, 5, 6),
-        intArrayOf(20, 19, 10, 18, 4, 5, 15, 7, 0, 6, 21, 9, 22, 17, 8, 16, 24, 11, 23, 3, 2, 1, 14, 13, 12),
-        intArrayOf(),
-        intArrayOf(24, 23, 2, 22, 12, 11, 6, 19, 4, 0, 9, 13, 25, 8, 15, 26, 21, 7, 20, 14, 10, 28, 27, 3, 5, 18, 17, 1, 16),
-        intArrayOf(),
-        intArrayOf(),
-        intArrayOf(24, 23, 3, 22, 13, 12, 7, 19, 5, 1, 10, 14, 25, 9, 0, 26, 21, 8, 20, 15, 11, 28, 27, 4, 6, 18, 17, 2, 16),
-        intArrayOf(0, 1, 2, 3, 4, 5)
-    )
+    private const val UNCOVERED_HAIR_PARAM = 788
+    internal const val TORSO_PALETTE_ENUM = 2349
+    internal const val LEG_PALETTE_ENUM = 2351
+
+    // CS2 2739 selects the identity-kit enums by appearance category and gender.
+    private val maleKits by lazy {
+        arrayOf(
+            hairKits(2338), enumValues(703), enumValues(690), enumValues(711),
+            enumValues(749), enumValues(1586), enumValues(1136)
+        )
+    }
+    private val femaleKits by lazy {
+        arrayOf(
+            hairKits(2341), intArrayOf(), enumValues(1591), enumValues(693),
+            enumValues(751), enumValues(1607), enumValues(1137)
+        )
+    }
+    private val palette by lazy {
+        arrayOf(
+            enumValues(748), enumValues(2345), intArrayOf(), enumValues(TORSO_PALETTE_ENUM),
+            intArrayOf(), intArrayOf(), enumValues(LEG_PALETTE_ENUM), FEET_COLORS
+        )
+    }
+
+    private fun enumValues(id: Int): IntArray = DataMap.get(id).indexedIntValues()
+
+    // CS2 2740 looks up the uncovered hair kit in each hairstyle struct.
+    private fun hairKits(enumId: Int): IntArray = enumValues(enumId).map { structId ->
+        Struct.get(structId).getInt(UNCOVERED_HAIR_PARAM)
+    }.toIntArray()
     private val colorParts = intArrayOf(4, 0, -1, 2, -1, -1, 5, 6)
 
     @JvmStatic

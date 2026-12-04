@@ -65,13 +65,7 @@ object CacheValidation {
         scan("Cursor", 2, 33) { _, f, b -> CursorDefinition.parse(f, bytes(b)) }
         scan("Quest", 2, 35) { _, f, b -> QuestDefinition.fromBytes(f, bytes(b)) }
         scan("Struct", 2, 26) { _, f, b -> Struct.decode(f, b) }
-        scan("Enum", 17) { g, f, b ->
-            val id = g shl 8 or f
-            val copy = b.duplicate()
-            CS2Mapping(id).load(copy)
-            check(!copy.hasRemaining())
-            DataMap.decode(id, b)
-        }
+        scan("Enum", 17) { g, f, b -> DataMap.decode(g shl 8 or f, b) }
         scan("Interface", 3) { g, f, b ->
             IfaceDefinition.decodeComponent(IfaceDefinition().apply { id = g shl 16 or f }, b)
             val child = requireNotNull(IfaceDefinition.forId(g, f))

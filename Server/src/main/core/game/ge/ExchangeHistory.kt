@@ -3,6 +3,7 @@ package core.game.ge
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import core.api.*
+import core.cache.def.impl.DataMap
 import core.cache.def.impl.ItemDefinition
 import core.game.component.Component
 import core.game.node.entity.player.Player
@@ -122,7 +123,7 @@ class ExchangeHistory(private val player: Player? = null) : PersistPlayer, Login
         }
         player.interfaceManager.openComponent(Components.STOCKCOLLECT_109)
         // enum 1080 and script662: children 0 and 2 are actionable backgrounds.
-        for (child in intArrayOf(18, 23, 28, 36, 44, 52)) {
+        for (child in collectionOfferLayers.keys) {
             player.packetDispatch.sendIfaceSettings(6, child, Components.STOCKCOLLECT_109, 0, 0)
             player.packetDispatch.sendIfaceSettings(6, child, Components.STOCKCOLLECT_109, 2, 2)
         }
@@ -281,6 +282,19 @@ class ExchangeHistory(private val player: Player? = null) : PersistPlayer, Login
     data class OfferRecord(val uid: Long, val slot: Int)
 
     companion object {
+        private const val COLLECTION_OFFER_LAYER_ENUM = 1080
+
+        internal val collectionOfferLayers by lazy {
+            readOfferLayers(DataMap.get(COLLECTION_OFFER_LAYER_ENUM), Components.STOCKCOLLECT_109)
+        }
+
+        internal fun readOfferLayers(definition: DataMap, interfaceId: Int): Map<Int, Int> = buildMap {
+            for ((offer, value) in definition.dataStore.toSortedMap()) {
+                val widget = value as? Int ?: continue
+                if (widget ushr 16 == interfaceId) put(widget and 0xffff, offer)
+            }
+        }
+
         /**
          * Retrieves the instance of `ExchangeHistory` for a player.
          *

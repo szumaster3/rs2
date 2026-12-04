@@ -1,6 +1,7 @@
 package content.global.plugins.iface.ge
 
 import core.api.*
+import core.cache.def.impl.DataMap
 import core.game.component.Component
 import core.game.dialogue.ObjDialogue
 import core.game.dialogue.InputType
@@ -84,7 +85,7 @@ class StockMarket : InterfaceListener {
 
         onNative(Components.STOCKMARKET_105) { player, component, op, button, _, _ ->
             if (op != InterfaceOperation.OP1 && !(op == InterfaceOperation.OP2 &&
-                    button in intArrayOf(18, 34, 50, 69, 88, 107, 209, 211))) return@onNative true
+                    (button in overviewOfferLayers || button == 209 || button == 211))) return@onNative true
             val tempOffer = getAttribute(player, "ge-temp", GrandExchangeOffer())
             val session = player.session
             var openedIndex = getAttribute(player, "ge-index", -1)
@@ -115,8 +116,8 @@ class StockMarket : InterfaceListener {
                     return@onNative true
                 }
                 203 -> abortOffer(player, openedOffer)
-                18, 34, 50, 69, 88, 107 -> {
-                    openedIndex = intArrayOf(18, 34, 50, 69, 88, 107).indexOf(button)
+                in overviewOfferLayers -> {
+                    openedIndex = overviewOfferLayers.getValue(button)
                     openedOffer = ExchangeHistory.getInstance(player).getOffer(openedIndex)
                     if (op == InterfaceOperation.OP2) {
                         abortOffer(player, openedOffer)
@@ -396,6 +397,12 @@ class StockMarket : InterfaceListener {
     }
 
     companion object {
+        // CS2 623 maps an offer index to its layer in the GE overview.
+        private const val OVERVIEW_OFFER_LAYER_ENUM = 1073
+        private val overviewOfferLayers by lazy {
+            ExchangeHistory.readOfferLayers(DataMap.get(OVERVIEW_OFFER_LAYER_ENUM), Components.STOCKMARKET_105)
+        }
+
         @JvmStatic
         fun openFor(player: Player) {
             if (!player.bankPinManager.isUnlocked) {

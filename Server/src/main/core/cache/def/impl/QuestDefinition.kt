@@ -46,6 +46,17 @@ class QuestDefinition private constructor(val id: Int) {
     private val parameters = mutableMapOf<Int, Any>()
     val params: Map<Int, Any> get() = parameters.toMap()
 
+    internal fun singleProgress(): Progress? {
+        if (varps.size + varbits.size != 1) return null
+        return varps.singleOrNull() ?: varbits.single()
+    }
+
+    internal fun unsharedProgress(): Progress? {
+        val progress = singleProgress() ?: return null
+        val shared = if (varbits.isNotEmpty()) sharedVarbits else sharedVarps
+        return progress.takeUnless { it.variable in shared }
+    }
+
     private fun decode(buffer: ByteBuffer) {
         fun u1() = buffer.get().toInt() and 255
         fun u2() = buffer.short.toInt() and 65535
@@ -73,11 +84,7 @@ class QuestDefinition private constructor(val id: Int) {
                 17 -> icon = u2()
                 18 -> varpRequirements = ranges()
                 19 -> varbitRequirements = ranges()
-                249 -> repeat(u1()) {
-                    val isString = u1() == 1
-                    val key = (u1() shl 16) or (u1() shl 8) or u1()
-                    parameters[key] = if (isString) string() else buffer.int
-                }
+                249 -> DefinitionParams.read(buffer, parameters)
                 else -> error("Unknown quest opcode $opcode for quest $id at ${buffer.position() - 1}")
             }
         }
@@ -93,6 +100,19 @@ class QuestDefinition private constructor(val id: Int) {
         }
 
         private val definitions by lazy { decodeAll() }
+
+        internal val totalQuestPoints by lazy { definitions.values.sumOf { it.questPoints } }
+
+        private val sharedVarps by lazy { sharedVariables { it.varps } }
+        private val sharedVarbits by lazy { sharedVariables { it.varbits } }
+
+        private fun sharedVariables(progress: (QuestDefinition) -> List<Progress>): Set<Int> =
+            definitions.values.asSequence()
+                .flatMap { quest -> progress(quest).asSequence().map { it.variable }.distinct() }
+                .groupingBy { it }
+                .eachCount()
+                .filterValues { it > 1 }
+                .keys
 
         private val definitionsByName by lazy {
             definitions.values.filter { it.name != null }.groupBy { it.name!! }
@@ -134,7 +154,9 @@ class QuestDefinition private constructor(val id: Int) {
 
         @JvmStatic fun forSlot(slot: Int): QuestDefinition? = journalDefinitions[slot]
 
-        @JvmStatic fun hasJournalEntry(id: Int): Boolean = journalDefinitions.values.any { it.id == id }
+        private val journalQuestIds by lazy { journalDefinitions.values.mapTo(HashSet()) { it.id } }
+
+        @JvmStatic fun hasJournalEntry(id: Int): Boolean = id in journalQuestIds
 
         @JvmStatic fun nameOf(id: Int): String = requireNotNull(forId(id)?.name) { "Missing quest name for cache ID $id" }
 

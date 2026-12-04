@@ -15,6 +15,8 @@ class DataMap(val id: Int) {
 
     fun getString(key: Int): String? = dataStore[key] as? String ?: defaultString
 
+    internal fun indexedIntValues(): IntArray = IntArray(dataStore.size) { dataStore.getValue(it) as Int }
+
     override fun toString(): String =
         "DataMap{id=$id, keyType=$keyType, valueType=$valueType, defaultString='$defaultString', defaultInt=$defaultInt, dataStore=$dataStore}"
 

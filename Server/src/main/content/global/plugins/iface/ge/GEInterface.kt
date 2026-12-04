@@ -21,9 +21,6 @@ class GEInterface : InterfaceListener {
     companion object {
         private const val ITEM_SET_DESCRIPTIONS = 1089
 
-        /** enum 1080, script662: six offer layers, two actionable children (0,2) each. */
-        internal fun collectionOfferIndex(button: Int): Int? =
-            intArrayOf(18, 23, 28, 36, 44, 52).indexOf(button).takeIf { it >= 0 }
     }
 
     override fun defineInterfaceListeners() {
@@ -43,7 +40,7 @@ class GEInterface : InterfaceListener {
 
         onNative(Components.STOCKCOLLECT_109) { player, _, operation, button, slot, _ ->
             if (slot != 0 && slot != 2) return@onNative true
-            val index = collectionOfferIndex(button) ?: return@onNative true
+            val index = ExchangeHistory.collectionOfferLayers[button] ?: return@onNative true
             val records = ExchangeHistory.getInstance(player)
             val offer = records.getOffer(index) ?: return@onNative true
             StockMarket.withdrawNative(player, offer, slot / 2, operation)

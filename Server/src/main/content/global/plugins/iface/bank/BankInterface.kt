@@ -4,6 +4,7 @@ import content.global.dialogue.BankHelpDialogue
 import core.api.*
 import core.game.component.Component
 import core.game.container.Container
+import core.game.container.impl.BankContainer
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
@@ -31,7 +32,6 @@ class BankInterface : InterfaceListener {
 
         private const val THRESHOLD_EXACT_QUANTITY = 100_000
 
-        private val BANK_TABS = intArrayOf(56, 54, 52, 50, 48, 46, 44, 42, 40)
     }
 
     /**
@@ -56,9 +56,8 @@ class BankInterface : InterfaceListener {
     /**
      * Handles tab interactions in the bank.
      */
-    private fun handleTabInteraction(player: Player, opcode: Int, buttonID: Int): Boolean {
+    private fun handleTabInteraction(player: Player, opcode: Int, clickedTabIndex: Int): Boolean {
         resetSearch(player)
-        val clickedTabIndex = -((buttonID - BANK_TABS.first()) / 2)
 
         when (opcode) {
             InterfaceOperation.OP1 -> if (player.bank.getTabIndex() != (if (clickedTabIndex == 0) 10 else clickedTabIndex)) player.bank.setTabIndex(clickedTabIndex)
@@ -145,7 +144,8 @@ class BankInterface : InterfaceListener {
                 return@onNative false
             }
             if (!player.bank.isOpen) return@onNative true
-            if (buttonID != BANK_V2_MENU_ELEMENT && buttonID !in BANK_TABS && opcode != InterfaceOperation.OP1)
+            val tab = BankContainer.tabIndexForButton(buttonID)
+            if (buttonID != BANK_V2_MENU_ELEMENT && tab == -1 && opcode != InterfaceOperation.OP1)
                 return@onNative true
             when (buttonID) {
                 BANK_V2_MAIN_BUTTON_HELP -> openDialogue(player, BankHelpDialogue())
@@ -170,7 +170,7 @@ class BankInterface : InterfaceListener {
                 BANK_V2_MENU_ELEMENT -> if (slot in 0 until player.bank.capacity() && player.bank.get(slot)?.id == itemID) {
                     handleContainerMenu(player, component, opcode, slot, player.bank, true)
                 }
-                in BANK_TABS -> handleTabInteraction(player, opcode, buttonID)
+                else -> if (tab >= 0) handleTabInteraction(player, opcode, tab)
             }
             return@onNative true
         }
