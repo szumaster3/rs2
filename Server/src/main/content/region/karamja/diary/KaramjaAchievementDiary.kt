@@ -4,6 +4,7 @@ import core.api.inBorders
 import core.game.diary.DiaryAreaTask
 import core.game.diary.DiaryEventHookBase
 import core.game.diary.DiaryLevel
+import core.game.diary.DiaryProgress
 import core.game.event.InteractionEvent
 import core.game.event.NPCKillEvent
 import core.game.event.PickUpEvent
@@ -80,15 +81,14 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
         }
     }
 
-    override val areaTasks
-        get() = arrayOf(
-            DiaryAreaTask(
-                zoneBorders = CAIRN_ISLE_AREA,
-                diaryLevel = DiaryLevel.EASY,
-                taskId = EasyTasks.CAIRN_ISLE_VISIT,
-                3571
-            ),
-        )
+    override val areaTasks = arrayOf(
+        DiaryAreaTask(
+            zoneBorders = CAIRN_ISLE_AREA,
+            diaryLevel = DiaryLevel.EASY,
+            taskId = EasyTasks.CAIRN_ISLE_VISIT,
+            3571
+        ),
+    )
 
     override fun onResourceProduced(player: Player, event: ResourceProducedEvent) {
         when (event.itemId) {
@@ -122,13 +122,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
             }
 
             11569 -> if (event.itemId == Items.BANANA_1963) {
-                progressIncrementalTask(
-                    player = player,
-                    level = DiaryLevel.EASY,
-                    task = EasyTasks.PICK_5_BANANAS,
-                    varbitId= 3566,
-                    maxProgress = 5,
-                )
+                progressIncrementalTask(player, DiaryProgress.KARAMJA_BANANAS)
             }
         }
 
@@ -214,23 +208,11 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
         when {
             inBorders(player, MAIN_ISLAND_AREA) -> {
                 if (event.itemId == Items.SEAWEED_401) {
-                    progressIncrementalTask(
-                        player = player,
-                        level = DiaryLevel.EASY,
-                        task = EasyTasks.PICK_5_SEAWEED,
-                        varbitId = 3573,
-                        maxProgress = 5,
-                    )
+                    progressIncrementalTask(player, DiaryProgress.KARAMJA_SEAWEED)
                 }
 
                 if (event.itemId == Items.PALM_LEAF_2339) {
-                    progressIncrementalTask(
-                        player = player,
-                        level = DiaryLevel.HARD,
-                        task = HardTasks.PICK_5_PALM_LEAVES,
-                        varbitId = 3607,
-                        maxProgress = 5,
-                    )
+                    progressIncrementalTask(player, DiaryProgress.KARAMJA_PALM_LEAVES)
                 }
             }
         }

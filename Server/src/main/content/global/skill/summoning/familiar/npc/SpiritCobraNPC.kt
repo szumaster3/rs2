@@ -48,6 +48,8 @@ class SpiritCobraNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
         VULATRICE(Item(Items.VULTURE_EGG_11965), Item(Items.VULATRICE_EGG_12121));
 
         companion object {
+            private val eggs = values()
+
             /**
              * Finds the corresponding [Egg] enum for the given [item], if any.
              *
@@ -55,7 +57,7 @@ class SpiritCobraNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
              * @return The matching [Egg] instance, or `null` if the item does not match any known egg.
              */
             fun forEgg(item: Item): Egg? {
-                return values().firstOrNull { it.egg.id == item.id }
+                return eggs.firstOrNull { it.egg.id == item.id }
             }
         }
     }

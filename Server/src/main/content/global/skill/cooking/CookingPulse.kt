@@ -122,22 +122,22 @@ open class CookingPulse(
         scenery: Scenery,
         food: Int,
     ): Boolean {
-        val hasGauntlets = player.equipment.containsItem(Item(Items.COOKING_GAUNTLETS_775))
+        val hasGauntlets = player.equipment.contains(Items.COOKING_GAUNTLETS_775, 1)
         var effectiveCookingLevel = player.getSkills().getLevel(Skills.COOKING)
 
         val item = CookableItems.forId(food)
         val low: Int
         val high: Int
 
-        if (hasGauntlets && CookableItems.gauntletValues.containsKey(food)) {
-            val successValues = CookableItems.gauntletValues[food]
-            low = successValues!![0]
-            high = successValues[1]
+        val gauntletValues = if (hasGauntlets) CookableItems.gauntletValues[food] else null
+        if (gauntletValues != null) {
+            low = gauntletValues[0]
+            high = gauntletValues[1]
         } else if (scenery.id == LUMBRIDGE_RANGE) {
-            val successValues =
-                CookableItems.lumbridgeRangeValues.getOrDefault(food, intArrayOf(item!!.lowRange, item.highRange))
-            low = successValues[0]
-            high = successValues[1]
+            val rangeItem = item!!
+            val successValues = CookableItems.lumbridgeRangeValues[food]
+            low = successValues?.get(0) ?: rangeItem.lowRange
+            high = successValues?.get(1) ?: rangeItem.highRange
         } else {
             val isFire = scenery.name.lowercase().contains("fire")
             low = if (isFire) item!!.low else item!!.lowRange
@@ -212,25 +212,8 @@ open class CookingPulse(
      * @return The message to be sent to the player.
      */
     open fun getMessage(food: Item, product: Item, burned: Boolean): String {
-        // Handle by product id
-        val specialMessages = mapOf(
-            Items.RAW_OOMLIE_2337 to "The meat is far too delicate to cook like this. Perhaps you should wrap something around it to protect it from the heat.",
-            Items.BURNT_OOMLIE_WRAP_2345 to "The meat is far too delicate to cook like this. Perhaps you should wrap something around it to protect it from the heat.",
-            Items.BURNT_PIE_2329 to "You accidentally burn the pie.",
-            Items.BURNT_CHOMPY_7226 to "You accidentally burn the skewered chompy.",
-            Items.RUINED_CHOMPY_2880 to "You accidentally burn the chompy.",
-            Items.NETTLE_TEA_4239 to "You boil the water and make nettle tea.",
-            Items.COOKED_CHICKEN_2140 to "You cook some chicken.",
-            Items.BAKED_POTATO_6701 to "You successfully bake a potato.",
-            Items.REDBERRY_PIE_2325 to "You successfully bake a delicious redberry pie.",
-            Items.MEAT_PIE_2327 to "You successfully bake a tasty meat pie.",
-            Items.APPLE_PIE_2323 to "You successfully bake a traditional apple pie.",
-            Items.MUD_PIE_7170 to "You successfully bake a mucky mud pie.",
-            Items.SCRAMBLED_EGG_7078 to "You successfully scramble the egg."
-        )
-
         // Handle soda ash special case
-        if (product.id == Items.SODA_ASH_1781 && food.id in listOf(Items.SEAWEED_401, Items.SWAMP_WEED_10978)) {
+        if (product.id == Items.SODA_ASH_1781 && (food.id == Items.SEAWEED_401 || food.id == Items.SWAMP_WEED_10978)) {
             return "You burn the ${food.name.lowercase()} into soda ash."
         }
 
@@ -239,7 +222,7 @@ open class CookingPulse(
         }
 
         // Handle boiling water
-        if (product.id in listOf(Items.BOWL_OF_HOT_WATER_4456, Items.CUP_OF_HOT_WATER_4460)) {
+        if (product.id == Items.BOWL_OF_HOT_WATER_4456 || product.id == Items.CUP_OF_HOT_WATER_4460) {
             return if (burned) "You accidentally let the water boil over." else "You boil the water."
         }
 
@@ -248,9 +231,21 @@ open class CookingPulse(
             return "You deliberately burn the perfectly good piece of meat."
         }
 
-        // Check the special messages map
-        specialMessages[product.id]?.let {
-            return it
+        // Handle product-specific messages.
+        when (product.id) {
+            Items.RAW_OOMLIE_2337 -> return "The meat is far too delicate to cook like this. Perhaps you should wrap something around it to protect it from the heat."
+            Items.BURNT_OOMLIE_WRAP_2345 -> return "The meat is far too delicate to cook like this. Perhaps you should wrap something around it to protect it from the heat."
+            Items.BURNT_PIE_2329 -> return "You accidentally burn the pie."
+            Items.BURNT_CHOMPY_7226 -> return "You accidentally burn the skewered chompy."
+            Items.RUINED_CHOMPY_2880 -> return "You accidentally burn the chompy."
+            Items.NETTLE_TEA_4239 -> return "You boil the water and make nettle tea."
+            Items.COOKED_CHICKEN_2140 -> return "You cook some chicken."
+            Items.BAKED_POTATO_6701 -> return "You successfully bake a potato."
+            Items.REDBERRY_PIE_2325 -> return "You successfully bake a delicious redberry pie."
+            Items.MEAT_PIE_2327 -> return "You successfully bake a tasty meat pie."
+            Items.APPLE_PIE_2323 -> return "You successfully bake a traditional apple pie."
+            Items.MUD_PIE_7170 -> return "You successfully bake a mucky mud pie."
+            Items.SCRAMBLED_EGG_7078 -> return "You successfully scramble the egg."
         }
 
         // Default message

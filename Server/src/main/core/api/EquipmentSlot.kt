@@ -75,7 +75,10 @@ enum class EquipmentSlot {
     AMMO;
 
     companion object {
+        private val slots = values()
         private val slotMap = HashMap<String, EquipmentSlot>()
+
+        internal fun forOrdinal(ordinal: Int): EquipmentSlot? = slots.getOrNull(ordinal)
 
         init {
             slotMap["head"] = HEAD

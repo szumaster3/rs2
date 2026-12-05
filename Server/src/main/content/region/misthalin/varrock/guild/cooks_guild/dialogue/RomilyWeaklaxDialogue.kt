@@ -18,6 +18,7 @@ import core.tools.END_DIALOGUE
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Represents the Romily Weaklax dialogue.
@@ -47,7 +48,7 @@ class RomilyWeaklaxDialogue(player: Player? = null) : Dialogue(player) {
             stage = 100
         } else {
             npc(FaceAnim.HAPPY, "Hello and welcome to my pie shop, how can I help you?")
-            stage = if (pieId != 0 && pieAmt != 0) 2 else 0
+            stage = if (pieReward != null && pieAmt > 0) 2 else 0
         }
         return true
     }
@@ -83,52 +84,52 @@ class RomilyWeaklaxDialogue(player: Player? = null) : Dialogue(player) {
             23 -> npc("Come back if you ever want to bake pies.").also { stage = END_DIALOGUE }
 
             50 -> {
-                val piesInInventory = amountInInventory(player, pieId)
-                val deficit = pieAmt - piesInInventory
-                when {
-                    piesInInventory == 0 -> {
-                        npc("Doesn't look like you have the $pieAmt ${Item(pieId).name}s I requested.")
-                        stage = END_DIALOGUE
-                    }
-
-                    deficit == 0 -> {
-                        npc("Thank you very much!")
-                        removeAttribute(player, GameAttributes.DIARY_VARROCK_ROMILY_WEAKLAX_PIE_AMOUNT)
-                        removeAttribute(player, GameAttributes.DIARY_VARROCK_ROMILY_WEAKLAX_PIE_AMOUNT)
-                    }
-
-                    else -> {
-                        npc("Thank you! If you could bring me the other $deficit pies, that'd be great!")
-                        setAttribute(player, GameAttributes.DIARY_VARROCK_ROMILY_WEAKLAX_PIE_AMOUNT, deficit)
-                        finishDiaryTask(player, DiaryType.VARROCK,2, VarrockAchievementDiary.Companion.HardTasks.GIVE_WEAKLAX_A_PIE)
-                        setVarbit(player,4032,1,true)
-                    }
+                val reward = pieReward ?: return false
+                val delivered = minOf(pieAmt, amountInInventory(player, pieId))
+                if (delivered <= 0 || !player.inventory.remove(Item(pieId, delivered))) {
+                    npc("Doesn't look like you have the $pieAmt ${Item(pieId).name}s I requested.")
+                    stage = END_DIALOGUE
+                    return true
                 }
-                player.inventory.remove(Item(pieId, piesInInventory))
-                player.inventory.add(Item(Items.COINS_995, pieReward!!.reward * piesInInventory))
+
+                pieAmt -= delivered
+                if (pieAmt == 0) {
+                    npc("Thank you very much!")
+                    removeAttribute(player, GameAttributes.DIARY_VARROCK_ROMILY_WEAKLAX_PIE_AMOUNT)
+                    removeAttribute(player, GameAttributes.DIARY_VARROCK_ROMILY_WEAKLAX_PIE_ASSIGN)
+                } else {
+                    npc("Thank you! If you could bring me the other $pieAmt pies, that'd be great!")
+                    setAttribute(player, GameAttributes.DIARY_VARROCK_ROMILY_WEAKLAX_PIE_AMOUNT, pieAmt)
+                }
+                player.inventory.add(Item(Items.COINS_995, reward.reward * delivered))
                 stage = END_DIALOGUE
             }
 
             60 -> {
                 pieAmt = RandomFunction.random(1, 28)
-                pieId = PieReward.values()[RandomFunction.nextInt(PieReward.values().size)].id
+                pieId = PieReward.random().id
                 setAttribute(player, GameAttributes.DIARY_VARROCK_ROMILY_WEAKLAX_PIE_AMOUNT, pieAmt)
-                setAttribute(player, GameAttributes.DIARY_VARROCK_ROMILY_WEAKLAX_PIE_AMOUNT, pieId)
+                setAttribute(player, GameAttributes.DIARY_VARROCK_ROMILY_WEAKLAX_PIE_ASSIGN, pieId)
                 npc("Great, can you bake me $pieAmt ${Item(pieId).name}s please?")
                 stage = END_DIALOGUE
             }
 
             100 -> player("Yes, it is.").also { stage++ }
             101 -> {
+                if (!removeItem(player, Items.WILD_PIE_7208)) {
+                    npc("It doesn't look like you have a wild pie.")
+                    stage = END_DIALOGUE
+                    return true
+                }
                 npc("Oh, how splendid! Let me take that from you.")
-                player.inventory.remove(Item(Items.WILD_PIE_7208))
-                player.achievementDiaryManager.finishTask(player, DiaryType.VARROCK, 2, 5)
+                finishDiaryTask(player, DiaryType.VARROCK, 2, VarrockAchievementDiary.Companion.HardTasks.GIVE_WEAKLAX_A_PIE)
+                setVarbit(player, Vars.VARBIT_4032, 1, true)
                 stage++
             }
 
             102 -> {
                 npc("Now, was there anything else you needed?")
-                stage = if (pieId != 0 && pieAmt != 0) 2 else 0
+                stage = if (pieReward != null && pieAmt > 0) 2 else 0
             }
         }
         return true
@@ -144,7 +145,11 @@ class RomilyWeaklaxDialogue(player: Player? = null) : Dialogue(player) {
         FISH(Items.FISH_PIE_7188, 125), ADMIRAL(Items.ADMIRAL_PIE_7198, 387);
 
         companion object {
-            fun forId(id: Int): PieReward? = values().find { it.id == id }
+            private val rewards = values()
+
+            fun forId(id: Int): PieReward? = rewards.find { it.id == id }
+
+            fun random(): PieReward = rewards[RandomFunction.nextInt(rewards.size)]
         }
     }
 
@@ -155,7 +160,7 @@ class RomilyWeaklaxDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         override fun handle(event: NodeUsageEvent): Boolean {
-            if (!hasDiaryTaskComplete(event.player, DiaryType.VARROCK, 2, 5)) {
+            if (!hasDiaryTaskComplete(event.player, DiaryType.VARROCK, 2, VarrockAchievementDiary.Companion.HardTasks.GIVE_WEAKLAX_A_PIE)) {
                 openDialogue(event.player, NPCs.ROMILY_WEAKLAX_3205, event.usedItem)
             }
             return true

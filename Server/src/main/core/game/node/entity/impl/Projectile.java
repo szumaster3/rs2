@@ -138,6 +138,13 @@ public class Projectile {
     }
 
     /**
+     * Creates a projectile definition without retaining source or target entities.
+     */
+    public static Projectile createTemplate(int projectileId, int startHeight, int endHeight, int startDelay, int speed, int angle, int distance) {
+        return new Projectile((Entity) null, null, projectileId, startHeight, endHeight, startDelay, speed, angle, distance);
+    }
+
+    /**
      * Magic projectile.
      *
      * @param source       the source
@@ -272,6 +279,18 @@ public class Projectile {
         // int distance = source instanceof NPC ? source.size() << 6 : 11;
         int speed = (int) (this.speed + (source.getLocation().getDistance(victim.getLocation()) * speedMultiplier));
         return new Projectile(source, victim, projectileId, startHeight, endHeight, startDelay, speed, angle, distance);
+    }
+
+    /**
+     * Creates a projectile for a location without modifying the original definition.
+     */
+    public Projectile copyToLocation(Entity source, Location destination) {
+        Location start = getLocation(source);
+        int speed = (int) (46 + start.getDistance(destination) * 5);
+        int distance = source instanceof NPC ? source.size() << 5 : this.distance;
+        Projectile projectile = new Projectile(source, (Entity) null, projectileId, startHeight, endHeight, startDelay, speed, angle, distance);
+        projectile.endLocation = destination;
+        return projectile;
     }
 
     /**

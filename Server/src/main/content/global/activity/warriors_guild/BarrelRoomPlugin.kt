@@ -57,7 +57,7 @@ class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
                     return true
                 }
 
-                val helmId = player.equipment.getNew(EquipmentContainer.SLOT_HAT).id
+                val helmId = player.equipment.getAsId(EquipmentContainer.SLOT_HAT)
                 val currentBarrel = player.getAttribute("barrel_count", 0)
 
                 if (player.equipment.get(EquipmentContainer.SLOT_WEAPON) != null ||

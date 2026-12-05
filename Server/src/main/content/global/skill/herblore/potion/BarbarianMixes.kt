@@ -32,9 +32,11 @@ enum class BarbarianMixes(val base: Int, val product: Int, val both: Boolean, va
     ZAMORAK_BREW(Items.ZAMORAK_BREW_2_191, Items.ZAMORAK_MIX_2_11521, false, 85, 58.0);
 
     companion object {
+        private val byBase = values().reversed().associateBy { it.base }
+
         /**
          * Get a [BarbarianMixes] based on the item id.
          */
-        fun forId(id: Int): BarbarianMixes? = values().find { it.base == id }
+        fun forId(id: Int): BarbarianMixes? = byBase[id]
     }
 }

@@ -17,10 +17,11 @@ enum class WaveTier(val id: Int) {
     IX(-1);
 
     fun next(): WaveTier? =
-        values().getOrNull(ordinal + 1)
+        tiers.getOrNull(ordinal + 1)
 
     companion object {
-        fun forId(id: Int): WaveTier? =
-            values().find { it.id == id }
+        private val tiers = values()
+
+        fun forId(id: Int): WaveTier? = tiers.find { it.id == id }
     }
 }

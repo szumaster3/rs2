@@ -27,7 +27,8 @@ enum class ChompyBird(val id: Int, val kills: Int, val rankName: String) {
     ;
 
     companion object {
-        val killMap = values().map { it.kills to it }.toMap()
+        private val hatsByRank = values()
+        val killMap = hatsByRank.associateBy { it.kills }
 
         @JvmStatic
         fun checkForNewRank(player: Player) {
@@ -45,7 +46,7 @@ enum class ChompyBird(val id: Int, val kills: Int, val rankName: String) {
         fun getApplicableHats(player: Player): List<Int> {
             val kills = getAttribute(player, "chompy-kills", 0)
             val hats = ArrayList<Int>()
-            for (hat in values()) {
+            for (hat in hatsByRank) {
                 if (hat.kills > kills) break
                 if (inInventory(player, hat.id) || inEquipment(player, hat.id) || inBank(player, hat.id)) continue
                 hats.add(hat.id)

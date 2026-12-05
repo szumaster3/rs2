@@ -1,5 +1,6 @@
 package content.global.plugins.item
 
+import content.global.plugins.inter.with_scenery.WaterSourcePlugin.WaterVessel
 import core.api.*
 import core.game.dialogue.SkillDialogueHandler
 import core.game.interaction.NodeUsageEvent
@@ -18,11 +19,8 @@ import shared.consts.Items
 class SoftclayPlugin : UseWithHandler(Items.CLAY_434) {
 
     // Maps water container id to its empty version after use.
-    private val waterToEmptyMap = mapOf(
-        Items.BOWL_OF_WATER_1921 to Items.BOWL_1923,
-        Items.BUCKET_OF_WATER_1929 to Items.BUCKET_1925,
-        Items.JUG_OF_WATER_1937 to Items.JUG_1935,
-    )
+    private val waterToEmptyMap = listOf(WaterVessel.BOWL, WaterVessel.BUCKET, WaterVessel.JUG)
+        .associate { it.output to it.inputs.single() }
 
     private val clayId = Items.CLAY_434
     private val softClayId = Items.SOFT_CLAY_1761
@@ -92,6 +90,8 @@ class SoftclayPlugin : UseWithHandler(Items.CLAY_434) {
      * Determines which item in the event is the water container.
      */
     private fun getWaterId(event: NodeUsageEvent): Int? {
-        return listOf(event.usedItem.id, event.baseItem.id).firstOrNull { it in waterToEmptyMap }
+        val usedId = event.usedItem.id
+        if (usedId in waterToEmptyMap) return usedId
+        return event.baseItem.id.takeIf { it in waterToEmptyMap }
     }
 }

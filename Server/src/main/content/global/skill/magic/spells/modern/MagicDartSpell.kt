@@ -45,7 +45,7 @@ class MagicDartSpell : CombatSpell(
             entity.packetDispatch.sendMessage("You need a Slayer level of 55 to cast this spell.")
             return false
         }
-        if (entity.equipment.getNew(EquipmentContainer.SLOT_WEAPON).id != Items.SLAYERS_STAFF_4170) {
+        if (entity.equipment.getAsId(EquipmentContainer.SLOT_WEAPON) != Items.SLAYERS_STAFF_4170) {
             entity.packetDispatch.sendMessage("You need to wear a Slayer's staff to cast this spell.")
             return false
         }

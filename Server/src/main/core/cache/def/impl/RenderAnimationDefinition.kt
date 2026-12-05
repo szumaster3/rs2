@@ -11,7 +11,6 @@ class RenderAnimationDefinition {
     @JvmField var runTurnRightAnimationId: Int = -1
     @JvmField var walkLeftAnimationId: Int = -1
     @JvmField var idleTurnRightAnimationId: Int = -1
-    /** BAS opcode 44, read by the client overhead timer bar renderer. */
     var timerBarSpriteId: Int = -1
     @JvmField var turnLeanAngle: Int = 0
     @JvmField var runRightAnimationId: Int = -1
@@ -47,7 +46,6 @@ class RenderAnimationDefinition {
     @JvmField var turnAcceleration: Int = 0
     @JvmField var movementLeanAcceleration: Int = 0
     @JvmField var totalStandAnimationWeight: Int = 0
-    /** BAS opcode 43: retained even though its effect is not established in this client. */
     @JvmField var opcode43Value: Int = -1
 
     internal fun parse(buffer: ByteBuffer) {

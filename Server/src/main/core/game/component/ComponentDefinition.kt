@@ -41,7 +41,7 @@ class ComponentDefinition {
     @Throws(SQLException::class)
     fun parse(type: String, walkable: String, tabIndex: String): ComponentDefinition {
         try {
-            this.type = InterfaceType.values()[type.toInt()]
+            this.type = interfaceTypes[type.toInt()]
             this.isWalkable = walkable.toBoolean()
             this.tabIndex = tabIndex.toInt()
         } catch (e: NumberFormatException) {
@@ -69,6 +69,7 @@ class ComponentDefinition {
     override fun toString(): String = "ComponentDefinition [type=$type, walkable=$isWalkable, tabIndex=$tabIndex, plugin=$plugin]"
 
     companion object {
+        private val interfaceTypes = InterfaceType.values()
         private val DEFINITIONS: MutableMap<Int, ComponentDefinition> = HashMap()
 
         /**

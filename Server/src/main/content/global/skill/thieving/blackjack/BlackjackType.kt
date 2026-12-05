@@ -14,8 +14,13 @@ enum class BlackjackType(
     DEFENSIVE(itemIds = intArrayOf(Items.OAK_BLACKJACK_D_6410, Items.WILLOW_BLACKJACK_D_6414, Items.MAPLE_BLACKJACK_D_6420), thievingLevel = 30, defenceLevel = 30, damageBonus = 0);
 
     companion object {
-        fun fromItem(id: Int) =
-            values().firstOrNull { id in it.itemIds }
+        private val byId = HashMap<Int, BlackjackType>().apply {
+            for (type in BlackjackType.values()) {
+                for (id in type.itemIds) putIfAbsent(id, type)
+            }
+        }
+
+        fun fromItem(id: Int): BlackjackType? = byId[id]
 
         /**
          * Stun length (ticks) granted by the blackjack's wood: oak = 1, willow = 2, maple = 3.

@@ -32,27 +32,6 @@ object TrawlerLoot {
             Fish.SARDINE,
             Fish.SHRIMP,
         )
-    private val trawlerFishIds =
-        arrayOf(
-            Items.RAW_MANTA_RAY_389,
-            Items.RAW_SEA_TURTLE_395,
-            Items.RAW_SHARK_383,
-            Items.RAW_SWORDFISH_371,
-            Items.RAW_LOBSTER_377,
-            Items.RAW_TUNA_359,
-            Items.RAW_ANCHOVIES_321,
-            Items.RAW_SARDINE_327,
-            Items.RAW_SHRIMPS_317,
-        )
-    private val trawlerMisc =
-        arrayOf(
-            Items.LOOP_HALF_OF_A_KEY_987,
-            Items.TOOTH_HALF_OF_A_KEY_985,
-            Items.CASKET_405,
-            Items.PIRATES_HAT_2651,
-            Items.LUCKY_CUTLASS_7140,
-        )
-
     private fun rollTrawlerFish(fishLevel: Int): Item {
         while (true) {
             for (fishId in trawlerFish) {
@@ -74,7 +53,7 @@ object TrawlerLoot {
     fun getLoot(fishLevel: Int, rolls: Int, skipJunk: Boolean): ArrayList<Item> {
         val loot = ArrayList<Item>()
         for (i in 0 until rolls) {
-            val item = RandomFunction.rollWeightedChanceTable(listOf(*lootTable))
+            val item = RandomFunction.rollWeightedChanceTable(lootTable)
             if (item.id == 0) {
                 loot.add(rollTrawlerFish(fishLevel))
             } else if (!skipJunk || item.id !in junkItems) {
@@ -85,7 +64,7 @@ object TrawlerLoot {
     }
 
     private val lootTable =
-        arrayOf(
+        listOf(
             WeightedChanceItem(0, 1, 1430),
             WeightedChanceItem(Items.BROKEN_ARROW_687, 1, 70),
             WeightedChanceItem(Items.BROKEN_GLASS_1469, 1, 70),

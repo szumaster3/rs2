@@ -21,6 +21,11 @@ class CrystalBallPlugin : InteractionListener {
         FIRE(Items.FIRE_RUNE_554);
 
         override fun toString(): String = name.lowercase().replaceFirstChar { it.uppercase() }
+
+        companion object {
+            val elements = values()
+            val options = elements.map { it.toString() }.toTypedArray()
+        }
     }
 
     private enum class StaffType {
@@ -71,11 +76,12 @@ class CrystalBallPlugin : InteractionListener {
         MYSTIC_FIRE_STAFF(Items.MYSTIC_FIRE_STAFF_1401, Element.FIRE, StaffType.MYSTIC, Animation(4071), Animation(4072), Item(Items.FIRE_RUNE_554, 1000));
 
         companion object {
-            val MAP = values().associateBy { it.staffId }
-            val IDS = values().map { it.staffId }.toIntArray()
+            private val staffs = values()
+            val MAP = staffs.associateBy { it.staffId }
+            val IDS = staffs.map { it.staffId }.toIntArray()
 
             fun productFor(type: StaffType, element: Element): Int? =
-                values().firstOrNull { it.type == type && it.element == element }?.staffId
+                staffs.firstOrNull { it.type == type && it.element == element }?.staffId
         }
     }
 
@@ -101,11 +107,11 @@ class CrystalBallPlugin : InteractionListener {
     }
 
     private fun handleElementSelection(player: Player, staff: Staff, cost: Item?) {
-        sendOptions(player, "Select an element", *Element.values().map { it.toString() }.toTypedArray())
+        sendOptions(player, "Select an element", *Element.options)
         addDialogueAction(player) { _, buttonID ->
             val index = buttonID - 2
-            if (index in Element.values().indices) {
-                val element = Element.values()[index]
+            val element = Element.elements.getOrNull(index)
+            if (element != null) {
                 changeStaffElement(player, staff, element)
             }
         }

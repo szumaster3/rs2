@@ -3,9 +3,11 @@ package content.region.kandarin.seers_village.diary
 import content.data.GameAttributes
 import content.global.travel.fairyring.FairyRing
 import content.region.kandarin.camelot.quest.grail.dialogue.GalahadDialogue
+import content.region.kandarin.guild.ranging.npc.TowerArcherNPC
 import core.api.*
 import core.game.diary.DiaryEventHookBase
 import core.game.diary.DiaryLevel
+import core.game.diary.DiaryProgress
 import core.game.event.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager
@@ -100,25 +102,13 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
         when (player.viewport.region!!.id) {
             10805 -> {
                 if (event.itemId == Items.FLAX_1779) {
-                    progressIncrementalTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.PICK_5_FLAX,
-                        5782,
-                        5,
-                    )
+                    progressIncrementalTask(player, DiaryProgress.SEERS_FLAX)
                 }
             }
 
             10806 -> {
                 if (event.itemId == Items.YEW_LOGS_1515) {
-                    progressIncrementalTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.CUT_5_YEW_LOGS,
-                        5806,
-                        5,
-                    )
+                    progressIncrementalTask(player, DiaryProgress.SEERS_YEW_LOGS)
                 }
             }
 
@@ -163,24 +153,12 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
                     }
 
                     Items.RAW_SHARK_383 -> {
-                        progressIncrementalTask(
-                            player,
-                            DiaryLevel.HARD,
-                            HardTasks.CATHERBY_CATCH_5_SHARKS,
-                            5814,
-                            5,
-                        )
+                        progressIncrementalTask(player, DiaryProgress.SEERS_CATCH_SHARKS)
                     }
 
                     Items.SHARK_385 -> {
                         if (inEquipment(player, Items.COOKING_GAUNTLETS_775)) {
-                            progressIncrementalTask(
-                                player,
-                                DiaryLevel.HARD,
-                                HardTasks.CATHERBY_COOK_5_SHARKS_WITH_COOKING_GAUNTLETS,
-                                5815,
-                                5,
-                            )
+                            progressIncrementalTask(player, DiaryProgress.SEERS_COOK_SHARKS)
                         }
                     }
                 }
@@ -191,27 +169,13 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
         when (player.viewport.region!!.id) {
             10906 -> {
                 if (event.npc.id in WORKSHOP_ELEMENTALS) {
-                    progressFlaggedTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.DEFEAT_EACH_ELEMENTAL_TYPE,
-                        5795,
-                        1 shl (event.npc.id - NPCs.ELEMENTAL_FIRE_1019),
-                        0xF,
-                    )
+                    progressFlaggedTask(player, DiaryProgress.SEERS_ELEMENTALS, 1 shl (event.npc.id - NPCs.ELEMENTAL_FIRE_1019))
                 }
             }
 
             10549 -> {
-                if (event.npc.id in RANGING_GUILD_ARCHERS) {
-                    progressFlaggedTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.RANGING_GUILD_KILL_EACH_TOWER_GUARD,
-                        5796,
-                        1 shl (event.npc.id - NPCs.GUILD_TOWERARCHER1_688),
-                        0xF,
-                    )
+                if (event.npc.id in RANGING_GUILD_ARCHERS && (event.npc as? TowerArcherNPC)?.killedWithLongbow == true) {
+                    progressFlaggedTask(player, DiaryProgress.SEERS_TOWER_GUARDS, 1 shl (event.npc.id - NPCs.GUILD_TOWERARCHER1_688))
                 }
             }
         }

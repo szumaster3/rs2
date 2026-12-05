@@ -498,6 +498,7 @@ enum class DiaryType(
 
     companion object {
         private const val DIARY_COMPONENT_ENUMS = 1633
+        private val types = values()
 
         /**
          * Returns the diary type for child id.
@@ -506,6 +507,6 @@ enum class DiaryType(
          * @return The matching DiaryType, or null if no match is found.
          */
         fun forChild(child: Int): DiaryType? =
-            values().find { type -> child in type.childIds }
+            types.find { type -> child in type.childIds }
     }
 }

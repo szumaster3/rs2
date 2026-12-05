@@ -308,13 +308,14 @@ public final class WeaponInterface extends Component {
      * @return The component id.
      */
     public static WeaponInterfaces getWeaponInterface(Item weapon) {
+        WeaponInterfaces[] interfaces = WeaponInterfaces.VALUES;
         if (weapon == null) {
-            return WeaponInterfaces.values()[0];
+            return interfaces[0];
         }
         Object category = weapon.getDefinition().getClientScriptData() == null ? null : weapon.getDefinition().getClientScriptData().get(686);
         int slot = category instanceof Integer ? (Integer) category : 0;
-        if (slot < 0 || slot >= WeaponInterfaces.values().length) slot = 0;
-        return WeaponInterfaces.values()[slot];
+        if (slot < 0 || slot >= interfaces.length) slot = 0;
+        return interfaces[slot];
     }
 
     /**
@@ -495,6 +496,8 @@ public final class WeaponInterface extends Component {
         /**
          * The interface id.
          */
+        private static final WeaponInterfaces[] VALUES = values();
+
         private final int interfaceId;
 
         /**

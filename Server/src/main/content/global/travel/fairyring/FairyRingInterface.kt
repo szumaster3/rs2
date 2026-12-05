@@ -33,6 +33,8 @@ class FairyRingInterface : InterfaceListener {
         val RING_1 = arrayOf('a', 'd', 'c', 'b')
         val RING_2 = arrayOf('i', 'l', 'k', 'j')
         val RING_3 = arrayOf('p', 's', 'r', 'q')
+        private val RINGS = FairyRing.values()
+        private val LOG_RINGS = RINGS.filter { it.tip.isNotEmpty() }.associateBy { it.childId }
     }
 
     override fun defineInterfaceListeners() {
@@ -74,8 +76,7 @@ class FairyRingInterface : InterfaceListener {
                 return@onNative true
             }
             // interface_735 lists the destination codes. Only discovered entries are selectable.
-            val ring = FairyRing.values().firstOrNull { it.childId == button && it.tip.isNotEmpty() }
-                ?: return@onNative false
+            val ring = LOG_RINGS[button] ?: return@onNative false
             if (!player.savedData.globalData.hasTravelLog(ring.ordinal)) return@onNative false
             val code = ring.name.lowercase()
             val first = RING_1.indexOf(code[0])
@@ -90,11 +91,10 @@ class FairyRingInterface : InterfaceListener {
     }
 
     private fun drawLog(player: Player) {
-        for (i in FairyRing.values().indices) {
-            if (!player.savedData.globalData.hasTravelLog(i)) {
+        for (ring in RINGS) {
+            if (!player.savedData.globalData.hasTravelLog(ring.ordinal)) {
                 continue
             }
-            val ring = FairyRing.values()[i]
             if (ring.childId == -1) {
                 continue
             }

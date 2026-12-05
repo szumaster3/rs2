@@ -7,8 +7,6 @@ import core.game.node.item.WeightedChanceItem;
 
 import java.util.*;
 import java.util.concurrent.ThreadLocalRandom;
-import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 /**
  * Represents a class used for random methods.
@@ -45,6 +43,20 @@ public class RandomFunction {
     public static final int random(int a, int b) {
         final int n = Math.abs(b - a);
         return Math.min(a, b) + (n == 0 ? 0 : random(n));
+    }
+
+    /**
+     * Rolls an integer within an inclusive range.
+     */
+    public static int randomInclusive(int a, int b) {
+        final int min = Math.min(a, b);
+        final int max = Math.max(a, b);
+        if (min == max) return min;
+        final long range = (long) max - min + 1;
+        if (range <= Integer.MAX_VALUE) {
+            return min + random((int) range);
+        }
+        return (int) ThreadLocalRandom.current().nextLong(min, (long) max + 1);
     }
 
     /**
@@ -188,76 +200,41 @@ public class RandomFunction {
      */
     public static final ChanceItem getChanceItem(final ChanceItem[] items) {
         double total = 0;
-        for (ChanceItem i : items) {
-            total += i.getChanceRate();
-        }
-        final int random = random((int) total);
-        double subTotal = 0;
-        List<ChanceItem> choices = new ArrayList<>(20);
         for (ChanceItem item : items) {
-            choices.add(item);
+            double weight = item.getChanceRate();
+            if (Double.isFinite(weight) && weight > 0) total += weight;
         }
-        Collections.shuffle(choices);
-        for (ChanceItem i : choices) {
-            subTotal += i.getChanceRate();
-            if (random < subTotal) {
-                return i;
-            }
-        }
-        return null;
+        if (!Double.isFinite(total) || total <= 0) return null;
+        return ChanceItem.getItem(randomDouble(total), items);
     }
 
     public static List<Item> rollChanceTable(boolean atLeastOne, List<ChanceItem> table) {
-        final List<Item> rewards = new ArrayList<>(20);
-        final List<Item> always_rewards = new ArrayList<>(20);
-        final List<ChanceItem> chanceTable = new ArrayList<ChanceItem>(table);
-        boolean isAllAlways = false;
-        if (table.stream().filter(item -> item.getChanceRate() == 1).count() == table.size()) {
-            isAllAlways = true;
+        final List<Item> rewards = new ArrayList<>();
+        final List<ChanceItem> chanceTable = new ArrayList<>();
+        for (ChanceItem item : table) {
+            double rate = chanceRate(item);
+            if (Double.isFinite(rate) && rate > 1) chanceTable.add(item);
         }
-        if (table.size() == 1) {
-            atLeastOne = false;
-        }
-        if (!isAllAlways) {
-            if (atLeastOne) {
-                while (rewards.isEmpty()) {
-                    Collections.shuffle(chanceTable);
-                    for (ChanceItem item : chanceTable) {
-                        if (item.getChanceRate() == 0.0) {
-                            item.setChanceRate(DropFrequency.rate(item.getDropFrequency()));
-                        }
-                        boolean roll = RandomFunction.random(1, (int) item.getChanceRate()) == 1;
-                        if (item.getChanceRate() != 1) {
-                            if (roll) {
-                                rewards.add(item.getRandomItem());
-                                break;
-                            }
-                        }
-                    }
-                }
-            } else {
+        if (!chanceTable.isEmpty()) {
+            do {
                 Collections.shuffle(chanceTable);
                 for (ChanceItem item : chanceTable) {
-                    if (item.getChanceRate() == 0.0) {
-                        item.setChanceRate(DropFrequency.rate(item.getDropFrequency()));
-                    }
-                    boolean roll = RandomFunction.random(1, (int) item.getChanceRate()) == 1;
-                    if (item.getChanceRate() != 1) {
-                        if (roll) {
-                            rewards.add(item.getRandomItem());
-                            break;
-                        }
+                    if (RANDOM.nextDouble() < 1.0 / chanceRate(item)) {
+                        rewards.add(item.getRandomItem());
+                        break;
                     }
                 }
-            }
+            } while (atLeastOne && table.size() > 1 && rewards.isEmpty());
         }
-        table.stream().filter(item -> item.getChanceRate() == 1).forEach(item -> {
-            if (item.getChanceRate() == 0.0) {
-                item.setChanceRate(DropFrequency.rate(item.getDropFrequency()));
-            }
-            always_rewards.add(item.getRandomItem());
-        });
-        return Stream.concat(rewards.stream(), always_rewards.stream()).collect(Collectors.toList());
+        for (ChanceItem item : table) {
+            if (chanceRate(item) == 1) rewards.add(item.getRandomItem());
+        }
+        return rewards;
+    }
+
+    private static double chanceRate(ChanceItem item) {
+        return item.getChanceRate() == 0.0
+                ? DropFrequency.rate(item.getDropFrequency()) : item.getChanceRate();
     }
 
     public static List<Item> rollChanceTable(boolean atLeastOne, ChanceItem... table) {
@@ -265,20 +242,21 @@ public class RandomFunction {
     }
 
     public static Item rollWeightedChanceTable(WeightedChanceItem... table) {
-        return rollWeightedChanceTable(new ArrayList<>(Arrays.asList(table)));
+        return rollWeightedChanceTable(Arrays.asList(table));
     }
 
     public static Item rollWeightedChanceTable(List<WeightedChanceItem> table) {
-        int sumOfWeights = table.stream().mapToInt(item -> item.weight).sum();
-        int rand = random(sumOfWeights);
-        Collections.shuffle(table);
+        long total = 0;
         for (WeightedChanceItem item : table) {
-            if (rand <= item.weight)
-                return item.getItem();
-            rand -= item.weight;
+            if (item.weight > 0) total += item.weight;
         }
-        //We should get here if and only if the weighted chance table is empty.
-
+        if (total == 0) return null;
+        long roll = total <= Integer.MAX_VALUE ? random((int) total) : ThreadLocalRandom.current().nextLong(total);
+        for (WeightedChanceItem item : table) {
+            if (item.weight <= 0) continue;
+            if (roll < item.weight) return item.getItem();
+            roll -= item.weight;
+        }
         return null;
     }
 

@@ -1,6 +1,5 @@
 package content.region.misthalin.draynor.wizardstower.dialogue
 
-import content.global.skill.runecrafting.item.PouchManager
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -254,36 +253,5 @@ class WizardKorvakDialogue(player: Player? = null) : Dialogue(player) {
      * Repairs the player pouches.
      * @return Boolean indicating the success of the repair.
      */
-    fun repair(): Boolean {
-        player.pouchManager.pouches.forEach { (id: Int, pouch: PouchManager.Pouches) ->
-            pouch.currentCap = pouch.capacity
-            pouch.charges = when (id) {
-                Items.MEDIUM_POUCH_5510 -> 264
-                Items.LARGE_POUCH_5512 -> 186
-                Items.GIANT_POUCH_5514 -> 140
-                else -> 3
-            }
-            var essence: Item? = null
-            if (!pouch.container.isEmpty) {
-                val ess = pouch.container[0].id
-                val amount = pouch.container.getAmount(ess)
-                essence = Item(ess, amount)
-            }
-            pouch.remakeContainer()
-            if (essence != null) {
-                pouch.container.add(essence)
-            }
-            if (id != Items.SMALL_POUCH_5509) {
-                if (player.inventory.contains(id + 1, 1)) {
-                    player.inventory.remove(Item(id + 1, 1))
-                    player.inventory.add(Item(id, 1))
-                }
-                if (player.bank.contains(id + 1, 1)) {
-                    player.bank.remove(Item(id + 1, 1))
-                    player.bank.add(Item(id, 1))
-                }
-            }
-        }
-        return true
-    }
+    fun repair(): Boolean = player.pouchManager.repairAll()
 }

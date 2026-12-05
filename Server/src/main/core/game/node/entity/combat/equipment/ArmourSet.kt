@@ -5,7 +5,6 @@ import core.game.node.entity.combat.BattleState
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
-import core.game.node.item.Item
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
 import shared.consts.Items
@@ -16,7 +15,7 @@ import shared.consts.NPCs
  *
  * @author Emperor
  */
-enum class ArmourSet(private val endGraphics: Graphics?, set: Array<IntArray>) {
+enum class ArmourSet(private val endGraphics: Graphics?, private val set: Array<IntArray>) {
 
     /**
      * Ahrim the blighted barrows set.
@@ -346,16 +345,6 @@ enum class ArmourSet(private val endGraphics: Graphics?, set: Array<IntArray>) {
         ),
     );
 
-    private val sets = Array(set.size) { i -> arrayOfNulls<Item>(set[i].size) }
-
-    init {
-        for (i in set.indices) {
-            for (k in set[i].indices) {
-                sets[i][k] = Item(set[i][k])
-            }
-        }
-    }
-
     fun visualize(
         e: Entity?,
         victim: Entity,
@@ -375,15 +364,11 @@ enum class ArmourSet(private val endGraphics: Graphics?, set: Array<IntArray>) {
         if (e !is Player) {
             return false
         }
-        var hits = 0
-        for (i in sets.indices) {
-            for (item in sets[i]) {
-                if (e.equipment.containsAtLeastOneItem(item!!.id)) {
-                    hits++
-                    break
-                }
+        for (group in set) {
+            if (group.none { e.equipment.containsAtLeastOneItem(it) }) {
+                return false
             }
         }
-        return hits == sets.size
+        return true
     }
 }

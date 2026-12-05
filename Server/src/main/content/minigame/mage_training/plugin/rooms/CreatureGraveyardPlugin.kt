@@ -148,16 +148,18 @@ class CreatureGraveyardPlugin :
             var life = scenery.attributes.getAttribute("life", 4) - 1
             if (life < 1) {
                 life = 4
-                val nextType = values().getOrNull(ordinal + 1) ?: FIRST
+                val nextType = types.getOrNull(ordinal + 1) ?: FIRST
                 SceneryBuilder.replace(scenery, scenery.transform(nextType.objectsId))
             }
             scenery.attributes.setAttribute("life", life)
         }
 
         companion object {
-            fun forItem(item: Item): BoneType? = values().find { it.item.id == item.id }
+            private val types = values()
 
-            fun forObject(scenery: Int): BoneType? = values().find { it.objectsId == scenery }
+            fun forItem(item: Item): BoneType? = types.find { it.item.id == item.id }
+
+            fun forObject(scenery: Int): BoneType? = types.find { it.objectsId == scenery }
         }
     }
 

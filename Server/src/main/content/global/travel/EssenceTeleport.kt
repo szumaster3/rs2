@@ -140,11 +140,13 @@ object EssenceTeleport {
         CROMPERTY(NPCs.CROMPERTY_2328, 0x12, Location.create(2682, 3323, 0));
 
         companion object {
+            private val wizards = values()
+
             /**
              * Gets the [Wizard] enum constant for the given npc id.
              */
             fun forNPC(npc: Int): Wizard =
-                values().find { it.npc == npc || (npc == 844 && it == CROMPERTY) } ?: AUBURY
+                wizards.find { it.npc == npc || (npc == 844 && it == CROMPERTY) } ?: AUBURY
         }
     }
 }

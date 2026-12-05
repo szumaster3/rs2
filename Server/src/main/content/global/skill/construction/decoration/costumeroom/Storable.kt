@@ -329,9 +329,6 @@ enum class Storable(
     EliteBlackArmour(Items.ELITE_BLACK_PLATEBODY_14492, intArrayOf(Items.ELITE_BLACK_FULL_HELM_14494, Items.ELITE_BLACK_PLATEBODY_14492, Items.ELITE_BLACK_PLATELEGS_14490), type = StorableType.ARMOUR_CASE);
 
     companion object {
-        private val storableIdSets: Map<Storable, Set<Int>> =
-            values().associateWith { it.takeIds.toSet() }
-
         fun getItems(type: StorableType): List<Storable> =
             values().filter { it.type == type }
 
@@ -369,8 +366,8 @@ enum class Storable(
         }
 
         fun hasStorableEquipped(player: Player, storable: Storable): Boolean {
-            val equippedIds = player.equipment.toArray().mapNotNull { it?.id }.toSet()
-            return storableIdSets[storable]?.any { it in equippedIds } ?: false
+            val equipment = player.equipment.toArray()
+            return storable.takeIds.any { id -> equipment.any { it?.id == id } }
         }
     }
 }

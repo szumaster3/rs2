@@ -40,11 +40,12 @@ enum class RepairItem(val item: Item, val product: Item, val cost: Int) {
     ;
 
     companion object {
-        val repairableItemIds: List<Int> = values().map { it.item.id }
+        private val byId = values().associateBy { it.item.id }
+        val repairableItemIds: List<Int> = byId.keys.toList()
 
         /**
          * Gets the repair item by the broken items ID.
          */
-        fun forId(id: Int): RepairItem? = values().firstOrNull { it.item.id == id }
+        fun forId(id: Int): RepairItem? = byId[id]
     }
 }

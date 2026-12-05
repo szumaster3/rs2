@@ -56,6 +56,8 @@ class NPCConfigParser {
 
     fun load() {
         var count = 0
+        val combatStyles by lazy(LazyThreadSafetyMode.NONE) { CombatStyle.values() }
+        val clueLevels by lazy(LazyThreadSafetyMode.NONE) { ClueLevel.values() }
         FileReader(ServerConstants.CONFIG_PATH + "npc_configs.json").use { reader ->
             val configList = gson.fromJson(reader, JsonArray::class.java)
             for (element in configList) {
@@ -88,12 +90,12 @@ class NPCConfigParser {
                         "combat_style",
                         "protect_style" -> {
                             val enumIndex = jsonElement.asInt
-                            configs[key] = CombatStyle.values()[enumIndex]
+                            configs[key] = combatStyles[enumIndex]
                         }
 
                         "clue_level" -> {
                             val clueIndex = jsonElement.asInt
-                            configs[key] = ClueLevel.values()[clueIndex]
+                            configs[key] = clueLevels[clueIndex]
                         }
 
                         "name", "examine" -> {
@@ -107,8 +109,8 @@ class NPCConfigParser {
                         }
 
                         "combat_audio", "bonuses" -> {
-                            val arr = valueStr.split(",").map { it.toInt() }.toIntArray()
-                            configs[key] = arr
+                            val tokens = valueStr.split(",")
+                            configs[key] = IntArray(tokens.size) { tokens[it].toInt() }
                         }
 
                         "spawn_animation",

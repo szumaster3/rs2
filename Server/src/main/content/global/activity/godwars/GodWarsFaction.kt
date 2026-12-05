@@ -21,6 +21,8 @@ enum class GodWarsFaction(val npcRange: IntRange, private val god: God) {
     ZAMORAK(NPCs.KRIL_TSUTSAROTH_6203..NPCs.GODWARS_SPIRITUAL_ZAMORAK_MAGE_6221, God.ZAMORAK);
 
     companion object {
+        private val factions = values()
+
         /**
          * Gets the faction for npc id.
          * @param npcId the npc id
@@ -28,7 +30,7 @@ enum class GodWarsFaction(val npcRange: IntRange, private val god: God) {
          */
         @JvmStatic
         fun forId(npcId: Int): GodWarsFaction? =
-            values().firstOrNull { npcId in it.npcRange }
+            factions.firstOrNull { npcId in it.npcRange }
 
         /**
          * Increases (or decreases) the kill count of a player for a gwd faction.

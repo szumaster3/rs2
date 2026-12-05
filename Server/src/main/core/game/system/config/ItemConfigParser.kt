@@ -69,7 +69,6 @@ class ItemConfigParser {
                 val id = e.get("id").asInt
                 val def = ItemDefinition.forId(id)
                 val configs = def.handlers
-                val requirements = HashMap<Int, Int>()
 
                 for ((key, value) in e.entrySet()) {
                     val keyStr = key
@@ -81,6 +80,7 @@ class ItemConfigParser {
                         "defence_anim" -> configs[keyStr] = Animation(value.asInt, Animator.Priority.HIGH)
 
                         "requirements" -> {
+                            val requirements = HashMap<Int, Int>()
                             configs[keyStr] = requirements
                             val reqStr = value.asString
                             reqStr.split("-").forEach { en ->
@@ -91,14 +91,20 @@ class ItemConfigParser {
                             }
                         }
 
-                        "attack_audios" -> configs[keyStr] =
-                            valStr.split(",").map { Audio(it.toInt()) }.toTypedArray()
+                        "attack_audios" -> {
+                            val tokens = valStr.split(",")
+                            configs[keyStr] = Array(tokens.size) { Audio(tokens[it].toInt()) }
+                        }
 
-                        "attack_anims" -> configs[keyStr] =
-                            valStr.split(",").map { Animation(it.toInt(), Animator.Priority.HIGH) }.toTypedArray()
+                        "attack_anims" -> {
+                            val tokens = valStr.split(",")
+                            configs[keyStr] = Array(tokens.size) { Animation(tokens[it].toInt(), Animator.Priority.HIGH) }
+                        }
 
-                        "absorb", "bonuses" -> configs[keyStr] =
-                            valStr.split(",").map { it.toInt() }.toIntArray()
+                        "absorb", "bonuses" -> {
+                            val tokens = valStr.split(",")
+                            configs[keyStr] = IntArray(tokens.size) { tokens[it].toInt() }
+                        }
 
                         "fun_weapon",
                         "rare_item",

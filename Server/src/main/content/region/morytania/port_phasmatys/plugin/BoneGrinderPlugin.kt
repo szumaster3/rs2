@@ -29,7 +29,8 @@ class BoneGrinderPlugin : InteractionListener {
         private val FILL_ANIM = Animation(Animations.AHOY_BONE_DUMP_1649)
         private val SCOOP_ANIM = Animation(Animations.AHOY_FILLBUCKET_BONEDUST_1650)
 
-        private val boneIDs = Bones.values().map { it.itemId }.toIntArray()
+        private val bones = Bones.values()
+        private val boneIDs = bones.map { it.itemId }.toIntArray()
     }
 
     override fun defineListeners() {
@@ -285,5 +286,5 @@ class BoneGrinderPlugin : InteractionListener {
     }
 
     private fun getBone(player: Player): Bones? =
-        Bones.values().firstOrNull { inInventory(player, it.itemId) }
+        bones.firstOrNull { inInventory(player, it.itemId) }
 }

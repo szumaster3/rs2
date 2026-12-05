@@ -192,81 +192,83 @@ class GodBookOptionPlugin : InteractionListener {
      */
     class HolyDialogue(private val book: BookType) : DialogueFile() {
 
-        private val preachings = mapOf(
-            BookType.SARADOMIN to listOf(
-                listOf("Protect your self, protect your friends. Mine is the glory that never ends."),
-                listOf("The darkness in life may be avoided, by the light of wisdom shining."),
-                listOf("Show love to your friends, and mercy to your enemies, and know that the", "wisdom of Saradomin will follow."),
-                listOf("A fight begun, when the cause is just, will prevail over all others."),
-                listOf("Walk proud, and show mercy,", "For you carry my name in your heart.")
-            ),
-            BookType.GUTHIX to listOf(
-                listOf("All things must end, as all begin; Only Guthix knows the role thou must play."),
-                listOf("In life, in death, in joy, in sorrow: May thine experience show thee balance."),
-                listOf("Thou must do as thou must, no matter what. Thine actions bring balance to this world."),
-                listOf("The river flows, the sun ignites, May you stand with Guthix in thy fights."),
-                listOf("May take thee over a thousand miles.", "May Guthix bring you balance.")
-            ),
-            BookType.ZAMORAK to listOf(
-                listOf("There is no opinion that cannot be proven true...by crushing those who choose to disagree with it."),
-                listOf("Battles are not lost and won; They simply remove the weak from the equation."),
-                listOf("Those who fight, then run away, shame Zamorak with their cowardice."),
-                listOf("Strike fast, strike hard, strike true: The strength of Zamorak will be with you."),
-                listOf("There is no opinion that cannot be proven true,", "by crushing those who choose to disagree with it.")
+        companion object {
+            private val preachings = mapOf(
+                BookType.SARADOMIN to listOf(
+                    listOf("Protect your self, protect your friends. Mine is the glory that never ends."),
+                    listOf("The darkness in life may be avoided, by the light of wisdom shining."),
+                    listOf("Show love to your friends, and mercy to your enemies, and know that the", "wisdom of Saradomin will follow."),
+                    listOf("A fight begun, when the cause is just, will prevail over all others."),
+                    listOf("Walk proud, and show mercy,", "For you carry my name in your heart.")
+                ),
+                BookType.GUTHIX to listOf(
+                    listOf("All things must end, as all begin; Only Guthix knows the role thou must play."),
+                    listOf("In life, in death, in joy, in sorrow: May thine experience show thee balance."),
+                    listOf("Thou must do as thou must, no matter what. Thine actions bring balance to this world."),
+                    listOf("The river flows, the sun ignites, May you stand with Guthix in thy fights."),
+                    listOf("May take thee over a thousand miles.", "May Guthix bring you balance.")
+                ),
+                BookType.ZAMORAK to listOf(
+                    listOf("There is no opinion that cannot be proven true...by crushing those who choose to disagree with it."),
+                    listOf("Battles are not lost and won; They simply remove the weak from the equation."),
+                    listOf("Those who fight, then run away, shame Zamorak with their cowardice."),
+                    listOf("Strike fast, strike hard, strike true: The strength of Zamorak will be with you."),
+                    listOf("There is no opinion that cannot be proven true,", "by crushing those who choose to disagree with it.")
+                )
             )
-        )
 
-        private val standardTexts = mapOf(
-            "Weddings" to mapOf(
-                BookType.SARADOMIN to listOf(
-                    "In the name of Saradomin,",
-                    "Protector of us all,",
-                    "I now join you in the eyes of Saradomin."
+            private val standardTexts = mapOf(
+                "Weddings" to mapOf(
+                    BookType.SARADOMIN to listOf(
+                        "In the name of Saradomin,",
+                        "Protector of us all,",
+                        "I now join you in the eyes of Saradomin."
+                    ),
+                    BookType.ZAMORAK to listOf(
+                        "Two great warriors, joined by hand,",
+                        "to spread destruction across the land.",
+                        "In Zamorak's name, now two are one."
+                    ),
+                    BookType.GUTHIX to listOf(
+                        "Light and dark, day and night,",
+                        "Balance arises from contrast.",
+                        "I unify thee in the name of Guthix."
+                    )
                 ),
-                BookType.ZAMORAK to listOf(
-                    "Two great warriors, joined by hand,",
-                    "to spread destruction across the land.",
-                    "In Zamorak's name, now two are one."
+                "Last Rites" to mapOf(
+                    BookType.SARADOMIN to listOf(
+                        "Thy cause was false, thy skills did lack;",
+                        "See you in Lumbridge when you get back."
+                    ),
+                    BookType.ZAMORAK to listOf(
+                        "The weak deserve to die,",
+                        "So the strong may flourish.",
+                        "This is the creed of Zamorak."
+                    ),
+                    BookType.GUTHIX to listOf(
+                        "Thy death was not in vain,",
+                        "For it brought some balance to the world.",
+                        "May Guthix bring you rest."
+                    )
                 ),
-                BookType.GUTHIX to listOf(
-                    "Light and dark, day and night,",
-                    "Balance arises from contrast.",
-                    "I unify thee in the name of Guthix."
-                )
-            ),
-            "Last Rites" to mapOf(
-                BookType.SARADOMIN to listOf(
-                    "Thy cause was false, thy skills did lack;",
-                    "See you in Lumbridge when you get back."
-                ),
-                BookType.ZAMORAK to listOf(
-                    "The weak deserve to die,",
-                    "So the strong may flourish.",
-                    "This is the creed of Zamorak."
-                ),
-                BookType.GUTHIX to listOf(
-                    "Thy death was not in vain,",
-                    "For it brought some balance to the world.",
-                    "May Guthix bring you rest."
-                )
-            ),
-            "Blessings" to mapOf(
-                BookType.SARADOMIN to listOf(
-                    "Go in peace in the name of Saradomin;",
-                    "May his glory shine upon you like the sun."
-                ),
-                BookType.ZAMORAK to listOf(
-                    "May your bloodthirst never be sated,",
-                    "and may all your battles be glorious.",
-                    "Zamorak bring you strength."
-                ),
-                BookType.GUTHIX to listOf(
-                    "May you walk the path, and never fall,",
-                    "For Guthix walks beside thee on thy journey.",
-                    "May Guthix bring you peace."
+                "Blessings" to mapOf(
+                    BookType.SARADOMIN to listOf(
+                        "Go in peace in the name of Saradomin;",
+                        "May his glory shine upon you like the sun."
+                    ),
+                    BookType.ZAMORAK to listOf(
+                        "May your bloodthirst never be sated,",
+                        "and may all your battles be glorious.",
+                        "Zamorak bring you strength."
+                    ),
+                    BookType.GUTHIX to listOf(
+                        "May you walk the path, and never fall,",
+                        "For Guthix walks beside thee on thy journey.",
+                        "May Guthix bring you peace."
+                    )
                 )
             )
-        )
+        }
 
         /**
          * Handles the dialogue component interactions.

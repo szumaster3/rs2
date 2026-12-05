@@ -31,14 +31,11 @@ class BrewGrowth : PersistTimer(brewCycleTime, "cooking:brewing", isSoft = true)
 
         for ((key, vat) in fermentingVatMap.entries.toList()) {
 
-            val isBrewingStage = vat.stage in listOf(
-                BrewingStage.MIXED,
-                BrewingStage.BREWING1,
-                BrewingStage.BREWING2,
-                BrewingStage.DONE,
-                BrewingStage.MATURE,
-                BrewingStage.BAD
-            )
+            val isBrewingStage = when (vat.stage) {
+                BrewingStage.MIXED, BrewingStage.BREWING1, BrewingStage.BREWING2,
+                BrewingStage.DONE, BrewingStage.MATURE, BrewingStage.BAD -> true
+                else -> false
+            }
 
             if (isBrewingStage) {
                 val v = JsonObject()

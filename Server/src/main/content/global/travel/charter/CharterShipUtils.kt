@@ -23,7 +23,8 @@ object CharterShipUtils {
     // Charter map.
     val component = Component(Components.SAILING_TRANSPORT_WORLD_MAP_95)
     // Button map.
-    private val BUTTON_MAP = Destination.values().associateBy { it.button }
+    private val DESTINATIONS = Destination.values()
+    private val BUTTON_MAP = DESTINATIONS.associateBy { it.button }
 
     /**
      * Finds a destination by button id.
@@ -34,7 +35,7 @@ object CharterShipUtils {
      * Finds nearest base within safe distance.
      */
     private fun findNearestBase(location: Location?): Destination? =
-        Destination.values().find { it.base?.withinDistance(location!!, MAX_SAFE_DISTANCE) == true }
+        DESTINATIONS.find { it.base?.withinDistance(location!!, MAX_SAFE_DISTANCE) == true }
 
     /**
      * Opens charter interface.

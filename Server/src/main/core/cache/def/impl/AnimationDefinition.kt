@@ -9,7 +9,6 @@ import java.nio.ByteBuffer
  *
  * @author Emperor
  */
-/** Sequence definition (client Class157.java / SeqTypes; semantic name, not an original recovered symbol). */
 class AnimationDefinition {
     var maxLoops: Int = 99
     var frameIds: IntArray = intArrayOf()

@@ -240,11 +240,8 @@ class AlchemistPlaygroundPlugin :
                     alchIndex -= (indexer + indexer)
                 }
             }
-            val finalIndex = (AlchemistItem.values().size - 1) - alchIndex
-            if (finalIndex > AlchemistItem.values().size - 1 || finalIndex < 0) {
-                return null
-            }
-            return AlchemistItem.values()[finalIndex]
+            val finalIndex = AlchemistItem.all.lastIndex - alchIndex
+            return AlchemistItem.all.getOrNull(finalIndex)
         }
 
         /**
@@ -282,13 +279,15 @@ class AlchemistPlaygroundPlugin :
         val child: Int get() = 14 + ordinal
 
         companion object {
+            internal val all: List<AlchemistItem> = Collections.unmodifiableList(values().asList())
+
             /**
              * Gets the AlchemistItem by item id.
              *
              * @param id The item id.
              * @return The [AlchemistItem] or null if none found.
              */
-            fun forItem(id: Int) = values().find { it.item.id == id }
+            fun forItem(id: Int) = all.find { it.item.id == id }
         }
     }
 
@@ -322,7 +321,7 @@ class AlchemistPlaygroundPlugin :
                     shufflePrices()
                     var forceChat = "The costs are changing!"
                     if (freeConvert == null && RandomFunction.random(3) < 3) {
-                        freeConvert = RandomFunction.getRandomElement(AlchemistItem.values())
+                        freeConvert = AlchemistItem.all[RandomFunction.randomize(AlchemistItem.all.size)]
                         forceChat =
                             "The " + freeConvert!!.item.name.lowercase(Locale.getDefault()) + " " +
                                     (if (freeConvert == AlchemistItem.LEATHER_BOOTS) "are" else "is") +
@@ -348,8 +347,8 @@ class AlchemistPlaygroundPlugin :
         fun shufflePrices() {
             val list: List<Int> = mutableListOf(1, 5, 8, 10, 15, 20, 30)
             Collections.shuffle(list)
-            for (i in AlchemistItem.values().indices) {
-                AlchemistItem.values()[i].cost = list[i]
+            for (i in AlchemistItem.all.indices) {
+                AlchemistItem.all[i].cost = list[i]
             }
         }
 
@@ -359,7 +358,7 @@ class AlchemistPlaygroundPlugin :
          * @param player The player whose interface to update.
          */
         fun updateInterface(player: Player) {
-            for (i in AlchemistItem.values()) {
+            for (i in AlchemistItem.all) {
                 player.packetDispatch.sendInterfaceConfig(
                     194,
                     i.child,

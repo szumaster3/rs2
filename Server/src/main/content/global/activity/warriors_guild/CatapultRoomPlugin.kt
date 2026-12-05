@@ -78,7 +78,7 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
                             return true
                         }
                         ItemDefinition.getOptionHandlers()["wield"]!!.handle(player, node, option)
-                        if (player.equipment.getNew(EquipmentContainer.SLOT_SHIELD).id == SHIELD_ID) {
+                        if (player.equipment.getAsId(EquipmentContainer.SLOT_SHIELD) == SHIELD_ID) {
                             player.interfaceManager.removeTabs(2, 3, 5, 6, 7, 11, 12)
                             player.interfaceManager.openTab(4, Component(Components.WARGUILD_DEFENCE_MINI_411))
                             player.interfaceManager.setViewedTab(4)
@@ -99,7 +99,7 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
 
                 override fun handle(player: Player, component: Component, opcode: Int, button: Int, slot: Int, itemId: Int): Boolean {
                     if (button in 9..12) {
-                        val attack = CatapultAttack.values()[button - 9]
+                        val attack = attacks[button - 9]
                         setAttribute(player, "catapult_def", attack)
                         setVarp(player, 788, (button - 8) % 4)
                         return true
@@ -148,6 +148,8 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
     }
 
     companion object {
+        private val attacks = CatapultAttack.values()
+
         /**
          * The target location where players must defend against catapult attacks.
          */
@@ -174,13 +176,13 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
         private val pulse: Pulse =
             object : Pulse(10) {
                 override fun pulse(): Boolean {
-                    attack = RandomFunction.getRandomElement(CatapultAttack.values())
+                    attack = RandomFunction.getRandomElement(attacks)
                     Pulser.submit(
                         object : Pulse(7) {
                             override fun pulse(): Boolean {
                                 for (p in players) {
                                     if (p.isActive && p.location == TARGET) {
-                                        if (p.equipment.getNew(EquipmentContainer.SLOT_SHIELD).id != SHIELD_ID) {
+                                        if (p.equipment.getAsId(EquipmentContainer.SLOT_SHIELD) != SHIELD_ID) {
                                             p.dialogueInterpreter.sendDialogues(
                                                 NPCs.WARGUILD_GAMFRED_4287,
                                                 FaceAnim.CHILD_NORMAL,
@@ -231,7 +233,7 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
             }
 
         private fun unequipShield(player: Player) {
-            if (player.equipment.getNew(EquipmentContainer.SLOT_SHIELD).id == SHIELD_ID) {
+            if (player.equipment.getAsId(EquipmentContainer.SLOT_SHIELD) == SHIELD_ID) {
                 player.inventory.add(Item(SHIELD_ID), player)
                 player.equipment.replace(null, EquipmentContainer.SLOT_SHIELD)
                 player.interfaceManager.restoreTabs()

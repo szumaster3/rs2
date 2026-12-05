@@ -39,14 +39,14 @@ enum class FinishedPotion(val base: UnfinishedPotion, val ingredient: Int, val p
     BLAMISH_OIL(UnfinishedPotion.HARRALANDER, Items.BLAMISH_SNAIL_SLIME_1581, Items.BLAMISH_OIL_1582, 25, 80.0);
 
     companion object {
+        private val byIngredients = values().groupBy { it.base.product }
+            .mapValues { (_, potions) -> potions.asReversed().associateBy { it.ingredient } }
+
         /**
          * Returns the finished potion for the given unfinished potion
          * and ingredient items, or null if none found.
          */
-        fun getPotion(unfinished: Int, ingredient: Int): FinishedPotion? {
-            return values().firstOrNull {
-                it.base.product == unfinished && it.ingredient == ingredient
-            }
-        }
+        fun getPotion(unfinished: Int, ingredient: Int): FinishedPotion? =
+            byIngredients[unfinished]?.get(ingredient)
     }
 }

@@ -3,7 +3,6 @@ package core.cache.def.impl
 import core.cache.Cache
 import java.nio.ByteBuffer
 
-/** Player variable definition (client Class171.java / VarpTypes; opcode 5 = client code). */
 class VarpDefinition {
     var clientCode = 0
         private set

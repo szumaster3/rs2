@@ -44,17 +44,17 @@ class SuperHeatSpell : SpellListener("modern") {
             }
 
             fun returnBar(player: Player, item: Item): BarItem? {
-                for (potentialBar in BarItem.values().reversed()) {
-                    val inputOreInBar = potentialBar.ores.map { it.id }.contains(item.id)
+                for (potentialBar in barsByPriority) {
+                    if (potentialBar.ores.none { it.id == item.id }) continue
                     val playerHasNecessaryOres =
                         potentialBar.ores.all { ore -> inInventory(player, ore.id, ore.amount) }
-                    if (inputOreInBar && playerHasNecessaryOres) return potentialBar
+                    if (playerHasNecessaryOres) return potentialBar
                 }
                 sendMessage(player, "You do not have the required ores to make this bar.")
                 return null
             }
 
-            var bar = returnBar(player, item) ?: return@onCast
+            val bar = returnBar(player, item) ?: return@onCast
 
             if (getStatLevel(player, Skills.SMITHING) < bar.level) {
                 sendMessage(player, "You need a Smithing level of ${bar.level} to superheat that ore.")
@@ -69,5 +69,9 @@ class SuperHeatSpell : SpellListener("modern") {
             submitIndividualPulse(player, SmeltingPulse(player, item, bar, 1, true), type = PulseType.STANDARD)
             setDelay(player, false)
         }
+    }
+
+    companion object {
+        private val barsByPriority by lazy { BarItem.values().reversed() }
     }
 }

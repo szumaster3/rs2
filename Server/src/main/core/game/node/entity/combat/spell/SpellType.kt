@@ -33,7 +33,7 @@ enum class SpellType(val accuracyMod: Double) {
          * Increases damage if player wields item with id 777 in hands.
          */
         override fun getImpactAmount(e: Entity, victim: Entity?, base: Int): Int {
-            if (e is Player && e.equipment.getNew(EquipmentContainer.SLOT_HANDS).id == 777) {
+            if (e is Player && e.equipment.getAsId(EquipmentContainer.SLOT_HANDS) == 777) {
                 return 11 + base
             }
             return 8 + base

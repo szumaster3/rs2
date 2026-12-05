@@ -19,7 +19,8 @@ class GodBookGroundItemPlugin : ItemPlugin() {
     }
 
     override fun canPickUp(player: Player, item: GroundItem, type: Int): Boolean {
-        if (player.hasItem(item.asItem())) {
+        val active = GodBook.forOrdinal(player.savedData.globalData.godBook)
+        if (GodBook.hasDamagedBook(player) || (active != null && active.damagedBookId != item.id)) {
             sendMessage(player, "You do not need more than one incomplete book.")
             return false
         }

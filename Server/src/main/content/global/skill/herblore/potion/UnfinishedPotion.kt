@@ -30,11 +30,13 @@ enum class UnfinishedPotion(val base: Int, val ingredient: Int, val product: Int
     SUPER_STRONG_ANTIPOISON(PotionMakingPulse.COCONUT_MILK, HerbItem.IRIT.product.id, Items.ANTIPOISON_PLUS_PLUS_UNF_5951, 79);
 
     companion object {
+        private val byIngredients = values().groupBy { minOf(it.base, it.ingredient) }
+            .mapValues { (_, potions) -> potions.asReversed().associateBy { maxOf(it.base, it.ingredient) } }
+
         /**
          * Finds the unfinished potion matching the given item and base.
          */
-        fun forID(item: Int, base: Int): UnfinishedPotion? = values().firstOrNull { potion ->
-            (potion.ingredient == item || potion.ingredient == base) && (item == potion.base || base == potion.base)
-        }
+        fun forID(item: Int, base: Int): UnfinishedPotion? =
+            byIngredients[minOf(item, base)]?.get(maxOf(item, base))
     }
 }

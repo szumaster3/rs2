@@ -61,4 +61,10 @@ enum class ClanRank(
     NO_ONE(127, "No-one");
 
     override fun toString(): String = "Rank=[$name], Info=[$info]"
+
+    companion object {
+        private val ranks = values()
+
+        fun forValue(value: Int): ClanRank? = ranks.firstOrNull { it.value == value }
+    }
 }

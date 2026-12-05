@@ -625,6 +625,11 @@ enum class Emotes(
             }
         }
 
+        private val emotes = values()
+        private val byButton = emotes.reversed().associateBy { it.buttonId }
+
+        internal fun forOrdinal(ordinal: Int): Emotes? = emotes.getOrNull(ordinal)
+
         /**
          * Retrieves the [Emotes] instance associated with the given button id.
          *
@@ -632,7 +637,7 @@ enum class Emotes(
          * @return The matching [Emotes] instance, or `null` if none found.
          */
         @JvmStatic
-        fun forId(buttonId: Int): Emotes? = values().find { it.buttonId == buttonId }
+        fun forId(buttonId: Int): Emotes? = byButton[buttonId]
 
         /**
          * Checks if the player is wearing the full chicken outfit.

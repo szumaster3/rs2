@@ -23,10 +23,12 @@ enum class MysteriousRuins(val sceneryIds: IntArray, val base: Location, @JvmFie
     BLOOD(intArrayOf(2464, 30529, 30530), Location.create(3561, 9779, 0), Location.create(2467, 4889, 1), Talisman.BLOOD, Tiara.BLOOD);
 
     companion object {
+        private val ruins = values()
+
         /**
          * Returns [MysteriousRuins] matching the scenery object's id, or null if none.
          */
         fun forObject(scenery: Scenery): MysteriousRuins? =
-            values().find { ruin -> scenery.id in ruin.sceneryIds }
+            ruins.find { ruin -> scenery.id in ruin.sceneryIds }
     }
 }

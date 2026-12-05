@@ -21,7 +21,6 @@ import java.util.*
 import shared.consts.Items
 
 class ItemDefinition : Definition<Item>() {
-    /** ItemDefinition opcode 65: searchable by the client's tradeable-only item finder. */
     var cacheTradeable: Boolean = false
         private set
     var modelRotationZ: Int = 0
@@ -56,7 +55,7 @@ class ItemDefinition : Definition<Item>() {
 
     private var stackable: Boolean = false
     var cost: Int = 1
-    /** Legacy server API; the cache stores a single cost value (opcode 12). */
+    // Legacy server API; the cache stores a single cost value (opcode 12).
     var value: Int
         get() = cost
         set(value) { cost = value }

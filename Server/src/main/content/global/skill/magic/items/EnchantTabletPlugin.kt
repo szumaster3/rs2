@@ -24,8 +24,7 @@ class EnchantTabletPlugin : InteractionListener {
                 val itemsMap = Enchantments.BY_TABLET[node.id] ?: return@on true
 
                 val targetId = player.inventory.toArray()
-                    .filterNotNull()
-                    .firstOrNull { itemsMap.containsKey(it.id) }
+                    .firstOrNull { it != null && itemsMap.containsKey(it.id) }
                     ?.id
 
                 if (targetId != null) {

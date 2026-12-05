@@ -18,6 +18,7 @@ abstract class DiaryEventHookBase(
 ) : MapArea, LoginListener {
 
     protected companion object {
+        private val levelNames = DiaryLevel.values().map { it.name.lowercase().replaceFirstChar { c -> c.uppercase() } }
         private fun <T> forEligibleEntityDo(
             entity: Entity,
             event: T,
@@ -36,7 +37,7 @@ abstract class DiaryEventHookBase(
             forEligibleEntityDo(entity, event, handler)
     }
 
-    open val areaTasks get() = arrayOf<DiaryAreaTask>()
+    open val areaTasks: Array<DiaryAreaTask> = emptyArray()
 
     override fun defineAreaBorders(): Array<ZoneBorders> =
         areaTasks.map { it.zoneBorders }.toTypedArray()
@@ -83,58 +84,28 @@ abstract class DiaryEventHookBase(
     protected fun fulfillTaskRequirement(player: Player, level: DiaryLevel, task: Int, varbitId: Int) {
         if (getVarbit(player, varbitId) >= 1) return
 
-        setVarbit(player, varbitId, 1, true)
-
         finishTask(player, level, task, varbitId)
     }
 
-    protected fun progressIncrementalTask(
-        player: Player,
-        level: DiaryLevel,
-        task: Int,
-        varbitId: Int,
-        maxProgress: Int,
-    ) {
-        if (isTaskCompleted(player, level, task)) return
-
-        val current = getVarbit(player, varbitId)
-        if (current >= maxProgress) return
-
-        val newValue = (current + 1).coerceAtMost(maxProgress)
-        setVarbit(player, varbitId, newValue, true)
-
-        if (newValue >= maxProgress) {
-            finishTask(player, level, task, varbitId)
-        } else {
-            player.achievementDiaryManager.updateTask(
-                player, diaryType, findIndexFor(level), task, false
-            )
-        }
+    protected fun progressIncrementalTask(player: Player, progress: DiaryProgress) {
+        progressTask(player, progress) { (it + 1).coerceAtMost(progress.target) }
     }
 
-    protected fun progressFlaggedTask(
-        player: Player,
-        level: DiaryLevel,
-        task: Int,
-        varbitId: Int,
-        bit: Int,
-        targetValue: Int,
-    ) {
-        if (isTaskCompleted(player, level, task)) return
+    protected fun progressFlaggedTask(player: Player, progress: DiaryProgress, bit: Int) {
+        progressTask(player, progress) { it or bit }
+    }
 
-        val oldValue = getVarbit(player, varbitId)
-        val newValue = oldValue or bit
+    private inline fun progressTask(player: Player, progress: DiaryProgress, advance: (Int) -> Int) {
+        val diary = player.achievementDiaryManager.getDiary(diaryType) ?: return
+        if (progress.type != diaryType || diary.isComplete(progress.levelIndex, progress.task)) return
 
-        if (newValue == oldValue) return
-
-        setVarbit(player, varbitId, newValue, true)
-
-        if (newValue == targetValue) {
-            finishTask(player, level, task, varbitId)
-        } else {
-            player.achievementDiaryManager.updateTask(
-                player, diaryType, findIndexFor(level), task, false
-            )
+        val current = diary.getProgress(player, progress)
+        val next = advance(current)
+        if (next == progress.target || current == progress.target) {
+            player.achievementDiaryManager.finishTask(player, diaryType, progress.levelIndex, progress.task)
+        } else if (next != current) {
+            diary.setProgress(player, progress, next)
+            player.achievementDiaryManager.updateTask(player, diaryType, progress.levelIndex, progress.task, false)
         }
     }
 
@@ -149,13 +120,8 @@ abstract class DiaryEventHookBase(
         )
     }
 
-    private fun isTaskCompleted(player: Player, level: DiaryLevel, task: Int): Boolean =
-        player.achievementDiaryManager.hasCompletedTask(
-            diaryType, findIndexFor(level), task
-        )
-
     private fun findIndexFor(level: DiaryLevel): Int {
-        val levelName = level.name.lowercase().replaceFirstChar { it.uppercase() }
+        val levelName = levelNames[level.ordinal]
         val idx = diaryType.levelNames.indexOf(levelName)
         require(idx >= 0) { "'$levelName' not found in diary $diaryType." }
         return idx
@@ -164,7 +130,7 @@ abstract class DiaryEventHookBase(
     protected open fun onAreaVisited(player: Player) {
         areaTasks.forEach {
             it.whenSatisfied(player) {
-                finishTask(player, it.diaryLevel, it.taskId, it.varbitId)
+                finishTask(player, it.diaryLevel, it.taskId, it.varbitId, it.requiredAmount)
             }
         }
     }
