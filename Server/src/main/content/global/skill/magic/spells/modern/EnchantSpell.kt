@@ -1,5 +1,6 @@
 package content.global.skill.magic.spells.modern
 
+import content.global.skill.magic.spells.ModernSpells
 import content.minigame.mage_training.plugin.MTARoomType
 import content.minigame.mage_training.plugin.rooms.EnchantmentChamberPlugin
 import core.api.*
@@ -57,11 +58,11 @@ class EnchantSpell(
 
     private fun calculatePizazz(entity: Entity, target: Node): Int {
         val spellPoints = when (spellId) {
-            5 -> 1
-            16 -> 2
-            28 -> 3
-            36 -> 4
-            51 -> 5
+            ModernSpells.ENCHANT_SAPPHIRE -> 1
+            ModernSpells.ENCHANT_EMERALD -> 2
+            ModernSpells.ENCHANT_RUBY -> 3
+            ModernSpells.ENCHANT_DIAMOND -> 4
+            ModernSpells.ENCHANT_DRAGONSTONE -> 5
             else -> 6
         }
 

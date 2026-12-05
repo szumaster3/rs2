@@ -1,5 +1,6 @@
 package content.global.skill.slayer.npc
 
+import content.global.skill.magic.spells.ModernSpells
 import content.global.skill.slayer.Tasks
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.npc.AbstractNPC
@@ -27,7 +28,7 @@ class InfernalMageNPC : AbstractNPC {
 
     override fun init() {
         super.init()
-        properties.autocastSpell = SpellBook.MODERN.getSpell(8) as CombatSpell?
+        properties.autocastSpell = SpellBook.MODERN.getSpell(ModernSpells.FIRE_STRIKE) as CombatSpell?
     }
 
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC {

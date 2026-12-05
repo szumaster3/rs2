@@ -1,5 +1,6 @@
 package content.minigame.mage_arena.npc;
 
+import content.global.skill.magic.spells.ModernSpells;
 import content.data.GodType;
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.CombatStyle;
@@ -51,7 +52,7 @@ public final class MageArenaNPC extends AbstractNPC {
     @Override
     public void init() {
         super.init();
-        CombatSpell spell = (CombatSpell) SpellBook.MODERN.getSpell(41 + type.ordinal());
+        CombatSpell spell = (CombatSpell) SpellBook.MODERN.getSpell(ModernSpells.SARADOMIN_STRIKE + type.ordinal());
         getProperties().setSpell(spell);
         getProperties().setAutocastSpell(spell);
         getProperties().getCombatPulse().setStyle(CombatStyle.MAGIC);

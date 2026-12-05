@@ -1,5 +1,6 @@
 package content.region.misthalin.varrock.diary
 
+import content.global.skill.magic.spells.ModernSpells
 import content.data.GameAttributes
 import content.data.Quests
 import content.global.plugins.iface.AppearanceInterface
@@ -378,7 +379,7 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
 
     override fun onSpellCast(player: Player, event: SpellCastEvent) {
         if (event.spellBook == SpellBookManager.SpellBook.MODERN &&
-            event.spellId == 15 &&
+            event.spellId == ModernSpells.VARROCK_TELEPORT &&
             getStatLevel(player, Skills.MAGIC) >= 25 &&
             inInventory(player, Items.FIRE_RUNE_554, 1) &&
             inInventory(player, Items.LAW_RUNE_563, 1) &&

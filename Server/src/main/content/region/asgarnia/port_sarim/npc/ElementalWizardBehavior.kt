@@ -1,5 +1,6 @@
 package content.region.asgarnia.port_sarim.npc
 
+import content.global.skill.magic.spells.ModernSpells
 import core.api.getAttribute
 import core.api.setAttribute
 import core.game.node.entity.Entity
@@ -77,10 +78,10 @@ class ElementalWizardBehavior : NPCBehavior(
 
     companion object {
         private val SPELLS = arrayOf(
-            intArrayOf(8, 7), // Fire
-            intArrayOf(4, 7), // Water
-            intArrayOf(6, 7), // Earth
-            intArrayOf(1, 7)  // Air
+            intArrayOf(ModernSpells.FIRE_STRIKE, ModernSpells.WEAKEN), // Fire
+            intArrayOf(ModernSpells.WATER_STRIKE, ModernSpells.WEAKEN), // Water
+            intArrayOf(ModernSpells.EARTH_STRIKE, ModernSpells.WEAKEN), // Earth
+            intArrayOf(ModernSpells.AIR_STRIKE, ModernSpells.WEAKEN)  // Air
         )
     }
 }

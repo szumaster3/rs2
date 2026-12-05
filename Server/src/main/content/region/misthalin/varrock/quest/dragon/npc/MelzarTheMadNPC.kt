@@ -1,5 +1,6 @@
 package content.region.misthalin.varrock.quest.dragon.npc
 
+import content.global.skill.magic.spells.ModernSpells
 import core.api.produceGroundItem
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.*
@@ -54,7 +55,7 @@ class MelzarTheMadNPC : AbstractNPC {
 
     inner class MelzarSwingHandler : CombatSwingHandler(CombatStyle.MAGIC) {
         private var style = CombatStyle.MAGIC
-        private val spellIDs = intArrayOf(8, 2, 7, 11)
+        private val spellIDs = intArrayOf(ModernSpells.FIRE_STRIKE, ModernSpells.CONFUSE, ModernSpells.WEAKEN, ModernSpells.CURSE)
 
         override fun canSwing(entity: Entity, victim: Entity): InteractionType? = type!!.swingHandler.canSwing(entity, victim)
 

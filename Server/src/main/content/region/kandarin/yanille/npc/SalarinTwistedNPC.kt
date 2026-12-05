@@ -1,5 +1,7 @@
 package content.region.kandarin.yanille.npc
 
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
+import content.global.skill.magic.spells.ModernSpells
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.npc.AbstractNPC
@@ -15,7 +17,7 @@ import shared.consts.NPCs
 class SalarinTwistedNPC : AbstractNPC {
 
     companion object {
-        private val SPELL_IDS = setOf(1, 4, 6, 8)
+        private val SPELL_IDS = setOf(ModernSpells.AIR_STRIKE, ModernSpells.WATER_STRIKE, ModernSpells.EARTH_STRIKE, ModernSpells.FIRE_STRIKE)
     }
 
     constructor() : super(-1, null)
@@ -38,7 +40,7 @@ class SalarinTwistedNPC : AbstractNPC {
             return
         }
 
-        if (state.spell.spellId in SPELL_IDS) {
+        if (state.spell.book == SpellBook.MODERN && state.spell.spellId in SPELL_IDS) {
             state.estimatedHit = state.maximumHit
         } else {
             state.neutralizeHits()

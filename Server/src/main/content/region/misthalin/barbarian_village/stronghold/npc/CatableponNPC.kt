@@ -1,5 +1,6 @@
 package content.region.misthalin.barbarian_village.stronghold.npc
 
+import content.global.skill.magic.spells.ModernSpells
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.MultiSwingHandler
@@ -34,8 +35,8 @@ class CatableponNPC : AbstractNPC {
 
     override fun configure() {
         super.configure()
-        super.getProperties().spell = SpellBook.MODERN.getSpell(7) as CombatSpell?
-        super.getProperties().autocastSpell = SpellBook.MODERN.getSpell(7) as CombatSpell?
+        super.getProperties().spell = SpellBook.MODERN.getSpell(ModernSpells.WEAKEN) as CombatSpell?
+        super.getProperties().autocastSpell = SpellBook.MODERN.getSpell(ModernSpells.WEAKEN) as CombatSpell?
     }
 
     override fun construct(

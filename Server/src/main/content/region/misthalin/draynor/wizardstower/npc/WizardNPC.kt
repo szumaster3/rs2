@@ -1,5 +1,6 @@
 package content.region.misthalin.draynor.wizardstower.npc
 
+import content.global.skill.magic.spells.ModernSpells
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.npc.AbstractNPC
@@ -19,7 +20,7 @@ class WizardNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, locat
     override fun init() {
         super.init()
         properties.combatPulse.style = CombatStyle.MAGIC
-        properties.autocastSpell = SpellBookManager.SpellBook.MODERN.getSpell(8) as CombatSpell
+        properties.autocastSpell = SpellBookManager.SpellBook.MODERN.getSpell(ModernSpells.FIRE_STRIKE) as CombatSpell
     }
 
     override fun getIds(): IntArray = intArrayOf(NPCs.WIZARD_13)

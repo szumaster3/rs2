@@ -1,5 +1,7 @@
 package core.game.node.entity.combat.spell;
 
+import core.game.node.entity.player.link.SpellBookManager.SpellBook;
+import content.global.skill.magic.spells.ModernSpells;
 import content.global.skill.summoning.familiar.Familiar;
 import core.game.node.Node;
 import core.game.node.entity.Entity;
@@ -67,7 +69,7 @@ public abstract class CombatSpell extends MagicSpell {
      * Constructs a new {@code CombatSpell} {@Code Object}
      */
     public CombatSpell() {
-        this(SpellType.NULL, SpellBookManager.SpellBook.MODERN, 1, 0.0, -1, -1, null, null, null, null);
+        this(SpellType.NULL, SpellBook.MODERN, 1, 0.0, -1, -1, null, null, null, null);
     }
 
     /**
@@ -85,7 +87,7 @@ public abstract class CombatSpell extends MagicSpell {
      * @param endGraphics    The end graphic.
      * @param runes          The runes required to cast this spell.
      */
-    public CombatSpell(SpellType type, SpellBookManager.SpellBook book, int level, double baseExperience, int castAudio, int impactAudio, Animation animation, Graphics startGraphic, Projectile projectile, Graphics endGraphics, Item... runes) {
+    public CombatSpell(SpellType type, SpellBook book, int level, double baseExperience, int castAudio, int impactAudio, Animation animation, Graphics startGraphic, Projectile projectile, Graphics endGraphics, Item... runes) {
         super(book, level, baseExperience, animation, startGraphic, new Audio(castAudio, 1, 0), runes);
         this.type = type;
         this.impactAudio = impactAudio;
@@ -190,7 +192,7 @@ public abstract class CombatSpell extends MagicSpell {
         }
         if (entity.getProperties().getAutocastSpell() == this && (entity instanceof Player || animation == null)) {
             Player p = entity.asPlayer();
-            if (p.getProperties().getAutocastSpell().spellId == 31) {
+            if (getBook() == SpellBook.MODERN && spellId == ModernSpells.MAGIC_DART) {
                 entity.animate(new Animation(Animations.SLAYER_MAGICDART_TRAVEL_1576));
             } else {
                 entity.animate(AUTOCAST_ANIMATION);

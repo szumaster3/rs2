@@ -1,5 +1,6 @@
 package content.region.misthalin.lumbridge.diary
 
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import content.data.Quests
 
 import content.data.GameAttributes
@@ -604,6 +605,7 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
     }
 
     override fun onSpellCast(player: Player, event: SpellCastEvent) {
+        if (event.spellBook != SpellBook.MODERN) return
         when (event.spellId) {
             ModernSpells.LUMBRIDGE_TELEPORT -> {
                 if (getStatLevel(player, Skills.MAGIC) >= 31 &&

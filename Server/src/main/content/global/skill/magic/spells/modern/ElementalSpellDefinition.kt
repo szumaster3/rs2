@@ -32,7 +32,26 @@ enum class ElementalSpellDefinition(val element: Element, val type: SpellType, v
     FIRE_STRIKE  (Element.FIRE,  SpellType.STRIKE, ModernSpells.FIRE_STRIKE, 13, 11.5, Sounds.FIRESTRIKE_CAST_AND_FIRE_160,   Graphics(Gfx.ANCIENT_SPELLBOOK_TELEPORT_REWORK_SPOTANIM_NPC_4_99,92),  SpellProjectile.create(Gfx.STRIKE_TRAVEL_4_100), Graphics(Gfx.STRIKE_IMPACT_4_101,92), arrayOf(Runes.MIND_RUNE.getItem(1),  Runes.FIRE_RUNE.getItem(3), Runes.AIR_RUNE.getItem(2))),
     FIRE_BOLT    (Element.FIRE,  SpellType.BOLT,   ModernSpells.FIRE_BOLT,   35, 22.5, Sounds.FIREBOLT_CAST_AND_FIRE_157,     Graphics(Gfx.ANCIENT_SPELLBOOK_TELEPORT_REWORK_SPOTANIM_NPC_8_126,92),   SpellProjectile.create(Gfx.AREA_DRAYNOR_BANKER_READY_MALE_HIGHCOUNTER_4_127),   Graphics(Gfx.BOLT_IMPACT_4_128,92),   arrayOf(Runes.CHAOS_RUNE.getItem(1), Runes.FIRE_RUNE.getItem(4), Runes.AIR_RUNE.getItem(3))),
     FIRE_BLAST   (Element.FIRE,  SpellType.BLAST,  ModernSpells.FIRE_BLAST,  59, 34.5, Sounds.FIREBLAST_CAST_AND_FIRE_155,    Graphics(Gfx.ANCIENT_SPELLBOOK_TELEPORT_REWORK_SPOTANIM_NPC_9_129,92),  SpellProjectile.create(Gfx.BLAST_TRAVEL_1_130),  Graphics(Gfx.NECKLACE_TELEPORT_REWORK_SPOTANIM_NPC_1_131,92),  arrayOf(Runes.DEATH_RUNE.getItem(1), Runes.FIRE_RUNE.getItem(5), Runes.AIR_RUNE.getItem(4))),
-    FIRE_WAVE    (Element.FIRE,  SpellType.WAVE,   ModernSpells.FIRE_WAVE,   75, 42.5, Sounds.FIREWAVE_CAST_AND_FIRE_162,     Graphics(Gfx.AREA_DRAYNOR_BANKER_READY_RANDOM_MALE_HIGHCOUNTER_1_155,92),   SpellProjectile.create(Gfx.AREA_DRAYNOR_BANKER_READY_FEMALE_HIGHCOUNTER_1_156),   Graphics(Gfx.WAVE_IMPACT_2_157,92),   arrayOf(Runes.BLOOD_RUNE.getItem(1), Runes.FIRE_RUNE.getItem(7), Runes.AIR_RUNE.getItem(5)));
+    FIRE_WAVE    (Element.FIRE,  SpellType.WAVE,   ModernSpells.FIRE_WAVE,   75, 42.5, Sounds.FIREWAVE_CAST_AND_FIRE_162,     Graphics(Gfx.AREA_DRAYNOR_BANKER_READY_RANDOM_MALE_HIGHCOUNTER_1_155,92),   SpellProjectile.create(Gfx.AREA_DRAYNOR_BANKER_READY_FEMALE_HIGHCOUNTER_1_156),   Graphics(Gfx.WAVE_IMPACT_2_157,92),   arrayOf(Runes.BLOOD_RUNE.getItem(1), Runes.FIRE_RUNE.getItem(7), Runes.AIR_RUNE.getItem(5))),
+
+    AIR_SURGE    (Element.AIR,   SpellType.SURGE, ModernSpells.AIR_SURGE, 81, 75.0,    Sounds.WINDWAVE_CAST_AND_FIRE_222,     Graphics(158, 92), SpellProjectile.create(SurgeGraphics.AIR_PROJECTILE), Graphics(SurgeGraphics.AIR_IMPACT, 92), arrayOf(Runes.BLOOD_RUNE.getItem(1), Runes.DEATH_RUNE.getItem(1), Runes.AIR_RUNE.getItem(7))),
+    WATER_SURGE  (Element.WATER, SpellType.SURGE, ModernSpells.WATER_SURGE, 85, 80.0,  Sounds.WATERWAVE_CAST_AND_FIRE_213,    Graphics(161, 92), SpellProjectile.create(SurgeGraphics.WATER_PROJECTILE), Graphics(SurgeGraphics.WATER_IMPACT, 92), arrayOf(Runes.BLOOD_RUNE.getItem(1), Runes.DEATH_RUNE.getItem(1), Runes.AIR_RUNE.getItem(7), Runes.WATER_RUNE.getItem(10))),
+    EARTH_SURGE  (Element.EARTH, SpellType.SURGE, ModernSpells.EARTH_SURGE, 90, 85.0,  Sounds.EARTHWAVE_CAST_AND_FIRE_134,    Graphics(164, 92), SpellProjectile.create(SurgeGraphics.EARTH_PROJECTILE), Graphics(SurgeGraphics.EARTH_IMPACT, 92), arrayOf(Runes.BLOOD_RUNE.getItem(1), Runes.DEATH_RUNE.getItem(1), Runes.AIR_RUNE.getItem(7), Runes.EARTH_RUNE.getItem(10))),
+    FIRE_SURGE   (Element.FIRE,  SpellType.SURGE, ModernSpells.FIRE_SURGE, 95, 90.0,   Sounds.FIREWAVE_CAST_AND_FIRE_162,     Graphics(155, 92), SpellProjectile.create(SurgeGraphics.FIRE_PROJECTILE), Graphics(SurgeGraphics.FIRE_IMPACT, 92), arrayOf(Runes.BLOOD_RUNE.getItem(1), Runes.DEATH_RUNE.getItem(1), Runes.AIR_RUNE.getItem(7), Runes.FIRE_RUNE.getItem(10)));
 
     enum class Element { AIR, WATER, EARTH, FIRE }
+}
+
+/**
+ * Elemental surge projectile and impact spot animations.
+ */
+private object SurgeGraphics {
+    const val AIR_PROJECTILE = 2191
+    const val AIR_IMPACT = 2192
+    const val WATER_PROJECTILE = 2193
+    const val WATER_IMPACT = 2194
+    const val EARTH_PROJECTILE = 2195
+    const val EARTH_IMPACT = 2196
+    const val FIRE_PROJECTILE = 2197
+    const val FIRE_IMPACT = 2198
 }

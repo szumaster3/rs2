@@ -1,5 +1,6 @@
 package core.game.node.entity.combat.spell
 
+import content.global.skill.magic.spells.ModernSpells
 import core.api.playGlobalAudio
 import core.game.component.Component
 import core.game.event.SpellCastEvent
@@ -96,13 +97,13 @@ abstract class MagicSpell @JvmOverloads constructor(
             if (spell != null && weapon != null) {
                 val slayer = weapon.name.contains("layer's staff")
                 val voidKnight = weapon.name.contains("knight mace")
-                if ((spell.spellId == 31 && !slayer) || (spell.spellId == 42 && !voidKnight)) {
+                if (spell.book == SpellBook.MODERN && ((spell.spellId == ModernSpells.MAGIC_DART && !slayer) || (spell.spellId == ModernSpells.CLAWS_OF_GUTHIX && !voidKnight))) {
                     caster.packetDispatch.sendMessage("You need the proper staff to autocast this spell.")
                     return false
                 }
             }
 
-            if ((spellId == 12 || spellId == 30 || spellId == 56) && caster.getAttribute("entangleDelay", 0) > ticks) {
+            if (book == SpellBook.MODERN && (spellId == ModernSpells.BIND || spellId == ModernSpells.SNARE || spellId == ModernSpells.ENTANGLE) && caster.getAttribute("entangleDelay", 0) > ticks) {
                 caster.sendMessage("You have recently cast a binding spell.")
                 return false
             }

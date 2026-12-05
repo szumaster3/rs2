@@ -32,7 +32,6 @@ import core.game.node.entity.player.info.LogType
 import core.game.node.entity.player.info.PlayerMonitor
 import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.info.login.LoginConfiguration
-import core.game.node.entity.player.link.SpellButtonMapping
 import core.game.node.entity.player.link.SpellBookManager
 import core.game.node.item.GroundItem
 import core.game.node.item.GroundItemManager
@@ -688,14 +687,11 @@ object PacketProcessor {
         val book = SpellUtils.getBookNameFromInterface(iface)
         if (book != "none" && player.spellBookManager.spellBook != iface) return
         if (book != "none" && selection != null && !allowsSpellTarget(selection, iface, child, type, player, target)) return
-        val spellButton = if (iface == 192 || iface == 193 || iface == 430)
-            SpellButtonMapping.getSpellId(iface, child) ?: return
-        else child
         if (book != "none")
-            SpellListeners.run(spellButton, type, book, player, target)
+            SpellListeners.run(child, type, book, player, target)
         when (iface) {
             430, 192, 193 -> SpellBookManager.SpellBook.forInterface(iface)
-                ?.let { MagicSpell.castSpell(player, it, spellButton, target) }
+                ?.let { MagicSpell.castSpell(player, it, child, target) }
 
             662 -> {
                 if (player.familiarManager.hasFamiliar())

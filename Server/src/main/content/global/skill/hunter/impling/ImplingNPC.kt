@@ -1,5 +1,6 @@
 package content.global.skill.hunter.impling
 
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import content.global.skill.magic.spells.ModernSpells
 import core.api.*
 import core.game.node.entity.Entity
@@ -58,7 +59,7 @@ class ImplingNPC : NPCBehavior(*Implings.getIds()) {
         }
 
         val spellId = attacker.properties.spell!!.spellId
-        if (spellId != ModernSpells.BIND && spellId != ModernSpells.SNARE && spellId != ModernSpells.ENTANGLE) {
+        if (attacker.properties.spell!!.book != SpellBook.MODERN || (spellId != ModernSpells.BIND && spellId != ModernSpells.SNARE && spellId != ModernSpells.ENTANGLE)) {
             if (shouldSendMessage) {
                 sendMessage(attacker, "The impling is immune to that magic.")
             }

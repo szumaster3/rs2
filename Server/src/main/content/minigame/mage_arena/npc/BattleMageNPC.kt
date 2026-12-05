@@ -1,5 +1,6 @@
 package content.minigame.mage_arena.npc
 
+import content.global.skill.magic.spells.ModernSpells
 import content.data.GodType
 import content.minigame.mage_arena.MageArena
 import core.game.node.entity.Entity
@@ -31,7 +32,7 @@ class BattleMageNPC : AbstractNPC {
 
     override fun init() {
         super.init()
-        val spell = SpellBook.MODERN.getSpell(41 + type!!.ordinal) as CombatSpell?
+        val spell = SpellBook.MODERN.getSpell(ModernSpells.SARADOMIN_STRIKE + type!!.ordinal) as CombatSpell?
         properties.spell = spell
         properties.autocastSpell = spell
         properties.combatPulse.style = CombatStyle.MAGIC

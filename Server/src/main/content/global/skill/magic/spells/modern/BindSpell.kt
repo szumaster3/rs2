@@ -1,5 +1,6 @@
 package content.global.skill.magic.spells.modern
 
+import content.global.skill.magic.spells.ModernSpells
 import content.global.skill.magic.spells.SpellProjectile
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
@@ -44,8 +45,8 @@ class BindSpell private constructor(
             state.estimatedHit = -2
         }
         when (state.spell.spellId) {
-            30 -> tick = 17
-            56 -> tick = 25
+            ModernSpells.SNARE -> tick = 17
+            ModernSpells.ENTANGLE -> tick = 25
         }
 
         if (!victim.locks.isMovementLocked() && victim is Player) {

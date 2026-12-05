@@ -21,7 +21,6 @@ import shared.consts.Components
 class AncientSpellbookTeleport : SpellListener("ancient") {
 
     private var castRunes: Array<Item> = emptyArray()
-    private var spellId: Int = -1
 
     override fun defineListeners() {
         onCast(AncientSpells.EDGEVILLE_TELEPORT, NONE) { player, _ ->
@@ -88,7 +87,6 @@ class AncientSpellbookTeleport : SpellListener("ancient") {
         }
 
         castRunes = runes
-        spellId = if (isHome) 28 else 0
 
         val dest = Location.getRandomLocation(loc,1,true)
         val teleportType = if (isHome) TeleportManager.TeleportType.HOME else TeleportManager.TeleportType.ANCIENT

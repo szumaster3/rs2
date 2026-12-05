@@ -1,5 +1,6 @@
 package content.region.other.tutorial_island.plugin
 
+import content.global.skill.magic.spells.ModernSpells
 import content.data.GameAttributes
 import content.global.skill.gather.fishing.FishingSpot
 import content.global.skill.gather.mining.MiningNode
@@ -265,7 +266,7 @@ object TutorialCastReceiver : EventHook<SpellCastEvent> {
         if (entity !is Player) return
         val player = entity.asPlayer()
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
-            70 -> if (event.spellId == 1 && event.spellBook == SpellBookManager.SpellBook.MODERN && event.target?.id == NPCs.NEWBIECHICKEN_951) {
+            70 -> if (event.spellId == ModernSpells.AIR_STRIKE && event.spellBook == SpellBookManager.SpellBook.MODERN && event.target?.id == NPCs.NEWBIECHICKEN_951) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 71)
                 TutorialStage.load(player, 71)
             }

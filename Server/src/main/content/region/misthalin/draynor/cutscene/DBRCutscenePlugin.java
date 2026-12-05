@@ -1,5 +1,6 @@
 package content.region.misthalin.draynor.cutscene;
 
+import content.global.skill.magic.spells.ModernSpells;
 import core.game.activity.ActivityPlugin;
 import core.game.activity.CutscenePlugin;
 import core.game.component.Component;
@@ -288,7 +289,7 @@ public final class DBRCutscenePlugin extends CutscenePlugin {
         getWiseOldMan().graphics(TELEKENTIC_GRAPHICS);
         getWiseOldMan().getSkills().setStaticLevel(Skills.MAGIC, 99);
         getWiseOldMan().getSkills().setLevel(Skills.MAGIC, 99);
-        SpellBookManager.SpellBook.MODERN.getSpell(19).cast(getWiseOldMan(), GroundItemManager.get(PARTY_HAT.getId(), base.transform(20, 44, 0), player));
+        SpellBookManager.SpellBook.MODERN.getSpell(ModernSpells.TELEKINETIC_GRAB).cast(getWiseOldMan(), GroundItemManager.get(PARTY_HAT.getId(), base.transform(20, 44, 0), player));
     }
 
     private void castThunderShock() {

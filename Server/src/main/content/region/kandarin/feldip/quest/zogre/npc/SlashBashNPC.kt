@@ -1,5 +1,7 @@
 package content.region.kandarin.feldip.quest.zogre.npc
 
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
+import content.global.skill.magic.spells.ModernSpells
 import content.region.kandarin.feldip.quest.zogre.plugin.ZogreUtils
 import core.api.*
 import core.game.node.entity.Entity
@@ -40,7 +42,7 @@ class SlashBashNPC(id: Int = 0, location: Location? = null, private val owner: P
         val player = state.attacker as? Player ?: return
 
         val modifier = when {
-            state.spell?.spellId == 22 || inEquipment(player, Items.COMP_OGRE_BOW_4827) -> 0.5
+            (state.spell?.book == SpellBook.MODERN && state.spell?.spellId == ModernSpells.CRUMBLE_UNDEAD) || inEquipment(player, Items.COMP_OGRE_BOW_4827) -> 0.5
             else -> 0.25
         }
 

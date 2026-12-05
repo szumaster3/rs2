@@ -1,5 +1,6 @@
 package content.region.kandarin.seers_village.diary
 
+import content.global.skill.magic.spells.ModernSpells
 import content.data.GameAttributes
 import content.global.travel.fairyring.FairyRing
 import content.region.kandarin.camelot.quest.grail.dialogue.GalahadDialogue
@@ -310,7 +311,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
 
     override fun onSpellCast(player: Player, event: SpellCastEvent) {
         if (event.spellBook == SpellBookManager.SpellBook.MODERN &&
-            event.spellId == 26 && getStatLevel(player, Skills.MAGIC) >= 45 &&
+            event.spellId == ModernSpells.CAMELOT_TELEPORT && getStatLevel(player, Skills.MAGIC) >= 45 &&
             inInventory(player, Items.LAW_RUNE_563, 1) &&
             inInventory(player, Items.AIR_RUNE_556, 5) &&
             !hasTimerActive(player, GameAttributes.TELEBLOCK_TIMER)

@@ -312,10 +312,11 @@ class PlayerSaver(val player: Player) {
     }
 
     fun saveAutocast(root: JsonObject) {
-        player.properties.autocastSpell ?: return
+        val autocast = player.properties.autocastSpell ?: return
+        val savedId = autocast.book.getSavedCombatId(autocast.spellId) ?: return
         val spell = JsonObject()
-        spell.addProperty("book", player.properties.autocastSpell!!.book.ordinal.toString())
-        spell.addProperty("spellId", player.properties.autocastSpell!!.spellId.toString())
+        spell.addProperty("book", autocast.book.ordinal.toString())
+        spell.addProperty("spellId", savedId.toString())
         root.add("autocastSpell", spell)
     }
 

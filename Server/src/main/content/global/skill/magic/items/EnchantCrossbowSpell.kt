@@ -1,5 +1,6 @@
 package content.global.skill.magic.items
 
+import content.global.skill.magic.spells.ModernSpells
 import content.global.skill.magic.iface.BoltEnchantInterface.Bolts
 import core.game.component.Component
 import core.game.node.Node
@@ -15,7 +16,7 @@ import shared.consts.Components
 @Initializable
 class EnchantCrossbowSpell : MagicSpell(SpellBook.MODERN, 4, 0.0, null, null, null, null) {
     init {
-        SpellBook.MODERN.register(3, this)
+        SpellBook.MODERN.register(ModernSpells.ENCHANT_CROSSBOW_BOLT, this)
     }
 
     override fun cast(entity: Entity, target: Node): Boolean {

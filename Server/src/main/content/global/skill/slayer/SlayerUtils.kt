@@ -1,5 +1,6 @@
 package content.global.skill.slayer
 
+import content.global.skill.magic.spells.ModernSpells
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager.SpellBook
@@ -109,7 +110,7 @@ object SlayerUtils {
             weaponId == Items.LEAF_BLADED_SWORD_13290 -> true
             ammoId == Items.BROAD_ARROW_4160 -> true
             ammoId == Items.BROAD_TIPPED_BOLTS_13280 -> true
-            spellId == 31 && spellBook == SpellBook.MODERN.interfaceId -> true
+            spellId == ModernSpells.MAGIC_DART && spellBook == SpellBook.MODERN.interfaceId -> true
             else -> false
         }
     }

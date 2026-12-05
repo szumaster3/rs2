@@ -1,5 +1,6 @@
 package core.game.node.entity.npc;
 
+import content.global.skill.magic.spells.ModernSpells;
 import content.data.GameAttributes;
 import content.global.skill.slayer.Tasks;
 import content.global.skill.summoning.familiar.Familiar;
@@ -627,8 +628,18 @@ public class NPC extends Entity {
             getProperties().setAutocastSpell(new DefaultCombatSpell(this));
             int spell = definition.getConfiguration("spell_id", -1);
             if (spell != -1) {
-                getProperties().setSpell((CombatSpell) SpellBookManager.SpellBook.MODERN.getSpell(spell));
-                getProperties().setAutocastSpell((CombatSpell) SpellBookManager.SpellBook.MODERN.getSpell(spell));
+                // NPC configuration retains the original spell IDs, including Weaken (7) and Curse (11).
+                CombatSpell configuredSpell;
+                if (spell == 7 || spell == 11) {
+                    configuredSpell = (CombatSpell) SpellBookManager.SpellBook.MODERN.getSpell(
+                            spell == 7 ? ModernSpells.WEAKEN : ModernSpells.CURSE);
+                } else {
+                    configuredSpell = SpellBookManager.SpellBook.MODERN.getSavedCombatSpell(spell);
+                }
+                if (configuredSpell != null) {
+                    getProperties().setSpell(configuredSpell);
+                    getProperties().setAutocastSpell(configuredSpell);
+                }
             }
         }
         task = Tasks.forId(getId());

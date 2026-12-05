@@ -92,8 +92,6 @@ class BountyLocateSpell :
         return false
     }
 
-    override fun newInstance(arg: SpellType?): Plugin<SpellType?> {
-        SpellBookManager.SpellBook.MODERN.register(60, this)
-        return this
-    }
+    // The Bounty Locate spell has no spellbook component in revision 578.
+    override fun newInstance(arg: SpellType?): Plugin<SpellType?> = this
 }

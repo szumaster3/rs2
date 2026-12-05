@@ -1,5 +1,6 @@
 package content.global.skill.slayer.dungeon.waterbirth_dungeon
 
+import content.global.skill.magic.spells.ModernSpells
 import core.api.applyPoison
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.*
@@ -66,7 +67,7 @@ class SpinolypNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, loc
 
     companion object Combat {
         private val SPELL: CombatSpell? =
-            SpellBookManager.SpellBook.MODERN.getSpell(14) as? CombatSpell
+            SpellBookManager.SpellBook.MODERN.getSpell(ModernSpells.WATER_BOLT) as? CombatSpell
 
         val SWING_HANDLER = object : MultiSwingHandler(
             SwitchAttack(CombatStyle.MAGIC.swingHandler, null),

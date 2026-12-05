@@ -1,5 +1,6 @@
 package content.global.activity.trails.npc
 
+import content.global.skill.magic.spells.ModernSpells
 import content.global.activity.trails.ClueScroll
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
@@ -72,7 +73,7 @@ class SaradominWizardNPC : AbstractNPC {
         }
 
         super.init()
-        properties.spell = SpellBook.MODERN.getSpell(41) as CombatSpell?
+        properties.spell = SpellBook.MODERN.getSpell(ModernSpells.SARADOMIN_STRIKE) as CombatSpell?
         properties.autocastSpell = properties.spell
     }
 

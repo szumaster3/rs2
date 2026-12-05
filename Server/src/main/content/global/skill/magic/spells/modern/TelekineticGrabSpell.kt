@@ -1,5 +1,6 @@
 package content.global.skill.magic.spells.modern
 
+import content.global.skill.magic.spells.ModernSpells
 import content.minigame.mage_training.plugin.rooms.TelekineticTheatrePlugin
 import core.api.*
 import core.game.global.action.PickupHandler.canTake
@@ -162,6 +163,6 @@ class TelekineticGrabSpell :
         private const val END_HEIGHT = 0
         private const val START_DELAY = 41
         private const val ANGLE = 5
-        const val SPELL_ID = 19
+        const val SPELL_ID = ModernSpells.TELEKINETIC_GRAB
     }
 }

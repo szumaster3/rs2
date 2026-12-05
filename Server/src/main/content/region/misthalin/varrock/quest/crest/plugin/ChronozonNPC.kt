@@ -1,5 +1,7 @@
 package content.region.misthalin.varrock.quest.crest.plugin
 
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
+import content.global.skill.magic.spells.ModernSpells
 import content.data.Quests
 
 import core.api.getQuestStage
@@ -43,31 +45,32 @@ class ChronozonNPC(id: Int, location: Location) : AbstractNPC(id, location) {
         }
 
         val spell = state.spell ?: return
+        if (spell.book != SpellBook.MODERN) return
 
         when (spell.spellId) {
 
-            24 -> { // Air Bolt
+            ModernSpells.AIR_BLAST -> {
                 if (state.totalDamage > 0 && airDamage == 0) {
                     targetPlayer?.let { sendMessage(it,"Chronozon weakens...") }
                 }
                 airDamage += state.totalDamage
             }
 
-            27 -> { // Water Bolt
+            ModernSpells.WATER_BLAST -> {
                 if (state.totalDamage > 0 && waterDamage == 0) {
                     targetPlayer?.let { sendMessage(it,"Chronozon weakens...") }
                 }
                 waterDamage += state.totalDamage
             }
 
-            33 -> { // Earth Bolt
+            ModernSpells.EARTH_BLAST -> {
                 if (state.totalDamage > 0 && earthDamage == 0) {
                     targetPlayer?.let { sendMessage(it,"Chronozon weakens...") }
                 }
                 earthDamage += state.totalDamage
             }
 
-            38 -> { // Fire Bolt
+            ModernSpells.FIRE_BLAST -> {
                 if (state.totalDamage > 0 && fireDamage == 0) {
                     targetPlayer?.let { sendMessage(it,"Chronozon weakens...") }
                 }

@@ -1,5 +1,6 @@
 package core.game.bots
 
+import content.global.skill.magic.spells.ModernSpells
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.player.link.SpellBookManager
 import core.game.node.entity.skill.Skills
@@ -216,7 +217,7 @@ class CombatBotAssembler {
         equipHighest(bot, mageTopGear)
         equipHighest(bot, CAPE)
         equipHighest(bot, mageWeaponSlotGear)
-        bot.properties.autocastSpell = ((SpellBookManager.SpellBook.MODERN.getSpell(1) as CombatSpell?))
+        bot.properties.autocastSpell = ((SpellBookManager.SpellBook.MODERN.getSpell(ModernSpells.AIR_STRIKE) as CombatSpell?))
         bot.inventory.add(Item(Items.AIR_RUNE_556, 1000))
         bot.inventory.add(Item(Items.MIND_RUNE_558, 1000))
         bot.equipment.refresh()

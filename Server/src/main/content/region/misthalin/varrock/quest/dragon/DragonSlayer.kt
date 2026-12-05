@@ -1,5 +1,7 @@
 package content.region.misthalin.varrock.quest.dragon
 
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
+import content.global.skill.magic.spells.ModernSpells
 import content.data.Quests
 
 import content.global.skill.agility.AgilityHandler
@@ -245,7 +247,7 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
 
     private val spellCastHook = object : EventHook<SpellCastEvent> {
         override fun process(entity: Entity, event: SpellCastEvent) {
-            if (event.spellId == 19 && event.target != null && event.target.id == Items.MAP_PART_1536) {
+            if (event.spellBook == SpellBook.MODERN && event.spellId == ModernSpells.TELEKINETIC_GRAB && event.target != null && event.target.id == Items.MAP_PART_1536) {
                 entity.unhook(this)
             }
         }

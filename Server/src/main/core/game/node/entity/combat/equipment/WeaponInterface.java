@@ -24,26 +24,6 @@ import shared.consts.Animations;
 public final class WeaponInterface extends Component {
 
     /**
-     * The modern spell ids.
-     */
-    private static final int[] MODERN_SPELL_IDS = {1, 4, 6, 8, 10, 14, 17, 20, 24, 27, 33, 38, 45, 48, 52, 55};
-
-    /**
-     * The ancient spell ids.
-     */
-    private static final int[] ANCIENT_SPELL_IDS = {8, 12, 4, 0, 10, 14, 6, 2, 9, 13, 5, 1, 11, 15, 7, 3, 16, 17, 18, 19};
-
-    /**
-     * The slayer staff spell ids
-     */
-    private static final int[] SLAYER_STAFF_SPELL_IDS = {22, 31, 45, 48, 52, 55};
-
-    /**
-     * The void staff spell ids
-     */
-    private static final int[] VOID_STAFF_SPELL_IDS = {22, 42, 45, 48, 52, 55};
-
-    /**
      * The default attack animations.
      */
     public static final Animation[] DEFAULT_ANIMS = {new Animation(Animations.HUMAN_UNARMEDPUNCH_422, Priority.HIGH), new Animation(Animations.HUMAN_UNARMEDKICK_423, Priority.HIGH), new Animation(Animations.HUMAN_UNARMEDPUNCH_422, Priority.HIGH), new Animation(Animations.HUMAN_UNARMEDPUNCH_422, Priority.HIGH)};
@@ -290,7 +270,7 @@ public final class WeaponInterface extends Component {
             }
             player.getProperties().getCombatPulse().updateStyle();
         } else {
-            AutocastManager.INSTANCE.selectLegacy(player, spellId);
+            AutocastManager.INSTANCE.select(player, spellId);
         }
     }
 

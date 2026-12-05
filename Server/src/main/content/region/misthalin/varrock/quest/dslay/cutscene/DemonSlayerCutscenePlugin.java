@@ -1,5 +1,6 @@
 package content.region.misthalin.varrock.quest.dslay.cutscene;
 
+import content.global.skill.magic.spells.ModernSpells;
 import content.data.Quests;
 
 import content.region.misthalin.varrock.quest.dslay.plugin.DemonSlayerUtils;
@@ -242,7 +243,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
         @Override
         public void tick() {
             super.tick();
-            getProperties().setAutocastSpell((CombatSpell) SpellBook.MODERN.getSpell(4));
+            getProperties().setAutocastSpell((CombatSpell) SpellBook.MODERN.getSpell(ModernSpells.WATER_STRIKE));
             getProperties().getCombatPulse().setStyle(CombatStyle.MAGIC);
         }
 

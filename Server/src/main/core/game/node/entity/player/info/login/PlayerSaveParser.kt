@@ -11,7 +11,6 @@ import core.api.log
 import core.api.hasAnItem
 import core.game.node.entity.combat.graves.GraveController
 import core.game.node.entity.combat.graves.GraveType
-import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager
 import core.game.node.entity.player.link.diary.Diary
@@ -218,7 +217,7 @@ class PlayerSaveParser(val player: Player) {
         val autocast = saveFile?.getAsJsonObject("autocastSpell") ?: return
         val book = autocast.get("book")?.asString?.toIntOrNull() ?: return
         val spellId = autocast.get("spellId")?.asString?.toIntOrNull() ?: return
-        player.properties.autocastSpell = SpellBookManager.SpellBook.values()[book].getSpell(spellId) as CombatSpell
+        player.properties.autocastSpell = SpellBookManager.SpellBook.values().getOrNull(book)?.getSavedCombatSpell(spellId)
     }
 
     fun parseFarming() {

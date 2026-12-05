@@ -9,7 +9,6 @@ import core.cache.def.impl.IfaceDefinition
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.combat.spell.MagicSpell
-import core.game.node.entity.player.link.SpellButtonMapping
 import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import core.game.world.GameWorld
 
@@ -41,9 +40,8 @@ class MagicTabInterface : InterfaceListener {
                 val label = IfaceDefinition.forId(book.interfaceId, buttonID)?.ops?.getOrNull(0)?.substringBefore('<')
                 if (label != "Cast") return@onNative false
                 if (GameWorld.ticks < getAttribute(player, "magic:delay", -1)) return@onNative true
-                val spellId = SpellButtonMapping.getSpellId(book.interfaceId, buttonID) ?: return@onNative false
-                SpellListeners.run(spellId, SpellListener.NONE, book.name.lowercase(), player)
-                MagicSpell.castSpell(player, book, spellId, player)
+                SpellListeners.run(buttonID, SpellListener.NONE, book.name.lowercase(), player)
+                MagicSpell.castSpell(player, book, buttonID, player)
             }
         }
     }

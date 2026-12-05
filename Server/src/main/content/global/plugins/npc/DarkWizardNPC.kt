@@ -1,5 +1,6 @@
 package content.global.plugins.npc
 
+import content.global.skill.magic.spells.ModernSpells
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
@@ -49,8 +50,8 @@ class DarkWizardNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, l
     private fun setDefaultSpell() {
         val defaultSpellId =
             when (id) {
-                NPCs.BEARDED_DARK_WIZARD_172, NPCs.DARK_WIZARD_4659 -> 6
-                else -> 4
+                NPCs.BEARDED_DARK_WIZARD_172, NPCs.DARK_WIZARD_4659 -> ModernSpells.EARTH_STRIKE
+                else -> ModernSpells.WATER_STRIKE
             }
         properties.autocastSpell = SpellBook.MODERN.getSpell(defaultSpellId) as CombatSpell?
         usedSpells.clear()
@@ -72,8 +73,8 @@ class DarkWizardNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, l
     private val spells: IntArray
         get() =
             when (id) {
-                NPCs.BEARDED_DARK_WIZARD_172, NPCs.DARK_WIZARD_4659 -> intArrayOf(4, 2) // Water Bolt & Confuse
-                else -> intArrayOf(6, 7) // Earth Bolt & Weaken
+                NPCs.BEARDED_DARK_WIZARD_172, NPCs.DARK_WIZARD_4659 -> intArrayOf(ModernSpells.WATER_STRIKE, ModernSpells.CONFUSE) // Water Strike & Confuse
+                else -> intArrayOf(ModernSpells.EARTH_STRIKE, ModernSpells.WEAKEN) // Earth Strike & Weaken
             }
 
     override fun getIds(): IntArray = ID

@@ -1,5 +1,7 @@
 package content.global.skill.slayer.dungeon.ancient_cavern
 
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
+import content.global.skill.magic.spells.ModernSpells
 import core.api.location
 import core.api.sendMessage
 import core.api.transformNpc
@@ -20,7 +22,7 @@ class DragonHeadNPC : NPCBehavior(*DRAGON_HEAD) {
             return false
         }
 
-        if (attacker.properties.spell!!.spellId != 55) {
+        if (attacker.properties.spell!!.book != SpellBook.MODERN || attacker.properties.spell!!.spellId != ModernSpells.FIRE_WAVE) {
             if (shouldSendMessage) sendMessage(attacker, "You can't do that.")
             return false
         }

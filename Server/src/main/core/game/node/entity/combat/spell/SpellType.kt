@@ -102,7 +102,11 @@ enum class SpellType(val accuracyMod: Double) {
         override fun getImpactAmount(e: Entity, victim: Entity?, base: Int): Int = 25
     },
 
-    TELEBLOCK(1.3), NULL(0.0);
+    TELEBLOCK(1.3), NULL(0.0),
+
+    SURGE(1.3) {
+        override fun getImpactAmount(e: Entity, victim: Entity?, base: Int): Int = 20 + 2 * base
+    };
 
     /**
      * Gets the impact amount (damage or effect strength) of the spell.

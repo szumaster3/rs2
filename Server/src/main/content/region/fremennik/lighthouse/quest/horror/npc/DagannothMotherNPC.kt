@@ -1,5 +1,7 @@
 package content.region.fremennik.lighthouse.quest.horror.npc
 
+import core.game.node.entity.player.link.SpellBookManager.SpellBook
+import content.global.skill.magic.spells.ModernSpells
 import content.data.Quests
 
 import core.api.*
@@ -21,10 +23,10 @@ import shared.consts.NPCs
 
 class DagannothMotherNPC(id: Int = 0, location: Location? = null, session: DagannothSession? = null) : AbstractNPC(id, location) {
 
-    private val airSpells = intArrayOf(1, 10, 24, 45)
-    private val waterSpells = intArrayOf(4, 14, 27, 48)
-    private val earthSpells = intArrayOf(6, 17, 33, 52)
-    private val fireSpells = intArrayOf(8, 20, 38, 55)
+    private val airSpells = intArrayOf(ModernSpells.AIR_STRIKE, ModernSpells.AIR_BOLT, ModernSpells.AIR_BLAST, ModernSpells.AIR_WAVE)
+    private val waterSpells = intArrayOf(ModernSpells.WATER_STRIKE, ModernSpells.WATER_BOLT, ModernSpells.WATER_BLAST, ModernSpells.WATER_WAVE)
+    private val earthSpells = intArrayOf(ModernSpells.EARTH_STRIKE, ModernSpells.EARTH_BOLT, ModernSpells.EARTH_BLAST, ModernSpells.EARTH_WAVE)
+    private val fireSpells = intArrayOf(ModernSpells.FIRE_STRIKE, ModernSpells.FIRE_BOLT, ModernSpells.FIRE_BLAST, ModernSpells.FIRE_WAVE)
 
     val session: DagannothSession?
 
@@ -95,7 +97,7 @@ class DagannothMotherNPC(id: Int = 0, location: Location? = null, session: Dagan
 
         if (requiredStyle == CombatStyle.MAGIC) {
             val spellId = state.spell?.spellId
-            if (spellId == null || allowedSpells?.contains(spellId) == false) {
+            if (state.spell?.book != SpellBook.MODERN || spellId == null || allowedSpells?.contains(spellId) == false) {
                 state.neutralizeHits()
                 return
             }
