@@ -36,11 +36,13 @@ enum class LightSources(val level: Int, val emptyId: Int, val fullId: Int = -1, 
     GLOWING_FUNGUS(1, 0, Items.GLOWING_FUNGUS_4075, Items.GLOWING_FUNGUS_4075, -1, false, -1);
 
     companion object {
-        private val byRaw: Map<Int, LightSources> = values()
+        private val sources = values()
+
+        private val byRaw: Map<Int, LightSources> = sources
             .flatMap { listOf(it.emptyId, it.fullId).filter { id -> id > 0 }.map { id -> id to it } }
             .toMap()
 
-        private val byLit: Map<Int, LightSources> = values().associateBy { it.litId }
+        private val byLit: Map<Int, LightSources> = sources.associateBy { it.litId }
 
         /**
          * Gets a LightSource by its raw/unlit id.
@@ -70,7 +72,7 @@ enum class LightSources(val level: Int, val emptyId: Int, val fullId: Int = -1, 
          */
         @JvmStatic
         fun getActiveLightSource(player: Player): LightSources? =
-            values().firstOrNull { isActive(player, it) }
+            sources.firstOrNull { isActive(player, it) }
 
         /**
          * Checks if the player has any active light source.

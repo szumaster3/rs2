@@ -17,6 +17,8 @@ import java.util.HashMap;
  */
 public final class PulseManager {
 
+    private static final PulseType[] PULSE_TYPES = PulseType.values();
+
     private final Entity entity;
 
     public PulseManager(Entity entity) {
@@ -146,10 +148,10 @@ public final class PulseManager {
 	 * @return The current.
 	 */
 	public Pulse getCurrent() {
-		PulseType[] types = PulseType.values();
-		for (PulseType type : types) {
-			if (currentPulses.get(type) != null) {
-				return currentPulses.get(type);
+		for (PulseType type : PULSE_TYPES) {
+			Pulse pulse = currentPulses.get(type);
+			if (pulse != null) {
+				return pulse;
 			}
 		}
 		return null;

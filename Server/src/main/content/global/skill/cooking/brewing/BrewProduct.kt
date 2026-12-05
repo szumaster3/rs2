@@ -29,12 +29,15 @@ enum class BrewProduct(
 
 
     companion object {
+        private val byIngredient = values().reversed().associateBy { it.itemID }
+        private val ingredients = values().map { it.itemID }.toIntArray()
+
         fun getIngredients(): IntArray {
-            return values().map { it.itemID }.toIntArray()
+            return ingredients.copyOf()
         }
 
         fun getBrewable(itemId: Int): BrewProduct? {
-            return values().find { it.itemID == itemId }
+            return byIngredient[itemId]
         }
 
     }

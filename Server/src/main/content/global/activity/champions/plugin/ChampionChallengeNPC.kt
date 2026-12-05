@@ -53,11 +53,11 @@ class ChampionChallengeNPC(id: Int = 0, location: Location? = null) : AbstractNP
 
             NPCs.CHAMPIONS_GHOUL_3059, NPCs.LEON_DCOUR_3067 -> {
                 val used = getUsedOption(player)
-                if (freeSlots(player) != 28 || used in listOf("pick", "take")) return block(rule.message)
+                if (freeSlots(player) != 28 || (used == "pick" || used == "take")) return block(rule.message)
             }
 
             NPCs.CHAMPIONS_LESSERDEMON_3064 -> {
-                if (getUsedOption(player) in listOf("equip", "wield", "wear", "hold")) return block(rule.message)
+                if (getUsedOption(player) in equipmentOptions) return block(rule.message)
             }
 
             NPCs.CHAMPIONS_EARTHWARRIOR_3057 -> {
@@ -87,7 +87,7 @@ class ChampionChallengeNPC(id: Int = 0, location: Location? = null) : AbstractNP
             val interfaceId = Components.CHAMPIONS_SCROLL_63
             openInterface(killer, interfaceId)
 
-            val config = ChampionDefinition.values().firstOrNull { it.npcId == id } ?: return
+            val config = champions.firstOrNull { it.npcId == id } ?: return
             val defeatAll =
                 getAttribute(killer, GameAttributes.ACTIVITY_CHAMPIONS_CHALLENGE_DEFEAT_ALL, false)
 
@@ -138,6 +138,8 @@ class ChampionChallengeNPC(id: Int = 0, location: Location? = null) : AbstractNP
     }
 
     companion object {
+        private val champions = ChampionDefinition.values()
+        private val equipmentOptions = setOf("equip", "wield", "wear", "hold")
         private const val ACTIVE_CHAMPION_KEY = "active_champion_npc"
         private const val HITPOINT_REWARD_XP_VARP = 620
         private const val SLAYER_REWARD_XP_VARP = 621

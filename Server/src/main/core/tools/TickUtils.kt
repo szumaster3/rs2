@@ -85,8 +85,8 @@ fun minutesToTicks(minutes: Double): Int {
  * @return number of minutes
  */
 fun ticksToMinutes(ticks: Int): Int {
-    val ticksMs = ticks * tick
-    return ticksMs / 1000 / 60
+    val ticksMs = ticks.toLong() * tick
+    return (ticksMs / 1000 / 60).toInt()
 }
 
 /**

@@ -221,7 +221,7 @@ object PacketProcessor {
             }
 
             is Packet.SetClanRank -> {
-                val rank = ClanRank.values().firstOrNull { it.value == pkt.rank } ?: return
+                val rank = ClanRank.forValue(pkt.rank) ?: return
                 CommunicationInfo.updateClanRank(pkt.player, pkt.username, rank)
             }
 

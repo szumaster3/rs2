@@ -7,6 +7,7 @@ import core.game.interaction.UseWithHandler
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
 import core.game.world.map.zone.MapZone
@@ -34,6 +35,12 @@ class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
         MITHRIL(NPCs.WARGUILD_MITHRIL_ARMOUR_4282, 25, intArrayOf(Items.MITHRIL_FULL_HELM_1159, Items.MITHRIL_PLATEBODY_1121, Items.MITHRIL_PLATELEGS_1071)),
         ADAMANT(NPCs.WARGUILD_ADAMANT_ARMOUR_4283, 30, intArrayOf(Items.ADAMANT_FULL_HELM_1161, Items.ADAMANT_PLATEBODY_1123, Items.ADAMANT_PLATELEGS_1073)),
         RUNE(NPCs.WARGUILD_RUNE_ARMOUR_4284, 40, intArrayOf(Items.RUNE_FULL_HELM_1163, Items.RUNE_PLATEBODY_1127, Items.RUNE_PLATELEGS_1079));
+
+        companion object {
+            private val sets = values()
+
+            fun forItem(id: Int): ArmourSet? = sets.firstOrNull { id in it.pieces }
+        }
     }
 
     override fun leave(e: Entity, logout: Boolean): Boolean {
@@ -47,7 +54,7 @@ class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
     }
 
     private fun animateArmour(player: Player, scenery: Scenery, set: ArmourSet) {
-        if (!anyInInventory(player, *set.pieces)) {
+        if (!set.pieces.all { inInventory(player, it) }) {
             sendDialogueLines(
                 player,
                 "You need a plate body, plate legs and full helm of the same type to",
@@ -68,12 +75,23 @@ class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
         queueScript(player, 0, QueueStrength.SOFT) { stage: Int ->
             when (stage) {
                 0 -> {
-                    set.pieces.forEach { id ->
-                        if (!removeItem(player, id)) {
+                    if (!set.pieces.all { inInventory(player, it) }) {
+                        sendMessage(player, "You don't have all required items.")
+                        return@queueScript stopExecuting(player)
+                    }
+
+                    val inventory = player.inventory
+                    for ((index, id) in set.pieces.withIndex()) {
+                        if (!inventory.remove(Item(id), false)) {
+                            for (removed in 0 until index) {
+                                addItemOrDrop(player, set.pieces[removed])
+                            }
+                            inventory.update()
                             sendMessage(player, "You don't have all required items.")
                             return@queueScript stopExecuting(player)
                         }
                     }
+                    inventory.update()
 
                     playAudio(player, Sounds.WARGUILD_ANIMATE_1909)
                     player.logoutListeners["animation-room"] = { p ->
@@ -116,9 +134,7 @@ class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
             object : UseWithHandler(*ids) {
                 override fun handle(event: NodeUsageEvent): Boolean {
                     val item = event.usedItem
-                    val set = ArmourSet.values().firstOrNull { armour ->
-                        armour.pieces.any { it == item.id }
-                    }
+                    val set = ArmourSet.forItem(item.id)
                     if (set != null) {
                         animateArmour(event.player, event.usedWith as Scenery, set)
                     }

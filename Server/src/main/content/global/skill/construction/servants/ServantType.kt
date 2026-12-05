@@ -26,7 +26,13 @@ enum class ServantType(
         get() = ids[0]
 
     companion object {
+        private val byId = HashMap<Int, ServantType>().apply {
+            for (type in ServantType.values()) {
+                for (id in type.ids) putIfAbsent(id, type)
+            }
+        }
+
         @JvmStatic
-        fun forId(id: Int): ServantType? = values().find { id in it.ids }
+        fun forId(id: Int): ServantType? = byId[id]
     }
 }

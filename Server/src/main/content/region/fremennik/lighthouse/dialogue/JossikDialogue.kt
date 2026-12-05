@@ -52,10 +52,10 @@ class JossikDialogue : Dialogue {
                         addItemOrDrop(player, book.bookId, 1)
                     }
                 }
-                val damaged = player.savedData.globalData.godBook
-                if (damaged != -1 && hasAnItem(player, GodBook.values()[damaged].damagedBookId).container == null) {
+                val damaged = GodBook.forOrdinal(player.savedData.globalData.godBook)
+                if (damaged != null && hasAnItem(player, damaged.damagedBookId).container == null) {
                     missing = true
-                    addItemOrDrop(player, GodBook.values()[damaged].damagedBookId, 1)
+                    addItemOrDrop(player, damaged.damagedBookId, 1)
                 }
                 if (missing) {
                     npc(FaceAnim.HAPPY, "As a matter of fact, I did! This book washed up on the", "beach, and I recognised it as yours!")
@@ -68,8 +68,8 @@ class JossikDialogue : Dialogue {
                         uncompleted!!.add(book)
                     }
                 }
-                val hasUncompleted = GodBook.values().any { hasAnItem(player, it.damagedBookId).container != null }
-                if (uncompleted!!.isEmpty() || hasUncompleted) {
+                val hasUncompleted = GodBook.hasDamagedBook(player)
+                if (uncompleted!!.isEmpty() || hasUncompleted || player.savedData.globalData.godPages.any { it }) {
                     npc(FaceAnim.HALF_GUILTY, "No, sorry adventurer, I haven't.")
                     stage = END_DIALOGUE
                     return true
@@ -86,7 +86,8 @@ class JossikDialogue : Dialogue {
             }
 
             5 -> {
-                if (buttonId - 1 > uncompleted!!.size - 1) {
+                val purchase = uncompleted?.getOrNull(buttonId - 1)
+                if (purchase == null) {
                     end()
                     return true
                 }
@@ -100,7 +101,6 @@ class JossikDialogue : Dialogue {
                     stage = END_DIALOGUE
                     return true
                 }
-                val purchase = uncompleted!![buttonId - 1]
                 if (removeItem(player, Item(Items.COINS_995, 5000))) {
                     npc(FaceAnim.HAPPY,"Here you go!")
                     player.savedData.globalData.godBook = purchase.ordinal
@@ -140,6 +140,7 @@ class JossikDialogue : Dialogue {
             113 -> {
                 end()
                 if (removeItem(player!!, Items.RUSTY_CASKET_3849)) {
+                    player.savedData.globalData.godBook = GodBook.HOLY_BOOK.ordinal
                     addItemOrDrop(player!!, Items.DAMAGED_BOOK_3839)
                 }
             }
@@ -156,6 +157,7 @@ class JossikDialogue : Dialogue {
             119 -> {
                 end()
                 if (removeItem(player!!, Items.RUSTY_CASKET_3849)) {
+                    player.savedData.globalData.godBook = GodBook.UNHOLY_BOOK.ordinal
                     addItemOrDrop(player!!, Items.DAMAGED_BOOK_3841)
                 }
             }
@@ -171,6 +173,7 @@ class JossikDialogue : Dialogue {
             125 -> {
                 end()
                 if (removeItem(player!!, Items.RUSTY_CASKET_3849)) {
+                    player.savedData.globalData.godBook = GodBook.BOOK_OF_BALANCE.ordinal
                     addItemOrDrop(player!!, Items.DAMAGED_BOOK_3843)
                 }
             }

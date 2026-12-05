@@ -11,7 +11,6 @@ class GraphicDefinition {
     @JvmField var alignToTerrain: Boolean = false
     @JvmField var defaultModel: Int = 0
     @JvmField var resizeHorizontal: Int = 128
-    /** GraphicDefinition opcode 10: allows sequence looping and movement-dependent playback. */
     var loopsSequence: Boolean = false
     @JvmField var resizeVertical: Int = 128
     @JvmField var animationId: Int = -1

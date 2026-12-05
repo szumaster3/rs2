@@ -23,14 +23,7 @@ class InterfaceConfigParser {
                 val walkable = e.get("walkable").asString
                 val tabIndex = e.get("tabIndex").asString
 
-                if (ComponentDefinition.definitions.containsKey(id)) {
-                    ComponentDefinition.definitions[id]!!.parse(interfaceType, walkable, tabIndex)
-                }
-
-                ComponentDefinition.put(
-                    id,
-                    ComponentDefinition().parse(interfaceType, walkable, tabIndex)
-                )
+                ComponentDefinition.forId(id).parse(interfaceType, walkable, tabIndex)
 
                 count++
             }

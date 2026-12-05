@@ -48,6 +48,7 @@ class PortalChamberPlugin : OptionHandler() {
     }
 
     companion object {
+        private val destinations = Locations.values()
 
         /**
          * Return an alternative location based on the player achievements.
@@ -90,7 +91,7 @@ class PortalChamberPlugin : OptionHandler() {
                     else -> "TEAK"
                 }
 
-                val location = Locations.values().firstOrNull { it.name.contains(identifier, true) } ?: return
+                val location = destinations.firstOrNull { it.name.contains(identifier, true) } ?: return
 
                 if (location == Locations.ARDOUGNE && !isQuestComplete(player, Quests.PLAGUE_CITY.questName)) {
                     sendMessage(player, "You must complete the Plague City quest to direct the portal there.")
@@ -127,7 +128,7 @@ class PortalChamberPlugin : OptionHandler() {
 
             val locationPart = parts[1].lowercase()
 
-            val location = Locations.values().firstOrNull { it.name.equals(locationPart, ignoreCase = true) }?.name
+            val location = destinations.firstOrNull { it.name.equals(locationPart, ignoreCase = true) }?.name
                 ?: return "$id: Nowhere"
 
             return location.lowercase().replaceFirstChar { it.uppercase() }
@@ -165,7 +166,7 @@ class PortalChamberPlugin : OptionHandler() {
             }
 
             "enter" -> {
-                Locations.values().firstOrNull { scenery.name.contains(it.name, true) }?.let { loc ->
+                destinations.firstOrNull { scenery.name.contains(it.name, true) }?.let { loc ->
                     playAudio(player, Sounds.POH_TP_984)
                     val destination = getAlternativeLocation(player, loc)
                     teleport(player, destination, TeleportManager.TeleportType.INSTANT)
@@ -246,7 +247,7 @@ class PortalChamberPlugin : OptionHandler() {
                 return true
             }
 
-            val location = Locations.values().firstOrNull { it.name.equals(portalName, true) }
+            val location = destinations.firstOrNull { it.name.equals(portalName, true) }
             if (location == null) {
                 sendMessage(player, "Cannot observe this portal.")
                 end()

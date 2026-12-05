@@ -391,6 +391,7 @@ enum class BNetTypes(
     }
 
     companion object {
+        private val types = values()
         private val implings = mutableListOf<ImplingNode>()
 
         /**
@@ -405,14 +406,14 @@ enum class BNetTypes(
          */
         @JvmStatic
         fun forNpc(npc: NPC): BNetTypes? =
-            values().firstOrNull { type -> type.node.npcs.contains(npc.id) }
+            types.firstOrNull { type -> type.node.npcs.contains(npc.id) }
 
         /**
          * Returns the [BNetNode] matching the given item, or null.
          */
         @JvmStatic
         fun forItem(item: Item): BNetNode? =
-            values().firstOrNull { type -> type.node.reward.id == item.id }?.node
+            types.firstOrNull { type -> type.node.reward.id == item.id }?.node
 
         /**
          * Returns all [ImplingNodes].
@@ -420,7 +421,7 @@ enum class BNetTypes(
         fun getImplings(): List<ImplingNode> = implings
 
         init {
-            implings.addAll(values().mapNotNull { type -> type.node as? ImplingNode })
+            implings.addAll(types.mapNotNull { type -> type.node as? ImplingNode })
         }
     }
 }

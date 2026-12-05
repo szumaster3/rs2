@@ -223,7 +223,7 @@ class CyclopesRoomPlugin :
             var index = -1
             for (i in DEFENDERS.indices.reversed()) {
                 val id = DEFENDERS[i]
-                if (player.equipment.getNew(EquipmentContainer.SLOT_SHIELD).id == id ||
+                if (player.equipment.getAsId(EquipmentContainer.SLOT_SHIELD) == id ||
                     player.inventory.contains(id, 1)
                 ) {
                     index = i

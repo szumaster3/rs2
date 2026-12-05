@@ -103,16 +103,16 @@ class WaterSourcePlugin : InteractionListener {
     /**
      * Represents vessels that can be filled with water.
      */
-    internal enum class WaterVessel(val inputs: IntArray, val output: Int, val wellable: Boolean = false, val autofill: Boolean = true) {
-        BUCKET(intArrayOf(Items.BUCKET_1925), Items.BUCKET_OF_WATER_1929, true),
-        VIAL(intArrayOf(Items.VIAL_229), Items.VIAL_OF_WATER_227),
-        JUG(intArrayOf(Items.JUG_1935), Items.JUG_OF_WATER_1937),
-        BOWL(intArrayOf(Items.BOWL_1923), Items.BOWL_OF_WATER_1921),
-        WATERING_CAN(intArrayOf(Items.WATERING_CAN_5331, Items.WATERING_CAN_1_5333, Items.WATERING_CAN_2_5334, Items.WATERING_CAN_3_5335, Items.WATERING_CAN_4_5336, Items.WATERING_CAN_5_5337, Items.WATERING_CAN_6_5338, Items.WATERING_CAN_7_5339), Items.WATERING_CAN_8_5340),
-        WATER_SKIN(intArrayOf(Items.WATERSKIN_0_1831, Items.WATERSKIN_1_1829, Items.WATERSKIN_2_1827, Items.WATERSKIN_3_1825), Items.WATERSKIN_4_1823),
-        FISHBOWL(intArrayOf(Items.FISHBOWL_6667), Items.FISHBOWL_6668),
-        CUP(intArrayOf(Items.EMPTY_CUP_1980), Items.CUP_OF_WATER_4458),
-        KETTLE(intArrayOf(Items.KETTLE_7688), Items.FULL_KETTLE_7690),
+    internal enum class WaterVessel(val inputs: IntArray, val output: Int, val wellable: Boolean = false, val autofill: Boolean = true, val humidify: Boolean = false) {
+        BUCKET(intArrayOf(Items.BUCKET_1925), Items.BUCKET_OF_WATER_1929, true, humidify = true),
+        VIAL(intArrayOf(Items.VIAL_229), Items.VIAL_OF_WATER_227, humidify = true),
+        JUG(intArrayOf(Items.JUG_1935), Items.JUG_OF_WATER_1937, humidify = true),
+        BOWL(intArrayOf(Items.BOWL_1923), Items.BOWL_OF_WATER_1921, humidify = true),
+        WATERING_CAN(intArrayOf(Items.WATERING_CAN_5331, Items.WATERING_CAN_1_5333, Items.WATERING_CAN_2_5334, Items.WATERING_CAN_3_5335, Items.WATERING_CAN_4_5336, Items.WATERING_CAN_5_5337, Items.WATERING_CAN_6_5338, Items.WATERING_CAN_7_5339), Items.WATERING_CAN_8_5340, humidify = true),
+        WATER_SKIN(intArrayOf(Items.WATERSKIN_0_1831, Items.WATERSKIN_1_1829, Items.WATERSKIN_2_1827, Items.WATERSKIN_3_1825), Items.WATERSKIN_4_1823, humidify = true),
+        FISHBOWL(intArrayOf(Items.FISHBOWL_6667), Items.FISHBOWL_6668, humidify = true),
+        CUP(intArrayOf(Items.EMPTY_CUP_1980), Items.CUP_OF_WATER_4458, humidify = true),
+        KETTLE(intArrayOf(Items.KETTLE_7688), Items.FULL_KETTLE_7690, humidify = true),
         CLAY(intArrayOf(Items.CLAY_434), Items.SOFT_CLAY_1761, autofill = false),
         GOLDEN_BOWL(intArrayOf(Items.GOLD_BOWL_721), Items.GOLDEN_BOWL_723),
         BLESSED_GOLDEN_BOWL(intArrayOf(Items.BLESSED_GOLD_BOWL_722), Items.GOLDEN_BOWL_724),
@@ -136,6 +136,15 @@ class WaterSourcePlugin : InteractionListener {
              * Finds a vessel type by item id.
              */
             fun fromItemId(id: Int): WaterVessel? = itemMap[id]
+
+            /**
+             * The spell supports ordinary vessels and the quest-specific enchanted vial.
+             */
+            fun humidifyOutput(id: Int): Int? {
+                if (id == Items.ENCHANTED_VIAL_731) return Items.HOLY_WATER_732
+                val vessel = itemMap[id] ?: return null
+                return if (vessel.humidify) vessel.output else null
+            }
         }
     }
 }

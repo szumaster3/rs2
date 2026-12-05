@@ -14,7 +14,12 @@ enum class BlackjackNPC(val npcIds: IntArray, val thievingLevel: Int, val xp: Do
          */
         val WRAPPER_IDS = intArrayOf(1879, 1887, 1891, 1895, 1896)
 
-        fun forId(id: Int) =
-            values().firstOrNull { id in it.npcIds }
+        private val byId = HashMap<Int, BlackjackNPC>().apply {
+            for (npc in BlackjackNPC.values()) {
+                for (id in npc.npcIds) putIfAbsent(id, npc)
+            }
+        }
+
+        fun forId(id: Int): BlackjackNPC? = byId[id]
     }
 }

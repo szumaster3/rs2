@@ -72,7 +72,7 @@ class TelekineticTheatrePlugin @JvmOverloads constructor(val player: Player? = n
 
     init {
         if (player != null) {
-            mazes.addAll(listOf(*Maze.values()))
+            mazes.addAll(MAZE_TYPES)
             this.solved = player.getSavedData().activityData.solvedMazes
         }
     }
@@ -193,7 +193,7 @@ class TelekineticTheatrePlugin @JvmOverloads constructor(val player: Player? = n
             "Congratulations! You have received two Telekinetic Pizazz Points!",
         )
         if (solved >= 5) {
-            mazes.addAll(listOf(*Maze.values()))
+            mazes.addAll(MAZE_TYPES)
             solved = 0
             points += 8
             player.getSkills().addExperience(Skills.MAGIC, 1000.0, true)
@@ -346,6 +346,7 @@ class TelekineticTheatrePlugin @JvmOverloads constructor(val player: Player? = n
 
     companion object {
         const val STATUE: Int = 6888
+        private val MAZE_TYPES = Maze.values().asList()
 
         fun start(player: Player) {
             setZone(player)

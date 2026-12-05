@@ -17,7 +17,7 @@ import shared.consts.Items
 class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
 
     private val goldBarIds = intArrayOf(Items.GOLD_BAR_2357, Items.PERFECT_GOLD_BAR_2365)
-    private val amuletId = intArrayOf(Items.GOLD_AMULET_1673, Items.SAPPHIRE_AMULET_1675, Items.EMERALD_AMULET_1677, Items.RUBY_AMULET_1679, Items.DIAMOND_AMULET_1681, Items.DRAGONSTONE_AMMY_1683, Items.ONYX_AMULET_6579)
+    private val amuletId = JewelleryStringing.amuletIds()
 
     override fun defineListeners() {
 
@@ -44,8 +44,8 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
 
         onUseWith(IntType.ITEM, Items.BALL_OF_WOOL_1759, *amuletId) { player, used, with ->
             val amuletItem = with.asItem()
-            val productId = if (amuletItem.id == Items.ONYX_AMULET_6579) Items.ONYX_AMULET_6579 else amuletItem.id
-            val data = CraftingDefinition.Jewellery.forProduct(productId) ?: return@onUseWith false
+            val data = CraftingDefinition.Jewellery.forProduct(amuletItem.id) ?: return@onUseWith false
+            val resultId = JewelleryStringing.productFor(amuletItem.id) ?: return@onUseWith false
 
             if (getStatLevel(player, Skills.CRAFTING) < data.level) {
                 sendMessage(player, "You need a Crafting level of at least ${data.level} to do that.")
@@ -53,7 +53,6 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
             }
 
             if (removeItem(player, used.id) && removeItem(player, amuletItem)) {
-                val resultId = if (data == CraftingDefinition.Jewellery.ONYX_AMULET) Items.ONYX_AMULET_6581 else data.productId + 19
                 addItem(player, resultId, 1)
                 sendMessage(player, "You put some string on your amulet.")
             }
@@ -65,8 +64,9 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
          */
 
         onUseWith(IntType.ITEM, Items.BALL_OF_WOOL_1759, Items.SALVE_SHARD_4082) { player, used, with ->
+            val resultId = JewelleryStringing.productFor(with.id) ?: return@onUseWith false
             if (removeItem(player, used.id) && removeItem(player, with.id)) {
-                addItem(player, Items.SALVE_AMULET_4081, 1)
+                addItem(player, resultId, 1)
                 sendMessage(player, "You carefully string the shard of crystal.")
             }
             return@onUseWith true

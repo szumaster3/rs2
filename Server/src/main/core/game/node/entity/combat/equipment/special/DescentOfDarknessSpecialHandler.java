@@ -77,7 +77,7 @@ public final class DescentOfDarknessSpecialHandler extends RangeSwingHandler imp
     @Override
     public int swing(Entity entity, Entity victim, BattleState state) {
         Player p = (Player) entity;
-        RangeWeapon rw = RangeWeapon.get(p.getEquipment().getNew(3).getId());
+        RangeWeapon rw = RangeWeapon.get(p.getEquipment().getAsId(3));
         if (rw == null) {
             return -1;
         }

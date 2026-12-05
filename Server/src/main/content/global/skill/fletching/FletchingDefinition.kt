@@ -173,8 +173,15 @@ object FletchingDefinition {
             val product = values.associateBy { it.base }
             val gemToBolt = values.associateBy { it.gem }
 
+            private val byId = HashMap<Int, GemBolt>().apply {
+                for (bolt in GemBolt.values()) {
+                    putIfAbsent(bolt.base, bolt)
+                    putIfAbsent(bolt.tip, bolt)
+                }
+            }
+
             @JvmStatic
-            fun forId(id: Int): GemBolt? = values().find { it.base == id || it.tip == id }
+            fun forId(id: Int): GemBolt? = byId[id]
         }
     }
 
@@ -187,7 +194,9 @@ object FletchingDefinition {
         ;
 
         companion object {
-            fun forId(item: Item): KebbitBolt? = values().firstOrNull { it.base == item.id }
+            private val bolts = values()
+
+            fun forId(item: Item): KebbitBolt? = bolts.firstOrNull { it.base == item.id }
         }
     }
 

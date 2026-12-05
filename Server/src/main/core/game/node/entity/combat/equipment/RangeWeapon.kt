@@ -19,6 +19,7 @@ class RangeWeapon(
 
     companion object {
         private val RANGE_WEAPONS = mutableMapOf<Int, RangeWeapon>()
+        private val WEAPON_TYPES = Weapon.WeaponType.values()
 
         /**
          * Gets a ranged weapon by its item id.
@@ -46,7 +47,7 @@ class RangeWeapon(
      * The weapon type enum value linked to [type].
      */
     val weaponType: Weapon.WeaponType
-        get() = Weapon.WeaponType.values()[type]
+        get() = WEAPON_TYPES[type]
 
     /**
      * Gets a string data of the range weapon.

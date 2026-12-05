@@ -2,6 +2,7 @@ package core.net.packet
 
 import core.api.getQuestPoints
 import core.api.getVarbit
+import core.api.getVarp
 import core.api.getAttribute
 import content.data.GameAttributes
 import content.global.activity.champions.plugin.ChampionDefinition
@@ -129,6 +130,8 @@ object QuickChat {
                     clan?.getRank(player)?.value?.takeIf { it >= 0 }?.toLong()
                 } else null
                 9 -> when (params[0]) {
+                    4562, 6351 -> getVarbit(player, params[0]).toLong()
+                    5505 -> getAttribute(player, "sc:points", 0).toLong()
                     5276 -> PenguinManager.tagMapping.values.count { tags ->
                         tags.any { it.asString == player.username.lowercase() }
                     }.toLong()
@@ -145,6 +148,7 @@ object QuickChat {
                 8 -> when (params[0]) {
                     101 -> getQuestPoints(player).toLong()
                     1405 -> player.savedData.activityData.fogRating.toLong()
+                    1447, 1448 -> getVarp(player, params[0]).toLong()
                     else -> null
                 }
                 15 -> player.properties.currentCombatLevel.toLong()

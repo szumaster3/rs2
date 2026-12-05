@@ -175,10 +175,12 @@ class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSess
             )
         }
 
-        fun next(): KolodionType = values()[ordinal + 1]
+        fun next(): KolodionType = types[ordinal + 1]
 
         companion object {
-            fun forId(id: Int): KolodionType? = values().firstOrNull { it.npcId == id }
+            private val types = values()
+
+            fun forId(id: Int): KolodionType? = types.firstOrNull { it.npcId == id }
         }
     }
 

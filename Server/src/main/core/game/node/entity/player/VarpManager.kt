@@ -2,6 +2,7 @@ package core.game.node.entity.player
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import core.game.node.entity.player.link.diary.Diary
 
 class VarpManager(val player: Player) {
 
@@ -12,6 +13,7 @@ class VarpManager(val player: Player) {
         for (varpElem in data) {
             val vobj = varpElem.asJsonObject
             val index = vobj.get("index").asInt
+            if (Diary.isDiaryVarp(index) && player.saveVarp[index] == true) continue
             val bits = vobj.getAsJsonArray("bitArray")
             var total = 0
             for (vbitElem in bits) {

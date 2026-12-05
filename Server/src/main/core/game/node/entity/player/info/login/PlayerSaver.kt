@@ -180,6 +180,7 @@ class PlayerSaver(val player: Player) {
                 completedLevels.add(level)
             }
             diary.add("completedLevels", completedLevels)
+            diaryEntry.savePartialProgress(diary)
             if (diaryEntry.type.name == "ARDOUGNE") {
                 diary.addProperty("ardougneCrossbowMask", diaryEntry.ardougneCrossbowMask)
             }
@@ -397,6 +398,7 @@ class PlayerSaver(val player: Player) {
         val godPages = JsonArray()
         player.savedData.globalData.godPages.forEach { godPages.add(it) }
         globalData.add("godPages", godPages)
+        globalData.addProperty("godBook", player.savedData.globalData.godBook)
 
         globalData.addProperty("overChargeDelay", player.savedData.globalData.getOverChargeDelay().toString())
 

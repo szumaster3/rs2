@@ -149,10 +149,7 @@ public final class ChanceItem extends Item {
      * @return the item.
      */
     public Item getRandomItem() {
-        if (minimumAmount == maximumAmount) {
-            return new Item(getId(), minimumAmount);
-        }
-        return new Item(getId(), RandomFunction.random(minimumAmount, maximumAmount));
+        return new Item(getId(), RandomFunction.randomInclusive(minimumAmount, maximumAmount));
     }
 
     /**
@@ -162,18 +159,26 @@ public final class ChanceItem extends Item {
      * @return The chance item.
      */
     public static ChanceItem getItem(ChanceItem... table) {
-        return getItem(RandomFunction.getRandomDouble(75.0), table);
+        return RandomFunction.getChanceItem(table);
     }
 
     /**
-     * Gets a random chance item from the table.
+     * Gets an item for a cumulative weight roll in the range [0, total weight).
      *
-     * @param table The table.
-     * @return The chance item.
+     * @param chance the weight roll.
+     * @param table the table.
+     * @return the selected item, or null if the roll is outside the table.
      */
     public static ChanceItem getItem(double chance, ChanceItem... table) {
-        // TODO:
-        return table[0];
+        if (!Double.isFinite(chance) || chance < 0) return null;
+        double cumulativeWeight = 0;
+        for (ChanceItem item : table) {
+            double weight = item.getChanceRate();
+            if (!Double.isFinite(weight) || weight <= 0) continue;
+            cumulativeWeight += weight;
+            if (chance < cumulativeWeight) return item;
+        }
+        return null;
     }
 
     /**

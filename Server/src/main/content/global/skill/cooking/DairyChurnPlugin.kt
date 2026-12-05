@@ -21,22 +21,29 @@ private enum class Churnable(val product: Item, val xp: Double, val animation: A
     CREAM(Item(Items.POT_OF_CREAM_2130), 18.0, Animation(Animations.PLAYER_CHURNS_MILK_SHORT_2793)),
     BUTTER(Item(Items.PAT_OF_BUTTER_6697), 41.0, Animation(Animations.HOOKS1_DWARVEN_AXE_WOODCUTTING_2794)),
     CHEESE(Item(Items.CHEESE_1985), 64.0, Animation(Animations.POSSESSED_SWORD_EMOTE_SPOTANIM_2795));
+
     override fun toString(): String = name.lowercase().replace("_", " ").replace("bucket of ", "")
 
 
     companion object {
 
-        private val CHURN_DELAY = mapOf<Pair<Churnable, Churnable>, Int>(
-            Churnable.BUCKET_OF_MILK to Churnable.CREAM to 10,
-            Churnable.BUCKET_OF_MILK to Churnable.BUTTER to 20,
-            Churnable.BUCKET_OF_MILK to Churnable.CHEESE to 27,
-            Churnable.CREAM to Churnable.BUTTER to 10,
-            Churnable.CREAM to Churnable.CHEESE to 17,
-            Churnable.BUTTER to Churnable.CHEESE to 7
-        )
+        fun getChurnDelay(ingredient: Churnable, product: Churnable): Int = when (ingredient) {
+            BUCKET_OF_MILK -> when (product) {
+                CREAM -> 10
+                BUTTER -> 20
+                CHEESE -> 27
+                else -> 0
+            }
 
-        fun getChurnDelay(ingredient: Churnable, product: Churnable): Int =
-            CHURN_DELAY[ingredient to product] ?: 0
+            CREAM -> when (product) {
+                BUTTER -> 10
+                CHEESE -> 17
+                else -> 0
+            }
+
+            BUTTER -> if (product == CHEESE) 7 else 0
+            CHEESE -> 0
+        }
     }
 }
 
@@ -79,7 +86,8 @@ class DairyChurnPlugin : InteractionListener {
         }
     }
 
-    inner /**
+    inner
+    /**
      * Dialogue shown when interacting with a dairy churn.
      */
     class DairyChurnDialogue(player: Player? = null) : Dialogue(player) {
@@ -103,12 +111,12 @@ class DairyChurnPlugin : InteractionListener {
             12 to ChurnOption(Churnable.CHEESE, 1),
             11 to ChurnOption(Churnable.CHEESE, 5),
             10 to ChurnOption(Churnable.CHEESE, 10),
-            9  to ChurnOption(Churnable.BUTTER, 1),
-            8  to ChurnOption(Churnable.BUTTER, 5),
-            7  to ChurnOption(Churnable.BUTTER, 10),
-            6  to ChurnOption(Churnable.CREAM, 1),
-            5  to ChurnOption(Churnable.CREAM, 5),
-            4  to ChurnOption(Churnable.CREAM, 10)
+            9 to ChurnOption(Churnable.BUTTER, 1),
+            8 to ChurnOption(Churnable.BUTTER, 5),
+            7 to ChurnOption(Churnable.BUTTER, 10),
+            6 to ChurnOption(Churnable.CREAM, 1),
+            5 to ChurnOption(Churnable.CREAM, 5),
+            4 to ChurnOption(Churnable.CREAM, 10)
         )
 
         override fun open(vararg args: Any?): Boolean {
@@ -201,11 +209,9 @@ private class DairyChurnPulse(
     }
 }
 
-private fun Player.findIngredient(forProduct: Churnable): Churnable? = when (forProduct) {
-    Churnable.CHEESE -> listOf(Churnable.BUTTER, Churnable.CREAM, Churnable.BUCKET_OF_MILK)
-        .firstOrNull { inventory.containsItem(it.product) }
-    Churnable.BUTTER -> listOf(Churnable.CREAM, Churnable.BUCKET_OF_MILK)
-        .firstOrNull { inventory.containsItem(it.product) }
-    Churnable.CREAM -> if (inventory.containsItem(Churnable.BUCKET_OF_MILK.product)) Churnable.BUCKET_OF_MILK else null
-    else -> null
+private fun Player.findIngredient(forProduct: Churnable): Churnable? {
+    if (forProduct == Churnable.BUCKET_OF_MILK) return null
+    if (forProduct == Churnable.CHEESE && inventory.containsItem(Churnable.BUTTER.product)) return Churnable.BUTTER
+    if (forProduct != Churnable.CREAM && inventory.containsItem(Churnable.CREAM.product)) return Churnable.CREAM
+    return if (inventory.containsItem(Churnable.BUCKET_OF_MILK.product)) Churnable.BUCKET_OF_MILK else null
 }

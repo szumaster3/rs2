@@ -25,5 +25,10 @@ class WeightedItem(
      *
      * @return A new Item with randomized amount.
      */
-    fun getItem(): Item = Item(id, RandomFunction.random(minAmt, maxAmt))
+    fun getItem(): Item = Item(id, rollAmount())
+
+    /**
+     * Rolls an amount within the inclusive configured range.
+     */
+    internal fun rollAmount(): Int = RandomFunction.randomInclusive(minAmt, maxAmt)
 }

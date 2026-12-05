@@ -326,7 +326,7 @@ public final class EquipmentContainer extends Container {
          * @param c The container.
          */
         public void update(Container c) {
-            if (c.getNew(SLOT_SHIELD).getId() != 11283 && player.getAttribute("dfs_spec", false)) {
+            if (c.getAsId(SLOT_SHIELD) != 11283 && player.getAttribute("dfs_spec", false)) {
                 player.removeAttribute("dfs_spec");
                 player.getProperties().getCombatPulse().setHandler(null);
                 if (!player.getSettings().isSpecialToggled()) {

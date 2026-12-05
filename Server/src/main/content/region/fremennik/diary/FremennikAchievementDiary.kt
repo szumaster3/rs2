@@ -11,6 +11,7 @@ import core.api.inEquipment
 import core.game.diary.DiaryAreaTask
 import core.game.diary.DiaryEventHookBase
 import core.game.diary.DiaryLevel
+import core.game.diary.DiaryProgress
 import core.game.event.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
@@ -37,7 +38,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         private val FISHING_SPOTS = arrayOf(NPCs.FISHING_SPOT_309, NPCs.FISHING_SPOT_334, NPCs.FISHING_SPOT_324, NPCs.FISHING_SPOT_322)
         private val ROCK_CRABS = arrayOf(NPCs.HORROR_ROCKCRAB_1265, NPCs.HORROR_ROCKCRAB_SMALL_1267)
         private val CAVE_CRAWLERS = arrayOf(NPCs.SLAYER_CAVE_CRAWLER_1_1600, NPCs.SLAYER_CAVE_CRAWLER_2_1601, NPCs.SLAYER_CAVE_CRAWLER_3_1602, NPCs.SLAYER_CAVE_CRAWLER_4_1603)
-        private val DAGANNOTHS = arrayOf(NPCs.DAGANNOTH_2455, NPCs.DAGANNOTH_2456, NPCs.DAGANNOTH_PRIME_2882, NPCs.DAGANNOTH_REX_2883, NPCs.DAGANNOTH_SUPREME_2881)
+        private val DAGANNOTHS = arrayOf(NPCs.DAGANNOTH_2455, NPCs.DAGANNOTH_2456)
         private val ICE_TROLLS = arrayOf(NPCs.FRIS_BABY_TROLL_5521, NPCs.FRIS_TROLLM_5522, NPCs.FRIS_TROLLF_5523, NPCs.ICE_TROLL_GRUNT_5524, NPCs.FRIS_BABY_TROLL_PC_5525, NPCs.FRIS_TROLLM_PC_5526, NPCs.FRIS_TROLLF_PC_5527, NPCs.FRIS_TROLL_BODYGUARD_PC_5528, NPCs.FRIS_BABY_TROLL_LOWXP_5473, NPCs.FRIS_TROLLM_LOWXP_5474, NPCs.FRIS_TROLLF_LOWXP_5475, NPCs.FRIS_TROLL_BODYGUARD_LOWXP_5476)
 
         object EasyTasks {
@@ -80,16 +81,14 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         }
     }
 
-    override val areaTasks
-        get() =
-            arrayOf(
-                DiaryAreaTask(
-                    WINDSWEPT_TREE_AREA,
-                    DiaryLevel.EASY,
-                    EasyTasks.MAINLAND_FIND_HIGHEST_TREE,
-                    5650
-                ),
-            )
+    override val areaTasks = arrayOf(
+        DiaryAreaTask(
+            WINDSWEPT_TREE_AREA,
+            DiaryLevel.EASY,
+            EasyTasks.MAINLAND_FIND_HIGHEST_TREE,
+            5650
+        ),
+    )
 
     // when (event.attribute) {
     //            "/save:$ATTRIBUTE_BARBARIAN_FISHING_TRAINING" -> {
@@ -186,13 +185,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         when (player.viewport.region!!.id) {
             10042, 10554 ->
                 if (event.npc.id in ROCK_CRABS) {
-                    progressIncrementalTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.KILL_5_ROCK_CRABS,
-                        5649,
-                        1,
-                    )//todo
+                    progressIncrementalTask(player, DiaryProgress.FREMENNIK_ROCK_CRABS)
                 }
 
             11164 ->
@@ -215,15 +208,9 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     )
                 }
 
-            9886, 10142, 11589 ->
+            9886, 10142 ->
                 if (event.npc.id in DAGANNOTHS) {
-                    progressIncrementalTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.KILL_3_DAGANNOTHS,
-                        5669,
-                        1,
-                    )//todo
+                    progressIncrementalTask(player, DiaryProgress.FREMENNIK_DAGANNOTHS)
                 }
 
             6995 ->
@@ -255,13 +242,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         when (player.viewport.region!!.id) {
             10810 ->
                 if (event.itemId == Items.SEAWEED_401) {
-                    progressIncrementalTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.PICK_3_SEAWEED,
-                        5653,
-                        3,
-                    )
+                    progressIncrementalTask(player, DiaryProgress.FREMENNIK_SEAWEED)
                 }
         }
     }

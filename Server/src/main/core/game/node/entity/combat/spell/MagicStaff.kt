@@ -17,9 +17,10 @@ enum class MagicStaff(val runeId: Int, vararg val staves: Int) {
          * A map storing the magic staff for each rune id.
          */
         private val MAGIC_STAVES: MutableMap<Int, MagicStaff> = HashMap()
+        private val staffTypes = values()
 
         init {
-            for (m in values()) {
+            for (m in staffTypes) {
                 MAGIC_STAVES[m.runeId] = m
             }
         }
@@ -31,5 +32,7 @@ enum class MagicStaff(val runeId: Int, vararg val staves: Int) {
          * @return The corresponding [MagicStaff], or `null` if not found.
          */
         fun forId(runeId: Int): MagicStaff? = MAGIC_STAVES[runeId]
+
+        fun isStaff(itemId: Int): Boolean = staffTypes.any { itemId in it.staves }
     }
 }

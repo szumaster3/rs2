@@ -654,6 +654,10 @@ public abstract class Entity extends Node {
         }
     }
 
+    public void startDeath(Entity killer, BattleState killingBlow) {
+        startDeath(killer);
+    }
+
     public Player asPlayer() {
         return (Player) this;
     }

@@ -45,7 +45,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             distance += 2
         }
         if (entity is Player) {
-            val rw = RangeWeapon.get(entity.getEquipment().getNew(EquipmentContainer.SLOT_WEAPON).getId())
+            val rw = RangeWeapon.get(entity.getEquipment().getAsId(EquipmentContainer.SLOT_WEAPON))
             if (rw != null && (rw.weaponType == WeaponType.DOUBLE_SHOT || rw.weaponType == WeaponType.DEGRADING)) {
                 // Dark bow and crystal bow have a 10-square range,
                 // independent of whether longrange stance is used.
@@ -120,12 +120,12 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         state!!.style = CombatStyle.RANGE
         val w: Weapon?
         if (entity is Player) {
-            val rw = RangeWeapon.get(entity.equipment.getNew(3).id)
+            val rw = RangeWeapon.get(entity.equipment.getAsId(3))
             if (rw == null) {
                 log(
                     this::class.java,
                     Log.ERR,
-                    "Unhandled range weapon used - [item id=" + entity.equipment.getNew(3).id + "]."
+                    "Unhandled range weapon used - [item id=" + entity.equipment.getAsId(3) + "]."
                 )
                 return
             }

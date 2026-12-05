@@ -82,10 +82,10 @@ enum class Altar(
     /**
      * Retrieves the talisman associated with the current altar.
      */
-    fun getTalisman(): Talisman? = Talisman.values().find { it.name.equals(this.name, ignoreCase = true) }
+    fun getTalisman(): Talisman? = Talisman.forName(name)
 
     /**
      * Retrieves the tiara associated with the current altar.
      */
-    fun getTiara(): Tiara? = Tiara.values().find { it.name.equals(this.name, ignoreCase = true) }
+    fun getTiara(): Tiara? = Tiara.forName(name)
 }

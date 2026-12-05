@@ -54,7 +54,7 @@ class DoorPlugin : OptionHandler() {
     }
 
     fun handleDungeonDoor(player: Player, door: Scenery, option: String): Boolean {
-        val lock = DungeonLock.values().firstOrNull { door.id == it.leftId || door.id == it.rightId } ?: return false
+        val lock = DungeonLock.forId(door.id) ?: return false
         val house = player.getAttribute<HouseManager>("poh_entry", player.houseManager)
         val dungeon = house.dungeonRegion ?: return false
         if (player.location.regionId != dungeon.id || door.location.regionId != dungeon.id ||
@@ -88,7 +88,18 @@ class DoorPlugin : OptionHandler() {
     private enum class DungeonLock(val leftId: Int, val rightId: Int, val experience: Double, val startChance: Int) {
         OAK(13344, 13345, 10.0, 50),
         STEEL(13346, 13347, 15.0, 35),
-        MARBLE(13348, 13349, 20.0, 20)
+        MARBLE(13348, 13349, 20.0, 20);
+
+        companion object {
+            private val byId = HashMap<Int, DungeonLock>().apply {
+                for (lock in values()) {
+                    putIfAbsent(lock.leftId, lock)
+                    putIfAbsent(lock.rightId, lock)
+                }
+            }
+
+            fun forId(id: Int): DungeonLock? = byId[id]
+        }
     }
 
     private fun openDoor(door: Scenery, second: Scenery?, replaceId: Int): Boolean {

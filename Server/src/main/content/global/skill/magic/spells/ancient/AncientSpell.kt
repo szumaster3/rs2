@@ -129,7 +129,7 @@ class AncientSpell private constructor(
     }
 
     private fun hasRequiredWeapon(player: Player?): Boolean {
-        val weaponId = player?.equipment?.getNew(EquipmentContainer.SLOT_WEAPON)?.id ?: return false
+        val weaponId = player?.equipment?.getAsId(EquipmentContainer.SLOT_WEAPON) ?: return false
         val validWeapons = setOf(
             Items.ZURIELS_STAFF_13867,
             Items.ZURIELS_STAFF_DEG_13869

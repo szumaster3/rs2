@@ -63,13 +63,20 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
      * @return A list of items rolled.
      */
     open fun roll(receiver: Entity?, times: Int = 1): ArrayList<Item> {
+        val items = ArrayList<Item>()
+        rollInto(receiver, times, items)
+        return items
+    }
+
+    internal fun rollInto(receiver: Entity?, times: Int, items: ArrayList<Item>) {
+        if (isEmpty() && guaranteedItems.isEmpty()) return
         val weightedItemsToDrop = ArrayList<WeightedItem>()
 
         repeat(times) {
             // Guaranteed items
             for (item in guaranteedItems) {
                 if (isSpecialSlot(item.id)) {
-                    val rolls = RandomFunction.random(item.minAmt, item.maxAmt)
+                    val rolls = item.rollAmount()
                     repeat(rolls) {
                         weightedItemsToDrop.add(item)
                     }
@@ -86,7 +93,7 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
                     rngWeight -= item.weight
                     if (rngWeight <= 0) {
                         if (isSpecialSlot(item.id)) {
-                            val rolls = RandomFunction.random(item.minAmt, item.maxAmt)
+                            val rolls = item.rollAmount()
                             repeat(rolls) {
                                 weightedItemsToDrop.add(item)
                             }
@@ -99,7 +106,7 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
             }
         }
 
-        return convertWeightedItems(weightedItemsToDrop, receiver)
+        convertWeightedItemsInto(weightedItemsToDrop, receiver, items)
     }
 
     /**
@@ -110,7 +117,12 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
      * @return A list of items corresponding to the weighted items.
      */
     fun convertWeightedItems(weightedItems: ArrayList<WeightedItem>, receiver: Entity?): ArrayList<Item> {
-        val safeItems = ArrayList<Item>()
+        val safeItems = ArrayList<Item>(weightedItems.size)
+        convertWeightedItemsInto(weightedItems, receiver, safeItems)
+        return safeItems
+    }
+
+    private fun convertWeightedItemsInto(weightedItems: ArrayList<WeightedItem>, receiver: Entity?, safeItems: ArrayList<Item>) {
         for (e in weightedItems) {
             val safeItem =
                 when (e.id) {
@@ -120,28 +132,7 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
                     SLOT_RDT -> RareDropTable.retrieve(receiver)
                     SLOT_CELEDT -> CELEMinorTable.retrieve(receiver)
                     SLOT_USDT -> UncommonSeedDropTable.retrieve(receiver)
-                    SLOT_HDT -> {
-                        if (RandomFunction.nextBool() && receiver is Player) {
-                            if (inEquipment(receiver, Items.IRIT_GLOVES_12856)) {
-                                FOGGlovesManager.updateCharges(receiver)
-                                Item(Items.GRIMY_IRIT_209)
-                            } else if (inEquipment(receiver, Items.AVANTOE_GLOVES_12857)) {
-                                FOGGlovesManager.updateCharges(receiver)
-                                Item(Items.GRIMY_AVANTOE_211)
-                            } else if (inEquipment(receiver, Items.KWUARM_GLOVES_12858)) {
-                                FOGGlovesManager.updateCharges(receiver)
-                                Item(Items.GRIMY_KWUARM_213)
-                            } else if (inEquipment(receiver, Items.CADANTINE_GLOVES_12859)) {
-                                FOGGlovesManager.updateCharges(receiver)
-                                Item(Items.GRIMY_CADANTINE_215)
-                            } else {
-                                HerbDropTable.retrieve(receiver)
-                            }
-                        } else {
-                            HerbDropTable.retrieve(receiver)
-                        }
-                    }
-
+                    SLOT_HDT -> handleHerbDrop(receiver)
                     SLOT_GDT -> GemDropTable.retrieve(receiver)
                     SLOT_RSDT -> RareSeedDropTable.retrieve(receiver)
                     SLOT_ASDT -> AllotmentSeedDropTable.retrieve(receiver)
@@ -150,7 +141,6 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
                 }
             safeItems.add(safeItem ?: continue)
         }
-        return safeItems
     }
 
     /**
@@ -160,7 +150,7 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
      * @return The herb item to be dropped.
      */
     private fun handleHerbDrop(receiver: Entity?): Item? =
-        if (receiver is Player && RandomFunction.nextBool()) {
+        if (RandomFunction.nextBool() && receiver is Player) {
             when {
                 inEquipment(receiver, Items.IRIT_GLOVES_12856) -> {
                     FOGGlovesManager.updateCharges(receiver)

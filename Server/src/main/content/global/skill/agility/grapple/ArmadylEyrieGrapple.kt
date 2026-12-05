@@ -23,9 +23,9 @@ class ArmadylEyrieGrapple : InteractionListener {
             when {
                 getStatLevel(player, Skills.RANGE) < 70 ->
                     sendMessage(player, "You need a Range level of 70 to enter here.")
-                player.equipment.getNew(EquipmentContainer.SLOT_ARROWS).id != Items.MITH_GRAPPLE_9419 ->
+                player.equipment.getAsId(EquipmentContainer.SLOT_ARROWS) != Items.MITH_GRAPPLE_9419 ->
                     sendMessage(player, "You need a mithril grapple to cross this.")
-                RangeWeapon.get(player.equipment.getNew(3).id)?.type != 1 ->
+                RangeWeapon.get(player.equipment.getAsId(3))?.type != 1 ->
                     sendMessage(player, "You need to wield a crossbow to fire a mithril grapple.")
                 else -> {
                     val destination = Location.create(2872, if (player.location.y <= 5269) 5279 else 5269, 2)

@@ -33,13 +33,14 @@ class FruitTreeChopper : OptionHandler() {
         val plantable = patch.plantable
         plantable ?: return false
 
-        if (SkillingTool.getAxe(player) == null) {
+        val axe = SkillingTool.getAxe(player)
+        if (axe == null) {
             sendMessage(player, "You do not have an axe to use.")
             return true
         }
 
-        val animation = SkillingTool.getAxe(player)?.animation
-        val animDuration = animationDuration(Animation(animation!!))
+        val animation = axe.animation
+        val animDuration = animationDuration(Animation(animation))
 
         submitIndividualPulse(player, object : Pulse(animDuration) {
             override fun pulse(): Boolean {

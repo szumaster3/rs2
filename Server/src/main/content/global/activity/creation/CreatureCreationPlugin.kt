@@ -6,10 +6,11 @@ import core.api.*
 import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.node.Node
+import core.game.node.scenery.Scenery as SceneryNode
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.music.MusicEntry
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import shared.consts.*
 
 /**
@@ -37,15 +38,6 @@ class CreatureCreationPlugin : InteractionListener {
         }
 
         /*
-         * Handles closing the trapdoor.
-         */
-
-        on(NPCs.HOMUNCULUS_5581, IntType.SCENERY, "talk-to") { player, _ ->
-            openDialogue(player, HomunculusDialogue())
-            return@on true
-        }
-
-        /*
          * Handles close the trapdoor.
          */
 
@@ -62,7 +54,7 @@ class CreatureCreationPlugin : InteractionListener {
 
         on(Scenery.SYMBOL_OF_LIFE_21893, IntType.SCENERY, "inspect") { player, node ->
             CreatureCreation.forLocation(node.location)?.let { symbol ->
-                val altarCharge = getCharge(node.asScenery())
+                val altarCharge = getAltarCharge(node.asScenery())
                 val placedItems = symbol.materials.filter { itemId -> (altarCharge and (1 shl itemId)) != 0 }
                 if (placedItems.isNotEmpty()) {
                     sendMessage(player, "You already placed the ${placedItems.joinToString(", ") { getItemName(it) }} on the altar!")
@@ -89,20 +81,19 @@ class CreatureCreationPlugin : InteractionListener {
             val item = used.asItem()
             val altar = with.asScenery()
             val symbol = CreatureCreation.forItemId(item.id) ?: return@onUseWith true
-            if (altar.location != symbol.location) {
+            if (altar.location != symbol.location || !isCurrentAltar(altar)) {
                 sendMessage(player, "You can't reach.")
                 return@onUseWith true
             }
 
-            val currentCharge = getCharge(altar)
+            val currentCharge = getAltarCharge(altar)
             val materialBit = 1 shl item.id
             val itemName = getItemName(item.id).lowercase()
 
             if (currentCharge and materialBit != 0) {
                 sendMessage(player, "You already placed the $itemName on the altar!")
-            } else {
+            } else if (removeItem(player, item.id)) {
                 player.lock(1)
-                removeItem(player, item.id)
                 animate(player, Animations.HUMAN_PICKUPFLOOR_827)
                 sendDialogueLines(player, "You place the $itemName on the altar.")
                 setCharge(altar, currentCharge or materialBit)
@@ -118,9 +109,8 @@ class CreatureCreationPlugin : InteractionListener {
             val altar = node.asScenery()
             val symbol = CreatureCreation.forLocation(altar.location)
             if (symbol != null) {
-                val altarCharge = getCharge(altar)
-                if (symbol.materials.all { altarCharge and (1 shl it) != 0 }) {
-                    activateAltar(player, symbol, node)
+                if (hasMaterials(altar, symbol)) {
+                    activateAltar(player, symbol, altar)
                 } else {
                     sendNPCDialogue(player, NPCs.HOMUNCULUS_5581, "You no haveee the two materials need.", FaceAnim.OLD_NORMAL)
                 }
@@ -145,13 +135,17 @@ class CreatureCreationPlugin : InteractionListener {
     /**
      * Activates the altar with the provided materials.
      */
-    private fun activateAltar(player: Player, symbol: CreatureCreation, node: Node) {
+    private fun activateAltar(player: Player, symbol: CreatureCreation, altar: SceneryNode) {
         sendNPCDialogue(player, NPCs.HOMUNCULUS_5581, "You have the materials needed. Here goes!", FaceAnim.OLD_NORMAL)
         addDialogueAction(player) { _, button ->
             if (button >= 5) {
+                if (!isCurrentAltar(altar) || !hasMaterials(altar, symbol)) {
+                    sendMessage(player, "Nothing interesting happens.")
+                    return@addDialogueAction
+                }
                 player.lock(2)
-                setCharge(node.asScenery(), 0)
-                animateScenery(node.asScenery(), 5844)
+                setCharge(altar, 0)
+                animateScenery(altar, 5844)
                 spawnCreature(player, symbol)
             } else {
                 player.sendMessage("Nothing interesting happens.")
@@ -180,7 +174,21 @@ class CreatureCreationPlugin : InteractionListener {
         }
     }
 
+    private fun isCurrentAltar(altar: SceneryNode): Boolean {
+        val location = altar.location
+        return altar.isActive && RegionManager.getObject(location.z, location.x, location.y, altar.id) === altar
+    }
+
+    private fun getAltarCharge(altar: SceneryNode): Int =
+        getCharge(altar).let { if (it == DEFAULT_SCENERY_CHARGE) 0 else it }
+
+    private fun hasMaterials(altar: SceneryNode, symbol: CreatureCreation): Boolean {
+        val charge = getAltarCharge(altar)
+        return charge and symbol.materialMask == symbol.materialMask
+    }
+
     companion object {
+        private const val DEFAULT_SCENERY_CHARGE = 1000
         private val UNICOW_SPAWN_BASE = Location(3018, 4410, 0)
         private val UNICOW_SPAWN_RANDOM_BASE = Location(3022, 4403, 0)
     }
@@ -202,12 +210,18 @@ private enum class CreatureCreation(
     JUBSTER(    NPCs.TOL_JUBSTER_5596,    Location(3066, 4380, 0), setOf(Items.RAW_JUBBLY_7566, Items.RAW_LOBSTER_377), "Raw meat of jubbly bird and a lobster raw"),
     FROGEEL(    NPCs.TOL_FROGEEL_5593,    Location(3012, 4380, 0), setOf(Items.GIANT_FROG_LEGS_4517, Items.RAW_CAVE_EEL_5001), "Legs of giant frog and a cave eel uncooked");
 
+    val materialMask = materials.fold(0) { mask, itemId -> mask or (1 shl itemId) }
+
     companion object {
-        fun forItemId(itemId: Int): CreatureCreation? {
-            return values().firstOrNull { itemId in it.materials }
+        private val definitions = values()
+        private val byItem = HashMap<Int, CreatureCreation>().apply {
+            for (definition in definitions) {
+                for (itemId in definition.materials) putIfAbsent(itemId, definition)
+            }
         }
-        fun forLocation(location: Location): CreatureCreation? {
-            return values().firstOrNull { it.location == location }
-        }
+
+        fun forItemId(itemId: Int): CreatureCreation? = byItem[itemId]
+
+        fun forLocation(location: Location): CreatureCreation? = definitions.firstOrNull { it.location == location }
     }
 }

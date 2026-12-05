@@ -190,7 +190,7 @@ class EnchantmentChamberPlugin :
          * @param player The player whose interface is updated.
          */
         fun setAsBonus(player: Player) {
-            values().forEach {
+            types.forEach {
                 sendInterfaceConfig(player, Components.MAGICTRAINING_ENCHANT_195, it.child, it != this)
             }
         }
@@ -198,15 +198,19 @@ class EnchantmentChamberPlugin :
         val child: Int get() = 1 + ordinal
 
         companion object {
+            private val types = values()
+
+            internal fun random(): Shapes = RandomFunction.getRandomElement(types)
+
             /**
              * Finds a shape by the item.
              */
-            fun forItem(item: Item): Shapes? = values().find { it.item.id == item.id }
+            fun forItem(item: Item): Shapes? = types.find { it.item.id == item.id }
 
             /**
              * Finds a shape by the scenery id.
              */
-            fun forId(id: Int): Shapes? = values().find { it.sceneryId == id }
+            fun forId(id: Int): Shapes? = types.find { it.sceneryId == id }
         }
     }
 
@@ -219,7 +223,7 @@ class EnchantmentChamberPlugin :
         /**
          * Current bonus shape for players.
          */
-        var BONUS_SHAPE = RandomFunction.getRandomElement(Shapes.values())
+        var BONUS_SHAPE = Shapes.random()
 
         /**
          * Possible rune rewards for orb deposits.
@@ -269,7 +273,7 @@ class EnchantmentChamberPlugin :
 
                     var newBonusShape: Shapes? = null
                     while (newBonusShape == null || newBonusShape == BONUS_SHAPE) {
-                        newBonusShape = RandomFunction.getRandomElement(Shapes.values())
+                        newBonusShape = Shapes.random()
                     }
                     BONUS_SHAPE = newBonusShape
                     PLAYERS.filter(Player::isActive).forEach(BONUS_SHAPE::setAsBonus)

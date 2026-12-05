@@ -69,11 +69,11 @@ class AlchemySpell : SpellListener("modern") {
         val explorersRingGraphics = Graphics(Graphic.LOW_LVL_ALCHEMY_SPOT_2_1698)
 
         val weapon = getItemFromEquipment(player, EquipmentSlot.WEAPON)
-        val staff = weapon?.let { w -> MagicStaff.values().find { it.staves.contains(w.id) } }
+        val hasStaff = weapon != null && MagicStaff.isStaff(weapon.id)
 
         val (animation, graphics) = when {
             explorersRing -> lowAlchemyAnimation to explorersRingGraphics
-            staff != null -> {
+            hasStaff -> {
                 if (high) highAlchemyStaffAnimation to highAlchemyStaffGraphics
                 else lowAlchemyStaffAnimation to lowAlchemyStaffGraphics
             }

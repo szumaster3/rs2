@@ -3,8 +3,8 @@ package content.global.skill.construction;
 import core.game.world.update.flag.context.Animation;
 import shared.consts.Scenery;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.EnumMap;
+import java.util.Map;
 
 public enum BuildHotspot {
 
@@ -216,22 +216,29 @@ public enum BuildHotspot {
 
     private final Animation buildingAnimation;
 
-    private static final List<BuildHotspot[]> linkedHotspots = new ArrayList<>();
+    private static final Map<BuildHotspot, BuildHotspot[]> linkedHotspots = new EnumMap<>(BuildHotspot.class);
 
     static {
-        linkedHotspots.add(new BuildHotspot[]{RUG, RUG2, RUG3});
-        linkedHotspots.add(new BuildHotspot[]{BEDROOM_RUG, BEDROOM_RUG2, BEDROOM_RUG3});
-        linkedHotspots.add(new BuildHotspot[]{HALL_RUG, HALL_RUG2, HALL_RUG3});
-        linkedHotspots.add(new BuildHotspot[]{CR_RING, CR_RING2, CR_RING3, CR_RING4, CR_CORNER, CR_CORNER2, CR_CORNER3, CR_CORNER4, CR_FLOOR, CR_FLOOR2, CR_FLOOR3, CR_FLOOR4, CR_FLOOR5, CR_FLOOR6, CR_FLOOR7, CR_FLOOR8, CR_INVISIBLE_WALL, CR_INVISIBLE_WALL2, CR_INVISIBLE_WALL3});
-        linkedHotspots.add(new BuildHotspot[]{Q_HALL_RUG, Q_HALL_RUG2, Q_HALL_RUG3});
-        linkedHotspots.add(new BuildHotspot[]{CHAPEL_RUG, CHAPEL_RUG2});
-        linkedHotspots.add(new BuildHotspot[]{HEDGE1, HEDGE2, HEDGE3});
-        linkedHotspots.add(new BuildHotspot[]{FLOOR_MID, FLOOR_SIDE, FLOOR_CORNER, OUBLIETTE_FLOOR, OUBLIETTE_FLOOR_1});
-        linkedHotspots.add(new BuildHotspot[]{PRISON, PRISON_DOOR});
-        linkedHotspots.add(new BuildHotspot[]{DUNGEON_DOOR_LEFT, DUNGEON_DOOR_RIGHT});
-        linkedHotspots.add(new BuildHotspot[]{DUNGEON_DOOR_LEFT2, DUNGEON_DOOR_RIGHT2});
-        linkedHotspots.add(new BuildHotspot[]{SMALL_PLANT_1, SMALL_PLANT1});
-        linkedHotspots.add(new BuildHotspot[]{SHELVES, SHELVES_2});// linkedHotspots.add(new BuildHotspot[]{HABITAT_1, HABITAT_2});
+        linkHotspots(new BuildHotspot[]{RUG, RUG2, RUG3});
+        linkHotspots(new BuildHotspot[]{BEDROOM_RUG, BEDROOM_RUG2, BEDROOM_RUG3});
+        linkHotspots(new BuildHotspot[]{HALL_RUG, HALL_RUG2, HALL_RUG3});
+        linkHotspots(new BuildHotspot[]{CR_RING, CR_RING2, CR_RING3, CR_RING4, CR_CORNER, CR_CORNER2, CR_CORNER3, CR_CORNER4, CR_FLOOR, CR_FLOOR2, CR_FLOOR3, CR_FLOOR4, CR_FLOOR5, CR_FLOOR6, CR_FLOOR7, CR_FLOOR8, CR_INVISIBLE_WALL, CR_INVISIBLE_WALL2, CR_INVISIBLE_WALL3});
+        linkHotspots(new BuildHotspot[]{Q_HALL_RUG, Q_HALL_RUG2, Q_HALL_RUG3});
+        linkHotspots(new BuildHotspot[]{CHAPEL_RUG, CHAPEL_RUG2});
+        linkHotspots(new BuildHotspot[]{HEDGE1, HEDGE2, HEDGE3});
+        linkHotspots(new BuildHotspot[]{FLOOR_MID, FLOOR_SIDE, FLOOR_CORNER, OUBLIETTE_FLOOR, OUBLIETTE_FLOOR_1});
+        linkHotspots(new BuildHotspot[]{PRISON, PRISON_DOOR});
+        linkHotspots(new BuildHotspot[]{DUNGEON_DOOR_LEFT, DUNGEON_DOOR_RIGHT});
+        linkHotspots(new BuildHotspot[]{DUNGEON_DOOR_LEFT2, DUNGEON_DOOR_RIGHT2});
+        linkHotspots(new BuildHotspot[]{SMALL_PLANT_1, SMALL_PLANT1});
+        linkHotspots(new BuildHotspot[]{SHELVES, SHELVES_2});
+        linkHotspots(new BuildHotspot[]{HABITAT_1, HABITAT_2});
+    }
+
+    private static void linkHotspots(BuildHotspot[] group) {
+        for (BuildHotspot hotspot : group) {
+            linkedHotspots.putIfAbsent(hotspot, group);
+        }
     }
 
     BuildHotspot(int objectId, BuildHotspotType type, Animation buildingAnimation, Decoration... decorations) {
@@ -273,14 +280,7 @@ public enum BuildHotspot {
      * @return an array of linked BuildHotspots, or null if none found
      */
     public static BuildHotspot[] getLinkedHotspots(BuildHotspot b) {
-        for (BuildHotspot[] list : linkedHotspots) {
-            for (BuildHotspot bh : list) {
-                if (bh == b) {
-                    return list;
-                }
-            }
-        }
-        return null;
+        return linkedHotspots.get(b);
     }
 
     /**

@@ -177,36 +177,26 @@ enum class BarItemProduct(
         /**
          * Maps product item ids to their [BarItemProduct].
          */
-        private val barItemProduct: MutableMap<Short, BarItemProduct> = HashMap()
+        private val barItemProduct = values().reversed().associateBy { it.product }
+        private val barsByType = values().groupBy { it.barType }
 
         /**
          * @return the [BarItemProduct] for the given product item id, or `null` if not found.
          */
-        fun forId(item: Int): BarItemProduct? = values().find { it.product == item }
-
-        /**
-         * Initializes the [bars] map with product ids.
-         */
-        init {
-            for (bar in values()) {
-                barItemProduct[bar.product.toShort()] = bar
-            }
-        }
+        fun forId(item: Int): BarItemProduct? = barItemProduct[item]
 
         /**
          * @return all [BarItemProduct] of the specified [BarType].
          */
         fun getBars(type: BarType): Array<BarItemProduct?> {
-            val list = values().filter { it.barType == type }
-            return list.toTypedArray()
+            return barsByType[type].orEmpty().toTypedArray()
         }
 
         /**
          * @return the product item ID for a button and bar type, or -1 if none.
          */
         fun getItemId(buttonId: Int, type: BarType): Int {
-            for (bar in values()) {
-                if (bar.barType != type) continue
+            for (bar in barsByType[type].orEmpty()) {
                 if (buttonId in bar.smithingType.button) return bar.product
             }
             return -1
@@ -217,8 +207,7 @@ enum class BarItemProduct(
          */
         fun getIndex(player: Player?, buttonId: Int, type: BarType): Int {
             var index = 0
-            for (bar in values()) {
-                if (bar.barType != type) continue
+            for (bar in barsByType[type].orEmpty()) {
                 for (btn in bar.smithingType.button) {
                     if (buttonId == btn) return index
                     index++

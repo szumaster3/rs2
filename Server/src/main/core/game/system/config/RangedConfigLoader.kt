@@ -9,8 +9,6 @@ import core.game.node.entity.combat.equipment.Ammunition
 import core.game.node.entity.combat.equipment.BoltEffect
 import core.game.node.entity.combat.equipment.RangeWeapon
 import core.game.node.entity.impl.Projectile
-import core.game.node.entity.npc.NPC
-import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.Log
@@ -40,9 +38,7 @@ class RangedConfigLoader {
                     e.get("itemId").asInt,
                     Graphics(gfx[0].toInt(), gfx[1].toInt()),
                     dbowgfx,
-                    Projectile.create(
-                        NPC(0, Location(0, 0, 0)),
-                        NPC(0, Location(0, 0, 0)),
+                    Projectile.createTemplate(
                         projectile[0].toInt(),
                         projectile[1].toInt(),
                         projectile[2].toInt(),

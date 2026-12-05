@@ -40,7 +40,7 @@ class IbanBlastSpell : CombatSpell(
 ) {
 
     override fun cast(entity: Entity, target: Node): Boolean {
-        if ((entity as Player).equipment.getNew(EquipmentContainer.SLOT_WEAPON).id != Items.IBANS_STAFF_1409) {
+        if ((entity as Player).equipment.getAsId(EquipmentContainer.SLOT_WEAPON) != Items.IBANS_STAFF_1409) {
             entity.packetDispatch.sendMessage("You need to wear Iban's staff to cast this spell.")
             return false
         }

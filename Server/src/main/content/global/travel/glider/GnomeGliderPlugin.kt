@@ -40,6 +40,9 @@ enum class GnomeGlider(val button: Int, val location: Location, val config: Int,
     // OOKOOKOLLY_UNDRI(-1, Location.create(2390, 9886, 0), 11, NPCs.DAERO_1407);
 
     companion object {
+        private val byNpc = values().reversed().associateBy { it.npc }
+        private val byButton = values().associateBy { it.button }
+
         fun sendConfig(npc: NPC?, player: Player) {
             npc?.id?.let { id ->
                 forNpc(id)?.let { g ->
@@ -47,8 +50,8 @@ enum class GnomeGlider(val button: Int, val location: Location, val config: Int,
                 }
             }
         }
-        private fun forNpc(npcId: Int): GnomeGlider? = values().firstOrNull { it.npc == npcId }
-        fun forButtonId(id: Int): GnomeGlider? = values().firstOrNull { it.button == id }
+        private fun forNpc(npcId: Int): GnomeGlider? = byNpc[npcId]
+        fun forButtonId(id: Int): GnomeGlider? = byButton[id]
     }
 }
 

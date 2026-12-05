@@ -13,8 +13,9 @@ import shared.consts.Vars
 class RunecraftingListener : InteractionListener {
 
     private val pouchIDs = (Items.SMALL_POUCH_5509..Items.GIANT_POUCH_5515).toIntArray()
-    private val tiara = IntArray(RunecraftingStaff.values().size) { RunecraftingStaff.values()[it].tiaraId }
-    private val staves = IntArray(RunecraftingStaff.values().size) { RunecraftingStaff.values()[it].staffId }
+    private val staffTypes = RunecraftingStaff.values()
+    private val tiara = IntArray(staffTypes.size) { staffTypes[it].tiaraId }
+    private val staves = IntArray(staffTypes.size) { staffTypes[it].staffId }
     private val stavesMap = HashMap<Int, Int>()
     private val tiaraMap = HashMap<Int, Int>()
 
@@ -35,15 +36,8 @@ class RunecraftingListener : InteractionListener {
 
         on(pouchIDs, IntType.ITEM, "fill", "empty", "check", "drop") { player, node ->
             val option = getUsedOption(player)
-            val runeEssenceAmount = amountInInventory(player, Items.RUNE_ESSENCE_1436)
-            val pureEssenceAmount = amountInInventory(player, Items.PURE_ESSENCE_7936)
-
-            if (runeEssenceAmount == pureEssenceAmount && option == "fill") return@on true
-
-            val essence = checkAmount(runeEssenceAmount, pureEssenceAmount)
-
             when (option) {
-                "fill" -> player.pouchManager.addToPouch(node.id, essence.amount, essence.id)
+                "fill" -> player.pouchManager.fillPouch(node.id)
                 "empty" -> player.pouchManager.withdrawFromPouch(node.id)
                 "check" -> player.pouchManager.checkAmount(node.id)
                 "drop" -> openDialogue(player, 9878, Item(node.id))
@@ -56,7 +50,7 @@ class RunecraftingListener : InteractionListener {
          * Handles use rc staff on altar object.
          */
 
-        RunecraftingStaff.values().forEach { staff ->
+        staffTypes.forEach { staff ->
             val altar = map(staff)
             altar?.let {
                 onUseWith(IntType.SCENERY, staff.talisman, it.scenery) { player, used, _ ->
@@ -104,17 +98,6 @@ class RunecraftingListener : InteractionListener {
         } catch (e: IllegalArgumentException) {
             null
         }
-    }
-
-    private fun checkAmount(
-        runeEssenceAmount: Int,
-        pureEssenceAmount: Int,
-    ): Item {
-        val isRunePreferred = runeEssenceAmount >= pureEssenceAmount
-        val id = if (isRunePreferred) Items.RUNE_ESSENCE_1436 else Items.PURE_ESSENCE_7936
-        val amount = if (isRunePreferred) runeEssenceAmount else pureEssenceAmount
-
-        return Item(id, amount)
     }
 
     private fun enchant(

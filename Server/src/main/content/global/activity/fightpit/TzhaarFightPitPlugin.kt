@@ -337,7 +337,7 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
 
         fun addTokkul(player: Player?) {
             var amount = tokkulAmount
-            if (player!!.equipment.getNew(EquipmentContainer.SLOT_CAPE).id == Items.FIRE_CAPE_6570) {
+            if (player!!.equipment.getAsId(EquipmentContainer.SLOT_CAPE) == Items.FIRE_CAPE_6570) {
                 amount *= 2
             }
             if (amount > 0) {

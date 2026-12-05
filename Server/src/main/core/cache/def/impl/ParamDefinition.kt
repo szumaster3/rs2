@@ -5,7 +5,6 @@ import core.cache.misc.buffer.ByteBufferUtils
 import core.tools.StringUtils
 import java.nio.ByteBuffer
 
-/** Revision 578 ParamDefinition: config index 2, group 11. Auto-disable is client free-world metadata. */
 class ParamDefinition private constructor(val id: Int) {
     var type: Char = '\u0000'
         private set

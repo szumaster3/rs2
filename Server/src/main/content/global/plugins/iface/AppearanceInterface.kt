@@ -45,7 +45,7 @@ class AppearanceInterface : InterfaceListener {
         onNative(HAIRDRESSER_INTERFACE_ID) { player, _, operation, button, slot, _ ->
             if (operation != InterfaceOperation.OP1) return@onNative false
             if (slot == -1) {
-                val tab = HairTab.values().firstOrNull { it.button == button }
+                val tab = HAIR_TABS.firstOrNull { it.button == button }
                 if (tab != null && (tab != HairTab.BEARD || player.isMale)) {
                     setAttribute(player, HAIRDRESSER_TAB, tab)
                     showHairSelection(player, tab)
@@ -108,7 +108,7 @@ class AppearanceInterface : InterfaceListener {
         onNative(THESSALIA_INTERFACE_ID) { player, _, operation, button, slot, _ ->
             if (operation != InterfaceOperation.OP1) return@onNative false
             if (slot == -1) {
-                val tab = BodyPart.values().firstOrNull { it.tab == button }
+                val tab = BODY_PARTS.firstOrNull { it.tab == button }
                 if (tab != null) {
                     setAttribute(player, PLAYER_KIT_TYPE_ATTRIBUTE, tab)
                     showClothesColour(player, tab)
@@ -166,7 +166,7 @@ class AppearanceInterface : InterfaceListener {
             runTask(player, 1) {
                 if (player.interfaceManager.opened !== component) return@runTask
                 val options = IfaceSettingsBuilder().enableOption(0).build()
-                for (tab in WristTab.values()) {
+                for (tab in WRIST_TABS) {
                     val count = tab.styles(player).size
                     if (count > 0) sendIfaceSettings(player, options, tab.list, component.id, 0, count * 2 - 1)
                 }
@@ -178,7 +178,7 @@ class AppearanceInterface : InterfaceListener {
         onNative(REINALD_BRACELETS_INTERFACE_ID) { player, _, operation, button, slot, _ ->
             if (operation != InterfaceOperation.OP1) return@onNative false
             if (slot == -1) {
-                val tab = WristTab.values().firstOrNull { it.button == button }
+                val tab = WRIST_TABS.firstOrNull { it.button == button }
                 if (tab != null) {
                     setAttribute(player, REINALD_TAB, tab)
                     showWristSelection(player, tab)
@@ -209,7 +209,7 @@ class AppearanceInterface : InterfaceListener {
         runTask(player, 1) {
             if (player.interfaceManager.opened !== component) return@runTask
             val options = IfaceSettingsBuilder().enableOption(0).build()
-            for (tab in HairTab.values()) {
+            for (tab in HAIR_TABS) {
                 if (tab == HairTab.BEARD && !player.isMale) continue
                 val count = tab.styles(player).size
                 if (count > 0) sendIfaceSettings(player, options, tab.list, component.id, 0, count * 2 - 1)
@@ -352,7 +352,7 @@ class AppearanceInterface : InterfaceListener {
         runTask(player, 1) {
             if (player.interfaceManager.opened !== component) return@runTask
             val mask = IfaceSettingsBuilder().enableOption(0).build()
-            for (part in BodyPart.values()) {
+            for (part in BODY_PARTS) {
                 val styles = part.styles(player)
                 val style = when (part) {
                     BodyPart.TORSO -> player.appearance.torso.look
@@ -718,6 +718,9 @@ class AppearanceInterface : InterfaceListener {
     }
 
     companion object {
+        private val HAIR_TABS = HairTab.values()
+        private val BODY_PARTS = BodyPart.values()
+        private val WRIST_TABS = WristTab.values()
         /* ╔════════════════════════════════════════════╗
          * ║ GLOBAL ATTRIBUTES                          ║
          * ╚════════════════════════════════════════════╝ */
