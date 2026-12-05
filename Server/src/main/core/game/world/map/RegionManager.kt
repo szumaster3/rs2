@@ -105,11 +105,12 @@ object RegionManager {
         localY: Int,
         projectile: Boolean = false
     ): Int {
-        val (region, index) = getFlagIndex(z, regionX, regionY, localX, localY)
+        val region = (regionX shl 8) or regionY
+        val index = (z * Region.SIZE + localX) * Region.SIZE + localY
         var flag = getFlags(region, projectile)[index]
 
         if (flag == -1) {
-            val r = forId((regionX shr 8) or regionY)
+            val r = forId(region)
             if (!r.isLoaded)
                 Region.load(r)
             if (!r.isHasFlags)
@@ -118,10 +119,6 @@ object RegionManager {
         }
 
         return flag
-    }
-
-    private fun getFlagIndex(z: Int, regionX: Int, regionY: Int, localX: Int, localY: Int): Pair<Int, Int> {
-        return Pair((regionX shl 8) or regionY, (z * 64 * 64) + (localX * 64) + localY)
     }
 
     @JvmStatic

@@ -7,7 +7,7 @@ import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.game.world.map.RegionManager
+import core.game.world.map.path.WorldClipMaskSupplier
 import core.game.world.map.path.ClipMaskSupplier
 import core.game.world.map.path.Pathfinder
 
@@ -28,8 +28,9 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
         }
     }
 
-    object StandardClipMaskSupplier : ClipMaskSupplier {
-        override fun getClippingFlag(z: Int, x: Int, y: Int) = RegionManager.getClippingFlag(z, x, y)
+    object StandardClipMaskSupplier : ClipMaskSupplier by WorldClipMaskSupplier {
+        override fun readColumn(z: Int, x: Int, y: Int, length: Int, dest: IntArray, offset: Int) =
+            WorldClipMaskSupplier.readColumn(z, x, y, length, dest, offset)
     }
 
     open fun tick(self: NPC) = true

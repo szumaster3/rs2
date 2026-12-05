@@ -15,7 +15,7 @@ import core.api.log
 import core.api.playGlobalAudio
 import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.map.RegionManager
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.map.RegionManager.getClippingFlag
 import core.game.world.map.path.Pathfinder.*
 import core.game.world.update.flag.context.Animation
@@ -674,9 +674,9 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
                     for (x2 in 0 until victim!!.size()) {
                         for (y2 in 0 until victim!!.size()) {
                             val dst = victim!!.location.transform(x2, y2, 0)
-                            val path =
-                                PROJECTILE.find(src, 1, dst, 1, 1, 0, 0, 0, false, RegionManager::getClippingFlag)
-                            if (path.isSuccessful && (!checkClose || path.points.size <= 1)) {
+                            if (src.z == dst.z && (!checkClose ||
+                                    (kotlin.math.abs(src.x - dst.x) <= 1 && kotlin.math.abs(src.y - dst.y) <= 1)) &&
+                                LineValidator.hasLineOfSight(src.x, src.y, src.z, dst.x, dst.y)) {
                                 return true
                             }
                         }

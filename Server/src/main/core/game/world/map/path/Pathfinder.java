@@ -8,6 +8,10 @@ import core.game.node.scenery.Scenery;
 import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
+import core.game.world.map.path.bfs.bound.RectangleBoundaryUtils;
+import core.game.world.map.path.bfs.bound.RectangularBoundaryKt;
+import core.game.world.map.path.bfs.bound.WallBoundaryKt;
+import core.game.world.map.path.bfs.bound.WallDecorationBoundaryKt;
 
 public abstract class Pathfinder {
     public static final int PREVENT_NORTH = 0x12c0120;
@@ -23,17 +27,17 @@ public abstract class Pathfinder {
     /**
      * The smart path finder.
      */
-    public static final SmartPathfinder SMART = new SmartPathfinder();
+    public static final BfsPathfinder SMART = new BfsPathfinder();
 
     /**
      * The dumb path finder.
      */
-    public static final DumbPathfinder DUMB = new DumbPathfinder();
+    public static final Pathfinder DUMB = new DirectPathfinder(false);
 
     /**
      * The projectile path finder.
      */
-    public static final ProjectilePathfinder PROJECTILE = new ProjectilePathfinder();
+    public static final Pathfinder PROJECTILE = new DirectPathfinder(true);
 
     /**
      * The south direction flag.
@@ -76,38 +80,49 @@ public abstract class Pathfinder {
     public static final int NORTH_EAST_FLAG = NORTH_FLAG | EAST_FLAG;
 
     public static int flagForDirection(Direction d) {
-        switch(d) {
-            case NORTH_WEST: return NORTH_WEST_FLAG;
-            case NORTH: return NORTH_FLAG;
-            case NORTH_EAST: return NORTH_EAST_FLAG;
-            case WEST: return WEST_FLAG;
-            case EAST: return EAST_FLAG;
-            case SOUTH_WEST: return SOUTH_WEST_FLAG;
-            case SOUTH: return SOUTH_FLAG;
-            case SOUTH_EAST: return SOUTH_EAST_FLAG;
-            default: return 0;
+        switch (d) {
+            case NORTH_WEST:
+                return NORTH_WEST_FLAG;
+            case NORTH:
+                return NORTH_FLAG;
+            case NORTH_EAST:
+                return NORTH_EAST_FLAG;
+            case WEST:
+                return WEST_FLAG;
+            case EAST:
+                return EAST_FLAG;
+            case SOUTH_WEST:
+                return SOUTH_WEST_FLAG;
+            case SOUTH:
+                return SOUTH_FLAG;
+            case SOUTH_EAST:
+                return SOUTH_EAST_FLAG;
+            default:
+                return 0;
         }
     }
 
     /**
      * Finds a path from the location to the end location.
-     * @param location The start location.
-     * @param size The mover size.
-     * @param end The end location.
-     * @param sizeX The x-size of the destination node.
-     * @param sizeY The y-size of the destination node.
-     * @param rotation The object rotation.
-     * @param type The object type.
+     *
+     * @param location    The start location.
+     * @param size        The mover size.
+     * @param end         The end location.
+     * @param sizeX       The x-size of the destination node.
+     * @param sizeY       The y-size of the destination node.
+     * @param rotation    The object rotation.
+     * @param type        The object type.
      * @param walkingFlag The object walking flag.
-     * @param near If we should find the nearest location if a path can't be
-     * found.
+     * @param near        If we should find the nearest location if a path can't be
+     *                    found.
      * @return The path.
      */
     public abstract Path find(Location location, int size, Location end, int sizeX, int sizeY, int rotation, int type, int walkingFlag, boolean near, ClipMaskSupplier clipMaskSupplier);
 
     /**
      * Finds a path from the start location to the end location.
-     * @param mover The moving entity.
+     *
+     * @param mover       The moving entity.
      * @param destination The destination node.
      * @return The path.
      */
@@ -117,11 +132,12 @@ public abstract class Pathfinder {
 
     /**
      * Finds a path from the start location to the end location.
-     * @param mover The moving entity.
+     *
+     * @param mover       The moving entity.
      * @param destination The destination node.
-     * @param near If we should move near the end location, if we can't reach
-     * it.
-     * @param finder The pathfinder to use.
+     * @param near        If we should move near the end location, if we can't reach
+     *                    it.
+     * @param finder      The pathfinder to use.
      * @return The path.
      */
     public static Path find(Entity mover, Node destination, boolean near, Pathfinder finder) {
@@ -130,12 +146,12 @@ public abstract class Pathfinder {
             cms = ((NPC) mover).behavior.getClippingSupplier(((NPC) mover));
         }
         if (cms == null)
-            cms = RegionManager::getClippingFlag;
+            cms = WorldClipMaskSupplier.INSTANCE;
         return find(mover.getLocation(), mover.size(), destination, near, finder, cms);
     }
 
-    public static Path findWater(Entity mover, Node destination, boolean near, Pathfinder finder){
-        return find(mover.getLocation(),mover.size(),destination,near,finder, RegionManager::getWaterClipFlag);
+    public static Path findWater(Entity mover, Node destination, boolean near, Pathfinder finder) {
+        return find(mover.getLocation(), mover.size(), destination, near, finder, RegionManager::getWaterClipFlag);
     }
 
     public static Path find(Entity mover, Node destination, boolean near, Pathfinder finder, ClipMaskSupplier clipMaskSupplier) {
@@ -144,6 +160,7 @@ public abstract class Pathfinder {
 
     /**
      * Finds a path from the start location to the end location.
+     *
      * @param destination The destination node.
      * @return The path.
      */
@@ -152,27 +169,29 @@ public abstract class Pathfinder {
     }
 
     public static Path find(Location start, Node destination, int moverSize) {
-        return find(start, moverSize, destination, true, SMART, RegionManager::getClippingFlag);
+        return find(start, moverSize, destination, true, SMART, WorldClipMaskSupplier.INSTANCE);
     }
 
     /**
      * Finds a path from the start location to the end location.
+     *
      * @param destination The destination node.
-     * @param near If we should move near the end location, if we can't reach
-     * it.
-     * @param finder The pathfinder to use.
+     * @param near        If we should move near the end location, if we can't reach
+     *                    it.
+     * @param finder      The pathfinder to use.
      * @return The path.
      */
     public static Path find(Location start, Node destination, boolean near, Pathfinder finder) {
-        return find(start, 1, destination, near, finder, RegionManager::getClippingFlag);
+        return find(start, 1, destination, near, finder, WorldClipMaskSupplier.INSTANCE);
     }
 
     /**
      * Finds a path from the start location to the end location.
+     *
      * @param destination The destination node.
-     * @param near If we should move near the end location, if we can't reach
-     * it.
-     * @param finder The pathfinder to use.
+     * @param near        If we should move near the end location, if we can't reach
+     *                    it.
+     * @param finder      The pathfinder to use.
      * @return The path.
      */
     public static Path find(Location start, int moverSize, Node destination, boolean near, Pathfinder finder, ClipMaskSupplier clipMaskSupplier) {
@@ -206,439 +225,73 @@ public abstract class Pathfinder {
 
     /**
      * Checks if interaction with decoration is possible.
-     * @param curX The current x-coordinate in viewport.
-     * @param curY The current y-coordinate in viewport.
-     * @param size The mover size.
-     * @param destX The destination x-coordinate in viewport.
-     * @param destY The destination y-coordinate in viewport.
-     * @param type The object type.
+     *
+     * @param curX     The current x-coordinate in viewport.
+     * @param curY     The current y-coordinate in viewport.
+     * @param size     The mover size.
+     * @param destX    The destination x-coordinate in viewport.
+     * @param destY    The destination y-coordinate in viewport.
+     * @param type     The object type.
      * @param rotation The object rotation.
      * @return {@code True} if so.
      */
     public static boolean canDecorationInteract(int curX, int curY, int size, int destX, int destY, int rotation, int type, int z, ClipMaskSupplier clipMaskSupplier) {
-        if (size != 1) {
-            if (destX >= curX && destX <= (curX + size) - 1 && destY <= (destY + size) - 1) {
-                return true;
-            }
-        } else if (destX == curX && curY == destY) {
-            return true;
-        }
-        if (size == 1) {
-            int flag = clipMaskSupplier.getClippingFlag(z, curX, curY);
-            if (type == 6 || type == 7) {
-                if (type == 7) {
-                    rotation = rotation + 2 & 0x3;
-                }
-                if (rotation == 0) {
-                    if (curX == 1 + destX && curY == destY && (0x80 & flag) == 0) {
-                        return true;
-                    }
-                    if (destX == curX && curY == destY - 1 && (flag & 0x2) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 1) {
-                    if (curX == destX - 1 && curY == destY && (0x8 & flag) == 0) {
-                        return true;
-                    }
-                    if (curX == destX && curY == destY - 1 && (flag & 0x2) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 2) {
-                    if (destX - 1 == curX && destY == curY && (flag & 0x8) == 0) {
-                        return true;
-                    }
-                    if (destX == curX && destY + 1 == curY && (0x20 & flag) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 3) {
-                    if (destX + 1 == curX && curY == destY && (0x80 & flag) == 0) {
-                        return true;
-                    }
-                    if (destX == curX && curY == destY + 1 && (0x20 & flag) == 0) {
-                        return true;
-                    }
-                }
-            }
-            if (type == 8) {
-                if (destX == curX && curY == destY + 1 && (flag & 0x20) == 0) {
-                    return true;
-                }
-                if (destX == curX && -1 + destY == curY && (0x2 & flag) == 0) {
-                    return true;
-                }
-                if (curX == destX - 1 && curY == destY && (0x8 & flag) == 0) {
-                    return true;
-                }
-                if (curX == destX + 1 && curY == destY && (flag & 0x80) == 0) {
-                    return true;
-                }
-            }
-        } else {
-            int cornerX = curX + size - 1;
-            int cornerY = curY + size - 1;
-            if (type == 6 || type == 7) {
-                if (type == 7) {
-                    rotation = 0x3 & 2 + rotation;
-                }
-                if (rotation == 0) {
-                    if (destX + 1 == curX && destY >= curY && destY <= cornerY && (clipMaskSupplier.getClippingFlag(z, curX, destY) & 0x80) == 0) {
-                        return true;
-                    }
-                    if (destX >= curX && destX <= cornerX && destY - size == curY && (0x2 & clipMaskSupplier.getClippingFlag(z, destX, cornerY)) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 1) {
-                    if (-size + destX == curX && destY >= curY && cornerY >= destY && (clipMaskSupplier.getClippingFlag(z, cornerX, destY) & 0x8) == 0) {
-                        return true;
-                    }
-                    if (curX <= destX && cornerX >= destX && -size + destY == curY && (clipMaskSupplier.getClippingFlag(z, destX, cornerY) & 0x2) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 2) {
-                    if (curX == destX - size && curY <= destY && destY <= cornerY && (0x8 & clipMaskSupplier.getClippingFlag(z, cornerX, destY)) == 0) {
-                        return true;
-                    }
-                    if (curX <= destX && cornerX >= destX && destY + 1 == curY && (0x20 & clipMaskSupplier.getClippingFlag(z, destX, curY)) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 3) {
-                    if (1 + destX == curX && curY <= destY && destY <= cornerY && (0x80 & clipMaskSupplier.getClippingFlag(z, curX, destY)) == 0) {
-                        return true;
-                    }
-                    if (destX >= curX && destX <= cornerX && 1 + destY == curY && (clipMaskSupplier.getClippingFlag(z, destX, curY) & 0x20) == 0) {
-                        return true;
-                    }
-                }
-            }
-            if (type == 8) {
-                if (curX <= destX && destX <= cornerX && 1 + destY == curY && (clipMaskSupplier.getClippingFlag(z, destX, curY) & 0x20) == 0) {
-                    return true;
-                }
-                if (curX <= destX && destX <= cornerX && curY == -size + destY && (0x2 & clipMaskSupplier.getClippingFlag(z, destX, cornerY)) == 0) {
-                    return true;
-                }
-                if (curX == -size + destX && destY >= curY && destY <= cornerY && (0x8 & clipMaskSupplier.getClippingFlag(z, cornerX, destY)) == 0) {
-                    return true;
-                }
-                if (1 + destX == curX && curY <= destY && cornerY >= destY && (clipMaskSupplier.getClippingFlag(z, curX, destY) & 0x80) == 0) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return WallDecorationBoundaryKt.reachWallDeco(clipMaskSupplier, curX, curY, z, destX, destY, size, type, rotation);
     }
 
     /**
      * Checks if interaction with a door is possible.
-     * @param curX The current x-coordinate in viewport.
-     * @param curY The current y-coordinate in viewport.
-     * @param size The mover size.
-     * @param destX The destination x-coordinate in viewport.
-     * @param destY The destination y-coordinate in viewport.
-     * @param type The object type.
+     *
+     * @param curX     The current x-coordinate in viewport.
+     * @param curY     The current y-coordinate in viewport.
+     * @param size     The mover size.
+     * @param destX    The destination x-coordinate in viewport.
+     * @param destY    The destination y-coordinate in viewport.
+     * @param type     The object type.
      * @param rotation The object rotation.
      * @return {@code True} if so.
      */
     public static boolean canDoorInteract(int curX, int curY, int size, int destX, int destY, int type, int rotation, int z, ClipMaskSupplier clipMaskSupplier) {
-        if (size != 1) {
-            if (destX >= curX && destX <= size + curX - 1 && destY <= destY + size - 1) {
-                return true;
-            }
-        } else if (curX == destX && destY == curY) {
-            return true;
-        }
-
-        if (size == 1) {
-            if (type == 0) {
-                if (rotation == 0) {
-                    if (curX == destX - 1 && destY == curY) {
-                        return true;
-                    }
-                    if (destX == curX && 1 + destY == curY && (0x12c0120 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                        return true;
-                    }
-                    if (curX == destX && destY - 1 == curY && (clipMaskSupplier.getClippingFlag(z, curX, curY) & 0x12c0102) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 1) {
-                    if (curX == destX && destY + 1 == curY) {
-                        return true;
-                    }
-                    if (curX == destX - 1 && curY == destY && (0x12c0108 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                        return true;
-                    }
-                    if (curX == 1 + destX && destY == curY && (0x12c0180 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 2) {
-                    if (1 + destX == curX && destY == curY) {
-                        return true;
-                    }
-                    if (destX == curX && 1 + destY == curY && (0x12c0120 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                        return true;
-                    }
-                    if (curX == destX && curY == destY - 1 && (clipMaskSupplier.getClippingFlag(z, curX, curY) & 0x12c0102) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 3) {
-                    if (curX == destX && -1 + destY == curY) {
-                        return true;
-                    }
-                    if (curX == -1 + destX && destY == curY && (0x12c0108 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                        return true;
-                    }
-                    if (curX == 1 + destX && destY == curY && (clipMaskSupplier.getClippingFlag(z, curX, curY) & 0x12c0180) == 0) {
-                        return true;
-                    }
-                }
-            } else if (type == 2) {
-                if (rotation == 0) {
-                    if (destX - 1 == curX && curY == destY) {
-                        return true;
-                    }
-                    if (destX == curX && curY == 1 + destY) {
-                        return true;
-                    }
-                    if (curX == destX + 1 && curY == destY && (0x12c0180 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                        return true;
-                    }
-                    if (curX == destX && destY - 1 == curY && (clipMaskSupplier.getClippingFlag(z, curX, curY) & 0x12c0102) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 1) {
-                    if (curX == destX - 1 && curY == destY && (0x12c0108 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                        return true;
-                    }
-                    if (curX == destX && curY == 1 + destY) {
-                        return true;
-                    }
-                    if (1 + destX == curX && curY == destY) {
-                        return true;
-                    }
-                    if (curX == destX && destY - 1 == curY && (clipMaskSupplier.getClippingFlag(z, curX, curY) & 0x12c0102) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 2) {
-                    if (destX - 1 == curX && destY == curY && (0x12c0108 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                        return true;
-                    }
-                    if (destX == curX && 1 + destY == curY && (0x12c0120 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                        return true;
-                    }
-                    if (1 + destX == curX && curY == destY) {
-                        return true;
-                    }
-                    if (curX == destX && curY == destY - 1) {
-                        return true;
-                    }
-                } else if (rotation == 3) {
-                    if (destX - 1 == curX && curY == destY) {
-                        return true;
-                    }
-                    if (destX == curX && curY == destY + 1 && (0x12c0120 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                        return true;
-                    }
-                    if (curX == 1 + destX && curY == destY && (clipMaskSupplier.getClippingFlag(z, curX, curY) & 0x12c0180) == 0) {
-                        return true;
-                    }
-                    if (destX == curX && destY - 1 == curY) {
-                        return true;
-                    }
-                }
-            } else if (type == 9) {
-                if (curX == destX && curY == destY + 1 && (clipMaskSupplier.getClippingFlag(z, curX, curY) & 0x20) == 0) {
-                    return true;
-                }
-                if (curX == destX && curY == destY - 1 && (clipMaskSupplier.getClippingFlag(z, curX, curY) & 0x2) == 0) {
-                    return true;
-                }
-                if (curX == destX - 1 && curY == destY && (0x8 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                    return true;
-                }
-                if (destX + 1 == curX && curY == destY && (0x80 & clipMaskSupplier.getClippingFlag(z, curX, curY)) == 0) {
-                    return true;
-                }
-            }
-        } else {
-            int cornerX = curX - (1 - size);
-            int cornerY = -1 + curY + size;
-            if (type == 0) {
-                if (rotation == 0) {
-                    if (destX - size == curX && destY >= curY && destY <= cornerY) {
-                        return true;
-                    }
-                    if (destX >= curX && cornerX >= destX && curY == 1 + destY && (clipMaskSupplier.getClippingFlag(z, destX, curY) & 0x12c0120) == 0) {
-                        return true;
-                    }
-                    if (destX >= curX && cornerX >= destX && destY - size == curY && (clipMaskSupplier.getClippingFlag(z, destX, cornerY) & 0x12c0102) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 1) {
-                    if (destX >= curX && cornerX >= destX && destY + 1 == curY) {
-                        return true;
-                    }
-                    if (curX == -size + destX && destY >= curY && cornerY >= destY && (0x12c0108 & clipMaskSupplier.getClippingFlag(z, cornerX, destY)) == 0) {
-                        return true;
-                    }
-                    if (curX == 1 + destX && destY >= curY && cornerY >= destY && (clipMaskSupplier.getClippingFlag(z, curX, destY) & 0x12c0180) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 2) {
-                    if (curX == 1 + destX && curY <= destY && destY <= cornerY) {
-                        return true;
-                    }
-                    if (curX <= destX && cornerX >= destX && destY + 1 == curY && (0x12c0120 & clipMaskSupplier.getClippingFlag(z, destX, curY)) == 0) {
-                        return true;
-                    }
-                    if (destX >= curX && destX <= cornerX && destY - size == curY && (0x12c0102 & clipMaskSupplier.getClippingFlag(z, destX, cornerY)) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 3) {
-                    if (curX <= destX && destX <= cornerX && curY == -size + destY) {
-                        return true;
-                    }
-                    if (-size + destX == curX && curY <= destY && destY <= cornerY && (clipMaskSupplier.getClippingFlag(z, cornerX, destY) & 0x12c0108) == 0) {
-                        return true;
-                    }
-                    if (1 + destX == curX && curY <= destY && cornerY >= destY && (clipMaskSupplier.getClippingFlag(z, curX, destY) & 0x12c0180) == 0) {
-                        return true;
-                    }
-                }
-            }
-            if (type == 2) {
-                if (rotation == 0) {
-                    if (destX - size == curX && curY <= destY && destY <= cornerY) {
-                        return true;
-                    }
-                    if (curX <= destX && destX <= cornerX && curY == 1 + destY) {
-                        return true;
-                    }
-                    if (curX == 1 + destX && curY <= destY && destY <= cornerY && (0x12c0180 & clipMaskSupplier.getClippingFlag(z, curX, destY)) == 0) {
-                        return true;
-                    }
-                    if (curX <= destX && cornerX >= destX && -size + destY == curY && (clipMaskSupplier.getClippingFlag(z, destX, cornerY) & 0x12c0102) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 1) {
-                    if (-size + destX == curX && destY >= curY && destY <= cornerY && (clipMaskSupplier.getClippingFlag(z, cornerX, destY) & 0x12c0108) == 0) {
-                        return true;
-                    }
-                    if (destX >= curX && cornerX >= destX && curY == 1 + destY) {
-                        return true;
-                    }
-                    if (destX + 1 == curX && curY <= destY && destY <= cornerY) {
-                        return true;
-                    }
-                    if (destX >= curX && cornerX >= destX && destY + -size == curY && (0x12c0102 & clipMaskSupplier.getClippingFlag(z, destX, cornerY)) == 0) {
-                        return true;
-                    }
-                } else if (rotation == 2) {
-                    if (curX == destX - size && curY <= destY && cornerY >= destY && (clipMaskSupplier.getClippingFlag(z, cornerX, destY) & 0x12c0108) == 0) {
-                        return true;
-                    }
-                    if (destX >= curX && destX <= cornerX && 1 + destY == curY && (0x12c0120 & clipMaskSupplier.getClippingFlag(z, destX, curY)) == 0) {
-                        return true;
-                    }
-                    if (1 + destX == curX && destY >= curY && cornerY >= destY) {
-                        return true;
-                    }
-                    if (curX <= destX && destX <= cornerX && curY == -size + destY) {
-                        return true;
-                    }
-                } else if (rotation == 3) {
-                    if (destX + -size == curX && destY >= curY && destY <= cornerY) {
-                        return true;
-                    }
-                    if (curX <= destX && cornerX >= destX && curY == 1 + destY && (clipMaskSupplier.getClippingFlag(z, destX, curY) & 0x12c0120) == 0) {
-                        return true;
-                    }
-                    if (1 + destX == curX && destY >= curY && cornerY >= destY && (0x12c0180 & clipMaskSupplier.getClippingFlag(z, curX, destY)) == 0) {
-                        return true;
-                    }
-                    if (destX >= curX && destX <= cornerX && curY == -size + destY) {
-                        return true;
-                    }
-                }
-            }
-            if (type == 9) {
-                if (destX >= curX && destX <= cornerX && curY == 1 + destY && (clipMaskSupplier.getClippingFlag(z, destX, curY) & 0x12c0120) == 0) {
-                    return true;
-                }
-                if (destX >= curX && cornerX >= destX && curY == -size + destY && (0x12c0102 & clipMaskSupplier.getClippingFlag(z, destX, cornerY)) == 0) {
-                    return true;
-                }
-                if (-size + destX == curX && destY >= curY && cornerY >= destY && (0x12c0108 & clipMaskSupplier.getClippingFlag(z, cornerX, destY)) == 0) {
-                    return true;
-                }
-                if (curX == destX + 1 && destY >= curY && cornerY >= destY && (clipMaskSupplier.getClippingFlag(z, curX, destY) & 0x12c0180) == 0) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return WallBoundaryKt.reachWall(clipMaskSupplier, curX, curY, z, destX, destY, size, type, rotation);
     }
 
     /**
      * Checks if the mover is standing on the destination.
-     * @param x The current x-location (in viewport).
-     * @param y The current y-location (in viewport).
+     *
+     * @param x          The current x-location (in viewport).
+     * @param y          The current y-location (in viewport).
      * @param moverSizeX The mover x size.
      * @param moverSizeY The mover y size.
-     * @param destX The destination x-location in viewport.
-     * @param destY The destination y-location in viewport.
-     * @param sizeX The destination node x-size.
-     * @param sizeY The destination node y-size.
+     * @param destX      The destination x-location in viewport.
+     * @param destY      The destination y-location in viewport.
+     * @param sizeX      The destination node x-size.
+     * @param sizeY      The destination node y-size.
      * @return {@code True} if so.
      */
     public static boolean isStandingIn(int x, int y, int moverSizeX, int moverSizeY, int destX, int destY, int sizeX, int sizeY) {
-        if (x >= sizeX + destX || moverSizeX + x <= destX) {
-            return false;
-        }
-        if (destY + sizeY <= y || y + moverSizeY <= destY) {
-            return false;
-        }
-        return true;
+        return RectangleBoundaryUtils.INSTANCE.collides(x, y, destX, destY, moverSizeX, moverSizeY, sizeX, sizeY);
     }
 
     /**
      * Checks if interaction is possible from the current location.
-     * @param x The current x-location (in viewport).
-     * @param y The current y-location (in viewport).
+     *
+     * @param x         The current x-location (in viewport).
+     * @param y         The current y-location (in viewport).
      * @param moverSize The mover size.
-     * @param destX The destination x-location in viewport.
-     * @param destY The destination y-location in viewport.
-     * @param sizeX The destination node x-size.
-     * @param sizeY The destination node y-size.
-     * @param walkFlag The walking flag.
+     * @param destX     The destination x-location in viewport.
+     * @param destY     The destination y-location in viewport.
+     * @param sizeX     The destination node x-size.
+     * @param sizeY     The destination node y-size.
+     * @param walkFlag  The walking flag.
      * @return {@code True} if so.
      */
     public static boolean canInteract(int x, int y, int moverSize, int destX, int destY, int sizeX, int sizeY, int walkFlag, int z, ClipMaskSupplier clipMaskSupplier) {
-        if (moverSize > 1) {
-            return isStandingIn(x, y, moverSize, moverSize, destX, destY, sizeX, sizeY) || canInteractSized(x, y, moverSize, moverSize, destX, destY, sizeX, sizeY, walkFlag, z);
-        }
-        int flag = clipMaskSupplier.getClippingFlag(z, x, y);
-        int cornerX = destX + sizeX - 1;
-        int cornerY = destY + sizeY - 1;
-        if (destX <= x && cornerX >= x && y >= destY && y <= cornerY) {
-            return true;
-        }
-        if (x == destX - 1 && destY <= y && y <= cornerY && (0x8 & flag) == 0 && (0x8 & walkFlag) == 0) {
-            return true;
-        }
-        if (x == cornerX + 1 && destY <= y && cornerY >= y && (flag & 0x80) == 0 && (0x2 & walkFlag) == 0) {
-            return true;
-        }
-        if (y == destY - 1 && destX <= x && cornerX >= x && (0x2 & flag) == 0 && (0x4 & walkFlag) == 0) {
-            return true;
-        }
-        if (y == cornerY + 1 && destX <= x && cornerX >= x && (flag & 0x20) == 0 && (0x1 & walkFlag) == 0) {
-            return true;
-        }
-        return false;
+        return RectangularBoundaryKt.reachRectangle(clipMaskSupplier, x, y, z, walkFlag, destX, destY, moverSize, sizeX, sizeY);
     }
 
     /**
      * Checks if interaction is possible from the current location.
+     *
      * @param destX The destination x-location in viewport.
      * @param destY The destination y-location in viewport.
      * @param sizeX The destination node x-size.
@@ -646,73 +299,7 @@ public abstract class Pathfinder {
      * @return {@code True} if so.
      */
     public static boolean canInteractSized(int curX, int curY, int moverSizeX, int moverSizeY, int destX, int destY, int sizeX, int sizeY, int walkingFlag, int z) {
-        int fromCornerY = curY + moverSizeY;
-        int fromCornerX = curX + moverSizeX;
-        int toCornerX = sizeX + destX;
-        int toCornerY = sizeY + destY;
-        if (destX <= curX && curX < toCornerX) {
-            if (destY == fromCornerY && (walkingFlag & 0x4) == 0) {
-                int x = curX;
-                for (int endX = toCornerX < fromCornerX ? toCornerX : fromCornerX; endX > x; x++) {
-                    if ((RegionManager.getClippingFlag(z, x, -1 + fromCornerY) & 0x2) == 0) {
-                        return true;
-                    }
-                }
-            } else if (toCornerY == curY && (walkingFlag & 0x1) == 0) {
-                int x = curX;
-                for (int endX = fromCornerX <= toCornerX ? fromCornerX : toCornerX; x < endX; x++) {
-                    if ((RegionManager.getClippingFlag(z, x, curY) & 0x20) == 0) {
-                        return true;
-                    }
-                }
-            }
-        } else if (destX < fromCornerX && toCornerX >= fromCornerX) {
-            if (fromCornerY == destY && (0x4 & walkingFlag) == 0) {
-                for (int x = destX; fromCornerX > x; x++) {
-                    if ((RegionManager.getClippingFlag(z, x, -1 + (fromCornerY)) & 0x2) == 0) {
-                        return true;
-                    }
-                }
-            } else if (toCornerY == curY && (0x1 & walkingFlag) == 0) {
-                for (int x = destX; fromCornerX > x; x++) {
-                    if ((RegionManager.getClippingFlag(z, x, curY) & 0x20) == 0) {
-                        return true;
-                    }
-                }
-            }
-        } else if (curY < destY || curY >= toCornerY) {
-            if (fromCornerY > destY && toCornerY >= fromCornerY) {
-                if (fromCornerX == destX && (walkingFlag & 0x8) == 0) {
-                    for (int y = destY; y < fromCornerY; y++) {
-                        if ((RegionManager.getClippingFlag(z, -1 + fromCornerX, y) & 0x8) == 0) {
-                            return true;
-                        }
-                    }
-                } else if (curX == toCornerX && (0x2 & walkingFlag) == 0) {
-                    for (int y = destY; fromCornerY > y; y++) {
-                        if ((RegionManager.getClippingFlag(z, curX, y) & 0x80) == 0) {
-                            return true;
-                        }
-                    }
-                }
-            }
-        } else if (destX != fromCornerX || (0x8 & walkingFlag) != 0) {
-            if (curX == toCornerX && (walkingFlag & 0x2) == 0) {
-                int y = curY;
-                for (int endY = fromCornerY <= toCornerY ? fromCornerY : toCornerY; y < endY; y++) {
-                    if ((0x80 & RegionManager.getClippingFlag(z, curX, y)) == 0) {
-                        return true;
-                    }
-                }
-            }
-        } else {
-            int y = curY;
-            for (int endY = fromCornerY > toCornerY ? toCornerY : fromCornerY; endY > y; y++) {
-                if ((RegionManager.getClippingFlag(z, fromCornerX - 1, y) & 0x8) == 0) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return RectangleBoundaryUtils.INSTANCE.reachRectangleN(WorldClipMaskSupplier.INSTANCE, curX, curY, z, walkingFlag,
+                destX, destY, moverSizeX, moverSizeY, sizeX, sizeY);
     }
 }

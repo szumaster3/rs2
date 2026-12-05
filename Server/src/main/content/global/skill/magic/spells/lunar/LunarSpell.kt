@@ -232,12 +232,12 @@ class LunarSpell : SpellListener("lunar") {
             delayEntity(player, 4)
             queueScript(player, 4, QueueStrength.WEAK) { stage: Int ->
                 if (stage == 0) {
-                    sendGraphics(Graphics.DREAM_ZEDS_1056, player.location)
+                    sendGraphics(Gfx.DREAM_ZEDS_1056, player.location)
                     playAudio(player, Sounds.LUNAR_SLEEP_3619)
                     return@queueScript delayScript(player, 5)
                 }
                 animate(player, Animations.DREAM_PLAYER_DREAM_SPELL_READY_6296)
-                sendGraphics(Graphics.DREAM_ZEDS_1056, player.location)
+                sendGraphics(Gfx.DREAM_ZEDS_1056, player.location)
                 if (stage.mod(10) == 0) {
                     val amt = timer.getHealAmount(player)
                     heal(player, amt)
@@ -388,8 +388,8 @@ class LunarSpell : SpellListener("lunar") {
             impact(player, transfer, ImpactHandler.HitsplatType.NORMAL)
             heal(other, transfer)
 
-            visualizeSpell(player, Animations.QUEST_LUNAR_PUSHING_MAGIC_ANIMATION_4411, Graphics.QUEST_LUNAR_SPELL_ENERGY_EXCHANGE_3_738, 92, Sounds.LUNAR_HEAL_OTHER_2895)
-            visualizeSpell(other, -1, Graphics.QUEST_LUNAR_SPELL_ENERGY_EXCHANGE_3_738, 92, Sounds.LUNAR_HEAL_OTHER_INDIVIDUAL_2892)
+            visualizeSpell(player, Animations.QUEST_LUNAR_PUSHING_MAGIC_ANIMATION_4411, Gfx.QUEST_LUNAR_SPELL_ENERGY_EXCHANGE_3_738, 92, Sounds.LUNAR_HEAL_OTHER_2895)
+            visualizeSpell(other, -1, Gfx.QUEST_LUNAR_SPELL_ENERGY_EXCHANGE_3_738, 92, Sounds.LUNAR_HEAL_OTHER_INDIVIDUAL_2892)
 
             addXP(player, 101.0)
         }
@@ -416,7 +416,7 @@ class LunarSpell : SpellListener("lunar") {
 
             removeRunes(player)
             delayEntity(player, Animation(Animations.DREAM_PLAYER_HUMIDIFY_SPELL_6294).duration)
-            visualizeSpell(player, Animations.DREAM_PLAYER_HUMIDIFY_SPELL_6294, Graphics.DREAM_HUMIDIFY_SPELL_SPOTANIM_1061, 20, Sounds.LUNAR_HUMIDIFY_3614)
+            visualizeSpell(player, Animations.DREAM_PLAYER_HUMIDIFY_SPELL_6294, Gfx.DREAM_HUMIDIFY_SPELL_SPOTANIM_1061, 20, Sounds.LUNAR_HUMIDIFY_3614)
             for (item in playerEmpties) {
                 val filled = WaterVessel.humidifyOutput(item.id) ?: continue
                 removeItem(player, item.id) && addItem(player, filled)
@@ -443,7 +443,7 @@ class LunarSpell : SpellListener("lunar") {
             }
             setDelay(player, 2)
             animate(player, Animations.DREAM_PLAYER_HUNTER_BOX_SPELL_6303)
-            sendGraphics(core.game.world.update.flag.context.Graphics(Graphics.DREAM_HUNTER_SPELL_SPOTANIM_1074), player.location)
+            sendGraphics(core.game.world.update.flag.context.Graphics(Gfx.DREAM_HUNTER_SPELL_SPOTANIM_1074), player.location)
             playAudio(player, Sounds.LUNAR_HUNTER_KIT_3615)
             addXP(player, 70.0)
         }
@@ -513,7 +513,7 @@ class LunarSpell : SpellListener("lunar") {
 
             lock(player, 3)
             setDelay(player, false)
-            visualizeSpell(player, Animations.DREAM_PLAYER_MAKE_PLANK_SPELL_6298, Graphics.DREAM_PLANK_MAKE_SPELL_SPOTANIM_1063, 100, Sounds.LUNAR_MAKE_PLANK_3617)
+            visualizeSpell(player, Animations.DREAM_PLAYER_MAKE_PLANK_SPELL_6298, Gfx.DREAM_PLANK_MAKE_SPELL_SPOTANIM_1063, 100, Sounds.LUNAR_MAKE_PLANK_3617)
             removeRunes(player)
             replaceSlot(player, node.asItem().slot, Item(planks.plank))
             addXP(player, 90.0)
@@ -549,7 +549,7 @@ class LunarSpell : SpellListener("lunar") {
 
             setDelay(player, false)
             faceLocation(player, npc.location)
-            visualizeSpell(player, Animations.DREAM_PLAYER_MONSTEREXAM_STATSPY_6293, Graphics.DREAM_SPELL_MONSTEREXAM_STATSPY_SPOTANIM_2_1060, Sounds.LUNAR_STAT_SPY_3620)
+            visualizeSpell(player, Animations.DREAM_PLAYER_MONSTEREXAM_STATSPY_6293, Gfx.DREAM_SPELL_MONSTEREXAM_STATSPY_SPOTANIM_2_1060, Sounds.LUNAR_STAT_SPY_3620)
             removeRunes(player)
             addXP(player, 61.0)
             openSingleTab(player, Components.DREAM_MONSTER_STAT_522)
@@ -790,8 +790,8 @@ class LunarSpell : SpellListener("lunar") {
             val other = target as? Player
                 ?: return@onCast sendMessage(player, "You can only cast this spell on players.")
 
-            visualizeSpell(player, Animations.DREAM_PLAYER_MONSTEREXAM_STATSPY_6293, Graphics.DREAM_SPELL_MONSTEREXAM_STATSPY_SPOTANIM_1_1059, Sounds.LUNAR_STAT_SPY_3620)
-            other.graphics(core.game.world.update.flag.context.Graphics(Graphics.QUEST_LUNAR_SPELL_ENERGY_EXCHANGE_1_734, 120))
+            visualizeSpell(player, Animations.DREAM_PLAYER_MONSTEREXAM_STATSPY_6293, Gfx.DREAM_SPELL_MONSTEREXAM_STATSPY_SPOTANIM_1_1059, Sounds.LUNAR_STAT_SPY_3620)
+            other.graphics(core.game.world.update.flag.context.Graphics(Gfx.QUEST_LUNAR_SPELL_ENERGY_EXCHANGE_1_734, 120))
             playGlobalAudio(other.location, Sounds.LUNAR_STAT_SPY_IMPACT_3621)
 
             Component(Components.DREAM_PLAYER_STATS_523).closeEvent = CloseEvent { p, _ ->

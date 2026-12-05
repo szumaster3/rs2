@@ -31,7 +31,6 @@ class GameSettings internal constructor(
     var wild_pvp_enabled: Boolean,
     var jad_practice_enabled: Boolean,
     var ge_announcement_limit: Int,
-    var smartpathfinder_bfs: Boolean,
     var enable_castle_wars: Boolean,
     var message_model: Int,
     var message_string: String,
@@ -62,7 +61,6 @@ class GameSettings internal constructor(
             val wild_pvp_enabled = data.get("wild_pvp_enabled")?.asBoolean ?: true
             val jad_practice_enabled = data.get("jad_practice_enabled")?.asBoolean ?: true
             val ge_announcement_limit = data.get("ge_announcement_limit")?.asInt ?: 0
-            val smartpathfinder_bfs = data.get("smartpathfinder_bfs")?.asBoolean ?: false
             val enable_castle_wars = data.get("enable_castle_wars")?.asBoolean ?: false
             val allow_token_purchase = data.get("allow_token_purchase")?.asBoolean ?: false
             val message_of_the_week_identifier = data.get("message_of_the_week_identifier")?.asInt ?: 0
@@ -89,7 +87,6 @@ class GameSettings internal constructor(
                 wild_pvp_enabled,
                 jad_practice_enabled,
                 ge_announcement_limit,
-                smartpathfinder_bfs,
                 enable_castle_wars,
                 message_of_the_week_identifier,
                 message_of_the_week_text,

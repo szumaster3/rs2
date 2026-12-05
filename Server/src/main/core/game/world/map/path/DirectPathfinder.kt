@@ -1,0 +1,78 @@
+package core.game.world.map.path
+
+import core.game.world.map.Direction
+import core.game.world.map.Location
+import core.game.world.map.Point
+import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.bfs.StepValidator
+import core.game.world.map.path.bfs.reach.DefaultReachStrategy
+
+/**
+ * Greedy pursuit and projectile routes must stop at obstructions without a BFS detour.
+ */
+class DirectPathfinder(private val projectile: Boolean) : Pathfinder() {
+    override fun find(
+        start: Location, size: Int, end: Location, sizeX: Int, sizeY: Int,
+        rotation: Int, type: Int, walkingFlag: Int, near: Boolean, clipMaskSupplier: ClipMaskSupplier
+    ): Path {
+        val path = Path()
+        if (start.z != end.z || size < 1) return path
+        if (projectile) {
+            path.isSuccessful = LineValidator.hasLineOfSight(start.x, start.y, start.z, end.x, end.y, path)
+            path.isMoveNear = !path.isSuccessful && path.points.isNotEmpty()
+            return path
+        }
+
+        val validator = StepValidator(clipMaskSupplier)
+        val shape = routeShape(type, sizeX, sizeY)
+        var x = start.x
+        var y = start.y
+        if (type == 0 && sizeX == 0 && sizeY == 0) {
+            if (LineValidator.hasLineOfWalk(x, y, start.z, end.x, end.y, validator, size, path)) {
+                path.isSuccessful = true
+                return path
+            }
+            // Continue from the obstruction to try the original horizontal/vertical alternatives.
+            path.points.peekLast()?.let { last ->
+                x = last.x
+                y = last.y
+            }
+        }
+        while (!DefaultReachStrategy.reached(
+                clipMaskSupplier, x, y, start.z, end.x, end.y,
+                sizeX, sizeY, size, rotation, shape, walkingFlag
+            )
+        ) {
+            val dx = end.x.compareTo(x)
+            val dy = end.y.compareTo(y)
+            // When entering a rectangular target diagonally, SRC tries the vertical step first.
+            val cardinalFirst = sizeX != 0 && sizeY != 0 && x + dx == end.x && y + dy == end.y
+            val diagonal = dx != 0 && dy != 0
+            var direction: Direction? = null
+            val choices = if (diagonal) 3 else 1
+            for (i in 0 until choices) {
+                val choice = if (diagonal && cardinalFirst) 2 - i else i
+                val stepX = if (choice == VERTICAL) 0 else dx
+                val stepY = if (choice == HORIZONTAL) 0 else dy
+                if (validator.canTravel(start.z, x, y, stepX, stepY, size, 0)) {
+                    direction = Direction.getDirection(stepX, stepY)
+                    break
+                }
+            }
+            if (direction == null) {
+                path.isMoveNear = path.points.isNotEmpty()
+                return path
+            }
+            x += direction.stepX
+            y += direction.stepY
+            path.points.add(Point(x, y, direction))
+        }
+        path.isSuccessful = true
+        return path
+    }
+
+    private companion object {
+        const val HORIZONTAL = 1
+        const val VERTICAL = 2
+    }
+}
