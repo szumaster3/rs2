@@ -33,11 +33,29 @@ abstract class RandomEventNPC(
     id: Int,
 ) : NPC(id) {
 
+    /**
+     * Enables movement blocking for both players and NPCs.
+     */
     open val fullBlock: Boolean = false
 
+    /**
+     * Enables movement blocking for players that can see this NPC.
+     */
+    open val blockPlayers: Boolean get() = fullBlock
+
+    /**
+     * Enables movement blocking for other NPCs.
+     */
+    open val blockNpcs: Boolean get() = fullBlock
+
+    /**
+     * Enables projectile blocking independently of the movement rules.
+     */
     open val blockLineOfSight: Boolean get() = fullBlock
 
-    override fun blocksMovement(): Boolean = fullBlock || super.blocksMovement()
+    override fun blocksPlayers(): Boolean = blockPlayers || super.blocksPlayers()
+
+    override fun blocksNpcs(): Boolean = blockNpcs || super.blocksNpcs()
 
     override fun blocksLineOfSight(): Boolean = blockLineOfSight || super.blocksLineOfSight()
 

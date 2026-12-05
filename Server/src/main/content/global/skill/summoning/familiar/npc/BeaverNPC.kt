@@ -54,7 +54,7 @@ class BeaverNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.
             return false
         }
         val dir = Direction.getLogicalDirection(getLocation(), `object`.location)
-        Pathfinder.find(getLocation(), `object`.location.transform(dir)).walk(this)
+        Pathfinder.find(getLocation(), `object`.location.transform(dir)).walkValidated(this)
         val ticks = 2 + floor(owner.location.getDistance(`object`.location.transform(dir)) * 0.5).toInt()
         owner.lock(ticks)
         multiChop = true

@@ -11,7 +11,11 @@ import java.util.concurrent.CopyOnWriteArrayList
  * Tracks NPCs that explicitly block movement or projectiles, independently of map clipping.
  * Locations and sizes are read from live NPCs, so overlapping occupants cannot clear one another.
  *
- * Source: https://osrs-docs.com/docs/mechanics/entity-collision/
+ * Movement blocking is selective: NPCs may block players, other NPCs, or both.
+ * Normal BFS searches remain independent of entity collision; live steps and replacement routes
+ * use the same mover-specific rules. Projectile blocking is configured separately.
+ *
+ * Source: [osrs-docs.com](https://osrs-docs.com/docs/mechanics/entity-collision/)
  */
 object EntityCollision {
     private val blockers = CopyOnWriteArrayList<NPC>()
@@ -33,10 +37,10 @@ object EntityCollision {
         blockers.remove(npc)
     }
 
-    internal fun hasBlockers(): Boolean = blockers.isNotEmpty()
+    internal fun hasProjectileBlockers(): Boolean = blockers.any { it.blocksLineOfSight() }
 
     /**
-     * Checks newly entered tiles of a normal movement step against full-blocking NPCs.
+     * Checks newly entered tiles of a normal movement step against NPCs that block the mover.
      * Existing overlapping tiles do not prevent an entity from stepping out of an overlap.
      */
     @JvmStatic
@@ -44,7 +48,7 @@ object EntityCollision {
         if (blockers.isEmpty()) return false
         val size = mover.size()
         for (npc in blockers) {
-            if (npc === mover || !npc.blocksMovement()) continue
+            if (npc === mover) continue
             val loc = npc.location ?: continue
             if (loc.z != z) continue
             val npcSize = npc.size()
@@ -53,13 +57,14 @@ object EntityCollision {
             val maxX = minOf(destX + size, loc.x + npcSize)
             val maxY = minOf(destY + size, loc.y + npcSize)
             if (minX >= maxX || minY >= maxY) continue
-            if ((minX < x || minY < y || maxX > x + size || maxY > y + size) && isPresent(npc)) return true
+            if ((minX < x || minY < y || maxX > x + size || maxY > y + size) &&
+                isPresent(npc) && npc.blocksMovement(mover)) return true
         }
         return false
     }
 
     /**
-     * Supplies a temporary snapshot of full-blocking NPCs for a replacement route.
+     * Supplies a temporary snapshot of NPCs that block the mover for a replacement route.
      * Normal searches and live map flags remain independent of entity collision.
      */
     @JvmStatic
@@ -70,9 +75,9 @@ object EntityCollision {
         val startY = origin.y
         val moverSize = mover.size()
         val occupied = blockers.mapNotNull { npc ->
-            if (npc === mover || !npc.blocksMovement() || !isPresent(npc)) return@mapNotNull null
+            if (npc === mover) return@mapNotNull null
             val loc = npc.location ?: return@mapNotNull null
-            if (loc.z != plane) return@mapNotNull null
+            if (loc.z != plane || !isPresent(npc) || !npc.blocksMovement(mover)) return@mapNotNull null
             val size = npc.size()
             Footprint(loc.x, loc.y, loc.x + size, loc.y + size)
         }

@@ -41,11 +41,11 @@ class VarrockEssenceMiner : Script(){
                 }
                 /*val bank = scriptAPI.getNearestNode("Bank booth",true)
                 if(bank != null && bank.location?.withinDistance(bot.location,2) == true){
-                    Pathfinder.find(bot, Location.create(3259, 3405, 0)).walk(bot)
+                    Pathfinder.find(bot, Location.create(3259, 3405, 0)).walkValidated(bot)
                 } else {
                     when(bot.location){
                         Location.create(3165, 3487, 0) -> scriptAPI.teleport(Location.create(3254, 3421, 0))
-                        Location.create(3259, 3405, 0) -> Pathfinder.find(bot,Location.create(3253, 3400, 0)).walk(bot)
+                        Location.create(3259, 3405, 0) -> Pathfinder.find(bot,Location.create(3253, 3400, 0)).walkValidated(bot)
                         Location.create(3253, 3400, 0) -> {
                             val aubury = scriptAPI.getNearestNode("Aubury")
                             aubury?.interaction?.handle(bot,aubury.interaction[3])

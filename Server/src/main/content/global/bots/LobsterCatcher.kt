@@ -120,11 +120,11 @@ class LobsterCatcher : Script() {
                     bot.pulseManager.run(BankingPulse())
                 } else {
                     if (bot.location.x > 2837) {
-                        Pathfinder.find(bot, Location.create(2837, 3435, 0)).walk(bot)
+                        Pathfinder.find(bot, Location.create(2837, 3435, 0)).walkValidated(bot)
                     } else if (bot.location.x > 2821) {
-                        Pathfinder.find(bot, Location.create(2821, 3435, 0)).walk(bot)
+                        Pathfinder.find(bot, Location.create(2821, 3435, 0)).walkValidated(bot)
                     } else if (bot.location.x > 2809){
-                        Pathfinder.find(bot,Location.create(2809, 3436, 0)).walk(bot)
+                        Pathfinder.find(bot,Location.create(2809, 3436, 0)).walkValidated(bot)
                     }
                 }
             }

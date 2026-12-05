@@ -12,12 +12,12 @@ import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.Point;
 import core.game.world.map.RegionManager;
+import core.game.world.map.path.BfsPathfinder;
 import core.game.world.map.path.Path;
 import core.game.world.map.path.Pathfinder;
 import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.PlayerContext;
-import kotlin.Pair;
 import kotlin.jvm.functions.Function2;
 
 import java.util.Deque;
@@ -94,6 +94,7 @@ public abstract class MovementPulse extends Pulse {
     private Function2<Entity, Node, Location> overrideMethod;
 
     private Location previousLoc;
+    private int previousEntityReachSize;
 
     private Path.StepValidation queuedValidation;
     private boolean replanPending;
@@ -372,27 +373,33 @@ public abstract class MovementPulse extends Pulse {
         }
         if (routeExhausted) return;
 
+        // Ordinary stationary entity interactions can search every accessible edge.
+        // Explicit destinations, script-owned approach tiles and moving targets retain their own routing.
+        boolean entityReach = usesEntityReach();
         Location loc = null;
+        if (!entityReach) {
+            if (optionHandler != null) {
+                loc = optionHandler.getDestination(mover, destination);
+            } else if (useHandler != null) {
+                loc = useHandler.getDestination((Player) mover, destination);
+            } else if (isInsideEntity(mover.getLocation())) {
+                loc = findBorderLocation();
+            }
 
-        if (optionHandler != null) {
-            loc = optionHandler.getDestination(mover, destination);
-        } else if (useHandler != null) {
-            loc = useHandler.getDestination((Player) mover, destination);
-        } else if (isInsideEntity(mover.getLocation())) {
-            loc = findBorderLocation();
-        }
-
-        if (loc == null && destinationFlag != null && overrideMethod == null) {
-            loc = destinationFlag.getDestination(mover, destination);
-        } else if (loc == null && overrideMethod != null) {
-            loc = overrideMethod.invoke(mover, destination);
-            if (loc == destination.getLocation() && destinationFlag != null)
+            if (loc == null && destinationFlag != null && overrideMethod == null) {
                 loc = destinationFlag.getDestination(mover, destination);
-            else if (loc == destination.getLocation()) loc = null;
-        }
+            } else if (loc == null && overrideMethod != null) {
+                loc = overrideMethod.invoke(mover, destination);
+                if (loc == destination.getLocation() && destinationFlag != null)
+                    loc = destinationFlag.getDestination(mover, destination);
+                else if (loc == destination.getLocation()) loc = null;
+            }
 
-        if (destination instanceof NPC && mover.getProperties().getCombatPulse().getVictim() != destination)
-            loc = checkForEntityPathInterrupt(loc != null ? loc : destination.getLocation());
+            if (destination instanceof NPC && mover.getProperties().getCombatPulse().getVictim() != destination)
+                loc = checkForEntityPathInterrupt(loc != null ? loc : destination.getLocation());
+        }
+        Location routeDestination = entityReach ? destination.getLocation() : loc;
+        int entityReachSize = entityReach ? destination.size() : 0;
 
         if (interactLocation == null)
             interactLocation = loc;
@@ -400,12 +407,13 @@ public abstract class MovementPulse extends Pulse {
         if (replanPending || destination instanceof Entity || interactLocation == null || (mover.getWalkingQueue().getQueue().size() <= 1 && interactLocation.getDistance(mover.getLocation()) > 0) || (usingTruncatedPath && destination.getLocation().getDistance(mover.getLocation()) < 14)) {
             if (!checkAllowMovement())
                 return;
-            if (destination instanceof Entity && previousLoc != null && previousLoc.equals(loc) && mover.getWalkingQueue().hasPath())
+            if (destination instanceof Entity && previousLoc != null && previousLoc.equals(routeDestination)
+                    && previousEntityReachSize == entityReachSize && mover.getWalkingQueue().hasPath())
                 return;
 
-            Pair<Boolean, Location> truncation = truncateLoc(mover, loc != null ? loc : destination.getLocation());
-            usingTruncatedPath = truncation.getFirst();
-            Node target = usingTruncatedPath ? truncation.getSecond() : (loc != null ? loc : destination);
+            Location truncated = truncatedLocationOrNull(mover, loc != null ? loc : destination.getLocation());
+            usingTruncatedPath = truncated != null;
+            Node target = usingTruncatedPath ? truncated : (loc != null ? loc : destination);
             Path path = replanPending && avoidEntitiesOnRetry
                     ? Pathfinder.findAvoidingEntities(mover, target, true, pathfinder)
                     : Pathfinder.find(mover, target, true, pathfinder);
@@ -454,13 +462,29 @@ public abstract class MovementPulse extends Pulse {
                         interactLocation = Location.create(point.getX(), point.getY(), mover.getLocation().getZ());
                 }
             }
-            previousLoc = loc;
+            previousLoc = entityReach ? Location.create(routeDestination) : loc;
+            previousEntityReachSize = entityReachSize;
         }
         last = destination.getLocation();
         if (mover instanceof Player && mover.getAttribute("draw-intersect", false)) {
             clearHintIcon((Player) mover);
             registerHintIcon((Player) mover, interactLocation, 5);
         }
+    }
+
+    /**
+     * Uses footprint reach for ordinary BFS interactions with stationary entities.
+     * Combat, following, scripted approach locations and moving targets use their own destination rules.
+     */
+    private boolean usesEntityReach() {
+        if (!(pathfinder instanceof BfsPathfinder) || !(destination instanceof Entity)
+                || destinationFlag != DestinationFlag.ENTITY || optionHandler != null || useHandler != null
+                || overrideMethod != null || mover.scripts.getTargetDestination() != null
+                || mover.getProperties().getCombatPulse().getVictim() == destination || !shouldRevalidateSteps()) {
+            return false;
+        }
+        WalkingQueue targetQueue = ((Entity) destination).getWalkingQueue();
+        return !targetQueue.hasPath() && !targetQueue.isMoving();
     }
 
     private boolean checkAllowMovement() {

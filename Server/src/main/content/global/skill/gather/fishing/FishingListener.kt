@@ -69,7 +69,7 @@ class FishingListener : InteractionListener {
                 return clearScripts(player)
 
             forager?.let {
-                Pathfinder.find(it, player.location.transform(player.direction)).walk(it)
+                Pathfinder.find(it, player.location.transform(player.direction)).walkValidated(it)
             }
 
             sendStartMessage(player, spot, option)

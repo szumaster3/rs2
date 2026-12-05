@@ -208,10 +208,35 @@ public class NPC extends Entity {
     }
 
     /**
-     * Whether this NPC blocks normal movement into its occupied tiles.
+     * Whether this NPC has any movement-blocking rule.
      */
     public boolean blocksMovement() {
-        return behavior.getFullBlock();
+        return blocksPlayers() || blocksNpcs();
+    }
+
+    /**
+     * Whether this NPC blocks players.
+     */
+    public boolean blocksPlayers() {
+        return behavior.getBlockPlayers();
+    }
+
+    /**
+     * Whether this NPC blocks other NPCs.
+     */
+    public boolean blocksNpcs() {
+        return behavior.getBlockNpcs();
+    }
+
+    /**
+     * Whether this NPC blocks the specified mover, accounting for player-visible morphs.
+     */
+    public boolean blocksMovement(Entity mover) {
+        if (mover instanceof Player) {
+            Player player = (Player) mover;
+            return blocksPlayers() && !isHidden(player) && definition.getVisibleMorphId(player) != -1;
+        }
+        return blocksNpcs();
     }
 
     /**

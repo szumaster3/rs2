@@ -50,7 +50,7 @@ class SnowStormHolidayRandomNPC : HolidayRandomEventNPC(NPCs.XMAS07_SNOW_IN_WIND
     private fun moveSnow() {
         for (snow in snowNPCs) {
             val snowPath = Pathfinder.find(snow, getPathableRandomLocalCoordinate(player, 4, player.location))
-            snowPath.walk(snow)
+            snowPath.walkValidated(snow)
 
             if (RandomFunction.roll(4)) {
                 playGlobalAudio(snow.location, Sounds.ICY_WIND_2078)

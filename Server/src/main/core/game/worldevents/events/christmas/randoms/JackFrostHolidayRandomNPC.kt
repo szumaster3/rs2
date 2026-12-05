@@ -25,7 +25,7 @@ class JackFrostHolidayRandomNPC : HolidayRandomEventNPC(NPCs.XMAS08_JACK_VISIBLE
                 this.location.getDistance(player.location).toInt() > 3
             ) {
                 val path = Pathfinder.find(this, getPathableRandomLocalCoordinate(this, 3, player.location))
-                path.walk(this)
+                path.walkValidated(this)
             } else {
                 throwSnowball()
             }

@@ -1,6 +1,12 @@
 package core
 
 import TestUtils
+import content.global.random.event.prison.PrisonPeteBehavior
+import content.region.kandarin.miniquest.secret_ghost.MysteriousGhostBehavior
+import core.api.setVarbit
+import core.game.world.map.Direction
+import core.game.world.map.Point
+import shared.consts.NPCs
 import core.api.hasLineOfSight
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
@@ -123,6 +129,86 @@ class EntityCollisionTests {
             mover.walkingQueue.update()
             assertEquals(start, mover.location)
             assertFalse(mover.walkingQueue.hasPath())
+        } finally {
+            EntityCollision.unregister(blocker)
+            EntityCollision.unregister(mover)
+        }
+    }
+
+    @Test
+    fun prisonPeteBlocksPlayersWithoutBlockingNpcsOrProjectiles() {
+        TestUtils.getMockPlayer("peteblock").use { player ->
+            val loc = player.location
+            val mover = npc(loc)
+            val pete = NPC(NPCs.PRISONPETE_BALLOON_L_3118, loc.transform(1, 0, 0)).apply {
+                behavior = PrisonPeteBehavior()
+                isActive = true
+                refreshCollision()
+            }
+            try {
+                assertTrue(pete.blocksMovement())
+                assertTrue(EntityCollision.blocksMovement(player, loc.z, loc.x, loc.y, loc.x + 1, loc.y))
+                assertFalse(EntityCollision.blocksMovement(mover, loc.z, loc.x, loc.y, loc.x + 1, loc.y))
+                assertFalse(pete.blocksLineOfSight())
+                val playerFlags = EntityCollision.movementDetourSupplier(player, clearFlags)
+                assertEquals(CollisionFlag.OBJECT, playerFlags.getClippingFlag(loc.z, loc.x + 1, loc.y))
+                assertEquals(0, EntityCollision.movementDetourSupplier(mover, clearFlags).getClippingFlag(loc.z, loc.x + 1, loc.y))
+            } finally {
+                EntityCollision.unregister(pete)
+                EntityCollision.unregister(mover)
+            }
+        }
+    }
+
+    @Test
+    fun mysteriousGhostBlocksOnlyPlayersThatCanSeeItsMorph() {
+        TestUtils.getMockPlayer("ghostblock").use { player ->
+            val loc = player.location
+            val mover = npc(loc)
+            val ghost = NPC(NPCs.MYSTERIOUS_GHOST_2394, loc.transform(1, 0, 0)).apply {
+                behavior = MysteriousGhostBehavior()
+                isActive = true
+                refreshCollision()
+            }
+            try {
+                setVarbit(player, 393, 0)
+                assertEquals(-1, ghost.definition.getVisibleMorphId(player))
+                assertFalse(EntityCollision.blocksMovement(player, loc.z, loc.x, loc.y, loc.x + 1, loc.y))
+                setVarbit(player, 393, 1)
+                assertEquals(NPCs.SECRET_GHOST_SWORDSMAN_2402, ghost.definition.getVisibleMorphId(player))
+                assertTrue(EntityCollision.blocksMovement(player, loc.z, loc.x, loc.y, loc.x + 1, loc.y))
+                assertFalse(EntityCollision.blocksMovement(mover, loc.z, loc.x, loc.y, loc.x + 1, loc.y))
+                assertFalse(ghost.blocksLineOfSight())
+                setVarbit(player, 393, 0)
+                assertFalse(EntityCollision.blocksMovement(player, loc.z, loc.x, loc.y, loc.x + 1, loc.y))
+            } finally {
+                EntityCollision.unregister(ghost)
+                EntityCollision.unregister(mover)
+            }
+        }
+    }
+
+    @Test
+    fun detourValidationRetainsOriginalLiveClippingSupplier() {
+        val mover = npc(start)
+        val blocker = npc(start.transform(1, 0, 0), full = true)
+        var blocked = false
+        val flags = ClipMaskSupplier { _, x, y ->
+            if (blocked && x == start.x + 1 && y == start.y) CollisionFlag.OBJECT else 0
+        }
+        mover.behavior = object : NPCBehavior() {
+            override fun getClippingSupplier(self: NPC): ClipMaskSupplier = flags
+        }
+        try {
+            val dest = start.transform(4, 0, 0)
+            val path = Pathfinder.findAvoidingEntities(mover, dest, false, Pathfinder.SMART)
+            assertTrue(path.isSuccessful)
+            assertTrue(path.points.none { it.x == blocker.location.x && it.y == blocker.location.y })
+            val validation = requireNotNull(path.getStepValidation())
+            val step = Point(start.x + 1, start.y, Direction.EAST, 1, 0)
+            assertTrue(validation.canTravel(0, start.x, start.y, step, 1))
+            blocked = true
+            assertFalse(validation.canTravel(0, start.x, start.y, step, 1))
         } finally {
             EntityCollision.unregister(blocker)
             EntityCollision.unregister(mover)

@@ -36,10 +36,10 @@ class SeersFlax : Script(){
 
             State.TO_SPINNER -> {
                 if(stage == 0)
-                    Pathfinder.find(bot, Location.create(2736, 3442, 0)).walk(bot).also { stage++ }
+                    Pathfinder.find(bot, Location.create(2736, 3442, 0)).walkValidated(bot).also { stage++ }
                 when(bot.location){
-                    Location.create(2736, 3442, 0) -> Pathfinder.find(bot,Location.create(2722, 3456, 0)).walk(bot)
-                    Location.create(2722, 3456, 0) -> Pathfinder.find(bot,Location.create(2716, 3472, 0)).walk(bot)
+                    Location.create(2736, 3442, 0) -> Pathfinder.find(bot,Location.create(2722, 3456, 0)).walkValidated(bot)
+                    Location.create(2722, 3456, 0) -> Pathfinder.find(bot,Location.create(2716, 3472, 0)).walkValidated(bot)
                     Location.create(2716, 3472, 0) -> {
                         val door = scriptAPI.getNearestNode(25819,true)
                         if(door != null && door.location?.withinDistance(bot.location,2)!!){
@@ -75,17 +75,17 @@ class SeersFlax : Script(){
                         val ladder = scriptAPI.getNearestNode(25939,true) ?: return
                         ladder.interaction?.handle(bot,ladder.interaction[0])
                     }
-                    Location.create(2714, 3470, 0) -> Pathfinder.find(bot,Location.create(2715, 3472, 0)).walk(bot)
+                    Location.create(2714, 3470, 0) -> Pathfinder.find(bot,Location.create(2715, 3472, 0)).walkValidated(bot)
                     Location.create(2715, 3472, 0) -> {
                         val door = scriptAPI.getNearestNode(25819,true)
                         if(door != null && door.location?.withinDistance(bot.location,2)!!){
                             door.interaction?.handle(bot, door.interaction[0])
                             doorOpen = true
                         } else {
-                            Pathfinder.find(bot,Location.create(2726, 3481, 0)).walk(bot)
+                            Pathfinder.find(bot,Location.create(2726, 3481, 0)).walkValidated(bot)
                         }
                     }
-                    Location.create(2726, 3481, 0) -> Pathfinder.find(bot,Location.create(2724, 3491, 0)).walk(bot)
+                    Location.create(2726, 3481, 0) -> Pathfinder.find(bot,Location.create(2724, 3491, 0)).walkValidated(bot)
                     Location.create(2724, 3491, 0) -> state = State.BANKING
                 }
             }
@@ -112,9 +112,9 @@ class SeersFlax : Script(){
                 if (flax != null) {
                     state = State.PICKING
                 } else if (bot.location.withinMaxnormDistance(waypoint1, 5)) {
-                    Pathfinder.find(bot, waypoint2).walk(bot)
+                    Pathfinder.find(bot, waypoint2).walkValidated(bot)
                 } else {
-                    Pathfinder.find(bot, waypoint1).walk(bot)
+                    Pathfinder.find(bot, waypoint1).walkValidated(bot)
                 }
             }
 

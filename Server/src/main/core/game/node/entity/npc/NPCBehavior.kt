@@ -77,20 +77,26 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
     }
 
     /**
-     * Prevents normal movement into the tiles occupied by this NPC.
+     * Enables blocking of movement by players and NPCs through this NPC's footprint.
      *
-     * Disabled by default to preserve standard NPC behavior.
-     * Call [NPC.refreshCollision] when changing this property
-     * dynamically on an active NPC.
+     * Individual movement rules can override [blockPlayers] and [blockNpcs].
+     * Call [NPC.refreshCollision] after changing collision options on an active NPC.
      */
     open val fullBlock: Boolean = false
 
     /**
-     * Prevents projectiles from crossing the tiles occupied by this NPC.
-     *
-     * Defaults to [fullBlock], but can be overridden independently.
-     * Call [NPC.refreshCollision] when changing this property
-     * dynamically on an active NPC.
+     * Prevents players from entering the occupied tiles when this NPC is visible to them.
+     */
+    open val blockPlayers: Boolean get() = fullBlock
+
+    /**
+     * Prevents other NPCs from entering the occupied tiles.
+     */
+    open val blockNpcs: Boolean get() = fullBlock
+
+    /**
+     * Prevents projectiles from crossing the occupied tiles.
+     * Defaults to [fullBlock]; NPCs with movement-only blocking can override it independently.
      */
     open val blockLineOfSight: Boolean get() = fullBlock
 

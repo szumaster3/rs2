@@ -28,7 +28,7 @@ class BfsPathfinder : Pathfinder() {
         searches.set(null)
         val route = try {
             search.findPath(
-                start.x, start.y, start.x - start.getSceneX(), start.y - start.getSceneY(), start.z,
+                start.x, start.y, start.z,
                 end.x, end.y, moverSize, sizeX, sizeY, rotation, routeShape(type, sizeX, sizeY),
                 walkingFlag, near, clipMaskSupplier
             )
@@ -50,10 +50,12 @@ class BfsPathfinder : Pathfinder() {
 }
 
 internal fun routeShape(type: Int, width: Int, height: Int): Int = when {
+    type == Pathfinder.ENTITY_TARGET_TYPE -> EXCLUSIVE_RECTANGULAR_TARGET
     type != 0 -> type - 1 // The SRC facade encodes scenery shapes as shape + 1.
     width > 0 && height > 0 -> RECTANGULAR_TARGET
     else -> EXACT_TILE
 }
 
+private const val EXCLUSIVE_RECTANGULAR_TARGET = -2
 private const val RECTANGULAR_TARGET = 10
 private const val EXACT_TILE = -1

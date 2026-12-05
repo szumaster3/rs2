@@ -70,11 +70,11 @@ class GnomeBowstring : Script() {
                     }
                 }
                 if(stage == 0)
-                    Pathfinder.find(bot, Location.create(2475,3399, 1)).walk(bot).also { stage++ }
+                    Pathfinder.find(bot, Location.create(2475,3399, 1)).walkValidated(bot).also { stage++ }
                 when(bot.location){
-                    Location.create(2475,3399, 1) -> Pathfinder.find(bot, Location.create(2477, 3399,1)).walk(bot)
-                    Location.create(2477,3399, 1) -> Pathfinder.find(bot, Location.create(2477,3398, 1)).walk(bot)
-                    Location.create(2477,3398, 1) -> Pathfinder.find(bot, Location.create(2476,3398, 1)).walk(bot)
+                    Location.create(2475,3399, 1) -> Pathfinder.find(bot, Location.create(2477, 3399,1)).walkValidated(bot)
+                    Location.create(2477,3399, 1) -> Pathfinder.find(bot, Location.create(2477,3398, 1)).walkValidated(bot)
+                    Location.create(2477,3398, 1) -> Pathfinder.find(bot, Location.create(2476,3398, 1)).walkValidated(bot)
                     Location.create(2476,3398, 1) -> {
                         val spinner = scriptAPI.getNearestNode(2644, true)
                         bot.faceLocation(spinner?.location)

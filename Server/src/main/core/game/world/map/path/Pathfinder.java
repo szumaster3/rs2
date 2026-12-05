@@ -16,6 +16,9 @@ import core.game.world.map.path.bfs.bound.WallDecorationBoundaryKt;
 import core.game.world.map.path.bfs.flag.CollisionFlag;
 
 public abstract class Pathfinder {
+    /** Encoded route type for a non-overlapping entity target. */
+    static final int ENTITY_TARGET_TYPE = -1;
+
     public static final int PREVENT_NORTH = CollisionFlag.BLOCK_NORTH;
     public static final int PREVENT_EAST = CollisionFlag.BLOCK_EAST;
     public static final int PREVENT_NORTHEAST = CollisionFlag.BLOCK_NORTH_EAST;
@@ -156,7 +159,7 @@ public abstract class Pathfinder {
     }
 
     /**
-     * Finds a replacement BFS route around full-blocking NPCs without changing live clipping.
+     * Finds a replacement BFS route around NPCs that block the mover without changing live clipping.
      */
     public static Path findAvoidingEntities(Entity mover, Node destination, boolean near, Pathfinder finder) {
         ClipMaskSupplier supplier = clippingSupplier(mover);
@@ -240,6 +243,9 @@ public abstract class Pathfinder {
         int size = 0;
         if (destination instanceof Entity) {
             size = destination.size();
+            if (finder instanceof BfsPathfinder) {
+                return finder.find(start, moverSize, destination.getLocation(), size, size, 0, ENTITY_TARGET_TYPE, 0, near, clipMaskSupplier);
+            }
         } else if (destination instanceof GroundItem && !RegionManager.isTeleportPermitted(destination.getLocation())) {
             size = 1;
         }

@@ -4380,17 +4380,35 @@ fun truncateLoc(
     mover: Entity,
     destination: Location,
 ): Pair<Boolean, Location> {
-    val vector = Vector.betweenLocs(mover.location, destination)
-    val normVec = vector.normalized()
-    val mag = vector.magnitude()
-
-    var multiplier = if (mover is NPC) 14.0 else ServerConstants.MAX_PATHFIND_DISTANCE.toDouble()
-    var clampedMultiplier = min(multiplier, mag)
-
-    var truncated = multiplier == clampedMultiplier
-
-    return Pair(truncated, mover.location.transform(normVec * clampedMultiplier))
+    val origin = mover.location
+    val vector = Vector.betweenLocs(origin, destination)
+    val magnitude = vector.magnitude()
+    val limit = pathTruncationLimit(mover)
+    val distance = min(limit, magnitude)
+    return Pair(limit == distance, projectPathLocation(origin, vector, magnitude, distance))
 }
+
+/**
+ * Returns the limited destination when the path reaches or exceeds the movement distance limit.
+ *
+ * @param mover The moving entity.
+ * @param destination The requested destination.
+ * @return The truncated location, or null when the original destination can be used.
+ */
+fun truncatedLocationOrNull(mover: Entity, destination: Location): Location? {
+    val origin = mover.location
+    val vector = Vector.betweenLocs(origin, destination)
+    val magnitude = vector.magnitude()
+    val limit = pathTruncationLimit(mover)
+    if (magnitude < limit) return null
+    return projectPathLocation(origin, vector, magnitude, limit)
+}
+
+private fun pathTruncationLimit(mover: Entity): Double =
+    if (mover is NPC) 14.0 else ServerConstants.MAX_PATHFIND_DISTANCE.toDouble()
+
+private fun projectPathLocation(origin: Location, vector: Vector, magnitude: Double, distance: Double): Location =
+    origin.transform(Vector(vector.x / magnitude * distance, vector.y / magnitude * distance))
 
 /**
  * Produces a ground item at the player's location.

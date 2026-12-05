@@ -36,6 +36,7 @@ import core.game.world.map.path.ClipMaskSupplier
 import core.game.world.map.path.Path
 import core.game.world.map.path.EntityCollision
 import core.game.world.map.path.bfs.flag.CollisionFlag.OBJECT_PROJECTILE_BLOCKER
+import core.game.world.map.path.bfs.flag.CollisionFlag.PROJECTILE_TRAVERSAL_EXTRA
 
 internal object LineValidator {
 
@@ -50,7 +51,7 @@ internal object LineValidator {
         srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int,
         source: Node? = null, target: Node? = null
     ): Boolean {
-        val steps = if (EntityCollision.hasBlockers()) {
+        val steps = if (EntityCollision.hasProjectileBlockers()) {
             StepValidator(ClipMaskSupplier { level, x, y ->
                 val flags = projectileFlags.getClippingFlag(level, x, y)
                 if (EntityCollision.blocksProjectile(level, x, y, source, target)) {
@@ -58,14 +59,14 @@ internal object LineValidator {
                 } else flags
             })
         } else projectileSteps
-        return trace(srcX, srcY, z, destX, destY, steps, 1, OBJECT_PROJECTILE_BLOCKER, null)
+        return trace(srcX, srcY, z, destX, destY, steps, 1, PROJECTILE_TRAVERSAL_EXTRA, null)
     }
 
     /**
      * Traces a projectile-style movement route using map clipping only.
      */
     fun traceProjectilePath(srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int, path: Path): Boolean {
-        return trace(srcX, srcY, z, destX, destY, projectileSteps, 1, OBJECT_PROJECTILE_BLOCKER, path)
+        return trace(srcX, srcY, z, destX, destY, projectileSteps, 1, PROJECTILE_TRAVERSAL_EXTRA, path)
     }
 
     fun hasLineOfWalk(

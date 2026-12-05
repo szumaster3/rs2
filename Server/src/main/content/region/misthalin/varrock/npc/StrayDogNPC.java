@@ -82,7 +82,7 @@ public class StrayDogNPC extends AbstractNPC {
             }
         }
         if (target != null && target.getZoneMonitor().isInZone("bank")) {
-            Pathfinder.find(this, getProperties().getSpawnLocation()).walk(this);
+            Pathfinder.find(this, getProperties().getSpawnLocation()).walkValidated(this);
             getPulseManager().clear();
             target = null;
             delay = System.currentTimeMillis() + 150000;

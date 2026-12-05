@@ -70,7 +70,7 @@ class KittenInteractDialogue(player: Player? = null) : Dialogue(player) {
 
                 playAudio(player, Sounds.KITTENS_MEW_339)
                 familiar.sendChat("Meeeeeoooow!")
-                Pathfinder.find(familiar, rat).walk(familiar)
+                Pathfinder.find(familiar, rat).walkValidated(familiar)
                 rat.sendChat("Eeek!")
 
                 Pulser.submit(object : Pulse(5) {

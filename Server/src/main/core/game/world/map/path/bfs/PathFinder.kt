@@ -15,7 +15,8 @@ import core.game.world.map.path.bfs.flag.DirectionFlag
 import core.game.world.map.path.bfs.reach.DefaultReachStrategy
 import java.util.ArrayDeque
 
-internal const val DEFAULT_SEARCH_MAP_SIZE = 104
+internal const val DEFAULT_SEARCH_MAP_SIZE = 128
+private const val SEARCH_MAP_CENTER = DEFAULT_SEARCH_MAP_SIZE / 2
 private const val DEFAULT_DISTANCE_VALUE = 999
 private const val DEFAULT_SRC_DIRECTION_VALUE = 99
 private const val MAX_ALTERNATIVE_ROUTE_LOWEST_COST = 1000
@@ -33,20 +34,22 @@ internal class PathFinder {
     private var currLocalY = 0
 
     fun findPath(
-        srcX: Int, srcY: Int, baseX: Int, baseY: Int, z: Int, destX: Int, destY: Int,
+        srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int,
         srcSize: Int, destWidth: Int, destHeight: Int, rotation: Int, shape: Int,
         accessBitMask: Int, moveNear: Boolean, flags: ClipMaskSupplier
     ): Route {
-        val localSrcX = srcX - baseX
-        val localSrcY = srcY - baseY
+        val localSrcX = SEARCH_MAP_CENTER
+        val localSrcY = SEARCH_MAP_CENTER
+        val baseX = srcX - localSrcX
+        val baseY = srcY - localSrcY
         val limit = searchMapSize - srcSize
         if (srcSize < 1 || localSrcX !in 0..limit || localSrcY !in 0..limit) return FAILED_ROUTE
         // Every tile reachable in d steps lies in this square. If this pass succeeds,
         // it has visited the same nodes in the same order as an unrestricted BFS.
         val directDistance = maxOf(kotlin.math.abs(destX - srcX), kotlin.math.abs(destY - srcY))
         val radius = directDistance + 2
-        val sceneRadius = maxOf(localSrcX, localSrcY, limit - localSrcX, limit - localSrcY)
-        val depth = if (radius >= sceneRadius) graphInfo.size else radius
+        val searchRadius = maxOf(localSrcX, localSrcY, limit - localSrcX, limit - localSrcY)
+        val depth = if (radius >= searchRadius) graphInfo.size else radius
         val target = Target(destX, destY, destWidth, destHeight, rotation, shape, accessBitMask)
         fun search(depthLimit: Int): Boolean {
             collision.prepare(flags, z, baseX, baseY, localSrcX, localSrcY, srcSize, depthLimit)
@@ -188,12 +191,12 @@ internal class PathFinder {
 
     private companion object {
         val FAILED_ROUTE = Route(ArrayDeque(), alternative = false, success = false)
-        // Preserve the server BFS tie order for equally short routes.
-        val dx = intArrayOf(0, -1, 0, 1, -1, -1, 1, 1)
-        val dy = intArrayOf(-1, 0, 1, 0, -1, 1, -1, 1)
+        // Cardinal directions precede diagonals in the client route search order.
+        val dx = intArrayOf(-1, 1, 0, 0, -1, 1, -1, 1)
+        val dy = intArrayOf(0, 0, -1, 1, -1, -1, 1, 1)
         val reverseDirection = intArrayOf(
-            DirectionFlag.NORTH, DirectionFlag.EAST, DirectionFlag.SOUTH, DirectionFlag.WEST,
-            DirectionFlag.NORTH_EAST, DirectionFlag.SOUTH_EAST, DirectionFlag.NORTH_WEST, DirectionFlag.SOUTH_WEST
+            DirectionFlag.EAST, DirectionFlag.WEST, DirectionFlag.NORTH, DirectionFlag.SOUTH,
+            DirectionFlag.NORTH_EAST, DirectionFlag.NORTH_WEST, DirectionFlag.SOUTH_EAST, DirectionFlag.SOUTH_WEST
         )
     }
 }

@@ -218,20 +218,6 @@ public final class DynamicRegion extends Region {
     }
 
     /**
-     * Copies (but does not initialize) a region.
-     *
-     * @param regionId The id of the region to copy.
-     * @param to       The location to copy the region to.
-     * @return The {@code DynamicRegion} object.
-     */
-    public static DynamicRegion copy(int regionId, Location to) {
-        DynamicRegion region = new DynamicRegion(regionId, to.getRegionX() >> 3, to.getRegionY() >> 3);
-        region.initializeCopy();
-        region.copyChunks();
-        return region;
-    }
-
-    /**
      * Initializes a blank destination without loading its source landscape twice.
      * Terrain and scenery clipping are supplied by the copied chunks.
      */

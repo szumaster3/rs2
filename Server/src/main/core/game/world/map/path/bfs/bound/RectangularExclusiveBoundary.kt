@@ -22,36 +22,9 @@ internal fun reachExclusiveRectangle(
     srcSize: Int,
     destWidth: Int,
     destHeight: Int
-): Boolean = when {
-    srcSize > 1 -> {
-        if (RectangleBoundaryUtils.collides(x, y, destX, destY, srcSize, srcSize, destWidth, destHeight)) false
-        else RectangleBoundaryUtils.reachRectangleN(
-            flags,
-            x,
-            y,
-            z,
-            accessBitMask,
-            destX,
-            destY,
-            srcSize,
-            srcSize,
-            destWidth,
-            destHeight
-        )
-    }
-
-    else -> {
-        if (RectangleBoundaryUtils.collides(x, y, destX, destY, srcSize, srcSize, destWidth, destHeight)) false
-        else RectangleBoundaryUtils.reachRectangle1(
-            flags,
-            x,
-            y,
-            z,
-            accessBitMask,
-            destX,
-            destY,
-            destWidth,
-            destHeight
-        )
-    }
-}
+): Boolean = !RectangleBoundaryUtils.collides(
+    x, y, destX, destY, srcSize, srcSize, destWidth, destHeight
+) && RectangleBoundaryUtils.reachRectangleN(
+    flags, x, y, z, accessBitMask, destX, destY,
+    srcSize, srcSize, destWidth, destHeight
+)

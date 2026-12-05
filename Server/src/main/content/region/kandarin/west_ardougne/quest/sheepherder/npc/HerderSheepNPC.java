@@ -57,7 +57,7 @@ public class HerderSheepNPC extends NPC {
                 setNextWalk();
                 Location to = getMovementDestination();
                 if (canMove(to)) {
-                    Pathfinder.find(this, to, true, Pathfinder.DUMB).walk(this);
+                    Pathfinder.find(this, to, true, Pathfinder.DUMB).walkValidated(this);
                 }
             }
         }
