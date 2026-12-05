@@ -17,6 +17,7 @@ import core.tools.RandomFunction;
 import shared.consts.NPCs;
 
 import java.util.concurrent.TimeUnit;
+import shared.consts.Animations;
 
 /**
  * The type Tormented demon npc.
@@ -114,7 +115,7 @@ public class TormentedDemonNPC extends AbstractNPC {
         }
         if (fireShield) {
             state.setEstimatedHit((int) (state.getEstimatedHit() * 0.25));
-            graphics(Graphics.create(1885));
+            graphics(Graphics.create(shared.consts.Graphics.LUC2_UNDEAD_DEMON_SHIELD_SPOT_1885));
         }
         if (state.getStyle() == null) {
             return;
@@ -137,7 +138,7 @@ public class TormentedDemonNPC extends AbstractNPC {
         } else if (lastSwitch < System.currentTimeMillis()) {
             transformDemon(RandomFunction.getRandomElement(getAlternateStyle(TD_SWING_HANDLER.style)), null);
             lastSwitch = System.currentTimeMillis() + 15000;
-            animate(new Animation(10917, Priority.HIGH));
+            animate(new Animation(Animations.LUC2_UNDEAD_DEMON_EXPLOSION_FIRE_10917, Priority.HIGH));
         }
     }
 
@@ -308,7 +309,7 @@ public class TormentedDemonNPC extends AbstractNPC {
             switch (style) {
                 case MELEE:
                     entity.animate(entity.getProperties().getAttackAnimation());
-                    entity.graphics(Graphics.create(1886));
+                    entity.graphics(Graphics.create(shared.consts.Graphics.LUC2_UNDEAD_DEMON_SWIPE_SPOT_1886));
                     break;
                 case RANGE:
                     Projectile.ranged(entity, victim, 1887, 88, 36, 50, 15).send();

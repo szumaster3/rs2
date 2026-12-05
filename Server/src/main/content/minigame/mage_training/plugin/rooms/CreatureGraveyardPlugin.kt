@@ -23,6 +23,7 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Music
 import shared.consts.Sounds
+import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Creature Graveyard.
@@ -220,7 +221,7 @@ class CreatureGraveyardPlugin :
                     val locations = GFX_POS.filter { RandomFunction.random(12) < 8 }.toMutableList()
                     PLAYERS.filter(Player::isActive).forEach { player ->
                         locations.forEach { loc ->
-                            player.packetDispatch.sendPositionedGraphics(Graphics.create(520), loc)
+                            player.packetDispatch.sendPositionedGraphics(Graphics.create(Gfx.MAGICTRAINING_SPOTANIM_BONES_1_520), loc)
                         }
                         playAudio(player, Sounds.MTA_BONEFALL_1661)
                         if (player.dialogueInterpreter.dialogue == null) {

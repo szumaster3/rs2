@@ -82,7 +82,7 @@ public final class Prayer {
      */
     public void startRedemption() {
         playAudio(player, Sounds.REDEMPTION_HEAL_2681);
-        player.graphics(Graphics.create(436));
+        player.graphics(Graphics.create(shared.consts.Graphics.REDEMPTION_SPOTANIM_436));
         player.getSkills().heal((int) (player.getSkills().getStaticLevel(Skills.PRAYER) * 0.25));
         player.getSkills().updatePrayerPoints(0.0);
         reset();
@@ -103,7 +103,7 @@ public final class Prayer {
             }
         }
         playAudio(player, Sounds.FIREBREATH_159);
-        player.graphics(Graphics.create(437));
+        player.graphics(Graphics.create(shared.consts.Graphics.RETRIBUTION_SPOTANIM_437));
         int maximum = (int) (player.getSkills().getStaticLevel(Skills.PRAYER) * 0.25) - 1;
         if (killer != player && killer.getLocation().withinDistance(player.getLocation(), 1)) {
             killer.getImpactHandler().manualHit(player, 1 + RandomFunction.randomize(maximum), HitsplatType.NORMAL);

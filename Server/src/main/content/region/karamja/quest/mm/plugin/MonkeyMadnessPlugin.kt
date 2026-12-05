@@ -22,6 +22,7 @@ import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.CameraContext
 import shared.consts.*
+import shared.consts.Graphics as Gfx
 
 class MonkeyMadnessPlugin : InteractionListener {
     companion object {
@@ -189,7 +190,7 @@ class MonkeyMadnessPlugin : InteractionListener {
 
         val itemIds = IntArray(4031 - 4024 + 1) { it + 4024 }
         onEquip(itemIds) { player, _ ->
-            player.graphics(Graphics(134, 96))
+            player.graphics(Graphics(Gfx.NECKLACE_TELEPORT_REWORK_SPOTANIM_NPC_2_134, 96))
             player.appearance.transformNPC(NPCs.MM_ZOO_MONKEY_1463)
             val localNpcs = getLocalNpcs(player, 20)
             localNpcs.forEach { npc: NPC ->
@@ -199,7 +200,7 @@ class MonkeyMadnessPlugin : InteractionListener {
         }
 
         onUnequip(itemIds) { player, _ ->
-            player.graphics(Graphics(134, 96))
+            player.graphics(Graphics(Gfx.NECKLACE_TELEPORT_REWORK_SPOTANIM_NPC_2_134, 96))
             player.appearance.transformNPC(-1)
             val localNpcs = getLocalNpcs(player, 20)
             localNpcs.forEach { npc: NPC ->

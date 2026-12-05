@@ -22,6 +22,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Components
+import shared.consts.Animations
 
 @Initializable
 class DummyRoomPlugin : OptionHandler() {
@@ -65,12 +66,12 @@ class DummyRoomPlugin : OptionHandler() {
                         return false
                     }
                     delay = 4
-                    var animation = Animation.create(4164)
+                    var animation = Animation.create(Animations.WARGUILD_DUMMY_SPRING_DOWN_4164)
                     animation.setObject(dummy!!.scenery)
                     getRegionChunk(dummy!!.scenery.location).flag(AnimateObjectUpdateFlag(animation))
                     activeDummy = false
                     if (controlled != null) {
-                        animation = Animation.create(4164)
+                        animation = Animation.create(Animations.WARGUILD_DUMMY_SPRING_DOWN_4164)
                         animation.setObject(controlled)
                         getRegionChunk(controlled!!.location).flag(AnimateObjectUpdateFlag(animation))
                         controlled = null

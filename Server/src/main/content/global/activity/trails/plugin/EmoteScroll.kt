@@ -13,6 +13,7 @@ import core.game.world.update.flag.context.Graphics
 import shared.consts.Animations
 import shared.consts.Components
 import shared.consts.NPCs
+import shared.consts.Graphics as Gfx
 
 /**
  * Represents an emote-based clue scroll.
@@ -95,7 +96,7 @@ abstract class EmoteScroll(
         uri.setAttribute("player", player)
         uri.setAttribute("clue", this)
         uri.init()
-        uri.graphics(Graphics.create(86))
+        uri.graphics(Graphics.create(Gfx.SMOKEPUFF_2_86))
         uri.faceTemporary(player, 1)
         uri.animator.animate(
             Animation.create(Animations.EMOTE_WAVE_863))

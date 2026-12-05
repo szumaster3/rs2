@@ -92,7 +92,9 @@ class UnderwallTunnelShortcut : InteractionListener {
             }
 
             queueScript(player, 0, QueueStrength.STRONG) {
-                if(!finishedMoving(player)) restartScript(player)
+                if (!finishedMoving(player)) {
+                    return@queueScript keepRunning(player)
+                }
 
                 player.animate(Animation(ANIMATIONS[0]))
 

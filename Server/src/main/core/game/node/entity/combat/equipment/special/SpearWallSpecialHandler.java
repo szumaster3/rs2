@@ -18,6 +18,7 @@ import shared.consts.Items;
 import shared.consts.Sounds;
 
 import java.util.List;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -31,7 +32,7 @@ public final class SpearWallSpecialHandler extends MeleeSwingHandler implements 
 
     private static final int SPECIAL_ENERGY = 50;
 
-    private static final Animation ANIMATION = new Animation(10499, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.PVPW_SPEAR_ATTACK_10499, Priority.HIGH);
 
     private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.PVPW_SPEAR_ATTACK_SPOT_1835);
 

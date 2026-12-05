@@ -10,6 +10,7 @@ import core.game.world.GameWorld.Pulser
 import core.game.world.map.Location
 import core.game.world.map.RegionManager.getObject
 import core.game.world.update.flag.context.Animation
+import shared.consts.Animations
 
 class SpinningBlades : MovementHook {
 
@@ -44,7 +45,7 @@ class SpinningBlades : MovementHook {
                             player.location,
                             start,
                             start,
-                            Animation.create(1114),
+                            Animation.create(Animations.AGILITYARENA_PLAYER_SPIKEDBACK_1114),
                             10,
                             hit,
                             "You were hit by the spinning blades.",
@@ -55,7 +56,7 @@ class SpinningBlades : MovementHook {
                             -1,
                             l,
                             l.transform(dir.stepX shl 1, dir.stepY shl 1, 0),
-                            Animation.create(1115),
+                            Animation.create(Animations.AGILITYARENA_DIVE_PLAYER_1115),
                             20,
                             26.0,
                             null,
@@ -82,7 +83,7 @@ class SpinningBlades : MovementHook {
             } else if (l == Location.create(2778, 9557, 3)) {
                 l = Location.create(2777, 9556, 3)
             }
-            player.packetDispatch.sendSceneryAnimation(getObject(l), Animation.create(1107))
+            player.packetDispatch.sendSceneryAnimation(getObject(l), Animation.create(Animations.AGILITYARENA_SAWBLADES_TWIST_1107))
         }
     }
 }

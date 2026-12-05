@@ -10,6 +10,8 @@ import core.game.world.GameWorld.Pulser
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 class PressurePad : MovementHook {
 
@@ -27,7 +29,7 @@ class PressurePad : MovementHook {
         Pulser.submit(
             object : Pulse(3, e) {
                 override fun pulse(): Boolean {
-                    Graphics.send(Graphics.create(271), dest)
+                    Graphics.send(Graphics.create(Gfx.ROCKFALL_2_271), dest)
                     if (AgilityHandler.hasFailed(player, 20, 0.25)) {
                         if (player.getSkills().getLevel(Skills.AGILITY) < 20) {
                             player.packetDispatch.sendMessage(
@@ -44,7 +46,7 @@ class PressurePad : MovementHook {
                                 player.location,
                                 start,
                                 start,
-                                Animation.create(1114),
+                                Animation.create(Animations.AGILITYARENA_PLAYER_SPIKEDBACK_1114),
                                 10,
                                 hit,
                                 "You were hit by some falling rocks!",
@@ -55,7 +57,7 @@ class PressurePad : MovementHook {
                             -1,
                             dest,
                             dest.transform(dir.stepX shl 1, dir.stepY shl 1, 0),
-                            Animation.create(1115),
+                            Animation.create(Animations.AGILITYARENA_DIVE_PLAYER_1115),
                             20,
                             26.0,
                             null,

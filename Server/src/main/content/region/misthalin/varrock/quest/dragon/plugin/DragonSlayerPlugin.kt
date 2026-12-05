@@ -27,6 +27,7 @@ import core.game.world.map.RegionManager.getLocalNpcs
 import core.game.world.update.flag.context.Animation
 import core.plugin.Plugin
 import shared.consts.Items
+import shared.consts.Animations
 
 /**
  * Represents the plugin used to handle node interactions related to dragon slayer.
@@ -82,7 +83,7 @@ class DragonSlayerPlugin : OptionHandler() {
         when (id) {
             1755 ->
                 if (player.location.withinDistance(Location.create(2939, 9656, 0))) {
-                    climb(player, Animation(828), Location.create(2939, 3256, 0))
+                    climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2939, 3256, 0))
                 } else {
                     climbLadder(player, node as Scenery, option)
                     return true
@@ -110,7 +111,7 @@ class DragonSlayerPlugin : OptionHandler() {
                             player,
                             player.location,
                             player.location.transform(if (player.location.x == 2845) 2 else -2, 0, 0),
-                            Animation(839)
+                            Animation(Animations.HUMAN_WALK_STYLE_839)
                         )
                     movement.run(player, 10)
                     return true
@@ -136,7 +137,7 @@ class DragonSlayerPlugin : OptionHandler() {
                             player,
                             player.location,
                             player.location.transform(if (player.location.x == 2845) 2 else -2, 0, 0),
-                            Animation(839)
+                            Animation(Animations.HUMAN_WALK_STYLE_839)
                         )
                     movement.run(player, 10)
                     if (player.location.x <= 2845) {
@@ -151,7 +152,7 @@ class DragonSlayerPlugin : OptionHandler() {
                 }
             }
             25213 -> {
-                climb(player, Animation(828), Location(2834, 3258, 0))
+                climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(2834, 3258, 0))
                 player.achievementDiaryManager.finishTask(player, DiaryType.KARAMJA, 1, 2)
             }
             2606 ->
@@ -170,7 +171,7 @@ class DragonSlayerPlugin : OptionHandler() {
                     player.getSavedData().questData.setDragonSlayerAttribute("memorized", true)
                     handleAutowalkDoor(player, (node as Scenery))
                 }
-            25154 -> climb(player, Animation(828), Location(2833, 9658, 0))
+            25154 -> climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(2833, 9658, 0))
             745 -> {
                 if (option == "attack") {
                     player.properties.combatPulse.attack(node)
@@ -215,10 +216,10 @@ class DragonSlayerPlugin : OptionHandler() {
      */
     private fun handleMelzarMaze(player: Player, node: Node, option: String, id: Int, quest: Quest): Boolean {
         when (id) {
-            2605 -> climb(player, Animation(827), Location.create(2933, 9640, 0))
+            2605 -> climb(player, Animation(Animations.HUMAN_PICKUPFLOOR_827), Location.create(2933, 9640, 0))
             25045 -> {
                 if (player.location.getDistance(Location(2925, 3259, 1)) < 3) {
-                    climb(player, Animation(828), Location.create(2924, 3258, 0))
+                    climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2924, 3258, 0))
                     return true
                 }
                 climbLadder(player, node as Scenery, option)
@@ -226,7 +227,7 @@ class DragonSlayerPlugin : OptionHandler() {
             }
             1747 -> {
                 if (player.location.getDistance(Location(2940, 3256, 1)) < 3) {
-                    climb(player, Animation(828), Location(2940, 3256, 2))
+                    climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(2940, 3256, 2))
                     return true
                 }
                 climbLadder(player, node as Scenery, option)
@@ -240,11 +241,11 @@ class DragonSlayerPlugin : OptionHandler() {
             1752 -> sendMessage(player, "The ladder is broken, I can't climb it.")
             1746 -> {
                 if (player.location.getDistance(Location(2923, 3241, 1)) < 3) {
-                    climb(player, Animation(828), Location.create(2923, 3241, 0))
+                    climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2923, 3241, 0))
                     return true
                 }
                 if (player.location.getDistance(Location(2932, 3245, 2)) < 3) {
-                    climb(player, Animation(828), Location(2932, 3245, 1))
+                    climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(2932, 3245, 1))
                     return true
                 }
                 climbLadder(player, node as Scenery, option)

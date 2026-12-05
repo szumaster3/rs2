@@ -18,6 +18,7 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class IbisNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.IBIS_6991) :
@@ -48,7 +49,7 @@ class IbisNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.IB
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        animate(Animation.create(8201))
+        animate(Animation.create(Animations.LORE_STORK_SPECIAL_8201))
         Pulser.submit(object : Pulse(3, owner, this) {
             override fun pulse(): Boolean {
                 var loc: Location? = null

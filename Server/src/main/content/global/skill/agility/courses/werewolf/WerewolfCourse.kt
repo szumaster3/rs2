@@ -81,7 +81,7 @@ class WerewolfCourse : AgilityCourse {
         lock(p, 3)
         GameWorld.Pulser.submit(object : Pulse() {
             override fun pulse(): Boolean {
-                AgilityHandler.forceWalk(p, -1, p.location, next, Animation.create(1604), 20, 10.0, null)
+                AgilityHandler.forceWalk(p, -1, p.location, next, Animation.create(Animations.HUMAN_JUMP_STONES_1604), 20, 10.0, null)
                 return true
             }
         })
@@ -93,7 +93,7 @@ class WerewolfCourse : AgilityCourse {
      */
     private fun jumpHurdleObstacle(p: Player, scenery: Scenery): Boolean {
         val loc = p.location
-        AgilityHandler.forceWalk(p, -1, loc, loc.transform(Direction.NORTH, 2), Animation.create(1603), 10, 25.0, null)
+        AgilityHandler.forceWalk(p, -1, loc, loc.transform(Direction.NORTH, 2), Animation.create(Animations.HUMAN_JUMP_HURDLE_1603), 10, 25.0, null)
         runTask(p, 2) { p.faceLocation(loc.transform(Direction.SOUTH)) }
         return true
     }
@@ -173,7 +173,7 @@ class WerewolfCourse : AgilityCourse {
                 sendChat(p, "WAAAAAARRRGGGHHHH!!!!!!", 4)
                 AgilityHandler.forceWalk(
                     p, -1, loc, Location.create(3528, 9874, 0),
-                    Animation(1602), 30, 0.0, null, 1
+                    Animation(Animations.ZIPLINE_SLIDE_1602), 30, 0.0, null, 1
                 )
                 p.sendMessage("... and land safely on your feet.", 14)
                 runTask(p, 14) {

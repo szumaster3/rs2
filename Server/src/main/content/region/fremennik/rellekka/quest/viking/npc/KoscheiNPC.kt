@@ -130,7 +130,7 @@ class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSessio
             player.properties.combatPulse.stop()
             koschei.properties.combatPulse.stop()
             koschei.walkingQueue.queue.clear()
-            koschei.animate(Animation(1057))
+            koschei.animate(Animation(Animations.SANCTUARY_1057))
             koschei.type = newType
             koschei.transform(newType.npcId)
             Pulser.submit(KoscheiSpawnPulse(player, koschei))

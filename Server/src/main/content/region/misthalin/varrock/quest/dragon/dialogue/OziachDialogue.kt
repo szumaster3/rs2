@@ -190,10 +190,10 @@ class OziachDialogue(player: Player? = null) : Dialogue(player) {
                 50 -> stage = if (player.inventory.contains(11286, 1)) {
                     if (player.inventory.contains(995, 1250000)) {
                         if (player.inventory.contains(1540, 1)) {
-                            player.inventory.remove(Item(1540, 1))
-                            player.inventory.remove(Item(11286, 1))
-                            player.inventory.remove(Item(995, 1250000))
-                            player.inventory.add(Item(11283, 1))
+                            player.inventory.remove(Item(Items.ANTI_DRAGON_SHIELD_1540, 1))
+                            player.inventory.remove(Item(Items.DRACONIC_VISAGE_11286, 1))
+                            player.inventory.remove(Item(Items.COINS_995, 1250000))
+                            player.inventory.add(Item(Items.DRAGONFIRE_SHIELD_11283, 1))
                             player.dialogueInterpreter.sendItemMessage(
                                 11283,
                                 "Oziach skillfully forges the shield and visage into a new shield.",

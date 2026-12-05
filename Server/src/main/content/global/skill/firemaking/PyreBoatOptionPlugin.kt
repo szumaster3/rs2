@@ -30,6 +30,7 @@ import shared.consts.NPCs
 import java.util.*
 import kotlin.collections.ArrayList
 import shared.consts.Scenery as Objects
+import shared.consts.Animations
 
 @Initializable
 class PyreBoatOptionPlugin : OptionHandler() {
@@ -193,14 +194,14 @@ class PyreBoatOptionPlugin : OptionHandler() {
 
     fun getAnimation(tool: SkillingTool?): Animation? =
         when (tool) {
-            SkillingTool.BRONZE_AXE  -> Animation.create(3291)
-            SkillingTool.IRON_AXE    -> Animation.create(3290)
-            SkillingTool.STEEL_AXE   -> Animation.create(3289)
-            SkillingTool.BLACK_AXE   -> Animation.create(3288)
-            SkillingTool.MITHRIL_AXE -> Animation.create(3287)
-            SkillingTool.ADAMANT_AXE -> Animation.create(3286)
-            SkillingTool.RUNE_AXE    -> Animation.create(3285)
-            SkillingTool.DRAGON_AXE  -> Animation.create(3292)
+            SkillingTool.BRONZE_AXE  -> Animation.create(Animations.ECO_PLANT_HUNTER_TRAP_FAIL_3291)
+            SkillingTool.IRON_AXE    -> Animation.create(Animations.PAPA_MUMBO_READY_EXTRA_3290)
+            SkillingTool.STEEL_AXE   -> Animation.create(Animations.PAPA_MUMBO_READY_3289)
+            SkillingTool.BLACK_AXE   -> Animation.create(Animations.ECO_VINE_CREATURES_READY_3288)
+            SkillingTool.MITHRIL_AXE -> Animation.create(Animations.ECO_VINE_CREATURES_READY_RANDOM_A_3287)
+            SkillingTool.ADAMANT_AXE -> Animation.create(Animations.ECO_VINE_CREATURE_WALK_3286)
+            SkillingTool.RUNE_AXE    -> Animation.create(Animations.ECO_VINE_CREATURE_BURROW_UP_3285)
+            SkillingTool.DRAGON_AXE  -> Animation.create(Animations.JARO_PLAYER_WOODCUTTING_STEEL_AXE_3292)
             else -> null
         }
 

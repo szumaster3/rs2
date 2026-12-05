@@ -26,6 +26,7 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.Music
 import java.util.*
+import shared.consts.Animations
 
 /**
  * Represents the Alchemists' Playground.
@@ -119,7 +120,7 @@ class AlchemistPlaygroundPlugin :
         val session = getSession(player)
         val item = session.getItem(scenery.id)
         if (scenery.id % 2 != 0) {
-            player.animate(Animation.create(3032))
+            player.animate(Animation.create(Animations.HUMAN_MAGICTRAINING_OPEN_CUPBOARD_3032))
             SceneryBuilder.replace(scenery, scenery.transform(scenery.id + 1), 35)
         }
         if (item == null) {
@@ -300,7 +301,7 @@ class AlchemistPlaygroundPlugin :
         /**
          * The coin item used for deposits.
          */
-        val COINS: Item = Item(8890)
+        val COINS: Item = Item(Items.COINS_8890)
         private val PLAYERS: MutableList<Player> = ArrayList(20)
         private var guardian: NPC? = null
 

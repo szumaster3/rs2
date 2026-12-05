@@ -79,7 +79,7 @@ class AvanDialogue(player: Player? = null) : Dialogue(player) {
             201 -> npc("Well, I won't entrust you with my piece of the crest", "until you have brought me a necklace of perfect gold", "with a red precious stone, and a perfect gold ring to match.").also { stage = 1000 }
             300 -> sendDialogue("You hand Avan the perfect gold ring and necklace.").also {
                 setQuestStage(player, Quests.FAMILY_CREST.questName, 16)
-                player.inventory.remove(Item(774), Item(773))
+                player.inventory.remove(Item(Items.PERFECT_NECKLACE_774), Item(Items.PERFECT_RING_773))
                 player.inventory.add(crestAvan)
                 stage++
             }

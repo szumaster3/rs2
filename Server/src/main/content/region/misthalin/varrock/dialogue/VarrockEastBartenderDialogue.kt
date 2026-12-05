@@ -10,6 +10,7 @@ import core.game.world.GameWorld.settings
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
+import shared.consts.Items
 
 /**
  * Represents the Bartender (East Varrock) dialogue.
@@ -37,8 +38,8 @@ class VarrockEastBartenderDialogue(player: Player? = null) : Dialogue(player) {
             }
             10 -> npc(FaceAnim.FRIENDLY, "No problemo. That'll be 2 coins.").also { stage++ }
             11 -> if (player.inventory.contains(995, 2)) {
-                player.inventory.remove(Item(995, 2))
-                player.inventory.add(Item(1917, 1))
+                player.inventory.remove(Item(Items.COINS_995, 2))
+                player.inventory.add(Item(Items.BEER_1917, 1))
                 end()
                 sendMessage(player, "You buy a pint of beer.")
             } else {

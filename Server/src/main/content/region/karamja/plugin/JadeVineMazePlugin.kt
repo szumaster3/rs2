@@ -317,12 +317,12 @@ class JadeVineMazePlugin : MapArea, InteractionListener {
             lock(player, 8)
 
             if (!fail) {
-                AgilityHandler.walk(player, -1, player.location, destination, Animation.create(155), 0.0, "You skillfully cross the vine.")
+                AgilityHandler.walk(player, -1, player.location, destination, Animation.create(Animations.GOLEM_READY_155), 0.0, "You skillfully cross the vine.")
             } else {
-                AgilityHandler.walk(player, -1, player.location, destination, Animation.create(155), 0.0, null)
+                AgilityHandler.walk(player, -1, player.location, destination, Animation.create(Animations.GOLEM_READY_155), 0.0, null)
                 AgilityHandler.fail(player, 0, Location.create(2913, 2979, 0), Animation.create(Animations.HUMAN_WALK_LOGBALANCE_STUMBLE_764), 0, "You lose your footing and fall into the water.")
                 runTask(player, 4) {
-                    player.animate(Animation.create(3641))
+                    player.animate(Animation.create(Animations.HUMAN_FALL_FROM_SKY_WATER_3641))
                     forceMove(player, player.location, Location.create(2912, 2980, 0), 0, 60, null, 7267) {
                         sendMessage(player, "You scramble out of the water before the crocodiles take an interest.")
                     }
@@ -341,9 +341,9 @@ class JadeVineMazePlugin : MapArea, InteractionListener {
             val destination = destinations.random()
 
             lock(player, 3)
-            player.animate(Animation(3593))
+            player.animate(Animation(Animations.CLAN_FIELD_BALL_READY_3593))
             player.teleport(destination, 1)
-            player.animate(Animation(3592), 1)
+            player.animate(Animation(Animations.JESTER_JUMPS_OUT_3592), 1)
             return@on true
         }
 
@@ -352,7 +352,7 @@ class JadeVineMazePlugin : MapArea, InteractionListener {
          */
 
         on(Scenery.VINE_27182, IntType.SCENERY, "enter") { player, _ ->
-            player.animate(Animation(832))
+            player.animate(Animation(Animations.HUMAN_PICKUPTABLE_832))
             player.teleport(Location.create(2883, 2986, 0), 1)
             return@on true
         }
@@ -362,7 +362,7 @@ class JadeVineMazePlugin : MapArea, InteractionListener {
          */
 
         on(Scenery.VINE_27181, IntType.SCENERY, "enter") { player, _ ->
-            player.animate(Animation(832))
+            player.animate(Animation(Animations.HUMAN_PICKUPTABLE_832))
             player.teleport(Location.create(2908, 2964, 0), 1)
             return@on true
         }

@@ -382,7 +382,7 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
      * Visualize special move.
      */
     public void visualizeSpecialMove() {
-        owner.visualize(Animation.create(7660), Graphics.create(1316));
+        owner.visualize(Animation.create(Animations.LORE_HUMAN_ANIMAL_SPECIAL_7660), Graphics.create(shared.consts.Graphics.LORE_HUMAN_ANIMAL_SPECIAL_SPOT_1316));
     }
 
     /**

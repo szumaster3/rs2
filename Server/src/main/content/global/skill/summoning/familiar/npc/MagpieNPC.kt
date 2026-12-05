@@ -13,6 +13,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class MagpieNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MAGPIE_6824) :
@@ -27,13 +29,13 @@ class MagpieNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        visualize(Animation.create(8020), Graphics.create(1336))
+        visualize(Animation.create(Animations.LORE_MAGPIE_SPECIAL_8020), Graphics.create(Gfx.LORE_MAGPIE_THIEVING_SPOT_1336))
         return true
     }
 
     override fun visualizeSpecialMove() {
         owner.getSkills().updateLevel(Skills.THIEVING, 2)
-        owner.visualize(Animation(7660), Graphics(1296))
+        owner.visualize(Animation(Animations.LORE_HUMAN_ANIMAL_SPECIAL_7660), Graphics(Gfx.LORE_BOOST_RECEIVE_2_1296))
     }
 
     override fun getRandom(): Int {

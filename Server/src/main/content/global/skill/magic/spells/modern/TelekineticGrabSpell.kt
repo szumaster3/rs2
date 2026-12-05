@@ -26,6 +26,7 @@ import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Animations
 
 /**
  * Represents the Telekinetic grab spell.
@@ -152,7 +153,7 @@ class TelekineticGrabSpell :
     fun getDelay(distance: Double): Int = (2 + distance * 0.5).toInt()
 
     companion object {
-        private val ANIMATION = Animation(727)
+        private val ANIMATION = Animation(Animations.AREA_DRAYNOR_BANKER_READY_RANDOM_FEMALE_HIGHCOUNTER_727)
         private val START_Graphics = Graphics(shared.consts.Graphics.TELEGRAB_CASTING_142, 88, 15)
         private val END_Graphics = Graphics(shared.consts.Graphics.TELEGRAB_IMPACT_144)
         private val SOUND = Audio(Sounds.TELEGRAB_HIT_3007, 10, 1)

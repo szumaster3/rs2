@@ -13,12 +13,13 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import shared.consts.*
+import shared.consts.Graphics as Gfx
 
 class EctophialOptionPlugin : InteractionListener {
 
     private val fillAnimation = Animation(Animations.HUMAN_PICKUPTABLE_832)
-    private val emptyAnimation = Animation(9609)
-    private val emptyGraphics = Graphics(1688)
+    private val emptyAnimation = Animation(Animations.ECTOPHIAL_TELEPORT_REWORK_9609)
+    private val emptyGraphics = Graphics(Gfx.ECTOPHIAL_TELEPORT_REWORK_SPOTANIM_1688)
 
     private fun refillEctophial(player: Player) {
         delayEntity(player, fillAnimation.duration)

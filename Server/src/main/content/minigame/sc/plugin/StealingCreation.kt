@@ -8,6 +8,7 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import java.util.*
+import shared.consts.Animations
 
 object StealingCreation {
     private val redTeam = ArrayList<Player>()
@@ -55,7 +56,7 @@ object StealingCreation {
         )
     val lobbyLocation = Location(2968, 9701, 0)
     val waitingArea = Location.create(1922, 5698, 0)
-    val gatherClay = Animation.create(10602)
+    val gatherClay = Animation.create(Animations.SC_COLLECT_CLAY_PICKUP_10602)
     private val SkillIds =
         intArrayOf(
             Skills.WOODCUTTING,
@@ -181,7 +182,7 @@ object StealingCreation {
         if (!checkRequirements(player, getScenery(), objectIndex)) return
         val item = getBestItem(player, baseId)
         if (item.id == -1) {
-            Animation(10602)
+            Animation(Animations.SC_COLLECT_CLAY_PICKUP_10602)
         } else if (inInventory(player, item.id, item.amount)) {
             animation.id
         }

@@ -13,6 +13,7 @@ import core.game.node.entity.player.link.audio.Audio
 import core.game.node.item.Item
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Plugin
+import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Enchant spell for MTA.
@@ -44,7 +45,7 @@ class EnchantSpell(
         }
 
         if (inZone(entity, "Enchantment Chamber")) {
-            entity.graphics(Graphics.create(237, 110))
+            entity.graphics(Graphics.create(Gfx.DART_LAUNCH_6_237, 110))
             val pizazz = calculatePizazz(entity, target)
             if (pizazz != 0) {
                 EnchantmentChamberPlugin.ZONE.incrementPoints(entity, MTARoomType.ENCHANTERS.ordinal, pizazz)

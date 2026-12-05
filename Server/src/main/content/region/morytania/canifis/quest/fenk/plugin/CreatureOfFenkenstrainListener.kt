@@ -18,6 +18,7 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
+import shared.consts.Animations
 
 /*
     TODO: Check, remove content from later revisions, until implementation of Garden of Tranquillity normal ring also work.
@@ -114,7 +115,7 @@ class CreatureOfFenkenstrainListener : InteractionListener {
             }
             val grave = Graves.locationMap[node.location]
             sendMessage(player, "You start digging...")
-            animate(player, Animation(831))
+            animate(player, Animation(Animations.HUMAN_DIG_LONG_831))
             player.pulseManager.run(
                 object : Pulse(5) {
                     override fun pulse(): Boolean {

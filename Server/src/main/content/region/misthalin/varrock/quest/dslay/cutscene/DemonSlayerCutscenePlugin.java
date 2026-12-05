@@ -32,6 +32,7 @@ import core.net.packet.out.PacketContext.MinimapStateContext;
 import shared.consts.Music;
 import shared.consts.NPCs;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.*;
 
@@ -53,7 +54,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
     /**
      * The wizard animation.
      */
-    private static final Animation WIZARD_ANIM = new Animation(4617);
+    private static final Animation WIZARD_ANIM = new Animation(Animations.QIP_DS_DARK_WIZARD_CHANTING_4617);
 
     /**
      * The summoning demon sound effect.
@@ -104,7 +105,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
 
     @Override
     public boolean start(final Player player, final boolean login, Object... args) {
-        final NPC[] npcs = new NPC[]{NPC.create(NPCs.DARK_WIZARD_4658, base.transform(29, 43, 0)), NPC.create(4659, base.transform(29, 40, 0)), NPC.create(4662, base.transform(26, 40, 0)), NPC.create(4660, base.transform(26, 43, 0))};
+        final NPC[] npcs = new NPC[]{NPC.create(NPCs.DARK_WIZARD_4658, base.transform(29, 43, 0)), NPC.create(NPCs.DARK_WIZARD_4659, base.transform(29, 40, 0)), NPC.create(NPCs.SNOWMAN_4662, base.transform(26, 40, 0)), NPC.create(NPCs.DARK_WIZARD_4660, base.transform(26, 43, 0))};
         for (NPC n : npcs) {
             playAudio(player, DELRITH_APPEAR);
             n.init();
@@ -383,7 +384,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
                     break;
                 case 2:
                     cutscene.delrith.reTransform();
-                    cutscene.delrith.animate(new Animation(4620));
+                    cutscene.delrith.animate(new Animation(Animations.QIP_DS_DELRITH_PORTAL_FAILED_4620));
                     cutscene.delrith.unlock();
                     interpreter.sendDialogue("The vortex collapses. That was the wrong incantation.");
                     stage = 3;
@@ -393,7 +394,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
                     break;
                 case 4:
                     interpreter.sendPlainMessage(true, "Delrith is sucked into the vortex...");
-                    cutscene.delrith.animate(new Animation(4624));
+                    cutscene.delrith.animate(new Animation(Animations.QIP_DS_DELRITH_BANISHED_4624));
                     player.lock();
                     GameWorld.getPulser().submit(new Pulse(10) {
                         @Override
@@ -425,7 +426,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
      * The type Denath dialogue.
      */
     public static final class DenathDialogue extends Dialogue {
-        private static final Animation ANIMATION = new Animation(4623);
+        private static final Animation ANIMATION = new Animation(Animations.QIP_DS_DELRITH_SUMMONED_4623);
 
         /**
          * The Cutscene.
@@ -546,9 +547,9 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
                     }
                     cutscene.getNPCS().clear();
                     final Location base = cutscene.getBase();
-                    cutscene.getNPCS().add(NPC.create(4658, base.transform(29, 40, 0)));
-                    cutscene.getNPCS().add(NPC.create(4658, base.transform(26, 40, 0)));
-                    cutscene.getNPCS().add(NPC.create(4658, base.transform(26, 43, 0)));
+                    cutscene.getNPCS().add(NPC.create(NPCs.DARK_WIZARD_4658, base.transform(29, 40, 0)));
+                    cutscene.getNPCS().add(NPC.create(NPCs.DARK_WIZARD_4658, base.transform(26, 40, 0)));
+                    cutscene.getNPCS().add(NPC.create(NPCs.DARK_WIZARD_4658, base.transform(26, 43, 0)));
                     for (NPC n : cutscene.getNPCS()) {
                         n.init();
                         n.setWalks(true);

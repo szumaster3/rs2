@@ -94,7 +94,7 @@ public final class PartyRoomPlugin extends OptionHandler {
     public boolean handle(Player player, Node node, String option) {
         switch (node.getId()) {
             case CLOSED_CHEST:
-                player.animate(Animation.create(536));
+                player.animate(Animation.create(Animations.HUMAN_OPENCHEST_536));
                 SceneryBuilder.replace(node.asScenery(), node.asScenery().transform(OPEN_CHEST));
                 break;
             case OPEN_CHEST:
@@ -103,7 +103,7 @@ public final class PartyRoomPlugin extends OptionHandler {
                         deposit(player);
                         break;
                     case "shut":
-                        player.animate(Animation.create(535));
+                        player.animate(Animation.create(Animations.HUMAN_CLOSECHEST_535));
                         SceneryBuilder.replace(node.asScenery(), node.asScenery().transform(CLOSED_CHEST));
                         break;
                 }

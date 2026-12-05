@@ -70,8 +70,8 @@ public final class Appearance {
                 index = 0;
             }
             player.getProperties().setAttackAnimation(anims[index]);
-            player.getProperties().setDefenceAnimation(new Animation(404));
-            player.getProperties().setDeathAnimation(new Animation(9055, Priority.HIGH));
+            player.getProperties().setDefenceAnimation(new Animation(Animations.HUMAN_BLUNT_DEF_404));
+            player.getProperties().setDeathAnimation(new Animation(Animations.HUMAN_THROWING_WEAPON_9055, Priority.HIGH));
         } else {
             NPCDefinition def = NPCDefinition.forId(id);
             player.setSize(def.size);
@@ -321,7 +321,7 @@ public final class Appearance {
         if (!ride) {
             setAnimations();
         } else {
-            player.getAppearance().setAnimations(Animation.create(211)); // Animations.HUMAN_MINECART_ANIM_2148
+            player.getAppearance().setAnimations(Animation.create(Animations.GNOME_CL1_211)); // Animations.HUMAN_MINECART_ANIM_2148
         }
         player.getAppearance().setRidingMinecart(ride);
         player.getAppearance().sync();
@@ -331,8 +331,8 @@ public final class Appearance {
      * Fly copter.
      */
     public void flyCopter() {
-        player.animate(Animation.create(8956));
-        player.getEquipment().replace(new Item(12842), 3);
+        player.animate(Animation.create(Animations.GLOMEM_MYTHICAL_BEAST_DEATH_8956));
+        player.getEquipment().replace(new Item(Items.GNOMECOPTER_12842), 3);
         player.getAppearance().setStandAnimation(8964);
         player.getAppearance().setWalkAnimation(8961);
         player.getAppearance().setRunAnimation(8963);

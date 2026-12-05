@@ -348,7 +348,7 @@ object ThievingDefinition {
         TEN_COIN(intArrayOf(Objects.CHEST_2566), 13, 7.8, arrayOf(Item(Items.COINS_995, 10)), 7),
         NATURE_RUNE(intArrayOf(Objects.CHEST_2567), 28, 25.0, arrayOf(Item(Items.COINS_995, 3), Item(Items.NATURE_RUNE_561, 1)), 8),
         FIFTY_COIN(intArrayOf(Objects.CHEST_2568), 43, 125.0, arrayOf(Item(Items.COINS_995, 50)), 55),
-        STEEL_ARROWHEADS(intArrayOf(Objects.CHEST_2573), 47, 150.0, arrayOf(Item(41, 5)), 210),
+        STEEL_ARROWHEADS(intArrayOf(Objects.CHEST_2573), 47, 150.0, arrayOf(Item(Items.STEEL_ARROWTIPS_41, 5)), 210),
         BLOOD_RUNES(intArrayOf(Objects.CHEST_2569), 59, 250.0, arrayOf(Item(Items.COINS_995, 500), Item(Items.BLOOD_RUNE_565, 2)), 135),
         PALADIN(intArrayOf(Objects.CHEST_2570), 72, 500.0, arrayOf(Item(Items.COINS_995, 1000), Item(Items.RAW_SHARK_383, 1), Item(Items.ADAMANTITE_ORE_449, 1), Item(Items.UNCUT_SAPPHIRE_1623, 1)), 120);
 

@@ -18,6 +18,7 @@ import core.game.world.update.flag.context.Graphics;
 import core.tools.RandomFunction;
 
 import java.util.ArrayList;
+import shared.consts.Animations;
 
 /**
  * Handles the pest control splatter NPC.
@@ -98,7 +99,7 @@ public final class PCSplatterNPC extends AbstractNPC {
 	@Override
 	public void commenceDeath(Entity killer) {
 		exploding = true;
-		visualize(new Animation(3888, Priority.VERY_HIGH), Graphics.create(649 + (getId() - 3727)));
+		visualize(new Animation(Animations.SPLATTER_DEATH_3888, Priority.VERY_HIGH), Graphics.create(649 + (getId() - 3727)));
 		GameWorld.getPulser().submit(new Pulse(1, this) {
 			@Override
 			public boolean pulse() {

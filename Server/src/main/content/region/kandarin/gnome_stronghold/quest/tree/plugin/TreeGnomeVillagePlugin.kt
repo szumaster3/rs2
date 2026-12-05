@@ -24,6 +24,7 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
+import shared.consts.Animations
 
 class TreeGnomeVillagePlugin : InteractionListener {
 
@@ -40,8 +41,8 @@ class TreeGnomeVillagePlugin : InteractionListener {
     override fun defineListeners() {
         on(intArrayOf(Scenery.LADDER_5250, Scenery.LADDER_5251), IntType.SCENERY, "climb-down", "climb-up",) { player, _ ->
             when (getUsedOption(player)) {
-                "climb-down" -> ClimbActionHandler.climb(player, Animation(827), Location(2533, 9556, 0))
-                else -> ClimbActionHandler.climb(player, Animation(828), Location(2533, 3156, 0))
+                "climb-down" -> ClimbActionHandler.climb(player, Animation(Animations.HUMAN_PICKUPFLOOR_827), Location(2533, 9556, 0))
+                else -> ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(2533, 3156, 0))
             }
             return@on true
         }
@@ -116,7 +117,7 @@ class TreeGnomeVillagePlugin : InteractionListener {
     }
 
     private class ClimbWall : DialogueFile() {
-        val climbAnimation = Animation(839)
+        val climbAnimation = Animation(Animations.HUMAN_WALK_STYLE_839)
 
         override fun handle(componentID: Int, buttonID: Int) {
             if (inBorders(player!!, 2507, 3254, 2512, 3259)) {

@@ -10,6 +10,7 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class ObsidianGolemNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_OBSIDIAN_GOLEM_7345) :
@@ -24,7 +25,7 @@ class ObsidianGolemNPC @JvmOverloads constructor(owner: Player? = null, id: Int 
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        graphics(Graphics.create(1465))
+        graphics(Graphics.create(Gfx.SKILL_LORE_OBSIDIAN_GOLEM_MOUNTAIN_STRENGTH_SPOT_ANIM_1465))
         owner.getSkills().updateLevel(Skills.STRENGTH, 9)
         return true
     }

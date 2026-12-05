@@ -14,6 +14,7 @@ import core.game.world.update.flag.context.Animation;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
+import shared.consts.Animations;
 
 /**
  * The type Prod action handler.
@@ -61,7 +62,7 @@ public class ProdActionHandler extends PluginInteraction {
             public boolean pulse() {
                 if (p.getEquipment().containsItem(SheepHerder.CATTLE_PROD)) {
                     p.getAnimator().reset();
-                    p.getAnimator().animate(new Animation(412));
+                    p.getAnimator().animate(new Animation(Animations.DHAT_WILDERNESS_PLAYER_EMOTE_MEDIUM_412));
                     int diffX = n.getLocation().getX() - p.getLocation().getX();
                     int diffY = n.getLocation().getY() - p.getLocation().getY();
                     int steps = RandomFunction.random(3, 5);

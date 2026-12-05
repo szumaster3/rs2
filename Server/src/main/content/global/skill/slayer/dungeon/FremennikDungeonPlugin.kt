@@ -78,7 +78,7 @@ class FremennikDungeonPlugin : MapZone("fremennik", true, ZoneRestriction.CANNON
                                 -1,
                                 player.location,
                                 end,
-                                Animation.create(1995),
+                                Animation.create(Animations.IC_RUNNING_1995),
                                 20,
                                 0.0,
                                 null,
@@ -114,7 +114,7 @@ class FremennikDungeonPlugin : MapZone("fremennik", true, ZoneRestriction.CANNON
             return true
         }
         val end = sceneryScenery.location.transform(dir, 4)
-        AgilityHandler.walk(player, -1, player.location, end, Animation.create(156), 10.0, "You climb your way through the narrow crevice.")
+        AgilityHandler.walk(player, -1, player.location, end, Animation.create(Animations.GOLEM_DEATH_156), 10.0, "You climb your way through the narrow crevice.")
         return true
     }
 

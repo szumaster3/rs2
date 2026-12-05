@@ -151,7 +151,7 @@ class PitfallPlugin : InteractionListener {
         } else {
             val npcDest = dst.transform(dir, if (dir == Direction.SOUTH || dir == Direction.WEST) 1 else 0)
             teleport(npc, npcDest)
-            animate(npc, Animation(5232, Animator.Priority.HIGH))
+            animate(npc, Animation(Animations.HUNTER_BIGCAT_LEAP_PROJ1_5232, Animator.Priority.HIGH))
             playAudio(player, Sounds.HUNTING_BIGCAT_JUMP_2619, 0, 1, pit.location, 10)
             npc.attack(player)
             setAttribute(npc, "last_pit_loc", pit.location)

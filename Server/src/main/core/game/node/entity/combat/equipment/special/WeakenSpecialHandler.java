@@ -13,6 +13,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -26,9 +27,9 @@ public final class WeakenSpecialHandler extends MeleeSwingHandler implements Plu
 
     private static final int SPECIAL_ENERGY = 50;
 
-    private static final Animation ANIMATION = new Animation(2890, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.DARK_SPEC_PLAYER_2890, Priority.HIGH);
 
-    private static final Graphics GRAPHICS = new Graphics(483);
+    private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.DARK_SPEC_SPOT_483);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

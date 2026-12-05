@@ -136,7 +136,7 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
                     SLOT_GDT -> GemDropTable.retrieve(receiver)
                     SLOT_RSDT -> RareSeedDropTable.retrieve(receiver)
                     SLOT_ASDT -> AllotmentSeedDropTable.retrieve(receiver)
-                    Items.DWARF_REMAINS_0 -> continue
+                    0 -> continue
                     else -> e.getItem()
                 }
             safeItems.add(safeItem ?: continue)

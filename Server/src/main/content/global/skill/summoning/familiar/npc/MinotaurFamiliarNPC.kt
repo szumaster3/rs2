@@ -21,6 +21,8 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
 import kotlin.math.floor
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class MinotaurFamiliarNPC : Plugin<Any?> {
@@ -48,7 +50,7 @@ class MinotaurFamiliarNPC : Plugin<Any?> {
         playGlobalAudio(familiar.location, Sounds.MINOTAUR_SPECIAL_4337)
         familiar.sendFamiliarHit(target, RandomFunction.random(maxHit))
         Projectile.magic(familiar, target, 1497, 80, 36, 70, 10).send()
-        familiar.visualize(Animation.create(8026), Graphics.create(1496))
+        familiar.visualize(Animation.create(Animations.LORE_MINOTAUR_SPECIAL_ATTACK_8026), Graphics.create(Gfx.LORE_MINOTAUR_AXE_SPOTANIM_1496))
         if (!(familiar is BronzeMinotaurNPC || familiar is RuneMinotaurNPC) && RandomFunction.random(10) < 6) {
             val ticks = 2 + floor(familiar.location.getDistance(target.location) * 0.5).toInt()
             Pulser.submit(object : Pulse(ticks) {

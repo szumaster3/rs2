@@ -12,6 +12,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class HoneyBadgerNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_HONEY_BADGER_6845) :
@@ -21,7 +23,7 @@ class HoneyBadgerNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
     }
 
     override fun visualizeSpecialMove() {
-        owner.visualize(Animation.create(7660), Graphics.create(1399))
+        owner.visualize(Animation.create(Animations.LORE_HUMAN_ANIMAL_SPECIAL_7660), Graphics.create(Gfx.LORE_INSANE_FEROCITY_IMPACT_1399))
     }
 
     public override fun getText(): String {
@@ -34,7 +36,7 @@ class HoneyBadgerNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
         }
         charge()
         playGlobalAudio(this.location, 4174)
-        visualize(Animation(7928, Priority.HIGH), Graphics.create(1397))
+        visualize(Animation(Animations.LORE_HONEY_BADGER_ATTACK_7928, Priority.HIGH), Graphics.create(Gfx.LORE_INSANE_FEROCITY_SPOTANIM_1397))
         return true
     }
 

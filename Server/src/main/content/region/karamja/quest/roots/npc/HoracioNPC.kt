@@ -7,6 +7,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import shared.consts.NPCs
+import shared.consts.Animations
 
 class HoracioNPC(
     id: Int = NPCs.HORACIO_845,
@@ -36,7 +37,7 @@ class HoracioNPC(
 
         if (RandomFunction.roll(2)) {
             sendGraphics(1171, this.location)
-            this.asNpc().animate(Animation(3635))
+            this.asNpc().animate(Animation(Animations.HUMAN_PLANT_TRAP_HIT_END_3635))
             core.api.sendChat(this, forceChat.random())
         }
     }

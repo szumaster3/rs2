@@ -13,6 +13,7 @@ import core.game.node.entity.skill.Skills;
 import core.game.node.item.Item;
 import core.plugin.ClassScanner;
 import core.plugin.Initializable;
+import shared.consts.Items;
 
 import static core.api.ContentAPIKt.*;
 
@@ -30,17 +31,17 @@ public class DwarfCannon extends Quest {
     /**
      * The constant TOOL_KIT.
      */
-    public static final Item TOOL_KIT = new Item(1);
+    public static final Item TOOL_KIT = new Item(Items.TOOLKIT_1);
 
     /**
      * The constant NULODION_NOTES.
      */
-    public static final Item NULODION_NOTES = new Item(3);
+    public static final Item NULODION_NOTES = new Item(Items.NULODIONS_NOTES_3);
 
     /**
      * The constant MOULD.
      */
-    public static final Item MOULD = new Item(4);
+    public static final Item MOULD = new Item(Items.AMMO_MOULD_4);
 
     /**
      * The constant railVarbits.

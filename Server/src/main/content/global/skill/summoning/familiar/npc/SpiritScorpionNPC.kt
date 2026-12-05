@@ -14,6 +14,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class SpiritScorpionNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_SCORPION_6837) :
@@ -38,8 +40,8 @@ class SpiritScorpionNPC @JvmOverloads constructor(owner: Player? = null, id: Int
             return false
         }
         charge()
-        owner.graphics(Graphics(1355, 180), 2)
-        visualize(Animation(6261), Graphics(1354, 95))
+        owner.graphics(Graphics(Gfx.LORE_ENVENOM_WEAPON_PROJ_1355, 180), 2)
+        visualize(Animation(Animations.SMALL_SCORPION_UPDATE_ATTACK_6261), Graphics(Gfx.LORE_ENVENOM_WEAPON_SPOT_1354, 95))
         Projectile.create(this, owner, 1355, 95, 50, 50, 10).send()
         return false
     }

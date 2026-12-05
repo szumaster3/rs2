@@ -13,6 +13,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class IsidorDialogue(player: Player? = null) : Dialogue(player) {
@@ -61,9 +63,9 @@ class IsidorDialogue(player: Player? = null) : Dialogue(player) {
          * @param npc The caster.
          */
         fun teleportToLandOfTheSnow(player : Player, npc : NPC) {
-            npc.animate(Animation(437))
+            npc.animate(Animation(Animations.HUMAN_SCYTHE_SLASH_437))
             npc.faceTemporary(player, 1)
-            npc.graphics(Graphics(108))
+            npc.graphics(Graphics(Gfx.CURSE_CASTING_108))
             lock(player, 4)
             playAudio(player, Sounds.CURSE_ALL_125, 0, 1)
             Projectile.create(npc, player, 109).send()
@@ -75,12 +77,12 @@ class IsidorDialogue(player: Player? = null) : Dialogue(player) {
                     override fun pulse(): Boolean {
                         when (counter++) {
                             0 -> {
-                                player.graphics(Graphics(110, 150),)
+                                player.graphics(Graphics(Gfx.CURSE_IMPACT_110, 150),)
                             }
 
                             1 -> {
                                 teleport(player, location(2070, 5802, 0), TeleportManager.TeleportType.INSTANT)
-                                player.graphics(Graphics(110, 150))
+                                player.graphics(Graphics(Gfx.CURSE_IMPACT_110, 150))
                                 unlock(player)
                                 return true
                             }

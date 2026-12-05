@@ -37,7 +37,7 @@ public final class RugMerchantDialogue extends Dialogue {
     /**
      * The floating animation.
      */
-    private static final Animation FLOATING_ANIMATION = new Animation(330);
+    private static final Animation FLOATING_ANIMATION = new Animation(Animations.MAGIC_CARPET_FLIGHT_330);
 
     /**
      * The current reg destination.

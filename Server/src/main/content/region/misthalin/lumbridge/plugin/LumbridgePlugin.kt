@@ -303,7 +303,7 @@ class LumbridgePlugin : InteractionListener {
                 val p = Ammunition.get(Items.TRAINING_ARROWS_9706)?.projectile?.copyToLocation(player, node.location)
                 p?.endHeight = 25
                 p?.send()
-                player.animate(Animation(426))
+                player.animate(Animation(Animations.HUMAN_BOW_426))
                 val entity: Entity = player
                 val level = entity.getSkills().getLevel(Skills.RANGE)
                 val bonus = entity.properties.bonuses[14]

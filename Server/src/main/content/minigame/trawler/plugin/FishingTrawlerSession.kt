@@ -26,6 +26,8 @@ import shared.consts.Music
 import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 import kotlin.random.Random
+import shared.consts.Animations
+import shared.consts.NPCs
 
 private const val OVERLAY_ID = Components.TRAWLER_OVERLAY_366
 private const val TUTORIAL_ID = Components.TRAWLER_START_368
@@ -108,7 +110,7 @@ class FishingTrawlerSession(
             session.initGulls()
             for (player in playerList) {
                 player.interfaceManager.closeOverlay()
-                player.appearance.setAnimations(Animation(188))
+                player.appearance.setAnimations(Animation(Animations.MAGICAXE_DEATH_188))
                 player.properties.teleportLocation = session.base.transform(36, 24, 0)
             }
             return true
@@ -202,7 +204,7 @@ class FishingTrawlerSession(
         localX: Int,
         localY: Int,
     ) {
-        murphy = NPC(463)
+        murphy = NPC(NPCs.MURPHY_463)
         murphy?.isWalks = false
         murphy?.isPathBoundMovement = true
 
@@ -261,7 +263,7 @@ class FishingTrawlerSession(
             base.transform(28, 30, 0),
             base.transform(34, 32, 0),
         )) {
-            val npc = NPC(1179)
+            val npc = NPC(NPCs.GULL_1179)
             npc.location = loc
             npcs.add(npc)
             npc.isRespawn = false

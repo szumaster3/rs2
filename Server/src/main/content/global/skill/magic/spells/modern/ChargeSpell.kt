@@ -18,6 +18,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Animations
 import shared.consts.Sounds
+import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Charge spell.
@@ -28,7 +29,7 @@ class ChargeSpell : MagicSpell(
     80,
     180.0,
     Animation(Animations.HUMAN_CASTING_811),
-    Graphics(6, 92),
+    Graphics(Gfx.V02_COW_UPDATE_DEFEND_6, 92),
     Audio(Sounds.CHARGE_1651),
     arrayOf(Runes.FIRE_RUNE.getItem(3), Runes.BLOOD_RUNE.getItem(3), Runes.AIR_RUNE.getItem(3))
 ) {

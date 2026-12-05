@@ -6,6 +6,7 @@ import core.game.node.item.Item;
 
 import java.nio.ByteBuffer;
 import java.util.Arrays;
+import shared.consts.Items;
 
 /**
  * The type Quest data.
@@ -234,13 +235,13 @@ public final class QuestData {
     }
 
     private final void populateDesertTreasureNode() {
-        desertTreasure[0] = new Item(1513, 12);
-        desertTreasure[1] = new Item(592, 10);
-        desertTreasure[2] = new Item(1775, 6);
-        desertTreasure[3] = new Item(2353, 6);
-        desertTreasure[4] = new Item(526, 2);
-        desertTreasure[5] = new Item(973, 2);
-        desertTreasure[6] = new Item(565, 1);
+        desertTreasure[0] = new Item(Items.MAGIC_LOGS_1513, 12);
+        desertTreasure[1] = new Item(Items.ASHES_592, 10);
+        desertTreasure[2] = new Item(Items.MOLTEN_GLASS_1775, 6);
+        desertTreasure[3] = new Item(Items.STEEL_BAR_2353, 6);
+        desertTreasure[4] = new Item(Items.BONES_526, 2);
+        desertTreasure[5] = new Item(Items.CHARCOAL_973, 2);
+        desertTreasure[6] = new Item(Items.BLOOD_RUNE_565, 1);
     }
 
     /**

@@ -18,6 +18,7 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Sorceress Apprentice dialogue.
@@ -124,7 +125,7 @@ class SorceressApprenticeDialogue(player: Player? = null) : Dialogue(player) {
         fun teleport(npc: NPC, player: Player) {
             if (!hasRequirement(player, Quests.PRINCE_ALI_RESCUE.questName)) return
             npc.faceTemporary(player, 4)
-            npc.graphics(Graphics(108))
+            npc.graphics(Graphics(Gfx.CURSE_CASTING_108))
             player.lock()
             Projectile.create(npc, player, 109).send()
             npc.sendChat("Senventior Disthinte Molesko!")

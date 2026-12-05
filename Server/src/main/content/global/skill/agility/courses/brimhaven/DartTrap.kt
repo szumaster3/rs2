@@ -15,6 +15,7 @@ import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.CameraContext
 import core.tools.RandomFunction
+import shared.consts.Animations
 
 class DartTrap : MovementHook {
 
@@ -54,7 +55,7 @@ class DartTrap : MovementHook {
                                 hit = 2
                             }
                             delay = 1
-                            AgilityHandler.failWalk(player, 1, l, start, start, Animation.create(1114), 10, hit, null).direction = dir
+                            AgilityHandler.failWalk(player, 1, l, start, start, Animation.create(Animations.AGILITYARENA_PLAYER_SPIKEDBACK_1114), 10, hit, null).direction = dir
                         } else {
                             if (dir.toInteger() % 2 != 0) {
                                 val mod = if (dir == Direction.WEST) -1 else 1
@@ -78,7 +79,7 @@ class DartTrap : MovementHook {
                                 )
                             }
                             player.lock(7)
-                            player.animate(Animation(1110, 20))
+                            player.animate(Animation(Animations.AGILITYARENA_DARTDUCK_1110, 20))
                             delay = 5
                         }
                     } else if (count == 3) {

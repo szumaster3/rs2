@@ -15,6 +15,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
+import shared.consts.Animations
 
 /**
  * Handles the Surok Magis dialogue.
@@ -94,7 +95,7 @@ class SurokMagisDialogue : Dialogue {
                 5 -> player("Here it is!").also { stage++ }
                 6 -> {
                     playGlobalAudio(player.location, 3523)
-                    npc.animate(Animation.create(6096))
+                    npc.animate(Animation.create(Animations.SUROK_SUROK_DOCUMENT_BURNING_6096))
                     npc("Of all the luck!").also { stage++ }
                 }
                 7 -> player(FaceAnim.HALF_ASKING,"Why did you destroy the letter?").also { stage++ }

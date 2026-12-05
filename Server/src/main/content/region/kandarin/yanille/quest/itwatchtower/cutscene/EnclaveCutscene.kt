@@ -11,6 +11,7 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Animations
 
 class EnclaveCutscene(player: Player) : Cutscene(player) {
 
@@ -44,7 +45,7 @@ class EnclaveCutscene(player: Player) : Cutscene(player) {
             3 -> dialogueUpdate(true, "Meanwhile, in the Shaman's enclave...")
             4 -> {
                 playAudio(player, Sounds.WATCHTOWER_DRAGON_ATTACK_3266)
-                visualize(getNPC(NPCs.WATCHTOWER_CUTSCENE_BLUE_DRAGON_5178)!!, Animation(81, Priority.HIGH), Graphics(shared.consts.Graphics.DRAGON_FIREBREATH_ATTACK_1, 64))
+                visualize(getNPC(NPCs.WATCHTOWER_CUTSCENE_BLUE_DRAGON_5178)!!, Animation(Animations.DRAGON_FIREBREATH_ALL_ATTACK_81, Priority.HIGH), Graphics(shared.consts.Graphics.DRAGON_FIREBREATH_ATTACK_1, 64))
                 impact(getNPC(NPCs.WATCHTOWER_CUTSCENE_BLUE_DRAGON_5178)!!, 30, ImpactHandler.HitsplatType.NORMAL)
                 face(getNPC(NPCs.QIP_WATCHTOWER_OGRE_SHAMAN_04_NORMAL_5187)!!, getNPC(NPCs.WATCHTOWER_CUTSCENE_BLUE_DRAGON_5178)!!)
                 timedUpdate(3)

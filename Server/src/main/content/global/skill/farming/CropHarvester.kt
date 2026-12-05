@@ -89,7 +89,7 @@ class CropHarvester : OptionHandler() {
                             Animation(Animations.ROOTS_PLAYER_MAGIC_CUTTING_ROOTS_7228)
                         }
 
-                        else -> Animation(0)
+                        else -> Animation(Animations.SWARM_WALK_0)
                     }
                     val sound = when (requiredItem) {
                         Items.SPADE_952 -> Sounds.DIGSPADE_1470

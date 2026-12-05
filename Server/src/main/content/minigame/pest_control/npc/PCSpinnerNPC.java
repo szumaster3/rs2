@@ -18,6 +18,7 @@ import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.tools.RandomFunction;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.applyPoison;
 
@@ -90,7 +91,7 @@ public final class PCSpinnerNPC extends AbstractNPC {
 			return;
 		}
 		faceTemporary(portal, 1);
-		visualize(new Animation(3911, Priority.HIGH), Graphics.create(658));
+		visualize(new Animation(Animations.PEST_SPINNER_REPAIRING_3911, Priority.HIGH), Graphics.create(shared.consts.Graphics.PEST_SPINNER_SPARKS_658));
 		portal.getSkills().heal(portal.getSkills().getMaximumLifepoints() / 10);
 		((PCPortalNPC) portal).updateLifepoints = true;
 	}

@@ -8,6 +8,8 @@ import core.game.world.GameWorld.Pulser
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.END_DIALOGUE
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 class MaligniusMortiferDialogue : DialogueFile() {
 
@@ -58,9 +60,9 @@ class MaligniusMortiferDialogue : DialogueFile() {
 
         p.dialogueInterpreter.sendDialogues(p, null, true, "MMMmmph!")
 
-        n.animate(Animation.create(811))
+        n.animate(Animation.create(Animations.HUMAN_CASTING_811))
         p.appearance.transformNPC(3345)
-        p.graphics(Graphics.create(453))
+        p.graphics(Graphics.create(Gfx.TZHAAR_INFERNO_453))
 
         p.lock(8)
         p.locks.lockMovement(10000)

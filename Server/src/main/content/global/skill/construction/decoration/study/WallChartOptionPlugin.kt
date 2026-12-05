@@ -9,6 +9,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Scenery
+import shared.consts.Animations
 
 /**
  * Handles interaction with the Wall charts.
@@ -17,7 +18,7 @@ import shared.consts.Scenery
 class WallChartOptionPlugin : OptionHandler() {
 
     companion object {
-        private val STUDY_ANIMATION = Animation(3653)
+        private val STUDY_ANIMATION = Animation(Animations.HUMAN_STUDY_READY_3653)
     }
 
     override fun newInstance(arg: Any?): Plugin<Any> {

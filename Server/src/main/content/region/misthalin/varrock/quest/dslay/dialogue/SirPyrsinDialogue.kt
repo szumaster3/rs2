@@ -14,6 +14,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Animations
 
 class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
 
@@ -167,11 +168,11 @@ class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
                                         player.face(npc)
                                     }
 
-                                    2 -> npc.animate(Animation(4597))
+                                    2 -> npc.animate(Animation(Animations.QIP_DS_PLAYER_OPENING_MANHOLE_4597))
                                     9 -> {
                                         setVarp(player, 222, 5653570, true)
                                         setAttribute(player, "/save:demon-slayer:received", true)
-                                        npc.animate(Animation(4607))
+                                        npc.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_READY_4607))
                                     }
 
                                     10 -> npc.transform(4657)
@@ -186,8 +187,8 @@ class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
                                         ) {
                                             if (player.inventory.add(DemonSlayerUtils.SILVERLIGHT)) {
                                                 playAudio(player, Sounds.RECEIVE_SILVERLIGHT_2990)
-                                                npc.animate(Animation(4608))
-                                                player.animate(Animation(4604))
+                                                npc.animate(Animation(Animations.QIP_DS_MANHOLE_CLOSING_4608))
+                                                player.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_ATTACK_4604))
                                                 quest!!.setStage(player, 30)
                                             }
                                         }

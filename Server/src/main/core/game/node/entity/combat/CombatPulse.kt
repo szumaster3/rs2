@@ -18,6 +18,7 @@ import core.game.system.timer.impl.*
 import core.game.world.GameWorld
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
+import shared.consts.Animations
 
 /**
  * The combat-handling pulse implementation.
@@ -279,7 +280,7 @@ class CombatPulse(
         if (victim is NPC) {
             if (entity is Player && victim !== this.victim && victim !== lastVictim) {
                 // Loar Shade Transformation Animation
-                val shade = Animation(1288, 0, Animator.Priority.VERY_HIGH)
+                val shade = Animation(Animations.SHADE_RISE_1288, 0, Animator.Priority.VERY_HIGH)
                 val player = entity
                 val mask = player.equipment[EquipmentContainer.SLOT_HAT]
                 if (victim.getId() == 1240) {

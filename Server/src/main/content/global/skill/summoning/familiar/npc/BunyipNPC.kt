@@ -22,6 +22,8 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class BunyipNPC : Familiar {
@@ -44,7 +46,7 @@ class BunyipNPC : Familiar {
         super.tick()
         if (lastHeal < GameWorld.ticks) {
             setLastHeal()
-            owner?.graphics(Graphics.create(1507), 1)
+            owner?.graphics(Graphics.create(Gfx.LORE_SPINNER_HEAL_SPOT_1507), 1)
             owner?.skills?.heal(2)
         }
     }
@@ -76,8 +78,8 @@ class BunyipNPC : Familiar {
         }
 
         if (player.inventory.remove(special.item)) {
-            animate(Animation.create(7747))
-            graphics(Graphics.create(1481))
+            animate(Animation.create(Animations.LORE_BUNYIP_SPECIAL_7747))
+            graphics(Graphics.create(Gfx.LORE_BUNYIP_SPECIAL_SPOTANIM_1481))
             val healthEffectValue = consumable.getHealthEffectValue(player)
             if (healthEffectValue > 0) {
                 owner?.skills?.heal(healthEffectValue)
@@ -89,7 +91,7 @@ class BunyipNPC : Familiar {
     }
 
     override fun visualizeSpecialMove() {
-        owner?.visualize(Animation.create(7660), Graphics.create(1316))
+        owner?.visualize(Animation.create(Animations.LORE_HUMAN_ANIMAL_SPECIAL_7660), Graphics.create(Gfx.LORE_HUMAN_ANIMAL_SPECIAL_SPOT_1316))
     }
 
     override fun handleFamiliarTick() {
@@ -109,10 +111,10 @@ class BunyipNPC : Familiar {
                 val consumable = Consumables.getConsumableById(fish.id + 2)?.consumable ?: return true
 
                 player.lock(1)
-                val runes = Item(555, RandomFunction.random(1, consumable.getHealthEffectValue(player)))
+                val runes = Item(Items.WATER_RUNE_555, RandomFunction.random(1, consumable.getHealthEffectValue(player)))
 
                 if (player.inventory.remove(event.usedItem)) {
-                    player.animate(Animation.create(2779))
+                    player.animate(Animation.create(Animations.HUMAN_CHINCHOMPA_ATTACK_2779))
                     Projectile.create(player, event.usedWith.asNpc(), 1435).send()
                     player.inventory.add(runes)
                     player.sendMessage("The bunyip transmutes the fish into some water runes.")

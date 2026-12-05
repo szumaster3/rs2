@@ -13,6 +13,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class AbyssalLurkerNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_ABYSSAL_LURKER_6820) :
@@ -30,14 +32,14 @@ class AbyssalLurkerNPC @JvmOverloads constructor(owner: Player? = null, id: Int 
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        visualize(Animation.create(7682), Graphics.create(0))
+        visualize(Animation.create(Animations.LORE_ABYSSAL_CRANE_SPECIAL_7682), Graphics.create(Gfx.WC_UPDATE09_WOODCUTTING_CHIPPINGS_SPOTANIM_0))
         owner.getSkills().updateLevel(Skills.AGILITY, 4)
         owner.getSkills().updateLevel(Skills.THIEVING, 4)
         return true
     }
 
     override fun visualizeSpecialMove() {
-        owner.visualize(Animation(7660), Graphics(1296))
+        owner.visualize(Animation(Animations.LORE_HUMAN_ANIMAL_SPECIAL_7660), Graphics(Gfx.LORE_BOOST_RECEIVE_2_1296))
     }
 
     override fun getIds(): IntArray {

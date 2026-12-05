@@ -19,6 +19,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Sounds
+import shared.consts.Animations
 
 @Initializable
 class ImpetuousImpulses : MapZone("puro puro", true), Plugin<Any> {
@@ -171,7 +172,7 @@ class ImpetuousImpulses : MapZone("puro puro", true), Plugin<Any> {
                             if (counter++ == 0) {
                                 playGlobalAudio(`object`.location, Sounds.II_WHEAT_WILT_3730)
                                 animateScenery(`object`, 6596)
-                                delay = animationDuration(Animation(6596))
+                                delay = animationDuration(Animation(Animations.II_WHEAT_GROW_6596))
                                 return false
                             }
                             return true
@@ -186,7 +187,7 @@ class ImpetuousImpulses : MapZone("puro puro", true), Plugin<Any> {
                         if (counter++ == 0) {
                             playGlobalAudio(`object`.location, Sounds.II_WHEAT_GROWING_3729)
                             animateScenery(`object`, 6599)
-                            delay = animationDuration(Animation(6599))
+                            delay = animationDuration(Animation(Animations.II_WHEAT_WILT_6599))
                             return false
                         }
                         removeScenery(`object`)

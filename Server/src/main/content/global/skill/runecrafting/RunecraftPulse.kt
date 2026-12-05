@@ -1,6 +1,7 @@
 package content.global.skill.runecrafting
 
 import content.data.Quests
+import content.minigame.greatorbproject.GOPSession
 
 import content.global.plugins.item.equipment.fog_gloves.FOGGlovesManager
 import content.global.skill.runecrafting.item.CombinationRune
@@ -131,7 +132,8 @@ class RunecraftPulse(
         val amount = player.inventory.getAmount(item)
 
         if (!altar.isOurania()) {
-            val hasExplorerRing = inEquipment(player, Items.EXPLORERS_RING_2_13561, 1)
+            val hasExplorerRing = inEquipment(player, Items.EXPLORERS_RING_2_13561, 1) ||
+                inEquipment(player, Items.EXPLORERS_RING_3_13562, 1)
             var total = 0
 
             for (j in 0 until amount) {
@@ -162,6 +164,9 @@ class RunecraftPulse(
                     (altar == Altar.EARTH && inEquipment(player, Items.EARTH_RUNECRAFTING_GLOVES_12865, 1))
                 ) {
                     xp += xp * FOGGlovesManager.updateCharges(player, amount) / amount
+                }
+                if (GOPSession.active?.isCurrentAltar(player, altar) == true) {
+                    xp += rune.experience * amount
                 }
                 rewardXP(player, Skills.RUNECRAFTING, xp)
 

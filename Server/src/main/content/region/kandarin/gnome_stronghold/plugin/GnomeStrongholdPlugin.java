@@ -22,6 +22,7 @@ import core.game.world.update.flag.context.Animation;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.*;
 
@@ -63,9 +64,9 @@ public final class GnomeStrongholdPlugin extends OptionHandler {
                     break;
                 }
                 if (!scale) {
-                    ForceMovement.run(player, player.getLocation(), end, Animation.create(740), Animation.create(740), Direction.SOUTH, 13).setEndAnimation(Animation.RESET);
+                    ForceMovement.run(player, player.getLocation(), end, Animation.create(Animations.HUMAN_CLIMBING_DOWN_740), Animation.create(Animations.HUMAN_CLIMBING_DOWN_740), Direction.SOUTH, 13).setEndAnimation(Animation.RESET);
                 } else {
-                    ForceMovement.run(player, player.getLocation(), end, Animation.create(1148), Animation.create(1148), Direction.SOUTH, 13).setEndAnimation(Animation.RESET);
+                    ForceMovement.run(player, player.getLocation(), end, Animation.create(Animations.DEATH_HUMAN_CLIMBING_DOWN_1148), Animation.create(Animations.DEATH_HUMAN_CLIMBING_DOWN_1148), Direction.SOUTH, 13).setEndAnimation(Animation.RESET);
                 }
                 break;
             case 1967:
@@ -90,7 +91,7 @@ public final class GnomeStrongholdPlugin extends OptionHandler {
         scenery.setCharge(88);
         playAudio(player, Sounds.TREEDOOR_OPEN_93);
         SceneryBuilder.replace(scenery, scenery.transform(scenery.getId() == 1967 ? 1969 : 1970), 4);
-        AgilityHandler.walk(player, -1, player.getLocation(), player.getLocation().transform(0, player.getLocation().getY() <= 3491 ? 2 : -2, 0), new Animation(1426), 0, null, false);
+        AgilityHandler.walk(player, -1, player.getLocation(), player.getLocation().transform(0, player.getLocation().getY() <= 3491 ? 2 : -2, 0), new Animation(Animations.HUMAN_BANNERTURNONSPOT_1426), 0, null, false);
         GameWorld.getPulser().submit(new Pulse(4) {
             @Override
             public boolean pulse() {

@@ -101,6 +101,8 @@ import kotlin.math.abs
 import kotlin.math.absoluteValue
 import kotlin.math.max
 import kotlin.math.min
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 /**
  * Checks if the player has a level in the specified skill greater than or equal to the given level.
@@ -527,7 +529,7 @@ fun poofClear(npc: NPC) {
                     2 -> {
                         npc.isInvisible = true
                         Graphics.send(
-                            Graphics(86),
+                            Graphics(Gfx.SMOKEPUFF_2_86),
                             npc.location,
                         )
                     }
@@ -3652,10 +3654,10 @@ fun stun(
     entity.pulseManager.clear()
     entity.locks.lockMovement(ticks)
     entity.clocks[Clocks.STUN] = getWorldTicks() + ticks
-    entity.graphics(Graphics(80, 96))
+    entity.graphics(Graphics(Gfx.STUNNED_1_80, 96))
     if (entity is Player) {
         playAudio(entity.asPlayer(), Sounds.STUNNED_2727)
-        entity.animate(Animation(424, Animator.Priority.VERY_HIGH))
+        entity.animate(Animation(Animations.HUMAN_UNARMEDBLOCK_424, Animator.Priority.VERY_HIGH))
         if (sendMessage) {
             sendMessage(entity, "You've been stunned!")
         }
@@ -4494,7 +4496,7 @@ fun decantContainer(container: core.game.container.Container): Pair<List<Item>, 
     }
 
     val emptyVials = toRemove.size - toAdd.sumOf { it.amount }
-    if (emptyVials > 0) toAdd.add(Item(229, emptyVials))
+    if (emptyVials > 0) toAdd.add(Item(Items.VIAL_229, emptyVials))
     return Pair<List<Item>, List<Item>>(toRemove, toAdd)
 }
 

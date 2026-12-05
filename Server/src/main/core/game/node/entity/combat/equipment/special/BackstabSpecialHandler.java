@@ -13,6 +13,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -26,9 +27,9 @@ public final class BackstabSpecialHandler extends MeleeSwingHandler implements P
 
     private static final int SPECIAL_ENERGY = 75;
 
-    private static final Animation ANIMATION = new Animation(4198, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.DTTD_PLAYER_STAB_BONE_DAGGER_4198, Priority.HIGH);
 
-    private static final Graphics GRAPHICS = new Graphics(704);
+    private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.DTTD_DAGGER_SP_ATTACK_704);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

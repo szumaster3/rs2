@@ -13,6 +13,7 @@ import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.CameraContext;
 import core.plugin.Initializable;
+import shared.consts.NPCs;
 
 /**
  * Handles Romeo and juliet cutscene.
@@ -41,12 +42,12 @@ public final class RomeoAndJulietCutscene extends CutscenePlugin {
 
     @Override
     public boolean start(final Player player, final boolean login, Object... args) {
-        final NPC romeo = NPC.create(639, base.transform(30, 37, 0));
+        final NPC romeo = NPC.create(NPCs.ROMEO_639, base.transform(30, 37, 0));
         romeo.setDirection(Direction.EAST);
         romeo.faceLocation(getBase().transform(30, 38, 0));
         romeo.getLocks().lockMovement(10000);
         romeo.setWalks(false);
-        npcs.add(NPC.create(639, base.transform(30, 37, 0)));
+        npcs.add(NPC.create(NPCs.ROMEO_639, base.transform(30, 37, 0)));
         for (NPC npc : npcs) {
             npc.init();
         }

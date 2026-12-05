@@ -20,6 +20,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Sounds
 import shared.consts.Scenery as Objects
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class WildernessObeliskPlugin : OptionHandler() {
@@ -59,7 +60,7 @@ class WildernessObeliskPlugin : OptionHandler() {
                     for (x in base.x - 1..base.x + 1) {
                         for (y in base.y - 1..base.y + 1) {
                             val loc = Location.create(x, y, 0)
-                            getRegionChunk(loc).flag(GraphicUpdateFlag(Graphics.create(342), loc))
+                            getRegionChunk(loc).flag(GraphicUpdateFlag(Graphics.create(Gfx.TELEPORT_OTHER_IMPACT_342), loc))
                         }
                     }
                     return true

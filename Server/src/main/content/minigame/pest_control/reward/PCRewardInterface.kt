@@ -352,7 +352,7 @@ class PCRewardInterface : InterfaceListener {
         MINERAL_PACK(
             nameOverride = "Mineral Pack",
             points = 15,
-            reward = arrayOf(Item(453), Item(440)),
+            reward = arrayOf(Item(Items.COAL_453), Item(Items.IRON_ORE_440)),
             childs = intArrayOf(47, 46)
         ) {
             override fun checkItemRequirement(player: Player, option: Int): Boolean {
@@ -366,7 +366,7 @@ class PCRewardInterface : InterfaceListener {
         SEED_PACK(
             nameOverride = "Seed Pack",
             points = 15,
-            reward = arrayOf(Item(5320), Item(5322), Item(5100)),
+            reward = arrayOf(Item(Items.SWEETCORN_SEED_5320), Item(Items.TOMATO_SEED_5322), Item(Items.LIMPWURT_SEED_5100)),
             childs = intArrayOf(33, 48)
         ) {
             override fun checkItemRequirement(player: Player, option: Int): Boolean {

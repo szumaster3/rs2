@@ -549,7 +549,7 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             8006 -> {
-                if (player.hasItem(Item(10491))) {
+                if (player.hasItem(Item(Items.BLESSED_HATCHET_10491))) {
                     npc(getExpression(master), "You already have an axe.")
                     stage = 999
                 } else {
@@ -586,7 +586,7 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
                     )
                     stage = 999
                 } else if (player.inventory.remove(MITHRIL_AXE, HOLY_SYMBOL)) {
-                    player.inventory.add(Item(10491))
+                    player.inventory.add(Item(Items.BLESSED_HATCHET_10491))
                     npc(getExpression(master), "Here's a new axe; may it serve you well.")
                     stage = 999
                 }

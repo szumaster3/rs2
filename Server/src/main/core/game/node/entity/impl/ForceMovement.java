@@ -9,6 +9,7 @@ import core.game.world.map.Location;
 import core.game.world.update.flag.EntityFlag;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.ForceMoveCtx;
+import shared.consts.Animations;
 
 /**
  * This class represents a force movement action for an entity in the game world.
@@ -30,7 +31,7 @@ public class ForceMovement extends Pulse {
     /**
      * Animation for walking.
      */
-    public static final Animation WALK_ANIMATION = Animation.create(819);
+    public static final Animation WALK_ANIMATION = Animation.create(Animations.HUMAN_WALK_F_819);
 
     /**
      * The entity that is being moved.

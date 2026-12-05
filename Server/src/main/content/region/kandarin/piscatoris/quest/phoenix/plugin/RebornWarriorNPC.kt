@@ -12,6 +12,7 @@ import core.game.node.entity.npc.NPC
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
+import shared.consts.Animations
 
 /**
  * Handles Reborn warrior NPC.
@@ -62,11 +63,11 @@ class RebornWarriorNPC : AbstractNPC {
                     val npc = entity as AbstractNPC
 
                     npc.impactHandler.disabledTicks = 3
-                    npc.animate(Animation(11133))
+                    npc.animate(Animation(Animations.PHOENIX_GUARDIAN_TELE_11133))
 
                     val loc = getPathableRandomLocalCoordinate(npc, 5, npc.location, 1)
                     npc.teleport(loc, 3)
-                    npc.animate(Animation(11136))
+                    npc.animate(Animation(Animations.PHOENIX_GUARDIAN_TELE_REV_11136))
                 }
                 return super.swing(entity, victim, state)
             }

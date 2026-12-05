@@ -12,6 +12,7 @@ import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playAudio;
 
@@ -131,7 +132,7 @@ public final class MovingBlockNPC extends AbstractNPC {
                         playAudio(player, Sounds.LAND_FLAT_2469, 50);
                         player.setAttribute("block-move", GameWorld.getTicks() + 4);
                         if (dest != null) {
-                            AgilityHandler.failWalk(player, close ? 1 : 3, player.getLocation(), dest, AgilityPyramidCourse.transformLevel(dest), Animation.create(3066), 10, 8, null, getId() == 3124 ? Direction.WEST : Direction.SOUTH);
+                            AgilityHandler.failWalk(player, close ? 1 : 3, player.getLocation(), dest, AgilityPyramidCourse.transformLevel(dest), Animation.create(Animations.AGILITY_PYRAMID_BLOCK_PUSH_2_3066), 10, 8, null, getId() == 3124 ? Direction.WEST : Direction.SOUTH);
                         }
                         return true;
                     }

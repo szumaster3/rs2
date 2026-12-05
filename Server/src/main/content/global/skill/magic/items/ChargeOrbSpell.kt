@@ -15,9 +15,10 @@ import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Sounds
 import shared.consts.Graphics as Gfx
+import shared.consts.Animations
 
 class ChargeOrbSpell : SpellListener("modern") {
-    private val chargeOrbSpellAnimation = Animation(726, Animator.Priority.HIGH)
+    private val chargeOrbSpellAnimation = Animation(Animations.HUMAN_CASTCHARGEORB_726, Animator.Priority.HIGH)
 
     private enum class ChargeOrb(
         val obelisk: IntArray,

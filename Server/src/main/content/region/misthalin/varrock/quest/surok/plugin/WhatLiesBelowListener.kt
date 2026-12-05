@@ -25,7 +25,7 @@ class WhatLiesBelowListener : InteractionListener {
         }
 
         on(Scenery.OPEN_STATUE_23058, IntType.SCENERY, "enter") { player, _ ->
-            player.animate(Animation.create(6103))
+            player.animate(Animation.create(Animations.SUROK_PLAYER_CLIMBING_INTO_TUNNEL_6103))
             player.teleport(Location(3179, 5191, 0), 2)
             setVarbit(player, Vars.VARBIT_SCENERY_MUSEUM_DISPLAY_3_3660, 1, true)
             return@on true

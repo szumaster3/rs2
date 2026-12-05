@@ -32,6 +32,9 @@ import core.net.packet.out.PacketContext.MinimapStateContext;
 import core.plugin.ClassScanner;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
+import shared.consts.Animations;
+import shared.consts.Items;
+import shared.consts.NPCs;
 
 import static core.api.ContentAPIKt.*;
 
@@ -40,10 +43,10 @@ import static core.api.ContentAPIKt.*;
  */
 @Initializable
 public final class SummoningTrainingRoom extends OptionHandler {
-    private static final Item BONES = new Item(2859, 2);
-    private static final Item TRAPDOOR_KEY = new Item(12528);
-    private static final Item HOWL_SCROLL = new Item(12425);
-    private static final Item WOLF_POUCH = new Item(12047);
+    private static final Item BONES = new Item(Items.WOLF_BONES_2859, 2);
+    private static final Item TRAPDOOR_KEY = new Item(Items.TRAPDOOR_KEY_12528);
+    private static final Item HOWL_SCROLL = new Item(Items.HOWL_SCROLL_12425);
+    private static final Item WOLF_POUCH = new Item(Items.SPIRIT_WOLF_POUCH_12047);
 
     @Override
     public Plugin<Object> newInstance(Object arg) throws Throwable {
@@ -134,7 +137,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
             default:
                 return false;
         }
-        ClimbActionHandler.climb(player, new Animation(828), loc);
+        ClimbActionHandler.climb(player, new Animation(Animations.HUMAN_REACHFORLADDER_828), loc);
         return true;
     }
 
@@ -205,10 +208,10 @@ public final class SummoningTrainingRoom extends OptionHandler {
          * The type Fluffy dialogue.
          */
         public static final class FluffyDialogue extends Dialogue {
-            private static final Animation SCARED_ANIMATION = new Animation(2836);
-            private static final Graphics GRAPHICS = new Graphics(1522);
-            private static final Animation SHUDDER_ANIMATION = new Animation(8506);
-            private static final Animation DEATH_ANIMATION = new Animation(8507);
+            private static final Animation SCARED_ANIMATION = new Animation(Animations.TERRIFIED_EMOTE_2836);
+            private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.WOLF_WOLPERTINGER_ELECTRICITY_SPOT_1522);
+            private static final Animation SHUDDER_ANIMATION = new Animation(Animations.WOLF_GIANT_WOLPERTINGER_SCARED_8506);
+            private static final Animation DEATH_ANIMATION = new Animation(Animations.WOLF_GIANT_WOLPERTINGER_DESUMMONED_8507);
             private CutscenePlugin cutscene;
             private Quest quest;
             private NPC fluffy;
@@ -239,7 +242,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
             public boolean open(Object... args) {
                 cutscene = (CutscenePlugin) args[0];
                 quest = player.getQuestRepository().getQuest(Quests.WOLF_WHISTLE.getQuestName());
-                fluffy = NPC.create(6990, cutscene.getBase().transform(41, 52, 1));
+                fluffy = NPC.create(NPCs.WOLF_GIANT_WOLPERTINGER_6990, cutscene.getBase().transform(41, 52, 1));
                 fluffy.init();
                 fluffy.faceTemporary(player, 1);
                 Location b = cutscene.getBase().transform(42, 50, 0);
@@ -369,7 +372,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
                                 GameWorld.getPulser().submit(new Pulse(2) {
                                     @Override
                                     public boolean pulse() {
-                                        player.animate(Animation.create(827));
+                                        player.animate(Animation.create(Animations.HUMAN_PICKUPFLOOR_827));
                                         return true;
                                     }
 
@@ -470,7 +473,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
                                         public boolean pulse() {
                                             switch (++counter) {
                                                 case 2:
-                                                    wolf.animate(Animation.create(8293));
+                                                    wolf.animate(Animation.create(Animations.LORE_WOLF_SPECIAL_8293));
                                                     Projectile.magic(wolf, fluffy, 1333, 40, 36, 50, 5).send();
                                                     player.getSkills().updateLevel(Skills.SUMMONING, -2, 0);
                                                     break;

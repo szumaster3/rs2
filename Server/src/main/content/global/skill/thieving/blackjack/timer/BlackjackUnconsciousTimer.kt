@@ -4,6 +4,7 @@ import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.system.timer.RSTimer
 import core.game.world.update.flag.context.Animation
+import shared.consts.Animations
 
 /**
  * Keeps an NPC "unconscious" for [remainingTicks] ticks or until it was pickpocketed [pickpocketsLeft] times.
@@ -22,7 +23,7 @@ class BlackjackUnconsciousTimer : RSTimer(
 
     override fun onRegister(entity: Entity) {
         if (entity !is NPC) return
-        entity.animator.animate(Animation(838))
+        entity.animator.animate(Animation(Animations.HUMAN_UNCONSCIOUS_838))
         entity.sendChat("Zzzzzzz")
         entity.walkingQueue.reset()
     }

@@ -22,6 +22,8 @@ import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.CameraContext
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Items
 
 class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
 
@@ -218,7 +220,7 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                     2 -> player("No, I don't believe in that stuff.").also { stage = 30 }
                 }
                 200 -> {
-                    val wally = NPC.create(4664, cutscene!!.base.transform(31, 40, 0))
+                    val wally = NPC.create(NPCs.WALLY_4664, cutscene!!.base.transform(31, 40, 0))
                     wally.direction = Direction.WEST
                     cutscene!!.npcs.add(wally)
                     wally.init()
@@ -250,7 +252,7 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                     Pulser.submit(
                         object : Pulse(5) {
                             override fun pulse(): Boolean {
-                                wally.animate(Animation(4603))
+                                wally.animate(Animation(Animations.QIP_DS_WALLY_CUTSCENE_4603))
                                 return true
                             }
                         },
@@ -299,7 +301,7 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                                         )
                                         player.interfaceManager.closeOverlay()
                                         player.interfaceManager.close()
-                                        wally!!.animate(Animation(4604))
+                                        wally!!.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_ATTACK_4604))
                                         sendNPCDialogue(player, wally!!.id, "I am the greatest demon slayer EVER!")
                                         stage = 204
                                     }
@@ -307,13 +309,13 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                                     4 -> {
                                         player.interfaceManager.closeOverlay()
                                         player.interfaceManager.close()
-                                        wally!!.animate(Animation(4604))
+                                        wally!!.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_ATTACK_4604))
                                         sendNPCDialogue(player, wally!!.id, "I am the greatest demon slayer EVER!")
                                         stage = 204
                                     }
 
                                     5 -> {
-                                        wally!!.animate(Animation(4604))
+                                        wally!!.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_ATTACK_4604))
                                         return true
                                     }
                                 }
@@ -335,7 +337,7 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
     override fun getIds(): IntArray = intArrayOf(NPCs.GYPSY_ARIS_882)
 
     companion object {
-        private val COINS = Item(995, 1)
-        private val ANIMATION = Animation(4615)
+        private val COINS = Item(Items.COINS_995, 1)
+        private val ANIMATION = Animation(Animations.PLAYER_LOOK_45DOWN_45RIGHT_TO_READY_4615)
     }
 }

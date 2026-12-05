@@ -11,6 +11,7 @@ import core.game.world.update.flag.context.Graphics;
 
 import java.util.ArrayList;
 import java.util.List;
+import shared.consts.Animations;
 
 /**
  * Represents a wrapper around a Hunter trap.
@@ -120,7 +121,7 @@ public final class TrapWrapper {
         }
         smoked = true;
         player.lock(4);
-        player.visualize(new Animation(5208), new Graphics(931));
+        player.visualize(new Animation(Animations.HUMAN_LAYTRAP_5208), new Graphics(shared.consts.Graphics.SMALL_SMOKECLOUD_931));
         player.sendMessage("You use the smoke from the torch to remove your scent from the trap.");
     }
 

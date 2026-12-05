@@ -13,6 +13,7 @@ import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -25,7 +26,7 @@ import static core.api.ContentAPIKt.playGlobalAudio;
 public final class ShatterSpecialHandler extends MeleeSwingHandler implements Plugin<Object> {
 
     private static final int SPECIAL_ENERGY = 25;
-    private static final Animation ANIMATION = new Animation(1060, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.SHATTER_1060, Priority.HIGH);
     private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.SP_ATTACK_SHATTER_SPOTANIM_251, 96);
 
     @Override

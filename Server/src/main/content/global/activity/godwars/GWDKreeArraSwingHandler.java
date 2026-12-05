@@ -19,6 +19,7 @@ import core.tools.RandomFunction;
 
 import java.util.ArrayList;
 import java.util.List;
+import shared.consts.Animations;
 
 /**
  * The type Gwd kree arra swing handler.
@@ -26,9 +27,9 @@ import java.util.List;
 public final class GWDKreeArraSwingHandler extends CombatSwingHandler {
 
     private static final ZoneBorders CHAMBER = new ZoneBorders(2824, 5296, 2842, 5308);
-    private static final Animation MELEE_ATTACK = new Animation(6977, Priority.HIGH);
-    private static final Animation RANGE_ATTACK = new Animation(6976, Priority.HIGH);
-    private static final Graphics END_GRAPHICS = new Graphics(80, 96);
+    private static final Animation MELEE_ATTACK = new Animation(Animations.GODWARS_ARMADYL_AVATAR_CLAW_ATTACK_6977, Priority.HIGH);
+    private static final Animation RANGE_ATTACK = new Animation(Animations.GODWARS_ARMADYL_AVATAR_WIND_ATTACK_6976, Priority.HIGH);
+    private static final Graphics END_GRAPHICS = new Graphics(shared.consts.Graphics.STUNNED_1_80, 96);
 
     /**
      * Instantiates a new Gwd kree arra swing handler.

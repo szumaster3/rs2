@@ -22,6 +22,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Animations
 import shared.consts.Items
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class KaramjaGrapple : OptionHandler() {
@@ -39,7 +40,7 @@ class KaramjaGrapple : OptionHandler() {
                 .let { "You need at least $it to use this shortcut." }
 
         private val ROPES: MutableList<Scenery> = mutableListOf()
-        private val RUN_ANIMATION: Animation = Animation(1995)
+        private val RUN_ANIMATION: Animation = Animation(Animations.IC_RUNNING_1995)
 
         private val CROSSBOWS: IntArray = intArrayOf(
             Items.DORGESHUUN_CBOW_8880,
@@ -134,7 +135,7 @@ class KaramjaGrapple : OptionHandler() {
                         endTree?.let { SceneryBuilder.replace(it, it.transform(it.id + 1), 10) }
                         startTree?.let { SceneryBuilder.replace(it, it.transform(it.id + 2), 10) }
                     }
-                    25 -> visualize(player, Animations.XBOWS_LUMBRIDGE_EAST_SWIMMING_ANIM_4466, Graphics.create(68))
+                    25 -> visualize(player, Animations.XBOWS_LUMBRIDGE_EAST_SWIMMING_ANIM_4466, Graphics.create(Gfx.WATERSPLASH_1_68))
                     26 -> handleWalk(player, if (goingNorth) Location.create(2874, 3142) else Location.create(2874, 3127))
                         .also { handleObjects(true, player) }
                     34 -> {

@@ -386,7 +386,7 @@ class KingNarnodeUpstairsDialogue : DialogueFile() {
 class KingNarnodeUnderGroundDialogue : DialogueFile() {
     private fun leadUpLadder() {
         val ladderLoc = Location.create(2464, 9897, 0)
-        val ladderClimbAnimation = Animation(828)
+        val ladderClimbAnimation = Animation(Animations.HUMAN_REACHFORLADDER_828)
         val ladderExit = Location.create(2464, 3497, 0)
         GameWorld.Pulser.submit(object : Pulse(0) {
             var count = 0

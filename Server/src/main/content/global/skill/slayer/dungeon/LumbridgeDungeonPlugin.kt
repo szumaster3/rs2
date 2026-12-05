@@ -22,6 +22,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class LumbridgeDungeonPlugin : MapZone("lumbridge swamp dungeon", true), Plugin<Any?> {
@@ -69,7 +70,7 @@ class LumbridgeDungeonPlugin : MapZone("lumbridge swamp dungeon", true), Plugin<
             player.face(this)
             if (!isProtected) {
                 animate(NPCDefinition.forId(NPCs.SWAMP_WALLBEAST_COMBAT_7823).getCombatAnimation(3))
-                player.animate(Animation.create(1810))
+                player.animate(Animation.create(Animations.HUMAN_WALL_BEAST_SPECIALATTACK_READY_1810))
                 GameWorld.Pulser.submit(
                     object : Pulse(8, player) {
                         override fun pulse(): Boolean {

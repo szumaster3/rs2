@@ -11,7 +11,7 @@ object WarningManager {
 
     @JvmStatic
     fun trigger(player: Player, warning: WarningType, action: () -> Unit) {
-        if (isDisabled(player, warning)) {
+        if (player.isArtificial || isDisabled(player, warning)) {
             action()
         } else {
             log(this::class.java, Log.INFO, "${player.name}: Trigger warning: $warning")

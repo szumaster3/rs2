@@ -9,6 +9,7 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class RavenousLocustNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_LOCUST_7372) :
@@ -24,8 +25,8 @@ class RavenousLocustNPC @JvmOverloads constructor(owner: Player? = null, id: Int
             return false
         }
         animate(properties.attackAnimation)
-        graphics(Graphics.create(1346))
-        target.graphics(Graphics.create(1347))
+        graphics(Graphics.create(Gfx.LORE_LOCUST_SWARM_LAUNCH_1346))
+        target.graphics(Graphics.create(Gfx.LORE_LOCUST_SWARM_PROJ_1347))
         if (target is Player) {
             val p = target.asPlayer()
             for (item in p.inventory.toArray()) {

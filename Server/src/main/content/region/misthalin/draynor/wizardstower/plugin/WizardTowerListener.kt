@@ -18,6 +18,7 @@ import core.game.world.update.flag.context.Graphics
 import shared.consts.Animations
 import shared.consts.NPCs
 import shared.consts.Scenery
+import shared.consts.Graphics as Gfx
 
 class WizardTowerListener : InteractionListener {
 
@@ -109,7 +110,7 @@ class WizardTowerListener : InteractionListener {
             Projectile.create(node.location, player.location, 109, 15, 10, 0, 10, 0, 2).send()
             lock(player, 3)
             queueScript(player, 1, QueueStrength.SOFT) {
-                player.graphics(Graphics(110, 150))
+                player.graphics(Graphics(Gfx.CURSE_IMPACT_110, 150))
                 teleport(player, Location(3102, 9563, 0))
                 stopExecuting(player)
             }

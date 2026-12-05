@@ -30,7 +30,7 @@ import shared.consts.NPCs
 @Initializable
 class ManniDialogue(player: Player? = null) : Dialogue(player) {
 
-    private var currentNPC: NPC? = NPC(0,Location(0,0,0))
+    private var currentNPC: NPC? = NPC(NPCs.HANS_0,Location(0,0,0))
 
     override fun open(vararg args: Any?): Boolean {
         currentNPC = args[0] as? NPC

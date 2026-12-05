@@ -62,7 +62,7 @@ public final class ImpaleSpecialHandler extends MeleeSwingHandler implements Plu
     public void visualize(Entity entity, Entity victim, BattleState state) {
         playGlobalAudio(entity.getLocation(), Sounds.IMPALE_2534);
         if (((Player) entity).getDetails().getRights() == Rights.ADMINISTRATOR) {
-            entity.animate(Animation.create(2068));
+            entity.animate(Animation.create(Animations.BARROW_TORAG_CRUSH_2068));
             return;
         }
         entity.visualize(ANIMATION, GRAPHICS);

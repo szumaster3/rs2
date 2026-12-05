@@ -107,7 +107,7 @@ class ElunedDialogue(player: Player? = null) : Dialogue(player) {
                                 String.format("Eluned recharges your elven teleportation crystal for %d gold.", price),
                             )
                             if (removeItem(player, Items.TINY_ELF_CRYSTAL_6103) &&
-                                removeItem(player, Item(995, price))
+                                removeItem(player, Item(Items.COINS_995, price))
                             ) {
                                 player.inventory.add(Item(Items.TELEPORT_CRYSTAL_4_6099, 1))
                                 player.incrementAttribute("/save:rovingelves:crystal-teleport-recharges", 1)

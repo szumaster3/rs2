@@ -12,6 +12,7 @@ import core.game.world.map.Location;
 import core.game.world.update.flag.context.Animation;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
+import shared.consts.Animations;
 
 /**
  * The type Sheep poison handler.
@@ -56,7 +57,7 @@ public class SheepPoisonHandler extends PluginInteraction {
                         counter++;
                         break;
                     case 1:
-                        n.getAnimator().animate(new Animation(5336));
+                        n.getAnimator().animate(new Animation(Animations.SHEEP_UPDATE_DEATH_5336));
                         counter++;
                         break;
                     case 2:

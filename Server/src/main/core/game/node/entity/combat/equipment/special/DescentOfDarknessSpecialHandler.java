@@ -55,12 +55,12 @@ public final class DescentOfDarknessSpecialHandler extends RangeSwingHandler imp
     /**
      * The descent of dragons impact graphic.
      */
-    private static final Graphics DRAGON_IMPACT = new Graphics(1100, 96);
+    private static final Graphics DRAGON_IMPACT = new Graphics(shared.consts.Graphics.DARKBOW_DRAGON_HEAD_IMPACT_1100, 96);
 
     /**
      * The descent of darkness impact graphic.
      */
-    private static final Graphics DARKNESS_IMPACT = new Graphics(1103, 96);
+    private static final Graphics DARKNESS_IMPACT = new Graphics(shared.consts.Graphics.DARKBOW_DARKBOW_SMOKE_ARROW_IMPACT_1103, 96);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

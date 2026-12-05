@@ -92,7 +92,7 @@ class PhasmatysPlugin : MapZone("Port phasmatys", true), Plugin<Any?> {
                 }
 
                 5264 -> {
-                    ClimbActionHandler.climb(player, Animation.create(828), Location.create(3654, 3519, 0))
+                    ClimbActionHandler.climb(player, Animation.create(Animations.HUMAN_REACHFORLADDER_828), Location.create(3654, 3519, 0))
                     return true
                 }
 

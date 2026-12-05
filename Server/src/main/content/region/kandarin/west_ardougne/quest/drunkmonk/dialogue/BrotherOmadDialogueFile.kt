@@ -15,6 +15,7 @@ import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import core.tools.END_DIALOGUE
 import shared.consts.Items
+import shared.consts.Animations
 
 /**
  * Represents the Brother Omad dialogue.
@@ -174,17 +175,17 @@ class BrotherOmadDialogueFile : DialogueFile() {
                     when (count) {
                         1 -> {
                             brotherOmad!!.sendChat("Party!")
-                            brotherOmad.animator.animate(Animation(866))
+                            brotherOmad.animator.animate(Animation(Animations.EMOTE_DANCE_866))
                         }
 
                         3 -> {
                             player!!.sendChat("Woop!")
-                            player!!.animator.animate(Animation(866))
+                            player!!.animator.animate(Animation(Animations.EMOTE_DANCE_866))
                         }
 
                         5 -> {
                             monk!!.sendChat("Yeah!")
-                            monk.animator.animate(Animation(2106))
+                            monk.animator.animate(Animation(Animations.EMOTE_DANCE_SCOTTISH_2106))
                         }
 
                         7 -> brotherOmad!!.sendChat("Let's boogie!")
@@ -192,7 +193,7 @@ class BrotherOmadDialogueFile : DialogueFile() {
                         11 -> monk!!.sendChat("GO!")
                         13 -> {
                             brotherOmad!!.sendChat("Get down!")
-                            brotherOmad.animator.animate(Animation(2108))
+                            brotherOmad.animator.animate(Animation(Animations.EMOTE_DANCE_HEADBANG_2108))
                         }
 
                         15 -> player!!.sendChat("Feel the rhythm!")
@@ -200,12 +201,12 @@ class BrotherOmadDialogueFile : DialogueFile() {
                         19 -> brotherOmad!!.sendChat("Oh my!")
                         21 -> {
                             player!!.sendChat("Watch me go!")
-                            player!!.animator.animate(Animation(861))
+                            player!!.animator.animate(Animation(Animations.EMOTE_LAUGH_861))
                         }
 
                         23 -> {
                             monk!!.sendChat("You go!")
-                            monk.animator.animate(Animation(2109))
+                            monk.animator.animate(Animation(Animations.EMOTE_JUMP_WITH_JOY_2109))
                         }
 
                         25 -> if (questComplete) {

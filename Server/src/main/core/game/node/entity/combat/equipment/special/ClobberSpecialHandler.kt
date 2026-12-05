@@ -18,6 +18,7 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.Sounds
+import shared.consts.Animations
 
 /**
  * Handles the Dragon axe special attack.
@@ -61,7 +62,7 @@ class ClobberSpecialHandler : MeleeSwingHandler(), Plugin<Any> {
 
     companion object {
         private const val SPECIAL_ENERGY = 100
-        private val ANIMATION = Animation(2876, Priority.HIGH)
+        private val ANIMATION = Animation(Animations.DRAGON_SMALLAXE_ANIM_2876, Priority.HIGH)
         private val Graphics = Graphics(shared.consts.Graphics.DRAGON_SMALLAXE_SWOOSH_479, 96)
         private val ITEM = Item(Items.DRAGON_HATCHET_6739)
     }

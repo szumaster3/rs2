@@ -1,6 +1,7 @@
 package content.region.misthalin.draynor.wizardstower.rc_guild.dialogue
 
 import content.data.GameAttributes
+import content.minigame.greatorbproject.GOPWaitingArea
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -56,6 +57,11 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
+        if (GOPWaitingArea.contains(player!!)) {
+            options("Yes, leave my team.", "No, stay in the team.")
+            stage = 203
+            return true
+        }
         npcl(FaceAnim.HAPPY, "Welcome to the Runecrafting Guild.")
         stage = 0
         return true
@@ -63,6 +69,10 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
+            203 -> {
+                end()
+                if (buttonId == 1) GOPWaitingArea.leaveLobby(player!!)
+            }
             // Main menu.
             0 -> showMainMenu(secondPage = false)
 
@@ -289,30 +299,6 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
             )
             95 -> npcl(FaceAnim.FRIENDLY, "Have you ever wondered how the rune essence and rune altars came to be? How the altars and rune essence can work together when they are so spread out?").also { stage++ }
             96 -> npcl(FaceAnim.FRIENDLY, "The wizards called this the Eye of Saradomin. That is what I am looking for. None of the other wizards believe it is possible, which is why I am working secretly. When I find it, its power will be all mine.").also { stage = 82 }
-
-            // Buying tokens.
-            200 -> npcl(FaceAnim.FRIENDLY, "Sure, there will be no problem with it, the cost of one token is 100 coins, how many will you need?").also { stage = 201 }
-            201 -> {
-                setTitle(player, 4)
-                sendOptions(player, "How many tokens do you need?", "50", "250", "1000", "5000").also { stage++ }
-            }
-            202 -> {
-                val amount = when (buttonId) {
-                    1 -> 50
-                    2 -> 250
-                    3 -> 1000
-                    4 -> 5000
-                    else -> 0
-                }
-                if (amount > 0) {
-                    if (removeItem(player!!, Item(Items.COINS_995, 100 * amount))) {
-                        addItemOrDrop(player!!, Items.RUNECRAFTING_GUILD_TOKEN_13650, amount)
-                    } else {
-                        sendMessage(player!!, "You don't have enough coins for that.")
-                    }
-                }
-                end()
-            }
         }
         return true
     }
@@ -327,7 +313,6 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
             inInventory(player, Items.RUNECRAFTING_GUILD_TOKEN_13650),
             xpPerTalisman.keys.any { inInventory(player, it) },
             !hasOmniTalisman() && completedTask(),
-            true,
             true,
             true,
             true,
@@ -348,8 +333,7 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
             IfTopic("I've lost my omni-talisman.", 4, show(2)),
             IfTopic("What is this place?", 5, show(3)),
             IfTopic("What can I do here?", 19, show(4)),
-            IfTopic("Can I buy some tokens?", 200, show(5)),
-            IfTopic("Never mind.", END_DIALOGUE, show(6), true),
+            IfTopic("Never mind.", END_DIALOGUE, show(5), true),
             IfTopic("More options...", 100, needsMore && !secondPage, true),
         )
     }

@@ -29,7 +29,7 @@ internal class SpecialDropTable : WeightBasedTable() {
         } else if (isNotEmpty()) {
             var rngWeight = RandomFunction.randomDouble(effectiveWeight)
             for (item in shuffled()) {
-                if (item.id == Items.DWARF_REMAINS_0) continue
+                if (item.id == 0) continue
                 rngWeight -= item.weight
                 if (rngWeight <= 0) {
                     items.add(item)
@@ -44,7 +44,7 @@ internal class SpecialDropTable : WeightBasedTable() {
         get() {
             var sum = 0.0
             for (item in this) {
-                if (item.id == Items.DWARF_REMAINS_0) {
+                if (item.id == 0) {
                     sum += item.weight
                 }
             }

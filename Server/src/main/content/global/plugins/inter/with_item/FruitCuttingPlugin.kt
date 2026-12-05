@@ -108,7 +108,7 @@ class FruitCuttingPlugin : InteractionListener {
                                 return@runTask
                             }
 
-                            player.animate(Animation(3495))
+                            player.animate(Animation(Animations.CLAN_FLAGSTAFF_DOWN_3495))
                             player.inventory.add(productID)
                             sendMessage(player, "You cut the red banana into slices.")
                         }

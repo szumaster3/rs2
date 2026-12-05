@@ -13,6 +13,7 @@ import core.game.world.update.flag.context.Animation
 import core.tools.BLUE
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
 
 /**
  * Represents the interaction for the Penguin Hunter activity.
@@ -85,7 +86,7 @@ class PenguinHNSPlugin : InteractionListener {
         // The activity score.
         val totalPoints = getAttribute(player, GameAttributes.ACTIVITY_PENGUINS_HNS_SCORE, 0)
         // Animation ID used during spying.
-        val animationID = Animation(10355)
+        val animationID = Animation(Animations.PENG_SPY_PLAYER_FINDS_PENGUIN_10355)
 
         /**
          * Called on each pulse tick to progress the spying action.

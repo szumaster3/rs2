@@ -94,7 +94,7 @@ class TheGrandTreePlugin : InteractionListener {
                     getAttribute(player, TheGrandTreeUtils.TWIG_2, false) &&
                     getAttribute(player, TheGrandTreeUtils.TWIG_3, false)
                 ) {
-                    player.animator.animate(Animation(827))
+                    player.animator.animate(Animation(Animations.HUMAN_PICKUPFLOOR_827))
                     GloughsPetCutscene(player).start()
                 }
             } else {
@@ -105,7 +105,7 @@ class TheGrandTreePlugin : InteractionListener {
 
         on(2446, IntType.SCENERY, "open") { player, node ->
             if (node.location == Location(2463, 3497, 0) && isQuestComplete(player, Quests.THE_GRAND_TREE.questName)) {
-                player.animator.animate(Animation(828))
+                player.animator.animate(Animation(Animations.HUMAN_REACHFORLADDER_828))
                 teleport(player, Location(2464, 9897, 0))
             }
             return@on true

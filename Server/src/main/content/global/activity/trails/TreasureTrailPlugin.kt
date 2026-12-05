@@ -35,8 +35,6 @@ class TreasureTrailPlugin : OptionHandler() {
             ItemDefinition.forId(level.casketId).handlers["option:open"] = this
         }
 
-        ItemDefinition.forId(CoordinateScroll.SEXTANT.id).handlers["option:look through"] = this
-
         ClassScanner.definePlugin(MapClue())
         ClassScanner.definePlugin(ClueItemPlugin())
         ClassScanner.definePlugin(ChallengeScroll())

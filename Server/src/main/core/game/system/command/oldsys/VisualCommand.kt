@@ -26,6 +26,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
+import shared.consts.Items
 
 @Initializable
 class VisualCommand : CommandPlugin() {
@@ -400,7 +401,7 @@ class VisualCommand : CommandPlugin() {
 // 					PacketRepository.send(Interface.class, new InterfaceContext(player, 548, 77, id, false));
                             InterfaceContainer.generateItems(
                                 player!!,
-                                listOf(Item(4151), Item(410)),
+                                listOf(Item(Items.ABYSSAL_WHIP_4151), Item(Items.EMPTY_OYSTER_410)),
                                 listOf("E"),
                                 367,
                                 id,

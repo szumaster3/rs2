@@ -15,6 +15,7 @@ import core.game.world.update.flag.context.Animation
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
 
 class KingBolrenDialogueFile : DialogueFile() {
 
@@ -125,7 +126,7 @@ class KingBolrenDialogueFile : DialogueFile() {
                                 object : Pulse(0) {
                                     var count = 0
                                     val orbsOfProtection = 79
-                                    val spiritTreeWithOrbs = Animation(333)
+                                    val spiritTreeWithOrbs = Animation(Animations.ENTENDSEQ_333)
                                     val gnomeSpots = listOf(
                                         Location(2542, 3172, 0),
                                         Location(2541, 3171, 0),
@@ -145,7 +146,7 @@ class KingBolrenDialogueFile : DialogueFile() {
                                                 for ((i, spot) in gnomeSpots.withIndex()) {
                                                     val gnome = RegionManager.getNpc(spot, NPCs.LOCALGNOME_484, 1)
                                                     gnome!!.faceLocation(Location(2543, 3169, 0))
-                                                    gnome.animate(Animation(197))
+                                                    gnome.animate(Animation(Animations.COMBAT_2012_CASUAL_UNARMED_IDLE_FEMALE_EXTRA_197))
                                                     if (i < 2) {
                                                         gnome.sendChat("En tanai.")
                                                     } else {

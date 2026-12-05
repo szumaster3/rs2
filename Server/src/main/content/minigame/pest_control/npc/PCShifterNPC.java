@@ -17,6 +17,7 @@ import core.tools.RandomFunction;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import shared.consts.Animations;
 
 /**
  * Handles the pest control shifter NPCs.
@@ -139,7 +140,7 @@ public final class PCShifterNPC extends AbstractNPC {
 		if (destination == null || session != null && destination.getRegionId() != session.getRegion().getId()) {
 			return;
 		}
-		Graphics.send(Graphics.create(654), entity.getLocation());
+		Graphics.send(Graphics.create(shared.consts.Graphics.PEST_SHIFTER_PORTAL_654), entity.getLocation());
 		entity.getProperties().setTeleportLocation(destination);
 		entity.getWalkingQueue().reset();
 		entity.getLocks().lockMovement(2);
@@ -147,8 +148,8 @@ public final class PCShifterNPC extends AbstractNPC {
 		GameWorld.getPulser().submit(new Pulse(1, entity) {
 			@Override
 			public boolean pulse() {
-				entity.animate(Animation.create(3904));
-				Graphics.send(Graphics.create(654), destination);
+				entity.animate(Animation.create(Animations.PEST_SHIFTER_TELEPORTATTACK_3904));
+				Graphics.send(Graphics.create(shared.consts.Graphics.PEST_SHIFTER_PORTAL_654), destination);
 				return true;
 			}
 		});

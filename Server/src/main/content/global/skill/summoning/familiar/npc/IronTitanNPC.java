@@ -15,11 +15,12 @@ import core.plugin.Initializable;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.NPCs;
+import shared.consts.Animations;
 
 @Initializable
 public class IronTitanNPC extends Familiar {
 
-    private static final SwitchAttack[] ATTACKS = {new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), Animation.create(8183))};
+    private static final SwitchAttack[] ATTACKS = {new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), Animation.create(Animations.LORE_STEEL_TITAN_ATTACK_8183))};
     private boolean specialMove;
 
     public IronTitanNPC() {
@@ -68,7 +69,7 @@ public class IronTitanNPC extends Familiar {
             return false;
         }
         specialMove = true;
-        visualize(Animation.create(8183), Graphics.create(1450));
+        visualize(Animation.create(Animations.LORE_STEEL_TITAN_ATTACK_8183), Graphics.create(shared.consts.Graphics.LORE_IRON_TITAN_WITHIN_SPOT_1450));
         return true;
     }
 

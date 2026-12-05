@@ -11,6 +11,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class AlbinoRatNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_GIANT_RAT_6847) :
@@ -23,7 +25,7 @@ class AlbinoRatNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NP
     override fun specialMove(special: FamiliarSpecial): Boolean {
         if (produceItem(CHEESE)) {
             owner.lock(7)
-            visualize(Animation.create(4934), Graphics.create(1384))
+            visualize(Animation.create(Animations.GIANT_RAT_UPDATE_DEFEND_4934), Graphics.create(Gfx.LORE_RAT_CHEESE_FEAST_SPOTANIM_1384))
             return true
         }
         return false

@@ -16,6 +16,7 @@ import core.game.world.update.flag.context.Graphics
 import core.tools.Log
 import core.tools.RandomFunction
 import java.lang.Integer.min
+import shared.consts.Graphics as Gfx
 
 class RevenantController : TickListener, Commands {
 
@@ -385,7 +386,7 @@ class RevenantController : TickListener, Commands {
                 if (routeIdx == -1) {
                     GameWorld.Pulser.submit(object : Pulse() {
                         override fun pulse(): Boolean {
-                            Graphics.send(Graphics(86), revenantNPC.location)
+                            Graphics.send(Graphics(Gfx.SMOKEPUFF_2_86), revenantNPC.location)
                             return true
                         }
                     })

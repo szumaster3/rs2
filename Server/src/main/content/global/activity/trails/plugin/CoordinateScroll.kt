@@ -10,6 +10,7 @@ import core.game.world.update.flag.context.Graphics
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Graphics as Gfx
 
 /**
  * Represents a coordinate clue scroll.
@@ -64,7 +65,7 @@ abstract class CoordinateScroll(
         wizard.setAttribute("clue", this)
         wizard.setAttribute("player", player)
         wizard.init()
-        wizard.graphics(Graphics.create(86))
+        wizard.graphics(Graphics.create(Gfx.SMOKEPUFF_2_86))
         wizard.faceTemporary(player, 1)
         wizard.sendChat(if (id == NPCs.SARADOMIN_WIZARD_1264) "For Saradomin!" else "Die human!")
         wizard.properties.combatPulse.attack(player)

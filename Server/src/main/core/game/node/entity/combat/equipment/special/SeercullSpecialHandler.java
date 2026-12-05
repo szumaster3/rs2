@@ -70,7 +70,7 @@ public final class SeercullSpecialHandler extends RangeSwingHandler implements P
     @Override
     public void visualize(Entity entity, Entity victim, BattleState state) {
         playGlobalAudio(entity.getLocation(), Sounds.SOULSHOT_2546);
-        victim.graphics(new Graphics(474));
+        victim.graphics(new Graphics(shared.consts.Graphics.DAGANNOTH_ARROW_IMPACT_474));
         int speed = (int) (35 + (entity.getLocation().getDistance(victim.getLocation()) * 10));
         entity.visualize(entity.getProperties().getAttackAnimation(), DRAWBACK_GFX);
         Projectile.create(entity, victim, 473, 40, 40, 40, speed, 15, 11).send();

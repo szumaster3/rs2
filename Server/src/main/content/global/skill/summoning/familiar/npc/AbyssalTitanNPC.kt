@@ -15,6 +15,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class AbyssalTitanNPC(owner: Player? = null, id: Int = NPCs.LORE_ABYSSAL_TITAN_7349) :
@@ -79,8 +81,8 @@ class AbyssalTitanNPC(owner: Player? = null, id: Int = NPCs.LORE_ABYSSAL_TITAN_7
     }
 
     override fun visualizeSpecialMove() {
-        owner.visualize(Animation.create(7660), Graphics.create(1316))
-        visualize(Animation.create(7694), Graphics.create(1457))
+        owner.visualize(Animation.create(Animations.LORE_HUMAN_ANIMAL_SPECIAL_7660), Graphics.create(Gfx.LORE_HUMAN_ANIMAL_SPECIAL_SPOT_1316))
+        visualize(Animation.create(Animations.LORE_STEEL_TITAN_SPECIAL_7694), Graphics.create(Gfx.LORE_TITAN_CHAOTIC_RUNE_SPOT_1457))
     }
 
     override fun getIds(): IntArray = intArrayOf(NPCs.LORE_ABYSSAL_TITAN_7349, NPCs.LORE_ABYSSAL_TITAN_COMBAT_7350)

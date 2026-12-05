@@ -9,6 +9,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
+import shared.consts.Animations
 
 @Initializable
 class MithrilSeedsDialogue(player: Player? = null) : Dialogue(player) {
@@ -54,6 +55,6 @@ class MithrilSeedsDialogue(player: Player? = null) : Dialogue(player) {
     override fun getIds(): IntArray = intArrayOf(1 shl 16 or 1)
 
     companion object {
-        private val ANIMATION = Animation(827)
+        private val ANIMATION = Animation(Animations.HUMAN_PICKUPFLOOR_827)
     }
 }

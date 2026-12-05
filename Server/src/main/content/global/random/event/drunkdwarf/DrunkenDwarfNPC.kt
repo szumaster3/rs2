@@ -11,6 +11,7 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Animations
 
 /**
  * Represents the Drunken Dwarf NPC.
@@ -24,7 +25,7 @@ class DrunkenDwarfNPC(override var loot: WeightBasedTable? = null) : RandomEvent
         "I hates you @name!",
         "Aww comeon, talk to ikle me @name!"
     )
-    private val dwarfWave = Animation(105)
+    private val dwarfWave = Animation(Animations.DWARF_DRUNKWAVE_105)
     private var attackPhrase = false
     private var attackDelay = 0
     private var lastPhraseTime = 0

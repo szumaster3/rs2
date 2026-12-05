@@ -16,6 +16,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
 
 /**
  * The type Gargoyle npc.
@@ -98,7 +99,7 @@ class GargoyleNPC : AbstractNPC {
         /**
          * Represents the smash animation.
          */
-        private val SMASH_ANIMATION = Animation(9513)
+        private val SMASH_ANIMATION = Animation(Animations.GARGOYLE_UPDATE_DEATH_SPOTANIM_9513)
 
         @Throws(Throwable::class)
         override fun newInstance(arg: Any?): Plugin<Any> {

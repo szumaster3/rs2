@@ -6,6 +6,8 @@ import core.game.component.Component
 import core.game.container.Container
 import core.game.container.ContainerType
 import core.game.node.entity.player.Player
+import core.game.bots.AIRepository
+import content.global.bots.DoublingMoney
 import core.game.node.entity.player.info.PlayerMonitor
 import core.game.node.entity.player.link.request.RequestModule
 import core.game.node.item.GroundItemManager
@@ -298,6 +300,8 @@ class TradeModule(
 
         addContainer(module.player, oContainer)
         addContainer(module.target, pContainer)
+        (AIRepository.PulseRepository[module.player!!.username.lowercase()]?.botScript as? DoublingMoney)?.itemsReceived(module.target!!, oContainer)
+        (AIRepository.PulseRepository[module.target!!.username.lowercase()]?.botScript as? DoublingMoney)?.itemsReceived(module.player!!, pContainer)
         module.target!!.packetDispatch.sendMessage("Accepted trade.")
         module.player!!.packetDispatch.sendMessage("Accepted trade.")
     }

@@ -34,6 +34,7 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.Scenery as Objects
+import shared.consts.Graphics as Gfx
 
 /**
  * Handles the Barrows minigame activity.
@@ -360,7 +361,7 @@ class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {
                                     RandomFunction.random(5),
                                     ImpactHandler.HitsplatType.NORMAL,
                                 )
-                                Graphics.send(Graphics.create(405), p.location)
+                                Graphics.send(Graphics.create(Gfx.ROCKFALL_4_405), p.location)
                             }
                         }
                         var drain = 8

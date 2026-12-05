@@ -19,6 +19,7 @@ import core.game.world.map.RegionManager;
 import core.game.world.map.path.Pathfinder;
 import core.game.world.map.zone.impl.WildernessZone;
 import core.game.world.repository.Repository;
+import core.game.world.update.UpdateSequence;
 import core.net.packet.out.PacketContext.MessageContext;
 import core.tools.RandomFunction;
 import core.tools.StringUtils;
@@ -68,6 +69,8 @@ public class AIPlayer extends Player {
      */
     private Player controller;
 
+    private boolean highPriority;
+
     static {
         loadNames("botnames.txt");
     }
@@ -93,15 +96,34 @@ public class AIPlayer extends Player {
 
     @SuppressWarnings("deprecation")
     private AIPlayer(String name, Location l, String ignored) {
-        super(new PlayerDetails("/aip" + (currentUID + 1) + ":" + name));
+        super(new PlayerDetails(name));
         super.setLocation(startLocation = l);
         super.artificial = true;
-        super.getDetails().setSession(ArtificialSession.getSingleton());
-        Repository.getPlayers().add(this);
+        super.getDetails().setSession(new ArtificialSession());
+        super.startLocation = l;
+        setAttribute("/save:tutorial:complete", true);
+        setAttribute("tutorial:complete", true);
+        if (Repository.getPlayers().size() >= ServerConstants.MAX_PLAYERS - 1 || !Repository.getPlayers().add(this)) {
+            throw new IllegalStateException("No free player slot for bot");
+        }
         this.username = StringUtils.formatDisplayName(name + (currentUID + 1));
         this.uid = currentUID++;
-        this.updateRandomValues();
-        this.init();
+        int accountUid = Integer.MIN_VALUE + uid;
+        while (Repository.getPlayerByUid(accountUid) != null) accountUid++;
+        getDetails().accountInfo.setUid(accountUid);
+        botMapping.put(uid, this);
+        try {
+            AIRepository.registerIdentity(this);
+            this.updateRandomValues();
+            this.init();
+        } catch (RuntimeException e) {
+            try {
+                clear();
+            } catch (RuntimeException cleanupError) {
+                e.addSuppressed(cleanupError);
+            }
+            throw e;
+        }
     }
 
     /**
@@ -155,9 +177,11 @@ public class AIPlayer extends Player {
      */
     public static void loadNames(String fileName) {
         try {
-            Scanner sc = new Scanner(new File(ServerConstants.BOT_DATA_PATH + fileName));
-            while (sc.hasNextLine()) {
-                botNames.add(sc.nextLine());
+            try (Scanner sc = new Scanner(new File(ServerConstants.BOT_DATA_PATH, fileName))) {
+                while (sc.hasNextLine()) {
+                    String name = sc.nextLine().trim();
+                    if (!name.isEmpty()) botNames.add(name);
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
@@ -170,6 +194,8 @@ public class AIPlayer extends Player {
      * @return the random name
      */
     public static String getRandomName() {
+        if (botNames.isEmpty()) loadNames("botnames.txt");
+        if (botNames.isEmpty()) return "Bot";
         int index = (RandomFunction.random(botNames.size()));
         String name = botNames.get(index);
         botNames.remove(index);
@@ -185,7 +211,7 @@ public class AIPlayer extends Player {
         Random rand = new Random();
         int n = 0;
         try {
-            for (Scanner sc = new Scanner(new File(ServerConstants.BOT_DATA_PATH + fileName)); sc.hasNext(); ) {
+            for (Scanner sc = new Scanner(new File(ServerConstants.BOT_DATA_PATH, fileName)); sc.hasNext(); ) {
                 ++n;
                 String line = sc.nextLine();
                 if (rand.nextInt(n) == 0) {
@@ -217,7 +243,6 @@ public class AIPlayer extends Player {
         getProperties().setSpawnLocation(startLocation);
         getInterfaceManager().openDefaultTabs();
         getSession().setObject(this);
-        botMapping.put(uid, this);
         super.init();
         getSettings().setRunToggled(true);
         CharacterDesign.randomize(this, false);
@@ -526,8 +551,14 @@ public class AIPlayer extends Player {
 
     @Override
     public void clear() {
-        botMapping.remove(uid);
-        super.clear();
+        if (botMapping.remove(uid) != this) return;
+        try {
+            AIRepository.removeBot(this);
+            UpdateSequence.getRenderablePlayers().cancelPendingAdd(this);
+            super.clear();
+        } finally {
+            Repository.getPlayers().remove(this);
+        }
     }
 
     @Override
@@ -560,11 +591,7 @@ public class AIPlayer extends Player {
      */
     public static void deregister(int uid) {
         AIPlayer player = botMapping.get(uid);
-        if (player != null) {
-            player.clear();
-            Repository.getPlayers().remove(player);
-            return;
-        }
+        if (player != null) player.clear();
     }
 
     @Override
@@ -572,12 +599,16 @@ public class AIPlayer extends Player {
         return username;
     }
 
-    /**
-     * Get ai player.
-     *
-     * @param uid the uid
-     * @return the ai player
-     */
+    public static void clearAll() {
+        for (AIPlayer bot : new ArrayList<>(botMapping.values())) {
+            deregister(bot.uid);
+        }
+    }
+
+    public boolean isHighPriority() { return highPriority; }
+
+    public void setHighPriority(boolean highPriority) { this.highPriority = highPriority; }
+
     public static AIPlayer get(int uid) {
         return botMapping.get(uid);
     }

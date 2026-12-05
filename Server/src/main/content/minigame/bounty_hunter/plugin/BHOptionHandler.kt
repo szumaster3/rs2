@@ -11,6 +11,7 @@ import core.game.world.GameWorld.Pulser
 import core.game.world.GameWorld.ticks
 import core.game.world.update.flag.context.Animation
 import core.plugin.Plugin
+import shared.consts.Animations
 
 class BHOptionHandler : OptionHandler() {
     @Throws(Throwable::class)
@@ -75,7 +76,7 @@ class BHOptionHandler : OptionHandler() {
                         }
                     },
                 )
-                player.animate(Animation.create(7376))
+                player.animate(Animation.create(Animations.BOUNTYHUNTER_CAVE_ENTRY_7376))
                 return true
             }
 

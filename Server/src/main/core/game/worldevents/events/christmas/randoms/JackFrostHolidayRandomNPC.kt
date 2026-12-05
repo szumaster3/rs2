@@ -10,6 +10,7 @@ import core.game.worldevents.events.HolidayRandomEventNPC
 import core.tools.minutesToTicks
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Graphics as Gfx
 
 class JackFrostHolidayRandomNPC : HolidayRandomEventNPC(NPCs.XMAS08_JACK_VISIBLE_8517) {
     override fun init() {
@@ -54,7 +55,7 @@ class JackFrostHolidayRandomNPC : HolidayRandomEventNPC(NPCs.XMAS08_JACK_VISIBLE
                 }
 
                 2 -> {
-                    player.graphics(Graphics(1282))
+                    player.graphics(Graphics(Gfx.GUB_XMAS_HUMAN_SNOWBALL_IMPACT_2_1282))
                     playGlobalAudio(player.location, Sounds.GUBLINCH_SNOWBALL_3295)
                     return@queueScript stopExecuting(this)
                 }

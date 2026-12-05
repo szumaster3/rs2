@@ -103,7 +103,7 @@ class Properties(val entity: Entity) {
      *
      * @return The death animation of the entity.
      */
-    var deathAnimation: Animation = Animation(9055, Animator.Priority.HIGH)
+    var deathAnimation: Animation = Animation(Animations.HUMAN_THROWING_WEAPON_9055, Animator.Priority.HIGH)
 
     /**
      * The Death gfx.

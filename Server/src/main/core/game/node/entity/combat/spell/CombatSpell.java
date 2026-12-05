@@ -22,6 +22,7 @@ import shared.consts.Sounds;
 
 import java.util.ArrayList;
 import java.util.List;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -35,12 +36,12 @@ public abstract class CombatSpell extends MagicSpell {
     /**
      * The autocast animation.
      */
-    public static final Animation AUTOCAST_ANIMATION = new Animation(1162, Priority.HIGH);
+    public static final Animation AUTOCAST_ANIMATION = new Animation(Animations.FREMSAGA_ARIANE_WALK_1162, Priority.HIGH);
 
     /**
      * The splash graphics.
      */
-    public static final Graphics SPLASH_GRAPHIC = new Graphics(85, 96);
+    public static final Graphics SPLASH_GRAPHIC = new Graphics(shared.consts.Graphics.FAILEDSPELL_1_85, 96);
 
     /**
      * The current spell type.
@@ -190,7 +191,7 @@ public abstract class CombatSpell extends MagicSpell {
         if (entity.getProperties().getAutocastSpell() == this && (entity instanceof Player || animation == null)) {
             Player p = entity.asPlayer();
             if (p.getProperties().getAutocastSpell().spellId == 31) {
-                entity.animate(new Animation(1576));
+                entity.animate(new Animation(Animations.SLAYER_MAGICDART_TRAVEL_1576));
             } else {
                 entity.animate(AUTOCAST_ANIMATION);
             }

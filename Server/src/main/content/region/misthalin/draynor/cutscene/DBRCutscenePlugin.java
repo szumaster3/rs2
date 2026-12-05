@@ -35,6 +35,9 @@ import core.net.packet.out.PacketContext.CameraContext;
 import core.plugin.ClassScanner;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
+import shared.consts.Animations;
+import shared.consts.Items;
+import shared.consts.NPCs;
 
 /**
  * The type Dbr cutscene plugin.
@@ -42,52 +45,52 @@ import core.plugin.Plugin;
 @Initializable
 public final class DBRCutscenePlugin extends CutscenePlugin {
     private static final Component CRACKED = new Component(385);
-    private static final Animation STEAL_ANIMATION = new Animation(832);
-    private static final Animation CAST_ANIMATION = new Animation(1167);
-    private static final Animation TELEKENTIC_ANIMATION = new Animation(723);
-    private static final Graphics TELEKENTIC_GRAPHICS = new Graphics(142, 96);
-    private static final Animation SECOND_CAST_ANIMATION = new Animation(1167);
-    private static final Animation DEATH_ANIMATION = new Animation(2553);
-    private static final Graphics SHOCK_GRAPHICS = new Graphics(432, 0, 0);
-    private static final Animation TELEPORT_ANIMATION = new Animation(1816);
-    private static final Graphics[] TELE_OTHERS = new Graphics[]{new Graphics(343), new Graphics(342)};
-    private static final Animation PICK_UP_ANIMATION = new Animation(827);
-    private static final Animation HIT_ANIMATION = new Animation(401);
-    private static final Animation BLOCK_ANIMATION = new Animation(425);
-    private static final Animation THUNDER_ANIMATION = new Animation(811);
-    private static final Graphics PURPLE_GRAPHICS = new Graphics(301, 100);
-    private static final Graphics THUNDER_GRAPHICS = new Graphics(76);
-    private static final Animation WISE_JUMP = new Animation(2555);
-    private static final Animation GUARD_JUMP = new Animation(2556);
-    private static final Animation STOMP_ANIM = new Animation(1820);
-    private static final Item ASHES = new Item(592);
-    private static final Item COINS = new Item(995, 60);
-    private static final Item PARTY_HAT = new Item(2422);
+    private static final Animation STEAL_ANIMATION = new Animation(Animations.HUMAN_PICKUPTABLE_832);
+    private static final Animation CAST_ANIMATION = new Animation(Animations.HUMAN_CASTWAVE_STAFF_1167);
+    private static final Animation TELEKENTIC_ANIMATION = new Animation(Animations.HUMAN_CASTTELEGRAB_723);
+    private static final Graphics TELEKENTIC_GRAPHICS = new Graphics(shared.consts.Graphics.TELEGRAB_CASTING_142, 96);
+    private static final Animation SECOND_CAST_ANIMATION = new Animation(Animations.HUMAN_CASTWAVE_STAFF_1167);
+    private static final Animation DEATH_ANIMATION = new Animation(Animations.HUMAN_BECOME_SKELETON_DEATH_2553);
+    private static final Graphics SHOCK_GRAPHICS = new Graphics(shared.consts.Graphics.SKELETON_BECOME_SKELETON_DEATH_432, 0, 0);
+    private static final Animation TELEPORT_ANIMATION = new Animation(Animations.HUMAN_TELEPORT_OTHER_IMPACT_1816);
+    private static final Graphics[] TELE_OTHERS = new Graphics[]{new Graphics(shared.consts.Graphics.TELEPORT_OTHER_CASTING_343), new Graphics(shared.consts.Graphics.TELEPORT_OTHER_IMPACT_342)};
+    private static final Animation PICK_UP_ANIMATION = new Animation(Animations.HUMAN_PICKUPFLOOR_827);
+    private static final Animation HIT_ANIMATION = new Animation(Animations.HUMAN_BLUNT_POUND_401);
+    private static final Animation BLOCK_ANIMATION = new Animation(Animations.HUMAN_UNARMED_DEF_425);
+    private static final Animation THUNDER_ANIMATION = new Animation(Animations.HUMAN_CASTING_811);
+    private static final Graphics PURPLE_GRAPHICS = new Graphics(shared.consts.Graphics.TELEPORT_1_301, 100);
+    private static final Graphics THUNDER_GRAPHICS = new Graphics(shared.consts.Graphics.SARADOMIN_LIGHTNING_76);
+    private static final Animation WISE_JUMP = new Animation(Animations.WOM_KUNG_FU_ATTACK_2555);
+    private static final Animation GUARD_JUMP = new Animation(Animations.WOM_RECOIL_2556);
+    private static final Animation STOMP_ANIM = new Animation(Animations.HUMAN_CASTING_TELE_BLOCK_STAFF_1820);
+    private static final Item ASHES = new Item(Items.ASHES_592);
+    private static final Item COINS = new Item(Items.COINS_995, 60);
+    private static final Item PARTY_HAT = new Item(Items.BLUE_PARTYHAT_2422);
 
     private final RecordingPulse recordingPulse = new RecordingPulse();
     private static final NPC[] NPCS = new NPC[]{
 
-            NPC.create(2579, Location.create(2120, 4916, 0), Direction.NORTH),
+            NPC.create(NPCs.COOL_MOM227_2579, Location.create(2120, 4916, 0), Direction.NORTH),
 
-            NPC.create(2572, Location.create(2117, 4913, 0), Direction.WEST),
+            NPC.create(NPCs.WOM_OLIVIA_2572, Location.create(2117, 4913, 0), Direction.WEST),
 
-            NPC.create(2571, Location.create(13, 48, 0), Direction.WEST),
+            NPC.create(NPCs.WOM_MARKETGUARD_2571, Location.create(13, 48, 0), Direction.WEST),
 
-            NPC.create(2575, new Location(2136, 4914, 0), Direction.WEST),
+            NPC.create(NPCs.PUREPKER895_2575, new Location(2136, 4914, 0), Direction.WEST),
 
-            NPC.create(2568, new Location(2130, 4909, 0), Direction.EAST),
+            NPC.create(NPCs.WOM_BANKER1_2568, new Location(2130, 4909, 0), Direction.EAST),
 
-            NPC.create(2569, new Location(2130, 4907, 0)),
+            NPC.create(NPCs.WOM_BANKER2_2569, new Location(2130, 4907, 0)),
 
-            NPC.create(2570, new Location(2130, 4906, 0)),
+            NPC.create(NPCs.WOM_BANKER3_2570, new Location(2130, 4906, 0)),
 
-            NPC.create(2578, new Location(2133, 4908, 0)),
+            NPC.create(NPCs.ELFINLOCKS_2578, new Location(2133, 4908, 0)),
 
-            NPC.create(2577, new Location(2134, 4906, 0), Direction.WEST),
+            NPC.create(NPCs.NPC_1337SP34KR_2577, new Location(2134, 4906, 0), Direction.WEST),
 
-            NPC.create(2576, new Location(2133, 4906, 0), Direction.EAST),
+            NPC.create(NPCs.QUTIEDOLL_2576, new Location(2133, 4906, 0), Direction.EAST),
 
-            NPC.create(2566, new Location(2128, 4915, 0), Direction.SOUTH)};
+            NPC.create(NPCs.WISE_OLD_MAN_2566, new Location(2128, 4915, 0), Direction.SOUTH)};
 
     /**
      * Instantiates a new Dbr cutscene plugin.
@@ -270,7 +273,7 @@ public final class DBRCutscenePlugin extends CutscenePlugin {
 
     private void castShock(Node target) {
         getWiseOldMan().animate(CAST_ANIMATION);
-        getWiseOldMan().graphics(new Graphics(433));
+        getWiseOldMan().graphics(new Graphics(shared.consts.Graphics.WALL_CRUSH_SPELL_CASTING_433));
         if (target instanceof Entity) {
             Projectile.create(getWiseOldMan(), (Entity) target, 434).send();
         } else {
@@ -478,25 +481,25 @@ public final class DBRCutscenePlugin extends CutscenePlugin {
                 case 70:
                     walk(getLastBanker(), base.transform(18, 40, 0));
                     getSecondBanker().faceTemporary(getWiseOldMan(), 2);
-                    getSecondBanker().animate(new Animation(422));
-                    getWiseOldMan().animate(new Animation(403));
+                    getSecondBanker().animate(new Animation(Animations.HUMAN_UNARMEDPUNCH_422));
+                    getWiseOldMan().animate(new Animation(Animations.HUMAN_BLUNT_BLOCK_403));
                     getWiseOldMan().faceTemporary(getSecondBanker(), 2);
                     break;
                 case 73:
-                    getWiseOldMan().animate(new Animation(401));
-                    getSecondBanker().animate(new Animation(435));
+                    getWiseOldMan().animate(new Animation(Animations.HUMAN_BLUNT_POUND_401));
+                    getSecondBanker().animate(new Animation(Animations.HUMAN_SCYTHE_BLOCK_435));
                     getSecondBanker().getImpactHandler().manualHit(getWiseOldMan(), 11, HitsplatType.NORMAL);
                     break;
                 case 75:
-                    getSecondBanker().animate(new Animation(422));
+                    getSecondBanker().animate(new Animation(Animations.HUMAN_UNARMEDPUNCH_422));
                     NPC npc = getWiseOldMan();
                     if (npc != null) {
                         getWiseOldMan().sendChat("I do wish you'd just stop it!");
-                        getWiseOldMan().animate(new Animation(403));
+                        getWiseOldMan().animate(new Animation(Animations.HUMAN_BLUNT_BLOCK_403));
                     }
                     break;
                 case 78:
-                    getWiseOldMan().animate(new Animation(401));
+                    getWiseOldMan().animate(new Animation(Animations.HUMAN_BLUNT_POUND_401));
                     walk(getLastBanker(), base.transform(16, 40, 0));
                     walk(getElfinocks(), base.transform(20, 44, 0));
                     break;

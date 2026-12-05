@@ -218,7 +218,7 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
      */
     private static void openDoor(final Player player, final Scenery object) {
         player.lock(3);
-        player.animate(Animation.create(4282));
+        player.animate(Animation.create(Animations.SOS_SECURITY_DOOR_DRAG_4282));
         playAudio(player, Sounds.SOS_THROUGH_DOOR_2858);
         GameWorld.getPulser().submit(new Pulse(1, player) {
             int counter;
@@ -232,7 +232,7 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                         player.getProperties().setTeleportLocation(destination);
                         break;
                     case 2:
-                        player.animate(new Animation(4283));
+                        player.animate(new Animation(Animations.SOS_SECURITY_DOOR_APPEAR_4283));
                         flagDoor(player, !isFlagged(player));
                         return true;
                 }

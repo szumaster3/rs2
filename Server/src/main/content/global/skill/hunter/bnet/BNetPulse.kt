@@ -17,6 +17,7 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
 import kotlin.random.Random
+import shared.consts.Animations
 
 class BNetPulse(player: Player?, node: NPC?, private val type: BNetNode) : SkillPulse<NPC?>(player, node) {
 
@@ -110,6 +111,6 @@ class BNetPulse(player: Player?, node: NPC?, private val type: BNetNode) : Skill
         }
 
     companion object {
-        private val ANIMATION = Animation(6999)
+        private val ANIMATION = Animation(Animations.GODWARS2_DIVE_PLAYER_6999)
     }
 }

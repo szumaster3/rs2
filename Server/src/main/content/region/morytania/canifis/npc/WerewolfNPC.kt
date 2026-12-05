@@ -10,11 +10,12 @@ import core.game.node.entity.npc.NPCBehavior
 import core.game.node.entity.player.Player
 import core.game.world.update.flag.context.Animation
 import shared.consts.Items
+import shared.consts.Animations
 
 private val HUMAN_NPCS = (6026..6045).toIntArray()
 private val WEREWOLF_NPCS = (6006..6025).toIntArray()
-private val HUMAN_OUT_ANIMATION = Animation(6554)
-private val WEREWOLF_IN_ANIMATION = Animation(6543)
+private val HUMAN_OUT_ANIMATION = Animation(Animations.WEREWOLF_UPDATE_TRANSFORM_HUMAN_6554)
+private val WEREWOLF_IN_ANIMATION = Animation(Animations.WEREWOLF_UPDATE_TRANSFORM_WEREWOLF_6543)
 private val WEREWOLF_IN_GFXS = (1079..1098).toIntArray()
 
 class WerewolfNPC : NPCBehavior(*HUMAN_NPCS) {

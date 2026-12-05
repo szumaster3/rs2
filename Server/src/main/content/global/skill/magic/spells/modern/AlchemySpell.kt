@@ -100,12 +100,12 @@ class AlchemySpell : SpellListener("modern") {
     }
 
     companion object {
-        private val lowAlchemyAnimation = Animation(9623, Animator.Priority.HIGH)
+        private val lowAlchemyAnimation = Animation(Animations.BRAIN_BARREL_CHEST_CHARGING_UP_9623, Animator.Priority.HIGH)
         private val lowAlchemyGraphics = Graphics(Graphic.LOW_LVL_ALCHEMYSPELL_SITTING_1_763)
         private val lowAlchemyStaffAnimation = Animation(Animations.LOW_LVL_ALCHEMY_PLAYER_STAFF_9625, Animator.Priority.HIGH)
         private val lowAlchemyStaffGraphics = Graphics(Graphic.LOW_LVL_ALCHEMY_STAFF_1692)
 
-        private val highAlchemyAnimation = Animation(9631, Animator.Priority.HIGH)
+        private val highAlchemyAnimation = Animation(Animations.ACS_SYRINGE_PROJ_9631, Animator.Priority.HIGH)
         private val highAlchemyGraphics = Graphics(Graphic.BRAIN_SAWBONES_SYRINGE_ATTACK_1_1691)
         private val highAlchemyStaffAnimation = Animation(Animations.HIGH_LVL_ALCHEMY_PLAYER_STAFF_9633, Animator.Priority.HIGH)
         private val highAlchemyStaffGraphics = Graphics(Graphic.HIGH_LVL_ALCHEMY_STAFF_1693)

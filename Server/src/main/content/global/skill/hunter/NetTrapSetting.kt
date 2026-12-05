@@ -10,17 +10,19 @@ import core.game.node.item.Item
 import core.game.node.scenery.SceneryBuilder
 import core.game.world.update.flag.context.Animation
 import shared.consts.Scenery
+import shared.consts.Animations
+import shared.consts.Items
 
 class NetTrapSetting : TrapSetting(
     /* nodeIds = */             intArrayOf(19652, 19663, 19671, 19679, 28564),
-    /* items = */               arrayOf(Item(303), Item(954)),
+    /* items = */               arrayOf(Item(Items.SMALL_FISHING_NET_303), Item(Items.ROPE_954)),
     /* objectIds = */           NetTrap.ids,
     /* baitIds = */             intArrayOf(10142, 10143, 10144, 10145),
     /* option = */              "set-trap",
     /* level = */               29,
     /* failId = */              -1,
-    /* setupAnimation = */      Animation(5215),
-    /* dismantleAnimation = */  Animation.create(5207),
+    /* setupAnimation = */      Animation(Animations.HUNTING_SETTING_SAPLING_TRAP_5215),
+    /* dismantleAnimation = */  Animation.create(Animations.HUMAN_HUNTING_DISMANTLE_NET_5207),
     /* objectTrap = */          true,
 ) {
     override fun hasItems(player: Player): Boolean {

@@ -12,6 +12,7 @@ import core.game.world.map.build.DynamicRegion;
 import core.tools.RandomFunction;
 
 import java.util.*;
+import shared.consts.NPCs;
 
 import static content.minigame.pest_control.PestControlActivityPlugin.MAX_TEAM_SIZE;
 import static core.api.ContentAPIKt.setVarp;
@@ -208,7 +209,7 @@ public final class PestControlSession {
 	 * Starts a game.
 	 * @param waitingPlayers The list of waiting players.
 	 */
-	public void startGame(PriorityQueue<Player> waitingPlayers) {
+	public void startGame(Queue<Player> waitingPlayers) {
 		region.flagActive();
 		initBarricadesList();
 		List<Integer> list = new ArrayList<>(20);
@@ -233,14 +234,8 @@ public final class PestControlSession {
 			}
 		}
 
-		for (Player p : remainingPlayers)
-		{
-			int priority = p.getAttribute("pc_prior", 0) + 1;
-			p.getPacketDispatch().sendMessage("You have been given priority level " + priority + " over other players in joining the next");
-			p.getPacketDispatch().sendMessage("game.");
-			p.setAttribute("pc_prior", priority);
-			waitingPlayers.add(p);
-		}
+		// Keep players who did not fit on this lander in their original boarding order.
+		waitingPlayers.addAll(remainingPlayers);
 		
 		spawnNPCs();
 		
@@ -254,7 +249,6 @@ public final class PestControlSession {
 	private void addPlayer(Player p, String portalHealth) {
 		p.lock(1);
 		p.setAttribute("pc_zeal", 0);
-		p.removeAttribute("pc_prior");
 		p.addExtension(PestControlSession.class, this);
 		p.getInterfaceManager().openOverlay(new Component(408));
 		p.getPacketDispatch().sendString("200", 408, 1);
@@ -298,7 +292,7 @@ public final class PestControlSession {
 			addNPC(npc);
 			npc.transform(npc.getId() + 4);
 		}
-		addNPC(NPC.create(3781, l.transform(30, 47, 0)));
+		addNPC(NPC.create(NPCs.PEST_SQUIRE_INSTANCE_3781, l.transform(30, 47, 0)));
 	}
 
 	/**

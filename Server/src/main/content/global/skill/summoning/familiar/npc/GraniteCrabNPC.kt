@@ -14,6 +14,8 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class GraniteCrabNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_ROCK_CRAB_6796) :
@@ -30,7 +32,7 @@ class GraniteCrabNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
     override fun handlePassiveAction() {
         if (RandomFunction.random(4) == 1) {
             val item = FISH[RandomFunction.random(FISH.size)]
-            animate(Animation.create(8107))
+            animate(Animation.create(Animations.LUNARFARM_PAULINE_DEFEND_8107))
             if (item.id == Fish.COD.item.id || item.id == Fish.PIKE.item.id) {
                 owner.getSkills().addExperience(Skills.FISHING, 5.5)
             }
@@ -40,12 +42,12 @@ class GraniteCrabNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
         owner.getSkills().updateLevel(Skills.DEFENCE, 4)
-        visualize(Animation.create(8109), Graphics.create(1326))
+        visualize(Animation.create(Animations.LORE_CRAB_SPECIAL_8109), Graphics.create(Gfx.LORE_CRAB_SPECIAL_SPOT_1326))
         return true
     }
 
     override fun visualizeSpecialMove() {
-        owner.visualize(Animation(7660), Graphics(1296))
+        owner.visualize(Animation(Animations.LORE_HUMAN_ANIMAL_SPECIAL_7660), Graphics(Gfx.LORE_BOOST_RECEIVE_2_1296))
     }
 
     override fun getIds(): IntArray {

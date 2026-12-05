@@ -13,6 +13,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 import shared.consts.Items;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playAudio;
 
@@ -26,9 +27,9 @@ public final class RampageSpecialHandler extends MeleeSwingHandler implements Pl
 
     private static final int SPECIAL_ENERGY = 100;
 
-    private static final Animation ANIMATION = new Animation(1056, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.RAMPAGE_1056, Priority.HIGH);
 
-    private static final Graphics GRAPHICS = new Graphics(246);
+    private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.SP_ATTACKGLOW_1_246);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

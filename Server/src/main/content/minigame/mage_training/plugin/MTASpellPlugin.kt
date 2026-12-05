@@ -10,10 +10,11 @@ import core.game.world.update.flag.context.Graphics
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
+import shared.consts.Graphics as Gfx
 
 class MTASpellPlugin : SpellListener("modern") {
     private val lowAlchemyAnimation = Animations.HUMAN_CASTLOWLVLALCHEMY_712
-    private val lowAlchemyGraphics = Graphics(112, 5)
+    private val lowAlchemyGraphics = Graphics(Gfx.LOWLVLALCHEMY_112, 5)
     private val highAlchemyAnimation = Animations.HUMAN_CASTHIGHLVLALCHEMY_713
     private val highAlchemyGraphics = Graphics(shared.consts.Graphics.HIGHLVLALCHEMY_113, 5)
     private val mtaAlchemyItems =

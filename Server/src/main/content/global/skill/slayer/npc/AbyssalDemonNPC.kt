@@ -12,6 +12,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import core.tools.RandomFunction
+import shared.consts.Graphics as Gfx
 
 /**
  * The type Abyssal demon npc.
@@ -51,7 +52,7 @@ class AbyssalDemonNPC : AbstractNPC {
                     val source = if (npc) victim else entity!!
                     val teleported = if (npc) entity else victim
                     val loc = getPathableRandomLocalCoordinate(teleported!!, 1, source.location, 3)
-                    teleported.graphics(Graphics(409))
+                    teleported.graphics(Graphics(Gfx.ABYSSAL_TELEPORT_409))
                     teleported.teleport(loc, 1)
                 }
                 return super.swing(entity, victim, state)

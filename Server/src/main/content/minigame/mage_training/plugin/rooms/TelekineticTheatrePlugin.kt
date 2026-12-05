@@ -28,6 +28,7 @@ import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Items
 
 /**
  * Represents the Telekinetic Theatre.
@@ -159,7 +160,7 @@ class TelekineticTheatrePlugin @JvmOverloads constructor(val player: Player? = n
             guardian!!.clear()
         }
         moveStatue(base!!.transform(maze!!.statueLocation))
-        guardian = NPC.create(3098, base!!.transform(maze!!.guardianLocation))
+        guardian = NPC.create(NPCs.TELEKINETIC_GUARDIAN_3098, base!!.transform(maze!!.guardianLocation))
         guardian!!.isWalks = true
         guardian!!.init()
     }
@@ -197,7 +198,7 @@ class TelekineticTheatrePlugin @JvmOverloads constructor(val player: Player? = n
             solved = 0
             points += 8
             player.getSkills().addExperience(Skills.MAGIC, 1000.0, true)
-            player.inventory.add(Item(563, 10))
+            player.inventory.add(Item(Items.LAW_RUNE_563, 10))
             player.getSavedData().activityData.solvedMazes = 0
             player.dialogueInterpreter.addAction { player, _ ->
                 player.dialogueInterpreter.sendDialogue(

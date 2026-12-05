@@ -5,6 +5,7 @@ import core.game.dialogue.FaceAnim
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import core.tools.RandomFunction
+import shared.consts.Items
 
 /**
  * Represents the Anja dialogue.
@@ -40,7 +41,7 @@ class AnjaDialogue : DialogueFile() {
             13 -> {
                 end()
                 npc("Oh, alright. Here you go.")
-                player!!.inventory.add(Item(995, RandomFunction.random(1, 3)))
+                player!!.inventory.add(Item(Items.COINS_995, RandomFunction.random(1, 3)))
             }
             14 -> {
                 if (player!!.name.equals("Hengel", ignoreCase = true)) {

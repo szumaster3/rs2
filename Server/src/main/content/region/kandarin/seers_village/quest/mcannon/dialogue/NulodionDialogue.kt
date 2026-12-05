@@ -367,6 +367,6 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
     override fun getIds(): IntArray = intArrayOf(NPCs.NULODION_209)
 
     companion object {
-        private val CANNON_PIECES = arrayOf(Item(6), Item(8), Item(10), Item(12))
+        private val CANNON_PIECES = arrayOf(Item(Items.CANNON_BASE_6), Item(Items.CANNON_STAND_8), Item(Items.CANNON_BARRELS_10), Item(Items.CANNON_FURNACE_12))
     }
 }

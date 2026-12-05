@@ -16,6 +16,7 @@ import core.game.world.map.MapDistance;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Plugin;
+import shared.consts.Animations;
 
 /**
  * Handles the torcher pest control NPC.
@@ -131,7 +132,7 @@ class TorcherSpell extends CombatSpell {
 	 * Constructs a new {@code TorcherSpell} {@code Object}.
 	 */
 	public TorcherSpell() {
-		super(SpellType.STRIKE, SpellBook.MODERN, 0, 0.0, -1, -1, new Animation(3882, Priority.HIGH), Graphics.create(646), Projectile.create((Entity) null, null, 647, 40, 36, 52, 75, 15, 11), new Graphics(648, 96));
+		super(SpellType.STRIKE, SpellBook.MODERN, 0, 0.0, -1, -1, new Animation(Animations.TORCHER_ATTACK_3882, Priority.HIGH), Graphics.create(shared.consts.Graphics.TORCHER_FIREBALL_LAUNCH_646), Projectile.create((Entity) null, null, 647, 40, 36, 52, 75, 15, 11), new Graphics(shared.consts.Graphics.TORCHER_FIREBALL_IMPACT_648, 96));
 	}
 
 	@Override

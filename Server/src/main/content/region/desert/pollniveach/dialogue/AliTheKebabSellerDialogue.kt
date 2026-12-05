@@ -9,6 +9,7 @@ import core.game.node.item.Item
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
+import shared.consts.Items
 
 /**
  * Represents the Ali The Kebab Seller dialogue.
@@ -73,8 +74,8 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
 
             21 -> {
                 npc("Here you go.")
-                player.inventory.remove(Item(995, 3))
-                player.inventory.add(Item(1971))
+                player.inventory.remove(Item(Items.COINS_995, 3))
+                player.inventory.add(Item(Items.KEBAB_1971))
                 stage = 22
             }
 
@@ -84,11 +85,11 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
             31 -> player("Sure, sure.").also { stage++ }
             32 -> {
                 npc("Here you go.")
-                player.inventory.add(Item(4608))
+                player.inventory.add(Item(Items.SUPER_KEBAB_4608))
                 stage = 33
             }
             33 -> player("Thanks.").also { stage = 22 }
-            40 -> if (!player.inventory.containsItem(Item(4610))) {
+            40 -> if (!player.inventory.containsItem(Item(Items.RED_HOT_SAUCE_4610))) {
                 npc("Well, that depends on what you have in mind.")
                 stage = 41
             } else {
@@ -101,7 +102,7 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
             45 -> player("No, that would be a bit cliche, I think I'll come up with", "something more original.").also { stage++ }
             46 -> {
                 npc("Just be careful with it, it's potent enough to give a camel", "the runs.")
-                player.inventory.add(Item(4610))
+                player.inventory.add(Item(Items.RED_HOT_SAUCE_4610))
                 stage = 47
             }
             47 -> player("Thank you very much.").also { stage = 22 }

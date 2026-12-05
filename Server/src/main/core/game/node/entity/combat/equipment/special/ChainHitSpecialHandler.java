@@ -22,6 +22,7 @@ import shared.consts.Sounds;
 
 import java.util.Iterator;
 import java.util.List;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -48,12 +49,12 @@ public final class ChainHitSpecialHandler extends RangeSwingHandler implements P
     /**
      * The attack animation.
      */
-    private static final Animation ANIMATION = new Animation(1068, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.HUMAN_ACTOR_COMBAT_ABILITY_MAGIC_BASIC_CORRUPTION_BLAST_STAFF_1068, Priority.HIGH);
 
     /**
      * The graphic.
      */
-    private static final Graphics GRAPHIC = new Graphics(257, 96);
+    private static final Graphics GRAPHIC = new Graphics(shared.consts.Graphics.SP_ATTACK_CHAINHIT_LAUNCH_SPOTANIM_257, 96);
 
     /**
      * The door support locations.

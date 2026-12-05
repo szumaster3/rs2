@@ -11,6 +11,7 @@ import core.game.world.update.flag.context.Animation
 import core.tools.minutesToTicks
 import core.tools.secondsToTicks
 import shared.consts.NPCs
+import shared.consts.Animations
 
 /**
  * Handles strange plant NPC.
@@ -19,9 +20,9 @@ import shared.consts.NPCs
 class StrangePlantNPC(
     override var loot: WeightBasedTable? = null,
 ) : RandomEventNPC(NPCs.LUNAR_PIRATE_CAPTAIN_1OP_407) {
-    private val strangePlantGrowAnim = Animation(348)
-    private val strangePlantTransformAnim = Animation(351)
-    private val strangePlantPickedAnim = Animation(350)
+    private val strangePlantGrowAnim = Animation(Animations.TRIFFID_GROW_348)
+    private val strangePlantTransformAnim = Animation(Animations.EVILTREE_LEPRECHAUN_PANIC_READY_351)
+    private val strangePlantPickedAnim = Animation(Animations.TRIFFID_FRUIT_PICKED_350)
     private var fruitPicked = false
     private var transformed = false
     private var attacking = false

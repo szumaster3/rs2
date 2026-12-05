@@ -12,6 +12,7 @@ import core.plugin.Initializable
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class WolpertingerNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_WOLPERTINGER_6869) :
@@ -27,7 +28,7 @@ class WolpertingerNPC @JvmOverloads constructor(owner: Player? = null, id: Int =
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
         owner.getSkills().updateLevel(Skills.MAGIC, 7, (owner.getSkills().getStaticLevel(Skills.MAGIC) + 7))
-        visualize(Animation.create(8267), Graphics.create(1464))
+        visualize(Animation.create(Animations.LORE_UNICORN_SPECIAL_8267), Graphics.create(Gfx.LORE_WOLPERTINGER_MAGIC_MIGHT_SPOT_1464))
         return true
     }
 

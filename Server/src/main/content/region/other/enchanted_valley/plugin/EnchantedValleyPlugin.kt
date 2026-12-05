@@ -186,7 +186,7 @@ class EnchantedValleyPlugin : InteractionListener {
             when (id) {
                 in RIVER_TROLL_IDS -> {
                     visualize(this, -1, shared.consts.Graphics.WATERSPLASH_1_68)
-                    p.animate(Animation(1441, Animator.Priority.HIGH))
+                    p.animate(Animation(Animations.HUMAN_STUMBLE_BACK_CONTINUOUS_1441, Animator.Priority.HIGH))
                     forceMove(p, p.location, p.location.transform(0, -1, 0), 0, 60, Direction.NORTH)
                     sendChat(this, if (hasRequirement(p, Quests.SWAN_SONG.questName, false))
                         "You killed da Sea Troll Queen - you die now!"

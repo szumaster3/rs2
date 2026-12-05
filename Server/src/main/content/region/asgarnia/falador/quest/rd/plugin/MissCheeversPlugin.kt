@@ -13,6 +13,7 @@ import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Sounds
+import shared.consts.Graphics as Gfx
 
 class MissCheeversPlugin : InteractionListener {
 
@@ -290,7 +291,7 @@ class MissCheeversPlugin : InteractionListener {
                     }
 
                     1 -> {
-                        visualize(player, -1, Graphics(157, 96))
+                        visualize(player, -1, Graphics(Gfx.WAVE_IMPACT_2_157, 96))
                         playAudio(player, Sounds.FIREWAVE_HIT_163)
                         removeItem(player, Items.METAL_SPADE_5586)
                         delayScript(player, 1)

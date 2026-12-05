@@ -11,6 +11,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
+import shared.consts.Animations
 
 /**
  * Handles the basalt rocks shortcut north of outpost.
@@ -68,7 +69,7 @@ class BasaltRocksShortcut : AgilityShortcut {
             }
             faceLocation(player, end)
             val delay = if (id in listOf(4550, 4551, 4554, 4555, 4559)) 1 else 0
-            AgilityHandler.forceWalk(player, -1, start, end, Animation.create(769), 20, 0.0, null, delay)
+            AgilityHandler.forceWalk(player, -1, start, end, Animation.create(Animations.HUMAN_STEPPINGSTONEJUMP_769), 20, 0.0, null, delay)
             return@queueScript stopExecuting(player)
         }
     }

@@ -12,6 +12,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -32,12 +33,12 @@ public final class CleaveSpecialHandler extends MeleeSwingHandler implements Plu
     /**
      * The attack animation.
      */
-    private static final Animation ANIMATION = new Animation(1058, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.FREMSAGA_EWAIN_WALK_B_1058, Priority.HIGH);
 
     /**
      * The graphic.
      */
-    private static final Graphics GRAPHIC = new Graphics(248, 96);
+    private static final Graphics GRAPHIC = new Graphics(shared.consts.Graphics.DH_SWORD_UPDATE_WALK_WITH_ARMOUR_SOUND_248, 96);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

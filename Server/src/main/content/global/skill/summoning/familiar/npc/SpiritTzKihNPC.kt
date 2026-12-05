@@ -11,6 +11,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class SpiritTzKihNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_TZ_KIH_7361) :
@@ -36,11 +38,11 @@ class SpiritTzKihNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
                     continue
                 }
                 success = true
-                sendFamiliarHit(target, 7, Graphics.create(1329))
+                sendFamiliarHit(target, 7, Graphics.create(Gfx.LORE_FIREBAT_LAVA_IMPACT_1_1329))
             }
         }
         if (success) {
-            animate(Animation.create(8257))
+            animate(Animation.create(Animations.LORE_FIREBAT_ATTACK_8257))
             return true
         }
         return false

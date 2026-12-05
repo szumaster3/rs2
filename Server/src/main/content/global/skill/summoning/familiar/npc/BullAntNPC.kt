@@ -11,6 +11,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class BullAntNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_GIANT_ANT_6867) :
@@ -25,13 +27,13 @@ class BullAntNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs
             return false
         }
         val amount = owner.getSkills().getStaticLevel(Skills.AGILITY) / 2
-        visualize(Animation.create(7896), Graphics.create(1382))
+        visualize(Animation.create(Animations.LORE_ANT_ATTACK_7896), Graphics.create(Gfx.LORE_ANT_UNBURDEN_SPOTANIM_1382))
         owner.settings.updateRunEnergy(-amount.toDouble())
         return true
     }
 
     override fun visualizeSpecialMove() {
-        owner.visualize(Animation(7660), Graphics(1296))
+        owner.visualize(Animation(Animations.LORE_HUMAN_ANIMAL_SPECIAL_7660), Graphics(Gfx.LORE_BOOST_RECEIVE_2_1296))
     }
 
     override fun getIds(): IntArray {

@@ -11,6 +11,7 @@ import core.game.node.entity.player.link.quest.Quest
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import shared.consts.NPCs
+import shared.consts.Items
 
 /**
  * Represents the Wormbrain dialogue.
@@ -161,6 +162,6 @@ class WormbrainDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     companion object {
-        private val COINS = Item(995, 10000)
+        private val COINS = Item(Items.COINS_995, 10000)
     }
 }

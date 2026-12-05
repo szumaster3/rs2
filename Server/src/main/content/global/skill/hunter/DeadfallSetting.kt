@@ -11,18 +11,19 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
+import shared.consts.Items
 
 class DeadfallSetting :
     TrapSetting(
         /* nodeIds = */             intArrayOf(28935, 19205),
-        /* items = */               arrayOf(Item(946)),
+        /* items = */               arrayOf(Item(Items.KNIFE_946)),
         /* objectIds = */           intArrayOf(28937, 19206),
         /* baitIds = */             intArrayOf(10138, 6006, 12574, 341, 2132),
         /* option = */              "set-trap",
         /* level = */               23,
         /* failId = */              -1,
         /* setupAnimation = */      Animation(Animations.HUMAN_LAYTRAP_5208),
-        /* dismantleAnimation = */  Animation(9726),
+        /* dismantleAnimation = */  Animation(Animations.ACS_ZOMBIE_LAUGHING_HYSTERICALLY_9726),
         /* objectTrap = */          true
     )
 {

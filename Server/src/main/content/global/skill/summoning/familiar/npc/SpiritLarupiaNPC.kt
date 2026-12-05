@@ -11,6 +11,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class SpiritLarupiaNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_LARUPIA_7337) :
@@ -33,7 +35,7 @@ class SpiritLarupiaNPC @JvmOverloads constructor(owner: Player? = null, id: Int 
         faceTemporary(target, 2)
         projectile(target, 1371)
         sendFamiliarHit(target, 10)
-        visualize(Animation.create(5229), Graphics.create(1370))
+        visualize(Animation.create(Animations.HUNTER_BIG_CAT_BUTT_5229), Graphics.create(Gfx.LORE_RENDING_SPOT_1370))
         return true
     }
 

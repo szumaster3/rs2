@@ -16,6 +16,7 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
+import shared.consts.Animations
 
 @Initializable
 class WildernessCourse : AgilityCourse {
@@ -84,7 +85,7 @@ class WildernessCourse : AgilityCourse {
                                 -1,
                                 start,
                                 end,
-                                Animation.create(155),
+                                Animation.create(Animations.GOLEM_READY_155),
                                 if (fail) 0.0 else 15.00,
                                 if (fail) "You lose your footing and fail into the wolf pit." else "You skillfully balance across the ridge...",
                             )
@@ -147,7 +148,7 @@ class WildernessCourse : AgilityCourse {
                                 -1,
                                 Location.create(x, 3937, 0),
                                 Location.create(x, 3940, 0),
-                                Animation.create(10580),
+                                Animation.create(Animations.HUMAN_DOUBLEPIPESQUEEZE_10580),
                                 15,
                                 0.0,
                                 null,
@@ -163,7 +164,7 @@ class WildernessCourse : AgilityCourse {
                                 0,
                                 Location.create(x, 3948, 0),
                                 Location.create(x, 3950, 0),
-                                Animation.create(10579),
+                                Animation.create(Animations.HUMAN_PIPEUNSQUEEZE_10579),
                                 20,
                                 12.5,
                                 null,
@@ -183,7 +184,7 @@ class WildernessCourse : AgilityCourse {
                                 0,
                                 Location.create(x, 3948, 0),
                                 Location.create(x, 3950, 0),
-                                Animation.create(10579),
+                                Animation.create(Animations.HUMAN_PIPEUNSQUEEZE_10579),
                                 20,
                                 12.5,
                                 null,
@@ -198,7 +199,7 @@ class WildernessCourse : AgilityCourse {
                                 0,
                                 Location.create(x, 3948, 0),
                                 Location.create(x, 3950, 0),
-                                Animation.create(10579),
+                                Animation.create(Animations.HUMAN_PIPEUNSQUEEZE_10579),
                                 20,
                                 12.5,
                                 null,
@@ -234,13 +235,13 @@ class WildernessCourse : AgilityCourse {
             return
         }
         AgilityHandler.delay = GameWorld.ticks + 2
-        player.packetDispatch.sendSceneryAnimation(scenery, Animation.create(497), true)
+        player.packetDispatch.sendSceneryAnimation(scenery, Animation.create(Animations.ROPESWING_LONG_497), true)
         AgilityHandler.forceWalk(
             player,
             1,
             player.location,
             Location.create(3005, 3958, 0),
-            Animation.create(751),
+            Animation.create(Animations.HUMAN_ROPESWING_LONG_751),
             50,
             20.0,
             "You skillfully swing across.",
@@ -265,7 +266,7 @@ class WildernessCourse : AgilityCourse {
                             player,
                             -1,
                             Location.create(3001, 3963, 0),
-                            Animation.create(771),
+                            Animation.create(Animations.HUMAN_WOBBLEANDFALL_R_771),
                             (player.skills.lifepoints * 0.26).toInt(),
                             "...You lose your footing and fall into the lava.",
                         )
@@ -276,7 +277,7 @@ class WildernessCourse : AgilityCourse {
                         if (counter == 5) 2 else -1,
                         player.location,
                         player.location.transform(-1, 0, 0),
-                        Animation.create(741),
+                        Animation.create(Animations.HUMAN_SPOT_JUMP_741),
                         10,
                         if (counter == 5) 20.0 else 0.0,
                         if (counter != 0) null else "You carefully start crossing the stepping stones...",
@@ -300,7 +301,7 @@ class WildernessCourse : AgilityCourse {
             if (failed) -1 else 3,
             player.location,
             end,
-            Animation.create(155),
+            Animation.create(Animations.GOLEM_READY_155),
             if (failed) 0.0 else 20.0,
             if (failed) null else "You skillfully edge across the gap.",
         )
@@ -313,7 +314,7 @@ class WildernessCourse : AgilityCourse {
                             player,
                             3,
                             Location.create(2998, 10345, 0),
-                            Animation.create(770),
+                            Animation.create(Animations.HUMAN_WOBBLEANDFALL_L_770),
                             getHitAmount(player),
                             "You slip and fall onto the spikes below.",
                         )
@@ -331,7 +332,7 @@ class WildernessCourse : AgilityCourse {
             4,
             Location.create(2994, 3937, 0),
             Location.create(2994, 3933, 0),
-            Animation.create(740),
+            Animation.create(Animations.HUMAN_CLIMBING_DOWN_740),
             8,
             0.0,
             "You reach the top.",

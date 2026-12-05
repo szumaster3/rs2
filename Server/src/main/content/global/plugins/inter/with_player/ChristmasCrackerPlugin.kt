@@ -10,6 +10,8 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Items
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class ChristmasCrackerPlugin : UseWithHandler() {
@@ -37,8 +39,8 @@ class ChristmasCrackerPlugin : UseWithHandler() {
         if (player.inventory.remove(event.usedItem)) {
             player.faceTemporary(target, 2)
             player.lock(3)
-            player.animate(Animation.create(451))
-            player.graphics(Graphics.create(176))
+            player.animate(Animation.create(Animations.PLAYER_TAKE_ROCK_GRAPPLE_451))
+            player.graphics(Graphics.create(Gfx.EXPLODINGVIAL_176))
             player.sendMessage("You pull a Christmas cracker...")
             val winner = RandomFunction.random(2) == 1
             player.sendMessage(
@@ -60,6 +62,6 @@ class ChristmasCrackerPlugin : UseWithHandler() {
     }
 
     companion object {
-        private val HATS = arrayOf(Item(1038), Item(1040), Item(1042), Item(1044), Item(1046), Item(1048))
+        private val HATS = arrayOf(Item(Items.RED_PARTYHAT_1038), Item(Items.YELLOW_PARTYHAT_1040), Item(Items.BLUE_PARTYHAT_1042), Item(Items.GREEN_PARTYHAT_1044), Item(Items.PURPLE_PARTYHAT_1046), Item(Items.WHITE_PARTYHAT_1048))
     }
 }

@@ -18,6 +18,7 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
+import shared.consts.Animations
 
 class TrollStrongholdPlugin : InteractionListener {
 
@@ -77,7 +78,7 @@ class TrollStrongholdPlugin : InteractionListener {
                                 sendMessage(player, "You need to be a level 30 thief to pickpocket ${npc.name}.")
                                 return@queueScript stopExecuting(player)
                             }
-                            animate(player, Animation(881))
+                            animate(player, Animation(Animations.HUMAN_PICKPOCKET_881))
                             return@queueScript delayScript(player, 3)
                         }
                         1 -> {

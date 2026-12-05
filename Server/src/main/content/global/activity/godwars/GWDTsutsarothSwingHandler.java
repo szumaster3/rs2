@@ -12,6 +12,7 @@ import core.game.node.entity.player.Player;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.tools.RandomFunction;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.applyPoison;
 
@@ -20,9 +21,9 @@ import static core.api.ContentAPIKt.applyPoison;
  */
 public final class GWDTsutsarothSwingHandler extends CombatSwingHandler {
 
-    private static final Animation MELEE_ATTACK = new Animation(6945, Priority.HIGH);
-    private static final Animation MAGIC_ATTACK = new Animation(6947, Priority.HIGH);
-    private static final Graphics MAGIC_START = new Graphics(1210);
+    private static final Animation MELEE_ATTACK = new Animation(Animations.GODWARS_ZAMORAK_ATTACK_6945, Priority.HIGH);
+    private static final Animation MAGIC_ATTACK = new Animation(Animations.GODWARS_ZAMORAK_MAGIC_ATTACK_6947, Priority.HIGH);
+    private static final Graphics MAGIC_START = new Graphics(shared.consts.Graphics.GODWARS_ZAMORAK_MAGIC_ATTACK_SPOT_1210);
     private boolean special;
 
     /**

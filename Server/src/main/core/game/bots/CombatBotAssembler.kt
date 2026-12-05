@@ -49,11 +49,90 @@ class CombatBotAssembler {
      * @param location bot spawn location
      * @param crossbow whether to use crossbows instead of bows (optional)
      */
+    fun meleeAdventurer(tier: Tier, location: Location): CombatBot {
+        val bot = CombatBot(location)
+        val level = RandomFunction.random(25, 69)
+        generateStats(bot,tier,Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)
+        bot.skills.setStaticLevel(Skills.HITPOINTS, level)
+        bot.skills.setStaticLevel(Skills.ATTACK, level + 5)
+        bot.skills.setStaticLevel(Skills.STRENGTH, level + 5)
+        bot.skills.setLevel(Skills.HITPOINTS, level)
+        bot.skills.setLevel(Skills.ATTACK, level + 5)
+        bot.skills.setLevel(Skills.STRENGTH, level + 5)
+        bot.skills.updateCombatLevel()
+        equipHighest(bot, meleeHeadGear)
+        equipHighest(bot, meleeTopGear)
+        equipHighest(bot, meleeBottomGear)
+        equipHighest(bot, meleeWeaponSlotGear)
+        equipHighest(bot, meleeShieldSlotGear)
+        equipHighest(bot, CAPE)
+        equipHighest(bot, NNECK)
+        equipHighest(bot, NGLOVES)
+        equipHighest(bot, NBOOTS)
+        bot.equipment.refresh()
+        return bot
+    }
+
+    /**
+     * Assembles a melee bot with gear appropriate for killing dragons.
+     * @param tier the tier of the bot, specifying levels and gear.
+     * @param location the spawn and respawn location of the bot.
+     * @return a CombatBot suited for killing dragons.
+     * @author Kermit
+     */
+    fun rangeAdventurer(tier: Tier, location: Location): CombatBot {
+        val bot = CombatBot(location)
+        val level = RandomFunction.random(35, 69)
+        generateStats(bot,tier,Skills.ATTACK, Skills.STRENGTH)
+        bot.skills.setStaticLevel(Skills.HITPOINTS, level)
+        bot.skills.setStaticLevel(Skills.DEFENCE, level)
+        bot.skills.setStaticLevel(Skills.RANGE, level + 10)
+        bot.skills.setLevel(Skills.HITPOINTS, level)
+        bot.skills.setLevel(Skills.DEFENCE, level)
+        bot.skills.setLevel(Skills.RANGE, level + 10)
+        bot.skills.updateCombatLevel()
+        equipHighest(bot,rangeHeadGear,65)
+        equipHighest(bot,rangeTopGear,65)
+        equipHighest(bot,rangeBottomGear,65)
+        equipHighest(bot,crossbows,50)
+        equipHighest(bot, CAPE)
+        equipHighest(bot, NRANGENECK)
+        equipHighest(bot, NRANGESHIELD)
+        equipHighest(bot, pestControlRangeCapeSlot)
+        equipHighest(bot, NGLOVES)
+        equipHighest(bot, NRBOOTS)
+        bot.equipment.add(Item(Items.BRONZE_BOLTS_877,100000),13,false,false)
+        bot.equipment.refresh()
+        return bot
+    }
+
+    /**
+     * Assembles a melee bot with gear appropriate for killing dragons.
+     * @param tier the tier of the bot, specifying levels and gear.
+     * @param location the spawn and respawn location of the bot.
+     * @return a CombatBot suited for killing dragons.
+     * @author Ceikry
+     */
+    fun assembleMeleeDragonBot(tier: Tier, location: Location): CombatBot {
+        val bot = CombatBot(location)
+        generateStats(bot,tier,Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE)
+        equipHighest(bot, meleeHeadGear, 50)
+        equipHighest(bot, meleeTopGear, 40)
+        equipHighest(bot, meleeBottomGear, 40)
+        equipHighest(bot, meleeWeaponSlotGear, 60)
+        equipHighest(bot, CAPE)
+        equipHighest(bot, NGLOVES)
+        equipHighest(bot, NBOOTS)
+        bot.equipment.refresh()
+        return bot
+    }
+
+
     private fun assembleRangedBot(tier: Tier, location: Location, crossbow: Boolean? = null): CombatBot {
         val bot = CombatBot(location)
 
         generateStats(bot, tier, Skills.RANGE, Skills.DEFENCE)
-        rangeBotGear(bot, (crossbow ?: (Random().nextInt() % 2)) == 0)
+        rangeBotGear(bot, crossbow ?: (Random().nextInt() % 2 == 0))
         return bot
     }
 
@@ -427,7 +506,8 @@ class CombatBotAssembler {
                 }
             }
         }
-        bot.equipment.add(highestItems.random(), highest!!.definition!!.handlers["equipment_slot"] as Int, false, false)
+        val selected = highestItems.randomOrNull() ?: return
+        bot.equipment.add(selected, false, false)
     }
 
     /**

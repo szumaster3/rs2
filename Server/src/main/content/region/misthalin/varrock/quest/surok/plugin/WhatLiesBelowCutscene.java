@@ -24,6 +24,8 @@ import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.CameraContext;
 import shared.consts.Music;
+import shared.consts.Animations;
+import shared.consts.NPCs;
 
 import static core.api.ContentAPIKt.*;
 
@@ -63,7 +65,7 @@ public class WhatLiesBelowCutscene extends CutscenePlugin {
         }
         player.getMusicPlayer().unlock(Music.SUROKS_THEME_250);
         player.getMusicPlayer().unlock(Music.COMPLICATION_142);
-        SUROK_NPC = NPC.create(5835, base.transform(8, 39, 0));
+        SUROK_NPC = NPC.create(NPCs.SUROK_SUROK_TYPE2_5835, base.transform(8, 39, 0));
         SUROK_NPC.init();
         KING = KingRoaldNPC.create(5838, base.transform(10, 34, 0));
         KING.lock();
@@ -81,11 +83,11 @@ public class WhatLiesBelowCutscene extends CutscenePlugin {
         player.lock();
         sendCamera(0, -6, 0, 0, 500, 100);
         playAudio(player, 3530);
-        SUROK_NPC.animate(Animation.create(1084));
-        SUROK_NPC.graphics(Graphics.create(108));
+        SUROK_NPC.animate(Animation.create(Animations.SUROK_SUROK_SPELL_CASTING_1084));
+        SUROK_NPC.graphics(Graphics.create(shared.consts.Graphics.CURSE_CASTING_108));
         SUROK_NPC.sendChat("Annach Narh Hin Dei!");
         sendCamera(0, 3, 0, 0, 450, 95, 5);
-        KING.animate(Animation.create(860), 7);
+        KING.animate(Animation.create(Animations.EMOTE_CRY_860), 7);
         KING.sendChat("What's going on?", 6);
         KING.sendChat("I...must...kill..." + player.getUsername() + "!!", 9);
         player.sendChat("Uh oh! King Roald looks evil!", 13);
@@ -124,7 +126,7 @@ public class WhatLiesBelowCutscene extends CutscenePlugin {
                         SUROK_NPC.face(ZAFF);
                         player.lock();
                         playAudio(player, 3529);
-                        SUROK_NPC.animate(Animation.create(1084));
+                        SUROK_NPC.animate(Animation.create(Animations.SUROK_SUROK_SPELL_CASTING_1084));
                         SUROK_NPC.sendChat("Mirra din namus!!", 1);
                         player.sendMessage("Surok looks like he's trying to teleport away!");
                         ZAFF.sendChat("Stop!!", 3);
@@ -134,8 +136,8 @@ public class WhatLiesBelowCutscene extends CutscenePlugin {
 
                             @Override
                             public boolean pulse() {
-                                SUROK_NPC.animate(Animation.create(6098));
-                                ZAFF.animate(Animation.create(1819));
+                                SUROK_NPC.animate(Animation.create(Animations.SUROK_KING_ROALD_COLLAPSE_6098));
+                                ZAFF.animate(Animation.create(Animations.HUMAN_CASTING_TELE_BLOCK_1819));
                                 playAudio(player, 3537);
                                 Projectile.magic(ZAFF, SUROK_NPC, 109, 60, 36, 36, 10).send();
                                 return true;
@@ -190,23 +192,23 @@ public class WhatLiesBelowCutscene extends CutscenePlugin {
         KING.getProperties().getCombatPulse().stop();
         player.getProperties().getCombatPulse().stop();
         player.getInterfaceManager().removeTabs(getRemovedTabs());
-        ZAFF = NPC.create(5836, player.getLocation());
+        ZAFF = NPC.create(NPCs.SUROK_ZAFF_5836, player.getLocation());
         Location loc = RegionManager.getSpawnLocation(player, ZAFF);
         if (loc != null) {
             ZAFF.setLocation(loc);
         }
         ZAFF.init();
-        ZAFF.graphics(Graphics.create(110));
+        ZAFF.graphics(Graphics.create(shared.consts.Graphics.CURSE_IMPACT_110));
         if (ZAFF.getLocation().equals(KING.getLocation()) || ZAFF.getLocation().equals(SUROK_NPC.getLocation())) {
             ZAFF.moveStep();
         }
         ZAFF.face(KING);
         KING.face(ZAFF);
-        ZAFF.animate(Animation.create(5633));
+        ZAFF.animate(Animation.create(Animations.SUROK_ZAFF_SPELL_CASTING_5633));
         ZAFF.sendChat("Sin danna nim borha!!", 2);
-        KING.animate(Animation.create(6099), 5);
-        ZAFF.graphics(Graphics.create(108), 3);
-        KING.graphics(Graphics.create(110), 8);
+        KING.animate(Animation.create(Animations.SUROK_KING_ROALD_NEW_COLLAPSE_6099), 5);
+        ZAFF.graphics(Graphics.create(shared.consts.Graphics.CURSE_CASTING_108), 3);
+        KING.graphics(Graphics.create(shared.consts.Graphics.CURSE_IMPACT_110), 8);
         KING.sendChat("Wh...!", 7);
         GameWorld.getPulser().submit(new Pulse(9, player) {
 

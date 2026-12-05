@@ -60,7 +60,7 @@ class DragonFireShieldOptionPlugin : InteractionListener {
 
             val attack = SwitchAttack(
                 null,
-                Animation.create(6696),
+                Animation.create(Animations.QIP_DRAGON_SLAYER_PLAYER_UNLEASHING_FIRE_6696),
                 Graphics.create(shared.consts.Graphics.QIP_DRAGON_SLAYER_SHIELD_ATTACK_SPOTANIM_1165),
                 Graphics(shared.consts.Graphics.QIP_DRAGON_SLAYER_PLAYER_IMPACT_1167, 96),
                 Projectile.create(

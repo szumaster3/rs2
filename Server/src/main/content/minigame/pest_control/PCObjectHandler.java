@@ -18,6 +18,8 @@ import core.game.world.update.flag.context.Animation;
 import core.plugin.Plugin;
 
 import java.util.ArrayList;
+import shared.consts.Animations;
+import shared.consts.Items;
 
 /**
  * Handles pest control objects.
@@ -196,12 +198,12 @@ public final class PCObjectHandler extends OptionHandler {
 			player.getPacketDispatch().sendMessage("You'll need a hammer to make any repairs!");
 			return;
 		}
-		if (!player.getInventory().remove(new Item(1511, 1))) {
+		if (!player.getInventory().remove(new Item(Items.LOGS_1511, 1))) {
 			player.getPacketDispatch().sendMessage("You'll need some logs to make any repairs!");
 			return;
 		}
 		session.addZealGained(player, 5);
-		player.animate(Animation.create(898));
+		player.animate(Animation.create(Animations.HUMAN_SMITHING_898));
 		if (session.getBarricades().remove(object)) {
 			Scenery replacement = object.transform(newId, object.getRotation(), getObjectType(newId));
 			session.getBarricades().add(replacement);

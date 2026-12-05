@@ -14,6 +14,8 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 /**
  * The type Brutal dragon npc.
@@ -27,11 +29,11 @@ class BrutalDragonNPC : AbstractNPC {
 
     private val combatAction: CombatSwingHandler = MultiSwingHandler(
         true,
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(80, Priority.HIGH)),
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(80, Priority.HIGH)),
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(Animations.DRAGON_ATTACK_80, Priority.HIGH)),
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(Animations.DRAGON_ATTACK_80, Priority.HIGH)),
         SwitchAttack(
             CombatStyle.MAGIC.swingHandler,
-            Animation(81, Priority.HIGH),
+            Animation(Animations.DRAGON_FIREBREATH_ALL_ATTACK_81, Priority.HIGH),
             null,
             null,
             Projectile.create(null as Entity?, null, 500, 20, 20, 41, 40, 18, 255)
@@ -65,7 +67,7 @@ class BrutalDragonNPC : AbstractNPC {
 
     companion object {
         private val DRAGONFIRE: SwitchAttack = DragonfireSwingHandler.get(
-            false, 52, Animation(81, Priority.HIGH), Graphics.create(1), null, null
+            false, 52, Animation(Animations.DRAGON_FIREBREATH_ALL_ATTACK_81, Priority.HIGH), Graphics.create(Gfx.DRAGON_FIREBREATH_ATTACK_1), null, null
         )
     }
 }

@@ -21,6 +21,8 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class FruitBatFamiliar(owner: Player? = null, id: Int = FRUIT_BAT) :
@@ -166,10 +168,10 @@ class FruitBatFamiliar(owner: Player? = null, id: Int = FRUIT_BAT) :
     companion object {
         private const val FRUIT_BAT = NPCs.LORE_FRUIT_BAT_6817
 
-        private val FLY_UP_ANIMATION = Animation(8320)
-        private val FLY_DOWN_ANIMATION = Animation(8321)
-        private val FRUIT_FALL_GFX = Graphics(1332, 200)
-        private val FRUIT_SPLASH_GFX = Graphics(1331)
+        private val FLY_UP_ANIMATION = Animation(Animations.LORE_BAT_FLY_UP_8320)
+        private val FLY_DOWN_ANIMATION = Animation(Animations.LORE_BAT_FLY_DOWN_8321)
+        private val FRUIT_FALL_GFX = Graphics(Gfx.CLAN_PLAYER_BANNER_PULL_OUT_1332, 200)
+        private val FRUIT_SPLASH_GFX = Graphics(Gfx.LORE_FRUIT_FALL_SPOT_1331)
 
         private val FRUIT_FORAGE = arrayOf(
             Item(Items.PAPAYA_FRUIT_5972), Item(Items.ORANGE_2108), Item(Items.PINEAPPLE_2114),

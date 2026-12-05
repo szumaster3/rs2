@@ -13,6 +13,7 @@ import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -26,7 +27,7 @@ public final class PunctureSpecialHandler extends MeleeSwingHandler implements P
 
     private static final int SPECIAL_ENERGY = 25;
 
-    private static final Animation ANIMATION = new Animation(1062, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.PUNCTURE_1062, Priority.HIGH);
 
     private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.SP_ATTACK_PUNCTURE_SPOTANIM_1_252, 96);
 

@@ -34,6 +34,8 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class BorkNPC : AbstractNPC {
@@ -160,11 +162,11 @@ class BorkNPC : AbstractNPC {
         cutscene!!.wizard!!.lock()
         properties.combatPulse.stop()
         player!!.properties.combatPulse.stop()
-        animator.forceAnimation(Animation.create(8757))
+        animator.forceAnimation(Animation.create(Animations.QUEST_DSD_ORK_BOSS_SUMMON_8757))
         Pulser.submit(
             object : Pulse(1, player, this) {
                 override fun pulse(): Boolean {
-                    animator.forceAnimation(Animation.create(8757))
+                    animator.forceAnimation(Animation.create(Animations.QUEST_DSD_ORK_BOSS_SUMMON_8757))
                     sendChat("Come to my aid, brothers!")
                     player!!.sendMessage("Bork strikes the ground with his axe.")
                     Pulser.submit(
@@ -190,7 +192,7 @@ class BorkNPC : AbstractNPC {
                                         player,
                                     )
                                     legion.init()
-                                    legion.graphics(Graphics.create(1314))
+                                    legion.graphics(Graphics.create(Gfx.LORE_SUMMON_SPOT_1_1314))
                                     legion.isAggressive = true
                                     legion.isRespawn = false
                                     legion.attack(player)
@@ -340,7 +342,7 @@ class BorkNPC : AbstractNPC {
             if (e is Player) {
                 when (target.id) {
                     29537 -> {
-                        e.asPlayer().graphics(Graphics.create(110))
+                        e.asPlayer().graphics(Graphics.create(Gfx.CURSE_IMPACT_110))
                         e.asPlayer().teleport(Location.create(3143, 5545, 0))
                         return true
                     }

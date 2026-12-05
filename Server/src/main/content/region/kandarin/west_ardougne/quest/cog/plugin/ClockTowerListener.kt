@@ -16,11 +16,12 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
+import shared.consts.Animations
 
 class ClockTowerListener : InteractionListener {
     companion object {
-        val DOWN_ANIMATION = Animation(2140)
-        val UP_ANIMATION = Animation(2139)
+        val DOWN_ANIMATION = Animation(Animations.MACRO_LEVER_SWITCH_DOWN_2140)
+        val UP_ANIMATION = Animation(Animations.MACRO_LEVER_SWITCH_UP_2139)
     }
 
     override fun defineListeners() {

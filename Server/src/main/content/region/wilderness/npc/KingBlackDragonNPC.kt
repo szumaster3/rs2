@@ -20,6 +20,7 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.NPCs
 import kotlin.math.ceil
+import shared.consts.Animations
 
 @Initializable
 class KingBlackDragonNPC : AbstractNPC {
@@ -163,7 +164,7 @@ class KingBlackDragonNPC : AbstractNPC {
 
         companion object {
             private val DRAGONFIRE = DragonfireSwingHandler(false, 56, null, true)
-            private val MELEE_ATTACK = Animation(91, Priority.HIGH)
+            private val MELEE_ATTACK = Animation(Animations.DRAGON_HEAD_ATTACK_91, Priority.HIGH)
         }
     }
 }

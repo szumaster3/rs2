@@ -3,7 +3,7 @@ package content.global.plugins.iface.ge
 import core.api.*
 import core.cache.def.impl.DataMap
 import core.game.component.Component
-import core.game.dialogue.ObjDialogue
+import core.game.dialogue.ItemDialogue
 import core.game.dialogue.InputType
 import core.game.ge.*
 import core.game.interaction.InterfaceListener
@@ -374,7 +374,7 @@ class StockMarket : InterfaceListener {
 
     private fun openItemSearch(player: Player, component: Component, offer: GrandExchangeOffer, index: Int) {
         val session = player.session
-        ObjDialogue.open(player, "Grand Exchange Item Search") { itemId ->
+        ItemDialogue.open(player, "Grand Exchange Item Search") { itemId ->
             if (player.session !== session || player.interfaceManager.opened !== component || component.isHidden ||
                 index !in 0..5 || getAttribute(player, "ge-index", -1) != index ||
                 getAttribute<GrandExchangeOffer?>(player, "ge-temp", null) !== offer ||

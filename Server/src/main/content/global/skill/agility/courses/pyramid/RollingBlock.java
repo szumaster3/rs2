@@ -13,6 +13,7 @@ import core.game.world.map.RegionManager;
 import core.game.world.update.flag.context.Animation;
 import kotlin.Unit;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playAudio;
 
@@ -50,9 +51,9 @@ public final class RollingBlock implements MovementHook {
                             final Location end = player.getLocation().transform(stone.getDirection(), -2);
                             final int hit = backwards ? 1 : 6;
                             if (set == BlockSets.FOUR) {
-                                AgilityHandler.failWalk(player, 3, dest, end, AgilityPyramidCourse.transformLevel(end), Animation.create(1116), 10, hit, null);
+                                AgilityHandler.failWalk(player, 3, dest, end, AgilityPyramidCourse.transformLevel(end), Animation.create(Animations.RAND_SURGE_TRAVEL_1116), 10, hit, null);
                             } else {
-                                AgilityHandler.failWalk(player, -1, dest, AgilityPyramidCourse.transformLevel(end), AgilityPyramidCourse.transformLevel(end), Animation.create(1116), 10, hit, null);
+                                AgilityHandler.failWalk(player, -1, dest, AgilityPyramidCourse.transformLevel(end), AgilityPyramidCourse.transformLevel(end), Animation.create(Animations.RAND_SURGE_TRAVEL_1116), 10, hit, null);
                             }
                             break;
                         case 3:
@@ -65,7 +66,7 @@ public final class RollingBlock implements MovementHook {
             });
             return false;
         }
-        AgilityHandler.forceWalk(player, -1, dest, dest.transform(player.getDirection(), 2), Animation.create(1115), 20, 12, null);
+        AgilityHandler.forceWalk(player, -1, dest, dest.transform(player.getDirection(), 2), Animation.create(Animations.AGILITYARENA_DIVE_PLAYER_1115), 20, 12, null);
         GameWorld.getPulser().submit(new Pulse(3, player) {
             @Override
             public boolean pulse() {

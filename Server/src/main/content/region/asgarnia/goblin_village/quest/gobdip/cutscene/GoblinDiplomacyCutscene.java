@@ -29,6 +29,7 @@ import core.net.packet.out.PacketContext.CameraContext;
 import core.tools.RandomFunction;
 import core.tools.StringUtils;
 import shared.consts.NPCs;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.*;
 
@@ -663,11 +664,11 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                         case 7:
                             grubfoot.transform(grubFoot.getId());
                             grubfoot.getProperties().setTeleportLocation(grubfoot.getLocation().transform(-1, 0, 0));
-                            player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(cutscene.getBase().transform(9, 55, 0)), new Animation(24));
+                            player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(cutscene.getBase().transform(9, 55, 0)), new Animation(Animations.ADVISOR_SEERS_GUARD_CLOSE_24));
                             break;
                         case 11:
                             grubfoot.getProperties().setTeleportLocation(grubfoot.getLocation().transform(1, 0, 0));
-                            player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(cutscene.getBase().transform(9, 55, 0)), new Animation(24));
+                            player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(cutscene.getBase().transform(9, 55, 0)), new Animation(Animations.ADVISOR_SEERS_GUARD_CLOSE_24));
                             break;
                         case 12:
                             player.getDialogueInterpreter().sendPlainMessage(true, "...And emerges wearing " + type.name().toLowerCase() + " armour.");

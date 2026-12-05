@@ -36,12 +36,12 @@ class CatBasketPlugin : InteractionListener {
                             0 -> {
                                 familiar.lock()
                                 familiar.sendChat("Meeeew!")
-                                familiar.animate(Animation(2160))
+                                familiar.animate(Animation(Animations.LOY_TROLL_ROCK_THROW_LAUNCH_SPOTANIM_2160))
                                 false
                             }
 
                             1 -> {
-                                familiar.animate(Animation(2159))
+                                familiar.animate(Animation(Animations.CAT_SLEEP_READY_2159))
                                 true
                             }
 

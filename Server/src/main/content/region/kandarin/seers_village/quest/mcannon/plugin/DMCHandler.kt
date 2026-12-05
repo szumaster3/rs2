@@ -19,6 +19,8 @@ import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import org.jetbrains.annotations.NotNull
 import shared.consts.Sounds
+import shared.consts.Animations
+import shared.consts.Items
 
 /**
  * Handles the functionality of the Dwarf Multi-cannon.
@@ -126,7 +128,7 @@ class DMCHandler : LogoutListener {
         }
 
         if (cannonballs < 1) {
-            val amount = player.inventory.getAmount(Item(2))
+            val amount = player.inventory.getAmount(Item(Items.CANNONBALL_2))
             if (amount < 1) {
                 player.packetDispatch.sendMessage("Your cannon is out of cannonballs.")
                 return
@@ -138,7 +140,7 @@ class DMCHandler : LogoutListener {
             if (toUse > 0) {
                 cannonballs = toUse
                 player.packetDispatch.sendMessage("You load the cannon with $toUse cannonballs.")
-                player.inventory.remove(Item(2, toUse))
+                player.inventory.remove(Item(Items.CANNONBALL_2, toUse))
             } else {
                 player.sendMessage("Your cannon is already fully loaded.")
             }
@@ -200,7 +202,7 @@ class DMCHandler : LogoutListener {
                 var scenery: Scenery? = null
 
                 override fun pulse(): Boolean {
-                    player.animate(Animation.create(827))
+                    player.animate(Animation.create(Animations.HUMAN_PICKUPFLOOR_827))
 
                     if (!player.inventory.remove(Item(6 + count * 2))) {
                         for (i in count - 1 downTo 0) {
@@ -282,7 +284,7 @@ class DMCHandler : LogoutListener {
         }
 
         if (cannonballs > 0) {
-            player?.inventory?.add(Item(2, cannonballs))
+            player?.inventory?.add(Item(Items.CANNONBALL_2, cannonballs))
             cannonballs = 0
         }
     }

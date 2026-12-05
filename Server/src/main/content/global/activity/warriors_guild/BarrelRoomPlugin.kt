@@ -27,6 +27,7 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Animations
 
 /**
  * Handles the Barrel room.
@@ -78,7 +79,7 @@ class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
 
                 val barrelId = id
                 player.lock(5)
-                player.animate(Animation.create(4180))
+                player.animate(Animation.create(Animations.BALANCE_PICKUP_4180))
                 val lock = Lock("You're too busy balancing barrels to do that!")
                 player.locks.equipmentLock = lock
                 player.packetDispatch.sendMessage("You pick up the keg and balance it on your head carefully.")
@@ -91,7 +92,7 @@ class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
                 GameWorld.Pulser.submit(object : Pulse(3, player) {
                     override fun pulse(): Boolean {
                         player.equipment.replace(Item(barrelId), EquipmentContainer.SLOT_HAT)
-                        player.appearance.setAnimations(Animation(4178))
+                        player.appearance.setAnimations(Animation(Animations.BALANCE_WALK_4178))
                         player.appearance.standAnimation = 4179
                         player.appearance.walkAnimation = 4178
                         player.appearance.runAnimation = 4178
@@ -170,7 +171,7 @@ class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
                         player.sendChat("Ouch!")
                         player.packetDispatch.sendMessage("Some of the barrels hit you on their way to the floor.")
                         player.impactHandler.manualHit(player, 1, HitsplatType.NORMAL)
-                        player.visualize(Animation.create(4177), Graphics.create(689 - barrels))
+                        player.visualize(Animation.create(Animations.WARGUILD_PARRY_DEFEND_4177), Graphics.create(689 - barrels))
                         playAudio(player, getBarrelAudio(barrels))
                         val jimmy = Repository.findNPC(NPCs.JIMMY_4298)
                         sendChat(jimmy!!.asNpc(), "Wow! That'sh bery impr....imp...impresh.... good ${player.name}! Equalsh my record!")

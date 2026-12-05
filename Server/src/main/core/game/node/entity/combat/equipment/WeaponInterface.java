@@ -13,6 +13,7 @@ import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.InterfaceContext;
 import shared.consts.Components;
 import core.game.node.entity.player.link.AutocastManager;
+import shared.consts.Animations;
 
 
 /**
@@ -45,7 +46,7 @@ public final class WeaponInterface extends Component {
     /**
      * The default attack animations.
      */
-    public static final Animation[] DEFAULT_ANIMS = {new Animation(422, Priority.HIGH), new Animation(423, Priority.HIGH), new Animation(422, Priority.HIGH), new Animation(422, Priority.HIGH)};
+    public static final Animation[] DEFAULT_ANIMS = {new Animation(Animations.HUMAN_UNARMEDPUNCH_422, Priority.HIGH), new Animation(Animations.HUMAN_UNARMEDKICK_423, Priority.HIGH), new Animation(Animations.HUMAN_UNARMEDPUNCH_422, Priority.HIGH), new Animation(Animations.HUMAN_UNARMEDPUNCH_422, Priority.HIGH)};
 
     /**
      * The stab equipment bonus index.

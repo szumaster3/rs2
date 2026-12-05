@@ -16,6 +16,7 @@ import core.tools.Log;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
+import shared.consts.Items;
 
 import static core.api.ContentAPIKt.hasTimerActive;
 import static core.api.ContentAPIKt.log;
@@ -340,7 +341,7 @@ public final class WalkingQueue {
         boolean drawRoute = entity.getAttribute("routedraw", false);
         if (drawRoute && entity instanceof Player) {
             Player p = (Player) entity;
-            GroundItem item = new GroundItem(new Item(13444), Location.create(x, y, p.getLocation().getZ()), p);
+            GroundItem item = new GroundItem(new Item(Items.ABYSSAL_WHIP_13444), Location.create(x, y, p.getLocation().getZ()), p);
             routeItems.add(item);
             RegionManager.getRegionPlane(item.getLocation()).add(item);
         }

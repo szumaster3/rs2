@@ -22,7 +22,7 @@ class WarTortoiseNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
         owner.getSkills().updateLevel(Skills.DEFENCE, 9, owner.getSkills().getStaticLevel(Skills.DEFENCE) + 9)
-        visualize(Animation.create(8288), Graphics.create(shared.consts.Graphics.LORE_TURTLE_ADAMAN_SHELL_SPOT_1414))
+        visualize(Animation.create(Animations.LORE_TURTLE_ADAMAN_SHELL_NPC_SPOT_8288), Graphics.create(shared.consts.Graphics.LORE_TURTLE_ADAMAN_SHELL_SPOT_1414))
         return true
     }
 

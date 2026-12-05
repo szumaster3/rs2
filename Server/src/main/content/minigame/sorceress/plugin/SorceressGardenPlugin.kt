@@ -352,7 +352,7 @@ class SorceressGardenPlugin : InteractionListener {
             player.animate(CRUSH_ITEM)
             player.skills.addExperience(Skills.COOKING, 5.0, true)
             player.inventory.remove(Item(item.id, def.fruitAmt))
-            player.inventory.remove(Item(1919))
+            player.inventory.remove(Item(Items.BEER_GLASS_1919))
             player.inventory.add(Item(def.juiceId))
             player.dialogueInterpreter.sendDialogue("You squeeze " + def.fruitAmt + " sq'irks into an empty glass.")
             return true
@@ -372,7 +372,7 @@ class SorceressGardenPlugin : InteractionListener {
     companion object {
         private val ANIMATION = Animation(Animations.HUMAN_PICKUPFLOOR_827)
         private val DRINK_ANIM = Animation(Animations.SEQ_100_OSMAN_FOUNTAIN_DRINK_5796)
-        private val TELE = Animation(714)
+        private val TELE = Animation(Animations.ECO_VINE_CREATURE_RUNAWAY_PROJ_714)
         private val PICK_FRUIT = Animation(Animations.PICKING_HIGH_2280)
     }
 }

@@ -24,6 +24,8 @@ import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
+import shared.consts.Animations;
+import shared.consts.Items;
 
 import static core.api.ContentAPIKt.*;
 
@@ -215,7 +217,7 @@ public final class GodwarsZone extends MapZone implements Plugin<Object> {
         int total = player.getSkills().getStaticLevel(5) +
                 GodWarsFaction.getProtectionItemAmount(player, faction.getGod());
 
-        player.animate(new Animation(645));
+        player.animate(new Animation(Animations.HUMAN_PRAY_645));
         player.getSkills().decrementPrayerPoints(player.getSkills().getPrayerPoints() - total);
         player.getPacketDispatch().sendMessage("You recharge your Prayer points.");
 
@@ -228,7 +230,7 @@ public final class GodwarsZone extends MapZone implements Plugin<Object> {
             player.getPacketDispatch().sendMessage("You need an agility level of 70 to enter here.");
             return;
         }
-        if (!player.getInventory().remove(new Item(954))) {
+        if (!player.getInventory().remove(new Item(Items.ROPE_954))) {
             player.getPacketDispatch().sendMessage("You don't have a rope to tie on this rock.");
             return;
         }
@@ -237,7 +239,7 @@ public final class GodwarsZone extends MapZone implements Plugin<Object> {
 
     private void handleRopeClimb(final Player player, final Location destination) {
         player.lock(2);
-        player.animate(Animation.create(828));
+        player.animate(Animation.create(Animations.HUMAN_REACHFORLADDER_828));
         GameWorld.getPulser().submit(new Pulse(1, player) {
             @Override
             public boolean pulse() {
@@ -268,7 +270,7 @@ public final class GodwarsZone extends MapZone implements Plugin<Object> {
             return;
         }
         player.getPacketDispatch().sendMessage("You bang on the big door.");
-        player.animate(Animation.create(7002));
+        player.animate(Animation.create(Animations.GODWARS_HAMMER_GONG_7002));
         GameWorld.getPulser().submit(new Pulse(1, player) {
             @Override
             public boolean pulse() {
@@ -288,7 +290,7 @@ public final class GodwarsZone extends MapZone implements Plugin<Object> {
         GameWorld.getPulser().submit(new Pulse(1, player) {
             @Override
             public boolean pulse() {
-                player.visualize(Animation.create(6988), Graphics.create(68));
+                player.visualize(Animation.create(Animations.GODWARS_HUMAN_SWIM_DOUBLE_6988), Graphics.create(shared.consts.Graphics.WATERSPLASH_1_68));
                 int diffY = 2;
                 if (scenery.getLocation().getY() == 5344) {
                     diffY = -2;

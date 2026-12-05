@@ -10,6 +10,7 @@ import core.game.node.item.Item;
 import core.plugin.Initializable;
 import core.tools.RandomFunction;
 import shared.consts.Vars;
+import shared.consts.Items;
 
 import static core.api.ContentAPIKt.addItemOrBank;
 
@@ -92,8 +93,8 @@ public class GertrudesCat extends Quest {
         } else {
             player.getFamiliarManager().summon(kitten, true, false);
         }
-        final Item cake = new Item(1897);
-        final Item stew = new Item(2003);
+        final Item cake = new Item(Items.CHOCOLATE_CAKE_1897);
+        final Item stew = new Item(Items.STEW_2003);
         if (!player.getInventory().add(cake)) {
             GroundItemManager.create(cake, player.getLocation(), player);
         }

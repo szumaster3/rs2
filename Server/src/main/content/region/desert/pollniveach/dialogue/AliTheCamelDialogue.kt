@@ -10,6 +10,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.NPCs
+import shared.consts.Animations
 
 /**
  * Represents the Ali The Camel dialogue.
@@ -31,7 +32,7 @@ class AliTheCamelDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> {
                 player.lock()
-                player.animate(Animation(7299))
+                player.animate(Animation(Animations.PLAYER_ASSIST_7299))
                 player.impactHandler.disabledTicks = 3
                 Pulser.submit(
                     object : Pulse(4, player) {

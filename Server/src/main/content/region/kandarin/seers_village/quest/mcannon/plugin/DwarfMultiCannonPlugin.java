@@ -14,6 +14,7 @@ import core.game.node.item.Item;
 import core.plugin.ClassScanner;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
+import shared.consts.Items;
 
 /**
  * The type Dwarf multi cannon plugin.
@@ -49,7 +50,7 @@ public final class DwarfMultiCannonPlugin extends OptionHandler {
                         if (amount > event.getUsedItem().getAmount()) {
                             amount = event.getUsedItem().getAmount();
                         }
-                        if (event.getPlayer().getInventory().remove(new Item(2, amount))) {
+                        if (event.getPlayer().getInventory().remove(new Item(Items.CANNONBALL_2, amount))) {
                             handler.setCannonballs(handler.getCannonballs() + amount);
                             event.getPlayer().getPacketDispatch().sendMessage("You load the cannon with " + amount + " cannonballs.");
                             return true;

@@ -21,6 +21,8 @@ import shared.consts.Items
 import shared.consts.Sounds
 import kotlin.math.floor
 import kotlin.random.Random
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 open class DragonfireSwingHandler(private val meleeRange: Boolean, private val maximumHit: Int, private val attack: SwitchAttack?, private val fire: Boolean) : CombatSwingHandler(CombatStyle.MAGIC) {
 
@@ -76,7 +78,7 @@ open class DragonfireSwingHandler(private val meleeRange: Boolean, private val m
             sendMessage(p, "Your dragonfire shield glows more brightly.")
             playAudio(p, Sounds.DRAGONSLAYER_ABSORB_FIRE_3740)
             faceLocation(p, source.getCenterLocation())
-            visualize(p, Animation(6695), Graphics(1163))
+            visualize(p, Animation(Animations.QIP_DRAGON_SLAYER_PLAYER_ABSORBING_FIRE_6695), Graphics(Gfx.QIP_DRAGON_SLAYER_SHIELD_CHARGE_FOUR_1163))
             return true
         } else {
             sendMessage(p, "Your dragonfire shield is already fully charged.")
@@ -90,7 +92,7 @@ open class DragonfireSwingHandler(private val meleeRange: Boolean, private val m
         }
         if (!fire && victim != null && !hasTimerActive(victim, "frozen:immunity") && Random.nextInt(4) == 2) {
             registerTimer(victim, spawnTimer("frozen", 16, true))
-            visualize(victim, null, Graphics(502))
+            visualize(victim, null, Graphics(Gfx.BOLT_IMPACT_5_502))
         }
 
         val graphic = attack?.endGraphic

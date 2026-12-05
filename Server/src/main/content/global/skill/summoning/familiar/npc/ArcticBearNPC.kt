@@ -12,6 +12,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class ArcticBearNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_POLAR_BEAR_6839) :
@@ -30,12 +32,12 @@ class ArcticBearNPC @JvmOverloads constructor(owner: Player? = null, id: Int = N
         if (!canCombatSpecial(target)) {
             return false
         }
-        animate(Animation.create(4926))
-        graphics(Graphics.create(1405))
+        animate(Animation.create(Animations.BEAR_REWORK_CUB_ATTACK_4926))
+        graphics(Graphics.create(Gfx.LORE_POLAR_BEAR_ARC_BLAST_SPOT_1405))
         val p = Projectile.magic(this, target, 1406, 40, 40, 1, 10)
         p.speed = 25
         p.send()
-        sendFamiliarHit(target, 15, Graphics.create(1407))
+        sendFamiliarHit(target, 15, Graphics.create(Gfx.LORE_POLAR_BEAR_ARC_BLAST_IMPACT_1407))
         return true
     }
 

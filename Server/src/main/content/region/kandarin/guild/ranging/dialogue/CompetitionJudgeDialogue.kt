@@ -208,8 +208,8 @@ class CompetitionJudgeDialogue(player: Player? = null) : Dialogue(player) {
             } else {
                 end()
                 player.packetDispatch.sendMessage("You pay the judge and he gives you 10 bronze arrows.")
-                player.inventory.remove(Item(995, 100))
-                player.inventory.add(Item(882, 10))
+                player.inventory.remove(Item(Items.COINS_995, 100))
+                player.inventory.add(Item(Items.BRONZE_ARROW_882, 10))
             }
 
             30 -> {

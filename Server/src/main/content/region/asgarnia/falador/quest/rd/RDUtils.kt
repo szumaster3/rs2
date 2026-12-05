@@ -146,7 +146,7 @@ object RDUtils {
         }
 
         if (doorVialsRequiredMap.all { getAttribute(player, it.value.attribute, false) }) {
-            animate(player, Animation(2259))
+            animate(player, Animation(Animations.RD_POUR_VIAL_2259))
             playAudio(player, Sounds.POUR_STICKY_LIQUID_2216)
             sendMessage(player, "Something caused a reaction when mixed!")
             sendMessage(player, "The spade gets hotter, and expands slightly.")
@@ -247,7 +247,7 @@ object RDUtils {
         player.lock()
         player.interfaceManager.closeOverlay()
         player.interfaceManager.openOverlay(Component(Components.FADE_TO_BLACK_120))
-        var clearBoss = getAttribute(player, SirKuamFerentseDialogue.spawnSirLeye, NPC(0))
+        var clearBoss = getAttribute(player, SirKuamFerentseDialogue.spawnSirLeye, NPC(NPCs.HANS_0))
         if (clearBoss.id != 0) {
             clearBoss.clear()
         }

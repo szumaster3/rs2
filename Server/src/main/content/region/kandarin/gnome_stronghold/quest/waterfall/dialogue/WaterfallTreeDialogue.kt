@@ -8,6 +8,7 @@ import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
+import shared.consts.Animations
 
 class WaterfallTreeDialogue(player: Player? = null) : Dialogue(player) {
 
@@ -25,7 +26,7 @@ class WaterfallTreeDialogue(player: Player? = null) : Dialogue(player) {
             1 -> when (buttonId) {
                 1 -> {
                     end()
-                    player.animate(Animation(828))
+                    player.animate(Animation(Animations.HUMAN_REACHFORLADDER_828))
                     sendMessage(player, "You climb down the tree.")
                     player.pulseManager.run(
                         object : Pulse(4, player) {

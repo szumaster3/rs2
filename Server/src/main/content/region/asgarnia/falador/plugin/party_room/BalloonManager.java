@@ -20,6 +20,7 @@ import core.tools.RandomFunction;
 
 import java.util.ArrayList;
 import java.util.List;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.setVarp;
 
@@ -255,7 +256,7 @@ public final class BalloonManager extends OptionHandler {
             SceneryBuilder.remove(object);
             SceneryBuilder.add(popped);
             getBalloons().remove(object);
-            player.animate(Animation.create(10017));
+            player.animate(Animation.create(Animations.HUMAN_STAMP_ABYSSAL_PRIORITIES_10017));
 
             GameWorld.getPulser().submit(new Pulse(1) {
                 int counter;

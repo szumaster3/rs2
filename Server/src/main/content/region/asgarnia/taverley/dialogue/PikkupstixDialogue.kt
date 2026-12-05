@@ -60,7 +60,7 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
                     return true
                 }
                 if (!player.inventory.contains(12528, 1) && !player.bank.contains(12528, 1) && !player.getAttribute("has-key", false)) {
-                    player.inventory.add(Item(12528, 1), player)
+                    player.inventory.add(Item(Items.TRAPDOOR_KEY_12528, 1), player)
                 }
                 if (!player.inventory.containsItem(WOLF_POUCH) || !player.inventory.containsItem(HOWL_SCROLL)) {
                     npc("You need to bring me a wolf pouch and a howl scroll.")

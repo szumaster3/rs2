@@ -20,6 +20,8 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class CompostMoundNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_COMPOST_MOUND_6871) :
@@ -53,8 +55,8 @@ class CompostMoundNPC @JvmOverloads constructor(owner: Player? = null, id: Int =
         toAdd.amount = 15
         bin.addItem(toAdd)
         bin.close()
-        animate(Animation.create(7775))
-        graphics(Graphics.create(1424))
+        animate(Animation.create(Animations.LORE_COMPOST_MOUND_GIVE_COMPOST_7775))
+        graphics(Graphics.create(Gfx.LORE_CMPST_MND_GEN_COMPOST_SPOT_1424))
         return true
     }
 
@@ -77,8 +79,8 @@ class CompostMoundNPC @JvmOverloads constructor(owner: Player? = null, id: Int =
             if (!player.familiarManager.isOwner(familiar)) {
                 return true
             }
-            player.animate(Animation.create(895))
-            familiar.animate(Animation.create(7775))
+            player.animate(Animation.create(Animations.HUMAN_FILLBUCKET_SANDPIT_895))
+            familiar.animate(Animation.create(Animations.LORE_COMPOST_MOUND_GIVE_COMPOST_7775))
             player.inventory.replace(ITEMS[0], event.usedItem.slot)
             familiar.impactHandler.manualHit(player, 2, HitsplatType.NORMAL)
             return true

@@ -22,6 +22,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.nio.ByteBuffer;
 import java.util.function.Consumer;
+import shared.consts.Items;
 
 import static core.api.ContentAPIKt.log;
 
@@ -189,7 +190,7 @@ public class RegionChunk {
                     else if (x == 0 || x == SIZE - 1)
                         add = true;
                     if (add)
-                        totalItems.add(new GroundItem(new Item(13444), l.transform(x, y, 0), player));
+                        totalItems.add(new GroundItem(new Item(Items.ABYSSAL_WHIP_13444), l.transform(x, y, 0), player));
                 }
             }
         }
@@ -214,7 +215,7 @@ public class RegionChunk {
                             add = true;
 
                     if (add)
-                        totalItems.add(new GroundItem(new Item(13444), l.transform(x, y, 0), player));
+                        totalItems.add(new GroundItem(new Item(Items.ABYSSAL_WHIP_13444), l.transform(x, y, 0), player));
                 }
         }
 

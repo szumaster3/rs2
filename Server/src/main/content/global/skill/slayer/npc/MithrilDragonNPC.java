@@ -16,6 +16,7 @@ import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Initializable;
 import core.tools.RandomFunction;
+import shared.consts.Animations;
 
 /**
  * The type Mithril dragon npc.
@@ -32,10 +33,10 @@ public class MithrilDragonNPC extends AbstractNPC {
 
     private final CombatSwingHandler combatAction = new MultiSwingHandler(
         true,
-        new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), new Animation(80, Priority.HIGH)),
-        new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), new Animation(80, Priority.HIGH)),
-        new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), new Animation(81, Priority.HIGH), null, null, Projectile.create((Entity) null, null, 500, 20, 20, 41, 40, 18, 255)), DRAGONFIRE,
-        new SwitchAttack(CombatStyle.RANGE.getSwingHandler(), new Animation(81, Priority.HIGH), null, null, Projectile.create((Entity) null, null, 16, 20, 20, 41, 40, 18, 255))
+        new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), new Animation(Animations.DRAGON_ATTACK_80, Priority.HIGH)),
+        new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), new Animation(Animations.DRAGON_ATTACK_80, Priority.HIGH)),
+        new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), new Animation(Animations.DRAGON_FIREBREATH_ALL_ATTACK_81, Priority.HIGH), null, null, Projectile.create((Entity) null, null, 500, 20, 20, 41, 40, 18, 255)), DRAGONFIRE,
+        new SwitchAttack(CombatStyle.RANGE.getSwingHandler(), new Animation(Animations.DRAGON_FIREBREATH_ALL_ATTACK_81, Priority.HIGH), null, null, Projectile.create((Entity) null, null, 16, 20, 20, 41, 40, 18, 255))
     );
 
     /**
@@ -94,5 +95,5 @@ public class MithrilDragonNPC extends AbstractNPC {
         return Tasks.MITHRIL_DRAGONS.getNpcs();
     }
 
-    private static final SwitchAttack DRAGONFIRE = DragonfireSwingHandler.get(false, 52, new Animation(81, Priority.HIGH), Graphics.create(1), null, null);
+    private static final SwitchAttack DRAGONFIRE = DragonfireSwingHandler.get(false, 52, new Animation(Animations.DRAGON_FIREBREATH_ALL_ATTACK_81, Priority.HIGH), Graphics.create(shared.consts.Graphics.DRAGON_FIREBREATH_ATTACK_1), null, null);
 }

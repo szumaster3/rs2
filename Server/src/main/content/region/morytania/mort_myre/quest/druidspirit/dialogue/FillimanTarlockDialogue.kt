@@ -16,6 +16,7 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Filliman Tarlock dialogue.
@@ -186,7 +187,7 @@ class FillimanTarlockDialogue(player: Player? = null) : Dialogue(player) {
                             }
 
                             override fun stop() {
-                                visualize(npc, -1, Graphics(266, 80))
+                                visualize(npc, -1, Graphics(Gfx.WAVE_IMPACT_7_266, 80))
                                 super.stop()
                             }
                         },

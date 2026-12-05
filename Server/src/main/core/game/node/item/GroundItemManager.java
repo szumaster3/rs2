@@ -89,6 +89,7 @@ public final class GroundItemManager {
         item.setRevealPending(item.isPrivate());
         RegionManager.getRegionPlane(item.getLocation()).add(item);
         if (GROUND_ITEMS.add(item)) {
+            if (item.getDropper() != null && item.getDropper().isArtificial()) core.game.bots.AIRepository.addItem(item);
             return item;
         }
         return null;
@@ -104,6 +105,7 @@ public final class GroundItemManager {
             return null;
         }
         GROUND_ITEMS.remove(item);
+        core.game.bots.AIRepository.removeItem(item);
         RegionManager.getRegionPlane(item.getLocation()).remove(item);
         if (item.isAutoSpawn()) {
             item.respawn();
@@ -159,6 +161,7 @@ public final class GroundItemManager {
 
             if (!item.isActive()) {
                 GROUND_ITEMS.remove(item);
+                core.game.bots.AIRepository.removeItem(item);
 
                 if (!item.isRemoved()) {
                     RegionManager.getRegionPlane(item.getLocation()).remove(item);

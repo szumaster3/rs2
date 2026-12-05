@@ -21,7 +21,7 @@ class SpiritTerrorbirdNPC @JvmOverloads constructor(owner: Player? = null, id: I
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        visualize(Animation.create(1009), Graphics.create(shared.consts.Graphics.TERROR_BIRD_TIRELESS_RUN_SPOTANIM_1521))
+        visualize(Animation.create(Animations.POG_TERROR_BIRD_READY_EXTRA_1009), Graphics.create(shared.consts.Graphics.TERROR_BIRD_TIRELESS_RUN_SPOTANIM_1521))
         owner.getSkills().updateLevel(Skills.AGILITY, 2)
         owner.settings.updateRunEnergy(-owner.getSkills().getStaticLevel(Skills.AGILITY) / 2.0)
         return true

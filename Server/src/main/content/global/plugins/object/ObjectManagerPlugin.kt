@@ -51,7 +51,7 @@ class ObjectManagerPlugin : OptionHandler() {
                 "open" -> {
                     when {
                         name.contains("drawers") -> {
-                            player.animate(Animation(546))
+                            player.animate(Animation(Animations.DHAT_DUELIST_HAT_VENDOR_READY_546))
                             playAudio(player, Sounds.DRAWER_OPEN_64)
                             player.packetDispatch.sendMessage("You open the drawers.")
                         }
@@ -62,9 +62,9 @@ class ObjectManagerPlugin : OptionHandler() {
                         }
                         name.contains("cupboard") -> {
                             if(scenery.id >= 33502) {
-                                player.animate(Animation(542))
+                                player.animate(Animation(Animations.HUMAN_OPENHIGHCUPBOARD_542))
                             } else {
-                                player.animate(Animation(535))
+                                player.animate(Animation(Animations.HUMAN_CLOSECHEST_535))
                             }
                             playAudio(player, Sounds.CUPBOARD_OPEN_58)
                             player.packetDispatch.sendMessage("You open the cupboard.")
@@ -83,21 +83,21 @@ class ObjectManagerPlugin : OptionHandler() {
                 "close", "shut" -> {
                     when {
                         name.contains("drawers") -> {
-                            player.animate(Animation(547))
+                            player.animate(Animation(Animations.HUMAN_OPENDOOR_547))
                             animate(player, 547, false)
                             playAudio(player, Sounds.DRAWER_CLOSE_63)
                             player.packetDispatch.sendMessage("You close the drawers.")
                         }
                         name.contains("wardrobe") -> {
-                            player.animate(Animation(546))
+                            player.animate(Animation(Animations.DHAT_DUELIST_HAT_VENDOR_READY_546))
                             playAudio(player, Sounds.WARDROBE_CLOSE_95)
                             player.packetDispatch.sendMessage("You close the wardrobe.")
                         }
                         name.contains("cupboard") -> {
                             if(scenery.id >= 33502) {
-                                player.animate(Animation(541))
+                                player.animate(Animation(Animations.HUMAN_CLOSEHIGHCUPBOARD_541))
                             } else {
-                                player.animate(Animation(536))
+                                player.animate(Animation(Animations.HUMAN_OPENCHEST_536))
                             }
                             playAudio(player, Sounds.CUPBOARD_CLOSE_57)
                             player.packetDispatch.sendMessage("You close the cupboard.")

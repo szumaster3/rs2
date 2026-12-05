@@ -14,6 +14,7 @@ import core.game.node.item.Item;
 import core.plugin.ClassScanner;
 import core.plugin.Initializable;
 import shared.consts.Vars;
+import shared.consts.Items;
 
 /**
  * The type Water fall.
@@ -43,12 +44,12 @@ public class WaterFall extends Quest {
                 line(player, "<str>I spoke to Almera in a house close to the Baxtorian<n><str>waterfall. Her son was missing so I offered to help find<n><str>him. The boy, Hudon's looking for treasure in the waterfall.<n><n><blue>I found Hudon a short raft ride down the river. He is<n><blue>convinced there is treasure here somewhere. Maybe I<n><blue>need to do a little research.", 12);
                 break;
             case 30:
-                if (player.getInventory().containsItem(new Item(294, 1))) {
+                if (player.getInventory().containsItem(new Item(Items.GLARIALS_PEBBLE_294, 1))) {
                     line(player, "<str>I spoke to Almera in a house close to the Baxtorian<n><str>waterfall. Her son was missing so I offered to help find<n><str>him. The boy, Hudon's looking for treasure in the waterfall.<n><n><str>I found Hudon a short raft ride down the river. He is<n><str>convinced there is treasure here somewhere. Maybe I<n><str>need to do a little research.<n><n><str>I found a book in the tourist office about Baxtorian. The<n><str>book tells of a sad love story about 2 elf lovers. It ends<n><str>with Baxtorian withdrawing to his home under the waterfall<n><str>after his wife dies. It is told that only Glarial could enter<n><str>their home.<n><n><blue>The book also mentions <red>Glarial's tomb<blue> and a pebble, it<n><blue>appears that the pebble is used to enter the tomb.<n><str>From what I understand Glarial's pebble was hidden in a <n><str> cave under the Tree Gnome Village by Golrie's ancestors.", 12);
                 } else {
                     line(player, "<str>I spoke to Almera in a house close to the Baxtorian<n><str>waterfall. Her son was missing so I offered to help find<n><str>him. The boy, Hudon's looking for treasure in the waterfall.<n><n><str>I found Hudon a short raft ride down the river. He is<n><str>convinced there is treasure here somewhere. Maybe I<n><str>need to do a little research.<n><n><str>I found a book in the tourist office about Baxtorian. The<n><str>book tells of a sad love story about 2 elf lovers. It ends<n><str>with Baxtorian withdrawing to his home under the waterfall<n><str>after his wife dies. It is told that only Glarial could enter<n><str>their home.<n><n><blue>The book also mentions <red>Glarial's tomb<blue> and a pebble, it<n><blue>appears that the pebble is used to enter the tomb.<n><blue>From what I understand <red>Glarial's pebble<blue> was hidden in a <n><blue> cave under the <red>Tree Gnome Village<blue> by<red> Golrie's<blue> ancestors.", 12);
                 }
-                if (player.getInventory().containsItem(new Item(295, 1)) || player.getEquipment().containsAtLeastOneItem(295)) {
+                if (player.getInventory().containsItem(new Item(Items.GLARIALS_AMULET_295, 1)) || player.getEquipment().containsAtLeastOneItem(295)) {
                     line(player, "<str>I spoke to Almera in a house close to the Baxtorian<n><str>waterfall. Her son was missing so I offered to help find<n><str>him. The boy, Hudon's looking for treasure in the waterfall.<n><n><str>I found Hudon a short raft ride down the river. He is<n><str>convinced there is treasure here somewhere. Maybe I<n><str>need to do a little research.<n><n><str>I found a book in the tourist office about Baxtorian. The<n><str>book tells of a sad love story about 2 elf lovers. It ends<n><str>with Baxtorian withdrawing to his home under the waterfall<n><str>after his wife dies. It is told that only Glarial could enter<n><str>their home.<n><n><str>The book also mentions Glarial's tomb and a pebble, it<n><str>appears that the pebble is used to enter the tomb.<n><str>From what I understand Glarial's pebble was hidden in a <n><str> cave under the Tree Gnome Village by Golrie's ancestors.<n><n><blue>Inside the tomb I found Glarial's amulet and ashes.", 12);
                 }
                 if (player.getLocation().getY() >= 9902) {
@@ -76,9 +77,9 @@ public class WaterFall extends Quest {
         player.getPacketDispatch().sendItemZoomOnInterface(1601, 230, 277, 3 + 2);
         player.getSkills().addExperience(Skills.STRENGTH, 13750);
         player.getSkills().addExperience(Skills.ATTACK, 13750);
-        player.getInventory().add(new Item(1601, 2));
-        player.getInventory().add(new Item(2357, 2));
-        player.getInventory().add(new Item(299, 40));
+        player.getInventory().add(new Item(Items.DIAMOND_1601, 2));
+        player.getInventory().add(new Item(Items.GOLD_BAR_2357, 2));
+        player.getInventory().add(new Item(Items.MITHRIL_SEEDS_299, 40));
 
         setStage(player, 100);
         player.getQuestRepository().syncronizeTab(player);

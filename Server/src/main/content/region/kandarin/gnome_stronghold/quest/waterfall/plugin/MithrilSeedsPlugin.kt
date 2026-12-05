@@ -15,6 +15,8 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
+import shared.consts.Animations
+import shared.consts.Items
 
 @Initializable
 class MithrilSeedsPlugin : OptionHandler() {
@@ -65,10 +67,10 @@ class MithrilSeedsPlugin : OptionHandler() {
     override fun isWalk(): Boolean = false
 
     companion object {
-        private val ITEM = Item(299, 1)
+        private val ITEM = Item(Items.MITHRIL_SEEDS_299, 1)
         private val FLOWERS = intArrayOf(2980, 2981, 2982, 2983, 2984, 2985, 2986)
         private val RARE = intArrayOf(2987, 2988)
-        private val ANIMATION = Animation(827)
+        private val ANIMATION = Animation(Animations.HUMAN_PICKUPFLOOR_827)
 
         fun getFlower(array: IntArray): Int = array[RandomFunction.random(array.size)]
     }

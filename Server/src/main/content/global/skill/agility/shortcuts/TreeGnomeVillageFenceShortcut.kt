@@ -9,6 +9,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
+import shared.consts.Animations
 
 /**
  * Handles the gnome village shortcut.
@@ -39,6 +40,6 @@ class TreeGnomeVillageFenceShortcut : AgilityShortcut(intArrayOf(2186), 0, 0.0, 
     }
 
     companion object {
-        private val SQUEEZE_ANIMATION = Animation.create(3844)
+        private val SQUEEZE_ANIMATION = Animation.create(Animations.RAILING_SQUEEZE_3844)
     }
 }

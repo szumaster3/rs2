@@ -22,6 +22,7 @@ import shared.consts.NPCs;
 
 import java.util.ArrayList;
 import java.util.List;
+import shared.consts.Animations;
 
 /**
  * The type Corporeal beast npc.
@@ -103,15 +104,15 @@ public final class CorporealBeastNPC extends NPCBehavior {
         public CombatHandler() {
             super(
                     // Melee (crush)
-                    new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), Animation.create(10057)).setMaximumHit(51),
+                    new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), Animation.create(Animations.SUM1_SPIRIT_BEAST_STAMP_ATTACK_10057)).setMaximumHit(51),
                     // Melee (slash)
-                    new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), Animation.create(10058)).setMaximumHit(51),
+                    new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), Animation.create(Animations.SUM1_SPIRIT_BEAST_SWIPE_10058)).setMaximumHit(51),
                     // Magic (drain skill, blocked by prayer)
-                    new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), Animation.create(10410), null, null, Projectile.create(null, null, 1823, 60, 36, 41, 46)).setMaximumHit(55),
+                    new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), Animation.create(Animations.SUM1_SPIRIT_BEAST_LAUNCH_10410), null, null, Projectile.create(null, null, 1823, 60, 36, 41, 46)).setMaximumHit(55),
                     // Magic (location-based, hits through prayer)
-                    new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), Animation.create(10410), null, null, Projectile.create(null, null, 1824, 60, 36, 41, 46)).setMaximumHit(42),
+                    new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), Animation.create(Animations.SUM1_SPIRIT_BEAST_LAUNCH_10410), null, null, Projectile.create(null, null, 1824, 60, 36, 41, 46)).setMaximumHit(42),
                     // Magic (hits through prayer)
-                    new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), Animation.create(10410), null, null, Projectile.create(null, null, 1825, 60, 36, 41, 46)).setMaximumHit(65)
+                    new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), Animation.create(Animations.SUM1_SPIRIT_BEAST_LAUNCH_10410), null, null, Projectile.create(null, null, 1825, 60, 36, 41, 46)).setMaximumHit(65)
             );
         }
 
@@ -151,7 +152,7 @@ public final class CorporealBeastNPC extends NPCBehavior {
                 return;
             }
             Location l = RegionManager.getTeleportLocation(victim.getLocation(), 3);
-            npc.darkEnergyCore = NPC.create(8127, l, corp);
+            npc.darkEnergyCore = NPC.create(NPCs.SUM2_DARK_ENERGY_CORE_CORP_8127, l, corp);
             npc.darkEnergyCore.setActive(true);
             Projectile.create(corp.getLocation().transform(2, 2, 0), l, 1828, 60, 0, 0, 60, 20, 0).send();
             GameWorld.getPulser().submit(new Pulse(2, corp) {
@@ -193,7 +194,7 @@ public final class CorporealBeastNPC extends NPCBehavior {
                     }
                     for (int i = 0; i < locations.length; i++) {
                         Location l = locations[i];
-                        Graphics.send(Graphics.create(1806), l.transform(-1, -1, 0));
+                        Graphics.send(Graphics.create(shared.consts.Graphics.SUM1_CHARGE_IMPACT_SPLASH_2_1806), l.transform(-1, -1, 0));
                         for (Player p : players) {
                             if (p.getLocation().equals(l)) {
                                 hit(p);
@@ -238,7 +239,7 @@ public final class CorporealBeastNPC extends NPCBehavior {
                 }
             }
             if (stompTargets != null) {
-                entity.visualize(Animation.create(10496), Graphics.create(1834));
+                entity.visualize(Animation.create(Animations.SUM2_SPIRIT_BEAST_GROUND_STOMP_10496), Graphics.create(shared.consts.Graphics.SUM2_SPIRIT_BEAST_GROUND_STOMP_SPOT_1834));
                 for (Player p : stompTargets) {
                     p.getImpactHandler().manualHit(entity, RandomFunction.random(52), HitsplatType.NORMAL, 1);
                 }

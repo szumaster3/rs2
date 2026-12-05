@@ -16,6 +16,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class NoraTHaggNPC : AbstractNPC {
@@ -135,7 +136,7 @@ class NoraTHaggNPC : AbstractNPC {
             ) {
                 continue
             }
-            animate(Animation(5803))
+            animate(Animation(Animations.SEQ_100_OSMAN_SEASONS_ELEMENTAL_POINT_5803))
             sendTeleport(player)
             sendMessage(player, getLocation().toString() + " matches? " + (getLocation().x == 2904))
         }

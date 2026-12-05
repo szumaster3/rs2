@@ -15,6 +15,7 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
 import kotlin.math.ceil
+import shared.consts.Graphics as Gfx
 
 /**
  * Represents a bolt effect.
@@ -38,7 +39,7 @@ enum class BoltEffect(
      */
     private val sound: Audio,
 ) {
-    OPAL(Items.OPAL_BOLTS_E_9236, Graphics.create(749), Audio(Sounds.LUCKY_LIGHTNING_2918)) {
+    OPAL(Items.OPAL_BOLTS_E_9236, Graphics.create(Gfx.XBOWS_LUCKY_LIGHTENING_STRIKE_749), Audio(Sounds.LUCKY_LIGHTNING_2918)) {
         override fun impact(state: BattleState) {
             state.estimatedHit += RandomFunction.random(3, 20)
             if (state.estimatedHit > 29) {
@@ -48,7 +49,7 @@ enum class BoltEffect(
         }
     },
 
-    JADE(Items.JADE_BOLTS_E_9237, Graphics(755), Audio(Sounds.EARTHS_FURY_2916)) {
+    JADE(Items.JADE_BOLTS_E_9237, Graphics(Gfx.XBOWS_EARTHS_FURY_755), Audio(Sounds.EARTHS_FURY_2916)) {
         override fun impact(state: BattleState) {
             if (state.victim is Player) {
                 val p = state.victim.asPlayer()
@@ -71,7 +72,7 @@ enum class BoltEffect(
         }
     },
 
-    PEARL(Items.PEARL_BOLTS_E_9238, Graphics.create(750), Audio(Sounds.SEA_CURSE_2920)) {
+    PEARL(Items.PEARL_BOLTS_E_9238, Graphics.create(Gfx.XBOWS_SEA_CURSE_WATERFALL_750), Audio(Sounds.SEA_CURSE_2920)) {
         override fun impact(state: BattleState) {
             state.estimatedHit += RandomFunction.random(3, 20)
             if (state.estimatedHit > 29) {
@@ -93,7 +94,7 @@ enum class BoltEffect(
         }
     },
 
-    TOPAZ(Items.TOPAZ_BOLTS_E_9239, Graphics.create(757), Audio(Sounds.DOWN_TO_EARTH_2914)) {
+    TOPAZ(Items.TOPAZ_BOLTS_E_9239, Graphics.create(Gfx.XBOWS_DOWN_TO_EARTH_757), Audio(Sounds.DOWN_TO_EARTH_2914)) {
         override fun impact(state: BattleState) {
             if (state.victim is Player) {
                 val p = state.victim.asPlayer()
@@ -106,7 +107,7 @@ enum class BoltEffect(
 
     SAPPHIRE(
         Items.SAPPHIRE_BOLTS_E_9240,
-        Graphics(759, 100),
+        Graphics(Gfx.XBOWS_ENCHANTING_TIPS_SPOT_759, 100),
         Audio(Sounds.CLEAR_MIND_2912),
     ) {
         override fun impact(state: BattleState) {
@@ -123,7 +124,7 @@ enum class BoltEffect(
         }
     },
 
-    EMERALD(Items.EMERALD_BOLTS_E_9241, Graphics(752), Audio(Sounds.MAGICAL_POISON_2919)) {
+    EMERALD(Items.EMERALD_BOLTS_E_9241, Graphics(Gfx.XBOWS_MAGICAL_POISON_752), Audio(Sounds.MAGICAL_POISON_2919)) {
         override fun impact(state: BattleState) {
             applyPoison(state.victim, state.attacker, 40)
             super.impact(state)
@@ -132,7 +133,7 @@ enum class BoltEffect(
 
     RUBY(
         Items.RUBY_BOLTS_E_9242,
-        Graphics(754),
+        Graphics(Gfx.XBOWS_BLOOD_SACRIFICE_754),
         Audio(Sounds.BLOOD_SACRIFICE_2911, 1),
     ) {
         override fun impact(state: BattleState) {
@@ -155,14 +156,14 @@ enum class BoltEffect(
         }
     },
 
-    DIAMOND(Items.DIAMOND_BOLTS_E_9243, Graphics(758), Audio(Sounds.CROSSBOW_DIAMOND_2913)) {
+    DIAMOND(Items.DIAMOND_BOLTS_E_9243, Graphics(Gfx.XBOWS_DIAMOND_TIP_758), Audio(Sounds.CROSSBOW_DIAMOND_2913)) {
         override fun impact(state: BattleState) {
             state.estimatedHit += RandomFunction.random(5, 14)
             super.impact(state)
         }
     },
 
-    DRAGON(Items.DRAGON_BOLTS_E_9244, Graphics(756), Audio(Sounds.DRAGONS_BREATH_2915)) {
+    DRAGON(Items.DRAGON_BOLTS_E_9244, Graphics(Gfx.XBOWS_DRAGONS_BREATH_756), Audio(Sounds.DRAGONS_BREATH_2915)) {
         override fun impact(state: BattleState) {
             state.estimatedHit += RandomFunction.random(17, 29)
             super.impact(state)
@@ -187,7 +188,7 @@ enum class BoltEffect(
         }
     },
 
-    ONYX(Items.ONYX_BOLTS_E_9245, Graphics(753), Audio(Sounds.LIFE_LEECH_2917)) {
+    ONYX(Items.ONYX_BOLTS_E_9245, Graphics(Gfx.XBOWS_LIFE_LEACH_753), Audio(Sounds.LIFE_LEECH_2917)) {
         override fun impact(state: BattleState) {
             val newDamage = (state.estimatedHit * 0.25).toInt()
             state.estimatedHit += newDamage

@@ -25,7 +25,7 @@ class SheepShearerListener: InteractionListener {
                 }
                 animate(player, Animation(Animations.HUMAN_SHEARING_893))
                 playAudio(player, Sounds.PENGUINSHEEP_ESCAPE_686)
-                animate(sheep, Animation(3570))
+                animate(sheep, Animation(Animations.THE_THING_SHEAR_3570))
                 sheepBackAway(player, sheep, "The... whatever it is... manages to get away from you!")
                 return@on true
             }

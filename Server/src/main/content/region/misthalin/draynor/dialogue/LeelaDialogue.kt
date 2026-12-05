@@ -86,7 +86,7 @@ class LeelaDialogue(player: Player? = null) : Dialogue(player) {
                         }
 
                     2 -> {
-                        val remove = Item(995, 15)
+                        val remove = Item(Items.COINS_995, 15)
                         if (!player.inventory.containsItem(remove)) {
                             end()
                             return true

@@ -1,6 +1,7 @@
 package content.global.skill.runecrafting
 
 import content.data.Quests
+import content.minigame.greatorbproject.GOPSession
 
 import content.global.skill.runecrafting.item.RunePouchPlugin
 import content.global.skill.runecrafting.item.Talisman
@@ -27,6 +28,7 @@ import core.plugin.Plugin
 import shared.consts.Components
 import shared.consts.NPCs
 import shared.consts.Scenery
+import shared.consts.Animations
 
 @Initializable
 class RunecraftingPlugin : OptionHandler() {
@@ -78,8 +80,13 @@ class RunecraftingPlugin : OptionHandler() {
             }
         }
         when (option) {
-            "use" -> {
+            "enter" -> {
                 val altar = Altar.forScenery(node.asScenery())
+                val session = GOPSession.active
+                if (session != null && player in session.participants) {
+                    session.removePlayer(player)
+                    return true
+                }
                 teleport(player, altar!!.ruin!!.base, TeleportManager.TeleportType.INSTANT)
             }
 
@@ -102,8 +109,8 @@ class RunecraftingPlugin : OptionHandler() {
 
             "climb" -> {
                 when (node.id) {
-                    26849 -> ClimbActionHandler.climb(player, Animation(827), Location(3271, 4861, 0))
-                    26850 -> ClimbActionHandler.climb(player, Animation(828), Location(2452, 3230, 0))
+                    26849 -> ClimbActionHandler.climb(player, Animation(Animations.HUMAN_PICKUPFLOOR_827), Location(3271, 4861, 0))
+                    26850 -> ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(2452, 3230, 0))
                 }
             }
         }
@@ -113,7 +120,7 @@ class RunecraftingPlugin : OptionHandler() {
     private fun addNodes() {
         for (altar in Altar.values()) {
             SceneryDefinition.forId(altar.scenery).handlers["option:craft-rune"] = this
-            SceneryDefinition.forId(altar.exit).handlers["option:use"] = this
+            if (altar.exit != 0) SceneryDefinition.forId(altar.exit).handlers["option:enter"] = this
         }
         for (talisman in Talisman.values()) {
             ItemDefinition.forId(talisman.item).handlers["option:locate"] = this

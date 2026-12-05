@@ -10,6 +10,7 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class BarkerToadNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_BARKER_TOAD_6889) :
@@ -26,8 +27,8 @@ class BarkerToadNPC @JvmOverloads constructor(owner: Player? = null, id: Int = N
         }
         playGlobalAudio(this.location, Sounds.BARKER_TOAD_SPECIAL_ATTACK_4310)
         animate(properties.attackAnimation)
-        graphics(Graphics.create(1403))
-        sendFamiliarHit(target, 8, Graphics.create(1404))
+        graphics(Graphics.create(Gfx.LORE_TOAD_BARK_1403))
+        sendFamiliarHit(target, 8, Graphics.create(Gfx.LORE_TOAD_BARK_IMPACT_1_1404))
         return true
     }
 

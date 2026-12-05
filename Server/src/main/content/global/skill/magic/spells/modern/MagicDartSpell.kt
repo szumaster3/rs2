@@ -19,6 +19,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.Sounds
+import shared.consts.Animations
 
 /**
  * Represents the Magic dart spell.
@@ -31,7 +32,7 @@ class MagicDartSpell : CombatSpell(
     30.0,
     Sounds.WINDBOLT_CAST_AND_FIRE_218,
     Sounds.WINDBOLT_HIT_219,
-    Animation(1576, Priority.HIGH),
+    Animation(Animations.SLAYER_MAGICDART_TRAVEL_1576, Priority.HIGH),
     null,
     SpellProjectile.create(shared.consts.Graphics.SLAYER_MAGICDART_TRAVEL_2_330),
     Graphics(shared.consts.Graphics.STRIKE_IMPACT_8_331, 92),

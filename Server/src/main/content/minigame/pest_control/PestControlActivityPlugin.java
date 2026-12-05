@@ -25,9 +25,11 @@ import core.plugin.Initializable;
 import core.tools.RandomFunction;
 import core.tools.StringUtils;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.PriorityQueue;
+import java.util.Queue;
+import shared.consts.Items;
 
 import static core.api.ContentAPIKt.curePoison;
 import static core.api.ContentAPIKt.isPoisoned;
@@ -61,15 +63,9 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 	private final BoatType type;
 
 	/**
-	 * The waiting players.
+	 * Players waiting to depart, in boarding order.
 	 */
-	private final PriorityQueue<Player> waitingPlayers = new PriorityQueue<Player>(20, (player1, player2) -> {
-		//get priorities of players. default to 0
-		int p1 = player1.getAttribute("pc_prior", 0);
-		int p2 = player2.getAttribute("pc_prior", 0);
-		//return in descending order
-		return p2 - p1;
-	});
+	private final Queue<Player> waitingPlayers = new ArrayDeque<>(20);
 
 	/**
 	 * The active game sessions.
@@ -136,7 +132,7 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 			} else if (success && p.getAttribute("pc_zeal", 0) >= 50) {
 				int amount = type.ordinal() + 2;
 				p.getSavedData().activityData.increasePestControlPoints(amount);
-				Item coins = new Item(995, p.getProperties().getCurrentCombatLevel() * 10);
+				Item coins = new Item(Items.COINS_995, p.getProperties().getCurrentCombatLevel() * 10);
 				if (!p.getInventory().add(coins)) {
 					GroundItemManager.create(coins, p);
 				}
@@ -251,7 +247,9 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 			p.getPacketDispatch().sendMessage("You need a combat level of " + type.getRequirement() + " or higher to board this lander.");
 			return false;
 		}
-		waitingPlayers.add(p);
+		if (!waitingPlayers.contains(p)) {
+			waitingPlayers.add(p);
+		}
 		openLanderInterface(p);
 		return true;
 	}
@@ -324,7 +322,7 @@ public final class PestControlActivityPlugin extends ActivityPlugin {
 	 * Gets the list of waiting players.
 	 * @return The list of waiting players.
 	 */
-	public PriorityQueue<Player> getWaitingPlayers() {
+	public Queue<Player> getWaitingPlayers() {
 		return waitingPlayers;
 	}
 

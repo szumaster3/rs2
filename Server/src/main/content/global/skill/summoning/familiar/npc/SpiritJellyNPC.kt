@@ -11,6 +11,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class SpiritJellyNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_JELLY_6992) :
@@ -26,7 +27,7 @@ class SpiritJellyNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
         }
         faceTemporary(target, 2)
         sendFamiliarHit(target, 13)
-        animate(Animation.create(8575))
+        animate(Animation.create(Animations.JELLY_UPDATE_WALK_8575))
         Projectile.magic(this, target, 1360, 40, 36, 51, 10).send()
         target.getSkills().updateLevel(Skills.ATTACK, -3, target.getSkills().getStaticLevel(Skills.ATTACK) - 3)
         return true

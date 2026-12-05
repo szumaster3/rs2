@@ -18,7 +18,7 @@ public final class ArtificialSession extends IoSession {
 	/**
 	 * Constructs a new {@code ArtificialSession} {@code Object}.
 	 */
-	private ArtificialSession() {
+	public ArtificialSession() {
 		super(null, null);
 	}
 
@@ -35,6 +35,10 @@ public final class ArtificialSession extends IoSession {
 	@Override
 	public void queue(ByteBuffer buffer) {
 	}
+
+    @Override
+    public void queueGameFrame(ByteBuffer buffer, int opcode) {
+    }
 
 	@Override
 	public void write() {

@@ -12,6 +12,8 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class VampireBatNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_VAMPIRE_BAT_6835) :
@@ -28,7 +30,7 @@ class VampireBatNPC @JvmOverloads constructor(owner: Player? = null, id: Int = N
             if (RandomFunction.random(10) < 4) {
                 owner.getSkills().heal(2)
             }
-            visualize(Animation.create(8275), Graphics.create(1323))
+            visualize(Animation.create(Animations.LORE_BAT_ATTACK_8275), Graphics.create(Gfx.LORE_VAMPIRE_BAT_SPOT_1323))
             target.impactHandler.manualHit(this, RandomFunction.random(12), HitsplatType.NORMAL)
             return true
         }

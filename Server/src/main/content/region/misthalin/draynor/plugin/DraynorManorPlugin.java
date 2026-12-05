@@ -20,6 +20,8 @@ import core.game.world.map.path.Pathfinder;
 import core.game.world.update.flag.context.Animation;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
+import shared.consts.Animations;
+import shared.consts.Items;
 
 import static core.api.ContentAPIKt.sendMessage;
 
@@ -28,12 +30,12 @@ import static core.api.ContentAPIKt.sendMessage;
  */
 @Initializable
 public final class DraynorManorPlugin extends OptionHandler {
-    private static final Animation LEVER_ANIMATION = new Animation(834);
+    private static final Animation LEVER_ANIMATION = new Animation(Animations.HUMAN_LEVERDOWN_834);
     private static final Location BASEMENT = new Location(3117, 9753, 0);
-    private static final Animation DIG_ANIM = new Animation(830);
-    private static final Animation SEARCH_ANIM = new Animation(881);
-    private static final Item SPADE = new Item(952);
-    private static final Item KEY = new Item(275);
+    private static final Animation DIG_ANIM = new Animation(Animations.HUMAN_DIG_830);
+    private static final Animation SEARCH_ANIM = new Animation(Animations.HUMAN_PICKPOCKET_881);
+    private static final Item SPADE = new Item(Items.SPADE_952);
+    private static final Item KEY = new Item(Items.GRIMY_KEY_275);
 
     @Override
     public Plugin<Object> newInstance(Object arg) throws Throwable {
@@ -64,7 +66,7 @@ public final class DraynorManorPlugin extends OptionHandler {
                 handleBookCase(player, ((Scenery) node));
                 break;
             case 133:
-                ClimbActionHandler.climb(player, new Animation(827), BASEMENT);
+                ClimbActionHandler.climb(player, new Animation(Animations.HUMAN_PICKUPFLOOR_827), BASEMENT);
                 break;
             case 134:
             case 135:
@@ -105,7 +107,7 @@ public final class DraynorManorPlugin extends OptionHandler {
                 player.getDialogueInterpreter().open(3954922);
                 break;
             case 37703:
-                AgilityHandler.walk(player, 0, player.getLocation(), node.getLocation().transform(player.getLocation().getX() <= 3085 ? 1 : 0, 0, 0), new Animation(1426), 0, null, false);
+                AgilityHandler.walk(player, 0, player.getLocation(), node.getLocation().transform(player.getLocation().getX() <= 3085 ? 1 : 0, 0, 0), new Animation(Animations.HUMAN_BANNERTURNONSPOT_1426), 0, null, false);
                 break;
         }
         return true;

@@ -1,0 +1,33 @@
+package content.minigame.greatorbproject
+
+import shared.consts.Items
+import shared.consts.NPCs
+
+/**
+ * Cache identifiers for Great Orb Project interfaces, NPC morphs, items, barriers and varbits.
+ */
+internal object GOPDefinition {
+    const val RCGUILD_OVERLAY_781 = 781
+    const val PORTAL_8019 = NPCs.RCGUILD_PORTAL_TELEPORTER_8019
+    const val YELLOW_ORB_8021 = NPCs.YELLOW_ORB_8021
+    const val GREEN_ORB_8025 = NPCs.GREEN_ORB_8025
+    const val ORB_WAND_VARBIT = 5093
+    const val TEAM_VARBIT = 5095
+    const val ACTIVITY_VARBIT = 6457
+    const val YELLOW_ORB_8022 = NPCs.RCGUILD_ORB_YELLOW_NOOP_8022
+    const val YELLOW_ORB_8023 = NPCs.RCGUILD_ORB_YELLOW_ATTRACT_8023
+    const val YELLOW_ORB_8024 = NPCs.RCGUILD_ORB_YELLOW_REPEL_8024
+    const val GREEN_ORB_8026 = NPCs.RCGUILD_ORB_GREEN_NOOP_8026
+    const val GREEN_ORB_8027 = NPCs.RCGUILD_ORB_GREEN_ATTRACT_8027
+    const val GREEN_ORB_8028 = NPCs.RCGUILD_ORB_GREEN_REPEL_8028
+    const val RUNECRAFTER_HAT_13612 = Items.RUNECRAFTER_HAT_13612
+    const val RUNECRAFTER_HAT_13613 = Items.RUNECRAFTER_HAT_13613
+    const val YELLOW_ATTRACTOR_13643 = Items.YELLOW_ATTRACTOR_13643
+    const val YELLOW_REPELLER_13644 = Items.YELLOW_REPELLER_13644
+    const val GREEN_ATTRACTOR_13645 = Items.GREEN_ATTRACTOR_13645
+    const val GREEN_REPELLER_13646 = Items.GREEN_REPELLER_13646
+    const val GREEN_BARRIER_GENERATOR_13647 = Items.GREEN_BARRIER_GENERATOR_13647
+    const val YELLOW_BARRIER_GENERATOR_13648 = Items.YELLOW_BARRIER_GENERATOR_13648
+    const val BARRIER_38377 = 38377
+    const val BARRIER_38378 = 38378
+}

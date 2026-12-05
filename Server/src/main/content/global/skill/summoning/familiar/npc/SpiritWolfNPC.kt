@@ -21,6 +21,8 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class SpiritWolfNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_WOLF_6829) :
@@ -84,7 +86,7 @@ class SpiritWolfNPC @JvmOverloads constructor(owner: Player? = null, id: Int = N
         visualizeSpecialMove()
         playAudio(owner, Sounds.WOLF_HOWL2_4265)
         faceTemporary(npc, owner, 2)
-        super.visualize(Animation.create(8293), Graphics(1334, 96))
+        super.visualize(Animation.create(Animations.LORE_WOLF_SPECIAL_8293), Graphics(Gfx.LORE_WOLF_HOWL_SPOT_1_1334, 96))
         Projectile.magic(this, npc, 1333, 40, 36, 50, 5).send()
         Pulser.submit(object : Pulse(2, this, npc) {
             override fun pulse(): Boolean {

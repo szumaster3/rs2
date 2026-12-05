@@ -24,6 +24,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Sounds
+import shared.consts.Animations
 
 @Initializable
 class SpellbookSwapSpell : MagicSpell(SpellBook.LUNAR, 96, 130.0, null, null, null, arrayOf(Item(Runes.LAW_RUNE.id, 1), Item(Runes.COSMIC_RUNE.id, 2), Item(Runes.ASTRAL_RUNE.id, 3))) {
@@ -39,7 +40,7 @@ class SpellbookSwapSpell : MagicSpell(SpellBook.LUNAR, 96, 130.0, null, null, nu
 
         player.lock(5)
 
-        visualize(player, Animation(6299), Graphics(shared.consts.Graphics.DREAM_SPELLBOOK_SPOTANIM_1062))
+        visualize(player, Animation(Animations.DREAM_PLAYER_SPELLBOOK_SWAP_6299), Graphics(shared.consts.Graphics.DREAM_SPELLBOOK_SPOTANIM_1062))
         playAudio(player, Sounds.LUNAR_CHANGE_SPELLBOOK_3613)
 
         onCastDuringSwap(player)

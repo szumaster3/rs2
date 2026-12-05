@@ -12,6 +12,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -25,9 +26,9 @@ public final class SaradominsLightningHandler extends MeleeSwingHandler implemen
 
     private static final int SPECIAL_ENERGY = 100;
 
-    private static final Animation ANIMATION = new Animation(7072, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.CLAN_PARTY_ROOM_DANCE_FLOOR_TILE_LIGHT_UP_7072, Priority.HIGH);
 
-    private static final Graphics GRAPHICS = new Graphics(1224);
+    private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.HUMAN_ROPESWING_LONG_NPC_1224);
 
     @Override
     public Plugin<Object> newInstance(Object arg) throws Throwable {
@@ -61,7 +62,7 @@ public final class SaradominsLightningHandler extends MeleeSwingHandler implemen
         }
         hit = s.getSecondaryHit();
         if (hit > -1) {
-            victim.graphics(Graphics.create(1194));
+            victim.graphics(Graphics.create(shared.consts.Graphics.GODWARS_SARADOMIN_MAGIC_ATTACK_SPOTANIM_1194));
             victim.getImpactHandler().handleImpact(entity, hit, CombatStyle.MAGIC, s);
         }
     }

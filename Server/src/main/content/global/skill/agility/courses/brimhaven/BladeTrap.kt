@@ -10,6 +10,7 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager.getObject
 import core.game.world.update.flag.context.Animation
+import shared.consts.Animations
 
 class BladeTrap : MovementHook {
 
@@ -42,7 +43,7 @@ class BladeTrap : MovementHook {
                             loc,
                             loc.transform(direction),
                             loc.transform(direction),
-                            Animation.create(846),
+                            Animation.create(Animations.HUMAN_STUMBLE_BACK_846),
                             10,
                             3,
                             "You were hit by the saw blade!",

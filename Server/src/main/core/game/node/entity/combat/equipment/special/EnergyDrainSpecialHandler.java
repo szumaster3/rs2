@@ -12,6 +12,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -31,12 +32,12 @@ public final class EnergyDrainSpecialHandler extends MeleeSwingHandler implement
     /**
      * The attack animation.
      */
-    private static final Animation ANIMATION = new Animation(1658, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.SLAYER_ABYSSAL_WHIP_ATTACK_1658, Priority.HIGH);
 
     /**
      * The graphic.
      */
-    private static final Graphics GRAPHIC = new Graphics(341, 96);
+    private static final Graphics GRAPHIC = new Graphics(shared.consts.Graphics.SIGHERO_ARIANE_CASUAL_READY_341, 96);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

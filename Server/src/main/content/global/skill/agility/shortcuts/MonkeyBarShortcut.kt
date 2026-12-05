@@ -18,6 +18,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
+import shared.consts.Animations
 
 /**
  * Handles the monkey bar shortcut.
@@ -57,8 +58,8 @@ class MonkeyBarShortcut : AgilityShortcut {
             player,
             start.transform(dir),
             start.transform(dir.stepX shl 1, dir.stepY shl 1, 0),
-            Animation.create(742),
-            Animation.create(744),
+            Animation.create(Animations.HUMAN_MONKEYBARS_ON_742),
+            Animation.create(Animations.HUMAN_MONKEYBARS_WALK_744),
         )
         player.logoutListeners["monkey-bar"] = { p: Player ->
             p.location = start
@@ -72,7 +73,7 @@ class MonkeyBarShortcut : AgilityShortcut {
                     if (++count == 1) {
                         if (scenery.id == 2321 && (AgilityHandler.hasFailed(player, 57, 0.01).also { failed = it })) {
                             delay = 1
-                            player.animate(Animation.create(743))
+                            player.animate(Animation.create(Animations.HUMAN_MONKEYBARS_OFF_743))
                             return false
                         }
                         delay = 4
@@ -81,7 +82,7 @@ class MonkeyBarShortcut : AgilityShortcut {
                             -1,
                             player.location.transform(dir),
                             player.location.transform(dir.stepX * 4, dir.stepY * 4, 0),
-                            Animation.create(662),
+                            Animation.create(Animations.BOLT_IMPACT_662),
                             0.0,
                             null,
                         )
@@ -93,7 +94,7 @@ class MonkeyBarShortcut : AgilityShortcut {
                                 player,
                                 2,
                                 Location(2599, 9564, 0),
-                                Animation.create(768),
+                                Animation.create(Animations.HUMAN_FALLING_4_768),
                                 RandomFunction.random(1, 3),
                                 null,
                             )
@@ -105,7 +106,7 @@ class MonkeyBarShortcut : AgilityShortcut {
                             -1,
                             player.location,
                             player.location.transform(dir),
-                            Animation.create(743),
+                            Animation.create(Animations.HUMAN_MONKEYBARS_OFF_743),
                             10,
                             experience,
                             null,

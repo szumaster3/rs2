@@ -23,6 +23,8 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class VoidFamiliarNPC : Plugin<Any?> {
@@ -47,11 +49,11 @@ class VoidFamiliarNPC : Plugin<Any?> {
 
             override fun pulse(): Boolean {
                 when (++counter) {
-                    1 -> owner.visualize(Animation.create(8136), Graphics.create(1503))
+                    1 -> owner.visualize(Animation.create(Animations.LORE_SHIFTER_TELEPORT_PLAYER_STEP_INTO_PORTAL_8136), Graphics.create(Gfx.LORE_SHIFTER_TELEPORT_SPOT_2_1503))
                     3 -> {
                         owner.unlock()
                         owner.properties.teleportLocation = Location.create(2659, 2658, 0)
-                        owner.visualize(Animation.create(8137), Graphics.create(1502))
+                        owner.visualize(Animation.create(Animations.LORE_SHIFTER_PLAYER_STEP_OUT_OF_PORTAL_8137), Graphics.create(Gfx.LORE_SHIFTER_TELEPORT_TWO_2_1502))
                         return true
                     }
                 }

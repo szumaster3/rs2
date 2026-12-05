@@ -13,6 +13,7 @@ import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.*;
 
@@ -26,7 +27,7 @@ public final class IceCleaveSpecialHandler extends MeleeSwingHandler implements 
 
     private static final int SPECIAL_ENERGY = 60;
 
-    private static final Animation ANIMATION = new Animation(7070, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.DH_SWORD_UPDATE_ZAMORAK_SPECIAL_PLAYER_7070, Priority.HIGH);
 
     private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.DH_SWORD_UPDATE_ZAMORAK_SPECIAL_SPOTANIM_1221);
 
@@ -61,7 +62,7 @@ public final class IceCleaveSpecialHandler extends MeleeSwingHandler implements 
         super.adjustBattleState(entity, victim, state);
         if (state.getEstimatedHit() > 0) {
             registerTimer(victim, spawnTimer("frozen", 33, true));
-            victim.graphics(Graphics.create(369));
+            victim.graphics(Graphics.create(shared.consts.Graphics.ICE_BARRAGE_IMPACT_1_369));
         }
     }
 

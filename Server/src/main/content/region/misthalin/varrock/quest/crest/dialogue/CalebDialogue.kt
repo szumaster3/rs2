@@ -17,7 +17,7 @@ import shared.consts.NPCs
 @Initializable
 class CalebDialogue(player: Player? = null) : Dialogue(player) {
 
-    val CREST_PIECE: Item = Item(780)
+    val CREST_PIECE: Item = Item(Items.CREST_PART_780)
 
     override fun open(vararg args: Any?): Boolean {
         npc = (args[0] as NPC).getShownNPC(player)
@@ -85,7 +85,7 @@ class CalebDialogue(player: Player? = null) : Dialogue(player) {
 
             301 -> sendDialogue("You exchange the fish for Caleb's piece of the crest.").also {
                 setQuestStage(player, Quests.FAMILY_CREST.questName, 12)
-                player.inventory.remove(Item(315), Item(329), Item(361), Item(365), Item(373))
+                player.inventory.remove(Item(Items.SHRIMPS_315), Item(Items.SALMON_329), Item(Items.TUNA_361), Item(Items.BASS_365), Item(Items.SWORDFISH_373))
                 player.inventory.add(CREST_PIECE)
                 stage++
             }

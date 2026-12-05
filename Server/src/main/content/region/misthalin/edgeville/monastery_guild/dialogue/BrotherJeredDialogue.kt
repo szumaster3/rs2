@@ -155,7 +155,7 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
                 if (player.inventory.remove(
                         Item(Items.HOLY_ELIXIR_13754),
                         Item(Items.SPIRIT_SHIELD_13734),
-                        Item(995, 1000000),
+                        Item(Items.COINS_995, 1000000),
                     )
                 ) {
                     player.inventory.add(Item(Items.BLESSED_SPIRIT_SHIELD_13736))

@@ -59,12 +59,12 @@ class SlayerTowerPlugin : InteractionListener {
             }
             val opt = getUsedOption(player)
             if(opt == "climb-down") when(node.location.z) {
-                2 -> ClimbActionHandler.climb(player, Animation(827), Location(3447, 3575, 1))
-                1 -> ClimbActionHandler.climb(player, Animation(827), Location(3423, 3550, 0))
+                2 -> ClimbActionHandler.climb(player, Animation(Animations.HUMAN_PICKUPFLOOR_827), Location(3447, 3575, 1))
+                1 -> ClimbActionHandler.climb(player, Animation(Animations.HUMAN_PICKUPFLOOR_827), Location(3423, 3550, 0))
             }
             if(opt == "climb-up") when(node.location.z) {
-                0 -> ClimbActionHandler.climb(player, Animation(828), Location(3423, 3550, 1))
-                1 -> ClimbActionHandler.climb(player, Animation(828), Location(3447, 3575, 2))
+                0 -> ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(3423, 3550, 1))
+                1 -> ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(3447, 3575, 2))
             }
             return@on true
         }

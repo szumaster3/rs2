@@ -13,6 +13,7 @@ import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -25,7 +26,7 @@ import static core.api.ContentAPIKt.playGlobalAudio;
 public final class JudgementSpecialHandler extends MeleeSwingHandler implements Plugin<Object> {
 
     private static final int SPECIAL_ENERGY = 50;
-    private static final Animation ANIMATION = new Animation(7074, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.CLAN_PARTY_ROOM_BALLOON_DROPPED_7074, Priority.HIGH);
     private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.LORE_JELLY_DESPAWN_1222);
 
     @Override

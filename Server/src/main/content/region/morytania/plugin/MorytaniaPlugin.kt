@@ -117,7 +117,7 @@ class MorytaniaPlugin : InteractionListener, MapArea {
             val start = node.location
             val fromGrotto = start.y == 3331
 
-            val failAnim = if (fromGrotto) Animation(771) else Animation(770)
+            val failAnim = if (fromGrotto) Animation(Animations.HUMAN_WOBBLEANDFALL_R_771) else Animation(Animations.HUMAN_WOBBLEANDFALL_L_770)
             val failLand = if (fromGrotto) Location(3438, 3328) else Location(3438, 3331)
 
             lock(player, 10)

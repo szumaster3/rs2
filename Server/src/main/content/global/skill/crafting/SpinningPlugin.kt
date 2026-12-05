@@ -88,7 +88,7 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
         }
     }
 
-    private fun handleSpinning(player: Player, spin: CraftingDefinition.Spinning, wheel: Scenery, amount: Int) {
+    fun handleSpinning(player: Player, spin: CraftingDefinition.Spinning, wheel: Scenery, amount: Int) {
         if (amount <= 0) return
         if (!clockReady(player, Clocks.SKILLING)) return
 

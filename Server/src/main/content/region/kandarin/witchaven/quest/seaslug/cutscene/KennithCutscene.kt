@@ -38,7 +38,7 @@ class KennithCutscene(
                 moveCamera(18, 32, 700)
                 rotateCamera(17, 24)
                 // playAudio(player, 3021)
-                val animDelay = animationDuration(Animation(4805))
+                val animDelay = animationDuration(Animation(Animations.CLAN_SKILL_CRAFTING_TIER_1_3_SPOOL_TOWER_2A_4805))
                 animate(getNPC(NPCs.KENNITH_PLATFORM_4864)!!, 4805)
                 animate(player, Animations.SEASLUG_CONTROLS_RIGHT_4795)
                 timedUpdate(animDelay)

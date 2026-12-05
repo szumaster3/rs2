@@ -10,6 +10,7 @@ import core.game.node.item.Item
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
+import shared.consts.Items
 
 @Initializable
 class FlowerGirlDialogue(player: Player? = null) : Dialogue(player) {
@@ -29,7 +30,7 @@ class FlowerGirlDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> {
                     if (inInventory(player, 995, 15)) {
                         npc(FaceAnim.HAPPY, "Thank you! Here you go.").also { stage = END_DIALOGUE }
-                        player.inventory.remove(Item(995, 15))
+                        player.inventory.remove(Item(Items.COINS_995, 15))
                         addItemOrDrop(player, 2460, 1)
                     } else {
                         player(FaceAnim.HALF_THINKING, "I'm sorry, but I don't have 15gp.").also {

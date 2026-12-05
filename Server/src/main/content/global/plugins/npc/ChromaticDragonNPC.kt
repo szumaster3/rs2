@@ -19,12 +19,14 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class ChromaticDragonNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 
     companion object {
-        private val DRAGONFIRE: SwitchAttack = DragonfireSwingHandler.get(true, 52, Animation(81, Priority.HIGH), Graphics(1, 64), null, null)
+        private val DRAGONFIRE: SwitchAttack = DragonfireSwingHandler.get(true, 52, Animation(Animations.DRAGON_FIREBREATH_ALL_ATTACK_81, Priority.HIGH), Graphics(Gfx.DRAGON_FIREBREATH_ATTACK_1, 64), null, null)
     }
 
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC = ChromaticDragonNPC(id, location)
@@ -32,8 +34,8 @@ class ChromaticDragonNPC(id: Int = 0, location: Location? = null) : AbstractNPC(
     private val combatAction: CombatSwingHandler =
         MultiSwingHandler(
             false,
-            SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(80, Priority.HIGH)),
-            SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(91, Priority.HIGH)),
+            SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(Animations.DRAGON_ATTACK_80, Priority.HIGH)),
+            SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(Animations.DRAGON_HEAD_ATTACK_91, Priority.HIGH)),
             DRAGONFIRE
         )
 

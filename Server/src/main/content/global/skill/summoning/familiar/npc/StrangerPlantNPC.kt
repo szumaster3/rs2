@@ -13,6 +13,8 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class StrangerPlantNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_STRANGER_PLANT_6827) :
@@ -29,9 +31,9 @@ class StrangerPlantNPC @JvmOverloads constructor(owner: Player? = null, id: Int 
         if (RandomFunction.random(2) == 1) {
             applyPoison(target, owner, 20)
         }
-        animate(Animation.create(8211))
+        animate(Animation.create(Animations.LORE_STRANGER_PLANT_FARMING_8211))
         Projectile.ranged(this, target, 1508, 50, 40, 1, 45).send()
-        target.graphics(Graphics.create(1511))
+        target.graphics(Graphics.create(Gfx.LORE_TOAD_BARK_IMPACT_2_1511))
         sendFamiliarHit(target, 2)
         return false
     }

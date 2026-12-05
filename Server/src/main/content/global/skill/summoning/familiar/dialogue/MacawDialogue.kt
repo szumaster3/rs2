@@ -13,6 +13,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
+import shared.consts.Animations
 
 /**
  * Represents the Macaw familiar dialogues.
@@ -54,7 +55,7 @@ class MacawDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    private fun getViewAnimation(): Animation = Animation.create(8013)
+    private fun getViewAnimation(): Animation = Animation.create(Animations.LORE_MACAW_FLY_AWAY_8013)
 
     fun getRandom(): Int = 40
 

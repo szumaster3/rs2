@@ -17,6 +17,7 @@ import core.game.world.repository.Repository.findNPC
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import shared.consts.*
+import shared.consts.Graphics as Gfx
 
 class EntranaPlugin : InteractionListener, MapArea {
 
@@ -102,7 +103,7 @@ class EntranaPlugin : InteractionListener, MapArea {
         }
 
         entity.lock(10)
-        sendGraphics(Graphics.create(86, 96), monk.location)
+        sendGraphics(Graphics.create(Gfx.SMOKEPUFF_2_86, 96), monk.location)
 
         sendChat(monk, "Hey, ${entity.asPlayer().username}, get that stuff off our island!")
         sendMessage(entity.asPlayer(), "A passing monk objects to the items you are carrying!")
@@ -110,7 +111,7 @@ class EntranaPlugin : InteractionListener, MapArea {
         runTask(monk, 1) {
             monk.moveStep()
             monk.face(entity)
-            monk.animate(Animation.create(442))
+            monk.animate(Animation.create(Animations.XBOWS_HUMAN_FIRE_AND_CLIMB_GRAPPLE_WALL_IN_GRID_SQUARE_442))
             entity.asPlayer().animator.animate(Animation(Animations.HUMAN_DEATH_836))
             openInterface(entity.asPlayer(), Components.FADE_TO_BLACK_115)
             GameWorld.Pulser.submit(

@@ -13,12 +13,13 @@ import core.game.world.GameWorld
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
+import shared.consts.Animations
 
 class PhoenixSwingHandler : CombatSwingHandler(CombatStyle.MAGIC) {
 
     companion object {
-        private val MAGIC_ATTACK = Animation(11076)
-        private val DUST_ATTACK  = Animation(11093)
+        private val MAGIC_ATTACK = Animation(Animations.PHOENIX_PHOENIX_BOSS_ATTACK_11076)
+        private val DUST_ATTACK  = Animation(Animations.PHOENIX_PHOENIX_FAMILIAR_ATTACK_11093)
 
         private const val MAX_HIT = 25
         private const val SPECIAL_CHANCE = 20

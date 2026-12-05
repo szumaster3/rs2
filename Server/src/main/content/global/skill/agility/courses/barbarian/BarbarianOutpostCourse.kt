@@ -149,14 +149,14 @@ class BarbarianOutpostCourse(player: Player? = null) : AgilityCourse(player, 6, 
             counter++
             when (counter) {
                 6 -> {
-                    player.animate(Animation.create(771))
+                    player.animate(Animation.create(Animations.HUMAN_WOBBLEANDFALL_R_771))
                     sendMessage(player, "...You lose your footing and fall into the water. Something in the water bites you.")
                 }
                 7 -> {
                     player.graphics(Graphics.create(shared.consts.Graphics.WATERSPLASH_1_68))
                     player.properties.teleportLocation = Location.create(2545, 3545, 0)
                     impact(player, getHitAmount(player), HitsplatType.NORMAL)
-                    AgilityHandler.walk(player, -1, Location.create(2545, 3545, 0), Location.create(2545, 3543, 0), Animation.create(152), 0.0, null)
+                    AgilityHandler.walk(player, -1, Location.create(2545, 3545, 0), Location.create(2545, 3543, 0), Animation.create(Animations.GOLEM_WALK_152), 0.0, null)
                 }
                 11 -> {
                     player.properties.teleportLocation = Location.create(2545, 3542, 0)

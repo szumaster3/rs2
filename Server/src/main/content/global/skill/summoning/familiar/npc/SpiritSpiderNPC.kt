@@ -15,6 +15,7 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class SpiritSpiderNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_SPIDER_6841) :
@@ -52,7 +53,7 @@ class SpiritSpiderNPC @JvmOverloads constructor(owner: Player? = null, id: Int =
             owner.packetDispatch.sendPositionedGraphic(1342, 0, 0, location)
             GroundItemManager.create(EGG, location, owner)
         }
-        animate(Animation.create(5328))
+        animate(Animation.create(Animations.SPIDER_UPDATE_DEFEND_5328))
     }
 
     private val eggLocation: Location?

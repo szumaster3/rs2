@@ -18,6 +18,8 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 import kotlin.math.floor
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class ThornySnailNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_SNAIL_6806) :
@@ -32,7 +34,7 @@ class ThornySnailNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
             return false
         }
         visualizeSpecialMove()
-        visualize(Animation(8148, Priority.HIGH), Graphics.create(1385))
+        visualize(Animation(Animations.LORE_SNAIL_SLIME_ATTACK_8148, Priority.HIGH), Graphics.create(Gfx.MUCUS_GLOBULE_SUMMON_1385))
         Projectile.magic(this, target, 1386, 40, 36, 51, 10).send()
         val ticks = 2 + floor(getLocation().getDistance(target.location) * 0.5).toInt()
         properties.combatPulse.setNextAttack(4)
@@ -46,7 +48,7 @@ class ThornySnailNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
                 }
                 state.estimatedHit = hit
                 target.impactHandler.handleImpact(owner, hit, CombatStyle.MAGIC, state)
-                target.graphics(Graphics(1387))
+                target.graphics(Graphics(Gfx.MUCUS_GLOBULE_IMPACT_1387))
                 return true
             }
         })

@@ -15,6 +15,8 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class GraniteLobsterNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_ROCK_LOBSTER_6849) :
@@ -33,8 +35,8 @@ class GraniteLobsterNPC @JvmOverloads constructor(owner: Player? = null, id: Int
         if (!canCombatSpecial(target)) {
             return false
         }
-        animate(Animation(8118))
-        graphics(Graphics.create(1351))
+        animate(Animation(Animations.LORE_LOBSTER_CRUSHING_CLAW_8118))
+        graphics(Graphics.create(Gfx.LORE_CRUSHING_CLAW_SPOT_1351))
         Projectile.ranged(this, target, 1352, 60, 40, 1, 45).send()
         sendFamiliarHit(target, 14)
         return true
@@ -43,7 +45,7 @@ class GraniteLobsterNPC @JvmOverloads constructor(owner: Player? = null, id: Int
     override fun handlePassiveAction() {
         if (RandomFunction.random(40) == 1) {
             val item = FISH[RandomFunction.random(FISH.size)]
-            animate(Animation.create(8107))
+            animate(Animation.create(Animations.LUNARFARM_PAULINE_DEFEND_8107))
             val fish = forItem(item)
             owner.getSkills().addExperience(Skills.FISHING, fish!!.xp * 0.10)
             produceItem(item)

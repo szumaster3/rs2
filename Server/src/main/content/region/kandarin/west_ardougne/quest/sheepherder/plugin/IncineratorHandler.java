@@ -10,6 +10,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 
 import java.util.Objects;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.sendDialogueLines;
 import static core.api.ContentAPIKt.setAttribute;
@@ -38,7 +39,7 @@ public class IncineratorHandler extends PluginInteraction {
                         player.lock(2);
                         player.getInventory().remove(event.getUsedItem());
                         player.getAnimator().reset();
-                        player.getAnimator().animate(new Animation(3243));
+                        player.getAnimator().animate(new Animation(Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_BITE_ATTACK_LEFT_3243));
                         switch (Objects.requireNonNull(event.getUsedItem()).getId()) {
                             case 280:
                                 setAttribute(player, "/save:sheep_herder:red_dead", true);

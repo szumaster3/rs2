@@ -428,7 +428,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             422 -> {
                 setQuestStage(player, Quests.ROMEO_JULIET.questName, 30)
                 updateQuestTab(player)
-                player.inventory.remove(Item(755))
+                player.inventory.remove(Item(Items.MESSAGE_755))
                 player("FATHER LAWRENCE!")
                 stage = 423
             }
@@ -818,7 +818,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
                         override fun pulse(): Boolean {
                             npc("Hey...Juliet...")
                             stage = 745
-                            phill = NPC.create(3325, cutscene!!.base.transform(30, 37, 0))
+                            phill = NPC.create(NPCs.PHILLIPA_3325, cutscene!!.base.transform(30, 37, 0))
                             phill!!.init()
                             cutscene!!.npcs.add(phill)
                             val path = Pathfinder.find(phill, cutscene!!.base.transform(20, 35, 0))

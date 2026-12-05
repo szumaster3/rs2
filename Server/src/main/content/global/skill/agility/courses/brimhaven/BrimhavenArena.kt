@@ -32,6 +32,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Items
+import shared.consts.Animations
 
 @Initializable
 class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
@@ -92,7 +93,7 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
         if (node is Scenery) {
             val `object` = node
             if (`object`.id == 3610) {
-                ClimbActionHandler.climb(entity as Player, Animation.create(828), `object`.location.transform(0, 0, 3))
+                ClimbActionHandler.climb(entity as Player, Animation.create(Animations.HUMAN_REACHFORLADDER_828), `object`.location.transform(0, 0, 3))
                 return true
             }
             if (`object`.id == 3608 || `object`.id == 3581) {

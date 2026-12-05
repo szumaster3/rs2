@@ -30,6 +30,8 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class DesertWyrmNPC @JvmOverloads constructor(
@@ -51,7 +53,7 @@ class DesertWyrmNPC @JvmOverloads constructor(
 
         faceTemporary(target, 2)
         playGlobalAudio(target.location,4326)
-        visualize(Animation(7795), Graphics(1410))
+        visualize(Animation(Animations.LORE_WYRM_ATTK_7795), Graphics(Gfx.LORE_WYRM_ELEC_LASH_SPOT_1410))
         Projectile.magic(this, target, 1411, 40, 36, 51, 10).send()
         sendFamiliarHit(target, 5)
         return true
@@ -82,7 +84,7 @@ class DesertWyrmNPC @JvmOverloads constructor(
 
                 player.lock(9)
                 familiar.lock(8)
-                familiar.visualize(Animation(7800), Graphics(1412))
+                familiar.visualize(Animation(Animations.LORE_WYRM_BURROW_7800), Graphics(Gfx.LORE_WYRM_BURROW_OUT_SPOT_1412))
 
                 Pulser.submit(object : Pulse(1, player, familiar) {
                     var counter = 0

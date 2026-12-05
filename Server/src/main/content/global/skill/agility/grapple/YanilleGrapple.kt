@@ -70,7 +70,7 @@ class YanilleGrapple : OptionHandler() {
                     player,
                     current,
                     if (current.y < 3074) Location.create(2556, 3072, 0) else Location.create(2556, 3075, 0),
-                    Animation(7268),
+                    Animation(Animations.HW07_GETTING_FLUNG_IN_THE_AIR_7268),
                     10,
                 )
 

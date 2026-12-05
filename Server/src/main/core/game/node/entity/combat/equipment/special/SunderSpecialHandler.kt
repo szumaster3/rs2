@@ -15,6 +15,7 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.Sounds
+import shared.consts.Animations
 
 @Initializable
 class SunderSpecialHandler :
@@ -65,7 +66,7 @@ class SunderSpecialHandler :
         state: BattleState?,
     ) {
         entity.visualize(
-            Animation(5870),
+            Animation(Animations.BRAIN_PLAYER_ANCHOR_SPECIAL_ATTACK_5870),
             Graphics(shared.consts.Graphics.BRAIN_SPOT_ANCHOR_SPECIAL_ATTACK_1027),
             )
     }

@@ -16,6 +16,7 @@ import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.CameraContext;
 import core.net.packet.out.PacketContext.MusicContext;
 import core.plugin.Initializable;
+import shared.consts.Animations;
 
 /**
  * The type Church organ cutscene.
@@ -52,7 +53,7 @@ public final class ChurchOrganCutscene extends CutscenePlugin {
         GameWorld.getPulser().submit(new Pulse(3) {
             @Override
             public boolean pulse() {
-                player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(base.transform(42, 14, 0)), new Animation(9982));
+                player.getPacketDispatch().sendSceneryAnimation(RegionManager.getObject(base.transform(42, 14, 0)), new Animation(Animations.FAI_LUMBRIDGE_PLAY_ORGAN_9982));
                 PacketRepository.send(Encoders578.MUSIC_PACKET, new MusicContext(player, 147, true));
                 PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, player.getLocation().getX() + 2, player.getLocation().getY() - 3, 400, 1, 1));
                 PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, player.getLocation().getX() + 1, player.getLocation().getY(), 400, 1, 1));

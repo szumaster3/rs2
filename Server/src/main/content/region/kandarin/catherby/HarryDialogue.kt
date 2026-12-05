@@ -170,7 +170,7 @@ class HarryDialogue(player: Player? = null) : Dialogue(player) {
                     38
                 } else {
                     npc("Here you go!")
-                    if (player.inventory.remove(Item(995, 10))) {
+                    if (player.inventory.remove(Item(Items.COINS_995, 10))) {
                         player.inventory.add(Item(TINY_NET))
                         player.packetDispatch.sendMessage("Harry sells you a tiny net!")
                     }

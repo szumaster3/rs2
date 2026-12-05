@@ -21,14 +21,15 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Animations
 import shared.consts.Sounds
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class TeleblockSpell : CombatSpell {
 
     companion object {
         private val TELEBLOCK_ORB = Projectile.create(null as Entity?, null, 1842, 40, 36, 52, 75, 15, 11)
-        private val TELEBLOCK_SUCCESS = Graphics(1843, 0)
-        private val TELEBLOCK_START = Graphics(1841, 0)
+        private val TELEBLOCK_SUCCESS = Graphics(Gfx.PVPW_TELEBLOCK_IMPACT_1843, 0)
+        private val TELEBLOCK_START = Graphics(Gfx.PVPW_TELEBLOCK_SPOT_1841, 0)
     }
 
     constructor() : super()

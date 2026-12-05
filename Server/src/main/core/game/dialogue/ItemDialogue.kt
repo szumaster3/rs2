@@ -7,7 +7,7 @@ import core.game.node.entity.player.Player
 import core.net.IoSession
 
 /** Native interface 389 / CS2 objdialog_reset, objdialog_select and objdialog_close. */
-object ObjDialogue {
+object ItemDialogue {
     private const val ATTRIBUTE = "objdialog:pending"
     private const val INTERFACE = 389
 

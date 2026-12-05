@@ -13,6 +13,7 @@ import core.game.node.item.Item
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
+import shared.consts.Items
 
 /**
  * Represents the Magic Tutor dialogue.
@@ -140,7 +141,7 @@ class MagicTutorDialogue(player: Player? = null) : Dialogue(player) {
     override fun getIds(): IntArray = intArrayOf(NPCs.AIDE_TUTOR_MAGIC_4707)
 
     companion object {
-        private val MIND_RUNE = Item(558)
-        private val AIR_RUNE = Item(556)
+        private val MIND_RUNE = Item(Items.MIND_RUNE_558)
+        private val AIR_RUNE = Item(Items.AIR_RUNE_556)
     }
 }

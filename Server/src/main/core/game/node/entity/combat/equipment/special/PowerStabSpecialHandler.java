@@ -18,6 +18,7 @@ import shared.consts.Items;
 import shared.consts.Sounds;
 
 import java.util.List;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -31,7 +32,7 @@ public final class PowerStabSpecialHandler extends MeleeSwingHandler implements 
 
     private static final int SPECIAL_ENERGY = 60;
 
-    private static final Animation ANIMATION = new Animation(3157, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.JARO_ROOT_LOWER_DOWN_SURFACE_JADINKO_3157, Priority.HIGH);
 
     private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.DH_SWORD_UPDATE_DRAGON_SPOTANIM_1225);
 

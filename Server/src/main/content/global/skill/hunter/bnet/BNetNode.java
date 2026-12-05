@@ -7,6 +7,7 @@ import core.game.node.entity.player.Player;
 import core.game.node.entity.skill.Skills;
 import core.game.node.item.Item;
 import core.game.world.update.flag.context.Graphics;
+import shared.consts.Items;
 
 /**
  * Represents a general "Butterfly Net node, used for capturing
@@ -17,12 +18,12 @@ public class BNetNode {
     /**
      * The butterfly jar item.
      */
-    private static final Item BUTTERFLY_JAR = new Item(10012);
+    private static final Item BUTTERFLY_JAR = new Item(Items.BUTTERFLY_JAR_10012);
 
     /**
      * The impling jar item.
      */
-    protected static final Item IMPLING_JAR = new Item(11260);
+    protected static final Item IMPLING_JAR = new Item(Items.IMPLING_JAR_11260);
 
     /**
      * The NPCs associated with this node.

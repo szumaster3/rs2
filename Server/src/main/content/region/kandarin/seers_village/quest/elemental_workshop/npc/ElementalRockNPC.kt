@@ -13,6 +13,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class ElementalRockNPC(
@@ -20,7 +21,7 @@ class ElementalRockNPC(
     location: Location? = null,
 ) : AbstractNPC(id, location),
     InteractionListener {
-    private val ELEMENTAL_ROCK_TRANSFORMATION_4865 = Animation(4865)
+    private val ELEMENTAL_ROCK_TRANSFORMATION_4865 = Animation(Animations.EARTH_ELEMENTAL_REWORK_EMERGE_4865)
 
     override fun init() {
         isWalks = false

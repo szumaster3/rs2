@@ -115,11 +115,11 @@ class BrewingListener : InteractionListener {
                                 return@queueScript stopExecuting(player)
                             }
 
-                            lock(player, Animation(2295).duration * 2 + 2)
-                            animate(player, Animation(2295))
+                            lock(player, Animation(Animations.FARMING_INGREDIENT_SPRINKLE_2295).duration * 2 + 2)
+                            animate(player, Animation(Animations.FARMING_INGREDIENT_SPRINKLE_2295))
 
                             sendMessage(player, "You add some barley malt to the vat.")
-                            return@queueScript delayScript(player, Animation(2295).duration + 1)
+                            return@queueScript delayScript(player, Animation(Animations.FARMING_INGREDIENT_SPRINKLE_2295).duration + 1)
                         }
 
                         1 -> {
@@ -128,12 +128,12 @@ class BrewingListener : InteractionListener {
                             }
 
                             stopWalk(player)
-                            animate(player, Animation(2295))
+                            animate(player, Animation(Animations.FARMING_INGREDIENT_SPRINKLE_2295))
 
                             val vatVarbit = regionToVarbitMap.getValue(player.location.regionId).varbit
                             setVarbit(player, vatVarbit, 2, true)
 
-                            return@queueScript delayScript(player, Animation(2295).duration + 1)
+                            return@queueScript delayScript(player, Animation(Animations.FARMING_INGREDIENT_SPRINKLE_2295).duration + 1)
                         }
 
                         2 -> {

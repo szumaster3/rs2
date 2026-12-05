@@ -10,6 +10,7 @@ import core.game.world.map.Direction
 import core.game.world.update.flag.context.Animation
 import shared.consts.Components
 import shared.consts.Sounds
+import shared.consts.Animations
 
 /**
  * Handles interfaces for Evil Twin random event.
@@ -102,7 +103,7 @@ class EvilTwinInterface : InterfaceListener {
                                             )
 
                                             animate(
-                                                npc, Animation.create(4003), true
+                                                npc, Animation.create(Animations.GRAB_EVIL_TWIN_FALLING_4003), true
                                             )
 
                                             delay = 3
@@ -124,7 +125,7 @@ class EvilTwinInterface : InterfaceListener {
                                                 EvilTwinUtils.removeSuspects(player)
 
                                                 npc.animate(
-                                                    Animation.create(859)
+                                                    Animation.create(Animations.EMOTE_ANGRY_859)
                                                 )
 
                                                 runTask(player, 16) {
@@ -184,7 +185,7 @@ class EvilTwinInterface : InterfaceListener {
                             })
 
                             player.packetDispatch.sendSceneryAnimation(
-                                crane, Animation.create(4000)
+                                crane, Animation.create(Animations.GRAB_EVIL_CLAW_GRABBING_4000)
                             )
 
                             return@on true
@@ -194,7 +195,7 @@ class EvilTwinInterface : InterfaceListener {
                     EvilTwinUtils.decreaseTries(player)
 
                     player.packetDispatch.sendSceneryAnimation(
-                        crane, Animation.create(4000)
+                        crane, Animation.create(Animations.GRAB_EVIL_CLAW_GRABBING_4000)
                     )
 
                     return@on true

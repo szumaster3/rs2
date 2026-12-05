@@ -13,6 +13,7 @@ import core.game.node.entity.player.Player
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import shared.consts.NPCs
+import shared.consts.Animations
 
 // https://www.youtube.com/watch?v=xeu6Ncmt1fY
 
@@ -90,7 +91,7 @@ class KamilCombatHandler : MultiSwingHandler(
                 victim.properties.combatPulse.stop() // Force the victim to stop fighting. Whatever.
                 // FIXME: sfx
             } else {
-                animate(entity!!, Animation(440))
+                animate(entity!!, Animation(Animations.HUMAN_SCYTHE_SWEEP_440))
             }
         }
         super.impact(entity, victim, state)

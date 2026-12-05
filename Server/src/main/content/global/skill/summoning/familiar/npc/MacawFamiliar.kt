@@ -17,6 +17,8 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class MacawFamiliar(owner: Player? = null, id: Int = NPCs.LORE_MACAW_6851) : Forager(owner, id, 3100, Items.MACAW_POUCH_12071, 12, *HERBS_IDS) {
@@ -34,8 +36,8 @@ class MacawFamiliar(owner: Player? = null, id: Int = NPCs.LORE_MACAW_6851) : For
             return false
         }
         val randomHerb = HERBS_IDS.random()
-        animate(Animation.create(8013))
-        graphics(Graphics.create(1321), 2)
+        animate(Animation.create(Animations.LORE_MACAW_FLY_AWAY_8013))
+        graphics(Graphics.create(Gfx.LORE_HERBCALL_DROP_1321), 2)
         queueScript(owner, 5, QueueStrength.SOFT) {
             produceGroundItem(owner, randomHerb.id, 1, getLocation())
             return@queueScript stopExecuting(owner)

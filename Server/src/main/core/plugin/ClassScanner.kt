@@ -5,6 +5,7 @@ import core.api.*
 import core.game.activity.ActivityManager
 import core.game.activity.ActivityPlugin
 import core.game.interaction.InteractionListener
+import core.game.bots.PlayerScripts
 import core.game.interaction.InterfaceListener
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPCBehavior
@@ -80,6 +81,15 @@ object ClassScanner {
         try {
             loadContentInterfacesFrom(scanResults)
             logStartup("Loaded $amountLoaded content interfaces.")
+            if (GameWorld.settings?.enabled_botting == true) {
+                PlayerScripts.identifierMap.clear()
+                scanResults.getClassesWithAnnotation("core.game.bots.PlayerCompatible").forEach { res ->
+                    val description = res.getAnnotationInfo("core.game.bots.ScriptDescription").parameterValues[0].value as Array<String>
+                    val identifier = res.getAnnotationInfo("core.game.bots.ScriptIdentifier").parameterValues[0].value.toString()
+                    val name = res.getAnnotationInfo("core.game.bots.ScriptName").parameterValues[0].value.toString()
+                    PlayerScripts.identifierMap[identifier] = PlayerScripts.PlayerScript(identifier, description, name, res.loadClass())
+                }
+            }
         } catch (t: Throwable) {
             log(
                 this::class.java,

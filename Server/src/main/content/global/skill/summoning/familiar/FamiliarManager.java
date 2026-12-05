@@ -20,6 +20,7 @@ import core.tools.Log;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.*;
 
@@ -267,7 +268,7 @@ public final class FamiliarManager {
         if (npcId > 0) {
             familiar = new Pet(player, details, itemId, npcId);
             if (deleteItem) {
-                player.animate(new Animation(827));
+                player.animate(new Animation(Animations.HUMAN_PICKUPFLOOR_827));
 
                 int slot = player.getInventory().getSlotHash(item);
 
@@ -321,7 +322,7 @@ public final class FamiliarManager {
             if (food == foodId) {
                 player.getInventory().remove(new Item(foodId));
                 player.getPacketDispatch().sendMessage("Your pet happily eats the " + ItemDefinition.forId(food).getName() + ".");
-                player.animate(new Animation(827));
+                player.animate(new Animation(Animations.HUMAN_PICKUPFLOOR_827));
                 npc.getDetails().updateHunger(-15.0);
                 return;
             }
@@ -343,7 +344,7 @@ public final class FamiliarManager {
         petItem.setCharge(details.getIndividual());
         if (player.getInventory().add(petItem)) {
             petDetails.put(pet.getItemIdHash(), details);
-            player.animate(Animation.create(827));
+            player.animate(Animation.create(Animations.HUMAN_PICKUPFLOOR_827));
             player.getFamiliarManager().dismiss();
         }
     }

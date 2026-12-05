@@ -24,6 +24,7 @@ import core.tools.RandomFunction;
 
 import java.util.ArrayList;
 import java.util.List;
+import shared.consts.Animations;
 
 /**
  * The type Kalphite queen.
@@ -32,7 +33,7 @@ import java.util.List;
 public final class KalphiteQueenNPC extends AbstractNPC {
 
     private static final Location DEFAULT_SPAWN = Location.create(3222, 3217, 0);
-    private static final Animation TRANSFORM_ANIM = new Animation(6270, Priority.HIGH);
+    private static final Animation TRANSFORM_ANIM = new Animation(Animations.KALPHITE_UPDATE_FLYING_QUEEN_EMERGING_6270, Priority.HIGH);
     private final CombatSwingHandler combatHandler = new KQCombatSwingHandler();
 
     /**
@@ -94,7 +95,7 @@ public final class KalphiteQueenNPC extends AbstractNPC {
         transform(1160);
         getProperties().setTeleportLocation(null);
         getAnimator().setPriority(Priority.LOW);
-        visualize(TRANSFORM_ANIM, Graphics.create(1055));
+        visualize(TRANSFORM_ANIM, Graphics.create(shared.consts.Graphics.KALPHITE_UPDATE_FLYING_QUEEN_EMERGE_SPOTANIM_1055));
         lock(TRANSFORM_ANIM.getDuration() + 1);
     }
 
@@ -134,13 +135,13 @@ public final class KalphiteQueenNPC extends AbstractNPC {
      * The type Kq combat swing handler.
      */
     static class KQCombatSwingHandler extends CombatSwingHandler {
-        private static final Animation MELEE_ATTACK_1 = new Animation(6241, Priority.HIGH);
-        private static final Animation RANGE_ATTACK_1 = new Animation(6240, Priority.HIGH);
-        private static final Graphics MAGIC_GFX_1 = Graphics.create(278);
-        private static final Animation MELEE_ATTACK_2 = new Animation(6235, Priority.HIGH);
-        private static final Animation RANGE_ATTACK_2 = new Animation(6234, Priority.HIGH);
-        private static final Graphics MAGIC_GFX_2 = Graphics.create(279);
-        private static final Graphics MAGIC_END_GFX = Graphics.create(281);
+        private static final Animation MELEE_ATTACK_1 = new Animation(Animations.KALPHITE_UPDATE_QUEEN_JAWS_ATTACK_6241, Priority.HIGH);
+        private static final Animation RANGE_ATTACK_1 = new Animation(Animations.KALPHITE_UPDATE_QUEEN_RANGED_ATTACK_6240, Priority.HIGH);
+        private static final Graphics MAGIC_GFX_1 = Graphics.create(shared.consts.Graphics.KALPHITE_GLOW_278);
+        private static final Animation MELEE_ATTACK_2 = new Animation(Animations.KALPHITE_UPDATE_FLYING_QUEEN_STINGER_ATTACK_6235, Priority.HIGH);
+        private static final Animation RANGE_ATTACK_2 = new Animation(Animations.KALPHITE_UPDATE_FLYING_QUEEN_RANGED_ATTACK_6234, Priority.HIGH);
+        private static final Graphics MAGIC_GFX_2 = Graphics.create(shared.consts.Graphics.KALPHITE_QUEEN_GLOW_279);
+        private static final Graphics MAGIC_END_GFX = Graphics.create(shared.consts.Graphics.EYEGLO_LIGHTNING_STRIKE_1_281);
         private CombatStyle style = CombatStyle.RANGE;
 
         /**

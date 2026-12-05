@@ -10,6 +10,7 @@ import core.game.world.GameWorld.Pulser
 import core.game.world.map.Location
 import core.game.world.map.RegionManager.getObject
 import core.game.world.update.flag.context.Animation
+import shared.consts.Animations
 
 class FloorSpikes : MovementHook {
 
@@ -27,7 +28,7 @@ class FloorSpikes : MovementHook {
         Pulser.submit(
             object : Pulse(3, e) {
                 override fun pulse(): Boolean {
-                    player.packetDispatch.sendSceneryAnimation(getObject(l), Animation.create(1111))
+                    player.packetDispatch.sendSceneryAnimation(getObject(l), Animation.create(Animations.AGILITYARENA_FLOORSPIKES_ACTIVATE_1111))
                     if (AgilityHandler.hasFailed(player, 20, 0.25)) {
                         if (player.getSkills().getLevel(Skills.AGILITY) < 20) {
                             player.packetDispatch.sendMessage(
@@ -44,7 +45,7 @@ class FloorSpikes : MovementHook {
                             player.location,
                             start,
                             start,
-                            Animation.create(1114),
+                            Animation.create(Animations.AGILITYARENA_PLAYER_SPIKEDBACK_1114),
                             10,
                             hit,
                             "You were hit by some floor spikes!",
@@ -55,7 +56,7 @@ class FloorSpikes : MovementHook {
                             -1,
                             l,
                             l.transform(dir.stepX shl 1, dir.stepY shl 1, 0),
-                            Animation.create(1115),
+                            Animation.create(Animations.AGILITYARENA_DIVE_PLAYER_1115),
                             20,
                             26.0,
                             null,

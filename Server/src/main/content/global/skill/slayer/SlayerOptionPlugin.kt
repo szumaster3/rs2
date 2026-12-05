@@ -14,6 +14,7 @@ import core.game.world.update.flag.context.Graphics
 import shared.consts.Components
 import shared.consts.Scenery
 import shared.consts.Sounds
+import shared.consts.Graphics as Gfx
 
 class SlayerOptionPlugin : InteractionListener {
 
@@ -56,7 +57,7 @@ class SlayerOptionPlugin : InteractionListener {
 
                     1 -> {
                         playAudio(player, Sounds.STUNNED_2727)
-                        sendGraphics(Graphics(80, 96), player.location)
+                        sendGraphics(Graphics(Gfx.STUNNED_1_80, 96), player.location)
                         sendMessage(player, "...And fall into a dark and slimy pit!")
                         stopExecuting(player)
                     }

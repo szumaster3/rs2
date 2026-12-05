@@ -56,7 +56,7 @@ class FishingTrawlerInteractionHandler : InteractionListener {
 
                     override fun pulse(): Boolean {
                         when (counter++) {
-                            0 -> player.animator.animate(Animation(827)).also { player.lock() }
+                            0 -> player.animator.animate(Animation(Animations.HUMAN_PICKUPFLOOR_827)).also { player.lock() }
                             1 ->
                                 session
                                     .repairHole(player, node.asScenery())
@@ -112,7 +112,7 @@ class FishingTrawlerInteractionHandler : InteractionListener {
 
                     override fun pulse(): Boolean {
                         when (counter++) {
-                            0 -> player.animator.animate(Animation(2450))
+                            0 -> player.animator.animate(Animation(Animations.HUMAN_THROW_BUCKET_2450))
                             1 -> {
                                 if (player.inventory.remove(node.asItem())) {
                                     player.inventory.add(Item(Items.BAILING_BUCKET_583))
@@ -146,7 +146,7 @@ class FishingTrawlerInteractionHandler : InteractionListener {
 
                     override fun pulse(): Boolean {
                         when (counter++) {
-                            0 -> player.animator.animate(Animation(4471))
+                            0 -> player.animator.animate(Animation(Animations.QUEST_AHOY_HUMAN_FILLING_BUCKET_4471))
                             1 ->
                                 if (player.inventory.remove(node.asItem())) {
                                     if (session.waterAmount > 0) {

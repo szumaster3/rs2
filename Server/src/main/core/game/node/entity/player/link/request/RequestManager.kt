@@ -1,6 +1,8 @@
 package core.game.node.entity.player.link.request
 
 import core.game.node.entity.player.Player
+import core.game.bots.AIRepository
+import content.global.bots.DoublingMoney
 import core.game.world.GameWorld.ticks
 
 /**
@@ -39,6 +41,7 @@ class RequestManager(
         target.packetDispatch.sendMessage(type.getRequestMessage(player))
         player.setAttribute("lastRequest", type)
         this.target = target
+        if (type == RequestType.TRADE) (AIRepository.PulseRepository[target.username.lowercase()]?.botScript as? DoublingMoney)?.tradeReceived(player)
         return true
     }
 

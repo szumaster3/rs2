@@ -19,6 +19,8 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Phoenix NPC (09.01.2009).
@@ -52,7 +54,7 @@ class PhoenixNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs
 
         if (node is GroundItem) {
             teleport(node.asItem().location)
-            visualize(Animation.create(11108), /*Graphics(1983)*/ Graphics(-1))
+            visualize(Animation.create(Animations.PHOENIX_FAMILIAR_DEATH_11108), /*Graphics(1983)*/ Graphics(-1))
             sendMessage(player, "The Phoenix rises from the ashes!")
             node.isRemoved = true
             GroundItemManager.destroy(node)
@@ -90,7 +92,7 @@ class PhoenixNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs
                     val finalDamage = if (totalDamage + damage > maxTotalDamage) maxTotalDamage - totalDamage else damage
 
                     e.impactHandler.manualHit(this@PhoenixNPC, finalDamage, HitsplatType.NORMAL)
-                    e.visualize(Animation.create(11104), Graphics(1984))
+                    e.visualize(Animation.create(Animations.PHOENIX_FAMILIAR_REBIRTH_11104), Graphics(Gfx.PHOENIX_FAMILIAR_DEATH_SPOT_1984))
 
                     totalDamage += finalDamage
                 }

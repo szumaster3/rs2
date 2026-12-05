@@ -12,6 +12,7 @@ import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -25,7 +26,7 @@ public final class FeintSpecialHandler extends MeleeSwingHandler implements Plug
 
     private static final int SPECIAL_ENERGY = 25;
 
-    private static final Animation ANIMATION = new Animation(10502, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.PVPW_LONGSWORD_ATTACK_10502, Priority.HIGH);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

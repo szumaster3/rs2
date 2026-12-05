@@ -64,7 +64,7 @@ class EstateAgentDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             7 -> {
-                if (!removeItem(player, Item(995, 1000))) {
+                if (!removeItem(player, Item(Items.COINS_995, 1000))) {
                     end()
                     npc("You don't have enough money to buy a house,", "come back when you can afford one.")
                 } else {

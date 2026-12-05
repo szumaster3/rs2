@@ -22,6 +22,7 @@ import core.plugin.Plugin
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Scenery
+import shared.consts.Animations
 
 /**
  * Handles lectern interactions.
@@ -121,7 +122,7 @@ class LecternPlugin : OptionHandler() {
         setAttribute(player, GameAttributes.CON_LECTERN_OBJECT, id)
 
         player.lock(3)
-        player.animator.animate(Animation(1894))
+        player.animator.animate(Animation(Animations.FEUD_POISONING_BEER_1894))
         queueScript(player, 2, QueueStrength.SOFT) {
             openInterface(player, Components.POH_MAGIC_TABLETS_400)
             return@queueScript stopExecuting(player)

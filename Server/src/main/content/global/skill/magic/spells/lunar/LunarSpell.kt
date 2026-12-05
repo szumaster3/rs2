@@ -32,6 +32,7 @@ import core.tools.RandomFunction
 import core.tools.secondsToTicks
 import shared.consts.*
 import kotlin.math.floor
+import shared.consts.Graphics as Gfx
 
 class LunarSpell : SpellListener("lunar") {
 
@@ -63,7 +64,7 @@ class LunarSpell : SpellListener("lunar") {
                 override fun pulse(): Boolean {
                     if (playerPies.isEmpty()) return true
                     if (counter == 0) {
-                        delay = animationDuration(Animation(4413)) + 1
+                        delay = animationDuration(Animation(Animations.LUNAR_HUMAN_MAGIC_SUMMON2_4413)) + 1
                         counter++
                     }
                     val item = playerPies[0]
@@ -462,7 +463,7 @@ class LunarSpell : SpellListener("lunar") {
             removeRunes(player, true)
             setAttribute(player, "spell:imbue", GameWorld.ticks + secondsToTicks(20))
             animate(player, 722)
-            sendGraphics(core.game.world.update.flag.context.Graphics(141, 92), player.location)
+            sendGraphics(core.game.world.update.flag.context.Graphics(Gfx.BONESTOBANANAS_CASTING_141, 92), player.location)
             playAudio(player, Sounds.LUNAR_EMBUE_RUNES_2888)
             addXP(player, 86.0)
             sendMessage(player, "You are charged to combine runes!")
@@ -837,7 +838,7 @@ class LunarSpell : SpellListener("lunar") {
             setAttribute(target, "vengeance", true)
 
             lock(player, 3)
-            visualizeSpell(player, Animation.create(4411), core.game.world.update.flag.context.Graphics(725, 96), 100, Sounds.LUNAR_VENGENCE_OTHER_2908)
+            visualizeSpell(player, Animation.create(Animations.QUEST_LUNAR_PUSHING_MAGIC_ANIMATION_4411), core.game.world.update.flag.context.Graphics(Gfx.QUEST_LUNAR_SPELL_SKULL_SWOOP_1_725, 96), 100, Sounds.LUNAR_VENGENCE_OTHER_2908)
             addXP(player, 108.0)
             sendMessage(player, "You cast vengeance on ${target.username}!")
         }
@@ -861,7 +862,7 @@ class LunarSpell : SpellListener("lunar") {
             setAttribute(player, "vengeance_delay", ticks + 50)
             setAttribute(player, "vengeance", true)
             lock(player, 3)
-            visualizeSpell(player, Animation.create(4410), core.game.world.update.flag.context.Graphics(726, 92), 100, Sounds.LUNAR_VENGENCE_2907)
+            visualizeSpell(player, Animation.create(Animations.QUEST_LUNAR_SELF_MAGIC_CASTING_4410), core.game.world.update.flag.context.Graphics(Gfx.QUEST_LUNAR_SPELL_SKULL_SWOOP_2_726, 92), 100, Sounds.LUNAR_VENGENCE_2907)
             addXP(player, 112.0)
             sendMessage(player, "You cast vengeance on yourself!")
         }

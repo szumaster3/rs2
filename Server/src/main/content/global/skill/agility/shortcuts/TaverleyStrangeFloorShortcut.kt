@@ -46,7 +46,7 @@ class TaverleyStrangeFloorShortcut : AgilityShortcut(intArrayOf(9294), 80, 12.5,
                                 player,
                                 0,
                                 end,
-                                Animation(1603),
+                                Animation(Animations.HUMAN_JUMP_HURDLE_1603),
                                 Random.nextInt(1, 7),
                                 "You trigger the trap as you jump over it."
                             )

@@ -19,6 +19,7 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 import kotlin.math.floor
+import shared.consts.Animations
 
 @Initializable
 class BeaverNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_BEAVER_6808) :
@@ -63,7 +64,7 @@ class BeaverNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.
                 lock(11)
                 owner.lock(11)
                 faceLocation(`object`.location)
-                animate(Animation.create(7722))
+                animate(Animation.create(Animations.LORE_BEAVER_MULTICHOP_7722))
                 Pulser.submit(object : Pulse(1, owner, this@BeaverNPC) {
                     var counter: Int = 0
                     var recieved: Boolean = false

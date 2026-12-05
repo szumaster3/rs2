@@ -15,15 +15,16 @@ import core.tools.RandomFunction;
 
 import java.util.ArrayList;
 import java.util.List;
+import shared.consts.Animations;
 
 /**
  * The type Gwd zilyana swing handler.
  */
 public class GWDZilyanaSwingHandler extends CombatSwingHandler {
 
-    private static final Animation MELEE_ATTACK = new Animation(6964, Priority.HIGH);
-    private static final Animation MAGIC_ATTACK = new Animation(6967, Priority.HIGH);
-    private static final Graphics MAGIC_END_GRAPHICS = new Graphics(1207);
+    private static final Animation MELEE_ATTACK = new Animation(Animations.GODWARS_SARADOMIN_ATTACK_6964, Priority.HIGH);
+    private static final Animation MAGIC_ATTACK = new Animation(Animations.GODWARS_SARADOMIN_MAGIC_ATTACK_6967, Priority.HIGH);
+    private static final Graphics MAGIC_END_GRAPHICS = new Graphics(shared.consts.Graphics.GODWARS_SARADOMIN_LIGHT_ATTK_SPOT_1207);
 
     /**
      * Instantiates a new Gwd zilyana swing handler.

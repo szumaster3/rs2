@@ -1,6 +1,7 @@
 package core.game.container;
 
 import core.game.node.item.Item;
+import shared.consts.Items;
 
 /**
  * Represents a container event.

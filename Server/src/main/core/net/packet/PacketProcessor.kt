@@ -22,7 +22,7 @@ import core.game.container.impl.BankContainer
 import core.game.event.ButtonClickEvent
 import core.game.event.ComponentTileEvent
 import core.game.event.WorldMapClickEvent
-import core.game.dialogue.ObjDialogue
+import core.game.dialogue.ItemDialogue
 import core.game.interaction.*
 import core.game.node.Node
 import core.game.node.entity.npc.NPC
@@ -280,7 +280,7 @@ object PacketProcessor {
 
             is Packet.TrackFinished -> pkt.player.musicPlayer.onTrackFinished(pkt.trackId)
 
-            is Packet.ObjDialogResponse -> ObjDialogue.resume(pkt.player, pkt.itemId)
+            is Packet.ObjDialogResponse -> ItemDialogue.resume(pkt.player, pkt.itemId)
 
             is Packet.Command -> {
                 PlayerMonitor.log(pkt.player, LogType.COMMAND, pkt.commandLine)

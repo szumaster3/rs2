@@ -13,6 +13,8 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class AbyssalParasiteNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_ABYSSAL_LEECH_6818) :
@@ -40,7 +42,7 @@ class AbyssalParasiteNPC @JvmOverloads constructor(owner: Player? = null, id: In
         }
         faceTemporary(target, 2)
         sendFamiliarHit(target, 7)
-        visualize(Animation.create(7672), Graphics.create(1422))
+        visualize(Animation.create(Animations.CLAN_HALBERD_GUARD_OPEN_7672), Graphics.create(Gfx.LORE_ABYSS_LEECH_ABYSS_DRAIN_SPOT_1422))
         Projectile.magic(this, target, 1423, 40, 36, 51, 10).send()
         target.getSkills().decrementPrayerPoints(RandomFunction.random(1, 3).toDouble())
         return true

@@ -44,6 +44,7 @@ import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.NPCs
 import shared.consts.Vars
+import shared.consts.Items
 
 class TouristTrapPlugin : OptionHandler() {
 
@@ -435,7 +436,7 @@ class TouristTrapPlugin : OptionHandler() {
             }
 
             "bend" -> {
-                player.animate(Animation.create(5037))
+                player.animate(Animation.create(Animations.TOURTRAP_QIP_BEND_BARS_5037))
                 Pulser.submit(
                     object : Pulse(5, player) {
                         override fun pulse(): Boolean {
@@ -454,7 +455,7 @@ class TouristTrapPlugin : OptionHandler() {
                     0,
                     player.location,
                     player.location.transform(if (player.location.x <= node.location.x) 1 else -1, 0, 0),
-                    Animation.create(5038),
+                    Animation.create(Animations.TOURTRAP_QIP_ESCAPE_THROUGH_BARS_5038),
                     4,
                     0.0,
                     null,
@@ -468,7 +469,7 @@ class TouristTrapPlugin : OptionHandler() {
                     0,
                     player.location,
                     Location.create(3279, 3037, 0),
-                    Animation.create(5041),
+                    Animation.create(Animations.TOURTRAP_QIP_SCRABBLE_SUCCESS_5041),
                     10,
                     0.0,
                     null,
@@ -487,7 +488,7 @@ class TouristTrapPlugin : OptionHandler() {
                 if (player.location.x <= 3278) {
                     return true
                 }
-                player.animate(Animation.create(5039))
+                player.animate(Animation.create(Animations.TOURTRAP_QIP_CLIMB_CLIFF_PT1_5039))
                 Pulser.submit(
                     object : Pulse(6, player) {
                         override fun pulse(): Boolean {
@@ -514,7 +515,7 @@ class TouristTrapPlugin : OptionHandler() {
                     0,
                     player.location,
                     Location.create(3270, 3039, 0),
-                    Animation.create(5040),
+                    Animation.create(Animations.TOURTRAP_QIP_CLIFF_DROP_PT1_5040),
                     20,
                     0.0,
                     null,
@@ -563,7 +564,7 @@ class TouristTrapPlugin : OptionHandler() {
                 stage = 500
                 return true
             }
-            interpreter.sendDialogues(NPC(4999), -1, "Hey there, what do you want?")
+            interpreter.sendDialogues(NPC(NPCs.TOURTRAP_QIP_DESERT_MINING_GUARD_STILL_1_4999), -1, "Hey there, what do you want?")
             return true
         }
 
@@ -573,7 +574,7 @@ class TouristTrapPlugin : OptionHandler() {
         ): Boolean {
             when (stage) {
                 500 -> {
-                    interpreter.sendDialogues(NPC(5002), -1, "Hey, that Barrel looks heavy, do you need a hand?")
+                    interpreter.sendDialogues(NPC(NPCs.TOURTRAP_QIP_ROWDY_DESERT_MINING_GUARD_1_5002), -1, "Hey, that Barrel looks heavy, do you need a hand?")
                     stage++
                 }
 
@@ -588,19 +589,19 @@ class TouristTrapPlugin : OptionHandler() {
                 }
 
                 503 -> {
-                    interpreter.sendDialogues(NPC(5002), -1, "Blimey! This is heavy!")
+                    interpreter.sendDialogues(NPC(NPCs.TOURTRAP_QIP_ROWDY_DESERT_MINING_GUARD_1_5002), -1, "Blimey! This is heavy!")
                     stage++
                 }
 
                 504 -> {
-                    interpreter.sendDialogues(NPC(823), -1, "Why you cheeky....!")
+                    interpreter.sendDialogues(NPC(NPCs.ANABARREL_823), -1, "Why you cheeky....!")
                     stage++
                 }
 
                 505 -> {
                     interpreter.sendDialogues(
                         NPC(
-                            5002,
+                            NPCs.TOURTRAP_QIP_ROWDY_DESERT_MINING_GUARD_1_5002,
                         ),
                         -1,
                         "<col=08088A>- The guard looks around surprised at Ana's outburst. -",
@@ -615,17 +616,17 @@ class TouristTrapPlugin : OptionHandler() {
                 }
 
                 507 -> {
-                    interpreter.sendDialogues(NPC(5002), -1, "I could have sworn I heard something!")
+                    interpreter.sendDialogues(NPC(NPCs.TOURTRAP_QIP_ROWDY_DESERT_MINING_GUARD_1_5002), -1, "I could have sworn I heard something!")
                     stage++
                 }
 
                 508 -> {
-                    interpreter.sendDialogues(NPC(823), -1, "Yes you did you ignoramus.")
+                    interpreter.sendDialogues(NPC(NPCs.ANABARREL_823), -1, "Yes you did you ignoramus.")
                     stage++
                 }
 
                 509 -> {
-                    interpreter.sendDialogues(NPC(5002), -1, "What was that you said?")
+                    interpreter.sendDialogues(NPC(NPCs.TOURTRAP_QIP_ROWDY_DESERT_MINING_GUARD_1_5002), -1, "What was that you said?")
                     stage++
                 }
 
@@ -635,14 +636,14 @@ class TouristTrapPlugin : OptionHandler() {
                 }
 
                 511 -> {
-                    interpreter.sendDialogues(NPC(823), -1, "You creep!")
+                    interpreter.sendDialogues(NPC(NPCs.ANABARREL_823), -1, "You creep!")
                     stage++
                 }
 
                 512 -> {
                     interpreter.sendDialogues(
                         NPC(
-                            5002,
+                            NPCs.TOURTRAP_QIP_ROWDY_DESERT_MINING_GUARD_1_5002,
                         ),
                         -1,
                         "Oh, right, how very nice of you to say so.",
@@ -654,7 +655,7 @@ class TouristTrapPlugin : OptionHandler() {
                 513 -> {
                     interpreter.sendDialogues(
                         NPC(
-                            5002,
+                            NPCs.TOURTRAP_QIP_ROWDY_DESERT_MINING_GUARD_1_5002,
                         ),
                         -1,
                         "Anyway, let's get this barrel up to the surface, plenty",
@@ -671,7 +672,7 @@ class TouristTrapPlugin : OptionHandler() {
                 515 -> {
                     interpreter.sendDialogues(
                         NPC(
-                            5002,
+                            NPCs.TOURTRAP_QIP_ROWDY_DESERT_MINING_GUARD_1_5002,
                         ),
                         -1,
                         "Oh, there's no one operating the lift up top, hope this",
@@ -703,7 +704,7 @@ class TouristTrapPlugin : OptionHandler() {
                 10 -> {
                     interpreter.sendDialogues(
                         NPC(
-                            4999,
+                            NPCs.TOURTRAP_QIP_DESERT_MINING_GUARD_STILL_1_4999,
                         ),
                         -1,
                         "It is quite clearly a lift. Any fool can see that it's used to",
@@ -716,7 +717,7 @@ class TouristTrapPlugin : OptionHandler() {
                 20 -> {
                     interpreter.sendDialogues(
                         NPC(
-                            4999,
+                            NPCs.TOURTRAP_QIP_DESERT_MINING_GUARD_STILL_1_4999,
                         ),
                         -1,
                         "Of course not, you'd be doing me out of a job. Anyway",
@@ -744,7 +745,7 @@ class TouristTrapPlugin : OptionHandler() {
             if (event.usedWith.id == 18958) {
                 if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) == 72) {
                     player.lock(4)
-                    player.animate(Animation.create(5050))
+                    player.animate(Animation.create(Animations.TOURTRAP_QIP_LOADING_BARREL_A_5050))
                     Pulser.submit(
                         object : Pulse(3, player) {
                             override fun pulse(): Boolean {
@@ -797,10 +798,10 @@ class TouristTrapPlugin : OptionHandler() {
 
                         override fun pulse(): Boolean {
                             when (++counter) {
-                                1 -> player.animate(Animation.create(5052))
+                                1 -> player.animate(Animation.create(Animations.TOURTRAP_QIP_LOADING_BARREL_C_5052))
                                 3 -> {
                                     SceneryBuilder.remove(getObject(base.transform(54, 22, 0)))
-                                    cart = NPC.create(4980, base.transform(54, 22, 0))
+                                    cart = NPC.create(NPCs.TOURTRAP_QIP_MINECART_ANAINABARREL_4980, base.transform(54, 22, 0))
                                     cart!!.init()
                                 }
 
@@ -814,7 +815,7 @@ class TouristTrapPlugin : OptionHandler() {
 
                                 18 -> cart!!.clear()
                                 22 -> {
-                                    cart = NPC.create(4981, base.transform(51, 9, 0))
+                                    cart = NPC.create(NPCs.TOURTRAP_QIP_MINECART_EMPTY_4981, base.transform(51, 9, 0))
                                     cart!!.init()
                                     cart!!.walkingQueue.reset()
                                     for (l in PATHS[0]) {
@@ -1039,7 +1040,7 @@ class TouristTrapPlugin : OptionHandler() {
                         ),
                     ),
                 )
-                player.appearance.setAnimations(Animation.create(211))
+                player.appearance.setAnimations(Animation.create(Animations.GNOME_CL1_211))
                 player.appearance.isRidingMinecart = true
                 refreshAppearance(player)
                 player.walkingQueue.reset()
@@ -1126,8 +1127,8 @@ class TouristTrapPlugin : OptionHandler() {
         override fun getIds(): IntArray = intArrayOf(DialogueInterpreter.getDialogueKey("cart dialogue"))
 
         companion object {
-            private val FAIL_ANIMATION = Animation(5048)
-            private val JUMP_ANIMATION = Animation(5049)
+            private val FAIL_ANIMATION = Animation(Animations.TOURTRAP_QIP_CART_FAILURE_C_5048)
+            private val JUMP_ANIMATION = Animation(Animations.TOURTRAP_QIP_CART_SUCCESS_5049)
         }
     }
 
@@ -1144,7 +1145,7 @@ class TouristTrapPlugin : OptionHandler() {
             super.open()
             player.packetDispatch.sendMessage("You try to operate the winch.")
             player.faceLocation(base.transform(15, 9, 0))
-            player.animate(Animation.create(5054))
+            player.animate(Animation.create(Animations.TOURTRAP_QIP_HUMAN_WINCHING_5054))
             Pulser.submit(
                 object : Pulse(AnimationDefinition.forId(Animations.TOURTRAP_QIP_HUMAN_WINCHING_5054)!!.durationTicks, player) {
                     override fun pulse(): Boolean {
@@ -1214,7 +1215,7 @@ class TouristTrapPlugin : OptionHandler() {
         ): Boolean {
             when (stage) {
                 400 -> {
-                    interpreter.sendDialogues(NPC(823), -1, "Let me out!")
+                    interpreter.sendDialogues(NPC(NPCs.ANABARREL_823), -1, "Let me out!")
                     stage++
                 }
 
@@ -1361,7 +1362,7 @@ class TouristTrapPlugin : OptionHandler() {
                 override fun getIds(): IntArray = intArrayOf(DialogueInterpreter.getDialogueKey("prototype dart"))
 
                 companion object {
-                    private val FEATHERS = Item(314, 10)
+                    private val FEATHERS = Item(Items.FEATHER_314, 10)
                 }
             }
         }
@@ -1422,7 +1423,7 @@ class TouristTrapPlugin : OptionHandler() {
 
                 override fun animate() {
                     if (ticks % 4 == 0) {
-                        player.animate(Animation.create(898))
+                        player.animate(Animation.create(Animations.HUMAN_SMITHING_898))
                     }
                 }
 
@@ -1454,7 +1455,7 @@ class TouristTrapPlugin : OptionHandler() {
                 }
 
                 companion object {
-                    private val HAMMER = Item(2347)
+                    private val HAMMER = Item(Items.HAMMER_2347)
                 }
             }
 

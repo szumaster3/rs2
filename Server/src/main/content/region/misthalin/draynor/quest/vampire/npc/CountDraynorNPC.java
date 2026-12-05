@@ -15,6 +15,7 @@ import core.plugin.Initializable;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.NPCs;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.inInventory;
 import static core.api.ContentAPIKt.sendMessage;
@@ -65,7 +66,7 @@ public class CountDraynorNPC extends AbstractNPC {
         getSkills().setStaticLevel(Skills.HITPOINTS, 40);
         getSkills().setLevel(Skills.HITPOINTS, 40);
         this.faceLocation(Location.create(3078, 9770, 0));
-        this.getAnimator().animate(Animation.create(3114));
+        this.getAnimator().animate(Animation.create(Animations.JARO_PLAYER_ATTACHING_BOLAS_3114));
     }
 
     @Override

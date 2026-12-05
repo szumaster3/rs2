@@ -16,6 +16,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Scenery as Objects
+import shared.consts.Animations
 
 @Initializable
 class ApeAtollCourse : AgilityCourse {
@@ -171,7 +172,7 @@ class ApeAtollCourse : AgilityCourse {
         player.lock(4)
         val toTile = Location.create(2747, 2741, 0)
         val toTile2 = Location.create(2747, 2741, 2)
-        animate(player, Animation(3482))
+        animate(player, Animation(Animations.LUNARFARM_PAULINE_TIRED_READY_3482))
         player.walkingQueue.addPath(toTile2.x, toTile2.y, false)
         sendMessage(player, "You jump to the monkey bars...")
 
@@ -239,7 +240,7 @@ class ApeAtollCourse : AgilityCourse {
 
                 override fun pulse(): Boolean {
                     when (pulseCounter++) {
-                        1 -> ForceMovement.run(player, player.location, toTile, Animation(3494))
+                        1 -> ForceMovement.run(player, player.location, toTile, Animation(Animations.SEQ_100_ILM_MONKEY_DOWN_VINE_3494))
                         9 -> {
                             animate(player, 3488)
                             sendMessage(player, "..And make it carefully to the end of it.")

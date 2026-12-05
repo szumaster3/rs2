@@ -3,6 +3,7 @@ package content.global.skill.hunter
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.update.flag.context.Animation
+import shared.consts.Animations
 
 class MagicBoxSetting : TrapSetting(
     /* nodeId = */              10025,
@@ -10,8 +11,8 @@ class MagicBoxSetting : TrapSetting(
     /* baitIds = */             intArrayOf(1470, 1472, 1476, 1474),
     /* option = */              "activate",
     /* failId = */              19224,
-    /* setupAnimation = */      Animation.create(5208),
-    /* dismantleAnimation = */  Animation.create(9726),
+    /* setupAnimation = */      Animation.create(Animations.HUMAN_LAYTRAP_5208),
+    /* dismantleAnimation = */  Animation.create(Animations.ACS_ZOMBIE_LAUGHING_HYSTERICALLY_9726),
     /* level = */               27
 ) {
     override fun handleCatch(counter: Int, wrapper: TrapWrapper, node: TrapNode, npc: NPC, success: Boolean) {

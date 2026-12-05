@@ -13,6 +13,7 @@ import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -26,7 +27,7 @@ public final class SliceAndDiceSpecialHandler extends MeleeSwingHandler implemen
 
     private static final int SPECIAL_ENERGY = 50;
 
-    private static final Animation ANIMATION = new Animation(10961, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.DRAGON_CLAWS_SPECIAL_ATTACK_10961, Priority.HIGH);
 
     private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.DRAGON_CLAWS_SPECIAL_ATTACK_SPOT_1950);
 

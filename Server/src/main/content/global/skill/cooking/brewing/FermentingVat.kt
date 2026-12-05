@@ -286,7 +286,7 @@ class FermentingVat(var player: Player, private val brewingVat: BrewingVat, var 
 
         if (container == Items.BEER_GLASS_1919) {
             if (removeItem(player, container)) {
-                animate(player, Animation(2285))
+                animate(player, Animation(Animations.FARMING_FILL_GLASS_2285))
                 value--
                 servingsLeft--
                 val productIndex = if (isMature) 2 else 0
@@ -298,7 +298,7 @@ class FermentingVat(var player: Player, private val brewingVat: BrewingVat, var 
             return false
         } else if (container == Items.CALQUAT_KEG_5769) {
             if (removeItem(player, container)) {
-                animate(player, Animation(2284))
+                animate(player, Animation(Animations.FARMING_FILL_KEG_2284))
                 val servingsToTake = minOf(servingsLeft, 4)
                 value -= servingsToTake
                 servingsLeft -= servingsToTake

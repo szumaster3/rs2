@@ -18,6 +18,7 @@ import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.tools.RandomFunction;
 import shared.consts.NPCs;
+import shared.consts.Animations;
 
 /**
  * The TzHaar Fight cave NPCs.
@@ -257,19 +258,19 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
                     break;
                 case RANGE:
                     if (jad) {
-                        entity.visualize(new Animation(9276, Priority.HIGH), Graphics.create(1625));
+                        entity.visualize(new Animation(Animations.TZHAAR_UPDATE_TZOK_JAD_BAK_STOMP_9276, Priority.HIGH), Graphics.create(shared.consts.Graphics.TZHAAR_UPDATE_TZOK_JAD_BAK_SHOCKWAVES_1625));
                     } else {
                         Projectile.ranged(entity, victim, 1616, 41, 36, 50, 15).send();
-                        entity.animate(new Animation(9243, Priority.HIGH));
+                        entity.animate(new Animation(Animations.TZHAAR_UPDATE_TOK_XIL_ATTACK_9243, Priority.HIGH));
                     }
                     break;
                 case MAGIC:
                     if (jad) {
                         Projectile.create(entity, victim, 1627, 96, 36, 70, (int) (victim.getLocation().getDistance(entity.getLocation()) * 10 + 52)).send();
-                        entity.visualize(new Animation(9300, Priority.HIGH), Graphics.create(1626));
+                        entity.visualize(new Animation(Animations.TZHAAR_UPDATE_TZOK_JAD_BAK_SPECIAL_9300, Priority.HIGH), Graphics.create(shared.consts.Graphics.TZHAAR_UPDATE_TZOK_JAD_BAK_SPECIAL_SPOT_1626));
                     } else {
                         Projectile.magic(entity, victim, 1623, 41, 36, 50, 15).send();
-                        entity.visualize(new Animation(9266, Priority.HIGH), Graphics.create(1622));
+                        entity.visualize(new Animation(Animations.TZHAAR_UPDATE_KET_ZEK_FIRE_ATTACK_9266, Priority.HIGH), Graphics.create(shared.consts.Graphics.TZHAAR_UPDATE_KET_ZEK_FIRE_SPOT_1622));
                     }
                     break;
             }
@@ -286,7 +287,7 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
                     n = npc;
                 }
                 ((TzhaarFightCaveNPC) n).heal(state.getEstimatedHit());
-                n.graphics(new Graphics(444, 96));
+                n.graphics(new Graphics(shared.consts.Graphics.LIZARD_CLERIC_HEAL_SPOT_444, 96));
                 return;
             }
             if (state != null && state.getEstimatedHit() > 0) {
@@ -294,7 +295,7 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
                 if (entity.getId() == 2734 || entity.getId() == 2735) {
                     victim.getSkills().decrementPrayerPoints(state.getEstimatedHit());
                 } else if (jad && state.getStyle() != CombatStyle.MELEE) {
-                    victim.graphics(Graphics.create(157));
+                    victim.graphics(Graphics.create(shared.consts.Graphics.WAVE_IMPACT_2_157));
                 }
             }
             style.getSwingHandler().impact(entity, victim, state);
@@ -305,9 +306,9 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
             if (state != null && state.getStyle() == null) {
                 return;
             } else if (state != null && state.getStyle() == CombatStyle.MAGIC && !jad) {
-                victim.graphics(Graphics.create(1624));
+                victim.graphics(Graphics.create(shared.consts.Graphics.TZHAAR_UPDATE_KET_ZEK_FIRE_IMPACT_1624));
             } else if (state != null && jad && state.getStyle() == CombatStyle.RANGE) {
-                victim.graphics(Graphics.create(451));
+                victim.graphics(Graphics.create(shared.consts.Graphics.TZHAAR_ROCK_SMASH_451));
             }
             style.getSwingHandler().visualizeImpact(entity, victim, state);
         }

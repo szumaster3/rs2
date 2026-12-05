@@ -92,6 +92,7 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.*;
 import static core.tools.GlobalsKt.colorize;
@@ -405,6 +406,8 @@ public class Player extends Entity {
      * Final cleanup when the player logs out or is removed.
      */
     public void finishClear() {
+        core.game.bots.GeneralBotCreator.BotScriptPulse script = getAttribute("botting:script", null);
+        if (script != null) script.stop();
         if (!isArtificial()) GameWorld.getLogoutListeners().forEach((it) -> it.logout(this));
 
         getCommunication().clearTemporaryIgnores();
@@ -477,14 +480,14 @@ public class Player extends Entity {
             @Override
             public boolean pulse() {
                 if (first) {
-                    player.visualize(new Animation(1241), new Graphics(1181, 0, 0));
+                    player.visualize(new Animation(Animations.REGICIDE_PLAYER_VANISH_1241), new Graphics(shared.consts.Graphics.DROP_FROM_SKY_1181, 0, 0));
                     first = false;
                     return !player.inWardrobe;
                 }
                 if (player.inWardrobe) {
-                    player.visualize(new Animation(1241), new Graphics(1182));
+                    player.visualize(new Animation(Animations.REGICIDE_PLAYER_VANISH_1241), new Graphics(shared.consts.Graphics.STATIC_CHANGING_ROOM_1182));
                 } else {
-                    player.visualize(new Animation(1241), new Graphics(1183, 0, 0));
+                    player.visualize(new Animation(Animations.REGICIDE_PLAYER_VANISH_1241), new Graphics(shared.consts.Graphics.BACK_UP_TO_SKY_1183, 0, 0));
                     player.getPulseManager().run(new Pulse(1) {
                         @Override
                         public boolean pulse() {

@@ -15,6 +15,7 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class SedridorDialogue(player: Player? = null) : Dialogue(player) {
@@ -757,6 +758,6 @@ class SedridorDialogue(player: Player? = null) : Dialogue(player) {
         private const val TALISMAN = Items.AIR_TALISMAN_1438
         private const val PACKAGE = Items.RESEARCH_PACKAGE_290
         private const val NOTES = Items.RESEARCH_NOTES_291
-        private val Graphics = Graphics(6)
+        private val Graphics = Graphics(Gfx.V02_COW_UPDATE_DEFEND_6)
     }
 }

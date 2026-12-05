@@ -15,6 +15,8 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 import kotlin.math.floor
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class EvilTurnipNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_TURNIP_6833) :
@@ -32,8 +34,8 @@ class EvilTurnipNPC @JvmOverloads constructor(owner: Player? = null, id: Int = N
         getSkills().heal(2)
         faceTemporary(target, 2)
         sendFamiliarHit(target, 10)
-        animate(Animation.create(8251))
-        target.graphics(Graphics.create(1329), ticks)
+        animate(Animation.create(Animations.LORE_TURNIP_FIREBREATH_ATTACK_8251))
+        target.graphics(Graphics.create(Gfx.LORE_FIREBAT_LAVA_IMPACT_1_1329), ticks)
         target.getSkills().updateLevel(Skills.MAGIC, -1, 0)
         Projectile.magic(this, target, 1330, 40, 36, 51, 10).send()
         return true

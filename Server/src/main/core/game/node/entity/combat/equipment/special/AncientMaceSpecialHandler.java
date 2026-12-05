@@ -12,6 +12,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -25,9 +26,9 @@ public final class AncientMaceSpecialHandler extends MeleeSwingHandler implement
 
     private static final int SPECIAL_ENERGY = 100;
 
-    private static final Animation ANIMATION = new Animation(6147, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.SLICE_PLAYER_MACE_SPECIAL_ATTACK_6147, Priority.HIGH);
 
-    private static final Graphics GRAPHICS = new Graphics(1052);
+    private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.SLICE_PLAYER_MACE_SPECIAL_ATTACK_SPOT_1052);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

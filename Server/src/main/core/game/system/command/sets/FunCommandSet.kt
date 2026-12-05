@@ -27,6 +27,7 @@ import java.awt.HeadlessException
 import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 import java.util.stream.Collectors
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class FunCommandSet : CommandSet(Privilege.ADMIN) {
@@ -285,7 +286,7 @@ class FunCommandSet : CommandSet(Privilege.ADMIN) {
                 playGlobalAudio(p.location, Sounds.ICE_BARRAGE_IMPACT_168, 20)
                 val impactAmount = if (p.skills.lifepoints < 10) 0 else RandomFunction.getRandom(3)
                 impact(p, impactAmount, ImpactHandler.HitsplatType.NORMAL)
-                p.graphics(Graphics(369, 0))
+                p.graphics(Graphics(Gfx.ICE_BARRAGE_IMPACT_1_369, 0))
             }
         }
     }

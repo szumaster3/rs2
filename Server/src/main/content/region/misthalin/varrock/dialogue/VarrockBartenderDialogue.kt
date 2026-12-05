@@ -43,7 +43,7 @@ class VarrockBartenderDialogue(player: Player? = null) : Dialogue(player) {
                     sendMessage(player, "You don't have enough inventory space.")
                     return true
                 }
-                if (!removeItem(player, Item(995, 2))) {
+                if (!removeItem(player, Item(Items.COINS_995, 2))) {
                     sendMessage(player, "You need two gold coins to buy a beer.")
                 } else {
                     addItem(player, Items.BEER_1917, 1)

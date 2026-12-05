@@ -25,6 +25,8 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 import kotlin.math.floor
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class DreadfowlNPC @JvmOverloads constructor(
@@ -66,7 +68,7 @@ class DreadfowlNPC @JvmOverloads constructor(
     }
 
     fun performMagicAttack(target: Entity) {
-        visualize(Animation(5387, Priority.HIGH), Graphics.create(1523))
+        visualize(Animation(Animations.LORE_CHICKEN_ATTACK_5387, Priority.HIGH), Graphics.create(Gfx.LORE_DREAD_FOWL_SHOCKWAVES_1523))
         Projectile.magic(this, target, 1318, 40, 36, 51, 10).send()
         playGlobalAudio(this.location, 4174)
         val ticks = 2 + floor(location.getDistance(target.location) * 0.5).toInt()

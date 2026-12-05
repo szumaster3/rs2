@@ -135,7 +135,7 @@ class CrompertyDialogue(player: Player? = null) : Dialogue(player) {
                 queueScript(player, 3,QueueStrength.SOFT) {
                     npc.faceLocation(Location.create(2683, 3325, 0))
                     npc.sendChat("Now, let's see what we have here...", 1)
-                    npc.animate(Animation(11141)) // TODO
+                    npc.animate(Animation(Animations.PHOENIX_CLAP_11141)) // TODO
                     setVarbit(player, Vars.VARBIT_QUEST_BACK_TO_MY_ROOTS_PROGRESS_4055, 25)
                     this.npc.teleporter.send(Location.create(2683, 3327, 0), TeleportManager.TeleportType.RANDOM_EVENT_OLD).also {
                         openDialogue(player, WizardCrompertyDialogue())
@@ -216,7 +216,7 @@ class CrompertyDialogue(player: Player? = null) : Dialogue(player) {
 
 private class WizardCrompertyDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(844)
+        npc = NPC(NPCs.WIZARD_CROMPERTY_844)
         when(stage) {
             0 -> npc(FaceAnim.NEUTRAL, "Argh! My specialist equipment is broken. Those", "bumbling idiots at the R.P.D.T. have messed up a", "simple job again!").also { stage++ }
             1 -> playerl(FaceAnim.FRIENDLY, "It's a pot lid.").also { stage++ }

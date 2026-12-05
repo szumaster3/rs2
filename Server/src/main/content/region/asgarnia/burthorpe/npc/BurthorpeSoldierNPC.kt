@@ -11,6 +11,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class BurthorpeSoldierNPC : AbstractNPC {
@@ -125,10 +126,10 @@ class BurthorpeSoldierNPC : AbstractNPC {
 
     companion object {
         private val IDS = intArrayOf(NPCs.SOLDIER_1063, NPCs.DEATH_IG_SERGEANT_DRILLING_1061, NPCs.SOLDIER_1066, NPCs.SOLDIER_1067, NPCs.SOLDIER_1068, NPCs.DEATH_IG_SERGEANT_TRAINING_1062, NPCs.SOLDIER_1064, NPCs.DEATH_ARCHER1_1073, NPCs.DEATH_ARCHER2_1074, NPCs.DEATH_GUARD1_1076, NPCs.DEATH_GUARD2_1077)
-        private val PUNCH = Animation(422)
-        private val KICK = Animation(423)
-        private val DEFEND = Animation(424)
-        private val EAT = Animation(1145)
+        private val PUNCH = Animation(Animations.HUMAN_UNARMEDPUNCH_422)
+        private val KICK = Animation(Animations.HUMAN_UNARMEDKICK_423)
+        private val DEFEND = Animation(Animations.HUMAN_UNARMEDBLOCK_424)
+        private val EAT = Animation(Animations.SITTING_EATING_1145)
         private val MESSAGES =
             arrayOf(
                 "Good work soldier!",

@@ -19,6 +19,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class PackYakNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_PACK_YAK_6873) :
@@ -74,7 +76,7 @@ class PackYakNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs
 
         if (success) {
             player.dialogueInterpreter.close()
-            graphics(Graphics.create(1358))
+            graphics(Graphics.create(Gfx.LORE_WINTER_STORAGE_SPOT_1358))
             sendMessage(player, "The pack yak has sent an item to your bank.")
         } else {
             sendMessage(player, "The pack yak can't send that item to your bank.")
@@ -83,7 +85,7 @@ class PackYakNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs
     }
 
     override fun visualizeSpecialMove() {
-        owner.visualize(Animation.create(7660), Graphics.create(1316))
+        owner.visualize(Animation.create(Animations.LORE_HUMAN_ANIMAL_SPECIAL_7660), Graphics.create(Gfx.LORE_HUMAN_ANIMAL_SPECIAL_SPOT_1316))
     }
 
     override fun getIds(): IntArray {

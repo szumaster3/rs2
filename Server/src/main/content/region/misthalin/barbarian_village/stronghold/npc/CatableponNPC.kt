@@ -11,6 +11,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.NPCs
+import shared.consts.Animations
 
 /**
  * Represents the Catablepon NPC.
@@ -48,6 +49,6 @@ class CatableponNPC : AbstractNPC {
     override fun getIds(): IntArray = intArrayOf(NPCs.SOS_PEST_CATABLEPON_4397, NPCs.SOS_PEST_CATABLEPON2_4398, NPCs.SOS_PEST_CATABLEPON3_4399)
 
     companion object {
-        private val ANIMATION = Animation(4272)
+        private val ANIMATION = Animation(Animations.CATPON_ATTACK_BREATH_4272)
     }
 }

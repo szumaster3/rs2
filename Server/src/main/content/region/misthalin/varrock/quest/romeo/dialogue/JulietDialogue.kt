@@ -118,7 +118,7 @@ class JulietDialogue(player: Player? = null) : Dialogue(player) {
             }
             2004 -> {
                 close()
-                npc.animate(Animation(836))
+                npc.animate(Animation(Animations.HUMAN_DEATH_836))
                 Pulser.submit(
                     object : Pulse(1) {
                         var counter = 0

@@ -35,6 +35,8 @@ class GameSettings internal constructor(
     var enable_castle_wars: Boolean,
     var message_model: Int,
     var message_string: String,
+    var max_adv_bots: Int = 50,
+    var enable_doubling_money_scammers: Boolean = false,
 ) {
     val isHosted: Boolean
         get() = !isDevMode
@@ -91,6 +93,8 @@ class GameSettings internal constructor(
                 enable_castle_wars,
                 message_of_the_week_identifier,
                 message_of_the_week_text,
+                data.get("max_adv_bots")?.asInt?.coerceIn(0, 200) ?: 50,
+                data.get("enable_doubling_money_scammers")?.asBoolean ?: false,
             )
         }
 

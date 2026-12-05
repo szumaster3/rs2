@@ -72,7 +72,7 @@ class HeroesGuildPlugin : InteractionListener {
 
         if (usedWith is Familiar) {
             if (!jewellery.canBeRechargedByFamiliar() || !player.familiarManager.isOwner(usedWith)) return
-            usedWith.animate(Animation.create(7882))
+            usedWith.animate(Animation.create(Animations.LORE_GEYSER_TITAN_READY_TIMER_7882))
         }
 
         lock(player, 1)

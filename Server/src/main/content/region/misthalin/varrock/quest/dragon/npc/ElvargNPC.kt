@@ -235,7 +235,7 @@ class ElvargNPC : AbstractNPC {
         }
 
         companion object {
-            private val MELEE_ATTACK = Animation(80, Priority.HIGH)
+            private val MELEE_ATTACK = Animation(Animations.DRAGON_ATTACK_80, Priority.HIGH)
             private val DRAGONFIRE = DragonfireSwingHandler(false, 60, null, true)
         }
     }

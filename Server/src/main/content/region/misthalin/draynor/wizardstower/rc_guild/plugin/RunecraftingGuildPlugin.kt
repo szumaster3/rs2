@@ -1,6 +1,7 @@
 package content.region.misthalin.draynor.wizardstower.rc_guild.plugin
 
 import content.data.Quests
+import content.minigame.greatorbproject.GOPListeners
 
 import content.global.skill.runecrafting.item.Talisman
 import core.api.*
@@ -195,9 +196,8 @@ class RunecraftingGuildPlugin : InteractionListener, InterfaceListener, MapArea 
          * Handles dialogue interaction with Wizards.
          */
 
-        on(WIZARD_NPCs, IntType.NPC, "talk-to") { player, _ ->
-            sendOptions(player, "Select an option", "I want to join the orb project!", "Never mind.")
-            addDialogueAction(player) { _, _ -> closeDialogue(player) }
+        on(WIZARD_NPCs, IntType.NPC, "talk-to") { player, node ->
+            GOPListeners.offerJoin(player, node.id)
             return@on true
         }
 
@@ -215,7 +215,7 @@ class RunecraftingGuildPlugin : InteractionListener, InterfaceListener, MapArea 
          */
 
         on(NPCs.RCGUILD_WIZARD_VIEF_8030, IntType.NPC, "talk-to") { player, node ->
-            sendNPCDialogue(player, node.id, "Ah! You'll help me, won't you?", FaceAnim.HAPPY)
+            GOPListeners.offerJoin(player, node.id)
             return@on true
         }
     }

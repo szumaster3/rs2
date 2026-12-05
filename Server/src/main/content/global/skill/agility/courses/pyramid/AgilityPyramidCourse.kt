@@ -21,6 +21,7 @@ import core.plugin.ClassScanner.definePlugin
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Sounds
+import shared.consts.Animations
 
 @Initializable
 class AgilityPyramidCourse : AgilityCourse {
@@ -132,8 +133,8 @@ class AgilityPyramidCourse : AgilityCourse {
                 player,
                 player.location,
                 end,
-                Animation.create(740),
-                Animation.create(740),
+                Animation.create(Animations.HUMAN_CLIMBING_DOWN_740),
+                Animation.create(Animations.HUMAN_CLIMBING_DOWN_740),
                 Direction.WEST,
                 13,
             ).endAnimation = Animation.RESET
@@ -142,8 +143,8 @@ class AgilityPyramidCourse : AgilityCourse {
                 player,
                 player.location,
                 end,
-                Animation.create(1148),
-                Animation.create(1148),
+                Animation.create(Animations.DEATH_HUMAN_CLIMBING_DOWN_1148),
+                Animation.create(Animations.DEATH_HUMAN_CLIMBING_DOWN_1148),
                 Direction.WEST,
                 13,
             ).endAnimation = Animation.RESET
@@ -192,7 +193,7 @@ class AgilityPyramidCourse : AgilityCourse {
                 player.location,
                 end,
                 end,
-                Animation.create(1106),
+                Animation.create(Animations.HUMAN_LOWWALL_FAIL_1106),
                 15,
                 getHitAmount(player),
                 "You lost your balance!",
@@ -216,7 +217,7 @@ class AgilityPyramidCourse : AgilityCourse {
             0,
             player.location,
             player.location.transform(d, 2),
-            Animation.create(1252),
+            Animation.create(Animations.HUMAN_LOWWALL_1252),
             6,
             8.0,
             "... and make it over.",
@@ -314,7 +315,7 @@ class AgilityPyramidCourse : AgilityCourse {
             if (fail) -1 else 1,
             player.location,
             end,
-            Animation.create(155),
+            Animation.create(Animations.GOLEM_READY_155),
             if (fail) 0.0 else 56.4,
             if (fail) null else "You walk carefully across the slippery plank...",
         )
@@ -325,7 +326,7 @@ class AgilityPyramidCourse : AgilityCourse {
                     override fun pulse(): Boolean {
                         val dest = transformLevel(end.transform(if (!custom) 2 else 0, if (custom) -2 else 0, 0))
                         playAudio(player, Sounds.FALL_LAND_2455, 10, 50)
-                        AgilityHandler.failWalk(player, 2, end, dest, dest, Animation.create(764), 10, 10, null)
+                        AgilityHandler.failWalk(player, 2, end, dest, dest, Animation.create(Animations.HUMAN_WALK_LOGBALANCE_STUMBLE_764), 10, 10, null)
                         return true
                     }
                 },
@@ -378,12 +379,12 @@ class AgilityPyramidCourse : AgilityCourse {
                 -1,
                 player.location,
                 end,
-                Animation.create(3068),
+                Animation.create(Animations.AGILITY_PYRAMID_GAP_JUMP_FALL_3068),
                 10,
                 0.0,
                 "... and miss your footing.",
             )
-            AgilityHandler.fail(player, 8, dest, Animation.create(3068), 8, null)
+            AgilityHandler.fail(player, 8, dest, Animation.create(Animations.AGILITY_PYRAMID_GAP_JUMP_FALL_3068), 8, null)
             return
         }
         playAudio(player, Sounds.JUMP2_2462, 30)
@@ -393,7 +394,7 @@ class AgilityPyramidCourse : AgilityCourse {
             2,
             player.location,
             player.location.transform(dir, 3),
-            Animation.create(3067),
+            Animation.create(Animations.AGILITY_PYRAMID_GAP_JUMP_3067),
             20,
             22.0,
             null,
@@ -517,7 +518,7 @@ class AgilityPyramidCourse : AgilityCourse {
         if (player.getSavedData().activityData.topGrabbed) {
             player.packetDispatch.sendMessage("You've already claimed this!")
         } else {
-            player.animate(Animation.create(3063))
+            player.animate(Animation.create(Animations.AGILITY_PYRAMID_TOP_CLIMB_3063))
             Pulser.submit(
                 object : Pulse(3, player) {
                     override fun pulse(): Boolean {

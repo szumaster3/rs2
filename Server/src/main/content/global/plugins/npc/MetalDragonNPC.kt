@@ -14,12 +14,13 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Graphics
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class MetalDragonNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 
     private val combatAction: CombatSwingHandler =
-        MultiSwingHandler(true, SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(80, Priority.HIGH)), SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(91, Priority.HIGH)), DRAGONFIRE)
+        MultiSwingHandler(true, SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(Animations.DRAGON_ATTACK_80, Priority.HIGH)), SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(Animations.DRAGON_HEAD_ATTACK_91, Priority.HIGH)), DRAGONFIRE)
 
     override fun getSwingHandler(swing: Boolean): CombatSwingHandler = combatAction
 
@@ -38,7 +39,7 @@ class MetalDragonNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, 
         private val DRAGONFIRE: SwitchAttack = DragonfireSwingHandler.get(
             false,
             52,
-            Animation(81, Priority.HIGH),
+            Animation(Animations.DRAGON_FIREBREATH_ALL_ATTACK_81, Priority.HIGH),
             null,
             null,
             Projectile.create(null as Entity?, null, Graphics.FIREBREATH_TRAVEL_1_54, 40, 36, 41, 46, 20, 255)

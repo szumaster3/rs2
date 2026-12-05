@@ -30,6 +30,8 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class ForgeRegentNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.FORGE_REGENT_7335) :
@@ -74,7 +76,7 @@ class ForgeRegentNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
                 shield
             }
         }
-        graphics(Graphics.create(1394))
+        graphics(Graphics.create(Gfx.LORE_FLAMING_PRINCE_SPECIAL_SPOT_1394))
         target.graphics(Graphics.create(shared.consts.Graphics.LORE_FLAMING_PRINCE_SPECIAL_IMPACT_1393))
         if (target.equipment.remove(remove)) {
             target.inventory.add(remove)
@@ -136,6 +138,6 @@ class ForgeRegentNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
     }
 
     companion object {
-        private val FIREMAKING_ANIMATION: Animation = Animation.create(8085)
+        private val FIREMAKING_ANIMATION: Animation = Animation.create(Animations.LORE_PYREFIEND_LOG_IGNITE_8085)
     }
 }

@@ -13,6 +13,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
+import shared.consts.Animations
 
 /**
  * Represents the Glough dialogue.
@@ -55,8 +56,8 @@ class GloughDialogue : DialogueFile() {
                             .submit(
                                 object : Pulse(0) {
                                     var count = 0
-                                    val npc = NPC.create(163, Location.create(2477, 3462, 1), null)
-                                    val ladderClimbAnimation = Animation(828)
+                                    val npc = NPC.create(NPCs.GNOMEKINGSGUARD_163, Location.create(2477, 3462, 1), null)
+                                    val ladderClimbAnimation = Animation(Animations.HUMAN_REACHFORLADDER_828)
                                     val cell = Location.create(2464, 3496, 3)
 
                                     override fun pulse(): Boolean {

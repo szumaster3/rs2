@@ -14,6 +14,7 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
 import shared.consts.NPCs
 import shared.consts.Scenery
+import shared.consts.Animations
 
 class RellekkaPlugin : InteractionListener, MapArea {
 
@@ -53,7 +54,7 @@ class RellekkaPlugin : InteractionListener, MapArea {
 
         on(Scenery.ROCKSLIDE_5847, IntType.SCENERY, "climb-over") { player, _ ->
             lock(player, 1)
-            AgilityHandler.forceWalk(player, -1, player.location, player.location.transform(0, if (player.location.y <= 3657) 3 else -3, 0), Animation.create(839), 20, 1.0, null, 0)
+            AgilityHandler.forceWalk(player, -1, player.location, player.location.transform(0, if (player.location.y <= 3657) 3 else -3, 0), Animation.create(Animations.HUMAN_WALK_STYLE_839), 20, 1.0, null, 0)
             return@on true
         }
 

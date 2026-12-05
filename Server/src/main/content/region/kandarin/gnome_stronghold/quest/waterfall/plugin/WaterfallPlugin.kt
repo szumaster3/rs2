@@ -25,6 +25,8 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.ClassScanner.definePlugin
 import core.plugin.Plugin
+import shared.consts.Animations
+import shared.consts.Items
 
 class WaterfallPlugin : OptionHandler() {
     override fun newInstance(arg: Any?): Plugin<Any> {
@@ -151,7 +153,7 @@ class WaterfallPlugin : OptionHandler() {
 
             42319 ->
                 if (node.location == Location(2556, 9844)) {
-                    climb(player, Animation(828), Location.create(2557, 3444, 0))
+                    climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2557, 3444, 0))
                 } else {
                     climbLadder(player, node as Scenery, option)
                 }
@@ -160,9 +162,9 @@ class WaterfallPlugin : OptionHandler() {
                 when (option) {
                     "open", "search" ->
                         if (quest.getStage(player) >= 30) {
-                            if (!player.hasItem(Item(295))) {
+                            if (!player.hasItem(Item(Items.GLARIALS_AMULET_295))) {
                                 player.packetDispatch.sendMessage("You search the chest and find a small amulet.")
-                                player.inventory.add(Item(295, 1))
+                                player.inventory.add(Item(Items.GLARIALS_AMULET_295, 1))
                             } else {
                                 player.packetDispatch.sendMessage("You search the chest and find nothing.")
                             }
@@ -185,7 +187,7 @@ class WaterfallPlugin : OptionHandler() {
                         player.packetDispatch.sendMessage(
                             "You search the coffin and inside you find an urn full of ashes.",
                         )
-                        player.inventory.add(Item(296, 1))
+                        player.inventory.add(Item(Items.GLARIALS_URN_296, 1))
                     } else {
                         player.packetDispatch.sendMessage("You search the coffin and find nothing.")
                     }
@@ -223,8 +225,8 @@ class WaterfallPlugin : OptionHandler() {
             1989 ->
                 if (player.inventory.contains(292, 1) || quest.getStage(player) != 20) {
                     player.packetDispatch.sendMessage("You search the bookcase and find nothing of interest.")
-                } else if (!player.hasItem(Item(292)) && quest.getStage(player) == 20) {
-                    player.inventory.add(Item(292, 1))
+                } else if (!player.hasItem(Item(Items.BOOK_ON_BAXTORIAN_292)) && quest.getStage(player) == 20) {
+                    player.inventory.add(Item(Items.BOOK_ON_BAXTORIAN_292, 1))
                     player.packetDispatch.sendMessage(
                         "You search the bookcase and find a book named 'Book on Baxtorian'",
                     )
@@ -241,7 +243,7 @@ class WaterfallPlugin : OptionHandler() {
                     -1,
                     player.location,
                     Location(2512, 3471, 0),
-                    Animation.create(164),
+                    Animation.create(Animations.HOBGOBLIN_UPDATE_DEFEND_164),
                     0.0,
                     null,
                 )
@@ -395,7 +397,7 @@ class WaterfallPlugin : OptionHandler() {
 
             if (useditem.id == ROPE.id && scenery.id == 1996 || scenery.id == 1997) {
                 player.lock(8)
-                player.animate(Animation.create(774))
+                player.animate(Animation.create(Animations.FAVOUR_SITTING_CHAIR_READY_774))
                 SWIMMERS.add(player)
                 if (SWIMMERS.size == 0 || ROPES.size == 0) {
                     handleObjects(true, player)
@@ -412,7 +414,7 @@ class WaterfallPlugin : OptionHandler() {
                                 -1,
                                 player.location,
                                 Location(2512, 3469, 0),
-                                Animation.create(273),
+                                Animation.create(Animations.DUNGEON_ULTHVEN_AMBASSADOR_PORTAL_OPEN_273),
                                 0.0,
                                 null,
                             )
@@ -421,7 +423,7 @@ class WaterfallPlugin : OptionHandler() {
                                     override fun pulse(): Boolean {
                                         player.teleport(Location(2513, 3468))
                                         player.faceLocation(Location(2512, 3468, 0))
-                                        player.animate(Animation.create(780))
+                                        player.animate(Animation.create(Animations.HUMAN_GNOME_TACKLE_FAIL_780))
                                         player.logoutListeners.remove("waterfall")
                                         return true
                                     }
@@ -575,16 +577,16 @@ class WaterfallPlugin : OptionHandler() {
     }
 
     companion object {
-        val ROPE: Item = Item(954)
-        val KEY: Item = Item(293)
-        val KEY_2: Item = Item(298)
-        val PEBBLE: Item = Item(294)
-        val AMULET: Item = Item(295)
-        val URN: Item = Item(296)
-        val URN_EMPTY: Item = Item(297)
-        val AIR_RUNE: Item = Item(556, 6)
-        val WATER_RUNE: Item = Item(555, 6)
-        val EARTH_RUNE: Item = Item(557, 6)
+        val ROPE: Item = Item(Items.ROPE_954)
+        val KEY: Item = Item(Items.A_KEY_293)
+        val KEY_2: Item = Item(Items.A_KEY_298)
+        val PEBBLE: Item = Item(Items.GLARIALS_PEBBLE_294)
+        val AMULET: Item = Item(Items.GLARIALS_AMULET_295)
+        val URN: Item = Item(Items.GLARIALS_URN_296)
+        val URN_EMPTY: Item = Item(Items.GLARIALS_URN_297)
+        val AIR_RUNE: Item = Item(Items.AIR_RUNE_556, 6)
+        val WATER_RUNE: Item = Item(Items.WATER_RUNE_555, 6)
+        val EARTH_RUNE: Item = Item(Items.EARTH_RUNE_557, 6)
 
         private val SWIMMERS: MutableList<Player> = ArrayList(20)
         private val ROPES: MutableList<Scenery> = ArrayList(20)

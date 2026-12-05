@@ -28,6 +28,7 @@ class SystemTermination {
             Server.reactor?.terminate()
             log(javaClass, Log.INFO, "Stopping all pulses...")
             majorUpdateWorker.stop()
+            core.game.bots.AIRepository.clearAllBots()
             // Save players
             for (p in players) {
                 try {

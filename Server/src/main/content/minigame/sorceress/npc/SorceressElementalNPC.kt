@@ -16,6 +16,8 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Components
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class SorceressElementalNPC : AbstractNPC {
@@ -184,7 +186,7 @@ class SorceressElementalNPC : AbstractNPC {
             ) {
                 continue
             }
-            animate(Animation(5803))
+            animate(Animation(Animations.SEQ_100_OSMAN_SEASONS_ELEMENTAL_POINT_5803))
             sendTeleport(player)
         }
     }
@@ -201,7 +203,7 @@ class SorceressElementalNPC : AbstractNPC {
                 override fun pulse(): Boolean {
                     if (counter == 0) {
                         sendMessage(player, "You've been spotted by an elemental and teleported out of its garden.")
-                        player.graphics(Graphics(110, 100))
+                        player.graphics(Graphics(Gfx.CURSE_IMPACT_110, 100))
                         openOverlay(player, Components.FADE_TO_BLACK_115)
                         setMinimapState(player, 2)
                         face(player)

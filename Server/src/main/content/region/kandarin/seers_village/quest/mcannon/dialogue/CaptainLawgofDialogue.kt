@@ -10,6 +10,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
 import core.game.node.item.Item
 import shared.consts.NPCs
+import shared.consts.Items
 
 class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
@@ -121,7 +122,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     3 -> {
-                        if (!player.hasItem(Item(14))) {
+                        if (!player.hasItem(Item(Items.RAILING_14))) {
                             player("But I'm out of railings...")
                             stage = 5
                         }
@@ -137,7 +138,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     6 -> {
                         player.packetDispatch.sendMessage("The Dwarf Captain gives you another railing.")
-                        player.inventory.add(Item(14), player)
+                        player.inventory.add(Item(Items.RAILING_14), player)
                         end()
                     }
 
@@ -157,7 +158,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     102 -> {
-                        player.inventory.add(Item(14, 6), player)
+                        player.inventory.add(Item(Items.RAILING_14, 6), player)
                         player.dialogueInterpreter.sendDialogue("The Dwarf Captain gives you six railings.")
                         stage++
                     }

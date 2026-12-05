@@ -81,7 +81,7 @@ class EnchantmentChamberPlugin :
             val items = mutableListOf<GroundItem>()
             STONES.forEach { location ->
                 val item =
-                    object : GroundItem(Item(6903), location, player) {
+                    object : GroundItem(Item(Items.DRAGONSTONE_6903), location, player) {
                         override fun isAutoSpawn() = true
 
                         override fun isActive() = true

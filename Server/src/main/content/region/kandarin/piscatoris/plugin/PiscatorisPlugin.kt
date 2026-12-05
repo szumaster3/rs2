@@ -109,7 +109,7 @@ class PiscatorisPlugin : InteractionListener {
                 return@on true
             }
             replaceScenery(node.asScenery(), Scenery.TRAPDOOR_28741, 80)
-            ClimbActionHandler.climb(player, Animation(827),Location(2333, 10015, 0))
+            ClimbActionHandler.climb(player, Animation(Animations.HUMAN_PICKUPFLOOR_827),Location(2333, 10015, 0))
             return@on true
         }
 

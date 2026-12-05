@@ -20,6 +20,7 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
+import shared.consts.Animations
 
 class TempleOfIkovPlugin : InteractionListener {
     companion object {
@@ -75,7 +76,7 @@ class TempleOfIkovPlugin : InteractionListener {
 
         on(Scenery.LEVER_91, SCENERY, "pull") { player, node ->
             replaceScenery(node.asScenery(), 88, 3)
-            animate(player, Animation(2140))
+            animate(player, Animation(Animations.MACRO_LEVER_SWITCH_DOWN_2140))
             if (getAttribute(player, GameAttributes.QUEST_IKOV_DISABLED_TRAP, false)) {
                 if (getQuestStage(player, Quests.TEMPLE_OF_IKOV.questName) == 2) {
                     setQuestStage(player, Quests.TEMPLE_OF_IKOV.questName, 3)
@@ -85,7 +86,7 @@ class TempleOfIkovPlugin : InteractionListener {
                     player,
                     2,
                     Location.create(2682, 9855, 0),
-                    Animation(770),
+                    Animation(Animations.HUMAN_WOBBLEANDFALL_L_770),
                     20,
                     "You slip and fall to the pit below.",
                 )
@@ -112,7 +113,7 @@ class TempleOfIkovPlugin : InteractionListener {
 
         on(Scenery.LEVER_87, SCENERY, "pull") { player, node ->
             face(player, Location.create(2671, 9803, 0))
-            animate(player, Animation(2140))
+            animate(player, Animation(Animations.MACRO_LEVER_SWITCH_DOWN_2140))
             replaceScenery(node.asScenery(), 88, 3)
             setAttribute(player, GameAttributes.QUEST_IKOV_ICE_CHAMBER_ACCESS, true)
             queueScript(player, 6, QueueStrength.NORMAL) {

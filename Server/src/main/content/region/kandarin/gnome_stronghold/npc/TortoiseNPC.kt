@@ -18,6 +18,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.RandomUtils
 import shared.consts.NPCs
+import shared.consts.Animations
 
 /**
  * Handles Tortoise with riders behavior.
@@ -72,9 +73,9 @@ class TortoiseNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, loc
 
     private val combatHandler = object : MultiSwingHandler(
         false,
-        SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(3960)),
-        SwitchAttack(CombatStyle.RANGE.swingHandler, Animation(3954)),
-        SwitchAttack(CombatStyle.MAGIC.swingHandler, Animation(3955))
+        SwitchAttack(CombatStyle.MELEE.swingHandler, Animation(Animations.BATTLE_TORTOISE_ATTACK_3960)),
+        SwitchAttack(CombatStyle.RANGE.swingHandler, Animation(Animations.BATTLE_TORTOISE_ARCHER_ATTACK_3954)),
+        SwitchAttack(CombatStyle.MAGIC.swingHandler, Animation(Animations.GNOME_CRCS_WITH_HANDS_POSITIVE_UPDATE_3955))
     ) {
         override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
             val style = state?.style ?: return

@@ -13,6 +13,7 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
+import shared.consts.Animations
 
 /**
  * Handles ogre spa interactions.
@@ -58,7 +59,7 @@ class OgreSpaPlugin : OptionHandler() {
             animDuration
         )
 
-        if (isInside) player.appearance.setAnimations(Animation(1139)) else player.appearance.setDefaultAnimations()
+        if (isInside) player.appearance.setAnimations(Animation(Animations.TROLL_WALK_SHIELD_1139)) else player.appearance.setDefaultAnimations()
         refreshAppearance(player)
         return true
     }

@@ -10,6 +10,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class FlyTrapNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
@@ -39,6 +40,6 @@ class FlyTrapNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, loca
     override fun getIds(): IntArray = intArrayOf(NPCs.FLYTRAP_151)
 
     companion object {
-        private val ANIMATION = Animation(1247, Animator.Priority.HIGH)
+        private val ANIMATION = Animation(Animations.FLYTRAP_ATTACK_1247, Animator.Priority.HIGH)
     }
 }

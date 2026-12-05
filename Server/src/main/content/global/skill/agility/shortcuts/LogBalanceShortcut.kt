@@ -13,6 +13,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Sounds
+import shared.consts.Animations
 
 /**
  * Handles the various log balance shortcuts.
@@ -51,7 +52,7 @@ class LogBalanceShortcut : AgilityShortcut {
         GameWorld.Pulser.submit(object : Pulse(1, player) {
             override fun pulse(): Boolean {
                 playAudio(player, Sounds.LOG_BALANCE_2470)
-                AgilityHandler.walk(player, -1, player.location, destination, Animation.create(155), experience, null)
+                AgilityHandler.walk(player, -1, player.location, destination, Animation.create(Animations.GOLEM_READY_155), experience, null)
                 return true
             }
         })

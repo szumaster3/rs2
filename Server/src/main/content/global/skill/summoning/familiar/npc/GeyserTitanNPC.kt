@@ -11,6 +11,8 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class GeyserTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_GEYSER_TITAN_7339) :
@@ -24,7 +26,7 @@ class GeyserTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
             return false
         }
         val target = special.target
-        visualize(Animation(7883), Graphics(1375, 315))
+        visualize(Animation(Animations.LORE_GEYSER_TITAN_SPELL_7883), Graphics(Gfx.LORE_GEYSER_TITAN_BOIL_IMPACT_1375, 315))
         var maxHit = 30
         var defBonus = 0
         for (i in 5..10) {
@@ -38,7 +40,7 @@ class GeyserTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
             maxHit = RandomFunction.random(20, 30)
         }
         Projectile.ranged(this, special.target, 1376, 300, 30, 0, 45).send()
-        super.sendFamiliarHit(special.target, maxHit, Graphics.create(1377))
+        super.sendFamiliarHit(special.target, maxHit, Graphics.create(Gfx.LORE_GEYSER_TITAN_RANGE_IMPACT_1377))
         return true
     }
 

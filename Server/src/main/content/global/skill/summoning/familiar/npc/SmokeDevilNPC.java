@@ -19,6 +19,7 @@ import shared.consts.Items;
 import shared.consts.NPCs;
 
 import java.util.List;
+import shared.consts.Animations;
 
 @Initializable
 public class SmokeDevilNPC extends Familiar {
@@ -64,7 +65,7 @@ public class SmokeDevilNPC extends Familiar {
         final List<Entity> entitys = RegionManager.getLocalEntitys(this, 1);
         entitys.remove(this);
         entitys.remove(owner);
-        visualize(Animation.create(7820), Graphics.create(1375));
+        visualize(Animation.create(Animations.LORE_DUST_DEVIL_READY_TIMER_7820), Graphics.create(shared.consts.Graphics.LORE_GEYSER_TITAN_BOIL_IMPACT_1375));
         for (Entity e : entitys) {
             if (super.canCombatSpecial(e, false)) {
                 e.getImpactHandler().manualHit(this, RandomFunction.random(6), HitsplatType.NORMAL);

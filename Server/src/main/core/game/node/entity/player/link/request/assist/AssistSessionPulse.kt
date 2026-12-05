@@ -12,6 +12,7 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import shared.consts.Components
 import java.util.*
+import shared.consts.Animations
 
 /**
  * Represents the Assist session that manages the assist functionality between two players.
@@ -347,7 +348,7 @@ class AssistSessionPulse : Pulse, RequestModule {
     }
 
     companion object {
-        private val ANIMATION: Animation = Animation.create(7299)
+        private val ANIMATION: Animation = Animation.create(Animations.PLAYER_ASSIST_7299)
         private val GRAPHICS: Graphics = Graphics.create(shared.consts.Graphics.ASSIST_SYSTEM_SPOT_1247)
         private const val TIME_OUT: Long = 86400000 // 60000; //86400000;
         private val CONFIG_VALUES = byteArrayOf(3, 4, 6, 8, 9, 11, 13, 14, 15)

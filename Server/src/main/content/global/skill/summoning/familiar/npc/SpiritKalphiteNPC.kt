@@ -14,6 +14,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class SpiritKalphiteNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_KALPHITE_6994) :
@@ -27,7 +29,7 @@ class SpiritKalphiteNPC @JvmOverloads constructor(owner: Player? = null, id: Int
             return false
         }
         val entitys = getLocalEntitys(owner, 6)
-        visualize(Animation.create(8517), Graphics.create(1350))
+        visualize(Animation.create(Animations.LORE_KALPHITE_SANDSTORM_8517), Graphics.create(Gfx.LORE_WOLF_HOWL_SPOT_2_1350))
         Pulser.submit(object : Pulse(1, owner) {
             override fun pulse(): Boolean {
                 var count = 0

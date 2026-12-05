@@ -10,6 +10,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class SpiritMosquitoNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MOSQUITO_7331) :
@@ -23,7 +25,7 @@ class SpiritMosquitoNPC @JvmOverloads constructor(owner: Player? = null, id: Int
         if (!canAttack(target)) {
             return false
         }
-        visualize(Animation.create(8032), Graphics.create(1442))
+        visualize(Animation.create(Animations.LORE_MOSQUITO_ATTACK_8032), Graphics.create(Gfx.LORE_MOSQUITO_TELEPORT_IN_SPOT_1442))
         properties.combatPulse.attack(target)
         return true
     }

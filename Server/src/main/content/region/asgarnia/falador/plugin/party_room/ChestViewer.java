@@ -12,6 +12,7 @@ import core.game.node.item.Item;
 import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.ContainerContext;
+import shared.consts.Items;
 
 import static core.api.ContentAPIKt.setVarp;
 
@@ -101,7 +102,7 @@ public final class ChestViewer {
                     break;
                 case 2:
                     player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", ACCEPT);
-                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 90, new Item[]{new Item(4151, 2), new Item(11694, 2), new Item(4012, 2000)}, 10, false));
+                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 90, new Item[]{new Item(Items.ABYSSAL_WHIP_4151, 2), new Item(Items.ARMADYL_GODSWORD_11694, 2), new Item(Items.MONKEY_NUTS_4012, 2000)}, 10, false));
                     break;
             }
         }

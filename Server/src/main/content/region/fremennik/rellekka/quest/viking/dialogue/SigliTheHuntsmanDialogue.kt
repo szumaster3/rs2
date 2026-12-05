@@ -112,7 +112,7 @@ class SigliTheHuntsmanDialogue(player: Player? = null) : Dialogue(player) {
             20 -> npc("Every time he takes a Fremennik life, he gains in", "power, so to keep it from becoming too powerful we", "hunters hunt it and steal its life force.").also { stage++ }
             21 -> npc("We do this with a special talisman. Here, take it, it will", "let you track the Draugen while it's invisible, and when", "you defeat it will absorb its essence.").also {
                 stage++
-                player?.inventory?.add(Item(3696))
+                player?.inventory?.add(Item(Items.HUNTERS_TALISMAN_3696))
             }
             22 -> npc("I want you to track the Draugen, defeat it, and store", "its essence in that talisman for me. If you can do this", "important task for my clan, I will vote for you.").also { stage++ }
             23 -> npc("Take care of the talisman, and see me when you have", "completed this task.").also { stage = 1000 }

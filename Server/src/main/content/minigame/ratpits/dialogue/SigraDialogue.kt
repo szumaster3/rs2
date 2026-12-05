@@ -4,6 +4,7 @@ import core.api.openDialogue
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
+import shared.consts.NPCs
 
 /**
  * Represents the Sigra dialogue.
@@ -11,7 +12,7 @@ import core.game.node.entity.npc.NPC
 class SigraDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(2995)
+        npc = NPC(NPCs.SAGIRA_2995)
         when (stage) {
             0 -> playerl("Hello.").also { stage++ }
             1 -> npcl(FaceAnim.OLD_DEFAULT, "Hi, can I help you with something?").also { stage++ }

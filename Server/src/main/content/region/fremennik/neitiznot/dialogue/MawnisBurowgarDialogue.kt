@@ -35,7 +35,7 @@ class MawnisBurowgarDialogue(player: Player? = null) : Dialogue(player) {
             4 -> npc("It's a good job I have alert and loyal men who notice", "when something like this is left lying around and picks it", "up.").also { stage++ }
             5 -> npc("I'm afraid I'm going to have to charge you a", "50,000GP handling cost.").also { stage++ }
             6 -> {
-                if (!removeItem(player, Item(995, 50000))) {
+                if (!removeItem(player, Item(Items.COINS_995, 50000))) {
                     player("I don't have that much money on me.")
                     stage++
                 } else {

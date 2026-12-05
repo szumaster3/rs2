@@ -152,7 +152,7 @@ class MuseumPlugin : InteractionListener{
 
     private fun handleDisplayPush(player: Player, node: Node) {
         val id = node.id - 24590
-        val watchTime = animationDuration(Animation(6448))
+        val watchTime = animationDuration(Animation(Animations.VM_NATURAL_HISTORY_DISPLAY_CASE_BATTLE_TORTOISE_6448))
         val pLoc = player.location
         val nLoc = node.location
         player.faceLocation(nLoc)

@@ -13,6 +13,7 @@ import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -26,7 +27,7 @@ public final class HealingBladeSpecialHandler extends MeleeSwingHandler implemen
 
     private static final int SPECIAL_ENERGY = 50;
 
-    private static final Animation ANIMATION = new Animation(7071, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.CLAN_FLYTHROUGH_PLAYER_EMOTE_DANCING_7071, Priority.HIGH);
 
     private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.SWAMP_IMP_FIREFLY_HOVER_1220);
 

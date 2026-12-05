@@ -28,6 +28,9 @@ import core.plugin.Plugin;
 import core.tools.Log;
 import core.tools.RandomFunction;
 import shared.consts.Components;
+import shared.consts.Animations;
+import shared.consts.Items;
+import shared.consts.NPCs;
 
 import static core.api.ContentAPIKt.*;
 
@@ -101,11 +104,11 @@ public class DwarfCannonPlugin extends OptionHandler {
                 player.getDialogueInterpreter().sendDialogue("The Black Guard sent Lawgof this cannon to help defend the mines", "against the goblins.");
                 break;
             case 2:
-                player.animate(Animation.create(845));
+                player.animate(Animation.create(Animations.HUMAN_CRAWLING_READY_845));
                 player.teleport(new Location(2619, 9797, 0), 2);
                 break;
             case 13:
-                ClimbActionHandler.climb(player, new Animation(828), new Location(2623, 3391, 0));
+                ClimbActionHandler.climb(player, new Animation(Animations.HUMAN_REACHFORLADDER_828), new Location(2623, 3391, 0));
                 break;
             case 15601:
                 if (node.getId() != node.asScenery().getWrapper().getId()) {
@@ -137,7 +140,7 @@ public class DwarfCannonPlugin extends OptionHandler {
                             player.sendMessage("You will need a hammer to fix the railings.");
                             return;
                         }
-                        player.animate(Animation.create(4190));
+                        player.animate(Animation.create(Animations.MCANNON_HAMMER_ANIM_4190));
                         player.getPulseManager().run(new Pulse(1, player) {
                             int count;
                             final boolean failed = RandomFunction.random(5) == 2;
@@ -161,7 +164,7 @@ public class DwarfCannonPlugin extends OptionHandler {
                                             player.sendMessage("You accidentally crush your hand in the railing.");
                                             return true;
                                         }
-                                        player.getInventory().remove(new Item(14));
+                                        player.getInventory().remove(new Item(Items.RAILING_14));
                                         player.sendMessage("The railing is now fixed.");
                                         setVarbit(player, ((Scenery) node).getMorphDefinition().getVarbitID(), 1, true);
                                         if (DwarfCannon.allRailsFixed(player)) {
@@ -225,7 +228,7 @@ public class DwarfCannonPlugin extends OptionHandler {
 
     private boolean isSpawned() {
         if (lollk == null) {
-            lollk = NPC.create(207, new Location(2571, 9851, 0));
+            lollk = NPC.create(NPCs.LOLLK_207, new Location(2571, 9851, 0));
             lollk.init();
             lollk.setInvisible(true);
             lollk.setWalks(false);

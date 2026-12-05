@@ -18,6 +18,7 @@ import shared.consts.Items;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.*;
 
@@ -38,27 +39,27 @@ public final class BuildingUtils {
     /**
      * The building a decoration animation.
      */
-    public static final Animation BUILD_LOW_ANIM = Animation.create(3683);
+    public static final Animation BUILD_LOW_ANIM = Animation.create(Animations.HUMAN_POH_BUILD_FLOOR_3683);
 
     /**
      * The building a decoration animation.
      */
-    public static final Animation BUILD_MID_ANIM = Animation.create(3676);
+    public static final Animation BUILD_MID_ANIM = Animation.create(Animations.HUMAN_POH_BUILD_3676);
 
     /**
      * The building a decoration animation.
      */
-    public static final Animation BUILD_HIGH_ANIM = Animation.create(3684);
+    public static final Animation BUILD_HIGH_ANIM = Animation.create(Animations.HUMAN_POH_BUILD_WALL_3684);
 
     /**
      * The planting animation.
      */
-    public static final Animation PLANT_ANIM = Animation.create(3691);
+    public static final Animation PLANT_ANIM = Animation.create(Animations.SIGHERO_XENIA_TELEPORT_LUNAR_3691);
 
     /**
      * The removing a decoration animation.
      */
-    private static final Animation REMOVE_ANIMATION = Animation.create(3685);
+    private static final Animation REMOVE_ANIMATION = Animation.create(Animations.HUMAN_THROW_AWAY_3685);
 
     /**
      * The plank item.
@@ -225,9 +226,9 @@ public final class BuildingUtils {
         if (player.getInventory().remove(deco.getItems()) || debug) {
             addItemOrDrop(player, deco.getFlatpackItemID(), 1);
             player.skills.addExperience(Skills.CONSTRUCTION, deco.getExperience());
-            player.animate(new Animation(4110));
-            player.animate(new Animation(4110), 3);
-            player.animate(new Animation(4110), 5);
+            player.animate(new Animation(Animations.HUMAN_USE_WORKBENCH_STOOL_2_4110));
+            player.animate(new Animation(Animations.HUMAN_USE_WORKBENCH_STOOL_2_4110), 3);
+            player.animate(new Animation(Animations.HUMAN_USE_WORKBENCH_STOOL_2_4110), 5);
             lock(player, 8);
         }
     }

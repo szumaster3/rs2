@@ -26,6 +26,7 @@ import shared.consts.Animations;
 
 import java.util.ArrayList;
 import java.util.List;
+import shared.consts.NPCs;
 
 import static core.api.ContentAPIKt.setAttribute;
 import static core.api.ContentAPIKt.setVarp;
@@ -63,8 +64,8 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
 
     @Override
     public boolean start(final Player player, final boolean login, Object... args) {
-        npcs.add(NPC.create(918, base.transform(39, 6, 1)));
-        npcs.add(NPC.create(6085, base.transform(39, 7, 1)));
+        npcs.add(NPC.create(NPCs.NED_918, base.transform(39, 6, 1)));
+        npcs.add(NPC.create(NPCs.DRAGONSLAYER_JENKINS_THERE_6085, base.transform(39, 7, 1)));
         for (NPC n : npcs) {
             n.setWalks(false);
             n.init();
@@ -220,9 +221,9 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
      */
     public static final class DSNedDialogue extends Dialogue {
 
-        private static final Animation[] ANIMATIONS = new Animation[]{new Animation(2105), new Animation(4280), new Animation(6649)};
+        private static final Animation[] ANIMATIONS = new Animation[]{new Animation(Animations.EMOTE_PANIC_2105), new Animation(Animations.EMOTE_PANIC_FLAP_4280), new Animation(Animations.DRAGON_SLAYER_QIP_JEN_SCARED_6649)};
 
-        private static final Graphics FIRE = new Graphics(453);
+        private static final Graphics FIRE = new Graphics(shared.consts.Graphics.TZHAAR_INFERNO_453);
 
         private Quest quest;
 
@@ -410,7 +411,7 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
                                             break;
                                         case 6:
                                             player.getPacketDispatch().sendPositionedGraphics(FIRE, cutscene.getNPCS().get(1).getLocation());
-                                            cutscene.getNPCS().get(1).animate(new Animation(836));
+                                            cutscene.getNPCS().get(1).animate(new Animation(Animations.HUMAN_DEATH_836));
                                             cutscene.getNPCS().get(1).getImpactHandler().manualHit(player, 10, HitsplatType.NORMAL);
                                             break;
                                         case 10:

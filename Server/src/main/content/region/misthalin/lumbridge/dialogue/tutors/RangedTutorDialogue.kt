@@ -8,6 +8,7 @@ import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.plugin.Initializable
 import shared.consts.NPCs
+import shared.consts.Items
 
 /**
  * Represents the Ranged Tutor dialogue.
@@ -15,8 +16,8 @@ import shared.consts.NPCs
 @Initializable
 class RangedTutorDialogue(player: Player? = null) : Dialogue(player) {
 
-    private val BOW = Item(9705)
-    private val ARROW = Item(9706)
+    private val BOW = Item(Items.TRAINING_BOW_9705)
+    private val ARROW = Item(Items.TRAINING_ARROWS_9706)
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC

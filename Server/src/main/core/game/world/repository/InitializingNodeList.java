@@ -55,6 +55,15 @@ public final class InitializingNodeList<T extends Node> extends ArrayList<T> {
         return !contains(node) && queue.add(new InitializationEntry(node, false));
     }
 
+    /**
+     * Cancels an addition that has not yet been synchronized.
+     *
+     * @param node the node whose pending addition should be removed
+     */
+    public void cancelPendingAdd(T node) {
+        queue.removeIf(entry -> !entry.isRemoval() && entry.getNode() == node);
+    }
+
     @Override
     public boolean remove(Object node) {
         if (!contains(node)) {

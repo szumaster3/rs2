@@ -14,6 +14,7 @@ import core.tools.START_DIALOGUE
 import shared.consts.Animations
 import shared.consts.Components
 import shared.consts.Items
+import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Harold dialogue.
@@ -119,7 +120,7 @@ class HaroldDialogueFile : DialogueFile() {
                         runTask(npc!!, 4) {
                             npc!!.sendChat("Wow!")
                             runTask(npc!!, 4) {
-                                visualize(npc!!, Animations.DRUNK_PLAYER_READY_2770, Graphics(80, 96))
+                                visualize(npc!!, Animations.DRUNK_PLAYER_READY_2770, Graphics(Gfx.STUNNED_1_80, 96))
                                 runTask(npc!!, 6) {
                                     npc(FaceAnim.DRUNK, "Now THAT hit the spot!").also {
                                         runTask(npc!!, 6) {

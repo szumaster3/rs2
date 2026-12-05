@@ -118,6 +118,8 @@ object ServerConfigParser {
                 enable_castle_wars = data.getBoolean("world.enable_castle_wars", false),
                 message_model = data.getString("world.motw_identifier").toInt(),
                 message_string = data.getString("world.motw_text").replace("@name", ServerConstants.SERVER_NAME),
+                max_adv_bots = data.getLong("world.max_adv_bots", 50L).coerceIn(0L, 200L).toInt(),
+                enable_doubling_money_scammers = data.getBoolean("world.enable_doubling_money_scammers", false),
             )
     }
 

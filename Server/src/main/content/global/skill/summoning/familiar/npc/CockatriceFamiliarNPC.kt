@@ -17,6 +17,8 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class CockatriceFamiliarNPC : Plugin<Any?> {
@@ -43,7 +45,7 @@ class CockatriceFamiliarNPC : Plugin<Any?> {
             return false
         }
         familiar.faceTemporary(target, 2)
-        familiar.visualize(Animation.create(7762), Graphics.create(1467))
+        familiar.visualize(Animation.create(Animations.LORE_COCKATRICE_ATTACK_7762), Graphics.create(Gfx.LORE_COCKATRICE_PETRIFY_SPOT_1467))
         Pulser.submit(object : Pulse(1, familiar.owner, familiar, target) {
             override fun pulse(): Boolean {
                 if (skill == 5) {
@@ -52,7 +54,7 @@ class CockatriceFamiliarNPC : Plugin<Any?> {
                     target.getSkills().updateLevel(skill, -3, 0)
                 }
                 Projectile.magic(familiar, target, 1468, 40, 36, 71, 10).send()
-                familiar.sendFamiliarHit(target, 10, Graphics.create(1469))
+                familiar.sendFamiliarHit(target, 10, Graphics.create(Gfx.LORE_COCKATRICE_PETRIFY_IMPACT_1469))
                 return true
             }
         })

@@ -16,12 +16,13 @@ import core.plugin.Initializable;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.NPCs;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
 @Initializable
 public final class SteelTitanNPC extends Familiar {
-    private static final SwitchAttack[] ATTACKS = {new SwitchAttack(CombatStyle.RANGE.getSwingHandler(), Animation.create(8190), null, null, Projectile.create(null, null, 1445, 60, 36, 41, 46)), new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), Animation.create(8190), null, null, Projectile.create(null, null, 1445, 60, 36, 41, 46)), new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), Animation.create(8183))};
+    private static final SwitchAttack[] ATTACKS = {new SwitchAttack(CombatStyle.RANGE.getSwingHandler(), Animation.create(Animations.LORE_STEEL_TITAN_STEEL_GAZE_8190), null, null, Projectile.create(null, null, 1445, 60, 36, 41, 46)), new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), Animation.create(Animations.LORE_STEEL_TITAN_STEEL_GAZE_8190), null, null, Projectile.create(null, null, 1445, 60, 36, 41, 46)), new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), Animation.create(Animations.LORE_STEEL_TITAN_ATTACK_8183))};
     private boolean specialMove;
 
     public SteelTitanNPC() {
@@ -76,7 +77,7 @@ public final class SteelTitanNPC extends Familiar {
         specialMove = true;
         playGlobalAudio(this.location, 4611);
         playGlobalAudio(this.location, 4653, 30);
-        visualize(Animation.create(8183), Graphics.create(1449));
+        visualize(Animation.create(Animations.LORE_STEEL_TITAN_ATTACK_8183), Graphics.create(shared.consts.Graphics.LORE_TITAN_STEEL_OF_LEGEND_SPOT_1449));
         return true;
     }
 

@@ -14,6 +14,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
+import shared.consts.Animations
 
 object BrimhavenUtils {
     @JvmStatic
@@ -54,7 +55,7 @@ object BrimhavenUtils {
             -1,
             player.location,
             node.location,
-            Animation.create(769),
+            Animation.create(Animations.HUMAN_STEPPINGSTONEJUMP_769),
             10,
             0.0,
             null
@@ -87,7 +88,7 @@ object BrimhavenUtils {
                         -1,
                         l,
                         l.transform(direction),
-                        Animation.create(769),
+                        Animation.create(Animations.HUMAN_STEPPINGSTONEJUMP_769),
                         10,
                         0.0,
                         null

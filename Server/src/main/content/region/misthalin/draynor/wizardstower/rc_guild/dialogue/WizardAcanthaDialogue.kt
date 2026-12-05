@@ -1,5 +1,7 @@
 package content.region.misthalin.draynor.wizardstower.rc_guild.dialogue
 
+import content.minigame.greatorbproject.GOPWaitingArea
+import content.minigame.greatorbproject.Team
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
@@ -16,6 +18,11 @@ class WizardAcanthaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
+        if (GOPWaitingArea.contains(player!!)) {
+            options("Yes, leave my team.", "No, stay in the team.")
+            stage = 24
+            return true
+        }
         npc("You look slightly more intelligent than the rest of", "these goons. Will you help me?")
         return true
     }
@@ -55,7 +62,14 @@ class WizardAcanthaDialogue(player: Player? = null) : Dialogue(player) {
             20 -> npc("Age steals that from you. I will not explain my", "findings to fools. If you want to see how I reached my", "conclusions, you should keep up with the scientific", "wizarding community.").also { stage++ }
             21 -> npc("I have no time for laziness! Wizard Vief, in", "an attempt to progress his career, has decided", "to disagree with my  findings and cast doubt upon my", "ability as a wizard.").also { stage++ }
             22 -> npc("What better way to attract attention to one's self", "than disagree with those more knowledgeable?", "Pay no attention to that man, he's a buffoon.").also { stage = END_DIALOGUE }
-            23 -> npc(FaceAnim.ANNOYED, "You need your head right hand and two free", "inventory slots, or I can't give you the necessary", "equipment.").also { stage = END_DIALOGUE }
+            24 -> {
+                end()
+                if (buttonId == 1) GOPWaitingArea.leaveLobby(player!!)
+            }
+            23 -> {
+                end()
+                GOPWaitingArea.joinLobby(player!!, Team.GREEN)
+            }
         }
         return true
     }

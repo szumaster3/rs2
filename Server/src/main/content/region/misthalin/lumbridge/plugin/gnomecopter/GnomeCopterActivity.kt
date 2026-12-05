@@ -23,6 +23,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Music
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) {
@@ -109,14 +111,14 @@ class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) 
                         player.location,
                         scenery.location,
                         ForceMovement.WALK_ANIMATION,
-                        Animation(8955),
+                        Animation(Animations.GLOMEM_MYTHICAL_BEAST_ATTACK_8955),
                         Direction.NORTH,
                         8
                     )
 
                 } else if (stage == 3) {
                     player.equipment.replace(COPTER_ITEM, 3)
-                    player.animate(Animation.create(8956))
+                    player.animate(Animation.create(Animations.GLOMEM_MYTHICAL_BEAST_DEATH_8956))
                     sendGraphics(player, 1578, 100)
                     player.appearance.standAnimation = 8964
                     player.appearance.walkAnimation = 8961
@@ -133,11 +135,11 @@ class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) 
                 } else if (stage == 16) {
                     player.walkingQueue.reset()
                     player.walkingQueue.addPath(scenery.location.x, scenery.location.y + 16, true)
-                    Graphics.send(Graphics.create(1579), scenery.location)
+                    Graphics.send(Graphics.create(Gfx.GLOMEM_YETI_TRANSMOGRIFY_TO_HUMAN_REVERSE_1579), scenery.location)
 
                 } else if (stage == 20) {
                     scenery.charge = 1000
-                    player.packetDispatch.sendSceneryAnimation(scenery, Animation(8941))
+                    player.packetDispatch.sendSceneryAnimation(scenery, Animation(Animations.DEFAULT_TELEPORT_REWORK_ARRIVE_8941))
 
                 } else if (stage == 33) {
                     player.unlock()
@@ -190,7 +192,7 @@ class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) 
                     tick = stage + player.walkingQueue.queue.size
 
                 } else if (stage == tick) {
-                    player.animate(Animation.create(8957))
+                    player.animate(Animation.create(Animations.GLOMEM_MYTHICAL_BEAST_DEFEND_8957))
 
                 } else if (stage == tick + 14) {
                     SceneryBuilder.add(Scenery(30034, player.location), 6)
@@ -201,7 +203,7 @@ class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) 
                         player,
                         player.location,
                         player.location.transform(0, -1, 0),
-                        Animation(8959),
+                        Animation(Animations.GLOMEM_MYTHICAL_BEAST_WALK_8959),
                         8
                     )
 

@@ -19,6 +19,7 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
+import shared.consts.Animations
 
 @Suppress("unused")
 class CastleWarsListeners : InteractionListener {
@@ -131,7 +132,7 @@ class CastleWarsListeners : InteractionListener {
 
         on(CastleWars.cwSteppingStones, SCENERY, "jump-to") { player, stone ->
             lock(player, 3)
-            AgilityHandler.forceWalk(player, -1, player.location, stone.location, Animation(741), 10, 0.0, null, 1)
+            AgilityHandler.forceWalk(player, -1, player.location, stone.location, Animation(Animations.HUMAN_SPOT_JUMP_741), 10, 0.0, null, 1)
             runTask(player, 1) {
                 playAudio(player, Sounds.JUMP_2461)
             }

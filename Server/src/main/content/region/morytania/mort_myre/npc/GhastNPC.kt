@@ -43,7 +43,7 @@ class GhastNPC : AbstractNPC {
             submitIndividualPulse(this, object : MovementPulse(this, player) {
                 override fun pulse(): Boolean {
                     playAudio(player, Sounds.GHAST_APPEAR_432)
-                    animate(Animation(1093))
+                    animate(Animation(Animations.INV_GHAST_ATTACK_1093))
                     attemptLifeSiphon(player)
                     return true
                 }

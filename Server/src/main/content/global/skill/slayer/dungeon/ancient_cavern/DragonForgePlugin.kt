@@ -136,7 +136,7 @@ class DragonForgePlugin : InteractionListener {
         private val MITHRIL_DRAGON_NPC = intArrayOf(NPCs.BRUT_MITHRIL_DRAGON_5363, NPCs.LUC2_MITHRIL_DRAGON_8424)
         private val STRANGE_KEYS = intArrayOf(Items.STRANGE_KEY_LOOP_14469, Items.STRANGE_KEY_TEETH_14470)
         private val DRAGONKIN_KEY = Item(Items.DRAGONKIN_KEY_14471, 1)
-        private val DRAGON_BREATH_ANIMATION = Animation(81, Animator.Priority.HIGH)
+        private val DRAGON_BREATH_ANIMATION = Animation(Animations.DRAGON_FIREBREATH_ALL_ATTACK_81, Animator.Priority.HIGH)
         private val DRAGON_BREATH_GFX = Graphics(shared.consts.Graphics.FIREBREATH_2_953)
     }
 }

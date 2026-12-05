@@ -14,6 +14,8 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Sounds
+import shared.consts.Animations
+import shared.consts.NPCs
 
 @Initializable
 class GnomeStrongholdCourse
@@ -26,14 +28,14 @@ class GnomeStrongholdCourse
             2295 -> {
                 TRAINERS[0]!!.sendChat("Okay get over that log, quick quick!")
                 sendMessage(player, "You walk carefully across the slippery log...")
-                AgilityHandler.walk(player, 0, Location.create(2474, 3436, 0), Location.create(2474, 3429, 0), Animation.create(155), 7.5, "...You make it safely to the other side.")
+                AgilityHandler.walk(player, 0, Location.create(2474, 3436, 0), Location.create(2474, 3429, 0), Animation.create(Animations.GOLEM_READY_155), 7.5, "...You make it safely to the other side.")
                 return true
             }
 
             2285 -> {
                 TRAINERS[1]!!.sendChat("Move it, move it, move it!")
                 sendMessage(player, "You climb the netting...")
-                AgilityHandler.climb(player, 1, Animation.create(828), node.location.transform(0, -1, 1), 7.5, null)
+                AgilityHandler.climb(player, 1, Animation.create(Animations.HUMAN_REACHFORLADDER_828), node.location.transform(0, -1, 1), 7.5, null)
                 return true
             }
 
@@ -41,14 +43,14 @@ class GnomeStrongholdCourse
                 TRAINERS[2]!!.sendChat("That's it - straight up.")
                 playAudio(player, Sounds.TREE_CLIMBING_1705)
                 sendMessage(player, "You climb the tree..")
-                AgilityHandler.climb(player, 2, Animation.create(828), Location.create(2473, 3420, 2), 5.0, "...To the platform above.")
+                AgilityHandler.climb(player, 2, Animation.create(Animations.HUMAN_REACHFORLADDER_828), Location.create(2473, 3420, 2), 5.0, "...To the platform above.")
                 return true
             }
 
             2312 -> {
                 TRAINERS[3]!!.sendChat("Come on scaredy cat, get across that rope!")
                 sendMessage(player, "You carefully cross the tightrope.")
-                AgilityHandler.walk(player, 3, Location.create(2477, 3420, 2), Location.create(2483, 3420, 2), Animation.create(155), 7.5, null)
+                AgilityHandler.walk(player, 3, Location.create(2477, 3420, 2), Location.create(2483, 3420, 2), Animation.create(Animations.GOLEM_READY_155), 7.5, null)
                 return true
             }
 
@@ -59,7 +61,7 @@ class GnomeStrongholdCourse
 
             2314, 2315 -> {
                 sendMessage(player, "You climb down the tree..")
-                AgilityHandler.climb(player, 4, Animation.create(828), Location.create(2487, 3420, 0), 5.0, "You land on the ground.")
+                AgilityHandler.climb(player, 4, Animation.create(Animations.HUMAN_REACHFORLADDER_828), Location.create(2487, 3420, 0), 5.0, "You land on the ground.")
                 return true
             }
 
@@ -67,7 +69,7 @@ class GnomeStrongholdCourse
                 TRAINERS[4]!!.sendChat("My Granny can move faster than you.")
                 player.faceLocation(player.location.transform(0, 2, 0))
                 sendMessage(player, "You climb the netting...")
-                AgilityHandler.climb(player, 5, Animation.create(828), player.location.transform(0, 2, 0), 7.5, null)
+                AgilityHandler.climb(player, 5, Animation.create(Animations.HUMAN_REACHFORLADDER_828), player.location.transform(0, 2, 0), 7.5, null)
                 return true
             }
 
@@ -85,11 +87,11 @@ class GnomeStrongholdCourse
                 USED_PIPES[index] = GameWorld.ticks + 10
 
                 player.lock()
-                AgilityHandler.forceWalk(player, -1, Location.create(x, 3430, 0), Location.create(x, 3433, 0), Animation.create(10580), 10, 0.0, null)
+                AgilityHandler.forceWalk(player, -1, Location.create(x, 3430, 0), Location.create(x, 3433, 0), Animation.create(Animations.HUMAN_DOUBLEPIPESQUEEZE_10580), 10, 0.0, null)
                 player.lock()
-                AgilityHandler.forceWalk(player, -1, Location.create(x, 3433, 0), Location.create(x, 3435, 0), Animation.create(844), 10, 0.0, null, 5)
+                AgilityHandler.forceWalk(player, -1, Location.create(x, 3433, 0), Location.create(x, 3435, 0), Animation.create(Animations.HUMAN_CRAWLING_844), 10, 0.0, null, 5)
                 player.lock()
-                AgilityHandler.forceWalk(player, 6, Location.create(x, 3435, 0), Location.create(x, 3437, 0), Animation.create(10579), 20, 7.5, null, 8)
+                AgilityHandler.forceWalk(player, 6, Location.create(x, 3435, 0), Location.create(x, 3437, 0), Animation.create(Animations.HUMAN_PIPEUNSQUEEZE_10579), 20, 7.5, null, 8)
                 return true
             }
         }
@@ -118,11 +120,11 @@ class GnomeStrongholdCourse
     }
 
     override fun configure() {
-        TRAINERS[0] = NPC.create(162, Location.create(2473, 3438, 0))
-        TRAINERS[1] = NPC.create(162, Location.create(2478, 3426, 0))
-        TRAINERS[2] = NPC.create(162, Location.create(2474, 3422, 1))
-        TRAINERS[3] = NPC.create(162, Location.create(2472, 3419, 2))
-        TRAINERS[4] = NPC.create(162, Location.create(2489, 3425, 0))
+        TRAINERS[0] = NPC.create(NPCs.GNOMETRAINER_162, Location.create(2473, 3438, 0))
+        TRAINERS[1] = NPC.create(NPCs.GNOMETRAINER_162, Location.create(2478, 3426, 0))
+        TRAINERS[2] = NPC.create(NPCs.GNOMETRAINER_162, Location.create(2474, 3422, 1))
+        TRAINERS[3] = NPC.create(NPCs.GNOMETRAINER_162, Location.create(2472, 3419, 2))
+        TRAINERS[4] = NPC.create(NPCs.GNOMETRAINER_162, Location.create(2489, 3425, 0))
 
         for (npc in TRAINERS) {
             npc!!.init()

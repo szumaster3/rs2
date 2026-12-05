@@ -14,6 +14,7 @@ import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -27,7 +28,7 @@ public final class SmashSpecialHandler extends MeleeSwingHandler implements Plug
 
     private static final int SPECIAL_ENERGY = 35;
 
-    private static final Animation ANIMATION = new Animation(10501, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.PVPW_JAVELIN_ATTACK_10501, Priority.HIGH);
 
     private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.PVPW_WARHAMMER_ATTACK_SPOT_1840, 0, 16);
 

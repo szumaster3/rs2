@@ -33,7 +33,7 @@ public final class ChinchompaSwingHandler extends RangeSwingHandler {
     /**
      * The impact graphic.
      */
-    private static final Graphics END_GRAPHIC = new Graphics(157, 96);
+    private static final Graphics END_GRAPHIC = new Graphics(shared.consts.Graphics.WAVE_IMPACT_2_157, 96);
 
     @Override
     public int swing(Entity entity, Entity victim, BattleState state) {

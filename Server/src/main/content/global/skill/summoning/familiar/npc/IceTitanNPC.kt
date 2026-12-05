@@ -8,6 +8,8 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 @Initializable
 class IceTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_ICE_TITAN_7359) :
@@ -17,7 +19,7 @@ class IceTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPC
     }
 
     override fun visualizeSpecialMove() {
-        owner.visualize(Animation(7660), Graphics(1306))
+        owner.visualize(Animation(Animations.LORE_HUMAN_ANIMAL_SPECIAL_7660), Graphics(Gfx.LORE_BOOST_RECEIVE_12_1306))
     }
 
     override fun getIds(): IntArray {

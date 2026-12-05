@@ -12,6 +12,7 @@ import core.game.node.item.Item
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
+import shared.consts.Items
 
 /**
  * Represents the Klarense dialogue.
@@ -75,7 +76,7 @@ class KlarenseDialogue(player: Player? = null) : Dialogue(player) {
                 10 -> player(FaceAnim.HAPPY, "Yep, sounds good.").also { stage++ }
                 11 -> {
                     end()
-                    if (!removeItem(player, Item(995, 2000))) {
+                    if (!removeItem(player, Item(Items.COINS_995, 2000))) {
                         player(FaceAnim.HALF_GUILTY, "...except I don't have that kind of money on me...")
                     } else {
                         npc(FaceAnim.HAPPY, "Okey dokey, she's all yours!")

@@ -2,7 +2,6 @@ package content.region.wilderness.plugin;
 
 import core.cache.def.impl.SceneryDefinition;
 import core.game.global.action.DoorActionHandler;
-import core.game.interaction.DestinationFlag;
 import core.game.interaction.MovementPulse;
 import core.game.interaction.OptionHandler;
 import core.game.node.Node;
@@ -12,6 +11,7 @@ import core.game.node.entity.player.link.warning.WarningManager;
 import core.game.node.entity.player.link.warning.WarningType;
 import core.game.node.scenery.Scenery;
 import core.game.world.map.Location;
+import core.game.world.map.RegionManager;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 import shared.consts.Animations;
@@ -28,9 +28,11 @@ import static core.api.ContentAPIKt.playAudio;
 @Initializable
 public final class WildernessDitchPlugin extends OptionHandler {
 
+    public static final int DITCH_ID = 23271;
+
     @Override
     public Plugin<Object> newInstance(Object arg) throws Throwable {
-        SceneryDefinition.forId(23271).getHandlers().put("option:cross", this);
+        SceneryDefinition.forId(DITCH_ID).getHandlers().put("option:cross", this);
         return this;
     }
 
@@ -38,20 +40,20 @@ public final class WildernessDitchPlugin extends OptionHandler {
     public boolean handle(final Player player, final Node node, String option) {
 
         if (player.isArtificial()) {
-            Location[] locations = getDitchLocations(player.getLocation(), node.getLocation(), 0);
+            if (!(node instanceof Scenery) || !node.isActive() || player.delayed()
+                    || player.getLocks().isMovementLocked() || player.getLocks().isInteractionLocked()
+                    || player.getLocation().getZ() != node.getLocation().getZ()) {
+                return false;
+            }
+            Location[] locations = getBotDitchLocations(player.getLocation(), (Scenery) node);
             Location start = locations[0];
             Location end = locations[1];
 
-            if (!player.getLocation().equals(start)) {
-                player.getPulseManager().run(new MovementPulse(player, start, DestinationFlag.LOCATION) {
-                    @Override
-                    public boolean pulse() {
-                        return true;
-                    }
-                });
-                return true;
+            if (!player.getLocation().equals(start) || !RegionManager.isTeleportPermitted(end)) {
+                return false;
             }
 
+            player.getWalkingQueue().reset();
             forceMove(player, start, end, 0, 60, null, Animations.WILD_DITCH_JUMP_6132, () -> {
                 return kotlin.Unit.INSTANCE;
             });
@@ -128,6 +130,26 @@ public final class WildernessDitchPlugin extends OptionHandler {
             });
             playAudio(player, Sounds.JUMP2_2462);
         }
+    }
+
+    /**
+     * Uses a fixed tile of the selected ditch segment for artificial players.
+     */
+    public static Location[] getBotDitchLocations(Location playerLoc, Scenery ditch) {
+        Location anchor = ditch.getLocation();
+        int rotation = ditch.getRotation();
+        Location aligned = rotation % 2 == 0
+                ? Location.create(anchor.getX(), playerLoc.getY(), playerLoc.getZ())
+                : Location.create(playerLoc.getX(), anchor.getY(), playerLoc.getZ());
+        return getDitchLocations(aligned, anchor, rotation);
+    }
+
+    @Override
+    public Location getDestination(Node mover, Node node) {
+        if (mover instanceof Player && ((Player) mover).isArtificial() && node instanceof Scenery) {
+            return getBotDitchLocations(mover.getLocation(), (Scenery) node)[0];
+        }
+        return super.getDestination(mover, node);
     }
 
     public static Location[] getDitchLocations(Location playerLoc, Location ditchLoc, int rotation) {

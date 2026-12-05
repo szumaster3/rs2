@@ -10,6 +10,7 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
+import shared.consts.Animations
 
 class DiamondOfBloodListeners : InteractionListener {
     override fun defineListeners() {
@@ -102,7 +103,7 @@ class DiamondOfBloodListeners : InteractionListener {
             removeItem(player, used)
             val scenery = with.asScenery()
             // Swap to a splittable vampire tomb scenery.
-            replaceScenery(scenery, Scenery.VAMPIRE_TOMB_6438, Animation(1915).duration)
+            replaceScenery(scenery, Scenery.VAMPIRE_TOMB_6438, Animation(Animations.VAMPIRE_COFFIN_OPEN_1915).duration)
             // Vampire Tomb breaks open.
             animateScenery(player, scenery, 1915)
             // 8 Bat projectiles

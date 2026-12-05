@@ -16,6 +16,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -36,9 +37,9 @@ public final class SnapshotSpecialHandler extends RangeSwingHandler implements P
 
     private static final int SPECIAL_ENERGY = 55;
 
-    private static final Animation ANIMATION = new Animation(1074, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.SNAPSHOT_1074, Priority.HIGH);
 
-    private static final Graphics GRAPHICS = new Graphics(249, 96);
+    private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.SPOTANIM_249, 96);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

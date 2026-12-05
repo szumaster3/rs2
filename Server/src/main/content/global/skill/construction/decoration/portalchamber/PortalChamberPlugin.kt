@@ -26,6 +26,7 @@ import core.tools.DARK_RED
 import shared.consts.Components
 import shared.consts.Sounds
 import shared.consts.Scenery as Objects
+import shared.consts.Animations
 
 /**
  * Handles interactions and construction
@@ -108,7 +109,7 @@ class PortalChamberPlugin : OptionHandler() {
                 }
 
                 player.inventory.remove(*location.runes)
-                player.animate(Animation.create(3645))
+                player.animate(Animation.create(Animations.HUMAN_USE_SCRYING_POOL_3645))
                 h.decorationIndex = h.hotspot.getDecorationIndex(Decoration.forName("${prefix}_${identifier}_PORTAL"))
                 player.houseManager.reload(player, player.houseManager.isBuildingMode)
             }

@@ -11,11 +11,12 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.emote.Emotes
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
+import shared.consts.Items
 
 class GrimDialogue(player: Player? = null) : Dialogue(player) {
 
     var firstSpeak = true
-    val candy = Item(14084)
+    val candy = Item(Items.WRAPPED_CANDY_14084)
 
     override fun open(vararg args: Any?): Boolean {
         firstSpeak = !player.getAttribute("hween2:grim_spoken", false)

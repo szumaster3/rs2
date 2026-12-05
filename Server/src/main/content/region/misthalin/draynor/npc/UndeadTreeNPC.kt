@@ -10,6 +10,7 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class UndeadTreeNPC : AbstractNPC {
@@ -46,6 +47,6 @@ class UndeadTreeNPC : AbstractNPC {
     override fun getIds(): IntArray = intArrayOf(NPCs.NASTY_TREE_CHOPPABLE_5208, NPCs.NASTY_TREE_UNCHOPPABLE_5207)
 
     companion object {
-        private val ANIMATION = Animation(73, Priority.HIGH)
+        private val ANIMATION = Animation(Animations.DEADTREE_ATTACK_73, Priority.HIGH)
     }
 }

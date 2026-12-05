@@ -13,6 +13,7 @@ import core.game.world.update.flag.context.Graphics
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Graphics as Gfx
 
 class EnchantedHeadgearPlugin : InteractionListener {
 
@@ -143,7 +144,7 @@ class EnchantedHeadgearPlugin : InteractionListener {
                 val npc = findLocalNPC(player, NPCs.PIKKUPSTIX_6970) ?: return false
                 lock(player, 1)
                 animate(npc, Animations.HUMAN_CASTSTRIKE_711)
-                sendGraphics(Graphics(434, 100), player.location)
+                sendGraphics(Graphics(Gfx.WALL_CRUSH_SPELL_TRAVEL_434, 100), player.location)
 
                 when (type) {
                     EnchantedHeadgear.HeadgearType.DEFAULT -> {

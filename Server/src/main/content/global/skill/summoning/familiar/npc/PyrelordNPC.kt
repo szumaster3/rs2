@@ -30,6 +30,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Animations
 
 @Initializable
 class PyrelordNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.PYRELORD_7377) :
@@ -58,7 +59,7 @@ class PyrelordNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPC
 
         lock(owner, 1)
         visualize(
-            Animation.create(8081),
+            Animation.create(Animations.LORE_PYREFIEND_SUMMON_8081),
             Graphics.create(shared.consts.Graphics.LORE_PLAYER_SUPERHEAT_SPOT_1463)
         )
         CraftingDefinition.openGoldJewelleryInterface(owner)
@@ -119,6 +120,6 @@ class PyrelordNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPC
     }
 
     companion object {
-        private val FIREMAKING_ANIMATION: Animation = Animation.create(8085)
+        private val FIREMAKING_ANIMATION: Animation = Animation.create(Animations.LORE_PYREFIEND_LOG_IGNITE_8085)
     }
 }

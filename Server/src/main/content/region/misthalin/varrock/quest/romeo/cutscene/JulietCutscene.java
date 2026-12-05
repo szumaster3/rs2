@@ -15,6 +15,7 @@ import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.CameraContext;
 import core.plugin.ClassScanner;
 import core.plugin.Initializable;
+import shared.consts.NPCs;
 
 /**
  * Handles Juliet cutscene.
@@ -44,11 +45,11 @@ public final class JulietCutscene extends CutscenePlugin {
 
     @Override
     public boolean start(final Player player, final boolean login, Object... args) {
-        NPC juliet = NPC.create(637, base.transform(29, 39, 1));
+        NPC juliet = NPC.create(NPCs.JULIET_637, base.transform(29, 39, 1));
         juliet.setWalks(false);
         npcs.add(juliet);
-        npcs.add(NPC.create(3325, base.transform(29, 38, 1)));
-        npcs.add(NPC.create(3324, base.transform(26, 41, 1)));
+        npcs.add(NPC.create(NPCs.PHILLIPA_3325, base.transform(29, 38, 1)));
+        npcs.add(NPC.create(NPCs.DRAUL_LEPTOC_3324, base.transform(26, 41, 1)));
         final Scenery door = RegionManager.getObject(getBase().transform(29, 41, 1));
         SceneryBuilder.remove(door);
         for (NPC npc : npcs) {

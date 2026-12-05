@@ -14,6 +14,7 @@ import core.plugin.Plugin;
 import core.tools.RandomFunction;
 import shared.consts.Items;
 import shared.consts.Sounds;
+import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
@@ -27,9 +28,9 @@ public final class WarstrikeSpecialHandler extends MeleeSwingHandler implements 
 
     private static final int SPECIAL_ENERGY = 100;
 
-    private static final Animation ANIMATION = new Animation(7073, Priority.HIGH);
+    private static final Animation ANIMATION = new Animation(Animations.CLAN_PARTY_ROOM_BALLOON_DROP_7073, Priority.HIGH);
 
-    private static final Graphics GRAPHICS = new Graphics(1223);
+    private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.MYQ5_JUVENILE_HELD_LOOP_1223);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

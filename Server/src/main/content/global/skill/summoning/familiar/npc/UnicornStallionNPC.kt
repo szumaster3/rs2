@@ -27,7 +27,7 @@ class UnicornStallionNPC(owner: Player? = null, id: Int = NPCs.LORE_UNICORN_6822
     override fun specialMove(special: FamiliarSpecial): Boolean {
         val player = special.node as Player
         playAudio(player, Sounds.HEALING_AURA_4372)
-        visualize(Animation.create(8267), Graphics.create(shared.consts.Graphics.LORE_HEALING_AURA_SPOT_1356))
+        visualize(Animation.create(Animations.LORE_UNICORN_SPECIAL_8267), Graphics.create(shared.consts.Graphics.LORE_HEALING_AURA_SPOT_1356))
         player.getSkills().heal((player.getSkills().maximumLifepoints * 0.15).toInt())
         return true
     }
@@ -65,7 +65,7 @@ class UnicornStallionNPC(owner: Player? = null, id: Int = NPCs.LORE_UNICORN_6822
 
                     playAudio(player, Sounds.HEALING_AURA_4372)
                     familiar.visualize(
-                        Animation.create(8267),
+                        Animation.create(Animations.LORE_UNICORN_SPECIAL_8267),
                         Graphics.create(shared.consts.Graphics.LORE_HEALING_AURA_SPOT_1356),
                     )
                     curePoison(player)

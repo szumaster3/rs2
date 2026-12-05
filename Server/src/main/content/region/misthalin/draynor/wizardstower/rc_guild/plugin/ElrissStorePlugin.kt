@@ -5,9 +5,13 @@ import core.game.dialogue.InputType
 import core.game.interaction.InterfaceListener
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.world.GameWorld
 import shared.consts.Components
 import shared.consts.Items
 
+/**
+ * Handles purchases from Wizard Elriss using Runecrafting Guild tokens.
+ */
 class ElrissStorePlugin : InterfaceListener {
 
     private companion object {
@@ -61,7 +65,7 @@ class ElrissStorePlugin : InterfaceListener {
 
     private fun select(player: Player, stock: ElrissStock, amount: Int) {
         player.setAttribute(SELECTION, Selection(stock, amount))
-        sendString(player, "${getItemName(stock.itemId)}($amount)", Components.RCGUILD_REWARDS_779, SELECTED_COMPONENT)
+        sendString(player, "${getItemName(stock.rewardId())}($amount)", Components.RCGUILD_REWARDS_779, SELECTED_COMPONENT)
     }
 
     private fun confirmPurchase(player: Player) {
@@ -70,7 +74,7 @@ class ElrissStorePlugin : InterfaceListener {
             return
         }
 
-        val reward = Item(stock.itemId, amount)
+        val reward = Item(stock.rewardId(), amount)
         if (!player.inventory.hasSpaceFor(reward)) {
             sendMessage(player, "You don't have enough space in your inventory.")
             return
@@ -124,7 +128,7 @@ private enum class ElrissStock(val buttonId: Int, val itemId: Int, val price: In
     GREEN_RC_GLOVES(47, Items.RUNECRAFTER_GLOVES_13623, 1000),
 
     RC_STAFF(114,       Items.RUNECRAFTING_STAFF_13629, 10000),
-    PURE_ESSENCE(115,   Items.PURE_ESSENCE_7937,        100),
+    PURE_ESSENCE(115,   Items.PURE_ESSENCE_7937,        1),
 
     AIR_TABLET(72,      Items.AIR_ALTAR_TELEPORT_13599,       30),
     MIND_TABLET(80,     Items.MIND_ALTAR_TELEPORT_13600,      32),
@@ -140,6 +144,11 @@ private enum class ElrissStock(val buttonId: Int, val itemId: Int, val price: In
     DEATH_TABLET(76,    Items.DEATH_ALTAR_TELEPORT_13609,     44),
     BLOOD_TABLET(84,    Items.BLOOD_ALTAR_TELEPORT_13610,     45),
     GUILD_TABLET(85,    Items.RUNECRAFTING_GUILD_TELEPORT_13598, 15);
+
+    /**
+     * Returns the noted essence appropriate to the current world.
+     */
+    fun rewardId(): Int = if (this == PURE_ESSENCE && GameWorld.settings?.isMembers == false) Items.RUNE_ESSENCE_1437 else itemId
 
     companion object {
         private val byButton = values().associateBy { it.buttonId }

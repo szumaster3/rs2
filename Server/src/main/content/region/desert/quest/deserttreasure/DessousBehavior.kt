@@ -20,6 +20,8 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 
 class DessousMeleeBehavior : NPCBehavior(NPCs.DESSOUS_1914, NPCs.DESSOUS_1915) {
     private var disappearing = false;
@@ -50,18 +52,18 @@ class DessousMeleeBehavior : NPCBehavior(NPCs.DESSOUS_1914, NPCs.DESSOUS_1915) {
 
         // Dessous just continually hisses independently of projectile fires.
         if (self.id == NPCs.DESSOUS_1915 && self.properties.combatPulse.isInCombat) {
-            animate(self, Animation(1914))
+            animate(self, Animation(Animations.VAMPIRE_SUMMONBATS_1914))
         }
         // This is probably the prayer flicking nonsense.
         if (self.id == NPCs.DESSOUS_1914 && player != null && player.prayer.get(PrayerType.PROTECT_FROM_MELEE)) {
             self.transform(NPCs.DESSOUS_1915)
-            Graphics.send(Graphics(86), self.location)
+            Graphics.send(Graphics(Gfx.SMOKEPUFF_2_86), self.location)
         } else if (self.id == NPCs.DESSOUS_1915 && player != null && (player.prayer.get(PrayerType.PROTECT_FROM_MAGIC) || player.prayer.get(
                 PrayerType.PROTECT_FROM_MISSILES
             ))
         ) {
             self.transform(NPCs.DESSOUS_1914)
-            Graphics.send(Graphics(86), self.location)
+            Graphics.send(Graphics(Gfx.SMOKEPUFF_2_86), self.location)
         }
         return true
     }
@@ -80,9 +82,9 @@ class DessousMeleeBehavior : NPCBehavior(NPCs.DESSOUS_1914, NPCs.DESSOUS_1915) {
         // Teleport nearer, if too far.
         if (victim is Player) {
             if (victim.location.getDistance(self.location) >= 5) {
-                Graphics.send(Graphics(86), self.location)
+                Graphics.send(Graphics(Gfx.SMOKEPUFF_2_86), self.location)
                 self.properties.teleportLocation = victim.location
-                Graphics.send(Graphics(86), self.location)
+                Graphics.send(Graphics(Gfx.SMOKEPUFF_2_86), self.location)
             }
         }
     }

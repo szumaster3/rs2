@@ -17,6 +17,7 @@ import shared.consts.Items;
 import shared.consts.NPCs;
 
 import java.util.List;
+import shared.consts.Animations;
 
 @Initializable
 public class GiantChinchompaNPC extends Familiar {
@@ -50,8 +51,8 @@ public class GiantChinchompaNPC extends Familiar {
         entitys.remove(owner);
         entitys.remove(this);
         sendChat("Squeak!");
-        animate(Animation.create(7758));
-        graphics(Graphics.create(1364));
+        animate(Animation.create(Animations.LORE_CHINCHOMPA_EXPLOSION_7758));
+        graphics(Graphics.create(shared.consts.Graphics.LORE_CHINCHOMPA_EXPLOSION_SPOT_1364));
         GameWorld.getPulser().submit(new Pulse(3, owner, this) {
             @Override
             public boolean pulse() {
