@@ -18,7 +18,8 @@ import shared.consts.NPCs
  * Value: 3 // Hide NPCs
  * ```
  */
-@Initializable
+// TODO
+//@Initializable
 class VillagerDialogue(player: Player? = null) : Dialogue(player) {
 
     private var randomStage: Int? = null
