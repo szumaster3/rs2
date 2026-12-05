@@ -312,7 +312,7 @@ abstract class Cutscene(val player: Player) {
         runStage(player.getCutsceneStage())
         setAttribute(player, ATTRIBUTE_CUTSCENE, this)
         setAttribute(player, ATTRIBUTE_CUTSCENE_STAGE, 0)
-        player.interfaceManager.removeTabs(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14)
+        player.interfaceManager.removeAllTabs(true)
         player.properties.isSafeZone = true
         player.properties.safeRespawn = player.location
         player.lock()

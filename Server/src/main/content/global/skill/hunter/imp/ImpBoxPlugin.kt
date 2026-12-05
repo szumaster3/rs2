@@ -60,7 +60,7 @@ class ImpBoxPlugin : InteractionListener, InterfaceListener {
                     p.interfaceManager.openDefaultTabs()
                     true
                 }
-            }
+            } ?: return
 
             removeTabs(player, 0, 1, 2, 3, 4, 5, 6)
 

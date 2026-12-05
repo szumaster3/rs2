@@ -224,7 +224,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
             val weapEx = entity.getExtension<Any>(WeaponInterface::class.java) as WeaponInterface?
             if(comp != null){
                 entity.interfaceManager.close(comp)
-                if (weapEx != null) {
+                if (weapEx != null && !entity.interfaceManager.isTabRemoved(0)) {
                     entity.interfaceManager.openTab(weapEx)
                 }
                 entity.properties.combatPulse.stop()

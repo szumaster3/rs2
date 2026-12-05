@@ -139,14 +139,16 @@ public final class WeaponInterface extends Component {
      * Opens the interface.
      */
     private void open() {
-        ComponentDefinition definition = ComponentDefinition.forId(884);
-        boolean resizable = player.getInterfaceManager().isResizable();
-        PacketRepository.send(Encoders578.IF_OPENSUB, new InterfaceContext(player, definition.getWindowPaneId(resizable), definition.getChildId(resizable), id, definition.isWalkable()));
-        // CS2 1143 assigns the operations dynamically; enable option 1 on their layers.
-        for (int child = 11; child <= 15; child++) {
-            player.getPacketDispatch().sendIfaceSettings(2, child, 884, -1, -1);
+        if (!player.getInterfaceManager().isTabRemoved(0)) {
+            ComponentDefinition definition = ComponentDefinition.forId(884);
+            boolean resizable = player.getInterfaceManager().isResizable();
+            PacketRepository.send(Encoders578.IF_OPENSUB, new InterfaceContext(player, definition.getWindowPaneId(resizable), definition.getChildId(resizable), id, definition.isWalkable()));
+            // CS2 1143 assigns the operations dynamically; enable option 1 on their layers.
+            for (int child = 11; child <= 15; child++) {
+                player.getPacketDispatch().sendIfaceSettings(2, child, 884, -1, -1);
+            }
+            player.getPacketDispatch().sendIfaceSettings(2, 4, 884, -1, -1);
         }
-        player.getPacketDispatch().sendIfaceSettings(2, 4, 884, -1, -1);
         int slot = ensureStyleIndex(player, player.getSettings().getAttackStyleIndex());
         if (slot != player.getSettings().getAttackStyleIndex()) {
             player.getSettings().toggleAttackStyleIndex(slot);
@@ -197,7 +199,9 @@ public final class WeaponInterface extends Component {
      * Updates the interface.
      */
     public void updateInterface() {
-        player.getInterfaceManager().tabs[0] = this;
+        if (!player.getInterfaceManager().isTabRemoved(0)) {
+            player.getInterfaceManager().tabs[0] = this;
+        }
         Item weapon = player.getEquipment().get(EquipmentContainer.SLOT_WEAPON);
         WeaponInterfaces inter = getWeaponInterface(weapon);
         if (weapon != null) {

@@ -68,7 +68,7 @@ class ExperienceLampOptionPlugin : InteractionListener {
                     player.unlock()
                     return@setUncloseEvent true
                 }
-            )
+            ) ?: return@on false
 
             removeTabs(player, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13)
             return@on true

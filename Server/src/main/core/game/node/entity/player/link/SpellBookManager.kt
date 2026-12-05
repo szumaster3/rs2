@@ -30,7 +30,9 @@ class SpellBookManager {
      * @param player The player whose interface should be updated.
      */
     fun update(player: Player) {
-        player.interfaceManager.openTab(Component(spellBook))
+        if (!player.interfaceManager.isTabRemoved(6)) {
+            player.interfaceManager.openTab(Component(spellBook))
+        }
         SpellBook.forInterface(spellBook)?.let { setVarbit(player, 357, it.ordinal) }
     }
 

@@ -218,7 +218,9 @@ abstract class MagicSpell @JvmOverloads constructor(
             if (book != SpellBook.LUNAR && p.getAttribute("spell:swap", 0) != 0) {
                 p.removeAttribute("spell:swap")
                 p.spellBookManager.setSpellBook(SpellBook.LUNAR)
-                p.interfaceManager.openTab(Component(SpellBook.LUNAR.interfaceId))
+                if (!p.interfaceManager.isTabRemoved(6)) {
+                    p.interfaceManager.openTab(Component(SpellBook.LUNAR.interfaceId))
+                }
             }
 
             if (spell !is CombatSpell) {

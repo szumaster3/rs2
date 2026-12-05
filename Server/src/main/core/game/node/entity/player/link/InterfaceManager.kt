@@ -38,6 +38,8 @@ class InterfaceManager(val player: Player) {
     private var temporaryRoot: Int? = null
     private var attachmentSession: IoSession? = null
     private var logoutButtonHidden = false
+    private val removedTabSlots = BooleanArray(DEFAULT_TABS.size)
+    private var followerTabRemoved = false
 
     /**
      * Display a full-canvas modal without discarding the underlying gameframe.
@@ -331,45 +333,61 @@ class InterfaceManager(val player: Player) {
     }
 
     /**
-     * Removes the specified tabs.
-     *
-     * @param tabs The indices of the tabs to remove.
+     * Removes gameplay tabs while keeping logout available by default.
      */
-    fun removeTutorialTabs() {
-        removeTabs(*(0..13).toList().toIntArray())
+    @JvmOverloads
+    fun removeAllTabs(includeLogout: Boolean = false) {
+        val count = if (includeLogout) tabs.size else tabs.lastIndex
+        removeTabs(*IntArray(count) { it })
     }
 
+    /**
+     * Removes gameplay tabs before the tutorial unlocks them individually.
+     */
+    fun removeTutorialTabs() = removeAllTabs()
+
+    /**
+     * Returns whether a logical tab is temporarily unavailable.
+     */
+    fun isTabRemoved(slot: Int): Boolean {
+        prepareAttachmentSession()
+        return removedTabSlots[slot]
+    }
+
+    /**
+     * Removes the specified logical tabs and their associated gameframe attachments.
+     */
     fun removeTabs(vararg tabs: Int) {
-        // Legacy content removes the quest tab when restricting access to journals.
-        // Area Tasks and Notes have their own native slots in revision 578.
-        if (2 in tabs) closeExtraTabs()
+        prepareAttachmentSession()
+        require(tabs.all { it in this.tabs.indices })
+        // The legacy quest slot also covers the new journal-related tabs.
+        val slots = if (2 in tabs && 7 !in tabs) tabs + 7 else tabs
         var changeViewedTab = false
-        for (slot in tabs) {
-            if (slot == currentTabIndex) {
-                changeViewedTab = true
-            }
+        for (slot in slots) {
             val tab = this.tabs[slot]
-            if (tab != null) {
-                close(tab)
-                this.tabs[slot] = null
-            }
+            if (tab != null && !close(tab)) continue
+            // Direct attachments can outlive a logical component reference.
+            closeGameframeTab(if (slot == 14) LOGOUT_TAB else protocolTabIndex(slot))
+            this.tabs[slot] = null
+            removedTabSlots[slot] = true
+            if (slot == currentTabIndex) changeViewedTab = true
+        }
+        if (2 in tabs && removedTabSlots[2]) {
+            closeGameframeTab(AREA_TASKS_TAB)
+            closeGameframeTab(NOTES_TAB)
+        }
+        // Legacy slot 7 was Follower Details, now a separate native slot.
+        if (7 in tabs) {
+            followerTabRemoved = true
+            closeGameframeTab(FOLLOWER_TAB)
         }
         if (changeViewedTab) {
-            var currentIndex = -1
-            if (this.tabs[3] == null) {
-                for (i in this.tabs.indices) {
-                    if (this.tabs[i] != null) {
-                        currentIndex = i
-                        break
-                    }
-                }
-            } else {
-                currentIndex = 3
-            }
-            if (currentIndex > -1) {
-                setViewedTab(currentIndex)
-            }
+            // Do not select the logout panel when no gameplay tab remains.
+            val currentIndex = if (this.tabs[3] != null) 3 else
+                (0 until this.tabs.lastIndex).firstOrNull { this.tabs[it] != null } ?: -1
+            if (currentIndex >= 0) setViewedTab(currentIndex)
         }
+        if (logoutButtonHidden || removedTabSlots[14]) applyLogoutButtonVisibility()
     }
 
     /**
@@ -377,6 +395,9 @@ class InterfaceManager(val player: Player) {
      */
     fun restoreTabs() {
         prepareAttachmentSession()
+        val restoreLogout = removedTabSlots[14]
+        removedTabSlots.fill(false)
+        followerTabRemoved = false
         if (!isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, AREA_TASKS_TAB), Components.AREA_TASK_259)) {
             openExtraTab(AREA_TASKS_TAB, Components.AREA_TASK_259)
         }
@@ -402,17 +423,25 @@ class InterfaceManager(val player: Player) {
 
                     else -> openTab(i, Component(DEFAULT_TABS[i]))
                 }
-            } else if (tab.isHidden) {
+            } else if (tab.isHidden || (player.session?.isActive == true && !player.isArtificial &&
+                    Gameframe.isGameframe(windowPaneId) && !isAttached(windowPaneId,
+                        Gameframe.tabChild(windowPaneId, if (i == 14) LOGOUT_TAB else protocolTabIndex(i)), tab.id))) {
                 openTab(i, tab)
                 tab.isHidden = false
             }
         }
+        restoreFollowerDetails()
+        if (restoreLogout || logoutButtonHidden) applyLogoutButtonVisibility()
     }
 
     /**
      * Opens the default tab components for the player.
      */
     fun openDefaultTabs() {
+        prepareAttachmentSession()
+        val restoreLogout = removedTabSlots[14]
+        removedTabSlots.fill(false)
+        followerTabRemoved = false
         var inter = player.getExtension<WeaponInterface>(WeaponInterface::class.java)
         if (inter == null) {
             player.addExtension(WeaponInterface::class.java, WeaponInterface(player).also { inter = it })
@@ -434,7 +463,8 @@ class InterfaceManager(val player: Player) {
         openTab(12, Component(Components.EMOTES_464))
         openTab(13, Component(Components.MUSIC_V3_187))
         openTab(14, Component(Components.LOGOUT_182))
-        core.api.sendIfaceSettings(player, 2, 6, Components.LOGOUT_182, -1, -1)
+        restoreFollowerDetails()
+        if (restoreLogout || logoutButtonHidden) applyLogoutButtonVisibility()
         if (player.properties.autocastSpell != null) {
             AutocastManager.restore(player)
         }
@@ -469,19 +499,11 @@ class InterfaceManager(val player: Player) {
                 PacketRepository.send(Encoders578.IF_OPENSUB,
                     InterfaceContext(player, windowPaneId, orbChild, Components.TOPSTAT_LORE_747, true))
             }
-            // CS2 script2457 requires an attached subinterface at native tab 95.
-            // Do not leave an empty or stale Follower Details tab when no follower exists.
-            val detailsChild = Gameframe.tabChild(windowPaneId, 95)
-            if (player.familiarManager.hasFamiliar()) {
-                if (!isAttached(windowPaneId, detailsChild, Components.LORE_STATS_SIDE_662)) {
-                    PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId,
-                        detailsChild, Components.LORE_STATS_SIDE_662, true))
-                }
-            } else {
-                closeFollowerDetails()
-            }
+            restoreFollowerDetails()
+            if (!player.familiarManager.hasFamiliar()) closeFollowerDetails()
         }
         setMultiwayIndicator(player.properties.isMultiZone)
+        if (logoutButtonHidden || removedTabSlots[14]) applyLogoutButtonVisibility()
         // Split PM parent is not verified for revision 578.
     }
 
@@ -490,8 +512,8 @@ class InterfaceManager(val player: Player) {
         prepareAttachmentSession()
         if (!Gameframe.isGameframe(windowPaneId)) return
         if (!player.familiarManager.hasFamiliar()) return
-        if (isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, 95), Components.LORE_STATS_SIDE_662)) {
-            player.packetDispatch.sendRunScript(115, "i", 95)
+        if (isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, FOLLOWER_TAB), Components.LORE_STATS_SIDE_662)) {
+            player.packetDispatch.sendRunScript(115, "i", FOLLOWER_TAB)
         }
     }
 
@@ -499,37 +521,38 @@ class InterfaceManager(val player: Player) {
     fun closeFollowerDetails() {
         prepareAttachmentSession()
         if (!Gameframe.isGameframe(windowPaneId)) return
-        val child = Gameframe.tabChild(windowPaneId, 95)
-        if (!isAttached(windowPaneId, child, Components.LORE_STATS_SIDE_662)) return
+        val child = Gameframe.tabChild(windowPaneId, FOLLOWER_TAB)
+        val attached = isAttached(windowPaneId, child, Components.LORE_STATS_SIDE_662)
+        if (!attached && !(followerTabRemoved && player.familiarManager.hasFamiliar())) return
         if (isAttached(windowPaneId, if (isResizable) 172 else 139, Components.TOPSTAT_LORE_747)) {
             // script2471 uses the old NPC varp to clear the previous special-move icon.
             player.packetDispatch.sendRunScript(2471, "")
         }
-        PacketRepository.send(Encoders578.IF_CLOSESUB, InterfaceContext(player, windowPaneId,
-            child, Components.LORE_STATS_SIDE_662, true))
+        if (attached) closeGameframeTab(FOLLOWER_TAB)
     }
 
     /**
-     * Closes all default tab components.
+     * Closes gameplay tabs, leaving logout available.
      */
-    fun closeDefaultTabs() {
-        // Keep logical tab state consistent with the actual client attachments;
-        // restoreTabs() must be able to reopen tabs after trade and random events.
-        for (slot in 0..13) {
-            val tab = tabs[slot] ?: continue
-            if (close(tab)) tabs[slot] = null
-        }
-        closeExtraTabs()
-        // Logout remains available unless the caller explicitly hides it.
+    fun closeDefaultTabs() = removeAllTabs()
+
+    private fun closeGameframeTab(index: Int) {
+        if (!Gameframe.isGameframe(windowPaneId)) return
+        val child = Gameframe.tabChild(windowPaneId, index)
+        val attachment = attachments[attachmentKey(windowPaneId, child)] ?: return
+        PacketRepository.send(Encoders578.IF_CLOSESUB, InterfaceContext(player, windowPaneId,
+            child, attachment.id, attachment.walkable))
     }
 
-    private fun closeExtraTabs() {
-        prepareAttachmentSession()
-        for (index in intArrayOf(AREA_TASKS_TAB, NOTES_TAB)) {
-            val child = Gameframe.tabChild(windowPaneId, index)
-            val attachment = attachments[attachmentKey(windowPaneId, child)] ?: continue
-            PacketRepository.send(Encoders578.IF_CLOSESUB, InterfaceContext(player, windowPaneId,
-                child, attachment.id, attachment.walkable))
+    private fun restoreFollowerDetails() {
+        if (followerTabRemoved || !Gameframe.isGameframe(windowPaneId)) return
+        if (!isQuestComplete(player, Quests.WOLF_WHISTLE.questName) || settings?.isMembers != true) return
+        if (!player.familiarManager.hasFamiliar()) return
+        if (!isAttached(windowPaneId, if (isResizable) 172 else 139, Components.TOPSTAT_LORE_747)) return
+        val child = Gameframe.tabChild(windowPaneId, FOLLOWER_TAB)
+        if (!isAttached(windowPaneId, child, Components.LORE_STATS_SIDE_662)) {
+            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId,
+                child, Components.LORE_STATS_SIDE_662, true))
         }
     }
 
@@ -540,6 +563,7 @@ class InterfaceManager(val player: Player) {
      * @param component The component to open.
      */
     fun openTab(slot: Int, component: Component?) {
+        prepareAttachmentSession()
         check(!(component!!.id == 884 && component !is WeaponInterface)) { "Attack tab can only be instanced as " + WeaponInterface::class.java.canonicalName + "!" }
         if (component.definition!!.tabIndex != slot) {
             log(this.javaClass, Log.WARN, "Set tab index to " + slot + " for component " + component.id + ", definition requires updating!")
@@ -554,6 +578,7 @@ class InterfaceManager(val player: Player) {
             core.api.setVarc(player, 181, 0)
             player.removeAttribute("quick-prayer-edit")
         }
+        removedTabSlots[slot] = false
         component.open(player)
         tabs[slot] = component
         if (component.id == Components.EMOTES_464) player.packetDispatch.sendRunScript(EMOTE_REFRESH_SCRIPT, "")
@@ -573,8 +598,9 @@ class InterfaceManager(val player: Player) {
             // ServerActiveProperties.method1853 checks bit 21 on the actual destination child.
             core.api.sendIfaceSettings(player, core.api.IfaceSettingsBuilder().enableSlotSwitch().build(), 0, 149, 28, 55)
         }
-        val button = Gameframe.tabButton(windowPaneId, if (slot == 14) 99 else protocolTabIndex(slot))
+        val button = Gameframe.tabButton(windowPaneId, if (slot == 14) LOGOUT_TAB else protocolTabIndex(slot))
         if (button != null) core.api.sendIfaceSettings(player, 2, button, windowPaneId, -1, -1)
+        if (slot == 14) core.api.sendIfaceSettings(player, 2, 6, Components.LOGOUT_182, -1, -1)
     }
 
     /**
@@ -691,6 +717,8 @@ class InterfaceManager(val player: Player) {
             attachmentSession = session
             temporaryRoot = null
             logoutButtonHidden = false
+            removedTabSlots.fill(false)
+            followerTabRemoved = false
         }
     }
 
@@ -822,7 +850,7 @@ class InterfaceManager(val player: Player) {
             core.api.sendIfaceSettings(player, 2, button, newRoot, -1, -1)
         }
         // subchanged/script71 restores the client-selected Varc 168, including collapsed tabs.
-        if (logoutButtonHidden) applyLogoutButtonVisibility()
+        if (logoutButtonHidden || removedTabSlots[14]) applyLogoutButtonVisibility()
         player.packetDispatch.sendRunEnergy()
     }
 
@@ -833,8 +861,8 @@ class InterfaceManager(val player: Player) {
 
     private fun applyLogoutButtonVisibility() {
         if (!Gameframe.isGameframe(windowPaneId)) return
-        val button = Gameframe.tabButton(windowPaneId, 99) ?: return
-        player.packetDispatch.sendInterfaceConfig(windowPaneId, button, logoutButtonHidden)
+        val button = Gameframe.tabButton(windowPaneId, LOGOUT_TAB) ?: return
+        player.packetDispatch.sendInterfaceConfig(windowPaneId, button, logoutButtonHidden || removedTabSlots[14])
     }
 
     fun setMultiwayIndicator(active: Boolean) {
@@ -890,7 +918,7 @@ class InterfaceManager(val player: Player) {
             Components.TOPSTAT_RUN_750 -> if (isResizable) 171 else 137
             Components.TOPSTAT_PRAYER_749 -> if (isResizable) 170 else 136
             Components.TOPSTAT_LORE_747 -> if (isResizable) 172 else 139
-            Components.LORE_STATS_SIDE_662 -> Gameframe.tabChild(windowPaneId, 95)
+            Components.LORE_STATS_SIDE_662 -> Gameframe.tabChild(windowPaneId, FOLLOWER_TAB)
             else -> return null
         }
         if (isAttached(windowPaneId, directChild, componentId)) return Component(componentId)
@@ -905,7 +933,7 @@ class InterfaceManager(val player: Player) {
     fun setViewedTab(tabIndex: Int) {
         if (tabIndex !in tabs.indices || tabs[tabIndex] == null) return
         currentTabIndex = tabIndex
-        player.packetDispatch.sendRunScript(115, "i", if (tabIndex == 14) 99 else protocolTabIndex(tabIndex))
+        player.packetDispatch.sendRunScript(115, "i", if (tabIndex == 14) LOGOUT_TAB else protocolTabIndex(tabIndex))
     }
 
     /**
@@ -1007,6 +1035,8 @@ class InterfaceManager(val player: Player) {
     }
 
     fun openDiaryTab() {
+        prepareAttachmentSession()
+        if (removedTabSlots[2]) return
         openExtraTab(AREA_TASKS_TAB, Components.AREA_TASK_259)
     }
 
@@ -1044,6 +1074,8 @@ class InterfaceManager(val player: Player) {
         private const val AREA_TASKS_TAB = 3
         private const val EMOTE_REFRESH_SCRIPT = 1750
         private const val NOTES_TAB = 15
+        private const val FOLLOWER_TAB = 95
+        private const val LOGOUT_TAB = 99
 
         private val CHATBOX_TYPES = setOf(InterfaceType.DIALOGUE, InterfaceType.CHATBOX,
             InterfaceType.CS_CHATBOX, InterfaceType.FULL_CHATBOX)

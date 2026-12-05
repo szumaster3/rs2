@@ -223,7 +223,7 @@ class ObservatoryPlugin : InteractionListener {
         on(ORRERY, IntType.SCENERY, "view") { player, _ ->
             lock(player, 1)
             lockInteractions(player, 1)
-            player.interfaceManager.removeTabs(0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13)
+            removeAllTabs(player)
             queueScript(player,1,QueueStrength.SOFT) { stage ->
                 when (stage) {
                     0 -> {
@@ -237,7 +237,7 @@ class ObservatoryPlugin : InteractionListener {
                     }
                     2 -> {
                         PlayerCamera(player).reset()
-                        player.interfaceManager.restoreTabs()
+                        restoreTabs(player)
                         unlock(player)
                         return@queueScript stopExecuting(player)
                     }

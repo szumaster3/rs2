@@ -88,7 +88,9 @@ class SpellbookSwapSpell : MagicSpell(SpellBook.LUNAR, 96, 130.0, null, null, nu
     private fun applySpellbook(player: Player, book: SpellBook) {
         player.spellBookManager.setSpellBook(book)
         val comp = Component(book.interfaceId)
-        player.interfaceManager.openTab(comp)
+        if (!player.interfaceManager.isTabRemoved(6)) {
+            player.interfaceManager.openTab(comp)
+        }
 
         comp.closeEvent = CloseEvent { p, _ ->
             val tabIndex = comp.definition?.tabIndex ?: -1
@@ -135,7 +137,9 @@ class SpellbookSwapSpell : MagicSpell(SpellBook.LUNAR, 96, 130.0, null, null, nu
             removeAttribute(player, "spell:swap")
             removeAttribute(player, "spell:swapStart")
             player.spellBookManager.setSpellBook(SpellBook.LUNAR)
-            player.interfaceManager.openTab(Component(SpellBook.LUNAR.interfaceId))
+            if (!player.interfaceManager.isTabRemoved(6)) {
+                player.interfaceManager.openTab(Component(SpellBook.LUNAR.interfaceId))
+            }
             val wif = player.getExtension<WeaponInterface>(WeaponInterface::class.java)
             wif?.selectAutoSpell(-1, true)
         }

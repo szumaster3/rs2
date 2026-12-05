@@ -184,8 +184,8 @@ class TradeModule(
     }
 
     private fun openMain(): TradeModule {
-        player!!.interfaceManager.closeDefaultTabs()
-        player!!.interfaceManager.open(MAIN_INTERFACE)
+        if (player!!.interfaceManager.open(MAIN_INTERFACE) == null) return this
+        player!!.interfaceManager.removeAllTabs()
         player!!.interfaceManager.openSingleTab(OVERLAY_INTERFACE)
         player!!.inventory.refresh()
         val offerOptions = core.api.IfaceSettingsBuilder().enableOptions(0..4).enableOption(9).build()

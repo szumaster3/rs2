@@ -3785,15 +3785,27 @@ fun isPrayerActive(
 ): Boolean = player.prayer.active.contains(type)
 
 /**
- * Removes one or more interface tabs from a player's interface.
+ * Temporarily removes the specified logical gameframe tabs.
  *
- * @param player The player to remove the tabs from.
- * @param tabs The tabs to remove.
+ * @param player The player whose tabs are removed.
+ * @param tabs Logical server slots (0..14), not native gameframe tab indices or interface IDs.
  */
 fun removeTabs(
     player: Player,
     vararg tabs: Int,
 ) = player.interfaceManager.removeTabs(*tabs)
+
+/**
+ * Temporarily removes all gameplay tabs, including the additional gameframe tabs.
+ *
+ * @param player The player whose tabs are removed.
+ * @param includeLogout Whether to remove the logout tab as well.
+ */
+@JvmOverloads
+fun removeAllTabs(
+    player: Player,
+    includeLogout: Boolean = false,
+) = player.interfaceManager.removeAllTabs(includeLogout)
 
 /**
  * Resets a player's camera view.
@@ -3841,17 +3853,17 @@ fun delayAttack(
 }
 
 /**
- * Restores the player's interface tabs to their default state.
+ * Restores missing or hidden gameframe tabs, including additional tabs when available.
  *
  * @param player The player whose interface tabs are being restored.
  */
 fun restoreTabs(player: Player) = player.interfaceManager.restoreTabs()
 
 /**
- * Opens a specific interface tab for a player.
+ * Opens a single-tab interface without changing the gameplay tab restrictions.
  *
- * @param player The player who will open the interface tab.
- * @param component The id of the component (interface tab) to open.
+ * @param player The player who will open the single-tab interface.
+ * @param component The interface ID to open.
  */
 fun openSingleTab(
     player: Player,

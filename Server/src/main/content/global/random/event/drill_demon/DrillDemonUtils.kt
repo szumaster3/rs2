@@ -29,7 +29,7 @@ object DrillDemonUtils {
     fun teleport(player: Player) {
         setAttribute(player, RandomEvent.save(), player.location)
         teleport(player, Location.create(3163, 4819, 0), TeleportManager.TeleportType.NORMAL)
-        player.interfaceManager.closeDefaultTabs()
+        removeAllTabs(player)
         player.interfaceManager.setLogoutButtonHidden(true)
     }
 

@@ -128,10 +128,10 @@ public final class BankContainer extends Container {
 		Component component = player.getInterfaceManager().open(new Component(DEPOSIT_BOX));
 		if (component == null) return;
 		component.setCloseEvent((player, c) -> {
-			player.getInterfaceManager().openDefaultTabs();
+			player.getInterfaceManager().restoreTabs();
 			return true;
 		});
-		player.getInterfaceManager().removeTabs(0, 1, 2, 3, 4, 5, 6);
+		player.getInterfaceManager().removeAllTabs();
 		refreshDepositBoxInterface();
 	}
 
