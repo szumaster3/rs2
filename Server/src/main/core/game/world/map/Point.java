@@ -1,5 +1,7 @@
 package core.game.world.map;
 
+import core.game.world.map.path.Path;
+
 /**
  * Represents a point.
  *
@@ -38,6 +40,11 @@ public final class Point {
     private boolean runDisabled;
 
     /**
+     * Optional collision validation for a pathfinder-generated walking step.
+     */
+    private final Path.StepValidation stepValidation;
+
+    /**
      * Constructs a new {@code Point} {@code Object}.
      *
      * @param x The x-coordinate.
@@ -68,11 +75,7 @@ public final class Point {
      * @param diffY     The difference y between previous and current point.
      */
     public Point(int x, int y, Direction direction, int diffX, int diffY) {
-        this.x = x;
-        this.y = y;
-        this.direction = direction;
-        this.diffX = diffX;
-        this.diffY = diffY;
+        this(x, y, direction, diffX, diffY, false, null);
     }
 
     /**
@@ -86,8 +89,22 @@ public final class Point {
      * @param runDisabled If running is disabled for this walking point.
      */
     public Point(int x, int y, Direction direction, int diffX, int diffY, boolean runDisabled) {
-        this(x, y, direction, diffX, diffY);
+        this(x, y, direction, diffX, diffY, runDisabled, null);
+    }
+
+    public Point(int x, int y, Direction direction, int diffX, int diffY, boolean runDisabled,
+                 Path.StepValidation stepValidation) {
+        this.x = x;
+        this.y = y;
+        this.direction = direction;
+        this.diffX = diffX;
+        this.diffY = diffY;
         this.runDisabled = runDisabled;
+        this.stepValidation = stepValidation;
+    }
+
+    public Path.StepValidation getStepValidation() {
+        return stepValidation;
     }
 
     /**

@@ -157,7 +157,7 @@ public abstract class Entity extends Node {
             }
         }
         if (path != null) {
-            path.walk(this);
+            path.walkValidated(this);
         }
     }
 
@@ -343,8 +343,8 @@ public abstract class Entity extends Node {
         getProperties().getCombatPulse().setLastReceivedAttack(GameWorld.getTicks());
         int ticks = GameWorld.getTicks() - getProperties().getCombatPulse().getLastSentAttack();
         if (ticks > 10 && this instanceof NPC && ((NPC) this).getDefinition().getConfiguration("safespot", false)) {
-            Pathfinder.find(state.getAttacker(), getLocation()).walk(state.getAttacker());
-            Pathfinder.find(state.getVictim(), state.getAttacker().getLocation()).walk(state.getVictim());
+            Pathfinder.find(state.getAttacker(), getLocation()).walkValidated(state.getAttacker());
+            Pathfinder.find(state.getVictim(), state.getAttacker().getLocation()).walkValidated(state.getVictim());
             if (ticks > 40) {
                 state.getAttacker().moveStep();
                 state.getAttacker().getProperties().getCombatPulse().stop();

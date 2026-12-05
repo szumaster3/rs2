@@ -133,6 +133,7 @@ abstract class Cutscene(val player: Player) {
         logCutscene("Moving ${entity.username} to LOCAL[$regionX,$regionY].")
         entity.pulseManager.run(
             object : MovementPulse(entity, base.transform(regionX, regionY, 0), Pathfinder.SMART) {
+                override fun shouldRevalidateSteps(): Boolean = false
                 override fun pulse(): Boolean = true
             },
         )

@@ -860,7 +860,7 @@ public class Player extends Entity {
      * @param radiusY the radius y
      */
     public void randomWalk(int radiusX, int radiusY) {
-        Pathfinder.find(this, this.getLocation().transform(RandomFunction.random(radiusX, (radiusX * -1)), RandomFunction.random(radiusY, (radiusY * -1)), 0), false, Pathfinder.SMART).walk(this);
+        Pathfinder.find(this, this.getLocation().transform(RandomFunction.random(radiusX, (radiusX * -1)), RandomFunction.random(radiusY, (radiusY * -1)), 0), false, Pathfinder.SMART).walkValidated(this);
     }
 
     /**

@@ -1,7 +1,6 @@
 package content.region.other.enchanted_valley.plugin
 
 import content.data.Quests
-
 import content.data.skill.SkillingTool
 import core.api.*
 import core.game.interaction.IntType
@@ -15,10 +14,9 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import shared.consts.*
-import kotlin.math.ceil
 
 /**
- * Handles interaction around Enchanted valley region.
+ * Handles interactions around the Enchanted Valley region.
  */
 class EnchantedValleyPlugin : InteractionListener {
 
@@ -49,7 +47,7 @@ class EnchantedValleyPlugin : InteractionListener {
             sendMessage(player, "You cast out your net...")
 
             if (player.viewport.region?.id == 12102) {
-                val npc = EnchantedValleyNPC.getRandom(RIVER_TROLL_IDS, node.location, player)
+                val npc = EnchantedValleyNPC(NPCs.MACRO_RIVERTROLLGUARDIAN_8646, node.location, player)
                 npc.init()
             } else sendMessage(player, "Nothing interesting happens.")
 
@@ -88,7 +86,7 @@ class EnchantedValleyPlugin : InteractionListener {
                 return@on true
             }
 
-            val npc = EnchantedValleyNPC.getRandom(ROCK_GOLEM_IDS, player.location, player)
+            val npc = EnchantedValleyNPC(NPCs.MACRO_GOLEMGUARDIAN_8648, player.location, player)
             npc.init()
             return@on true
         }
@@ -112,7 +110,7 @@ class EnchantedValleyPlugin : InteractionListener {
                 return@on true
             }
 
-            val npc = EnchantedValleyNPC.getRandom(TREE_SPIRIT_IDS, player.location, player)
+            val npc = EnchantedValleyNPC(NPCs.TREE_SPIRIT_4470, player.location, player)
             npc.init()
             return@on true
         }
@@ -127,40 +125,20 @@ class EnchantedValleyPlugin : InteractionListener {
         /**
          * The scenery used for spawning rock golem.
          */
-        private val ENCHANTED_V_ROCK = Scenery.ROCKS_42366
+        private const val ENCHANTED_V_ROCK = Scenery.ROCKS_42366
 
         /**
-         * The scenery used for spawning river troll.
+         * The fishing spot used for spawning a River troll.
          */
-        private const val ENCHANTED_V_FISH = NPCs.FISHING_SPOT_1189
-
-        /**
-         * The river troll npc ids.
-         */
-        val RIVER_TROLL_IDS = intArrayOf(
-            NPCs.FROG_391, NPCs.FROG_392, NPCs.FROG_393,
-            NPCs.FROG_394, NPCs.FROG_395, NPCs.FROG_396
-        )
-
-        /**
-         * The rock golem npc ids.
-         */
-        val ROCK_GOLEM_IDS = intArrayOf(
-            NPCs.LOKAR_SEARUNNER_413, NPCs.CAPTAIN_BENTLEY_414, NPCs.ROCK_GOLEM_415,
-            NPCs.ROCK_GOLEM_416, NPCs.ROCK_GOLEM_417, NPCs.EVILTREE_LEPRECHAUN_418
-        )
-
-        /**
-         * The tree spirit npc ids.
-         */
-        val TREE_SPIRIT_IDS = intArrayOf(
-            NPCs.CHOSEN_TORZEK_APPEARANCE_438, NPCs.TORZEK_439, NPCs.ANDIL_440,
-            NPCs.ANDIL_441, NPCs.DELGON_442, NPCs.DELGON_443
-        )
+        private const val ENCHANTED_V_FISH = NPCs.MACRO_RIVERTROLLGUARDIAN_FISHINGSPOT_8647
     }
 
     /**
-     * Represents the Enchanted valley NPCs.
+     * Represents an Enchanted Valley NPC.
+     *
+     * @param id The NPC id.
+     * @param spawnLoc The initial spawn location.
+     * @property p The player responsible for spawning this NPC.
      */
     class EnchantedValleyNPC(id: Int, spawnLoc: Location? = null, private val p: Player) : AbstractNPC(id, spawnLoc) {
 
@@ -182,9 +160,12 @@ class EnchantedValleyPlugin : InteractionListener {
             }
         }
 
+        /**
+         * Performs the spawn effects and initiates combat with the owner.
+         */
         private fun initSpawn() {
             when (id) {
-                in RIVER_TROLL_IDS -> {
+                NPCs.MACRO_RIVERTROLLGUARDIAN_8646 -> {
                     visualize(this, -1, shared.consts.Graphics.WATERSPLASH_1_68)
                     p.animate(Animation(Animations.HUMAN_STUMBLE_BACK_CONTINUOUS_1441, Animator.Priority.HIGH))
                     forceMove(p, p.location, p.location.transform(0, -1, 0), 0, 60, Direction.NORTH)
@@ -193,12 +174,12 @@ class EnchantedValleyPlugin : InteractionListener {
                     else "Fishies be mine, leave dem fishies!")
                 }
 
-                in ROCK_GOLEM_IDS -> {
+                NPCs.MACRO_GOLEMGUARDIAN_8648 -> {
                     visualize(this, -1, shared.consts.Graphics.SMOKEPUFF_2_86)
                     sendChat(this, "Gerroff da rock!")
                 }
 
-                in TREE_SPIRIT_IDS -> {
+                NPCs.TREE_SPIRIT_4470 -> {
                     visualize(this, -1, Graphics(shared.consts.Graphics.ENTANGLE_IMPACT_1_179, 100))
                     sendChat(this, "Leave these woods and never return!")
                 }
@@ -218,18 +199,6 @@ class EnchantedValleyPlugin : InteractionListener {
         override fun construct(id: Int, location: Location, vararg objects: Any?): AbstractNPC =
             EnchantedValleyNPC(id, location, p)
 
-        override fun getIds(): IntArray = when (id) {
-            in RIVER_TROLL_IDS -> RIVER_TROLL_IDS
-            in ROCK_GOLEM_IDS -> ROCK_GOLEM_IDS
-            in TREE_SPIRIT_IDS -> TREE_SPIRIT_IDS
-            else -> intArrayOf(id)
-        }
-
-        companion object {
-            fun getRandom(ids: IntArray, loc: Location, owner: Player): EnchantedValleyNPC {
-                val index = (ceil(owner.properties.currentCombatLevel / 20.0).toInt()).coerceAtMost(ids.lastIndex)
-                return EnchantedValleyNPC(ids[index], loc, owner)
-            }
-        }
+        override fun getIds(): IntArray = intArrayOf(id)
     }
 }

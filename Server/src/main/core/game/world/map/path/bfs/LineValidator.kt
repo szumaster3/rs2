@@ -28,24 +28,43 @@
 
 package core.game.world.map.path.bfs
 
+import core.game.node.Node
 import core.game.world.map.Direction
 import core.game.world.map.Point
 import core.game.world.map.RegionManager
 import core.game.world.map.path.ClipMaskSupplier
 import core.game.world.map.path.Path
+import core.game.world.map.path.EntityCollision
 import core.game.world.map.path.bfs.flag.CollisionFlag.OBJECT_PROJECTILE_BLOCKER
 
 internal object LineValidator {
 
-    private val projectileSteps = StepValidator(ClipMaskSupplier { z, x, y ->
-        RegionManager.getProjectileFlag(z, x, y) or (RegionManager.getClippingFlag(
-            z,
-            x,
-            y
-        ) and OBJECT_PROJECTILE_BLOCKER)
-    })
+    private val projectileFlags = ClipMaskSupplier { z, x, y ->
+        // Walking clipping may load the region and populate its projectile flags.
+        val clipping = RegionManager.getClippingFlag(z, x, y)
+        RegionManager.getProjectileFlag(z, x, y) or (clipping and OBJECT_PROJECTILE_BLOCKER)
+    }
+    private val projectileSteps = StepValidator(projectileFlags)
 
-    fun hasLineOfSight(srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int, path: Path? = null): Boolean {
+    fun hasLineOfSight(
+        srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int,
+        source: Node? = null, target: Node? = null
+    ): Boolean {
+        val steps = if (EntityCollision.hasBlockers()) {
+            StepValidator(ClipMaskSupplier { level, x, y ->
+                val flags = projectileFlags.getClippingFlag(level, x, y)
+                if (EntityCollision.blocksProjectile(level, x, y, source, target)) {
+                    flags or OBJECT_PROJECTILE_BLOCKER
+                } else flags
+            })
+        } else projectileSteps
+        return trace(srcX, srcY, z, destX, destY, steps, 1, OBJECT_PROJECTILE_BLOCKER, null)
+    }
+
+    /**
+     * Traces a projectile-style movement route using map clipping only.
+     */
+    fun traceProjectilePath(srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int, path: Path): Boolean {
         return trace(srcX, srcY, z, destX, destY, projectileSteps, 1, OBJECT_PROJECTILE_BLOCKER, path)
     }
 

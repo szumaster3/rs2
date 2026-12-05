@@ -1,6 +1,7 @@
 package core.game.world.map.build
 
 import core.game.world.map.RegionManager
+import core.game.world.map.path.bfs.flag.CollisionFlag
 import kotlin.math.max
 
 /**
@@ -26,12 +27,29 @@ class RegionFlags(
      */
     var landscape: Array<BooleanArray>? = null
 
+    private val regionId = ((baseX shr 6) shl 8) or (baseY shr 6)
+    private val planeOffset = plane * 64 * 64
+
+    /**
+     * Identifies scenery by its effective clipping plane and placement.
+     * Reapplying the same placement must not add another clipping source.
+     */
+    data class ClipSource(
+        val regionId: Int,
+        val plane: Int,
+        val localX: Int,
+        val localY: Int,
+        val objectId: Int,
+        val type: Int,
+        val rotation: Int
+    )
+
     companion object {
-        const val TILE_OBJECT = 0x40000
+        const val TILE_OBJECT = CollisionFlag.FLOOR_DECORATION
         const val EMPTY_TILE = 0
-        const val SOLID_TILE = 0x200000
-        const val OBJ_10_PROJECTILE = 0x20000
-        const val OBJ_10 = 0x100
+        const val SOLID_TILE = CollisionFlag.FLOOR
+        const val OBJ_10_PROJECTILE = CollisionFlag.OBJECT_PROJECTILE_BLOCKER
+        const val OBJ_10 = CollisionFlag.OBJECT
     }
 
     constructor(plane: Int, x: Int, y: Int) : this(plane, x, y, false)
@@ -49,24 +67,27 @@ class RegionFlags(
     /**
      * Flag a tile object (type 22).
      */
-    fun flagTileObject(x: Int, y: Int) = flag(x, y, TILE_OBJECT)
+    @JvmOverloads
+    fun flagTileObject(x: Int, y: Int, source: ClipSource? = null) = flag(x, y, TILE_OBJECT, source)
 
     /**
      * Unflag a tile object.
      */
-    fun unflagTileObject(x: Int, y: Int) = unflag(x, y, TILE_OBJECT)
+    @JvmOverloads
+    fun unflagTileObject(x: Int, y: Int, source: ClipSource? = null) = unflag(x, y, TILE_OBJECT, source)
 
     /**
      * Flag a solid object.
      *
      * @param projectileClipped True if blocks projectiles.
      */
-    fun flagSolidObject(x: Int, y: Int, sizeX: Int, sizeY: Int, projectileClipped: Boolean) {
+    @JvmOverloads
+    fun flagSolidObject(x: Int, y: Int, sizeX: Int, sizeY: Int, projectileClipped: Boolean, source: ClipSource? = null) {
         var clipdata = OBJ_10
         if (projectileClipped) clipdata += OBJ_10_PROJECTILE
         for (i in x until x + sizeX) {
             for (j in y until y + sizeY) {
-                flag(i, j, clipdata)
+                flag(i, j, clipdata, source)
             }
         }
     }
@@ -74,12 +95,13 @@ class RegionFlags(
     /**
      * Unflag a solid object.
      */
-    fun unflagSolidObject(x: Int, y: Int, sizeX: Int, sizeY: Int, projectileClipped: Boolean) {
+    @JvmOverloads
+    fun unflagSolidObject(x: Int, y: Int, sizeX: Int, sizeY: Int, projectileClipped: Boolean, source: ClipSource? = null) {
         var clipdata = OBJ_10
         if (projectileClipped) clipdata += OBJ_10_PROJECTILE
         for (i in x until x + sizeX) {
             for (j in y until y + sizeY) {
-                unflag(i, j, clipdata)
+                unflag(i, j, clipdata, source)
             }
         }
     }
@@ -87,164 +109,228 @@ class RegionFlags(
     /**
      * Add a flag locally or globally if out of bounds.
      */
-    fun flag(x: Int, y: Int, clipdata: Int) {
-        if (x in 0..63 && y in 0..63) addFlag(x, y, clipdata)
-        else RegionManager.addClippingFlag(plane, baseX + x, baseY + y, projectile, clipdata)
+    @JvmOverloads
+    fun flag(x: Int, y: Int, clipdata: Int, source: ClipSource? = null) {
+        if (x in 0..63 && y in 0..63) addFlag(x, y, clipdata, source)
+        else RegionManager.addClippingFlag(plane, baseX + x, baseY + y, projectile, clipdata, source)
     }
 
     /**
      * Remove a flag locally or globally if out of bounds.
      */
-    fun unflag(x: Int, y: Int, clipdata: Int) {
-        if (x in 0..63 && y in 0..63) removeFlag(x, y, clipdata)
-        else RegionManager.removeClippingFlag(plane, baseX + x, baseY + y, projectile, clipdata)
+    @JvmOverloads
+    fun unflag(x: Int, y: Int, clipdata: Int, source: ClipSource? = null) {
+        if (x in 0..63 && y in 0..63) removeFlag(x, y, clipdata, source)
+        else RegionManager.removeClippingFlag(plane, baseX + x, baseY + y, projectile, clipdata, source)
     }
 
     /**
-     * Get internal indices for a tile.
+     * Get the tile index within the region's clipping array.
      */
-    private fun getFlagIndex(x: Int, y: Int): Pair<Int, Int> =
-        Pair(((baseX shr 6) shl 8) or (baseY shr 6), (plane * 64 * 64) + (x * 64) + y)
+    private fun getFlagIndex(x: Int, y: Int): Int = planeOffset + x * 64 + y
 
     /**
      * Get flag value for a tile.
      */
-    fun getFlag(x: Int, y: Int): Int {
-        val (regionIndex, tileIndex) = getFlagIndex(x, y)
-        return RegionManager.getFlags(regionIndex, projectile)[tileIndex]
-    }
+    fun getFlag(x: Int, y: Int): Int = RegionManager.getFlags(regionId, projectile)[getFlagIndex(x, y)]
 
     /**
      * Add a flag locally.
      */
-    fun addFlag(x: Int, y: Int, clipdata: Int) {
-        val current = getFlag(x, y)
-        val (regionIndex, tileIndex) = getFlagIndex(x, y)
-        RegionManager.getFlags(regionIndex, projectile)[tileIndex] = max(0, current) or clipdata
+    @JvmOverloads
+    fun addFlag(x: Int, y: Int, clipdata: Int, source: ClipSource? = null) {
+        val index = getFlagIndex(x, y)
+        if (source != null) {
+            RegionManager.addSceneryClipping(regionId, projectile, index, clipdata, source)
+            return
+        }
+        val flags = RegionManager.getFlags(regionId, projectile)
+        flags[index] = max(0, flags[index]) or clipdata
     }
 
     /**
      * Remove a flag locally.
      */
-    fun removeFlag(x: Int, y: Int, clipdata: Int) {
-        var current = getFlag(x, y)
-        val (regionIndex, tileIndex) = getFlagIndex(x, y)
+    @JvmOverloads
+    fun removeFlag(x: Int, y: Int, clipdata: Int, source: ClipSource? = null) {
+        val index = getFlagIndex(x, y)
+        if (source != null) {
+            RegionManager.removeSceneryClipping(regionId, projectile, index, clipdata, source)
+            return
+        }
+        val flags = RegionManager.getFlags(regionId, projectile)
+        val current = flags[index]
         if ((current and clipdata) == 0) return
-        current = max(0, current) and clipdata.inv()
-        RegionManager.getFlags(regionIndex, projectile)[tileIndex] = current
+        flags[index] = max(0, current) and clipdata.inv()
     }
 
     /**
      * Clear a tile's flags.
      */
     fun clearFlag(x: Int, y: Int) {
-        val (regionIndex, tileIndex) = getFlagIndex(x, y)
-        RegionManager.getFlags(regionIndex, projectile)[tileIndex] = 0
+        val index = getFlagIndex(x, y)
+        RegionManager.clearSceneryClipping(regionId, projectile, index)
+        RegionManager.getFlags(regionId, projectile)[index] = 0
     }
 
     /**
      * Invalidate a tile's flags.
      */
     fun invalidateFlag(x: Int, y: Int) {
-        val (regionIndex, tileIndex) = getFlagIndex(x, y)
-        RegionManager.getFlags(regionIndex, projectile)[tileIndex] = -1
+        val index = getFlagIndex(x, y)
+        RegionManager.getFlags(regionId, projectile)[index] = -1
+    }
+
+    fun restoreCopiedTile(x: Int, y: Int) {
+        RegionManager.restoreCopiedTile(regionId, projectile, getFlagIndex(x, y))
     }
 
     /**
      * Flag a door object (0-3 type).
      */
-    fun flagDoorObject(x: Int, y: Int, rotation: Int, type: Int, projectileClipped: Boolean) {
-        when (type) {
-            0 -> when (rotation) {
-                0 -> { flag(x, y, 0x80); flag(x - 1, y, 0x8) }
-                1 -> { flag(x, y, 0x2); flag(x, y + 1, 0x20) }
-                2 -> { flag(x, y, 0x8); flag(x + 1, y, 0x80) }
-                3 -> { flag(x, y, 0x20); flag(x, y - 1, 0x2) }
-            }
-            1, 3 -> when (rotation) {
-                0 -> { flag(x, y, 0x1); flag(x - 1, y + 1, 0x10) }
-                1 -> { flag(x, y, 0x4); flag(x + 1, y + 1, 0x40) }
-                2 -> { flag(x, y, 0x10); flag(x + 1, y - 1, 0x1) }
-                3 -> { flag(x, y, 0x40); flag(x - 1, y - 1, 0x4) }
-            }
-            2 -> when (rotation) {
-                0 -> { flag(x, y, 0x82); flag(x - 1, y, 0x8); flag(x, y + 1, 0x20) }
-                1 -> { flag(x, y, 0xA); flag(x, y + 1, 0x20); flag(x + 1, y, 0x80) }
-                2 -> { flag(x, y, 0x28); flag(x + 1, y, 0x80); flag(x, y - 1, 0x2) }
-                3 -> { flag(x, y, 0xA0); flag(x, y - 1, 0x2); flag(x - 1, y, 0x8) }
-            }
-        }
-
-        if (projectileClipped) {
-            when (type) {
-                0 -> when (rotation) {
-                    0 -> { flag(x, y, 0x10000); flag(x - 1, y, 0x1000) }
-                    1 -> { flag(x, y, 0x400); flag(x, y + 1, 0x4000) }
-                    2 -> { flag(x, y, 0x1000); flag(x + 1, y, 0x10000) }
-                    3 -> { flag(x, y, 0x4000); flag(x, y - 1, 0x400) }
-                }
-                1, 3 -> when (rotation) {
-                    0 -> { flag(x, y, 0x200); flag(x - 1, y + 1, 0x2000) }
-                    1 -> { flag(x, y, 0x800); flag(x + 1, y + 1, 0x8000) }
-                    2 -> { flag(x, y, 0x2000); flag(x + 1, y - 1, 0x200) }
-                    3 -> { flag(x, y, 0x8000); flag(x - 1, y - 1, 0x800) }
-                }
-                2 -> when (rotation) {
-                    0 -> { flag(x, y, 0x10400); flag(x - 1, y, 0x1000); flag(x, y + 1, 0x4000) }
-                    1 -> { flag(x, y, 0x1400); flag(x, y + 1, 0x4000); flag(x + 1, y, 0x10000) }
-                    2 -> { flag(x, y, 0x5000); flag(x + 1, y, 0x10000); flag(x, y - 1, 0x400) }
-                    3 -> { flag(x, y, 0x14000); flag(x, y - 1, 0x400); flag(x - 1, y, 0x1000) }
-                }
-            }
-        }
+    @JvmOverloads
+    fun flagDoorObject(x: Int, y: Int, rotation: Int, type: Int, projectileClipped: Boolean, source: ClipSource? = null) {
+        updateDoorObject(x, y, rotation, type, projectileClipped, true, source)
     }
 
     /**
      * Unflag a door object (0-3 type).
      */
-    fun unflagDoorObject(x: Int, y: Int, rotation: Int, type: Int, projectileClipped: Boolean) {
+    @JvmOverloads
+    fun unflagDoorObject(x: Int, y: Int, rotation: Int, type: Int, projectileClipped: Boolean, source: ClipSource? = null) {
+        updateDoorObject(x, y, rotation, type, projectileClipped, false, source)
+    }
+
+    /**
+     * Update wall and projectile clipping on both sides of a door object.
+     */
+    private fun updateDoorObject(x: Int, y: Int, rotation: Int, type: Int, projectileClipped: Boolean, add: Boolean, source: ClipSource?) {
         when (type) {
             0 -> when (rotation) {
-                0 -> { unflag(x, y, 0x80); unflag(x - 1, y, 0x8) }
-                1 -> { unflag(x, y, 0x2); unflag(x, y + 1, 0x20) }
-                2 -> { unflag(x, y, 0x8); unflag(x + 1, y, 0x80) }
-                3 -> { unflag(x, y, 0x20); unflag(x, y - 1, 0x2) }
+                0 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_WEST, add, source)
+                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, add, source)
+                }
+                1 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH, add, source)
+                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, add, source)
+                }
+                2 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_EAST, add, source)
+                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, add, source)
+                }
+                3 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH, add, source)
+                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, add, source)
+                }
             }
             1, 3 -> when (rotation) {
-                0 -> { unflag(x, y, 0x1); unflag(x - 1, y + 1, 0x10) }
-                1 -> { unflag(x, y, 0x4); unflag(x + 1, y + 1, 0x40) }
-                2 -> { unflag(x, y, 0x10); unflag(x + 1, y - 1, 0x1) }
-                3 -> { unflag(x, y, 0x40); unflag(x - 1, y - 1, 0x4) }
+                0 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_WEST, add, source)
+                    updateDoorFlag(x - 1, y + 1, CollisionFlag.WALL_SOUTH_EAST, add, source)
+                }
+                1 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_EAST, add, source)
+                    updateDoorFlag(x + 1, y + 1, CollisionFlag.WALL_SOUTH_WEST, add, source)
+                }
+                2 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_EAST, add, source)
+                    updateDoorFlag(x + 1, y - 1, CollisionFlag.WALL_NORTH_WEST, add, source)
+                }
+                3 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_WEST, add, source)
+                    updateDoorFlag(x - 1, y - 1, CollisionFlag.WALL_NORTH_EAST, add, source)
+                }
             }
             2 -> when (rotation) {
-                0 -> { unflag(x, y, 0x82); unflag(x - 1, y, 0x8); unflag(x, y + 1, 0x20) }
-                1 -> { unflag(x, y, 0xA); unflag(x, y + 1, 0x20); unflag(x + 1, y, 0x80) }
-                2 -> { unflag(x, y, 0x28); unflag(x + 1, y, 0x80); unflag(x, y - 1, 0x2) }
-                3 -> { unflag(x, y, 0xA0); unflag(x, y - 1, 0x2); unflag(x - 1, y, 0x8) }
+                0 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH or CollisionFlag.WALL_WEST, add, source)
+                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, add, source)
+                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, add, source)
+                }
+                1 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH or CollisionFlag.WALL_EAST, add, source)
+                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, add, source)
+                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, add, source)
+                }
+                2 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH, add, source)
+                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, add, source)
+                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, add, source)
+                }
+                3 -> {
+                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST, add, source)
+                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, add, source)
+                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, add, source)
+                }
             }
         }
 
         if (projectileClipped) {
             when (type) {
                 0 -> when (rotation) {
-                    0 -> { unflag(x, y, 0x10000); unflag(x - 1, y, 0x1000) }
-                    1 -> { unflag(x, y, 0x400); unflag(x, y + 1, 0x4000) }
-                    2 -> { unflag(x, y, 0x1000); unflag(x + 1, y, 0x10000) }
-                    3 -> { unflag(x, y, 0x4000); unflag(x, y - 1, 0x400) }
+                    0 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER, add, source)
+                    }
+                    1 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER, add, source)
+                    }
+                    2 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
+                    }
+                    3 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER, add, source)
+                    }
                 }
                 1, 3 -> when (rotation) {
-                    0 -> { unflag(x, y, 0x200); unflag(x - 1, y + 1, 0x2000) }
-                    1 -> { unflag(x, y, 0x800); unflag(x + 1, y + 1, 0x8000) }
-                    2 -> { unflag(x, y, 0x2000); unflag(x + 1, y - 1, 0x200) }
-                    3 -> { unflag(x, y, 0x8000); unflag(x - 1, y - 1, 0x800) }
+                    0 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_WEST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x - 1, y + 1, CollisionFlag.WALL_SOUTH_EAST_PROJECTILE_BLOCKER, add, source)
+                    }
+                    1 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_EAST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x + 1, y + 1, CollisionFlag.WALL_SOUTH_WEST_PROJECTILE_BLOCKER, add, source)
+                    }
+                    2 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_EAST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x + 1, y - 1, CollisionFlag.WALL_NORTH_WEST_PROJECTILE_BLOCKER, add, source)
+                    }
+                    3 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_WEST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x - 1, y - 1, CollisionFlag.WALL_NORTH_EAST_PROJECTILE_BLOCKER, add, source)
+                    }
                 }
                 2 -> when (rotation) {
-                    0 -> { unflag(x, y, 0x10400); unflag(x - 1, y, 0x1000); unflag(x, y + 1, 0x4000) }
-                    1 -> { unflag(x, y, 0x1400); unflag(x, y + 1, 0x4000); unflag(x + 1, y, 0x10000) }
-                    2 -> { unflag(x, y, 0x5000); unflag(x + 1, y, 0x10000); unflag(x, y - 1, 0x400) }
-                    3 -> { unflag(x, y, 0x14000); unflag(x, y - 1, 0x400); unflag(x - 1, y, 0x1000) }
+                    0 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER or CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER, add, source)
+                    }
+                    1 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER or CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
+                    }
+                    2 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER or CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER, add, source)
+                    }
+                    3 -> {
+                        updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER or CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER, add, source)
+                        updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER, add, source)
+                    }
                 }
             }
         }
+    }
+
+    private fun updateDoorFlag(x: Int, y: Int, mask: Int, add: Boolean, source: ClipSource?) {
+        if (add) flag(x, y, mask, source) else unflag(x, y, mask, source)
     }
 }

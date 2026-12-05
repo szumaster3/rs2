@@ -48,12 +48,12 @@ class ChestOptionPlugin : InteractionListener {
          */
 
         on(Scenery.CHEST_2632, IntType.SCENERY, "open") { _, node ->
-            replaceScenery(node as core.game.node.scenery.Scenery, Scenery.CHEST_2633, -1)
+            replaceScenery(node.asScenery(), Scenery.CHEST_2633, -1)
             return@on true
         }
 
         on(Scenery.CHEST_2633, IntType.SCENERY, "close") { _, node ->
-            replaceScenery(node as core.game.node.scenery.Scenery, Scenery.CHEST_2632, -1)
+            replaceScenery(node.asScenery(), Scenery.CHEST_2632, -1)
             return@on true
         }
 
@@ -62,12 +62,12 @@ class ChestOptionPlugin : InteractionListener {
          */
 
         on(Scenery.CHEST_18304, IntType.SCENERY, "open") { _, node ->
-            replaceScenery(node as core.game.node.scenery.Scenery, Scenery.CHEST_18321, -1, node.location)
+            replaceScenery(node.asScenery(), Scenery.CHEST_18321, -1, node.location)
             return@on true
         }
 
         on(Scenery.CHEST_18321, IntType.SCENERY, "shut") { _, node ->
-            replaceScenery(node as core.game.node.scenery.Scenery, Scenery.CHEST_18304, -1, node.location)
+            replaceScenery(node.asScenery(), Scenery.CHEST_18304, -1, node.location)
             return@on true
         }
     }

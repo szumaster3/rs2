@@ -56,10 +56,15 @@ class RandomEventTests {
         TestUtils.getMockPlayer("antimacroshouldspawnrandom").use { p ->
             val timer = getTimer<AntiMacro>(p) ?: Assertions.fail("AntiMacro timer is null!")
             TestUtils.advanceTicks(5, false)
+            timer.nextRandom = RandomEvents.GENIE
             timer.nextExecution = getWorldTicks() + 5
             TestUtils.advanceTicks(10, false)
-            Assertions.assertNotNull(p.getAttribute(AntiMacro.EVENT_NPC, null))
-            Assertions.assertEquals(true, p.getAttribute<RandomEventNPC>(AntiMacro.EVENT_NPC).isActive)
+            val event = AntiMacro.getEventNpc(p)
+                ?: Assertions.fail<RandomEventNPC>("Scheduled Genie event did not spawn.")
+            Assertions.assertEquals(NPCs.GENIE_409, event.originalId)
+            Assertions.assertTrue(event.isActive)
+            Assertions.assertNull(timer.nextRandom)
+            Assertions.assertTrue(timer.nextExecution > getWorldTicks())
         }
     }
 
@@ -165,6 +170,7 @@ class RandomEventTests {
             TestUtils.advanceTicks(5, false)
             timer.nextExecution = getWorldTicks() + 5
 
+            timer.nextRandom = RandomEvents.GENIE
             AntiMacro.pause(p)
             TestUtils.advanceTicks(10, false)
             Assertions.assertNull(AntiMacro.getEventNpc(p))

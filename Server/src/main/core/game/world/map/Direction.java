@@ -1,6 +1,7 @@
 package core.game.world.map;
 
 import core.game.world.map.path.ClipMaskSupplier;
+import core.game.world.map.path.bfs.flag.CollisionFlag;
 
 /**
  * Represents a direction.
@@ -19,42 +20,42 @@ public enum Direction {
     /**
      * The north-west direction.
      */
-    NORTH_WEST(-1, 1, 7, 0x12c0108, 0x12c0120, 0x12c0138),
+    NORTH_WEST(-1, 1, 7, CollisionFlag.BLOCK_WEST, CollisionFlag.BLOCK_NORTH, CollisionFlag.BLOCK_NORTH_WEST),
 
     /**
      * The north direction.
      */
-    NORTH(0, 1, 0, 0x12c0120),
+    NORTH(0, 1, 0, CollisionFlag.BLOCK_NORTH),
 
     /**
      * The north-east direction.
      */
-    NORTH_EAST(1, 1, 4, 0x12c0180, 0x12c0120, 0x12c01e0),
+    NORTH_EAST(1, 1, 4, CollisionFlag.BLOCK_EAST, CollisionFlag.BLOCK_NORTH, CollisionFlag.BLOCK_NORTH_EAST),
 
     /**
      * The west direction.
      */
-    WEST(-1, 0, 3, 0x12c0108),
+    WEST(-1, 0, 3, CollisionFlag.BLOCK_WEST),
 
     /**
      * The east direction.
      */
-    EAST(1, 0, 1, 0x12c0180),
+    EAST(1, 0, 1, CollisionFlag.BLOCK_EAST),
 
     /**
      * The south-west direction.
      */
-    SOUTH_WEST(-1, -1, 6, 0x12c0108, 0x12c0102, 0x12c010e),
+    SOUTH_WEST(-1, -1, 6, CollisionFlag.BLOCK_WEST, CollisionFlag.BLOCK_SOUTH, CollisionFlag.BLOCK_SOUTH_WEST),
 
     /**
      * The south direction.
      */
-    SOUTH(0, -1, 2, 0x12c0102),
+    SOUTH(0, -1, 2, CollisionFlag.BLOCK_SOUTH),
 
     /**
      * The south-east direction.
      */
-    SOUTH_EAST(1, -1, 5, 0x12c0180, 0x12c0102, 0x12c0183);
+    SOUTH_EAST(1, -1, 5, CollisionFlag.BLOCK_EAST, CollisionFlag.BLOCK_SOUTH, CollisionFlag.BLOCK_SOUTH_EAST);
 
     private static final Direction[] BY_VALUE = {
         NORTH, EAST, SOUTH, WEST, NORTH_EAST, SOUTH_EAST, SOUTH_WEST, NORTH_WEST
@@ -78,7 +79,12 @@ public enum Direction {
     /**
      * The traversal flags.
      */
-    private int[] traversal;
+    private final int[] traversal;
+
+    /**
+     * The combined traversal mask for a single tile.
+     */
+    private final int traversalMask;
 
     /**
      * Constructs a new {@code Direction} {@code Object}.
@@ -92,7 +98,8 @@ public enum Direction {
         this.stepX = stepX;
         this.stepY = stepY;
         this.value = value;
-        this.setTraversal(traversal);
+        this.traversal = traversal;
+        this.traversalMask = traversal[traversal.length - 1];
     }
 
     /**
@@ -285,12 +292,7 @@ public enum Direction {
      */
     public boolean canMove(Location l) {
         int flag = RegionManager.getClippingFlag(l.getZ(), l.getX(), l.getY());
-        for (int f : traversal) {
-            if ((flag & f) != 0) {
-                return false;
-            }
-        }
-        return true;
+        return (flag & traversalMask) == 0;
     }
 
     public boolean canMoveFrom(int z, int x, int y, ClipMaskSupplier clipMaskSupplier) {
@@ -298,35 +300,35 @@ public enum Direction {
         boolean ret = true;
         for (int f : traversal) {
             switch (f) {
-                case 0x12c0120:
+                case CollisionFlag.BLOCK_NORTH:
                     dx = 0;
                     dy = 1;
                     break; // north
-                case 0x12c0180:
+                case CollisionFlag.BLOCK_EAST:
                     dx = 1;
                     dy = 0;
                     break; // east
-                case 0x12c01e0:
+                case CollisionFlag.BLOCK_NORTH_EAST:
                     dx = 1;
                     dy = 1;
                     break; // northeast
-                case 0x12c0102:
+                case CollisionFlag.BLOCK_SOUTH:
                     dx = 0;
                     dy = -1;
                     break; // south
-                case 0x12c0183:
+                case CollisionFlag.BLOCK_SOUTH_EAST:
                     dx = 1;
                     dy = -1;
                     break; // southeast
-                case 0x12c0108:
+                case CollisionFlag.BLOCK_WEST:
                     dx = -1;
                     dy = 0;
                     break; // west
-                case 0x12c010e:
+                case CollisionFlag.BLOCK_SOUTH_WEST:
                     dx = -1;
                     dy = -1;
                     break; // southwest
-                case 0x12c0138:
+                case CollisionFlag.BLOCK_NORTH_WEST:
                     dx = -1;
                     dy = 1;
                     break; // northwest
@@ -339,14 +341,5 @@ public enum Direction {
             }
         }
         return ret;
-    }
-
-    /**
-     * Sets the traversal.
-     *
-     * @param traversal The traversal to set.
-     */
-    private void setTraversal(int[] traversal) {
-        this.traversal = traversal;
     }
 }

@@ -94,7 +94,25 @@ public class RegionChunk {
      * @return The region chunk.
      */
     public BuildRegionChunk copy(RegionPlane plane) {
-        return new BuildRegionChunk(base, rotation, plane, this.objects);
+        BuildRegionChunk chunk = new BuildRegionChunk(base, rotation, plane, this.objects);
+        int regionId = this.plane.getRegion().getId();
+        int sourcePlane = this.plane.getPlane();
+        int baseX = currentBase.getLocalX();
+        int baseY = currentBase.getLocalY();
+        for (int x = 0; x < SIZE; x++) {
+            for (int y = 0; y < SIZE; y++) {
+                Scenery object = objects[x][y];
+                for (RegionFlags.ClipSource source : RegionManager.getSceneryClippingSources(regionId, sourcePlane, baseX + x, baseY + y)) {
+                    if (object != null && object.isRenderable() && object.getId() != 0
+                            && object.getId() == source.getObjectId() && object.getType() == source.getType()
+                            && object.getRotation() == source.getRotation()) {
+                        continue;
+                    }
+                    chunk.addClippingPlacement(x, y, source.getObjectId(), source.getType(), source.getRotation());
+                }
+            }
+        }
+        return chunk;
     }
 
     /**
@@ -527,9 +545,11 @@ public class RegionChunk {
                 int sourceFlag = from.getFlags().getFlag(sourceX, sourceY);
                 if (sourceFlag < 0) {
                     plane.getFlags().invalidateFlag(destX, destY);
+                    plane.getProjectileFlags().invalidateFlag(destX, destY);
                     continue;
                 }
-                plane.getFlags().flagEmptyTile(destX, destY);
+                plane.getFlags().restoreCopiedTile(destX, destY);
+                plane.getProjectileFlags().restoreCopiedTile(destX, destY);
                 plane.getFlags().unflag(destX, destY, RegionFlags.SOLID_TILE);
                 if ((sourceFlag & RegionFlags.SOLID_TILE) != 0) {
                     plane.getFlags().flagSolidTile(destX, destY);

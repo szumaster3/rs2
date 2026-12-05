@@ -271,11 +271,11 @@ public class AIPlayer extends Player {
      * @param radius the radius
      */
     public void randomWalkAroundPoint(Location point, int radius) {
-        Pathfinder.find(this, point.transform(RandomFunction.random(radius, (radius * -1)), RandomFunction.random(radius, (radius * -1)), 0), true, Pathfinder.SMART).walk(this);
+        Pathfinder.find(this, point.transform(RandomFunction.random(radius, (radius * -1)), RandomFunction.random(radius, (radius * -1)), 0), true, Pathfinder.SMART).walkValidated(this);
     }
 
     public void randomWalk(int radiusX, int radiusY) {
-        Pathfinder.find(this, this.getLocation().transform(RandomFunction.random(radiusX, (radiusX * -1)), RandomFunction.random(radiusY, (radiusY * -1)), 0), false, Pathfinder.SMART).walk(this);
+        Pathfinder.find(this, this.getLocation().transform(RandomFunction.random(radiusX, (radiusX * -1)), RandomFunction.random(radiusY, (radiusY * -1)), 0), false, Pathfinder.SMART).walkValidated(this);
     }
 
     /**
@@ -294,7 +294,7 @@ public class AIPlayer extends Player {
      * @param loc the loc
      */
     public void walkToPosSmart(Location loc) {
-        Pathfinder.find(this, loc, true, Pathfinder.SMART).walk(this);
+        Pathfinder.find(this, loc, true, Pathfinder.SMART).walkValidated(this);
     }
 
     /**

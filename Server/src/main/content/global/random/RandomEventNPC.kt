@@ -32,6 +32,15 @@ import kotlin.reflect.full.createInstance
 abstract class RandomEventNPC(
     id: Int,
 ) : NPC(id) {
+
+    open val fullBlock: Boolean = false
+
+    open val blockLineOfSight: Boolean get() = fullBlock
+
+    override fun blocksMovement(): Boolean = fullBlock || super.blocksMovement()
+
+    override fun blocksLineOfSight(): Boolean = blockLineOfSight || super.blocksLineOfSight()
+
     lateinit var player: Player
     abstract var loot: WeightBasedTable?
     var spawnLocation: Location? = null
@@ -150,10 +159,5 @@ abstract class RandomEventNPC(
             return false
         }
         return super.isAttackable(entity, style, message)
-    }
-
-    fun idForCombatLevel(ids: List<Int>, player: Player): Int {
-        val index = min(ids.size, ceil(player.properties.currentCombatLevel / 20.0).toInt()) - 1
-        return ids[index]
     }
 }

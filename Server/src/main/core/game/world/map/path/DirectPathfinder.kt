@@ -18,12 +18,13 @@ class DirectPathfinder(private val projectile: Boolean) : Pathfinder() {
         val path = Path()
         if (start.z != end.z || size < 1) return path
         if (projectile) {
-            path.isSuccessful = LineValidator.hasLineOfSight(start.x, start.y, start.z, end.x, end.y, path)
+            path.isSuccessful = LineValidator.traceProjectilePath(start.x, start.y, start.z, end.x, end.y, path)
             path.isMoveNear = !path.isSuccessful && path.points.isNotEmpty()
             return path
         }
 
         val validator = StepValidator(clipMaskSupplier)
+        path.setStepValidation(start.z, validator)
         val shape = routeShape(type, sizeX, sizeY)
         var x = start.x
         var y = start.y

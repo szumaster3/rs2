@@ -15,13 +15,10 @@ import kotlin.math.min
  */
 class TreeSpiritNPC(
     override var loot: WeightBasedTable? = null,
-) : RandomEventNPC(NPCs.CHOSEN_TORZEK_APPEARANCE_438) {
-    val ids = (NPCs.CHOSEN_TORZEK_APPEARANCE_438..NPCs.DELGON_443).toList()
+) : RandomEventNPC(NPCs.TREE_SPIRIT_4470) {
 
     override fun init() {
         super.init()
-        val index = max(0, min(ids.size - 1, (player.properties.currentCombatLevel / 20) - 1))
-        val id = ids[index]
         this.transform(id)
         this.setAttribute("no-spawn-return", true)
         this.attack(player)

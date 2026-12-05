@@ -95,6 +95,69 @@ public abstract class MovementPulse extends Pulse {
 
     private Location previousLoc;
 
+    private Path.StepValidation queuedValidation;
+    private boolean replanPending;
+    private boolean avoidEntitiesOnRetry;
+    private boolean retryUsed;
+    private boolean routeExhausted;
+    private Location retryTarget;
+
+    /**
+     * Scripted movement can retain its original queue execution behaviour.
+     */
+    protected boolean shouldRevalidateSteps() {
+        return true;
+    }
+
+    /**
+     * Replans an interrupted route rather than reusing its previous interaction tile.
+     */
+    public void onPathBlocked(Path.StepValidation validation) {
+        onPathBlocked(validation, false);
+    }
+
+    public void onPathBlocked(Path.StepValidation validation, boolean entityBlocked) {
+        if (validation == null || queuedValidation != validation) {
+            return;
+        }
+        queuedValidation = null;
+        previousLoc = null;
+        interactLocation = null;
+        usingTruncatedPath = false;
+        Location target = destination == null ? null : destination.getLocation();
+        if (target == null) {
+            exhaustRoute();
+            return;
+        }
+        if (retryTarget == null || !retryTarget.equals(target)) {
+            resetRetry();
+            retryTarget = Location.create(target);
+        }
+        if (retryUsed) {
+            exhaustRoute();
+            return;
+        }
+        retryUsed = true;
+        replanPending = true;
+        avoidEntitiesOnRetry = entityBlocked;
+    }
+
+    private void exhaustRoute() {
+        replanPending = false;
+        avoidEntitiesOnRetry = false;
+        routeExhausted = true;
+        interactLocation = null;
+        previousLoc = null;
+    }
+
+    private void resetRetry() {
+        replanPending = false;
+        avoidEntitiesOnRetry = false;
+        retryUsed = false;
+        routeExhausted = false;
+        retryTarget = null;
+    }
+
     /**
      * Constructs a new {@code MovementPulse} {@code Object}.
      *
@@ -228,6 +291,14 @@ public abstract class MovementPulse extends Pulse {
 
         mover.face(null);
         updatePath();
+        if (routeExhausted) {
+            if (mover instanceof Player) {
+                ((Player) mover).getPacketDispatch().sendMessage("I can't reach that.");
+                PacketRepository.send(Encoders578.CLEAR_MINIMAP_FLAG, new PlayerContext((Player) mover));
+            }
+            stop();
+            return true;
+        }
 
         if (tryInteract()) {
             stop();
@@ -241,7 +312,7 @@ public abstract class MovementPulse extends Pulse {
         Location ml = mover.getLocation();
         // Allow being within 1 square of moving entities to interact with them.
         int radius = destination instanceof Entity && ((Entity) destination).getWalkingQueue().hasPath() ? 1 : 0;
-        if (interactLocation == null)
+        if (routeExhausted || replanPending || interactLocation == null)
             return false;
         if (Math.max(Math.abs(ml.getX() - interactLocation.getX()), Math.abs(ml.getY() - interactLocation.getY())) <= radius) {
             try {
@@ -273,6 +344,8 @@ public abstract class MovementPulse extends Pulse {
     @Override
     public void stop() {
         super.stop();
+        queuedValidation = null;
+        resetRetry();
         if (interactionRun && mover.currentMovement == this) mover.getWalkingQueue().setRunning(false);
         if (destination instanceof Entity) {
             mover.face(null);
@@ -293,6 +366,11 @@ public abstract class MovementPulse extends Pulse {
         if (destination == null || destination.getLocation() == null) {
             return;
         }
+
+        if (retryTarget != null && !retryTarget.equals(destination.getLocation())) {
+            resetRetry();
+        }
+        if (routeExhausted) return;
 
         Location loc = null;
 
@@ -319,36 +397,53 @@ public abstract class MovementPulse extends Pulse {
         if (interactLocation == null)
             interactLocation = loc;
 
-        if (destination instanceof Entity || interactLocation == null || (mover.getWalkingQueue().getQueue().size() <= 1 && interactLocation.getDistance(mover.getLocation()) > 0) || (usingTruncatedPath && destination.getLocation().getDistance(mover.getLocation()) < 14)) {
+        if (replanPending || destination instanceof Entity || interactLocation == null || (mover.getWalkingQueue().getQueue().size() <= 1 && interactLocation.getDistance(mover.getLocation()) > 0) || (usingTruncatedPath && destination.getLocation().getDistance(mover.getLocation()) < 14)) {
             if (!checkAllowMovement())
                 return;
             if (destination instanceof Entity && previousLoc != null && previousLoc.equals(loc) && mover.getWalkingQueue().hasPath())
                 return;
 
-            Path path;
             Pair<Boolean, Location> truncation = truncateLoc(mover, loc != null ? loc : destination.getLocation());
-            if (truncation.getFirst()) {
-                path = Pathfinder.find(mover, truncation.getSecond(), true, pathfinder);
-                usingTruncatedPath = true;
-            } else {
-                path = Pathfinder.find(mover, loc != null ? loc : destination, true, pathfinder);
-                interactLocation = null; //reset interactLocation so the below code can set it to the properly-pathfound last bit of path.
-                usingTruncatedPath = false;
+            usingTruncatedPath = truncation.getFirst();
+            Node target = usingTruncatedPath ? truncation.getSecond() : (loc != null ? loc : destination);
+            Path path = replanPending && avoidEntitiesOnRetry
+                    ? Pathfinder.findAvoidingEntities(mover, target, true, pathfinder)
+                    : Pathfinder.find(mover, target, true, pathfinder);
+            if (!usingTruncatedPath) {
+                interactLocation = null;
             }
             near = !path.isSuccessful() || path.isMoveNear();
 
-            if (!path.getPoints().isEmpty()) {
-                Point point = path.getPoints().getLast();
-                if (forceRun) {
-                    mover.getWalkingQueue().reset(forceRun);
-                } else {
-                    mover.getWalkingQueue().reset();
+            Deque<Point> points = path.getPoints();
+            if (replanPending) {
+                Location current = mover.getLocation();
+                Point end = points.peekLast();
+                boolean noProgress = end == null || (end.getX() == current.getX() && end.getY() == current.getY());
+                if (noProgress && (near || usingTruncatedPath)) {
+                    exhaustRoute();
+                    return;
                 }
-                int size = path.getPoints().toArray().length;
-                Deque points = path.getPoints();
+                if (points.isEmpty()) {
+                    interactLocation = current;
+                }
+            }
+            replanPending = false;
+            avoidEntitiesOnRetry = false;
+            if (!points.isEmpty()) {
+                WalkingQueue queue = mover.getWalkingQueue();
+                if (forceRun) {
+                    queue.reset(forceRun);
+                } else {
+                    queue.reset();
+                }
+                queuedValidation = shouldRevalidateSteps() ? path.getStepValidation() : null;
+                if (queuedValidation != null) {
+                    queuedValidation.bindMovement(this);
+                }
+                int size = points.size();
                 for (int i = 0; i < size; i++) {
-                    point = path.getPoints().pop();
-                    mover.getWalkingQueue().addPath(point.getX(), point.getY());
+                    Point point = points.pop();
+                    queue.addPath(point.getX(), point.getY(), queuedValidation);
                     if (destination instanceof Entity) {
                         mover.face((Entity) destination);
                     } else {
@@ -405,8 +500,9 @@ public abstract class MovementPulse extends Pulse {
                             continue;
                         }
                         int moverDist = Math.max(Math.abs(ml.getX() - closestBorder.getX()), Math.abs(ml.getY() - closestBorder.getY()));
-                        float movementRatio = moverDist / (float) ((i + 1) / (mover.getWalkingQueue().isRunning() ? 2 : 1));
-                        if (predictiveIntersection == null && movementRatio <= 1.0) { //try to predict an intersection point on the path if possible
+                        int stepsPerTick = mover.getWalkingQueue().isRunning() ? 2 : 1;
+                        // An intersection at zero distance is reachable even with less than one tick available.
+                        if (predictiveIntersection == null && (long) moverDist * stepsPerTick <= i + 1L) {
                             predictiveIntersection = points[i];
                             break;
                         }
@@ -554,6 +650,11 @@ public abstract class MovementPulse extends Pulse {
      */
     public void setDestination(Node destination) {
         this.destination = destination;
+        queuedValidation = null;
+        previousLoc = null;
+        interactLocation = null;
+        usingTruncatedPath = false;
+        resetRetry();
     }
 
     /**

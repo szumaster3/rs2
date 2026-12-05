@@ -68,17 +68,19 @@ object WorldClipMaskSupplier : ClipMaskSupplier {
             val regionY = worldY shr 6
             val localY = worldY and (Region.SIZE - 1)
             val count = minOf(length - copied, Region.SIZE - localY)
+            val start = column + localY
+            val end = start + count
             var flags = RegionManager.getFlags(regionX, regionY, false)
-            var checkedRegion = false
-            for (i in 0 until count) {
-                val index = column + localY + i
-                if (flags[index] == -1 && !checkedRegion) {
-                    // The region loader can replace the backing array.
-                    RegionManager.getClippingFlag(z, x, worldY + i)
-                    flags = RegionManager.getFlags(regionX, regionY, false)
-                    checkedRegion = true
-                }
-                dest[offset + copied + i] = flags[index]
+            var firstUnloaded = start
+            while (firstUnloaded < end && flags[firstUnloaded] != -1) {
+                firstUnloaded++
+            }
+            flags.copyInto(dest, offset + copied, start, firstUnloaded)
+            if (firstUnloaded < end) {
+                // Preserve the copied prefix: loading can replace the backing array.
+                RegionManager.getClippingFlag(z, x, worldY + firstUnloaded - start)
+                flags = RegionManager.getFlags(regionX, regionY, false)
+                flags.copyInto(dest, offset + copied + firstUnloaded - start, firstUnloaded, end)
             }
             copied += count
         }

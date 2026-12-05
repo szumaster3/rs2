@@ -111,39 +111,47 @@ public final class LandscapeParser {
     }
 
     public static boolean applyClippingFlagsFor(RegionPlane plane, int localX, int localY, Scenery object) {
-        SceneryDefinition def = object.getDefinition();
+        return applyClippingFlagsFor(plane, localX, localY, object.getId(), object.getType(), object.getRotation(), object.getDefinition());
+    }
+
+    public static boolean applyClippingFlagsFor(RegionPlane plane, int localX, int localY, int objectId, int type, int rotation) {
+        return applyClippingFlagsFor(plane, localX, localY, objectId, type, rotation, SceneryDefinition.forId(objectId));
+    }
+
+    private static boolean applyClippingFlagsFor(RegionPlane plane, int localX, int localY, int objectId, int type, int rotation, SceneryDefinition def) {
+        RegionFlags.ClipSource source = new RegionFlags.ClipSource(plane.getRegion().getId(),
+                plane.getPlane(), localX, localY, objectId, type, rotation);
         int sizeX;
         int sizeY;
-        if (object.getRotation() % 2 == 0) {
+        if (rotation % 2 == 0) {
             sizeX = def.sizeX;
             sizeY = def.sizeY;
         } else {
             sizeX = def.sizeY;
             sizeY = def.sizeX;
         }
-        int type = object.getType();
         if (type == 22) { //Tile
             plane.getFlags().getLandscape()[localX][localY] = true;
             if (def.interactable != 0 || def.clipType == 1 || def.secondBool) {
                 if (def.clipType == 1) {
-                    plane.getFlags().flagTileObject(localX, localY);
+                    plane.getFlags().flagTileObject(localX, localY, source);
                     if (def.isProjectileClipped()) {
-                        plane.getProjectileFlags().flagTileObject(localX, localY);
+                        plane.getProjectileFlags().flagTileObject(localX, localY, source);
                     }
                 }
             }
         } else if (type >= 9) { //Default objects
             if (def.clipType != 0) {
-                plane.getFlags().flagSolidObject(localX, localY, sizeX, sizeY, def.projectileClipped);
+                plane.getFlags().flagSolidObject(localX, localY, sizeX, sizeY, def.projectileClipped, source);
                 if (def.isProjectileClipped()) {
-                    plane.getProjectileFlags().flagSolidObject(localX, localY, sizeX, sizeY, def.projectileClipped);
+                    plane.getProjectileFlags().flagSolidObject(localX, localY, sizeX, sizeY, def.projectileClipped, source);
                 }
             }
         } else if (type >= 0 && type <= 3) { //Doors/walls
             if (def.clipType != 0) {
-                plane.getFlags().flagDoorObject(localX, localY, object.getRotation(), type, def.projectileClipped);
+                plane.getFlags().flagDoorObject(localX, localY, rotation, type, def.projectileClipped, source);
                 if (def.isProjectileClipped()) {
-                    plane.getProjectileFlags().flagDoorObject(localX, localY, object.getRotation(), type, def.projectileClipped);
+                    plane.getProjectileFlags().flagDoorObject(localX, localY, rotation, type, def.projectileClipped, source);
                 }
             }
         } else {
@@ -210,38 +218,46 @@ public final class LandscapeParser {
     }
 
     public static void removeClippingFlagsFor(RegionPlane plane, int localX, int localY, Scenery object) {
-        SceneryDefinition def = object.getDefinition();
+        removeClippingFlagsFor(plane, localX, localY, object.getId(), object.getType(), object.getRotation(), object.getDefinition());
+    }
+
+    public static void removeClippingFlagsFor(RegionPlane plane, int localX, int localY, int objectId, int type, int rotation) {
+        removeClippingFlagsFor(plane, localX, localY, objectId, type, rotation, SceneryDefinition.forId(objectId));
+    }
+
+    private static void removeClippingFlagsFor(RegionPlane plane, int localX, int localY, int objectId, int type, int rotation, SceneryDefinition def) {
+        RegionFlags.ClipSource source = new RegionFlags.ClipSource(plane.getRegion().getId(),
+                plane.getPlane(), localX, localY, objectId, type, rotation);
         int sizeX;
         int sizeY;
-        if (object.getRotation() % 2 == 0) {
+        if (rotation % 2 == 0) {
             sizeX = def.sizeX;
             sizeY = def.sizeY;
         } else {
             sizeX = def.sizeY;
             sizeY = def.sizeX;
         }
-        int type = object.getType();
         if (type == 22) { //Tile
             if (def.interactable != 0 || def.clipType == 1 || def.secondBool) {
                 if (def.clipType == 1) {
-                    plane.getFlags().unflagTileObject(localX, localY);
+                    plane.getFlags().unflagTileObject(localX, localY, source);
                     if (def.isProjectileClipped()) {
-                        plane.getProjectileFlags().unflagTileObject(localX, localY);
+                        plane.getProjectileFlags().unflagTileObject(localX, localY, source);
                     }
                 }
             }
         } else if (type >= 9) { //Default objects
             if (def.clipType != 0) {
-                plane.getFlags().unflagSolidObject(localX, localY, sizeX, sizeY, def.projectileClipped);
+                plane.getFlags().unflagSolidObject(localX, localY, sizeX, sizeY, def.projectileClipped, source);
                 if (def.isProjectileClipped()) {
-                    plane.getProjectileFlags().unflagSolidObject(localX, localY, sizeX, sizeY, def.projectileClipped);
+                    plane.getProjectileFlags().unflagSolidObject(localX, localY, sizeX, sizeY, def.projectileClipped, source);
                 }
             }
         } else if (type >= 0 && type <= 3) { //Doors/walls
             if (def.clipType != 0) {
-                plane.getFlags().unflagDoorObject(localX, localY, object.getRotation(), type, def.projectileClipped);
+                plane.getFlags().unflagDoorObject(localX, localY, rotation, type, def.projectileClipped, source);
                 if (def.isProjectileClipped()) {
-                    plane.getProjectileFlags().unflagDoorObject(localX, localY, object.getRotation(), type, def.projectileClipped);
+                    plane.getProjectileFlags().unflagDoorObject(localX, localY, rotation, type, def.projectileClipped, source);
                 }
             }
         }

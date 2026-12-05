@@ -16,14 +16,14 @@ import shared.consts.*
  * Utils for Frog random event.
  */
 object FrogUtils {
-    const val FROG_APPEARANCE_NPC = 8638
-    const val FROG_HERALD_NPC = 8637
-    const val ROYAL_FROG_NPC = 8636
+    const val FROG_APPEARANCE_NPC = NPCs.FROG_8638
+    const val FROG_HERALD_NPC = NPCs.FROG_8637
+    const val ROYAL_FROG_NPC = NPCs.FROG_8636
     private const val FROG_PRINCE_NPC = NPCs.FROG_PRINCE_2474
     private const val FROG_PRINCESS_NPC = NPCs.FROG_PRINCESS_2475
     const val TRANSFORM_INTO_FROG = Animations.HUMAN_CHANGE_INTO_FROG_2377
-    const val TRANSFORM_INTO_HUMAN = Animations.FROG_CHANGE_INTO_HUMAN_2375
-    const val FROG_KISS_ANIM = Animations.GIANT_FROG_KISS_2374
+    private const val TRANSFORM_INTO_HUMAN = Animations.FROG_CHANGE_INTO_HUMAN_2375
+    private const val FROG_KISS_ANIM = Animations.GIANT_FROG_KISS_2374
     private const val HUMAN_KISS_ANIM = Animations.EMOTE_BLOW_KISS_1374
     private const val HUMAN_KISS_GFX = Graphics.EMOTE_UPDATE_BLOW_KISS_SPOT_1702
 

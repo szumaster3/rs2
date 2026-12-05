@@ -8,20 +8,22 @@ import core.game.node.scenery.Scenery;
 import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
+import core.game.world.map.path.bfs.StepValidator;
 import core.game.world.map.path.bfs.bound.RectangleBoundaryUtils;
 import core.game.world.map.path.bfs.bound.RectangularBoundaryKt;
 import core.game.world.map.path.bfs.bound.WallBoundaryKt;
 import core.game.world.map.path.bfs.bound.WallDecorationBoundaryKt;
+import core.game.world.map.path.bfs.flag.CollisionFlag;
 
 public abstract class Pathfinder {
-    public static final int PREVENT_NORTH = 0x12c0120;
-    public static final int PREVENT_EAST = 0x12c0180;
-    public static final int PREVENT_NORTHEAST = 0x12c01e0;
-    public static final int PREVENT_SOUTH = 0x12c0102;
-    public static final int PREVENT_SOUTHEAST = 0x12c0183;
-    public static final int PREVENT_WEST = 0x12c0108;
-    public static final int PREVENT_SOUTHWEST = 0x12c010e;
-    public static final int PREVENT_NORTHWEST = 0x12c0138;
+    public static final int PREVENT_NORTH = CollisionFlag.BLOCK_NORTH;
+    public static final int PREVENT_EAST = CollisionFlag.BLOCK_EAST;
+    public static final int PREVENT_NORTHEAST = CollisionFlag.BLOCK_NORTH_EAST;
+    public static final int PREVENT_SOUTH = CollisionFlag.BLOCK_SOUTH;
+    public static final int PREVENT_SOUTHEAST = CollisionFlag.BLOCK_SOUTH_EAST;
+    public static final int PREVENT_WEST = CollisionFlag.BLOCK_WEST;
+    public static final int PREVENT_SOUTHWEST = CollisionFlag.BLOCK_SOUTH_WEST;
+    public static final int PREVENT_NORTHWEST = CollisionFlag.BLOCK_NORTH_WEST;
 
 
     /**
@@ -141,13 +143,34 @@ public abstract class Pathfinder {
      * @return The path.
      */
     public static Path find(Entity mover, Node destination, boolean near, Pathfinder finder) {
-        ClipMaskSupplier cms = null;
+        return find(mover.getLocation(), mover.size(), destination, near, finder, clippingSupplier(mover));
+    }
+
+    private static ClipMaskSupplier clippingSupplier(Entity mover) {
+        ClipMaskSupplier supplier = null;
         if (mover instanceof NPC) {
-            cms = ((NPC) mover).behavior.getClippingSupplier(((NPC) mover));
+            NPC npc = (NPC) mover;
+            supplier = npc.behavior.getClippingSupplier(npc);
         }
-        if (cms == null)
-            cms = WorldClipMaskSupplier.INSTANCE;
-        return find(mover.getLocation(), mover.size(), destination, near, finder, cms);
+        return supplier != null ? supplier : WorldClipMaskSupplier.INSTANCE;
+    }
+
+    /**
+     * Finds a replacement BFS route around full-blocking NPCs without changing live clipping.
+     */
+    public static Path findAvoidingEntities(Entity mover, Node destination, boolean near, Pathfinder finder) {
+        ClipMaskSupplier supplier = clippingSupplier(mover);
+        if (!(finder instanceof BfsPathfinder)) {
+            return find(mover, destination, near, finder, supplier);
+        }
+        Location start = mover.getLocation();
+        ClipMaskSupplier detour = EntityCollision.movementDetourSupplier(mover, supplier);
+        Path path = find(start, mover.size(), destination, near, finder, detour);
+        if (detour != supplier && path.getStepValidation() != null) {
+            // The snapshot is for planning only; execution must use the live collision supplier.
+            path.setStepValidation(start.getZ(), new StepValidator(supplier));
+        }
+        return path;
     }
 
     public static Path findWater(Entity mover, Node destination, boolean near, Pathfinder finder) {

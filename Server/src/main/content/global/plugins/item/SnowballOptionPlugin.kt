@@ -10,7 +10,7 @@ import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.system.task.Pulse
-import core.game.world.map.path.Pathfinder
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.update.flag.context.Graphics
 import shared.consts.Items
 
@@ -48,7 +48,11 @@ class SnowballOptionPlugin : InteractionListener {
             return true
         }
 
-        if (!Pathfinder.find(player, other, false, Pathfinder.PROJECTILE).isSuccessful) {
+        val start = player.location
+        val end = other.location
+        if (player.size() < 1 || start.z != end.z || !LineValidator.hasLineOfSight(
+                start.x, start.y, start.z, end.x, end.y, source = player, target = other
+            )) {
             sendDialogue(player, "You can't reach them!")
             return true
         }

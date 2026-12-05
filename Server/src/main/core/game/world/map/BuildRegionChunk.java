@@ -1,5 +1,6 @@
 package core.game.world.map;
 
+import core.cache.def.impl.SceneryDefinition;
 import core.game.node.entity.player.Player;
 import core.game.node.item.GroundItem;
 import core.game.node.scenery.Constructed;
@@ -8,6 +9,7 @@ import core.game.world.map.build.LandscapeParser;
 import core.net.packet.out.Encoders578;
 
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * A region chunk, used for easily modifying objects.
@@ -25,6 +27,32 @@ public class BuildRegionChunk extends RegionChunk {
      * The list of changes made.
      */
     private final Scenery[][][] objects;
+
+    /**
+     * Clipping for scenery not retained in the source region's object list.
+     * These placements are relative to the chunk and are not interaction objects.
+     */
+    private List<ClippingPlacement> clippingPlacements;
+    private boolean copiedClippingInstalled;
+
+    private static final class ClippingPlacement {
+        private final int x, y, id, type, rotation;
+
+        private ClippingPlacement(int x, int y, int id, int type, int rotation) {
+            this.x = x;
+            this.y = y;
+            this.id = id;
+            this.type = type;
+            this.rotation = rotation;
+        }
+    }
+
+    void addClippingPlacement(int x, int y, int id, int type, int rotation) {
+        if (clippingPlacements == null) {
+            clippingPlacements = new ArrayList<>();
+        }
+        clippingPlacements.add(new ClippingPlacement(x, y, id, type, rotation));
+    }
 
     /**
      * Constructs a new {@code BuildRegionChunk} {@code Object}
@@ -107,6 +135,18 @@ public class BuildRegionChunk extends RegionChunk {
                 }
             }
         }
+        if (clippingPlacements != null) {
+            List<ClippingPlacement> rotatedClipping = new ArrayList<>(clippingPlacements.size());
+            for (ClippingPlacement placement : clippingPlacements) {
+                SceneryDefinition def = SceneryDefinition.forId(placement.id);
+                int sizeX = placement.type == 22 ? 1 : def.sizeX;
+                int sizeY = placement.type == 22 ? 1 : def.sizeY;
+                int[] pos = getRotatedPosition(placement.x, placement.y, sizeX, sizeY, placement.rotation, turns);
+                rotatedClipping.add(new ClippingPlacement(pos[0], pos[1], placement.id, placement.type,
+                        (placement.rotation + turns) & 3));
+            }
+            clippingPlacements = rotatedClipping;
+        }
         System.arraycopy(rotated, 0, objects, 0, objects.length);
         rotation = angle;
     }
@@ -123,6 +163,9 @@ public class BuildRegionChunk extends RegionChunk {
                     }
                 }
             }
+        }
+        if (clippingPlacements != null) {
+            chunk.clippingPlacements = new ArrayList<>(clippingPlacements);
         }
         return chunk;
     }
@@ -150,11 +193,33 @@ public class BuildRegionChunk extends RegionChunk {
                 }
             }
         }
+        if (clippingPlacements != null) {
+            for (ClippingPlacement placement : clippingPlacements) {
+                LandscapeParser.applyClippingFlagsFor(plane, currentBase.getLocalX() + placement.x,
+                        currentBase.getLocalY() + placement.y, placement.id, placement.type, placement.rotation);
+            }
+            copiedClippingInstalled = true;
+        }
+    }
+
+    /**
+     * Removes the clipping contributed by the omitted scenery in this chunk.
+     */
+    public void removeCopiedClipping() {
+        if (copiedClippingInstalled && clippingPlacements != null) {
+            for (ClippingPlacement placement : clippingPlacements) {
+                LandscapeParser.removeClippingFlagsFor(plane, currentBase.getLocalX() + placement.x,
+                        currentBase.getLocalY() + placement.y, placement.id, placement.type, placement.rotation);
+            }
+            copiedClippingInstalled = false;
+        }
     }
 
     @Override
     public void clear() {
+        removeCopiedClipping();
         super.clear();
+        clippingPlacements = null;
         for (int i = 0; i < objects.length; i++) {
             for (int x = 0; x < objects[i].length; x++) {
                 for (int y = 0; y < objects[i][x].length; y++) {

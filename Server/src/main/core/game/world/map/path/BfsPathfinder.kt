@@ -4,6 +4,7 @@ import core.ServerConstants
 import core.api.utils.Vector
 import core.game.world.map.Location
 import core.game.world.map.path.bfs.PathFinder
+import core.game.world.map.path.bfs.StepValidator
 import kotlin.math.floor
 
 class BfsPathfinder : Pathfinder() {
@@ -13,14 +14,12 @@ class BfsPathfinder : Pathfinder() {
         start: Location, moverSize: Int, dest: Location, sizeX: Int, sizeY: Int,
         rotation: Int, type: Int, walkingFlag: Int, near: Boolean, clipMaskSupplier: ClipMaskSupplier
     ): Path {
-        val path = Path()
-        if (start.z != dest.z) return path
+        if (start.z != dest.z) return Path()
         val vector = Vector.betweenLocs(start, dest)
         val distance = floor(vector.magnitude())
         val end = if (distance > ServerConstants.MAX_PATHFIND_DISTANCE) {
             if (distance >= TRUNCATION_LIMIT) {
-                path.isMoveNear = true
-                return path
+                return Path().apply { isMoveNear = true }
             }
             start.transform(vector.normalized() * (ServerConstants.MAX_PATHFIND_DISTANCE - 1))
         } else dest
@@ -36,9 +35,12 @@ class BfsPathfinder : Pathfinder() {
         } finally {
             searches.set(search)
         }
+        val path = if (route.success) Path(route.coords) else Path()
+        if (route.success && path.points.isNotEmpty()) {
+            path.setStepValidation(start.z, StepValidator(clipMaskSupplier))
+        }
         path.isSuccessful = route.success
         path.isMoveNear = route.alternative || (route.success && end != dest)
-        if (route.success) path.points = route.coords
         return path
     }
 

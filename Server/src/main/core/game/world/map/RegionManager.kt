@@ -7,6 +7,8 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.zone.ZoneBorders
+import core.game.world.map.path.bfs.flag.CollisionFlag
+import core.game.world.map.build.RegionFlags.ClipSource
 import core.tools.Log
 import core.tools.RandomFunction
 import java.util.*
@@ -23,9 +25,18 @@ object RegionManager {
      */
     private val REGION_CACHE: MutableMap<Int, Region> = HashMap()
     @JvmStatic
-    val CLIPPING_FLAGS = HashMap<Int, Array<Int>>()
+    val CLIPPING_FLAGS = HashMap<Int, IntArray>()
     @JvmStatic
-    val PROJECTILE_FLAGS = HashMap<Int, Array<Int>>()
+    val PROJECTILE_FLAGS = HashMap<Int, IntArray>()
+
+    private class ClippingContribution(
+        val source: ClipSource,
+        var mask: Int,
+        var next: ClippingContribution? = null
+    )
+
+    private val clippingSources = HashMap<Int, Array<ClippingContribution?>>()
+    private val projectileSources = HashMap<Int, Array<ClippingContribution?>>()
 
     public val LOCK = ReentrantLock()
 
@@ -122,23 +133,121 @@ object RegionManager {
     }
 
     @JvmStatic
-    fun getFlags(regionX: Int, regionY: Int, projectile: Boolean): Array<Int> {
+    fun getFlags(regionX: Int, regionY: Int, projectile: Boolean): IntArray {
         val region = (regionX shl 8) or regionY
         return getFlags(region, projectile)
     }
 
     @JvmStatic
-    fun getFlags(regionId: Int, projectile: Boolean): Array<Int> {
+    fun getFlags(regionId: Int, projectile: Boolean): IntArray {
         return if (projectile)
-            PROJECTILE_FLAGS.getOrPut(regionId) { Array(16384) { 0 } }
+            PROJECTILE_FLAGS.getOrPut(regionId) { IntArray(16384) }
         else
-            CLIPPING_FLAGS.getOrPut(regionId) { Array(16384) { -1 } }
+            CLIPPING_FLAGS.getOrPut(regionId) { IntArray(16384) { -1 } }
     }
 
     @JvmStatic
     fun resetFlags(regionId: Int) {
-        PROJECTILE_FLAGS.put(regionId, Array(16384) { 0 })
-        CLIPPING_FLAGS.put(regionId, Array(16384) { -1 })
+        projectileSources.remove(regionId)
+        clippingSources.remove(regionId)
+        PROJECTILE_FLAGS.put(regionId, IntArray(16384))
+        CLIPPING_FLAGS.put(regionId, IntArray(16384) { -1 })
+    }
+
+    private fun scenerySources(projectile: Boolean) =
+        if (projectile) projectileSources else clippingSources
+
+    /**
+     * Returns the scenery placements anchored on a tile, including scenery omitted
+     * from the normal region chunk. Contributions from neighbouring anchors are
+     * excluded so a copied chunk does not inherit unrelated objects.
+     */
+    @JvmStatic
+    fun getSceneryClippingSources(regionId: Int, plane: Int, x: Int, y: Int): List<ClipSource> {
+        val index = (plane * Region.SIZE + x) * Region.SIZE + y
+        var entry = clippingSources[regionId]?.get(index)
+        var sources: MutableList<ClipSource>? = null
+        while (entry != null) {
+            val source = entry.source
+            if (source.regionId == regionId && source.plane == plane && source.localX == x && source.localY == y) {
+                if (sources == null) sources = ArrayList()
+                sources.add(source)
+            }
+            entry = entry.next
+        }
+        return sources ?: emptyList()
+    }
+
+    /**
+     * Records the masks contributed by each scenery placement independently.
+     * The pathfinders continue to read the combined primitive flag arrays.
+     */
+    internal fun addSceneryClipping(regionId: Int, projectile: Boolean, index: Int, mask: Int, source: ClipSource) {
+        val tiles = scenerySources(projectile).getOrPut(regionId) { arrayOfNulls(16384) }
+        var entry = tiles[index]
+        while (entry != null && entry.source != source) {
+            entry = entry.next
+        }
+        if (entry == null) {
+            tiles[index] = ClippingContribution(source, mask, tiles[index])
+        } else {
+            entry.mask = entry.mask or mask
+        }
+        val flags = getFlags(regionId, projectile)
+        // Both layers are invalid only for explicitly absent terrain in a copied chunk.
+        // Keep the source, so its mask can be restored when the terrain returns.
+        if (flags[index] != -1 || getFlags(regionId, !projectile)[index] != -1) {
+            flags[index] = flags[index].coerceAtLeast(0) or mask
+        }
+    }
+
+    /**
+     * Removes only bits no longer contributed by any scenery on this tile.
+     */
+    internal fun removeSceneryClipping(regionId: Int, projectile: Boolean, index: Int, mask: Int, source: ClipSource) {
+        val tiles = scenerySources(projectile)[regionId] ?: return
+        var previous: ClippingContribution? = null
+        var entry = tiles[index]
+        while (entry != null && entry.source != source) {
+            previous = entry
+            entry = entry.next
+        }
+        if (entry == null) return
+        val removed = entry.mask and mask
+        if (removed == 0) return
+        entry.mask = entry.mask and removed.inv()
+        if (entry.mask == 0) {
+            if (previous == null) tiles[index] = entry.next
+            else previous.next = entry.next
+        }
+        val flags = getFlags(regionId, projectile)
+        if (flags[index] >= 0) {
+            flags[index] = flags[index] and (removed and contributionMask(tiles[index]).inv()).inv()
+        }
+    }
+
+    private fun contributionMask(first: ClippingContribution?): Int {
+        var mask = 0
+        var entry = first
+        while (entry != null) {
+            mask = mask or entry.mask
+            entry = entry.next
+        }
+        return mask
+    }
+
+    internal fun restoreCopiedTile(regionId: Int, projectile: Boolean, index: Int) {
+        val flags = getFlags(regionId, projectile)
+        if (flags[index] == -1) {
+            flags[index] = contributionMask(scenerySources(projectile)[regionId]?.get(index))
+        }
+    }
+
+    /**
+     * Discards scenery contributions when the corresponding tile is reset.
+     */
+    internal fun clearSceneryClipping(regionId: Int, projectile: Boolean, index: Int) {
+        scenerySources(projectile)[regionId]?.set(index, null)
     }
 
     /**
@@ -194,7 +303,8 @@ object RegionManager {
      * @param flag The clipping flag.
      */
     @JvmStatic
-    fun addClippingFlag(z: Int, x: Int, y: Int, projectile: Boolean, flag: Int) {
+    @JvmOverloads
+    fun addClippingFlag(z: Int, x: Int, y: Int, projectile: Boolean, flag: Int, source: ClipSource? = null) {
         var x = x
         var y = y
         val region = forId(((x shr 6) shl 8) or (y shr 6))
@@ -205,9 +315,9 @@ object RegionManager {
         x -= (x shr 6) shl 6
         y -= (y shr 6) shl 6
         if (projectile) {
-            region.planes[z].projectileFlags.flag(x, y, flag)
+            region.planes[z].projectileFlags.flag(x, y, flag, source)
         } else {
-            region.planes[z].flags.flag(x, y, flag)
+            region.planes[z].flags.flag(x, y, flag, source)
         }
     }
 
@@ -220,7 +330,8 @@ object RegionManager {
      * @param flag The clipping flag.
      */
     @JvmStatic
-    fun removeClippingFlag(z: Int, x: Int, y: Int, projectile: Boolean, flag: Int) {
+    @JvmOverloads
+    fun removeClippingFlag(z: Int, x: Int, y: Int, projectile: Boolean, flag: Int, source: ClipSource? = null) {
         var x = x
         var y = y
         val region = forId(((x shr 6) shl 8) or (y shr 6))
@@ -231,9 +342,9 @@ object RegionManager {
         x -= (x shr 6) shl 6
         y -= (y shr 6) shl 6
         if (projectile) {
-            region.planes[z].projectileFlags.unflag(x, y, flag)
+            region.planes[z].projectileFlags.unflag(x, y, flag, source)
         } else {
-            region.planes[z].flags.unflag(x, y, flag)
+            region.planes[z].flags.unflag(x, y, flag, source)
         }
     }
 
@@ -276,7 +387,7 @@ object RegionManager {
             return false
         }
         val flag = getClippingFlag(z, x, y)
-        return flag and 0x12c0102 == 0 || flag and 0x12c0108 == 0 || flag and 0x12c0120 == 0 || flag and 0x12c0180 == 0
+        return flag and CollisionFlag.BLOCK_SOUTH == 0 || flag and CollisionFlag.BLOCK_WEST == 0 || flag and CollisionFlag.BLOCK_NORTH == 0 || flag and CollisionFlag.BLOCK_EAST == 0
     }
 
     /**
@@ -302,7 +413,7 @@ object RegionManager {
             return true
         }
         val flag = getClippingFlag(z, x, y)
-        return flag and 0x12c0102 != 0 || flag and 0x12c0108 != 0 || flag and 0x12c0120 != 0 || flag and 0x12c0180 != 0
+        return flag and CollisionFlag.BLOCK_SOUTH != 0 || flag and CollisionFlag.BLOCK_WEST != 0 || flag and CollisionFlag.BLOCK_NORTH != 0 || flag and CollisionFlag.BLOCK_EAST != 0
     }
 
     /**

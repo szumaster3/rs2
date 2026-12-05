@@ -32,6 +32,7 @@ import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
 import core.game.world.map.build.DynamicRegion;
 import core.game.world.map.path.Pathfinder;
+import core.game.world.map.path.EntityCollision;
 import core.game.world.repository.Repository;
 import core.game.world.update.flag.EFlagType;
 import core.game.world.update.flag.EntityFlag;
@@ -93,6 +94,11 @@ public class NPC extends Entity {
      * The Behavior.
      */
     public NPCBehavior behavior;
+
+    /**
+     * Behavior used for the current collision registration.
+     */
+    private NPCBehavior collisionBehavior;
     /**
      * The Is respawning.
      */
@@ -183,6 +189,7 @@ public class NPC extends Entity {
         setDefaultBehavior();
         refreshMorphChildren();
         behavior.onCreation(this);
+        refreshCollision();
         // FIXME: hack around MovementPulse's constructor getting run while behavior is null when behavior is set between NPC constructor and init.
         // FIXME: Commented out as a fix. most npcs were not being able to attack with range/magic due to setting the combat pulse.
         // getProperties().setCombatPulse(new CombatPulse(this));
@@ -191,11 +198,35 @@ public class NPC extends Entity {
     @Override
     public void clear() {
         super.clear();
+        EntityCollision.unregister(this);
+        collisionBehavior = null;
         Repository.removeRenderableNPC(this);
         Repository.getNpcs().remove(this);
         getViewport().setCurrentPlane(null);
         behavior.onRemoval(this);
         // getViewport().setRegion(null);
+    }
+
+    /**
+     * Whether this NPC blocks normal movement into its occupied tiles.
+     */
+    public boolean blocksMovement() {
+        return behavior.getFullBlock();
+    }
+
+    /**
+     * Whether this NPC blocks projectiles crossing its occupied tiles.
+     */
+    public boolean blocksLineOfSight() {
+        return behavior.getBlockLineOfSight();
+    }
+
+    /**
+     * Refreshes collision registration after changing the NPC's collision options at runtime.
+     */
+    public void refreshCollision() {
+        EntityCollision.refresh(this);
+        collisionBehavior = behavior;
     }
 
     /**
@@ -370,6 +401,7 @@ public class NPC extends Entity {
 
     @Override
     public void tick() {
+        if (collisionBehavior != behavior) refreshCollision();
         if (!getViewport().getRegion().isActive()) {
             onRegionInactivity();
             return;
@@ -460,9 +492,9 @@ public class NPC extends Entity {
         Location l = getMovementDestination();
         if (canMove(l)) {
             if ((Boolean) definition.getHandlers().getOrDefault("water_npc", false)) {
-                Pathfinder.findWater(this, l, true, Pathfinder.DUMB).walk(this);
+                Pathfinder.findWater(this, l, true, Pathfinder.DUMB).walkValidated(this);
             } else {
-                Pathfinder.find(this, l, true, Pathfinder.DUMB).walk(this);
+                Pathfinder.find(this, l, true, Pathfinder.DUMB).walkValidated(this);
             }
         }
         return false;
@@ -957,12 +989,6 @@ public class NPC extends Entity {
         return originalId;
     }
 
-    /**
-     * Gets shown npc.
-     *
-     * @param player the player
-     * @return the shown npc
-     */
     private void refreshMorphChildren() {
         int[] ids = definition.childNPCIds;
         children = ids == null ? null : new NPC[ids.length];

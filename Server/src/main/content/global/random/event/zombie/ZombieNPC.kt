@@ -16,12 +16,9 @@ import kotlin.math.min
 class ZombieNPC(
     override var loot: WeightBasedTable? = null,
 ) : RandomEventNPC(NPCs.EVILTREE_LEPRECHAUN_RUN_419) {
-    val ids = (NPCs.EVILTREE_LEPRECHAUN_RUN_419..NPCs.CAPTAIN_UNDAK_424).toList()
 
     override fun init() {
         super.init()
-        val index = max(0, min(ids.size - 1, (player.properties.currentCombatLevel / 20) - 1))
-        val id = ids[index]
         this.transform(id)
         this.setAttribute("no-spawn-return", true)
         this.attack(player)

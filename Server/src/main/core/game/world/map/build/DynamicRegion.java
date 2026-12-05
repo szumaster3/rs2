@@ -131,7 +131,7 @@ public final class DynamicRegion extends Region {
             for (int y = copy.getSouthWestY() >> 6; y < copy.getNorthEastY() >> 6; y++) {
                 int regionId = x << 8 | y;
                 Location loc = l.transform((x - baseX) << 6, (y - baseY) << 6, 0);
-                DynamicRegion region = copy(regionId, loc);
+                DynamicRegion region = new DynamicRegion(regionId, loc.getX() >> 6, loc.getY() >> 6);
                 region.setBorders(border);
                 Region r = RegionManager.forId(region.getId());
                 if (r != null) {
@@ -143,6 +143,13 @@ public final class DynamicRegion extends Region {
                 RegionManager.addRegion(region.getId(), region);
                 regions.add(region);
             }
+        }
+        // Initialize every destination before scenery can clip across region boundaries.
+        for (DynamicRegion region : regions) {
+            region.initializeCopy();
+        }
+        for (DynamicRegion region : regions) {
+            region.copyChunks();
         }
         for (Region r : regions) {
             for (int z = 0; z < 4; z++) {
@@ -218,9 +225,30 @@ public final class DynamicRegion extends Region {
      * @return The {@code DynamicRegion} object.
      */
     public static DynamicRegion copy(int regionId, Location to) {
+        DynamicRegion region = new DynamicRegion(regionId, to.getRegionX() >> 3, to.getRegionY() >> 3);
+        region.initializeCopy();
+        region.copyChunks();
+        return region;
+    }
+
+    /**
+     * Initializes a blank destination without loading its source landscape twice.
+     * Terrain and scenery clipping are supplied by the copied chunks.
+     */
+    private void initializeCopy() {
+        for (RegionPlane plane : getPlanes()) {
+            plane.getFlags().setLandscape(new boolean[SIZE][SIZE]);
+        }
+        setHasFlags(true);
+        setLoaded(true);
+    }
+
+    /**
+     * Copies the source region's chunks into this destination.
+     */
+    private void copyChunks() {
         int regionX = ((regionId >> 8) & 0xFF) << 6;
         int regionY = (regionId & 0xFF) << 6;
-        DynamicRegion region = new DynamicRegion(regionId, to.getRegionX() >> 3, to.getRegionY() >> 3);
         Region base = RegionManager.forId(regionId);
         Region.load(base);
         for (int offsetX = 0; offsetX < 8; offsetX++) {
@@ -230,18 +258,17 @@ public final class DynamicRegion extends Region {
                 for (int plane = 0; plane < 4; plane++) {
                     RegionChunk c = base.getPlanes()[plane].getRegionChunk(offsetX, offsetY);
                     if (c == null) {
-                        region.replaceChunk(plane, offsetX, offsetY, null, base);
+                        replaceChunk(plane, offsetX, offsetY, null, base);
                         continue;
                     } else {
-                        c = c.copy(region.getPlanes()[plane]);
+                        c = c.copy(getPlanes()[plane]);
                         c.setRotation(0);
                         c.setBase(Location.create(x, y, plane));
-                        region.replaceChunk(plane, offsetX, offsetY, c, base);
+                        replaceChunk(plane, offsetX, offsetY, c, base);
                     }
                 }
             }
         }
-        return region;
     }
 
     /**
@@ -323,6 +350,9 @@ public final class DynamicRegion extends Region {
         Region.load(DynamicRegion.this);
         RegionPlane p = getPlanes()[z];
         RegionChunk previous = p.getChunks()[x][y];
+        if (previous instanceof BuildRegionChunk) {
+            ((BuildRegionChunk) previous).removeCopiedClipping();
+        }
         for (int dx = 0; dx < RegionChunk.SIZE; dx++) {
             for (int dy = 0; dy < RegionChunk.SIZE; dy++) {
                 if (previous != null) {

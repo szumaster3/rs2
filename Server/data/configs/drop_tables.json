@@ -16,7 +16,7 @@
       }
     ],
     "charm": [],
-    "ids": "1,2,3,16,24,170,351,359,663,726,727,728,729,730,1081,1084,1085,1086,1087,1088,1089,2675,2683,3223,3224,3225,3915,5923,7873,7875,7876,7881,7883,7925",
+    "ids": "1,2,3,16,24,170,351,359,663,728,729,1081,1084,1085,1086,1087,1088,1089,2675,2683,3223,3224,3225,3915,5923,7873,7875,7876,7881,7883,7925",
     "description": "Man (level: 2)",
     "main": [
       {
@@ -145,7 +145,7 @@
       }
     ],
     "charm": [],
-    "ids": "4,5,6,25,352,353,354,360,361,362,363,2776,2684,3226,3227,5924",
+    "ids": "4,5,6,25,352,353,354,360,361,362,363,2776,2684,3226,5924",
     "description": "Woman (level: 2)",
     "main": [
       {
@@ -3268,8 +3268,8 @@
       }
     ],
     "charm": [],
-    "ids": "73,74,75,419,420,421,422,423,424,2714,2863,2866,2869,2878,3622,4392,4393,4394,5293,5294,5295,5296,5297,5298,5299,5300,5301,5302,5303,5304,5305,5306,5307,5308,5309,5310,5311,5312,5313,5314,5315,5316,5317,5318,5319,5320,5321,5322,5323,5324,5325,5326,5327,5328,5329,5330,5331,5375,5376,5377,5378,5379,5380,5393,5394,5395,5396,5397,5398,5399,5400,5401,5402,5403,5404,5405,5406,5407,5408,5409,5410,6099,6100,6131",
-    "description": "Zombie",
+    "ids": "73,74,75,2714,2863,2866,2869,2878,3622,4392,4393,4394,5293,5294,5295,5296,5297,5298,5299,5300,5301,5302,5303,5304,5305,5306,5307,5308,5309,5310,5311,5312,5313,5314,5315,5316,5317,5318,5319,5320,5321,5322,5323,5324,5325,5326,5327,5328,5329,5330,5331,5375,5376,5377,5378,5379,5380,5393,5394,5395,5396,5397,5398,5399,5400,5401,5402,5403,5404,5405,5406,5407,5408,5409,5410,6099,6100,6131",
+    "description": "Zombie (level: 13)",
     "main": [
       {
         "minAmount": "1",
@@ -4115,7 +4115,7 @@
     ],
     "charm": [],
     "ids": "86,87,446,950,4395,4922,4923,4924,4925,4926,4927,4942,4943,4944,4945",
-    "description": "Giant rat (level: 3)",
+    "description": "Giant rat (level: 2)",
     "main": []
   },
   {
@@ -9080,7 +9080,7 @@
     ],
     "charm": [],
     "ids": "173",
-    "description": "Invrigar the Necromancer",
+    "description": "Invrigar the Necromancer (level: 20)",
     "main": [
       {
         "minAmount": "1",
@@ -10165,7 +10165,7 @@
     ],
     "charm": [],
     "ids": "191,2496,2497",
-    "description": "Tribesman (Level: 32)",
+    "description": "Tribesman (level: 32)",
     "main": [
       {
         "minAmount": "10",
@@ -11510,7 +11510,7 @@
     ],
     "charm": [],
     "ids": "347,348,357,369,370,371,372,717,718,719,2349,2350,2351,2373,2374,2784,3216",
-    "description": "Mourner NPC",
+    "description": "Mourner (level: 11)",
     "main": []
   },
   {
@@ -11561,8 +11561,8 @@
   {
     "default": [],
     "charm": [],
-    "ids": "438,439,440,441,442,443,4470",
-    "description": "Tree Spirit (Hostile Woodcutting Random Event/Enchanted Valley)",
+    "ids": "4470",
+    "description": "Tree spirit (level: 14)",
     "main": [
       {
         "minAmount": "1",
@@ -13341,7 +13341,7 @@
       }
     ],
     "ids": "870",
-    "description": "Enclave Guard",
+    "description": "Enclave guard (level: 83)",
     "main": [
       {
         "minAmount": "1",
@@ -18229,7 +18229,7 @@
         "maxAmount": "1"
       }
     ],
-    "ids": "1183,1184,1201,2359,2360,2361,2362,7438,7439,7440,7441",
+    "ids": "1183,1184,1201,2359,2360,2361,2362",
     "description": "Elf warrior (level: 90)",
     "main": [
       {
@@ -20010,7 +20010,7 @@
     ],
     "charm": [],
     "ids": "1308,1318,1317",
-    "description": "Rellekka NPCs",
+    "description": "Lanzig (level: 48)",
     "main": [
       {
         "minAmount": "1",
@@ -20260,7 +20260,7 @@
       }
     ],
     "ids": "2455",
-    "description": "Waterbirth Dagannoths (Melee Variant)",
+    "description": "Dagannoth (level: 90)",
     "main": [
       {
         "minAmount": "1",
@@ -20546,7 +20546,7 @@
       }
     ],
     "ids": "2456",
-    "description": "Waterbirth Dagannoths (Ranged Variant)",
+    "description": "Dagannoth (level: 88)",
     "main": [
       {
         "minAmount": "1",
@@ -27097,7 +27097,7 @@
       }
     ],
     "charm": [],
-    "ids": "1830,2469,2470,2471,2472,2473,2689,3300,3783",
+    "ids": "1830,8636,8637,2472,8638,2689,3300,3783",
     "description": "Frog (level: 0)",
     "main": [
       {
@@ -32775,7 +32775,7 @@
     ],
     "charm": [],
     "ids": "2843,2844,2845,2846,2847,2848",
-    "description": "Zombie Swab (level: 55)",
+    "description": "Zombie swab (level: 55)",
     "main": [
       {
         "minAmount": "17",
@@ -34249,7 +34249,7 @@
     ],
     "charm": [],
     "ids": "3200",
-    "description": "Chaos Elemental (Boss)",
+    "description": "Chaos Elemental (level: 305)",
     "main": [
       {
         "minAmount": "1",
@@ -36785,7 +36785,7 @@
     ],
     "charm": [],
     "ids": "3814,3815,3816",
-    "description": "Gnome driver, archer and mage.",
+    "description": "Gnome Archer (level: 5)",
     "main": []
   },
   {
@@ -41978,7 +41978,7 @@
     ],
     "charm": [],
     "ids": "5473,5521,5525,5474,5522,5526,5475,5523,5527",
-    "description": "first 3: ice troll runt, next 3: ice troll male, last 3: ice troll female",
+    "description": "Ice troll runt (level: 74)",
     "main": [
       {
         "minAmount": "1",
@@ -42520,7 +42520,7 @@
     ],
     "charm": [],
     "ids": "5593",
-    "description": "Frogeel - Creature Creation.",
+    "description": "Frogeel (level: 103)",
     "main": [
       {
         "minAmount": "1",
@@ -42565,7 +42565,7 @@
     ],
     "charm": [],
     "ids": "5594",
-    "description": "Spidine - Creature Creation.",
+    "description": "Spidine (level: 42)",
     "main": [
       {
         "minAmount": "1",
@@ -42604,7 +42604,7 @@
     ],
     "charm": [],
     "ids": "5595",
-    "description": "Swordchick - Creature Creation.",
+    "description": "Swordchick (level: 46)",
     "main": [
       {
         "minAmount": "1",
@@ -42649,7 +42649,7 @@
     ],
     "charm": [],
     "ids": "5596",
-    "description": "Jubster - Creature Creation.",
+    "description": "Jubster (level: 87)",
     "main": [
       {
         "minAmount": "1",
@@ -42688,7 +42688,7 @@
     ],
     "charm": [],
     "ids": "5597",
-    "description": "Newtroost - Creature Creation.",
+    "description": "Newtroost (level: 19)",
     "main": [
       {
         "minAmount": "1",
@@ -42721,7 +42721,7 @@
     ],
     "charm": [],
     "ids": "5603",
-    "description": "Unicow - Creature Creation.",
+    "description": "Unicow (level: 25)",
     "main": [
       {
         "minAmount": "1",
@@ -43458,7 +43458,7 @@
       }
     ],
     "ids": "6026,6027,6028,6029,6030,6031,6032,6033,6034,6035,6036,6037,6038,6039,6040,6041,6042,6043,6044,6045",
-    "description": "Canifis npcs",
+    "description": "Boris (level: 24)",
     "main": [
       {
         "minAmount": "5",
@@ -44884,7 +44884,7 @@
       }
     ],
     "ids": "6203",
-    "description": "K'ril Tsutsaroth (Zamorak GWD Boss)",
+    "description": "K'ril Tsutsaroth (level: 650)",
     "main": [
       {
         "minAmount": "1",
@@ -45779,7 +45779,7 @@
       }
     ],
     "ids": "6222",
-    "description": "Kree'arra (Armadyl GWD Boss)",
+    "description": "Kree'arra (level: 580)",
     "main": [
       {
         "minAmount": "1",
@@ -46431,7 +46431,7 @@
       }
     ],
     "ids": "6247",
-    "description": "Commander Zilyana (Saradomin GWD Boss)",
+    "description": "Commander Zilyana (level: 596)",
     "main": [
       {
         "minAmount": "1",
@@ -46985,7 +46985,7 @@
       }
     ],
     "ids": "6260",
-    "description": "General Graardor (Bandos GWD Boss)",
+    "description": "General Graardor (level: 624)",
     "main": [
       {
         "minAmount": "1",
@@ -49403,7 +49403,7 @@
       }
     ],
     "ids": "6604,6635,6655,6666,6677,6697,6703,6715",
-    "description": "Revenant imp",
+    "description": "Revenant imp (level: 7)",
     "main": [
       {
         "minAmount": "1",
@@ -49700,7 +49700,7 @@
       }
     ],
     "ids": "6605,6612,6616,6620,6636,6637,6638,6639,6651,6656,6657,6658,6667,6678,6679,6680,6681,6693,6698,6699,6704,6705,6706,6707,6716,6717,6718,6719",
-    "description": "Revenant goblin",
+    "description": "Revenant goblin (level: 15)",
     "main": [
       {
         "minAmount": "1",
@@ -49997,7 +49997,7 @@
       }
     ],
     "ids": "6606,6621,6628,6640,6659,6682,6694,6708,6720",
-    "description": "Revenant icefiend",
+    "description": "Revenant icefiend (level: 45)",
     "main": [
       {
         "minAmount": "1",
@@ -50294,7 +50294,7 @@
       }
     ],
     "ids": "6607,6609,6614,6617,6625,6632,6644,6663,6675,6686,6701,6712,6724,6728",
-    "description": "Revenant werewolf",
+    "description": "Revenant werewolf (level: 75)",
     "main": [
       {
         "minAmount": "1",
@@ -50597,7 +50597,7 @@
       }
     ],
     "ids": "6608,6642,6661,6684,6710,6722,6727",
-    "description": "Revenant hobgoblin",
+    "description": "Revenant hobgoblin (level: 60)",
     "main": [
       {
         "minAmount": "1",
@@ -50894,7 +50894,7 @@
       }
     ],
     "ids": "6610,6615,6618,6624,6626,6629,6633,6648,6653,6664,6670,6672,6690,6696,6702,6713,6725,6729",
-    "description": "Revenant ork",
+    "description": "Revenant ork (level: 105)",
     "main": [
       {
         "minAmount": "1",
@@ -51203,7 +51203,7 @@
       }
     ],
     "ids": "6611,6619,6627,6630,6634,6650,6654,6665,6673,6676,6692,6714,6726,6730",
-    "description": "Revenant knight",
+    "description": "Revenant knight (level: 126)",
     "main": [
       {
         "minAmount": "1",
@@ -51518,7 +51518,7 @@
       }
     ],
     "ids": "6613,6623,6643,6652,6662,6669,6671,6674,6685,6695,6700,6711,6723",
-    "description": "Revenant vampire",
+    "description": "Revenant vampire (level: 68)",
     "main": [
       {
         "minAmount": "1",
@@ -51821,7 +51821,7 @@
       }
     ],
     "ids": "6622,6631,6641,6660,6668,6683,6709,6721",
-    "description": "Revenant pyrefiend",
+    "description": "Revenant pyrefiend (level: 52)",
     "main": [
       {
         "minAmount": "1",
@@ -52124,7 +52124,7 @@
       }
     ],
     "ids": "6645,6687",
-    "description": "Revenant cyclops",
+    "description": "Revenant cyclops (level: 82)",
     "main": [
       {
         "minAmount": "1",
@@ -52433,7 +52433,7 @@
       }
     ],
     "ids": "6646,6688",
-    "description": "Revenant hellhound",
+    "description": "Revenant hellhound (level: 90)",
     "main": [
       {
         "minAmount": "1",
@@ -52742,7 +52742,7 @@
       }
     ],
     "ids": "6647,6689",
-    "description": "Revenant demon",
+    "description": "Revenant demon (level: 98)",
     "main": [
       {
         "minAmount": "1",
@@ -53051,7 +53051,7 @@
       }
     ],
     "ids": "6649,6691",
-    "description": "Revenant dark beast",
+    "description": "Revenant dark beast (level: 120)",
     "main": [
       {
         "minAmount": "1",
@@ -54478,7 +54478,7 @@
       }
     ],
     "ids": "6998,6999",
-    "description": "Revenant dragon",
+    "description": "Revenant dragon (level: 135)",
     "main": [
       {
         "minAmount": "1",
@@ -57749,7 +57749,7 @@
     ],
     "charm": [],
     "ids": "201",
-    "description": "Jailer (Taverley Dungeon, drops Jail key)",
+    "description": "Jailer (level: 47)",
     "main": []
   },
   {
@@ -57791,7 +57791,7 @@
     ],
     "charm": [],
     "ids": "14,6972,6973,6974,6975,6976,6977,6978,6979,6980,6981,6982,6983,6984,6985,6986,6987",
-    "description": "Druid and Druidess (Taverley)",
+    "description": "Druid (level: 33)",
     "main": [
       {
         "minAmount": "27",
@@ -57972,8 +57972,8 @@
   {
     "default": [],
     "charm": [],
-    "ids": "428,429",
-    "description": "Shade (Stronghold of Security) (So Shade Robes can drop)",
+    "ids": "8645",
+    "description": "Shade (level: 83)",
     "main": [
       {
         "minAmount": "1",
@@ -58005,8 +58005,8 @@
       }
     ],
     "charm": [],
-    "ids": "391,392,393,394,395,396",
-    "description": "River Troll (Hostile Fishing Random Event)",
+    "ids": "8646",
+    "description": "River troll (level: 0)",
     "main": [
       {
         "minAmount": "1",
@@ -58107,178 +58107,6 @@
     ]
   },
   {
-    "default": [],
-    "charm": [],
-    "ids": "413,414,415,416",
-    "description": "Rock Golem (Combat lvl 14-79) (Hostile Mining Random Event)",
-    "main": [
-      {
-        "minAmount": "5",
-        "weight": "20.0",
-        "id": "557",
-        "maxAmount": "5"
-      },
-      {
-        "minAmount": "42",
-        "weight": "5.0",
-        "id": "557",
-        "maxAmount": "42"
-      },
-      {
-        "minAmount": "2",
-        "weight": "5.0",
-        "id": "562",
-        "maxAmount": "2"
-      },
-      {
-        "minAmount": "1",
-        "weight": "5.0",
-        "id": "2349",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "2.0",
-        "id": "440",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "2.0",
-        "id": "438",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "2.0",
-        "id": "436",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "10.0",
-        "id": "1913",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "10.0",
-        "id": "2347",
-        "maxAmount": "1"
-      }
-    ]
-  },
-  {
-    "default": [],
-    "charm": [],
-    "ids": "417,418",
-    "description": "Rock Golem (Combat lvl 120-159) (Hostile Mining Random Event)",
-    "main": [
-      {
-        "minAmount": "1",
-        "weight": "6.0",
-        "id": "1265",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "1.5",
-        "id": "1271",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "1.5",
-        "id": "1275",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "5",
-        "weight": "20.0",
-        "id": "557",
-        "maxAmount": "5"
-      },
-      {
-        "minAmount": "42",
-        "weight": "18.0",
-        "id": "557",
-        "maxAmount": "42"
-      },
-      {
-        "minAmount": "2",
-        "weight": "18.0",
-        "id": "562",
-        "maxAmount": "2"
-      },
-      {
-        "minAmount": "1",
-        "weight": "20.0",
-        "id": "453",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "17.0",
-        "id": "447",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "17.0",
-        "id": "2349",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "10.0",
-        "id": "440",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "10.0",
-        "id": "2351",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "10.0",
-        "id": "438",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "10.0",
-        "id": "436",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "10.0",
-        "id": "449",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "1.5",
-        "id": "451",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "20.0",
-        "id": "1913",
-        "maxAmount": "1"
-      },
-      {
-        "minAmount": "1",
-        "weight": "20.0",
-        "id": "2347",
-        "maxAmount": "1"
-      }
-    ]
-  },
-  {
     "default": [
       {
         "minAmount": "1",
@@ -58295,7 +58123,7 @@
     ],
     "charm": [],
     "ids": "4910",
-    "description": "Earth Elemental",
+    "description": "Earth elemental (level: 35)",
     "main": [
       {
         "minAmount": "1",
@@ -58376,7 +58204,7 @@
     ],
     "charm": [],
     "ids": "4911",
-    "description": "Elemental Rock",
+    "description": "Elemental rock (level: 0)",
     "main": [
       {
         "minAmount": "1",
@@ -58396,7 +58224,7 @@
     "default": [],
     "charm": [],
     "ids": "1020",
-    "description": "Wandering earth elemental",
+    "description": "Earth elemental (level: 35)",
     "main": [
       {
         "minAmount": "1",
@@ -58478,7 +58306,7 @@
       }
     ],
     "ids": "4396,4415",
-    "description": "Rat (Stronghold)",
+    "description": "Rat (level: 1)",
     "main": [
       {
         "minAmount": "1",
@@ -58505,7 +58333,7 @@
     ],
     "charm": [],
     "ids": "1232",
-    "description": "Pointed",
+    "description": "Myre Blamish Snail (level: 10)",
     "main": []
   },
   {
@@ -58525,7 +58353,7 @@
     ],
     "charm": [],
     "ids": "1233",
-    "description": "Blood Blamish Snail (Level: 20)",
+    "description": "Blood Blamish Snail (level: 20)",
     "main": []
   },
   {
@@ -58545,7 +58373,7 @@
     ],
     "charm": [],
     "ids": "1234",
-    "description": "Ochre Blamish Snail (Level: 15)",
+    "description": "Ochre Blamish Snail (level: 15)",
     "main": []
   },
   {
@@ -58565,7 +58393,7 @@
     ],
     "charm": [],
     "ids": "1235",
-    "description": "Bruise Snail (Level: 20)",
+    "description": "Bruise Blamish Snail (level: 20)",
     "main": []
   },
   {
@@ -58585,7 +58413,7 @@
     ],
     "charm": [],
     "ids": "180",
-    "description": "Old-Highwayman",
+    "description": "Highwayman (level: 5)",
     "main": []
   },
   {
@@ -58599,7 +58427,7 @@
     ],
     "charm": [],
     "ids": "837",
-    "description": "Shantay Guard",
+    "description": "Shantay Guard (level: 22)",
     "main": []
   },
   {
@@ -58619,7 +58447,7 @@
     ],
     "charm": [],
     "ids": "2677",
-    "description": "New-Highwayman",
+    "description": "Highwayman (level: 5)",
     "main": [
       {
         "minAmount": "1",
@@ -58652,7 +58480,7 @@
     ],
     "charm": [],
     "ids": "447,448,449,917",
-    "description": "Jail Guard",
+    "description": "Jail guard (level: 26)",
     "main": []
   },
   {
@@ -58672,7 +58500,7 @@
     ],
     "charm": [],
     "ids": "48",
-    "description": "Oomlie Bird (Level: 46)",
+    "description": "Oomlie bird (level: 46)",
     "main": []
   },
   {
@@ -58686,7 +58514,7 @@
     ],
     "charm": [],
     "ids": "76",
-    "description": "Entrana Zombie",
+    "description": "Zombie (level: 25)",
     "main": [
       {
         "minAmount": "1",
@@ -58773,7 +58601,7 @@
     ],
     "charm": [],
     "ids": "1993",
-    "description": "Crocodile (Level: 63)",
+    "description": "Crocodile (level: 63)",
     "main": []
   },
   {
@@ -58813,7 +58641,7 @@
     "default": [],
     "charm": [],
     "ids": "1832",
-    "description": "Cave Bug (Level: 6)",
+    "description": "Cave bug (level: 6)",
     "main": [
       {
         "minAmount": "8",
@@ -58917,7 +58745,7 @@
     "default": [],
     "charm": [],
     "ids": "894",
-    "description": "Hazeel Cultists NPC (level: 13) - Heezel Cult Quest",
+    "description": "Hazeel Cultist (level: 13)",
     "main": [
       {
         "minAmount": "1",
@@ -58931,7 +58759,7 @@
     "default": [],
     "charm": [],
     "ids": "2459,2460,2461,2462",
-    "description": "Pheasant NPC (level: 3) - Freaky Forester - Random event",
+    "description": "Pheasant (level: 3)",
     "main": [
       {
         "minAmount": "1",
@@ -58952,7 +58780,7 @@
     ],
     "charm": [],
     "ids": "1693",
-    "description": "Giant Lobster (level: 23) (Ghosts Ahoy quest)",
+    "description": "Giant lobster (level: 32)",
     "main": []
   },
   {
@@ -59000,7 +58828,7 @@
     ],
     "charm": [],
     "ids": "3672,3673,5168,5169,5170",
-    "description": "Ram",
+    "description": "Ram (level: 2)",
     "main": []
   },
   {
@@ -59020,7 +58848,7 @@
     ],
     "charm": [],
     "ids": "6108",
-    "description": "Entrana firebird (level: 7)",
+    "description": "Entrana firebird (level: 2)",
     "main": []
   },
   {
@@ -59034,7 +58862,7 @@
     ],
     "charm": [],
     "ids": "2879",
-    "description": "Bardur NPC",
+    "description": "Bardur (level: 94)",
     "main": []
   },
   {
@@ -59048,7 +58876,7 @@
     ],
     "charm": [],
     "ids": "66,67,68,2249,2250,2251",
-    "description": "Gnome (level: 3)",
+    "description": "Gnome (level: 1)",
     "main": []
   },
   {
@@ -59090,14 +58918,14 @@
     ],
     "charm": [],
     "ids": "7727",
-    "description": "Monastery Monks (level: 5)",
+    "description": "Monk (level: 5)",
     "main": []
   },
   {
     "default": [],
     "charm": [],
     "ids": "2493",
-    "description": "Large Mosquito (level: 13)",
+    "description": "Large mosquito (level: 13)",
     "main": [
       {
         "minAmount": "1",
@@ -59111,7 +58939,7 @@
     "default": [],
     "charm": [],
     "ids": "2494",
-    "description": "Mosquito Swarm (level: 3)",
+    "description": "Mosquito swarm (level: 17)",
     "main": [
       {
         "minAmount": "3",
@@ -59125,7 +58953,7 @@
     "default": [],
     "charm": [],
     "ids": "2495",
-    "description": "Mosquito Swarm (level: 5)",
+    "description": "Mosquito swarm (level: 20)",
     "main": [
       {
         "minAmount": "5",
@@ -59146,7 +58974,7 @@
     ],
     "charm": [],
     "ids": "2499",
-    "description": "Green Broodoo Victim (Tai Bwo Wannai Cleanup activity)",
+    "description": "Broodoo victim (level: 60)",
     "main": []
   },
   {
@@ -59160,7 +58988,7 @@
     ],
     "charm": [],
     "ids": "2501",
-    "description": "Yellow Broodoo Victim (Tai Bwo Wannai Cleanup activity)",
+    "description": "Broodoo victim (level: 60)",
     "main": []
   },
   {
@@ -59174,7 +59002,7 @@
     ],
     "charm": [],
     "ids": "2503",
-    "description": "White Broodoo Victim (Tai Bwo Wannai Cleanup activity)",
+    "description": "Broodoo victim (level: 60)",
     "main": []
   },
   {
@@ -59377,7 +59205,7 @@
       }
     ],
     "ids": "8557,8558,8559,8560,8561,8562,8563,8564,8565,8566,8567,8568,8569,8570",
-    "description": "Lesser and Greater reborn NPC.",
+    "description": "Lesser reborn warrior (level: 100)",
     "main": [
       {
         "minAmount": "50",
@@ -59538,7 +59366,7 @@
     ],
     "charm": [],
     "ids": "195,196",
-    "description": "Bandit Camp guards (level: 22)",
+    "description": "Bandit (level: 22)",
     "main": []
   },
   {
@@ -59642,7 +59470,7 @@
       }
     ],
     "ids": "1338,1339,1349,1341,1342,1343",
-    "description": "Dagannoth (Lighthouse Dungeon)",
+    "description": "Dagannoth (level: 74)",
     "main": [
       {
         "minAmount": "1",

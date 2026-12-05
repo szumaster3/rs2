@@ -11,6 +11,8 @@ import core.game.world.map.Location;
 import core.game.world.map.Point;
 import core.game.world.map.RegionManager;
 import core.game.world.map.build.DynamicRegion;
+import core.game.world.map.path.Path;
+import core.game.world.map.path.EntityCollision;
 import core.tools.Log;
 
 import java.util.ArrayDeque;
@@ -134,6 +136,18 @@ public final class WalkingQueue {
         if (isRunningBoth() && (point == null || !point.isRunDisabled())) {
             runPoint = walkingQueue.poll();
         }
+        Location start = entity.getLocation();
+        if (point != null && discardIfBlocked(start.getZ(), start.getX(), start.getY(), point)) {
+            updateRunEnergy(false);
+            return;
+        }
+        if (runPoint != null && runPoint.getStepValidation() != null) {
+            int x = start.getX() + (point == null ? 0 : point.getDiffX());
+            int y = start.getY() + (point == null ? 0 : point.getDiffY());
+            if (discardIfBlocked(start.getZ(), x, y, runPoint)) {
+                runPoint = null;
+            }
+        }
         if (point != null) {
             if (point.getDirection() == null) {
                 return;
@@ -189,6 +203,21 @@ public final class WalkingQueue {
         }
         this.walkDir = walkDirection;
         this.runDir = runDirection;
+    }
+
+    /**
+     * Checks a planned step and notifies its own movement task if the route is blocked.
+     */
+    private boolean discardIfBlocked(int plane, int x, int y, Point point) {
+        Path.StepValidation validation = point.getStepValidation();
+        if (validation == null) return false;
+        boolean mapBlocked = !validation.canTravel(plane, x, y, point, entity.size());
+        boolean entityBlocked = !mapBlocked
+                && EntityCollision.blocksMovement(entity, plane, x, y, point.getX(), point.getY());
+        if (!mapBlocked && !entityBlocked) return false;
+        walkingQueue.clear();
+        validation.notifyBlocked(entityBlocked);
+        return true;
     }
 
     /**
@@ -334,6 +363,17 @@ public final class WalkingQueue {
      * @param runDisabled Whether running should be disabled for this path.
      */
     public void addPath(int x, int y, boolean runDisabled) {
+        addPath(x, y, runDisabled, null);
+    }
+
+    /**
+     * Queues walking steps using the collision rules of their pathfinder route.
+     */
+    public void addPath(int x, int y, Path.StepValidation validation) {
+        addPath(x, y, runDisabled, validation);
+    }
+
+    private void addPath(int x, int y, boolean runDisabled, Path.StepValidation validation) {
         Point point = walkingQueue.peekLast();
         if (point == null) {
             return;
@@ -347,6 +387,10 @@ public final class WalkingQueue {
         }
         int diffX = x - point.getX(), diffY = y - point.getY();
         int max = Math.max(Math.abs(diffX), Math.abs(diffY));
+        Point previous = drawRoute && entity instanceof Player ? walkingQueue.peekLast() : point;
+        if (previous == null) {
+            return;
+        }
         for (int i = 0; i < max; i++) {
             if (diffX < 0) {
                 diffX++;
@@ -358,7 +402,7 @@ public final class WalkingQueue {
             } else if (diffY > 0) {
                 diffY--;
             }
-            addPoint(x - diffX, y - diffY, runDisabled);
+            previous = appendPoint(previous, x - diffX, y - diffY, runDisabled, validation);
         }
     }
 
@@ -374,11 +418,23 @@ public final class WalkingQueue {
         if (point == null) {
             return;
         }
-        int diffX = x - point.getX(), diffY = y - point.getY();
+        appendPoint(point, x, y, runDisabled, null);
+    }
+
+    /**
+     * Appends a walking point relative to the current tail of the queue.
+     *
+     * @return The tail of the queue after the operation.
+     */
+    private Point appendPoint(Point previous, int x, int y, boolean runDisabled, Path.StepValidation validation) {
+        int diffX = x - previous.getX(), diffY = y - previous.getY();
         Direction direction = Direction.getDirection(diffX, diffY);
-        if (direction != null) {
-            walkingQueue.add(new Point(x, y, direction, diffX, diffY, runDisabled));
+        if (direction == null) {
+            return previous;
         }
+        Point point = new Point(x, y, direction, diffX, diffY, runDisabled, validation);
+        walkingQueue.add(point);
+        return point;
     }
 
     /**

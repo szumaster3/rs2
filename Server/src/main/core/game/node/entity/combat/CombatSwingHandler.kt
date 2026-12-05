@@ -15,9 +15,9 @@ import core.api.log
 import core.api.playGlobalAudio
 import core.game.world.map.Direction
 import core.game.world.map.Location
+import core.game.world.map.path.WorldClipMaskSupplier
 import core.game.world.map.path.bfs.LineValidator
-import core.game.world.map.RegionManager.getClippingFlag
-import core.game.world.map.path.Pathfinder.*
+import core.game.world.map.path.bfs.StepValidator
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import core.game.system.config.ItemConfigParser
@@ -251,68 +251,21 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
     protected fun canStepTowards(entity: Entity, victim: Entity): InteractionType {
         val closestVictimTile = victim.getClosestOccupiedTile(entity.location)
         val closestEntityTile = entity.getClosestOccupiedTile(closestVictimTile)
-        val dir = closestEntityTile.deriveDirection(closestVictimTile)
-            ?: return InteractionType.STILL_INTERACT //if we cannot derive a direction, it's because both tiles are the same, so hand off control to the main logic which already handles this case
         var next = closestEntityTile
 
-        while (next.getDistance(closestVictimTile) > 3) { //skip the initial gap in distance if it exists, because standard pathfinding would already stop us before this point if something was between us and the NPC or vice versa
+        // The pathfinder handles the initial gap;
+        // only check clipping close to the target.
+        while (next.getDistance(closestVictimTile) > 3) {
+            next = next.transform(Direction.getDirection(next, closestVictimTile))
+        }
+
+        while (next.x != closestVictimTile.x || next.y != closestVictimTile.y) {
+            val dir = Direction.getDirection(next, closestVictimTile)
+            if (!meleeSteps.canTravel(next.z, next.x, next.y, dir.stepX, dir.stepY, size = 1, extraFlag = 0)) {
+                return InteractionType.NO_INTERACT
+            }
             next = next.transform(dir)
         }
-
-        var result: InteractionType = InteractionType.STILL_INTERACT
-        val maxIterations = next.getDistance(closestVictimTile).toInt()
-        for (i in 0 until maxIterations) { //step towards the target tile, checking if anything would obstruct us on the way, and immediately breaking + returning if it does.
-            next = next.transform(dir)
-            result = checkStepInterval(dir, next)
-            if (result == InteractionType.NO_INTERACT) break
-        }
-
-
-        return result
-    }
-
-    private fun checkStepInterval(
-        dir: Direction,
-        next: Location
-    ): InteractionType {
-        val components = next.getStepComponents(dir)
-
-        when (dir) {
-            Direction.NORTH -> if (getClippingFlag(next) and PREVENT_NORTH != 0) return InteractionType.NO_INTERACT
-            Direction.EAST  -> if (getClippingFlag(next) and PREVENT_EAST  != 0) return InteractionType.NO_INTERACT
-            Direction.SOUTH -> if (getClippingFlag(next) and PREVENT_SOUTH != 0) return InteractionType.NO_INTERACT
-            Direction.WEST  -> if (getClippingFlag(next) and PREVENT_WEST  != 0) return InteractionType.NO_INTERACT
-
-            Direction.NORTH_EAST -> {
-                if (getClippingFlag(components[0]) and PREVENT_EAST != 0
-                    || getClippingFlag(components[1]) and PREVENT_NORTH != 0
-                    || getClippingFlag(next) and PREVENT_NORTHEAST != 0
-                ) return InteractionType.NO_INTERACT
-            }
-
-            Direction.NORTH_WEST -> {
-                if (getClippingFlag(components[0]) and PREVENT_WEST != 0
-                    || getClippingFlag(components[1]) and PREVENT_NORTH != 0
-                    || getClippingFlag(next) and PREVENT_NORTHWEST != 0
-                ) return InteractionType.NO_INTERACT
-            }
-
-            Direction.SOUTH_EAST -> {
-                if (getClippingFlag(components[0]) and PREVENT_EAST != 0
-                    || getClippingFlag(components[1]) and PREVENT_SOUTH != 0
-                    || getClippingFlag(next) and PREVENT_SOUTHEAST != 0
-                ) return InteractionType.NO_INTERACT
-            }
-
-            Direction.SOUTH_WEST -> {
-                if (getClippingFlag(components[0]) and PREVENT_WEST != 0
-                    || getClippingFlag(components[1]) and PREVENT_SOUTH != 0
-                    || getClippingFlag(next) and PREVENT_SOUTHWEST != 0
-                ) return InteractionType.NO_INTERACT
-            }
-
-        }
-
         return InteractionType.STILL_INTERACT
     }
 
@@ -652,6 +605,11 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
 
     companion object {
         /**
+         * Validates individual steps between the closest occupied tiles during melee reach checks.
+         */
+        private val meleeSteps = StepValidator(WorldClipMaskSupplier)
+
+        /**
          * The amount of experience to get per hit.
          */
         @JvmField
@@ -676,7 +634,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
                             val dst = victim!!.location.transform(x2, y2, 0)
                             if (src.z == dst.z && (!checkClose ||
                                     (kotlin.math.abs(src.x - dst.x) <= 1 && kotlin.math.abs(src.y - dst.y) <= 1)) &&
-                                LineValidator.hasLineOfSight(src.x, src.y, src.z, dst.x, dst.y)) {
+                                LineValidator.hasLineOfSight(src.x, src.y, src.z, dst.x, dst.y, source = entity, target = victim)) {
                                 return true
                             }
                         }
