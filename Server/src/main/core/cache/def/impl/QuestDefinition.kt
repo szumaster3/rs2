@@ -4,7 +4,6 @@ import core.cache.Cache
 import core.cache.misc.buffer.ByteBufferUtils
 import java.nio.ByteBuffer
 
-/** Revision 578 config index 2, group 35 (QuestType / QuestTypeList). */
 class QuestDefinition private constructor(val id: Int) {
     var name: String? = null
         private set

@@ -103,40 +103,38 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
         }
     }
 
-    override val areaTasks
-        get() =
-            arrayOf(
-                DiaryAreaTask(
-                    CASTLE_ROOF_AREA,
-                    DiaryLevel.BEGINNER,
-                    BeginnerTasks.CASTLE_CLIMB_TO_HIGHEST_POINT,
-                    4949
-                ),
-                DiaryAreaTask(
-                    WIZARDS_TOWER_TOP_FLOOR_AREA,
-                    DiaryLevel.BEGINNER,
-                    BeginnerTasks.WIZARDS_TOWER_CLIMB_TO_TOP,
-                    4961
-                ),
-                DiaryAreaTask(
-                    DRAYNOR_MARKET_AREA,
-                    DiaryLevel.BEGINNER,
-                    BeginnerTasks.DRAYNOR_VISIT_MARKET,
-                    4959
-                ),
-                DiaryAreaTask(
-                    FRED_HOUSE_AREA,
-                    DiaryLevel.BEGINNER,
-                    BeginnerTasks.VISIT_FRED_THE_FARMER,
-                    4970
-                ),
-                DiaryAreaTask(
-                    MANOR_COURTYARD_AREA,
-                    DiaryLevel.BEGINNER,
-                    BeginnerTasks.DRAYNOR_ENTER_SPOOKY_MANSION_COURTYARD,
-                    4958
-                ),
-            )
+    override val areaTasks = arrayOf(
+        DiaryAreaTask(
+            CASTLE_ROOF_AREA,
+            DiaryLevel.BEGINNER,
+            BeginnerTasks.CASTLE_CLIMB_TO_HIGHEST_POINT,
+            4949
+        ),
+        DiaryAreaTask(
+            WIZARDS_TOWER_TOP_FLOOR_AREA,
+            DiaryLevel.BEGINNER,
+            BeginnerTasks.WIZARDS_TOWER_CLIMB_TO_TOP,
+            4961
+        ),
+        DiaryAreaTask(
+            DRAYNOR_MARKET_AREA,
+            DiaryLevel.BEGINNER,
+            BeginnerTasks.DRAYNOR_VISIT_MARKET,
+            4959
+        ),
+        DiaryAreaTask(
+            FRED_HOUSE_AREA,
+            DiaryLevel.BEGINNER,
+            BeginnerTasks.VISIT_FRED_THE_FARMER,
+            4970
+        ),
+        DiaryAreaTask(
+            MANOR_COURTYARD_AREA,
+            DiaryLevel.BEGINNER,
+            BeginnerTasks.DRAYNOR_ENTER_SPOOKY_MANSION_COURTYARD,
+            4958
+        ),
+    )
 
     override fun onResourceProduced(
         player: Player,
@@ -254,7 +252,7 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
                                 player,
                                 DiaryLevel.MEDIUM,
                                 MediumTasks.CRAFT_HOLY_SYMBOL,
-                                5000
+                                Vars.VARBIT_5998
                             )
                         }
                     }

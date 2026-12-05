@@ -39,9 +39,7 @@ class WildernessObeliskPlugin : OptionHandler() {
         val stationObelisk = Obelisk.forLocation(player.location) ?: return false
         val base = stationObelisk.location
 
-        val offsets = listOf(2 to 2, -2 to 2, -2 to -2, 2 to -2)
-
-        offsets.forEach { (dx, dy) ->
+        OFFSETS.forEach { (dx, dy) ->
             val origin = stationObelisk.location
             val from = Location.create(origin.x + dx, origin.y + dy, origin.z)
             val to   = Location.create(origin.x + dx, origin.y + dy, 0)
@@ -67,8 +65,7 @@ class WildernessObeliskPlugin : OptionHandler() {
                     return true
                 }
 
-                val possible = Obelisk.values().filter { it != stationObelisk }
-                val newObelisk = possible.random()
+                val newObelisk = stationObelisk.randomDestination()
 
                 getLocalPlayersBoundingBox(base, 1, 1).forEach { p ->
                     sendMessage(p, "Ancient magic teleports you to a place within the wilderness!")
@@ -94,6 +91,10 @@ class WildernessObeliskPlugin : OptionHandler() {
         return true
     }
 
+    companion object {
+        private val OFFSETS = listOf(2 to 2, -2 to 2, -2 to -2, 2 to -2)
+    }
+
     /**
      * Enum representing various Obelisks in the game world.
      *
@@ -108,7 +109,12 @@ class WildernessObeliskPlugin : OptionHandler() {
         LEVEL_50(Location(3307, 3916, 0)),
         ;
 
+        fun randomDestination(): Obelisk = destinations[ordinal].random()
+
         companion object {
+            private val obelisks = values()
+            private val destinations = obelisks.map { origin -> obelisks.filter { it != origin } }
+
             /**
              * Finds an Obelisk near the given location.
              *
@@ -117,7 +123,7 @@ class WildernessObeliskPlugin : OptionHandler() {
              */
             @JvmStatic
             fun forLocation(location: Location?): Obelisk? {
-                for (obelisk in values()) {
+                for (obelisk in obelisks) {
                     if (obelisk.location.getDistance(location!!) <= 20) return obelisk
                 }
                 return null

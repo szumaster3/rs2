@@ -32,7 +32,12 @@ class ConfigFileDefinition(val id: Int) {
         }
     }
 
-    val mask: Int get() = (startBit..endBit).fold(0) { value, bit -> value or (1 shl (bit - startBit)) }
+    val mask: Int
+        get() = if (startBit in 0..31 && endBit in startBit..31) {
+            -1 ushr (31 - (endBit - startBit))
+        } else {
+            (startBit..endBit).fold(0) { value, bit -> value or (1 shl (bit - startBit)) }
+        }
 
     fun getValue(player: Player): Int = getVarbit(player, id)
 

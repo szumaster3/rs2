@@ -88,7 +88,7 @@ class GodSpell private constructor(
     override fun meetsRequirements(caster: Entity, message: Boolean, remove: Boolean): Boolean {
         if (caster !is Player) return true
 
-        val staffId = caster.equipment.getNew(EquipmentContainer.SLOT_WEAPON).id
+        val staffId = caster.equipment.getAsId(EquipmentContainer.SLOT_WEAPON)
         val castData = caster.getSavedData().activityData
         val index = INDEX_CACHE[data] ?: run {
             val idx = GOD_SPELLS.indexOf(data)

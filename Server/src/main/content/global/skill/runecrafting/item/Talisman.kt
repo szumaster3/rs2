@@ -53,7 +53,7 @@ enum class Talisman(val item: Int, private val ruin: MysteriousRuins?) {
      * Gets the matching [Tiara] by enum name, if any.
      */
     val tiara: Tiara?
-        get() = Tiara.values().find { it.name == name }
+        get() = Tiara.forName(name)
 
     companion object {
         private val itemMap = values().associateBy { it.item }

@@ -17,91 +17,132 @@ class PouchManager(val player: Player) {
         Items.GIANT_POUCH_5514 to Pouches(12, 140, 75),
     )
 
+    /**
+     * Fills a pouch using the available essence.
+     */
+    fun fillPouch(itemId: Int) {
+        val runeAmount = player.inventory.getAmount(Items.RUNE_ESSENCE_1436)
+        val pureAmount = player.inventory.getAmount(Items.PURE_ESSENCE_7936)
+        if (runeAmount == 0 && pureAmount == 0) return
+
+        val pouchId = if (isDecayedPouch(itemId)) itemId - 1 else itemId
+        val pouch = pouches[pouchId] ?: return
+        val usePure = pureAmount > runeAmount ||
+            (pureAmount == runeAmount && pouch.container.contains(Items.PURE_ESSENCE_7936, 1))
+        val essence = if (usePure) Items.PURE_ESSENCE_7936 else Items.RUNE_ESSENCE_1436
+        addToPouch(itemId, if (usePure) pureAmount else runeAmount, essence)
+    }
+
     fun addToPouch(itemId: Int, amount: Int, essence: Int) {
         val pouchId = if (isDecayedPouch(itemId)) itemId - 1 else itemId
         if (!checkRequirement(pouchId)) {
             sendMessage(player, "You lack the required level to use this pouch.")
             return
         }
-        var amt = amount
-        val pouch = pouches[pouchId]
+        val pouch = pouches[pouchId] ?: return
         val otherEssence = when (essence) {
             Items.RUNE_ESSENCE_1436 -> Items.PURE_ESSENCE_7936
             Items.PURE_ESSENCE_7936 -> Items.RUNE_ESSENCE_1436
-            else -> 0
+            else -> return
         }
-        pouch ?: return
-        if (amount > pouch.container.freeSlots()) {
-            amt = pouch.container.freeSlots()
-        }
-        if (amt == pouch.container.freeSlots()) {
+        if (!player.inventory.contains(itemId, 1)) return
+        val space = pouch.freeSlots()
+        var amt = minOf(amount, space, player.inventory.getAmount(essence))
+        if (space == 0) {
             sendMessage(player, "Your pouch is full.")
+            return
         }
+        if (amt <= 0) return
         if (pouch.container.contains(otherEssence, 1)) {
             sendMessage(player, "You can only store one type of essence in each pouch.")
             return
         }
+        if (amt == space) {
+            sendMessage(player, "Your pouch is full.")
+        }
 
-        var disappeared = false
+        val oldCharges = pouch.charges
         if (itemId != Items.SMALL_POUCH_5509) {
             pouch.charges -= amt
         }
         if (pouch.charges <= 0) {
-            pouch.currentCap -= when (pouchId) {
+            val newCap = pouch.currentCap - when (pouchId) {
                 Items.MEDIUM_POUCH_5510 -> 1
                 Items.LARGE_POUCH_5512 -> 2
                 Items.GIANT_POUCH_5514 -> 3
                 else -> 0
             }
-            if (pouch.currentCap <= 0) {
+            if (newCap <= 0) {
                 if (removeItem(player, itemId)) {
-                    disappeared = true
                     sendMessage(player, "Your pouch has degraded completely.")
-
                     pouch.currentCap = pouch.capacity
                     pouch.charges = pouch.maxCharges
-                    pouch.remakeContainer()
+                    pouch.container = Container(pouch.capacity)
+                } else {
+                    pouch.charges = oldCharges
                 }
-            } else {
-                if (!isDecayedPouch(itemId)) {
-                    val slot = player.inventory.getSlot(Item(itemId))
-                    replaceSlot(player, slot, Item(itemId + 1))
-                }
-                sendMessage(
-                    player,
-                    "Your pouch has decayed through use.",
-                )
-                pouch.charges = 9 * pouch.currentCap
-                pouch.remakeContainer()
-                if (amt > pouch.currentCap) {
-                    amt = pouch.currentCap
-                }
+                return
             }
+            if (!isDecayedPouch(itemId)) {
+                val slot = player.inventory.getSlot(Item(itemId))
+                replaceSlot(player, slot, Item(itemId + 1))
+            }
+            pouch.currentCap = newCap
+            sendMessage(player, "Your pouch has decayed through use.")
+            pouch.charges = 9 * pouch.currentCap
+            pouch.remakeContainer()
+            amt = minOf(amt, pouch.freeSlots())
         }
+        if (amt <= 0) return
         val essItem = Item(essence, amt)
-        if (!disappeared && removeItem(player, essItem)) {
-            pouch.container.add(essItem)
+        if (removeItem(player, essItem)) {
+            if (!pouch.container.add(essItem)) {
+                addItemOrDrop(player, essence, amt)
+            }
         }
     }
 
     fun withdrawFromPouch(itemId: Int) {
         val pouchId = if (isDecayedPouch(itemId)) itemId - 1 else itemId
-        val pouch = pouches[pouchId]
-        pouch ?: return
-        val playerFree = freeSlots(player)
-        var amount = pouch.currentCap - pouch.container.freeSlots()
-        if (amount > playerFree) {
-            amount = playerFree
-        } else {
+        val pouch = pouches[pouchId] ?: return
+        if (!player.inventory.contains(itemId, 1)) return
+        val stored = pouch.container.toArray().firstOrNull { it != null }
+        if (stored == null) {
             sendMessage(player, "Your pouch has no essence left in it.")
-            if (amount == 0) {
+            return
+        }
+        val amount = minOf(pouch.container.getAmount(stored), freeSlots(player))
+        if (amount <= 0) {
+            sendMessage(player, "You do not have enough space in your inventory.")
+            return
+        }
+        val essence = Item(stored.id, amount)
+        if (pouch.container.remove(essence)) {
+            if (!addItem(player, essence.id, essence.amount)) {
+                pouch.container.add(essence)
                 return
             }
+            pouch.remakeContainer()
         }
-        val essence = Item(pouch.container.get(0).id, amount)
-        pouch.container.remove(essence)
-        pouch.container.shift()
-        addItem(player, essence.id, essence.amount)
+    }
+
+    /**
+     * Repairs the player's essence pouches.
+     */
+    fun repairAll(): Boolean {
+        val containers = arrayOf(player.inventory, player.bank)
+        for ((id, pouch) in pouches) {
+            pouch.currentCap = pouch.capacity
+            pouch.charges = pouch.maxCharges
+            pouch.remakeContainer()
+            if (id == Items.SMALL_POUCH_5509) continue
+            for (container in containers) {
+                if (container.remove(Item(id + 1, 1))) {
+                    container.add(Item(id, 1))
+                }
+            }
+        }
+        return true
     }
 
     fun save(root: JsonObject) {
@@ -138,7 +179,7 @@ class PouchManager(val player: Player) {
 
             p.charges = charges
             p.currentCap = currentCap
-            p.remakeContainer()
+            p.container = Container(maxOf(p.capacity, currentCap))
 
             val containerArray = pouchJson.getAsJsonArray("container")
             for (itemElement in containerArray) {
@@ -148,6 +189,7 @@ class PouchManager(val player: Player) {
                 val amount = it.get("amount").asInt
                 p.container.add(Item(itemId, amount))
             }
+            p.remakeContainer()
         }
     }
 
@@ -161,7 +203,7 @@ class PouchManager(val player: Player) {
         val pouchId = if (isDecayedPouch(itemId)) itemId - 1 else itemId
         val p = pouches[pouchId]
         p ?: return
-        player.sendMessage("This pouch has space for ${p.container.freeSlots()} more essence.")
+        player.sendMessage("This pouch has space for ${p.freeSlots()} more essence.")
     }
 
     private fun isDecayedPouch(pouchId: Int): Boolean {
@@ -174,8 +216,16 @@ class PouchManager(val player: Player) {
         var currentCap = capacity
         var charges = maxCharges
 
+        fun freeSlots(): Int = (currentCap - container.itemCount()).coerceAtLeast(0)
+
         fun remakeContainer() {
-            this.container = Container(currentCap)
+            val size = maxOf(currentCap, container.itemCount())
+            if (container.capacity() == size) return
+            val resized = Container(size)
+            for (item in container.toArray()) {
+                if (item != null) resized.add(item)
+            }
+            container = resized
         }
     }
 }

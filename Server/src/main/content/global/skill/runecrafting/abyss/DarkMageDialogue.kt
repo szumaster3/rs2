@@ -1,12 +1,9 @@
 package content.global.skill.runecrafting.abyss
 
-import content.global.skill.runecrafting.item.PouchManager.Pouches
 import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.item.Item
 import core.tools.END_DIALOGUE
-import shared.consts.Items
 import shared.consts.NPCs
 
 /**
@@ -58,39 +55,7 @@ class DarkMageDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    private fun repair(): Boolean {
-        player.pouchManager.pouches.forEach { (id: Int, pouch: Pouches) ->
-            pouch.currentCap = pouch.capacity
-            val newCharges: Int = when (id) {
-                Items.MEDIUM_POUCH_5510 -> 264
-                Items.LARGE_POUCH_5512 -> 186
-                Items.GIANT_POUCH_5514 -> 140
-                else -> 3
-            }
-            pouch.charges = newCharges
-            var essence: Item? = null
-            if (!pouch.container.isEmpty) {
-                val ess = pouch.container[0].id
-                val amount = pouch.container.getAmount(ess)
-                essence = Item(ess, amount)
-            }
-            pouch.remakeContainer()
-            if (essence != null) {
-                pouch.container.add(essence)
-            }
-            if (id != 5509) {
-                if (player.inventory.contains(id + 1, 1)) {
-                    player.inventory.remove(Item(id + 1, 1))
-                    player.inventory.add(Item(id, 1))
-                }
-                if (player.bank.contains(id + 1, 1)) {
-                    player.bank.remove(Item(id + 1, 1))
-                    player.bank.add(Item(id, 1))
-                }
-            }
-        }
-        return true
-    }
+    private fun repair(): Boolean = player.pouchManager.repairAll()
 
     override fun getIds(): IntArray = intArrayOf(NPCs.RCU_ZAMMY_MAGE2_2262)
 }

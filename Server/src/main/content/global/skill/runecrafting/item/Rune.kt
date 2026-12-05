@@ -34,6 +34,8 @@ enum class Rune(val rune: Item, val level: Int, val experience: Double, private 
         get() = this == AIR || this == MIND || this == WATER || this == EARTH || this == FIRE || this == BODY
 
     companion object {
+        private val byName = values().associateBy { it.name }
+
         /**
          * Maps rune item ids to Rune entry.
          */
@@ -55,6 +57,6 @@ enum class Rune(val rune: Item, val level: Int, val experience: Double, private 
          * Gets the Rune by name, or null if none.
          */
         @JvmStatic
-        fun forName(name: String): Rune? = values().find { it.name == name }
+        fun forName(name: String): Rune? = byName[name]
     }
 }

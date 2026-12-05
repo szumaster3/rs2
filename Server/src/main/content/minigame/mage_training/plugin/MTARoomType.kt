@@ -116,7 +116,8 @@ enum class MTARoomType(val sceneryId: Int, val overlay: Component, val varbit: I
     fun getZone(): MTAZone = mtaZone
 
     companion object {
-        private val zoneCache: MutableSet<MTARoomType> = HashSet(values().toList())
+        private val roomTypes = values()
+        private val zoneCache: MutableSet<MTARoomType> = HashSet(roomTypes.toList())
 
         /**
          * Gets the [MTARoomType] for the given [MTAZone].
@@ -134,6 +135,6 @@ enum class MTARoomType(val sceneryId: Int, val overlay: Component, val varbit: I
          * @return The matching MTA type.
          */
         @JvmStatic
-        fun forId(id: Int) = values().firstOrNull { it.sceneryId == id }
+        fun forId(id: Int) = roomTypes.firstOrNull { it.sceneryId == id }
     }
 }

@@ -16,7 +16,7 @@ import shared.consts.NPCs
  * Represents a shooting star object.
  * @author Ceikry
  */
-class ShootingStar(var level: ShootingStarType = ShootingStarType.values().random()) {
+class ShootingStar(var level: ShootingStarType = starTypes.random()) {
     val crashLocations = mapOf(
         "East of Dark Wizards' Tower" to Location.create(2925, 3339, 0),
         "Crafting Guild" to Location.create(2940, 3280, 0),
@@ -96,6 +96,7 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
 
         val store = ShootingStarPlugin.getStoreFile()
         store.addProperty("level", level.ordinal)
+        store.addProperty("dustLeft", dustLeft)
         store.addProperty("isDiscovered", isDiscovered)
 
         val newStar = Scenery(level.objectId, starScenery.location)
@@ -103,7 +104,7 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
         starScenery = newStar
     }
 
-    private fun getNextType(): ShootingStarType = ShootingStarType.values()[level.ordinal - 1]
+    private fun getNextType(): ShootingStarType = starTypes[level.ordinal - 1]
 
     fun fire() {
         SceneryBuilder.remove(starScenery)
@@ -116,23 +117,25 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
 
     fun rebuildVars() {
         val store = ShootingStarPlugin.getStoreFile()
-        if (firstStar && store.size() > 0) {
-            level = ShootingStarType.values()[store.getInt("level")]
+        val restoring = firstStar && store.size() > 0
+        if (restoring) {
+            level = starTypes[store.getInt("level")]
             location = store.getString("location")
             isDiscovered = store.getBoolean("isDiscovered")
         } else {
-            level = ShootingStarType.values().random()
+            level = starTypes.random()
             location = crashLocations.entries.random().key
             isDiscovered = false
         }
 
         maxDust = level.totalStardust
-        dustLeft = level.totalStardust
+        dustLeft = if (restoring) store.getInt("dustLeft", maxDust).coerceIn(1, maxDust) else maxDust
         starScenery = Scenery(level.objectId, crashLocations[location])
 
         store.addProperty("level", level.ordinal)
         store.addProperty("location", location)
-        store.addProperty("isDiscovered", false)
+        store.addProperty("dustLeft", dustLeft)
+        store.addProperty("isDiscovered", isDiscovered)
 
         ticks = 0
         firstStar = false
@@ -144,7 +147,11 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
     }
 
     fun decDust() {
-        if (--dustLeft <= 0) degrade()
+        if (--dustLeft <= 0) {
+            degrade()
+        } else {
+            ShootingStarPlugin.getStoreFile().addProperty("dustLeft", dustLeft)
+        }
     }
 
     fun mine(player: Player) {
@@ -170,4 +177,8 @@ class ShootingStar(var level: ShootingStarType = ShootingStarType.values().rando
 
     val miningLevel: Int
         get() = (level.ordinal + 1) * 10
+
+    companion object {
+        private val starTypes = ShootingStarType.values()
+    }
 }

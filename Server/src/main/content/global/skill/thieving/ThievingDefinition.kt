@@ -53,7 +53,7 @@ object ThievingDefinition {
         FISH_STALL(arrayOf(Objects.FISH_STALL_4277, Objects.FISH_STALL_4705, Objects.FISH_STALL_4707), arrayOf(Objects.MARKET_STALL_634, Objects.MARKET_STALL_634, Objects.MARKET_STALL_634), 42, arrayOf(Item(Items.RAW_SALMON_331, 1), Item(Items.RAW_TUNA_359, 1), Item(Items.RAW_LOBSTER_377, 1)), 42.0, 27, "fish"),
         CROSSBOW_STALL(arrayOf(Objects.CROSSBOW_STALL_17031), arrayOf(Objects.MARKET_STALL_6984), 49, arrayOf(Item(Items.BRONZE_BOLTS_877, 3), Item(Items.BRONZE_LIMBS_9420, 1), Item(Items.WOODEN_STOCK_9440, 1)), 52.0, 19, "crossbow parts"),
         SILVER_STALL(arrayOf(Objects.SILVER_STALL_2565, Objects.SILVER_STALL_6164, Objects.SILVER_STALL_34382), arrayOf(Objects.MARKET_STALL_634, Objects.MARKET_STALL_6984, Objects.MARKET_STALL_34381), 50, arrayOf(Item(Items.SILVER_ORE_442, 1)), 54.0, 50, "silver"),
-        SPICE_STALL(arrayOf(Objects.SPICE_STALL_34386, Objects.CRAFTING_STALL_6166), arrayOf(Objects.MARKET_STALL_34381, Objects.MARKET_STALL_6984), 65, arrayOf(Item(Items.SPICE_2007, 1)), 81.0, 134, "spices"),
+        SPICE_STALL(arrayOf(Objects.SPICE_STALL_34386), arrayOf(Objects.MARKET_STALL_34381), 65, arrayOf(Item(Items.SPICE_2007, 1)), 81.0, 134, "spices"),
         GEM_STALL(arrayOf(Objects.GEM_STALL_2562, Objects.GEM_STALL_6162, Objects.GEM_STALL_34385), arrayOf(Objects.MARKET_STALL_634, Objects.MARKET_STALL_6984, Objects.MARKET_STALL_34381), 75, arrayOf(Item(Items.UNCUT_SAPPHIRE_1623, 1), Item(Items.EMERALD_1605, 1), Item(Items.RUBY_1603, 1), Item(Items.DIAMOND_1601, 1)), 160.0, 300, "gems"),
         SCIMITAR_STALL(arrayOf(Objects.SCIMITAR_STALL_4878), arrayOf(Objects.BAMBOO_DESK_4797), 65, arrayOf(Item(Items.IRON_SCIMITAR_1323, 1), Item(Items.STEEL_SCIMITAR_1325)), 100.0, 134, "equipment"),
         MAGIC_STALL(arrayOf(Objects.MAGIC_STALL_4877), arrayOf(Objects.BAMBOO_DESK_4797), 65, arrayOf(Item(Items.AIR_RUNE_556, 1), Item(Items.EARTH_RUNE_557, 1), Item(Items.FIRE_RUNE_554, 1), Item(Items.WATER_RUNE_555, 1), Item(Items.LAW_RUNE_563, 1)), 100.0, 134, "equipment"),
@@ -77,6 +77,10 @@ object ThievingDefinition {
             get() = rewards[RandomFunction.random(rewards.size)]
 
         companion object {
+            private val stalls = values()
+
+            fun forId(id: Int): Stall? = stalls.firstOrNull { id in it.fullIDs }
+
             /**
              * Handles the action of stealing from a market stall.
              * @param player The player attempting to steal from the stall.
@@ -330,8 +334,10 @@ object ThievingDefinition {
                 Objects.DOOR_34812, Objects.CELL_DOOR_40186
             )
 
+            private val doors = values()
+
             fun forLocation(loc: Location): Doors? =
-                values().firstOrNull { door -> door.locations.any { it == loc } }
+                doors.firstOrNull { door -> door.locations.any { it == loc } }
         }
     }
 
@@ -433,7 +439,13 @@ object ThievingDefinition {
         }
 
         companion object {
-            fun forId(id: Int): Chests? = values().firstOrNull { id in it.objectIds }
+            private val byObjectId = HashMap<Int, Chests>().apply {
+                for (chest in Chests.values()) {
+                    for (id in chest.objectIds) putIfAbsent(id, chest)
+                }
+            }
+
+            fun forId(id: Int): Chests? = byObjectId[id]
             fun hitDamage(player: Player): Int = maxOf(2, player.skills.lifepoints / 12)
             val OBJECT_IDS: IntArray = values().flatMap { it.objectIds.asList() }.toIntArray()
         }

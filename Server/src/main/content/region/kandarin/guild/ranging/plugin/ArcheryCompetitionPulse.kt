@@ -48,8 +48,7 @@ class ArcheryCompetitionPulse(
             delay = player.properties.attackSpeed
         }
         if (player.equipment.remove(Item(Items.BRONZE_ARROW_882, 1))) {
-            val p = Ammunition.get(Items.BRONZE_ARROW_882)?.projectile?.transform(player, sceneryId.location)
-            p?.endLocation = sceneryId.location
+            val p = Ammunition.get(Items.BRONZE_ARROW_882)?.projectile?.copyToLocation(player, sceneryId.location)
             p?.endHeight = 25
             p?.send()
             player.animate(Animation(Animations.HUMAN_BOW_426))

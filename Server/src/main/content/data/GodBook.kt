@@ -1,8 +1,7 @@
 package content.data
 
-import content.data.Quests
-
 import core.api.asItem
+import core.api.hasAnItem
 import core.api.isQuestComplete
 import core.api.removeItem
 import core.api.sendMessage
@@ -30,6 +29,16 @@ enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: In
             return
         }
 
+        if (bookId != damagedBookId) return
+        val slot = player.inventory.getSlot(bookId.asItem())
+        if (slot == -1) return
+
+        val data = player.savedData.globalData
+        if (data.godBook != ordinal && (data.godBook != -1 || data.godPages.any { it })) {
+            sendMessage(player, "You need to finish your current book first.")
+            return
+        }
+
         val pageIndex = getPageIndex(pageId)
         if (pageIndex !in 1..pageIds.size) {
             sendMessage(player, "This page cannot be used with this book.")
@@ -42,16 +51,15 @@ enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: In
         }
 
         if (removeItem(player, pageId)) {
+            data.godBook = ordinal
             setPageHash(player, bookId, pageIndex)
             sendMessage(player, "You add the page to the book...")
 
             if (isComplete(player, bookId)) {
-                player.savedData.globalData.apply {
-                    godPages = BooleanArray(pageIds.size)
-                    godBook = -1
-                }
-                player.inventory.replace(this@GodBook.bookId.asItem(), bookId)
-                player.savedData.globalData.godBook = this@GodBook.bookId
+                player.inventory.replace(this@GodBook.bookId.asItem(), slot)
+                data.setGodBook(this)
+                data.godPages.fill(false)
+                data.godBook = -1
                 sendMessage(player, "The book is now complete!")
 
                 val message = when (this) {
@@ -86,7 +94,9 @@ enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: In
      * @param pageIndex The index of the page to mark as inserted (1-4).
      */
     private fun setPageHash(player: Player, bookId: Int, pageIndex: Int) {
-        player.savedData.globalData.godPages[pageIndex - 1] = true
+        if (bookId == damagedBookId && player.savedData.globalData.godBook == ordinal) {
+            player.savedData.globalData.godPages[pageIndex - 1] = true
+        }
     }
 
     /**
@@ -97,7 +107,8 @@ enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: In
      * @return True if the page is present, false otherwise.
      */
     fun hasPage(player: Player, bookId: Int, pageIndex: Int): Boolean =
-        player.savedData.globalData.godPages[pageIndex - 1]
+        bookId == damagedBookId && player.savedData.globalData.godBook == ordinal &&
+            player.savedData.globalData.godPages.getOrNull(pageIndex - 1) == true
 
     /**
      * Gets the 1-based index of a page in this book.
@@ -107,6 +118,19 @@ enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: In
     private fun getPageIndex(pageId: Int): Int = pageIds.indexOf(pageId) + 1
 
     companion object {
+        private val books = values()
+        private val damagedBookIds = books.map { it.damagedBookId }.toIntArray()
+
+        /**
+         * Checks whether the player owns an incomplete god book.
+         */
+        fun hasDamagedBook(player: Player): Boolean = hasAnItem(player, *damagedBookIds).container != null
+
+        /**
+         * Gets the book for a saved ordinal.
+         */
+        fun forOrdinal(ordinal: Int): GodBook? = books.getOrNull(ordinal)
+
         /**
          * Finds the [GodBook] for the item id.
          * @param itemId The item id to check.
@@ -114,6 +138,6 @@ enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: In
          * @return The matching [GodBook] or null if none found.
          */
         fun forItem(itemId: Int, damaged: Boolean): GodBook? =
-            values().find { if (damaged) it.damagedBookId == itemId else it.bookId == itemId }
+            books.find { if (damaged) it.damagedBookId == itemId else it.bookId == itemId }
     }
 }

@@ -110,7 +110,9 @@ private enum class ElnockExchange(val button: Int, val configValue: Int, val sen
         @JvmStatic
         fun getItem(player: Player): Item? = BNetTypes.getImplings().firstOrNull { player.inventory.containsItem(it.reward) }?.reward
 
+        private val exchanges = values()
+
         @JvmStatic
-        fun forButton(button: Int): ElnockExchange? = values().firstOrNull { it.button == button }
+        fun forButton(button: Int): ElnockExchange? = exchanges.firstOrNull { it.button == button }
     }
 }

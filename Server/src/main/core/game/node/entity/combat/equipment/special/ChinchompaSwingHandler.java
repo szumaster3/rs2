@@ -45,7 +45,7 @@ public final class ChinchompaSwingHandler extends RangeSwingHandler {
             return ticks;
         }
         Player p = (Player) entity;
-        RangeWeapon rw = RangeWeapon.get(p.getEquipment().getNew(3).getId());
+        RangeWeapon rw = RangeWeapon.get(p.getEquipment().getAsId(3));
         if (rw == null) {
             return -1;
         }

@@ -2,6 +2,8 @@ package content.global.skill.magic.spells.lunar
 
 import content.data.consumables.Consumables
 import content.global.skill.construction.items.PlankType
+import content.global.skill.crafting.JewelleryStringing
+import content.global.plugins.inter.with_scenery.WaterSourcePlugin.WaterVessel
 import content.global.skill.construction.items.PlankType.Companion.spellPrice
 import content.global.skill.cooking.CookableItems
 import content.global.skill.farming.CompostBins
@@ -402,7 +404,7 @@ class LunarSpell : SpellListener("lunar") {
 
             for (item in player.inventory.toArray()) {
                 if (item == null) continue
-                if (!HumidifyItems.emptyContains(item.id)) continue
+                if (WaterVessel.humidifyOutput(item.id) == null) continue
                 playerEmpties.add(item)
             }
 
@@ -415,7 +417,7 @@ class LunarSpell : SpellListener("lunar") {
             delayEntity(player, Animation(Animations.DREAM_PLAYER_HUMIDIFY_SPELL_6294).duration)
             visualizeSpell(player, Animations.DREAM_PLAYER_HUMIDIFY_SPELL_6294, Graphics.DREAM_HUMIDIFY_SPELL_SPOTANIM_1061, 20, Sounds.LUNAR_HUMIDIFY_3614)
             for (item in playerEmpties) {
-                val filled = HumidifyItems.forId(item.id)
+                val filled = WaterVessel.humidifyOutput(item.id) ?: continue
                 removeItem(player, item.id) && addItem(player, filled)
             }
             addXP(player, 65.0)
@@ -581,7 +583,7 @@ class LunarSpell : SpellListener("lunar") {
 
             for(item in player.inventory.toArray()) {
                 if(item == null) continue
-                if(!StringJewelleryItems.unstrungContains(item.id)) continue
+                if (JewelleryStringing.productFor(item.id) == null) continue
                 playerJewellery.add(item)
             }
 
@@ -594,7 +596,7 @@ class LunarSpell : SpellListener("lunar") {
                     requires(player, 80, arrayOf(Item(Items.ASTRAL_RUNE_9075, 2), Item(Items.EARTH_RUNE_557, 10), Item(Items.WATER_RUNE_555, 5)))
                     if(counter == 0) delay = animationDuration(Animation(Animations.LUNAR_HUMAN_MAGIC_SUMMON1_4412)) + 1
                     val item = playerJewellery[0]
-                    val strung = StringJewelleryItems.forId(item.id)
+                    val strung = JewelleryStringing.productFor(item.id)!!
                     setDelay(player,false)
                     if(removeItem(player, item) && addItem(player, strung)) {
                         removeRunes(player, true)
@@ -911,54 +913,6 @@ class LunarSpell : SpellListener("lunar") {
     }
 
     companion object {
-        private enum class StringJewelleryItems(val unstrung: Int, val strung: Int) {
-            GOLD(       unstrung = Items.GOLD_AMULET_1673,      strung = Items.GOLD_AMULET_1692),
-            SAPPHIRE(   unstrung = Items.SAPPHIRE_AMULET_1675,  strung = Items.SAPPHIRE_AMULET_1694),
-            EMERALD(    unstrung = Items.EMERALD_AMULET_1677,   strung = Items.EMERALD_AMULET_1696),
-            RUBY(       unstrung = Items.RUBY_AMULET_1679,      strung = Items.RUBY_AMULET_1698),
-            DIAMOND(    unstrung = Items.DIAMOND_AMULET_1681,   strung = Items.DIAMOND_AMULET_1700),
-            DRAGONSTONE(unstrung = Items.DRAGONSTONE_AMMY_1683, strung = Items.DRAGONSTONE_AMMY_1702),
-            ONYX(       unstrung = Items.ONYX_AMULET_6579,      strung = Items.ONYX_AMULET_6581),
-            SALVE(      unstrung = Items.SALVE_SHARD_4082,      strung = Items.SALVE_AMULET_4081),
-            HOLY(       unstrung = Items.UNSTRUNG_SYMBOL_1714,  strung = Items.UNBLESSED_SYMBOL_1716),
-            UNHOLY(     unstrung = Items.UNSTRUNG_EMBLEM_1720,  strung = Items.UNPOWERED_SYMBOL_1722);
-
-            companion object {
-                private val mapping = values().associate { it.unstrung to it.strung }
-                fun forId(id: Int) = mapping[id]!!
-                fun unstrungContains(id: Int) = mapping.containsKey(id)
-            }
-        }
-
-        private enum class HumidifyItems(val empty: Int, val full: Int) {
-            VIAL(          empty = Items.VIAL_229,           full = Items.VIAL_OF_WATER_227),
-            WATERSKIN0(    empty = Items.WATERSKIN_0_1831,    full = Items.WATERSKIN_4_1823),
-            WATERSKIN1(    empty = Items.WATERSKIN_1_1829,    full = Items.WATERSKIN_4_1823),
-            WATERSKIN2(    empty = Items.WATERSKIN_2_1827,    full = Items.WATERSKIN_4_1823),
-            WATERSKIN3(    empty = Items.WATERSKIN_3_1825,    full = Items.WATERSKIN_4_1823),
-            BUCKET(        empty = Items.BUCKET_1925,        full = Items.BUCKET_OF_WATER_1929),
-            BOWL(          empty = Items.BOWL_1923,          full = Items.BOWL_OF_WATER_1921),
-            JUG(           empty = Items.JUG_1935,           full = Items.JUG_OF_WATER_1937),
-            WATERING_CAN0( empty = Items.WATERING_CAN_5331,  full = Items.WATERING_CAN_8_5340),
-            WATERING_CAN1( empty = Items.WATERING_CAN_1_5333, full = Items.WATERING_CAN_8_5340),
-            WATERING_CAN2( empty = Items.WATERING_CAN_2_5334, full = Items.WATERING_CAN_8_5340),
-            WATERING_CAN3( empty = Items.WATERING_CAN_3_5335, full = Items.WATERING_CAN_8_5340),
-            WATERING_CAN4( empty = Items.WATERING_CAN_4_5336, full = Items.WATERING_CAN_8_5340),
-            WATERING_CAN5( empty = Items.WATERING_CAN_5_5337, full = Items.WATERING_CAN_8_5340),
-            WATERING_CAN6( empty = Items.WATERING_CAN_6_5338, full = Items.WATERING_CAN_8_5340),
-            WATERING_CAN7( empty = Items.WATERING_CAN_7_5339, full = Items.WATERING_CAN_8_5340),
-            FISHBOWL(      empty = Items.FISHBOWL_6667,      full = Items.FISHBOWL_6668),
-            KETTLE(        empty = Items.KETTLE_7688,        full = Items.FULL_KETTLE_7690),
-            ENCHANTED_VIAL(empty = Items.ENCHANTED_VIAL_731, full = Items.HOLY_WATER_732),
-            CUP(           empty = Items.EMPTY_CUP_1980,     full = Items.CUP_OF_WATER_4458);
-
-            companion object {
-                private val productOfFill = values().associate { it.empty to it.full }
-                fun forId(id: Int): Int = productOfFill[id]!!
-                fun emptyContains(id: Int): Boolean = productOfFill.contains(id)
-            }
-        }
-
         private val GLASS_WEEDS = setOf(Items.SODA_ASH_1781, Items.SEAWEED_401, Items.SWAMP_WEED_10978)
         private val SAND_SOURCES = intArrayOf(Items.BUCKET_OF_SAND_1783, Items.SANDBAG_9943)
 

@@ -15,7 +15,7 @@ class ToolStoragePlugin : InteractionListener {
     override fun defineListeners() {
         on(TOOL_SCENERY_IDS, IntType.SCENERY, "search") { player, node ->
             val definition = ToolStorageDefinition.forId(node.id) ?: return@on true
-            openDialogue(player, ToolDialogue(definition.tools.toList()))
+            openDialogue(player, ToolDialogue(definition.toolList))
             return@on true
         }
     }
@@ -106,8 +106,11 @@ class ToolStoragePlugin : InteractionListener {
         TOOLSTORE_4(Scenery.TOOLS_13702, Items.AMULET_MOULD_1595, Items.NECKLACE_MOULD_1597, Items.RING_MOULD_1592, Items.HOLY_MOULD_1599, Items.BRACELET_MOULD_11065, Items.TIARA_MOULD_5523),
         TOOLSTORE_5(Scenery.TOOLS_13703, Items.RAKE_5341, Items.SPADE_952, Items.TROWEL_676, Items.SEED_DIBBER_5343, Items.WATERING_CAN_5331);
 
+        val toolList = tools.toList()
+
         companion object {
-            fun forId(objectId: Int) = values().find { it.objectId == objectId }
+            private val byId = values().associateBy { it.objectId }
+            fun forId(objectId: Int) = byId[objectId]
         }
     }
 

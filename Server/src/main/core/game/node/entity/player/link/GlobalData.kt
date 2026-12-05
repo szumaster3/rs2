@@ -162,6 +162,9 @@ class GlobalData {
 
         disableNews = data["disableNews"]?.asBoolean ?: false
 
+        godBook = data["godBook"]?.asInt ?: -1
+        if (GodBook.forOrdinal(godBook) == null) godBook = -1
+
         val gp = data["godPages"]?.asJsonArray
         if (gp != null) {
             for (i in 0 until gp.size()) {

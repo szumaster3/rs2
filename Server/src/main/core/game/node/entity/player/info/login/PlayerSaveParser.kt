@@ -2,16 +2,19 @@ package core.game.node.entity.player.info.login
 
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import content.data.GodBook
 import content.global.plugins.iface.tab.ObjectiveInterface
 import core.ServerConstants
 import core.Util
 import core.api.PersistPlayer
 import core.api.log
+import core.api.hasAnItem
 import core.game.node.entity.combat.graves.GraveController
 import core.game.node.entity.combat.graves.GraveType
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager
+import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.emote.Emotes
 import core.game.node.entity.player.link.music.MusicEntry
 import core.game.world.GameWorld
@@ -200,7 +203,14 @@ class PlayerSaveParser(val player: Player) {
         }
 
         saveFile?.getAsJsonObject("globalData")?.let {
-            player.savedData.globalData.parse(it)
+            val data = player.savedData.globalData
+            data.parse(it)
+            if (data.godBook == -1) {
+                val book = GodBook.values().filter { book ->
+                    hasAnItem(player, book.damagedBookId).container != null
+                }.singleOrNull()
+                if (book != null) data.godBook = book.ordinal
+            }
         }
     }
 
@@ -251,6 +261,10 @@ class PlayerSaveParser(val player: Player) {
             val index = c.get("index")?.asString?.toIntOrNull() ?: continue
             if (index == 1048) continue
             val value = c.get("value")?.asString?.toIntOrNull() ?: continue
+            if (Diary.isDiaryVarp(index)) {
+                if (player.saveVarp[index] == true) continue
+                player.saveVarp[index] = true
+            }
             player.varpMap[index] = value
         }
     }

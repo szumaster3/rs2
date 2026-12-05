@@ -25,6 +25,7 @@ import core.tools.prependArticle
 import shared.consts.Items
 
 class MiningPlugin : InteractionListener {
+    private val witchavenDungeon = ZoneBorders(2728, 9696, 2742, 9681)
     private val gemRewards = arrayOf(
         ChanceItem(Items.UNCUT_SAPPHIRE_1623, 1, DropFrequency.COMMON),
         ChanceItem(Items.UNCUT_EMERALD_1621, 1, DropFrequency.COMMON),
@@ -131,12 +132,8 @@ class MiningPlugin : InteractionListener {
 
     private fun handleMining(player: Player, node: Node, state: Int): Boolean {
         val resource = MiningNode.forId(node.id) ?: return true
-        val isEssence = resource.id in intArrayOf(
-            shared.consts.Scenery.RUNE_ESSENCE_2491,/*
-             * Lunar essence rock.
-             */
-            shared.consts.Scenery.ROCK_16684
-        )
+        val isEssence = resource.id == shared.consts.Scenery.RUNE_ESSENCE_2491 ||
+            resource.id == shared.consts.Scenery.ROCK_16684 // Lunar essence rock.
         val isGems = resource.identifier == MiningNode.GEM_ROCK_0.identifier
         val isGranite = resource.identifier == MiningNode.GRANITE.identifier
         val isSandstone = resource.identifier == MiningNode.SANDSTONE.identifier
@@ -148,16 +145,8 @@ class MiningPlugin : InteractionListener {
             return true
         }
 
-        /*
-         * Check all requirements before trying to get a pickaxe.
-         */
+        val tool = getUsablePickaxe(player, resource, node) ?: return clearScripts(player)
         if (state == 0) {
-            if (!checkRequirements(player, resource, node)) {
-                player.scripts.reset()
-                return true
-            }
-
-            val tool = SkillingTool.getPickaxe(player) ?: return true
             if (!isEssence) {
                 val message = if (isObsidian) {
                     "You swing your pick at the wall."
@@ -171,11 +160,6 @@ class MiningPlugin : InteractionListener {
             return delayScript(player, getDelay(resource, tool))
         }
 
-        /*
-         * The player could have removed the pickaxe while the mining
-         * delay was running, so check again here.
-         */
-        val tool = SkillingTool.getPickaxe(player) ?: return true
         anim(player, resource, tool)
         if (!checkReward(player, resource, tool)) {
             return delayScript(player, getDelay(resource, tool))
@@ -208,7 +192,6 @@ class MiningPlugin : InteractionListener {
                 }
             }
 
-            val witchavenDungeon = ZoneBorders(2728, 9696, 2742, 9681)
             if (reward == Items.GOLD_ORE_444 && inBorders(player, witchavenDungeon)) {
                 reward = Items.PERFECT_GOLD_ORE_446
             }
@@ -374,8 +357,7 @@ class MiningPlugin : InteractionListener {
     private fun checkReward(player: Player, resource: MiningNode?, tool: SkillingTool): Boolean {
         val level = 1 + getDynLevel(player, Skills.MINING) + getFamiliarBoost(player, Skills.MINING)
         val hostRatio = Math.random() * (100.0 * resource!!.rate)
-        var toolRatio = tool.ratio
-        val clientRatio = Math.random() * ((level - resource.level) * (1.0 + toolRatio))
+        val clientRatio = Math.random() * ((level - resource.level) * (1.0 + tool.ratio))
 
         return hostRatio < clientRatio
     }
@@ -414,34 +396,34 @@ class MiningPlugin : InteractionListener {
     /**
      * Checks all requirements for mining a [resource] by [player].
      */
-    fun checkRequirements(player: Player, resource: MiningNode, node: Node): Boolean {
-        val hasPickaxe = SkillingTool.hasPickaxe(player)
+    fun checkRequirements(player: Player, resource: MiningNode, node: Node): Boolean =
+        getUsablePickaxe(player, resource, node) != null
 
-        if (!hasPickaxe) {
+    private fun getUsablePickaxe(player: Player, resource: MiningNode, node: Node): SkillingTool? {
+        val usablePickaxe = SkillingTool.getPickaxe(player)
+        if (usablePickaxe == null && !SkillingTool.hasPickaxe(player)) {
             sendMessage(player, "You do not have a pickaxe to use.")
-            return false
+            return null
         }
 
         if (player.getSkills().getLevel(Skills.MINING) < resource.level) {
             sendMessage(player, "You need a Mining level of ${resource.level} to mine this rock.")
-            return false
+            return null
         }
-
-        val usablePickaxe = SkillingTool.getPickaxe(player)
 
         if (usablePickaxe == null) {
             sendMessage(player, "You need a pickaxe to mine this rock. " + "You do not have a pickaxe which you have the Mining level to use.")
-            return false
+            return null
         }
 
         if (resource.identifier == 19.toByte() && !hasRequirement(player, Quests.TOKTZ_KET_DILL.questName)) {
             sendDialogue(player, "You do not know the technique to mine stone slabs.")
-            return false
+            return null
         }
 
-        if (resource.identifier == 19.toByte() && usablePickaxe in listOf(SkillingTool.INFERNO_ADZE, SkillingTool.INFERNO_ADZE2)) {
+        if (resource.identifier == 19.toByte() && (usablePickaxe == SkillingTool.INFERNO_ADZE || usablePickaxe == SkillingTool.INFERNO_ADZE2)) {
             sendDialogue(player, "I don't think I should use the Inferno Adze in here.")
-            return false
+            return null
         }
 
         if (freeSlots(player) == 0) {
@@ -456,9 +438,9 @@ class MiningPlugin : InteractionListener {
                 else -> "$prefix ${getItemName(resource.reward).lowercase()}."
             }
             sendDialogue(player, message)
-            return false
+            return null
         }
-        return node.isActive
+        return if (node.isActive) usablePickaxe else null
     }
 
 }

@@ -3,7 +3,6 @@ package core.cache.def.impl
 import core.cache.Cache
 import java.nio.ByteBuffer
 
-/** Revision 578 CursorDefinition: config index 2, group 33. Graphic references sprite index 8. */
 class CursorDefinition private constructor(val id: Int) {
     var graphic: Int = 0
         private set

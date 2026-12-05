@@ -31,8 +31,9 @@ public class EmoteManager {
      */
     public EmoteManager(Player player) {
         this.player = player;
+        Emotes[] defaults = Emotes.values();
         for (int i = 0; i < 22; i++) {
-            emotes.add(Emotes.values()[i]);
+            emotes.add(defaults[i]);
         }
     }
 

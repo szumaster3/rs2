@@ -24,7 +24,8 @@ object InteractionListeners {
     private val destinationOverrides = HashMap<String, (Entity, Node) -> Location>(100)
 
     // Equipment-related handlers.
-    private val equipListeners = HashMap<String, (Player, Node) -> Boolean>(10)
+    private val equipListeners = HashMap<Int, (Player, Node) -> Boolean>(10)
+    private val unequipListeners = HashMap<Int, (Player, Node) -> Boolean>(10)
 
     // Metadata for interaction scripting.
     private val interactions = HashMap<String, InteractionListener.InteractionMetadata>()
@@ -128,7 +129,7 @@ object InteractionListeners {
      */
     @JvmStatic
     fun addEquip(id: Int, method: (Player, Node) -> Boolean) {
-        equipListeners["equip:$id"] = method
+        equipListeners[id] = method
     }
 
     /**
@@ -136,20 +137,20 @@ object InteractionListeners {
      */
     @JvmStatic
     fun addUnequip(id: Int, method: (Player, Node) -> Boolean) {
-        equipListeners["unequip:$id"] = method
+        unequipListeners[id] = method
     }
 
     /**
      * Returns equip handler for an item.
      */
     @JvmStatic
-    fun getEquip(id: Int): ((Player, Node) -> Boolean)? = equipListeners["equip:$id"]
+    fun getEquip(id: Int): ((Player, Node) -> Boolean)? = equipListeners[id]
 
     /**
      * Returns unequip handler for an item.
      */
     @JvmStatic
-    fun getUnequip(id: Int): ((Player, Node) -> Boolean)? = equipListeners["unequip:$id"]
+    fun getUnequip(id: Int): ((Player, Node) -> Boolean)? = unequipListeners[id]
 
     /**
      * Gets a use-with handler for two items.
@@ -236,9 +237,9 @@ object InteractionListeners {
     fun run(id: Int, player: Player, node: Node, isEquip: Boolean): Boolean {
         player.dispatch(InteractionEvent(node, if (isEquip) "equip" else "unequip"))
         if (isEquip) {
-            return equipListeners["equip:$id"]?.invoke(player, node) ?: true
+            return getEquip(id)?.invoke(player, node) ?: true
         } else {
-            return equipListeners["unequip:$id"]?.invoke(player, node) ?: true
+            return getUnequip(id)?.invoke(player, node) ?: true
         }
     }
 
@@ -333,14 +334,16 @@ object InteractionListeners {
 
         if (player.locks.isInteractionLocked()) return false
 
-        val method = get(id, type.ordinal, option) ?: get(option, type.ordinal)
+        val normalizedOption = option.lowercase()
+        val method = listeners["$id:${type.ordinal}:$normalizedOption"]
+            ?: listeners["${type.ordinal}:$normalizedOption"]
 
-        player.setAttribute("interact:option", option.lowercase())
-        player.dispatch(InteractionEvent(node, option.lowercase()))
+        player.setAttribute("interact:option", normalizedOption)
+        player.dispatch(InteractionEvent(node, normalizedOption))
 
         if (method == null) {
-            val inter = interactions["${type.ordinal}:$id:${option.lowercase()}"]
-                ?: interactions["${type.ordinal}:${option.lowercase()}"] ?: return false
+            val inter = interactions["${type.ordinal}:$id:$normalizedOption"]
+                ?: interactions["${type.ordinal}:$normalizedOption"] ?: return false
             val script = Interaction(inter.handler, inter.distance, inter.persist)
             player.scripts.setInteractionScript(node, script)
             player.pulseManager.run(
@@ -351,10 +354,8 @@ object InteractionListeners {
             return true
         }
 
-        val destOverride = getOverride(type.ordinal, id, option) ?: getOverride(type.ordinal, node.id) ?: getOverride(
-            type.ordinal,
-            option.lowercase(),
-        )
+        val destOverride = destinationOverrides["${type.ordinal}:$id:$normalizedOption"]
+            ?: getOverride(type.ordinal, node.id) ?: destinationOverrides["${type.ordinal}:$normalizedOption"]
 
         if (type != IntType.ITEM && !isInstant(method)) {
             if (player.locks.isMovementLocked()) return false

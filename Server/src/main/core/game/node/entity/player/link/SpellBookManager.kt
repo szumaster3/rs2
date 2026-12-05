@@ -76,7 +76,12 @@ class SpellBookManager {
              * @return The corresponding spellbook, or null if not found.
              */
             @JvmStatic
-            fun forInterface(id: Int): SpellBook? = values().find { it.interfaceId == id }
+            fun forInterface(id: Int): SpellBook? = when (id) {
+                MODERN.interfaceId -> MODERN
+                ANCIENT.interfaceId -> ANCIENT
+                LUNAR.interfaceId -> LUNAR
+                else -> null
+            }
         }
     }
 }

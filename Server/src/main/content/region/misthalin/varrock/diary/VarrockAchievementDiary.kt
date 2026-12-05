@@ -102,34 +102,32 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
         }
     }
 
-    override val areaTasks
-        get() =
-            arrayOf(
-                DiaryAreaTask(
-                    VARROCK_ROOF_AREA,
-                    DiaryLevel.EASY,
-                    EasyTasks.FIND_HIGHEST_POINT,
-                    4004
-                ),
-                DiaryAreaTask(
-                    SOS_LEVEL_2_AREA,
-                    DiaryLevel.EASY,
-                    EasyTasks.VISIT_SOS_LEVEL2,
-                    3990
-                ),
-                DiaryAreaTask(
-                    CHAMPIONS_GUILD_AREA,
-                    DiaryLevel.MEDIUM,
-                    MediumTasks.CHAMPIONS_GUILD_VISIT,
-                    4007
-                ),
-                DiaryAreaTask(
-                    EARTH_ALTAR_AREA,
-                    DiaryLevel.EASY,
-                    EasyTasks.ENTER_EARTH_ALTAR,
-                    3999
-                ),
-            )
+    override val areaTasks = arrayOf(
+        DiaryAreaTask(
+            VARROCK_ROOF_AREA,
+            DiaryLevel.EASY,
+            EasyTasks.FIND_HIGHEST_POINT,
+            4004
+        ),
+        DiaryAreaTask(
+            SOS_LEVEL_2_AREA,
+            DiaryLevel.EASY,
+            EasyTasks.VISIT_SOS_LEVEL2,
+            3990
+        ),
+        DiaryAreaTask(
+            CHAMPIONS_GUILD_AREA,
+            DiaryLevel.MEDIUM,
+            MediumTasks.CHAMPIONS_GUILD_VISIT,
+            4007
+        ),
+        DiaryAreaTask(
+            EARTH_ALTAR_AREA,
+            DiaryLevel.EASY,
+            EasyTasks.ENTER_EARTH_ALTAR,
+            3999
+        ),
+    )
 
     override fun onResourceProduced(player: Player, event: ResourceProducedEvent) {
         when (player.viewport.region!!.id) {

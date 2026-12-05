@@ -122,6 +122,15 @@ object CraftingDefinition {
         BRACELET_MOULD to intArrayOf(80, 82, 84, 86, 88, 90, 92)
     )
 
+    private val mouldButtons = listOf(
+        RING_MOULD to 14,
+        NECKLACE_MOULD to 36,
+        AMULET_MOULD to 55,
+        BRACELET_MOULD to 74
+    )
+
+    private val jewellery by lazy { Jewellery.values() }
+
     /**
      * Opens the gold jewellery crafting interface.
      */
@@ -135,14 +144,6 @@ object CraftingDefinition {
             }
         }
 
-        val mouldButtons = listOf(
-            RING_MOULD     to 14,
-            NECKLACE_MOULD to 36,
-            AMULET_MOULD   to 55,
-            BRACELET_MOULD to 74
-        )
-
-
         for ((mould, component) in mouldButtons) {
             sendInterfaceConfig(
                 player,
@@ -152,8 +153,8 @@ object CraftingDefinition {
             )
         }
 
-        for (item in Jewellery.values()) {
-            val hasAllItems = allInInventory(player, *item.items)
+        for (item in jewellery) {
+            val hasAllItems = item.items.all { inInventory(player, it) }
             val hasMould = inInventory(player, mouldFor(item.name))
             val meetsRequirements = getStatLevel(player, Skills.CRAFTING) >= item.level
 
@@ -310,15 +311,18 @@ object CraftingDefinition {
         DEMONIC_SIGIL(59, Items.DEMONIC_SIGIL_MOULD_6747, Items.DEMONIC_SIGIL_6748, 1, 30, 50.0);
 
         companion object {
+            private val byRequired = values().reversed().associateBy { it.required }
+            private val byButton = values().reversed().associateBy { it.buttonId }
+
             /**
              * Find a silver product by item id.
              */
-            fun forId(itemId: Int): Silver? = values().find { it.required == itemId }
+            fun forId(itemId: Int): Silver? = byRequired[itemId]
 
             /**
              * Find a silver product by iface button id.
              */
-            fun forButton(button: Int): Silver? = values().find { it.buttonId == button }
+            fun forButton(button: Int): Silver? = byButton[button]
         }
     }
 
@@ -343,9 +347,9 @@ object CraftingDefinition {
         ;
 
         companion object {
-            fun forId(uncutId: Int): Gem? {
-                return values().firstOrNull { it.uncut == uncutId }
-            }
+            private val byUncut = values().reversed().associateBy { it.uncut }
+
+            fun forId(uncutId: Int): Gem? = byUncut[uncutId]
         }
     }
 
@@ -438,8 +442,11 @@ object CraftingDefinition {
         data class DiaryTask(val type: DiaryType, val stage: Int, val step: Int)
 
         companion object {
-            fun forInput(input: Int) = values().filter { it.input == input }
-            fun forProduct(product: Int) = values().find { it.product == product }
+            private val byInput = values().groupBy { it.input }
+            private val byProduct = values().reversed().associateBy { it.product }
+
+            fun forInput(input: Int): List<Leather> = ArrayList(byInput[input].orEmpty())
+            fun forProduct(product: Int): Leather? = byProduct[product]
         }
     }
 

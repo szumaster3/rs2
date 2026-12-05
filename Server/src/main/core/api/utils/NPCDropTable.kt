@@ -40,9 +40,9 @@ class NPCDropTable : WeightBasedTable() {
         times: Int,
     ): ArrayList<Item> {
         val items = ArrayList<Item>()
-        items.addAll(charmDrops.roll(receiver, times))
-        items.addAll(tertiaryDrops.roll(receiver, times))
-        items.addAll(super.roll(receiver, times))
+        charmDrops.rollInto(receiver, times, items)
+        tertiaryDrops.rollInto(receiver, times, items)
+        rollInto(receiver, times, items)
         return items
     }
 }

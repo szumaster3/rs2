@@ -79,8 +79,10 @@ class DagannothKingNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id
         fun isImmune(style: CombatStyle): Boolean = style == immuneStyle || style == this.style
 
         companion object {
+            private val kings = values()
+
             fun forId(id: Int): DagannothKingType =
-                values().firstOrNull { it.id == id } ?: throw IllegalArgumentException("Invalid Dagannoth King ID: [$id]")
+                kings.firstOrNull { it.id == id } ?: throw IllegalArgumentException("Invalid Dagannoth King ID: [$id]")
         }
     }
 }

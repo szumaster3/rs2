@@ -26,11 +26,6 @@ enum class FishingSpots(vararg val locations: Location) {
 
     companion object {
         /**
-         * A list of all known fishing spot locations.
-         */
-        private val locs: ArrayList<Location> = ArrayList()
-
-        /**
          * A map linking each fishing spot location.
          */
         private val locMap: HashMap<Location, FishingSpots> = HashMap()
@@ -39,7 +34,6 @@ enum class FishingSpots(vararg val locations: Location) {
             for (value in values()) {
                 for (loc in value.locations) {
                     locMap[loc] = value
-                    locs.add(loc)
                 }
             }
         }
@@ -49,10 +43,6 @@ enum class FishingSpots(vararg val locations: Location) {
          */
         @JvmStatic
         fun forLocation(loc: Location): FishingSpots? =
-            if (locMap[loc] == null) {
-                TUTORIAL_ISLAND
-            } else {
-                locMap[loc]
-            }
+            locMap[loc] ?: TUTORIAL_ISLAND
     }
 }

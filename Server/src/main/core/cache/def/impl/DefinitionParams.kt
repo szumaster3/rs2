@@ -3,7 +3,9 @@ package core.cache.def.impl
 import core.cache.misc.buffer.ByteBufferUtils
 import java.nio.ByteBuffer
 
-/** Shared decoder for parameter tables stored under opcode 249. */
+/**
+ * Shared decoder for parameter tables stored under opcode 249.
+ */
 internal object DefinitionParams {
     fun read(buffer: ByteBuffer, existing: MutableMap<Int, Any>?): MutableMap<Int, Any> {
         val count = buffer.get().toInt() and 0xff

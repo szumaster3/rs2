@@ -636,7 +636,7 @@ public class Player extends Entity {
     @Override
     public CombatSwingHandler getSwingHandler(boolean swing) {
         CombatStyle style = getProperties().getCombatPulse().getStyle();
-        int weaponId = equipment.getNew(3).getId();
+        int weaponId = equipment.getAsId(3);
         if (swing) {
             if (getProperties().getSpell() != null || getProperties().getAutocastSpell() != null) {
                 return CombatStyle.MAGIC.getSwingHandler();
@@ -828,7 +828,7 @@ public class Player extends Entity {
     @Override
     public void onImpact(final Entity entity, BattleState state) {
         super.onImpact(entity, state);
-        boolean recoil = getEquipment().getNew(EquipmentContainer.SLOT_RING).getId() == 2550;
+        boolean recoil = getEquipment().getAsId(EquipmentContainer.SLOT_RING) == 2550;
         if (state.getEstimatedHit() > 0) {
             if (getAttribute("vengeance", false)) {
                 removeAttribute("vengeance");

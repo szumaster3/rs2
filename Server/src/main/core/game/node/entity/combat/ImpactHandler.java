@@ -215,7 +215,8 @@ public final class ImpactHandler {
         if (entity.getSkills().getLifepoints() < 1) {
             entity.getProperties().getCombatPulse().stop();
             entity.face(source);
-            entity.startDeath(getMostDamageEntity(source));
+            Entity killer = getMostDamageEntity(source);
+            entity.startDeath(killer, !fam && killer == source ? state : null);
             dead = true;
         } else if (entity.getSkills().getLifepoints() < (entity.getSkills().getMaximumLifepoints() * 0.1)) {
             if (entity instanceof Player && ((Player) entity).getPrayer().get(PrayerType.REDEMPTION)) {

@@ -60,7 +60,10 @@ class StorageBoxInterface : InterfaceListener {
         val pageSize = if (allItems.size <= SIZE) SIZE else PAGED_SIZE
         val start = pageIndex * pageSize
         return buildList {
-            addAll(allItems.drop(start).take(pageSize))
+            require(start >= 0)
+            if (start < allItems.size) {
+                addAll(allItems.subList(start, start + minOf(pageSize, allItems.size - start)))
+            }
             if (start + pageSize < allItems.size) add("MORE")
             if (pageIndex > 0) add("BACK")
         }
@@ -311,8 +314,17 @@ class StorageContainer {
 
 object StorableRepository {
     private val byType = Storable.values().groupBy { it.type }
+    private val byTier = byType.mapValues { (_, items) ->
+        val maxTier = items.maxOf { it.tier }
+        List(maxTier) { tier -> items.filter { it.tier <= tier } }
+    }
+
     fun getItems(type: StorableType): List<Storable> = byType[type].orEmpty()
-    fun getItems(type: StorableType, tier: Int): List<Storable> = byType[type].orEmpty().filter { it.tier <= tier }
+
+    fun getItems(type: StorableType, tier: Int): List<Storable> {
+        if (tier < 0) return emptyList()
+        return byTier[type]?.getOrNull(tier) ?: getItems(type)
+    }
 }
 
 enum class StorableType {

@@ -17,7 +17,7 @@ class BonesBuryPlugin : InteractionListener {
 
     override fun defineListeners() {
         on(bones, IntType.ITEM, "bury") { player, node ->
-            val boneType = Bones.values().find { it.itemId == node.id } ?: return@on true
+            val boneType = Bones.forId(node.id) ?: return@on true
 
             if (!clockReady(player, Clocks.SKILLING)) return@on true
             if (!inInventory(player, node.id)) return@on true

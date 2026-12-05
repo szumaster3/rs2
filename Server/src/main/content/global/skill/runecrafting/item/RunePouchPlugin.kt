@@ -21,19 +21,8 @@ class RunePouchPlugin : OptionHandler() {
     }
 
     override fun handle(player: Player, node: Node, option: String): Boolean {
-        val rEssAmt = player.inventory.getAmount(Items.RUNE_ESSENCE_1436)
-        val pEssAmt = player.inventory.getAmount(Items.PURE_ESSENCE_7936)
-        var preferenceFlag = 0
-        if (rEssAmt - pEssAmt == 0 && option == "fill") return true
-        if (rEssAmt > pEssAmt) preferenceFlag = 0 else preferenceFlag = 1
-
-        val essence = Item(
-            if (preferenceFlag == 0) Items.RUNE_ESSENCE_1436 else Items.PURE_ESSENCE_7936,
-            if (preferenceFlag == 0) rEssAmt else pEssAmt,
-        )
-
         when (option) {
-            "fill" -> player.pouchManager.addToPouch(node.id, essence.amount, essence.id)
+            "fill" -> player.pouchManager.fillPouch(node.id)
             "empty" -> player.pouchManager.withdrawFromPouch(node.id)
             "check" -> player.pouchManager.checkAmount(node.id)
             "drop" -> player.dialogueInterpreter.open(9878, Item(node.id))

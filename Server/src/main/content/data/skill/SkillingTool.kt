@@ -1,5 +1,6 @@
 package content.data.skill
 
+import core.api.EquipmentSlot
 import core.api.inEquipmentOrInventory
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -90,18 +91,26 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
     }
 
     companion object {
+        private val byId = values().reversed().associateBy { it.id }
+        private val hatchetPriority =
+            arrayOf(AXE_CLASS5, AXE_CLASS4, DRAGON_AXE, AXE_CLASS3, RUNE_AXE, ADAMANT_AXE, AXE_CLASS2, MITHRIL_AXE, BLACK_AXE, STEEL_AXE, AXE_CLASS1, IRON_AXE, BRONZE_AXE)
+        private val pickaxePriority =
+            arrayOf(PICKAXE_CLASS5, PICKAXE_CLASS4, RUNE_PICKAXE, PICKAXE_CLASS3, ADAMANT_PICKAXE, PICKAXE_CLASS2, MITHRIL_PICKAXE, STEEL_PICKAXE, PICKAXE_CLASS1, IRON_PICKAXE, BRONZE_PICKAXE)
+        private val harpoonPriority =
+            arrayOf(HARPOON_CLASS5, HARPOON_CLASS4, HARPOON_CLASS3, HARPOON_CLASS2, HARPOON_CLASS1)
+        private val butterflyNetPriority =
+            arrayOf(BUTTERFLY_NET_CLASS5, BUTTERFLY_NET_CLASS4, BUTTERFLY_NET_CLASS3, BUTTERFLY_NET_CLASS2, BUTTERFLY_NET_CLASS1)
+        private val bowPriority =
+            arrayOf(SACRED_CLAY_BOW, SEERCULL, MAGIC_SHORTBOW, MAGIC_LONGBOW, YEW_SHORTBOW, YEW_LONGBOW, MAPLE_SHORTBOW, MAPLE_LONGBOW, WILLOW_SHORTBOW, WILLOW_LONGBOW, OAK_LONGBOW, OAK_SHORTBOW, SHORTBOW, LONGBOW, TRAINING_BOW)
+        private val machetePriority =
+            arrayOf(RED_TOPAZ_MACHETE, JADE_MACHETE, OPAL_MACHETE, MACHETE)
+        private val pickaxeTools = pickaxePriority + INFERNO_ADZE2
+
         /**
          * Finds tool by item id.
          */
         @JvmStatic
-        fun forId(itemId: Int): SkillingTool? {
-            for (tool in values()) {
-                if (tool.id == itemId) {
-                    return tool
-                }
-            }
-            return null
-        }
+        fun forId(itemId: Int): SkillingTool? = byId[itemId]
 
         /**
          * Returns the axe the player can use.
@@ -109,8 +118,6 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
         @JvmStatic
         fun getAxe(player: Player): SkillingTool? {
             var tool: SkillingTool? = null
-            val hatchetPriority =
-                arrayOf(AXE_CLASS5, AXE_CLASS4, DRAGON_AXE, AXE_CLASS3, RUNE_AXE, ADAMANT_AXE, AXE_CLASS2, MITHRIL_AXE, BLACK_AXE, STEEL_AXE, AXE_CLASS1, IRON_AXE, BRONZE_AXE)
             for (hatchet in hatchetPriority) {
                 if (checkTool(player, Skills.WOODCUTTING, hatchet)) {
                     tool = hatchet
@@ -130,7 +137,7 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
          */
         @JvmStatic
         fun hasPickaxe(player: Player): Boolean {
-            return arrayOf(PICKAXE_CLASS5, PICKAXE_CLASS4, RUNE_PICKAXE, PICKAXE_CLASS3, ADAMANT_PICKAXE, PICKAXE_CLASS2, MITHRIL_PICKAXE, STEEL_PICKAXE, PICKAXE_CLASS1, IRON_PICKAXE, BRONZE_PICKAXE, INFERNO_ADZE2).any {
+            return pickaxeTools.any {
                 inEquipmentOrInventory(player, it.id)
             }
         }
@@ -141,8 +148,6 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
         @JvmStatic
         fun getPickaxe(player: Player): SkillingTool? {
             var tool: SkillingTool? = null
-            val pickaxePriority =
-                arrayOf(PICKAXE_CLASS5, PICKAXE_CLASS4, RUNE_PICKAXE, PICKAXE_CLASS3, ADAMANT_PICKAXE, PICKAXE_CLASS2, MITHRIL_PICKAXE, STEEL_PICKAXE, PICKAXE_CLASS1, IRON_PICKAXE, BRONZE_PICKAXE)
             for (pickaxe in pickaxePriority) {
                 if (checkTool(player, Skills.MINING, pickaxe)) {
                     tool = pickaxe
@@ -163,8 +168,6 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
         @JvmStatic
         fun getHarpoon(player: Player): SkillingTool? {
             var tool: SkillingTool? = null
-            val harpoonPriority =
-                arrayOf(HARPOON_CLASS5, HARPOON_CLASS4, HARPOON_CLASS3, HARPOON_CLASS2, HARPOON_CLASS1)
             for (harpoon in harpoonPriority) {
                 if (checkTool(player, Skills.FISHING, harpoon)) {
                     tool = harpoon
@@ -180,8 +183,6 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
         @JvmStatic
         fun getButterflyNet(player: Player): SkillingTool? {
             var tool: SkillingTool? = null
-            val butterflyNetPriority =
-                arrayOf(BUTTERFLY_NET_CLASS5, BUTTERFLY_NET_CLASS4, BUTTERFLY_NET_CLASS3, BUTTERFLY_NET_CLASS2, BUTTERFLY_NET_CLASS1)
             for (butterflyNet in butterflyNetPriority) {
                 if (checkTool(player, Skills.HUNTER, butterflyNet)) {
                     tool = butterflyNet
@@ -197,8 +198,6 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
         @JvmStatic
         fun getFiremakingTool(player: Player): SkillingTool? {
             var tool: SkillingTool? = null
-            val bowPriority =
-                arrayOf(SACRED_CLAY_BOW, SEERCULL, MAGIC_SHORTBOW, MAGIC_LONGBOW, YEW_SHORTBOW, YEW_LONGBOW, MAPLE_SHORTBOW, MAPLE_LONGBOW, WILLOW_SHORTBOW, WILLOW_LONGBOW, OAK_LONGBOW, OAK_SHORTBOW, SHORTBOW, LONGBOW, TRAINING_BOW)
             for (bowId in bowPriority) {
                 if (checkTool(player, Skills.FIREMAKING, bowId)) {
                     tool = bowId
@@ -214,8 +213,6 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
         @JvmStatic
         fun getMachete(player: Player?): SkillingTool? {
             var tool: SkillingTool? = null
-            val machetePriority =
-                arrayOf(RED_TOPAZ_MACHETE, JADE_MACHETE, OPAL_MACHETE, MACHETE)
             for (machete in machetePriority) {
                 if (checkTool(player!!, Skills.WOODCUTTING, machete)) {
                     tool = machete
@@ -248,7 +245,7 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
             if (player.getSkills().getStaticLevel(skillId) < tool.level) {
                 return false
             }
-            if (player.equipment.getNew(3).id == tool.id) {
+            if (player.equipment.getId(EquipmentSlot.WEAPON.ordinal) == tool.id) {
                 return true
             }
             return player.inventory.contains(tool.id, 1)

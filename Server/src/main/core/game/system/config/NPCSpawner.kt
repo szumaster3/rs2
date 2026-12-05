@@ -61,15 +61,17 @@ class NPCSpawner {
 
     fun load() {
         var count = 0
+        val directions = Direction.values()
         FileReader(ServerConstants.CONFIG_PATH + "npc_spawns.json").use { reader ->
             val configs = gson.fromJson(reader, JsonArray::class.java)
             for (configElement: JsonElement in configs) {
                 val e = configElement.asJsonObject
                 val locData = e.get("loc_data").asString
-                val data = locData.split("-").map { it.trim() }.filter { it.isNotEmpty() }
                 val id = e.get("npc_id").asInt
 
-                for (d in data) {
+                for (raw in locData.split("-")) {
+                    val d = raw.trim()
+                    if (d.isEmpty()) continue
                     val cleaned = d.removePrefix("{").removeSuffix("}")
                     val tokens = cleaned.split(",").map { it.trim() }
 
@@ -86,7 +88,7 @@ class NPCSpawner {
                         )
                     )
                     npc.isWalks = tokens[3] == "1"
-                    npc.direction = Direction.values()[tokens[4].toInt()]
+                    npc.direction = directions[tokens[4].toInt()]
                     npc.setAttribute("spawned:npc", true)
 
                     if (npc.definition.getConfiguration("facing_booth", false)) {

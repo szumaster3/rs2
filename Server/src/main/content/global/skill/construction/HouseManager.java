@@ -117,6 +117,7 @@ public final class HouseManager {
         }
 
         JsonArray rArray = data.getAsJsonArray("rooms");
+        RoomProperties[] roomProperties = RoomProperties.values();
         for (JsonElement elem : rArray) {
             JsonObject rm = elem.getAsJsonObject();
 
@@ -126,7 +127,7 @@ public final class HouseManager {
 
             if (z == 3) hasDungeon = true;
 
-            Room room = rooms[z][x][y] = new Room(RoomProperties.values()[rm.get("properties").getAsInt()]);
+            Room room = rooms[z][x][y] = new Room(roomProperties[rm.get("properties").getAsInt()]);
             room.configure(style);
             room.setRotation(Direction.get(rm.get("rotation").getAsInt()));
 

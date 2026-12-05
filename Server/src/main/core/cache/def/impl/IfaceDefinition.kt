@@ -7,7 +7,6 @@ import java.nio.ByteBuffer
 import java.util.Arrays
 import java.util.HashMap
 
-/** Cache component (client Component.java); distinct from the gameplay Component class. */
 class IfaceDefinition {
     @JvmField var id: Int = 0
     @JvmField var type: ComponentType? = null
@@ -111,6 +110,7 @@ class IfaceDefinition {
     }
 
     companion object {
+        private val componentTypes = ComponentType.values()
         private val defCache: HashMap<Int, IfaceDefinition> = HashMap<Int, IfaceDefinition>()
 
         @JvmStatic
@@ -158,7 +158,7 @@ class IfaceDefinition {
         private fun decodeIf1(def: IfaceDefinition?, data: IoBuffer?) {
             data!!.g1()
             def!!.version = 1
-            def.type = ComponentType.values()[data.g1()]
+            def.type = componentTypes[data.g1()]
             def.buttonType = data.g1()
             def.clientCode = data.g2()
             def.baseX = data.g2b()
@@ -355,7 +355,7 @@ class IfaceDefinition {
                 type = type and 0x7F
                 data.getJagString()
             }
-            def.type = ComponentType.values()[type]
+            def.type = componentTypes[type]
             def.clientCode = data.g2()
             def.baseX = data.g2b()
             def.baseY = data.g2b()

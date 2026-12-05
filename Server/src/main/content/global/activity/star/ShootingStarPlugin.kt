@@ -9,7 +9,7 @@ import core.game.node.entity.player.Player
 import core.game.system.command.Privilege
 import core.game.world.GameWorld
 import core.tools.Log
-import core.tools.secondsToTicks
+import core.tools.ticksToMinutes
 import shared.consts.Items
 import shared.consts.Scenery
 
@@ -42,7 +42,7 @@ class ShootingStarPlugin :
         on(Scenery.SHOOTING_STAR_NOTICEBOARD_38669, IntType.SCENERY, "read") { player, _ ->
             var index = 0
             scoreboardEntries.forEach { entry ->
-                val timeElapsed = secondsToTicks(GameWorld.ticks - entry.time) / 60
+                val timeElapsed = ticksToMinutes(GameWorld.ticks - entry.time)
                 sendString(player, "$timeElapsed minutes ago", scoreboardIface, index + 6)
                 sendString(player, entry.player, scoreboardIface, index + 11)
                 ++index

@@ -6,6 +6,9 @@ import core.game.node.scenery.Scenery;
 import core.game.world.map.Location;
 import shared.consts.Items;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public enum Decoration {
     PORTAL(13405, Items.EXIT_PORTAL_8168, 1, 100, new Item[]{new Item(Items.IRON_BAR_2351, 10)}),
     ROCK(13406, Items.DECORATIVE_ROCK_8169, 5, 100, new Item[]{new Item(Items.LIMESTONE_BRICK_3420, 5)}),
@@ -709,13 +712,18 @@ public enum Decoration {
         return hotspot.getType() == BuildHotspotType.CREST ? id + house.getCrest().ordinal() : id;
     }
 
-    public static Decoration forObjectId(int objectId) {
-        for (Decoration d : Decoration.values()) {
-            if (d.getObjectId() == objectId) {
-                return d;
+    private static final class ObjectIndex {
+        private static final Map<Integer, Decoration> BY_ID = new HashMap<>();
+
+        static {
+            for (Decoration decoration : Decoration.values()) {
+                BY_ID.putIfAbsent(decoration.getObjectId(), decoration);
             }
         }
-        return null;
+    }
+
+    public static Decoration forObjectId(int objectId) {
+        return ObjectIndex.BY_ID.get(objectId);
     }
 
     public static Decoration forInterfaceItemId(int interfaceId) {
@@ -749,12 +757,14 @@ public enum Decoration {
      * @return the decoration
      */
     public static Decoration forName(String name) {
-        for (Decoration d : Decoration.values()) {
-            if (d.name().equals(name)) {
-                return d;
-            }
+        if (name == null) {
+            return null;
         }
-        return null;
+        try {
+            return Decoration.valueOf(name);
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
     }
 
     /**

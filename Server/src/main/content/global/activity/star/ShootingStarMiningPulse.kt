@@ -48,6 +48,7 @@ class ShootingStarMiningPulse(player: Player?, node: Scenery?, val star: Shootin
 
             ShootingStarPlugin.submitScoreBoard(player)
             star.isDiscovered = true
+            ShootingStarPlugin.getStoreFile().addProperty("isDiscovered", true)
 
             return playerMiningLevel >= star.miningLevel
         }

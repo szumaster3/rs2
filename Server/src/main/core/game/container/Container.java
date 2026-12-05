@@ -134,7 +134,11 @@ public class Container {
      * @param items the items
      */
     public void addList(List<Item> items) {
-        items.stream().filter(Objects::nonNull).forEach(this::add);
+        for (Item item : items) {
+            if (item != null) {
+                add(item);
+            }
+        }
         update();
     }
 
@@ -999,13 +1003,7 @@ public class Container {
         if (item == null) {
             return 0;
         }
-        int count = 0;
-        for (Item i : items) {
-            if (i != null && i.getId() == item.getId()) {
-                count += i.getAmount();
-            }
-        }
-        return count;
+        return getAmount(item.getId());
     }
 
     /**
@@ -1015,7 +1013,14 @@ public class Container {
      * @return the amount.
      */
     public int getAmount(int id) {
-        return getAmount(new Item(id));
+        int itemId = id & 0xFFFF;
+        int count = 0;
+        for (Item item : items) {
+            if (item != null && item.getId() == itemId) {
+                count += item.getAmount();
+            }
+        }
+        return count;
     }
 
     /**

@@ -128,34 +128,32 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
         }
     }
 
-    override val areaTasks
-        get() =
-            arrayOf(
-                DiaryAreaTask(
-                    WHITE_KNIGHTS_CASTLE_ROOF_AREA,
-                    DiaryLevel.EASY,
-                    EasyTasks.WHITE_KNIGHTS_CASTLE_CLIMB_TO_TOP,
-                    5694
-                ),
-                DiaryAreaTask(
-                    MINING_GUILD_AREA,
-                    DiaryLevel.HARD,
-                    HardTasks.ENTER_MINING_GUILD,
-                    5724
-                ),
-                DiaryAreaTask(
-                    DARK_WIZARDS_TOWER_ROOF_AREA,
-                    DiaryLevel.HARD,
-                    HardTasks.DARK_WIZARDS_TOWER_ASCEND_IN_FULL_PROSELYTE_ARMOR,
-                    5718
-                ) { player ->
-                    allInEquipment(player, *PROSELYTE_FULL_ARMOR_MALE) ||
-                            allInEquipment(
-                                player,
-                                *PROSELYTE_FULL_ARMOR_FEMALE,
-                            )
-                },
-            )
+    override val areaTasks = arrayOf(
+        DiaryAreaTask(
+            WHITE_KNIGHTS_CASTLE_ROOF_AREA,
+            DiaryLevel.EASY,
+            EasyTasks.WHITE_KNIGHTS_CASTLE_CLIMB_TO_TOP,
+            5694
+        ),
+        DiaryAreaTask(
+            MINING_GUILD_AREA,
+            DiaryLevel.HARD,
+            HardTasks.ENTER_MINING_GUILD,
+            5724
+        ),
+        DiaryAreaTask(
+            DARK_WIZARDS_TOWER_ROOF_AREA,
+            DiaryLevel.HARD,
+            HardTasks.DARK_WIZARDS_TOWER_ASCEND_IN_FULL_PROSELYTE_ARMOR,
+            5718
+        ) { player ->
+            allInEquipment(player, *PROSELYTE_FULL_ARMOR_MALE) ||
+                    allInEquipment(
+                        player,
+                        *PROSELYTE_FULL_ARMOR_FEMALE,
+                    )
+        },
+    )
 
     override fun onInteracted(player: Player, event: InteractionEvent) {
         when (player.viewport.region!!.regionId) {

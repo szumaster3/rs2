@@ -489,13 +489,17 @@ public enum PrayerType {
         }
     }
 
-    public static PrayerType get(int button) {
-        for (PrayerType type : PrayerType.values()) {
-            if (type.getButton() == button) {
-                return type;
-            }
+    private static final PrayerType[] TYPES = values();
+    private static final java.util.Map<Integer, PrayerType> BY_BUTTON = new java.util.HashMap<>();
+
+    static {
+        for (PrayerType type : TYPES) {
+            BY_BUTTON.putIfAbsent(type.getButton(), type);
         }
-        return null;
+    }
+
+    public static PrayerType get(int button) {
+        return BY_BUTTON.get(button);
     }
 
     /**
@@ -532,9 +536,9 @@ public enum PrayerType {
      * @return the prayer type
      */
     public static PrayerType[] getByBonus(int... ids) {
-        PrayerType[] types = new PrayerType[values().length];
+        PrayerType[] types = new PrayerType[TYPES.length];
         int count = 0;
-        for (PrayerType type : values()) {
+        for (PrayerType type : TYPES) {
             for (SkillBonus b : type.getBonuses()) {
                 for (int i : ids) {
                     if (i == b.getSkillId()) {

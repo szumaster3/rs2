@@ -56,6 +56,10 @@ public enum Direction {
      */
     SOUTH_EAST(1, -1, 5, 0x12c0180, 0x12c0102, 0x12c0183);
 
+    private static final Direction[] BY_VALUE = {
+        NORTH, EAST, SOUTH, WEST, NORTH_EAST, SOUTH_EAST, SOUTH_WEST, NORTH_WEST
+    };
+
     /**
      * The amounts of steps on the x-axis.
      */
@@ -98,10 +102,8 @@ public enum Direction {
      * @return The direction.
      */
     public static Direction get(int rotation) {
-        for (Direction dir : Direction.values()) {
-            if (dir.value == rotation) {
-                return dir;
-            }
+        if (rotation >= 0 && rotation < BY_VALUE.length) {
+            return BY_VALUE[rotation];
         }
         throw new IllegalArgumentException("Invalid direction value - " + rotation);
     }

@@ -20,7 +20,7 @@ class ThievingOptionPlugin : InteractionListener {
 
         on(IntType.SCENERY, "steal-from", "steal from", "steal") { player, node ->
             val scenery = node as? Scenery ?: return@on true
-            val stall = ThievingDefinition.Stall.values().firstOrNull { scenery.id in it.fullIDs } ?: return@on true
+            val stall = ThievingDefinition.Stall.forId(scenery.id) ?: return@on true
             ThievingDefinition.Stall.handleSteal(player, scenery, stall)
             lockInteractions(player, 6)
             return@on true

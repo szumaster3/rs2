@@ -13,7 +13,9 @@ enum class LoginType(type: Int) {
     }
 
     companion object {
+        private val types = values()
+
         @JvmStatic
-        fun fromType(type: Int): LoginType? = values().find { it.type == type }
+        fun fromType(type: Int): LoginType? = types.find { it.type == type }
     }
 }

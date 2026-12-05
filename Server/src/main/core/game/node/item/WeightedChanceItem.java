@@ -18,6 +18,6 @@ public class WeightedChanceItem {
     }
 
     public Item getItem() {
-        return new Item(this.id, RandomFunction.random(this.minimum_amount, this.maximum_amount));
+        return new Item(this.id, RandomFunction.randomInclusive(this.minimum_amount, this.maximum_amount));
     }
 }

@@ -165,7 +165,10 @@ class WoodcuttingPlugin : InteractionListener {
 
     private fun rollDepletion(player: Player, node: Scenery, resource: WoodcuttingNode): Boolean {
         if (resource.respawnRate > 0) {
-            if (RandomFunction.roll(8) || listOf(1, 2, 3, 4, 6, 19).contains(resource.identifier.toInt())) {
+            if (RandomFunction.roll(8) || when (resource.identifier.toInt()) {
+                1, 2, 3, 4, 6, 19 -> true
+                else -> false
+            }) {
                 if (resource.isFarming) {
                     val farmingPatch = FarmingPatch.forObject(node.asScenery())
                     if (farmingPatch != null) {

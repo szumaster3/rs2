@@ -75,12 +75,14 @@ enum class GodType(val capeId: Int, val staffId: Int, val statueId: Int, val npc
     }
 
     companion object {
+        private val gods = values()
+
         /**
          * Gets the [GodType] associated with the given scenery id.
          * @param scenery The ID of the scenery object.
          * @return The matching [GodType] or null if none found.
          */
-        fun forStatue(scenery: Int): GodType? = values().find { it.statueId == scenery }
+        fun forStatue(scenery: Int): GodType? = gods.find { it.statueId == scenery }
 
         /**
          * Helper function to find a god cape in the player stash.
@@ -89,7 +91,7 @@ enum class GodType(val capeId: Int, val staffId: Int, val statueId: Int, val npc
          * @return The matching [GodType] or null if none found.
          */
         private fun getCape(player: Player, inv: Boolean): GodType? =
-            values().find { god ->
+            gods.find { god ->
                 if (inv) {
                     inInventory(player, god.capeId)
                 } else {
@@ -109,7 +111,7 @@ enum class GodType(val capeId: Int, val staffId: Int, val statueId: Int, val npc
          * @param capeId The id of the cape item.
          * @return The matching [GodType] or null if none found.
          */
-        fun forCape(capeId: Int): GodType? = values().find { it.capeId == capeId }
+        fun forCape(capeId: Int): GodType? = gods.find { it.capeId == capeId }
 
         /**
          * Gets the [GodType] associated with the given NPC id.
@@ -117,14 +119,14 @@ enum class GodType(val capeId: Int, val staffId: Int, val statueId: Int, val npc
          * @return The matching [GodType] or null if none found.
          */
         @JvmStatic
-        fun forId(id: Int): GodType? = values().find { it.npcId == id }
+        fun forId(id: Int): GodType? = gods.find { it.npcId == id }
 
         /**
          * Checks if the player has any god-related item (cape) in stash.
          * @param player The player to check.
          * @return True if the player has at least one god item, false otherwise.
          */
-        fun hasCape(player: Player): Boolean = values().any { hasAnItem(player, it.capeId).exists() }
+        fun hasCape(player: Player): Boolean = gods.any { hasAnItem(player, it.capeId).exists() }
     }
 
     /**

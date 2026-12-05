@@ -300,8 +300,7 @@ class LumbridgePlugin : InteractionListener {
             }
 
             if (player.equipment.remove(Item(Items.TRAINING_ARROWS_9706, 1))) {
-                val p = Ammunition.get(Items.TRAINING_ARROWS_9706)?.projectile?.transform(player, node.location)
-                p?.endLocation = node.location
+                val p = Ammunition.get(Items.TRAINING_ARROWS_9706)?.projectile?.copyToLocation(player, node.location)
                 p?.endHeight = 25
                 p?.send()
                 player.animate(Animation(426))

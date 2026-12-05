@@ -42,6 +42,7 @@ import core.game.node.entity.player.link.HintIconManager
 import core.game.node.entity.player.link.TeleportManager
 import core.game.node.entity.player.link.appearance.BodyPart
 import core.game.node.entity.player.link.audio.Audio
+import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.player.link.emote.Emotes
 import core.game.node.entity.player.link.prayer.PrayerType
@@ -565,7 +566,7 @@ fun getAnimation(id: Int): Animation = Animation(id)
 fun getAnimationWithPriority(
     id: Int,
     priority: Animator.Priority,
-): Animation = Animation(id, Animator.Priority.values()[priority.ordinal])
+): Animation = Animation(id, priority)
 
 /**
  * Resets the player's animation to a neutral state.
@@ -1844,7 +1845,8 @@ fun setVarbit(
     val mask = def.mask
     val current = getVarp(player, def.varpId) and (mask shl def.startBit).inv()
     val newValue = (value and mask) shl def.startBit
-    setVarp(player, def.varpId, current or newValue, save)
+    val persist = save || (player.saveVarp[def.varpId] == true && Diary.isDiaryVarp(def.varpId))
+    setVarp(player, def.varpId, current or newValue, persist)
 }
 
 /**
@@ -3409,7 +3411,7 @@ fun hasHandsFree(player: Player): Boolean {
  * @return The corresponding equipment slot, or null if no slot is found.
  */
 fun equipSlot(item: Int): EquipmentSlot? =
-    EquipmentSlot.values().getOrNull(itemDefinition(item).getConfiguration(ItemConfigParser.EQUIP_SLOT, -1))
+    EquipmentSlot.forOrdinal(itemDefinition(item).getConfiguration(ItemConfigParser.EQUIP_SLOT, -1))
 
 /**
  * Checks if the provided node is a player.
@@ -3936,11 +3938,8 @@ fun lockEmote(player: Player, emoteId: Any) {
     val emote = when (emoteId) {
         is Emotes -> emoteId
         is Int -> {
-            val emotes = Emotes.values()
-            if (emoteId !in emotes.indices) {
-                throw IllegalArgumentException("Invalid emote ID: [$emoteId]!")
-            }
-            emotes[emoteId]
+            Emotes.forOrdinal(emoteId)
+                ?: throw IllegalArgumentException("Invalid emote ID: [$emoteId]!")
         }
         else -> throw IllegalArgumentException("Parameter must be [Emotes] or [Int]!")
     }
@@ -3959,11 +3958,8 @@ fun unlockEmote(player: Player, emoteId: Any) {
     val emote = when (emoteId) {
         is Emotes -> emoteId
         is Int -> {
-            val emotes = Emotes.values()
-            if (emoteId !in emotes.indices) {
-                throw IllegalArgumentException("Invalid emote ID: [$emoteId]!")
-            }
-            emotes[emoteId]
+            Emotes.forOrdinal(emoteId)
+                ?: throw IllegalArgumentException("Invalid emote ID: [$emoteId]!")
         }
         else -> throw IllegalArgumentException("Parameter must use [Emotes] or [Int]!")
     }
@@ -3993,11 +3989,8 @@ fun hasEmote(player: Player, emoteId: Any): Boolean {
     val emote = when (emoteId) {
         is Emotes -> emoteId
         is Int -> {
-            val emotes = Emotes.values()
-            if (emoteId !in emotes.indices) {
-                throw IllegalArgumentException("Invalid emote ID: [$emoteId]!")
-            }
-            emotes[emoteId]
+            Emotes.forOrdinal(emoteId)
+                ?: throw IllegalArgumentException("Invalid emote ID: [$emoteId]!")
         }
         else -> throw IllegalArgumentException("Parameter must be [Emotes] or [Int]!")
     }
@@ -4338,7 +4331,7 @@ fun hasRequirement(
     quest: String,
     message: Boolean = true,
 ): Boolean {
-    val questReq = QuestRequirements.values().filter { it.questName.equals(quest, true) }.firstOrNull() ?: return false
+    val questReq = QuestRequirements.forName(quest) ?: return false
     return core.api.hasRequirement(player, QuestReq(questReq), message)
 }
 

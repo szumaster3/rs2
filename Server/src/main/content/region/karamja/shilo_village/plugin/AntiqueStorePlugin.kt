@@ -62,10 +62,12 @@ private enum class AntiqueItem(val antique: Int, val price: Int) {
     BLACK_PRISM(Items.BLACK_PRISM_4808, 5000);
 
     companion object {
+        private val byId = values().associateBy { it.antique }
+
         /**
          * Finds an [AntiqueItem] by item id.
          */
-        fun getAntiqueItem(id: Int): AntiqueItem? = values().find { it.antique == id }
+        fun getAntiqueItem(id: Int): AntiqueItem? = byId[id]
     }
 }
 

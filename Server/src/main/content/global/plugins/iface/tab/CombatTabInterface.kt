@@ -42,7 +42,7 @@ class CombatTabInterface : InterfaceListener {
                         if (inter != null && inter.isSpecialBar) {
                             player.settings.toggleSpecialBar()
                             if (player.settings.isSpecialToggled) {
-                                val handler = CombatStyle.MELEE.swingHandler.getSpecial(player.equipment.getNew(3)?.id ?: -1)
+                                val handler = CombatStyle.MELEE.swingHandler.getSpecial(player.equipment.getAsId(3))
                                 if (handler != null) {
                                     @Suppress("UNCHECKED_CAST")
                                     val plugin = handler as? Plugin<Any>

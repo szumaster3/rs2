@@ -41,7 +41,7 @@ class DummyRoomPlugin : OptionHandler() {
 
     override fun newInstance(arg: Any?): Plugin<Any> {
         SceneryDefinition.forId(shared.consts.Scenery.INFORMATION_SCROLL_15656).handlers["option:view"] = this
-        for (dummy in Dummy.values()) {
+        for (dummy in dummies) {
             SceneryDefinition.forId(dummy.scenery.id).handlers["option:hit"] = this
         }
         Pulser.submit(
@@ -53,7 +53,7 @@ class DummyRoomPlugin : OptionHandler() {
                     if (!activeDummy) {
                         delay = 10
                         timeStamp = ticks
-                        dummy = RandomFunction.getRandomElement(Dummy.values())
+                        dummy = RandomFunction.getRandomElement(dummies)
                         SceneryBuilder.replace(getObject(dummy!!.scenery.location), dummy!!.scenery, 11)
                         activeDummy = true
                         if (dummy == Dummy.CONTROLLED && controlled == null) {
@@ -110,6 +110,7 @@ class DummyRoomPlugin : OptionHandler() {
     }
 
     companion object {
+        private val dummies = Dummy.values()
         private var dummy: Dummy? = null
         private var timeStamp = 0
     }

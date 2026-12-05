@@ -44,7 +44,6 @@ class DiaryManager(val player: Player) {
      */
     fun openTab() {
         player.interfaceManager.openDiaryTab()
-        diaries.forEach { it.drawStatus(player) }
     }
 
     /**

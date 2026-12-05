@@ -103,26 +103,29 @@ enum class BirdNestDropTable(
             return
         }
 
-        val reward = if (ordinal > 1 && this != WYSON) {
-            loot.first()
-        } else {
-            RandomFunction.getChanceItem(loot)
+        val reward = if (loot.size == 1) loot.first() else RandomFunction.getChanceItem(loot) ?: return
+        if (!player.inventory.hasSpaceFor(reward)) {
+            sendMessage(player, "You don't have enough inventory space.")
+            return
         }
 
         val name = reward.name.lowercase()
         val article = if (StringUtils.isPlusN(name)) "an" else "a"
 
         lock(player, 1)
-        addItem(player, reward.id)
+        if (!addItem(player, reward.id, reward.amount)) return
         player.inventory.replace(EMPTY_NEST, item.slot)
         sendMessage(player, "You take $article $name out of the bird's nest.")
     }
 
     companion object {
+        private val TABLES = values()
+
         /**
          * Cached array of nest ChanceItems used for random rolling.
          */
-        private val NESTS: Array<ChanceItem?> = arrayOfNulls(6)
+        private val NESTS = Array(TABLES.size) { TABLES[it].nest }
+        private val BY_NEST_ID = TABLES.associateBy { it.nest.id }
 
         /**
          * Empty bird nest item left after searching.
@@ -158,7 +161,7 @@ enum class BirdNestDropTable(
         fun getRandomNest(node: Boolean): BirdNestDropTable? {
             val rolled = RandomFunction.getChanceItem(NESTS)
 
-            return values().firstOrNull { it.nest == rolled }?.let {
+            return BY_NEST_ID[rolled?.id ?: return null]?.let {
                 when {
                     node && it == SEED -> WYSON
                     !node && it == WYSON -> SEED
@@ -175,14 +178,6 @@ enum class BirdNestDropTable(
          */
         @JvmStatic
         fun forNest(nest: Item): BirdNestDropTable? =
-            values().firstOrNull { it.nest.id == nest.id }
-
-        init {
-            values().forEachIndexed { index, table ->
-                if (index < NESTS.size) {
-                    NESTS[index] = table.nest
-                }
-            }
-        }
+            BY_NEST_ID[nest.id]
     }
 }

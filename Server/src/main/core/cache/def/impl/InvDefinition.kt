@@ -3,7 +3,6 @@ package core.cache.def.impl
 import core.cache.Cache
 import java.nio.ByteBuffer
 
-/** Revision 578 InvDefinition: config index 2, group 5. Size is the client CS2 capacity, not a server capacity override. */
 class InvDefinition private constructor(val id: Int) {
     var size: Int = 0
         private set

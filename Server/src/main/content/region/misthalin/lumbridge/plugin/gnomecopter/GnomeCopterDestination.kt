@@ -56,11 +56,12 @@ enum class GnomeCopterDestination(
     );
 
     companion object {
+        private val byId = values().associateBy { it.id }
 
         fun default() = CASTLE_WARS
 
         fun forId(id: Int): GnomeCopterDestination {
-            return values().firstOrNull { it.id == id } ?: default()
+            return byId[id] ?: default()
         }
     }
 }

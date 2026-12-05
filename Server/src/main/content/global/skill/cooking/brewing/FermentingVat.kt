@@ -143,7 +143,7 @@ class FermentingVat(var player: Player, private val brewingVat: BrewingVat, var 
     }
 
     fun canBrew(): Boolean {
-        return listOf(BrewingStage.BREWING1, BrewingStage.BREWING2).any { it == stage }
+        return stage == BrewingStage.BREWING1 || stage == BrewingStage.BREWING2
     }
 
     /**
@@ -166,7 +166,7 @@ class FermentingVat(var player: Player, private val brewingVat: BrewingVat, var 
 
     private fun internalBrew(forceStep: Boolean, forceGood: Boolean, forceMature: Boolean, forceBad: Boolean): Boolean {
         nextBrew = System.currentTimeMillis() + (brewCycleTime * 600) // Ticks to ms
-        if (listOf(BrewingStage.BREWING1, BrewingStage.BREWING2).all { it != stage }) {
+        if (!canBrew()) {
             return false
         }
 

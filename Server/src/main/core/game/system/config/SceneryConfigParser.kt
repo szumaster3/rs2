@@ -12,25 +12,24 @@ class SceneryConfigParser {
     private val gson = Gson()
 
     fun load() {
-        val reader = FileReader("${ServerConstants.CONFIG_PATH}object_configs.json")
         val type = object : TypeToken<List<Map<String, Any>>>() {}.type
-        val configList: List<Map<String, Any>> = gson.fromJson(reader, type)
+        val configList: List<Map<String, Any>> = FileReader("${ServerConstants.CONFIG_PATH}object_configs.json").use { reader ->
+            gson.fromJson(reader, type)
+        }
 
         var count = 0
 
         configList.forEach { config ->
-            val ids = (config["ids"] as String).split(",").map { it.toInt() }
+            val tokens = (config["ids"] as String).split(",")
+            val ids = IntArray(tokens.size) { tokens[it].toInt() }
+            val examine = (config["examine"] as? String)?.takeIf { it.isNotBlank() && it != "null" }
+            val animation = (config["render_anim"] as? Number)?.toInt()
             ids.forEach { id ->
                 val def = SceneryDefinition.forId(id)
                 val handlers = def.handlers
 
-                (config["examine"] as? String)?.takeIf { it.isNotBlank() && it != "null" }?.let {
-                    handlers["examine"] = it
-                }
-
-                (config["render_anim"] as? Number)?.toInt()?.let {
-                    def.animationId = it
-                }
+                if (examine != null) handlers["examine"] = examine
+                if (animation != null) def.animationId = animation
 
                 count++
             }

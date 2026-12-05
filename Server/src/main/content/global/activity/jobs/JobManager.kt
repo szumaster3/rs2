@@ -49,12 +49,9 @@ class JobManager(
 
         val instance = getInstance(player)
 
-        val potentialJobs: List<Job> =
-            (
-                ProductionJobs.values().filter { hasLevelRequirement(it) } +
-                    BoneBuryingJobs.values() +
-                    CombatJobs.values()
-            ).filter { job -> job.employer.npcId == npc.id }
+        val potentialJobs = jobsByEmployer[npc.id].orEmpty().filter { job ->
+            job !is ProductionJobs || hasLevelRequirement(job)
+        }
 
         val job = potentialJobs.randomOrNull() ?: return
 
@@ -222,6 +219,14 @@ class JobManager(
     }
 
     companion object {
+        private val jobsByEmployer: Map<Int, List<Job>> by lazy {
+            ArrayList<Job>().apply {
+                addAll(ProductionJobs.values())
+                addAll(BoneBuryingJobs.values())
+                addAll(CombatJobs.values())
+            }.groupBy { it.employer.npcId }
+        }
+
         @JvmStatic
         fun getInstance(player: Player): JobManager = player.getAttribute("job-manager", JobManager(player))
 

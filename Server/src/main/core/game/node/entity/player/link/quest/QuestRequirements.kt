@@ -199,7 +199,7 @@ enum class QuestRequirements(
     GRIM_TALES(Quests.GRIM_TALES.questName, QuestReq(WITCH_HOUSE), SkillReq(Skills.FARMING, 45, true), SkillReq(Skills.HERBLORE, 52, true), SkillReq(Skills.THIEVING, 58, true), SkillReq(Skills.AGILITY, 59, true), SkillReq(Skills.WOODCUTTING, 71, true)),
     KINGS_RANSOM(Quests.KINGS_RANSOM.questName, SkillReq(Skills.MAGIC, 45), SkillReq(Skills.MINING, 45, true), SkillReq(Skills.DEFENCE, 65), QuestReq(BLACK_KNIGHT), QuestReq(GRAIL), QuestReq(MURDER_MYS), QuestReq(FAVOR)),
     TOWER_OF_LIFE(Quests.TOWER_OF_LIFE.questName, SkillReq(Skills.CONSTRUCTION, 10)),
-    BONE_MAN_2(Quests.RAG_AND_BONE_MAN.questName, SkillReq(Skills.SLAYER, 40, true), SkillReq(Skills.DEFENCE, 20), QuestReq(BONE_MAN_1), QuestReq(FREM_TRIALS), QuestReq(FENKENSTRAIN), QuestReq(ZOGRE), QuestReq(WATERFALL)),
+    BONE_MAN_2(Quests.FUR_N_SEEK.questName, SkillReq(Skills.SLAYER, 40, true), SkillReq(Skills.DEFENCE, 20), QuestReq(BONE_MAN_1), QuestReq(FREM_TRIALS), QuestReq(FENKENSTRAIN), QuestReq(ZOGRE), QuestReq(WATERFALL)),
     BACK_TO_MY_ROOTS(Quests.BACK_TO_MY_ROOTS.questName, QuestReq(FAVOR), QuestReq(TOTEM), QuestReq(SAND), QuestReq(FAIRYTALE_1), SkillReq(Skills.WOODCUTTING, 72, true), SkillReq(Skills.FIREMAKING, 53), SkillReq(Skills.SLAYER, 59), SkillReq(Skills.AGILITY, 55)),
     LAND_GOBLINS(Quests.LAND_OF_THE_GOBLINS.questName, QuestReq(ANOTHER_SLICE), QuestReq(FISHING_CONTEST), SkillReq(Skills.AGILITY, 38), SkillReq(Skills.FISHING, 40), SkillReq(Skills.THIEVING, 45), SkillReq(Skills.HERBLORE, 48)),
     PATH_GLOUPHRIE(Quests.THE_PATH_OF_GLOUPHRIE.questName, QuestReq(GLOUPHRIE), QuestReq(GNOME_VILLAGE), QuestReq(WATERFALL), SkillReq(Skills.AGILITY, 45), SkillReq(Skills.RANGE, 47), SkillReq(Skills.SLAYER, 56), SkillReq(Skills.STRENGTH, 60), SkillReq(Skills.THIEVING, 56)),
@@ -210,5 +210,12 @@ enum class QuestRequirements(
     SEERGAZE(Quests.LEGACY_OF_SEERGAZE.questName, QuestReq(HALLOWVALE), SkillReq(Skills.AGILITY, 29), SkillReq(Skills.CONSTRUCTION, 20), SkillReq(Skills.CRAFTING, 47), SkillReq(Skills.FIREMAKING, 40), SkillReq(Skills.MAGIC, 49), SkillReq(Skills.MINING, 35), SkillReq(Skills.SLAYER, 31)),
     SMOKING_KILLS(Quests.SMOKING_KILLS.questName, QuestReq(RESTLESS_GHOST), QuestReq(ICTHLARIN), SkillReq(Skills.CRAFTING, 25), SkillReq(Skills.SLAYER, 35)),
     WHILE_GUTHIX_SLEEPS(Quests.WHILE_GUTHIX_SLEEPS.questName, SkillReq(Skills.SUMMONING, 23), SkillReq(Skills.HUNTER, 55), SkillReq(Skills.THIEVING, 60), SkillReq(Skills.DEFENCE, 65), SkillReq(Skills.FARMING, 65), SkillReq(Skills.HERBLORE, 65), SkillReq(Skills.MAGIC, 75), QuestReq(DEFENDER_VARROCK), QuestReq(DREAM_MENTOR), QuestReq(SAND), QuestReq(KINGS_RANSOM), QuestReq(LEGEND), QuestReq(MEP_2), QuestReq(PATH_GLOUPHRIE), QuestReq(RFD), QuestReq(SUMMERS_END), QuestReq(SWAN), QuestReq(TEARS_OF_GUTHIX), QuestReq(ZOGRE)),
-    ROCKING_OUT(Quests.ROCKING_OUT.questName, SkillReq(Skills.AGILITY, 60), SkillReq(Skills.CRAFTING, 66), SkillReq(Skills.SMITHING, 69), SkillReq(Skills.THIEVING, 63), QuestReq(BRAIN_ROBBERY)),
+    ROCKING_OUT(Quests.ROCKING_OUT.questName, SkillReq(Skills.AGILITY, 60), SkillReq(Skills.CRAFTING, 66), SkillReq(Skills.SMITHING, 69), SkillReq(Skills.THIEVING, 63), QuestReq(BRAIN_ROBBERY));
+
+    companion object {
+        private val definitions = values()
+
+        internal fun forName(name: String): QuestRequirements? =
+            definitions.firstOrNull { it.questName.equals(name, true) }
+    }
 }
