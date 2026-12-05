@@ -190,7 +190,7 @@ class AlkharidPlugin : InteractionListener {
         private const val FADLI_NPC = NPCs.DUEL_FADLI_958
         private const val LEAFLET_DROPPER = NPCs.ALI_THE_LEAFLET_DROPPER_3680
         private val HEALERS_NPC = intArrayOf(NPCs.AABLA_959, NPCs.SABREEN_960, NPCs.SURGEON_GENERAL_TAFANI_961, NPCs.DUEL_JARAAH_962)
-        private val TOLL_GATES = intArrayOf(10555, 10566) // varp 273
+        private val TOLL_GATES = intArrayOf(Scenery.GATE_10567, Scenery.GATE_10568)
         private const val BORDER_GUARD = NPCs.BORDER_GUARD_7912
         val LEAFLET_INTERACTION_NPC = intArrayOf(
             NPCs.FEUD_ALI_M_1862,NPCs.VC_PARTYGUESTS_ALI_M_2961,

@@ -9,10 +9,6 @@
     <ObjectAction mode="remove" id="37670" x="3292" y="3299" z="0"/>
     <ObjectAction mode="add" id="37304" x="3292" y="3299" z="0"/>
 
-    <!-- Small Crate - Catherby Pier near Arhein NPC. -->
-    <ObjectAction mode="remove" id="356" x="2804" y="3428" z="0"/>
-    <ObjectAction mode="add" id="356" x="2804" y="3428" z="0"/>
-
     <!-- Anvil Object - Near Lumbridge Furnace. -->
     <ObjectAction mode="add" id="2783" x="3229" y="3254" z="0"/>
 
@@ -54,21 +50,11 @@
     <!-- Bank Chest - Port Khazard. -->
     <ObjectAction mode="add" id="21301" x="2662" y="3162" z="0" direction="e"/>
 
-    <!-- Wall Tap Object - Peer the seer house. -->
-    <ObjectAction mode="add" id="4176" x="2629" y="3661" z="2" type="4" direction="e"/>
-
     <!-- Wooden Cart - Tree Gnome Stronghold bank. -->
     <ObjectAction mode="add" id="308" x="2458" y="3410" z="0" direction="e"/>
-
-    <!-- Lava maze fishing spots - Wilderness. -->
-    <ObjectAction mode="remove" id="14428" x="3070" y="3839" z="0"/>
-    <ObjectAction mode="remove" id="14428" x="3071" y="3839" z="0"/>
-    <ObjectAction mode="add" id="14440" x="3070" y="3839" z="0" type="22"/>
 
     <!-- Rock - Enchanted Valley. -->
     <ObjectAction mode="add" id="31059" x="3024" y="4491" z="0"/>
     <ObjectAction mode="add" id="31060" x="3025" y="4491" z="0"/>
 
-    <!-- Prison Pete's invisible blocker. Type 10 clips the tile without displaying the door model (type 0). -->
-    <ObjectAction mode="add" id="26189" x="2092" y="4466" z="0" type="10" direction="e"/>
 </parsing>

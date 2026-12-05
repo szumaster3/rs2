@@ -127,7 +127,7 @@ class EnchantedValleyPlugin : InteractionListener {
         /**
          * The scenery used for spawning rock golem.
          */
-        private val ENCHANTED_V_ROCK = intArrayOf(Scenery.ROCKS_31060, Scenery.ROCKS_31059)
+        private val ENCHANTED_V_ROCK = Scenery.ROCKS_42366
 
         /**
          * The scenery used for spawning river troll.
