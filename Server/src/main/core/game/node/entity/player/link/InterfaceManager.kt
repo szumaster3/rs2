@@ -627,8 +627,8 @@ class InterfaceManager(val player: Player) {
         }
         if (component.id == Components.EMOTES_464) player.packetDispatch.sendRunScript(EMOTE_REFRESH_SCRIPT, "")
         if (component.id == Components.MUSIC_V3_187) {
-            // music_list_onload_v3 creates slots 0–767 with Play and Unlock hint operations.
-            core.api.sendIfaceSettings(player, 6, 1, component.id, 0, 767)
+            // Play is transmitted; Unlock hint is handled locally by script833.
+            core.api.sendIfaceSettings(player, 2, 1, component.id, 0, 767)
         }
         if (component.id == 190) ObjectiveInterface.enableQuestOptions(player)
         if (component.id == ObjectiveInterface.ID) ObjectiveInterface.sync(player)
