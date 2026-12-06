@@ -3,11 +3,12 @@ package content.familiar.special
 import TestUtils
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import content.global.skill.summoning.familiar.npc.BloatedLeechNPC
-import core.ServerConstants
 import core.api.addItem
+import core.api.amountInInventory
 import core.api.applyPoison
 import core.api.getOrStartTimer
 import core.api.hasTimerActive
+import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.system.timer.impl.Disease
 import core.game.system.timer.impl.Poison
@@ -21,24 +22,47 @@ class BloodDrainTests {
         TestUtils.preTestSetup()
     }
 
+    private fun spawnLeech(player: Player): BloatedLeechNPC {
+        player.skills.setStaticLevel(Skills.SUMMONING, 49)
+        val npc = BloatedLeechNPC(player, NPCs.LORE_LEECH_6843)
+        val location = requireNotNull(npc.spawnLocation) { "No free tile for Bloated Leech." }
+        player.familiarManager.familiar = npc
+        npc.init(location, false)
+        Assertions.assertTrue(npc.isCurrentFamiliar, "Bloated Leech must be the player's active familiar.")
+        return npc
+    }
+
+    @Test fun bloodDrainRequiresCurrentFamiliar() {
+        TestUtils.getMockPlayer("bloodDrainInactive").use { p ->
+            addItem(p, Items.BLOOD_DRAIN_SCROLL_12444)
+            val npc = spawnLeech(p)
+            p.familiarManager.familiar = null
+            try {
+                Assertions.assertFalse(npc.executeSpecialMove(FamiliarSpecial(p)))
+                Assertions.assertEquals(1, amountInInventory(p, Items.BLOOD_DRAIN_SCROLL_12444))
+            } finally {
+                p.familiarManager.familiar = npc
+            }
+        }
+    }
+
     @Test fun bloodDrainShouldNotRestorePrayer() {
         TestUtils.getMockPlayer("bloodDrainPrayer").use { p ->
             p.skills.setStaticLevel(Skills.PRAYER, 99)
             p.skills.prayerPoints = 5.0
             addItem(p, Items.BLOOD_DRAIN_SCROLL_12444)
 
-            val npc = BloatedLeechNPC(p, NPCs.LORE_LEECH_6843)
-            npc.location = ServerConstants.HOME_LOCATION
+            val npc = spawnLeech(p)
             Assertions.assertEquals(true, npc.executeSpecialMove(FamiliarSpecial(p)))
             Assertions.assertEquals(5.0, p.skills.prayerPoints)
+            Assertions.assertEquals(0, amountInInventory(p, Items.BLOOD_DRAIN_SCROLL_12444))
         }
     }
 
     @Test fun bloodDrainShouldDamageOwner() {
         TestUtils.getMockPlayer("bloodDrainHealth").use { p ->
             addItem(p, Items.BLOOD_DRAIN_SCROLL_12444)
-            val npc = BloatedLeechNPC(p, NPCs.LORE_LEECH_6843)
-            npc.location = ServerConstants.HOME_LOCATION
+            val npc = spawnLeech(p)
 
             val npcBaseline = npc.skills.lifepoints
             val ownerBaseline = p.skills.lifepoints
@@ -54,10 +78,10 @@ class BloodDrainTests {
     @Test fun bloodDrainShouldNotHeal() {
         TestUtils.getMockPlayer("bloodDrainHealth2").use { p ->
             addItem(p, Items.BLOOD_DRAIN_SCROLL_12444)
-            p.skills.lifepoints = 5
+            p.skills.setStaticLevel(Skills.HITPOINTS, 30)
+            p.skills.setLevel(Skills.HITPOINTS, 10)
 
-            val npc = BloatedLeechNPC(p, NPCs.LORE_LEECH_6843)
-            npc.location = ServerConstants.HOME_LOCATION
+            val npc = spawnLeech(p)
 
             val ownerBaseline = p.skills.lifepoints
 
@@ -71,8 +95,7 @@ class BloodDrainTests {
     @Test fun bloodDrainShouldOnlyRestorePercentOfStats() {
         TestUtils.getMockPlayer("bloodDrainStats").use { p ->
             addItem(p, Items.BLOOD_DRAIN_SCROLL_12444)
-            val npc = BloatedLeechNPC(p, NPCs.LORE_LEECH_6843)
-            npc.location = ServerConstants.HOME_LOCATION
+            val npc = spawnLeech(p)
 
             p.skills.setStaticLevel(Skills.STRENGTH, 99)
             p.skills.setStaticLevel(Skills.FARMING, 99)
@@ -88,8 +111,7 @@ class BloodDrainTests {
     @Test fun bloodDrainShouldNotBoostStats() {
         TestUtils.getMockPlayer("bloodDrainStats2").use { p ->
             addItem(p, Items.BLOOD_DRAIN_SCROLL_12444)
-            val npc = BloatedLeechNPC(p, NPCs.LORE_LEECH_6843)
-            npc.location = ServerConstants.HOME_LOCATION
+            val npc = spawnLeech(p)
 
             p.skills.setStaticLevel(Skills.STRENGTH, 99)
             p.skills.setStaticLevel(Skills.FARMING, 99)
@@ -105,8 +127,7 @@ class BloodDrainTests {
     @Test fun bloodDrainCuresPoisonAndDisease() {
         TestUtils.getMockPlayer("bloodDrainAilments").use { p ->
             addItem(p, Items.BLOOD_DRAIN_SCROLL_12444)
-            val npc = BloatedLeechNPC(p, NPCs.LORE_LEECH_6843)
-            npc.location = ServerConstants.HOME_LOCATION
+            val npc = spawnLeech(p)
 
             applyPoison(p, p, 40)
             Assertions.assertNotNull(getOrStartTimer<Disease>(p, 40))

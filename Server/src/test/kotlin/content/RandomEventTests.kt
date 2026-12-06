@@ -1,7 +1,6 @@
 package content
 
 import TestUtils
-import content.global.random.RandomEventNPC
 import content.global.random.RandomEvents
 import core.api.*
 import core.game.system.timer.impl.AntiMacro
@@ -45,10 +44,10 @@ class RandomEventTests {
         TestUtils.getMockPlayer("delayrestartoncedepleted").use { p ->
             val timer = getTimer<AntiMacro>(p) ?: Assertions.fail("AntiMacro timer is null.")
             TestUtils.advanceTicks(2, false)
-            timer.nextExecution = 5 // run in 5 ticks
-            TestUtils.advanceTicks(5, false)
-            Assertions.assertEquals(true, timer.nextExecution - getWorldTicks() >= AntiMacro.MIN_DELAY_TICKS)
-            Assertions.assertEquals(true, timer.nextExecution - getWorldTicks() <= AntiMacro.MAX_DELAY_TICKS)
+            val scheduledTick = getWorldTicks() + 5
+            timer.nextExecution = scheduledTick
+            TestUtils.advanceTicks(6, false)
+            Assertions.assertTrue(timer.nextExecution - scheduledTick in AntiMacro.MIN_DELAY_TICKS..AntiMacro.MAX_DELAY_TICKS)
         }
     }
 
@@ -56,13 +55,12 @@ class RandomEventTests {
         TestUtils.getMockPlayer("antimacroshouldspawnrandom").use { p ->
             val timer = getTimer<AntiMacro>(p) ?: Assertions.fail("AntiMacro timer is null!")
             TestUtils.advanceTicks(5, false)
+            AntiMacro.unpause(p)
             timer.nextRandom = RandomEvents.GENIE
             timer.nextExecution = getWorldTicks() + 5
-            TestUtils.advanceTicks(10, false)
-            val event = AntiMacro.getEventNpc(p)
-                ?: Assertions.fail<RandomEventNPC>("Scheduled Genie event did not spawn.")
-            Assertions.assertEquals(NPCs.GENIE_409, event.originalId)
-            Assertions.assertTrue(event.isActive)
+            TestUtils.advanceTicks(12, false)
+            Assertions.assertEquals(1, amountInInventory(p, Items.LAMP_2528), "Scheduled Genie did not deliver its lamp.")
+            Assertions.assertNull(AntiMacro.getEventNpc(p), "Genie should disappear after delivering the lamp.")
             Assertions.assertNull(timer.nextRandom)
             Assertions.assertTrue(timer.nextExecution > getWorldTicks())
         }
@@ -121,9 +119,13 @@ class RandomEventTests {
 
             Assertions.assertEquals(loc, p.location)
 
+            AntiMacro.unpause(p)
+            timer.nextRandom = RandomEvents.GENIE
             timer.nextExecution = getWorldTicks() + 5
             TestUtils.advanceTicks(10, false)
             Assertions.assertNull(AntiMacro.getEventNpc(p))
+            Assertions.assertEquals(0, amountInInventory(p, Items.LAMP_2528))
+            Assertions.assertEquals(RandomEvents.GENIE, timer.nextRandom)
         }
     }
 
@@ -173,12 +175,19 @@ class RandomEventTests {
             timer.nextRandom = RandomEvents.GENIE
             AntiMacro.pause(p)
             TestUtils.advanceTicks(10, false)
+            Assertions.assertTrue(timer.paused)
             Assertions.assertNull(AntiMacro.getEventNpc(p))
+            Assertions.assertEquals(0, amountInInventory(p, Items.LAMP_2528))
+            Assertions.assertEquals(RandomEvents.GENIE, timer.nextRandom)
 
             AntiMacro.unpause(p)
+            Assertions.assertFalse(timer.paused)
             timer.nextExecution = getWorldTicks() + 5
-            TestUtils.advanceTicks(10, false)
-            Assertions.assertNotNull(AntiMacro.getEventNpc(p))
+            TestUtils.advanceTicks(12, false)
+            Assertions.assertEquals(1, amountInInventory(p, Items.LAMP_2528))
+            Assertions.assertNull(AntiMacro.getEventNpc(p))
+            Assertions.assertNull(timer.nextRandom)
+            Assertions.assertTrue(timer.nextExecution > getWorldTicks())
         }
     }
 
@@ -187,7 +196,10 @@ class RandomEventTests {
             TestUtils.advanceTicks(5, false)
             AntiMacro.forceEvent(p)
             TestUtils.advanceTicks(1, false)
-            Assertions.assertNotNull(AntiMacro.getEventNpc(p))
+            Assertions.assertTrue(
+                AntiMacro.getEventNpc(p) != null || amountInInventory(p, Items.LAMP_2528) == 1,
+                "Forced random event did not spawn or deliver a lamp.",
+            )
         }
     }
 

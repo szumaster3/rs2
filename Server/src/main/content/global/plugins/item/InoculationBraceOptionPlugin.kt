@@ -11,17 +11,41 @@ import kotlin.math.roundToInt
 
 class InoculationBraceOptionPlugin : InteractionListener, Commands {
 
-    private val maxProtection = 275.0
-    private val maxCharges = 1000
-    private val chargePerDamage = maxCharges / maxProtection
-
     companion object {
-        lateinit var instance: InoculationBraceOptionPlugin
-            private set
-    }
+        private const val maxProtection = 275.0
+        private const val maxCharges = 1000
+        private const val chargePerDamage = maxCharges / maxProtection
 
-    init {
-        instance = this
+        /**
+         * Absorbs disease damage using the equipped bracelet's remaining charges.
+         */
+        fun applyDiseaseAbsorption(player: Player, incomingDamage: Int): Int {
+            val bracelet = player.equipment.get(EquipmentSlot.HANDS.ordinal) ?: return 0
+            if (bracelet.id != Items.INOCULATION_BRACE_11088) return 0
+
+            var charges = getCharge(bracelet)
+            if (charges <= 0) {
+                sendMessage(player, "Your inoculation bracelet crumbles to dust.")
+                removeItem(player, bracelet, Container.EQUIPMENT)
+                return 0
+            }
+
+            val availableProtection = (charges / chargePerDamage).coerceAtLeast(0.0)
+            val blocked = incomingDamage.coerceAtMost(availableProtection.roundToInt())
+            val usedCharges = (blocked * chargePerDamage).roundToInt()
+            charges -= usedCharges
+            setCharge(bracelet, charges.coerceAtLeast(0))
+
+            if (charges <= 0) {
+                sendMessage(player, "Your bracelet crumbles to dust after absorbing disease damage.")
+                removeItem(player, bracelet, Container.EQUIPMENT)
+            } else if (blocked > 0) {
+                val remaining = (charges / chargePerDamage).roundToInt()
+                sendMessage(player, "Your bracelet absorbs $blocked points of disease damage. Remaining protection: $remaining.")
+            }
+
+            return blocked
+        }
     }
 
     override fun defineListeners() {
@@ -44,34 +68,6 @@ class InoculationBraceOptionPlugin : InteractionListener, Commands {
             }
             return@onEquip true
         }
-    }
-
-    fun applyDiseaseAbsorption(player: Player, incomingDamage: Int): Int {
-        val bracelet = player.equipment.get(EquipmentSlot.HANDS.ordinal) ?: return 0
-        if (bracelet.id != Items.INOCULATION_BRACE_11088) return 0
-
-        var charges = getCharge(bracelet)
-        if (charges <= 0) {
-            sendMessage(player, "Your inoculation bracelet crumbles to dust.")
-            removeItem(player, bracelet, Container.EQUIPMENT)
-            return 0
-        }
-
-        val availableProtection = (charges / chargePerDamage).coerceAtLeast(0.0)
-        val blocked = incomingDamage.coerceAtMost(availableProtection.roundToInt())
-        val usedCharges = (blocked * chargePerDamage).roundToInt()
-        charges -= usedCharges
-        setCharge(bracelet, charges.coerceAtLeast(0))
-
-        if (charges <= 0) {
-            sendMessage(player, "Your bracelet crumbles to dust after absorbing disease damage.")
-            removeItem(player, bracelet, Container.EQUIPMENT)
-        } else if (blocked > 0) {
-            val remaining = (charges / chargePerDamage).roundToInt()
-            sendMessage(player, "Your bracelet absorbs $blocked points of disease damage. Remaining protection: $remaining.")
-        }
-
-        return blocked
     }
 
     override fun defineCommands() {

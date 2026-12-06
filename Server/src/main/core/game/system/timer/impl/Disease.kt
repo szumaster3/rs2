@@ -53,13 +53,9 @@ class Disease :
         var damage = RandomFunction.random(1, 5)
 
         if (entity is Player) {
-            val plugin = InoculationBraceOptionPlugin.instance
-            if (plugin != null) {
-                val blocked = plugin.applyDiseaseAbsorption(entity, damage)
-                damage -= blocked
-                if (damage <= 0) {
-                    return hitsLeft-- > 0
-                }
+            damage -= InoculationBraceOptionPlugin.applyDiseaseAbsorption(entity, damage)
+            if (damage <= 0) {
+                return hitsLeft-- > 0
             }
         }
 

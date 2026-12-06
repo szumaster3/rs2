@@ -4,15 +4,44 @@ import TestUtils
 import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import core.game.system.timer.RSTimer
 import core.game.system.timer.TimerFlag
+import core.game.system.timer.impl.Disease
 import core.game.system.timer.impl.SkillRestore
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
+import shared.consts.Items
 
 class TimerTests {
     init {
         TestUtils.preTestSetup()
+    }
+
+    @Test fun diseaseTimerShouldRunWithoutBraceletPluginInitialization() {
+        TestUtils.getMockPlayer("disease-no-bracelet").use { p ->
+            val timer = Disease().apply { hitsLeft = 3 }
+            registerTimer(p, timer)
+            TestUtils.advanceTicks(35, false)
+            Assertions.assertSame(timer, getTimer<Disease>(p))
+            Assertions.assertEquals(2, timer.hitsLeft)
+        }
+    }
+
+    @Test fun diseaseTimerShouldConsumeEquippedBraceletCharges() {
+        TestUtils.getMockPlayer("disease-bracelet").use { p ->
+            val bracelet = Item(Items.INOCULATION_BRACE_11088)
+            setCharge(bracelet, 1000)
+            p.equipment.replace(bracelet, EquipmentSlot.HANDS.ordinal)
+            val timer = Disease().apply { hitsLeft = 3 }
+            registerTimer(p, timer)
+            TestUtils.advanceTicks(35, false)
+            Assertions.assertSame(timer, getTimer<Disease>(p))
+            Assertions.assertEquals(2, timer.hitsLeft)
+            val equipped = p.equipment.get(EquipmentSlot.HANDS.ordinal)
+            Assertions.assertNotNull(equipped)
+            Assertions.assertTrue(getCharge(equipped!!) in 1..999)
+        }
     }
 
     @Test fun timerWithNoFlagsShouldNotBeClearedOnDeath() {

@@ -27,7 +27,7 @@ class BloatedLeechNPC @JvmOverloads constructor(owner: Player? = null, id: Int =
         removeTimer<Disease>(owner)
 
         for (i in Skills.SKILL_NAME.indices) {
-            if (i == Skills.PRAYER) continue
+            if (i == Skills.PRAYER || i == Skills.HITPOINTS) continue
 
             val current = owner.skills.getLevel(i)
             val base = owner.skills.getStaticLevel(i)
