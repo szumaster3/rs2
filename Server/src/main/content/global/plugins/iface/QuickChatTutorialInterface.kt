@@ -3,6 +3,7 @@ package content.global.plugins.iface
 import core.api.openInterface
 import core.api.setVarbit
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import shared.consts.Components
 import shared.consts.Vars
 
@@ -21,11 +22,10 @@ class QuickChatTutorialInterface : InterfaceListener {
             return@onClose true
         }
 
-        on(Components.CHATDEFAULT_137) { player, _, _, buttonID, _, _ ->
-            if (buttonID == 5) {
-                openInterface(player, Components.QUICKCHAT_TUTORIAL_157)
-            }
-            return@on true
+        onNative(Components.CHATDEFAULT_137, 5) { player, _, operation, _, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            openInterface(player, Components.QUICKCHAT_TUTORIAL_157)
+            return@onNative true
         }
     }
 }

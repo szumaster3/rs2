@@ -698,8 +698,8 @@ class InterfaceManager(val player: Player) {
             when {
                 // These IF3 layouts scale their rows to the chatbox height.
                 // subchanged displays the full-size dialogue on 752:13.
-                component.id in 64..71 || component.id in 228..235 || component.id in 241..248 ||
-                    component.id in 210..214 || component.id == 372 || component.id == 421 ->
+                component.id in Components.CHAT1_64..Components.CHAT_NP4_71 || component.id in Components.MULTI2_228..Components.MULTI5_CHAT_235 || component.id in Components.NPCCHAT1_241..Components.NPCCHAT_NP4_248 ||
+                    component.id in Components.MESSAGE1_210..Components.MESSAGE5_214 || component.id == Components.TUTORIAL_TEXT_372 || component.id == Components.TUTORIAL_TEXT2_421 || component.id == 513 ->
                     definition.type = InterfaceType.FULL_CHATBOX
                 definition.type !in CHATBOX_TYPES -> {
                     log(this.javaClass, Log.WARN, "Set interface type to CHATBOX for component ${component.id}, definition requires updating!")

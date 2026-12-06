@@ -65,14 +65,14 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] -  61 | cat_naming                            | TODO — FelkrashDialogue
  [ ] -  62 | cave_goblin_markers                   | TODO — CaveRockPlugin
  [ ] -  63 | champions_scroll                      | TODO — ChampionChallengeNPC, ChampionChallengePlugin
- [ ] -  64 | chat1                                 | TODO — PacketProcessor
- [ ] -  65 | chat2                                 | NO SRC REFERENCE
- [ ] -  66 | chat3                                 | NO SRC REFERENCE
- [ ] -  67 | chat4                                 | NO SRC REFERENCE
- [X] -  68 | interface_68                          | NO MIGRATION REQUIRED
- [X] -  69 | interface_69                          | NO MIGRATION REQUIRED
- [X] -  70 | interface_70                          | NO MIGRATION REQUIRED
- [X] -  71 | interface_71                          | NO MIGRATION REQUIRED
+ [X] -  64 | chat1                                 | DialogueInterpreter, PacketProcessor
+ [X] -  65 | chat2                                 | DialogueInterpreter
+ [X] -  66 | chat3                                 | DialogueInterpreter
+ [X] -  67 | chat4                                 | DialogueInterpreter
+ [X] -  68 | interface_68                          | DialogueInterpreter
+ [X] -  69 | interface_69                          | DialogueInterpreter
+ [X] -  70 | interface_70                          | DialogueInterpreter
+ [X] -  71 | interface_71                          | DialogueInterpreter
  [ ] -  72 | interface_72                          | TODO — DairyChurnPlugin
  [ ] -  73 | interface_73                          | TODO — DairyChurnPlugin
  [ ] -  74 | interface_74                          | TODO — DairyChurnPlugin
@@ -95,7 +95,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] -  91 | interface_91                          | NO SRC REFERENCE
  [ ] -  92 | interface_92                          | NO SRC REFERENCE
  [ ] -  93 | interface_93                          | NO SRC REFERENCE
- [ ] -  94 | interface_94                          | TODO — DialogueInterpreter
+ [X] -  94 | interface_94                          | NO MIGRATION REQUIRED — DialogueInterpreter
  [ ] -  95 | sailing_transport_world_map           | TODO — CharterOptionPlugin, CharterShipUtils
  [X] -  96 | interface_96                          | NO MIGRATION REQUIRED — DarkZone
  [X] -  97 | interface_97                          | NO MIGRATION REQUIRED — LightSources
@@ -132,13 +132,13 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 128 | forget_traintrack_puzzle1             | NO SRC REFERENCE
  [ ] - 129 | forget_traintrack_puzzle2             | NO SRC REFERENCE
  [ ] - 130 | forget_traintrack_puzzle3             | NO SRC REFERENCE
- [ ] - 131 | interface_131                         | TODO — DialogueInterpreter, SweptUtils
+ [X] - 131 | interface_131                         | DialogueInterpreter, SweptUtils
  [ ] - 132 | garden_list                           | NO SRC REFERENCE
  [ ] - 133 | garden_quiz                           | NO SRC REFERENCE
  [ ] - 134 | interface_134                         | TODO — ExperienceInterface, ExperienceLampOptionPlugin, LarryDialogue, PatternRecognitionPlugin
  [ ] - 135 | aide_compass                          | TODO — SignpostOptionPlugin
  [X] - 136 | interface_136                         | NO MIGRATION REQUIRED
- [ ] - 137 | chatdefault                           | TODO — InterfaceManager, KathyCorkatDialogue, LawCrafter, LoginConfiguration, MimeUtils, PinballUtils, QuickChatTutorialInterface
+ [X] - 137 | chatdefault                           | InterfaceManager, KathyCorkatDialogue, LawCrafter, LoginConfiguration, MimeUtils, PinballUtils, QuickChatTutorialInterface
  [X] - 138 | glidermap                             | GnomeGliderPlugin
  [X] - 139 | interface_139                         | NO MIGRATION REQUIRED
  [ ] - 140 | interface_140                         | TODO — FruitCuttingPlugin
@@ -158,7 +158,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 154 | leather_crafting                      | TODO — LeatherCraftingPlugin
  [X] - 155 | interface_155                         | NO MIGRATION REQUIRED — DesertTreasureListeners
  [ ] - 156 | letter_lj                             | NO SRC REFERENCE
- [ ] - 157 | quickchat_tutorial                    | TODO — QuickChatTutorialInterface
+ [X] - 157 | quickchat_tutorial                    | QuickChatTutorialInterface
  [X] - 158 | interface_158                         | NO MIGRATION REQUIRED
  [ ] - 159 | rocko_brasshand                       | NO SRC REFERENCE
  [ ] - 160 | rocko_kittens                         | NO SRC REFERENCE
@@ -211,11 +211,11 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 207 | trade_pricechecker_side               | PriceCheckerInterface
  [ ] - 208 | interface_208                         | NO SRC REFERENCE
  [ ] - 209 | mazetimer                             | TODO — MazeNPC
- [ ] - 210 | message1                              | NO SRC REFERENCE
- [ ] - 211 | message2                              | NO SRC REFERENCE
- [ ] - 212 | message3                              | NO SRC REFERENCE
- [ ] - 213 | message4                              | NO SRC REFERENCE
- [ ] - 214 | message5                              | TODO — DialogueInterpreter
+ [X] - 210 | message1                              | DialogueInterpreter
+ [X] - 211 | message2                              | DialogueInterpreter
+ [X] - 212 | message3                              | DialogueInterpreter
+ [X] - 213 | message4                              | DialogueInterpreter
+ [X] - 214 | message5                              | DialogueInterpreter
  [X] - 215 | interface_215                         | NO MIGRATION REQUIRED
  [X] - 216 | interface_216                         | NO MIGRATION REQUIRED
  [X] - 217 | interface_217                         | NO MIGRATION REQUIRED
@@ -229,27 +229,27 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 225 | mm_message                            | NO SRC REFERENCE
  [X] - 226 | interface_226                         | NO MIGRATION REQUIRED
  [ ] - 227 | mourning_deathalter_list              | NO SRC REFERENCE
- [ ] - 228 | multi2                                | TODO — Dialogue, EW2Plugin
+ [X] - 228 | multi2                                | Dialogue, DialogueInterpreter, EW2Plugin
  [ ] - 229 | interface_229                         | NO SRC REFERENCE
- [ ] - 230 | multi3                                | TODO — Dialogue
+ [X] - 230 | multi3                                | Dialogue, DialogueInterpreter
  [ ] - 231 | interface_231                         | NO SRC REFERENCE
- [ ] - 232 | multi4                                | TODO — Dialogue
+ [X] - 232 | multi4                                | Dialogue, DialogueInterpreter
  [ ] - 233 | interface_233                         | NO SRC REFERENCE
- [ ] - 234 | multi5                                | TODO — Dialogue
+ [X] - 234 | multi5                                | Dialogue, DialogueInterpreter
  [ ] - 235 | interface_235                         | NO SRC REFERENCE
  [ ] - 236 | interface_236                         | NO SRC REFERENCE
  [ ] - 237 | interface_237                         | NO SRC REFERENCE
  [ ] - 238 | interface_238                         | NO SRC REFERENCE
  [ ] - 239 | catcon_engineer_letter                | NO SRC REFERENCE
  [ ] - 240 | interface_240                         | TODO — EvilTwinInterface, EvilTwinPlugin, EvilTwinUtils
- [ ] - 241 | interface_241                         | TODO — SeerMirrorDialogue, ThormacRequestDialogue
- [ ] - 242 | interface_242                         | NO SRC REFERENCE
- [ ] - 243 | interface_243                         | NO SRC REFERENCE
- [ ] - 244 | interface_244                         | NO SRC REFERENCE
- [X] - 245 | interface_245                         | NO MIGRATION REQUIRED
- [X] - 246 | interface_246                         | NO MIGRATION REQUIRED
- [X] - 247 | interface_247                         | NO MIGRATION REQUIRED
- [X] - 248 | interface_248                         | NO MIGRATION REQUIRED
+ [X] - 241 | interface_241                         | DialogueInterpreter, SeerMirrorDialogue, ThormacRequestDialogue
+ [X] - 242 | interface_242                         | DialogueInterpreter
+ [X] - 243 | interface_243                         | DialogueInterpreter
+ [X] - 244 | interface_244                         | DialogueInterpreter
+ [X] - 245 | interface_245                         | DialogueInterpreter
+ [X] - 246 | interface_246                         | DialogueInterpreter
+ [X] - 247 | interface_247                         | DialogueInterpreter
+ [X] - 248 | interface_248                         | DialogueInterpreter
  [ ] - 249 | surok_letter1                         | TODO — WhatLiesBelowListener
  [ ] - 250 | surok_letter2                         | TODO — WhatLiesBelowListener
  [ ] - 251 | surok_zaffinstructions                | TODO — WhatLiesBelowListener
@@ -308,7 +308,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 304 | glomem_diary_page                     | NO SRC REFERENCE
  [ ] - 305 | glomem_sepia_overlay                  | NO SRC REFERENCE
  [ ] - 306 | easter09_nuts                         | NO SRC REFERENCE
- [ ] - 307 | interface_307                         | TODO — CookingDialogue
+ [X] - 307 | interface_307                         | MIGRATED TO 513 — CookingDialogue
  [ ] - 308 | chosen_reward_statue_interface        | NO SRC REFERENCE
  [X] - 309 | interface_309                         | AppearanceInterface
  [ ] - 310 | interface_310                         | NO SRC REFERENCE
@@ -373,7 +373,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 369 | tribal_door                           | TODO — CombinationLockInterface, TribalTotemPlugin
  [X] - 370 | interface_370                         | NO MIGRATION REQUIRED — GodWarsBoulderShortcut, IcePathZone, WaterbirthIsland
  [ ] - 371 | tutorial_progress                     | TODO — InterfaceManager, TutorialStage
- [ ] - 372 | tutorial_text                         | TODO — DialogueInterpreter, InterfaceManager, Player
+ [X] - 372 | tutorial_text                         | DialogueInterpreter, InterfaceManager, Player
  [ ] - 373 | tzhaar_fightpit                       | TODO — TzhaarFightPitPlugin
  [ ] - 374 | tzhaar_fightpit_orb                   | TODO — OrbViewingInterface
  [ ] - 375 | tzhaar_unmorph                        | TODO — MorphOptionPlugin, UnmorphInterface
@@ -422,7 +422,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 418 | interface_418                         | NO MIGRATION REQUIRED
  [X] - 419 | patchy_interface                      | SewInterface
  [ ] - 420 | beehive                               | NO SRC REFERENCE
- [ ] - 421 | tutorial_text2                        | TODO — DialogueInterpreter, InterfaceManager, Player
+ [X] - 421 | tutorial_text2                        | DialogueInterpreter, InterfaceManager, Player
  [ ] - 422 | interface_422                         | NO SRC REFERENCE
  [ ] - 423 | fairy2_certificate_broken             | NO SRC REFERENCE
  [ ] - 424 | fairy2_message                        | NO SRC REFERENCE
@@ -514,13 +514,13 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 510 | tol_pressure_machine                  | NO SRC REFERENCE
  [ ] - 511 | tol_pipe_machine                      | NO SRC REFERENCE
  [ ] - 512 | interface_512                         | NO SRC REFERENCE
- [ ] - 513 | interface_513                         | TODO — SkillDialoguePlugin
+ [X] - 513 | interface_513                         | SkillDialoguePlugin, SkillDialogueHandler, CookingDialogue, ContentAPI, InterfaceManager
  [ ] - 514 | brain_cat_overlay                     | NO SRC REFERENCE
  [ ] - 515 | brain_gas_overlay                     | NO SRC REFERENCE
  [X] - 516 | interface_516                         | NO MIGRATION REQUIRED
  [ ] - 517 | ttrek_food_give_inv                   | NO SRC REFERENCE
  [ ] - 518 | trek_follower_inv                     | NO SRC REFERENCE
- [ ] - 519 | interface_519                         | TODO — DialogueInterpreter
+ [X] - 519 | interface_519                         | DialogueInterpreter
  [X] - 520 | interface_520                         | NO MIGRATION REQUIRED
  [ ] - 521 | dream_cyrisus                         | NO SRC REFERENCE
  [ ] - 522 | dream_monster_stat                    | TODO — LunarSpell

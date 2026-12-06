@@ -15,15 +15,24 @@ import shared.consts.Vars
 class SkillDialoguePlugin(player: Player? = null) : Dialogue(player) {
 
     private lateinit var handler: SkillDialogueHandler
+    private var mode = 0
     override fun newInstance(player: Player?): Dialogue = SkillDialoguePlugin(player)
 
     override fun open(vararg args: Any?): Boolean {
-        handler = args[0] as SkillDialogueHandler
+        handler = args.firstOrNull() as? SkillDialogueHandler ?: return false
         val type = handler.type ?: return false
+        if (handler.data.size !in 1..6 || handler.data.any { it !is Item }) return false
+        mode = when (type) {
+            SkillDialogue.COOK_ONE_OPTION -> 101
+            SkillDialogue.WIDE_TWO_OPTION -> 102
+            SkillDialogue.ROAST_ONE_OPTION -> 103
+            SkillDialogue.OFFER_ONE_OPTION -> 104
+            SkillDialogue.ONE_OPTION -> if (handler.data.size == 1) 100 else handler.data.size
+            else -> handler.data.size
+        }
+        if ((mode in 100..104 && mode != 102 && handler.data.size != 1) ||
+            (mode == 102 && handler.data.size != 2)) return false
         val products = handler.productNames()
-        if (products.size !in 1..6) return false
-        // script951 selects Make All in mode 100 and hides Make X in mode 1.
-        val mode = if (type == SkillDialogue.ONE_OPTION && products.size == 1) 100 else products.size
         setVarc(player, Vars.VARC_SKILL_DIALOGUE_MODE_754, mode)
         player.packetDispatch.sendVarcString(131, handler.amountTitle ?: "What would you like to make?")
         for ((index, name) in products.withIndex()) {
@@ -47,13 +56,17 @@ class SkillDialoguePlugin(player: Player? = null) : Dialogue(player) {
         }
         val index = child - first
         if (index !in handler.data.indices) return false
-        val makeAll = handler.data.size == 1 && handler.type == SkillDialogue.ONE_OPTION
-        if (first == 21 && handler.data.size == 1 && !makeAll) return false
+        val makeAll = mode in 100..104 && mode != 102
+        if (first == 21 && mode == 1) return false
         end()
+        if (player.dialogueInterpreter.dialogue != null) return false
         when (first) {
             39 -> handler.create(1, index)
             33 -> handler.create(5, index)
-            27 -> handler.create(if (makeAll) handler.getAll(index) else 10, index)
+            27 -> {
+                val amount = if (makeAll) handler.getAll(index) else 10
+                if (amount > 0) handler.create(amount, index)
+            }
             21 -> {
                 sendInputDialogue(player, true, "Enter the amount:") { value ->
                     val input = when (value) {

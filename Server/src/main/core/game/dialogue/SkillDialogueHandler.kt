@@ -16,14 +16,14 @@ open class SkillDialogueHandler(val player: Player, val type: SkillDialogue?, va
 
     open fun create(amount: Int, index: Int) = Unit
 
-    open fun getAll(index: Int): Int = player.inventory.getAmount(data[0] as Item)
+    open fun getAll(index: Int): Int = player.inventory.getAmount(data[index] as Item)
 
     protected open fun getName(item: Item): String = StringUtils.formatDisplayName(item.name.replace("Unfired", ""))
 
     internal fun productNames(): List<String> = data.map { value ->
         val item = value as Item
         when (type) {
-            SkillDialogue.TWO_OPTION, SkillDialogue.FIVE_OPTION -> getName(item)
+            SkillDialogue.TWO_OPTION, SkillDialogue.WIDE_TWO_OPTION, SkillDialogue.FIVE_OPTION -> getName(item)
             else -> item.name
         }
     }
@@ -35,6 +35,16 @@ open class SkillDialogueHandler(val player: Player, val type: SkillDialogue?, va
         THREE_OPTION,
         FOUR_OPTION,
         FIVE_OPTION,
+        SIX_OPTION,
+        COOK_ONE_OPTION,
+        /*
+         * Two-product layout (varc 754 = 102) with 200 x 105 panels at x offsets -100 and +100.
+         * Uses the same Make 1/5/10/X operations as TWO_OPTION (CS2 951/952).
+         * No specific recipe is identified by the client scripts.
+         */
+        WIDE_TWO_OPTION,
+        ROAST_ONE_OPTION,
+        OFFER_ONE_OPTION,
     }
 
     companion object {

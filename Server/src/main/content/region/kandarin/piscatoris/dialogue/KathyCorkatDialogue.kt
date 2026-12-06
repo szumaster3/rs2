@@ -169,7 +169,7 @@ class KathyCorkatDialogue(player: Player? = null) : Dialogue(player) {
                         8 -> {
                             unlock(player)
                             closeChatBox(player)
-                            openInterface(player, Components.CHATDEFAULT_137)
+                            closeInterface(player)
                             return true
                         }
                     }

@@ -3,10 +3,12 @@ package content.global.skill.construction.decoration.chapel
 import content.global.skill.prayer.Bones
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
+import core.game.dialogue.SkillDialogueHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.map.Direction
@@ -28,8 +30,18 @@ class AltarPlugin : InteractionListener {
         onUseWith(IntType.SCENERY, BONES, *ALTAR) { player, used, with ->
             Bones.forId(used.id)?.let { bones ->
                 val altar = with.asScenery()
-                val (left, right) = getAdjacentObjects(altar)
-                worship(player, altar, left, right, bones)
+                if (!canUseAltar(player)) return@onUseWith true
+                val available = amountInInventory(player, bones.itemId)
+                if (available <= 0) return@onUseWith true
+                val start = player.location
+                val handler = object : SkillDialogueHandler(player, SkillDialogue.OFFER_ONE_OPTION, Item(bones.itemId)) {
+                    override val amountTitle = "How many would you like to offer?"
+
+                    override fun create(amount: Int, index: Int) {
+                        if (player.location == start && altar.isActive) worship(player, altar, bones, amount)
+                    }
+                }
+                if (available == 1) handler.create(1, 0) else handler.open()
             }
             return@onUseWith true
         }
@@ -62,8 +74,10 @@ class AltarPlugin : InteractionListener {
         }
     }
 
-    private fun worship(player: Player, altar: Scenery, left: Scenery?, right: Scenery?, bones: Bones) {
-        if (!canUseAltar(player)) return
+    private fun worship(player: Player, altar: Scenery, bones: Bones, amount: Int) {
+        if (!canUseAltar(player) || !altar.isActive) return
+        val count = amount.coerceAtMost(amountInInventory(player, bones.itemId))
+        if (count <= 0) return
 
         val start = player.location
         val dx = altar.location.x - player.location.x
@@ -72,19 +86,25 @@ class AltarPlugin : InteractionListener {
         val gfxLoc = player.location.transform(direction, 1)
 
         submitIndividualPulse(player, object : Pulse(1) {
-            var counter = 0
+            private var remaining = count
+            private var counter = 0
+
             override fun pulse(): Boolean {
+                if (player.location != start || !altar.isActive || !player.houseManager.isInHouse(player) ||
+                    remaining <= 0 || !inInventory(player, bones.itemId)) return true
                 counter++
-                if (counter == 1 || counter % 5 == 0) {
-                    if (removeItem(player, bones.itemId)) {
-                        animate(player, ANIM)
-                        playAudio(player, Sounds.POH_OFFER_BONES_958)
-                        sendGraphics(GFX, gfxLoc)
-                        sendMessage(player, getMessage(isLit(left), isLit(right)))
-                        rewardXP(player, Skills.PRAYER, bones.experience * getMod(altar, isLit(left), isLit(right)))
-                    }
-                }
-                return !(player.location == start || !inInventory(player, bones.itemId))
+                if (counter != 1 && counter % 5 != 0) return false
+                if (!removeItem(player, bones.itemId)) return true
+                val (left, right) = getAdjacentObjects(altar)
+                val leftLit = isLit(left)
+                val rightLit = isLit(right)
+                animate(player, ANIM)
+                playAudio(player, Sounds.POH_OFFER_BONES_958)
+                sendGraphics(GFX, gfxLoc)
+                sendMessage(player, getMessage(leftLit, rightLit))
+                rewardXP(player, Skills.PRAYER, bones.experience * getMod(altar, leftLit, rightLit))
+                remaining--
+                return remaining == 0 || !inInventory(player, bones.itemId)
             }
         })
     }

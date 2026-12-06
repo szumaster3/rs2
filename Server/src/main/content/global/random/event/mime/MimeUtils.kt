@@ -135,7 +135,7 @@ object MimeUtils {
                 val correct = getAttribute(player, GameAttributes.RE_MIME_CORRECT, -1)
                 if (correct == 2) {
                     cleanup(player)
-                    openInterface(player, Components.CHATDEFAULT_137)
+                    openChatbox(player, Components.CHATDEFAULT_137)
                     queueScript(player, 2, QueueStrength.STRONG) {
                         reward(player)
                         stopExecuting(player)
@@ -148,7 +148,8 @@ object MimeUtils {
                     setAttribute(player, GameAttributes.RE_MIME_EMOTE, (2..9).random())
                     removeAttribute(player, GameAttributes.RE_MIME_WRONG)
 
-                    openInterface(player, Components.CHATDEFAULT_137)
+                    closeInterface(player)
+                    openChatbox(player, Components.CHATDEFAULT_137)
                     replaceScenery(Scenery(SPOTLIGHT_ON, PLAYER_LOCATION), SPOTLIGHT_OFF, -1)
                     replaceScenery(Scenery(SPOTLIGHT_OFF, SCENERY_LOCATION), SPOTLIGHT_ON, -1)
 

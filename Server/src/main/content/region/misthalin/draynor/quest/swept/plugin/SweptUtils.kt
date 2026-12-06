@@ -531,7 +531,7 @@ internal object SweptUtils {
     @JvmStatic
     fun unlockHalloweenEmotes(player: Player, emote: Emotes, emoteName: String) {
         unlockEmote(player, emote)
-        openInterface(player, Components.DOUBLEOBJBOX_131).also {
+        openChatbox(player, Components.DOUBLEOBJBOX_131).also {
             sendModelOnInterface(player, Components.DOUBLEOBJBOX_131, 2, BROOM_MODEL, -1)
             sendAngleOnInterface(player, Components.DOUBLEOBJBOX_131, 2, 850, 200, 1500)
             sendString(player, "You've just learned the ${core.tools.DARK_RED}'$emoteName'</col> emote!", Components.DOUBLEOBJBOX_131, 1)

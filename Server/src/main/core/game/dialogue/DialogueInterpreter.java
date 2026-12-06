@@ -192,7 +192,7 @@ public final class DialogueInterpreter {
     }
 
     public Component sendDialogue(String... messages) {
-        if (messages.length < 1 || messages.length > 4) return null;
+        if (messages.length < 1 || messages.length > 5) return null;
         int interfaceId = 209 + messages.length;
         player.getInterfaceManager().openChatbox(interfaceId);
         for (int i = 0; i < messages.length; i++) {
@@ -221,19 +221,14 @@ public final class DialogueInterpreter {
     }
 
     public Component sendDialogues(String... messages) {
-        if (messages.length < 1 || messages.length > 5) return null;
-        player.getInterfaceManager().openChatbox(Components.MESSAGE5_214);
-        for (int i = 0; i < messages.length; i++) {
-            player.getPacketDispatch().sendString(messages[i], Components.MESSAGE5_214, i + 1);
-        }
-        return player.getInterfaceManager().chatbox;
+        return sendDialogue(messages);
     }
 
     public Component sendPlainMessage(boolean hideContinue, String... messages) {
-        sendDialogue(messages);
-        player.getPacketDispatch().sendInterfaceConfig(
-                player.getInterfaceManager().chatbox.id, messages.length + 1, hideContinue);
-        return player.getInterfaceManager().chatbox;
+        Component component = sendDialogue(messages);
+        if (component == null) return null;
+        player.getPacketDispatch().sendInterfaceConfig(component.id, messages.length + 1, hideContinue);
+        return component;
     }
 
     public Component sendDestroyItem(int id, String message) {
@@ -259,12 +254,9 @@ public final class DialogueInterpreter {
 
     public Component sendScrollMessageWithBlueTitle(String title, String... messages) {
         player.getInterfaceManager().openChatbox(Components.TUTORIAL_TEXT2_421);
-        for (int i = 0; i < 11; i++) {
-            player.getPacketDispatch().sendString(" ", Components.TUTORIAL_TEXT2_421, i + 2);
-        }
         player.getPacketDispatch().sendString(title, Components.TUTORIAL_TEXT2_421, 1);
-        for (int i = 0; i < messages.length; i++) {
-            player.getPacketDispatch().sendString(messages[i], Components.TUTORIAL_TEXT2_421, i + 2);
+        for (int i = 0; i < 11; i++) {
+            player.getPacketDispatch().sendString(i < messages.length ? messages[i] : "", Components.TUTORIAL_TEXT2_421, i + 2);
         }
         return player.getInterfaceManager().chatbox;
     }
@@ -311,11 +303,12 @@ public final class DialogueInterpreter {
     }
 
     public Component sendDialogues(Entity entity, FaceAnim expression, boolean hide, String... messages) {
-        return sendDialogues(entity.getId(), expression == null ? -1 : expression.getAnimationId(), hide, messages);
+        return sendDialogues(entity, expression == null ? -1 : expression.getAnimationId(), hide, messages);
     }
 
     public Component sendDialogues(Entity entity, int expression, boolean hide, String... messages) {
-        return sendDialogues(entity.getId(), expression, hide, messages);
+        int npcId = entity instanceof Player ? -1 : ((NPC) entity).getShownNPC(player).getId();
+        return sendDialogues(npcId, expression, hide, messages);
     }
 
     public Component sendDialogues(int npcId, FaceAnim expression, String... messages) {

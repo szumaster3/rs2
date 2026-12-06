@@ -2,9 +2,11 @@ package content.global.skill.cooking
 
 import core.api.*
 import core.game.dialogue.DialogueFile
+import core.game.dialogue.SkillDialogueHandler
+import core.game.dialogue.SkillDialogueHandler.SkillDialogue
+import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.tools.START_DIALOGUE
-import shared.consts.Components
 import shared.consts.Items
 
 /**
@@ -74,21 +76,6 @@ class CookingDialogue(vararg val args: Any) : DialogueFile() {
                 display()
             }
 
-            1 -> {
-                end()
-                when (val amount = getAmount(buttonID)) {
-                    -1 -> sendInputDialogue(player!!, true, "Enter the amount:") { value ->
-                        val count = if (value is String) value.toInt() else value as Int
-                        CookingRewrite.cook(player!!, scenery, initial, product, count)
-                    }
-
-                    else -> {
-                        end()
-                        CookingRewrite.cook(player!!, scenery, initial, product, amount)
-                    }
-                }
-            }
-
             100 -> {
                 when (buttonID) {
                     1 -> {
@@ -120,40 +107,31 @@ class CookingDialogue(vararg val args: Any) : DialogueFile() {
     }
 
     /**
-     * Maps the button id to the corresponding cooking amount.
-     *
-     * @param buttonId id of the button clicked.
-     * @return Amount of items to cook or -1 if custom amount.
-     */
-    private fun getAmount(buttonId: Int): Int {
-        return when (buttonId) {
-            5 -> 1
-            4 -> 5
-            3 -> -1
-            2 -> amountInInventory(player!!, initial)
-            else -> -1
-        }
-    }
-
-    /**
-     * Displays the cooking interface, showing the item and repositioning components.
+     * Opens the native production dialogue with cooking operations.
      */
     fun display() {
         val p = player ?: return
+        val raw = initial
+        val result = product
+        val source = scenery ?: return
+        end()
+        if (p.dialogueInterpreter.dialogue != null) return
 
-        sendRepositionOnInterface(p, Components.SKILL_COOKMANY_307, 2, 215, 27)
-        sendItemZoomOnInterface(p, Components.SKILL_COOKMANY_307, 2, initial, 160)
-        sendString(p, "<br><br><br><br>    ${getItemName(initial)}", Components.SKILL_COOKMANY_307, 6)
-
-        val indices = intArrayOf(0, 1, 7, 3, 4, 5, 6)
-        val xs = intArrayOf(12, 431, 0, 58, 58, 58, 58)
-        val ys = intArrayOf(15, 15, 12, 27, 27, 27, 27)
-
-        for (i in indices.indices) {
-            sendRepositionOnInterface(p, Components.SKILL_COOKMANY_307, indices[i], xs[i], ys[i])
+        val roast = when (raw) {
+            Items.BARLEY_6006, Items.SKEWERED_CHOMPY_7230, Items.SKEWERED_RABBIT_7224,
+            Items.SKEWERED_BIRD_MEAT_9984, Items.SKEWERED_BEAST_9992 -> true
+            else -> false
         }
+        val type = if (roast) SkillDialogue.ROAST_ONE_OPTION else SkillDialogue.COOK_ONE_OPTION
+        object : SkillDialogueHandler(p, type, Item(raw)) {
+            override val amountTitle = if (roast) "How many would you like to roast?" else "How many would you like to cook?"
 
-        openChatbox(p, Components.SKILL_COOKMANY_307)
-        stage = 1
+            override fun getAll(index: Int): Int = amountInInventory(p, raw)
+
+            override fun create(amount: Int, index: Int) {
+                val count = amount.coerceAtMost(amountInInventory(p, raw))
+                if (count > 0) CookingRewrite.cook(p, source, raw, result, count)
+            }
+        }.open()
     }
 }

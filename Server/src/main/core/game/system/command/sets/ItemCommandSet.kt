@@ -37,6 +37,19 @@ class ItemCommandSet : CommandSet(Privilege.ADMIN) {
     override fun defineCommands() {
 
         /*
+         * Command for giving the player a tinderbox.
+         */
+
+        define(
+            name = "tinderbox",
+            privilege = Privilege.ADMIN,
+            usage = "::tinderbox",
+            description = "Giving the player a tinderbox"
+        ) { p, _ ->
+            addItem(p, Items.TINDERBOX_590)
+        }
+
+        /*
          * Command for giving the player a rope.
          */
 

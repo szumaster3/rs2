@@ -4138,7 +4138,7 @@ class SkillDialogueBuilder {
  *
  * @param player The player who will receive the skill dialogue.
  * @param init The lambda block to initialize the skill dialogue using the builder.
- * @throws IllegalStateException if the number of items in the dialogue is not between 1 and 5.
+ * @throws IllegalStateException if the number of items in the dialogue is not between 1 and 6.
  */
 fun sendSkillDialogue(
     player: Player,
@@ -4148,9 +4148,9 @@ fun sendSkillDialogue(
     builder.player = player
     builder.init()
 
-    if (builder.items.size !in 1..5) {
+    if (builder.items.size !in 1..6) {
         throw IllegalStateException(
-            "Invalid number of items passed to skill dialogue (min 1, max 5): ${builder.items.size}",
+            "Invalid number of items passed to skill dialogue (min 1, max 6): ${builder.items.size}",
         )
     }
 
@@ -4161,6 +4161,7 @@ fun sendSkillDialogue(
             3 -> SkillDialogueHandler.SkillDialogue.THREE_OPTION
             4 -> SkillDialogueHandler.SkillDialogue.FOUR_OPTION
             5 -> SkillDialogueHandler.SkillDialogue.FIVE_OPTION
+            6 -> SkillDialogueHandler.SkillDialogue.SIX_OPTION
             else -> null
         }
 
