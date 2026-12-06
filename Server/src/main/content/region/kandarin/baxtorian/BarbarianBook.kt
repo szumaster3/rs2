@@ -589,23 +589,23 @@ class BarbarianBook : InteractionListener {
                 Page(
                     BookLine(BLUE + "Since I have completed this", 97),
                     BookLine(BLUE + "quests, he adds", 68),
-                    BookLine("'Many warriors complain that", 62),
-                    BookLine("spears are difficult to find,", 63),
-                    BookLine("we barbarians thus forge our", 64),
-                    BookLine("own. If you use our special", 65),
-                    BookLine("barbarian anvil here, you will", 66),
-                    BookLine("find it ideal. Other forges are", 68),
-                    BookLine("not sturdy enough or shaped", 69),
-                    BookLine("appropriately for the forging", 70),
-                    BookLine("work involved. Make any of", 70),
-                    BookLine("our spears and return.", 72),
-                    BookLine("Note well that you will", 73),
-                    BookLine("require wood for the spear", 74),
-                    BookLine("shafts, the quality of the wood", 75),
-                    BookLine("must be similar to that of the", 76),
+                    BookLine("'Many warriors complain that", 69),
+                    BookLine("spears are difficult to find,", 70),
+                    BookLine("we barbarians thus forge our", 71),
+                    BookLine("own. If you use our special", 72),
+                    BookLine("barbarian anvil here, you will", 73),
+                    BookLine("find it ideal. Other forges are", 74),
+                    BookLine("not sturdy enough or shaped", 75),
+                    BookLine("appropriately for the forging", 76),
+                    BookLine("work involved. Make any of", 77),
+                    BookLine("our spears and return.", 78),
+                    BookLine("Note well that you will", 79),
+                    BookLine("require wood for the spear", 80),
+                    BookLine("shafts, the quality of the wood", 81),
                 ),
                 Page(
-                    BookLine("metal involved.'", 97),
+                    BookLine("must be similar to that of the", 82),
+                    BookLine("metal involved.'", 83),
                 ),
             ),
         )
@@ -672,7 +672,10 @@ class BarbarianBook : InteractionListener {
     }
 
     private fun displayGuide(player: Player, guideType: GuideType) {
-        BookInterface.pageSetup(player, BookInterface.FANCY_BOOK_26, TITLE, guideType.content, false)
+        BookInterface.openBook(player, BookInterface.FANCY_BOOK_26) { reader, _, _ ->
+            BookInterface.pageSetup(reader, BookInterface.FANCY_BOOK_26, TITLE, guideType.content, hasPagination = false)
+            return@openBook true
+        }
     }
 
     override fun defineListeners() {

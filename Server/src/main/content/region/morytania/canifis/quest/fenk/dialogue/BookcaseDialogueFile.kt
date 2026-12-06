@@ -45,7 +45,11 @@ class BookcaseEastDialogueFile : DialogueFile() {
             START_DIALOGUE -> sendOptions(player!!, "Which book would you like to read?", "Men are from Morytania, Women are from Lumbridge", "Chimney Sweeping on a Budget", "Handy Maggot Avoidance Techniques", "My Family and Other Zombies").also { stage++ }
             1 -> when (buttonID) {
                 1 -> sendDialogue(player!!, "You discover some fascinating insights into the mind of the $opposingGender kind.").also { stage = END_DIALOGUE }
-                2 -> ChimneySweepingOnABudgetBook.display(player!!, 0, 0).also { end() }
+                2 -> {
+                    val reader = player!!
+                    end()
+                    BookInterface.openBook(reader, BookInterface.FANCY_BOOK_3_49, ChimneySweepingOnABudgetBook.Companion::display)
+                }
                 3 -> sendDialogue(player!!, "As you pull the book a hidden latch springs into place, and the bookcase swings open, revealing a secret compartment.").also { stage++ }
                 4 -> sendDialogue(player!!, "The book is appallingly dull.").also { stage = END_DIALOGUE }
             }

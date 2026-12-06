@@ -70,6 +70,11 @@ class BookInterface : InterfaceListener {
         private const val PAGINATION_ATTRIBUTE = "bookInterfacePagination"
 
         private class Layout(val lines: Array<Int>, buttons: Array<Int>, val close: Int) {
+            val title = lines[0]
+            val leftPageNumber = lines[1]
+            val rightPageNumber = lines[2]
+            val bodyLines = lines.drop(3)
+            val rightLines = bodyLines.drop(bodyLines.size / 2)
             val links = buttons.drop(2).toSet()
             val previous = buttons[0]
             val next = buttons[1]
@@ -104,7 +109,14 @@ class BookInterface : InterfaceListener {
         /**
          * Renders a page without reopening the book or writing a widget twice.
          */
-        fun pageSetup(player: Player, bookComponent: Int, title: String, contents: Array<PageSet>, hasPagination: Boolean = true) {
+        fun pageSetup(
+            player: Player,
+            bookComponent: Int,
+            title: String,
+            contents: Array<PageSet>,
+            hasPagination: Boolean = true,
+            showPageNumbers: Boolean = hasPagination,
+        ) {
             val layout = layouts[bookComponent] ?: return
             if (!player.interfaceManager.hasMainComponent(bookComponent) || contents.isEmpty()) return
             val currentPage = getAttribute(player, CURRENT_PAGE_ATTRIBUTE, 0).coerceIn(contents.indices)
@@ -114,17 +126,15 @@ class BookInterface : InterfaceListener {
 
             val spread = contents[currentPage]
             val text = HashMap<Int, String>(layout.lines.size + layout.links.size)
-            text[layout.lines[0]] = title
-            if (hasPagination) {
-                text[layout.lines[1]] = (currentPage * 2 + 1).toString()
-                if (spread.pages.size > 1) text[layout.lines[2]] = (currentPage * 2 + 2).toString()
-            }
             for (page in spread.pages) {
                 for (line in page.lines) text[line.child] = line.message
             }
 
             val dispatch = player.packetDispatch
-            for (line in layout.lines) dispatch.sendString(text[line] ?: "", bookComponent, line)
+            dispatch.sendString(title, bookComponent, layout.title)
+            for (line in layout.bodyLines) dispatch.sendString(text[line] ?: "", bookComponent, line)
+            val hasRightPage = spread.pages.size > 1 || layout.rightLines.any { !text[it].isNullOrEmpty() }
+            setPageNumbers(player, bookComponent, currentPage, hasRightPage, showPageNumbers)
             dispatch.sendInterfaceConfig(bookComponent, layout.previous, !hasPagination || currentPage == 0)
             dispatch.sendInterfaceConfig(bookComponent, layout.next, !hasPagination || isLastPage(currentPage, contents.size))
             for (link in layout.links) {
@@ -132,6 +142,20 @@ class BookInterface : InterfaceListener {
                 dispatch.sendInterfaceConfig(bookComponent, link, label == null)
                 if (label != null) dispatch.sendString(label, bookComponent, link)
             }
+        }
+
+        /**
+         * Updates the native page numbers independently of page navigation.
+         */
+        fun setPageNumbers(player: Player, bookComponent: Int, currentPage: Int, hasRightPage: Boolean, visible: Boolean = true) {
+            val layout = layouts[bookComponent] ?: return
+            if (!player.interfaceManager.hasMainComponent(bookComponent)) return
+            val dispatch = player.packetDispatch
+            val showRight = visible && hasRightPage
+            dispatch.sendString(if (visible) (currentPage * 2 + 1).toString() else "", bookComponent, layout.leftPageNumber)
+            dispatch.sendString(if (showRight) (currentPage * 2 + 2).toString() else "", bookComponent, layout.rightPageNumber)
+            dispatch.sendInterfaceConfig(bookComponent, layout.leftPageNumber, !visible)
+            dispatch.sendInterfaceConfig(bookComponent, layout.rightPageNumber, !showRight)
         }
 
         /**
@@ -213,7 +237,7 @@ class BookInterface : InterfaceListener {
             setAttribute(player, PAGINATION_ATTRIBUTE, pagination)
 
             playAudio(player, Sounds.TURN_BOOK_PAGE_2417)
-            if (increment != 0) animate(player, if (increment > 0) Animations.HUMAN_READBOOK_TURNRIGHT_3140 else Animations.HUMAN_READBOOK_TURNLEFT_3141)
+            if (increment != 0) animate(player, if (increment > 0) 3140 else 3141)
             callback(player, nextPage, buttonId)
             return true
         }

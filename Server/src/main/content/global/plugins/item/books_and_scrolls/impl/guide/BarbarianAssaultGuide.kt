@@ -4,7 +4,6 @@ import content.global.plugins.item.books_and_scrolls.BookInterface
 import content.global.plugins.item.books_and_scrolls.BookLine
 import content.global.plugins.item.books_and_scrolls.Page
 import content.global.plugins.item.books_and_scrolls.PageSet
-import core.api.sendString
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -55,10 +54,7 @@ class BarbarianAssaultGuide : InteractionListener {
 
     @Suppress("UNUSED_PARAMETER")
     private fun display(player: Player, pageNum: Int, buttonID: Int): Boolean {
-        BookInterface.pageSetup(player, BookInterface.FANCY_BOOK_3_49, TITLE, CONTENTS)
-        // Hides page numbers.
-        sendString(player, "", BookInterface.FANCY_BOOK_3_49, BookInterface.FANCY_BOOK_3_49_LINE_IDS[1])
-        sendString(player, "", BookInterface.FANCY_BOOK_3_49, BookInterface.FANCY_BOOK_3_49_LINE_IDS[2])
+        BookInterface.pageSetup(player, BookInterface.FANCY_BOOK_3_49, TITLE, CONTENTS, false)
         return true
     }
 

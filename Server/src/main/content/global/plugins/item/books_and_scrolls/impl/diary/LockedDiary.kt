@@ -577,19 +577,7 @@ class LockedDiary : InteractionListener {
         pageNum: Int,
         buttonID: Int,
     ): Boolean {
-        BookInterface.pageSetup(player, BookInterface.FANCY_BOOK_3_49, TITLE, CONTENTS)
-        sendString(
-            player,
-            "",
-            BookInterface.FANCY_BOOK_3_49,
-            BookInterface.FANCY_BOOK_3_49_LINE_IDS[1]
-        )
-        sendString(
-            player,
-            "",
-            BookInterface.FANCY_BOOK_3_49,
-            BookInterface.FANCY_BOOK_3_49_LINE_IDS[2]
-        )
+        BookInterface.pageSetup(player, BookInterface.FANCY_BOOK_3_49, TITLE, CONTENTS, showPageNumbers = false)
         return true
     }
 
