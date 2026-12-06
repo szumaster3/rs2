@@ -11,7 +11,6 @@ import core.game.container.impl.EquipmentContainer
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
 import core.game.node.entity.combat.equipment.WeaponInterface
-import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.SkillBonus
@@ -55,7 +54,7 @@ class ForgeRegentNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
             sendMessage(owner, "You can't use this special on an npc.")
             return false
         }
-        val target = special.node as? Entity ?: return false.asPlayer()
+        val target = special.node as? Player ?: return false
         if (!canCombatSpecial(target)) {
             return false
         }

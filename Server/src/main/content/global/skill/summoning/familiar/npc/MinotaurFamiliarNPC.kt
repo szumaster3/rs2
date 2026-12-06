@@ -51,10 +51,6 @@ class MinotaurFamiliarNPC : Plugin<Any?> {
             if (!(familiar is BronzeMinotaurNPC || familiar is RuneMinotaurNPC) && RandomFunction.random(10) < 6) stun(target, 4)
         }
         return true
-                }
-            })
-        }
-        return true
     }
 
 
