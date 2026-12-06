@@ -29,11 +29,14 @@ class SpellBookManager {
      * Updates the player's interface to reflect the currently selected spellbook.
      * @param player The player whose interface should be updated.
      */
-    fun update(player: Player) {
+    @JvmOverloads
+    fun update(player: Player, component: Component? = null) {
+        val book = SpellBook.forInterface(spellBook) ?: return
         if (!player.interfaceManager.isTabRemoved(6)) {
-            player.interfaceManager.openTab(Component(spellBook))
+            player.interfaceManager.openTab(6, component ?: Component(book.interfaceId))
+        } else {
+            setVarbit(player, 357, book.ordinal)
         }
-        SpellBook.forInterface(spellBook)?.let { setVarbit(player, 357, it.ordinal) }
     }
 
     /**

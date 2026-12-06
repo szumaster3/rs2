@@ -11,6 +11,7 @@ import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.world.GameWorld
+import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
@@ -38,8 +39,12 @@ class MacawFamiliar(owner: Player? = null, id: Int = NPCs.LORE_MACAW_6851) : For
         val randomHerb = HERBS_IDS.random()
         animate(Animation.create(Animations.LORE_MACAW_FLY_AWAY_8013))
         graphics(Graphics.create(Gfx.LORE_HERBCALL_DROP_1321), 2)
+        val origin = Location.create(location)
         queueScript(owner, 5, QueueStrength.SOFT) {
-            produceGroundItem(owner, randomHerb.id, 1, getLocation())
+            if (isCurrentFamiliar && !isInvisible && location.withinDistance(origin, 15)
+                && location.withinDistance(owner.location, 15)) {
+                produceGroundItem(owner, randomHerb.id, 1, location)
+            }
             return@queueScript stopExecuting(owner)
         }
         specialDelay = GameWorld.ticks + 100

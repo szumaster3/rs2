@@ -1,6 +1,12 @@
 package content.global.skill.summoning.familiar.npc
 
 import content.global.skill.summoning.familiar.Familiar
+import core.game.node.entity.Entity
+import core.game.node.entity.combat.CombatStyle
+import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.player.Player
@@ -16,7 +22,13 @@ class TalonBeastNPC @JvmOverloads constructor(owner: Player? = null, id: Int = N
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        return false
+        val target = special.node as? Entity ?: return false
+        if (!canCombatSpecial(target)) return false
+        faceTemporary(target, 2)
+        visualize(Animation.create(Animations.NAIL_BEAST_DEADLY_CLAW_8043), Graphics.create(Gfx.NAIL_BEAST_DEADLY_CLAW_SPOTANIM_1519))
+        projectile(target, Gfx.NAIL_BEAST_DEADLY_CLAW_PROJANIM_1520)
+        repeat(3) { sendFamiliarHit(target, 8, null, CombatStyle.MAGIC, null) }
+        return true
     }
 
     override fun getIds(): IntArray {

@@ -282,7 +282,8 @@ class ScriptProcessor(val entity: Entity) {
     /**
      * Resets the state of the script processor, clearing active scripts and interactions.
      */
-    fun reset() {
+    @JvmOverloads
+    fun reset(preserveRestAnimation: Boolean = false) {
         apScript = null
         opScript = null
         currentScript = null
@@ -292,7 +293,10 @@ class ScriptProcessor(val entity: Entity) {
         interactTarget = null
         persistent = false
         targetDestination = null
-        resetAnimator(entity as? Player ?: return)
+        val player = entity as? Player ?: return
+        if (!preserveRestAnimation || (!player.settings.isResting && !player.settings.isStandingUpFromRest)) {
+            resetAnimator(player)
+        }
     }
 
     /**

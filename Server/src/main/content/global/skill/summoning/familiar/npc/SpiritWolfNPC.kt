@@ -88,8 +88,10 @@ class SpiritWolfNPC @JvmOverloads constructor(owner: Player? = null, id: Int = N
         faceTemporary(npc, owner, 2)
         super.visualize(Animation.create(Animations.LORE_WOLF_SPECIAL_8293), Graphics(Gfx.LORE_WOLF_HOWL_SPOT_1_1334, 96))
         Projectile.magic(this, npc, 1333, 40, 36, 50, 5).send()
+        val origin = Location.create(location)
         Pulser.submit(object : Pulse(2, this, npc) {
             override fun pulse(): Boolean {
+                if (!canResolveSpecialTarget(npc, origin, combatStyle)) return true
                 npc.faceTemporary(this@SpiritWolfNPC, 2)
                 val destination = npc.location.transform(Direction.getLogicalDirection(location, npc.location), 3)
                 val path = Pathfinder.find(npc, destination)

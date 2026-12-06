@@ -50,16 +50,12 @@ class UnicornStallionNPC(owner: Player? = null, id: Int = NPCs.LORE_UNICORN_6822
                     if (!player.familiarManager.isOwner(familiar)) {
                         return true
                     }
-                    if (getStatLevel(player, Skills.MAGIC) < 2) {
+                    if (getDynLevel(player, Skills.SUMMONING) < 2) {
                         sendMessage(player, "You don't have enough summoning points left")
                         return true
                     }
-                    if (!isPoisoned(player)) {
-                        sendMessage(player, "You are not poisoned.")
-                        return true
-                    }
-                    if (!isDiseased(player)) {
-                        sendMessage(player, "You are not diseased.")
+                    if (!isPoisoned(player) && !isDiseased(player)) {
+                        sendMessage(player, "You are not poisoned or diseased.")
                         return true
                     }
 

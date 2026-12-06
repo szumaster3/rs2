@@ -3,6 +3,11 @@ package core.game.system.command.sets
 import content.data.GameAttributes
 import content.data.RespawnPoint
 import content.global.activity.jobs.JobManager
+import content.global.plugins.item.EmptyOptionPlugin
+import content.minigame.morttonquest.ChestTier
+import content.minigame.morttonquest.KeyLoop
+import content.minigame.morttonquest.LogType
+import content.minigame.morttonquest.ShadeChestRewards
 import content.global.activity.phoenix.PhoenixSpawnCutscene
 import content.global.skill.summoning.SummoningPouch
 import content.region.kandarin.baxtorian.BarbarianTraining
@@ -37,17 +42,54 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
 
     override fun defineCommands() {
 
-        define("kennith",privilege = Privilege.ADMIN)  { player, args ->
-            KennithCutscene(player).start()
+        /*
+         * Command for adding Mort'ton materials, remains, oils, logs, and keys to the bank.
+         */
+
+        define("shadekit", privilege = Privilege.ADMIN, description = "Adds Mort'ton materials and keys to the bank.") { player, _ ->
+            val items = mutableSetOf(Items.TINDERBOX_590, Items.HAMMER_2347, Items.FLAMTAER_HAMMER_3678, Items.TIMBER_BEAM_8837, Items.LIMESTONE_BRICK_3420, Items.SWAMP_PASTE_1941, Items.PLANK_960, Items.LOAR_REMAINS_3396, Items.PHRIN_REMAINS_3398, Items.RIYL_REMAINS_3400, Items.ASYN_REMAINS_3402, Items.FIYR_REMAINS_3404)
+            items.addAll(3450..3469)
+            for (liquid in listOf(content.data.consumables.Consumables.SERUM_207, content.data.consumables.Consumables.SERUM_208,
+                content.data.consumables.Consumables.OLIVE_OIL, content.data.consumables.Consumables.SACRED_OIL)) {
+                items.addAll(liquid.consumable.ids.toList())
+            }
+            for (log in LogType.values()) {
+                items.add(log.logId)
+                items.add(log.pyreLogId)
+            }
+            items.forEach { addItem(player, it, 1000, Container.BANK) }
+            sendMessage(player, "Added Mort'ton items to the bank.")
+            openBankAccount(player)
         }
-        define("phoenix1",privilege = Privilege.ADMIN)  { player, args ->
-            WoundedPhoenixCutscene(player).start()
+
+        /*
+         * Command for adding emptyable items to the bank.
+         */
+
+        define("emptyoption", privilege = Privilege.ADMIN, description = "Adds emptyable items to the bank.") { player, _ ->
+            EmptyOptionPlugin.EmptyItem.emptyItemList.distinct().forEach { addItem(player, it, 10, Container.BANK) }
+            openBankAccount(player)
         }
-        define("phoenix2",privilege = Privilege.ADMIN)  { player, args ->
-            FuneralPyreCutscene(player).start()
-        }
-        define("phoenix3",privilege = Privilege.ADMIN)  { player, args ->
-            PhoenixSpawnCutscene(player).start()
+
+        /*
+         * Command for rolling shade chest rewards and displaying the generated loot.
+         */
+
+        define("shaderoll", privilege = Privilege.ADMIN, usage = "::shaderoll <key_tier> <amount>", description = "Rolls shade chest rewards.") { player, args ->
+            val name = args.getOrNull(1)?.split('_') ?: emptyList()
+            val tier = ChestTier.values().firstOrNull { it.name.equals(name.getOrNull(0), true) }
+            val color = KeyLoop.values().firstOrNull { it.name.equals(name.getOrNull(1), true) }
+            val amount = args.getOrNull(2)?.toIntOrNull()
+            if (tier == null || color == null || amount == null || amount !in 1..10000) {
+                sendMessage(player, "Usage: ::shaderoll bronze_red 100 (1-10000 rolls).")
+                return@define
+            }
+            val container = player.dropLog
+            container.clear()
+            repeat(amount) {
+                ShadeChestRewards.generateLoot(tier, color, player).forEach { container.add(it, false) }
+            }
+            container.open(player)
         }
 
         /*

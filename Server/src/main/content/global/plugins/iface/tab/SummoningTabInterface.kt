@@ -80,28 +80,37 @@ class SummoningTabInterface : InterfaceListener {
         }
     }
 
-    private fun castFromDetails(player: Player, button: Int): Boolean {
-        val definition = IfaceDefinition.forId(Components.LORE_STATS_SIDE_662, button) ?: return false
-        if (definition.ops?.getOrNull(0) != "Cast") return false
-        // The script774 load hook carries the scroll object for this Cast component.
-        val load = definition.scripts?.unknown ?: return false
-        if (load.id != 774) return false
-        return castSpecialMove(player, load.args?.getOrNull(8) as? Int ?: return false)
-    }
+    private fun castFromDetails(player: Player, button: Int): Boolean =
+        castSpecialMove(player, Components.LORE_STATS_SIDE_662, button)
 
-    private fun castFromOrb(player: Player, button: Int): Boolean {
-        val definition = IfaceDefinition.forId(Components.TOPSTAT_LORE_747, button) ?: return false
-        if (definition.ops?.getOrNull(0) != "Cast") return false
-        val load = definition.scripts?.unknown ?: return false
-        if (load.id != 2472) return false
-        return castSpecialMove(player, load.args?.getOrNull(6) as? Int ?: return false)
-    }
+    private fun castFromOrb(player: Player, button: Int): Boolean =
+        castSpecialMove(player, Components.TOPSTAT_LORE_747, button)
 
-    private fun castSpecialMove(player: Player, scrollItemId: Int): Boolean {
+    private fun castSpecialMove(player: Player, iface: Int, button: Int): Boolean {
+        val definition = IfaceDefinition.forId(iface, button) ?: return false
+        if (definition.ops?.getOrNull(0) != "Cast" || !matchesSpecialMove(player, iface, button)) return false
         val familiar = player.familiarManager.familiar ?: return false
-        val scroll = SummoningScroll.forPouch(familiar.pouchId) ?: return false
-        if (scrollItemId != scroll.itemId) return false
+        player.settings.interruptRest()
         familiar.executeSpecialMove(FamiliarSpecial(player))
         return true
+    }
+
+    companion object {
+        /**
+         * Resolve the scroll advertised by the native special-move component.
+         * CS2 775 substitutes the appropriate Bull Rush scroll for the current minotaur.
+         */
+        fun matchesSpecialMove(player: Player, iface: Int, button: Int): Boolean {
+            val familiar = player.familiarManager.familiar ?: return false
+            val scroll = SummoningScroll.forPouch(familiar.pouchId) ?: return false
+            val load = IfaceDefinition.forId(iface, button)?.scripts?.unknown ?: return false
+            val argument = when (iface) {
+                Components.LORE_STATS_SIDE_662 -> if (load.id == 774) 8 else return false
+                Components.TOPSTAT_LORE_747 -> if (load.id == 2472) 6 else return false
+                else -> return false
+            }
+            val advertised = load.args?.getOrNull(argument) as? Int ?: return false
+            return advertised == scroll.itemId || (advertised == 12461 && scroll.itemId in 12461..12466)
+        }
     }
 }

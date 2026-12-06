@@ -109,20 +109,20 @@
   },
   {
     "id": "166",
-    "replaceId": "1556",
-    "fence": "false",
+    "replaceId": "34777",
+    "fence": "true",
     "metal": "false"
   },
   {
     "id": "167",
-    "replaceId": "1552",
-    "fence": "false",
+    "replaceId": "34778",
+    "fence": "true",
     "metal": "false"
   },
   {
     "id": "883",
     "replaceId": "7051",
-    "fence": "false",
+    "fence": "true",
     "metal": "false"
   },
   {
@@ -230,7 +230,7 @@
   {
     "id": "1590",
     "replaceId": "1561",
-    "fence": "false",
+    "fence": "true",
     "metal": "true"
   },
   {
@@ -1681,7 +1681,7 @@
   },
   {
     "id": "14247",
-    "replaceId": "14246",
+    "replaceId": "14248",
     "fence": "true",
     "metal": "false"
   },
@@ -2378,13 +2378,13 @@
   {
     "id": "27066",
     "replaceId": "1561",
-    "fence": "false",
+    "fence": "true",
     "metal": "true"
   },
   {
     "id": "27846",
     "replaceId": "27851",
-    "fence": "false",
+    "fence": "true",
     "metal": "false"
   },
   {
@@ -2402,7 +2402,7 @@
   {
     "id": "27854",
     "replaceId": "27853",
-    "fence": "false",
+    "fence": "true",
     "metal": "false"
   },
   {
@@ -2481,54 +2481,6 @@
     "id": "29732",
     "replaceId": "30865",
     "fence": "false",
-    "metal": "false"
-  },
-  {
-    "id": "30116",
-    "replaceId": "30117",
-    "fence": "true",
-    "metal": "false"
-  },
-  {
-    "id": "30118",
-    "replaceId": "30119",
-    "fence": "true",
-    "metal": "false"
-  },
-  {
-    "id": "30120",
-    "replaceId": "30121",
-    "fence": "true",
-    "metal": "false"
-  },
-  {
-    "id": "30122",
-    "replaceId": "30123",
-    "fence": "true",
-    "metal": "false"
-  },
-  {
-    "id": "30124",
-    "replaceId": "30125",
-    "fence": "true",
-    "metal": "false"
-  },
-  {
-    "id": "30126",
-    "replaceId": "30127",
-    "fence": "true",
-    "metal": "false"
-  },
-  {
-    "id": "30128",
-    "replaceId": "30129",
-    "fence": "true",
-    "metal": "false"
-  },
-  {
-    "id": "30130",
-    "replaceId": "30131",
-    "fence": "true",
     "metal": "false"
   },
   {
@@ -2978,7 +2930,7 @@
   {
     "id": "37354",
     "replaceId": "37353",
-    "fence": "false",
+    "fence": "true",
     "metal": "false"
   },
   {

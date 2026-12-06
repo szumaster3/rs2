@@ -413,13 +413,13 @@ class Patch(
         regrowIfTreeStump()
     }
 
-    fun regrowIfTreeStump() {
-        if (patch.type == PatchType.TREE_PATCH && plantable != null) {
-            if (getCurrentState() == plantable!!.value + plantable!!.stages + 2) {
-                setCurrentState(getCurrentState() - 1)
-                isWatered = false
-            }
-        }
+    fun regrowIfTreeStump(): Boolean {
+        val tree = plantable ?: return false
+        if (patch.type != PatchType.TREE_PATCH || isDead || isDiseased) return false
+        if (getCurrentState() != tree.value + tree.stages + 2) return false
+        setCurrentState(getCurrentState() - 1)
+        isWatered = false
+        return true
     }
 
     fun update() {

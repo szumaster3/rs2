@@ -24,6 +24,7 @@ class StrongholdOfPlayerSafetyPlugin :
     override fun configure() {
         register(FIRST_FLOOR)
         register(GOBLIN_JAIL)
+        register(CLASS_ROOM)
     }
 
     override fun locationUpdate(e: Entity, last: Location) {
@@ -68,6 +69,8 @@ class StrongholdOfPlayerSafetyPlugin :
                 shared.consts.Scenery.JAIL_DOOR_29600 to Components.JAIL_PLAQUE_706,
                 shared.consts.Scenery.JAIL_DOOR_29601 to Components.JAIL_PLAQUE_698,
             )
+        private const val PLAQUE_VISIBILITY_VARBIT = 6276
+        private const val LEVER_STATE_VARBIT = 4500
         private const val ATTRIBUTE_CLIMB_CREVICE = "player_strong:crevice_climbed"
     }
 
@@ -155,11 +158,10 @@ class StrongholdOfPlayerSafetyPlugin :
          */
 
         on(
-            (shared.consts.Scenery.JAIL_DOOR_29595..shared.consts.Scenery.JAIL_DOOR_29601).toIntArray(),
+            intArrayOf(shared.consts.Scenery.JAIL_DOOR_21001, shared.consts.Scenery.JAIL_DOOR_21008),
             IntType.SCENERY,
             "Read-plaque on",
         ) { player, node ->
-            player.lock()
             read(player, node)
             return@on true
         }
@@ -177,7 +179,7 @@ class StrongholdOfPlayerSafetyPlugin :
             animate(player, Animations.HUMAN_BOXLEVER_798)
             playAudio(player, Sounds.PULL_LEVER_ENABLED_1547)
             sendMessage(player, "You hear the cogs and gears moving and a distant unlocking sound.")
-            setVarp(player, 1203, (1 shl 29) or (1 shl 26), true)
+            setVarp(player, 1203, getVarp(player, 1203) or (1 shl 29) or (1 shl 26), true)
             return@on true
         }
 
@@ -185,12 +187,12 @@ class StrongholdOfPlayerSafetyPlugin :
             animate(player, Animations.HUMAN_BOXLEVER_798)
             playAudio(player, Sounds.PULL_LEVER_ENABLED_1547)
             sendMessage(player, "You hear cogs and gears moving and the sound of heavy locks falling into place.")
-            setVarp(player, 1203, 1 shl 29, true)
+            setVarp(player, 1203, (getVarp(player, 1203) or (1 shl 29)) and (1 shl 26).inv(), true)
             return@on true
         }
 
         on(shared.consts.Scenery.JAIL_DOOR_29624, IntType.SCENERY, "open") { player, _ ->
-            if (getVarp(player, 1203) and (1 shl 26) == 0) {
+            if (getVarbit(player, LEVER_STATE_VARBIT) == 0) {
                 sendMessage(player, "The door seems to be locked by some kind of mechanism.")
                 return@on true
             }
@@ -301,34 +303,33 @@ class StrongholdOfPlayerSafetyPlugin :
         player: Player,
         plaque: Node,
     ) {
-        if (plaque !is Scenery) return
-        player.interfaceManager.openChatbox(DTI_MAP[plaque.id]!!)
+        if (plaque !is Scenery || getVarbit(player, PLAQUE_VISIBILITY_VARBIT) != 0 || player.getCutscene() != null) return
+        val interfaceId = DTI_MAP[plaque.wrapper.id] ?: return
+        player.interfaceManager.openChatbox(interfaceId)
     }
 
     class PlaqueInterfaceListener : InterfaceListener {
-        var scene: PlaqueCutscene? = null
-
         override fun defineInterfaceListeners() {
             for ((index, iface) in DTI_MAP.values.withIndex()) {
-                onClose(iface) { player, _ ->
-                    scene?.endWithoutFade()
-                    player.globalData.readPlaques[index] = true
+                onClose(iface) { player, component ->
+                    val scene = player.getCutscene() as? PlaqueCutscene
+                    if (scene != null && scene.component === component && !scene.ended) {
+                        scene.resetCamera()
+                        player.globalData.readPlaques[index] = true
+                        scene.endWithoutFade()
+                    }
                     return@onClose true
                 }
 
                 onOpen(iface) { player, component ->
-                    scene = PlaqueCutscene(player, component)
-                    scene?.start(false)
+                    PlaqueCutscene(player, component).start(false)
                     return@onOpen true
                 }
 
-                on(iface) { player, _, _, buttonID, _, _ ->
-                    if (buttonID == 2) {
-                        player.unlock()
-                        scene?.incrementStage()
-                        player.interfaceManager.closeChatbox()
-                    }
-                    return@on true
+                onNative(iface, 2) { player, component, operation, _, _, _ ->
+                    if (operation != 0 || player.interfaceManager.chatbox !== component) return@onNative false
+                    player.interfaceManager.closeChatbox()
+                    return@onNative true
                 }
             }
         }
@@ -356,20 +357,19 @@ class StrongholdOfPlayerSafetyPlugin :
                 when (stage) {
                     0 -> {
                         moveCamera(
-                            regionX = player.location.getLocalX(),
-                            regionY = player.location.getLocalY(),
+                            regionX = player.location.localX,
+                            regionY = player.location.localY,
                             height = 200,
                             speed = 15,
                         )
                         rotateCamera(
-                            regionX = player.location.getLocalX() + rotationMapping[component.id]!![0],
-                            regionY = player.location.getLocalY() + rotationMapping[component.id]!![1],
+                            regionX = player.location.localX + rotationMapping[component.id]!![0],
+                            regionY = player.location.localY + rotationMapping[component.id]!![1],
                             height = 200,
                             speed = 30,
                         )
                     }
 
-                    1 -> resetCamera()
                 }
             }
         }

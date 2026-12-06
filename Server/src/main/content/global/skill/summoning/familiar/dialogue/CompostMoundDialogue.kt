@@ -1,14 +1,10 @@
 package content.global.skill.summoning.familiar.dialogue
 
 import content.global.skill.summoning.familiar.Forager
-import core.api.getDynLevel
-import core.api.getStatLevel
-import core.api.sendMessage
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.Skills
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
@@ -81,13 +77,7 @@ class CompostMoundDialogue : Dialogue {
             }
 
             31 -> {
-                if (getDynLevel(player, Skills.FARMING) > getStatLevel(player, Skills.FARMING)) {
-                    sendMessage(player, "Your stat cannot be boosted this way right now.")
-                } else {
-                    val newLevel = (1 + (getStatLevel(player, Skills.FARMING) * 0.02)).toInt()
-                    player.getSkills().updateLevel(Skills.FARMING, newLevel)
-                    sendMessage(player, "The Compost mound has boosted your Farming stat.")
-                }
+                player.familiarManager.boostFarming(npc)
                 end()
             }
 

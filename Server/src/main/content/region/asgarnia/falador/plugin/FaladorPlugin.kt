@@ -1,8 +1,10 @@
 package content.region.asgarnia.falador.plugin
 
+import content.global.plugins.iface.AppearanceInterface
 import content.region.asgarnia.falador.dialogue.*
 import content.region.asgarnia.falador.plugin.temple_knights.SirVyvinDialogue
 import core.api.*
+import core.game.component.Component
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -275,6 +277,11 @@ class FaladorPlugin : InteractionListener {
             openDialogue(player, SirVyvinDialogue(), node.asNpc())
             return@on true
         }
+
+        on(MAKEOVER_MAGES, IntType.NPC, "makeover") { player, _ ->
+            AppearanceInterface.openMakeoverShop(player, Component(Components.MAKEOVER_MAGE_205))
+            return@on true
+        }
     }
 
     override fun defineDestinationOverrides() {
@@ -305,6 +312,7 @@ class FaladorPlugin : InteractionListener {
         private const val DOORS = Scenery.DOOR_11708
         private const val POSTER = Scenery.POSTER_40992
         private const val QUEST_ITEM = Items.PORTRAIT_666
+        private val MAKEOVER_MAGES = intArrayOf(NPCs.MAKEOVER_MAGE_599,NPCs.MAKEOVER_MAGE_FEMALE_2676)
         val CASTLE_STAIRS = intArrayOf(Scenery.STAIRCASE_11729, Scenery.STAIRCASE_11731)
     }
 }

@@ -33,10 +33,9 @@ class GraniteCrabNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
         if (RandomFunction.random(4) == 1) {
             val item = FISH[RandomFunction.random(FISH.size)]
             animate(Animation.create(Animations.LUNARFARM_PAULINE_DEFEND_8107))
-            if (item.id == Fish.COD.item.id || item.id == Fish.PIKE.item.id) {
+            if (produceItem(item) && (item.id == Fish.COD.item.id || item.id == Fish.PIKE.item.id)) {
                 owner.getSkills().addExperience(Skills.FISHING, 5.5)
             }
-            produceItem(item)
         }
     }
 

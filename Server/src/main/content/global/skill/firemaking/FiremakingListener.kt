@@ -439,7 +439,7 @@ class FiremakingListener : InteractionListener {
             fire: LogItem,
             mode: FiremakingType,
         ): Boolean {
-            val level = 1 + getStatLevel(player, Skills.FIREMAKING)
+            val level = 1 + getStatLevel(player, Skills.FIREMAKING) + getFamiliarBoost(player, Skills.FIREMAKING)
 
             val requiredLevel =
                 if (mode == FiremakingType.BARBARIAN) {

@@ -38,6 +38,11 @@ open class Component {
     var closeEvent: CloseEvent? = null
 
     /**
+     * One-shot initialization after the main interface has been opened.
+     */
+    internal var afterOpen: (() -> Unit)? = null
+
+    /**
      * The associated plugin for this component.
      */
     var plugin: ComponentPlugin?

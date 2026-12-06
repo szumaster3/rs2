@@ -38,7 +38,7 @@ public class GiantChinchompaNPC extends Familiar {
     public void onAttack(Entity entity) {
         super.onAttack(entity);
         if (RandomFunction.random(20) == 10) {
-            executeSpecialMove(new FamiliarSpecial(null));
+            executeSpecialMove(new FamiliarSpecial(owner));
         }
     }
 
@@ -48,14 +48,15 @@ public class GiantChinchompaNPC extends Familiar {
             return false;
         }
         final List<Entity> entitys = RegionManager.getLocalEntitys(owner, 6);
-        entitys.remove(owner);
-        entitys.remove(this);
+        entitys.removeIf(entity -> entity == owner || entity == this || !canCombatSpecial(entity, false));
+        if (entitys.isEmpty()) return false;
         sendChat("Squeak!");
         animate(Animation.create(Animations.LORE_CHINCHOMPA_EXPLOSION_7758));
         graphics(Graphics.create(shared.consts.Graphics.LORE_CHINCHOMPA_EXPLOSION_SPOT_1364));
         GameWorld.getPulser().submit(new Pulse(3, owner, this) {
             @Override
             public boolean pulse() {
+                if (!isCurrentFamiliar() || isInvisible()) return true;
                 for (Entity entity : entitys) {
                     if (canCombatSpecial(entity, false)) {
                         entity.getImpactHandler().manualHit(GiantChinchompaNPC.this, RandomFunction.random(13), HitsplatType.NORMAL);

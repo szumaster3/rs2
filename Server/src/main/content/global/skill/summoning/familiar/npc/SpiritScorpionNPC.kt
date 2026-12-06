@@ -43,7 +43,7 @@ class SpiritScorpionNPC @JvmOverloads constructor(owner: Player? = null, id: Int
         owner.graphics(Graphics(Gfx.LORE_ENVENOM_WEAPON_PROJ_1355, 180), 2)
         visualize(Animation(Animations.SMALL_SCORPION_UPDATE_ATTACK_6261), Graphics(Gfx.LORE_ENVENOM_WEAPON_SPOT_1354, 95))
         Projectile.create(this, owner, 1355, 95, 50, 50, 10).send()
-        return false
+        return true
     }
 
     override fun getIds(): IntArray {

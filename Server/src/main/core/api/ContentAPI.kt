@@ -97,7 +97,6 @@ import shared.consts.Sounds
 import java.io.PrintWriter
 import java.io.StringWriter
 import java.util.regex.Pattern
-import kotlin.math.abs
 import kotlin.math.absoluteValue
 import kotlin.math.max
 import kotlin.math.min
@@ -1995,57 +1994,102 @@ fun forceMove(
     anim: Int = 819,
     callback: (() -> Unit)? = null,
 ) {
-    var direction: Direction
-
-    if (dir == null) {
-        var delta = Location.getDelta(start, dest)
-        var x = abs(delta.x)
-        var y = abs(delta.y)
-
-        if (x > y) {
-            direction = Direction.getDirection(delta.x, 0)
-        } else {
-            direction = Direction.getDirection(0, delta.y)
-        }
-    } else {
-        direction = dir
-    }
-
     val startLoc = Location.create(start)
     val destLoc = Location.create(dest)
-    var startArriveTick = getWorldTicks() + cyclesToTicks(startArrive) + 1
-    var destArriveTick = startArriveTick + cyclesToTicks(destArrive)
-    var maskSet = false
+    val facing = ForceMoveCtx.cardinalDirection(startLoc, destLoc,
+        dir ?: if (startLoc == destLoc) player.direction else null)
+    val context = ForceMoveCtx(startLoc, destLoc, startArrive, destArrive, facing)
+    // Reject invalid timings before entering a delayed script that could never register a mask.
+    if (!context.isEncodableFrom(startLoc)) {
+        log(ContentAPI::class.java, Log.WARN, "Invalid force movement: $context")
+        return
+    }
+    var activeContext: ForceMoveCtx? = null
+    var origin: Location? = null
+    var endTick = 0
+    var animationTick = 0
+    var animationStarted = false
+    var nextAnimationTick = 0
+    val animationLength = if (anim > 0) AnimationDefinition.forId(anim)?.fullDurationTicks ?: 1 else 1
+    var rejected = false
 
-    delayEntity(player, (destArriveTick - getWorldTicks()) + 1)
-    queueScript(player, 0, QueueStrength.SOFT) {
-        if (!finishedMoving(player)) return@queueScript keepRunning(player)
-        if (!maskSet) {
-            val ctx = ForceMoveCtx(startLoc, destLoc, startArrive, destArrive, direction)
-            if (!player.updateMasks.register(EntityFlag.ForceMove, ctx)) return@queueScript keepRunning(player)
-            // The client measures both endpoints relative to receipt, not to queue creation.
-            startArriveTick = getWorldTicks() + cyclesToTicks(startArrive) + 1
-            destArriveTick = startArriveTick + cyclesToTicks(destArrive)
-            delayEntity(player, destArriveTick - getWorldTicks() + 1)
-            maskSet = true
+    fun begin(): Boolean {
+        if (player.updateMasks.isUpdating() || player.updateMasks.isForceMoveActive() ||
+            player.properties.teleportLocation != null) return false
+        // Some shortcuts deliberately queue a normal approach to the start tile.
+        val next = player.walkingQueue.queue.peekLast()
+        if (player.location != startLoc && next != null && next.direction != null &&
+            next.x == startLoc.x && next.y == startLoc.y) return false
+        if (!context.isEncodableFrom(player.location)) {
+            log(ContentAPI::class.java, Log.WARN, "Invalid force movement from ${player.location}: $context")
+            rejected = true
+            return false
         }
+        val preserveApproach = startArrive > 0 && player.animator.isAnimating
+        val animationAtReceipt = if (preserveApproach) player.animator.animation?.id ?: -1 else anim
+        val request = context.copy(allowProjectedLanding = ForceMoveCtx.supportsDeferredLanding(animationAtReceipt))
+        if (!player.updateMasks.register(EntityFlag.ForceMove, request)) return false
+        activeContext = request
+        player.walkingQueue.reset()
+        origin = Location.create(player.location)
+        val now = getWorldTicks()
+        endTick = now + context.durationTicks
+        animationTick = now + cyclesToTicks(startArrive)
+        player.scripts.delay = maxOf(player.scripts.delay, endTick + 1)
+        player.lock(context.durationTicks + 1)
+        // Both delays are client cycles. Send the animation with its native delay in
+        // the same frame as the movement instead of waiting for a later server tick.
+        if (!preserveApproach && startArrive <= 255) {
+            animate(player, Animation(anim, startArrive), true)
+            animationStarted = true
+            nextAnimationTick = animationTick + animationLength
+        }
+        return true
+    }
 
-        var tick = getWorldTicks()
-        if (tick < startArriveTick) {
-            return@queueScript keepRunning(player)
-        } else if (tick < destArriveTick) {
-            if (animationFinished(player)) animate(player, anim)
-            return@queueScript keepRunning(player)
-        } else if (tick >= destArriveTick) {
+    fun keepApproachLocked() {
+        if (!player.updateMasks.isForceMoveActive()) {
+            player.lock(2)
+            player.scripts.delay = maxOf(player.scripts.delay, getWorldTicks() + 2)
+        }
+    }
+
+    if (!begin() && !rejected) keepApproachLocked()
+    if (rejected) return
+    queueScript(player, 0, QueueStrength.SOFT) {
+        if (origin == null) {
+            if (!begin()) {
+                if (!rejected) keepApproachLocked()
+                return@queueScript rejected
+            }
+            return@queueScript false
+        }
+        val request = activeContext ?: return@queueScript true
+        if (player.location != origin || player.properties.teleportLocation != null ||
+            !player.updateMasks.ownsForceMove(request)) {
+            player.updateMasks.finishForceMove(request)
+            return@queueScript true
+        }
+        val now = getWorldTicks()
+        if (now >= endTick) {
+            player.properties.teleportLocation = destLoc
+            player.updateMasks.finishForceMove(request)
+            // Apply the landing before callbacks or subsequent scripted segments.
+            player.walkingQueue.updateTeleport()
             try {
                 callback?.invoke()
             } catch (e: Exception) {
                 e.printStackTrace()
             }
-            player.properties.teleportLocation = destLoc
-            return@queueScript stopExecuting(player)
+            return@queueScript true
         }
-        return@queueScript stopExecuting(player)
+        if (now >= animationTick && (!animationStarted ||
+                (anim > 0 && now >= nextAnimationTick && animationFinished(player)))) {
+            animate(player, anim, true)
+            animationStarted = true
+            nextAnimationTick = now + animationLength
+        }
+        return@queueScript false
     }
 }
 

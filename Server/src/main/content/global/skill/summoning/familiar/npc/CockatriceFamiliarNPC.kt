@@ -5,11 +5,13 @@ import content.global.skill.summoning.familiar.FamiliarSpecial
 import content.global.skill.summoning.familiar.Forager
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.impl.Projectile
+import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
+import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.ClassScanner.definePlugin
@@ -40,14 +42,16 @@ class CockatriceFamiliarNPC : Plugin<Any?> {
     }
 
     fun petrifyingGaze(familiar: Familiar, special: FamiliarSpecial, skill: Int): Boolean {
-        val target = special.target
+        val target = special.node as? Entity ?: return false
         if (!familiar.canCombatSpecial(target)) {
             return false
         }
         familiar.faceTemporary(target, 2)
         familiar.visualize(Animation.create(Animations.LORE_COCKATRICE_ATTACK_7762), Graphics.create(Gfx.LORE_COCKATRICE_PETRIFY_SPOT_1467))
+        val origin = Location.create(familiar.location)
         Pulser.submit(object : Pulse(1, familiar.owner, familiar, target) {
             override fun pulse(): Boolean {
+                if (!familiar.canResolveSpecialTarget(target, origin, familiar.combatStyle)) return true
                 if (skill == 5) {
                     target.skills.decrementPrayerPoints(3.0)
                 } else {

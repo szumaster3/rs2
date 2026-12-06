@@ -71,9 +71,6 @@ class FaladorGrapple : OptionHandler() {
     ): Boolean {
         val destination: Location
         val current = player.location
-        player.logoutListeners["karamja-grapple"] = { p: Player ->
-            p.location = current
-        }
         when (option) {
             "jump" ->
                 ForceMovement.run(
@@ -104,6 +101,9 @@ class FaladorGrapple : OptionHandler() {
                     return true
                 }
                 lock(player, 15)
+                player.logoutListeners["falador-grapple"] = { p: Player ->
+                    p.location = current
+                }
                 Pulser.submit(
                     object : Pulse(1, player) {
                         var counter = 1

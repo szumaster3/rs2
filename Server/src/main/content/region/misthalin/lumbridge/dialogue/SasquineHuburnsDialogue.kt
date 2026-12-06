@@ -6,7 +6,6 @@ import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
-import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -14,7 +13,6 @@ import shared.consts.NPCs
 /**
  * Represents the Sasquine Huburns dialogue.
  */
-@Initializable
 class SasquineHuburnsDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {

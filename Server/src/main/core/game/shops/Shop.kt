@@ -21,7 +21,7 @@ import shared.consts.Components
 import shared.consts.Items
 import java.lang.Integer.max
 import java.lang.Integer.min
-import kotlin.math.ceil
+import core.tools.tick
 import kotlin.math.roundToInt
 
 /**
@@ -29,7 +29,7 @@ import kotlin.math.roundToInt
  */
 data class ShopItem(var itemId: Int, var amount: Int, val restockRate: Int = 100)
 
-internal data class ShopSelection(val main: Boolean, val slot: Int, val itemId: Int)
+internal data class ShopSelection(val main: Boolean, val slot: Int, val itemId: Int, val sample: Boolean = false)
 
 /**
  * A listener for shop container updates, used to send interface updates to the player.
@@ -42,14 +42,29 @@ internal class ShopListener(
 ) : ContainerListener {
     private val session = player.session
     private val restrictedStockSlots = mutableSetOf<Int>()
+    private var sampleAmounts: List<Int>? = null
+
+    private fun isActive(): Boolean = player.session === session &&
+        getAttribute<ShopListener?>(player, "shop-listener", null) === this &&
+        player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_620) === component
+
+    fun refreshSamples() {
+        if (!isActive()) {
+            detach()
+            return
+        }
+        val amounts = shop.sampleAmounts(player)
+        if (sampleAmounts == amounts) return
+        sampleAmounts = amounts
+        shop.sendSamples(player, amounts)
+    }
 
     override fun update(c: Container?, event: ContainerEvent?) {
         refresh(c)
     }
 
     override fun refresh(c: Container?) {
-        if (player.session !== session || getAttribute<ShopListener?>(player, "shop-listener", null) !== this ||
-            player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_620) !== component) return
+        if (!isActive()) return
         shop.refreshStock(player, mainStock, this)
     }
 
@@ -67,6 +82,7 @@ internal class ShopListener(
     }
 
     fun detach() {
+        Shops.sampleListeners.remove(this)
         mainStock.listeners.remove(this)
         if (shop.general) shop.playerStock.listeners.remove(this)
     }
@@ -75,7 +91,8 @@ internal class ShopListener(
 /**
  * Represents a player-accessible shop with configurable stock, currency, and settings.
  */
-class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean = false, val currency: Int = Items.COINS_995, val highAlch: Boolean = false, val forceShared: Boolean = false) {
+class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean = false, val currency: Int = Items.COINS_995, val highAlch: Boolean = false, val forceShared: Boolean = false,
+           private val samples: Array<ShopItem> = emptyArray(), private val shopId: Int = -1) {
 
     /**
      * Map of player UID or global key to stock containers.
@@ -124,11 +141,72 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                 (displayStockSlots - 1) * CHILDREN_PER_TILE)
         }
         setVarp(player, SHOP_CURRENCY_VARP, currency)
-        setVarp(player, SAMPLE_STOCK_VARP, -1)
+        if (samples.isNotEmpty()) {
+            Shops.sampleListeners.add(listener)
+            listener.refreshSamples()
+            player.packetDispatch.sendIfaceSettings(SAMPLE_MASK, SAMPLE_LAYER, Components.SHOP_TEMPLATE_620, 0,
+                (samples.size - 1) * SAMPLE_CHILDREN_PER_TILE)
+        }
+        setVarp(player, SAMPLE_STOCK_VARP, if (samples.isEmpty()) -1 else SAMPLE_STOCK_VIEW_INV)
         refreshStock(player, mainStock, listener, initialize = true)
+        // IF3 620:25 runs CS2 2716 when varp 118 is applied by the client.
         setVarp(player, MAIN_STOCK_VARP, stockViewInv)
-        player.packetDispatch.sendRunScript(2716, "II", SHOP_SCROLLBAR_HASH, SHOP_STOCK_HASH)
         logShop("Opening shop [Title: $title, Player: ${player.username}]")
+    }
+
+    /** Free samples replenish independently of paid stock and are saved per character and shop. */
+    private fun sampleKey(item: ShopItem): String = "shop-sample:$shopId:${item.itemId}"
+
+    private fun sampleAmount(player: Player, item: ShopItem, now: Long): Int {
+        val interval = item.restockRate.toLong() * tick
+        val fullAt = getAttribute(player, sampleKey(item), 0L)
+        val remaining = (fullAt - now).coerceIn(0L, interval * item.amount)
+        val missing = (remaining + interval - 1) / interval
+        return item.amount - missing.toInt()
+    }
+
+    internal fun sampleAmounts(player: Player): List<Int> {
+        val now = System.currentTimeMillis()
+        return samples.map { sampleAmount(player, it, now) }
+    }
+
+    internal fun sendSamples(player: Player, amounts: List<Int>) {
+        val items = Array(samples.size) { slot -> Item(samples[slot].itemId, amounts[slot]) }
+        PacketRepository.send(Encoders578.CONTAINER_PACKET,
+            ContainerContext(player, -1, -1, SAMPLE_STOCK_VIEW_INV, items, false))
+        if (getAttribute<ShopSelection?>(player, "shop-selection", null)?.sample == true &&
+            player.interfaceManager.getComponent(ITEM_INFO_INTERFACE) != null) refreshItemInfo(player)
+    }
+
+    internal fun sampleSelection(childSlot: Int): ShopSelection? {
+        if (childSlot < 0 || childSlot % SAMPLE_CHILDREN_PER_TILE != 0) return null
+        val slot = childSlot / SAMPLE_CHILDREN_PER_TILE
+        val sample = samples.getOrNull(slot) ?: return null
+        return ShopSelection(true, slot, sample.itemId, sample = true)
+    }
+
+    internal fun takeSample(player: Player, selection: ShopSelection, amount: Int) {
+        if (!selection.sample || amount !in 1..50 || getAttribute<Shop?>(player, "shop", null) !== this ||
+            player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_620) == null) return
+        val sample = samples.getOrNull(selection.slot)?.takeIf { it.itemId == selection.itemId } ?: return
+        val now = System.currentTimeMillis()
+        val available = sampleAmount(player, sample, now)
+        if (available == 0) {
+            sendMessage(player, "There is no stock of that item at the moment.")
+            return
+        }
+        val item = Item(sample.itemId, minOf(amount, available))
+        item.amount = minOf(item.amount, player.inventory.getMaximumAdd(item))
+        if (item.amount <= 0) {
+            sendMessage(player, "You don't have enough inventory space.")
+            return
+        }
+        if (!player.inventory.add(item)) return
+        val interval = sample.restockRate.toLong() * tick
+        val key = sampleKey(sample)
+        val fullAt = getAttribute(player, key, 0L).coerceIn(now, now + interval * sample.amount)
+        setAttribute(player, "/save:$key", fullAt + interval * item.amount)
+        getAttribute<ShopListener?>(player, "shop-listener", null)?.refreshSamples()
     }
 
     internal fun refreshStock(player: Player, mainStock: Container, listener: ShopListener, initialize: Boolean = false) {
@@ -188,12 +266,17 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
             closeItemInfo(player)
             return
         }
-        val price = getBuyPrice(player, selection.slot, selection.main)
+        val price = if (selection.sample) Item(currency, 0) else getBuyPrice(player, selection.slot, selection.main)
         // objreq_draw (916) uses these varcs for the item, currency and server price.
         setVarc(player, 741, item.id)
         setVarc(player, 743, if (price.amount >= 0) price.id else -1)
-        // objreq_buy_pane displays “None available” for a zero cost.
-        setVarc(player, 744, if (item.amount <= 0 && price.amount >= 0) 0 else price.amount)
+        // objreq_buy_pane uses -1 for a free sample and 0 for no available stock.
+        val displayPrice = when {
+            item.amount <= 0 && price.amount >= 0 -> 0
+            selection.sample -> -1
+            else -> price.amount
+        }
+        setVarc(player, 744, displayPrice)
         // objreq_info_draw renders unset client strings as "null".
         player.packetDispatch.sendVarcString(25, item.definition.examine.orEmpty())
         for (id in intArrayOf(26, 34, 35, 36, 52)) {
@@ -218,7 +301,11 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     }
 
     internal fun getSelectedItem(player: Player, selection: ShopSelection): Item? =
-        getStockContainer(player, selection.main)?.get(selection.slot)?.takeIf { it.id == selection.itemId }
+        if (selection.sample) {
+            samples.getOrNull(selection.slot)?.takeIf { it.itemId == selection.itemId }?.let {
+                Item(it.itemId, sampleAmount(player, it, System.currentTimeMillis()))
+            }
+        } else getStockContainer(player, selection.main)?.get(selection.slot)?.takeIf { it.id == selection.itemId }
 
     private fun getStockContainer(player: Player, main: Boolean): Container? =
         if (main) getAttribute<Container?>(player, "shop-cont", null) else playerStock
@@ -380,7 +467,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         if (mod < 1) mod = 1
         mod = max(100, min(130, mod))
 
-        val price: Int = ceil(item.definition.cost * mod.toDouble() / 100.0).toInt()
+        val price = (item.definition.cost.toLong() * mod / 100).coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
 
         return max(price, 1)
     }
@@ -593,9 +680,15 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
 
     companion object {
         internal const val STOCK_LAYER = 25
+        internal const val SAMPLE_LAYER = 26
+        private const val SAMPLE_CHILDREN_PER_TILE = 4
+        internal const val SAMPLE_CAPACITY = 8
+        // A spare nine-slot cache InvType; the native sample script accepts the key via varp 1496.
+        private const val SAMPLE_STOCK_VIEW_INV = 460
+        private val SAMPLE_MASK = IfaceSettingsBuilder()
+            .enableOptions(InterfaceOperation.OP1..InterfaceOperation.OP5)
+            .enableOption(InterfaceOperation.OP10).build()
         internal const val ITEM_INFO_INTERFACE = 449
-        private const val SHOP_STOCK_HASH = (Components.SHOP_TEMPLATE_620 shl 16) or STOCK_LAYER
-        private const val SHOP_SCROLLBAR_HASH = (Components.SHOP_TEMPLATE_620 shl 16) or 32
         // Cache InvTypes with 40 and 100 slots for regular and combined stock views.
         private const val MAIN_STOCK_VIEW_INV = 228
         private const val GENERAL_STOCK_VIEW_INV = 510

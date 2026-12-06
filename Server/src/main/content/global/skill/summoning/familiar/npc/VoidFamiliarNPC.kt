@@ -7,6 +7,7 @@ import core.cache.def.impl.NPCDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
 import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.SkillBonus
@@ -43,15 +44,15 @@ class VoidFamiliarNPC : Plugin<Any?> {
 
     fun callToArms(familiar: Familiar, special: FamiliarSpecial?): Boolean {
         val owner = familiar.owner
-        owner.lock()
-        Pulser.submit(object : Pulse(1, owner) {
+        owner.lock(3)
+        Pulser.submit(object : Pulse(1, owner, familiar) {
             var counter: Int = 0
 
             override fun pulse(): Boolean {
+                if (!familiar.isCurrentFamiliar || familiar.isInvisible) return true
                 when (++counter) {
                     1 -> owner.visualize(Animation.create(Animations.LORE_SHIFTER_TELEPORT_PLAYER_STEP_INTO_PORTAL_8136), Graphics.create(Gfx.LORE_SHIFTER_TELEPORT_SPOT_2_1503))
                     3 -> {
-                        owner.unlock()
                         owner.properties.teleportLocation = Location.create(2659, 2658, 0)
                         owner.visualize(Animation.create(Animations.LORE_SHIFTER_PLAYER_STEP_OUT_OF_PORTAL_8137), Graphics.create(Gfx.LORE_SHIFTER_TELEPORT_TWO_2_1502))
                         return true
@@ -114,13 +115,15 @@ class VoidFamiliarNPC : Plugin<Any?> {
     inner class VoidSpinnerNPC
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_SPINNER_7333) :
         Familiar(owner, id, 2700, Items.VOID_SPINNER_POUCH_12780, 3, WeaponInterface.STYLE_DEFENSIVE) {
-        private var healDelay = 0
+        private var healDelay = GameWorld.ticks + 25
 
         public override fun handleFamiliarTick() {
-            super.handleFamiliarTick()
-            if (healDelay < GameWorld.ticks) {
-                getSkills().heal(1)
-                healDelay = GameWorld.ticks + 25
+            if (GameWorld.ticks < healDelay) return
+            healDelay = GameWorld.ticks + 25
+            val player = owner ?: return
+            if (isInvisible || !player.isActive || DeathTask.isDead(player) || player.skills.lifepoints <= 0) return
+            if (player.skills.lifepoints < player.skills.maximumLifepoints) {
+                player.skills.heal(1)
             }
         }
 

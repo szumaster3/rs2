@@ -95,6 +95,7 @@ public final class BankContainer extends Container {
 	 * If the bank is open.
 	 */
 	private boolean open;
+	private boolean retainSidePanel;
 	
 	/**
 	 * The last x-amount entered.
@@ -162,13 +163,15 @@ public final class BankContainer extends Container {
 			player.getBankPinManager().openType(1);
 			return;
 		}
-		Component bankComponent = player.getInterfaceManager().openComponent(762);
+		Component bankComponent = openBankComponent(player);
 		if (bankComponent == null) return;
 		bankComponent.setCloseEvent((player, c) -> {
 			BankContainer.this.close();
 			return true;
 		});
-		player.getInterfaceManager().openSingleTab(new Component(763));
+		if (!hasBankSidePanel(player)) {
+			player.getInterfaceManager().openSingleTab(new Component(BANK_V2_MAIN_SIDE));
+		}
 		super.refresh();
 		player.getInventory().refresh();
 		player.getInventory().getListeners().add(listener);
@@ -185,13 +188,15 @@ public final class BankContainer extends Container {
 			player.getBankPinManager().openType(1);
 			return;
 		}
-		Component bankComponent = player.getInterfaceManager().openComponent(762);
+		Component bankComponent = openBankComponent(player);
 		if (bankComponent == null) return;
 		bankComponent.setCloseEvent((player1, c) -> {
 			BankContainer.this.close();
 			return true;
 		});
-		player.getInterfaceManager().openSingleTab(new Component(763));
+		if (!hasBankSidePanel(player)) {
+			player.getInterfaceManager().openSingleTab(new Component(BANK_V2_MAIN_SIDE));
+		}
 		refresh(listener);
 		player.getInventory().refresh();
 		player.getInventory().getListeners().add(player.getBank().listener);
@@ -199,6 +204,44 @@ public final class BankContainer extends Container {
         initializeNativeBankWidgets(player);
 		open = true;
 	}
+
+    /**
+	 * Opens the bank help interface without detaching the inventory side panel.
+	 */
+    public Component openHelp() {
+        if (!open || !player.getInterfaceManager().hasMainComponent(BANK_V2_MAIN)) return null;
+        retainSidePanel = hasBankSidePanel(player);
+        try {
+            Component help = player.getInterfaceManager().openComponent(Components.BANK_V2_HELP_767);
+            if (help != null && help.id == Components.BANK_V2_HELP_767) {
+                if (retainSidePanel) {
+                    player.getPacketDispatch().sendIfaceSettings(0, 0, BANK_V2_MAIN_SIDE, 0, SIDE_DEFAULT_CAPACITY - 1);
+                }
+                help.setCloseEvent((viewer, component) -> {
+                    if (!retainSidePanel && hasBankSidePanel(viewer)) viewer.getInterfaceManager().closeSingleTab();
+                    return true;
+                });
+            }
+            return help;
+        } finally {
+            retainSidePanel = false;
+        }
+    }
+
+    private Component openBankComponent(Player viewer) {
+        retainSidePanel = viewer.getInterfaceManager().hasMainComponent(Components.BANK_V2_HELP_767)
+                && hasBankSidePanel(viewer);
+        try {
+            return viewer.getInterfaceManager().openComponent(BANK_V2_MAIN);
+        } finally {
+            retainSidePanel = false;
+        }
+    }
+
+    private boolean hasBankSidePanel(Player viewer) {
+        Component side = viewer.getInterfaceManager().getSingleTab();
+        return side != null && side.id == BANK_V2_MAIN_SIDE;
+    }
 
     /** Shared 578 bank widget setup for normal and explicit-player opens. */
     private void initializeNativeBankWidgets(Player viewer) {
@@ -218,7 +261,7 @@ public final class BankContainer extends Container {
 	public void close() {
 		open = false;
 		player.getInventory().getListeners().remove(listener);
-		player.getInterfaceManager().closeSingleTab();
+		if (!retainSidePanel) player.getInterfaceManager().closeSingleTab();
 		player.removeAttribute("search");
 	}
 

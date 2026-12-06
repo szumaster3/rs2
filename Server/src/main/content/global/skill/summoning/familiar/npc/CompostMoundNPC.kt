@@ -39,14 +39,15 @@ class CompostMoundNPC @JvmOverloads constructor(owner: Player? = null, id: Int =
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        val `object` = special.node as Scenery
-        if (`object`.name != "Compost Bin") {
+        val `object` = special.node as? Scenery ?: return false
+        if (!`object`.name.equals("Compost bin", ignoreCase = true)) {
             sendMessage(owner, "This scroll can only be used on an empty compost bin.")
             return false
         }
-        val cbin = CompostBins.forObject(special.node.asScenery()) ?: return false
+        val cbin = CompostBins.forObject(`object`) ?: return false
         val bin = cbin.getBinForPlayer(owner)
-        if (bin.isFinished || bin.isFull() || bin.isClosed) {
+        if (!bin.isDefaultState() || bin.isClosed) {
+            sendMessage(owner, "This scroll can only be used on an empty compost bin.")
             return false
         }
         val superCompost = RandomFunction.random(10) == 1

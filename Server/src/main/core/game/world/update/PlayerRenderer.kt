@@ -64,8 +64,10 @@ object PlayerRenderer {
         player.index in 1..minOf(2047, ServerConstants.MAX_PLAYERS) && Repository.players.get(player.index) === player
 
     private fun track(view: PlayerInfo, player: Player) {
-        val location = player.location
+        val location = player.updateMasks.forceMoveBase(player)
         val traversal = when {
+            // A deferred, non-teleport GPI step supplies the native force-mask anchor.
+            player.updateMasks.hasPendingForceMove() && location != player.location -> 1
             player.properties.isTeleporting -> 127
             player.walkingQueue.runDir != -1 -> 2
             player.walkingQueue.walkDir != -1 -> 1

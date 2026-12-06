@@ -15,6 +15,8 @@ import core.game.node.item.Item;
 import core.game.system.config.ItemConfigParser;
 import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
+import core.game.world.map.Location;
+import core.net.IoSession;
 import core.plugin.PluginManifest;
 import core.plugin.PluginType;
 import shared.consts.Components;
@@ -81,17 +83,23 @@ public final class DialogueInterpreter {
             player.sendMessage("dialogue opening - " + plugin.getClass().getSimpleName() + ", key=" + dialogueKey);
         }
 
-        dialogue = plugin.newInstance(player);
-        if (dialogue == null || !dialogue.open(args)) {
-            dialogue = null;
+        actions.clear();
+        activeTopics.clear();
+        Dialogue opening = plugin.newInstance(player);
+        dialogue = opening;
+        if (opening == null || !opening.open(args)) {
+            if (dialogue == opening) dialogue = null;
             return false;
         }
 
-        player.dispatch(new DialogueOpenEvent(dialogue));
+        // Opening a dialogue can close it or replace it with another dialogue.
+        if (dialogue == opening) player.dispatch(new DialogueOpenEvent(opening));
         return true;
     }
 
     public void open(DialogueFile file, Object... args) {
+        actions.clear();
+        activeTopics.clear();
         dialogue = new EmptyDialogue(player, file);
         dialogue.open(args);
     }
@@ -101,13 +109,14 @@ public final class DialogueInterpreter {
         if (current == null) return;
         // Option interfaces 228/230/232/234 use child IDs 2..(topic count + 1).
         // Reject a stale/out-of-range topic selection before changing dialogue state.
-        if (!activeTopics.isEmpty() && buttonId >= 2 && buttonId - 2 >= activeTopics.size()) return;
+        if (!activeTopics.isEmpty() && (componentId != 224 + 2 * activeTopics.size()
+                || buttonId < 2 || buttonId - 2 >= activeTopics.size())) return;
         player.setAttribute("chatbox-buttonid", buttonId);
 
         DialogueFile file = current.file;
         if ((file != null && file.getCurrentStage() == END_DIALOGUE) || current.stage == END_DIALOGUE) {
             player.getInterfaceManager().closeChatbox();
-            player.getInterfaceManager().openChatbox(Components.CHATDEFAULT_137);
+            if (dialogue != current || player.getInterfaceManager().hasChatbox()) return;
             current.finished = true;
             close();
             return;
@@ -115,6 +124,7 @@ public final class DialogueInterpreter {
 
         if (!activeTopics.isEmpty() && buttonId >= 2) {
             Topic<?> topic = activeTopics.get(buttonId - 2);
+            activeTopics.clear();
             if (!topic.getSkipPlayer()) sendDialogues(player, topic.getExpr(), topic.getText());
 
             Object destination = topic.getToStage();
@@ -125,7 +135,6 @@ public final class DialogueInterpreter {
                 if (file == null) current.stage = stage;
                 else file.setStage(stage);
             }
-            activeTopics.clear();
             if (topic.getSkipPlayer()) handle(componentId, buttonId);
             return;
         }
@@ -133,23 +142,29 @@ public final class DialogueInterpreter {
         int option = buttonId - 1;
         if (file != null) {
             player.dispatch(new DialogueOptionSelectionEvent(file, file.getStage(), option));
-            file.handle(componentId, option);
+            if (dialogue == current && current.file == file) file.handle(componentId, option);
         } else {
             player.dispatch(new DialogueOptionSelectionEvent(current, current.stage, option));
-            current.handle(componentId, option);
+            if (dialogue == current && current.file == null) current.handle(componentId, option);
         }
     }
 
     public boolean close() {
+        Component chatbox = player.getInterfaceManager().chatbox;
+        if (dialogue != null && chatbox != null && chatbox.getCloseEvent() != null) return true;
+        if (dialogue == null && !actions.isEmpty()) {
+            player.getInterfaceManager().closeChatbox();
+            if (dialogue != null || player.getInterfaceManager().hasChatbox()) return false;
+        }
+        actions.clear();
+        activeTopics.clear();
         if (dialogue != null) {
-            actions.clear();
-            Component chatbox = player.getInterfaceManager().chatbox;
-            if (chatbox != null && chatbox.getCloseEvent() != null) return true;
-
             Dialogue closing = dialogue;
             dialogue = null;
             closing.close();
             player.dispatch(new DialogueCloseEvent(closing));
+            // A close hook may open a new dialogue or a standalone chatbox.
+            if (dialogue != null || player.getInterfaceManager().hasChatbox()) return false;
         }
 
         boolean tutorialComplete = player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false);
@@ -165,7 +180,6 @@ public final class DialogueInterpreter {
             TutorialStage.load(player, tutorialStage, false);
         }
 
-        activeTopics.clear();
         return dialogue == null;
     }
 
@@ -180,17 +194,25 @@ public final class DialogueInterpreter {
     public Component sendDialogue(String... messages) {
         if (messages.length < 1 || messages.length > 4) return null;
         int interfaceId = 209 + messages.length;
+        player.getInterfaceManager().openChatbox(interfaceId);
         for (int i = 0; i < messages.length; i++) {
             player.getPacketDispatch().sendString(messages[i], interfaceId, i + 1);
         }
-        player.getInterfaceManager().openChatbox(interfaceId);
         return player.getInterfaceManager().chatbox;
     }
 
     public Component sendDialogue(int ticks, String... messages) {
+        Dialogue owner = dialogue;
+        DialogueFile ownerFile = owner == null ? null : owner.file;
+        Component chatbox = player.getInterfaceManager().chatbox;
+        IoSession session = player.getSession();
+        Location location = Location.create(player.getLocation());
         GameWorld.getPulser().submit(new Pulse(ticks, player) {
             @Override
             public boolean pulse() {
+                if (player.getSession() != session || (session != null && !session.isActive())
+                        || dialogue != owner || (owner != null && owner.file != ownerFile)
+                        || player.getInterfaceManager().chatbox != chatbox || !location.equals(player.getLocation())) return true;
                 sendDialogue(messages);
                 return true;
             }
@@ -200,10 +222,10 @@ public final class DialogueInterpreter {
 
     public Component sendDialogues(String... messages) {
         if (messages.length < 1 || messages.length > 5) return null;
+        player.getInterfaceManager().openChatbox(Components.MESSAGE5_214);
         for (int i = 0; i < messages.length; i++) {
             player.getPacketDispatch().sendString(messages[i], Components.MESSAGE5_214, i + 1);
         }
-        player.getInterfaceManager().openChatbox(Components.MESSAGE5_214);
         return player.getInterfaceManager().chatbox;
     }
 
@@ -348,9 +370,17 @@ public final class DialogueInterpreter {
     }
 
     public Component sendDialogues(int ticks, int npcId, int expression, boolean hide, String... messages) {
+        Dialogue owner = dialogue;
+        DialogueFile ownerFile = owner == null ? null : owner.file;
+        Component chatbox = player.getInterfaceManager().chatbox;
+        IoSession session = player.getSession();
+        Location location = Location.create(player.getLocation());
         GameWorld.getPulser().submit(new Pulse(ticks, player) {
             @Override
             public boolean pulse() {
+                if (player.getSession() != session || (session != null && !session.isActive())
+                        || dialogue != owner || (owner != null && owner.file != ownerFile)
+                        || player.getInterfaceManager().chatbox != chatbox || !location.equals(player.getLocation())) return true;
                 sendDialogues(npcId, expression, hide, messages);
                 return true;
             }

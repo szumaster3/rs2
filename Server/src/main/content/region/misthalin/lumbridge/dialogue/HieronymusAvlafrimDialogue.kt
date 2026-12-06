@@ -5,14 +5,12 @@ import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
 /**
  * Represents the Hieronymus Avlafrim dialogue.
  */
-@Initializable
 class HieronymusAvlafrimDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {

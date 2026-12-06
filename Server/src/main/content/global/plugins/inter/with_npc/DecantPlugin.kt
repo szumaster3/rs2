@@ -48,6 +48,8 @@ class DecantPlugin : InteractionListener {
         onUseWith(IntType.ITEM, decantableItems, *decantableItems) { player, used, with ->
             if (used !is Item) return@onUseWith false
             if (with !is Item) return@onUseWith false
+            if (used.slot == with.slot || player.inventory.get(used.slot)?.id != used.id ||
+                player.inventory.get(with.slot)?.id != with.id) return@onUseWith false
 
             // Check if these are kegs - handle with CalquatDecant
             if (CalquatKegDecant.isKeg(used.id) || CalquatKegDecant.isKeg(with.id)) {
@@ -167,6 +169,7 @@ class DecantPlugin : InteractionListener {
             replaceSlot(player, used.slot, Item(twoDoseId))
 
             playAudio(player, Sounds.LIQUID_2401)
+            sendMessage(player, "You split the potion between the two vials.")
 
             return@onUseWith true
         }

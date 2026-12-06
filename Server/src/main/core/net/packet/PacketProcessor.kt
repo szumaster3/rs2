@@ -1,6 +1,8 @@
 package core.net.packet
 
 import content.global.plugins.iface.tab.NotesInterface
+import content.global.plugins.iface.tab.SummoningTabInterface
+import core.game.node.entity.Entity
 
 import core.game.interaction.InterfaceOperation
 
@@ -350,8 +352,14 @@ object PacketProcessor {
                 player.debug("Slot: ${pkt.slot}")
                 player.debug("------------------------")
                 if (player.dialogueInterpreter.dialogue == null) {
+                    // The owning chatbox must close successfully before its action can run.
+                    val action = player.dialogueInterpreter.actions.firstOrNull()
                     player.interfaceManager.closeChatbox()
-                    player.dialogueInterpreter.actions.removeFirstOrNull()?.handle(player, pkt.child)
+                    if (player.interfaceManager.hasChatbox() || player.dialogueInterpreter.dialogue != null) return
+                    if (action != null) {
+                        action.handle(player, pkt.child)
+                        return
+                    }
                     if (!InterfaceListeners.runNative(player, component, InterfaceOperation.CONTINUE_INDEX, pkt.child, pkt.slot, -1))
                         component.plugin?.handle(player, component, InterfaceOperation.CONTINUE, pkt.child, pkt.slot, -1)
                     return
@@ -687,24 +695,36 @@ object PacketProcessor {
         val book = SpellUtils.getBookNameFromInterface(iface)
         if (book != "none" && player.spellBookManager.spellBook != iface) return
         if (book != "none" && selection != null && !allowsSpellTarget(selection, iface, child, type, player, target)) return
-        if (book != "none")
+        if (book != "none") {
+            player.settings.interruptRest()
             SpellListeners.run(child, type, book, player, target)
+        }
         when (iface) {
             430, 192, 193 -> SpellBookManager.SpellBook.forInterface(iface)
                 ?.let { MagicSpell.castSpell(player, it, child, target) }
 
-            662 -> {
-                if (player.familiarManager.hasFamiliar())
-                    player.familiarManager.familiar.executeSpecialMove(
-                        FamiliarSpecial(
-                            target,
-                            iface,
-                            child,
-                            target as? Item
-                        )
-                    )
-                else
+            662, 747 -> {
+                if (selection == null || !allowsSpellTarget(selection, iface, child, type, player, target)) return
+                val familiar = player.familiarManager.familiar ?: run {
                     player.sendMessage("You don't have a familiar.")
+                    return
+                }
+                val component = IfaceDefinition.forId(iface, child) ?: return
+                when (component.targetVerb) {
+                    "Cast" -> {
+                        if (!SummoningTabInterface.matchesSpecialMove(player, iface, child)) return
+                        player.settings.interruptRest()
+                        familiar.executeSpecialMove(FamiliarSpecial(target, iface, child, target as? Item))
+                    }
+                    "Attack" -> {
+                        if (!(iface == 662 && child == 65 || iface == 747 && child in intArrayOf(14, 21))) return
+                        if (target !is Entity || target === player || target === familiar || familiar.isInvisible ||
+                            !familiar.location.withinDistance(player.location, 15) ||
+                            !familiar.canAttack(target) || !familiar.isOwnerAttackable()) return
+                        player.settings.interruptRest()
+                        familiar.properties.combatPulse.attack(target)
+                    }
+                }
             }
         }
     }
@@ -744,23 +764,28 @@ object PacketProcessor {
 
         if (canWalk && player.interfaceManager.isOpened() && !player.interfaceManager.opened!!.definition!!.isWalkable)
             canWalk = canWalk && player.interfaceManager.close()
-        if (canWalk && player.interfaceManager.hasChatbox() && !player.interfaceManager.chatbox!!.definition!!.isWalkable)
-            player.interfaceManager.closeChatbox()
-
-        if (!canWalk || !player.dialogueInterpreter.close()) {
-            player.debug("[WALK ACTION]-- Action canceled: player locked, interfaces open, or distance too far.")
+        if (!canWalk) {
+            player.debug("[WALK ACTION]-- Action canceled: player locked or interfaces open.")
             return sendClearMinimap(player)
         }
 
         if (pkt is Packet.InteractWalk) {
-            //Arios did this, so we're replicating it for now. Probably wrong.
+            // The interaction packet supplies the actual destination and movement.
             player.walkingQueue.isRunning = isRunning
             return
         }
 
+        val manager = player.interfaceManager
+        val canInterrupt = when {
+            manager.hasMovementInterruptibleChatbox() -> manager.interruptChatbox()
+            !manager.hasChatbox() -> player.dialogueInterpreter.close()
+            else -> true
+        }
+        if (!canInterrupt) return sendClearMinimap(player)
+
         player.face(null)
         player.faceLocation(null)
-        player.scripts.reset()
+        player.scripts.reset(preserveRestAnimation = true)
 
         player.pulseManager.run(object : MovementPulse(player, loc, isRunning) {
             override fun pulse(): Boolean {
@@ -956,6 +981,7 @@ object PacketProcessor {
         if (player.locks.isInteractionLocked() || player.locks.isMovementLocked() || player.locks.isComponentLocked())
             return sendClearMinimap(player)
 
+        player.settings.interruptRest()
         player.scripts.reset()
         if (player.zoneMonitor.useWith(item, node))
             return
@@ -979,12 +1005,13 @@ object PacketProcessor {
         val player = pkt.player
         if (player.locks.isInteractionLocked()) return sendClearMinimap(player)
         val item = resolveGroundItem(player, pkt.id, pkt.x, pkt.y) ?: return sendClearMinimap(player)
-        player.scripts.reset()
         val option = item.interaction[pkt.optIndex]
         if (option == null) {
             InteractPlugin.handleInvalidInteraction(player, item, Option.NULL)
             return sendClearMinimap(player)
         }
+        player.settings.interruptRest()
+        player.scripts.reset()
         if (PluginInteractionManager.handle(player, item, option))
             return
         if (InteractionListeners.run(item.id, IntType.GROUND_ITEM, option.name, player, item))
@@ -1000,6 +1027,7 @@ object PacketProcessor {
         val other = resolvePlayer(player, pkt.otherIndex) ?: return sendClearMinimap(player)
         // SET_INTERACTION populates the observing client's own menu (Static243.options).
         val option = player.interaction[pkt.optIndex] ?: return sendClearMinimap(player)
+        player.settings.interruptRest()
         player.scripts.reset()
         if (!InteractionListeners.run(-1, IntType.PLAYER, option.name.lowercase(), player, other)) {
             other.interaction.handle(player, option)
@@ -1058,6 +1086,7 @@ object PacketProcessor {
         }
         player.debug("------------------------------------------------")
 
+        player.settings.interruptRest()
         player.scripts.reset()
         if (InteractionListeners.run(wrapperChild.id, IntType.SCENERY, option.name, player, wrapperChild))
             return
@@ -1089,7 +1118,9 @@ object PacketProcessor {
         }
         pkt.player.debug("---------------------------------")
 
-        pkt.player.scripts.reset()
+        val preserveRest = option.name.equals("talk-to", true) || option.name.equals("listen-to", true)
+        if (!preserveRest) pkt.player.settings.interruptRest()
+        pkt.player.scripts.reset(preserveRestAnimation = preserveRest)
         if (InteractionListeners.run(wrapperChild.id, IntType.NPC, option.name, pkt.player, npc))
             return
         if (PluginInteractionManager.handle(pkt.player, wrapperChild, option))
@@ -1107,6 +1138,7 @@ object PacketProcessor {
         val option = item.interaction[pkt.optIndex] ?: return
         if (pkt.player.locks.isInteractionLocked())
             return
+        pkt.player.settings.interruptRest()
         item.interaction.handleItemOption(pkt.player, option, container)
         pkt.player.scripts.reset()
         pkt.player.debug("[ITEM INTERACT] ID: ${item.id}, Slot: ${pkt.slot}, Opt: ${option.name}")
@@ -1130,14 +1162,14 @@ object PacketProcessor {
             return
         }
         if (player.interfaceManager.hasChatbox() && !getAttribute(player, "close_c_", false)) {
-            player.interfaceManager.closeChatbox()
-            if (player.interfaceManager.hasChatbox()) return
+            if (!player.interfaceManager.interruptChatbox()) return
         }
         val item = container[slot]
         val second = container[secondSlot]
         if (item == null) {
             return
         }
+        player.settings.interruptRest()
         if (!insert) {
             container.replace(second, slot, false)
             container.replace(item, secondSlot, false)

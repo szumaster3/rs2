@@ -43,21 +43,6 @@ class SapCollectPlugin : InteractionListener {
             return@onUseWith true
         }
 
-        /*
-         * Handles emptying bucket of sap.
-         */
 
-        on(Items.BUCKET_OF_SAP_4687, IntType.ITEM, "empty") { player, node ->
-            val item = node as Item
-
-            if (item.slot < 0) {
-                return@on false
-            }
-
-            replaceSlot(player, item.slot, Item(Items.BUCKET_1925))
-            sendMessage(player, "You empty the contents of the bucket on the floor.")
-
-            return@on true
-        }
     }
 }

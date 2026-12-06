@@ -42,7 +42,7 @@ class TreeSwingShortcut : OptionHandler() {
                 override fun handle(event: NodeUsageEvent): Boolean {
                     val player = event.player
                     val `object` = event.usedWith.asScenery()
-                    if (`object`.isActive) SceneryBuilder.replace(`object`, `object`.transform(2325))
+                    if (!`object`.isActive) return true
 
                     if (!inInventory(player, event.usedItem.id, 1)) {
                         sendMessage(player, "You need a rope to do that.")
@@ -54,11 +54,11 @@ class TreeSwingShortcut : OptionHandler() {
                         return true
                     }
 
-                    if (`object`.isActive) {
-                        SceneryBuilder.replace(`object`, `object`.transform(Scenery.ROPESWING_2325))
+                    if (!removeItem(player, event.usedItem)) return true
+                    if (!SceneryBuilder.replace(`object`, `object`.transform(Scenery.ROPESWING_2325))) {
+                        addItemOrDrop(player, Items.ROPE_954)
+                        return true
                     }
-
-                    removeItem(player, event.usedItem)
                     playGlobalAudio(player.location, Sounds.TIGHTROPE_2495)
                     animate(player, Animations.HUMAN_THROWROPE_UP_775, true)
                     sendMessage(player, "You tie the rope to the tree...")

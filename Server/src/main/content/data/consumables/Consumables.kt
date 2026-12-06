@@ -14,6 +14,10 @@ import shared.consts.Animations
  * Enum represents a repository of active consumables in the framework.
  */
 enum class Consumables {
+    SERUM_207(DecantableLiquid(intArrayOf(Items.SERUM_207_4_3408, Items.SERUM_207_3_3410, Items.SERUM_207_2_3412, Items.SERUM_207_1_3414))),
+    SERUM_208(DecantableLiquid(intArrayOf(Items.SERUM_208_4_3416, Items.SERUM_208_3_3417, Items.SERUM_208_2_3418, Items.SERUM_208_1_3419))),
+    OLIVE_OIL(DecantableLiquid(intArrayOf(Items.OLIVE_OIL_4_3422, Items.OLIVE_OIL_3_3424, Items.OLIVE_OIL_2_3426, Items.OLIVE_OIL_1_3428))),
+    SACRED_OIL(DecantableLiquid(intArrayOf(Items.SACRED_OIL_4_3430, Items.SACRED_OIL_3_3432, Items.SACRED_OIL_2_3434, Items.SACRED_OIL_1_3436))),
     FINGERS(Food(intArrayOf(Items.FINGERS_10965), HealingEffect(2))),
     COATED_FROG_LEGS(Food(intArrayOf(Items.COATED_FROGS_LEGS_10963), HealingEffect(2))),
     COOKED_MEAT(Food(intArrayOf(Items.COOKED_MEAT_2142), HealingEffect(3))),
@@ -414,5 +418,12 @@ enum class Consumables {
         }
         @JvmStatic
         fun getConsumableById(itemId: Int): Consumables? = consumables[itemId]
+    }
+}
+
+/** Liquid with dose variants that can be decanted but not consumed. */
+private class DecantableLiquid(ids: IntArray) : Potion(ids, null) {
+    override fun consume(item: core.game.node.item.Item, player: core.game.node.entity.player.Player) {
+        core.api.sendMessage(player, "You cannot drink this liquid.")
     }
 }

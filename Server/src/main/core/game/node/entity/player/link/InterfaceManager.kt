@@ -178,7 +178,10 @@ class InterfaceManager(val player: Player) {
         component.open(player)
 
         opened = component
-        player.dispatch(InterfaceOpenEvent(opened!!))
+        val afterOpen = component.afterOpen
+        component.afterOpen = null
+        afterOpen?.invoke()
+        if (opened === component) player.dispatch(InterfaceOpenEvent(component))
 
         return opened
     }
@@ -290,12 +293,39 @@ class InterfaceManager(val player: Player) {
      * Closes the current chatbox and reopens the default one.
      */
     fun closeChatbox() {
-        if (chatbox != null && chatbox!!.id != DEFAULT_CHATBOX) {
-            if (close(chatbox!!)) {
-                openChatbox(DEFAULT_CHATBOX)
-                player.packetDispatch.sendRunScript(101, "")
-            }
-        }
+        val closing = chatbox ?: return
+        if (closing.id == DEFAULT_CHATBOX || !closing.close(player) || chatbox !== closing) return
+        closeAttachment(closing)
+        openChatbox(DEFAULT_CHATBOX)
+        player.packetDispatch.sendRunScript(101, "")
+    }
+
+    /**
+     * Identifies dialogue state that should be interrupted by ordinary movement.
+     * Standalone tutorial instructions and walkable informational panels remain visible.
+     */
+    fun hasMovementInterruptibleChatbox(): Boolean {
+        val interpreter = player.dialogueInterpreter
+        if (interpreter.dialogue != null || interpreter.actions.isNotEmpty() || interpreter.activeTopics.isNotEmpty()) return true
+        val component = chatbox ?: return false
+        if (component.id == DEFAULT_CHATBOX || component.id == Components.TUTORIAL_TEXT_372 ||
+            component.id == Components.TUTORIAL_TEXT2_421) return false
+        return component.id == Components.EXCHANGE_SEARCH_389 || component.definition?.isWalkable != true
+    }
+
+    /**
+     * Interrupts a chatbox and its active dialogue without closing a replacement.
+     * Returns false if the chatbox refuses to close or a new dialogue takes over.
+     */
+    fun interruptChatbox(): Boolean {
+        val interpreter = player.dialogueInterpreter
+        val dialogue = interpreter.dialogue
+        closeChatbox()
+        if (hasChatbox()) return false
+        if (interpreter.dialogue !== dialogue) return interpreter.dialogue == null
+        if ((dialogue != null || interpreter.actions.isNotEmpty() || interpreter.activeTopics.isNotEmpty()) &&
+            !interpreter.close()) return false
+        return !hasChatbox() && interpreter.dialogue == null
     }
 
     /**
@@ -381,8 +411,14 @@ class InterfaceManager(val player: Player) {
             followerTabRemoved = true
             closeGameframeTab(FOLLOWER_TAB)
         }
-        if (changeViewedTab) {
-            // Do not select the logout panel when no gameplay tab remains.
+        val gameplayTabsRemoved = (0 until this.tabs.lastIndex).all { this.tabs[it] == null } &&
+            removedTabSlots[2] && followerTabRemoved
+        if (gameplayTabsRemoved) {
+            // script115(-1) only clears the graphics in large mode. The native
+            // tab-click script resets the selection in both gameframes.
+            currentTabIndex = -1
+            player.packetDispatch.sendRunScript(1303, "i", -1)
+        } else if (changeViewedTab) {
             val currentIndex = if (this.tabs[3] != null) 3 else
                 (0 until this.tabs.lastIndex).firstOrNull { this.tabs[it] != null } ?: -1
             if (currentIndex >= 0) setViewedTab(currentIndex)
@@ -432,6 +468,7 @@ class InterfaceManager(val player: Player) {
         }
         restoreFollowerDetails()
         if (restoreLogout || logoutButtonHidden) applyLogoutButtonVisibility()
+        if (currentTabIndex == -1) setViewedTab(3)
     }
 
     /**
@@ -579,8 +616,14 @@ class InterfaceManager(val player: Player) {
             player.removeAttribute("quick-prayer-edit")
         }
         removedTabSlots[slot] = false
+        val spellBook = if (slot == 6) SpellBookManager.SpellBook.forInterface(component.id) else null
+        if (spellBook != null) core.api.setVarbit(player, 357, spellBook.ordinal)
         component.open(player)
         tabs[slot] = component
+        if (spellBook != null) {
+            // script2057 listens to varp 1376 and sorts using the active spellbook (varbit 357).
+            player.packetDispatch.sendVarp(1376, core.api.getVarp(player, 1376))
+        }
         if (component.id == Components.EMOTES_464) player.packetDispatch.sendRunScript(EMOTE_REFRESH_SCRIPT, "")
         if (component.id == 190) ObjectiveInterface.enableQuestOptions(player)
         if (component.id == ObjectiveInterface.ID) ObjectiveInterface.sync(player)
@@ -631,23 +674,27 @@ class InterfaceManager(val player: Player) {
      * @param component The component to open.
      */
     fun openChatbox(component: Component) {
-        // A replaced object-search chatbox must clear its hooks before detachment.
-        chatbox?.takeIf { it !== component }?.let { ItemDialogue.cancel(player, it) }
+        val previous = chatbox
+        if (previous !== component) {
+            // Continuations belong to the chatbox that registered them.
+            player.dialogueInterpreter.actions.clear()
+            player.dialogueInterpreter.activeTopics.clear()
+            previous?.let { ItemDialogue.cancel(player, it) }
+        }
+        if (previous != null && previous.id != DEFAULT_CHATBOX && previous.id != component.id) {
+            closeAttachment(previous)
+        }
         if (component.id == DEFAULT_CHATBOX) {
             openDefaultChatFrame()
             chatbox = component
         } else {
-            val previous = chatbox
-            if (previous != null && previous.id != DEFAULT_CHATBOX && previous.id != component.id) {
-                closeAttachment(previous)
-            }
             chatbox = component
             val definition = component.definition!!
             when {
                 // These IF3 layouts scale their rows to the chatbox height.
                 // subchanged displays the full-size dialogue on 752:13.
                 component.id in 64..71 || component.id in 228..235 || component.id in 241..248 ||
-                    component.id == Components.MESSAGE5_214 || component.id == 372 || component.id == 421 ->
+                    component.id in 210..214 || component.id == 372 || component.id == 421 ->
                     definition.type = InterfaceType.FULL_CHATBOX
                 definition.type !in CHATBOX_TYPES -> {
                     log(this.javaClass, Log.WARN, "Set interface type to CHATBOX for component ${component.id}, definition requires updating!")
@@ -850,6 +897,7 @@ class InterfaceManager(val player: Player) {
             core.api.sendIfaceSettings(player, 2, button, newRoot, -1, -1)
         }
         // subchanged/script71 restores the client-selected Varc 168, including collapsed tabs.
+        if (currentTabIndex == -1) player.packetDispatch.sendRunScript(1303, "i", -1)
         if (logoutButtonHidden || removedTabSlots[14]) applyLogoutButtonVisibility()
         player.packetDispatch.sendRunEnergy()
     }

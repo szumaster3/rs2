@@ -1,5 +1,6 @@
 package content.global.skill.summoning.familiar.dialogue
 
+import content.global.skill.summoning.familiar.Forager
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
@@ -23,19 +24,27 @@ class StrangerPlantDialogue : Dialogue {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        branch = (Math.random() * 4).toInt()
-        stage = 0
-
-        when (branch) {
-            0 -> npcl(FaceAnim.FAMILIAR_NEUTRAL, "I'M STRANGER PLANT!")
-            1 -> npcl(FaceAnim.FAMILIAR_NEUTRAL, "WILL WE HAVE TO BE HERE LONG?")
-            2 -> npcl(FaceAnim.FAMILIAR_NEUTRAL, "DIIIIVE!")
-            3 -> npcl(FaceAnim.FAMILIAR_NEUTRAL, "I THINK I'M WILTING!")
-        }
+        options("Chat", "Withdraw", "Farming boost")
+        stage = -2
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+        if (stage == -2) {
+            when (buttonId) {
+                1 -> startChat()
+                2 -> {
+                    val familiar = player.familiarManager.familiar
+                    end()
+                    if (familiar === npc && familiar is Forager) familiar.openInterface()
+                }
+                3 -> {
+                    player.familiarManager.boostFarming(npc)
+                    end()
+                }
+            }
+            return true
+        }
         when (branch) {
             0 -> {
                 when (stage) {
@@ -84,6 +93,18 @@ class StrangerPlantDialogue : Dialogue {
             }
         }
         return true
+    }
+
+    private fun startChat() {
+        branch = (Math.random() * 4).toInt()
+        stage = 0
+
+        when (branch) {
+            0 -> npcl(FaceAnim.FAMILIAR_NEUTRAL, "I'M STRANGER PLANT!")
+            1 -> npcl(FaceAnim.FAMILIAR_NEUTRAL, "WILL WE HAVE TO BE HERE LONG?")
+            2 -> npcl(FaceAnim.FAMILIAR_NEUTRAL, "DIIIIVE!")
+            3 -> npcl(FaceAnim.FAMILIAR_NEUTRAL, "I THINK I'M WILTING!")
+        }
     }
 
     override fun getIds(): IntArray = intArrayOf(NPCs.LORE_STRANGER_PLANT_6827, NPCs.LORE_STRANGER_PLANT_COMBAT_6828)

@@ -600,6 +600,13 @@ public class Player extends Entity {
         }
         PlayerRenderer.render(this);
         if (getSession() == null || !getSession().isActive()) return;
+        if (getProperties().isTeleporting()) {
+            Component worldMap = interfaceManager.getComponent(Components.WORLDMAP_755);
+            if (worldMap != null && !worldMap.isHidden()) {
+                // Varc 674 tracks the player marker; Varc 622 would reinitialize the entire map.
+                packetDispatch.sendVarcUpdate(674, (location.getZ() << 28) | (location.getX() << 14) | location.getY());
+            }
+        }
         NPCRenderer.render(this);
         if (getSession() == null || !getSession().isActive()) return;
         MapChunkRenderer.render(this);

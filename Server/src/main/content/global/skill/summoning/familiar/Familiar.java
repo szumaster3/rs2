@@ -9,6 +9,8 @@ import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatPulse;
 import core.game.node.entity.combat.CombatStyle;
+import core.game.node.entity.combat.DeathTask;
+import core.game.node.entity.combat.ImpactHandler;
 import core.game.node.entity.combat.CombatSwingHandler;
 import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.impl.Projectile;
@@ -34,6 +36,7 @@ import shared.consts.Sounds;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 import static core.api.ContentAPIKt.*;
 
@@ -76,6 +79,7 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
      * The Special points.
      */
     protected int specialPoints = 60;
+    private int specialRechargeTicks;
     private final int pouchId;
     private final int specialCost;
     private final SummoningPouch pouch;
@@ -115,7 +119,8 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
         this.pouchId = pouchId;
         this.pouch = SummoningPouch.get(pouchId);
         this.specialCost = specialCost;
-        this.combatFamiliar = NPCDefinition.forId(getOriginalId() + 1).getName().equals(getName());
+        NPCDefinition combatDefinition = NPCDefinition.forId(getOriginalId() + 1);
+        this.combatFamiliar = combatDefinition.getName().equals(getName()) && combatDefinition.hasAttackOption();
         this.attackStyle = attackStyle;
 
         if (pouchId == -1) {
@@ -175,11 +180,13 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
         fracDrain += pointsPerTick;
         if (fracDrain > 1.0 && ticks > 0) {
             fracDrain -= 1.0;
-            updateSpecialPoints(-15);
             owner.getSkills().updateLevel(Skills.SUMMONING, -1, 0);
         }
-        if (ticks % 50 == 0) {
+        if (ticks > 0 && ++specialRechargeTicks >= 50) {
+            specialRechargeTicks = 0;
             updateSpecialPoints(-15);
+        }
+        if (ticks % 50 == 0) {
             if (!getText().isEmpty()) {
                 super.sendChat(getText());
             }
@@ -347,7 +354,7 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
      * Execute the special move of the familiar.
      */
     public boolean executeSpecialMove(FamiliarSpecial special) {
-        if (special.getNode() == this) {
+        if (!isCurrentFamiliar() || special.getNode() == this) {
             return false;
         }
         if (specialCost > specialPoints) {
@@ -363,7 +370,7 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
             owner.getPacketDispatch().sendMessage("You do not have enough scrolls left to do this special move.");
             return false;
         }
-        if (owner.getLocation().getDistance(getLocation()) > 15) {
+        if (isInvisible() || !owner.getLocation().withinDistance(getLocation(), 15)) {
             owner.getPacketDispatch().sendMessage("Your familiar is too far away to use that scroll, or it cannot see you.");
             return false;
         }
@@ -374,8 +381,18 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
             visualizeSpecialMove();
             updateSpecialPoints(specialCost);
             owner.getSkills().addExperience(Skills.SUMMONING, scroll.getXp(), true);
+            return true;
         }
-        return true;
+        return false;
+    }
+
+    /**
+     * Checks whether this is still the owner's active familiar.
+     */
+    public boolean isCurrentFamiliar() {
+        return owner != null && owner.isActive() && !DeathTask.isDead(owner)
+                && isActive() && ticks > 0 && !DeathTask.isDead(this)
+                && owner.getFamiliarManager().getFamiliar() == this;
     }
 
     /**
@@ -393,24 +410,51 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
      * @param graphics the graphics
      */
     public void sendFamiliarHit(final Entity target, final int maxHit, final Graphics graphics) {
+        sendFamiliarHit(target, maxHit, graphics, getCombatStyle(), null);
+    }
+
+    /**
+     * Schedules a style-specific familiar hit and an optional effect on a successful hit.
+     */
+    public void sendFamiliarHit(final Entity target, final int maxHit, final Graphics graphics,
+                                final CombatStyle style, final IntConsumer onHit) {
         final int ticks = 2 + (int) Math.floor(getLocation().getDistance(target.getLocation()) * 0.5);
+        final Location origin = Location.create(getLocation());
         getProperties().getCombatPulse().setNextAttack(4);
         GameWorld.getPulser().submit(new Pulse(ticks, this, target) {
             @Override
             public boolean pulse() {
+                if (!canResolveSpecialTarget(target, origin, style)) {
+                    return true;
+                }
                 BattleState state = new BattleState(Familiar.this, target);
+                state.setStyle(style);
                 int hit = 0;
-                if (getCombatStyle().getSwingHandler().isAccurateImpact(Familiar.this, target)) {
-                    hit = RandomFunction.randomize(maxHit);
+                if (style.getSwingHandler().isAccurateImpact(Familiar.this, target)) {
+                    hit = RandomFunction.randomize(maxHit + 1);
                 }
                 state.setEstimatedHit(hit);
-                target.getImpactHandler().handleImpact(owner, hit, CombatStyle.MELEE, state);
+                ImpactHandler.Impact impact = target.getImpactHandler().handleImpact(Familiar.this, hit, style, state);
+                if (impact != null && impact.getAmount() > 0 && !DeathTask.isDead(target) && onHit != null) {
+                    onHit.accept(impact.getAmount());
+                }
                 if (graphics != null) {
                     target.graphics(graphics);
                 }
                 return true;
             }
         });
+    }
+
+    /**
+     * Checks that a delayed special move still has a valid familiar and target.
+     */
+    public boolean canResolveSpecialTarget(Entity target, Location origin, CombatStyle style) {
+        return isCurrentFamiliar() && !isInvisible() && target != null && target != this && target != owner
+                && target.isActive() && !target.isInvisible() && !DeathTask.isDead(target)
+                && target.getLocation().withinDistance(origin, 15)
+                && target.getLocation().withinDistance(owner.getLocation(), 15)
+                && target.isAttackable(owner, style, false);
     }
 
     /**
@@ -441,16 +485,20 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
      * @return the boolean
      */
     public boolean canAttack(Entity target, boolean message) {
-        if (!target.isAttackable(owner, owner.getProperties().getCombatPulse().getStyle(), true)) {
+        if (target == null || target == this || target == owner || !isCurrentFamiliar()
+                || !target.isActive() || DeathTask.isDead(target) || target.isInvisible()) {
             return false;
         }
-        if (target.getLocation().getDistance(getLocation()) > 8) {
+        if (!target.isAttackable(owner, owner.getProperties().getCombatPulse().getStyle(), message)) {
+            return false;
+        }
+        if (!target.getLocation().withinDistance(getLocation(), 8)) {
             if (message) {
                 owner.getPacketDispatch().sendMessage("That target is too far.");
             }
             return false;
         }
-        if (target.getLocks().isInteractionLocked() || !target.isAttackable(this, CombatStyle.MAGIC, true)) {
+        if (target.getLocks().isInteractionLocked() || !target.isAttackable(this, CombatStyle.MAGIC, message)) {
             return false;
         }
         return isCombatFamiliar();
@@ -649,8 +697,8 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
                 return null;
             }
             FamiliarManager.getFamiliars().put(id, this);
-            configureFamiliar();
         }
+        configureFamiliar();
         return this;
     }
 

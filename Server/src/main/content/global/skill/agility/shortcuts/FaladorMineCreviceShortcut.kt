@@ -1,7 +1,6 @@
 package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityShortcut
-import core.api.animate
 import core.api.forceMove
 import core.api.playAudio
 import core.api.sendMessage
@@ -25,11 +24,15 @@ class FaladorMineCreviceShortcut : AgilityShortcut(intArrayOf(30868), 42, 0.0, "
     override fun run(player: Player, scenery: Scenery, option: String, failed: Boolean) {
         val destination = if (player.location == eastExit) westExit else eastExit
 
-        player.lock(9)
+        val enter = Animation(Animations.AGILITY_SHORTCUT_CRACK_ENTER_2594)
+        val leave = Animation(Animations.AGILITY_SHORTCUT_CRACK_LEAVE_2595)
         playAudio(player, Sounds.SQUEEZE_THROUGH_ROCKS_1310)
-        player.animate(Animation(Animations.AGILITY_SHORTCUT_CRACK_ENTER_2594))
-        forceMove(player, player.location, destination, 30, 240, null, Animations.AGILTY_SHORTCUT_TUNNEL_WALK_2590) {
-            animate(player, 2595)
+        player.animate(enter)
+        val entryCycles = enter.definition?.cycles ?: 60
+        forceMove(player, player.location, destination, entryCycles, 240, null, Animations.AGILTY_SHORTCUT_TUNNEL_WALK_2590) {
+            if (player.animate(leave)) {
+                player.locks.lockStationaryAnimation(leave.definition?.fullDurationTicks ?: leave.duration)
+            }
             sendMessage(player, "You climb your way through the narrow crevice.")
         }
     }

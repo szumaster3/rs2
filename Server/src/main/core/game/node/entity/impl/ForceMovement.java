@@ -68,6 +68,11 @@ public class ForceMovement extends Pulse {
 
     /** Flag to determine if the entity should be unlocked after the movement. */
     private boolean unlockAfter;
+    private int travelTick;
+    private int arrivalTick;
+    private boolean travelStarted;
+    private boolean completed;
+    private ForceMoveCtx activeRequest;
 
     /**
      * Constructs a new ForceMovement object with specified parameters for forced movement.
@@ -292,8 +297,10 @@ public class ForceMovement extends Pulse {
         }
         ForceMovement fm = new ForceMovement(e, start, destination, startAnim, animation, direction, commenceSpeed, pathSpeed, unlockAfter);
         fm.start();
-        e.lock();
-        GameWorld.getPulser().submit(fm);
+        if (fm.isRunning()) {
+            e.lock();
+            GameWorld.getPulser().submit(fm);
+        }
         return fm;
     }
 
@@ -324,8 +331,10 @@ public class ForceMovement extends Pulse {
         // run(e) supplies 0 to retain the configured path speed, not a zero divisor.
         if (speed > 0) this.pathSpeed = speed;
         start();
-        e.lock();
-        GameWorld.getPulser().submit(this);
+        if (isRunning()) {
+            e.lock();
+            GameWorld.getPulser().submit(this);
+        }
     }
 
     /**
@@ -363,21 +372,35 @@ public class ForceMovement extends Pulse {
      */
     @Override
     public void start() {
-        commenceSpeed = movementTicks(start.getDistance(entity.getLocation()), commenceSpeed);
-        pathSpeed = movementTicks(start.getDistance(destination), pathSpeed);
-        if (commenceSpeed != 0) {
-            entity.animate(startAnim);
-            super.setDelay(commenceSpeed);
-        } else {
-            entity.animate(animation);
-            super.setDelay(pathSpeed);
-        }
-        int ticks = 1 + commenceSpeed + pathSpeed;
-        entity.getImpactHandler().setDisabledTicks(ticks);
-        entity.getUpdateMasks().register(EntityFlag.ForceMove, new ForceMoveCtx(start, destination, commenceSpeed * 30, pathSpeed * 30, direction));
+        start = Location.create(start);
+        destination = Location.create(destination);
+        int approach = movementTicks(start.getDistance(entity.getLocation()), commenceSpeed);
+        int travel = movementTicks(start.getDistance(destination), pathSpeed);
+        int now = GameWorld.getTicks();
+        travelTick = now + approach;
+        travelStarted = approach == 0;
+        completed = false;
+        activeRequest = null;
+        arrivalTick = travelTick + Math.max(1, travel);
         if (entity instanceof Player) {
-            entity.getWalkingQueue().updateRegion(destination, false);
+            Direction facing = ForceMoveCtx.cardinalDirection(start, destination, direction);
+            Animation initialAnimation = travelStarted ? animation : startAnim;
+            int animationId = initialAnimation == null ? -1 : initialAnimation.getId();
+            ForceMoveCtx movement = new ForceMoveCtx(start, destination, approach * 30, travel * 30, facing,
+                    ForceMoveCtx.supportsDeferredLanding(animationId));
+            if (entity.getProperties().getTeleportLocation() != null ||
+                    !entity.getUpdateMasks().register(EntityFlag.ForceMove, movement)) {
+                core.api.ContentAPIKt.log(ForceMovement.class, core.tools.Log.WARN,
+                        "Rejected force movement from " + entity.getLocation() + " to " + destination);
+                super.stop();
+                return;
+            }
+            activeRequest = movement;
+            entity.getWalkingQueue().reset();
         }
+        entity.animate(travelStarted ? animation : startAnim);
+        entity.getImpactHandler().setDisabledTicks(1 + approach + Math.max(1, travel));
+        setDelay(1);
         super.start();
     }
 
@@ -397,27 +420,42 @@ public class ForceMovement extends Pulse {
      */
     @Override
     public boolean pulse() {
-        if (commenceSpeed != 0) {
+        int now = GameWorld.getTicks();
+        if (entity instanceof Player && (activeRequest == null ||
+                !entity.getUpdateMasks().ownsForceMove(activeRequest) ||
+                entity.getProperties().getTeleportLocation() != null)) return true;
+        if (!travelStarted && now >= travelTick) {
             entity.animate(animation);
-            setDelay(pathSpeed);
-            commenceSpeed = 0;
-            entity.getProperties().setTeleportLocation(start);
-            return false;
+            travelStarted = true;
+            // Players are already interpolating towards the start tile on the client.
+            // A teleport here would reset their fine coordinates mid-movement.
+            if (!(entity instanceof Player)) entity.getProperties().setTeleportLocation(start);
         }
+        if (now < arrivalTick) return false;
+        completed = true;
         return true;
     }
 
-    /**
-     * Stops the force movement and applies the end animation and destination teleportation.
-     */
+    /** Stops this movement and applies the landing only after successful completion. */
     @Override
     public void stop() {
         super.stop();
-        entity.getProperties().setTeleportLocation(destination);
-        if (endAnimation != null) {
-            entity.animate(endAnimation);
+        if (entity instanceof Player && activeRequest != null) entity.getUpdateMasks().finishForceMove(activeRequest);
+        if (completed) {
+            entity.getProperties().setTeleportLocation(landingLocation());
+            if (entity instanceof Player) entity.getWalkingQueue().updateTeleport();
+            if (endAnimation != null) entity.animate(endAnimation);
         }
-        if (unlockAfter) entity.unlock();
+        if (unlockAfter && !entity.getUpdateMasks().isForceMoveActive()) entity.unlock();
+    }
+
+    /** The server landing may differ from the animated endpoint when an obstacle fails. */
+    protected Location landingLocation() {
+        return destination;
+    }
+
+    public boolean hasCompleted() {
+        return completed;
     }
 
     /**

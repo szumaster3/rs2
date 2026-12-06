@@ -1,27 +1,27 @@
 package content.region.other.keldagrim.dialogue
 
-import core.api.inInventory
-import core.api.removeItem
-import core.api.teleport
-import core.game.dialogue.Dialogue
+import core.api.*
+import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
-import core.game.node.entity.player.Player
+import core.game.interaction.QueueStrength
 import core.game.node.item.Item
 import core.game.world.map.Location
-import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
+import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 
 /**
  * Represents the Dwarven Ferryman (Keldagrim) dialogue.
  */
-@Initializable
-class DwarvenFerrymanDialogue(player: Player? = null) : Dialogue(player) {
+class DwarvenFerrymanDialogue : DialogueFile() {
 
-    override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+    override fun handle(componentID: Int, buttonID: Int) {
+        val player = player ?: return
+        val npc = npc ?: return
+
         when (stage) {
             START_DIALOGUE -> npcl(FaceAnim.OLD_DEFAULT, "Hello there, want a ride?").also { stage++ }
             1 -> playerl(FaceAnim.FRIENDLY, "A ride, where to?").also { stage++ }
@@ -40,36 +40,79 @@ class DwarvenFerrymanDialogue(player: Player? = null) : Dialogue(player) {
             10 -> npcl(FaceAnim.OLD_DEFAULT, "But talk to my friend here, he sometimes goes to the city in his ship.").also { stage++ }
             11 -> playerl(FaceAnim.FRIENDLY, "Thanks.").also { stage = END_DIALOGUE }
             12 -> {
-                if (!inInventory(player, Items.COINS_995, 2)) {
+                if (!inInventory(player, Items.COINS_995, 2) || !removeItem(player, Item(Items.COINS_995, 2))) {
                     npcl(FaceAnim.OLD_DEFAULT, "You don't even have 2 gold coins, humans!").also { stage++ }
                 } else {
-                    if (removeItem(player, Item(Items.COINS_995, 2))) {
-                        end()
-                        teleport(player,
-                            if(npc.id == 1844)
-                                Location.create(2864, 10133, 0)
-                            else
-                                Location.create(2836, 10143, 0))
+                    end()
+                    lock(player, 10)
+                    queueScript(player, 1, QueueStrength.SOFT) { stage: Int ->
+                        when (stage) {
+                            0 -> {
+                                openInterface(player, Components.FADE_TO_BLACK_120)
+                                return@queueScript delayScript(player, 3)
+                            }
+
+                            1 -> {
+                                teleport(
+                                    player,
+                                    if (npc.id == NPCs.DWARFROCK_FERRYMAN2_1844) {
+                                        Location.create(2864, 10133, 0)
+                                    } else {
+                                        Location.create(2836, 10143, 0)
+                                    }
+                                )
+                                return@queueScript delayScript(player, 1)
+                            }
+
+                            2 -> {
+                                unlock(player)
+                                closeInterface(player)
+                                openInterface(player, Components.FADE_FROM_BLACK_170)
+                                return@queueScript stopExecuting(player)
+                            }
+
+                            else -> return@queueScript stopExecuting(player)
+                        }
                     }
                 }
             }
-            13 -> if(npc.id == 1843) {
+
+            13 -> if (npc.id == NPCs.DWARFROCK_FERRYMAN1_1843) {
                 npcl(FaceAnim.OLD_DEFAULT, "Come back later.").also { stage = END_DIALOGUE }
             } else {
                 npcl(FaceAnim.OLD_DEFAULT, "Come back later.").also { stage++ }
             }
+
             14 -> playerl(FaceAnim.FRIENDLY, "But... that means I'm stuck here.").also { stage++ }
             15 -> npcl(FaceAnim.OLD_DEFAULT, "Hmm. I suppose I could make an exception for you this time.").also { stage++ }
+
             16 -> playerl(FaceAnim.FRIENDLY, "Thanks a lot!").also { stage++ }
             17 -> {
                 end()
-                teleport(player, Location.create(2864, 10133, 0))
+                lock(player, 10)
+                queueScript(player, 1, QueueStrength.SOFT) { stage: Int ->
+                    when (stage) {
+                        0 -> {
+                            openInterface(player, Components.FADE_TO_BLACK_120)
+                            return@queueScript delayScript(player, 3)
+                        }
+
+                        1 -> {
+                            teleport(player, Location.create(2864, 10133, 0))
+                            return@queueScript delayScript(player, 1)
+                        }
+
+                        2 -> {
+                            unlock(player)
+                            closeInterface(player)
+                            openInterface(player, Components.FADE_FROM_BLACK_170)
+                            return@queueScript stopExecuting(player)
+                        }
+
+                        else -> return@queueScript stopExecuting(player)
+                    }
+                }
             }
         }
-        return true
     }
-
-    override fun newInstance(player: Player?): Dialogue = DwarvenFerrymanDialogue(player)
-
-    override fun getIds(): IntArray = intArrayOf(NPCs.DWARFROCK_FERRYMAN1_1843, NPCs.DWARFROCK_FERRYMAN2_1844)
 }

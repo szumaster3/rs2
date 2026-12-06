@@ -50,6 +50,7 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
         val shopsByNpc = HashMap<Int, Shop>()
 
         private var lastPlayerStockClear = 0
+        internal val sampleListeners = mutableSetOf<ShopListener>()
 
         /**
          * Opens the shop for the given player by the shop id.
@@ -145,7 +146,11 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
                 val highAlch = shopData.get("high_alch").asString == "1"
                 val forceShared = shopData.get("force_shared")?.asString?.toBoolean() ?: false
 
-                val shop = Shop(title, stock.toTypedArray(), general, currency, highAlch, forceShared)
+                val samples = parseStock(shopData.get("samples")?.asString.orEmpty(), id)
+                require(samples.size <= Shop.SAMPLE_CAPACITY && samples.all { it.amount > 0 && it.restockRate > 0 }) {
+                    "Invalid free sample stock in shop $id"
+                }
+                val shop = Shop(title, stock.toTypedArray(), general, currency, highAlch, forceShared, samples.toTypedArray(), id)
                 npcs.forEach { shopsByNpc[it] = shop }
                 shopsById[id] = shop
             }
@@ -160,6 +165,7 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
      */
     override fun tick() {
         shopsById.values.forEach(Shop::restock)
+        sampleListeners.toList().forEach(ShopListener::refreshSamples)
 
         val playerStockClearInterval = secondsToTicks(ServerConstants.PLAYER_STOCK_CLEAR_INTERVAL * 60)
         if (getWorldTicks() % playerStockClearInterval == 0) {
@@ -266,6 +272,22 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
             true
         }
 
+        onNative(Components.SHOP_TEMPLATE_620, Shop.SAMPLE_LAYER) { player, _, operation, _, slot, itemId ->
+            val shop = getAttribute<Shop?>(player, "shop", null) ?: return@onNative true
+            if (itemId != -1) return@onNative true
+            val selection = shop.sampleSelection(slot) ?: return@onNative true
+            val item = shop.getSelectedItem(player, selection) ?: return@onNative true
+            when (operation) {
+                InterfaceOperation.OP1 -> shop.showItemInfo(player, selection)
+                InterfaceOperation.OP2 -> shop.takeSample(player, selection, 1)
+                InterfaceOperation.OP3 -> shop.takeSample(player, selection, 5)
+                InterfaceOperation.OP4 -> shop.takeSample(player, selection, 10)
+                InterfaceOperation.OP5 -> shop.takeSample(player, selection, 50)
+                InterfaceOperation.OP10 -> sendMessage(player, item.definition.examine)
+            }
+            true
+        }
+
         onNative(Shop.ITEM_INFO_INTERFACE) { player, _, operation, button, slot, _ ->
             val shop = getAttribute<Shop?>(player, "shop", null) ?: return@onNative true
             val main = player.interfaceManager.getComponent(Components.SHOP_TEMPLATE_620) ?: return@onNative true
@@ -284,7 +306,8 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
                 InterfaceOperation.OP4 -> 50
                 else -> return@onNative true
             }
-            shop.buy(player, selection.slot, amount, selection.main)
+            if (selection.sample) shop.takeSample(player, selection, amount)
+            else shop.buy(player, selection.slot, amount, selection.main)
             true
         }
 

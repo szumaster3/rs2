@@ -184,7 +184,8 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
             mod = 0.0
         }
         val attack = calculateAccuracy(entity) * accuracyMod * mod
-        val defence = calculateDefence(victim, entity) * defenceMod
+        val familiarDefence = if (victim is Player) victim.familiarManager.getDefenceMultiplier(style) else 1.0
+        val defence = calculateDefence(victim, entity) * defenceMod * familiarDefence
         val chance: Double = if (attack > defence) {
             1 - ((defence + 2) / (2 * (attack + 1)))
         } else {

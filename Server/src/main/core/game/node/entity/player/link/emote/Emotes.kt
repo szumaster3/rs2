@@ -3,6 +3,7 @@ package core.game.node.entity.player.link.emote
 import content.data.Quests
 
 import core.api.*
+import core.cache.def.impl.GraphicDefinition
 import core.game.container.impl.EquipmentContainer
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
@@ -306,8 +307,18 @@ enum class Emotes(
             }
             val capeId = cape.id
             SKILLCAPE_INFO.firstOrNull { capeId == it[0] || capeId == it[1] }?.let { info ->
-                visualize(player, info[3], info[2])
-                player.locks.lock("emote", Animation.create(info[3]).duration)
+                val animation = Animation.create(info[3])
+                val graphic = Graphics(info[2])
+                val duration = maxOf(
+                    animation.definition?.fullDurationTicks ?: animation.duration,
+                    GraphicDefinition.forId(graphic.id).sequenceDefinition?.fullDurationTicks ?: 0
+                )
+                player.settings.interruptRest()
+                player.walkingQueue.reset()
+                if (player.visualize(animation, graphic)) {
+                    player.locks.lockStationaryAnimation(duration)
+                    player.locks.lock("emote", duration)
+                }
             } ?: sendMessage(player, "You need to be wearing a skillcape in order to perform this emote.")
         }
     },
@@ -620,8 +631,10 @@ enum class Emotes(
          */
         private fun forceEmote(player: Player, animation: Animation?, graphic: Graphics) {
             if (animation != null) {
-                player.animator.animate(animation, graphic)
-                player.locks.lock("emote", animation.duration)
+                player.settings.interruptRest()
+                if (player.animator.animate(animation, graphic)) {
+                    player.locks.lock("emote", animation.duration)
+                }
             }
         }
 

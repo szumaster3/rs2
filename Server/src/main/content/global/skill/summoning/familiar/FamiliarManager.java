@@ -3,13 +3,21 @@ package content.global.skill.summoning.familiar;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import content.global.skill.summoning.SummoningPouch;
+import content.global.skill.summoning.familiar.npc.CompostMoundNPC;
+import content.global.skill.summoning.familiar.npc.DreadfowlNPC;
+import content.global.skill.summoning.familiar.npc.StrangerPlantNPC;
+import content.global.skill.summoning.familiar.npc.IronTitanNPC;
+import content.global.skill.summoning.familiar.npc.SteelTitanNPC;
+import content.global.skill.summoning.familiar.npc.WolpertingerNPC;
 import content.global.skill.summoning.pets.Pet;
 import content.global.skill.summoning.pets.PetDetails;
 import content.global.skill.summoning.pets.Pets;
 import core.cache.def.impl.ItemDefinition;
 import core.game.container.Container;
 import core.game.node.entity.combat.BattleState;
+import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.player.Player;
+import core.game.node.entity.npc.NPC;
 import core.game.node.entity.skill.Skills;
 import core.game.node.item.Item;
 import core.game.world.map.Location;
@@ -372,6 +380,48 @@ public final class FamiliarManager {
             return 0;
         }
         return familiar.getBoost(skill);
+    }
+
+    /**
+     * Applies the visible Farming boost offered by the player's familiar.
+     */
+    public void boostFarming(NPC source) {
+        if (familiar == null || familiar != source || !familiar.isActive() || familiar.isInvisible() || familiar.getTicks() <= 0) {
+            return;
+        }
+        int base = player.getSkills().getStaticLevel(Skills.FARMING);
+        int boost;
+        if (familiar instanceof DreadfowlNPC) {
+            boost = 1;
+        } else if (familiar instanceof CompostMoundNPC) {
+            boost = 1 + base * 2 / 100;
+        } else if (familiar instanceof StrangerPlantNPC) {
+            boost = 1 + base * 4 / 100;
+        } else {
+            return;
+        }
+        if (player.getSkills().getLevel(Skills.FARMING) > base) {
+            player.getPacketDispatch().sendMessage("Your stat cannot be boosted this way right now.");
+            return;
+        }
+        player.getSkills().updateLevel(Skills.FARMING, boost, base + boost);
+        player.getPacketDispatch().sendMessage("Your familiar has boosted your Farming stat.");
+    }
+
+    /**
+     * Returns the passive defence modifier against the incoming combat style.
+     */
+    public double getDefenceMultiplier(CombatStyle style) {
+        if (!hasFamiliar() || familiar.isInvisible()) {
+            return 1.0;
+        }
+        if (style == CombatStyle.MELEE) {
+            if (familiar instanceof SteelTitanNPC) return 1.15;
+            if (familiar instanceof IronTitanNPC) return 1.10;
+        } else if (style == CombatStyle.MAGIC && familiar instanceof WolpertingerNPC) {
+            return 1.05;
+        }
+        return 1.0;
     }
 
     /**

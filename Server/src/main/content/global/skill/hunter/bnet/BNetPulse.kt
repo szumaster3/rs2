@@ -95,7 +95,7 @@ class BNetPulse(player: Player?, node: NPC?, private val type: BNetNode) : Skill
 
     private val isSuccessful: Boolean
         get() {
-            var huntingLevel = player.getSkills().getLevel(Skills.HUNTER)
+            var huntingLevel = player.getSkills().getLevel(Skills.HUNTER) + getFamiliarBoost(player, Skills.HUNTER)
             val level = type.level
             if (type.hasNet(player)) {
                 val net = player.equipment[EquipmentContainer.SLOT_WEAPON]

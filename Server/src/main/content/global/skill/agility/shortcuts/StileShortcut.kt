@@ -5,7 +5,6 @@ import core.api.utils.Vector
 import core.game.activity.ActivityManager
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Direction
@@ -33,16 +32,13 @@ class StileShortcut : InteractionListener {
             closeAllInterfaces(p)
             p.walkingQueue.reset()
             p.walkingQueue.addPath(startLoc.x, startLoc.y)
-            forceMove(p, startLoc, endLoc, 0, animationCycles(839), direction, 839)
-
-            queueScript(p, 5, QueueStrength.SOFT) { _ ->
+            forceMove(p, startLoc, endLoc, 0, animationCycles(839), direction, 839) {
                 val end = endLoc.transform(direction, 1)
                 p.walkingQueue.reset()
                 p.walkingQueue.addPath(end.x, end.y)
 
                 if (n.id == FALCONRY_STILE)
                     handleFalconry(p, endLoc)
-                return@queueScript stopExecuting(p)
             }
             return@on true
         }

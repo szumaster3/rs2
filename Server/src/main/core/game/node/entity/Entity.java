@@ -697,8 +697,7 @@ public abstract class Entity extends Node {
      */
     public boolean faceLocation(Location location) {
         if (location == null) {
-            int ordinal = EntityFlags.getOrdinal(EFlagType.of(this), EntityFlag.FaceLocation);
-            getUpdateMasks().unregisterSynced(ordinal);
+            getUpdateMasks().clearFaceLocation();
             return true;
         }
         return getUpdateMasks().register(EntityFlag.FaceLocation, location, true);

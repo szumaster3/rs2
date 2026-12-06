@@ -21,12 +21,12 @@ class KeldagrimCartPlugin : InteractionListener {
         /*
          * Adds minecarts at the Keldagrim station.
          */
-        addScenery(Scenery.TRAIN_CART_7028, Location.create(2914, 10173, 0), 0, 10)
-        addScenery(Scenery.TRAIN_CART_7028, Location.create(2916, 10175, 0), 0, 10)
-        addScenery(Scenery.TRAIN_CART_7028, Location.create(2918, 10175, 0), 0, 10)
-        addScenery(Scenery.TRAIN_CART_7028, Location.create(2920, 10175, 0), 0, 10)
-        addScenery(Scenery.TRAIN_CART_7028, Location.create(2922, 10175, 0), 0, 10)
-        addScenery(Scenery.TRAIN_CART_7028, Location.create(2924, 10175, 0), 0, 10)
+        //addScenery(Scenery.TRAIN_CART_7028, Location.create(2914, 10173, 0), 0, 10)
+        //addScenery(Scenery.TRAIN_CART_7028, Location.create(2916, 10175, 0), 0, 10)
+        //addScenery(Scenery.TRAIN_CART_7028, Location.create(2918, 10175, 0), 0, 10)
+        //addScenery(Scenery.TRAIN_CART_7028, Location.create(2920, 10175, 0), 0, 10)
+        //addScenery(Scenery.TRAIN_CART_7028, Location.create(2922, 10175, 0), 0, 10)
+        //addScenery(Scenery.TRAIN_CART_7028, Location.create(2924, 10175, 0), 0, 10)
     }
 
     companion object {

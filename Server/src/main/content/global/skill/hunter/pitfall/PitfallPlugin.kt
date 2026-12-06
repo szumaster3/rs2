@@ -137,7 +137,7 @@ class PitfallPlugin : InteractionListener {
             return
         }
 
-        val chance = RandomFunction.getSkillSuccessChance(50.0, 100.0, player.skills.getLevel(Skills.HUNTER))
+        val chance = RandomFunction.getSkillSuccessChance(50.0, 100.0, player.skills.getLevel(Skills.HUNTER) + getFamiliarBoost(player, Skills.HUNTER))
         if (RandomFunction.random(0.0, 100.0) < chance) {
             teleport(npc, pit.location)
             removeAttribute(npc, "last_pit_loc")

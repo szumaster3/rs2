@@ -37,6 +37,7 @@ object NPCRenderer {
             PacketHeader.SHORT, ByteBuffer.allocate(ServerProt.MAX_PAYLOAD_SIZE))
         val bits = if (wide) 8 else 5
         val limit = 1 shl (bits - 1)
+        val playerBase = player.updateMasks.forceMoveBase(player)
         val info = player.renderInfo
         val localNPCs = info.localNpcs
         if (info.consumeNpcReset()) {
@@ -131,14 +132,17 @@ object NPCRenderer {
                 !player.location.withinDistance(npc.location)) {
                 continue
             }
-            val offsetX = npc.location.x - player.location.x
-            val offsetY = npc.location.y - player.location.y
+            val offsetX = npc.location.x - playerBase.x
+            val offsetY = npc.location.y - playerBase.y
             if (offsetX !in -limit until limit || offsetY !in -limit until limit) continue
             if (!prepareMask(npc, true)) continue
             val maskBytes = scratch.toByteBuffer().position()
             val spawnBits = 15 + 2 * bits + 1 + 14 + 3 + 2 + 1
             if (!fits(spawnBits, maskBytes, 0)) continue
-            val dir = movementDirections[npc.direction.ordinal]
+            val direction = checkNotNull(npc.direction) {
+                "Missing direction for NPC ${npc.id} (index=${npc.index}, location=${npc.location})"
+            }
+            val dir = movementDirections[direction.ordinal]
             buffer.putBits(15, npc.index).putBits(bits, offsetY).putBits(bits, offsetX)
             buffer.putBits(1, if (maskBytes > 0) 1 else 0)
             buffer.putBits(14, npc.id).putBits(3, dir).putBits(2, npc.location.z)

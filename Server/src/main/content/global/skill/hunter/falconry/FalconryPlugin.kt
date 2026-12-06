@@ -302,7 +302,7 @@ private class FalconryCatchPulse(player: Player?, node: NPC, private val falconC
         if (originalLocation !== node!!.asNpc().location) {
             RandomFunction.random(1, 3) == 2
         } else {
-            RandomFunction.getRandom(3) * player.getSkills().getLevel(Skills.HUNTER) / 3 > falconCatch.level / 2
+            RandomFunction.getRandom(3) * (player.getSkills().getLevel(Skills.HUNTER) + getFamiliarBoost(player, Skills.HUNTER)) / 3 > falconCatch.level / 2
         }
 
     companion object {

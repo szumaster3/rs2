@@ -15,7 +15,7 @@ class NurmofDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            0 -> npc(FaceAnim.OLD_NORMAL, "Greetings and welcome to my pickaxe shop. Do you want to buy my premium quality pickaxes?").also { stage++ }
+            0 -> npcl(FaceAnim.OLD_NORMAL, "Greetings and welcome to my pickaxe shop. Do you want to buy my premium quality pickaxes?").also { stage++ }
             1 -> showTopics(
                 Topic("Yes, please.", 2),
                 Topic("No, thank you.", 13),
@@ -25,11 +25,11 @@ class NurmofDialogue : DialogueFile() {
                 end()
                 openNpcShop(player!!, NPCs.NURMOF_594)
             }
-            10 -> npc(FaceAnim.OLD_NORMAL, "Of course they are! My pickaxes are made of higher grade metal than your ordinary bronze pickaxes, allowing you to mine ore just that little bit faster.").also {
+            10 -> npcl(FaceAnim.OLD_NORMAL, "Of course they are! My pickaxes are made of higher grade metal than your ordinary bronze pickaxes, allowing you to mine ore just that little bit faster.").also {
                 stage = if (!getAttribute(player!!, "pre-dq:said-hi", true)) 11 else 13
             }
-            11 -> player(FaceAnim.FRIENDLY, "By the way, Doric says hello!").also { stage++ }
-            12 -> npc(FaceAnim.OLD_HAPPY, "Oh! Thank you for telling me, adventurer!").also { stage = 13 }
+            11 -> playerl(FaceAnim.FRIENDLY, "By the way, Doric says hello!").also { stage++ }
+            12 -> npcl(FaceAnim.OLD_HAPPY, "Oh! Thank you for telling me, adventurer!").also { stage = 13 }
             13 -> {
                 setAttribute(player!!, "pre-dq:said-hi", true)
                 end()

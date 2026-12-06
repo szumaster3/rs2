@@ -2,6 +2,12 @@ package content.global.skill.summoning.familiar.npc
 
 import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
+import core.game.node.entity.Entity
+import core.game.node.entity.combat.CombatStyle
+import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.SkillBonus
@@ -24,7 +30,16 @@ class LavaTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NP
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        return false
+        val target = special.node as? Entity ?: return false
+        if (!canCombatSpecial(target)) return false
+        faceTemporary(target, 2)
+        visualize(Animation.create(Animations.LORE_LAVA_TYTN_OBSIDIAN_THUNDER_7986), Graphics.create(Gfx.LORE_LAVA_TYTN_OB_THUNDER_SPOT_1492))
+        projectile(target, Gfx.LORE_LAVA_TYTN_OB_THUNDER_PROJ_1493)
+        val maxHit = CombatStyle.MAGIC.swingHandler.calculateHit(this, target, 1.0).coerceAtLeast(1)
+        sendFamiliarHit(target, maxHit, Graphics.create(Gfx.LORE_LAVA_TYTN_OB_THUNDER_IMPACT_1494), CombatStyle.MAGIC) {
+            if (target is Player) target.settings.specialEnergy = (target.settings.specialEnergy - 10).coerceAtLeast(0)
+        }
+        return true
     }
 
     override fun getIds(): IntArray {

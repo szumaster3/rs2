@@ -129,7 +129,7 @@ object LoginConfiguration {
         player.skills.refresh()
         player.skills.configure()
         player.settings.update()
-        player.interaction.setDefault()
+        player.interaction.refreshAssistOption()
         player.packetDispatch.sendRunEnergy()
         player.familiarManager.login()
 

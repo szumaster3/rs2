@@ -4,6 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.api.utils.PlayerCamera
+import core.game.component.Component
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
@@ -21,6 +22,8 @@ import core.tools.END_DIALOGUE
 import shared.consts.Components
 import shared.consts.NPCs
 import shared.consts.Vars
+
+private const val ACTIVE_FLIGHT = "glider:flight"
 
 enum class GnomeGlider(val button: Int, val location: Location, val config: Int, val npc: Int) {
     CRASH_ISLAND(14, Location(2894, 2726, 0), 8, NPCs.CAPTAIN_ERRDO_3811),
@@ -98,15 +101,20 @@ class GnomeGliderPlugin : InteractionListener, InterfaceListener {
             setVarp(player, Vars.VARP_IFACE_GLIDER_CONFIG_153, 0)
             return@onOpen true
         }
-        on(Components.GLIDERMAP_138) { player, _, _, buttonID, _, _ ->
-            GnomeGlider.forButtonId(buttonID)?.let { glider ->
-                submitWorldPulse(GliderPulse(1, player, glider))
+        onNative(Components.GLIDERMAP_138) { player, component, operation, buttonID, _, _ ->
+            if (operation != 0 || buttonID !in 15..20 || player.interfaceManager.opened !== component) return@onNative false
+            if (player.getAttribute<GliderPulse?>(ACTIVE_FLIGHT, null) != null) return@onNative true
+            val glider = GnomeGlider.forButtonId(buttonID) ?: return@onNative false
+            val location = player.location
+            if (location.regionId == glider.location.regionId && location.z == glider.location.z) {
+                sendMessage(player, "You are already at this destination.")
+                return@onNative true
             }
-            return@on true
+            submitWorldPulse(GliderPulse(1, player, glider))
+            return@onNative true
         }
         onClose(Components.GLIDERMAP_138) { player, _ ->
-            unlock(player)
-            return@onClose true
+            player.getAttribute<GliderPulse?>(ACTIVE_FLIGHT, null) == null
         }
     }
 }
@@ -118,40 +126,52 @@ class GliderPulse(
 ) : Pulse(delay, player) {
 
     private var count = 0
+    private val map = player.interfaceManager.opened
+    private val session = player.session
+    private var tabsRemoved = false
+    private var minimapDisabled = false
+    private var cameraShaken = false
+    private var fade: Component? = null
 
     init {
-        lock(player, 100)
+        if (map?.id == Components.GLIDERMAP_138 && player.getAttribute<GliderPulse?>(ACTIVE_FLIGHT, null) == null) {
+            player.setAttribute(ACTIVE_FLIGHT, this)
+            lock(player, 100)
+        }
     }
 
     override fun pulse(): Boolean {
+        if (player.getAttribute<GliderPulse?>(ACTIVE_FLIGHT, null) !== this ||
+            player.session !== session || player.interfaceManager.opened !== map) return true
         val crash = glider == GnomeGlider.LEMANTO_ADRA
 
         when (count) {
+            0 -> {
+                tabsRemoved = true
+                removeAllTabs(player)
+            }
             1 -> {
                 setVarp(player, Vars.VARP_IFACE_GLIDER_CONFIG_153, glider.config)
+                minimapDisabled = true
                 setMinimapState(player, 2)
             }
             2 -> if (crash) {
+                cameraShaken = true
                 PacketRepository.send(
                     Encoders578.CAMERA_VIEW_PACKET,
                     CameraContext(player, CameraContext.CameraType.SHAKE, 4, 4, 1200, 4, 4)
                 )
                 sendMessage(player, "The glider almost gets blown from its path as it withstands heavy winds.")
             }
-            3 -> openOverlay(player, Components.FADE_TO_BLACK_115)
-            4 -> {
-                unlock(player)
-                teleport(player, glider.location)
+            3 -> {
+                openOverlay(player, Components.FADE_TO_BLACK_115)
+                fade = player.interfaceManager.overlay?.takeIf { it.id == Components.FADE_TO_BLACK_115 }
             }
+            4 -> teleport(player, glider.location)
             5 -> {
                 if (crash) {
-                    PlayerCamera(player).reset()
                     sendMessage(player, "The glider becomes uncontrollable and crashes down...")
                 }
-                closeOverlay(player)
-                closeInterface(player)
-                setMinimapState(player, 0)
-                setVarp(player, Vars.VARP_IFACE_GLIDER_CONFIG_153, 0)
                 if (!crash && glider == GnomeGlider.GANDIUS) {
                     finishDiaryTask(player, DiaryType.KARAMJA, 1, 11)
                     setVarbit(player, 3590,1,true)
@@ -161,6 +181,26 @@ class GliderPulse(
         }
         count++
         return false
+    }
+
+    override fun stop() {
+        super.stop()
+        if (player.getAttribute<GliderPulse?>(ACTIVE_FLIGHT, null) !== this) return
+        player.removeAttribute(ACTIVE_FLIGHT)
+        if (!player.isActive || player.session !== session) return
+        try {
+            if (cameraShaken) PlayerCamera(player).reset()
+            if (fade != null && player.interfaceManager.overlay === fade) closeOverlay(player)
+            if (player.interfaceManager.opened === map) closeInterface(player)
+            if (minimapDisabled) setMinimapState(player, 0)
+            setVarp(player, Vars.VARP_IFACE_GLIDER_CONFIG_153, 0)
+        } finally {
+            try {
+                if (tabsRemoved) restoreTabs(player)
+            } finally {
+                unlock(player)
+            }
+        }
     }
 }
 

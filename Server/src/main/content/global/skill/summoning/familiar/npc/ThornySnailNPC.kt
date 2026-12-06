@@ -11,6 +11,7 @@ import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
+import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
@@ -29,7 +30,7 @@ class ThornySnailNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        val target = special.node as Entity
+        val target = special.node as? Entity ?: return false
         if (!canCombatSpecial(target)) {
             return false
         }
@@ -39,8 +40,10 @@ class ThornySnailNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
         val ticks = 2 + floor(getLocation().getDistance(target.location) * 0.5).toInt()
         properties.combatPulse.setNextAttack(4)
         faceTemporary(target, 2)
+        val origin = Location.create(location)
         Pulser.submit(object : Pulse(ticks, this, target) {
             override fun pulse(): Boolean {
+                if (!canResolveSpecialTarget(target, origin, CombatStyle.MAGIC)) return true
                 val state = BattleState(this@ThornySnailNPC, target)
                 var hit = 0
                 if (CombatStyle.MAGIC.swingHandler.isAccurateImpact(this@ThornySnailNPC, target)) {

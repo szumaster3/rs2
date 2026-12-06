@@ -84,15 +84,28 @@ class StorageBoxHandler : InteractionListener {
         }
     }
 
+    private fun isMagicWardrobe(obj: Scenery): Boolean =
+        storageBoxes.any { it.storableType == StorableType.ARMOUR && obj.id in it.objectIds }
+
     private fun openBox(player: Player, obj: Scenery) {
         playAudio(player, Sounds.CHEST_OPEN_52)
-        animate(player, Animations.HUMAN_OPENCHEST_536)
+        val animation = if (isMagicWardrobe(obj)) {
+            Animations.HUMAN_MAGICTRAINING_OPEN_CUPBOARD_3032
+        } else {
+            Animations.HUMAN_OPENCHEST_536
+        }
+        animate(player, animation)
         replaceScenery(obj, obj.id + 1, -1)
     }
 
     private fun closeBox(player: Player, obj: Scenery) {
         playAudio(player, Sounds.CHEST_CLOSE_51)
-        animate(player, Animations.HUMAN_OPENCUPBOARD_538)
+        val animation = if (isMagicWardrobe(obj)) {
+            Animations.HUMAN_CLOSEHIGHCUPBOARD_541
+        } else {
+            Animations.HUMAN_OPENCUPBOARD_538
+        }
+        animate(player, animation)
         replaceScenery(obj, obj.id - 1, -1)
     }
 }

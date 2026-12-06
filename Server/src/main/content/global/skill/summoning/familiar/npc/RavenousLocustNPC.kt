@@ -4,6 +4,7 @@ import content.data.consumables.Consumables
 import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import core.game.node.entity.combat.equipment.WeaponInterface
+import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
@@ -20,7 +21,7 @@ class RavenousLocustNPC @JvmOverloads constructor(owner: Player? = null, id: Int
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        val target = special.target
+        val target = special.node as? Entity ?: return false
         if (!canCombatSpecial(target)) {
             return false
         }

@@ -50,8 +50,11 @@ class IbisNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.IB
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
         animate(Animation.create(Animations.LORE_STORK_SPECIAL_8201))
+        val origin = Location.create(location)
         Pulser.submit(object : Pulse(3, owner, this) {
             override fun pulse(): Boolean {
+                if (!isCurrentFamiliar || isInvisible || !location.withinDistance(origin, 15)
+                    || !location.withinDistance(owner.location, 15)) return true
                 var loc: Location? = null
                 for (i in 0..1) {
                     loc = owner.location.transform(RandomFunction.random(2), RandomFunction.random(2), 0)

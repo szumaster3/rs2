@@ -10,6 +10,7 @@ import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.map.RegionManager.getObject
 import shared.consts.Animations
+import shared.consts.Items
 import shared.consts.Sounds
 
 /**
@@ -26,6 +27,7 @@ object SummoningCreator {
     internal const val ITEM_ICON_OFFSET = 2
     internal const val POUCH_ENUM = 1182
     internal const val SCROLL_ENUM = 1188
+    internal const val SCROLL_POUCH_ENUM = 1277
     internal const val POUCH_PREVIEW_ENUM = 1183
     internal const val SCROLL_PREVIEW_ENUM = 1184
     internal const val MODE_ATTRIBUTE = "summoning:pouch-mode"
@@ -87,6 +89,7 @@ object SummoningCreator {
      */
     @JvmStatic
     fun create(player: Player, amount: Int, node: Any?) {
+        if (amount <= 0) return
         node?.let {
             lock(player, 3)
             player.pulseManager.run(CreatePulse(player, SummoningNode.parse(node), amount))
@@ -99,7 +102,7 @@ object SummoningCreator {
      */
     @JvmStatic
     fun list(player: Player, pouch: SummoningPouch) {
-        (DataMap.get(1187).dataStore[pouch.pouchId] as? String)?.let { sendMessage(player, it) }
+        (DataMap.get(1186).dataStore[pouch.pouchId] as? String)?.let { sendMessage(player, it) }
     }
 
     class CreatePulse(player: Player?, private val type: SummoningNode, private val amount: Int) : SkillPulse<Item?>(player, null) {
@@ -122,6 +125,21 @@ object SummoningCreator {
             getObject(loc)
         }
 
+        private fun requiredItems(): Array<Item> = type.required.map { item ->
+            if (item.id == Items.SNAKE_HIDE_6287 && !player.inventory.containsItem(item)) {
+                Item(Items.SNAKE_HIDE_7801, item.amount)
+            } else {
+                item
+            }
+        }.toTypedArray()
+
+        private fun hasProductSpace(required: Array<Item>): Boolean {
+            val inventory = player.inventory
+            if (inventory.hasSpaceFor(type.product)) return true
+            if (type.product.definition.isStackable && inventory.contains(type.product.id, 1)) return false
+            return required.any { !it.definition.isStackable || inventory.getAmount(it.id) == it.amount }
+        }
+
         override fun checkRequirements(): Boolean {
             player.interfaceManager.close()
             return when {
@@ -130,7 +148,7 @@ object SummoningCreator {
                     false
                 }
 
-                amount == 0 || !type.required.all { inInventory(player, it.id) } -> {
+                amount <= 0 || !requiredItems().all { player.inventory.containsItem(it) } -> {
                     sendMessage(player, "You don't have the required items to make this.")
                     false
                 }
@@ -167,11 +185,16 @@ object SummoningCreator {
             var crafted = 0
             while (crafted < amount)
             {
-                if (!type.required.all { player.inventory.containsItem(it) }) {
+                val required = requiredItems()
+                if (!required.all { player.inventory.containsItem(it) }) {
+                    return true
+                }
+                if (!hasProductSpace(required)) {
+                    sendMessage(player, "You don't have enough inventory space.")
                     return true
                 }
 
-                if (player.inventory.remove(*type.required))
+                if (player.inventory.remove(*required))
                 {
                     player.inventory.add(type.product)
                     rewardXP(player, Skills.SUMMONING, type.experience)

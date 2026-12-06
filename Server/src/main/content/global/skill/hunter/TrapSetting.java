@@ -341,7 +341,7 @@ public class TrapSetting {
      * @return the boolean
      */
     public boolean isSuccess(Player player, final TrapNode node) {
-        double level = player.skills.getStaticLevel(Skills.HUNTER);
+        double level = player.skills.getStaticLevel(Skills.HUNTER) + getFamiliarBoost(player, Skills.HUNTER);
         double req = node.level;
         double successChance = Math.ceil((level * 50 - req * 17) / req / 3 * 4);
         int roll = RandomFunction.random(99);

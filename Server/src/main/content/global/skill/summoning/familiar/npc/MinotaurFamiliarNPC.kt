@@ -9,8 +9,6 @@ import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
-import core.game.system.task.Pulse
-import core.game.world.GameWorld.Pulser
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.ClassScanner.definePlugin
@@ -20,7 +18,6 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
-import kotlin.math.floor
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
@@ -43,20 +40,17 @@ class MinotaurFamiliarNPC : Plugin<Any?> {
 
 
     fun bullRush(familiar: Familiar, special: FamiliarSpecial, maxHit: Int): Boolean {
-        val target = special.node as Entity
+        val target = special.node as? Entity ?: return false
         if (!familiar.canCombatSpecial(target)) {
             return false
         }
         playGlobalAudio(familiar.location, Sounds.MINOTAUR_SPECIAL_4337)
-        familiar.sendFamiliarHit(target, RandomFunction.random(maxHit))
         Projectile.magic(familiar, target, 1497, 80, 36, 70, 10).send()
         familiar.visualize(Animation.create(Animations.LORE_MINOTAUR_SPECIAL_ATTACK_8026), Graphics.create(Gfx.LORE_MINOTAUR_AXE_SPOTANIM_1496))
-        if (!(familiar is BronzeMinotaurNPC || familiar is RuneMinotaurNPC) && RandomFunction.random(10) < 6) {
-            val ticks = 2 + floor(familiar.location.getDistance(target.location) * 0.5).toInt()
-            Pulser.submit(object : Pulse(ticks) {
-                override fun pulse(): Boolean {
-                    stun(target, 4)
-                    return true
+        familiar.sendFamiliarHit(target, maxHit, null, CombatStyle.MAGIC) {
+            if (!(familiar is BronzeMinotaurNPC || familiar is RuneMinotaurNPC) && RandomFunction.random(10) < 6) stun(target, 4)
+        }
+        return true
                 }
             })
         }

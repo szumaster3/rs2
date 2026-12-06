@@ -2,7 +2,7 @@ package content.region.misthalin.edgeville.dialogue
 
 import core.api.getStatLevel
 import core.api.sendMessage
-import core.api.visualize
+import core.cache.def.impl.GraphicDefinition
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
@@ -68,8 +68,13 @@ class EdgevilleMonkDialogue(player: Player? = null) : Dialogue(player) {
             11 -> {
                 end()
                 npc.walkingQueue.reset()
-                npc.lock(ANIMATION.duration)
-                visualize(npc,ANIMATION,GRAPHIC)
+                if (npc.visualize(ANIMATION, GRAPHIC)) {
+                    val duration = maxOf(
+                        ANIMATION.definition?.fullDurationTicks ?: ANIMATION.duration,
+                        GraphicDefinition.forId(GRAPHIC.id).sequenceDefinition?.fullDurationTicks ?: 0
+                    )
+                    npc.locks.lockStationaryAnimation(duration)
+                }
                 sendMessage(player, "You feel a little better.")
                 player.skills.heal(
                     (getStatLevel(player,Skills.HITPOINTS) * 0.20).toInt()

@@ -3,6 +3,7 @@ package content.global.skill.summoning.familiar.npc
 import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import core.game.node.entity.combat.equipment.WeaponInterface
+import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.SkillBonus
 import core.game.node.entity.skill.Skills
@@ -27,7 +28,7 @@ class SpiritLarupiaNPC @JvmOverloads constructor(owner: Player? = null, id: Int 
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        val target = special.target
+        val target = special.node as? Entity ?: return false
         if (!canCombatSpecial(target)) {
             return false
         }

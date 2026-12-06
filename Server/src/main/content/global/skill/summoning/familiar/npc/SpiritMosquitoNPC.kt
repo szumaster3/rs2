@@ -21,7 +21,7 @@ class SpiritMosquitoNPC @JvmOverloads constructor(owner: Player? = null, id: Int
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        val target = special.node as Entity
+        val target = special.node as? Entity ?: return false
         if (!canAttack(target)) {
             return false
         }

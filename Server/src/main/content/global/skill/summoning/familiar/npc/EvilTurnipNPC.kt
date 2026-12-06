@@ -26,7 +26,7 @@ class EvilTurnipNPC @JvmOverloads constructor(owner: Player? = null, id: Int = N
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        val target = special.node as Entity
+        val target = special.node as? Entity ?: return false
         if (!canCombatSpecial(target)) {
             return false
         }

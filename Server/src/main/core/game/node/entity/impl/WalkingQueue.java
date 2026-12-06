@@ -1,5 +1,7 @@
 package core.game.node.entity.impl;
 
+import core.game.component.Component;
+import core.game.dialogue.Dialogue;
 import core.game.node.entity.Entity;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.Settings;
@@ -89,11 +91,16 @@ public final class WalkingQueue {
         if (entity.getLocation() == null) {
             return;
         }
-        if (updateTeleport()) {
+        if (updateTeleport() || entity.getProperties().isTeleporting()) {
             if (isPlayer) ((Player) entity).getSettings().stopRest();
             return;
         }
         if (isPlayer && updateRegion(entity.getLocation(), true)) {
+            return;
+        }
+        if (entity.getLocks().isStationaryAnimationLocked()) {
+            reset();
+            updateRunEnergy(false);
             return;
         }
         if (hasTimerActive(entity, "frozen")) return;
@@ -109,6 +116,8 @@ public final class WalkingQueue {
             }
         }
         Point point = walkingQueue.poll();
+        // The initial queue point represents the current tile, not a movement step.
+        if (isPlayer && point != null && point.getDirection() == null) point = walkingQueue.poll();
         if (isPlayer && (point != null || entity.inCombat())) ((Player) entity).getSettings().stopRest();
         boolean drawPath = entity.getAttribute("routedraw", false);
         if (point == null) {
@@ -172,6 +181,12 @@ public final class WalkingQueue {
             updateRunEnergy(false);
         }
         if (diffX != 0 || diffY != 0) {
+            // Capture the dialogue before zone movement hooks can open a replacement.
+            Player player = isPlayer ? (Player) entity : null;
+            boolean interruptDialogue = player != null && !entity.getLocks().isMovementLocked()
+                    && player.getInterfaceManager().hasMovementInterruptibleChatbox();
+            Component chatbox = interruptDialogue ? player.getInterfaceManager().chatbox : null;
+            Dialogue dialogue = interruptDialogue ? player.getDialogueInterpreter().getDialogue() : null;
             Location walk = entity.getLocation();
             if (point != null) {
                 walk = walk.transform(point.getDiffX(), point.getDiffY(), 0);
@@ -200,6 +215,11 @@ public final class WalkingQueue {
             entity.setLocation(dest);
             RegionManager.move(entity);
             if (isPlayer) updateRegion(dest, false);
+            if (interruptDialogue && !footPrint.equals(dest)
+                    && player.getInterfaceManager().chatbox == chatbox
+                    && player.getDialogueInterpreter().getDialogue() == dialogue) {
+                player.getInterfaceManager().interruptChatbox();
+            }
         }
         this.walkDir = walkDirection;
         this.runDir = runDirection;
@@ -244,6 +264,7 @@ public final class WalkingQueue {
      * @return The energy restore rate.
      */
     private double getEnergyRestore(Player player) {
+        if (player.getSettings().isListeningToMusician()) return 3.8 * 0.6;
         if (player.getSettings().isResting()) return 2.8 * 0.6;
         double rate = 100 / ((175 - (player.getSkills().getLevel(Skills.AGILITY))) / 0.6);
         return rate;

@@ -79,7 +79,6 @@ public abstract class Dialogue implements Plugin<Player> {
      */
     public boolean close() {
         player.getInterfaceManager().closeChatbox();
-        player.getInterfaceManager().openChatbox(Components.CHATDEFAULT_137);
         if (file != null) file.end();
         finished = true;
         return true;
@@ -116,7 +115,7 @@ public abstract class Dialogue implements Plugin<Player> {
      * Ends the dialogue by closing the interpreter.
      */
     public void end() {
-        if (interpreter != null) {
+        if (interpreter != null && interpreter.getDialogue() == this) {
             interpreter.close();
         }
     }
@@ -362,18 +361,21 @@ public abstract class Dialogue implements Plugin<Player> {
      * @return true if no valid topics were shown, false otherwise
      */
     public boolean showTopics(Topic<?>... topics) {
+        if (interpreter == null || interpreter.getDialogue() != this) return true;
         ArrayList<String> validTopics = new ArrayList<>();
+        ArrayList<Topic<?>> availableTopics = new ArrayList<>();
+        interpreter.activeTopics.clear();
         for(Topic<?> topic : topics)
         {
             if(topic instanceof IfTopic && !((IfTopic<?>) topic).getShowCondition()) continue;
-            interpreter.activeTopics.add(topic);
+            availableTopics.add(topic);
             validTopics.add(topic.getText());
         }
         if(validTopics.size() == 0) {
             return true;
         }
         else if (validTopics.size() == 1) {
-            Topic topic = interpreter.activeTopics.get(0);
+            Topic<?> topic = availableTopics.get(0);
             if(topic.getToStage() instanceof DialogueFile) {
                 DialogueFile topicFile = (DialogueFile) topic.getToStage();
                 interpreter.getDialogue().loadFile(topicFile);
@@ -386,7 +388,13 @@ public abstract class Dialogue implements Plugin<Player> {
             return false;
         }
         else {
+            Component previous = player.getInterfaceManager().chatbox;
             options(validTopics.toArray(new String[0]));
+            Component current = player.getInterfaceManager().chatbox;
+            if (interpreter.getDialogue() == this && current != null && current != previous
+                    && current.id == 224 + 2 * availableTopics.size()) {
+                interpreter.activeTopics.addAll(availableTopics);
+            }
             return false;
         }
     }

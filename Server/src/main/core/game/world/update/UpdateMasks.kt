@@ -33,6 +33,49 @@ class UpdateMasks(val owner: Entity) {
 
     private data class MaskElement(val encoder: EFlagProvider, val context: Any?)
 
+    private data class ActiveForceMove(val request: ForceMoveCtx, val origin: Location, val anchor: Location, val endTick: Int)
+    private var activeForceMove: ActiveForceMove? = null
+
+    private fun currentForceMove(player: Player): ActiveForceMove? {
+        val movement = activeForceMove ?: return null
+        if (player.location != movement.origin || getWorldTicks() > movement.endTick) {
+            activeForceMove = null
+            return null
+        }
+        return movement
+    }
+
+    fun isForceMoveActive(): Boolean = owner is Player && currentForceMove(owner) != null
+
+    fun forceMoveBase(player: Player): Location = currentForceMove(player)?.anchor ?: player.location
+
+    fun hasPendingForceMove(): Boolean =
+        elements.getOrNull(EntityFlags.getOrdinal(type, EntityFlag.ForceMove)) != null
+
+    fun ownsForceMove(request: ForceMoveCtx): Boolean =
+        owner is Player && currentForceMove(owner)?.request === request
+
+    fun finishForceMove(request: ForceMoveCtx) {
+        if (activeForceMove?.request === request) activeForceMove = null
+    }
+
+    private fun forceMoveAnchor(player: Player, movement: ForceMoveCtx): Location {
+        val origin = player.location
+        val scene = player.playerFlags.lastSceneGraph ?: return origin
+        // Plane changes and movements outside the current scene retain their normal
+        // server-side teleport on arrival. The client cannot interpolate between planes.
+        if (!movement.allowProjectedLanding || origin.z != movement.start.z || origin.z != movement.dest.z) return origin
+        if (player.playerFlags.isDynamicScene && origin.regionId != movement.dest.regionId) return origin
+        if (player.playerFlags.isUpdateSceneGraph) return origin
+        if (listOf(origin, movement.start, movement.dest).any {
+                it.getSceneX(scene) !in 12..91 || it.getSceneY(scene) !in 12..91
+            }) return origin
+        // Arrival must not require a scene rebuild before the animation completes.
+        if (kotlin.math.abs(movement.dest.regionX - scene.regionX) >= 4 ||
+            kotlin.math.abs(movement.dest.regionY - scene.regionY) >= 4) return origin
+        return if (movement.isEncodableFrom(movement.dest)) movement.dest else origin
+    }
+
     @JvmOverloads
     fun register(flag: EntityFlag, context: Any?, sync: Boolean = false): Boolean {
         // A provider must never skip its body after the presence bit has been published.
@@ -44,7 +87,7 @@ class UpdateMasks(val owner: Entity) {
                 context.entity === owner && context.damage in 0..32767 && context.type in 0..255
             EntityFlag.FaceEntity -> context == null || context is Entity
             EntityFlag.FaceLocation -> context is Location
-            EntityFlag.ForceMove -> context is ForceMoveCtx && !sync
+            EntityFlag.ForceMove -> owner is Player && context is ForceMoveCtx && !sync
             EntityFlag.TypeSwap -> context is Int && context in 0..16383
             else -> true
         }
@@ -74,7 +117,16 @@ class UpdateMasks(val owner: Entity) {
         }
         // Preserve order: client processes each layered sequence separately with its own replay/priority rules.
         // Do not collapse overlapping slots: that would change those rules.
-        val queuedContext = if (flag == EntityFlag.AnimSeq) {
+        val queuedContext = if (flag == EntityFlag.FaceLocation && owner is Player) {
+            val target = context as Location
+            val origin = Location.create(owner.location)
+            val dx = origin.x - target.x
+            val dy = origin.y - target.y
+            // A target on the same tile has no facing angle.
+            if (dx == 0 && dy == 0) return true
+            val angle = kotlin.math.atan2(dx.toDouble(), dy.toDouble())
+            PlayerFaceAngle((angle * (8192 / Math.PI)).toInt() and 0x3fff, origin)
+        } else if (flag == EntityFlag.AnimSeq) {
             fun entries(value: Any?): List<LayeredSequence> = when (value) {
                 is AnimationSequenceUpdate -> value.entries
                 is Animation -> listOf(LayeredSequence(value.id, value.delay, 0xfff))
@@ -86,6 +138,16 @@ class UpdateMasks(val owner: Entity) {
         } else if (flag == EntityFlag.Animate) (context as Animation).copy()
         else if (flag == EntityFlag.ForceMove) (context as ForceMoveCtx).snapshot()
         else context
+        if (flag == EntityFlag.ForceMove) {
+            val player = owner as Player
+            val movement = queuedContext as ForceMoveCtx
+            if (currentForceMove(player) != null || hasPendingForceMove()) return false
+            if (!movement.isEncodableFrom(player.location)) return false
+            val anchor = forceMoveAnchor(player, movement)
+            activeForceMove = ActiveForceMove(context as ForceMoveCtx, Location.create(player.location), Location.create(anchor),
+                getWorldTicks() + movement.durationTicks)
+            clearFaceLocation()
+        }
         if (synced) {
             syncedElements[provider.ordinal] = MaskElement(provider, queuedContext)
             syncedPresenceFlags = syncedPresenceFlags or provider.presenceFlag
@@ -111,6 +173,30 @@ class UpdateMasks(val owner: Entity) {
             return true
         }
         return false
+    }
+
+    /**
+     * Clears a facing location. Player angles are one-shot and may also be pending in this tick.
+     */
+    fun clearFaceLocation() {
+        val ordinal = EntityFlags.getOrdinal(type, EntityFlag.FaceLocation)
+        if (type == EFlagType.Player) {
+            val pending = elements.getOrNull(ordinal)
+            if (pending != null) {
+                presenceFlags = presenceFlags and pending.encoder.presenceFlag.inv()
+                elements[ordinal] = null
+            }
+        }
+        unregisterSynced(ordinal)
+    }
+
+    /**
+     * Discards an angle superseded by movement, including cached first-sight angles.
+     */
+    private fun discardMovedPlayerFaceAngle(player: Player) {
+        val ordinal = EntityFlags.getOrdinal(type, EntityFlag.FaceLocation)
+        val facing = (elements.getOrNull(ordinal) ?: syncedElements.getOrNull(ordinal))?.context as? PlayerFaceAngle
+        if (facing != null && facing.origin != player.location) clearFaceLocation()
     }
 
     /**
@@ -170,6 +256,7 @@ class UpdateMasks(val owner: Entity) {
      * First sight includes persistent flags and the current appearance.
      */
     fun playerBlock(player: Player, firstSight: Boolean, traversal: Int?): ByteArray? {
+        discardMovedPlayerFaceAngle(player)
         var bits = presenceFlags
         if (firstSight) bits = bits or syncedPresenceFlags or 1 or 0x20
         if (traversal != null) bits = bits or 0x4000
@@ -177,7 +264,8 @@ class UpdateMasks(val owner: Entity) {
         // after prepare(). Omit the bit AND its body for this frame, never just the body.
         val forceOrdinal = EntityFlags.getOrdinal(type, EntityFlag.ForceMove)
         val force = elements.getOrNull(forceOrdinal)
-        val skipForce = force != null && (force.context as? ForceMoveCtx)?.isEncodableFrom(player.location) != true
+        val skipForce = force != null && (currentForceMove(player) == null ||
+            (force.context as? ForceMoveCtx)?.isEncodableFrom(forceMoveBase(player)) != true)
         if (skipForce) bits = bits and EntityFlags.getPresenceFlag(type, EntityFlag.ForceMove).inv()
         if (bits == 0) return null
         val out = IoBuffer(-1, PacketHeader.NORMAL, ByteBuffer.allocate(ServerProt.MAX_PAYLOAD_SIZE))
@@ -219,9 +307,11 @@ class UpdateMasks(val owner: Entity) {
             if (ordinal in elements.indices) {
                 val element = elements[ordinal]
                 val movement = element?.context as? ForceMoveCtx
-                if (element != null && (movement == null || !movement.isEncodableFrom(entity.location))) {
+                if (element != null && (currentForceMove(entity) == null || movement == null ||
+                        !movement.isEncodableFrom(forceMoveBase(entity)))) {
                     presenceFlags = presenceFlags and element.encoder.presenceFlag.inv()
                     elements[ordinal] = null
+                    activeForceMove = null
                     log(this::class.java, Log.WARN, "Unrepresentable force movement mask at ${entity.location}: $movement")
                 }
             }

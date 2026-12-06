@@ -5,6 +5,7 @@ import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import content.global.skill.summoning.familiar.Forager
 import core.game.node.entity.impl.Projectile
+import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.SkillBonus
 import core.game.node.entity.skill.Skills
@@ -31,7 +32,7 @@ class GraniteLobsterNPC @JvmOverloads constructor(owner: Player? = null, id: Int
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        val target = special.target
+        val target = special.node as? Entity ?: return false
         if (!canCombatSpecial(target)) {
             return false
         }
@@ -46,9 +47,8 @@ class GraniteLobsterNPC @JvmOverloads constructor(owner: Player? = null, id: Int
         if (RandomFunction.random(40) == 1) {
             val item = FISH[RandomFunction.random(FISH.size)]
             animate(Animation.create(Animations.LUNARFARM_PAULINE_DEFEND_8107))
-            val fish = forItem(item)
-            owner.getSkills().addExperience(Skills.FISHING, fish!!.xp * 0.10)
-            produceItem(item)
+            val fish = forItem(item) ?: return
+            if (produceItem(item)) owner.getSkills().addExperience(Skills.FISHING, fish.xp * 0.10)
         }
     }
 

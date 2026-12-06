@@ -146,12 +146,13 @@ class DairyChurnPlugin : InteractionListener {
                 println("No option found for button=$buttonId.")
                 return false
             }
+            player.dialogueInterpreter.close()
             player.pulseManager.run(DairyChurnPulse(player, option.churnable, option.amount))
             return true
         }
 
         override fun newInstance(player: Player?) = DairyChurnDialogue(player)
-        override fun getIds() = intArrayOf(DairyChurnPlugin.DIALOGUE_ID)
+        override fun getIds() = intArrayOf(DIALOGUE_ID)
     }
 }
 

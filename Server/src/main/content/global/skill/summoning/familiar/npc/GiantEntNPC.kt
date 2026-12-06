@@ -9,6 +9,12 @@ import core.api.removeItem
 import core.api.sendMessage
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
+import core.game.node.entity.Entity
+import core.game.node.entity.combat.CombatStyle
+import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -27,7 +33,23 @@ class GiantEntNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPC
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        return false
+        val target = special.node as? Entity ?: return false
+        if (!canCombatSpecial(target)) return false
+        val targets = mutableListOf(target)
+        if (properties.isMultiZone && target.properties.isMultiZone) {
+            targets.addAll(core.game.world.map.RegionManager.getLocalEntitys(target, 2).filter {
+                it !== target && it.properties.isMultiZone && canCombatSpecial(it, false)
+            }.take(2))
+        }
+        faceTemporary(target, 2)
+        animate(Animation.create(Animations.LORE_ENT_NESTING_7858))
+        for (victim in targets) {
+            projectile(victim, Gfx.LORE_ENT_NESTING_PROJ_1362)
+            sendFamiliarHit(victim, 11, Graphics.create(Gfx.LORE_ENT_NESTING_IMPACT_1363), CombatStyle.MAGIC) {
+                if (RandomFunction.roll(10)) core.game.node.item.GroundItemManager.create(Item(Items.ACORN_5312), victim.location, owner)
+            }
+        }
+        return true
     }
 
     override fun getIds(): IntArray {
@@ -35,26 +57,24 @@ class GiantEntNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPC
     }
 
     override fun configureFamiliar() {
-        UseWithHandler.addHandler(NPCs.LORE_ENT_6800, UseWithHandler.NPC_TYPE, object : UseWithHandler(Items.PURE_ESSENCE_7936) {
+        val handler = object : UseWithHandler(Items.PURE_ESSENCE_7936) {
+            override fun newInstance(arg: Any?): Plugin<Any> = this
 
-            @Throws(Throwable::class)
-                override fun newInstance(arg: Any?): Plugin<Any> {
-                    addHandler(NPCs.LORE_ENT_6800, NPC_TYPE, this)
-                    return this
-                }
-
-                override fun handle(event: NodeUsageEvent): Boolean {
-                    val player = event.player
+            override fun handle(event: NodeUsageEvent): Boolean {
+                val player = event.player
+                val familiar = event.usedWith as? GiantEntNPC ?: return false
+                if (!player.familiarManager.isOwner(familiar) || !familiar.isActive || familiar.isInvisible) return true
+                val runeType = if (RandomFunction.random(9) < 4) Items.EARTH_RUNE_557 else Items.NATURE_RUNE_561
+                val runes = Item(runeType, 1)
+                if (removeItem(player, Item(Items.PURE_ESSENCE_7936, 1))) {
                     player.lock(1)
-                    val runeType: Int = if (RandomFunction.random(9) < 4) Items.EARTH_RUNE_557 else Items.NATURE_RUNE_561
-                    val runes = Item(runeType, 1)
-                    if (removeItem(player, event.usedItem)) {
-                        player.inventory.add(runes)
-                        sendMessage(player, String.format("The giant ent transmutes the pure essence into a %s.", runes.name.lowercase(Locale.getDefault())))
-                    }
-                    return true
+                    player.inventory.add(runes)
+                    sendMessage(player, String.format("The giant ent transmutes the pure essence into a %s.", runes.name.lowercase(Locale.getDefault())))
                 }
-            })
+                return true
+            }
+        }
+        for (id in ids) UseWithHandler.addHandler(id, UseWithHandler.NPC_TYPE, handler)
     }
 
 

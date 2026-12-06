@@ -2,7 +2,6 @@ package content.global.skill.summoning.familiar.npc
 
 import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
-import core.game.node.entity.Entity
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.player.Player
 import core.game.world.map.RegionManager.getLocalEntitys
@@ -26,20 +25,13 @@ class SpiritTzKihNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
         if (entitys.size == 0) {
             return false
         }
-        var success = false
-        var target: Entity? = null
-        for (i in 0..1) {
-            if (entitys.size >= i) {
-                target = entitys[i]
-                if (target == null || target === this || target === owner) {
-                    continue
-                }
-                if (!canCombatSpecial(target)) {
-                    continue
-                }
-                success = true
-                sendFamiliarHit(target, 7, Graphics.create(Gfx.LORE_FIREBAT_LAVA_IMPACT_1_1329))
-            }
+        val targets = entitys.asSequence()
+            .filter { it !== this && it !== owner && canCombatSpecial(it, false) }
+            .take(2)
+            .toList()
+        val success = targets.isNotEmpty()
+        for (target in targets) {
+            sendFamiliarHit(target, 7, Graphics.create(Gfx.LORE_FIREBAT_LAVA_IMPACT_1_1329))
         }
         if (success) {
             animate(Animation.create(Animations.LORE_FIREBAT_ATTACK_8257))

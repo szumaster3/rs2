@@ -1,6 +1,7 @@
 package content.global.plugins.iface
 
 import content.data.GameAttributes
+import content.global.plugins.npc.MusicianListener
 import core.api.getAttribute
 import core.api.openInterface
 import core.api.sendMessage
@@ -18,6 +19,13 @@ class MainGameInterface : InterfaceListener {
     val REPORT_ABUSE = 594 // snapshot_main_v2 (verified cache name hash; report UI in group 594)
 
     override fun defineInterfaceListeners() {
+        onNative(FILTER_BUTTONS, 25) { player, _, operation, _, slot, _ ->
+            if (slot == -1 && operation in InterfaceOperation.OP2..InterfaceOperation.OP4) {
+                player.settings.assistSetting = operation - InterfaceOperation.OP2
+            }
+            true
+        }
+
         onNative(FILTER_BUTTONS, 28) { player, _, operation, _, slot, _ ->
             if (operation == InterfaceOperation.OP1 && slot == -1) openReport(player)
             true
@@ -26,10 +34,7 @@ class MainGameInterface : InterfaceListener {
         onNative(RUN_BUTTON){player, _, operation, buttonID, _, _ ->
             if (buttonID == 1) when (operation) {
                 InterfaceOperation.OP1 -> player.settings.toggleRun()
-                InterfaceOperation.OP2 -> {
-                    if (player.settings.isResting) player.settings.stopRest()
-                    else player.settings.startRest()
-                }
+                InterfaceOperation.OP2 -> MusicianListener.rest(player)
             }
             return@onNative true
         }
@@ -67,6 +72,8 @@ class MainGameInterface : InterfaceListener {
         val posHash = player.location.z shl 28 or (player.location.x shl 14) or player.location.y
         player.packetDispatch.sendVarcUpdate(622.toShort(), posHash)
         player.packetDispatch.sendVarcUpdate(674, posHash)
-        player.interfaceManager.openTemporaryRoot(Component(755))
+        if (player.interfaceManager.openTemporaryRoot(Component(Components.WORLDMAP_755)) != null) {
+            WorldMapInterface.enableKeyOptions(player)
+        }
     }
 }

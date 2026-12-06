@@ -13,11 +13,11 @@ import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.impl.Animator.Priority
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.SkillBonus
 import core.game.node.entity.skill.Skills
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.GameWorld.Pulser
+import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
@@ -36,7 +36,6 @@ class DreadfowlNPC @JvmOverloads constructor(
 
     init {
         super.setCombatHandler(DreadfowlCombatHandler)
-        boosts.add(SkillBonus(Skills.FARMING, 1.0))
     }
 
     override fun construct(owner: Player, id: Int): Familiar {
@@ -74,8 +73,10 @@ class DreadfowlNPC @JvmOverloads constructor(
         val ticks = 2 + floor(location.getDistance(target.location) * 0.5).toInt()
         properties.combatPulse.setNextAttack(4)
 
+        val origin = Location.create(location)
         Pulser.submit(object : Pulse(ticks, this, target) {
             override fun pulse(): Boolean {
+                if (!canResolveSpecialTarget(target, origin, CombatStyle.MAGIC)) return true
                 val state = BattleState(this@DreadfowlNPC, target)
                 val hit = if (CombatStyle.MAGIC.swingHandler.isAccurateImpact(this@DreadfowlNPC, target))
                     RandomFunction.randomize(3)

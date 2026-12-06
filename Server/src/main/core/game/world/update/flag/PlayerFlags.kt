@@ -9,8 +9,10 @@ import core.game.world.update.flag.context.*
 import core.net.packet.IoBuffer
 import core.tools.StringUtils
 import java.nio.charset.Charset
-import kotlin.math.max
 import kotlin.reflect.typeOf
+
+/** A one-shot player facing angle and the position at which it was requested. */
+internal data class PlayerFaceAngle(val angle: Int, val origin: Location)
 
 /**
  * Player update flags for syncing player state.
@@ -222,13 +224,13 @@ sealed class PlayerFlags(
                 logInvalidType(context, typeOf<Player>())
                 return
             }
-            val l = e.location
+            val l = e.updateMasks.forceMoveBase(e)
             buffer.p1add(context.start.x - l.x)
             buffer.p1add(context.start.y - l.y)
             buffer.p1sub(context.dest.x - l.x)
             buffer.p1(context.dest.y - l.y)
             buffer.p2add(context.startArrive)
-            buffer.p2add(max(context.startArrive + 1, context.startArrive + context.destArrive))
+            buffer.p2add(context.endCycle)
             buffer.p1neg(context.direction.toInteger())
         }
     }
@@ -301,20 +303,11 @@ sealed class PlayerFlags(
     }
 
     /**
-     * Sends location the player is facing.
+     * Sends the player's requested facing angle.
      */
     class FaceLocation : PlayerFlags(0x80, 8, EntityFlag.FaceLocation) {
-        override fun writeToDynamic(
-            buffer: IoBuffer,
-            context: Any?,
-            e: Entity,
-        ) {
-            if (context !is Location) {
-                logInvalidType(context, typeOf<Location>())
-                return
-            }
-            val angle = kotlin.math.atan2((e.location.x - context.x).toDouble(), (e.location.y - context.y).toDouble())
-            buffer.p2((angle * (8192 / Math.PI)).toInt() and 0x3fff)
+        override fun writeTo(buffer: IoBuffer, context: Any?) {
+            buffer.p2((context as PlayerFaceAngle).angle)
         }
     }
 }

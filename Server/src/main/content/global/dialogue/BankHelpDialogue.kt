@@ -1,7 +1,6 @@
 package content.global.dialogue
 
 import core.ServerConstants
-import core.api.openInterface
 import core.api.sendDialogue
 import core.api.sendItemDialogue
 import core.api.sendString
@@ -71,11 +70,7 @@ class BankHelpDialogue : DialogueFile() {
     private fun showBankHelp() {
         val p = player ?: return
         end()
-        p.bank.close()
-
-        openInterface(p, Components.BANK_V2_HELP_767)
-
-        if (p.interfaceManager.isOpened()) {
+        if (p.bank.openHelp() != null) {
             sendString(
                 p,
                 "Bank of ${ServerConstants.SERVER_NAME} - Help",

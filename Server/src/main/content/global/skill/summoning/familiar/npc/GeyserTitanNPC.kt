@@ -4,6 +4,7 @@ import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.impl.Projectile
+import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
@@ -22,10 +23,8 @@ class GeyserTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        if (!canCombatSpecial(special.target)) {
-            return false
-        }
-        val target = special.target
+        val target = special.node as? Entity ?: return false
+        if (!canCombatSpecial(target)) return false
         visualize(Animation(Animations.LORE_GEYSER_TITAN_SPELL_7883), Graphics(Gfx.LORE_GEYSER_TITAN_BOIL_IMPACT_1375, 315))
         var maxHit = 30
         var defBonus = 0
@@ -39,8 +38,8 @@ class GeyserTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
         if (maxHit > 30) {
             maxHit = RandomFunction.random(20, 30)
         }
-        Projectile.ranged(this, special.target, 1376, 300, 30, 0, 45).send()
-        super.sendFamiliarHit(special.target, maxHit, Graphics.create(Gfx.LORE_GEYSER_TITAN_RANGE_IMPACT_1377))
+        Projectile.ranged(this, target, 1376, 300, 30, 0, 45).send()
+        super.sendFamiliarHit(target, maxHit, Graphics.create(Gfx.LORE_GEYSER_TITAN_RANGE_IMPACT_1377))
         return true
     }
 

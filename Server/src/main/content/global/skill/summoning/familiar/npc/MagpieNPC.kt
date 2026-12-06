@@ -18,7 +18,7 @@ import shared.consts.Graphics as Gfx
 
 @Initializable
 class MagpieNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MAGPIE_6824) :
-    Forager(owner, id, 3400, Items.MAGPIE_POUCH_12041, 3, *ITEMS) {
+    Forager(owner, id, 3400, Items.MAGPIE_POUCH_12041, 12, *ITEMS) {
 
     init {
         boosts.add(SkillBonus(Skills.THIEVING, 3.0))

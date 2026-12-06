@@ -95,7 +95,11 @@ abstract class DialogueFile {
      * Ends the current dialogue session.
      */
     open fun end() {
-        interpreter?.close()
+        val owner = dialogue ?: return
+        val current = interpreter ?: return
+        if (current.dialogue === owner && owner.file === this) {
+            current.close()
+        }
     }
 
     /**
@@ -116,22 +120,28 @@ abstract class DialogueFile {
      * Ends the dialogue file session.
      */
     fun endFile() {
-        interpreter!!.dialogue.file = null
+        val owner = dialogue ?: return
+        if (interpreter?.dialogue !== owner || owner.file !== this) return
+        owner.file = null
     }
 
     /**
      * Returns to a specified dialogue stage.
      */
     fun returnAtStage(stage: Int) {
-        dialogue!!.file = null
-        dialogue!!.stage = stage
+        val owner = dialogue ?: return
+        if (interpreter?.dialogue !== owner || owner.file !== this) return
+        owner.file = null
+        owner.stage = stage
     }
 
     /**
      * Abandons the dialogue file, resetting dialogue state.
      */
     fun abandonFile() {
-        interpreter!!.dialogue.file = null
+        val owner = dialogue ?: return
+        if (interpreter?.dialogue !== owner || owner.file !== this) return
+        owner.file = null
         player("Nevermind.")
     }
 
@@ -157,16 +167,17 @@ abstract class DialogueFile {
      * @return true if no topics are available, otherwise false.
      */
     fun showTopics(vararg topics: Topic<*>, title: String = DialogueInterpreter.DEFAULT_OPTION_TITLE): Boolean {
-        val validTopics = ArrayList<String>()
-        topics.filter { if(it is IfTopic) it.showCondition else true }.forEach {
-                topic -> interpreter!!.activeTopics.add(topic)
-            validTopics.add(topic.text)
-        }
+        val current = interpreter ?: return true
+        val owner = dialogue ?: return true
+        if (current.dialogue !== owner || owner.file !== this) return true
+        current.activeTopics.clear()
+        val availableTopics = topics.filter { it !is IfTopic || it.showCondition }
+        val validTopics = availableTopics.map { it.text }
         if(validTopics.size == 0) {
             return true
         }
         else if (validTopics.size == 1) {
-            val topic = topics.filter { it.text  == validTopics[0] }[0]
+            val topic = availableTopics.single()
             if(topic.toStage is DialogueFile) {
                 val topicFile = topic.toStage as DialogueFile
                 interpreter!!.dialogue.loadFile(topicFile)
@@ -177,7 +188,14 @@ abstract class DialogueFile {
             interpreter!!.activeTopics.clear()
             return false
         }
-        else { options(*validTopics.toTypedArray(), title = title)
+        else {
+            val previous = player?.interfaceManager?.chatbox
+            options(*validTopics.toTypedArray(), title = title)
+            val chatbox = player?.interfaceManager?.chatbox
+            if (current.dialogue === owner && owner.file === this && chatbox != null && chatbox !== previous &&
+                chatbox.id == 224 + 2 * availableTopics.size) {
+                current.activeTopics.addAll(availableTopics)
+            }
             return false
         }
     }

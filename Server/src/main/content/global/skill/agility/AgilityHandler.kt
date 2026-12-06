@@ -61,10 +61,13 @@ object AgilityHandler {
         message: String?,
         direction: Direction? = null
     ): ForceMovement {
+        val failureLanding = destination
         val movement = object : ForceMovement(player, start, end, anim, speed) {
+            override fun landingLocation(): Location = failureLanding
+
             override fun stop() {
                 super.stop()
-                player.properties.teleportLocation = destination
+                if (!hasCompleted()) return
                 if (hit > 0) {
                     player.impactHandler.disabledTicks = 0
                     player.impactHandler.manualHit(player, hit, HitsplatType.NORMAL)
@@ -77,7 +80,7 @@ object AgilityHandler {
         direction?.let { movement.direction = it }
         movement.delay = delay
         movement.start()
-        GameWorld.Pulser.submit(movement)
+        if (movement.isRunning) GameWorld.Pulser.submit(movement)
         return movement
     }
 
@@ -136,6 +139,10 @@ object AgilityHandler {
         val movement = object : ForceMovement(player, start, end, anim, speed) {
             override fun stop() {
                 super.stop()
+                if (!hasCompleted()) {
+                    clearLogoutListener(player, "forcewalk")
+                    return
+                }
                 message?.let { player.packetDispatch.sendMessage(it) }
                 if (experience > 0.0) player.skills.addExperience(Skills.AGILITY, experience, true)
                 setObstacleFlag(player, courseIndex)
@@ -143,7 +150,8 @@ object AgilityHandler {
             }
         }
         movement.start()
-        GameWorld.Pulser.submit(movement)
+        if (movement.isRunning) GameWorld.Pulser.submit(movement)
+        else clearLogoutListener(player, "forcewalk")
         return movement
     }
 
@@ -161,6 +169,10 @@ object AgilityHandler {
         val movement = object : ForceMovement(player, start, end, anim, speed) {
             override fun stop() {
                 super.stop()
+                if (!hasCompleted()) {
+                    clearLogoutListener(player, "forcewalk")
+                    return
+                }
                 message?.let { sendMessage(player, it) }
                 if (experience > 0.0) rewardXP(player, Skills.AGILITY, experience)
                 setObstacleFlag(player, courseIndex)
@@ -171,7 +183,8 @@ object AgilityHandler {
         GameWorld.Pulser.submit(object : Pulse(delay, player) {
             override fun pulse(): Boolean {
                 movement.start()
-                GameWorld.Pulser.submit(movement)
+                if (movement.isRunning) GameWorld.Pulser.submit(movement)
+                else clearLogoutListener(player, "forcewalk")
                 return true
             }
         })

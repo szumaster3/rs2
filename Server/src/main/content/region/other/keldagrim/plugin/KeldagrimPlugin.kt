@@ -2,6 +2,7 @@ package content.region.other.keldagrim.plugin
 
 import content.global.plugins.iface.AppearanceInterface
 import content.minigame.blastfurnace.dialogue.BlastFusionHammerDialogue
+import content.region.other.keldagrim.dialogue.DwarvenFerrymanDialogue
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -25,6 +26,19 @@ class KeldagrimPlugin : InteractionListener {
     }
 
     override fun defineListeners() {
+
+        /*
+         * Handles crossing the river with either Dwarven Ferryman.
+         */
+
+        on(intArrayOf(NPCs.DWARFROCK_FERRYMAN1_1843, NPCs.DWARFROCK_FERRYMAN2_1844), IntType.NPC, "cross-river", "talk-to") { player, node ->
+            val npc = node.asNpc()
+            npc.setDialoguePlayer(player)
+            npc.walkingQueue.reset()
+            npc.pulseManager.clear()
+            openDialogue(player, DwarvenFerrymanDialogue(), npc)
+            return@on true
+        }
 
         /*
          * Handles entering through doorway.

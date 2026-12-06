@@ -32,7 +32,7 @@ object DoorActionHandler {
         val second = if ((scenery.id == 1530 || scenery.id == 1531)) null else getSecondDoor(scenery)
         var o: Scenery? = null
         if (scenery is Constructed && (scenery.replaced.also { o = it }) != null) {
-            val d = forId(scenery.getId())
+            val d = forId(scenery.replaced.id)
             if (d != null && d.isMetal) {
                 playAudio(player, Sounds.IRON_DOOR_CLOSE_70)
             } else if (d != null && d.isFence) {
@@ -106,10 +106,25 @@ object DoorActionHandler {
     @JvmStatic
     @JvmOverloads
     fun handleAutowalkDoor(entity: Entity, scenery: Scenery, location: Location = getEndLocation(entity, scenery)): Boolean {
-        if (scenery.charge == IN_USE_CHARGE) {
+        if (scenery.charge == IN_USE_CHARGE) return false
+        val second = if (scenery.id == 3) null else getSecondDoor(scenery)
+        val door = forId(scenery.id)
+        val pairedDoor = second?.let { forId(it.id) }
+        if (door?.isFence == true && pairedDoor?.isFence == true) {
+            return handleAutowalkDoor(entity, scenery, location, second, door.replaceId, pairedDoor.replaceId)
+        }
+        return handleAutowalkDoor(entity, scenery, location, second, scenery.id, second?.id ?: -1)
+    }
+
+    /**
+     * Handles a paired door with explicit open scenery definitions.
+     */
+    @JvmStatic
+    @JvmOverloads
+    fun handleAutowalkDoor(entity: Entity, scenery: Scenery, location: Location, second: Scenery?, replaceId: Int, secondReplaceId: Int, onArrival: (() -> Unit)? = null): Boolean {
+        if (scenery.charge == IN_USE_CHARGE || second?.charge == IN_USE_CHARGE) {
             return false
         }
-        val second = if (scenery.id == 3) null else getSecondDoor(scenery)
         entity.lock(4)
         val loc = entity.location
         if (entity is Player) {
@@ -128,24 +143,36 @@ object DoorActionHandler {
                 player.location = loc
             }
         }
-        queueScript(entity,1){ tick ->
-            when(tick)
-            {
+        // A committed crossing with an arrival action must survive ordinary interaction queue cleanup.
+        queueScript(entity, 1, if (onArrival == null) QueueStrength.WEAK else QueueStrength.SOFT) { tick ->
+            when (tick) {
                 0 -> {
-                    open(scenery, second, scenery.id, second?.id ?: -1, false, 2, false)
+                    if (onArrival != null && (entity.location != loc || entity.isTeleporting ||
+                        scenery.charge == IN_USE_CHARGE || second?.charge == IN_USE_CHARGE)) {
+                        if (entity is Player) entity.logoutListeners.remove("autowalk")
+                        return@queueScript stopExecuting(entity)
+                    }
+                    val fence = forId(scenery.id)?.isFence == true &&
+                        second?.let { forId(it.id)?.isFence } == true
+                    open(scenery, second, replaceId, secondReplaceId, false, 2, fence)
                     entity.walkingQueue.reset()
                     entity.walkingQueue.addPath(location.x, location.y)
                     scenery.charge = IN_USE_CHARGE
                     second?.charge = IN_USE_CHARGE
                     return@queueScript keepRunning(entity)
                 }
-                1 -> {
+                1, 2, 3 -> {
+                    if (onArrival != null && entity.location != location && !entity.isTeleporting &&
+                        entity.walkingQueue.hasPath() && tick < 3) {
+                        return@queueScript keepRunning(entity)
+                    }
                     if (entity is Player) {
                         entity.asPlayer().logoutListeners.remove("autowalk")
                     }
                     scenery.charge = 1000
                     second?.charge = 1000
-                   return@queueScript stopExecuting(entity)
+                    if (entity.location == location && !entity.isTeleporting) onArrival?.invoke()
+                    return@queueScript stopExecuting(entity)
                 }
                 else -> true
             }
@@ -349,27 +376,8 @@ object DoorActionHandler {
             secondDir = (secondDir + 2) % 4
         }
         val secondLoc = firstLoc.transform(p.x, p.y, 0)
-        if ((scenery.id == 36917 || scenery.id == 36919)) {
-            when (scenery.direction) {
-                Direction.SOUTH -> {
-                    SceneryBuilder.replace(scenery, scenery.transform(36919, firstDir, firstLoc), restoreTicks, true)
-                    SceneryBuilder.replace(second, second.transform(36917, secondDir, secondLoc), restoreTicks, true)
-                }
-
-                Direction.EAST -> {
-                    SceneryBuilder.replace(scenery, scenery.transform(36917, firstDir, firstLoc), restoreTicks, true)
-                    SceneryBuilder.replace(second, second.transform(36919, secondDir, secondLoc), restoreTicks, true)
-                }
-
-                else -> {
-                    SceneryBuilder.replace(scenery, scenery.transform(36919, firstDir, firstLoc), restoreTicks, true)
-                    SceneryBuilder.replace(second, second.transform(36917, secondDir, secondLoc), restoreTicks, true)
-                }
-            }
-        } else {
-            SceneryBuilder.replace(scenery, scenery.transform(replaceId, firstDir, firstLoc), restoreTicks, clip)
-            SceneryBuilder.replace(second, second.transform(secondReplaceId, secondDir, secondLoc), restoreTicks, clip)
-        }
+        SceneryBuilder.replace(scenery, scenery.transform(replaceId, firstDir, firstLoc), restoreTicks, clip)
+        SceneryBuilder.replace(second, second.transform(secondReplaceId, secondDir, secondLoc), restoreTicks, clip)
     }
 
     /**

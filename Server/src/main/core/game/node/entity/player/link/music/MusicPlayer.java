@@ -48,6 +48,7 @@ public final class MusicPlayer {
      * The ID of the currently playing music track.
      */
     private int currentMusicId;
+    private int temporaryTrack = -1;
 
     /**
      * Indicates whether a track is currently playing.
@@ -177,6 +178,10 @@ public final class MusicPlayer {
     }
 
     public void onTrackFinished(int trackId) {
+        if (temporaryTrack != -1) {
+            if (trackId == temporaryTrack) sendTrack(temporaryTrack);
+            return;
+        }
         if (!playing || trackId != currentMusicId) return;
         playing = false;
         trackEnded = true;
@@ -189,6 +194,12 @@ public final class MusicPlayer {
      * @param entry the track to play.
      */
     public void play(MusicEntry entry) {
+        if (temporaryTrack != -1) {
+            // Retain the normal selection while the musician's private track plays.
+            currentMusicId = entry.getId();
+            trackEnded = false;
+            return;
+        }
         if (!playing || !looping || currentMusicId != entry.getId()) {
             PacketRepository.send(Encoders578.MUSIC_PACKET, new MusicContext(player, entry.getId(), false));
             PacketRepository.send(Encoders578.IF_SETTEXT, new StringContext(player, entry.getName() + (player.isDebug() ? (" (" + entry.getId() + ")") : ""), 187, 14));
@@ -196,6 +207,25 @@ public final class MusicPlayer {
             trackEnded = false;
             playing = true;
         }
+    }
+
+    public void playTemporaryTrack(int trackId) {
+        if (temporaryTrack == trackId) return;
+        temporaryTrack = trackId;
+        sendTrack(trackId);
+    }
+
+    public void stopTemporaryTrack() {
+        if (temporaryTrack == -1) return;
+        temporaryTrack = -1;
+        playing = false;
+        MusicEntry entry = MusicEntry.forId(currentMusicId);
+        if (entry != null) play(entry);
+        else playDefault();
+    }
+
+    private void sendTrack(int trackId) {
+        PacketRepository.send(Encoders578.MUSIC_PACKET, new MusicContext(player, trackId, false));
     }
 
     /**
@@ -246,6 +276,7 @@ public final class MusicPlayer {
      * Called periodically to recheck music playback.
      */
     public void tick() {
+        if (temporaryTrack != -1) return;
         if (GameWorld.getTicks() % 20 == 0) {
             if (!isPlaying() && !trackEnded) {
                 try {

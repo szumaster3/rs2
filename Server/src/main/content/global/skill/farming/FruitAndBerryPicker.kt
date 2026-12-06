@@ -1,6 +1,7 @@
 package content.global.skill.farming
 
 import content.global.skill.summoning.familiar.npc.GiantEntNPC
+import content.global.skill.summoning.familiar.npc.WolpertingerNPC
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
@@ -67,20 +68,24 @@ class FruitAndBerryPicker : OptionHandler() {
                 override fun pulse(): Boolean {
                     val reward = Item(plantable.harvestItem, 1)
 
+                    if (patch.getFruitOrBerryCount() <= 0) return true
+                    val familiar = player.familiarManager.familiar
+                    val doubleBerries = fPatch.type == PatchType.BUSH_PATCH &&
+                        familiar is WolpertingerNPC && !familiar.isInvisible
+                    if (doubleBerries) {
+                        reward.amount = 2
+                    } else if (familiar is GiantEntNPC) {
+                        familiar.modifyFarmingReward(fPatch, reward)
+                    }
                     if (!hasSpaceFor(player, reward)) {
                         sendMessage(player, "You have run out of inventory space.")
                         return true
                     }
 
-                    val familiar = player.familiarManager.familiar
-                    if (familiar != null && familiar is GiantEntNPC) {
-                        familiar.modifyFarmingReward(fPatch, reward)
-                    }
-
                     animate(player, animation)
                     playAudio(player, Sounds.FARMING_PICK_2437)
                     addItemOrDrop(player, reward.id, reward.amount)
-                    rewardXP(player, Skills.FARMING, plantable.harvestXP)
+                    rewardXP(player, Skills.FARMING, plantable.harvestXP * if (doubleBerries) 2.0 else 1.0)
                     patch.setCurrentState(patch.getCurrentState() - 1)
 
                     if (patch.patch.type == PatchType.CACTUS_PATCH) {

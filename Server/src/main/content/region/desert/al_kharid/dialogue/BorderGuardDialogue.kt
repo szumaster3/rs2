@@ -2,66 +2,54 @@ package content.region.desert.al_kharid.dialogue
 
 import content.data.Quests
 
-import core.api.getQuestStage
-import core.api.getScenery
-import core.api.removeItem
-import core.api.sendMessage
+import content.region.desert.al_kharid.plugin.AlkharidPlugin
+import core.api.isQuestComplete
 import core.game.dialogue.DialogueFile
-import core.game.global.action.DoorActionHandler
-import core.game.node.item.Item
+import core.game.world.map.Location
 import core.tools.END_DIALOGUE
-import shared.consts.Items
 
 /**
  * Represents the Border Guard dialogue.
  */
-class BorderGuardDialogue : DialogueFile() {
+class BorderGuardDialogue(private var gateLocation: Location? = null) : DialogueFile() {
+
+    private fun cross(payToll: Boolean) {
+        val p = player ?: return
+        end()
+        AlkharidPlugin.crossTollGate(p, gateLocation, payToll)
+    }
 
     override fun handle(componentID: Int, buttonID: Int) {
-        val gates = if (player!!.location.y == 3227) getScenery(3268, 3227, 0) else getScenery(3268, 3227, 0)
         when (stage) {
-            0 -> player("Can I come through this gate?").also { stage++ }
-            1 -> if (getQuestStage(player!!, Quests.PRINCE_ALI_RESCUE.questName) < 50) {
-                npc("You must pay a toll of 10 gold coins to pass.").also { stage++ }
+            0 -> {
+                if (gateLocation == null) gateLocation = AlkharidPlugin.findTollGate(player!!)
+                player("Can I come through this gate?")
+                stage++
+            }
+            1 -> if (!isQuestComplete(player!!, Quests.PRINCE_ALI_RESCUE.questName)) {
+                npcl("You must pay a toll of 10 gold coins to pass.").also { stage++ }
             } else {
-                npc("You may pass for free, you are a friend of Al-Kharid.").also { stage = 100 }
+                npcl("You may pass for free, you are a friend of Al-Kharid.").also { stage = 100 }
             }
 
             2 -> options("Okay, I'll pay.", "Who does my money go to?", "No thanks, I'll walk around.").also { stage++ }
             3 -> when (buttonID) {
-                1 -> {
-                    end()
-                    if (!removeItem(player!!, Item(Items.COINS_995, 10))) {
-                        sendMessage(player!!, "You need 10 gold coins to pay the toll.")
-                    } else {
-                        DoorActionHandler.handleAutowalkDoor(player!!, gates!!)
-                    }
-                }
+                1 -> cross(true)
 
                 2 -> player("Who does my money go to?").also { stage = 20 }
                 3 -> player("No thanks, I'll walk around.").also { stage++ }
             }
 
-            4 -> npc("As you wish. Don't go too near the scorpions.").also { stage = END_DIALOGUE }
+            4 -> npcl("As you wish. Don't go too near the scorpions.").also { stage = END_DIALOGUE }
             20 -> npc("The money goes to the city of Al-Kharid.", "Will you pay the toll?").also { stage++ }
             21 -> options("Okay, I'll pay.", "No thanks, I'll walk around.").also { stage++ }
             22 -> when (buttonID) {
-                1 -> {
-                    end()
-                    if (!removeItem(player!!, Item(Items.COINS_995, 10))) {
-                        sendMessage(player!!, "You need 10 gold coins to pay the toll.")
-                    } else {
-                        DoorActionHandler.handleAutowalkDoor(player!!, gates!!)
-                    }
-                }
+                1 -> cross(true)
 
                 2 -> player("No thanks, I'll walk around.").also { stage = 4 }
             }
 
-            100 -> {
-                end()
-                DoorActionHandler.handleAutowalkDoor(player!!, gates!!)
-            }
+            100 -> cross(false)
         }
     }
 }

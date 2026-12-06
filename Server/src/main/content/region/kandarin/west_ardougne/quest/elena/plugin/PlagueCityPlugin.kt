@@ -94,7 +94,7 @@ class PlagueCityPlugin : InteractionListener {
             }
             replaceScenery(node.asScenery(), Scenery.MANHOLE_2544, -1)
             playAudio(player, Sounds.SWINGING_SIGN_RUSTY_2970)
-            addScenery(Scenery.MANHOLE_COVER_2545, Location(2529, 3302, 0), 0, 10)
+            addScenery(Scenery.MANHOLE_COVER_2545, node.location.transform(0, -1, 0), 0, 10)
             sendMessage(player, "You pull back the manhole cover.")
             return@on true
         }
@@ -104,11 +104,12 @@ class PlagueCityPlugin : InteractionListener {
          */
 
         on(Scenery.MANHOLE_COVER_2545, IntType.SCENERY, "close") { player, node ->
+            val manholeLocation = node.location.transform(0, 1, 0)
+            val manhole = getScenery(manholeLocation)
+                ?.takeIf { it.id == Scenery.MANHOLE_2544 } ?: return@on true
             removeScenery(node.asScenery())
             playAudio(player, Sounds.MANHOLE_CLOSE_74)
-            getScenery(location(2529, 3303, 0))?.let {
-                replaceScenery(it, Scenery.MANHOLE_2543, -1)
-            }
+            replaceScenery(manhole, Scenery.MANHOLE_2543, -1)
             sendMessage(player, "You close the manhole cover.")
             return@on true
         }
@@ -118,7 +119,7 @@ class PlagueCityPlugin : InteractionListener {
          */
 
         on(Scenery.MANHOLE_2544, IntType.SCENERY, "climb-down") { player, _ ->
-            if (isQuestInProgress(player, Quests.BIOHAZARD.questName, 1, 100)) {
+            if (isQuestInProgress(player, Quests.BIOHAZARD.questName, 1, 99)) {
                 sendMessage(player, "The trapdoor is bolted on the other side.")
             } else {
                 animate(player, Animations.HUMAN_PICKUPFLOOR_827)
@@ -674,12 +675,8 @@ class PlagueCityPlugin : InteractionListener {
                 0,
             )
         }
-        setDest(IntType.SCENERY, Scenery.MANHOLE_2544) { _, _ ->
-            return@setDest Location.create(
-                2529,
-                3304,
-                0,
-            )
+        setDest(IntType.SCENERY, Scenery.MANHOLE_2544) { _, node ->
+            node.location.transform(0, 1, 0)
         }
     }
 }

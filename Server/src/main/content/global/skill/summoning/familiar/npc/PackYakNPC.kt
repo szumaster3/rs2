@@ -4,9 +4,6 @@ import content.global.skill.summoning.SummoningScroll
 import content.global.skill.summoning.familiar.BurdenBeast
 import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
-import core.api.Container
-import core.api.addItem
-import core.api.removeItem
 import core.api.sendMessage
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.player.Player
@@ -31,8 +28,10 @@ class PackYakNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
         val player = owner ?: return false
-        var item = special.item ?: return false
-        item = Item(item.id, 1)
+        val selected = special.item ?: return false
+        val slot = selected.index
+        if (player.inventory[slot] !== selected) return false
+        val item = Item(selected.id, 1, selected.charge)
 
         if (item.id == SummoningScroll.WINTER_STORAGE_SCROLL.itemId) {
             return false
@@ -43,44 +42,30 @@ class PackYakNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs
             return false
         }
 
-        val remove = if (!item.definition.isUnnoted) {
-            Item(item.id, 1)
+        val bankItem = if (!item.definition.isUnnoted) {
+            Item(item.noteChange, 1, item.charge).takeIf { it.definition.isUnnoted } ?: item
         } else {
             item
         }
-
-        if (!item.definition.isUnnoted) {
-            item = Item(item.noteChange, 1)
-        }
-
-        var success = addItem(player, item.id, item.amount, Container.BANK)
-        if (success) {
-            success = removeItem(player, remove, Container.INVENTORY)
-            if (!success) {
-                val recovered = removeItem(player, item, Container.BANK)
-                if (recovered) {
-                    log(
-                        player,
-                        LogType.DUPE_ALERT,
-                        "Successfully recovered from potential dupe attempt involving the winter storage scroll"
-                    )
-                } else {
-                    log(
-                        player,
-                        LogType.DUPE_ALERT,
-                        "Failed to recover from potentially successful dupe attempt involving the winter storage scroll"
-                    )
-                }
-            }
-        }
-
-        if (success) {
-            player.dialogueInterpreter.close()
-            graphics(Graphics.create(Gfx.LORE_WINTER_STORAGE_SPOT_1358))
-            sendMessage(player, "The pack yak has sent an item to your bank.")
-        } else {
+        if (!player.bank.hasSpaceFor(bankItem)) {
             sendMessage(player, "The pack yak can't send that item to your bank.")
+            return false
         }
+        if (!player.inventory.remove(item, slot, false)) return false
+        if (!player.bank.add(bankItem, false)) {
+            if (!player.inventory.add(item, false, slot)) {
+                log(player, LogType.DUPE_ALERT, "Failed to restore an item after Winter Storage was rejected")
+                core.game.node.item.GroundItemManager.create(item, player)
+            }
+            player.inventory.update()
+            sendMessage(player, "The pack yak can't send that item to your bank.")
+            return false
+        }
+        player.inventory.update()
+        player.bank.update()
+        player.dialogueInterpreter.close()
+        graphics(Graphics.create(Gfx.LORE_WINTER_STORAGE_SPOT_1358))
+        sendMessage(player, "The pack yak has sent an item to your bank.")
         return true
     }
 

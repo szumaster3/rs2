@@ -11,6 +11,7 @@ import core.game.container.impl.EquipmentContainer
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
 import core.game.node.entity.combat.equipment.WeaponInterface
+import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.SkillBonus
@@ -50,11 +51,11 @@ class ForgeRegentNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
     }
 
     override fun specialMove(special: FamiliarSpecial): Boolean {
-        if (special.target !is Player) {
+        if (special.node !is Player) {
             sendMessage(owner, "You can't use this special on an npc.")
             return false
         }
-        val target = special.target.asPlayer()
+        val target = special.node as? Entity ?: return false.asPlayer()
         if (!canCombatSpecial(target)) {
             return false
         }
@@ -100,32 +101,38 @@ class ForgeRegentNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
 
         override fun handle(event: NodeUsageEvent): Boolean {
             val player = event.player
-            val logItem = LogItem.forId(event.usedItem.id)
-            val familiar = event.usedWith as Familiar
+            val logItem = LogItem.forId(event.usedItem.id) ?: return false
+            val familiar = event.usedWith as? ForgeRegentNPC ?: return false
             val ticks = FIREMAKING_ANIMATION.definition.durationTicks
             if (!player.familiarManager.isOwner(familiar)) {
                 return true
             }
-            if (getObject(familiar.location) != null || familiar.zoneMonitor.isInZone("bank")) {
+            if (!familiar.isActive || familiar.isInvisible) return true
+            if (player.skills.getStaticLevel(Skills.FIREMAKING) < logItem.defaultLevel) {
+                sendMessage(player, "You need a Firemaking level of ${logItem.defaultLevel} to light this log.")
+                return true
+            }
+            val location = familiar.location
+            if (getObject(location) != null || familiar.zoneMonitor.isInZone("bank")) {
                 sendMessage(player, "You can't light a fire here.")
                 return false
             }
             familiar.lock(ticks)
             familiar.animate(FIREMAKING_ANIMATION)
             if (player.inventory.remove(event.usedItem)) {
-                val ground = GroundItemManager.create(event.usedItem, familiar.location, player)
+                val ground = GroundItemManager.create(event.usedItem, location, player)
                 Pulser.submit(object : Pulse(ticks, player, familiar) {
                     override fun pulse(): Boolean {
-                        if (!ground.isActive) {
+                        if (!ground.isActive || player.familiarManager.familiar !== familiar || !familiar.isActive || familiar.isInvisible || familiar.location != location || getObject(location) != null) {
                             return true
                         }
-                        val `object` = Scenery(logItem!!.fireId, familiar.location)
+                        val `object` = Scenery(logItem.fireId, location)
                         familiar.moveStep()
                         GroundItemManager.destroy(ground)
                         player.getSkills().addExperience(Skills.FIREMAKING, logItem.xp + 10)
                         familiar.faceLocation(`object`.getFaceLocation(familiar.location))
                         SceneryBuilder.add(`object`, logItem.life, FiremakingListener.getAsh(player, logItem, `object`))
-                        if (player.viewport.region!!.id == 10806) {
+                        if (player.viewport.region?.id == 10806) {
                             finishDiaryTask(player, DiaryType.SEERS_VILLAGE, 1, 9)
                             setVarbit(player, 5803,1,true)
                         }

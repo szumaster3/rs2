@@ -23,8 +23,7 @@ class HydraNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.L
             val farmingPatch = FarmingPatch.forObject(node)
             if (farmingPatch != null) {
                 val patch = farmingPatch.getPatchFor(owner, true)
-                patch.regrowIfTreeStump()
-                return true
+                return patch.regrowIfTreeStump()
             }
         }
 

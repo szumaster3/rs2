@@ -200,523 +200,6 @@ class AppearanceInterface : InterfaceListener {
         }
     }
 
-    private fun openHairdresserShop(player: Player, component: Component) {
-        player.toggleWardrobe(true)
-        setAttribute(player, PLAYER_KIT_HAIR_SAVE_ATTRIBUTE, player.appearance.hair.look)
-        setAttribute(player, PLAYER_KIT_BEARD_SAVE_ATTRIBUTE, player.appearance.beard.look)
-        setAttribute(player, PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE, player.appearance.hair.color)
-        setAttribute(player, HAIRDRESSER_TAB, HairTab.HAIR)
-        runTask(player, 1) {
-            if (player.interfaceManager.opened !== component) return@runTask
-            val options = IfaceSettingsBuilder().enableOption(0).build()
-            for (tab in HAIR_TABS) {
-                if (tab == HairTab.BEARD && !player.isMale) continue
-                val count = tab.styles(player).size
-                if (count > 0) sendIfaceSettings(player, options, tab.list, component.id, 0, count * 2 - 1)
-            }
-            // script2367 adds the selectable graphics after the colour rectangles.
-            val count = DataMap.get(2343).dataStore.size
-            if (count > 0) sendIfaceSettings(player, options, HAIRDRESSER_PALETTE, component.id, count, count * 2 - 1)
-            showHairSelection(player, getAttribute(player, HAIRDRESSER_TAB, HairTab.HAIR))
-            showHairColour(player)
-            if (player.houseManager.isInHouse(player)) sendString(player, "Free", component.id, 9)
-        }
-        refreshAppearance(player)
-    }
-
-    private fun selectHairColour(player: Player, slot: Int): Boolean {
-        val count = DataMap.get(2343).dataStore.size
-        if (slot !in count until count * 2) return false
-        val colour = DataMap.get(2345).dataStore[slot - count] as? Int ?: return false
-        updateHairColor(player, colour)
-        refreshAppearance(player)
-        showHairColour(player)
-        return true
-    }
-
-    private fun showHairColour(player: Player) {
-        val colour = player.appearance.hair.color
-        val selection = DataMap.get(2345).dataStore.entries.firstOrNull { it.value == colour }?.key ?: 0
-        setVarc(player, 777, selection)
-        player.packetDispatch.sendRunScript(2370, "I", (HAIRDRESSER_INTERFACE_ID shl 16) or HAIRDRESSER_PALETTE)
-    }
-
-    private fun showHairSelection(player: Player, tab: HairTab) {
-        val look = if (tab == HairTab.HAIR) player.appearance.hair.look else player.appearance.beard.look
-        val selected = tab.styles(player).entries.firstOrNull { (_, value) ->
-            value is Int && tab.look(value) == look
-        }?.key ?: 0
-        setVarc(player, tab.varc, selected)
-        player.packetDispatch.sendRunScript(tab.refreshScript, "I", (HAIRDRESSER_INTERFACE_ID shl 16) or tab.list)
-    }
-
-    private enum class HairTab(val button: Int, val list: Int, val varc: Int, val refreshScript: Int) {
-        HAIR(16, 7, 774, 2359),
-        BEARD(15, 6, 775, 2360);
-
-        fun styles(player: Player) = DataMap.get(
-            when {
-                this == BEARD -> 703
-                player.isMale -> 2338
-                else -> 2341
-            }
-        ).dataStore
-
-        // script2740 reads the uncovered hairstyle from the structs used by script2358.
-        fun look(value: Int): Int? =
-            if (this == BEARD) value else Struct.get(value).dataStore[788] as? Int
-    }
-
-    /**
-     * Closes the hairdresser shop.
-     */
-    private fun closeHairdresserShop(player: Player) {
-        player.toggleWardrobe(false)
-        playJingle(player, 266)
-        val paid = getAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, false)
-        if (!paid) {
-            updateHairLook(player, getAttribute(player, PLAYER_KIT_HAIR_SAVE_ATTRIBUTE, 0))
-            updateHairColor(player, getAttribute(player, PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE, 0))
-            val beard = getAttribute(player, PLAYER_KIT_BEARD_SAVE_ATTRIBUTE, -1)
-            if (beard != -1) updateBeardLook(player, beard)
-            refreshAppearance(player)
-        }
-        removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
-        removeAttribute(player, HAIRDRESSER_TAB)
-    }
-
-    /**
-     * Closes the bracelet shop.
-     */
-    private fun closeBraceShop(player: Player) {
-        val original = getAttribute(player, PLAYER_KIT_WRIST_SAVE_ATTRIBUTE, defaultBraceletAppearance(player))
-        if (!getAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, false)) {
-            updateWristsLook(player, original)
-            refreshAppearance(player)
-        }
-        removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
-        removeAttribute(player, PLAYER_KIT_WRIST_SAVE_ATTRIBUTE)
-        removeAttribute(player, REINALD_TAB)
-        player.toggleWardrobe(false)
-        playJingle(player, 266)
-    }
-
-    /**
-     * Return the default wrists based on players gender.
-     */
-    private fun defaultBraceletAppearance(player: Player) = if (player.isMale) 34 else 68
-
-    /**
-     * Opens the makeover mage interface.
-     */
-    private fun openMakeoverShop(player: Player, component: Component) {
-        if (inInventory(player, Items.MAKEOVER_VOUCHER_5606)) {
-            sendString(player, "USE MAKEOVER VOUCHER", component.id, MAKEOVER_CONFIRM_COMPONENT_ID)
-        }
-        // makeover_headsetup creates the previews. The resynch hooks read these two varbits.
-        updateGender(player, player.appearance.gender)
-        updateSkin(player, player.appearance.skin.color)
-        player.toggleWardrobe(true)
-        component.setUncloseEvent { p, _ ->
-            p.toggleWardrobe(false)
-
-            val paid = getAttribute(p, PLAYER_KIT_PAID_ATTRIBUTE, false)
-
-            if (paid) {
-                val newColor = getAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, -1)
-                val newGender = getAttribute(player, PLAYER_KIT_GENDER_SAVE_ATTIBUTE, -1)
-                if (newGender > -1) mapAppearance(p, Gender.values()[newGender])
-                if (newColor > -1) updateSkinColor(player, newColor)
-                refreshAppearance(p)
-                removeAttribute(p, PLAYER_KIT_PAID_ATTRIBUTE)
-            }
-            removeAttribute(p, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE)
-            removeAttribute(p, PLAYER_KIT_GENDER_SAVE_ATTIBUTE)
-            true
-        }
-    }
-
-    /**
-     * Opens clothes shop interface.
-     */
-    private fun openClothesShop(player: Player, component: Component) {
-        setAttribute(player, PLAYER_KIT_TORSO_SAVE_ATTRIBUTE, player.appearance.torso.look)
-        setAttribute(player, PLAYER_KIT_TORSO_COLOR_SAVE_ATTRIBUTE, player.appearance.torso.color)
-        setAttribute(player, PLAYER_KIT_ARMS_SAVE_ATTRIBUTE, player.appearance.arms.look)
-        setAttribute(player, PLAYER_KIT_ARMS_COLOR_SAVE_ATTRIBUTE, player.appearance.arms.color)
-        setAttribute(player, PLAYER_KIT_LEGS_SAVE_ATTRIBUTE, player.appearance.legs.look)
-        setAttribute(player, PLAYER_KIT_LEGS_COLOR_SAVE_ATTRIBUTE, player.appearance.legs.color)
-        setAttribute(player, PLAYER_KIT_TYPE_ATTRIBUTE, BodyPart.TORSO)
-        player.toggleWardrobe(true)
-
-        runTask(player, 1) {
-            if (player.interfaceManager.opened !== component) return@runTask
-            val mask = IfaceSettingsBuilder().enableOption(0).build()
-            for (part in BODY_PARTS) {
-                val styles = part.styles(player)
-                val style = when (part) {
-                    BodyPart.TORSO -> player.appearance.torso.look
-                    BodyPart.ARMS -> player.appearance.arms.look
-                    BodyPart.LEGS -> player.appearance.legs.look
-                }
-                val index = styles.entries.firstOrNull { it.value == style }?.key ?: 0
-                setVarc(player, part.styleVarc, index)
-                sendIfaceSettings(player, mask, part.styleComponent, component.id, 0, styles.size * 2 - 1)
-            }
-            // script2367 creates the colour rectangles first and the Select overlays second.
-            val colours = DataMap.get(TAILOR_PALETTE_ENUM).dataStore.size
-            sendIfaceSettings(player, mask, TAILOR_PALETTE, component.id, colours, colours * 2 - 1)
-            showClothesColour(player, BodyPart.TORSO)
-            player.packetDispatch.sendRunScript(333, "")
-            player.packetDispatch.sendRunScript(2370, "I", (component.id shl 16) or TAILOR_PALETTE)
-            if (player.houseManager.isInHouse(player)) sendString(player, "Free", component.id, 88)
-        }
-    }
-
-    private fun selectClothesStyle(player: Player, part: BodyPart, slot: Int): Boolean {
-        val styles = part.styles(player)
-        // script339 lays out the same style indices once for the icons and again for the labels.
-        if (slot !in 0 until styles.size * 2) return false
-        val index = slot % styles.size
-        val look = styles[index] as? Int ?: return false
-        when (part) {
-            BodyPart.TORSO -> updateTorsoLook(player, look)
-            BodyPart.ARMS -> updateArmsLook(player, look)
-            BodyPart.LEGS -> updateLegsLook(player, look)
-        }
-        setVarc(player, part.styleVarc, index)
-        refreshAppearance(player)
-        return true
-    }
-
-    private fun selectClothesColour(player: Player, part: BodyPart, slot: Int): Boolean {
-        val count = DataMap.get(TAILOR_PALETTE_ENUM).dataStore.size
-        if (slot !in count until count * 2) return false
-        val index = slot - count
-        val colour = DataMap.get(if (part == BodyPart.LEGS) 2351 else 2349).dataStore[index] as? Int
-            ?: return false
-        if (part == BodyPart.LEGS) updateLegsColor(player, colour) else updateTorsoColor(player, colour)
-        setVarc(player, TAILOR_COLOUR_VARC, index)
-        refreshAppearance(player)
-        return true
-    }
-
-    private fun showClothesColour(player: Player, part: BodyPart) {
-        val legs = part == BodyPart.LEGS
-        val colour = if (legs) player.appearance.legs.color else player.appearance.torso.color
-        val index = DataMap.get(if (legs) 2352 else 2350).dataStore[colour] as? Int ?: 0
-        setVarc(player, TAILOR_COLOUR_VARC, index)
-    }
-
-    /**
-     * Closes clothes shop.
-     */
-    private fun closeClothesShop(player: Player): Boolean {
-        player.toggleWardrobe(false)
-        removeAttribute(player, PLAYER_KIT_TYPE_ATTRIBUTE)
-        playJingle(player, 266)
-
-        if (!getAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, false)) {
-            updateTorsoLook(player, getAttribute(player, PLAYER_KIT_TORSO_SAVE_ATTRIBUTE, 0))
-            updateTorsoColor(player, getAttribute(player, PLAYER_KIT_TORSO_COLOR_SAVE_ATTRIBUTE, 0))
-            updateArmsLook(player, getAttribute(player, PLAYER_KIT_ARMS_SAVE_ATTRIBUTE, 0))
-            updateArmsColor(player, getAttribute(player, PLAYER_KIT_ARMS_COLOR_SAVE_ATTRIBUTE, 0))
-            updateLegsLook(player, getAttribute(player, PLAYER_KIT_LEGS_SAVE_ATTRIBUTE, 0))
-            updateLegsColor(player, getAttribute(player, PLAYER_KIT_LEGS_COLOR_SAVE_ATTRIBUTE, 0))
-            refreshAppearance(player)
-        } else if (!player.houseManager.isInHouse(player)) {
-            runTask(player, 2) { sendNPCDialogue(player, NPCs.THESSALIA_548, "A marvellous choice. You look splendid!") }
-        }
-
-        removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
-        return true
-    }
-
-    /**
-     * Opens Yrsa shoe store.
-     */
-    private fun openShoeShop(player: Player, component: Component) {
-        val original = player.appearance.feet.color
-        player.toggleWardrobe(true)
-        setAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE, original)
-        val selected = YRSA_COLOR_BUTTONS_COMPONENT_IDS.indexOf(original).coerceAtLeast(0)
-        runTask(player, 1) {
-            if (player.interfaceManager.opened !== component) return@runTask
-            setVarc(player, YRSA_COLOUR_VARC, selected)
-            // script346 initializes the radio selection and model, even if the Varc already matches.
-            player.packetDispatch.sendRunScript(346, "I", (component.id shl 16) or YRSA_PALETTE)
-            val options = IfaceSettingsBuilder().enableOption(0).build()
-            sendIfaceSettings(player, options, YRSA_PALETTE, component.id, 0, YRSA_COLOR_BUTTONS_COMPONENT_IDS.size * 2 - 1)
-            if (player.houseManager.isInHouse(player)) sendString(player, "Free", component.id, 87)
-        }
-        refreshAppearance(player)
-    }
-
-    /**
-     * Closes Yrsa shoe store.
-     */
-    private fun closeShoeShop(player: Player) {
-        player.toggleWardrobe(false)
-        playJingle(player, 266)
-        if (!getAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, false)) {
-            val original = getAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE, player.appearance.feet.color)
-            updateFeetColor(player, original)
-            refreshAppearance(player)
-        }
-
-        removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
-        removeAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE)
-        refreshAppearance(player)
-    }
-
-    // script336 chooses the identity-kit enum for each 578 gender and clothing tab.
-    private enum class BodyPart(
-        val tab: Int,
-        val styleComponent: Int,
-        val styleVarc: Int,
-        private val maleEnum: Int,
-        private val femaleEnum: Int,
-    ) {
-        TORSO(91, 81, 779, 690, 1591),
-        ARMS(92, 83, 780, 711, 693),
-        LEGS(93, 85, 781, 1586, 1607);
-
-        fun styles(player: Player) = DataMap.get(if (player.appearance.isMale) maleEnum else femaleEnum).dataStore
-    }
-
-    private fun showWristSelection(player: Player, tab: WristTab) {
-        val look = player.appearance.wrists.look
-        val selected = tab.styles(player).entries.firstOrNull { it.value == look }?.key ?: 0
-        setVarc(player, tab.varc, selected)
-        val hash = (REINALD_BRACELETS_INTERFACE_ID shl 16) or tab.list
-        player.packetDispatch.sendRunScript(tab.refreshScript, "I", hash)
-    }
-
-    private enum class WristTab(
-        val button: Int,
-        val list: Int,
-        val varc: Int,
-        val refreshScript: Int,
-        private val maleEnum: Int,
-        private val femaleEnum: Int,
-    ) {
-        SILVER(87, 85, 785, 329, 2357, 2367),
-        GOLD(88, 86, 784, 330, 2355, 2365);
-
-        fun styles(player: Player) = DataMap.get(if (player.isMale) maleEnum else femaleEnum).dataStore
-    }
-
-    private fun updateGender(player: Player, gender: Gender) {
-        setAttribute(player, PLAYER_KIT_GENDER_SAVE_ATTIBUTE, gender.ordinal)
-        setVarbit(player, MAKEOVER_GENDER_VARBIT, if (gender == Gender.MALE) 0 else 1)
-    }
-
-    /**
-     * Updates the skin color.
-     *
-     * @param player The player.
-     * @param colour The colour index passed to makeover_colour.
-     */
-    private fun updateSkin(player: Player, colour: Int) {
-        setAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, colour)
-        setVarbit(player, MAKEOVER_COLOUR_VARBIT, colour)
-    }
-
-    /**
-     * Saves previous appearance for makeover mage.
-     *
-     * @param player The player.
-     * @param newGender The gender.
-     */
-    private fun mapAppearance(player: Player, newGender: Gender) {
-        val appearance = player.appearance
-        val oldGender = appearance.gender
-        if (oldGender == newGender) return
-
-        val oldCache = appearance.appearanceCache.map { it.look to it.color }
-        appearance.setGender(newGender)
-
-        val src = if (oldGender == Gender.MALE) MALE_LOOK_IDS else FEMALE_LOOK_IDS
-        val dst = if (newGender == Gender.MALE) MALE_LOOK_IDS else FEMALE_LOOK_IDS
-
-        val newCache = appearance.appearanceCache
-        for (i in newCache.indices) {
-            val (look, col) = oldCache.getOrNull(i) ?: continue
-            val s = src.getOrNull(i)
-            val d = dst.getOrNull(i)
-            if (s == null || d == null || s.isEmpty() || d.isEmpty()) continue
-            val idx = s.indexOf(look)
-            val mapped = if (idx != -1 && idx < d.size) d[idx] else d.first()
-            newCache[i].changeLook(mapped)
-            newCache[i].changeColor(col)
-        }
-        appearance.sync()
-    }
-
-    /**
-     * Processes payment for hair, arm guards, and clothes update.
-     *
-     * @param player The player.
-     * @param shop The interface id.
-     */
-    private fun pay(player: Player, shop: Int) {
-        val changed =
-            when (shop) {
-                HAIRDRESSER_INTERFACE_ID -> {
-                    val hair = getAttribute(player, PLAYER_KIT_HAIR_SAVE_ATTRIBUTE, -1)
-                    val hairColor = getAttribute(player, PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE, -1)
-                    val beard = getAttribute(player, PLAYER_KIT_BEARD_SAVE_ATTRIBUTE, -1)
-                    hair != player.appearance.hair.look ||
-                            hairColor != player.appearance.hair.color ||
-                            beard != player.appearance.beard.look
-                }
-
-                REINALD_BRACELETS_INTERFACE_ID -> {
-                    val original =
-                        getAttribute(player, PLAYER_KIT_WRIST_SAVE_ATTRIBUTE, defaultBraceletAppearance(player))
-                    original != player.appearance.wrists.look
-                }
-
-                THESSALIA_INTERFACE_ID -> {
-                    val torso = getAttribute(player, PLAYER_KIT_TORSO_SAVE_ATTRIBUTE, -1)
-                    val arms = getAttribute(player, PLAYER_KIT_ARMS_SAVE_ATTRIBUTE, -1)
-                    val legs = getAttribute(player, PLAYER_KIT_LEGS_SAVE_ATTRIBUTE, -1)
-                    torso != player.appearance.torso.look ||
-                            arms != player.appearance.arms.look ||
-                            legs != player.appearance.legs.look ||
-                            getAttribute(player, PLAYER_KIT_TORSO_COLOR_SAVE_ATTRIBUTE, -1) != player.appearance.torso.color ||
-                            getAttribute(player, PLAYER_KIT_LEGS_COLOR_SAVE_ATTRIBUTE, -1) != player.appearance.legs.color
-                }
-                else -> {
-                    log(this.javaClass, Log.WARN, "Invalid shop =[$shop].")
-                    return
-                }
-            }
-
-        if (!changed) {
-            sendMessage(player, "You must select an option first.")
-            return
-        }
-
-        val price =
-            when (shop) {
-                HAIRDRESSER_INTERFACE_ID -> HAIR_CHANGE_PRICE
-
-                REINALD_BRACELETS_INTERFACE_ID -> WRISTS_CHANGE_PRICE
-                THESSALIA_INTERFACE_ID -> CLOTHES_PRICE
-                else -> 0
-            }
-
-        val inHouse = player.houseManager.isInHouse(player)
-        if (!inHouse && !removeItem(player, price)) {
-            val message =
-                when (shop) {
-                    THESSALIA_INTERFACE_ID -> "You need 2,000 gold coins to change your clothes."
-
-                    REINALD_BRACELETS_INTERFACE_ID -> "You need 500 gold coins to change your armguards."
-                    HAIRDRESSER_INTERFACE_ID -> "You need 2,000 gold coins to change your hairstyle."
-                    else -> "You cannot afford this."
-                }
-            sendMessage(player, message)
-            return
-        }
-
-        setAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, true)
-        closeInterface(player)
-    }
-
-    /**
-     * Processes payment for feet update.
-     *
-     * @param player The player.
-     */
-    private fun shoePay(player: Player) {
-        val newColor = getAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE, player.appearance.feet.color)
-
-        if (newColor == player.appearance.feet.color) {
-            closeInterface(player)
-            return
-        }
-        if (!player.houseManager.isInHouse(player)) {
-            if (!removeItem(player, FEET_CHANGE_PRICE)) {
-                sendMessage(player, "You need 500 gold coins to change your shoes.")
-                return
-            }
-        }
-
-        setAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, true)
-        closeInterface(player)
-        openDialogue(player, EndDialogue())
-    }
-
-    /**
-     * Processes payment for gender and skin update.
-     *
-     * @param player The player.
-     */
-    private fun makeoverPay(player: Player) {
-        val oldGender = player.appearance.gender
-        val oldSkin = player.appearance.skin.color
-
-        val newSkin = getAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, oldSkin)
-        val newGender = Gender.values()[player.getAttribute(PLAYER_KIT_GENDER_SAVE_ATTIBUTE, oldGender.ordinal)]
-
-        if (newSkin == oldSkin && newGender == oldGender) {
-            sendMessage(player, "You must select an option first.")
-            closeInterface(player)
-            return
-        }
-
-        val currency =
-            if (inInventory(player, Items.MAKEOVER_VOUCHER_5606)) {
-                MAKEOVER_VOUCHER
-            } else {
-                MAKEOVER_PRICE
-            }
-
-        if (!removeItem(player, currency)) {
-            sendMessage(player, "You cannot afford this.")
-            closeInterface(player)
-            return
-        }
-
-        setAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, true)
-        closeInterface(player)
-
-        val npc = findNPC(NPCs.MAKEOVER_MAGE_FEMALE_2676)
-        if (npc != null && oldGender != newGender) {
-
-            when {
-                oldGender == Gender.MALE && newGender == Gender.FEMALE -> {
-                    sendChat(npc, "Ooh!")
-                    npc.transform(NPCs.MAKEOVER_MAGE_FEMALE_2676)
-                }
-                oldGender == Gender.FEMALE && newGender == Gender.MALE -> {
-                    sendChat(npc, "Aha!")
-                    npc.transform(NPCs.MAKEOVER_MAGE_599)
-                }
-            }
-
-            queueScript(player, 5, QueueStrength.SOFT) {
-                npc.reTransform()
-                return@queueScript stopExecuting(player)
-            }
-        }
-    }
-
-    /**
-     * Shoe store dialogue after purchase.
-     */
-    inner class EndDialogue : DialogueFile() {
-        override fun handle(componentID: Int, buttonID: Int) {
-            when (stage) {
-                0 -> npc(NPCs.YRSA_1301, FaceAnim.FRIENDLY, "I think they suit you.").also { stage++ }
-                1 -> player(FaceAnim.HAPPY, "Thanks!").also { stage++ }
-                2 -> end()
-            }
-        }
-    }
-
     companion object {
         private val HAIR_TABS = HairTab.values()
         private val BODY_PARTS = BodyPart.values()
@@ -836,5 +319,522 @@ class AppearanceInterface : InterfaceListener {
             // feet component ids.
             intArrayOf(79, 80)
         )
+
+
+        private fun openHairdresserShop(player: Player, component: Component) {
+            player.toggleWardrobe(true)
+            setAttribute(player, PLAYER_KIT_HAIR_SAVE_ATTRIBUTE, player.appearance.hair.look)
+            setAttribute(player, PLAYER_KIT_BEARD_SAVE_ATTRIBUTE, player.appearance.beard.look)
+            setAttribute(player, PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE, player.appearance.hair.color)
+            setAttribute(player, HAIRDRESSER_TAB, HairTab.HAIR)
+            component.afterOpen = {
+                sendPlayerOnInterface(player, component.id, 18)
+                val options = IfaceSettingsBuilder().enableOption(0).build()
+                for (tab in HAIR_TABS) {
+                    if (tab == HairTab.BEARD && !player.isMale) continue
+                    val count = tab.styles(player).size
+                    if (count > 0) sendIfaceSettings(player, options, tab.list, component.id, 0, count * 2 - 1)
+                }
+                // script2367 adds the selectable graphics after the colour rectangles.
+                val count = DataMap.get(2343).dataStore.size
+                if (count > 0) sendIfaceSettings(player, options, HAIRDRESSER_PALETTE, component.id, count, count * 2 - 1)
+                showHairSelection(player, getAttribute(player, HAIRDRESSER_TAB, HairTab.HAIR))
+                showHairColour(player)
+                if (player.houseManager.isInHouse(player)) sendString(player, "Free", component.id, 9)
+            }
+            refreshAppearance(player)
+        }
+
+        private fun selectHairColour(player: Player, slot: Int): Boolean {
+            val count = DataMap.get(2343).dataStore.size
+            if (slot !in count until count * 2) return false
+            val colour = DataMap.get(2345).dataStore[slot - count] as? Int ?: return false
+            updateHairColor(player, colour)
+            refreshAppearance(player)
+            showHairColour(player)
+            return true
+        }
+
+        private fun showHairColour(player: Player) {
+            val colour = player.appearance.hair.color
+            val selection = DataMap.get(2345).dataStore.entries.firstOrNull { it.value == colour }?.key ?: 0
+            setVarc(player, 777, selection)
+            player.packetDispatch.sendRunScript(2370, "I", (HAIRDRESSER_INTERFACE_ID shl 16) or HAIRDRESSER_PALETTE)
+        }
+
+        private fun showHairSelection(player: Player, tab: HairTab) {
+            val look = if (tab == HairTab.HAIR) player.appearance.hair.look else player.appearance.beard.look
+            val selected = tab.styles(player).entries.firstOrNull { (_, value) ->
+                value is Int && tab.look(value) == look
+            }?.key ?: 0
+            setVarc(player, tab.varc, selected)
+            player.packetDispatch.sendRunScript(tab.refreshScript, "I", (HAIRDRESSER_INTERFACE_ID shl 16) or tab.list)
+        }
+
+        private enum class HairTab(val button: Int, val list: Int, val varc: Int, val refreshScript: Int) {
+            HAIR(16, 7, 774, 2359),
+            BEARD(15, 6, 775, 2360);
+
+            fun styles(player: Player) = DataMap.get(
+                when {
+                    this == BEARD -> 703
+                    player.isMale -> 2338
+                    else -> 2341
+                }
+            ).dataStore
+
+            // script2740 reads the uncovered hairstyle from the structs used by script2358.
+            fun look(value: Int): Int? =
+                if (this == BEARD) value else Struct.get(value).dataStore[788] as? Int
+        }
+
+        /**
+         * Closes the hairdresser shop.
+         */
+        private fun closeHairdresserShop(player: Player) {
+            player.toggleWardrobe(false)
+            playJingle(player, 266)
+            val paid = getAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, false)
+            if (!paid) {
+                updateHairLook(player, getAttribute(player, PLAYER_KIT_HAIR_SAVE_ATTRIBUTE, 0))
+                updateHairColor(player, getAttribute(player, PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE, 0))
+                val beard = getAttribute(player, PLAYER_KIT_BEARD_SAVE_ATTRIBUTE, -1)
+                if (beard != -1) updateBeardLook(player, beard)
+                refreshAppearance(player)
+            }
+            removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
+            removeAttribute(player, HAIRDRESSER_TAB)
+        }
+
+        /**
+         * Closes the bracelet shop.
+         */
+        private fun closeBraceShop(player: Player) {
+            val original = getAttribute(player, PLAYER_KIT_WRIST_SAVE_ATTRIBUTE, defaultBraceletAppearance(player))
+            if (!getAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, false)) {
+                updateWristsLook(player, original)
+                refreshAppearance(player)
+            }
+            removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
+            removeAttribute(player, PLAYER_KIT_WRIST_SAVE_ATTRIBUTE)
+            removeAttribute(player, REINALD_TAB)
+            player.toggleWardrobe(false)
+            playJingle(player, 266)
+        }
+
+        /**
+         * Return the default wrists based on players gender.
+         */
+        private fun defaultBraceletAppearance(player: Player) = if (player.isMale) 34 else 68
+
+        /**
+         * Opens the makeover mage interface.
+         */
+        fun openMakeoverShop(player: Player, component: Component) {
+            if (inInventory(player, Items.MAKEOVER_VOUCHER_5606)) {
+                sendString(player, "USE MAKEOVER VOUCHER", component.id, MAKEOVER_CONFIRM_COMPONENT_ID)
+            }
+            // makeover_headsetup creates the previews. The resynch hooks read these two varbits.
+            updateGender(player, player.appearance.gender)
+            updateSkin(player, player.appearance.skin.color)
+            player.toggleWardrobe(true)
+            component.setUncloseEvent { p, _ ->
+                p.toggleWardrobe(false)
+
+                val paid = getAttribute(p, PLAYER_KIT_PAID_ATTRIBUTE, false)
+
+                if (paid) {
+                    val newColor = getAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, -1)
+                    val newGender = getAttribute(player, PLAYER_KIT_GENDER_SAVE_ATTIBUTE, -1)
+                    if (newGender > -1) mapAppearance(p, Gender.values()[newGender])
+                    if (newColor > -1) updateSkinColor(player, newColor)
+                    refreshAppearance(p)
+                    removeAttribute(p, PLAYER_KIT_PAID_ATTRIBUTE)
+                }
+                removeAttribute(p, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE)
+                removeAttribute(p, PLAYER_KIT_GENDER_SAVE_ATTIBUTE)
+                true
+            }
+        }
+
+        /**
+         * Opens clothes shop interface.
+         */
+        private fun openClothesShop(player: Player, component: Component) {
+            setAttribute(player, PLAYER_KIT_TORSO_SAVE_ATTRIBUTE, player.appearance.torso.look)
+            setAttribute(player, PLAYER_KIT_TORSO_COLOR_SAVE_ATTRIBUTE, player.appearance.torso.color)
+            setAttribute(player, PLAYER_KIT_ARMS_SAVE_ATTRIBUTE, player.appearance.arms.look)
+            setAttribute(player, PLAYER_KIT_ARMS_COLOR_SAVE_ATTRIBUTE, player.appearance.arms.color)
+            setAttribute(player, PLAYER_KIT_LEGS_SAVE_ATTRIBUTE, player.appearance.legs.look)
+            setAttribute(player, PLAYER_KIT_LEGS_COLOR_SAVE_ATTRIBUTE, player.appearance.legs.color)
+            setAttribute(player, PLAYER_KIT_TYPE_ATTRIBUTE, BodyPart.TORSO)
+            player.toggleWardrobe(true)
+
+            component.afterOpen = {
+                val mask = IfaceSettingsBuilder().enableOption(0).build()
+                for (part in BODY_PARTS) {
+                    val styles = part.styles(player)
+                    val style = when (part) {
+                        BodyPart.TORSO -> player.appearance.torso.look
+                        BodyPart.ARMS -> player.appearance.arms.look
+                        BodyPart.LEGS -> player.appearance.legs.look
+                    }
+                    val index = styles.entries.firstOrNull { it.value == style }?.key ?: 0
+                    setVarc(player, part.styleVarc, index)
+                    sendIfaceSettings(player, mask, part.styleComponent, component.id, 0, styles.size * 2 - 1)
+                }
+                // script2367 creates the colour rectangles first and the Select overlays second.
+                val colours = DataMap.get(TAILOR_PALETTE_ENUM).dataStore.size
+                sendIfaceSettings(player, mask, TAILOR_PALETTE, component.id, colours, colours * 2 - 1)
+                showClothesColour(player, BodyPart.TORSO)
+                player.packetDispatch.sendRunScript(333, "")
+                player.packetDispatch.sendRunScript(2370, "I", (component.id shl 16) or TAILOR_PALETTE)
+                if (player.houseManager.isInHouse(player)) sendString(player, "Free", component.id, 88)
+            }
+        }
+
+        private fun selectClothesStyle(player: Player, part: BodyPart, slot: Int): Boolean {
+            val styles = part.styles(player)
+            // script339 lays out the same style indices once for the icons and again for the labels.
+            if (slot !in 0 until styles.size * 2) return false
+            val index = slot % styles.size
+            val look = styles[index] as? Int ?: return false
+            when (part) {
+                BodyPart.TORSO -> updateTorsoLook(player, look)
+                BodyPart.ARMS -> updateArmsLook(player, look)
+                BodyPart.LEGS -> updateLegsLook(player, look)
+            }
+            setVarc(player, part.styleVarc, index)
+            refreshAppearance(player)
+            return true
+        }
+
+        private fun selectClothesColour(player: Player, part: BodyPart, slot: Int): Boolean {
+            val count = DataMap.get(TAILOR_PALETTE_ENUM).dataStore.size
+            if (slot !in count until count * 2) return false
+            val index = slot - count
+            val colour = DataMap.get(if (part == BodyPart.LEGS) 2351 else 2349).dataStore[index] as? Int
+                ?: return false
+            if (part == BodyPart.LEGS) updateLegsColor(player, colour) else updateTorsoColor(player, colour)
+            setVarc(player, TAILOR_COLOUR_VARC, index)
+            refreshAppearance(player)
+            return true
+        }
+
+        private fun showClothesColour(player: Player, part: BodyPart) {
+            val legs = part == BodyPart.LEGS
+            val colour = if (legs) player.appearance.legs.color else player.appearance.torso.color
+            val index = DataMap.get(if (legs) 2352 else 2350).dataStore[colour] as? Int ?: 0
+            setVarc(player, TAILOR_COLOUR_VARC, index)
+        }
+
+        /**
+         * Closes clothes shop.
+         */
+        private fun closeClothesShop(player: Player): Boolean {
+            player.toggleWardrobe(false)
+            removeAttribute(player, PLAYER_KIT_TYPE_ATTRIBUTE)
+            playJingle(player, 266)
+
+            if (!getAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, false)) {
+                updateTorsoLook(player, getAttribute(player, PLAYER_KIT_TORSO_SAVE_ATTRIBUTE, 0))
+                updateTorsoColor(player, getAttribute(player, PLAYER_KIT_TORSO_COLOR_SAVE_ATTRIBUTE, 0))
+                updateArmsLook(player, getAttribute(player, PLAYER_KIT_ARMS_SAVE_ATTRIBUTE, 0))
+                updateArmsColor(player, getAttribute(player, PLAYER_KIT_ARMS_COLOR_SAVE_ATTRIBUTE, 0))
+                updateLegsLook(player, getAttribute(player, PLAYER_KIT_LEGS_SAVE_ATTRIBUTE, 0))
+                updateLegsColor(player, getAttribute(player, PLAYER_KIT_LEGS_COLOR_SAVE_ATTRIBUTE, 0))
+                refreshAppearance(player)
+            } else if (!player.houseManager.isInHouse(player)) {
+                runTask(player, 2) { sendNPCDialogue(player, NPCs.THESSALIA_548, "A marvellous choice. You look splendid!") }
+            }
+
+            removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
+            return true
+        }
+
+        /**
+         * Opens Yrsa shoe store.
+         */
+        private fun openShoeShop(player: Player, component: Component) {
+            val original = player.appearance.feet.color
+            player.toggleWardrobe(true)
+            setAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE, original)
+            val selected = YRSA_COLOR_BUTTONS_COMPONENT_IDS.indexOf(original).coerceAtLeast(0)
+            runTask(player, 1) {
+                if (player.interfaceManager.opened !== component) return@runTask
+                setVarc(player, YRSA_COLOUR_VARC, selected)
+                // script346 initializes the radio selection and model, even if the Varc already matches.
+                player.packetDispatch.sendRunScript(346, "I", (component.id shl 16) or YRSA_PALETTE)
+                val options = IfaceSettingsBuilder().enableOption(0).build()
+                sendIfaceSettings(player, options, YRSA_PALETTE, component.id, 0, YRSA_COLOR_BUTTONS_COMPONENT_IDS.size * 2 - 1)
+                if (player.houseManager.isInHouse(player)) sendString(player, "Free", component.id, 87)
+            }
+            refreshAppearance(player)
+        }
+
+        /**
+         * Closes Yrsa shoe store.
+         */
+        private fun closeShoeShop(player: Player) {
+            player.toggleWardrobe(false)
+            playJingle(player, 266)
+            if (!getAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, false)) {
+                val original = getAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE, player.appearance.feet.color)
+                updateFeetColor(player, original)
+                refreshAppearance(player)
+            }
+
+            removeAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE)
+            removeAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE)
+            refreshAppearance(player)
+        }
+
+        // script336 chooses the identity-kit enum for each 578 gender and clothing tab.
+        private enum class BodyPart(
+            val tab: Int,
+            val styleComponent: Int,
+            val styleVarc: Int,
+            private val maleEnum: Int,
+            private val femaleEnum: Int,
+        ) {
+            TORSO(91, 81, 779, 690, 1591),
+            ARMS(92, 83, 780, 711, 693),
+            LEGS(93, 85, 781, 1586, 1607);
+
+            fun styles(player: Player) = DataMap.get(if (player.appearance.isMale) maleEnum else femaleEnum).dataStore
+        }
+
+        private fun showWristSelection(player: Player, tab: WristTab) {
+            val look = player.appearance.wrists.look
+            val selected = tab.styles(player).entries.firstOrNull { it.value == look }?.key ?: 0
+            setVarc(player, tab.varc, selected)
+            val hash = (REINALD_BRACELETS_INTERFACE_ID shl 16) or tab.list
+            player.packetDispatch.sendRunScript(tab.refreshScript, "I", hash)
+        }
+
+        private enum class WristTab(
+            val button: Int,
+            val list: Int,
+            val varc: Int,
+            val refreshScript: Int,
+            private val maleEnum: Int,
+            private val femaleEnum: Int,
+        ) {
+            SILVER(87, 85, 785, 329, 2357, 2367),
+            GOLD(88, 86, 784, 330, 2355, 2365);
+
+            fun styles(player: Player) = DataMap.get(if (player.isMale) maleEnum else femaleEnum).dataStore
+        }
+
+        private fun updateGender(player: Player, gender: Gender) {
+            setAttribute(player, PLAYER_KIT_GENDER_SAVE_ATTIBUTE, gender.ordinal)
+            setVarbit(player, MAKEOVER_GENDER_VARBIT, if (gender == Gender.MALE) 0 else 1)
+        }
+
+        /**
+         * Updates the skin color.
+         *
+         * @param player The player.
+         * @param colour The colour index passed to makeover_colour.
+         */
+        private fun updateSkin(player: Player, colour: Int) {
+            setAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, colour)
+            setVarbit(player, MAKEOVER_COLOUR_VARBIT, colour)
+        }
+
+        /**
+         * Saves previous appearance for makeover mage.
+         *
+         * @param player The player.
+         * @param newGender The gender.
+         */
+        private fun mapAppearance(player: Player, newGender: Gender) {
+            val appearance = player.appearance
+            val oldGender = appearance.gender
+            if (oldGender == newGender) return
+
+            val oldCache = appearance.appearanceCache.map { it.look to it.color }
+            appearance.setGender(newGender)
+
+            val src = if (oldGender == Gender.MALE) MALE_LOOK_IDS else FEMALE_LOOK_IDS
+            val dst = if (newGender == Gender.MALE) MALE_LOOK_IDS else FEMALE_LOOK_IDS
+
+            val newCache = appearance.appearanceCache
+            for (i in newCache.indices) {
+                val (look, col) = oldCache.getOrNull(i) ?: continue
+                val s = src.getOrNull(i)
+                val d = dst.getOrNull(i)
+                if (s == null || d == null || s.isEmpty() || d.isEmpty()) continue
+                val idx = s.indexOf(look)
+                val mapped = if (idx != -1 && idx < d.size) d[idx] else d.first()
+                newCache[i].changeLook(mapped)
+                newCache[i].changeColor(col)
+            }
+            appearance.sync()
+        }
+
+        /**
+         * Processes payment for hair, arm guards, and clothes update.
+         *
+         * @param player The player.
+         * @param shop The interface id.
+         */
+        private fun pay(player: Player, shop: Int) {
+            val changed =
+                when (shop) {
+                    HAIRDRESSER_INTERFACE_ID -> {
+                        val hair = getAttribute(player, PLAYER_KIT_HAIR_SAVE_ATTRIBUTE, -1)
+                        val hairColor = getAttribute(player, PLAYER_KIT_HAIR_COLOR_SAVE_ATTRIBUTE, -1)
+                        val beard = getAttribute(player, PLAYER_KIT_BEARD_SAVE_ATTRIBUTE, -1)
+                        hair != player.appearance.hair.look ||
+                                hairColor != player.appearance.hair.color ||
+                                beard != player.appearance.beard.look
+                    }
+
+                    REINALD_BRACELETS_INTERFACE_ID -> {
+                        val original =
+                            getAttribute(player, PLAYER_KIT_WRIST_SAVE_ATTRIBUTE, defaultBraceletAppearance(player))
+                        original != player.appearance.wrists.look
+                    }
+
+                    THESSALIA_INTERFACE_ID -> {
+                        val torso = getAttribute(player, PLAYER_KIT_TORSO_SAVE_ATTRIBUTE, -1)
+                        val arms = getAttribute(player, PLAYER_KIT_ARMS_SAVE_ATTRIBUTE, -1)
+                        val legs = getAttribute(player, PLAYER_KIT_LEGS_SAVE_ATTRIBUTE, -1)
+                        torso != player.appearance.torso.look ||
+                                arms != player.appearance.arms.look ||
+                                legs != player.appearance.legs.look ||
+                                getAttribute(player, PLAYER_KIT_TORSO_COLOR_SAVE_ATTRIBUTE, -1) != player.appearance.torso.color ||
+                                getAttribute(player, PLAYER_KIT_LEGS_COLOR_SAVE_ATTRIBUTE, -1) != player.appearance.legs.color
+                    }
+                    else -> {
+                        log(this.javaClass, Log.WARN, "Invalid shop =[$shop].")
+                        return
+                    }
+                }
+
+            if (!changed) {
+                sendMessage(player, "You must select an option first.")
+                return
+            }
+
+            val price =
+                when (shop) {
+                    HAIRDRESSER_INTERFACE_ID -> HAIR_CHANGE_PRICE
+
+                    REINALD_BRACELETS_INTERFACE_ID -> WRISTS_CHANGE_PRICE
+                    THESSALIA_INTERFACE_ID -> CLOTHES_PRICE
+                    else -> 0
+                }
+
+            val inHouse = player.houseManager.isInHouse(player)
+            if (!inHouse && !removeItem(player, price)) {
+                val message =
+                    when (shop) {
+                        THESSALIA_INTERFACE_ID -> "You need 2,000 gold coins to change your clothes."
+
+                        REINALD_BRACELETS_INTERFACE_ID -> "You need 500 gold coins to change your armguards."
+                        HAIRDRESSER_INTERFACE_ID -> "You need 2,000 gold coins to change your hairstyle."
+                        else -> "You cannot afford this."
+                    }
+                sendMessage(player, message)
+                return
+            }
+
+            setAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, true)
+            closeInterface(player)
+        }
+
+        /**
+         * Processes payment for feet update.
+         *
+         * @param player The player.
+         */
+        private fun shoePay(player: Player) {
+            val newColor = getAttribute(player, PLAYER_KIT_FEET_SAVE_ATTRIBUTE, player.appearance.feet.color)
+
+            if (newColor == player.appearance.feet.color) {
+                closeInterface(player)
+                return
+            }
+            if (!player.houseManager.isInHouse(player)) {
+                if (!removeItem(player, FEET_CHANGE_PRICE)) {
+                    sendMessage(player, "You need 500 gold coins to change your shoes.")
+                    return
+                }
+            }
+
+            setAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, true)
+            closeInterface(player)
+            openDialogue(player, EndDialogue())
+        }
+
+        /**
+         * Processes payment for gender and skin update.
+         *
+         * @param player The player.
+         */
+        private fun makeoverPay(player: Player) {
+            val oldGender = player.appearance.gender
+            val oldSkin = player.appearance.skin.color
+
+            val newSkin = getAttribute(player, PLAYER_KIT_SKIN_COLOR_SAVE_ATTRIBUTE, oldSkin)
+            val newGender = Gender.values()[player.getAttribute(PLAYER_KIT_GENDER_SAVE_ATTIBUTE, oldGender.ordinal)]
+
+            if (newSkin == oldSkin && newGender == oldGender) {
+                sendMessage(player, "You must select an option first.")
+                closeInterface(player)
+                return
+            }
+
+            val currency =
+                if (inInventory(player, Items.MAKEOVER_VOUCHER_5606)) {
+                    MAKEOVER_VOUCHER
+                } else {
+                    MAKEOVER_PRICE
+                }
+
+            if (!removeItem(player, currency)) {
+                sendMessage(player, "You cannot afford this.")
+                closeInterface(player)
+                return
+            }
+
+            setAttribute(player, PLAYER_KIT_PAID_ATTRIBUTE, true)
+            closeInterface(player)
+
+            val npc = findNPC(NPCs.MAKEOVER_MAGE_FEMALE_2676)
+            if (npc != null && oldGender != newGender) {
+
+                when {
+                    oldGender == Gender.MALE && newGender == Gender.FEMALE -> {
+                        sendChat(npc, "Ooh!")
+                        npc.transform(NPCs.MAKEOVER_MAGE_FEMALE_2676)
+                    }
+                    oldGender == Gender.FEMALE && newGender == Gender.MALE -> {
+                        sendChat(npc, "Aha!")
+                        npc.transform(NPCs.MAKEOVER_MAGE_599)
+                    }
+                }
+
+                queueScript(player, 5, QueueStrength.SOFT) {
+                    npc.reTransform()
+                    return@queueScript stopExecuting(player)
+                }
+            }
+        }
+
+        /**
+         * Shoe store dialogue after purchase.
+         */
+        class EndDialogue : DialogueFile() {
+            override fun handle(componentID: Int, buttonID: Int) {
+                when (stage) {
+                    0 -> npc(NPCs.YRSA_1301, FaceAnim.FRIENDLY, "I think they suit you.").also { stage++ }
+                    1 -> player(FaceAnim.HAPPY, "Thanks!").also { stage++ }
+                    2 -> end()
+                }
+            }
+        }
     }
 }

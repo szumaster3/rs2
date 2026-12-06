@@ -1,6 +1,7 @@
 package content.global.plugins.iface
 
 import content.global.random.event.CostumeReward
+import content.global.random.event.genie.GenieNPC
 import core.api.*
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
@@ -24,6 +25,7 @@ class RandomEventGiftInterface : InteractionListener, InterfaceListener {
                 setAttribute(player, GIFT, gift)
                 val options = arrayOfNulls<Item>(28)
                 options[CASH] = Item(Items.COINS_995, CASH_AMOUNT)
+                options[XP_ITEM] = Item(Items.LAMP_2528)
                 // The costume row uses a sprite rather than the container's item model.
                 options[COSTUME] = Item(Items.COINS_995)
                 PacketRepository.send(Encoders578.CONTAINER_PACKET, ContainerContext(player, -1, -2, 307, options, false))
@@ -36,24 +38,28 @@ class RandomEventGiftInterface : InteractionListener, InterfaceListener {
         onOpen(ID) { player, _ ->
             val choose = IfaceSettingsBuilder().enableOptions(OP1, OP10).build()
             val confirm = IfaceSettingsBuilder().enableOption(OP1).build()
-            for (slot in intArrayOf(CASH, COSTUME)) {
+            for (slot in intArrayOf(CASH, XP_ITEM, COSTUME)) {
                 sendIfaceSettings(player, choose, 15, ID, slot * 7, slot * 7)
                 sendIfaceSettings(player, confirm, 26, ID, slot, slot)
             }
             true
         }
         onNative(ID, 15) { player, _, operation, _, slot, _ ->
-            if (slot != CASH * 7 && slot != COSTUME * 7) return@onNative false
+            if (slot != CASH * 7 && slot != XP_ITEM * 7 && slot != COSTUME * 7) return@onNative false
             if (gift(player) == null) return@onNative false
             when (operation) {
                 OP1 -> setAttribute(player, SELECTION, slot / 7)
-                OP10 -> sendMessage(player, if (slot == COSTUME * 7) "Save a point towards a costume from Iffie in Varrock." else "A cash reward.")
+                OP10 -> sendMessage(player, when (slot / 7) {
+                    COSTUME -> "Save a point towards a costume from Iffie in Varrock."
+                    XP_ITEM -> itemDefinition(Items.LAMP_2528).examine
+                    else -> "A cash reward."
+                })
                 else -> return@onNative false
             }
             true
         }
         onNative(ID, 26) { player, _, operation, _, slot, _ ->
-            if (operation != OP1 || (slot != CASH && slot != COSTUME) || getAttribute(player, SELECTION, -1) != slot) return@onNative false
+            if (operation != OP1 || (slot != CASH && slot != XP_ITEM && slot != COSTUME) || getAttribute(player, SELECTION, -1) != slot) return@onNative false
             val gift = gift(player) ?: return@onNative false
             val reward = CostumeReward.fromGift(gift) ?: return@onNative false
             if (slot == COSTUME && reward.points(player) >= reward.cap) {
@@ -64,10 +70,11 @@ class RandomEventGiftInterface : InteractionListener, InterfaceListener {
             if (slot == COSTUME) {
                 reward.setPoints(player, reward.points(player) + 1)
                 sendMessage(player, "You have saved a costume point.")
-            } else {
+            } else if (slot == CASH) {
                 addItemOrDrop(player, Items.COINS_995, CASH_AMOUNT)
             }
             closeInterface(player)
+            if (slot == XP_ITEM) GenieNPC.giveGiftLamp(player)
             true
         }
         onNative(ID, 14) { player, _, operation, _, _, _ ->
@@ -91,6 +98,7 @@ class RandomEventGiftInterface : InteractionListener, InterfaceListener {
     companion object {
         private const val ID = 202
         private const val CASH = 0
+        private const val XP_ITEM = 10
         private const val COSTUME = 27
         private const val CASH_AMOUNT = 500
         private const val GIFT = "random-event:gift-selection"

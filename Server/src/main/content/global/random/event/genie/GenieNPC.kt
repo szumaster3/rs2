@@ -3,70 +3,55 @@ package content.global.random.event.genie
 import content.global.random.RandomEventNPC
 import core.api.addItemOrDrop
 import core.api.playAudio
-import core.api.sendNPCDialogue
-import core.api.setAttribute
+import core.api.poofClear
 import core.api.utils.WeightBasedTable
-import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
-import core.game.system.timer.impl.AntiMacro
-import core.tools.RandomFunction
+import core.game.node.entity.player.Player
+import core.game.world.map.RegionManager
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
 
 /**
- * Handles the random event genie npc.
+ * Delivers the Genie's lamp without requiring an NPC interaction.
  * @author Vexia
  */
 class GenieNPC(
     override var loot: WeightBasedTable? = null,
 ) : RandomEventNPC(NPCs.GENIE_409) {
-    val phrases =
-        arrayOf("Greetings, @name!", "Ehem... Master @name?", "Are you there, Master @name?", "No one ignores me!")
-    var assigned_item = 0
-    val items = arrayOf(Items.LAMP_2528)
-
-    override fun tick() {
-        if (RandomFunction.random(1, 15) == 5) {
-            sendChat(
-                phrases.random().replace(
-                    "@name",
-                    player.name.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
-                ),
-            )
-        }
-        super.tick()
-    }
 
     override fun init() {
+        if (initialized || finalized) return
         super.init()
-        assignItem()
-        playAudio(player, Sounds.GENIE_APPEAR_2301)
-        sendChat(
-            phrases.random().replace(
-                "@name",
-                player.name.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() },
-            ),
-        )
+        announce(this, player)
+        addItemOrDrop(player, Items.LAMP_2528)
+        terminate()
     }
 
-    fun assignItem() {
-        assigned_item = items.random()
-        setAttribute(player, "genie:item", assigned_item)
+    override fun tick() {
+        if (!finalized) super.tick()
     }
 
-    override fun talkTo(npc: NPC) {
-        val assigned = player.getAttribute("genie:item", 0)
-        sendNPCDialogue(player, npc.id, "Ah, so you are there, ${
-            player.name.replaceFirstChar {
-                if (it.isLowerCase()) {
-                    it.titlecase()
-                } else {
-                    it.toString()
-                }
-            }
-        }. I'm so glad you summoned me. Please take this lamp and make your wish.", FaceAnim.NEUTRAL)
-        addItemOrDrop(player, assigned)
-        AntiMacro.terminateEventNpc(player)
+    override fun talkTo(npc: NPC) = Unit
+
+    companion object {
+        /**
+         * Delivers a selected gift reward without replacing an active random event.
+         */
+        fun giveGiftLamp(player: Player) {
+            addItemOrDrop(player, Items.LAMP_2528)
+            val genie = NPC(NPCs.GENIE_409)
+            val location = RegionManager.getSpawnLocation(player, genie) ?: return
+            genie.location = location
+            genie.init()
+            announce(genie, player)
+            poofClear(genie)
+        }
+
+        private fun announce(genie: NPC, player: Player) {
+            playAudio(player, Sounds.GENIE_APPEAR_2301)
+            genie.face(player)
+            genie.sendChat("Greetings, ${player.name.replaceFirstChar { it.titlecase() }}!")
+        }
     }
 }

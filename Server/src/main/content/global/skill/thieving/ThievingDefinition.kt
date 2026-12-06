@@ -4,6 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.event.ResourceProducedEvent
+import core.game.global.action.DoorActionHandler.getEndLocation
 import core.game.global.action.DoorActionHandler.handleAutowalkDoor
 import core.game.interaction.Clocks
 import core.game.interaction.QueueStrength
@@ -266,8 +267,12 @@ object ThievingDefinition {
          */
         fun open(player: Player, door: Scenery) {
             if (isInside(player, door) != flipped) {
-                handleAutowalkDoor(player, door.asScenery())
-                sendMessage(player, "You go through the door.")
+                if (door.id == Objects.CELL_DOOR_40186) {
+                    crossCellDoor(player, door) { sendMessage(player, "You go through the door.") }
+                } else {
+                    handleAutowalkDoor(player, door)
+                    sendMessage(player, "You go through the door.")
+                }
             } else {
                 sendMessage(player, "The door is locked.")
             }
@@ -302,13 +307,22 @@ object ThievingDefinition {
             }
 
             if (success) {
-                rewardXP(player, Skills.THIEVING, experience)
-                handleAutowalkDoor(player, door.asScenery())
-                escape(player)
+                if (door.id == Objects.CELL_DOOR_40186) {
+                    if (!crossCellDoor(player, door) { escape(player) }) return
+                    rewardXP(player, Skills.THIEVING, experience)
+                } else {
+                    rewardXP(player, Skills.THIEVING, experience)
+                    handleAutowalkDoor(player, door)
+                    escape(player)
+                }
             }
             sendMessage(player, "You attempt to pick the lock.")
             sendMessage(player, "You " + (if (success) "manage" else "fail") + " to pick the lock.", 1)
         }
+
+        /** Opens the individual cell door using its native open definition. */
+        private fun crossCellDoor(player: Player, door: Scenery, onArrival: () -> Unit): Boolean =
+            handleAutowalkDoor(player, door, getEndLocation(player, door), null, Objects.CELL_DOOR_40185, -1, onArrival)
 
         /**
          * Escapes the player from certain conditions like being in Shantay Jail.

@@ -38,6 +38,15 @@ class ModernSpellbookTeleport : SpellListener("modern") {
         }
 
         /*
+         * Handles Mobilising Armies teleport.
+         */
+
+        onCast(ModernSpells.MOBILISING_ARMIES_TELEPORT, NONE) { player, _ ->
+            requires(player = player, magicLevel = 10, runes = arrayOf(Item(Items.LAW_RUNE_563), Item(Items.WATER_RUNE_555), Item(Items.AIR_RUNE_556)))
+            sendTeleport(player = player, xp = 19.0, location = Location.create(2413, 2848, 0))
+        }
+
+        /*
          * Handles varrock teleport.
          */
 

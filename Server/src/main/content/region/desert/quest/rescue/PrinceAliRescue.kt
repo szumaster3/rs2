@@ -155,6 +155,17 @@ class PrinceAliRescue : Quest(Quests.PRINCE_ALI_RESCUE) {
         }
     }
 
+    override fun getConfig(player: Player, stage: Int): IntArray {
+        val current = getVarp(player, Vars.VARP_QUEST_PRINCE_ALI_RESCUE_PROGRESS_273)
+        val value = when {
+            stage == 0 -> 0
+            stage >= 100 -> 110
+            current in 10..99 -> current
+            else -> 10
+        }
+        return intArrayOf(Vars.VARP_QUEST_PRINCE_ALI_RESCUE_PROGRESS_273, value)
+    }
+
     override fun finish(player: Player) {
         super.finish(player)
         var ln = 10

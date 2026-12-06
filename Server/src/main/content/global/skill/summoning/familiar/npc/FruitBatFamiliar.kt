@@ -45,7 +45,7 @@ class FruitBatFamiliar(owner: Player? = null, id: Int = FRUIT_BAT) :
 
         Pulser.submit(object : Pulse(4, this) {
             override fun pulse(): Boolean {
-                dropFruits()
+                if (isCurrentFamiliar && !isInvisible && location.withinDistance(owner.location, 15)) dropFruits()
                 return true
             }
         })
@@ -105,8 +105,10 @@ class FruitBatFamiliar(owner: Player? = null, id: Int = FRUIT_BAT) :
     override fun defineListeners() {
         on(FRUIT_BAT, IntType.NPC, "Interact") { player, node ->
             val familiar = node as? BurdenBeast ?: return@on false
+            if (!player.familiarManager.isOwner(familiar)) return@on true
             sendOptions(player, "Select an Option", "Chat", "Fly", "Withdraw")
             addDialogueAction(player) { _, button ->
+                if (player.familiarManager.familiar !== familiar || !familiar.isCurrentFamiliar) return@addDialogueAction
                 when (button) {
                     2 -> openDialogue(player, node.id, node.asNpc())
                     3 -> handleFly(player, familiar)
@@ -136,6 +138,7 @@ class FruitBatFamiliar(owner: Player? = null, id: Int = FRUIT_BAT) :
                 Pulser.submit(object : Pulse(1, player, familiar) {
                     var counter = 0
                     override fun pulse(): Boolean {
+                        if (!familiar.isCurrentFamiliar || player.familiarManager.familiar !== familiar) return true
                         counter++
                         when (counter) {
                             3 -> familiar.isInvisible = true

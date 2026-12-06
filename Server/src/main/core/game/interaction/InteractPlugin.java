@@ -281,7 +281,11 @@ public class InteractPlugin {
 	 */
 	public void set(Option option) {
 		options[option.getIndex()] = option;
-		sendOption(node, option.getIndex(), option.getName());
+		if (node instanceof Player && option == Option._P_ASSIST) {
+			refreshAssistOption();
+		} else {
+			sendOption(node, option.getIndex(), option.getName());
+		}
 	}
 
 	/**
@@ -310,12 +314,29 @@ public class InteractPlugin {
 	}
 
 	/**
+	 * Synchronizes the assist option without changing the registered zone options.
+	 */
+	public void refreshAssistOption() {
+		if (!(node instanceof Player)) {
+			return;
+		}
+		int index = Option._P_ASSIST.getIndex();
+		Option option = get(index);
+		sendOption(node, index, option == null ? "null" : option.getName());
+	}
+
+	/**
 	 * Gets the option on the requested slot.
 	 * @param index The slot index.
 	 * @return The option on that slot, or {@code null} if there was no option.
 	 */
 	public Option get(int index) {
-		return index >= 0 && index < options.length ? options[index] : null;
+		Option option = index >= 0 && index < options.length ? options[index] : null;
+		if (option == Option._P_ASSIST && node instanceof Player
+				&& ((Player) node).getSettings().getAssistSetting() == 2) {
+			return null;
+		}
+		return option;
 	}
 
 	/**

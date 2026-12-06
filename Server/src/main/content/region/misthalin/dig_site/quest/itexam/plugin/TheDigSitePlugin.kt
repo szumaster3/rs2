@@ -712,18 +712,6 @@ class TheDigSitePlugin : InteractionListener {
         }
 
         /*
-         * Handles emptying the unidentified liquid from a vial.
-         */
-
-        on(Items.UNIDENTIFIED_LIQUID_702, ITEM, "empty") { player, node ->
-            if (removeItem(player, node)) {
-                addItemOrDrop(player, Items.VIAL_229)
-            }
-            sendChat(player, "You very carefully empty out the liquid.")
-            return@on true
-        }
-
-        /*
          * Handles dropping dangerous liquid items,
          * causing them to explode and damage the player.
          */

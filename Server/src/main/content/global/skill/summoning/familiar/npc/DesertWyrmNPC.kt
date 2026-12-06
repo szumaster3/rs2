@@ -89,6 +89,7 @@ class DesertWyrmNPC @JvmOverloads constructor(
                 Pulser.submit(object : Pulse(1, player, familiar) {
                     var counter = 0
                     override fun pulse(): Boolean {
+                        if (!familiar.isCurrentFamiliar || player.familiarManager.familiar !== familiar) return true
                         counter++
                         when (counter) {
                             4 -> familiar.isInvisible = true
@@ -118,8 +119,8 @@ class DesertWyrmNPC @JvmOverloads constructor(
                 }
 
                 return rocks
-                    .filter { MiningNode.forId(it.id) != null }
-                    .maxByOrNull { MiningNode.forId(it.id)!!.ordinal.takeIf { ord -> ord < MiningNode.SILVER_ORE_0.ordinal } ?: -1 }
+                    .filter { (MiningNode.forId(it.id)?.ordinal ?: Int.MAX_VALUE) < MiningNode.SILVER_ORE_0.ordinal }
+                    .maxByOrNull { MiningNode.forId(it.id)!!.ordinal }
             }
         })
     }

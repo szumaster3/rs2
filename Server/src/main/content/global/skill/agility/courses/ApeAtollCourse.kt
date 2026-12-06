@@ -148,7 +148,7 @@ class ApeAtollCourse : AgilityCourse {
                         sendMessage(player, "You climb up the skull slope.")
                         forceMove(
                             player,
-                            player.location.transform(toTile),
+                            player.location,
                             toTile,
                             25,
                             60,

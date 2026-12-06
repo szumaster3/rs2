@@ -8,7 +8,10 @@ import core.game.dialogue.FaceAnim
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
@@ -22,21 +25,18 @@ class AlkharidPlugin : InteractionListener {
          */
 
         on(TOLL_GATES, IntType.SCENERY, "open", "pay-toll(10gp)") { player, node ->
-            val usedOption = getUsedOption(player)
             val door = node.asScenery()
-
-            if (usedOption == "pay-toll(10gp)") {
-                if (getQuestStage(player, Quests.PRINCE_ALI_RESCUE.questName) > 50) {
-                    sendMessage(player, "The guards let you through for free.")
-                    DoorActionHandler.handleAutowalkDoor(player, door)
-                } else if (removeItem(player, Item(Items.COINS_995, 10))) {
-                    sendMessage(player, "You quickly pay the 10 gold toll and go through the gates.")
-                    DoorActionHandler.handleAutowalkDoor(player, door)
-                } else {
-                    sendMessage(player, "You need 10 gold to pass through the gates.")
-                }
+            if (isQuestComplete(player, Quests.PRINCE_ALI_RESCUE.questName)) {
+                crossTollGate(player, door.location, false)
+            } else if (getUsedOption(player) == "pay-toll(10gp)") {
+                crossTollGate(player, door.location, true)
             } else {
-                openDialogue(player, BorderGuardDialogue())
+                val guard = RegionManager.getLocalNpcs(player, 5)
+                    .filter { it.id == BORDER_GUARD && it.isActive }
+                    .minByOrNull { it.location.getDistance(player.location) }
+                val dialogue = BorderGuardDialogue(door.location)
+                if (guard != null) openDialogue(player, dialogue, guard)
+                else openDialogue(player, dialogue)
             }
             return@on true
         }
@@ -190,8 +190,57 @@ class AlkharidPlugin : InteractionListener {
         private const val FADLI_NPC = NPCs.DUEL_FADLI_958
         private const val LEAFLET_DROPPER = NPCs.ALI_THE_LEAFLET_DROPPER_3680
         private val HEALERS_NPC = intArrayOf(NPCs.AABLA_959, NPCs.SABREEN_960, NPCs.SURGEON_GENERAL_TAFANI_961, NPCs.DUEL_JARAAH_962)
-        private val TOLL_GATES = intArrayOf(Scenery.GATE_10567, Scenery.GATE_10568)
+        private val TOLL_GATES = intArrayOf(Scenery.GATE_10565, Scenery.GATE_10566, Scenery.GATE_10567, Scenery.GATE_10568)
+        private val NORMAL_GATE_IDS = intArrayOf(Scenery.GATE_35549, Scenery.GATE_10565, Scenery.GATE_10567)
+        private val MIRRORED_GATE_IDS = intArrayOf(Scenery.GATE_35551, Scenery.GATE_10566, Scenery.GATE_10568)
         private const val BORDER_GUARD = NPCs.BORDER_GUARD_7912
+
+        internal fun findTollGate(player: Player): Location? =
+            RegionManager.getLocalScenery(player, 4)
+                .filter { it.isActive && (it.id in NORMAL_GATE_IDS || it.id in MIRRORED_GATE_IDS) }
+                .minByOrNull { it.location.getDistance(player.location) }?.location
+
+        internal fun crossTollGate(player: Player, location: Location?, payToll: Boolean) {
+            if (player.locks.isInteractionLocked()) return
+            if (location == null || !player.location.withinDistance(location, 4)) {
+                sendMessage(player, "You need to be closer to the gates.")
+                return
+            }
+            val gate = getScenery(location)?.wrapper ?: return
+            if (!gate.isActive) return
+            val normal = gate.id in NORMAL_GATE_IDS
+            if (!normal && gate.id !in MIRRORED_GATE_IDS) return
+            val otherIds = if (normal) MIRRORED_GATE_IDS else NORMAL_GATE_IDS
+            val second = sequenceOf(
+                location.transform(0, -1, 0), location.transform(0, 1, 0),
+                location.transform(-1, 0, 0), location.transform(1, 0, 0),
+            ).mapNotNull { getScenery(it)?.wrapper }
+                .firstOrNull { it.isActive && it.id in otherIds }
+            if (second == null) {
+                sendMessage(player, "The gates appear to be stuck.")
+                return
+            }
+
+         val free = isQuestComplete(player, Quests.PRINCE_ALI_RESCUE.questName)
+            if (!free && !payToll) return
+            if (!free && !removeItem(player, Item(Items.COINS_995, 10))) {
+                sendMessage(player, "You need 10 gold coins to pay the toll.")
+                   return
+            }
+
+            val opened = if (normal) Scenery.GATE_35550 else Scenery.GATE_35552
+            val secondOpened = if (normal) Scenery.GATE_35552 else Scenery.GATE_35550
+            if (!DoorActionHandler.handleAutowalkDoor(
+                    player, gate, DoorActionHandler.getEndLocation(player, gate), second, opened, secondOpened,
+                )) {
+                if (!free) addItem(player, Items.COINS_995, 10)
+                sendMessage(player, "The gates appear to be stuck.")
+                return
+            }
+            sendMessage(player, if (free) "The guards let you through for free."
+                else "You quickly pay the 10 gold toll and go through the gates.")
+        }
+
         val LEAFLET_INTERACTION_NPC = intArrayOf(
             NPCs.FEUD_ALI_M_1862,NPCs.VC_PARTYGUESTS_ALI_M_2961,
             NPCs.DOMMIK_545,NPCs.LOUIE_LEGS_542,NPCs.RANAEL_544,

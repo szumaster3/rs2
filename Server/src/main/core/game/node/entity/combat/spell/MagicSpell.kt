@@ -2,7 +2,6 @@ package core.game.node.entity.combat.spell
 
 import content.global.skill.magic.spells.ModernSpells
 import core.api.playGlobalAudio
-import core.game.component.Component
 import core.game.event.SpellCastEvent
 import core.game.node.Node
 import core.game.node.entity.Entity
@@ -218,9 +217,7 @@ abstract class MagicSpell @JvmOverloads constructor(
             if (book != SpellBook.LUNAR && p.getAttribute("spell:swap", 0) != 0) {
                 p.removeAttribute("spell:swap")
                 p.spellBookManager.setSpellBook(SpellBook.LUNAR)
-                if (!p.interfaceManager.isTabRemoved(6)) {
-                    p.interfaceManager.openTab(Component(SpellBook.LUNAR.interfaceId))
-                }
+                p.spellBookManager.update(p)
             }
 
             if (spell !is CombatSpell) {

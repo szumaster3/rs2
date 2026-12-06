@@ -1,6 +1,5 @@
 package content.global.plugins.`object`
 
-import core.api.animate
 import core.api.playAudio
 import core.api.replaceScenery
 import core.api.sendMessage
@@ -51,7 +50,7 @@ class ObjectManagerPlugin : OptionHandler() {
                 "open" -> {
                     when {
                         name.contains("drawers") -> {
-                            player.animate(Animation(Animations.DHAT_DUELIST_HAT_VENDOR_READY_546))
+                            player.animate(Animation(Animations.PLAYER_OPENING_DRAWER_9429))
                             playAudio(player, Sounds.DRAWER_OPEN_64)
                             player.packetDispatch.sendMessage("You open the drawers.")
                         }
@@ -61,11 +60,12 @@ class ObjectManagerPlugin : OptionHandler() {
                             player.packetDispatch.sendMessage("You open the wardrobe.")
                         }
                         name.contains("cupboard") -> {
-                            if(scenery.id >= 33502) {
-                                player.animate(Animation(Animations.HUMAN_OPENHIGHCUPBOARD_542))
-                            } else {
-                                player.animate(Animation(Animations.HUMAN_CLOSECHEST_535))
+                            val animation = when {
+                                name.contains("large") -> Animations.HUMAN_OPENBIGCUPBOARD_545
+                                isWardrobeModel(scenery) -> Animations.HUMAN_OPENHIGHCUPBOARD_542
+                                else -> Animations.HUMAN_OPENCUPBOARD_538
                             }
+                            player.animate(Animation(animation))
                             playAudio(player, Sounds.CUPBOARD_OPEN_58)
                             player.packetDispatch.sendMessage("You open the cupboard.")
                         }
@@ -83,22 +83,22 @@ class ObjectManagerPlugin : OptionHandler() {
                 "close", "shut" -> {
                     when {
                         name.contains("drawers") -> {
-                            player.animate(Animation(Animations.HUMAN_OPENDOOR_547))
-                            animate(player, 547, false)
+                            player.animate(Animation(Animations.PLAYER_CLOSING_DRAWER_12598))
                             playAudio(player, Sounds.DRAWER_CLOSE_63)
                             player.packetDispatch.sendMessage("You close the drawers.")
                         }
                         name.contains("wardrobe") -> {
-                            player.animate(Animation(Animations.DHAT_DUELIST_HAT_VENDOR_READY_546))
+                            player.animate(Animation(Animations.HUMAN_CLOSEHIGHCUPBOARD_541))
                             playAudio(player, Sounds.WARDROBE_CLOSE_95)
                             player.packetDispatch.sendMessage("You close the wardrobe.")
                         }
                         name.contains("cupboard") -> {
-                            if(scenery.id >= 33502) {
-                                player.animate(Animation(Animations.HUMAN_CLOSEHIGHCUPBOARD_541))
+                            val animation = if (name.contains("large") || isWardrobeModel(scenery)) {
+                                Animations.HUMAN_CLOSEHIGHCUPBOARD_541
                             } else {
-                                player.animate(Animation(Animations.HUMAN_OPENCHEST_536))
+                                Animations.HUMAN_CLOSECUPBOARD_539
                             }
+                            player.animate(Animation(animation))
                             playAudio(player, Sounds.CUPBOARD_CLOSE_57)
                             player.packetDispatch.sendMessage("You close the cupboard.")
                         }
@@ -127,6 +127,9 @@ class ObjectManagerPlugin : OptionHandler() {
         DoorActionHandler.handleDoor(player, scenery)
         return true
     }
+
+    private fun isWardrobeModel(scenery: Scenery): Boolean =
+        scenery.definition.modelIds?.any { it == 1951 || it == 1953 || it == 1949 } == true
 
     override fun getDestination(n: Node, node: Node): Location? {
         val o = node as Scenery

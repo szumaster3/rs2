@@ -5,53 +5,167 @@ import core.cache.def.impl.AnimationDefinition;
 import core.game.node.entity.combat.DeathTask;
 import core.game.node.entity.impl.Animator;
 import core.game.node.entity.player.Player;
+import core.game.node.entity.npc.NPC;
 import core.game.node.item.Item;
 import core.game.system.config.ItemConfigParser;
 import core.game.world.GameWorld;
 import core.game.world.update.flag.context.Animation;
 import core.net.packet.IoBuffer;
+import core.net.packet.PacketRepository;
+import core.net.packet.out.Encoders578;
+import core.net.packet.out.PacketContext.PlayerContext;
 import core.net.packet.ServerProt;
-import shared.consts.Animations;
 
 import java.nio.ByteBuffer;
+import java.util.concurrent.ThreadLocalRandom;
 
 import static core.api.ContentAPIKt.*;
 
 /**
- * The type Settings.
+ * Manages a player and interface settings.
  */
 public final class Settings {
-    private static final int REST_BEGIN = Animations.REST_PLAYER_SIT_STRAIGHT_BEGIN_2716;
-    private static final int REST_END = Animations.REST_PLAYER_SIT_STRAIGHT_END_2921;
+
+    /**
+     * Available sitting poses used when the player starts resting.
+     */
+    private static final RestDefinition[] REST_DATA = RestDefinition.values();
+
+    /**
+     * Rest data selected for the current or most recent session.
+     */
+    private RestDefinition restDefinition = RestDefinition.STRAIGHT;
+
+    /**
+     * Musician the player is listening to while resting, or {@code null}.
+     */
+    private NPC restMusician;
+
+    /**
+     * Player whose settings are managed by this instance.
+     */
     private final Player player;
+
+    /**
+     * Player's remaining run energy.
+     */
     private double runEnergy = 100.0;
+
+    /**
+     * Whether the player is currently resting.
+     */
     private boolean resting;
+
+    /**
+     * Tick when the rest-start animation is expected to finish.
+     */
     private int restBeginUntil = -1;
+
+    /**
+     * Tick when the stand-up animation is expected to finish.
+     */
     private int restEndUntil = -1;
 
+    /**
+     * @return {@code true} if the player is currently resting
+     */
     public boolean isResting() {
         return resting;
     }
 
-    // TODO: VERIFY
-    public void startRest() {
-        if (resting || isRestBlocked()) return;
+    /**
+     * @return {@code true} if the player is resting and listening to a musician
+     */
+    public boolean isListeningToMusician() {
+        return resting && restMusician != null;
+    }
 
-        Animation begin = new Animation(REST_BEGIN, Animator.Priority.HIGH);
+    /**
+     * @return the base animation set for the selected rest data
+     */
+    public int getRestingBas() {
+        return restDefinition.bas;
+    }
+
+    /**
+     * Starts resting without listening to a musician.
+     * Does nothing if the player is already resting.
+     */
+    public void startRest() {
+        if (resting) {
+            player.getPacketDispatch().sendMessage("You are already resting.");
+            return;
+        }
+        startRest(null, -1);
+    }
+
+    /**
+     * Starts resting, optionally listening to a nearby musician.
+     *
+     * @param musician musician to listen to, or {@code null} to rest without music
+     * @param track temporary music track to play; a negative value stops the
+     *              temporary track
+     */
+    public void startRest(NPC musician, int track) {
+        if (isRestBlocked() || isStandingUpFromRest()) return;
+        if (musician != null && !canListenTo(musician)) return;
+        if (resting) {
+            if (restMusician == musician) {
+                player.getPacketDispatch().sendMessage("You are already resting.");
+                return;
+            }
+            /*
+             * Change the listening mode without restarting the current sitting animation.
+             */
+            restMusician = musician;
+            if (musician != null) player.faceLocation(musician.getLocation());
+            if (track >= 0) player.getMusicPlayer().playTemporaryTrack(track);
+            else player.getMusicPlayer().stopTemporaryTrack();
+            setVarp(player, 173, musician == null ? 3 : 4);
+            return;
+        }
+
+        RestDefinition pose = REST_DATA[ThreadLocalRandom.current().nextInt(REST_DATA.length)];
+        Animation begin = new Animation(pose.begin, Animator.Priority.HIGH);
         if (!player.animate(begin)) return;
 
-        player.getWalkingQueue().reset();
-        player.getWalkingQueue().getQueue().clear();
+        if (player.currentMovement != null && player.currentMovement.isRunning()) {
+            player.currentMovement.stop();
+        }
+        player.getWalkingQueue().reset(false);
+        PacketRepository.send(Encoders578.CLEAR_MINIMAP_FLAG, new PlayerContext(player));
 
+        restDefinition = pose;
+        restMusician = musician;
         resting = true;
         restEndUntil = -1;
         restBeginUntil = GameWorld.getTicks() + restDuration(begin, 4);
-        setVarp(player, 173, 3);
+        setVarp(player, 173, musician == null ? 3 : 4);
+        if (musician != null) player.faceLocation(musician.getLocation());
+        if (track >= 0) player.getMusicPlayer().playTemporaryTrack(track);
         player.updateAppearance();
     }
 
+    /**
+     * Stops resting through the normal run-toggle handling, which plays the
+     * stand-up animation when appropriate.
+     */
     public void stopRest() {
         if (resting) setRunToggled(runToggled);
+    }
+
+    /**
+     * End resting immediately when an action requires its own animation.
+     * Walking continues to use stopRest() and the normal stand-up sequence.
+     */
+    public void interruptRest() {
+        if (resting) {
+            finishRest(false);
+            setVarp(player, 173, runToggled ? 1 : 0);
+        } else if (isStandingUpFromRest()) {
+            restEndUntil = -1;
+            player.animate(Animation.RESET);
+        }
     }
 
     /**
@@ -61,7 +175,8 @@ public final class Settings {
         if (!resting) return;
         Animation current = player.getAnimator().getAnimation();
         int currentId = current == null ? -1 : current.getId();
-        if (isRestBlocked() || currentId != (restBeginUntil == -1 ? -1 : REST_BEGIN)) {
+        if (isRestBlocked() || (restMusician != null && !canListenTo(restMusician))
+                || currentId != (restBeginUntil == -1 ? -1 : restDefinition.begin)) {
             stopRest();
             return;
         }
@@ -77,40 +192,74 @@ public final class Settings {
         if (restEndUntil == -1) return false;
         Animation current = player.getAnimator().getAnimation();
         if (GameWorld.getTicks() >= restEndUntil || isRestBlocked()
-                || current == null || current.getId() != REST_END) {
+                || current == null || current.getId() != restDefinition.end) {
             restEndUntil = -1;
             return false;
         }
         return true;
     }
 
+    /**
+     * Gets the duration of an animation in game ticks, using a fallback if its
+     * definition is missing or has no usable duration.
+     *
+     * @param animation animation whose duration is being queried
+     * @param fallback duration to use when the animation definition has no
+     *                 usable duration
+     * @return animation duration in ticks
+     */
     private static int restDuration(Animation animation, int fallback) {
         AnimationDefinition sequence = animation.getDefinition();
         return sequence == null || sequence.getCycles() == 0 ? fallback : sequence.getFullDurationTicks();
     }
 
+    /**
+     * Whether the musician is visible and close enough to listen to.
+     */
+    public boolean canListenTo(NPC musician) {
+        return musician.isActive() && !musician.isHidden(player)
+                && musician.getDefinition().getVisibleMorphId(player) != -1
+                && musician.getDefinition().getChildNPC(player).hasAction("Listen-to")
+                && player.getLocation().withinDistance(musician.getLocation(), 2)
+                && hasLineOfSight(player, musician);
+    }
+
+    /**
+     * Checks whether the player's current state prevents resting.
+     *
+     * @return {@code true} if resting is blocked
+     */
     private boolean isRestBlocked() {
         return player.inCombat() || player.isTeleporting() || player.getProperties().isTeleporting()
-                || player.getLocks().isMovementLocked() || DeathTask.isDead(player)
+                || player.getLocks().isMovementLocked() || player.getLocks().isStationaryAnimationLocked()
+                || player.getUpdateMasks().isForceMoveActive() || DeathTask.isDead(player)
                 || player.getAppearance().getNpcId() != -1 || player.getAppearance().isRidingMinecart();
     }
 
-    private void finishRest() {
+    /**
+     * Clears the resting state and, when requested and safe, plays the selected
+     * pose's stand-up animation.
+     *
+     * @param standUp {@code true} to play the stand-up animation when possible
+     */
+    private void finishRest(boolean standUp) {
         if (!resting) return;
         Animation current = player.getAnimator().getAnimation();
         int currentId = current == null ? -1 : current.getId();
-        boolean ownsAnimation = currentId == REST_BEGIN || (restBeginUntil == -1 && currentId == -1);
+        boolean ownsAnimation = currentId == restDefinition.begin || (restBeginUntil == -1 && currentId == -1);
         resting = false;
+        restMusician = null;
+        player.getMusicPlayer().stopTemporaryTrack();
         restBeginUntil = -1;
         restEndUntil = -1;
         player.updateAppearance();
 
         // Never replace another action (combat, teleport, death, skill, etc.).
         if (!ownsAnimation) return;
-        if (!isRestBlocked()) {
-            Animation end = new Animation(REST_END, Animator.Priority.HIGH);
+        if (standUp && !isRestBlocked()) {
+            Animation end = new Animation(restDefinition.end, Animator.Priority.HIGH);
             if (player.animate(end)) restEndUntil = GameWorld.getTicks() + restDuration(end, 2);
-        } else if (currentId == REST_BEGIN) {
+        } else if (currentId == restDefinition.begin) {
             player.animate(Animation.RESET);
         }
     }
@@ -135,16 +284,17 @@ public final class Settings {
     private int attackStyleIndex = 0;
 
     /**
-     * Instantiates a new Settings.
+     * Creates a settings manager for the player.
      *
-     * @param player the player
+     * @param player player whose settings this instance manages
      */
     public Settings(Player player) {
         this.player = player;
     }
 
     /**
-     * Update.
+     * Sends the player current settings to the client and refreshes chat
+     * settings and run energy.
      */
     public void update() {
         setVarp(player, 166, brightness + 1);
@@ -156,7 +306,7 @@ public final class Settings {
         setVarp(player, 287, splitPrivateChat ? 1 : 0);
         setVarp(player, 427, acceptAid ? 1 : 0);
         setVarp(player, 172, !player.getProperties().isRetaliating() ? 1 : 0);
-        setVarp(player, 173, resting ? 3 : runToggled ? 1 : 0);
+        setVarp(player, 173, resting ? (isListeningToMusician() ? 4 : 3) : runToggled ? 1 : 0);
         setVarp(player, 1054, clanChatSetting);
         setVarp(player, 1055, assistSetting);
         setVarp(player, 300, specialEnergy * 10);
@@ -166,9 +316,9 @@ public final class Settings {
     }
 
     /**
-     * Toggle attack style index.
+     * Sets the selected attack style and updates the corresponding client varp.
      *
-     * @param index the index
+     * @param index attack style index
      */
     public void toggleAttackStyleIndex(int index) {
         this.attackStyleIndex = index;
@@ -176,7 +326,7 @@ public final class Settings {
     }
 
     /**
-     * Update chat settings.
+     * Sends the current public, private, and trade chat filters to the client.
      */
     public void updateChatSettings() {
         player.getSession().write(new IoBuffer(ServerProt.CHAT_FILTER_SETTINGS).putA(publicChatSetting).putS(tradeSetting));
@@ -184,11 +334,11 @@ public final class Settings {
     }
 
     /**
-     * Update chat settings.
+     * Updates the chat filters and sends them to the client if any value changed.
      *
-     * @param pub   the pub
-     * @param priv  the priv
-     * @param trade the trade
+     * @param pub public chat filter
+     * @param priv private chat filter
+     * @param trade trade chat filter
      */
     public void updateChatSettings(int pub, int priv, int trade) {
         boolean update = false;
@@ -210,11 +360,11 @@ public final class Settings {
     }
 
     /**
-     * Sets chat settings.
+     * Stores the chat filter values without sending an update to the client.
      *
-     * @param pub   the pub
-     * @param priv  the priv
-     * @param trade the trade
+     * @param pub public chat filter
+     * @param priv private chat filter
+     * @param trade trade chat filter
      */
     public void setChatSettings(int pub, int priv, int trade) {
         publicChatSetting = pub;
@@ -223,9 +373,9 @@ public final class Settings {
     }
 
     /**
-     * Save.
+     * Writes the player's settings to the buffer using the settings save format.
      *
-     * @param buffer the buffer
+     * @param buffer buffer to write to
      */
     public void save(ByteBuffer buffer) {
         buffer.put((byte) 1).put((byte) brightness).put((byte) musicVolume).put((byte) soundEffectVolume).put((byte) areaSoundVolume).put((byte) (singleMouseButton ? 1 : 0)).put((byte) (disableChatEffects ? 1 : 0)).put((byte) (splitPrivateChat ? 1 : 0)).put((byte) (acceptAid ? 1 : 0)).put((byte) (runToggled ? 1 : 0)).put((byte) publicChatSetting).put((byte) privateChatSetting).put((byte) clanChatSetting).put((byte) tradeSetting).put((byte) assistSetting).put(((byte) runEnergy));
@@ -242,9 +392,9 @@ public final class Settings {
     }
 
     /**
-     * Parse.
+     * Loads the player's settings from the buffer using the settings save format.
      *
-     * @param buffer the buffer
+     * @param buffer buffer containing the saved settings
      */
     public void parse(ByteBuffer buffer) {
         int opcode;
@@ -281,9 +431,9 @@ public final class Settings {
     }
 
     /**
-     * Parse.
+     * Loads the player's settings from a JSON object.
      *
-     * @param settingsData the settings data
+     * @param settingsData JSON object containing the saved settings
      */
     public void parse(JsonObject settingsData) {
         brightness = settingsData.get("brightness").getAsInt();
@@ -307,16 +457,16 @@ public final class Settings {
     }
 
     /**
-     * Toggle special bar.
+     * Toggles the special attack bar and updates the client.
      */
     public void toggleSpecialBar() {
         setSpecialToggled(!specialToggled);
     }
 
     /**
-     * Sets special toggled.
+     * Sets whether the special attack bar is enabled and updates the client.
      *
-     * @param enable the enable
+     * @param enable {@code true} to enable the special attack bar
      */
     public void setSpecialToggled(boolean enable) {
         specialToggled = enable;
@@ -324,19 +474,17 @@ public final class Settings {
     }
 
     /**
-     * Is special toggled boolean.
-     *
-     * @return the boolean
+     * @return {@code true} if the special attack bar is enabled
      */
     public boolean isSpecialToggled() {
         return specialToggled;
     }
 
     /**
-     * Drain special boolean.
+     * Disables the special attack toggle and consumes the requested energy.
      *
-     * @param amount the amount
-     * @return the boolean
+     * @param amount amount of special energy to consume
+     * @return {@code true} if the energy was available and consumed
      */
     public boolean drainSpecial(int amount) {
         if (!specialToggled) {
@@ -352,9 +500,9 @@ public final class Settings {
     }
 
     /**
-     * Sets special energy.
+     * Sets the player special attack energy and updates the client.
      *
-     * @param value the value
+     * @param value new special energy value
      */
     public void setSpecialEnergy(int value) {
         specialEnergy = value;
@@ -362,16 +510,14 @@ public final class Settings {
     }
 
     /**
-     * Gets special energy.
-     *
-     * @return the special energy
+     * @return the player current special attack energy
      */
     public int getSpecialEnergy() {
         return specialEnergy;
     }
 
     /**
-     * Toggle retaliating.
+     * Toggles whether the player automatically retaliates in combat.
      */
     public void toggleRetaliating() {
         player.getProperties().setRetaliating(!player.getProperties().isRetaliating());
@@ -379,7 +525,7 @@ public final class Settings {
     }
 
     /**
-     * Toggle mouse button.
+     * Toggles the single-mouse-button setting and updates the client.
      */
     public void toggleMouseButton() {
         singleMouseButton = !singleMouseButton;
@@ -387,7 +533,7 @@ public final class Settings {
     }
 
     /**
-     * Toggle chat effects.
+     * Toggles chat effects and updates the client.
      */
     public void toggleChatEffects() {
         disableChatEffects = !disableChatEffects;
@@ -418,20 +564,22 @@ public final class Settings {
     }
 
     /**
-     * Sets run toggled.
+     * Sets whether running is enabled, ends any current rest session, and
+     * updates the client.
      *
-     * @param enabled the enabled
+     * @param enabled {@code true} to enable running
      */
     public void setRunToggled(boolean enabled) {
-        finishRest();
+        finishRest(true);
         runToggled = enabled;
         setVarp(player, 173, runToggled ? 1 : 0);
     }
 
     /**
-     * Update run energy.
+     * Adjusts run energy by the specified amount and clamps it to the range
+     * from 0 to 100.
      *
-     * @param drain the drain
+     * @param drain amount to subtract; a negative value restores energy
      */
     public void updateRunEnergy(double drain) {
         runEnergy -= drain;
@@ -444,7 +592,8 @@ public final class Settings {
     }
 
     /**
-     * Update weight.
+     * Recalculates the player carried weight from inventory and equipment,
+     * then updates the relevant interface elements.
      */
     public void updateWeight() {
         weight = 0.0;
@@ -692,6 +841,7 @@ public final class Settings {
     public void setAssistSetting(int assistSetting) {
         this.assistSetting = assistSetting;
         setVarp(player, 1055, assistSetting);
+        player.getInteraction().refreshAssistOption();
     }
 
     /**
