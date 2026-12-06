@@ -1178,11 +1178,13 @@ object PacketProcessor {
     }
 
     /**
-     * Ends an active dialogue before a new world interaction, even when no walking is needed.
-     * Standalone chatbox panels and dialogue-driven interface openings are not interrupted.
+     * Ends active dialogues and pending dialogue actions before a new world interaction.
+     * Standalone informational panels and dialogue-driven interface openings are not interrupted.
      */
     private fun interruptWorldDialogue(player: Player): Boolean {
-        return player.dialogueInterpreter.dialogue == null || player.interfaceManager.interruptChatbox()
+        val interpreter = player.dialogueInterpreter
+        if (interpreter.dialogue == null && interpreter.actions.isEmpty()) return true
+        return player.interfaceManager.interruptChatbox()
     }
 
     private fun sendClearMinimap(player: Player) {
