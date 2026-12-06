@@ -4,7 +4,6 @@ import content.global.plugins.item.books_and_scrolls.BookInterface
 import content.global.plugins.item.books_and_scrolls.BookLine
 import content.global.plugins.item.books_and_scrolls.Page
 import content.global.plugins.item.books_and_scrolls.PageSet
-import core.api.setAttribute
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -105,9 +104,7 @@ class DwarvenBook : InteractionListener {
 
     override fun defineListeners() {
         on(Items.DWARVEN_LORE_4568, IntType.ITEM, "read") { player, _ ->
-            setAttribute(player, "bookInterfaceCallback", ::display)
-            setAttribute(player, "bookInterfaceCurrentPage", 0)
-            display(player, 0, 0)
+            BookInterface.openBook(player, BookInterface.FANCY_BOOK_3_49, ::display)
             return@on true
         }
     }

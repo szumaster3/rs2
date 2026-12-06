@@ -27,8 +27,8 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] -  23 | interface_23                          | NO SRC REFERENCE
  [ ] -  24 | barrows_overlay                       | TODO — BarrowsActivityPlugin
  [X] -  25 | interface_25                          | NO MIGRATION REQUIRED — BarrowsPuzzle
- [ ] -  26 | interface_26                          | TODO — BookInterface
- [ ] -  27 | interface_27                          | TODO — BookInterface, GeneralRuleBook, ModelViewerCommandSet
+ [X] -  26 | interface_26                          | BookInterface
+ [X] -  27 | interface_27                          | BookInterface
  [ ] -  28 | blast_furnace_bar_stock               | TODO — BlastFurnaceInterface, BlastFurnacePlugin
  [X] -  29 | interface_29                          | NO MIGRATION REQUIRED — BlastFurnaceForemanDialogue
  [ ] -  30 | blast_furnace_temp_gauge              | TODO — BlastFurnaceInterface, BlastFurnacePlugin (Rejected IF_SETHIDE for missing component 30:53)
@@ -50,7 +50,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] -  46 | interface_46                          | NO SRC REFERENCE
  [ ] -  47 | interface_47                          | NO SRC REFERENCE
  [ ] -  48 | bob_locator_amulet                    | NO SRC REFERENCE
- [ ] -  49 | interface_49                          | TODO — AncientDiary, BarbarianAssaultGuide, BookInterface, JossikJournal, LighthouseManual, LockedDiary
+ [X] -  49 | interface_49                          | BookInterface
  [ ] -  50 | brooch_closeup                        | TODO — LostTribePlugin
  [ ] -  51 | burgh_map                             | NO SRC REFERENCE
  [ ] -  52 | canoe                                 | TODO — CanoePlugin

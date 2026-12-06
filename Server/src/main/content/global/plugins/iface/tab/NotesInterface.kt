@@ -9,9 +9,17 @@ import core.game.node.entity.player.Player
 import core.game.system.communication.ProfanityFilter
 import shared.consts.Vars
 
+/**
+ * Represents the Notes interface Tab
+ * Sources: https://runescape.wiki/w/Notes?oldid=2048724
+ */
 class NotesInterface : InterfaceListener, PersistPlayer {
     override fun defineInterfaceListeners() {
         onNative(ID) { player, _, operation, button, slot, _ ->
+            if (player.details.isMuted) {
+                sync(player)
+                return@onNative true
+            }
             val notes = notes(player)
             val selected = getVarp(player, SELECTED)
             if (button == LIST && slot in notes.indices) {
@@ -52,11 +60,19 @@ class NotesInterface : InterfaceListener, PersistPlayer {
             sendMessage(player, "You cannot add any more notes.")
             return
         }
-        sendEditableInputDialogue(player, if (index == null) "Enter a note:" else "Enter the new note:",
-            index?.let { before[it].text }.orEmpty()) { input ->
-            val text = (input as? String)?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_LENGTH }
+        sendEditableInputDialogue(player, "Add note:", index?.let { before[it].text }.orEmpty()) { input ->
+            val text = (input as? String)?.takeIf { it.isNotBlank() && it.length <= MAX_LENGTH }
                 ?: return@sendEditableInputDialogue
+            if (player.details.isMuted) {
+                sync(player)
+                return@sendEditableInputDialogue
+            }
             if (player.interfaceManager.getComponent(ID) == null || notes(player) != before) return@sendEditableInputDialogue
+            if (player.session?.chatPasswordGuard?.matches(text) == true) {
+                sendMessage(player, "Please do not enter your password here!")
+                return@sendEditableInputDialogue
+            }
+            // notes_build applies script2446 to the displayed text, not the stored note.
             val value = ProfanityFilter.filter(text)
             if (index == null) {
                 replace(player, before + Note(value, 0), before.size)
@@ -77,7 +93,7 @@ class NotesInterface : InterfaceListener, PersistPlayer {
                 ?: return@mapNotNull null
             if (text.isBlank()) return@mapNotNull null
             val colour = runCatching { record.get("colour")?.asInt }.getOrNull()?.coerceIn(0, 3) ?: 0
-            Note(ProfanityFilter.filter(text), colour)
+            Note(ProfanityFilter.filter(text.take(MAX_LENGTH)), colour)
         }.take(CAPACITY)
         player.setAttribute(ATTRIBUTE, notes)
     }
@@ -118,6 +134,10 @@ class NotesInterface : InterfaceListener, PersistPlayer {
                 (target and 65535) in DELETE_TARGET..EMPTY_LIST_TARGET
 
         fun handleDrop(player: Player, index: Int, target: Int) {
+            if (player.details.isMuted) {
+                sync(player)
+                return
+            }
             val notes = notes(player)
             if ((target and 65535) == DELETE_TARGET && index in notes.indices) {
                 delete(player, notes, index)
@@ -140,20 +160,26 @@ class NotesInterface : InterfaceListener, PersistPlayer {
         }
 
         fun sync(player: Player, selected: Int = -1) {
-            val notes = notes(player)
+            val restricted = player.details.isMuted
+            val notes = if (restricted) emptyList() else notes(player)
             // notes_init/notes_update and notes_get_note/notes_get_colour use these indexed values.
             setVarp(player, Vars.VARP_NOTES_INITIALIZED_1437, 1)
-            setVarp(player, SELECTED, selected)
+            setVarp(player, SELECTED, if (restricted) -1 else selected)
             for (index in 0 until CAPACITY) {
                 val note = notes.getOrNull(index)
                 player.packetDispatch.sendVarcString(149 + index, note?.text.orEmpty())
                 val colour = note?.colour ?: 0
                 if (getVarbit(player, 6316 + index) != colour) setVarbit(player, 6316 + index, colour)
             }
-            setComponentVisibility(player, ID, 3, notes.size >= CAPACITY)
+            setComponentVisibility(player, ID, 3, restricted || notes.size >= CAPACITY)
             setComponentVisibility(player, ID, COLOUR_PANEL, true)
-            sendIfaceSettings(player, ROW_OPTIONS, LIST, ID, 0, CAPACITY - 1)
+            sendIfaceSettings(player, if (restricted) 0 else ROW_OPTIONS, LIST, ID, 0, CAPACITY - 1)
             player.packetDispatch.sendRunScript(2443, "") // notes_update
+            if (restricted) {
+                // https://web.archive.org/web/20090710040247/http://www.runescape.com/kbase/viewarticle.ws?article_id=945
+                sendString(player, "The notes system is not available for users restricted to quick-chat.", ID, 13)
+                setComponentVisibility(player, ID, 13, false)
+            }
         }
     }
 }

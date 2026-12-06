@@ -1,73 +1,25 @@
 package content.global.plugins.item.books_and_scrolls
 
 import core.api.*
+import core.game.component.Component
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import shared.consts.Animations
+import shared.consts.Components
 import shared.consts.Sounds
 
 /**
- * Book Interface.
- *
- * Example usage:
- * ```
- * on(Items.GLASSBLOWING_BOOK_11656, IntType.ITEM, "read") { player, _ ->
- *             BookInterface.openBook(player, BookInterface.FANCY_BOOK_3_49, ::display)
- *             return@on true
- *         }
- * ```
- * Example model set:
- * ```
- * BookInterface.setModelOnPage(
- *             player,
- *             1, // PAGE SET
- *             BUCKET_MODEL,
- *             INTERFACE_ID,
- *             BookInterface.FANCY_BOOK_3_49_IMAGE_ENABLE_DRAW_IDS[3], // INDEX
- *             BookInterface.FANCY_BOOK_3_49_IMAGE_DRAW_IDS[3], // INDEX
- *             500, // ZOOM
- *             200, // PITCH
- *             0    // YAW
- *         )
- * ```
- *
- * Example colors:
- * ```
- * core.tools.[COLOR]
- *
- * const val BLACK = "<col=000000>"
- * const val RED = "<col=ff0000>"
- * const val ORANGE = "<col=ff6600>"
- * const val YELLOW = "<col=ffff00>"
- * const val GREEN = "<col=66ff33>"
- * const val BLUE = "<col=0000ff>"
- * const val PURPLE = "<col=cc00ff>"
- * const val WHITE = "<col=ffffff>"
- *
- * const val DARK_RED = "<col=8A0808>"
- * const val DARK_ORANGE = "<col=ab7000>"
- * const val DARK_YELLOW = "<col=a6a300>"
- * const val DARK_GREEN = "<col=007d0c>"
- * const val DARK_BLUE = "<col=08088A>"
- * const val DARK_PURPLE = "<col=734a75>"
- * ```
- *
- * In-game command to view models `::models`
- *
- * Example book: [Ultimate Guide to Glassblowing][content.global.plugins.item.books_and_scrolls.guide.GlassblowingGuide]
- *
- * @see [core.game.system.command.sets.ModelViewerCommandSet]
- *
- * @author ovenbreado
+ * Renders the native book layouts and handles page and index navigation.
  */
 class BookInterface : InterfaceListener {
     companion object {
         const val CALLBACK_ATTRIBUTE = "bookInterfaceCallback"
         const val CURRENT_PAGE_ATTRIBUTE = "bookInterfaceCurrentPage"
 
-        const val FANCY_BOOK_26 = 26
-        const val FANCY_BOOK_2_27 = 27
-        const val FANCY_BOOK_3_49 = 49
+        const val FANCY_BOOK_26 = Components.BOOK_26
+        const val FANCY_BOOK_2_27 = Components.BOOK_27
+        const val FANCY_BOOK_3_49 = Components.BOOK_49
 
         val FANCY_BOOK_26_LINE_IDS = arrayOf(
             101, 65, 66, 97, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81,
@@ -114,123 +66,93 @@ class BookInterface : InterfaceListener {
         val FANCY_BOOK_2_27_IMAGE_ENABLE_DRAW_IDS = arrayOf(9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31, 33, 35, 37, 69, 71, 73, 75, 77, 79, 81, 83, 85, 87, 89, 91, 93, 95, 97)
         val FANCY_BOOK_2_27_IMAGE_DRAW_IDS = arrayOf(10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34, 36, 68, 70, 72, 74, 76, 78, 80, 82, 84, 86, 88, 90, 92, 94, 96, 98)
 
+        private const val PAGE_COUNT_ATTRIBUTE = "bookInterfacePageCount"
+        private const val PAGINATION_ATTRIBUTE = "bookInterfacePagination"
+
+        private class Layout(val lines: Array<Int>, buttons: Array<Int>, val close: Int) {
+            val links = buttons.drop(2).toSet()
+            val previous = buttons[0]
+            val next = buttons[1]
+        }
+
+        private val layouts = mapOf(
+            FANCY_BOOK_26 to Layout(FANCY_BOOK_26_LINE_IDS, FANCY_BOOK_26_BUTTON_IDS, 67),
+            FANCY_BOOK_2_27 to Layout(FANCY_BOOK_2_27_LINE_IDS, FANCY_BOOK_2_27_BUTTON_IDS, 7),
+            FANCY_BOOK_3_49 to Layout(FANCY_BOOK_3_49_LINE_IDS, FANCY_BOOK_3_49_BUTTON_IDS, 5),
+        )
+
+        fun supports(interfaceId: Int): Boolean = interfaceId in layouts
+
         /**
-         * Opens a book interface with pagination callback.
+         * Opens a book and registers the callback for its pages.
          */
         fun openBook(
             player: Player,
             bookComponent: Int,
             displayCallback: (player: Player, pageNum: Int, buttonId: Int) -> Boolean,
         ) {
-            closeInterface(player)
+            if (!supports(bookComponent)) return
+            if (player.interfaceManager.open(Component(bookComponent))?.id != bookComponent) return
             setAttribute(player, CURRENT_PAGE_ATTRIBUTE, 0)
             setAttribute(player, CALLBACK_ATTRIBUTE, displayCallback)
-
+            setAttribute(player, PAGE_COUNT_ATTRIBUTE, 1)
+            setAttribute(player, PAGINATION_ATTRIBUTE, false)
             animate(player, Animations.HUMAN_READBOOK_1350)
-
-            when (bookComponent) {
-                FANCY_BOOK_26 -> openInterface(player, FANCY_BOOK_26)
-                FANCY_BOOK_2_27 -> openInterface(player, FANCY_BOOK_2_27)
-                FANCY_BOOK_3_49 -> openInterface(player, FANCY_BOOK_3_49)
-            }
-
-            displayCallback.invoke(player, 0, 0)
+            displayCallback(player, 0, 0)
         }
 
         /**
-         * Renders a book's current page with title and content.
+         * Renders a page without reopening the book or writing a widget twice.
          */
         fun pageSetup(player: Player, bookComponent: Int, title: String, contents: Array<PageSet>, hasPagination: Boolean = true) {
-            val currentPage = getAttribute(player, CURRENT_PAGE_ATTRIBUTE, 0)
+            val layout = layouts[bookComponent] ?: return
+            if (!player.interfaceManager.hasMainComponent(bookComponent) || contents.isEmpty()) return
+            val currentPage = getAttribute(player, CURRENT_PAGE_ATTRIBUTE, 0).coerceIn(contents.indices)
+            setAttribute(player, CURRENT_PAGE_ATTRIBUTE, currentPage)
+            setAttribute(player, PAGE_COUNT_ATTRIBUTE, contents.size)
+            setAttribute(player, PAGINATION_ATTRIBUTE, hasPagination)
 
-            when (bookComponent) {
-                FANCY_BOOK_26 -> setupFancyBook(player, FANCY_BOOK_26, FANCY_BOOK_26_LINE_IDS, FANCY_BOOK_26_BUTTON_IDS, title, currentPage, contents, hasPagination)
-                FANCY_BOOK_2_27 -> setupFancyBook(player, FANCY_BOOK_2_27, FANCY_BOOK_2_27_LINE_IDS, FANCY_BOOK_2_27_BUTTON_IDS, title, currentPage, contents, hasPagination)
-                FANCY_BOOK_3_49 -> setupFancyBook(player, FANCY_BOOK_3_49, FANCY_BOOK_3_49_LINE_IDS, FANCY_BOOK_3_49_BUTTON_IDS, title, currentPage, contents, hasPagination)
-            }
-        }
-
-        /**
-         * Populates book content based on current page and layout.
-         */
-        private fun setupFancyBook(player: Player, bookComponent: Int, lineIds: Array<Int>, buttonIds: Array<Int>, title: String, currentPage: Int, contents: Array<PageSet>, hasPagination: Boolean) {
-            clearBookLines(player, bookComponent, lineIds)
-            clearButtons(player, bookComponent, buttonIds)
-            setTitle(player, bookComponent, lineIds, title)
-
+            val spread = contents[currentPage]
+            val text = HashMap<Int, String>(layout.lines.size + layout.links.size)
+            text[layout.lines[0]] = title
             if (hasPagination) {
-                setPagination(
-                    player = player,
-                    componentId = bookComponent,
-                    bookLineIds = lineIds,
-                    bookButtonIds = buttonIds,
-                    currentPage = currentPage,
-                    totalPages = contents.size,
-                    hasRightPage = contents[currentPage].pages.size == 1,
-                )
+                text[layout.lines[1]] = (currentPage * 2 + 1).toString()
+                if (spread.pages.size > 1) text[layout.lines[2]] = (currentPage * 2 + 2).toString()
+            }
+            for (page in spread.pages) {
+                for (line in page.lines) text[line.child] = line.message
             }
 
-            setPageContent(player, bookComponent, lineIds, buttonIds, currentPage, contents)
+            val dispatch = player.packetDispatch
+            for (line in layout.lines) dispatch.sendString(text[line] ?: "", bookComponent, line)
+            dispatch.sendInterfaceConfig(bookComponent, layout.previous, !hasPagination || currentPage == 0)
+            dispatch.sendInterfaceConfig(bookComponent, layout.next, !hasPagination || isLastPage(currentPage, contents.size))
+            for (link in layout.links) {
+                val label = text[link]
+                dispatch.sendInterfaceConfig(bookComponent, link, label == null)
+                if (label != null) dispatch.sendString(label, bookComponent, link)
+            }
         }
 
         /**
-         * Clears all text lines in the book interface.
+         * Clears the book's text widgets.
          */
         fun clearBookLines(player: Player, componentId: Int, bookLineIds: Array<Int>) {
-            openInterface(player, componentId)
             bookLineIds.forEach { player.packetDispatch.sendString("", componentId, it) }
         }
 
         /**
-         * Hides all book interface buttons.
+         * Hides the book's navigation widgets.
          */
         fun clearButtons(player: Player, componentId: Int, bookButtonIds: Array<Int>) {
             bookButtonIds.forEach { player.packetDispatch.sendInterfaceConfig(componentId, it, true) }
         }
 
         /**
-         * Sets the book title on the first line.
+         * Sets the book title.
          */
         fun setTitle(player: Player, componentId: Int, bookLineIds: Array<Int>, title: String) {
             player.packetDispatch.sendString(title, componentId, bookLineIds[0])
-        }
-
-        /**
-         * Configures pagination buttons and page numbers.
-         */
-        fun setPagination(player: Player, componentId: Int, bookLineIds: Array<Int>, bookButtonIds: Array<Int>, currentPage: Int, totalPages: Int, hasRightPage: Boolean) {
-            player.packetDispatch.sendInterfaceConfig(componentId, bookButtonIds[0], currentPage <= 0)
-            player.packetDispatch.sendInterfaceConfig(componentId, bookButtonIds[1], currentPage >= totalPages - 1)
-            player.packetDispatch.sendString("" + (currentPage * 2 + 1), componentId, bookLineIds[1])
-            player.packetDispatch.sendString("" + (currentPage * 2 + 2), componentId, bookLineIds[2])
-
-            if (hasRightPage) {
-                val lineId =
-                    when (componentId) {
-                        FANCY_BOOK_26 -> FANCY_BOOK_26_LINE_IDS[2]
-                        FANCY_BOOK_2_27 -> FANCY_BOOK_2_27_LINE_IDS[2]
-                        FANCY_BOOK_3_49 -> FANCY_BOOK_3_49_LINE_IDS[2]
-                        else -> null
-                    }
-                lineId?.let { player.packetDispatch.sendString("", componentId, it) }
-            }
-        }
-
-        /**
-         * Fills book lines/buttons with page content.
-         */
-        fun setPageContent(player: Player, componentId: Int, bookLineIds: Array<Int>, bookButtonIds: Array<Int>, currentPage: Int, contents: Array<PageSet>) {
-            for (page in contents[currentPage].pages) {
-                for (line in page.lines) {
-                    if (bookLineIds.contains(line.child)) {
-                        player.packetDispatch.sendString(line.message, componentId, line.child)
-                    }
-                    if (bookButtonIds.contains(line.child)) {
-                        player.packetDispatch.sendInterfaceConfig(componentId, line.child, false)
-                        player.packetDispatch.sendString(line.message, componentId, line.child)
-                    }
-                }
-            }
         }
 
         /**
@@ -267,59 +189,63 @@ class BookInterface : InterfaceListener {
         fun isLastPage(pageNum: Int, totalPages: Int): Boolean = pageNum == totalPages - 1
 
         /**
-         * Changes page and triggers content refresh callback.
+         * Handles a static pause button and refreshes the paused book interface.
          */
-        private fun changePageAndCallback(player: Player, increment: Int, buttonId: Int) {
-            val callback: ((player: Player, pageNum: Int, buttonId: Int) -> Boolean)? =
-                getAttribute(player, CALLBACK_ATTRIBUTE, null)
+        private fun changePageAndCallback(player: Player, interfaceId: Int, layout: Layout, buttonId: Int): Boolean {
+            val callback = getAttribute<((Player, Int, Int) -> Boolean)?>(player, CALLBACK_ATTRIBUTE, null) ?: return false
             val currentPage = getAttribute(player, CURRENT_PAGE_ATTRIBUTE, 0)
+            val pageCount = getAttribute(player, PAGE_COUNT_ATTRIBUTE, 1)
+            val pagination = getAttribute(player, PAGINATION_ATTRIBUTE, false)
+            val increment = when (buttonId) {
+                layout.previous -> -1
+                layout.next -> 1
+                in layout.links -> 0
+                else -> return false
+            }
+            val nextPage = currentPage + increment
+            if (increment != 0 && (!pagination || nextPage !in 0 until pageCount)) return false
+
+            // Reattach the book before rendering the next page of a paused interface.
+            if (player.interfaceManager.open(Component(interfaceId))?.id != interfaceId) return false
+            setAttribute(player, CALLBACK_ATTRIBUTE, callback)
+            setAttribute(player, CURRENT_PAGE_ATTRIBUTE, nextPage)
+            setAttribute(player, PAGE_COUNT_ATTRIBUTE, pageCount)
+            setAttribute(player, PAGINATION_ATTRIBUTE, pagination)
+
             playAudio(player, Sounds.TURN_BOOK_PAGE_2417)
-
-            if (increment > 0) animate(player, 3140) // 3142 (different book cover)
-            else if (increment < 0) animate(player, 3141) // 3143 (different book cover)
-
-            setAttribute(player, CURRENT_PAGE_ATTRIBUTE, currentPage + increment)
-            callback?.invoke(player, currentPage + increment, buttonId)
+            if (increment != 0) animate(player, if (increment > 0) Animations.HUMAN_READBOOK_TURNRIGHT_3140 else Animations.HUMAN_READBOOK_TURNLEFT_3141)
+            callback(player, nextPage, buttonId)
+            return true
         }
     }
 
     override fun defineInterfaceListeners() {
-
-        on(FANCY_BOOK_26) { player, _, _, buttonID, _, _ ->
-            when (buttonID) {
-                FANCY_BOOK_26_BUTTON_IDS[0] -> changePageAndCallback(player, -1, buttonID)
-                FANCY_BOOK_26_BUTTON_IDS[1] -> changePageAndCallback(player, 1, buttonID)
-                else -> (changePageAndCallback(player, 0, buttonID))
+        for ((interfaceId, layout) in layouts) {
+            onNative(interfaceId) { player, _, operation, button, slot, _ ->
+                if (slot != -1 || !player.interfaceManager.hasMainComponent(interfaceId)) return@onNative false
+                when {
+                    operation == InterfaceOperation.CONTINUE_INDEX -> changePageAndCallback(player, interfaceId, layout, button)
+                    operation == InterfaceOperation.OP1 && button == layout.close -> player.interfaceManager.close()
+                    else -> false
+                }
             }
-            return@on true
-        }
-
-        on(FANCY_BOOK_2_27) { player, _, _, buttonID, _, _ ->
-            when (buttonID) {
-                FANCY_BOOK_2_27_BUTTON_IDS[0] -> changePageAndCallback(player, -1, buttonID)
-                FANCY_BOOK_2_27_BUTTON_IDS[1] -> changePageAndCallback(player, 1, buttonID)
-                else -> (changePageAndCallback(player, 0, buttonID))
+            onClose(interfaceId) { player, _ ->
+                removeAttribute(player, CALLBACK_ATTRIBUTE)
+                removeAttribute(player, CURRENT_PAGE_ATTRIBUTE)
+                removeAttribute(player, PAGE_COUNT_ATTRIBUTE)
+                removeAttribute(player, PAGINATION_ATTRIBUTE)
+                true
             }
-            return@on true
-        }
-
-        on(FANCY_BOOK_3_49) { player, _, _, buttonID, _, _ ->
-            when (buttonID) {
-                FANCY_BOOK_3_49_BUTTON_IDS[0] -> changePageAndCallback(player, -1, buttonID)
-                FANCY_BOOK_3_49_BUTTON_IDS[1] -> changePageAndCallback(player, 1, buttonID)
-                else -> (changePageAndCallback(player, 0, buttonID))
-            }
-            return@on true
         }
     }
 }
 
 class PageSet(vararg pages: Page) {
-    val pages: Array<Page> = pages as Array<Page>
+    val pages: Array<out Page> = pages
 }
 
 class Page(vararg lines: BookLine) {
-    val lines: Array<BookLine> = lines as Array<BookLine>
+    val lines: Array<out BookLine> = lines
 }
 
 class BookLine(val message: String, val child: Int)
