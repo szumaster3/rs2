@@ -996,6 +996,7 @@ object PacketProcessor {
         if (player.locks.isInteractionLocked() || player.locks.isMovementLocked() || player.locks.isComponentLocked())
             return sendClearMinimap(player)
 
+        if (type != IntType.ITEM && !interruptWorldDialogue(player)) return sendClearMinimap(player)
         player.settings.interruptRest()
         player.scripts.reset()
         if (player.zoneMonitor.useWith(item, node))
@@ -1025,6 +1026,7 @@ object PacketProcessor {
             InteractPlugin.handleInvalidInteraction(player, item, Option.NULL)
             return sendClearMinimap(player)
         }
+        if (!interruptWorldDialogue(player)) return sendClearMinimap(player)
         player.settings.interruptRest()
         player.scripts.reset()
         if (PluginInteractionManager.handle(player, item, option))
@@ -1042,6 +1044,7 @@ object PacketProcessor {
         val other = resolvePlayer(player, pkt.otherIndex) ?: return sendClearMinimap(player)
         // SET_INTERACTION populates the observing client's own menu (Static243.options).
         val option = player.interaction[pkt.optIndex] ?: return sendClearMinimap(player)
+        if (!interruptWorldDialogue(player)) return sendClearMinimap(player)
         player.settings.interruptRest()
         player.scripts.reset()
         if (!InteractionListeners.run(-1, IntType.PLAYER, option.name.lowercase(), player, other)) {
@@ -1101,6 +1104,7 @@ object PacketProcessor {
         }
         player.debug("------------------------------------------------")
 
+        if (!interruptWorldDialogue(player)) return sendClearMinimap(player)
         player.settings.interruptRest()
         player.scripts.reset()
         if (InteractionListeners.run(wrapperChild.id, IntType.SCENERY, option.name, player, wrapperChild))
@@ -1133,6 +1137,7 @@ object PacketProcessor {
         }
         pkt.player.debug("---------------------------------")
 
+        if (!interruptWorldDialogue(pkt.player)) return sendClearMinimap(pkt.player)
         val preserveRest = option.name.equals("talk-to", true) || option.name.equals("listen-to", true)
         if (!preserveRest) pkt.player.settings.interruptRest()
         pkt.player.scripts.reset(preserveRestAnimation = preserveRest)
@@ -1166,6 +1171,14 @@ object PacketProcessor {
             Components.EQUIP_SCREEN2_667 -> player.equipment
             else -> null
         }
+    }
+
+    /**
+     * Ends an active dialogue before a new world interaction, even when no walking is needed.
+     * Standalone chatbox panels and dialogue-driven interface openings are not interrupted.
+     */
+    private fun interruptWorldDialogue(player: Player): Boolean {
+        return player.dialogueInterpreter.dialogue == null || player.interfaceManager.interruptChatbox()
     }
 
     private fun sendClearMinimap(player: Player) {
