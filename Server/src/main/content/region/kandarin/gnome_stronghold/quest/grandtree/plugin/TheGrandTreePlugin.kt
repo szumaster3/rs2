@@ -259,10 +259,10 @@ class TheGrandTreePlugin : InteractionListener {
     private fun scrollHandler(player: Player, item: Item) {
         val id = item.id
 
-        openInterface(player, Components.BLANK_SCROLL_222).also {
+        openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222).also {
             when (id) {
-                TheGrandTreeUtils.HAZELMERE_SCROLL -> sendString(player, TheGrandTreeUtils.HAZELMERE_SCROLL_CONTENT.joinToString("<br>"), Components.BLANK_SCROLL_222, 5)
-                TheGrandTreeUtils.LUMBER_ORDER_SCROLL -> sendString(player, TheGrandTreeUtils.LUMBER_ORDER_SCROLL_CONTENT.joinToString("<br>"), Components.BLANK_SCROLL_222, 1)
+                TheGrandTreeUtils.HAZELMERE_SCROLL -> sendString(player, TheGrandTreeUtils.HAZELMERE_SCROLL_CONTENT.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 5)
+                TheGrandTreeUtils.LUMBER_ORDER_SCROLL -> sendString(player, TheGrandTreeUtils.LUMBER_ORDER_SCROLL_CONTENT.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 1)
             }
         }
     }

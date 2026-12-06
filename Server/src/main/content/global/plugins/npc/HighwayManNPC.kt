@@ -10,6 +10,7 @@ import core.game.node.entity.player.link.diary.DiaryType
 import core.game.world.map.Location
 import core.plugin.Initializable
 import shared.consts.NPCs
+import shared.consts.Vars
 
 @Initializable
 class HighwayManNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
@@ -23,7 +24,7 @@ class HighwayManNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, l
                 val player = killer.asPlayer()
                 if (!hasDiaryTaskComplete(player, DiaryType.FALADOR, 0, 10)) {
                     finishDiaryTask(player, DiaryType.FALADOR, 0, 10)
-                    setVarbit(player, 5701,1, true)
+                    setVarbit(player, Vars.VARBIT_DIARY_FALADOR_KILL_HIGHWAYMAN_5701,1, true)
                 }
             }
         }

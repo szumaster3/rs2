@@ -298,7 +298,7 @@ class Watchtower : Quest(Quests.WATCHTOWER, Vars.VARP_QUEST_WATCHTOWER_PROGRESS_
     override fun finish(player: Player) {
         super.finish(player)
         var ln = 10
-        sendItemOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.OGRE_RELIC_2372, 1)
+        sendItemOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.OGRE_RELIC_2372, 1)
         drawReward(player, "4 Quest Points", ln++)
         drawReward(player, "Watchtower Teleport spell", ln++)
         drawReward(player, "15,250 Magic XP", ln++)

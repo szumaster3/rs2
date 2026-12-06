@@ -101,7 +101,7 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
                     if (button in 9..12) {
                         val attack = attacks[button - 9]
                         setAttribute(player, "catapult_def", attack)
-                        setVarp(player, 788, (button - 8) % 4)
+                        setVarp(player, Vars.VARP_WARRIORS_GUILD_CATAPULT_DEFENCE_788, (button - 8) % 4)
                         return true
                     }
                     return false

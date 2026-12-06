@@ -6,6 +6,7 @@ import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
 import core.game.world.GameWorld;
 import shared.consts.NPCs;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.setVarp;
 
@@ -43,9 +44,9 @@ public final class Pet extends Familiar {
      */
     @Override
     public void sendConfiguration() {
-        setVarp(owner, 1175, ((int) details.getGrowth() << 1) | ((int) details.getHunger() << 9));
-        setVarp(owner, 1174, getId());
-        setVarp(owner, 448, itemId);
+        setVarp(owner, Vars.VARP_FOLLOWER_DETAILS_1175, ((int) details.getGrowth() << 1) | ((int) details.getHunger() << 9));
+        setVarp(owner, Vars.VARP_FOLLOWER_NPC_1174, getId());
+        setVarp(owner, Vars.VARP_FOLLOWER_ITEM_448, itemId);
     }
 
     /**
@@ -83,7 +84,7 @@ public final class Pet extends Familiar {
             owner.getFamiliarManager().dismiss();
             owner.getFamiliarManager().removeDetails(getItemId());
             owner.getFamiliarManager().setFamiliar(null);
-            setVarp(owner, 1175, 0);
+            setVarp(owner, Vars.VARP_FOLLOWER_DETAILS_1175, 0);
             owner.sendMessage("<col=ff0000>Your pet has run away.</col>");
             return;
         }

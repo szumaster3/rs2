@@ -58,7 +58,7 @@ class EniolaDialogue(player: Player? = null) : Dialogue(player) {
             23 -> npcl(FaceAnim.NEUTRAL, "Should you reconsider, because I believe this service offers excellent " + "value for the price, do not hesitate to contact me.").also { stage = END_DIALOGUE }
             30 -> {
                 setAttribute(player, "zmi:bankaction", "open")
-                openInterface(player, Components.BANK_CHARGE_ZMI_619)
+                openInterface(player, Components.RC_ZMI_RUNE_619)
                 end()
             }
             31 -> {
@@ -67,7 +67,7 @@ class EniolaDialogue(player: Player? = null) : Dialogue(player) {
             }
             32 -> {
                 setAttribute(player, "zmi:bankaction", "collect")
-                openInterface(player, Components.BANK_CHARGE_ZMI_619)
+                openInterface(player, Components.RC_ZMI_RUNE_619)
                 end()
             }
         }

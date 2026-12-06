@@ -282,7 +282,7 @@ class InPyreNeed : Quest(Quests.IN_PYRE_NEED, PROGRESS, 0, 1, 30) {
         rewardXP(player, Skills.CRAFTING, 11556.0)
         addItemOrDrop(player, Items.PHOENIX_QUILL_14616, 5)
         setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PROGRESS_5761, 30, true)
-        setVarbit(player, 5766, 1, true)
+        setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_BRIAN_5766, 1, true)
     }
 
     override fun newInstance(`object`: Any?): Quest {

@@ -119,7 +119,7 @@ class HorrorFromTheDeep : Quest(Quests.HORROR_FROM_THE_DEEP) {
         /*
          * Trivia: The only one interface that has different text in journal.
          */
-        sendString(player, "You have survived the ${Quests.HORROR_FROM_THE_DEEP.questName}!", Components.QUEST_COMPLETE_SCROLL_277, 4)
+        sendString(player, "You have survived the ${Quests.HORROR_FROM_THE_DEEP.questName}!", Components.QUESTSCROLL_VER3_277, 4)
         drawReward(player, Items.RUSTY_CASKET_3849)
         drawReward(player, "2 Quest Points", ln++)
         drawReward(player, "4662 XP in each of: Ranged,", ln++)

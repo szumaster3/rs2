@@ -16,6 +16,7 @@ import core.worker.ManagementEvents;
 import proto.management.JoinClanRequest;
 import shared.consts.Animations;
 import shared.consts.Sounds;
+import shared.consts.Vars;
 import static core.api.ContentAPIKt.*;
 
 /**
@@ -671,8 +672,8 @@ public class TeleportManager {
      */
     private static void completeTutorial(Player player) {
         setVarbit(player, TutorialStage.FLASHING_ICON, 0);
-        setVarp(player, 281, 1000, true);
-        setVarbit(player, 4895, 0, true);
+        setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_281, 1000, true);
+        setVarbit(player, Vars.VARBIT_TUTORIAL_ISLAND_LOCK_COMPONENTS_4895, 0, true);
         setAttribute(player, GameAttributes.TUTORIAL_COMPLETE, true);
         setAttribute(player, GameAttributes.TUTORIAL_STAGE, 73);
 

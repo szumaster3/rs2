@@ -35,6 +35,7 @@ import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.Scenery as Objects
 import shared.consts.Graphics as Gfx
+import shared.consts.Vars
 
 /**
  * Handles the Barrows minigame activity.
@@ -55,8 +56,8 @@ class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {
                 }
             }
             val player = e.asPlayer()
-            if (getVarp(player, 1270) == 1 != tunnel) {
-                setVarp(player, 1270, if (tunnel) 3 else 0, true)
+            if (getVarp(player, Vars.VARP_BARROWS_TUNNEL_STATE_1270) == 1 != tunnel) {
+                setVarp(player, Vars.VARP_BARROWS_TUNNEL_STATE_1270, if (tunnel) 3 else 0, true)
             }
         }
     }
@@ -69,8 +70,8 @@ class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {
             val player = e.asPlayer()
             setMinimapState(player, 2)
             player.interfaceManager.openOverlay(OVERLAY)
-            setVarp(player, 0, 1)
-            if (getVarp(player, 452) == 0) {
+            setVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0, 1)
+            if (getVarp(player, Vars.VARP_BARROWS_CATACOMBS_LAYOUT_452) == 0) {
                 shuffleCatacombs(player)
             }
             sendConfiguration(player)
@@ -390,7 +391,7 @@ class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {
         fun shuffleCatacombs(player: Player?) {
             var value = TUNNEL_CONFIGS[RandomFunction.random(TUNNEL_CONFIGS.size)]
             value = value or (1 shl 6 + RandomFunction.random(4))
-            setVarp(player!!, 452, value)
+            setVarp(player!!, Vars.VARP_BARROWS_CATACOMBS_LAYOUT_452, value)
         }
 
         /**
@@ -407,7 +408,7 @@ class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {
             if (player.getAttribute("barrow:opened_chest", false)) {
                 config = config or (1 shl 16)
             }
-            setVarp(player, 453, config)
+            setVarp(player, Vars.VARP_BARROWS_CHEST_AND_BROTHERS_STATE_453, config)
         }
     }
 }

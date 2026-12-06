@@ -9,7 +9,7 @@ import shared.consts.Items
 
 class CrumpledScroll : InteractionListener {
     companion object {
-        private const val MESSAGE_SCROLL = Components.BLANK_SCROLL_222
+        private const val MESSAGE_SCROLL = Components.MESSAGESCROLL_HANDWRITING_222
         val crumpledScrollContent =
             arrayOf(
                 "Rashiliyia's rage went unchecked. She killed",

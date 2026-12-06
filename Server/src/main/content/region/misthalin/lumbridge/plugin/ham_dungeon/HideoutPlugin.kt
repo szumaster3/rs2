@@ -10,6 +10,7 @@ import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Scenery
+import shared.consts.Vars
 
 class HideoutPlugin : InteractionListener {
     override fun defineListeners() {
@@ -34,7 +35,7 @@ class HideoutPlugin : InteractionListener {
                 Scenery.TRAPDOOR_5490, Scenery.TRAPDOOR_5491 ->
                     when (option) {
                         "open" -> {
-                            if (getVarp(player, 174) == 0) {
+                            if (getVarp(player, Vars.VARP_HAM_HIDEOUT_TRAPDOOR_STATE_174) == 0) {
                                 sendMessage(player, "This trapdoor seems totally locked.")
                             } else {
                                 setVarp(player, 346, 272731282)
@@ -47,7 +48,7 @@ class HideoutPlugin : InteractionListener {
                                     player,
                                     object : Pulse(2, player) {
                                         override fun pulse(): Boolean {
-                                            setVarp(player, 174, 0)
+                                            setVarp(player, Vars.VARP_HAM_HIDEOUT_TRAPDOOR_STATE_174, 0)
                                             return true
                                         }
                                     },
@@ -56,7 +57,7 @@ class HideoutPlugin : InteractionListener {
                         }
 
                         "close" -> {
-                            setVarp(player, 174, 0)
+                            setVarp(player, Vars.VARP_HAM_HIDEOUT_TRAPDOOR_STATE_174, 0)
                         }
 
                         "climb-down" ->
@@ -85,11 +86,11 @@ class HideoutPlugin : InteractionListener {
                                         )
                                         unlock(player)
                                         if (success) {
-                                            setVarp(player, 174, 1 shl 14)
+                                            setVarp(player, Vars.VARP_HAM_HIDEOUT_TRAPDOOR_STATE_174, 1 shl 14)
                                             submitWorldPulse(
                                                 object : Pulse(40, player) {
                                                     override fun pulse(): Boolean {
-                                                        setVarp(player, 174, 0)
+                                                        setVarp(player, Vars.VARP_HAM_HIDEOUT_TRAPDOOR_STATE_174, 0)
                                                         return true
                                                     }
                                                 },

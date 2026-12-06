@@ -14,6 +14,7 @@ import core.game.node.item.Item
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.ContainerContext
+import shared.consts.Vars
 
 class PriceCheckerInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
@@ -124,7 +125,7 @@ class PriceCheckerInterface : InterfaceListener {
                 total = (total + price.toLong() * item.amount).coerceAtMost(Int.MAX_VALUE.toLong())
                 item
             }
-            setVarc(player, 728, total.toInt())
+            setVarc(player, Vars.VARC_PRICE_CHECKER_TOTAL_VALUE_728, total.toInt())
             PacketRepository.send(Encoders578.CONTAINER_PACKET, ContainerContext(player, MAIN, ITEMS, 90, items, SIZE, false))
         }
     }
@@ -154,7 +155,7 @@ class PriceCheckerInterface : InterfaceListener {
                 sendIfaceSettings(player, REMOVE_OPTIONS, ITEMS, MAIN, child, child)
             }
             // This server permits trades up to the maximum representable coin value.
-            setVarc(player, 729, Int.MAX_VALUE)
+            setVarc(player, Vars.VARC_PRICE_CHECKER_MAXIMUM_VALUE_729, Int.MAX_VALUE)
             view.render()
         }
     }

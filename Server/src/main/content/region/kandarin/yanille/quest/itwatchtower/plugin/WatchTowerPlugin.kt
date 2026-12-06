@@ -103,7 +103,7 @@ class WatchTowerPlugin : InteractionListener {
 
             if(!inInventory(player, Items.SKAVID_MAP_2376) || getQuestStage(player, Quests.WATCHTOWER.questName) < 10) {
                 lock(player, 6)
-                openInterface(player, Components.FADE_TO_BLACK_115)
+                openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
                 sendMessage(player, "There's no way I can find my way through without a map of some kind.")
                 runTask(player, 6) {
                     openInterface(player, Components.FADE_FROM_BLACK_170)
@@ -189,7 +189,7 @@ class WatchTowerPlugin : InteractionListener {
          */
 
         on(Items.SKAVID_MAP_2376, IntType.ITEM, "read") { player, _ ->
-            openInterface(player, Components.SKAVID_MAP_479)
+            openInterface(player, Components.QIP_WATCHTOWER_SKAVID_MAP_479)
             return@on true
         }
 
@@ -586,7 +586,7 @@ class WatchTowerPlugin : InteractionListener {
             val success = when {
                 used.id == Items.CRYSTAL_2383 && with.id == Scenery.PILLAR_21546 -> {
                     removeItem(player, used.asItem()).also {
-                        if (it) setVarbit(player, 3130, 1, true) }
+                        if (it) setVarbit(player, Vars.VARBIT_QUEST_WATCHTOWER_CRYSTAL_PILLAR_STATE_3130, 1, true) }
                 }
                 used.id == Items.CRYSTAL_2382 && with.id == Scenery.PILLAR_20022 -> {
                     removeItem(player, used.asItem()).also {

@@ -18,6 +18,7 @@ import core.tools.SystemLogger
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Sounds
+import shared.consts.Vars
 import kotlin.math.min
 
 /**
@@ -31,7 +32,7 @@ class StockMarket : InterfaceListener {
             sendInterfaceConfig(player, 105, 193, true)
             sendIfaceSettings(player, 6, 211, 105, -1, -1)
             sendIfaceSettings(player, 6, 209, 105, -1, -1)
-            setVarp(player, 1112, -1)
+            setVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_SLOT_1112, -1)
             return@onOpen true
         }
 
@@ -56,7 +57,7 @@ class StockMarket : InterfaceListener {
                     val offer = getAttribute<GrandExchangeOffer?>(player, "ge-temp", null) ?: return@onNative true
                     val index = getAttribute(player, "ge-index", -1)
                     if (index !in 0..5 || ExchangeHistory.getInstance(player).offerRecords[index] != null ||
-                        getVarp(player, 1113) != 1 || offer.index != index || !offer.sell) return@onNative true
+                        getVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_TYPE_1113) != 1 || offer.index != index || !offer.sell) return@onNative true
                     if (item.id == 995) {
                         sendMessage(player, "You can't sell money!")
                         return@onNative true
@@ -247,7 +248,7 @@ class StockMarket : InterfaceListener {
         newAmt: Int,
     ) {
         offer.offeredValue = newAmt.coerceAtLeast(1)
-        setVarp(player, 1111, offer.offeredValue)
+        setVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_PRICE_1111, offer.offeredValue)
     }
 
     /**
@@ -259,7 +260,7 @@ class StockMarket : InterfaceListener {
      */
     private fun updateOfferAmount(player: Player, offer: GrandExchangeOffer, newAmt: Int) {
         offer.amount = newAmt.coerceAtLeast(1)
-        setVarp(player, 1110, offer.amount)
+        setVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_QUANTITY_1110, offer.amount)
     }
 
     /**
@@ -378,7 +379,7 @@ class StockMarket : InterfaceListener {
             if (player.session !== session || player.interfaceManager.opened !== component || component.isHidden ||
                 index !in 0..5 || getAttribute(player, "ge-index", -1) != index ||
                 getAttribute<GrandExchangeOffer?>(player, "ge-temp", null) !== offer ||
-                offer.index != index || offer.sell || getVarp(player, 1113) != 0 ||
+                offer.index != index || offer.sell || getVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_TYPE_1113) != 0 ||
                 ExchangeHistory.getInstance(player).offerRecords[index] != null) return@open
             if (!PriceIndex.canTrade(itemId)) {
                 sendMessage(player, "That item is blacklisted from the grand exchange.")
@@ -422,14 +423,14 @@ class StockMarket : InterfaceListener {
                 lowPrice = (recommendedPrice * 0.95).toInt()
                 highPrice = (recommendedPrice * 1.05).toInt()
             }
-            setVarp(player, 1109, offer?.itemID ?: -1)
-            setVarp(player, 1110, offer?.amount ?: 0)
-            setVarp(player, 1111, offer?.offeredValue ?: 0)
-            setVarp(player, 1112, index)
-            setVarp(player, 1113, if (isSale) 1 else 0)
-            setVarp(player, 1114, recommendedPrice)
-            setVarp(player, 1115, lowPrice)
-            setVarp(player, 1116, highPrice)
+            setVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_ITEM_1109, offer?.itemID ?: -1)
+            setVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_QUANTITY_1110, offer?.amount ?: 0)
+            setVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_PRICE_1111, offer?.offeredValue ?: 0)
+            setVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_SLOT_1112, index)
+            setVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_TYPE_1113, if (isSale) 1 else 0)
+            setVarp(player, Vars.VARP_GRAND_EXCHANGE_MARKET_PRICE_1114, recommendedPrice)
+            setVarp(player, Vars.VARP_GRAND_EXCHANGE_MINIMUM_PRICE_1115, lowPrice)
+            setVarp(player, Vars.VARP_GRAND_EXCHANGE_MAXIMUM_PRICE_1116, highPrice)
             if (offer != null) {
                 PacketRepository.send(
                     Encoders578.CONTAINER_PACKET,
@@ -491,7 +492,7 @@ class StockMarket : InterfaceListener {
          * Returns to the main interface.
          */
         fun toMainInterface(player: Player) {
-            setVarp(player, 1112, -1)
+            setVarp(player, Vars.VARP_GRAND_EXCHANGE_OFFER_SLOT_1112, -1)
             removeAttribute(player, "ge-temp")
             closeChatBox(player)
             closeSingleTab(player)

@@ -6,6 +6,7 @@ import core.game.node.item.Item
 import core.game.dialogue.SkillDialogueHandler.SkillDialogue
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import shared.consts.Vars
 
 /**
  * Represents the dialogue plugin used to automatically handle skill dialogues with creation amounts.
@@ -23,7 +24,7 @@ class SkillDialoguePlugin(player: Player? = null) : Dialogue(player) {
         if (products.size !in 1..6) return false
         // script951 selects Make All in mode 100 and hides Make X in mode 1.
         val mode = if (type == SkillDialogue.ONE_OPTION && products.size == 1) 100 else products.size
-        setVarc(player, 754, mode)
+        setVarc(player, Vars.VARC_SKILL_DIALOGUE_MODE_754, mode)
         player.packetDispatch.sendVarcString(131, handler.amountTitle ?: "What would you like to make?")
         for ((index, name) in products.withIndex()) {
             setVarc(player, 755 + index, (handler.data[index] as Item).id)

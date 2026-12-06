@@ -16,6 +16,7 @@ import core.tools.END_DIALOGUE
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
+import shared.consts.Vars
 import kotlin.math.min
 
 class CraftingItemPlugin : InteractionListener {
@@ -447,7 +448,7 @@ class CraftingItemPlugin : InteractionListener {
     private fun handleBattlestaffDiary(player: Player, product: CraftingDefinition.Battlestaff) {
         if (product.productId == Items.AIR_BATTLESTAFF_1397) {
             finishDiaryTask(player, DiaryType.VARROCK, 2, 6)
-            setVarbit(player, 4033, 1, true)
+            setVarbit(player, Vars.VARBIT_DIARY_VARROCK_CRAFT_AIR_BATTLESTAFF_4033, 1, true)
         }
     }
 

@@ -35,6 +35,7 @@ import core.plugin.Plugin;
 import shared.consts.Animations;
 import shared.consts.Items;
 import shared.consts.NPCs;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.*;
 
@@ -69,7 +70,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
         int questVal = quest.getStage(player) == 0 ? 0 : quest.getStage(player) > 0 && quest.getStage(player) < 100 ? 5 : 28893;
         switch (option) {
             case "close":
-                setVarp(player, 1178, questVal == 28893 ? 32989 : (1 << 11) + questVal);
+                setVarp(player, Vars.VARP_QUEST_WOLF_WHISTLE_PROGRESS_1178, questVal == 28893 ? 32989 : (1 << 11) + questVal);
                 return true;
             case "open":
                 if (quest.getStage(player) < 40) {
@@ -78,13 +79,13 @@ public final class SummoningTrainingRoom extends OptionHandler {
                 } else if (quest.getStage(player) == 40) {
                     if (player.getAttribute("has-key", false) || player.getInventory().remove(TRAPDOOR_KEY)) {
                         setAttribute(player, "has-key", true);
-                        setVarp(player, 1178, (2 << 11) + questVal, true);
+                        setVarp(player, Vars.VARP_QUEST_WOLF_WHISTLE_PROGRESS_1178, (2 << 11) + questVal, true);
                     } else {
                         player.getPacketDispatch().sendMessage("The trapdoor appears to be locked.");
                         return true;
                     }
                 }
-                setVarp(player, 1178, questVal == 28893 ? 28893 : (2 << 11) + questVal);
+                setVarp(player, Vars.VARP_QUEST_WOLF_WHISTLE_PROGRESS_1178, questVal == 28893 ? 28893 : (2 << 11) + questVal);
                 return true;
             case "climb-down":
                 if (scenery.getId() == 28653) {

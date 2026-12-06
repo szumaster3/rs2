@@ -76,8 +76,8 @@ class TheHandintheSandPlugin : InteractionListener {
          */
 
         on(Items.BERTS_ROTA_6947, IntType.ITEM, "Read") { player, _ ->
-            openInterface(player, Components.BLANK_SCROLL_222)
-            sendString(player, bertRotaCopy.joinToString("<br>"), Components.BLANK_SCROLL_222, 1)
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222)
+            sendString(player, bertRotaCopy.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 1)
             return@on true
         }
 
@@ -86,8 +86,8 @@ class TheHandintheSandPlugin : InteractionListener {
          */
 
         on(Items.SANDYS_ROTA_6948, IntType.ITEM, "Read") { player, _ ->
-            openInterface(player, Components.BLANK_SCROLL_222)
-            sendString(player, bertRotaOriginal.joinToString("<br>"), Components.BLANK_SCROLL_222, 1)
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222)
+            sendString(player, bertRotaOriginal.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 1)
             return@on true
         }
 
@@ -183,7 +183,7 @@ class TheHandintheSandPlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, Items.TRUTH_SERUM_6952, Scenery.SANDYS_COFFEE_MUG_10807) { player, used, _ ->
             if(removeItem(player, used.asItem())) {
-                setVarbit(player, 1535, 0, true)
+                setVarbit(player, Vars.VARBIT_QUEST_HAND_IN_THE_SAND_STATE_1535, 0, true)
                 sendDialogue(player, "You pour the serum into Sandy's coffee, then a little while later watch him drink it.")
                 setQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName, 9)
             }

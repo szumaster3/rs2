@@ -9,6 +9,7 @@ import core.game.world.map.zone.ZoneBorders
 import core.tools.Vector3d
 import kotlin.math.abs
 import kotlin.math.sign
+import shared.consts.Vars
 
 /**
  * Handles the logic for the Mysterious Statue area in Seers' Village.
@@ -84,7 +85,7 @@ class MysteriousStatue : MapArea {
         ) {
             clearProgress(player)
             finishDiaryTask(player, DiaryType.SEERS_VILLAGE, 0, 1)
-            setVarbit(player, 5783, 1, true)
+            setVarbit(player, Vars.VARBIT_DIARY_SEERS_MYSTERIOUS_STATUE_5783, 1, true)
         }
     }
 

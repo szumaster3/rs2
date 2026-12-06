@@ -199,7 +199,7 @@ class GhostsAhoy : Quest(Quests.GHOSTS_AHOY) {
     override fun finish(player: Player) {
         super.finish(player)
         var ln = 10
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.ECTOPHIAL_4251, 230)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.ECTOPHIAL_4251, 230)
         drawReward(player, "2 Quest Points", ln++)
         drawReward(player, "2,400 Prayer XP", ln++)
         drawReward(player, "Free passage into Port Phasmatys", ln)

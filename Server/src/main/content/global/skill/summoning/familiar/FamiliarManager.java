@@ -29,6 +29,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import shared.consts.Animations;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.*;
 
@@ -120,7 +121,7 @@ public final class FamiliarManager {
      */
     public void login() {
         // Preserve the existing head-animation initialization before sending follower data.
-        setVarbit(player, 4282, 7);
+        setVarbit(player, Vars.VARBIT_FOLLOWER_HEAD_ANIMATION_4282, 7);
         if (hasFamiliar()) {
             familiar.init();
         }
@@ -484,9 +485,9 @@ public final class FamiliarManager {
      * @param value the value
      */
     public void setConfig(int value) {
-        int current = getVarp(player, 1160);
+        int current = getVarp(player, Vars.VARP_SUMMONING_ORB_STATE_1160);
         int newVal = current + value;
-        setVarp(player, 1160, newVal);
+        setVarp(player, Vars.VARP_SUMMONING_ORB_STATE_1160, newVal);
     }
 
     /**

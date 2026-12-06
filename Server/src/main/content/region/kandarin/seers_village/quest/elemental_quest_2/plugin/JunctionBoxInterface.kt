@@ -4,13 +4,14 @@ import core.api.*
 import core.game.dialogue.FaceAnim
 import core.game.interaction.InterfaceListener
 import shared.consts.Components
+import shared.consts.Vars
 
 class JunctionBoxInterface : InterfaceListener {
-    private val junctionBox = Components.JUNCTION_BOX_262
+    private val junctionBox = Components.ELEM_MAGICPRESS_PIPES_262
 
     override fun defineInterfaceListeners() {
         onOpen(junctionBox) { player, _ ->
-            setVarbit(player, 4835, 3)
+            setVarbit(player, Vars.VARBIT_JUNCTION_BOX_STATE_4835, 3)
             return@onOpen true
         }
 
@@ -35,24 +36,24 @@ class JunctionBoxInterface : InterfaceListener {
             when (buttonID) {
                 button5 ->
                     if (getAttribute(player, "ew2:press-4", false)) {
-                        setVarbit(player, 4835, 0)
+                        setVarbit(player, Vars.VARBIT_JUNCTION_BOX_STATE_4835, 0)
                         setComponentVisibility(player, junctionBox, 8, false)
                     }
 
                 button3 ->
                     if (getAttribute(player, "ew2:press-2", false)) {
-                        setVarbit(player, 4835, 1)
+                        setVarbit(player, Vars.VARBIT_JUNCTION_BOX_STATE_4835, 1)
                         setComponentVisibility(player, junctionBox, 17, false)
                     }
 
                 button6 ->
                     if (getAttribute(player, "ew2:press-1", false)) {
-                        setVarbit(player, 4835, 2)
+                        setVarbit(player, Vars.VARBIT_JUNCTION_BOX_STATE_4835, 2)
                         setComponentVisibility(player, junctionBox, 12, false)
                     }
             }
 
-            if (getVarbit(player, 4835) == 0) {
+            if (getVarbit(player, Vars.VARBIT_JUNCTION_BOX_STATE_4835) == 0) {
                 lock(player, 3)
                 removeAttributes(player, "ew2:press-1", "ew2:press-2", "ew2:press-4")
                 runTask(player, 2) {

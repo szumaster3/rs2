@@ -36,7 +36,7 @@ class WoundedPhoenixCutscene(player: Player) : Cutscene(player) {
 
             2 -> {
                 fadeFromBlack()
-                setVarbit(player, 5774, 2, true)
+                setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774, 2, true)
                 timedUpdate(2)
             }
 
@@ -60,7 +60,7 @@ class WoundedPhoenixCutscene(player: Player) : Cutscene(player) {
                 endWithoutFade {
                     resetCamera()
                     setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PROGRESS_5761, 6, true)
-                    setVarbit(player, 5774, 1, true)
+                    setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774, 1, true)
                 }
             }
         }

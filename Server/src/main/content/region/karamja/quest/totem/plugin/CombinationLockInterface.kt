@@ -20,7 +20,7 @@ class CombinationLockInterface : InterfaceListener {
         val LETTERS_BACK = arrayOf(17, 19, 21, 23)
         val LETTERS_FORWARD = arrayOf(18, 20, 22, 24)
         val LETTERS_POSITIONS = arrayOf(13, 14, 15, 16)
-        const val DOORLOCKINTERFACE = Components.COMBI_LOCK_369
+        const val DOORLOCKINTERFACE = Components.TRIBAL_DOOR_369
     }
 
     override fun defineInterfaceListeners() {

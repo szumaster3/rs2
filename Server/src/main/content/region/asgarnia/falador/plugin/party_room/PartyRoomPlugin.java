@@ -337,8 +337,8 @@ public final class PartyRoomPlugin extends OptionHandler {
 
         @Override
         public Plugin<Object> newInstance(Object arg) throws Throwable {
-            ComponentDefinition.put(Components.PARTY_ROOM_DEPOSIT_647, this);
-            ComponentDefinition.put(Components.PARTY_ROOM_DEPOSIT_648, this);
+            ComponentDefinition.put(Components.PARTYDROP_MAIN_RWT_647, this);
+            ComponentDefinition.put(Components.PARTYDROP_SIDE_RWT_648, this);
             return this;
         }
 
@@ -350,7 +350,7 @@ public final class PartyRoomPlugin extends OptionHandler {
                 return true;
             }
             switch (component.id) {
-                case Components.PARTY_ROOM_DEPOSIT_648:
+                case Components.PARTYDROP_SIDE_RWT_648:
                     if (itemId == -1) {
                         if (player.getInventory().get(slot) != null) {
                             itemId = player.getInventory().get(slot).getId();
@@ -380,7 +380,7 @@ public final class PartyRoomPlugin extends OptionHandler {
                             break;
                     }
                     break;
-                case Components.PARTY_ROOM_DEPOSIT_647:
+                case Components.PARTYDROP_MAIN_RWT_647:
                     switch (button) {
                         case 25:
                             viewer.accept();

@@ -6,7 +6,6 @@ import core.api.sendMessage
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.system.task.Pulse
-import shared.consts.Components
 
 /**
  * Handles the inventory item selector.
@@ -14,7 +13,7 @@ import shared.consts.Components
 class GenericItemSelect : InterfaceListener {
 
     override fun defineInterfaceListeners() {
-        onOpen(Components.ITEM_SELECT_12) { player, component ->
+        onOpen(12) { player, component ->
             player.pulseManager.run(
                 object : Pulse() {
                     override fun pulse(): Boolean = false
@@ -30,7 +29,7 @@ class GenericItemSelect : InterfaceListener {
             return@onOpen true
         }
 
-        onNative(Components.ITEM_SELECT_12, 18) { player, component, operation, _, slot, itemId ->
+        onNative(12, 18) { player, component, operation, _, slot, itemId ->
             val item = player.inventory.get(slot)?.takeIf { it.id == itemId } ?: return@onNative false
             // interface_inv_draw_slot_big appends Examine as operation 10.
             if (operation == InterfaceOperation.OP10) {
@@ -46,7 +45,7 @@ class GenericItemSelect : InterfaceListener {
             true
         }
 
-        onClose(Components.ITEM_SELECT_12) { player, _ ->
+        onClose(12) { player, _ ->
             removeAttribute(player, "itemselect-callback")
             removeAttribute(player, "itemselect-keepalive")
             return@onClose true

@@ -10,6 +10,7 @@ import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import shared.consts.Components
 import shared.consts.Items
+import shared.consts.Vars
 
 /**
  * Handles the bank interface interactions.
@@ -121,7 +122,7 @@ class BankInterface : InterfaceListener {
     private fun resetSearch(player: Player) {
         val lastTab = getAttribute(player, "bank:lasttab", 0)
         player.bank.setTabIndex(lastTab)
-        setVarc(player, 190, 1)
+        setVarc(player, Vars.VARC_BANK_SEARCH_RESET_190, 1)
     }
 
     override fun defineInterfaceListeners() {

@@ -30,6 +30,7 @@ import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 @Initializable
 class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, ZoneRestriction.CANNON) {
@@ -288,7 +289,7 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
             }
             val size = (LOBBY_PLAYERS.size + WAR_PLAYERS.size) - 1
             if (!WAR_PLAYERS.isEmpty()) {
-                setVarp(WAR_PLAYERS[0], 560, size)
+                setVarp(WAR_PLAYERS[0], Vars.VARP_FIGHT_PIT_FOES_REMAINING_560, size)
             }
             val it = LOBBY_PLAYERS.iterator()
             while (it.hasNext()) {
@@ -301,7 +302,7 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
                     }
                     p.skullManager.isSkullCheckDisabled = true
                     p.skullManager.isWilderness = true
-                    setVarp(p, 560, size)
+                    setVarp(p, Vars.VARP_FIGHT_PIT_FOES_REMAINING_560, size)
                     p.properties.teleportLocation = zoneDestination
                     p.interaction.set(Option._P_ATTACK)
                     tokkulAmount += p.properties.currentCombatLevel
@@ -362,7 +363,7 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
 
         fun sendPlayersRemaining(value: Int) {
             for (p in WAR_PLAYERS) {
-                setVarp(p, 560, value)
+                setVarp(p, Vars.VARP_FIGHT_PIT_FOES_REMAINING_560, value)
             }
         }
     }

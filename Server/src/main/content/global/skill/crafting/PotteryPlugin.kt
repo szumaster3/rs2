@@ -250,7 +250,7 @@ class PotteryPlugin : InteractionListener {
                         LumbridgeAchievementDiary.Companion.BeginnerTasks.BARBARIAN_VILLAGE_MAKE_A_POT
                     )
 
-                    setVarbit(player, 4956, 1, true)
+                    setVarbit(player, Vars.VARBIT_VINE_PATCH_STATUS_4_4956, 1, true)
                 }
 
             else -> {}
@@ -274,7 +274,7 @@ class PotteryPlugin : InteractionListener {
                         VarrockAchievementDiary.Companion.EasyTasks.BARBARIAN_VILLAGE_SPIN_A_BOWL
                     )
 
-                    setVarbit(player, 3995, 1, true)
+                    setVarbit(player, Vars.VARBIT_DIARY_VARROCK_SPIN_BOWL_3995, 1, true)
                 }
 
             CraftingDefinition.Pottery.POT ->
@@ -286,7 +286,7 @@ class PotteryPlugin : InteractionListener {
                         LumbridgeAchievementDiary.Companion.BeginnerTasks.BARBARIAN_VILLAGE_FIRE_A_POT
                     )
 
-                    setVarbit(player, 4957, 1, true)
+                    setVarbit(player, Vars.VARBIT_VINE_PATCH_STATUS_5_4957, 1, true)
                 }
 
             else -> {}

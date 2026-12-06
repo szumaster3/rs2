@@ -49,8 +49,8 @@ class FaladorPlugin : InteractionListener {
                     "your PIN settings. But remember,",
                     "${DARK_RED}KEEP YOUR PIN SECRET!",
                 )
-            openInterface(player, Components.BLANK_SCROLL_222)
-            sendString(player, notice.joinToString("<br>"), Components.BLANK_SCROLL_222, 2)
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222)
+            sendString(player, notice.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 2)
             return@on true
         }
 

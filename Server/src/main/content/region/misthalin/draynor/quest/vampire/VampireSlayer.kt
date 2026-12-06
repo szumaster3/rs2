@@ -75,7 +75,7 @@ class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER, Vars.VARP_QUEST_VAMPIRE_SLAYE
     override fun finish(player: Player) {
         super.finish(player)
         var line = 10
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.STAKE_1549, 260)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.STAKE_1549, 260)
         drawReward(player, "3 Quest Point", line++)
         drawReward(player, "4825 Attack XP", line)
         rewardXP(player, Skills.ATTACK, 4825.0)

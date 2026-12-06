@@ -93,9 +93,9 @@ class LunarGroupTeleport : SpellListener("lunar") {
             if (!it.isActive) return@forEach
             if (!it.settings.isAcceptAid) return@forEach
             it.setAttribute("t-o_location", loc)
-            it.interfaceManager.open(Component(Components.TP_OTHER_326))
-            it.packetDispatch.sendString(player.username, Components.TP_OTHER_326, 1)
-            it.packetDispatch.sendString(destName, Components.TP_OTHER_326, 3)
+            it.interfaceManager.open(Component(Components.TELEPORT_OTHER_326))
+            it.packetDispatch.sendString(player.username, Components.TELEPORT_OTHER_326, 1)
+            it.packetDispatch.sendString(destName, Components.TELEPORT_OTHER_326, 3)
         }
         if (player.teleporter.send(loc, TeleportManager.TeleportType.LUNAR)) {
             addXP(player, xp)

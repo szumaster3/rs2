@@ -58,7 +58,7 @@ class PetshopOwnerDialogue(player: Player? = null) : Dialogue(player) {
             200 -> npc(FaceAnim.HALF_ASKING, "The one with the waggly tail?").also { stage++ }
             201 -> {
                 end()
-                openInterface(player, Components.PICK_A_PUPPY_668)
+                openInterface(player, Components.LORE_BUYDOG_668)
             }
 
             300 -> npc(FaceAnim.FRIENDLY, "Well, here we sell dogs, but we also have supplies for any", "other creatures you might want to raise.").also { stage++ }

@@ -15,6 +15,7 @@ import core.net.packet.out.PacketContext.ContainerContext;
 import core.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 import shared.consts.Components;
+import shared.consts.Vars;
 
 import java.util.ArrayList;
 
@@ -330,7 +331,7 @@ public final class EquipmentContainer extends Container {
                 player.removeAttribute("dfs_spec");
                 player.getProperties().getCombatPulse().setHandler(null);
                 if (!player.getSettings().isSpecialToggled()) {
-                    setVarp(player, 301, 0);
+                    setVarp(player, Vars.VARP_COMBAT_SPECIAL_ATTACK_ACTIVE_301, 0);
                 }
             }
             player.getAppearance().setAnimations();

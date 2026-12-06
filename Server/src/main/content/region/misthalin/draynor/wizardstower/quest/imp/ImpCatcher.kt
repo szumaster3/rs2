@@ -56,7 +56,7 @@ class ImpCatcher : Quest(Quests.IMP_CATCHER) {
         super.finish(player)
         var ln = 10
 
-        sendItemOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.AMULET_OF_ACCURACY_1478)
+        sendItemOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.AMULET_OF_ACCURACY_1478)
         drawReward(player, "1 Quest Point", ln++)
         drawReward(player, "875 Magic XP", ln++)
         drawReward(player, "Amulet of Accuracy", ln)

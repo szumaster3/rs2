@@ -10,6 +10,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import shared.consts.Components
 import shared.consts.NPCs
+import shared.consts.Vars
 
 class LadyTableDialogue(private val state: Int = 0) : DialogueFile() {
 
@@ -27,7 +28,7 @@ class LadyTableDialogue(private val state: Int = 0) : DialogueFile() {
                 player!!.lock()
                 player!!.faceLocation(location(2458, 4980, 0))
                 setAttribute(player!!, "rd:statues", (1..12).random())
-                setVarbit(player!!, 658, getAttribute(player!!, "rd:statues", 0))
+                setVarbit(player!!, Vars.VARBIT_RECIPE_FOR_DISASTER_STATUES_STATE_658, getAttribute(player!!, "rd:statues", 0))
                 npcl(FaceAnim.FRIENDLY, "Welcome, ${player!!.name}. This room will test your observation skills.").also { stage++ }
             }
             1 -> npcl(FaceAnim.FRIENDLY, "Study the statues closely. There is one missing statue in this room.").also { stage++ }
@@ -54,7 +55,7 @@ class LadyTableDialogue(private val state: Int = 0) : DialogueFile() {
                             false
                         }
                         23 -> {
-                            setVarbit(player!!, 658, 0)
+                            setVarbit(player!!, Vars.VARBIT_RECIPE_FOR_DISASTER_STATUES_STATE_658, 0)
                             openOverlay(player!!, Components.FADE_FROM_BLACK_170)
                             npc(FaceAnim.FRIENDLY, "Please touch the statue you think has been added.")
                             true

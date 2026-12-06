@@ -179,7 +179,7 @@ class StrongholdOfPlayerSafetyPlugin :
             animate(player, Animations.HUMAN_BOXLEVER_798)
             playAudio(player, Sounds.PULL_LEVER_ENABLED_1547)
             sendMessage(player, "You hear the cogs and gears moving and a distant unlocking sound.")
-            setVarp(player, 1203, getVarp(player, 1203) or (1 shl 29) or (1 shl 26), true)
+            setVarp(player, Vars.VARP_STRONGHOLD_OF_PLAYER_SAFETY_STATE_1203, getVarp(player, Vars.VARP_STRONGHOLD_OF_PLAYER_SAFETY_STATE_1203) or (1 shl 29) or (1 shl 26), true)
             return@on true
         }
 
@@ -187,7 +187,7 @@ class StrongholdOfPlayerSafetyPlugin :
             animate(player, Animations.HUMAN_BOXLEVER_798)
             playAudio(player, Sounds.PULL_LEVER_ENABLED_1547)
             sendMessage(player, "You hear cogs and gears moving and the sound of heavy locks falling into place.")
-            setVarp(player, 1203, (getVarp(player, 1203) or (1 shl 29)) and (1 shl 26).inv(), true)
+            setVarp(player, Vars.VARP_STRONGHOLD_OF_PLAYER_SAFETY_STATE_1203, (getVarp(player, Vars.VARP_STRONGHOLD_OF_PLAYER_SAFETY_STATE_1203) or (1 shl 29)) and (1 shl 26).inv(), true)
             return@on true
         }
 
@@ -256,7 +256,7 @@ class StrongholdOfPlayerSafetyPlugin :
          */
 
         on(shared.consts.Scenery.TREASURE_CHEST_29577, IntType.SCENERY, "open") { player, _ ->
-            setVarbit(player, 4499, 1, true)
+            setVarbit(player, Vars.VARBIT_SCENERY_PLAYER_SAFETY_CHEST_4499, 1, true)
             return@on true
         }
 

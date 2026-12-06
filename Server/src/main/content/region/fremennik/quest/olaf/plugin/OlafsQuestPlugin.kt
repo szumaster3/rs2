@@ -55,7 +55,7 @@ class OlafsQuestPlugin : InteractionListener {
                 animate(player, Animations.POH_FIREPLACE_LIGHT_3658)
                 sendDialogue(player, "You managed to get fire going!")
                 setQuestStage(player, Quests.OLAFS_QUEST.questName, 3)
-                setVarbit(player, 3537, 0)
+                setVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_FIRE_STATE_3537, 0)
             } else {
                 sendMessage(player, "You need some driftwood to light this fire.")
             }
@@ -127,8 +127,8 @@ class OlafsQuestPlugin : InteractionListener {
                 sendMessage(player, "Better yet, they were apparently carrying the better part of the treasure!")
                 setAttribute(player, GameAttributes.OLAF_READ_PARCHMENT, true)
             } else {
-                openInterface(player, Components.SCROLL_255).also {
-                    sendString(player, parchmentContent.joinToString("<br>"), Components.SCROLL_255, 3)
+                openInterface(player, Components.OLAF2_ULRIC_PARCHMENT_255).also {
+                    sendString(player, parchmentContent.joinToString("<br>"), Components.OLAF2_ULRIC_PARCHMENT_255, 3)
                 }
             }
             return@on true

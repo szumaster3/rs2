@@ -20,13 +20,13 @@ class TheFeudNote : InteractionListener {
                     "1,1,2,3,5....",
                 )
 
-            sendString(player, notesthefeudContent.joinToString("<br>"), Components.BLANK_SCROLL_222, 2)
+            sendString(player, notesthefeudContent.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 2)
         }
     }
 
     override fun defineListeners() {
         on(Items.NOTE_4597, IntType.ITEM, "read") { player, _ ->
-            openInterface(player, Components.BLANK_SCROLL_222).also { NotesTheFeud(player) }
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222).also { NotesTheFeud(player) }
             return@on true
         }
     }

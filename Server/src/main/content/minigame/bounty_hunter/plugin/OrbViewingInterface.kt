@@ -18,7 +18,7 @@ import shared.consts.Scenery
 
 class OrbViewingInterface : ComponentPlugin() {
     override fun newInstance(arg: Any?): Plugin<Any> {
-        ComponentDefinition.put(Components.TZHAAR_CAMERA_374, this)
+        ComponentDefinition.put(Components.TZHAAR_FIGHTPIT_ORB_374, this)
         ComponentDefinition.put(Components.CLANWARS_VIEWING_ORB_649, this)
         definePlugin(
             object : OptionHandler() {
@@ -39,7 +39,7 @@ class OrbViewingInterface : ComponentPlugin() {
                     var interfaceId = Components.CLANWARS_VIEWING_ORB_649
                     when (node.id) {
                         Scenery.VIEWING_ORB_9391 -> {
-                            interfaceId = Components.TZHAAR_CAMERA_374
+                            interfaceId = Components.TZHAAR_FIGHTPIT_ORB_374
                             setAttribute(player, "viewing_orb", FIGHT_PITS)
                         }
 

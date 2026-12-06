@@ -14,6 +14,7 @@ import core.tools.StringUtils
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Utility for charter ship travel.
@@ -149,7 +150,7 @@ object CharterShipUtils {
                 when (stage) {
                     0 -> {
                         playJingle(player, 171)
-                        openOverlay(player, Components.FADE_TO_BLACK_115)
+                        openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                         setMinimapState(player, 2)
                         teleport(player, destination, TeleportManager.TeleportType.INSTANT, 3)
                         return@queueScript delayScript(player, 5)
@@ -166,7 +167,7 @@ object CharterShipUtils {
                         when(destination){
                             SHIPYARD.destination -> {
                                 finishDiaryTask(player, DiaryType.KARAMJA, 1, 17)
-                                setVarbit(player, 3597,1,true)
+                                setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_SHIPYARD_CHARTER_3597,1,true)
                             }
                         }
                         return@queueScript stopExecuting(player)

@@ -12,6 +12,7 @@ import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.StringContext;
 import shared.consts.Components;
 import shared.consts.Sounds;
+import shared.consts.Vars;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -398,8 +399,8 @@ public class BankPinManager {
         if (stage >= 4) {
             stage = stage - 4;
         }
-        setVarp(player, 562, bitValue);
-        setVarp(player, 563, digits.get(8) | digits.get(9) << 4 | stage << 26);
+        setVarp(player, Vars.VARP_IFACE_BANK_PIN_562, bitValue);
+        setVarp(player, Vars.VARP_IFACE_BANK_PIN_2_563, digits.get(8) | digits.get(9) << 4 | stage << 26);
         // IF3 13 pairs each digit label with its button. script700 updates the labels from these varps.
     }
 

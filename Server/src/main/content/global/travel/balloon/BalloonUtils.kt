@@ -311,7 +311,7 @@ object BalloonUtils {
         lock(player, animationDelay)
         hideMinimap(player)
         playJingle(player, 118)
-        openOverlay(player, Components.BLACK_OVERLAY_333)
+        openOverlay(player, Components.TOTAL_BLACKNESS_333)
         openInterface(player, Components.ZEP_BALLOON_MAP_469)
         setComponentVisibility(player, Components.ZEP_BALLOON_MAP_469, 12, false)
         animateInterface(player, Components.ZEP_BALLOON_MAP_469, 12, animationId)
@@ -328,7 +328,7 @@ object BalloonUtils {
             when (destination) {
                 BalloonTravelDefinition.VARROCK -> {
                     finishDiaryTask(player, DiaryType.VARROCK, 1, 17)
-                    setVarbit(player, 4023, 1, true)
+                    setVarbit(player, Vars.VARBIT_DIARY_VARROCK_BALLOON_TRAVEL_4023, 1, true)
                 }
                 BalloonTravelDefinition.CASTLE_WARS -> {
                     if (player.location == destination.destination) finishDiaryTask(player, DiaryType.ARDOUGNE, 1, 7)

@@ -19,6 +19,7 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import java.text.DecimalFormat
 import java.util.*
+import shared.consts.Vars
 
 class DuelSession(
     val player: Player? = null,
@@ -97,7 +98,7 @@ class DuelSession(
         player: Player,
         opponent: Player,
     ): Boolean {
-        setVarp(player, 286, 0)
+        setVarp(player, Vars.VARP_DUEL_RULES_286, 0)
         if (staked) {
             val container = getContainer(player) ?: return false
             if (player.interfaceManager.open(STAKED_INTER) == null) return false
@@ -111,7 +112,7 @@ class DuelSession(
             player.packetDispatch.sendString(Integer.toString(opponent.properties.currentCombatLevel), 637, 17)
             player.packetDispatch.sendString("", 637, 44)
         }
-        setVarp(player, 286, 0)
+        setVarp(player, Vars.VARP_DUEL_RULES_286, 0)
         return true
     }
 
@@ -373,8 +374,8 @@ class DuelSession(
                 value = value or (1 shl rules[i]!!.configIndex)
             }
         }
-        setVarp(player, 286, value)
-        setVarp(other!!, 286, value)
+        setVarp(player, Vars.VARP_DUEL_RULES_286, value)
+        setVarp(other!!, Vars.VARP_DUEL_RULES_286, value)
     }
 
     private fun checkRules(player: Player): Boolean {

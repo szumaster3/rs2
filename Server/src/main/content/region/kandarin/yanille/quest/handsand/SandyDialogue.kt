@@ -83,7 +83,7 @@ class SandyDialogue(player: Player? = null) : Dialogue(player) {
                 val distract = RandomFunction.random(0,3)
                 if(distract == 1) {
                     npc("Wow! I must see this!").also { stage = END_DIALOGUE }
-                    setVarbit(player, 1535, 1, true)
+                    setVarbit(player, Vars.VARBIT_QUEST_HAND_IN_THE_SAND_STATE_1535, 1, true)
                     sendMessage(player, "Sandy turns to look out of the window, now is your chance!")
                 } else {
                     npc("I'm not falling for that one!").also { stage = END_DIALOGUE }

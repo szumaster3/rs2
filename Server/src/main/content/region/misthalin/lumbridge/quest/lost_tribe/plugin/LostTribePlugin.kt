@@ -66,12 +66,12 @@ class LostTribePlugin : InteractionListener {
         }
 
         on(BROOCH, IntType.ITEM, "look-at") { player, _ ->
-            openInterface(player, Components.BROOCH_VIEW_50)
+            openInterface(player, Components.BROOCH_CLOSEUP_50)
             return@on true
         }
 
         on(GOBLIN_BOOK, IntType.ITEM, "read") { player, _ ->
-            openInterface(player, Components.GOBLIN_SYMBOL_BOOK_183)
+            openInterface(player, Components.LOST_TRIBE_SYMBOL_BOOK_183)
             return@on true
         }
 

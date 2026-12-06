@@ -25,7 +25,7 @@ class OuraniaBankPlugin : InteractionListener, InterfaceListener {
                 else -> return@on true
             }
 
-            openInterface(player, Components.BANK_CHARGE_ZMI_619)
+            openInterface(player, Components.RC_ZMI_RUNE_619)
             return@on true
         }
     }
@@ -36,7 +36,7 @@ class OuraniaBankPlugin : InteractionListener, InterfaceListener {
          * Handles rune payment when accessing the ZMI bank interface.
          */
 
-        on(Components.BANK_CHARGE_ZMI_619) { player, _, _, buttonID, _, _ ->
+        on(Components.RC_ZMI_RUNE_619) { player, _, _, buttonID, _, _ ->
             val runeItemId = BUTTON_TO_RUNE[buttonID] ?: return@on true
 
             if (!removeItem(player, Item(runeItemId, 20))) {

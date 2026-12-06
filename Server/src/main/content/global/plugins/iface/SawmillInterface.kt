@@ -10,6 +10,7 @@ import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import shared.consts.Components
 import shared.consts.Items
+import shared.consts.Vars
 
 /**
  * Represents the sawmill interface.
@@ -91,7 +92,7 @@ class SawmillInterface : InterfaceListener
                     0,
                     VarrockAchievementDiary.Companion.EasyTasks.MAKE_PLANK_SAWMILL
                 )
-                setVarbit(player, 3989, 1, true)
+                setVarbit(player, Vars.VARBIT_DIARY_VARROCK_MAKE_PLANK_3989, 1, true)
             }
 
             plank == PlankType.MAHOGANY && amount >= 20 -> {
@@ -101,7 +102,7 @@ class SawmillInterface : InterfaceListener
                     1,
                     VarrockAchievementDiary.Companion.MediumTasks.SAWMILL_BUY_20_MAHOGANY_PLANKS
                 )
-                setVarbit(player, 4021, 1, true)
+                setVarbit(player, Vars.VARBIT_DIARY_VARROCK_BUY_MAHOGANY_PLANKS_4021, 1, true)
             }
         }
     }

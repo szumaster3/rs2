@@ -42,15 +42,15 @@ class StarChartInterface : InterfaceListener {
          * Handles observe the random constellation.
          */
 
-        on(Components.STAR_CHART_104) { player, _, _, buttonID, _, _ ->
+        on(Components.QIP_OBS_STARCHART_104) { player, _, _, buttonID, _, _ ->
             if (buttonID !in 19..30) {
                 return@on true
             }
             val modelID = stars[buttonID] ?: return@on true
             val sign    = zodiac[buttonID] ?: return@on true
 
-            sendModelOnInterface(player, modelID, Components.STAR_CHART_104, 55, 0)
-            sendString(player, sign, Components.STAR_CHART_104, 57)
+            sendModelOnInterface(player, modelID, Components.QIP_OBS_STARCHART_104, 55, 0)
+            sendString(player, sign, Components.QIP_OBS_STARCHART_104, 57)
             return@on true
         }
     }

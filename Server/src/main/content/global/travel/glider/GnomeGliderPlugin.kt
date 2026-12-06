@@ -164,8 +164,8 @@ class GliderPulse(
                 sendMessage(player, "The glider almost gets blown from its path as it withstands heavy winds.")
             }
             3 -> {
-                openOverlay(player, Components.FADE_TO_BLACK_115)
-                fade = player.interfaceManager.overlay?.takeIf { it.id == Components.FADE_TO_BLACK_115 }
+                openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
+                fade = player.interfaceManager.overlay?.takeIf { it.id == Components.EADGAR_FADE_TO_BLACK_115 }
             }
             4 -> teleport(player, glider.location)
             5 -> {
@@ -174,7 +174,7 @@ class GliderPulse(
                 }
                 if (!crash && glider == GnomeGlider.GANDIUS) {
                     finishDiaryTask(player, DiaryType.KARAMJA, 1, 11)
-                    setVarbit(player, 3590,1,true)
+                    setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_GANDIUS_GLIDER_3590,1,true)
                 }
                 return true
             }

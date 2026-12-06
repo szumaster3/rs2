@@ -11,6 +11,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
 import shared.consts.Scenery
+import shared.consts.Vars
 
 class EdgevillePlugin : InteractionListener {
 
@@ -34,12 +35,12 @@ class EdgevillePlugin : InteractionListener {
 
         on(Scenery.TRAPDOOR_12267, IntType.SCENERY, "open") { player, _ ->
             animate(player, Animations.HUMAN_OPENCHEST_536)
-            setVarbit(player, 1888, 1)
+            setVarbit(player, Vars.VARBIT_EDGEVILLE_TRAPDOOR_OPEN_1888, 1)
             return@on true
         }
 
         on(Scenery.OPEN_TRAPDOOR_12268, IntType.SCENERY, "close") { player, _ ->
-            setVarbit(player, 1888, 0)
+            setVarbit(player, Vars.VARBIT_EDGEVILLE_TRAPDOOR_OPEN_1888, 0)
             return@on true
         }
 
@@ -55,9 +56,9 @@ class EdgevillePlugin : InteractionListener {
 
         on(12266, IntType.SCENERY, "open", "close") { player, _ ->
             if (getUsedOption(player) == "open") {
-                setVarp(player, 680, 1 shl 22, false)
+                setVarp(player, Vars.VARP_EDGEVILLE_TRAPDOOR_STATE_680, 1 shl 22, false)
             } else {
-                setVarp(player, 680, 0)
+                setVarp(player, Vars.VARP_EDGEVILLE_TRAPDOOR_STATE_680, 0)
             }
             return@on true
         }

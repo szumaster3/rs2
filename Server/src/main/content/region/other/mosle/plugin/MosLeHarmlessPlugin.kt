@@ -27,7 +27,7 @@ class MosLeHarmlessPlugin : InteractionListener {
          */
 
         on(NPCs.PATCHY_THE_PIRATE_4359, IntType.NPC, "sew") { player, _ ->
-            openInterface(player, Components.SEW_INTERFACE_419)
+            openInterface(player, Components.PATCHY_INTERFACE_419)
             return@on true
         }
 

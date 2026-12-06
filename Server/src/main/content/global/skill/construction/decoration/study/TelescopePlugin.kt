@@ -31,7 +31,7 @@ class TelescopePlugin : InteractionListener {
             val time = RandomFunction.random(-window, window + 1) + TimeUnit.MILLISECONDS.toMinutes(timeLeft * 600L)
             lock(player, 3)
             animate(player, Animations.HUMAN_USE_TELESCOPE_3649)
-            openInterface(player, Components.TELESCOPE_782).also {
+            openInterface(player, Components.STAR_TELESCOPE_METEOR_782).also {
                 unlock(player)
                 Pulser.submit(
                     object : Pulse(2, player) {

@@ -50,7 +50,7 @@ class ThormacDialogue(player: Player? = null) : Dialogue(player) {
             3 -> npc(FaceAnim.NEUTRAL, "Yes, although it'll cost you " + (if (hasHeadband) "27,000" else "40,000") + " coins for the", "materials. What kind of staff did you want enchanting?").also { stage++ }
             4 -> {
                 end()
-                openInterface(player!!, Components.STAFF_ENCHANT_332)
+                openInterface(player!!, Components.THORMAC_332)
             }
         }
         return true

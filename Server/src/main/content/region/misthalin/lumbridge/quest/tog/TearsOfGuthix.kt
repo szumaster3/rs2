@@ -111,7 +111,7 @@ class TearsOfGuthix : Quest(Quests.TEARS_OF_GUTHIX, 449, Vars.VARBIT_QUEST_TEARS
     override fun finish(player: Player) {
         var ln = 10
         super.finish(player)
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.STONE_BOWL_4704)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.STONE_BOWL_4704)
         drawReward(player, "1 quest point", ln++)
         drawReward(player, "1000 Crafting XP", ln++)
         drawReward(player, "Access to the Tears of Guthix", ln++)

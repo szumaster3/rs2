@@ -78,7 +78,7 @@ class RestlessGhost : Quest(Quests.THE_RESTLESS_GHOST) {
         drawReward(player, Items.MUDDY_SKULL_553)
         drawReward(player, "1 Quest Point", 10)
         drawReward(player, "1125 Prayer XP", 11)
-        sendString(player, "You have completed ${Quests.THE_RESTLESS_GHOST.questName}!", Components.QUEST_COMPLETE_SCROLL_277, 4)
+        sendString(player, "You have completed ${Quests.THE_RESTLESS_GHOST.questName}!", Components.QUESTSCROLL_VER3_277, 4)
         rewardXP(player, Skills.PRAYER, 1125.0)
         closeChatBox(player)
         setVarp(player, Vars.VARP_RESTLESS_GHOST_728, 31, true)

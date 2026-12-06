@@ -7,6 +7,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.appearance.Gender
 import core.tools.RandomFunction
 import kotlin.math.abs
+import shared.consts.Vars
 
 /**
  * Handles the Character Design interface and customization logic.
@@ -111,7 +112,7 @@ object CharacterDesign {
         val component = player.interfaceManager.openTemporaryRoot(design) ?: return
         component.setUncloseEvent { p, _ -> p.getAttribute("char-design:accepted", false) }
         setAttribute(player, "char-design:category", 0)
-        setVarbit(player, 6501, 0)
+        setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_CATEGORY_6501, 0)
         for (button in categories + intArrayOf(15, 20, CONFIRM)) {
             sendIfaceSettings(player, 2, button, INTERFACE_ID, -1, -1)
         }
@@ -139,12 +140,12 @@ object CharacterDesign {
                 val gender = if (buttonId == 15) Gender.MALE else Gender.FEMALE
                 if (player.appearance.gender != gender) player.appearance.changeGender(gender)
                 setAttribute(player, "char-design:category", 0)
-                setVarbit(player, 6501, 0)
+                setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_CATEGORY_6501, 0)
             }
             in categories -> {
                 val next = categories.indexOf(buttonId)
                 setAttribute(player, "char-design:category", next)
-                setVarbit(player, 6501, next)
+                setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_CATEGORY_6501, next)
             }
             66 -> {
                 if (category !in 1..7 || slot < 0 || slot % 3 != 2) return false
@@ -176,9 +177,9 @@ object CharacterDesign {
 
     private fun changeGender(player: Player, male: Boolean) {
         player.setAttribute("male", male)
-        setVarp(player, 1262, if (male) 1 else 0)
-        setVarbit(player, 5008, if (male) 1 else 0)
-        setVarbit(player, 5009, if (male) 0 else 1)
+        setVarp(player, Vars.VARP_CHARACTER_DESIGN_GENDER_1262, if (male) 1 else 0)
+        setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_MALE_SELECTED_5008, if (male) 1 else 0)
+        setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_FEMALE_SELECTED_5009, if (male) 0 else 1)
         reset(player)
     }
 

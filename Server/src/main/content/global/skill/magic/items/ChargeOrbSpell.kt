@@ -16,6 +16,7 @@ import shared.consts.Scenery
 import shared.consts.Sounds
 import shared.consts.Graphics as Gfx
 import shared.consts.Animations
+import shared.consts.Vars
 
 class ChargeOrbSpell : SpellListener("modern") {
     private val chargeOrbSpellAnimation = Animation(Animations.HUMAN_CASTCHARGEORB_726, Animator.Priority.HIGH)
@@ -137,7 +138,7 @@ class ChargeOrbSpell : SpellListener("modern") {
                 removeRunes(player, spell)
                 addXP(player, spell.experience)
                 setDelay(player, 3)
-                setVarbit(player, 5551, 1, true)
+                setVarbit(player, Vars.VARBIT_CHARGE_ORB_TRAPDOOR_STATE_5551, 1, true)
                 sendItemDialogue(
                     player,
                     Items.UNPOWERED_ORB_567,

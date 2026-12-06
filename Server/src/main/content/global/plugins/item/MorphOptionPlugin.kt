@@ -30,7 +30,7 @@ class MorphOptionPlugin : Plugin<Any> {
     /**
      * The interface component used for the unmorph option.
      */
-    private val component = Component(Components.UNMORPH_375)
+    private val component = Component(Components.TZHAAR_UNMORPH_375)
 
     /**
      * Registers this plugin.
@@ -113,7 +113,7 @@ class MorphOptionPlugin : Plugin<Any> {
          * Registers this component plugin to handle the unmorph interface.
          */
         override fun newInstance(arg: Any?): Plugin<Any> {
-            ComponentDefinition.forId(Components.UNMORPH_375).plugin = this
+            ComponentDefinition.forId(Components.TZHAAR_UNMORPH_375).plugin = this
             return this
         }
 

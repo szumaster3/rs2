@@ -55,7 +55,7 @@ class PatchyDialogue(player: Player? = null) : Dialogue(player) {
             17 -> npc("Aye, pick out what items ye be wantin' sewn together.").also { stage++ }
             18 -> {
                 end()
-                openInterface(player, Components.SEW_INTERFACE_419)
+                openInterface(player, Components.PATCHY_INTERFACE_419)
             }
             19 -> npc("Aye, aye. Just use yer item on me and I'll see", "if I can separate them.").also { stage = END_DIALOGUE }
             100 -> npc("Fair enough. See you around!").also { stage = END_DIALOGUE }

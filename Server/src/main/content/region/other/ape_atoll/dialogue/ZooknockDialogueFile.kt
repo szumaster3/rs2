@@ -90,7 +90,7 @@ class ZooknockDialogueFile(val it: Int) : DialogueFile() {
                 stage = 14
             }
             14 -> {
-                val componentId = Components.QUEST_COMPLETE_SCROLL_277
+                val componentId = Components.QUESTSCROLL_VER3_277
                 player!!.interfaceManager.open(Component(componentId))
                 drawReward(player!!, Items.MSPEAK_AMULET_4022)
                 for (i in 0..17) {

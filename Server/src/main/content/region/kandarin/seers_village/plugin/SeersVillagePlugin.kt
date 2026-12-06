@@ -38,7 +38,7 @@ class SeersVillagePlugin : InteractionListener {
          */
 
         on(NPCs.RANGING_GUILD_TICKET_EXCHANGE_694, IntType.NPC, "trade") { player: Player, _: Node ->
-            openInterface(player, Components.RANGING_GUILD_TICKET_EXCHANGE_278)
+            openInterface(player, Components.RANGINGGUILD_TRADE_278)
             return@on true
         }
 

@@ -12,7 +12,6 @@ import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.map.zone.ZoneBorders
-import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -28,7 +27,7 @@ abstract class ChallengeClueScroll(
     val npc: Int?,
     val answer: Int?,
     vararg borders: ZoneBorders,
-) : ClueScroll(name, clueId, level, Components.TRAIL_MAP09_345, borders) {
+) : ClueScroll(name, clueId, level, 345, borders) {
 
     /**
      * Shows clue question to the player.

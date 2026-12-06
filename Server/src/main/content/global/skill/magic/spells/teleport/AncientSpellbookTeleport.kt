@@ -17,6 +17,7 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.tools.RandomFunction
 import shared.consts.Components
+import shared.consts.Vars
 
 class AncientSpellbookTeleport : SpellListener("ancient") {
 
@@ -28,7 +29,7 @@ class AncientSpellbookTeleport : SpellListener("ancient") {
             requires(player, 0, runes)
             sendTeleport(player, 0.0, "Edgeville", Location.create(3095, 3513, 0), runes, isHome = true)
             finishDiaryTask(player, DiaryType.VARROCK, 2,11)
-            setVarbit(player, 4038,1, true)
+            setVarbit(player, Vars.VARBIT_DIARY_VARROCK_ANCIENT_SPELLBOOK_TELEPORT_4038,1, true)
         }
 
         onCast(AncientSpells.PADDEWWA_TELEPORT, NONE) { player, _ ->
@@ -94,9 +95,9 @@ class AncientSpellbookTeleport : SpellListener("ancient") {
         RegionManager.getLocalPlayers(player, 1).forEach {
             if (it == player || it.isTeleBlocked || !it.isActive || !it.settings.isAcceptAid) return@forEach
             it.setAttribute("t-o_location", dest)
-            it.interfaceManager.open(Component(Components.TP_OTHER_326))
-            it.packetDispatch.sendString(player.username, Components.TP_OTHER_326, 1)
-            it.packetDispatch.sendString(destName, Components.TP_OTHER_326, 3)
+            it.interfaceManager.open(Component(Components.TELEPORT_OTHER_326))
+            it.packetDispatch.sendString(player.username, Components.TELEPORT_OTHER_326, 1)
+            it.packetDispatch.sendString(destName, Components.TELEPORT_OTHER_326, 3)
         }
 
         if (player.teleporter.send(dest, teleportType)) {

@@ -143,7 +143,7 @@ class FightArenaPlugin : InteractionListener {
 
         on(A_LAZY_GUARD_2, IntType.SCENERY, "steal-keys") { player, _ ->
             face(player, location(2618, 3144, 0))
-            setVarbit(player, 5627, 3, true)
+            setVarbit(player, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 3, true)
             sendGraphics(Graphics.DREAM_ZEDS_1056, Location.create(2617, 3144, 0))
             animate(player, Animations.HUMAN_PICKUPTABLE_832)
             addItemOrDrop(player, CELL_KEY, 1)

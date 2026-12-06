@@ -67,7 +67,7 @@ class FOGRewardInterface : InterfaceListener {
     }
 
     override fun defineInterfaceListeners() {
-        onNative(Components.FOG_REWARDS_732) { player, _, operation, button, slot, _ ->
+        onNative(Components.HVH_REWARDS_732) { player, _, operation, button, slot, _ ->
             val stock = FOGShopItem.fromButton(button) ?: return@onNative true
             if (slot != -1) return@onNative true
 

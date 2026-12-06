@@ -34,7 +34,7 @@ abstract class Quest(
         const val BLACK = core.tools.BLACK
 
         const val JOURNAL_COMPONENT = Components.QUESTJOURNAL_SCROLL_275
-        const val REWARD_COMPONENT = Components.QUEST_COMPLETE_SCROLL_277
+        const val REWARD_COMPONENT = Components.QUESTSCROLL_VER3_277
     }
 
     override fun fireEvent(identifier: String, vararg args: Any): Any? = null

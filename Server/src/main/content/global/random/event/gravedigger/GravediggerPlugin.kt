@@ -73,8 +73,8 @@ class GravediggerPlugin : InteractionListener, MapArea {
         )
 
         private val playerGraveMappings = mutableMapOf<Player, List<PlayerGraveMapping>>()
-        private const val COFFIN_INTERFACE = Components.GRAVEDIGGER_COFFIN_141
-        private const val GRAVESTONE_INTERFACE = Components.GRAVEDIGGER_GRAVE_143
+        private const val COFFIN_INTERFACE = Components.GRAVEDIGGER_MACRO2_141
+        private const val GRAVESTONE_INTERFACE = Components.GRAVEDIGGER_MACRO3_143
         private const val MAUSOLEUM = Scenery.MAUSOLEUM_12731
         private val ANIMATION = Animation(Animations.HUMAN_PICKUPFLOOR_827)
         private val COFFIN_SETS = CoffinSet.values().toList()

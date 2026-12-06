@@ -523,10 +523,10 @@ object PacketProcessor {
     private fun nativeContainer(player: Player, hash: Int): Container? {
         if (!activeWidget(player, hash)) return null
         return when (hash) {
-            (149 shl 16) -> player.inventory
-            (763 shl 16) -> if (player.bank.isOpen) player.inventory else null
-            ((762 shl 16) or 87) -> if (player.bank.isOpen) player.bank else null
-            ((667 shl 16) or 14) -> player.equipment
+            (Components.INVENTORY_149 shl 16) -> player.inventory
+            (Components.BANK_V2_SIDE_763 shl 16) -> if (player.bank.isOpen) player.inventory else null
+            ((Components.BANK_V2_MAIN_762 shl 16) or 87) -> if (player.bank.isOpen) player.bank else null
+            ((Components.EQUIP_SCREEN2_667 shl 16) or 14) -> player.equipment
             else -> null
         }
     }
@@ -553,7 +553,7 @@ object PacketProcessor {
             if ((player.interfaceManager.activeProperties(pkt.target, pkt.targetSlot).events and (1 shl 21)) == 0) return
             // inventory_init creates graphic children 0..27 and rectangle children 28..55.
             // inventory_drag maps the latter back to inv_93 slots; rectangles have no objId.
-            val rectangleTarget = pkt.source == (149 shl 16) && pkt.targetSlot in 28..55
+            val rectangleTarget = pkt.source == (Components.INVENTORY_149 shl 16) && pkt.targetSlot in 28..55
             val targetSlot = if (rectangleTarget) pkt.targetSlot - 28 else pkt.targetSlot
             if (targetSlot !in 0 until container.capacity() || pkt.sourceSlot == targetSlot) return
             val target = container[targetSlot]
@@ -568,13 +568,13 @@ object PacketProcessor {
                 } else {
                     switchItem(pkt.sourceSlot, targetSlot, container, player.bank.isInsertItems, player)
                 }
-            } else if (pkt.source == (149 shl 16) || pkt.source == (763 shl 16)) {
+            } else if (pkt.source == (Components.INVENTORY_149 shl 16) || pkt.source == (Components.BANK_V2_SIDE_763 shl 16)) {
                 switchItem(pkt.sourceSlot, targetSlot, container, false, player)
             }
             return
         }
         // Static bank tab headers: enum_1613; the target is not an inventory slot.
-        if (pkt.source != ((762 shl 16) or 87) || (pkt.target ushr 16) != 762 ||
+        if (pkt.source != ((Components.BANK_V2_MAIN_762 shl 16) or 87) || (pkt.target ushr 16) != Components.BANK_V2_MAIN_762 ||
             pkt.targetSlot != 65535 || pkt.targetItem != 65535) return
         val tab = BankContainer.tabIndexForButton(pkt.target and 65535)
         if (tab < 0) return
@@ -589,7 +589,7 @@ object PacketProcessor {
         //TODO refactor this to function as callbacks to InterfaceListeners, e.g. onSlotSwitch
         //TODO See above TODO, I hate Arios. This was hardcoded in the packet decoder.
         if (pkt is Packet.SlotSwitchMultiComponent) {
-            if (pkt.destIface == 762) {
+            if (pkt.destIface == Components.BANK_V2_MAIN_762) {
                 if (pkt.destChild == 73) {
                     val container = pkt.player.bank
                     switchItem(pkt.sourceSlot, pkt.destSlot, container, pkt.player.bank.isInsertItems, pkt.player)
@@ -622,7 +622,7 @@ object PacketProcessor {
                 switchItem(pkt.sourceSlot, pkt.destSlot, pkt.player.inventory, false, pkt.player)
             }
         } else if (pkt is Packet.SlotSwitchSingleComponent) {
-            val container = if (pkt.iface == 762) pkt.player.bank else pkt.player.inventory
+            val container = if (pkt.iface == Components.BANK_V2_MAIN_762) pkt.player.bank else pkt.player.inventory
             switchItem(pkt.sourceSlot, pkt.destSlot, container, pkt.isInsert, pkt.player)
         }
     }
@@ -675,7 +675,7 @@ object PacketProcessor {
             // The current native inventory is the only configured component target (bit 22).
             if (pkt.nativeSelection != null) {
                 val hash = pkt.nativeSelection?.target ?: return
-                if (hash != (149 shl 16) ||
+                if (hash != (Components.INVENTORY_149 shl 16) ||
                     (player.interfaceManager.activeProperties(hash, pkt.slot).events and (1 shl 22)) == 0) return
             }
             target = container[pkt.slot] ?: return
@@ -700,10 +700,10 @@ object PacketProcessor {
             SpellListeners.run(child, type, book, player, target)
         }
         when (iface) {
-            430, 192, 193 -> SpellBookManager.SpellBook.forInterface(iface)
+            Components.MAGIC_LUNAR_430, Components.MAGIC_192, Components.MAGIC_ZAROS_193 -> SpellBookManager.SpellBook.forInterface(iface)
                 ?.let { MagicSpell.castSpell(player, it, child, target) }
 
-            662, 747 -> {
+            Components.LORE_STATS_SIDE_662, Components.TOPSTAT_LORE_747 -> {
                 if (selection == null || !allowsSpellTarget(selection, iface, child, type, player, target)) return
                 val familiar = player.familiarManager.familiar ?: run {
                     player.sendMessage("You don't have a familiar.")
@@ -717,7 +717,7 @@ object PacketProcessor {
                         familiar.executeSpecialMove(FamiliarSpecial(target, iface, child, target as? Item))
                     }
                     "Attack" -> {
-                        if (!(iface == 662 && child == 65 || iface == 747 && child in intArrayOf(14, 21))) return
+                        if (!(iface == Components.LORE_STATS_SIDE_662 && child == 65 || iface == Components.TOPSTAT_LORE_747 && child in intArrayOf(14, 21))) return
                         if (target !is Entity || target === player || target === familiar || familiar.isInvisible ||
                             !familiar.location.withinDistance(player.location, 15) ||
                             !familiar.canAttack(target) || !familiar.isOwnerAttackable()) return
@@ -805,7 +805,7 @@ object PacketProcessor {
         player.interfaceManager.close()
         if (player.getAttribute<Any?>("worldMap:viewing") != null) {
             player.removeAttribute("worldMap:viewing")
-            player.packetDispatch.sendWindowsPane(if (player.interfaceManager.isResizable) 746 else 548, 2)
+            player.packetDispatch.sendWindowsPane(if (player.interfaceManager.isResizable) Components.TOPLEVEL_FULLSCREEN_746 else Components.TOPLEVEL_548, 2)
             player.unlock()
         }
     }
@@ -825,8 +825,8 @@ object PacketProcessor {
     // Other dynamic widgets may display catalogue items, prices or non-item children.
     private fun validButtonItem(pkt: Packet.IfAction): Boolean {
         val hash = (pkt.iface shl 16) or pkt.child
-        if (hash != (149 shl 16) && hash != (763 shl 16) &&
-            hash != ((762 shl 16) or 87) && hash != ((667 shl 16) or 14)) return true
+        if (hash != (Components.INVENTORY_149 shl 16) && hash != (Components.BANK_V2_SIDE_763 shl 16) &&
+            hash != ((Components.BANK_V2_MAIN_762 shl 16) or 87) && hash != ((Components.EQUIP_SCREEN2_667 shl 16) or 14)) return true
         val container = nativeContainer(pkt.player, hash) ?: return false
         if (pkt.slot !in 0 until container.capacity()) return false
         return container[pkt.slot]?.id == pkt.itemId
@@ -846,7 +846,7 @@ object PacketProcessor {
         val initial = player.interfaceManager.getComponent(pkt.iface) ?: return
         if (initial.isHidden || !allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, pkt.optIndex + 1) ||
             !validButtonItem(pkt)) return
-        if (pkt.iface != 900 && player.dialogueInterpreter.dialogue != null && pkt.iface != 64 && pkt.iface != 746 && pkt.iface != 548)
+        if (pkt.iface != 900 && player.dialogueInterpreter.dialogue != null && pkt.iface != Components.CHAT1_64 && pkt.iface != Components.TOPLEVEL_FULLSCREEN_746 && pkt.iface != Components.TOPLEVEL_548)
             player.dialogueInterpreter.close()
         // Closing a dialogue may replace the active interface or its access masks.
         val c = player.interfaceManager.getComponent(pkt.iface) ?: return
@@ -890,7 +890,7 @@ object PacketProcessor {
         val native = pkt.nativeSelection ?: return getLikelyContainerForIface(player, iface)
         val hash = if (target) native.target ?: return null else native.source
         // 763:0 has bank transfer operations, not the inventory Use/target permissions.
-        if (hash != (149 shl 16)) return null
+        if (hash != (Components.INVENTORY_149 shl 16)) return null
         val container = nativeContainer(player, hash) ?: return null
         // Native use-with content consumes inventory items; bank/equipment targets require explicit listeners.
         return container.takeIf { it === player.inventory }

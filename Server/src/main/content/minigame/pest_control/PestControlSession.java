@@ -13,6 +13,7 @@ import core.tools.RandomFunction;
 
 import java.util.*;
 import shared.consts.NPCs;
+import shared.consts.Vars;
 
 import static content.minigame.pest_control.PestControlActivityPlugin.MAX_TEAM_SIZE;
 import static core.api.ContentAPIKt.setVarp;
@@ -167,7 +168,7 @@ public final class PestControlSession {
 	public void sendConfig(int value) {
 		for (Player p : region.getPlanes()[0].getPlayers()) {
 			if (p.isActive()) {
-                                setVarp(p, 719, value);
+                                setVarp(p, Vars.VARP_PEST_CONTROL_STATE_719, value);
 			}
 		}
 	}

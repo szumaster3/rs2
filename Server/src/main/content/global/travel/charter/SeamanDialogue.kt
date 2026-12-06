@@ -13,6 +13,7 @@ import core.game.node.item.Item
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Represents the Seaman dialogue.
@@ -79,7 +80,7 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
                 npc(FaceAnim.HALF_GUILTY, "Yes, why not - jump aboard then.")
                 if (!hasDiaryTaskComplete(player, DiaryType.FALADOR, 1, 10)) {
                     finishDiaryTask(player, DiaryType.FALADOR, 1, 10)
-                    setVarbit(player, 5716, 1, true)
+                    setVarbit(player, Vars.VARBIT_DIARY_FALADOR_SEAMAN_TRAVEL_5716, 1, true)
                 }
                 travel()
                 stage = 7

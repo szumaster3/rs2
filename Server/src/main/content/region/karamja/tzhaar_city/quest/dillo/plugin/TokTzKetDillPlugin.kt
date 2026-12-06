@@ -45,7 +45,7 @@ class TokTzKetDillPlugin : InteractionListener {
             queueScript(player, 1, QueueStrength.SOFT) { stage: Int ->
                 when (stage) {
                     0 -> {
-                        openInterface(player, Components.FADE_TO_BLACK_115)
+                        openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
                         return@queueScript delayScript(player, 5)
                     }
 
@@ -77,7 +77,7 @@ class TokTzKetDillPlugin : InteractionListener {
          */
 
         on(Items.STONE_TABLET_13243, IntType.ITEM, "read") { player, _ ->
-            openInterface(player, Components.STONE_TABLET_738)
+            openInterface(player, Components.DILLO_SHOPPING_LIST_738)
             return@on true
         }
     }

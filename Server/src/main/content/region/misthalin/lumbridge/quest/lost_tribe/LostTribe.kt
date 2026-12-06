@@ -111,7 +111,7 @@ class LostTribe : Quest(Quests.THE_LOST_TRIBE) {
         super.finish(player)
         player ?: return
         var ln = 10
-        sendItemOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.BROOCH_5008, 1)
+        sendItemOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.BROOCH_5008, 1)
         drawReward(player, "1 Quest Point", ln++)
         drawReward(player, "3000 Mining XP", ln++)
         drawReward(player, "A Ring of Life", ln++)

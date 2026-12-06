@@ -139,7 +139,7 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
                 if (spun >= 4) {
                     setAttribute(player, "/save:diary:seers:bowstrings-spun", 5)
                     finishDiaryTask(player, DiaryType.SEERS_VILLAGE, 0, 4)
-                    setVarbit(player, 5786, 5, true)
+                    setVarbit(player, Vars.VARBIT_DIARY_SEERS_SPIN_BOWSTRINGS_5786, 5, true)
                 } else {
                     setAttribute(player, "/save:diary:seers:bowstrings-spun", spun + 1)
                 }

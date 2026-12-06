@@ -31,7 +31,7 @@ class GnomecopterTicketPlugin : OptionHandler() {
             GnomeCopterDestination.CASTLE_WARS
         )
 
-        val ticket = Components.BLANK_SCROLL_222
+        val ticket = Components.MESSAGESCROLL_HANDWRITING_222
         if (player.interfaceManager.open(Component(ticket)) == null) return true
 
         var info = "Gnomecopter ticket:"

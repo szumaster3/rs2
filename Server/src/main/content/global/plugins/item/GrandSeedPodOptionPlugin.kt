@@ -49,7 +49,7 @@ class GrandSeedPodOptionPlugin : InteractionListener {
             when (stage) {
                 0 -> {
                     rewardXP(player, Skills.FARMING, 100.0)
-                    openOverlay(player, Components.FADE_TO_BLACK_115)
+                    openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                     keepRunning(player)
                 }
                 1 -> {

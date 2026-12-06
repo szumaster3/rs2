@@ -173,7 +173,7 @@ class JorralDialogue(player: Player? = null) : Dialogue(player) {
             63 -> npcl(FaceAnim.FRIENDLY, "How's it going?").also { stage++ }
             64 -> playerl(FaceAnim.FRIENDLY, "I've talked to the warrior.").also { stage++ }
             65 -> npcl(FaceAnim.FRIENDLY, "Excellent! What did he say?").also {
-                openInterface(player!!, Components.FADE_TO_BLACK_115)
+                openInterface(player!!, Components.EADGAR_FADE_TO_BLACK_115)
                 stage++
             }
             66 -> playerl(FaceAnim.FRIENDLY, "Well...").also {

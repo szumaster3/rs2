@@ -28,17 +28,17 @@ class DungeonPlanCutscene(
         when (stage) {
             0 -> {
                 fadeToBlack()
-                player.interfaceManager.open(Component(Components.QUEST_COMPLETE_SCROLL_277))
+                player.interfaceManager.open(Component(Components.QUESTSCROLL_VER3_277))
                 for (i in 0..17) {
                     when (i) {
                         9 ->
                             player.packetDispatch.sendString(
                                 "Meanwhile, somewhere far below the Ape Atoll...",
-                                Components.QUEST_COMPLETE_SCROLL_277,
+                                Components.QUESTSCROLL_VER3_277,
                                 i,
                             )
 
-                        else -> player.packetDispatch.sendString("", Components.QUEST_COMPLETE_SCROLL_277, i)
+                        else -> player.packetDispatch.sendString("", Components.QUESTSCROLL_VER3_277, i)
                     }
                 }
 
@@ -57,7 +57,7 @@ class DungeonPlanCutscene(
                     object : Pulse(6) {
                         override fun pulse(): Boolean {
                             fadeFromBlack()
-                            player.interfaceManager.close(Component(Components.QUEST_COMPLETE_SCROLL_277))
+                            player.interfaceManager.close(Component(Components.QUESTSCROLL_VER3_277))
                             timedUpdate(4)
                             return true
                         }

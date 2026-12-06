@@ -13,7 +13,7 @@ class ThePathOfGlouphriePlugin : InteractionListener, InterfaceListener {
 
     override fun defineListeners() {
         on(Scenery.LECTERN_26802, IntType.SCENERY, "read") { p,_ ->
-            openInterface(p, Components.BOLRIES_DIARY_617)
+            openInterface(p, Components.POG_BOLRIES_DIARY_617)
             return@on true
         }
 
@@ -26,7 +26,7 @@ class ThePathOfGlouphriePlugin : InteractionListener, InterfaceListener {
         }
 
         on(Scenery.YEWNOCKS_MACHINE_26791, IntType.SCENERY, "operate") { p,_ ->
-            openInterface(p,Components.YEWNOCK_MACHINE_613)
+            openInterface(p,Components.POG_COIN_MACHINE_613)
             return@on true
         }
 
@@ -36,7 +36,7 @@ class ThePathOfGlouphriePlugin : InteractionListener, InterfaceListener {
     }
 
     override fun defineInterfaceListeners() {
-        onClose(Components.BOLRIES_DIARY_617) {p,_->
+        onClose(Components.POG_BOLRIES_DIARY_617) {p,_->
             if (!p.musicPlayer.hasUnlocked(Music.BOLRIES_DIARY_427))
             {
                 p.musicPlayer.unlock(Music.BOLRIES_DIARY_427)

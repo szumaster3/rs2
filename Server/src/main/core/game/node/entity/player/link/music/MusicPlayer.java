@@ -8,6 +8,7 @@ import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.MusicContext;
 import core.net.packet.out.PacketContext.StringContext;
 import shared.consts.Music;
+import shared.consts.Vars;
 
 import java.util.HashMap;
 import java.util.Set;
@@ -82,7 +83,7 @@ public final class MusicPlayer {
      */
     public void init() {
         refreshList();
-        setVarp(player, 19, looping ? 1 : 0);
+        setVarp(player, Vars.VARP_MUSIC_LOOP_19, looping ? 1 : 0);
         int value = 0;
         for (int i = 0; i < CONFIG_IDS.length; i++) {
             value |= 2 << i;
@@ -293,7 +294,7 @@ public final class MusicPlayer {
      */
     public void toggleLooping() {
         looping = !looping;
-        setVarp(player, 19, looping ? 1 : 0);
+        setVarp(player, Vars.VARP_MUSIC_LOOP_19, looping ? 1 : 0);
     }
 
     /**
@@ -366,6 +367,6 @@ public final class MusicPlayer {
      */
     public void setLooping(boolean looping) {
         this.looping = looping;
-        setVarp(player, 19, looping ? 1 : 0);
+        setVarp(player, Vars.VARP_MUSIC_LOOP_19, looping ? 1 : 0);
     }
 }

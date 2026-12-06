@@ -5,7 +5,7 @@ import shared.consts.Components
 
 class BeaconMapInterface : InterfaceListener {
     companion object {
-        const val BEACON_MAP_575 = Components.BEACON_MAP_575
+        const val BEACON_MAP_575 = Components.FIREDUP_BEACON_MAP_575
     }
 
     override fun defineInterfaceListeners() {

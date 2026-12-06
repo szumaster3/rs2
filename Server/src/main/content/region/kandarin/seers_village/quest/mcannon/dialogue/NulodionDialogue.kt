@@ -14,6 +14,7 @@ import core.game.node.entity.player.link.quest.Quest
 import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 class NulodionDialogue(player: Player? = null) : Dialogue(player) {
 
@@ -74,7 +75,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     7 -> {
-                        setVarp(player, 0, 10)
+                        setVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0, 10)
                         quest!!.setStage(player, 80)
                         sendMessage(player, "The Cannon Engineer gives you some notes and a mould.")
                         player.inventory.add(content.region.kandarin.seers_village.quest.mcannon.DwarfCannon.NULODION_NOTES, player)

@@ -32,8 +32,8 @@ class MakingHistoryPlugin : InteractionListener, LogoutListener {
                     "kings of Ardougne and the Equal Trade Market.",
                     "",
                 )
-            openInterface(player, Components.BLANK_SCROLL_222)
-            sendString(player, outpostScroll.joinToString("<br>"), Components.BLANK_SCROLL_222, 2)
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222)
+            sendString(player, outpostScroll.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 2)
             return@on true
         }
 

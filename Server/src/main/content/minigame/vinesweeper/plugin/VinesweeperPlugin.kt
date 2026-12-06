@@ -404,7 +404,7 @@ class VinesweeperPlugin :
 
         fun sendUpdatedPoints(player: Player) {
             val points = player.getAttribute("vinesweeper:points", 0)
-            setVarbit(player, 4449, points)
+            setVarbit(player, Vars.VARBIT_VINESWEEPER_POINTS_4449, points)
         }
 
         var SEED_LOCS: HashSet<Location> = HashSet()

@@ -108,7 +108,7 @@ class BigChompyBirdHunting : Quest(Quests.BIG_CHOMPY_BIRD_HUNTING),
     override fun finish(player: Player) {
         super.finish(player)
         var ln = 10
-        sendItemOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.OGRE_BOW_2883, 1)
+        sendItemOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.OGRE_BOW_2883, 1)
         drawReward(player, "2 Quest Points, 262 Fletching", ln++)
         drawReward(player, "XP, 1470 Cooking XP, 735", ln++)
         drawReward(player, "Ranged XP", ln++)

@@ -13,6 +13,7 @@ import core.tools.START_DIALOGUE
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Represents the Professor Henry dialogue.
@@ -89,7 +90,7 @@ class ProfessorHenryDialogue(player: Player? = null) : Dialogue(player) {
         /*
          * Show the poster tunnel.
          */
-        setVarbit(player, 4503, 1, true)
+        setVarbit(player, Vars.VARBIT_SCENERY_PLAYER_SAFETY_POSTER_4503, 1, true)
         player.savedData.globalData.setTestStage(3)
         removeItem(player, Items.TEST_PAPER_12626)
         addItem(player, Items.ANTIQUE_LAMP_4447, 2)
@@ -113,6 +114,6 @@ class ProfessorHenryDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     companion object {
-        const val INTERFACE = Components.QUEST_COMPLETE_SCROLL_277
+        const val INTERFACE = Components.QUESTSCROLL_VER3_277
     }
 }

@@ -104,7 +104,7 @@ class PlagueCity : Quest(Quests.PLAGUE_CITY) {
         drawReward(player, "An Ardougne Teleport Scroll", ln)
         rewardXP(player, Skills.MINING, 2425.0)
         addItemOrDrop(player, Items.A_MAGIC_SCROLL_1505)
-        setVarbit(player, 1784, 1, save = true)
+        setVarbit(player, Vars.VARBIT_QUEST_PLAGUE_CITY_TELEPORT_UNLOCKED_1784, 1, save = true)
         removeAttributes(player, "elena:bucket", "elena:cure")
     }
 

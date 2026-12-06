@@ -12,7 +12,7 @@ import shared.consts.NPCs
 class ElnockOptionPlugin : InteractionListener {
     override fun defineListeners() {
         on(NPCs.II_ELNOCK_6070, IntType.NPC, "trade") { player, _ ->
-            openInterface(player, Components.ELNOCK_EXCHANGE_540)
+            openInterface(player, Components.II_ELNOCKS_EXCHANGE_540)
             return@on true
         }
 

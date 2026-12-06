@@ -220,7 +220,7 @@ class InPyreNeedPlugin : InteractionListener {
                 setAttribute(player, "phoenix-spawned", true)
                 PhoenixSpawnCutscene(player).start(true)
             } else {
-                setVarbit(player, 5774, 1, true)
+                setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774, 1, true)
                 WoundedPhoenixCutscene(player).start(true)
             }
             return@onUseWith true

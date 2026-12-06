@@ -386,7 +386,7 @@ class AncientPagePlugin : InteractionListener {
     }
 
     private val ancientPages = (Items.ANCIENT_PAGE_11341..Items.ANCIENT_PAGE_11366).toIntArray()
-    private val BLOODY_SCROLL_SD = Components.BLOODY_SCROLL_101
+    private val BLOODY_SCROLL_SD = Components.BRUT_FOUND_DOC_101
     private val BLOODY_SCROLL_HD = Components.CONTACT_SCROLL_BLOOD_498
 
     val CONTENTS = mutableListOf<PageSet>()

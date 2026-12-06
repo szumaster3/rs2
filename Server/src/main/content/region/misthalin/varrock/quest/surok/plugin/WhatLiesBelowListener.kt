@@ -20,7 +20,7 @@ class WhatLiesBelowListener : InteractionListener {
         on(Scenery.PORTAL_23095, IntType.SCENERY, "enter") { player, _ ->
             player.teleport(Location(2270, 4836, 1))
             finishDiaryTask(player, DiaryType.VARROCK, 1, 2)
-            setVarbit(player, 4008,1,true)
+            setVarbit(player, Vars.VARBIT_DIARY_VARROCK_ENTER_CHAOS_PORTAL_4008,1,true)
             return@on true
         }
 
@@ -32,7 +32,7 @@ class WhatLiesBelowListener : InteractionListener {
         }
 
         on(Items.ZAFFS_INSTRUCTIONS_11011, IntType.ITEM, "read") { player, _ ->
-            openInterface(player, Components.ZAFFS_INSTRUCTIONS_251)
+            openInterface(player, Components.SUROK_ZAFFINSTRUCTIONS_251)
             return@on true
         }
 
@@ -104,7 +104,7 @@ class WhatLiesBelowListener : InteractionListener {
                                     setQuestStage(player, Quests.WHAT_LIES_BELOW.questName, 40)
                                     resetAnimator(player)
                                     playAudio(player, 3535)
-                                    setVarp(player, 992, 1 shl 8, true)
+                                    setVarp(player, Vars.VARP_QUEST_WHAT_LIES_BELOW_STATE_992, 1 shl 8, true)
                                     openDialogue(player, 5837, true, true, true)
                                     unlock(player)
                                     return true

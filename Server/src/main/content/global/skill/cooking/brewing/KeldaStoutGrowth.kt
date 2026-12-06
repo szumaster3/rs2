@@ -12,6 +12,7 @@ import core.game.system.timer.PersistTimer
 import core.game.system.timer.RSTimer
 import shared.consts.Animations
 import shared.consts.Items
+import shared.consts.Vars
 
 /**
  * Independent brewing timer and functions exclusively for Kelda Stout
@@ -89,7 +90,7 @@ object KeldaBypasses {
             delayScript(player, 2)
 
             // Fill the barrel, then empty the vat
-            setVarbit(player, 738, 3, true)
+            setVarbit(player, Vars.VARBIT_KELDAGRIM_BARREL_738, 3, true)
             setVarbit(player, 736, 0, true)
 
             sendMessage(player, "The barrel now contains 1 pint of Kelda Stout.")

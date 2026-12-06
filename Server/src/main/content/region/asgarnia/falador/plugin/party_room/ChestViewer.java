@@ -13,6 +13,7 @@ import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.ContainerContext;
 import shared.consts.Items;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.setVarp;
 
@@ -74,7 +75,7 @@ public final class ChestViewer {
         player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", INV_OPTIONS);
         player.getInterfaceManager().openSingleTab(new Component(648));
         player.getInterfaceManager().open(new Component(647)).setCloseEvent(new ChestCloseEvent());
-        setVarp(player, 1135, 0);
+        setVarp(player, Vars.VARP_PARTY_ROOM_BALLOON_COUNT_1135, 0);
         update(0, null);
         update(1, null);
         return this;

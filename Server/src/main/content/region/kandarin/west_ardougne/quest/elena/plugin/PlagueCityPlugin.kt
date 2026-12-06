@@ -192,8 +192,8 @@ class PlagueCityPlugin : InteractionListener {
         on(Items.A_SCRUFFY_NOTE_1508, IntType.ITEM, "read") { player, _ ->
             val instruction =
                 "Got a bncket of nnilk<br>Tlen grind sorne lhoculate<br>vnith a pestal and rnortar<br>ald the grourd dlocolate to tho milt<br>finales add 5cme snape gras5"
-            openInterface(player, Components.BLANK_SCROLL_222)
-            sendString(player, instruction, Components.BLANK_SCROLL_222, 4)
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222)
+            sendString(player, instruction, Components.MESSAGESCROLL_HANDWRITING_222, 4)
             sendMessage(player, "You guess it really says something slightly different.")
             return@on true
         }

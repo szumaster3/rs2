@@ -12,7 +12,6 @@ import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -26,7 +25,7 @@ abstract class AnagramScroll(
     val npcId: Int,
     level: ClueLevel?,
     val challenge: Int? = null
-) : ClueScroll(name, clueId, level, Components.TRAIL_MAP09_345) {
+) : ClueScroll(name, clueId, level, 345) {
 
     override fun interact(e: Entity, target: Node, option: Option): Boolean {
         val player = e.asPlayer()

@@ -7,6 +7,7 @@ import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.Scenery
+import shared.consts.Vars
 
 class ImplingJarCreationPlugin : InteractionListener {
 
@@ -50,7 +51,7 @@ class ImplingJarCreationPlugin : InteractionListener {
     }
 
     private fun fillOilStill(player: Player, used: Item) {
-        val state = getVarp(player, 425)
+        val state = getVarp(player, Vars.VARP_IMPLING_JAR_STILL_STATE_425)
 
         when (used.id) {
             Items.IMP_REPELLENT_11262, Items.BUTTERFLY_JAR_10012 -> {
@@ -58,7 +59,7 @@ class ImplingJarCreationPlugin : InteractionListener {
                     0 -> {
                         if (used.id == Items.IMP_REPELLENT_11262) {
                             player.inventory.replace(Item(Items.VIAL_229), used.slot)
-                            setVarp(player, 425, 64, true)
+                            setVarp(player, Vars.VARP_IMPLING_JAR_STILL_STATE_425, 64, true)
                             sendMessage(player, "You refine some imp repellent.")
                         } else {
                             sendMessage(player, "There is no refined imp repellent in the still.")
@@ -74,7 +75,7 @@ class ImplingJarCreationPlugin : InteractionListener {
                             sendMessage(player, "There is already imp repellent in the still.")
                         } else {
                             player.inventory.replace(Item(Items.IMPLING_JAR_11260), used.slot)
-                            setVarp(player, 425, 0, true)
+                            setVarp(player, Vars.VARP_IMPLING_JAR_STILL_STATE_425, 0, true)
                             sendMessage(player, "You turn the butterfly jar into an impling jar.")
                         }
                     }
@@ -93,7 +94,7 @@ class ImplingJarCreationPlugin : InteractionListener {
                     return
                 }
                 if (removeItem(player, Items.SWAMP_TAR_1939)) {
-                    setVarp(player, 425, 32, true)
+                    setVarp(player, Vars.VARP_IMPLING_JAR_STILL_STATE_425, 32, true)
                     sendMessage(player, "You refine some swamp tar into lamp oil.")
                 }
 
@@ -116,7 +117,7 @@ class ImplingJarCreationPlugin : InteractionListener {
 
         if (filled != null) {
             player.inventory.replace(Item(filled), used.slot)
-            setVarp(player, 425, 0, true)
+            setVarp(player, Vars.VARP_IMPLING_JAR_STILL_STATE_425, 0, true)
             sendMessage(player, "You fill the item with oil.")
         }
     }

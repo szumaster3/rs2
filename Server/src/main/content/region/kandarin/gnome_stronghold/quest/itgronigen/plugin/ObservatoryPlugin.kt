@@ -264,14 +264,14 @@ class ObservatoryPlugin : InteractionListener {
             sendMessage(player, "You look through the telescope.")
             playAudio(player, 3804)
             runTask(player, telescopeAnim.duration) {
-                openInterface(player, Components.TELESCOPE_552)
+                openInterface(player, Components.QIP_OBS_TELESCOPE_552)
                 setQuestStage(player, Quests.OBSERVATORY_QUEST.questName, 14)
             }
             return@on true
         }
 
         on(STAR_CHART, IntType.SCENERY, "Look-at") { player, _ ->
-            openInterface(player, Components.STAR_CHART_104)
+            openInterface(player, Components.QIP_OBS_STARCHART_104)
             return@on true
         }
     }

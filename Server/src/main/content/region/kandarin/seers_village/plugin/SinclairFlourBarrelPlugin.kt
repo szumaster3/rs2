@@ -8,6 +8,7 @@ import core.game.node.entity.player.link.diary.DiaryType
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
+import shared.consts.Vars
 
 class SinclairFlourBarrelPlugin : InteractionListener {
 
@@ -56,7 +57,7 @@ class SinclairFlourBarrelPlugin : InteractionListener {
             if (flourCount >= MAX_FLOUR_COUNT) {
                 setAttribute(player, "/save:diary:seers:sinclair-flour", DIARY_TASK_ID)
                 finishDiaryTask(player, DiaryType.SEERS_VILLAGE, DIARY_TASK_INDEX, DIARY_TASK_ID)
-                setVarbit(player, 5788, 5, true)
+                setVarbit(player, Vars.VARBIT_DIARY_SEERS_SINCLAIR_FLOUR_5788, 5, true)
             } else {
                 setAttribute(player, "/save:diary:seers:sinclair-flour", flourCount + 1)
             }

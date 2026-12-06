@@ -279,10 +279,10 @@ class ToolLeprechaunInterface : InterfaceListener {
         setVarbit(player!!, Vars.VARBIT_FARMING_TOOL_SECATEURS_LOW_1438, if (hasSecateurs) 1 else 0, true)
     }
 
-    private fun hasWateringCan(player: Player?): Boolean = getVarbit(player!!, 1439) > 0
+    private fun hasWateringCan(player: Player?): Boolean = getVarbit(player!!, Vars.VARBIT_FARMING_TOOLS_WATERING_CAN_1439) > 0
 
     private fun getWateringCan(player: Player?): Int {
-        var can = getVarbit(player!!, 1439)
+        var can = getVarbit(player!!, Vars.VARBIT_FARMING_TOOLS_WATERING_CAN_1439)
         if (can == 1) can = 0
         return Items.WATERING_CAN_5331 + can
     }
@@ -300,11 +300,11 @@ class ToolLeprechaunInterface : InterfaceListener {
             Items.WATERING_CAN_8_5340 -> 9
             else -> 0
         }
-        setVarbit(player!!, 1439, can, true)
+        setVarbit(player!!, Vars.VARBIT_FARMING_TOOLS_WATERING_CAN_1439, can, true)
     }
 
     private fun setNoWateringCan(player: Player?) {
-        setVarbit(player!!, 1439, 0, true)
+        setVarbit(player!!, Vars.VARBIT_FARMING_TOOLS_WATERING_CAN_1439, 0, true)
     }
 
     private fun hasGardeningTrowel(player: Player?): Boolean =
@@ -320,13 +320,13 @@ class ToolLeprechaunInterface : InterfaceListener {
         setVarbit(player!!, Vars.VARBIT_FARMING_TOOL_BUCKET_LOW_1441, getNumBuckets(player) + amount, true)
     }
 
-    private fun getNumCompost(player: Player?): Int = getVarbit(player!!, 1442)
+    private fun getNumCompost(player: Player?): Int = getVarbit(player!!, Vars.VARBIT_FARMING_TOOLS_COMPOST_COUNT_1442)
 
     private fun updateCompost(player: Player?, amount: Int) {
-        setVarbit(player!!, 1442, getNumCompost(player) + amount, true)
+        setVarbit(player!!, Vars.VARBIT_FARMING_TOOLS_COMPOST_COUNT_1442, getNumCompost(player) + amount, true)
     }
 
-    private fun getNumSuperCompost(player: Player?): Int = getVarbit(player!!, 1443)
+    private fun getNumSuperCompost(player: Player?): Int = getVarbit(player!!, Vars.VARBIT_FARMING_TOOLS_SUPERCOMPOST_COUNT_1443)
 
     private fun getNumScarecrows(player: Player?): Int = getVarbit(player!!, SCARECROW_COUNT)
 
@@ -335,7 +335,7 @@ class ToolLeprechaunInterface : InterfaceListener {
     }
 
     private fun updateSuperCompost(player: Player?, amount: Int) {
-        setVarbit(player!!, 1443, getNumSuperCompost(player) + amount, true)
+        setVarbit(player!!, Vars.VARBIT_FARMING_TOOLS_SUPERCOMPOST_COUNT_1443, getNumSuperCompost(player) + amount, true)
     }
 
     private fun hasMagicSecateurs(player: Player?): Boolean = getVarbit(player!!, Vars.VARBIT_FARMING_TOOL_SECATEURS_TYPE_1848) == 1

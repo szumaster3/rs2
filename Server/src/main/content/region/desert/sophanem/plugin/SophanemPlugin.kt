@@ -29,7 +29,7 @@ class SophanemPlugin : InteractionListener {
 
         on(Scenery.DOOR_6614, IntType.SCENERY, "open") { player, _ ->
             lock(player, 3)
-            openInterface(player, Components.FADE_TO_BLACK_115)
+            openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
             runTask(player, 2) {
                 teleport(player, Location.create(3277, 9171, 0), TeleportManager.TeleportType.INSTANT)
             }

@@ -12,6 +12,7 @@ import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Utility functions for [PyramidPlunderMinigame].
@@ -197,8 +198,8 @@ object PlunderUtils {
      * @param player The player whose varbits to reset.
      */
     fun resetObjectVarbits(player: Player) {
-        setVarp(player, 821, 0)
-        setVarp(player, 820, 0)
+        setVarp(player, Vars.VARP_PYRAMID_PLUNDER_OBJECT_STATE_2_821, 0)
+        setVarp(player, Vars.VARP_PYRAMID_PLUNDER_OBJECT_STATE_1_820, 0)
         PlunderData.doorVarbits.forEach { setVarbit(player, it, 0) }
     }
 
@@ -218,9 +219,9 @@ object PlunderUtils {
      * @param player The player whose overlay to update.
      */
     fun updateOverlay(player: Player) {
-        setVarbit(player, 2375, 500 - (PlunderData.timeLeft[player] ?: 0))
-        setVarbit(player, 2376, 11 + (getRoom(player)!!.room * 10))
-        setVarbit(player, 2377, getRoom(player)!!.room)
+        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_TIMER_2375, 500 - (PlunderData.timeLeft[player] ?: 0))
+        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_ROOM_TEXT_2376, 11 + (getRoom(player)!!.room * 10))
+        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_ROOM_2377, getRoom(player)!!.room)
     }
 
     /**
@@ -229,7 +230,7 @@ object PlunderUtils {
      * @param player The player whose overlay to reset.
      */
     fun resetOverlay(player: Player) {
-        setVarbit(player, 2375, 0)
+        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_TIMER_2375, 0)
         // ntk_timer (428:6 onvartransmit) updates from varbit 2375;
         // close the actual overlay through IF_CLOSESUB, not a legacy reset packet.
         if (player.interfaceManager.overlay?.id == Components.NTK_OVERLAY_428) {

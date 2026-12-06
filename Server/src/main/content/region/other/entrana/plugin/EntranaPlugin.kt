@@ -113,7 +113,7 @@ class EntranaPlugin : InteractionListener, MapArea {
             monk.face(entity)
             monk.animate(Animation.create(Animations.XBOWS_HUMAN_FIRE_AND_CLIMB_GRAPPLE_WALL_IN_GRID_SQUARE_442))
             entity.asPlayer().animator.animate(Animation(Animations.HUMAN_DEATH_836))
-            openInterface(entity.asPlayer(), Components.FADE_TO_BLACK_115)
+            openInterface(entity.asPlayer(), Components.EADGAR_FADE_TO_BLACK_115)
             GameWorld.Pulser.submit(
                 object : Pulse(3) {
                     override fun pulse(): Boolean {

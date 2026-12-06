@@ -25,6 +25,7 @@ import core.tools.secondsToTicks
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
+import shared.consts.Vars
 
 class DragonFireShieldOptionPlugin : InteractionListener {
     override fun defineListeners() {
@@ -36,7 +37,7 @@ class DragonFireShieldOptionPlugin : InteractionListener {
             val usingAttack = !getAttribute(player, "dfs_spec", false)
             if (!usingAttack) {
                 if (!player.settings.isSpecialToggled) {
-                    setVarp(player, 301, 0)
+                    setVarp(player, Vars.VARP_COMBAT_SPECIAL_ATTACK_ACTIVE_301, 0)
                 }
                 player.removeAttribute("dfs_spec")
                 player.properties.combatPulse.temporaryHandler = null
@@ -55,7 +56,7 @@ class DragonFireShieldOptionPlugin : InteractionListener {
                 return@on true
             }
 
-            setVarp(player, 301, 1)
+            setVarp(player, Vars.VARP_COMBAT_SPECIAL_ATTACK_ACTIVE_301, 1)
             player.setAttribute("dfs_spec", true)
 
             val attack = SwitchAttack(
@@ -73,7 +74,7 @@ class DragonFireShieldOptionPlugin : InteractionListener {
                 override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
                     if (entity is Player) {
                         if (!player.settings.isSpecialToggled) {
-                            setVarp(player, 301, 0)
+                            setVarp(player, Vars.VARP_COMBAT_SPECIAL_ATTACK_ACTIVE_301, 0)
                         }
                         removeAttribute(player, "dfs_spec")
 

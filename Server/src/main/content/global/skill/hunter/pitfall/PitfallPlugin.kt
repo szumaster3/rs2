@@ -19,6 +19,7 @@ import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
+import shared.consts.Vars
 import java.util.concurrent.TimeUnit
 
 class PitfallPlugin : InteractionListener {
@@ -173,7 +174,7 @@ class PitfallPlugin : InteractionListener {
             sendMessage(player, "You've caught a $name!")
             if (pitId == shared.consts.Scenery.COLLAPSED_TRAP_19231)
                 finishDiaryTask(player, DiaryType.KARAMJA, 1, 13)
-                setVarbit(player, 3592,1,true)
+                setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_PITFALL_HUNTING_3592,1,true)
 
             return@on true
         }

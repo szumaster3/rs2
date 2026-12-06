@@ -65,7 +65,7 @@ class PrisonPeteDialogue(val dialOpt: Int) : DialogueFile() {
                     1 -> player(FaceAnim.NOD_YES, "Let's get out of here before that cat notices.").also { stage = 3 }
                     2 -> end()
                     3 -> {
-                        openOverlay(player!!, Components.FADE_TO_BLACK_115)
+                        openOverlay(player!!, Components.EADGAR_FADE_TO_BLACK_115)
                         PrisonPeteUtils.cleanup(player!!)
                         queueScript(player!!, 5, QueueStrength.SOFT) {
                             sendMessage(player!!, " ")

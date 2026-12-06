@@ -6,6 +6,7 @@ import core.api.*
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation.*
 import core.game.node.entity.player.Player
+import shared.consts.Vars
 
 class NotesInterface : InterfaceListener, PersistPlayer {
     override fun defineInterfaceListeners() {
@@ -136,7 +137,7 @@ class NotesInterface : InterfaceListener, PersistPlayer {
         fun sync(player: Player, selected: Int = -1) {
             val notes = notes(player)
             // notes_init/notes_update and notes_get_note/notes_get_colour use these indexed values.
-            setVarp(player, 1437, 1)
+            setVarp(player, Vars.VARP_NOTES_INITIALIZED_1437, 1)
             setVarp(player, SELECTED, selected)
             for (index in 0 until CAPACITY) {
                 val note = notes.getOrNull(index)

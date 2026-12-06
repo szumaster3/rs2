@@ -6,6 +6,7 @@ import core.api.*
 import core.game.node.entity.combat.equipment.WeaponInterface
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.player.Player
+import shared.consts.Vars
 
 /**
  * Manages autocast spell selection, defensive casting,
@@ -74,7 +75,7 @@ object AutocastManager {
         }
         if (player.spellBookManager.spellBook != book) return true
         if (button == defensiveButton && option == 0) {
-            setVarbit(player, 2668, if (getVarbit(player, 2668) == 0) 1 else 0)
+            setVarbit(player, Vars.VARBIT_MAGIC_AUTOCAST_DEFENSIVE_2668, if (getVarbit(player, Vars.VARBIT_MAGIC_AUTOCAST_DEFENSIVE_2668) == 0) 1 else 0)
             if (player.properties.autocastSpell != null) restore(player)
             return true
         }
@@ -107,15 +108,15 @@ object AutocastManager {
     private fun apply(player: Player, entry: Entry) {
         // Preserve the saved melee/ranged style index; magic XP uses the active style.
         player.properties.attackStyle = WeaponInterface.AttackStyle(
-            if (getVarbit(player, 2668) == 1) WeaponInterface.STYLE_DEFENSIVE_CAST else WeaponInterface.STYLE_CAST,
+            if (getVarbit(player, Vars.VARBIT_MAGIC_AUTOCAST_DEFENSIVE_2668) == 1) WeaponInterface.STYLE_DEFENSIVE_CAST else WeaponInterface.STYLE_CAST,
             WeaponInterface.BONUS_MAGIC
         )
-        setVarp(player, 108, (entry.id shl 1) or 1)
+        setVarp(player, Vars.VARP_MAGIC_AUTOCAST_SPELL_108, (entry.id shl 1) or 1)
         player.properties.combatPulse.updateStyle()
     }
 
     fun clear(player: Player) {
         player.properties.autocastSpell = null
-        setVarp(player, 108, 0)
+        setVarp(player, Vars.VARP_MAGIC_AUTOCAST_SPELL_108, 0)
     }
 }

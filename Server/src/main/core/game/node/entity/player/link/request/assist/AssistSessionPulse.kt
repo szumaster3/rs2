@@ -13,6 +13,7 @@ import core.game.world.update.flag.context.Graphics
 import shared.consts.Components
 import java.util.*
 import shared.consts.Animations
+import shared.consts.Vars
 
 /**
  * Represents the Assist session that manages the assist functionality between two players.
@@ -33,7 +34,7 @@ class AssistSessionPulse : Pulse, RequestModule {
      */
     var partner: Player? = null
 
-    private val component = Component(Components.REQ_ASSIST_301).setUncloseEvent(closeEvent)
+    private val component = Component(Components.ASSISTER_INTERFACE_301).setUncloseEvent(closeEvent)
 
     /**
      * List of booleans representing the enabled/disabled skills for assistance.
@@ -98,10 +99,10 @@ class AssistSessionPulse : Pulse, RequestModule {
         sendString(
             player!!,
             "Assist System XP Display - You are assisting " + partner!!.username + "",
-            Components.REQ_ASSIST_301,
+            Components.ASSISTER_INTERFACE_301,
             73
         )
-        sendString(player!!, "", Components.REQ_ASSIST_301, 10)
+        sendString(player!!, "", Components.ASSISTER_INTERFACE_301, 10)
         visualize(player!!, ANIMATION, GRAPHICS)
         animate(partner!!, ANIMATION)
         playAudio(partner!!, 4010)
@@ -160,7 +161,7 @@ class AssistSessionPulse : Pulse, RequestModule {
             if (exp[i] >= 30000) {
                 exp[i] = 30000.0
             }
-            sendString(player!!, "" + exp[i].toInt(), Components.REQ_ASSIST_301, CHILD_VALUES[i])
+            sendString(player!!, "" + exp[i].toInt(), Components.ASSISTER_INTERFACE_301, CHILD_VALUES[i])
             if (skills[i]) {
                 value = value or (1 shl CONFIG_VALUES[i].toInt())
             }
@@ -174,9 +175,9 @@ class AssistSessionPulse : Pulse, RequestModule {
             message =
                 "You've earned the maximum XP from the Assist System within a 24-hour period. You can assist again in $timeLeft."
         }
-        sendString(player!!, message, Components.REQ_ASSIST_301, 10)
-        setVarp(player!!, 1087, value)
-        setVarp(player!!, 1088, totalXp.toInt() * 10)
+        sendString(player!!, message, Components.ASSISTER_INTERFACE_301, 10)
+        setVarp(player!!, Vars.VARP_ASSIST_SKILLS_STATE_1087, value)
+        setVarp(player!!, Vars.VARP_ASSIST_TOTAL_XP_1088, totalXp.toInt() * 10)
     }
 
     /**

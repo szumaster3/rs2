@@ -68,8 +68,8 @@ class GraveController : PersistWorld, TickListener, InteractionListener, Command
 
         setVarbit(player, Vars.VARBIT_IFACE_GRAVE_DISPLAY_4191, if (isGranite) 1 else 0)
 
-        openInterface(player, Components.GRAVESTONE_266)
-        sendString(player, grave.retrieveFormattedText(), Components.GRAVESTONE_266, 23)
+        openInterface(player, Components.GRAVESTONE_PLAQUE_266)
+        sendString(player, grave.retrieveFormattedText(), Components.GRAVESTONE_PLAQUE_266, 23)
         val baseMessage = "It looks like it'll survive another ${grave.getFormattedTimeRemaining()}."
 
         if (player.details.uid == grave.ownerUid) {

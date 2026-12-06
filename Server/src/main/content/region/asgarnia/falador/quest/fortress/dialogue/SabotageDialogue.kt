@@ -65,7 +65,7 @@ class SabotageDialogue(player: Player? = null) : Dialogue(player) {
             15 -> {
                 if (removeItem(player, Items.CABBAGE_1965)) {
                     end()
-                    setVarbit(player, 2494, 1, true)
+                    setVarbit(player, Vars.VARBIT_QUEST_BLACK_KNIGHT_FORTRESS_SABOTAGE_2494, 1, true)
                     setQuestStage(player, Quests.BLACK_KNIGHTS_FORTRESS.questName, 30)
                     player(FaceAnim.HAPPY, "Looks like my work here is done. Seems like that's", "successfully sabotaged their little secret weapon plan.")
                 }

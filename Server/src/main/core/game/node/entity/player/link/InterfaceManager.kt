@@ -27,6 +27,7 @@ import core.net.packet.out.PacketContext.InterfaceContext
 import core.net.packet.out.PacketContext.WindowsPaneContext
 import core.tools.Log
 import shared.consts.Components
+import shared.consts.Vars
 
 /**
  * Manages interface components for a player.
@@ -213,7 +214,7 @@ class InterfaceManager(val player: Player) {
         val wasOpened = opened
 
         // Component 333 is an immediate(no-fading) full-screen HD-mode black screen which auto-clears when interrupted.
-        if (overlay != null && overlay!!.id == Components.BLACK_OVERLAY_333) {
+        if (overlay != null && overlay!!.id == Components.TOTAL_BLACKNESS_333) {
             closeOverlay()
         }
 
@@ -262,7 +263,7 @@ class InterfaceManager(val player: Player) {
     val isWalkable: Boolean
         get() {
             if (opened != null) {
-                if (opened!!.id == Components.EXCHANGE_SEARCH_389) {
+                if (opened!!.id == 389) {
                     return false
                 }
                 if (opened!!.definition!!.isWalkable) {
@@ -310,7 +311,7 @@ class InterfaceManager(val player: Player) {
         val component = chatbox ?: return false
         if (component.id == DEFAULT_CHATBOX || component.id == Components.TUTORIAL_TEXT_372 ||
             component.id == Components.TUTORIAL_TEXT2_421) return false
-        return component.id == Components.EXCHANGE_SEARCH_389 || component.definition?.isWalkable != true
+        return component.id == 389 || component.definition?.isWalkable != true
     }
 
     /**
@@ -529,7 +530,7 @@ class InterfaceManager(val player: Player) {
         //Summoning bar
         if (isQuestComplete(player, Quests.WOLF_WHISTLE.questName) && settings?.isMembers == true) {
             // subchanged and script810 read varbit 4280 when attaching the orb.
-            if (core.api.getVarbit(player, 4280) != 1) core.api.setVarbit(player, 4280, 1)
+            if (core.api.getVarbit(player, Vars.VARBIT_SUMMONING_ORB_ENABLED_4280) != 1) core.api.setVarbit(player, Vars.VARBIT_SUMMONING_ORB_ENABLED_4280, 1)
             prepareAttachmentSession()
             val orbChild = if (isResizable) 172 else 139
             if (!isAttached(windowPaneId, orbChild, Components.TOPSTAT_LORE_747)) {
@@ -612,12 +613,12 @@ class InterfaceManager(val player: Player) {
         }
         if (component.id == Components.PRAYER_271) {
             // The client defaults varcs to -1. prayer_load_buttons installs Activate only in mode 0.
-            core.api.setVarc(player, 181, 0)
+            core.api.setVarc(player, Vars.VARC_PRAYER_QUICK_EDIT_MODE_181, 0)
             player.removeAttribute("quick-prayer-edit")
         }
         removedTabSlots[slot] = false
         val spellBook = if (slot == 6) SpellBookManager.SpellBook.forInterface(component.id) else null
-        if (spellBook != null) core.api.setVarbit(player, 357, spellBook.ordinal)
+        if (spellBook != null) core.api.setVarbit(player, Vars.VARBIT_MAGIC_SPELLBOOK_357, spellBook.ordinal)
         component.open(player)
         tabs[slot] = component
         if (spellBook != null) {

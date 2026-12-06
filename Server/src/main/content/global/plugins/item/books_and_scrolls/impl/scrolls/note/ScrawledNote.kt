@@ -26,13 +26,13 @@ class ScrawledNote : InteractionListener {
                     "I feel helpless, and weak... from my teachings, I know -",
                 )
 
-            sendString(player, scrawledNoteContent.joinToString("<br>"), Components.BLANK_SCROLL_222, 2)
+            sendString(player, scrawledNoteContent.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 2)
         }
     }
 
     override fun defineListeners() {
         on(Items.SCRAWLED_NOTE_717, IntType.ITEM, "read") { player, _ ->
-            openInterface(player, Components.BLANK_SCROLL_222).also {
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222).also {
                 ScrawledNoteContent(
                     player,
                 )

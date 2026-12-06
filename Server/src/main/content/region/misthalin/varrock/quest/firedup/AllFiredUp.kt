@@ -137,7 +137,7 @@ class AllFiredUp : Quest(Quests.ALL_FIRED_UP) {
     override fun finish(player: Player) {
         super.finish(player)
         var line = 10
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.TINDERBOX_590, 235)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.TINDERBOX_590, 235)
         drawReward(player, "1 Quest Point", line++)
         drawReward(player, "20,000gp", line++)
         drawReward(player, "5,500 Firemaking XP", line++)

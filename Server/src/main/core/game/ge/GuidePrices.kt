@@ -6,6 +6,7 @@ import core.game.component.Component
 import core.game.ge.GrandExchange.Companion.getRecommendedPrice
 import core.game.node.entity.player.Player
 import shared.consts.Items
+import shared.consts.Vars
 
 /**
  * Provides functionality for managing and displaying guide prices in the Grand Exchange.
@@ -21,7 +22,7 @@ object GuidePrices {
      */
     @JvmStatic
     fun open(player: Player, type: GuideType) {
-        setVarc(player, 1001, type.nativeCategory)
+        setVarc(player, Vars.VARC_GRAND_EXCHANGE_EXPERT_CATEGORY_1001, type.nativeCategory)
         if (player.interfaceManager.open(Component(INTERFACE_ID)) == null) return
         type.display(player)
     }

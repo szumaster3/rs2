@@ -51,7 +51,7 @@ class FishingPlatform : InteractionListener, MapArea {
         player.lock()
         player.impactHandler.disabledTicks = 6
         playAudio(player, Sounds.SLUG_FISHERMAN_ATTACK_3022)
-        openInterface(player, Components.FADE_TO_BLACK_115)
+        openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
         sendMessage(player, "The fishermen approach you...")
         sendMessage(player, "and smack you on the head with a fishing rod!")
         teleport(player, Location.create(2784, 3287, 0), TeleportManager.TeleportType.INSTANT, 3)

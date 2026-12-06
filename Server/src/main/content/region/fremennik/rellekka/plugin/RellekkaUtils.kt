@@ -21,10 +21,10 @@ enum class Travel(val destination: String, val location: Location, val animation
     NEITIZNOT_TO_RELLEKKA( "Rellekka",          Location(2644, 3710, 0), 5765, Components.MISC_SHIPJOURNEY_224,     7),
     WATERBIRTH_TO_RELLEKKA("Rellekka",          Location(2620, 3685, 0), 2345, Components.MISC_SHIPJOURNEY_224,     7),
     RELLEKKA_TO_WATERBIRTH("Waterbirth Island", Location(2544, 3759, 0), 2344, Components.MISC_SHIPJOURNEY_224,     7),
-    PIRATES_COVE_TO_LUNAR( "Moonclan Island",   Location(2131, 3900, 2), 2344, Components.LUNAR_COVE_BOAT_MAP_431,  1),
-    LUNAR_TO_PIRATES_COVE( "Pirates' Cove",     Location(2216, 3797, 2), 2345, Components.LUNAR_COVE_BOAT_MAP_431,  1),
-    RELLEKKA_TO_ICEBERG(   "Iceberg",           Location(2659, 3988, 1), 4652, Components.LARRY_BOAT_505,           9),
-    ICEBERG_TO_RELLEKKA(   "Rellekka",          Location(2707, 3735, 0), 4652, Components.LARRY_BOAT_505,           9),
+    PIRATES_COVE_TO_LUNAR( "Moonclan Island",   Location(2131, 3900, 2), 2344, Components.QUEST_LUNAR_GALLEON_431,  1),
+    LUNAR_TO_PIRATES_COVE( "Pirates' Cove",     Location(2216, 3797, 2), 2345, Components.QUEST_LUNAR_GALLEON_431,  1),
+    RELLEKKA_TO_ICEBERG(   "Iceberg",           Location(2659, 3988, 1), 4652, Components.PENG_SHIP_JOURNEY_505,           9),
+    ICEBERG_TO_RELLEKKA(   "Rellekka",          Location(2707, 3735, 0), 4652, Components.PENG_SHIP_JOURNEY_505,           9),
 }
 
 /**
@@ -41,7 +41,7 @@ object FremennikBoat {
         lock(player, 2 * animDuration)
         lockInteractions(player, 2 * animDuration)
 
-        openOverlay(player, Components.FADE_TO_BLACK_115)
+        openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
         sendMessage(player, "You board the longship...")
 
         registerLogoutListener(player, "fremennik-travel") { p ->

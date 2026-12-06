@@ -8,6 +8,7 @@ import core.game.node.item.Item
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Represents the Competition judge dialogue.
@@ -19,7 +20,7 @@ class CompetitionJudgeDialogue(player: Player? = null) : Dialogue(player) {
         if (player.inventory.getAmount(Items.ARCHERY_TICKET_1464) >= 1000 && !hasDiaryTaskComplete(player, DiaryType.SEERS_VILLAGE, 1, 7)) {
             npc("Wow! I see that you've got yourself a whole load of", "archery tickets. Well done!")
             finishDiaryTask(player, DiaryType.SEERS_VILLAGE, 1, 7)
-            setVarbit(player, 5798,1, true)
+            setVarbit(player, Vars.VARBIT_DIARY_SEERS_ARCHERY_TICKETS_5798,1, true)
             stage = -1
         } else if (player.archeryTargets > 0) {
             npc("Hello again, do you need reminding of the rules?")

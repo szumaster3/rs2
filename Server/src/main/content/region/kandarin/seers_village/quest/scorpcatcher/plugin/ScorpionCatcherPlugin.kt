@@ -246,7 +246,7 @@ class ScorpionCatcherPlugin : Quest(Quests.SCORPION_CATCHER), InteractionListene
     override fun finish(player: Player) {
         super.finish(player)
         var ln = 10
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.SCORPION_CAGE_460)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.SCORPION_CAGE_460)
         drawReward(player, "1 Quest Point", ln++)
         drawReward(player, "6625 Strength XP", ln)
         rewardXP(player, Skills.STRENGTH, 6625.00)

@@ -4,6 +4,7 @@ import core.api.setVarp
 import core.game.component.CloseEvent
 import core.game.component.Component
 import core.game.node.entity.player.Player
+import shared.consts.Vars
 
 /**
  * Handles the closing of a trade interface and ensures trade state consistency.
@@ -67,8 +68,8 @@ class TradeCloseEvent : CloseEvent {
     private fun end(player: Player) {
         player.removeAttribute("alert")
         player.removeAttribute("alertSlot")
-        setVarp(player, 1043, 0)
-        setVarp(player, 1042, 0)
+        setVarp(player, Vars.VARP_TRADE_OTHER_OFFER_MODIFIED_1043, 0)
+        setVarp(player, Vars.VARP_TRADE_OWN_OFFER_MODIFIED_1042, 0)
     }
 
     /**

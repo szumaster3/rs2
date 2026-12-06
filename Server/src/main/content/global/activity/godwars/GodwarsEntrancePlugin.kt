@@ -67,7 +67,7 @@ class GodwarsEntrancePlugin : InteractionListener {
             }
 
             lock(player, 6)
-            openOverlay(player, Components.FADE_TO_BLACK_115)
+            openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
             queueScript(player, 5, QueueStrength.SOFT) {
                 teleport(player, endLoc, TeleportManager.TeleportType.INSTANT)
                 openOverlay(player, Components.FADE_FROM_BLACK_170)

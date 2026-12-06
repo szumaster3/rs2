@@ -111,7 +111,7 @@ class KeldagrimCartPlugin : InteractionListener {
 
             override fun start() {
                 lock(player, 20)
-                openInterface(player, Components.FADE_TO_BLACK_115)
+                openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
                 setMinimapState(player, 2)
             }
 

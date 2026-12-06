@@ -45,7 +45,7 @@ class ElnockInquisitorDialogue(player: Player? = null) : Dialogue(player) {
             15 -> npc("also beware. Those imps walking around the maze do", "not like the fact that their kindred spirits are being", "captured and will attempt to steal any full jars you have", "on you, setting the implings free.").also { stage = END_DIALOGUE }
             20 -> {
                 end()
-                openInterface(player, Components.ELNOCK_EXCHANGE_540)
+                openInterface(player, Components.II_ELNOCKS_EXCHANGE_540)
             }
 
             30 -> {

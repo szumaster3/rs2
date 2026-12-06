@@ -18,7 +18,7 @@ class BolriesDiaryPlugin : ComponentPlugin() {
     }
 
     override fun newInstance(arg: Any?): Plugin<Any> {
-        ComponentDefinition.put(Components.BOLRIES_DIARY_617, this)
+        ComponentDefinition.put(Components.POG_BOLRIES_DIARY_617, this)
         return this
     }
 

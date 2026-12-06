@@ -47,7 +47,7 @@ class IceTrollCavePlugin : InteractionListener {
 
         on(ENTER_ENTRANCE, IntType.SCENERY, "open") { player, node ->
             replaceScenery(node.asScenery(), Scenery.CAVE_21587, 3)
-            openInterface(player, Components.FADE_TO_BLACK_115)
+            openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
             teleport(player, Location.create(2394, 10300, 1), TeleportManager.TeleportType.INSTANT, 3)
             queueScript(player, 6, QueueStrength.SOFT) {
                 openInterface(player, Components.FADE_FROM_BLACK_170)

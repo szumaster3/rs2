@@ -175,7 +175,7 @@ public final class BankContainer extends Container {
 		super.refresh();
 		player.getInventory().refresh();
 		player.getInventory().getListeners().add(listener);
-		setVarp(player, 1249, lastAmountX);
+		setVarp(player, Vars.VARP_BANK_LAST_X_AMOUNT_1249, lastAmountX);
         initializeNativeBankWidgets(player);
 		open = true;
 	}
@@ -200,7 +200,7 @@ public final class BankContainer extends Container {
 		refresh(listener);
 		player.getInventory().refresh();
 		player.getInventory().getListeners().add(player.getBank().listener);
-		setVarp(player, 1249, lastAmountX);
+		setVarp(player, Vars.VARP_BANK_LAST_X_AMOUNT_1249, lastAmountX);
         initializeNativeBankWidgets(player);
 		open = true;
 	}
@@ -369,7 +369,7 @@ public final class BankContainer extends Container {
 	 */
 	public void updateLastAmountX(int amount) {
 		this.lastAmountX = amount;
-		setVarp(player, 1249, amount);
+		setVarp(player, Vars.VARP_BANK_LAST_X_AMOUNT_1249, amount);
 	}
 	
 	/**
@@ -436,7 +436,7 @@ public final class BankContainer extends Container {
 	 * Sends the bank space values on the interface.
 	 */
 	public void sendBankSpace() {
-		setVarc(player, 192, capacity() - freeSlots());
+		setVarc(player, Vars.VARC_BANK_USED_SLOTS_192, capacity() - freeSlots());
 	}
 	
 	/**
@@ -562,7 +562,7 @@ public final class BankContainer extends Container {
 	 */
 	public void setTabIndex(int tabIndex) {
 		this.tabIndex = tabIndex == 0 ? 10 : tabIndex;
-		setVarbit(player, 4893, tabIndex + 1);
+		setVarbit(player, Vars.VARBIT_BANK_SELECTED_TAB_4893, tabIndex + 1);
 		setAttribute(player, "bank:lasttab", tabIndex);
 	}
 

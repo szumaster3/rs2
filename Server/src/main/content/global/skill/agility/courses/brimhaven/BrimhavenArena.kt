@@ -33,6 +33,7 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.Animations
+import shared.consts.Vars
 
 @Initializable
 class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
@@ -42,7 +43,7 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
             setAttribute(player, "brim-tagcount", 0)
         }
         setAttribute(player, "brim-tagged", false)
-        setVarp(player, 309, 0)
+        setVarp(player, Vars.VARP_BRIMHAVEN_AGILITY_ARENA_STATE_309, 0)
         var index = RandomFunction.randomize(DISPENSERS.size)
         if (index == player.getAttribute("brim-tag", -1)) {
             index = (index + 1) % DISPENSERS.size
@@ -109,7 +110,7 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
                 setAttribute(player, "brim-tagged", true)
                 val tags = player.getAttribute("brim-tagcount", 0) + 1
                 setAttribute(player, "brim-tagcount", tags)
-                setVarp(player, 309, 4)
+                setVarp(player, Vars.VARP_BRIMHAVEN_AGILITY_ARENA_STATE_309, 4)
                 if (tags > 1) {
                     val amount = 1
                     if (!player.inventory.add(Item(TICKET.id, amount))) {

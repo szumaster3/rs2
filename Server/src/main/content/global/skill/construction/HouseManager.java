@@ -28,6 +28,7 @@ import shared.consts.Components;
 import shared.consts.Music;
 import shared.consts.NPCs;
 import shared.consts.Sounds;
+import shared.consts.Vars;
 
 import java.awt.*;
 
@@ -179,7 +180,7 @@ public final class HouseManager {
      * Opens the loading screen.
      */
     private void openLoadInterface(Player player) {
-        openInterface(player, Components.POH_HOUSE_LOADING_SCREEN_399);
+        openInterface(player, Components.POH_LOADING_SCREEN_TEST_399);
         PacketRepository.send(Encoders578.MINIMAP_STATE, new MinimapStateContext(player, 2));
         GameWorld.getPulser().submit(new Pulse(6, player) {
             @Override
@@ -208,7 +209,7 @@ public final class HouseManager {
 
     private void updateVarbits(Player player, boolean build) {
         // Interface 398 script2680 reads building mode from varbit 2176 (varp 740).
-        setVarbit(player, 2176, build ? 1 : 0, false);
+        setVarbit(player, Vars.VARBIT_POH_BUILDING_MODE_2176, build ? 1 : 0, false);
     }
 
     private void unlockMusicTrack(Player player) {

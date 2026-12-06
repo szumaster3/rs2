@@ -15,14 +15,14 @@ import shared.consts.NPCs
  */
 class StaffEnchantInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        onOpen(Components.STAFF_ENCHANT_332) { player, _ ->
+        onOpen(Components.THORMAC_332) { player, _ ->
             for (staff in EnchantedStaff.values()) {
-                sendItemZoomOnInterface(player, Components.STAFF_ENCHANT_332, staff.child, staff.basic)
+                sendItemZoomOnInterface(player, Components.THORMAC_332, staff.child, staff.basic)
             }
             return@onOpen true
         }
 
-        on(Components.STAFF_ENCHANT_332) { player, _, _, buttonID, _, _ ->
+        on(Components.THORMAC_332) { player, _, _, buttonID, _, _ ->
             val price = if (DiaryManager(player).hasHeadband()) 27000 else 40000
 
             val basicStaffId = EnchantedStaff.childToBasic[buttonID] ?: return@on true

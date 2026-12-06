@@ -53,7 +53,7 @@ class RovingElves : Quest(Quests.ROVING_ELVES) {
         drawReward(player, "10000 Strength XP", ln++)
         drawReward(player, "You have completed Roving Elves!", ln)
 
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, CRYSTAL_BOW_FULL, 235)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, CRYSTAL_BOW_FULL, 235)
         rewardXP(player, Skills.STRENGTH, 10000.0)
         updateQuestTab(player)
     }

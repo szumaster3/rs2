@@ -63,7 +63,7 @@ class ErnestTheChicken : Quest(Quests.ERNEST_THE_CHICKEN) {
         sendMessage(player, "Ernest hands you 300 coins.")
 
         removeAttributes(player, "piranhas-killed", "pressure-gauge")
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.FEATHER_314, 230)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.FEATHER_314, 230)
         if (!player.inventory.add(COINS)) {
             GroundItemManager.create(COINS, player.location, player)
         }

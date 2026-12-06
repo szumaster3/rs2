@@ -12,7 +12,7 @@ import shared.consts.Graphics
 
 class TeleotherInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        on(Components.TP_OTHER_326) { player, _, _, buttonID, _, _ ->
+        on(Components.TELEPORT_OTHER_326) { player, _, _, buttonID, _, _ ->
             if(buttonID == 5) {
                 lock(player, 2)
                 if (teleport(player, getAttribute(player, "t-o_location", player.location), TeleportType.TELE_OTHER)) {

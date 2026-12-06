@@ -27,6 +27,7 @@ import shared.consts.Animations;
 import java.util.ArrayList;
 import java.util.List;
 import shared.consts.NPCs;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.setAttribute;
 import static core.api.ContentAPIKt.setVarp;
@@ -99,8 +100,8 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
         player.getDialogueInterpreter().sendDialogue("You are knocked unconscious and later awake on an ash-strewn", "beach.");
         player.getQuestRepository().getQuest(Quests.DRAGON_SLAYER.getQuestName()).setStage(player, 40);
         player.getSavedData().questData.setDragonSlayerAttribute("repaired", false);
-        setVarp(player, 177, 8257540);
-        setVarp(player, 176, 8);
+        setVarp(player, Vars.VARP_QUEST_DRAGON_SLAYER_SHIP_STATE_177, 8257540);
+        setVarp(player, Vars.VARP_QUEST_DRAGON_SLAYER_PROGRESS_176, 8);
         player.getSavedData().questData.setDragonSlayerPlanks(0);
         PacketRepository.send(Encoders578.MINIMAP_STATE, new MinimapStateContext(player, 0));
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.RESET, player.getLocation().getX() + 13, player.getLocation().getY() - 3, 250, 1, 100));

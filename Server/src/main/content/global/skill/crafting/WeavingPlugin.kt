@@ -11,6 +11,7 @@ import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
 import shared.consts.Animations
 import shared.consts.Sounds
+import shared.consts.Vars
 
 class WeavingPlugin : InteractionListener {
 
@@ -109,7 +110,7 @@ class WeavingPlugin : InteractionListener {
                             !hasDiaryTaskComplete(player, DiaryType.FALADOR, 1, 0)
                         ) {
                             finishDiaryTask(player, DiaryType.FALADOR, 1, 0)
-                            setVarbit(player, 5706, 1, true)
+                            setVarbit(player, Vars.VARBIT_DIARY_FALADOR_WEAVING_5706, 1, true)
                         }
 
                         remaining--

@@ -9,6 +9,7 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Represents the Knight at god wars entrance dialogue.
@@ -36,7 +37,7 @@ class KnightGWDDialogue(player: Player? = null) : Dialogue(player) {
                 end()
                 if (player.inventory.add(Item(Items.KNIGHTS_NOTES_11734))) {
                     sendItemDialogue(player, Items.KNIGHTS_NOTES_11734, "The knight hands you a scroll.")
-                    setVarbit(player, 3936, 1, true)
+                    setVarbit(player, Vars.VARBIT_GODWARS_KNIGHTS_NOTES_RECEIVED_3936, 1, true)
                 } else {
                     sendDialogue(player, "The knight tries to give you something, but your inventory is full.").also {
                         stage = END_DIALOGUE

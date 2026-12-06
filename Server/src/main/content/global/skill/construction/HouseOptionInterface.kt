@@ -8,6 +8,7 @@ import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.link.warning.WarningManager
 import core.game.node.entity.player.link.warning.WarningType
 import shared.consts.Components
+import shared.consts.Vars
 
 /**
  * Handles the house options interface.
@@ -27,7 +28,7 @@ class HouseOptionInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
         onOpen(Components.POH_HOUSE_OPTIONS_398) { player, _ ->
             // Component.open calls the hook before IF_OPENSUB. script2681 reads varc 944 on load.
-            setVarc(player, 944, player.houseManager.roomAmount)
+            setVarc(player, Vars.VARC_POH_ROOM_COUNT_944, player.houseManager.roomAmount)
             true
         }
         onNative(Components.POH_HOUSE_OPTIONS_398) { player, _, operation, buttonID, slot, _ ->

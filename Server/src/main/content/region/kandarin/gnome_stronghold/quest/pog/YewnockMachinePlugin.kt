@@ -71,7 +71,7 @@ class YewnockMachinePlugin : ComponentPlugin() {
     }
 
     override fun newInstance(arg: Any?): Plugin<Any> {
-        ComponentDefinition.put(Components.YEWNOCK_MACHINE_613, this)
+        ComponentDefinition.put(Components.POG_COIN_MACHINE_613, this)
         return this
     }
 

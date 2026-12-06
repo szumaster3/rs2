@@ -94,7 +94,7 @@ class FiftyPercentLukeDialogue(player: Player? = null) : Dialogue(player) {
                 stage++
             }
             53 -> npcl(FaceAnim.OLD_DEFAULT, "Don't make me angry! Ye'll not like me when I'm angry!").also {
-                openOverlay(player, Components.FADE_TO_BLACK_115)
+                openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                 stage++
             }
             54 -> sendDialogue(player, "One 500 hit combo later...").also {

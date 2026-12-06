@@ -920,9 +920,9 @@ class TheDigSitePlugin : InteractionListener {
         )
 
         val certificates = listOf(
-            Items.LEVEL_1_CERTIFICATE_691 to Components.LEVEL_1_CERTIFICATE_440,
-            Items.LEVEL_2_CERTIFICATE_692 to Components.LEVEL_2_CERTIFICATE_441,
-            Items.LEVEL_3_CERTIFICATE_693 to Components.LEVEL_3_CERTIFICATE_444
+            Items.LEVEL_1_CERTIFICATE_691 to Components.QIP_DIGSITE_CERT_LV1_440,
+            Items.LEVEL_2_CERTIFICATE_692 to Components.QIP_DIGSITE_CERT_LV2_441,
+            Items.LEVEL_3_CERTIFICATE_693 to Components.QIP_DIGSITE_CERT_LV3_444
         )
 
         private fun warnWorkman(player: Player) {

@@ -422,7 +422,7 @@ class VarrockPlugin : InteractionListener {
          */
 
         on(Scenery.PLAQUE_23636, IntType.SCENERY, "read") { player, _ ->
-            openInterface(player, Components.SOA_PLAQUE_531)
+            openInterface(player, Components.QIP_SOA_VTAM_INTERFACE_531)
             return@on true
         }
 
@@ -497,7 +497,7 @@ class VarrockPlugin : InteractionListener {
             sendPlayerDialogue(player, "Hmm. The Varrock Census - year 160. That means it's nine years out of date.")
             addDialogueAction(player) { _, buttonID ->
                 if (buttonID == 6) {
-                    openInterface(player, Components.VM_LECTERN_794)
+                    openInterface(player, Components.ZEMO_VARROK_CENSUS_794)
                 }
             }
             return@on true

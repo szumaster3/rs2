@@ -13,13 +13,13 @@ class FibonacciNote : InteractionListener {
         private fun NotesTheFeud(player: Player) {
             val notesthefeudContent =
                 arrayOf("The piece of paper has the word 'Fibonacci'", "scrawled on it.")
-            sendString(player, notesthefeudContent.joinToString("<br>"), Components.BLANK_SCROLL_222, 2)
+            sendString(player, notesthefeudContent.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 2)
         }
     }
 
     override fun defineListeners() {
         on(Items.NOTE_4598, IntType.ITEM, "read") { player, _ ->
-            openInterface(player, Components.BLANK_SCROLL_222).also { NotesTheFeud(player) }
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222).also { NotesTheFeud(player) }
             return@on true
         }
     }

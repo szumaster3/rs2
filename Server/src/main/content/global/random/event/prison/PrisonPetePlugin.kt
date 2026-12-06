@@ -20,13 +20,13 @@ class PrisonPetePlugin : InteractionListener, MapArea {
      * Gets current event progress (keys found).
      */
     private fun getScore(player: Player): Int =
-        getVarbit(player, 1547)
+        getVarbit(player, Vars.VARBIT_PRISON_PETE_KEYS_FOUND_1547)
 
     /**
      * Updates event progress (keys found).
      */
     private fun setScore(player: Player, value: Int) {
-        setVarbit(player, 1547, value)
+        setVarbit(player, Vars.VARBIT_PRISON_PETE_KEYS_FOUND_1547, value)
     }
 
     override fun defineListeners() {
@@ -65,7 +65,7 @@ class PrisonPetePlugin : InteractionListener, MapArea {
 
         on(Scenery.CAVE_GOBLIN_26191, IntType.SCENERY, "pull") { player, _ ->
             animate(player, Animations.HUMAN_BOXLEVER_798)
-            openInterface(player, Components.MACRO_PRISON_PETE_273)
+            openInterface(player, Components.PRISONPETE_273)
             return@on true
         }
 

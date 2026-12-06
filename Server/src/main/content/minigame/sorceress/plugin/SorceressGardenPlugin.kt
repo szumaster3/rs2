@@ -110,7 +110,7 @@ class SorceressGardenPlugin : InteractionListener {
                             //         1
                             //     ), player.location)
                             5 -> animate(player, TELE)
-                            6 -> openOverlay(player, Components.FADE_TO_BLACK_115)
+                            6 -> openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                             7 -> setMinimapState(player, 2)
                             9 -> teleport(player, Location(3321, 3141, 0))
                             11 -> {
@@ -157,7 +157,7 @@ class SorceressGardenPlugin : InteractionListener {
                     when (counter) {
                         1 -> {
                             addItem(player, def.fruitId)
-                            openOverlay(player, Components.FADE_TO_BLACK_115)
+                            openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                             setMinimapState(player, 2)
                         }
 
@@ -194,7 +194,7 @@ class SorceressGardenPlugin : InteractionListener {
                         1 -> {
                             addItem(player, HERBS_ITEMS[RandomFunction.random(0, HERBS_ITEMS.size)])
                             sendMessage(player, "You pick up a herb.")
-                            openOverlay(player, Components.FADE_TO_BLACK_115)
+                            openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                             setMinimapState(player, 2)
                         }
 

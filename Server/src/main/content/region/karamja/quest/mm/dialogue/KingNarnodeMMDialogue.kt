@@ -44,7 +44,7 @@ class KingNarnodeMMDialogue : DialogueFile() {
                 21 -> end().also {
                     startQuest(player!!, Quests.MONKEY_MADNESS.questName)
                     setAttribute(player!!, "/save:MonkeyMadnessPuzzleSolved", false)
-                    val interfaceId = Components.QUEST_COMPLETE_SCROLL_277
+                    val interfaceId = Components.QUESTSCROLL_VER3_277
                     player!!.interfaceManager.open(Component(interfaceId))
                     drawReward(player!!, Items.MSPEAK_AMULET_4022)
                     for (i in 0..17) {

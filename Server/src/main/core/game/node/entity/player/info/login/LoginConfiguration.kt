@@ -22,6 +22,7 @@ import core.plugin.Plugin
 import core.tools.Log
 import core.tools.colorize
 import shared.consts.Components
+import shared.consts.Vars
 import java.util.*
 import java.util.concurrent.TimeUnit
 import java.util.stream.IntStream
@@ -241,18 +242,18 @@ object LoginConfiguration {
 
 
     private fun setConfigs(player: Player) {
-        setVarbit(player, 4322, 1)
-        setVarbit(player, 3537, if(getQuestStage(player, Quests.OLAFS_QUEST.questName) != 3) 1 else 0)
+        setVarbit(player, Vars.VARBIT_HOTEL_AND_SALON_SCENERY_STATE_4322, 1)
+        setVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_FIRE_STATE_3537, if(getQuestStage(player, Quests.OLAFS_QUEST.questName) != 3) 1 else 0)
 
         if (getAttribute(player, GameAttributes.KW_COMPLETE, false)) {
-            setVarbit(player, 3909, 8)
+            setVarbit(player, Vars.VARBIT_KNIGHT_WAVES_TRAINING_GROUND_3909, 8)
         } else {
-            setVarbit(player, 3909, 0)
+            setVarbit(player, Vars.VARBIT_KNIGHT_WAVES_TRAINING_GROUND_3909, 0)
         }
 
         if(hasRequirement(player, Quests.EAGLES_PEAK.questName, false))
             // setVarbit(player, 2780, 15)
-            setVarbit(player, 3109, 3)
+            setVarbit(player, Vars.VARBIT_EAGLES_PEAK_VINE_GROWTH_3109, 3)
             // setVarbit(player, 4056, 199)
     }
 }

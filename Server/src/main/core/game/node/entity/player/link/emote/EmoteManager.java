@@ -7,6 +7,7 @@ import java.util.List;
 
 import static core.api.ContentAPIKt.setVarbit;
 import static core.api.ContentAPIKt.setVarp;
+import shared.consts.Vars;
 
 /**
  * Manages emotes for a player.
@@ -42,13 +43,13 @@ public class EmoteManager {
      * Also ensures the Skillcape emote is always unlocked.
      */
     public void refresh() {
-        setVarbit(player, 6936, isUnlocked(Emotes.DRAMATIC_POINT) ? 1 : 0, false);
+        setVarbit(player, Vars.VARBIT_EMOTE_DRAMATIC_POINT_UNLOCKED_6936, isUnlocked(Emotes.DRAMATIC_POINT) ? 1 : 0, false);
         int value1 = 0;
         if (isUnlocked(Emotes.IDEA)) value1 += 4;
         if (isUnlocked(Emotes.FLAP)) value1 += 1;
         if (isUnlocked(Emotes.STOMP)) value1 += 8;
         if (isUnlocked(Emotes.SLAP_HEAD)) value1 += 2;
-        setVarp(player, 802, value1, false);
+        setVarp(player, Vars.VARP_EMOTES_UNLOCKED_MASK_1_802, value1, false);
 
         int value2 = 0;
         if (isUnlocked(Emotes.GLASS_BOX)) value2 += 2;
@@ -70,12 +71,12 @@ public class EmoteManager {
         if (isUnlocked(Emotes.EXPLORE)) value2 += 4096;
         if (isUnlocked(Emotes.FREEZE)) value2 += 32768;
         if (isUnlocked(Emotes.GIVE_THANKS)) value2 += 16384;
-        setVarp(player, 313, value2, false);
+        setVarp(player, Vars.VARP_EMOTES_UNLOCKED_MASK_2_313, value2, false);
         int value3 = 0;
         if (isUnlocked(Emotes.ZOMBIE_HAND)) {
             value3 = 12;
         }
-        setVarp(player, 1085, value3, false);
+        setVarp(player, Vars.VARP_EMOTES_UNLOCKED_MASK_3_1085, value3, false);
     }
 
     /**

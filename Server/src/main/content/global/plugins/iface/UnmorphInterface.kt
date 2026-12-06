@@ -10,8 +10,8 @@ import shared.consts.Components
 
 class UnmorphInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        onClose(Components.UNMORPH_375) { player, _ ->
-            Component(Components.UNMORPH_375)
+        onClose(Components.TZHAAR_UNMORPH_375) { player, _ ->
+            Component(Components.TZHAAR_UNMORPH_375)
                 .setUncloseEvent { player: Player, c: Component? ->
                     c?.open(player)
                     return@setUncloseEvent true

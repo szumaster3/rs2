@@ -73,7 +73,7 @@ private class CharterPulse(private val player: Player, private val charter: Char
 
     private fun prepare() {
         lock(player, charter.delay + 1)
-        openInterface(player, Components.SHIP_MAP_299)
+        openInterface(player, Components.SHIP_JOURNEY_299)
         setMinimapState(player, 2)
         setVarp(player, Vars.VARP_IFACE_CHARTER_CONFIG_75, charter.config)
     }
@@ -97,20 +97,20 @@ private class CharterPulse(private val player: Player, private val charter: Char
         when (charter) {
             CharterShip.MUSA_POINT_TO_PORT_SARIM -> {
                 finishDiaryTask(player, DiaryType.KARAMJA, 0, 3)
-                setVarbit(player, 3569,1,true)
+                setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_MUSA_POINT_TO_PORT_SARIM_3569,1,true)
 
             }
             CharterShip.BRIMHAVEN_TO_ARDOUGNE -> {
                 finishDiaryTask(player, DiaryType.KARAMJA, 0, 4)
-                setVarbit(player, 3570,1, true)
+                setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_BRIMHAVEN_TO_ARDOUGNE_3570,1, true)
             }
             CharterShip.CAIRN_ISLAND_TO_PORT_KHAZARD -> {
                 finishDiaryTask(player, DiaryType.KARAMJA, 1, 6)
-                setVarbit(player, 3585,1, true)
+                setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_CAIRN_ISLAND_TO_PORT_KHAZARD_3585,1, true)
             }
             CharterShip.PORT_SARIM_TO_ENTRANA -> {
                 finishDiaryTask(player, DiaryType.FALADOR, 0, 14)
-                setVarbit(player, 5705,1, true)
+                setVarbit(player, Vars.VARBIT_DIARY_FALADOR_PORT_SARIM_TO_ENTRANA_5705,1, true)
             }
             CharterShip.ARDOUGNE_TO_BRIMHAVEN -> finishDiaryTask(player, DiaryType.ARDOUGNE, 0, 10)
             else -> {}

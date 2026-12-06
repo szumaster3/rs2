@@ -47,7 +47,7 @@ class MusemInterfaceListener : InterfaceListener {
         on(NATURAL_HISTORY_EXAM_533) { player, _, _, buttonID, _, _ ->
             if (buttonID in 29..31) {
                 closeInterface(player)
-                setVarbit(player, 3637, 1, false)
+                setVarbit(player, Vars.VARBIT_KUDOS_VALUE_3637, 1, false)
                 playAudio(player, Sounds.VM_GAIN_KUDOS_3653)
                 sendNPCDialogue(player, NPCs.ORLANDO_SMITH_5965, "Nice job, mate. That looks about right.")
             }
@@ -58,7 +58,7 @@ class MusemInterfaceListener : InterfaceListener {
          * Handles actions related to the lectern interface in the museum.
          */
 
-        on(Components.VM_LECTERN_794) { player, _, _, buttonID, _, _ ->
+        on(Components.ZEMO_VARROK_CENSUS_794) { player, _, _, buttonID, _, _ ->
             when (buttonID) {
                 2 -> updateVarbit(player, 1)
                 3 -> updateVarbit(player, -1)
@@ -71,7 +71,7 @@ class MusemInterfaceListener : InterfaceListener {
          * Handles closing the lectern interface in the museum.
          */
 
-        onClose(Components.VM_LECTERN_794) { player, _ ->
+        onClose(Components.ZEMO_VARROK_CENSUS_794) { player, _ ->
             resetVarbit(player)
             return@onClose true
         }

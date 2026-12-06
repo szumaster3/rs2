@@ -38,7 +38,7 @@ private val SPOTTED_CAPE = Item(Items.SPOTTED_CAPE_10069)
 private val SPOTTIER_CAPE = Item(Items.SPOTTIER_CAPE_10071)
 
 private val OPTIONS = listOf("Buy 10", "Buy 5", "Buy 1", "Value")
-private const val FUR_CLOTHING_COMPONENT_ID = Components.CUSTOM_FUR_CLOTHING_477
+private const val FUR_CLOTHING_COMPONENT_ID = Components.HUNTING_CUSTOMFURS_477
 
 private val ITEMS =
     listOf(

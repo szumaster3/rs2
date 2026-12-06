@@ -14,6 +14,7 @@ import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Components
 import shared.consts.Items
+import shared.consts.Vars
 import kotlin.math.floor
 import kotlin.math.max
 
@@ -33,9 +34,9 @@ class ArcheryCompetitionPulse(
         msg: String,
     ) {
         openInterface(player, Components.TARGET_325)
-        setVarp(player, 156, 11 - arrowsLeft)
-        setVarp(player, 157, points)
-        setVarp(player, 158, target)
+        setVarp(player, Vars.VARP_ARCHERY_COMPETITION_ARROWS_USED_156, 11 - arrowsLeft)
+        setVarp(player, Vars.VARP_ARCHERY_COMPETITION_SCORE_157, points)
+        setVarp(player, Vars.VARP_ARCHERY_COMPETITION_TARGET_158, target)
         sendString(player, msg, Components.TARGET_325, 32)
     }
 

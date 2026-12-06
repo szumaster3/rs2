@@ -123,7 +123,7 @@ class RomilyWeaklaxDialogue(player: Player? = null) : Dialogue(player) {
                 }
                 npc("Oh, how splendid! Let me take that from you.")
                 finishDiaryTask(player, DiaryType.VARROCK, 2, VarrockAchievementDiary.Companion.HardTasks.GIVE_WEAKLAX_A_PIE)
-                setVarbit(player, Vars.VARBIT_4032, 1, true)
+                setVarbit(player, Vars.VARBIT_DIARY_VARROCK_GIVE_WEAKLAX_WILD_PIE_4032, 1, true)
                 stage++
             }
 

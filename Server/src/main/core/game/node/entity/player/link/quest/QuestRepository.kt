@@ -12,6 +12,7 @@ import core.api.setVarbit
 import core.api.setVarp
 import core.game.node.entity.player.Player
 import core.tools.Log
+import shared.consts.Vars
 
 /**
  * Manages the systems/players quest repository.
@@ -68,8 +69,8 @@ class QuestRepository(private val player: Player) {
      * Synchronize the quest tab.
      */
     fun syncronizeTab(player: Player) {
-        setVarp(player, 101, points)
-        setVarp(player, 904, QuestDefinition.totalQuestPoints)
+        setVarp(player, Vars.VARP_QUEST_POINTS_101, points)
+        setVarp(player, Vars.VARP_QUEST_POINTS_MAXIMUM_904, QuestDefinition.totalQuestPoints)
 
         for (quest in QUESTS.values) {
             val stage = getStage(quest)
@@ -114,7 +115,7 @@ class QuestRepository(private val player: Player) {
             synchronizeStage(definition, getStage(id))
         }
         // ql4_init registers this varp as the quest list refresh trigger.
-        setVarp(player, 1384, getVarp(player, 1384) xor 1)
+        setVarp(player, Vars.VARP_QUEST_LIST_REFRESH_1384, getVarp(player, Vars.VARP_QUEST_LIST_REFRESH_1384) xor 1)
         ObjectiveInterface.questChanged(player)
     }
 

@@ -211,7 +211,7 @@ private fun handleGatePassage(player: Player, loc: Location, openGate: Boolean) 
         scenery?.asScenery()?.let { DoorActionHandler.handleAutowalkDoor(player, it) }
     } else {
         lock(player, 9)
-        openInterface(player, Components.FADE_TO_BLACK_115)
+        openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
         queueScript(player, 5, QueueStrength.SOFT) { stage : Int ->
             when(stage) {
                 0 -> {

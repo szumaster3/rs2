@@ -20,6 +20,7 @@ import java.nio.ByteBuffer;
 import java.util.concurrent.ThreadLocalRandom;
 
 import static core.api.ContentAPIKt.*;
+import shared.consts.Vars;
 
 /**
  * Manages a player and interface settings.
@@ -121,7 +122,7 @@ public final class Settings {
             if (musician != null) player.faceLocation(musician.getLocation());
             if (track >= 0) player.getMusicPlayer().playTemporaryTrack(track);
             else player.getMusicPlayer().stopTemporaryTrack();
-            setVarp(player, 173, musician == null ? 3 : 4);
+            setVarp(player, Vars.VARP_MOVEMENT_RUN_REST_MODE_173, musician == null ? 3 : 4);
             return;
         }
 
@@ -140,7 +141,7 @@ public final class Settings {
         resting = true;
         restEndUntil = -1;
         restBeginUntil = GameWorld.getTicks() + restDuration(begin, 4);
-        setVarp(player, 173, musician == null ? 3 : 4);
+        setVarp(player, Vars.VARP_MOVEMENT_RUN_REST_MODE_173, musician == null ? 3 : 4);
         if (musician != null) player.faceLocation(musician.getLocation());
         if (track >= 0) player.getMusicPlayer().playTemporaryTrack(track);
         player.updateAppearance();
@@ -161,7 +162,7 @@ public final class Settings {
     public void interruptRest() {
         if (resting) {
             finishRest(false);
-            setVarp(player, 173, runToggled ? 1 : 0);
+            setVarp(player, Vars.VARP_MOVEMENT_RUN_REST_MODE_173, runToggled ? 1 : 0);
         } else if (isStandingUpFromRest()) {
             restEndUntil = -1;
             player.animate(Animation.RESET);
@@ -297,20 +298,20 @@ public final class Settings {
      * settings and run energy.
      */
     public void update() {
-        setVarp(player, 166, brightness + 1);
-        setVarp(player, 168, musicVolume);
-        setVarp(player, 169, soundEffectVolume);
-        setVarp(player, 872, areaSoundVolume);
-        setVarp(player, 170, singleMouseButton ? 1 : 0);
-        setVarp(player, 171, disableChatEffects ? 1 : 0);
-        setVarp(player, 287, splitPrivateChat ? 1 : 0);
-        setVarp(player, 427, acceptAid ? 1 : 0);
-        setVarp(player, 172, !player.getProperties().isRetaliating() ? 1 : 0);
-        setVarp(player, 173, resting ? (isListeningToMusician() ? 4 : 3) : runToggled ? 1 : 0);
-        setVarp(player, 1054, clanChatSetting);
-        setVarp(player, 1055, assistSetting);
-        setVarp(player, 300, specialEnergy * 10);
-        setVarp(player, 43, attackStyleIndex);
+        setVarp(player, Vars.VARP_SETTINGS_BRIGHTNESS_166, brightness + 1);
+        setVarp(player, Vars.VARP_SETTINGS_MUSIC_VOLUME_168, musicVolume);
+        setVarp(player, Vars.VARP_SETTINGS_SOUND_EFFECT_VOLUME_169, soundEffectVolume);
+        setVarp(player, Vars.VARP_SETTINGS_AREA_SOUND_VOLUME_872, areaSoundVolume);
+        setVarp(player, Vars.VARP_SETTINGS_SINGLE_MOUSE_BUTTON_170, singleMouseButton ? 1 : 0);
+        setVarp(player, Vars.VARP_SETTINGS_DISABLE_CHAT_EFFECTS_171, disableChatEffects ? 1 : 0);
+        setVarp(player, Vars.VARP_SETTINGS_SPLIT_PRIVATE_CHAT_287, splitPrivateChat ? 1 : 0);
+        setVarp(player, Vars.VARP_SETTINGS_ACCEPT_AID_427, acceptAid ? 1 : 0);
+        setVarp(player, Vars.VARP_COMBAT_DISABLE_AUTO_RETALIATE_172, !player.getProperties().isRetaliating() ? 1 : 0);
+        setVarp(player, Vars.VARP_MOVEMENT_RUN_REST_MODE_173, resting ? (isListeningToMusician() ? 4 : 3) : runToggled ? 1 : 0);
+        setVarp(player, Vars.VARP_CHAT_CLAN_FILTER_1054, clanChatSetting);
+        setVarp(player, Vars.VARP_CHAT_ASSIST_FILTER_1055, assistSetting);
+        setVarp(player, Vars.VARP_COMBAT_SPECIAL_ATTACK_ENERGY_300, specialEnergy * 10);
+        setVarp(player, Vars.VARP_COMBAT_ATTACK_STYLE_43, attackStyleIndex);
         player.getPacketDispatch().sendRunEnergy();
         updateChatSettings();
     }
@@ -322,7 +323,7 @@ public final class Settings {
      */
     public void toggleAttackStyleIndex(int index) {
         this.attackStyleIndex = index;
-        setVarp(player, 43, attackStyleIndex);
+        setVarp(player, Vars.VARP_COMBAT_ATTACK_STYLE_43, attackStyleIndex);
     }
 
     /**
@@ -470,7 +471,7 @@ public final class Settings {
      */
     public void setSpecialToggled(boolean enable) {
         specialToggled = enable;
-        setVarp(player, 301, specialToggled ? 1 : 0);
+        setVarp(player, Vars.VARP_COMBAT_SPECIAL_ATTACK_ACTIVE_301, specialToggled ? 1 : 0);
     }
 
     /**
@@ -506,7 +507,7 @@ public final class Settings {
      */
     public void setSpecialEnergy(int value) {
         specialEnergy = value;
-        setVarp(player, 300, specialEnergy * 10);
+        setVarp(player, Vars.VARP_COMBAT_SPECIAL_ATTACK_ENERGY_300, specialEnergy * 10);
     }
 
     /**
@@ -521,7 +522,7 @@ public final class Settings {
      */
     public void toggleRetaliating() {
         player.getProperties().setRetaliating(!player.getProperties().isRetaliating());
-        setVarp(player, 172, !player.getProperties().isRetaliating() ? 1 : 0);
+        setVarp(player, Vars.VARP_COMBAT_DISABLE_AUTO_RETALIATE_172, !player.getProperties().isRetaliating() ? 1 : 0);
     }
 
     /**
@@ -529,7 +530,7 @@ public final class Settings {
      */
     public void toggleMouseButton() {
         singleMouseButton = !singleMouseButton;
-        setVarp(player, 170, singleMouseButton ? 1 : 0);
+        setVarp(player, Vars.VARP_SETTINGS_SINGLE_MOUSE_BUTTON_170, singleMouseButton ? 1 : 0);
     }
 
     /**
@@ -537,7 +538,7 @@ public final class Settings {
      */
     public void toggleChatEffects() {
         disableChatEffects = !disableChatEffects;
-        setVarp(player, 171, disableChatEffects ? 1 : 0);
+        setVarp(player, Vars.VARP_SETTINGS_DISABLE_CHAT_EFFECTS_171, disableChatEffects ? 1 : 0);
     }
 
     /**
@@ -545,7 +546,7 @@ public final class Settings {
      */
     public void toggleSplitPrivateChat() {
         splitPrivateChat = !splitPrivateChat;
-        setVarp(player, 287, splitPrivateChat ? 1 : 0);
+        setVarp(player, Vars.VARP_SETTINGS_SPLIT_PRIVATE_CHAT_287, splitPrivateChat ? 1 : 0);
     }
 
     /**
@@ -553,7 +554,7 @@ public final class Settings {
      */
     public void toggleAcceptAid() {
         acceptAid = !acceptAid;
-        setVarp(player, 427, acceptAid ? 1 : 0);
+        setVarp(player, Vars.VARP_SETTINGS_ACCEPT_AID_427, acceptAid ? 1 : 0);
     }
 
     /**
@@ -572,7 +573,7 @@ public final class Settings {
     public void setRunToggled(boolean enabled) {
         finishRest(true);
         runToggled = enabled;
-        setVarp(player, 173, runToggled ? 1 : 0);
+        setVarp(player, Vars.VARP_MOVEMENT_RUN_REST_MODE_173, runToggled ? 1 : 0);
     }
 
     /**
@@ -643,7 +644,7 @@ public final class Settings {
      */
     public void setBrightness(int brightness) {
         this.brightness = brightness;
-        setVarp(player, 166, brightness + 1);
+        setVarp(player, Vars.VARP_SETTINGS_BRIGHTNESS_166, brightness + 1);
     }
 
     /**
@@ -662,7 +663,7 @@ public final class Settings {
      */
     public void setMusicVolume(int musicVolume) {
         this.musicVolume = musicVolume;
-        setVarp(player, 168, musicVolume);
+        setVarp(player, Vars.VARP_SETTINGS_MUSIC_VOLUME_168, musicVolume);
     }
 
     /**
@@ -681,7 +682,7 @@ public final class Settings {
      */
     public void setSoundEffectVolume(int soundEffectVolume) {
         this.soundEffectVolume = soundEffectVolume;
-        setVarp(player, 169, soundEffectVolume);
+        setVarp(player, Vars.VARP_SETTINGS_SOUND_EFFECT_VOLUME_169, soundEffectVolume);
     }
 
     /**
@@ -700,7 +701,7 @@ public final class Settings {
      */
     public void setAreaSoundVolume(int areaSoundVolume) {
         this.areaSoundVolume = areaSoundVolume;
-        setVarp(player, 872, areaSoundVolume);
+        setVarp(player, Vars.VARP_SETTINGS_AREA_SOUND_VOLUME_872, areaSoundVolume);
     }
 
     /**
@@ -802,7 +803,7 @@ public final class Settings {
      */
     public void setClanChatSetting(int clanChatSetting) {
         this.clanChatSetting = clanChatSetting;
-        setVarp(player, 1054, clanChatSetting);
+        setVarp(player, Vars.VARP_CHAT_CLAN_FILTER_1054, clanChatSetting);
     }
 
     /**
@@ -840,7 +841,7 @@ public final class Settings {
      */
     public void setAssistSetting(int assistSetting) {
         this.assistSetting = assistSetting;
-        setVarp(player, 1055, assistSetting);
+        setVarp(player, Vars.VARP_CHAT_ASSIST_FILTER_1055, assistSetting);
         player.getInteraction().refreshAssistOption();
     }
 

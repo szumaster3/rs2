@@ -106,7 +106,7 @@ class RuneMysteries : Quest(Quests.RUNE_MYSTERIES) {
         drawReward(player, "1 Quest Point", line++)
         drawReward(player, "Runecrafting skill", line++)
         drawReward(player, "Air talisman", line)
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.AIR_TALISMAN_1438, 240)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.AIR_TALISMAN_1438, 240)
         setVarbit(player, Vars.VARBIT_SCENERY_MUSEUM_DISPLAY_21_3661, 1, true)
     }
 

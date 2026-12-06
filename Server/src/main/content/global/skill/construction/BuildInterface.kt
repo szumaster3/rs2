@@ -27,7 +27,7 @@ class BuildInterface : InterfaceListener {
             true
         }
 
-        onNative(Components.POH_BUILD_SCREEN_402) { player, _, operation, button, slot, _ ->
+        onNative(Components.POH_ROOM_CREATION_MENU_402) { player, _, operation, button, slot, _ ->
             if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             val index = button - 87
             if (index !in ROOMS.indices) return@onNative false

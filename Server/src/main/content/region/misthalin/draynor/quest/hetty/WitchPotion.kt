@@ -77,7 +77,7 @@ class WitchPotion : Quest(Quests.WITCHS_POTION) {
     override fun finish(player: Player) {
         super.finish(player)
         var line = 10
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.EYE_OF_NEWT_221, 240)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.EYE_OF_NEWT_221, 240)
         drawReward(player, "1 Quest Point", line++)
         drawReward(player, "325 Magic XP", line)
 

@@ -191,7 +191,7 @@ class EnchantmentChamberPlugin :
          */
         fun setAsBonus(player: Player) {
             types.forEach {
-                sendInterfaceConfig(player, Components.MAGICTRAINING_ENCHANT_195, it.child, it != this)
+                sendInterfaceConfig(player, Components.MAGICTRAINING_ENCHA_195, it.child, it != this)
             }
         }
 

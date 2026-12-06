@@ -204,7 +204,7 @@ class SorceressElementalNPC : AbstractNPC {
                     if (counter == 0) {
                         sendMessage(player, "You've been spotted by an elemental and teleported out of its garden.")
                         player.graphics(Graphics(Gfx.CURSE_IMPACT_110, 100))
-                        openOverlay(player, Components.FADE_TO_BLACK_115)
+                        openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                         setMinimapState(player, 2)
                         face(player)
                     } else if (counter == 6) {

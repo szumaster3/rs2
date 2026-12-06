@@ -55,7 +55,7 @@ class ImpBoxPlugin : InteractionListener, InterfaceListener {
                 return
             }
 
-            player.interfaceManager.open(Component(Components.IMP_BOX_478))?.apply {
+            player.interfaceManager.open(Component(Components.BANK_DEPOSIT_IMP_478))?.apply {
                 closeEvent = CloseEvent { p, _ ->
                     p.interfaceManager.openDefaultTabs()
                     true
@@ -65,7 +65,7 @@ class ImpBoxPlugin : InteractionListener, InterfaceListener {
             removeTabs(player, 0, 1, 2, 3, 4, 5, 6)
 
             player.generateItems(
-                Components.IMP_BOX_478,
+                Components.BANK_DEPOSIT_IMP_478,
                 14,
                 listOf("Deposit"),
                 5,
@@ -76,7 +76,7 @@ class ImpBoxPlugin : InteractionListener, InterfaceListener {
             sendString(
                 player,
                 "Select an item or stack of items to deposit.<br><col=ff7000>You can deposit 1 more item.",
-                Components.IMP_BOX_478,
+                Components.BANK_DEPOSIT_IMP_478,
                 13
             )
         }
@@ -132,8 +132,8 @@ class ImpBoxPlugin : InteractionListener, InterfaceListener {
     }
 
     override fun defineInterfaceListeners() {
-        onOpen(Components.IMP_BOX_478) { _, _ -> true }
-        on(Components.IMP_BOX_478) { player, _, opcode, _, slot, _ ->
+        onOpen(Components.BANK_DEPOSIT_IMP_478) { _, _ -> true }
+        on(Components.BANK_DEPOSIT_IMP_478) { player, _, opcode, _, slot, _ ->
             when (opcode) {
                 155 -> runWorldTask {
                     val success = handleDeposit(player, slot)

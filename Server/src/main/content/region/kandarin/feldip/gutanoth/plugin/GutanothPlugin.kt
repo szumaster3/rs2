@@ -58,7 +58,7 @@ class GutanothPlugin : InteractionListener {
 
                     override fun pulse(): Boolean {
                         when (counter++) {
-                            0 -> openInterface(player, Components.FADE_TO_BLACK_115)
+                            0 -> openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
                             3 -> {
                                 openInterface(player, Components.FADE_FROM_BLACK_170)
                                 sendMessage(player, "You climb down the steps.")

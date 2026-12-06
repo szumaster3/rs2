@@ -19,7 +19,7 @@ import shared.consts.Graphics as Gfx
 class SlayerOptionPlugin : InteractionListener {
 
     companion object {
-        private const val FADE_START = Components.FADE_TO_BLACK_115
+        private const val FADE_START = Components.EADGAR_FADE_TO_BLACK_115
         private const val FADE_END = Components.FADE_FROM_BLACK_170
         private const val TRAPDOOR = Scenery.TRAPDOOR_8783
         private const val STAIRS = Scenery.STAIRS_96

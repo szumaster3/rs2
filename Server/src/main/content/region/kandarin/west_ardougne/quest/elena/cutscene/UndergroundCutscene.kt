@@ -10,6 +10,7 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import shared.consts.Animations
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Represents the Underground cutscene.
@@ -57,7 +58,7 @@ class UndergroundCutscene(player: Player) : Cutscene(player) {
             }
 
             4 -> {
-                setVarbit(player, 1787, 6, true)
+                setVarbit(player, Vars.VARBIT_QUEST_PLAGUE_CITY_TIED_ROPE_1787, 6, true)
                 face(player, getNPC(EDMOND)!!.location)
                 timedUpdate(2)
             }

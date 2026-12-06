@@ -3080,7 +3080,7 @@ fun sendItemSelect(
     keepAlive: Boolean = false,
     callback: (slot: Int, optionIndex: Int) -> Unit,
 ) {
-    player.interfaceManager.openSingleTab(Component(Components.ITEM_SELECT_12))
+    player.interfaceManager.openSingleTab(Component(12))
     val scriptArgs = arrayOf((12 shl 16) + 18, 93, 4, 7, 0, -1, "", "", "", "", "", "", "", "", "")
     val visibleOptions = IfaceSettingsBuilder().enableOption(9)
     for (i in 0 until min(9, options.size)) {
@@ -3088,7 +3088,7 @@ fun sendItemSelect(
         if (options[i].isNotBlank()) visibleOptions.enableOption(i)
     }
     runcs2(player, 150, *scriptArgs)
-    player.packetDispatch.sendIfaceSettings(visibleOptions.build(), 18, Components.ITEM_SELECT_12, 0, player.inventory.capacity() - 1)
+    player.packetDispatch.sendIfaceSettings(visibleOptions.build(), 18, 12, 0, player.inventory.capacity() - 1)
     setAttribute(player, "itemselect-callback", callback)
     setAttribute(player, "itemselect-keepalive", keepAlive)
 }
@@ -5067,7 +5067,7 @@ fun drawReward(
     player.packetDispatch.sendItemZoomOnInterface(
         itemId,
         zoom,
-        Components.QUEST_COMPLETE_SCROLL_277,
+        Components.QUESTSCROLL_VER3_277,
         5
     )
 }

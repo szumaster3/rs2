@@ -17,7 +17,7 @@ class SewInterface : InterfaceListener {
     private val cost = 500
 
     override fun defineInterfaceListeners() {
-        onNative(Components.SEW_INTERFACE_419) { player, _, operation, button, slot, _ ->
+        onNative(Components.PATCHY_INTERFACE_419) { player, _, operation, button, slot, _ ->
             if (slot != -1) return@onNative false
             val stock = PirateClothes.fromButtonId(button) ?: return@onNative false
             when (operation) {

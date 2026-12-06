@@ -17,7 +17,7 @@ import shared.consts.NPCs
 class ShipyardCutscene(
     player: Player,
 ) : Cutscene(player) {
-    val interfaceId = Components.QUEST_COMPLETE_SCROLL_277
+    val interfaceId = Components.QUESTSCROLL_VER3_277
 
     override fun setup() {
         setExit(player.location.transform(0, 0, 0))

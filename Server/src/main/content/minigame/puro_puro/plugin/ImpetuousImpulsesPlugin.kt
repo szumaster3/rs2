@@ -51,7 +51,7 @@ class ImpetuousImpulsesPlugin : InteractionListener {
             if (player.interfaceManager.overlay != null) {
                 closeOverlay(player)
             } else {
-                openOverlay(player, Components.IMPLING_SCROLL_169)
+                openOverlay(player, Components.II_IMPLING_OVERLAY_169)
             }
             return@on true
         }

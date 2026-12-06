@@ -47,7 +47,7 @@ class DragonSlayerListener : InteractionListener {
         on(Scenery.CLIMBING_ROPE_25213, IntType.SCENERY, "climb") { player, _ ->
             ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(2834, 3258, 0))
             finishDiaryTask(player, DiaryType.KARAMJA, 1, 2)
-            setVarbit(player, 3580,1, true)
+            setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_CRANDOR_ROPE_3580,1, true)
             return@on true
         }
 
@@ -199,7 +199,7 @@ class DragonSlayerListener : InteractionListener {
                         )
                     } else {
                         player.getSavedData().questData.setDragonSlayerAttribute("repaired", true)
-                        setVarbit(player, 1837, 1)
+                        setVarbit(player, Vars.VARBIT_QUEST_DRAGON_SLAYER_SHIP_REPAIRED_1837, 1)
                         player.dialogueInterpreter.sendDialogue(
                             "You nail a final plank over the hole. You have successfully patched",
                             "the hole in the ship."

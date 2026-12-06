@@ -10,6 +10,7 @@ import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.tools.RandomFunction
 import shared.consts.Items
+import shared.consts.Vars
 
 /**
  * Utils for Lost And Found random event.
@@ -44,7 +45,7 @@ object LostAndFoundUtils {
         for (i in 0..3) {
             value = value or ((offset + if (i == oddIndex) (1 - mod) else mod) shl (i * 5))
         }
-        setVarp(player, 531, value)
+        setVarp(player, Vars.VARP_RE_DRILL_DEMON_SIGN_531, value)
     }
 
     fun reward(player: Player) {

@@ -24,6 +24,7 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Sounds
+import shared.consts.Vars
 
 /**
  * Handles interactions with fishbowl.
@@ -240,7 +241,7 @@ class FishbowlOptionPlugin : OptionHandler() {
                 }
                 sendMessage(player, "...and you catch a Tiny $msg!")
                 finishDiaryTask(player, DiaryType.SEERS_VILLAGE, 1, 10)
-                setVarbit(player, 5804,1, true)
+                setVarbit(player, Vars.VARBIT_DIARY_SEERS_FISHBOWL_CATCH_5804,1, true)
                 return true
             } else {
                 sendMessage(player, "You need something to put your catch in!")

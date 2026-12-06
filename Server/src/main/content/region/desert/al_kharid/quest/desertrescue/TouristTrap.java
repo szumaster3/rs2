@@ -170,7 +170,7 @@ public final class TouristTrap extends Quest {
         player.getPacketDispatch().sendString("Ability to make throwing darts", 277, 10 + 2);
         player.getPacketDispatch().sendString("Access to desert mining camp", 277, 11 + 2);
         player.getPacketDispatch().sendString("mithril and adamantite rocks.", 277, 12 + 2);
-        player.getPacketDispatch().sendItemZoomOnInterface(Items.BRONZE_DART_806, 230, Components.QUEST_COMPLETE_SCROLL_277, 3 + 2);
+        player.getPacketDispatch().sendItemZoomOnInterface(Items.BRONZE_DART_806, 230, Components.QUESTSCROLL_VER3_277, 3 + 2);
         player.getQuestRepository().syncronizeTab(player);
         player.getInventory().remove(new Item(Items.ANA_IN_A_BARREL_1842, player.getInventory().getAmount(ANNA_BARREL)));
         player.getBank().remove(new Item(Items.ANA_IN_A_BARREL_1842, player.getBank().getAmount(ANNA_BARREL)));
@@ -193,7 +193,7 @@ public final class TouristTrap extends Quest {
                 switch (counter++) {
                     case 1:
                         player.lock();
-                        player.getInterfaceManager().openOverlay(new Component(Components.FADE_TO_BLACK_115));
+                        player.getInterfaceManager().openOverlay(new Component(Components.EADGAR_FADE_TO_BLACK_115));
                         break;
                     case 3:
                         player.getProperties().setTeleportLocation(Location.create(3285, 3034, 0));

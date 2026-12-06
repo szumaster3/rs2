@@ -203,7 +203,7 @@ public final class GiantMoleNPC extends AbstractNPC {
 
                     if (!player.getAchievementDiaryManager().getDiary(DiaryType.FALADOR).isComplete(0, 5)) {
                         player.getAchievementDiaryManager().getDiary(DiaryType.FALADOR).updateTask(player, 0, 5, true);
-                        setVarbit(player, 5696, 1, true);
+                        setVarbit(player, Vars.VARBIT_DIARY_FALADOR_KILL_GIANT_MOLE_5696, 1, true);
                     }
                     return null;
                 });

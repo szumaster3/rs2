@@ -74,7 +74,7 @@ class SheepShearer : Quest(Quests.SHEEP_SHEARER) {
     override fun finish(player: Player) {
         super.finish(player)
         var ln = 10
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.SHEARS_1735, 240)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.SHEARS_1735, 240)
         drawReward(player, "1 Quest Point", ln++)
         drawReward(player, "150 Crafting XP", ln++)
         drawReward(player, "60 coins", ln)

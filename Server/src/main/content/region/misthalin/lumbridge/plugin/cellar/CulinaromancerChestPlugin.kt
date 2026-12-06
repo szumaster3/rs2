@@ -8,6 +8,7 @@ import core.game.shops.ShopItem
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import shared.consts.Items
+import shared.consts.Vars
 
 /**
  * handling player login events related to the Culinaromancer questline.
@@ -15,7 +16,7 @@ import shared.consts.Items
 class CulinaromancerChestPlugin : LoginListener {
     override fun login(player: Player) {
         if (getQuestPoints(player) >= 18) {
-            setVarbit(player, 1850, 5)
+            setVarbit(player, Vars.VARBIT_RECIPE_FOR_DISASTER_PROGRESS_1850, 5)
 
             setAttribute(player, "culino-tier", player.questRepository.points / 18)
 

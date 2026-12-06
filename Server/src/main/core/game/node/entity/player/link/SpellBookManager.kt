@@ -7,6 +7,7 @@ import core.game.component.Component
 import core.game.node.entity.combat.spell.MagicSpell
 import core.game.node.entity.player.Player
 import shared.consts.Components
+import shared.consts.Vars
 
 /**
  * Manages a player's spellbook, allowing switching between different magic spellbooks.
@@ -35,7 +36,7 @@ class SpellBookManager {
         if (!player.interfaceManager.isTabRemoved(6)) {
             player.interfaceManager.openTab(6, component ?: Component(book.interfaceId))
         } else {
-            setVarbit(player, 357, book.ordinal)
+            setVarbit(player, Vars.VARBIT_MAGIC_SPELLBOOK_357, book.ordinal)
         }
     }
 

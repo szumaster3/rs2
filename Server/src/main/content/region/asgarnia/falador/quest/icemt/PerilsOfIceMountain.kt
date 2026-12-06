@@ -72,7 +72,7 @@ class PerilsOfIceMountain :
     override fun finish(player: Player) {
         super.finish(player)
         var ln = 10
-        sendString(player, "Perils of Ice Mountain", Components.QUEST_COMPLETE_SCROLL_277, 4)
+        sendString(player, "Perils of Ice Mountain", Components.QUESTSCROLL_VER3_277, 4)
         drawReward(player, Items.PLANS_13233)
         drawReward(player, "1 Quest Point", ln++)
         drawReward(player, "500 Construction, Farming,", ln++)

@@ -24,13 +24,13 @@ class ScrumpledNote : InteractionListener {
                     "but never magic that would harm ...",
                 )
 
-            sendString(player, scrumpledNoteContent.joinToString("<br>"), Components.BLANK_SCROLL_222, 2)
+            sendString(player, scrumpledNoteContent.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 2)
         }
     }
 
     override fun defineListeners() {
         on(Items.SCRUMPLED_NOTE_719, IntType.ITEM, "read") { player, _ ->
-            openInterface(player, Components.BLANK_SCROLL_222).also { ScrumpledNoteContent(player) }
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222).also { ScrumpledNoteContent(player) }
             return@on true
         }
     }

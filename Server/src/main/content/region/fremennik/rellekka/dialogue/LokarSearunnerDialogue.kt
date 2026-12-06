@@ -201,7 +201,7 @@ class LokarSearunnerDialogue(player: Player? = null) : Dialogue(player) {
 
                 override fun pulse(): Boolean {
                     when (counter++) {
-                        1 -> openOverlay(player, Components.FADE_TO_BLACK_115)
+                        1 -> openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                         3 -> setMinimapState(player, 2)
                         4 -> teleport(player, location)
                         5 -> {

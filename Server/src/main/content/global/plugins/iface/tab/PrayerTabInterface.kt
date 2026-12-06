@@ -13,6 +13,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.tools.DARK_BLUE
 import shared.consts.Components
+import shared.consts.Vars
 
 /**
  * Represents the prayer interface.
@@ -29,7 +30,7 @@ class PrayerTabInterface : InterfaceListener {
                     val editing = !player.getAttribute("quick-prayer-edit", false)
                     player.setAttribute("quick-prayer-edit", editing)
                     if (editing) player.interfaceManager.setViewedTab(5)
-                    setVarc(player, 181, if (editing) 1 else 0)
+                    setVarc(player, Vars.VARC_PRAYER_QUICK_EDIT_MODE_181, if (editing) 1 else 0)
                 }
                 InterfaceOperation.OP1 -> {
                     if (player.prayer.active.isNotEmpty()) {
@@ -41,7 +42,7 @@ class PrayerTabInterface : InterfaceListener {
                             if (additionalPrayers(player, prayer)) player.prayer.toggle(prayer)
                         }
                     }
-                    setVarc(player, 182, if (player.prayer.active.isEmpty()) 0 else 1)
+                    setVarc(player, Vars.VARC_PRAYER_ACTIVE_182, if (player.prayer.active.isEmpty()) 0 else 1)
                 }
                 else -> return@onNative false
             }
@@ -50,7 +51,7 @@ class PrayerTabInterface : InterfaceListener {
         onNative(Components.PRAYER_271, 43) { player, _, operation, _, slot, _ ->
             if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             player.removeAttribute("quick-prayer-edit")
-            setVarc(player, 181, 0)
+            setVarc(player, Vars.VARC_PRAYER_QUICK_EDIT_MODE_181, 0)
             true
         }
         onNative(Components.PRAYER_271, 42) { player, _, operation, _, slot, _ ->

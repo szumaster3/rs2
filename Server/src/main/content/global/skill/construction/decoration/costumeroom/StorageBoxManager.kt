@@ -15,7 +15,7 @@ import shared.consts.Items
 
 class StorageBoxInterface : InterfaceListener {
     companion object {
-        private const val INTERFACE = Components.COMPONENT_467
+        private const val INTERFACE = Components.POH_COSTUME_ROOM_MENU_467
         private const val ICONS = 12
         private const val FIRST_NAME = 15
         private const val FIRST_BUTTON = 16

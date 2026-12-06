@@ -69,7 +69,7 @@ class AugusteDialogue : DialogueFile() {
                     end()
                     setVarbit(player, Vars.VARBIT_QUEST_ENLIGHTENED_JOURNEY_PROGRESS_2866, 1, true)
                     setQuestStage(player, Quests.ENLIGHTENED_JOURNEY.questName, 1).also { stage++ }
-                    openInterface(player, Components.HOT_AIR_BALLOON_DIAGRAM_472)
+                    openInterface(player, Components.ZEP_IF_BALLOON_BLUEPRINT_472)
                 }
             }
 

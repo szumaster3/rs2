@@ -146,11 +146,11 @@ class TempleOfIkov : Quest(Quests.TEMPLE_OF_IKOV) {
         var ln = 10
         super.finish(player)
         when (getAttribute(player, GameAttributes.QUEST_IKOV_SELECTED_END, 0)) {
-            1 -> sendString(player, "${Quests.TEMPLE_OF_IKOV.questName} Quest completed for Armadyl!", Components.QUEST_COMPLETE_SCROLL_277, 4)
-            2 -> sendString(player, "${Quests.TEMPLE_OF_IKOV.questName} Quest completed for Lucien!", Components.QUEST_COMPLETE_SCROLL_277, 4)
-            else -> sendString(player, "${Quests.TEMPLE_OF_IKOV.questName} Quest completed!!", Components.QUEST_COMPLETE_SCROLL_277, 4)
+            1 -> sendString(player, "${Quests.TEMPLE_OF_IKOV.questName} Quest completed for Armadyl!", Components.QUESTSCROLL_VER3_277, 4)
+            2 -> sendString(player, "${Quests.TEMPLE_OF_IKOV.questName} Quest completed for Lucien!", Components.QUESTSCROLL_VER3_277, 4)
+            else -> sendString(player, "${Quests.TEMPLE_OF_IKOV.questName} Quest completed!!", Components.QUESTSCROLL_VER3_277, 4)
         }
-        player.packetDispatch.sendItemZoomOnInterface(Items.YEW_LONGBOW_855, 230, Components.QUEST_COMPLETE_SCROLL_277, 5)
+        player.packetDispatch.sendItemZoomOnInterface(Items.YEW_LONGBOW_855, 230, Components.QUESTSCROLL_VER3_277, 5)
         drawReward(player, "1 Quest Point", ln++)
         drawReward(player, "10,500 Ranged XP", ln++)
         drawReward(player, "8,000 Fletching XP", ln++)

@@ -297,7 +297,7 @@ public final class RugMerchantDialogue extends Dialogue {
          */
         public void travel(final RugDestination current, final Player player) {
             player.lock();
-            setVarp(player, 499, 0);
+            setVarp(player, Vars.VARP_MAGIC_CARPET_TRAVEL_STATE_499, 0);
             setAttribute(player, GameAttributes.RE_LOCK, true);
             player.getImpactHandler().setDisabledTicks(GameWorld.getTicks() + 200);
             player.getEquipment().replace(new Item(Items.MAGIC_CARPET_5614), EquipmentContainer.SLOT_WEAPON);
@@ -339,7 +339,7 @@ public final class RugMerchantDialogue extends Dialogue {
                             player.faceLocation(getLocation());
                             break;
                         case 4:
-                            setVarp(player, 499, 1);
+                            setVarp(player, Vars.VARP_MAGIC_CARPET_TRAVEL_STATE_499, 1);
                             break;
                         case 200:
                             break;
@@ -351,7 +351,7 @@ public final class RugMerchantDialogue extends Dialogue {
                             removeAttribute(player, GameAttributes.RE_LOCK);
                             player.unlock();
                             player.animate(new Animation(-1));
-                            setVarp(player, 499, 0);
+                            setVarp(player, Vars.VARP_MAGIC_CARPET_TRAVEL_STATE_499, 0);
                             playAudio(player, Sounds.CARPET_DESCEND_1195);
                             animate(player, Animations.MAGIC_CARPET_DISMOUNT_331, true);
                             clearLogoutListener(player, "magic-carpet");

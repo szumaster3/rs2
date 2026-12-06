@@ -62,7 +62,7 @@ class RunecraftingPlugin : OptionHandler() {
             26844, 26845 -> {
                 val location = if (node.id == 26845) Location(3309, 4820, 0) else Location(3311, 4817, 0)
                 lock(player, 4)
-                openOverlay(player, Components.FADE_TO_BLACK_115)
+                openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                 setMinimapState(player, 2)
                 queueScript(player, 4, QueueStrength.SOFT) {
                     setMinimapState(player, 0)

@@ -8,23 +8,24 @@ import core.game.node.item.Item
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 class ElnockExchangeInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
-        onOpen(Components.ELNOCK_EXCHANGE_540) { player, _ ->
+        onOpen(Components.II_ELNOCKS_EXCHANGE_540) { player, _ ->
             val values = intArrayOf(22, 25, 28, 31)
             ElnockExchange.values().forEachIndexed { i, e ->
-                sendItemZoomOnInterface(player, Components.ELNOCK_EXCHANGE_540, values[i], e.sendItem)
+                sendItemZoomOnInterface(player, Components.II_ELNOCKS_EXCHANGE_540, values[i], e.sendItem)
             }
             return@onOpen true
         }
 
-        on(Components.ELNOCK_EXCHANGE_540) { player, _, _, buttonID, _, _ ->
+        on(Components.II_ELNOCKS_EXCHANGE_540) { player, _, _, buttonID, _, _ ->
             var exchange = player.getAttribute<ElnockExchange>("exchange", null)
 
             if (buttonID == 34) { // Confirm button.
-                setVarp(player, 1018, 0)
+                setVarp(player, Vars.VARP_IMPLING_EXCHANGE_SELECTION_1018, 0)
 
                 if (exchange == null) {
                     sendMessage(player, "Make a selection before confirming.")
@@ -87,7 +88,7 @@ class ElnockExchangeInterface : InterfaceListener {
             exchange = ElnockExchange.forButton(buttonID)
             if (exchange != null) {
                 setAttribute(player, "exchange", exchange)
-                setVarp(player, 1018, exchange.configValue)
+                setVarp(player, Vars.VARP_IMPLING_EXCHANGE_SELECTION_1018, exchange.configValue)
             }
 
             return@on true

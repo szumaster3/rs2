@@ -17,7 +17,7 @@ import shared.consts.Components
  */
 class CerterBrothersDialogue(val initial: Boolean) : DialogueFile() {
     companion object {
-        private const val MACRO_CERTERS_IFACE = Components.MACRO_CERTER_IDENTIFY_AN_OBJECT_184
+        private const val MACRO_CERTERS_IFACE = Components.MACRO_CERTER_184
     }
 
     override fun handle(componentID: Int, buttonID: Int) {

@@ -30,6 +30,7 @@ import core.tools.RandomFunction;
 import core.tools.StringUtils;
 import shared.consts.NPCs;
 import shared.consts.Animations;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.*;
 
@@ -369,7 +370,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                         setAttribute(player, "/save:tlt-goblin-emotes", true);
                         unlockEmote(player, Emotes.GOBLIN_BOW);
                         unlockEmote(player, Emotes.GOBLIN_SALUTE);
-                        setVarbit(player, 532, 7, true);
+                        setVarbit(player, Vars.VARBIT_QUEST_LOST_TRIBE_CAVE_HOLE_STATUS_532, 7, true);
                         player.getQuestRepository().getQuest(Quests.THE_LOST_TRIBE.getQuestName()).setStage(player, 44);
                         stage++;
                         break;

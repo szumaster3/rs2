@@ -10,6 +10,7 @@ import core.game.component.ComponentPlugin
 import core.game.node.entity.player.Player
 import core.plugin.Plugin
 import shared.consts.Components
+import shared.consts.Vars
 
 class DuelComponentPlugin : ComponentPlugin() {
     @Throws(Throwable::class)
@@ -60,7 +61,7 @@ class DuelComponentPlugin : ComponentPlugin() {
                 }
                 setAttribute(player, "duel:staked", staked)
                 // script561 reads varplayerbit_4157 (varp 283, bits 26..29).
-                setVarbit(player, 4157, if (staked) 2 else 1)
+                setVarbit(player, Vars.VARBIT_DUEL_CHALLENGE_TYPE_4157, if (staked) 2 else 1)
             }
         }
         return true

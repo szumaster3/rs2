@@ -7,6 +7,7 @@ import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.system.timer.impl.AntiMacro
 import shared.consts.Components
+import shared.consts.Vars
 
 class CerterInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
@@ -51,13 +52,13 @@ class CerterInterface : InterfaceListener {
 
         // macro_certers_init reads the option indices from enum_2224 and selects enum_2225 when 5857 is zero.
         ANSWER_VARBITS.forEachIndexed { index, varbit -> setVarbit(player, varbit, answers[index].ordinal) }
-        setVarbit(player, 5857, 0)
-        setVarbit(player, 5862, answers[correct].modelIndex)
+        setVarbit(player, Vars.VARBIT_CERTER_MODEL_CATEGORY_5857, 0)
+        setVarbit(player, Vars.VARBIT_CERTER_CORRECT_MODEL_INDEX_5862, answers[correct].modelIndex)
         // These offsets centre the preview. The spinner uses them for rotation speed as well.
-        setVarbit(player, 5855, 5)
-        setVarbit(player, 5859, 4)
-        setVarbit(player, 5861, 7)
-        setVarbit(player, 5863, 1)
+        setVarbit(player, Vars.VARBIT_CERTER_MODEL_X_OFFSET_5855, 5)
+        setVarbit(player, Vars.VARBIT_CERTER_MODEL_Y_OFFSET_5859, 4)
+        setVarbit(player, Vars.VARBIT_CERTER_MODEL_ROTATION_5861, 7)
+        setVarbit(player, Vars.VARBIT_CERTER_MODEL_ZOOM_AND_ROTATION_MODE_5863, 1)
     }
 
     // Enum order follows enum_2224. Model indices follow enum_2225.
@@ -75,7 +76,7 @@ class CerterInterface : InterfaceListener {
     }
 
     private companion object {
-        const val INTERFACE = Components.MACRO_CERTER_IDENTIFY_AN_OBJECT_184
+        const val INTERFACE = Components.MACRO_CERTER_184
         const val QUESTION = 8
         val ANSWER_VARBITS = intArrayOf(5856, 5858, 5860)
         val SELECT = IfaceSettingsBuilder().enableOption(0).build()

@@ -12,6 +12,7 @@ import core.plugin.PluginManifest
 import core.plugin.PluginType
 import shared.consts.Items
 import shared.consts.Music
+import shared.consts.Vars
 import java.util.concurrent.TimeUnit
 
 @Initializable
@@ -40,7 +41,7 @@ class LoginOptionPlugin : Plugin<Player> {
             ActivityManager.start(player, "falconry", true)
         }
         if (player.getSavedData().questData.getDragonSlayerAttribute("repaired")) {
-            setVarp(player, 177, 1967876)
+            setVarp(player, Vars.VARP_QUEST_DRAGON_SLAYER_SHIP_STATE_177, 1967876)
         }
         if (player.getSavedData().globalData.getLootShareDelay() < System.currentTimeMillis() && player.getSavedData().globalData.getLootShareDelay() != 0L) {
             player.globalData.setLootSharePoints(

@@ -36,7 +36,7 @@ class WhileGuthixSleepsPlugin : InteractionListener {
         on(Scenery.TRAPDOOR_TABLE_40897, IntType.SCENERY, "open") { player, _ ->
             playAudio(player,  Sounds.TRAP_DOOR_OPEN_89)
             sendMessage(player, "You open the trapdoor.")
-            setVarbit(player, 5511, 3)
+            setVarbit(player, Vars.VARBIT_QUEST_WHILE_GUTHIX_SLEEPS_TRAPDOOR_STATE_5511, 3)
             return@on true
         }
 
@@ -45,7 +45,7 @@ class WhileGuthixSleepsPlugin : InteractionListener {
                 "close" -> {
                     playAudio(player,  Sounds.TRAP_DOOR_CLOSE_88)
                     sendMessage(player, "You close the trapdoor.")
-                    setVarbit(player, 5511, 2)
+                    setVarbit(player, Vars.VARBIT_QUEST_WHILE_GUTHIX_SLEEPS_TRAPDOOR_STATE_5511, 2)
                     return@on true
                 }
 
@@ -54,7 +54,7 @@ class WhileGuthixSleepsPlugin : InteractionListener {
                     queueScript(player,1,QueueStrength.SOFT) { stage ->
                         when (stage) {
                             0 -> {
-                                openInterface(player, Components.FADE_TO_BLACK_115)
+                                openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
                                 return@queueScript delayScript(player, 3)
                             }
                             1 -> {

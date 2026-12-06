@@ -14,6 +14,7 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
 import shared.consts.Scenery
+import shared.consts.Vars
 
 /**
  * Handles the underwall tunnel shortcuts.
@@ -110,7 +111,7 @@ class UnderwallTunnelShortcut : InteractionListener {
                 {
                     player.animate(Animation(ANIMATIONS[2]))
                     finishDiaryTask(player, DiaryType.VARROCK, 1, VarrockAchievementDiary.Companion.MediumTasks.USE_GE_UNDER_WALL_SHORTCUT)
-                    setVarbit(player, 4014, 1, true)
+                    setVarbit(player, Vars.VARBIT_DIARY_VARROCK_GE_UNDER_WALL_SHORTCUT_4014, 1, true)
                 }
 
                 return@queueScript stopExecuting(player)

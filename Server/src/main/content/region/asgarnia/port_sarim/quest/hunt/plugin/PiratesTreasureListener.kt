@@ -35,7 +35,7 @@ class PiratesTreasureListener : InteractionListener {
          */
 
         on(Items.PIRATE_MESSAGE_433, IntType.ITEM, "read") { player, _ ->
-            openInterface(player, Components.BLANK_SCROLL_222)
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222)
             sendString(player, "Visit the city of the White Knights. In the park,", 222, 5)
             sendString(player, "Saradomin points to the X which marks the spot.", 222, 6)
             setAttribute(player, "/save:pirate-read", true)

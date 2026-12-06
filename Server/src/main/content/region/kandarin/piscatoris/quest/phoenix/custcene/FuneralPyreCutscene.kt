@@ -10,6 +10,7 @@ import core.game.node.entity.player.link.TeleportManager
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import shared.consts.NPCs
+import shared.consts.Vars
 
 class FuneralPyreCutscene(player: Player) : Cutscene(player) {
 
@@ -30,7 +31,7 @@ class FuneralPyreCutscene(player: Player) : Cutscene(player) {
             1 -> {
                 rotateCamera(16, 23, 1)
                 moveCamera(13, 16, 600, 1)
-                setVarbit(player, 5774, 3, true)
+                setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774, 3, true)
                 visualize(getNPC(PHOENIX)!!, -1, 1978)
                 timedUpdate(6)
             }
@@ -56,7 +57,7 @@ class FuneralPyreCutscene(player: Player) : Cutscene(player) {
                 InPyreNeed.WOUNDED_PHOENIX_ID.teleporter.send(
                     Location.create(3535, 5198, 0), TeleportManager.TeleportType.INSTANT
                 )
-                setVarbit(player, 5774, 4, true)
+                setVarbit(player, Vars.VARBIT_QUEST_IN_PYRE_NEED_PHOENIX_STATE_5774, 4, true)
                 timedUpdate(6)
             }
 

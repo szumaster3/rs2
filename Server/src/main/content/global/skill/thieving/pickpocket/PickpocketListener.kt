@@ -106,11 +106,11 @@ class PickpocketListener : InteractionListener {
         when {
             inBorders(player, VARROCK_PALACE) && npc.id == NPCs.FAI_VARROCK_GUARD_CAPTAIN_5920 -> {
                 finishDiaryTask(player, DiaryType.VARROCK, 1, 12)
-                setVarbit(player, 4018, 1, true)
+                setVarbit(player, Vars.VARBIT_DIARY_VARROCK_PICKPOCKET_GUARD_CAPTAIN_4018, 1, true)
             }
             inBorders(player, FALADOR) && npc.id in FALADOR_GUARDS -> {
                 finishDiaryTask(player, DiaryType.FALADOR, 1, 6)
-                setVarbit(player, 5712, 1, true)
+                setVarbit(player, Vars.VARBIT_DIARY_FALADOR_PICKPOCKET_GUARD_5712, 1, true)
             }
         }
     }

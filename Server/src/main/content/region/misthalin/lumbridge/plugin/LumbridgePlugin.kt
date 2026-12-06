@@ -231,7 +231,7 @@ class LumbridgePlugin : InteractionListener {
          */
 
         on(Objects.LUMBRIDGE_MAP_37655, IntType.SCENERY, "view") { player, _ ->
-            openInterface(player, Components.TUTOR_MAP_270)
+            openInterface(player, 270)
             return@on true
         }
 

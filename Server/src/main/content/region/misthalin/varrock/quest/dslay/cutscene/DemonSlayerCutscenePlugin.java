@@ -34,6 +34,7 @@ import shared.consts.Music;
 import shared.consts.NPCs;
 import shared.consts.Sounds;
 import shared.consts.Animations;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.*;
 
@@ -405,7 +406,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
                             player.unlock();
                             cutscene.end();
                             cutscene.delrith.clear();
-                            setVarp(player, 222, 5653570, true);
+                            setVarp(player, Vars.VARP_QUEST_DEMON_SLAYER_PROGRESS_222, 5653570, true);
                             player.getQuestRepository().getQuest(Quests.DEMON_SLAYER.getQuestName()).finish(player);
                             end();
                             return true;
@@ -499,7 +500,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
                                     player.setLocation(cutscene.getBase().transform(26, 48, 0));
                                     PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, player.getLocation().getX() - 1, player.getLocation().getY() - 3, 390, 1, 100));
                                     PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, player.getLocation().getX() + 30, player.getLocation().getY() - 55, 390, 1, 100));
-                                    setVarp(player, 222, 14194946, true);
+                                    setVarp(player, Vars.VARP_QUEST_DEMON_SLAYER_PROGRESS_222, 14194946, true);
                                     playAudio(player, Sounds.DS_TABLE_EXPLOSION_2988, 1);
                                     SceneryBuilder.replace(cutscene.stoneTable, cutscene.stoneTable.transform(17438));
                                     npc("Ha ha ha! At last you are free, my demonic brother!", "Rest now, and then have your revenge on this pitiful", "city!");

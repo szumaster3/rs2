@@ -13,6 +13,7 @@ import core.game.node.entity.player.link.request.RequestModule
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import shared.consts.Components
+import shared.consts.Vars
 import java.text.DecimalFormat
 import java.util.*
 
@@ -135,10 +136,10 @@ class TradeModule(
         if (stage == 0) {
             // Main interface
             if (otherModified) {
-                setVarp(player!!, 1043, 1)
+                setVarp(player!!, Vars.VARP_TRADE_OTHER_OFFER_MODIFIED_1043, 1)
             }
             if (isModified) {
-                setVarp(player!!, 1042, 1)
+                setVarp(player!!, Vars.VARP_TRADE_OWN_OFFER_MODIFIED_1042, 1)
             }
         } else {
             // Confirm

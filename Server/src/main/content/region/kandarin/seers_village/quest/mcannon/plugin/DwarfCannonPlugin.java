@@ -31,6 +31,7 @@ import shared.consts.Components;
 import shared.consts.Animations;
 import shared.consts.Items;
 import shared.consts.NPCs;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.*;
 
@@ -69,7 +70,7 @@ public class DwarfCannonPlugin extends OptionHandler {
                     return true;
                 }
 
-                setVarp(player, 0, 8, true);
+                setVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0, 8, true);
                 player.getQuestRepository().getQuest(Quests.DWARF_CANNON.getQuestName()).setStage(player, 60);
                 player.sendMessage("Well done! You've fixed the cannon! Better go and tell Captain Lawgof.");
 
@@ -192,7 +193,7 @@ public class DwarfCannonPlugin extends OptionHandler {
                         if (!player.getInventory().hasSpaceFor(DwarfCannon.DWARF_REMAINS)) {
                             return;
                         }
-                        setVarp(player, 0, 4, true);
+                        setVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0, 4, true);
                         player.getInventory().add(DwarfCannon.DWARF_REMAINS);
                     }
 
@@ -204,7 +205,7 @@ public class DwarfCannonPlugin extends OptionHandler {
                     return true;
                 }
                 quest.setStage(player, 40);
-                setVarp(player, 0, 6, true);
+                setVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0, 6, true);
                 spawnLollk(player);
                 break;
         }

@@ -20,7 +20,7 @@ class NewspaperOptionPlugin : InteractionListener {
     }
 
     companion object {
-        private const val NEWSPAPER_INTERFACE_530 = Components.V_NEWSPAPER_530
+        private const val NEWSPAPER_INTERFACE_530 = Components.QIP_SOA_VARROCK_HERALD_NEWSPAPER_530
 
         private val leftPageContent =
             """

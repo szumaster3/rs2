@@ -9,6 +9,7 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import shared.consts.Animations
 import shared.consts.Items
+import shared.consts.Vars
 import content.data.GameAttributes
 import content.global.skill.smithing.bar.BarItemProduct
 import core.game.event.ResourceProducedEvent
@@ -121,7 +122,7 @@ class SmithingTask(
             withinDistance(player, Location(3000, 3145, 0), 10)
         ) {
             finishDiaryTask(player, DiaryType.FALADOR, 1, 9)
-            setVarbit(player, 5715, 1, true)
+            setVarbit(player, Vars.VARBIT_DIARY_FALADOR_SMITHING_5715, 1, true)
         }
 
         amount--

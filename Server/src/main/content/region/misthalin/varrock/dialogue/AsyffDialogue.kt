@@ -41,7 +41,7 @@ class AsyffDialogue(player: Player? = null) : Dialogue(player) {
             }
             6 -> {
                 end()
-                openInterface(player, Components.CUSTOM_FUR_CLOTHING_477)
+                openInterface(player, Components.HUNTING_CUSTOMFURS_477)
             }
             7 -> npc("Well, some more colourful feathers might be useful.", "For some surreal reason, all I normally seem to get offered", "are large quantities of rather beaten up chicken feathers.").also { stage++ }
             8 -> npc("People must have some very strange pastimes around", "these parts, that's all I can say.").also { stage++ }

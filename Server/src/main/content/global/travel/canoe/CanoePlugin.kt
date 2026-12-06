@@ -229,7 +229,7 @@ class CanoePlugin : InteractionListener, InterfaceListener {
             setAttribute(player, CANOE_STATION_VARBIT, station.varbit)
             face(player, station.floatLocation.transform(station.facing))
             openInterface(player, IFACE_CANOE_SHAPING)
-            openOverlay(player, Components.BLACK_OVERLAY_333)
+            openOverlay(player, Components.TOTAL_BLACKNESS_333)
             return@on true
         }
 
@@ -255,7 +255,7 @@ class CanoePlugin : InteractionListener, InterfaceListener {
         on(Station.stationID, IntType.SCENERY, "paddle log", "paddle canoe") { player, _ ->
             closeInterface(player)
             openInterface(player, IFACE_CANOE_DEST)
-            openOverlay(player, Components.BLACK_OVERLAY_333)
+            openOverlay(player, Components.TOTAL_BLACKNESS_333)
             return@on true
         }
     }
@@ -389,7 +389,7 @@ class CanoePlugin : InteractionListener, InterfaceListener {
                             0 -> {
                                 // Start travel animation.
                                 openInterface(player, IFACE_CANOE_TRAVEL)
-                                openOverlay(player, Components.BLACK_OVERLAY_333)
+                                openOverlay(player, Components.TOTAL_BLACKNESS_333)
                                 animateInterface(player, IFACE_CANOE_TRAVEL, 3, animId)
                                 setMinimapState(player, 2)
                                 removeTabs(player, 0, 1, 2, 3, 4, 5, 6, 11, 12)

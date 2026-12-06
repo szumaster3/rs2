@@ -36,7 +36,7 @@ class LostAndFoundNPC(
                         setAttribute(player, "teleport:items", runes)
                     }
                     setMinimapState(player, 2)
-                    openInterface(player, Components.FADE_TO_BLACK_115)
+                    openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
                     LostAndFoundUtils.setRandomAppendage(player)
                     setAttribute(player, RandomEvent.save(), player.location)
                     teleport(

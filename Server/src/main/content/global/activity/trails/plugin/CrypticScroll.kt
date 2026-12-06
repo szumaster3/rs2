@@ -13,7 +13,6 @@ import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
-import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Scenery
 
@@ -29,7 +28,7 @@ abstract class CrypticScroll(
     val location: Location?,
     val obj: Int = 0,
     vararg borders: ZoneBorders?
-) : ClueScroll(name, clueId, level, Components.TRAIL_MAP09_345, borders.filterNotNull().toTypedArray()) {
+) : ClueScroll(name, clueId, level, 345, borders.filterNotNull().toTypedArray()) {
 
     companion object {
         /**

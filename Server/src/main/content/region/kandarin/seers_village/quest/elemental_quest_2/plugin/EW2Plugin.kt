@@ -176,7 +176,7 @@ class EW2Plugin : InteractionListener {
         }
 
         on(EW2Utils.JunctionBox, IntType.SCENERY, "open") { player, _ ->
-            openInterface(player, Components.JUNCTION_BOX_262)
+            openInterface(player, Components.ELEM_MAGICPRESS_PIPES_262)
             return@on true
         }
 

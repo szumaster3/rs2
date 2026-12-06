@@ -61,7 +61,7 @@ object TutorialStage {
             player.hook(Event.NPCKilled, TutorialKillReceiver)
             player.hook(Event.SpellCast, TutorialCastReceiver)
             setVarbit(player, 4925, 0)
-            setVarbit(player, 4895, 2)
+            setVarbit(player, Vars.VARBIT_TUTORIAL_ISLAND_LOCK_COMPONENTS_4895, 2)
         }
 
         if (stage == 0) {
@@ -256,7 +256,7 @@ object TutorialStage {
             12 -> {
                 hideTabs(player, login)
                 removeHintIcon(player)
-                setVarp(player, 406, 2)
+                setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_BAR_406, 2)
                 registerHintIcon(player, Repository.findNPC(NPCs.NPC_0_48_48_NEWBIEFISHING_952)!!)
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
@@ -1182,7 +1182,7 @@ object TutorialStage {
         val stage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
         val percent = if (stage == 0 || stage == 39) 0 else ((stage.toDouble() / 74.0) * 100.0).toInt()
         val barPercent = if (stage == 0 || stage == 39) 0 else (((percent.toDouble() / 100.0) * 20.0).toInt() + 1)
-        setVarp(player, 406, barPercent)
+        setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_BAR_406, barPercent)
         sendString(player, "$percent% Done", Components.TUTORIAL_PROGRESS_371, 1)
     }
 
@@ -1220,8 +1220,8 @@ object TutorialStage {
             setAttribute(player, GameAttributes.TUTORIAL_STAGE, 73)
             setAttribute(player, GameAttributes.TUTORIAL_COMPLETE, true)
             setVarbit(player, FLASHING_ICON, 0)
-            setVarp(player, 281, 1000, true)
-            setVarbit(player, 4895, 0, true)
+            setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_281, 1000, true)
+            setVarbit(player, Vars.VARBIT_TUTORIAL_ISLAND_LOCK_COMPONENTS_4895, 0, true)
             closeOverlay(player)
 
             player.inventory.clear()

@@ -8,6 +8,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  *  Represents the Radimus Erkle dialogue.
@@ -27,7 +28,7 @@ class RadimusErkleDialogue(player: Player? = null) : Dialogue(player) {
             0 -> {
                 end()
                 sendMessage(player, "Radimus looks busy...")
-                setVarbit(player, 5511, 2, true)
+                setVarbit(player, Vars.VARBIT_QUEST_WHILE_GUTHIX_SLEEPS_TRAPDOOR_STATE_5511, 2, true)
             }
         }
         return true

@@ -26,7 +26,7 @@ object FishingPlatformBoat {
 
     @JvmStatic
     fun sail(player: Player, travel: Travel) {
-        openInterface(player, Components.FADE_TO_BLACK_115)
+        openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
 
         Travel.values().forEach {
             setComponentVisibility(player, Components.SEASLUG_BOAT_TRAVEL_461, it.component, true)

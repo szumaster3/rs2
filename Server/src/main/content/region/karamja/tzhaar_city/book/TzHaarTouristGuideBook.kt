@@ -441,7 +441,7 @@ class TzHaarTouristGuideBook : InteractionListener {
                 2 -> {
                     when(buttonID) {
                         1 -> end().also { BookInterface.openBook(player!!, BookInterface.FANCY_BOOK_2_27, ::display) }
-                        2 -> end().also { openInterface(player!!, Components.TZHAAR_NUMBERS_739) }
+                        2 -> end().also { openInterface(player!!, Components.DILLO_TZHAAR_NUMBER_SCROLL_739) }
                     }
                 }
             }

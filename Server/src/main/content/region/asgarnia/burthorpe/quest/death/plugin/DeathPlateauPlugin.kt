@@ -61,8 +61,8 @@ class DeathPlateauPlugin : InteractionListener, MapArea {
         }
 
         on(Items.COMBINATION_3102, IntType.ITEM, "read") { player, _ ->
-            openInterface(player, Components.BLANK_SCROLL_222)
-            sendString(player, combinationScroll.joinToString("<br>"), Components.BLANK_SCROLL_222, 4)
+            openInterface(player, Components.MESSAGESCROLL_HANDWRITING_222)
+            sendString(player, combinationScroll.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 4)
             return@on true
         }
 
@@ -125,8 +125,8 @@ class DeathPlateauPlugin : InteractionListener, MapArea {
 
                     runTask(p, 3) {
                         sendMessage(p, "You have found the combination!")
-                        openInterface(p, Components.BLANK_SCROLL_222)
-                        sendString(p, combinationScroll.joinToString("<br>"), Components.BLANK_SCROLL_222, 4)
+                        openInterface(p, Components.MESSAGESCROLL_HANDWRITING_222)
+                        sendString(p, combinationScroll.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 4)
                     }
 
                     stage = END_DIALOGUE

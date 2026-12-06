@@ -299,7 +299,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
     }
 
     override fun onInterfaceOpened(player: Player, event: InterfaceOpenEvent) {
-        if(event.component.id == Components.STAFF_ENCHANT_332) {
+        if(event.component.id == Components.THORMAC_332) {
             finishTask(
                 player,
                 DiaryLevel.MEDIUM,

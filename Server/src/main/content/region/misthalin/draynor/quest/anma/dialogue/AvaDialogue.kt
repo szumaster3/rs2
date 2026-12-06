@@ -16,6 +16,7 @@ import core.game.world.GameWorld.settings
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 class AvaDialogue(player: Player? = null) : Dialogue(player) {
 
@@ -437,7 +438,7 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 14 -> if (removeItem(player, Items.BAR_MAGNET_10489)) {
-                    setVarp(player, 939, 150, true)
+                    setVarp(player, Vars.VARP_QUEST_ANIMAL_MAGNETISM_PROGRESS_939, 150, true)
                     quest!!.setStage(player, 28)
                     end()
                 }

@@ -187,7 +187,7 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
                 return@on true
             }
             if (npc.id == NPCs.REGGIE_7601) {
-                openInterface(player, Components.FOG_REWARDS_732)
+                openInterface(player, Components.HVH_REWARDS_732)
                 return@on true
             }
             shopsByNpc[npc.id]?.openFor(player) ?: return@on false

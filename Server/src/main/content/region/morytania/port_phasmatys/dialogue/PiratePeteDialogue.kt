@@ -141,7 +141,7 @@ class PiratePeteDialogue(player: Player? = null) : Dialogue(player) {
                     return@queueScript delayScript(player, 1)
                 }
                 1 -> {
-                    openOverlay(player, Components.FADE_TO_BLACK_115)
+                    openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                     return@queueScript delayScript(player, 2)
                 }
                 2 -> {

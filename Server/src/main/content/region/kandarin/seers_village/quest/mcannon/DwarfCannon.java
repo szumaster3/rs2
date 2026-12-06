@@ -14,6 +14,7 @@ import core.game.node.item.Item;
 import core.plugin.ClassScanner;
 import core.plugin.Initializable;
 import shared.consts.Items;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.*;
 
@@ -105,7 +106,7 @@ public class DwarfCannon extends Quest {
     @Override
     public void start(Player player) {
         super.start(player);
-        setVarp(player, 0, 1);
+        setVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0, 1);
     }
 
     @Override
@@ -126,7 +127,7 @@ public class DwarfCannon extends Quest {
         if (stage >= 100) {
             val = 11;
         } else if (stage > 0 && stage < 100) {
-            val = getVarp(player, 0);
+            val = getVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0);
         }
         return new int[]{0, val};
     }

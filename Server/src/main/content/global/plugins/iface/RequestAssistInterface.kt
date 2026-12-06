@@ -16,7 +16,7 @@ class RequestAssistInterface : InterfaceListener {
          * Handles request assist interface.
          */
 
-        onNative(Components.REQ_ASSIST_301) { player, _, operation, buttonID, slot, _ ->
+        onNative(Components.ASSISTER_INTERFACE_301) { player, _, operation, buttonID, slot, _ ->
             // 578 interface_301 and assist_get_stat_var list 74..82 in getSkillIndex order.
             if (operation != InterfaceOperation.OP1 || slot != -1 || buttonID !in 74..82) return@onNative false
             val session = player.getExtension<AssistSessionPulse>(AssistSessionPulse::class.java) ?: return@onNative true

@@ -17,6 +17,7 @@ import core.tools.Log
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Handles the player kit interfaces
@@ -30,7 +31,7 @@ class AppearanceInterface : InterfaceListener {
          */
 
         onOpen(APPEARANCE_INTERFACE_ID) { player, _ ->
-            if (player.interfaceManager.isResizable) openOverlay(player, Components.BLACK_OVERLAY_333)
+            if (player.interfaceManager.isResizable) openOverlay(player, Components.TOTAL_BLACKNESS_333)
             return@onOpen true
         }
 
@@ -358,7 +359,7 @@ class AppearanceInterface : InterfaceListener {
         private fun showHairColour(player: Player) {
             val colour = player.appearance.hair.color
             val selection = DataMap.get(2345).dataStore.entries.firstOrNull { it.value == colour }?.key ?: 0
-            setVarc(player, 777, selection)
+            setVarc(player, Vars.VARC_HAIRDRESSER_PALETTE_SELECTION_777, selection)
             player.packetDispatch.sendRunScript(2370, "I", (HAIRDRESSER_INTERFACE_ID shl 16) or HAIRDRESSER_PALETTE)
         }
 

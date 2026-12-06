@@ -135,8 +135,8 @@ object EW2Utils {
     const val EmptyJigCartFrontOfDoors = 18832
 
     const val JunctionBox = Scenery.JUNCTION_BOX_18641
-    const val BlankScroll = Components.BLANK_SCROLL_222
-    const val SwitchDiagram = Components.EW2_SWITCH_DIAGRAM_466
+    const val BlankScroll = Components.MESSAGESCROLL_HANDWRITING_222
+    const val SwitchDiagram = Components.ELEM2_MAINTENANCE_SCROLL_466
 
     const val Doors = Scenery.DOOR_18702
 }

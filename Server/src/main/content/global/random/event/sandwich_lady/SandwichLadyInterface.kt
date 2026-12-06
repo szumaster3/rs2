@@ -14,7 +14,7 @@ import shared.consts.Items
  */
 class SandwichLadyInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        onNative(Components.MACRO_SANDWICH_TRAY_297) { player, _, operation, buttonID, slot, _ ->
+        onNative(Components.SANDWICH_TRAY_297) { player, _, operation, buttonID, slot, _ ->
             if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             val item = refreshments[buttonID] ?: return@onNative false
             val event = AntiMacro.getEventNpc(player)

@@ -8,6 +8,7 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.player.link.TeleportManager
 import core.game.world.map.Location
 import shared.consts.Scenery
+import shared.consts.Vars
 
 class EaglesPeakDungeon : InteractionListener {
 
@@ -26,7 +27,7 @@ class EaglesPeakDungeon : InteractionListener {
             // 1. sendDialogueLines(player, "You place the metal feather into the groove in the cliff face. It seems", "to catch in some sort of mechanism.")
             // 2. sendDialogueLines(player, "Part of the cliff face swings outwards to reveal a tunnel heading into", "the mountain.")
 
-            setVarbit(player, 2780, 15)
+            setVarbit(player, Vars.VARBIT_QUEST_EAGLES_PEAK_PROGRESS_2780, 15)
             return@on true
         }
 

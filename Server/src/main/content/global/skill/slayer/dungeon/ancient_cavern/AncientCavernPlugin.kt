@@ -95,7 +95,7 @@ class AncientCavernPlugin : MapZone("ancient cavern", true, ZoneRestriction.CANN
                             override fun pulse(): Boolean {
                                 return when (++count) {
                                     4 -> {
-                                        openOverlay(player, Components.FADE_TO_BLACK_115)
+                                        openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                                         return false
                                     }
 

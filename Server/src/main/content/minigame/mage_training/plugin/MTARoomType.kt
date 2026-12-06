@@ -31,7 +31,7 @@ enum class MTARoomType(val sceneryId: Int, val overlay: Component, val varbit: I
         }
     },
 
-    ALCHEMISTS(Scenery.ALCHEMISTS_TELEPORT_10780, Component(Components.MAGICTRAINING_ALCH_STATS_194), Vars.VARBIT_MTA_ALCHEMIST_POINTS_1489, Location(3366, 9623, 2), Location(3363, 3320, 0), AlchemistPlaygroundPlugin.ZONE) {
+    ALCHEMISTS(Scenery.ALCHEMISTS_TELEPORT_10780, Component(Components.MAGICTRAINING_ALCHEM_194), Vars.VARBIT_MTA_ALCHEMIST_POINTS_1489, Location(3366, 9623, 2), Location(3363, 3320, 0), AlchemistPlaygroundPlugin.ZONE) {
         override fun hasRequirement(player: Player): Boolean {
             val magicLevel = getStatLevel(player, Skills.MAGIC)
             if (magicLevel < 21) {
@@ -58,7 +58,7 @@ enum class MTARoomType(val sceneryId: Int, val overlay: Component, val varbit: I
         }
     },
 
-    ENCHANTERS(Scenery.ENCHANTERS_TELEPORT_10779, Component(Components.MAGICTRAINING_ENCHANT_195), Vars.VARBIT_MTA_ENCHANTMENT_POINTS_1488, Location(3363, 9649, 0), Location(3361, 3318, 0), EnchantmentChamberPlugin.ZONE) {
+    ENCHANTERS(Scenery.ENCHANTERS_TELEPORT_10779, Component(Components.MAGICTRAINING_ENCHA_195), Vars.VARBIT_MTA_ENCHANTMENT_POINTS_1488, Location(3363, 9649, 0), Location(3361, 3318, 0), EnchantmentChamberPlugin.ZONE) {
         override fun hasRequirement(player: Player): Boolean {
             val magicLevel = getStatLevel(player, Skills.MAGIC)
             if (magicLevel < 7) {

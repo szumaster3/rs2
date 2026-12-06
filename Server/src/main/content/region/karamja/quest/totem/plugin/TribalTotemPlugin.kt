@@ -91,7 +91,7 @@ class TribalTotemPlugin : InteractionListener {
             if (getAttribute(player, GameAttributes.QUEST_TRIBAL_TOTEM_DOORS, false)) {
                 DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
             } else {
-                openInterface(player, Components.COMBI_LOCK_369)
+                openInterface(player, Components.TRIBAL_DOOR_369)
             }
             return@on true
         }

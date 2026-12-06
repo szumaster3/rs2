@@ -15,6 +15,7 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.NPCs
 import shared.consts.Sounds
 import shared.consts.Animations
+import shared.consts.Vars
 
 class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
 
@@ -170,7 +171,7 @@ class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
 
                                     2 -> npc.animate(Animation(Animations.QIP_DS_PLAYER_OPENING_MANHOLE_4597))
                                     9 -> {
-                                        setVarp(player, 222, 5653570, true)
+                                        setVarp(player, Vars.VARP_QUEST_DEMON_SLAYER_PROGRESS_222, 5653570, true)
                                         setAttribute(player, "/save:demon-slayer:received", true)
                                         npc.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_READY_4607))
                                     }

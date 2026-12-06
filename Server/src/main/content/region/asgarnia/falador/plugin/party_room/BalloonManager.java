@@ -21,6 +21,7 @@ import core.tools.RandomFunction;
 import java.util.ArrayList;
 import java.util.List;
 import shared.consts.Animations;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.setVarp;
 
@@ -88,7 +89,7 @@ public final class BalloonManager extends OptionHandler {
             public boolean pulse() {
                 int realCount = --countdown - GameWorld.getTicks();
                 for (ChestViewer viewer : PartyRoomPlugin.getViewers().values()) {
-                    setVarp(viewer.getPlayer(), 1135, realCount);
+                    setVarp(viewer.getPlayer(), Vars.VARP_PARTY_ROOM_BALLOON_COUNT_1135, realCount);
                 }
                 if (--realCount - GameWorld.getTicks() <= 0) {
                     drop();

@@ -12,7 +12,7 @@ import shared.consts.Items
 class SnowGlobeInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
-        on(Components.SNOWGLOBE_INTERFACE_659) { player, _, _, buttonID, _, _ ->
+        on(Components.XMAS07_SNOWGLOBE_659) { player, _, _, buttonID, _, _ ->
             when (buttonID) {
                 2 -> {
                     closeInterface(player)

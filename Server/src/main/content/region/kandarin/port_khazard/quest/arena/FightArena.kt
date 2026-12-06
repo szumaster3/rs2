@@ -101,7 +101,7 @@ class FightArena : Quest(Quests.FIGHT_ARENA) {
     override fun finish(player: Player) {
         super.finish(player)
         var ln = 10
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.COINS_6964, 230)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.COINS_6964, 230)
         drawReward(player, "2 Quest Points", ln++)
         drawReward(player, "1000 gold coins", ln++)
         drawReward(player, "12,175 Attack XP", ln++)

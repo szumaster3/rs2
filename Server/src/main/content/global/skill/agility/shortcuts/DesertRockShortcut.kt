@@ -11,6 +11,7 @@ import core.game.world.GameWorld
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
+import shared.consts.Vars
 
 class DesertRockShortcut : InteractionListener {
     private val ROCK = Scenery.ROCK_28487
@@ -20,7 +21,7 @@ class DesertRockShortcut : InteractionListener {
     override fun defineListeners() {
         onUseWith(IntType.SCENERY, Items.ROPE_954, ROCK) { player, _, _ ->
             animate(player, TIE_ROPE)
-            setVarbit(player, 4231, 1)
+            setVarbit(player, Vars.VARBIT_DESERT_ROCK_SHORTCUT_ROPE_4231, 1)
             return@onUseWith true
         }
 

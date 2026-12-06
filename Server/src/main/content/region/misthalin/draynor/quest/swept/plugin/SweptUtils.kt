@@ -16,7 +16,7 @@ import shared.consts.Scenery as Objects
 
 internal object SweptUtils {
 
-    const val PEN_TABLE_INTERFACE = Components.MAGICAL_SLOPE_799
+    const val PEN_TABLE_INTERFACE = Components.SWEPT_CHALKBOARD_799
     const val BROOM_MODEL = 42783
     const val SWEEP_ANIMATION = Animations.SWEPT_PLAYER_SWEEP_10532
     const val BROOM_ENCHANTMENT_GFX = 1865

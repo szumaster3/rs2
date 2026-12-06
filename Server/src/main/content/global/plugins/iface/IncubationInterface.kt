@@ -29,7 +29,7 @@ class IncubationInterface : ComponentPlugin() {
     }
 
     override fun newInstance(arg: Any?): Plugin<Any> {
-        ComponentDefinition.put(Components.INCUBATOR_717, this)
+        ComponentDefinition.put(Components.EASTER08_INCUBATOR_SIDE_717, this)
         return this
     }
 }

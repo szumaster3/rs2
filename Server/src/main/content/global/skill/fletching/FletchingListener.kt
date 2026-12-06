@@ -289,7 +289,7 @@ class FletchingListener : InteractionListener {
                         ) {
                             finishDiaryTask(player, DiaryType.SEERS_VILLAGE, 2, 2)
 
-                            setVarbit(player, 5810, 1, true)
+                            setVarbit(player, Vars.VARBIT_DIARY_SEERS_FLETCHING_5810, 1, true)
                         }
 
                         remaining--

@@ -16,13 +16,13 @@ import shared.consts.Items
  */
 class RangingGuildTicketExchange : InterfaceListener {
     override fun defineInterfaceListeners() {
-        onOpen(Components.RANGING_GUILD_TICKET_EXCHANGE_278) { player, _ ->
+        onOpen(Components.RANGINGGUILD_TRADE_278) { player, _ ->
             val items = RangingGuildStock.values().map { it.item }
-            player.generateItems(items, Components.RANGING_GUILD_TICKET_EXCHANGE_278, 16, listOf("Buy", "Value"), 3, 6)
+            player.generateItems(items, Components.RANGINGGUILD_TRADE_278, 16, listOf("Buy", "Value"), 3, 6)
             return@onOpen true
         }
 
-        onNative(Components.RANGING_GUILD_TICKET_EXCHANGE_278, 16) { player, _, operation, _, slot, itemId ->
+        onNative(Components.RANGINGGUILD_TRADE_278, 16) { player, _, operation, _, slot, itemId ->
             val exchange = RangingGuildStock.itemsMap[slot]
             if (exchange == null || exchange.item.id != itemId) return@onNative true
 

@@ -19,6 +19,7 @@ import shared.consts.Animations
 import shared.consts.NPCs
 import shared.consts.Scenery
 import shared.consts.Graphics as Gfx
+import shared.consts.Vars
 
 class WizardTowerListener : InteractionListener {
 
@@ -67,7 +68,7 @@ class WizardTowerListener : InteractionListener {
             sendMessage(player, "You taunt the demon, making it growl.")
             face(demon, player, 3)
             finishDiaryTask(player, DiaryType.LUMBRIDGE, 1, LumbridgeAchievementDiary.Companion.EasyTasks.WIZARDS_TOWER_TAUNT_DEMON)
-            setVarbit(player, 4985, 1, true)
+            setVarbit(player, Vars.VARBIT_DIARY_LUMBRIDGE_TAUNT_DEMON_4985, 1, true)
             emote(player, Emotes.RASPBERRY)
             return@on true
         }

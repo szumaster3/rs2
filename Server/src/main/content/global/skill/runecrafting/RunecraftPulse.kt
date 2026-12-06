@@ -25,6 +25,7 @@ import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
+import shared.consts.Vars
 import kotlin.math.max
 
 /**
@@ -173,11 +174,11 @@ class RunecraftPulse(
                 // Diary checks
                 if (altar == Altar.NATURE) {
                     finishDiaryTask(player, DiaryType.KARAMJA, 2, 3)
-                    setVarbit(player, 3603, 1, true)
+                    setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_CRAFT_NATURE_RUNES_3603, 1, true)
                 }
                 if (altar == Altar.AIR && craftedRunes.amount >= 196) {
                     finishDiaryTask(player, DiaryType.FALADOR, 2, FaladorAchievementDiary.Companion.HardTasks.CRAFT_196_AIR_RUNES_AT_ONCE)
-                    setVarbit(player, 5720, 1, true)
+                    setVarbit(player, Vars.VARBIT_DIARY_FALADOR_CRAFT_196_AIR_RUNES_5720, 1, true)
                 }
             }
         } else {

@@ -7,7 +7,6 @@ import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Graphics
-import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Graphics as Gfx
@@ -19,7 +18,7 @@ import shared.consts.Graphics as Gfx
 abstract class CoordinateScroll(
     name: String?, clueId: Int, level: ClueLevel?, location: Location?,
     val clue: String?
-) : MapClueScroll(name, clueId, level, Components.TRAIL_MAP09_345, location, 0) {
+) : MapClueScroll(name, clueId, level, 345, location, 0) {
 
     /**
      * Displays the clue text on the interface when the player reads the clue.

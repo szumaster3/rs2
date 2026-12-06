@@ -19,6 +19,7 @@ import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.ContainerContext
 import shared.consts.Components
 import shared.consts.Items
+import shared.consts.Vars
 import java.lang.Integer.max
 import java.lang.Integer.min
 import core.tools.tick
@@ -268,15 +269,15 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         }
         val price = if (selection.sample) Item(currency, 0) else getBuyPrice(player, selection.slot, selection.main)
         // objreq_draw (916) uses these varcs for the item, currency and server price.
-        setVarc(player, 741, item.id)
-        setVarc(player, 743, if (price.amount >= 0) price.id else -1)
+        setVarc(player, Vars.VARC_SHOP_INFO_ITEM_741, item.id)
+        setVarc(player, Vars.VARC_SHOP_INFO_CURRENCY_ITEM_743, if (price.amount >= 0) price.id else -1)
         // objreq_buy_pane uses -1 for a free sample and 0 for no available stock.
         val displayPrice = when {
             item.amount <= 0 && price.amount >= 0 -> 0
             selection.sample -> -1
             else -> price.amount
         }
-        setVarc(player, 744, displayPrice)
+        setVarc(player, Vars.VARC_SHOP_INFO_PRICE_744, displayPrice)
         // objreq_info_draw renders unset client strings as "null".
         player.packetDispatch.sendVarcString(25, item.definition.examine.orEmpty())
         for (id in intArrayOf(26, 34, 35, 36, 52)) {

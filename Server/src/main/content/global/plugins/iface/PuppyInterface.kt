@@ -14,7 +14,7 @@ import shared.consts.NPCs
 class PuppyInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
-        on(Components.PICK_A_PUPPY_668) { player, _, _, buttonID, _, _ ->
+        on(Components.LORE_BUYDOG_668) { player, _, _, buttonID, _, _ ->
             val index = when (buttonID) {
                 8 -> 0
                 3 -> 1

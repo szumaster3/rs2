@@ -10,6 +10,7 @@ import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Represents the A Lazy guard dialogue.
@@ -44,15 +45,15 @@ class ALazyGuardDialogue : DialogueFile() {
                 0 -> {
                     if (!allInEquipment(player!!, Items.KHAZARD_HELMET_74, Items.KHAZARD_ARMOUR_75) && !inInventory(player!!, Items.KHALI_BREW_77)) {
                         face(player!!, guardLocation)
-                        setVarbit(player!!, 5627, 0)
+                        setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 0)
                         npcl(FaceAnim.DRUNK, "Go away. Thish areash resh... restricted! We don't like strangersh, 'specially ones who sway. Oooh!").also { stage = END_DIALOGUE }
                     } else if (!inInventory(player!!, Items.KHALI_BREW_77)) {
                         face(player!!, guardLocation)
-                        setVarbit(player!!, 5627, 0)
+                        setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 0)
                         playerl(FaceAnim.NEUTRAL, "Hello, how's the job?").also { stage++ }
                     } else {
                         face(player!!, guardLocation)
-                        setVarbit(player!!, 5627, 0)
+                        setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 0)
                         playerl(FaceAnim.FRIENDLY, "Hello again.").also { stage = 2 }
                     }
                 }
@@ -64,7 +65,7 @@ class ALazyGuardDialogue : DialogueFile() {
                 4 -> {
                     sendItemDialogue(player!!, Item(Items.KHALI_BREW_77), "You hand a bottle of Khali brew to the guard. He takes a mouthful of the drink.").also {
                         removeItem(player!!, Items.KHALI_BREW_77)
-                        setVarbit(player!!, 5627, 1)
+                        setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 1)
                         stage = 5
                     }
                 }
@@ -79,7 +80,7 @@ class ALazyGuardDialogue : DialogueFile() {
                 13 -> playerl(FaceAnim.NEUTRAL, "No problem. I'll keep them in line.").also { stage++ }
                 14 -> {
                     end()
-                    setVarbit(player!!, 5627, 2)
+                    setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 2)
                 }
             }
 
@@ -106,13 +107,13 @@ class ALazyGuardDialogue : DialogueFile() {
             100 -> when (stage) {
                 0 -> {
                     face(player!!, guardLocation)
-                    setVarbit(player!!, 5627, 0)
+                    setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 0)
                     playerl(FaceAnim.HALF_ASKING, "Hello, how's the job?").also { stage++ }
                 }
                 1 -> npcl(FaceAnim.DRUNK, "Please, leave me alone. I'm sure the walls never used to sway that much.").also { stage++ }
                 2 -> {
                     end()
-                    setVarbit(player!!, 5627, 3)
+                    setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 3)
                 }
             }
         }

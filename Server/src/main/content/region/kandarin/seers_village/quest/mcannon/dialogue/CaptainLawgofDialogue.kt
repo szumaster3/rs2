@@ -11,6 +11,7 @@ import core.game.node.entity.player.link.quest.Quest
 import core.game.node.item.Item
 import shared.consts.NPCs
 import shared.consts.Items
+import shared.consts.Vars
 
 class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
@@ -225,7 +226,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     112 -> {
-                        setVarp(player, 0, 3, true)
+                        setVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0, 3, true)
                         quest!!.setStage(player, 20)
                         end()
                     }
@@ -304,7 +305,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     10 -> {
                         end()
-                        setVarp(player, 0, 5, true)
+                        setVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0, 5, true)
                         player.inventory.remove(content.region.kandarin.seers_village.quest.mcannon.DwarfCannon.DWARF_REMAINS)
                         quest!!.setStage(player, 30)
                     }
@@ -378,7 +379,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     8 -> {
                         player.inventory.add(content.region.kandarin.seers_village.quest.mcannon.DwarfCannon.TOOL_KIT, player)
-                        setVarp(player, 0, 7)
+                        setVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0, 7)
                         quest!!.setStage(player, 50)
                         end()
                     }
@@ -519,7 +520,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     13 -> {
                         player.inventory.remove(content.region.kandarin.seers_village.quest.mcannon.DwarfCannon.TOOL_KIT)
                         sendMessage(player, "You give the toolkit back to Captain Lawgof.")
-                        setVarp(player, 0, 9, true)
+                        setVarp(player, Vars.VARP_QUEST_DWARF_CANNON_PROGRESS_0, 9, true)
                         quest!!.setStage(player, 70)
                         end()
                     }

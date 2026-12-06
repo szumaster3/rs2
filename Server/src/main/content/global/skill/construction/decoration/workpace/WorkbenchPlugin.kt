@@ -43,7 +43,7 @@ class WorkbenchPlugin : InterfaceListener, InteractionListener {
     override fun defineListeners() {
         on(WORKBENCH_OBJECT_IDS, IntType.SCENERY, "work-at") { player, obj ->
             player.interfaceManager.close()
-            openInterface(player, Components.POH_WORKBENCH_397)
+            openInterface(player, Components.POH_FURNITURE_CREATION_MENU_397)
             when (obj.id) {
                 Objects.WORKBENCH_13704 -> setAttribute(player, GameAttributes.CON_FLATPACK_TIER, 20)
                 Objects.WORKBENCH_13705 -> setAttribute(player, GameAttributes.CON_FLATPACK_TIER, 40)
@@ -63,7 +63,7 @@ class WorkbenchPlugin : InterfaceListener, InteractionListener {
     }
 
     override fun defineInterfaceListeners() {
-        onNative(Components.POH_WORKBENCH_397) { player, _, operation, button, slot, _ ->
+        onNative(Components.POH_FURNITURE_CREATION_MENU_397) { player, _, operation, button, slot, _ ->
             if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             // IF3 397:45–60 lists these categories in display order.
             val catalogue = FLATPACK_CATEGORIES.getOrNull(button - 45) ?: return@onNative false

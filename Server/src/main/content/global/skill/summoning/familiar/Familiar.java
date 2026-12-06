@@ -33,6 +33,7 @@ import core.tools.Log;
 import core.tools.RandomFunction;
 import shared.consts.Animations;
 import shared.consts.Sounds;
+import shared.consts.Vars;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -346,8 +347,8 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
     private void sendTimeRemaining() {
         int minutes = ticks / 100;
         int centiminutes = ticks % 100;
-        setVarbit(owner, 4534, minutes);
-        setVarbit(owner, 4290, centiminutes > 49 ? 1 : 0);
+        setVarbit(owner, Vars.VARBIT_FOLLOWER_TIME_MINUTES_4534, minutes);
+        setVarbit(owner, Vars.VARBIT_FOLLOWER_TIME_HALF_MINUTE_4290, centiminutes > 49 ? 1 : 0);
     }
 
     /**
@@ -601,9 +602,9 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
      * Send configuration.
      */
     public void sendConfiguration() {
-        setVarp(owner, 448, getPouchId());
-        setVarp(owner, 1174, getOriginalId());
-        setVarp(owner, 1175, specialCost << 23);
+        setVarp(owner, Vars.VARP_FOLLOWER_ITEM_448, getPouchId());
+        setVarp(owner, Vars.VARP_FOLLOWER_NPC_1174, getOriginalId());
+        setVarp(owner, Vars.VARP_FOLLOWER_DETAILS_1175, specialCost << 23);
         sendTimeRemaining();
         updateSpecialPoints(0);
     }
@@ -667,11 +668,11 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
         // Do not close logical slot 7 (Objective). Reset the native follower tab instead.
         owner.getInterfaceManager().closeFollowerDetails();
         owner.getFamiliarManager().setFamiliar(null);
-        setVarp(owner, 448, -1);
-        setVarp(owner, 1176, 0);
-        setVarp(owner, 1175, 182986);
-        setVarp(owner, 1177, 0);
-        setVarp(owner, 1174, -1);
+        setVarp(owner, Vars.VARP_FOLLOWER_ITEM_448, -1);
+        setVarp(owner, Vars.VARP_FOLLOWER_TIME_REMAINING_1176, 0);
+        setVarp(owner, Vars.VARP_FOLLOWER_DETAILS_1175, 182986);
+        setVarp(owner, Vars.VARP_FOLLOWER_SPECIAL_POINTS_1177, 0);
+        setVarp(owner, Vars.VARP_FOLLOWER_NPC_1174, -1);
         owner.getAppearance().sync();
         owner.getInterfaceManager().setViewedTab(3);
     }
@@ -686,7 +687,7 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
         if (specialPoints > 60) {
             specialPoints = 60;
         }
-        setVarp(owner, 1177, specialPoints);
+        setVarp(owner, Vars.VARP_FOLLOWER_SPECIAL_POINTS_1177, specialPoints);
     }
 
     @Override

@@ -8,6 +8,7 @@ import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.plugin.Plugin
 import java.util.*
+import shared.consts.Vars
 
 class ChallengeOptionPlugin : OptionHandler() {
     @Throws(Throwable::class)
@@ -44,7 +45,7 @@ class ChallengeOptionPlugin : OptionHandler() {
         if (player.interfaceManager.open(Component(DuelArenaActivity.DUEL_TYPE_SELECT.id)) == null) return true
         setAttribute(player, "duel:staked", false)
         setAttribute(player, "duel:partner", other)
-        setVarbit(player, 4157, 1)
+        setVarbit(player, Vars.VARBIT_DUEL_CHALLENGE_TYPE_4157, 1)
         return true
     }
 }

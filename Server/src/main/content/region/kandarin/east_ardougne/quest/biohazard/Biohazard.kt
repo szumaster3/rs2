@@ -174,7 +174,7 @@ class Biohazard : Quest(Quests.BIOHAZARD) {
     override fun finish(player: Player) {
         super.finish(player)
         var line = 10
-        sendItemZoomOnInterface(player, Components.QUEST_COMPLETE_SCROLL_277, 5, Items.DISTILLATOR_420, 230)
+        sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.DISTILLATOR_420, 230)
         drawReward(player, "3 Quest Points", line++)
         drawReward(player, "1250 Thieving XP", line)
         rewardXP(player, Skills.THIEVING, 1250.0)

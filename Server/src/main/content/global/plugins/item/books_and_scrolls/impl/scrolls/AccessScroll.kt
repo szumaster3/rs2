@@ -15,7 +15,7 @@ class AccessScroll : InteractionListener {
      */
 
     companion object {
-        private const val MESSAGE_SCROLL = Components.BLANK_SCROLL_222
+        private const val MESSAGE_SCROLL = Components.MESSAGESCROLL_HANDWRITING_222
 
         val crumpledScrollContent =
             arrayOf(

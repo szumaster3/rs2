@@ -37,7 +37,7 @@ class ReggieDialogue(player: Player? = null) : Dialogue(player) {
                 IfTopic("I want to buy tokens.",10,GameWorld.settings?.allow_token_purchase == true)
             )
             1 -> npcl(FaceAnim.HAPPY, "Certainly!").also { stage++ }
-            2 -> end().also { openInterface(player, Components.FOG_REWARDS_732) }
+            2 -> end().also { openInterface(player, Components.HVH_REWARDS_732) }
             3 -> showTopics(
                 Topic("What currency are you trading in?", 4, true),
                 Topic("Can you recharge my items?", 20,false),

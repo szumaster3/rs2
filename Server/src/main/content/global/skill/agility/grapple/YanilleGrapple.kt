@@ -112,7 +112,7 @@ class YanilleGrapple : OptionHandler() {
 
                                 8 -> {
                                     tab = player.interfaceManager.singleTab
-                                    openOverlay(player, Components.FADE_TO_BLACK_115)
+                                    openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                                     setMinimapState(player, 2)
                                     removeTabs(player, 0, 1, 2, 3, 4, 5, 6, 11, 12)
                                 }

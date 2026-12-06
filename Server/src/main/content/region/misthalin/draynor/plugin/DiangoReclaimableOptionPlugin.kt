@@ -167,7 +167,7 @@ class DiangoReclaimableOptionPlugin : InteractionListener {
 
         private val SNOWGLOBE_SHAKE = Animation(Animations.MAH4_DIGSITE_PORTAL_7535)
         private val SNOWGLOBE_HOLDFACE = Animation(Animations.MAH4_ORB_ALTAR_BROKEN_7536)
-        private val SNOWGLOBE_INTERFACE = Components.SNOWGLOBE_INTERFACE_659
+        private val SNOWGLOBE_INTERFACE = Components.XMAS07_SNOWGLOBE_659
 
         private val SPINNING_PLATE_SPIN = Animation(Animations.START_SPINNING_PLATE_1902)
         private val SPINNING_PLATE_PUT_DOWN = Animation(Animations.STOP_SPINNING_PLATE_1904)

@@ -212,7 +212,7 @@ class HazeelCultPlugin : InteractionListener {
                     "",
                     "Sottey! Sentey! SOLOMENT!",
                 )
-            sendString(player, scroll.joinToString("<br>"), Components.BLANK_SCROLL_222, 2)
+            sendString(player, scroll.joinToString("<br>"), Components.MESSAGESCROLL_HANDWRITING_222, 2)
         }
 
         onUseWith(IntType.ITEM, CHEST_KEY, HAZEEL_SCROLL) { player, _, _ ->
@@ -243,7 +243,7 @@ class HazeelCultPlugin : InteractionListener {
         const val SEWER_RIGHT_3 = "/save:hazeelcult:sewer-right:3"
         const val RAFT_UNLOCK = "/save:hazeelcult:raft-unlock"
 
-        const val SCROLL_INTERFACE = Components.BLANK_SCROLL_222
+        const val SCROLL_INTERFACE = Components.MESSAGESCROLL_HANDWRITING_222
 
         const val CLIVET_NPC = NPCs.CLIVET_HAZEEL_CULTIST_893
         const val CLIVET_RAFT = Scenery.RAFT_2849

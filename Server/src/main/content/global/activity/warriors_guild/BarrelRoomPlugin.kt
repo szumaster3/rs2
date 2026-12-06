@@ -28,6 +28,7 @@ import core.tools.RandomFunction
 import shared.consts.NPCs
 import shared.consts.Sounds
 import shared.consts.Animations
+import shared.consts.Vars
 
 /**
  * Handles the Barrel room.
@@ -198,7 +199,7 @@ class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
             player.appearance.standAnimation = def.standAnimation
             player.appearance.setAnimations(null)
             player.appearance.sync()
-            setVarp(player, 793, 0)
+            setVarp(player, Vars.VARP_WARRIORS_GUILD_BARREL_ROOM_STATE_793, 0)
         }
     }
 }

@@ -23,6 +23,7 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Animations
+import shared.consts.Vars
 
 /**
  * Handles lectern interactions.
@@ -154,7 +155,7 @@ class LecternPlugin : OptionHandler() {
                     Decoration.forObjectId(
                         getAttribute(player, GameAttributes.CON_LECTERN_OBJECT, 0)
                     )
-                setVarc(player, 943, lecternTypes[deco] ?: 0)
+                setVarc(player, Vars.VARC_POH_LECTERN_TYPE_943, lecternTypes[deco] ?: 0)
                 return@onOpen true
             }
 
@@ -210,7 +211,7 @@ class LecternPlugin : OptionHandler() {
                     (lectern == Decoration.MAHOGANY_EAGLE_LECTERN.objectId ||
                         lectern == Decoration.MAHOGANY_DEMON_LECTERN.objectId)) {
                     finishDiaryTask(player, DiaryType.VARROCK, 2, VarrockAchievementDiary.Companion.HardTasks.MAKE_VARROCK_TELEPORT_TABLET_OR_MAHOGANY_LECTERN)
-                    setVarbit(player, 4035, 1, true)
+                    setVarbit(player, Vars.VARBIT_DIARY_VARROCK_MAKE_TELEPORT_TABLET_OR_LECTERN_4035, 1, true)
                 }
                 remaining--
                 if (remaining > 0) delayScript(player, 1) else stopExecuting(player)

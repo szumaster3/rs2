@@ -18,6 +18,7 @@ import core.plugin.ClassScanner.definePlugins
 import core.plugin.Initializable
 import core.tools.RandomFunction
 import java.util.*
+import shared.consts.Vars
 
 @Initializable
 class DuelArenaActivity : ActivityPlugin("Duel arena", false, false, true) {
@@ -26,7 +27,7 @@ class DuelArenaActivity : ActivityPlugin("Duel arena", false, false, true) {
             val player = e
             player.interfaceManager.openOverlay(OVERLAY)
             player.interaction.set(CHALLENGE_OPTION)
-            setVarp(player, 286, 0)
+            setVarp(player, Vars.VARP_DUEL_RULES_286, 0)
         }
         return super.enter(e)
     }
