@@ -1,5 +1,6 @@
 package core.game.container.impl;
 
+import content.global.skill.construction.decoration.bookcase.BookcaseInterface;
 import content.global.skill.summoning.SummoningPouch;
 import core.api.ContainerListener;
 import core.game.container.Container;
@@ -70,6 +71,7 @@ public final class InventoryListener implements ContainerListener {
     @Override
     public void refresh(Container container) {
         PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, Components.INVENTORY_149, 0, 93, container, false));
+        BookcaseInterface.recordDiscoveredBooks(player, container.toArray());
         updatePlayerState(container);
     }
 
@@ -87,6 +89,7 @@ public final class InventoryListener implements ContainerListener {
             return;
         }
         PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, Components.INVENTORY_149, 0, 93, event.getItems(), false, event.getSlots()));
+        BookcaseInterface.recordDiscoveredBooks(player, event.getItems());
         updatePlayerState(container);
     }
 }

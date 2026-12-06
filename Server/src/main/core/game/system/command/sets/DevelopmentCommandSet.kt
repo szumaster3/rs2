@@ -4,6 +4,7 @@ import content.data.GameAttributes
 import content.data.RespawnPoint
 import content.global.activity.jobs.JobManager
 import content.global.plugins.item.EmptyOptionPlugin
+import content.global.skill.construction.decoration.bookcase.BookcaseInterface
 import content.minigame.morttonquest.ChestTier
 import content.minigame.morttonquest.KeyLoop
 import content.minigame.morttonquest.LogType
@@ -43,12 +44,27 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
     override fun defineCommands() {
 
         /*
+         * Command for adding all bookcase books to the bank.
+         */
+
+        define(
+            name = "addbooks",
+            privilege = Privilege.ADMIN,
+            usage = "::addbooks",
+            description = "Adds all bookcase books to the bank."
+        ) { player, _ ->
+            val books = BookcaseInterface.catalogueItemIds()
+            val added = books.count { addItem(player, it, 1, Container.BANK) }
+            player.debug("Added $added of ${books.size} books to your bank.")
+        }
+
+        /*
          * Command for adding Mort'ton materials, remains, oils, logs, and keys to the bank.
          */
 
         define("shadekit", privilege = Privilege.ADMIN, description = "Adds Mort'ton materials and keys to the bank.") { player, _ ->
             val items = mutableSetOf(Items.TINDERBOX_590, Items.HAMMER_2347, Items.FLAMTAER_HAMMER_3678, Items.TIMBER_BEAM_8837, Items.LIMESTONE_BRICK_3420, Items.SWAMP_PASTE_1941, Items.PLANK_960, Items.LOAR_REMAINS_3396, Items.PHRIN_REMAINS_3398, Items.RIYL_REMAINS_3400, Items.ASYN_REMAINS_3402, Items.FIYR_REMAINS_3404)
-            items.addAll(3450..3469)
+            items.addAll(Items.BRONZE_KEY_RED_3450..Items.SILVER_KEY_PURPLE_3469)
             for (liquid in listOf(content.data.consumables.Consumables.SERUM_207, content.data.consumables.Consumables.SERUM_208,
                 content.data.consumables.Consumables.OLIVE_OIL, content.data.consumables.Consumables.SACRED_OIL)) {
                 items.addAll(liquid.consumable.ids.toList())

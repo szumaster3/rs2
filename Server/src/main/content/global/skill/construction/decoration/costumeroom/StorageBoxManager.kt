@@ -4,7 +4,6 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import core.api.*
 import core.cache.def.impl.DataMap
-import core.cache.def.impl.ItemDefinition
 import core.game.container.access.InterfaceContainer
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
@@ -93,30 +92,6 @@ class StorageBoxInterface : InterfaceListener {
         val storedItems = container.getItems(type)
 
         /*
-         * Quest books unlocked by quest.
-         */
-        if (Storable.isQuestUnlocked(player, item))
-        {
-            val bookId = item.takeIds.first()
-            if (inInventory(player, bookId, 1))
-            {
-                sendMessage(player, "You already have this book in your inventory.")
-                return
-            }
-
-            if (freeSlots(player) <= 0)
-            {
-                sendMessage(player, "You don't have enough inventory space.")
-                return
-            }
-
-            sendMessage(player, "You take the book from the ${boxName(type)}.")
-            addItem(player, bookId, 1)
-            updateInterface(player, type)
-            return
-        }
-
-        /*
          * Withdraw.
          */
         val storedIds = item.takeIds.filter { it in storedItems }
@@ -187,13 +162,7 @@ class StorageBoxInterface : InterfaceListener {
             val name = when (obj) {
                 is Storable -> {
                     val displayName = namesMap.dataStore[obj.displayId] as? String ?: getItemName(obj.displayId)
-                    val fullName = if (type == StorableType.BOOK) {
-                        val examine = ItemDefinition.forId(obj.displayId)?.examine.orEmpty()
-                        "$displayName<br>${core.tools.YELLOW}$examine</col>"
-                    } else {
-                        displayName
-                    }
-                    if (Storable.isAvailable(player, obj, stored)) fullName else "<col=807864>$fullName</col>"
+                    if (obj.takeIds.any { it in stored }) displayName else "<col=807864>$displayName</col>"
                 }
                 "MORE" -> "More..."
                 "BACK" -> "Back..."
@@ -214,7 +183,6 @@ class StorageBoxInterface : InterfaceListener {
         StorableType.TRAILS -> "Treasure chest"
         StorableType.ARMOUR -> "Magic wardrobe"
         StorableType.ARMOUR_CASE -> "Armour case"
-        StorableType.BOOK -> "Bookcase"
         StorableType.CAPE -> "Cape rack"
         StorableType.FANCY -> "Fancy dress box"
         StorableType.TOY -> "Toy box"
@@ -236,10 +204,9 @@ class StorageBoxInterface : InterfaceListener {
 
 class StorageState(val player: Player) {
     enum class ContainerGroup {
-        BOOK, CAPE, FANCY, TOY, TRAILS, ARMOUR, ARMOUR_CASE;
+        CAPE, FANCY, TOY, TRAILS, ARMOUR, ARMOUR_CASE;
         companion object {
             fun fromType(type: StorableType) = when (type) {
-                StorableType.BOOK -> BOOK
                 StorableType.CAPE -> CAPE
                 StorableType.FANCY -> FANCY
                 StorableType.TOY -> TOY
@@ -328,5 +295,5 @@ object StorableRepository {
 }
 
 enum class StorableType {
-    BOOK, CAPE, FANCY, TOY, TRAILS, ARMOUR, ARMOUR_CASE
+    CAPE, FANCY, TOY, TRAILS, ARMOUR, ARMOUR_CASE
 }

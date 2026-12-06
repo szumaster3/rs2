@@ -19,8 +19,6 @@ class StorageBoxHandler : InteractionListener {
     private val treasureChestIds = intArrayOf(Obj.TREASURE_CHEST_18804,Obj.TREASURE_CHEST_18805,Obj.TREASURE_CHEST_18806,Obj.TREASURE_CHEST_18807,Obj.TREASURE_CHEST_18808,Obj.TREASURE_CHEST_18809)
 
     private val storageBoxes = listOf(
-        // BOOKCASE
-        StorageBoxInfo(intArrayOf(Obj.BOOKCASE_13597,Obj.BOOKCASE_13598,Obj.BOOKCASE_13599),StorableType.BOOK),
         // CAPE RACK
         StorageBoxInfo(intArrayOf(Obj.OAK_CAPE_RACK_18766,Obj.TEAK_CAPE_RACK_18767,Obj.MAHOGANY_CAPE_RACK_18768,Obj.GILDED_CAPE_RACK_18769,Obj.MARBLE_CAPE_RACK_18770,Obj.MAGIC_CAPE_RACK_18771),StorableType.CAPE),
         // FANCY BOX

@@ -88,7 +88,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] -  84 | champions2_bannerselect               | NO SRC REFERENCE
  [ ] -  85 | mah4_cutscene_overlay                 | NO SRC REFERENCE
  [ ] -  86 | mah4_fort_letter                      | NO SRC REFERENCE
- [ ] -  87 | poh_bookcase                          | NO SRC REFERENCE
+ [X] -  87 | poh_bookcase                          | BookcaseInterface
  [ ] -  88 | quest_lunar_contact_npc_spell_v2      | NO SRC REFERENCE
  [ ] -  89 | fade2                                 | NO SRC REFERENCE
  [ ] -  90 | interface_90                          | TODO — VisualCommand
