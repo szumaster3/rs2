@@ -9,6 +9,7 @@ import core.cache.def.impl.ConfigFileDefinition
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.audio.Audio
 import core.game.node.entity.skill.Skills
+import core.game.system.communication.ProfanityFilter
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
@@ -755,7 +756,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         val player = context.player
         val other = context.other
         if (other.contains('\u0000') || context.message.contains('\u0000') || other.length > 254 || context.message.length > 32767) return@encode
-        val plain = context.message.toByteArray(charset("windows-1252"))
+        val plain = ProfanityFilter.filter(context.message).toByteArray(charset("windows-1252"))
         val bytes = ByteArray(plain.size * 4 + 8)
         val length = encryptPlayerChat(bytes, 0, 0, plain.size, plain)
         if (length < 0 || length > bytes.size || (plain.isNotEmpty() && length == 0)) return@encode

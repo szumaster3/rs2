@@ -48,8 +48,9 @@ class GlobalChat : Commands {
             message: String,
             rights: Int,
         ) {
-            val msgSD = prepare(sender, message, false, rights)
-            val msgHD = prepare(sender, message, true, rights)
+            val filtered = ProfanityFilter.filter(message)
+            val msgSD = prepare(sender, filtered, false, rights)
+            val msgHD = prepare(sender, filtered, true, rights)
             for (player in Repository.players.filter { !getAttribute(it, ATTR_GLOBAL_MUTE, false) }) {
                 if (player.interfaceManager.isResizable) {
                     sendMessage(player, msgHD)

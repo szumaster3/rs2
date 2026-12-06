@@ -1,6 +1,7 @@
 package core.game.bots
 
 import core.api.*
+import core.game.system.communication.ProfanityFilter
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.PluginInteractionManager
 import core.game.interaction.UseWithHandler
@@ -144,8 +145,9 @@ class ScriptAPI(private val bot: Player) {
     }
 
     fun sendChat(message: String) {
-        bot.sendChat(message)
-        bot.updateMasks.register(EntityFlag.Chat, ChatMessage(bot, message, 0, message.length))
+        val filtered = ProfanityFilter.filter(message)
+        bot.sendChat(filtered)
+        bot.updateMasks.register(EntityFlag.Chat, ChatMessage(bot, filtered, 0, filtered.length))
     }
 
     /**

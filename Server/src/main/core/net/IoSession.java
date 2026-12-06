@@ -1,6 +1,7 @@
 package core.net;
 
 import core.net.packet.ServerProt;
+import core.game.system.communication.ProfanityFilter;
 
 import core.auth.AuthResponse;
 import core.cache.crypto.ISAACPair;
@@ -54,6 +55,7 @@ public class IoSession {
     private final JS5Queue js5Queue;
     public final GamePacketDecoder gameInput = new GamePacketDecoder();
     public boolean reconnecting;
+    public volatile ProfanityFilter.PasswordGuard chatPasswordGuard;
     public Location initialScene;
     public volatile core.game.world.update.PlayerInfo playerInfo;
     public final AtomicBoolean loginSubmitted = new AtomicBoolean();
@@ -248,6 +250,7 @@ public class IoSession {
                 return;
             }
             active = false;
+            chatPasswordGuard = null;
             key.cancel();
             SocketChannel channel = (SocketChannel) key.channel();
             channel.socket().close();

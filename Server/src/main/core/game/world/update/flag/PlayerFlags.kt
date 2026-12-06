@@ -3,6 +3,7 @@ package core.game.world.update.flag
 import core.ServerConstants
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
+import core.game.system.communication.ProfanityFilter
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.update.flag.context.*
@@ -62,7 +63,7 @@ sealed class PlayerFlags(
             }
             buffer.p2add(context.effects and 0x7fff)
             buffer.p1neg(context.chatIcon)
-            val text = context.text.toByteArray(cp1252)
+            val text = ProfanityFilter.filter(context.text).toByteArray(cp1252)
             val compressed = ByteArray(1024)
             var length = minOf(text.size, 255)
             var size: Int

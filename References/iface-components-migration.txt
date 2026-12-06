@@ -31,7 +31,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] -  27 | interface_27                          | TODO — BookInterface, GeneralRuleBook, ModelViewerCommandSet
  [ ] -  28 | blast_furnace_bar_stock               | TODO — BlastFurnaceInterface, BlastFurnacePlugin
  [X] -  29 | interface_29                          | NO MIGRATION REQUIRED — BlastFurnaceForemanDialogue
- [ ] -  30 | blast_furnace_temp_gauge              | TODO — BlastFurnaceInterface, BlastFurnacePlugin
+ [ ] -  30 | blast_furnace_temp_gauge              | TODO — BlastFurnaceInterface, BlastFurnacePlugin (Rejected IF_SETHIDE for missing component 30:53)
  [ ] -  31 | boardgames_challenge                  | NO SRC REFERENCE
  [ ] -  32 | boardgames_draughts                   | NO SRC REFERENCE
  [ ] -  33 | interface_33                          | NO SRC REFERENCE

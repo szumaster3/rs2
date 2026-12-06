@@ -6,6 +6,7 @@ import core.api.*
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation.*
 import core.game.node.entity.player.Player
+import core.game.system.communication.ProfanityFilter
 import shared.consts.Vars
 
 class NotesInterface : InterfaceListener, PersistPlayer {
@@ -51,9 +52,12 @@ class NotesInterface : InterfaceListener, PersistPlayer {
             sendMessage(player, "You cannot add any more notes.")
             return
         }
-        sendInputDialogue(player, false, if (index == null) "Enter a note:" else "Enter the new note:") { input ->
-            val value = (input as? String)?.trim()?.takeIf(String::isNotEmpty) ?: return@sendInputDialogue
-            if (player.interfaceManager.getComponent(ID) == null || notes(player) != before) return@sendInputDialogue
+        sendEditableInputDialogue(player, if (index == null) "Enter a note:" else "Enter the new note:",
+            index?.let { before[it].text }.orEmpty()) { input ->
+            val text = (input as? String)?.trim()?.takeIf { it.isNotEmpty() && it.length <= MAX_LENGTH }
+                ?: return@sendEditableInputDialogue
+            if (player.interfaceManager.getComponent(ID) == null || notes(player) != before) return@sendEditableInputDialogue
+            val value = ProfanityFilter.filter(text)
             if (index == null) {
                 replace(player, before + Note(value, 0), before.size)
             } else {
@@ -73,7 +77,7 @@ class NotesInterface : InterfaceListener, PersistPlayer {
                 ?: return@mapNotNull null
             if (text.isBlank()) return@mapNotNull null
             val colour = runCatching { record.get("colour")?.asInt }.getOrNull()?.coerceIn(0, 3) ?: 0
-            Note(text, colour)
+            Note(ProfanityFilter.filter(text), colour)
         }.take(CAPACITY)
         player.setAttribute(ATTRIBUTE, notes)
     }
@@ -100,6 +104,7 @@ class NotesInterface : InterfaceListener, PersistPlayer {
         private const val EMPTY_LIST_TARGET = 12
         private const val COLOUR_PANEL = 16
         private const val CAPACITY = 30
+        private const val MAX_LENGTH = 50
         private const val ATTRIBUTE = "player-notes"
         private const val SELECTED = 1439
         private val COLOURS = mapOf(35 to 0, 37 to 1, 39 to 2, 41 to 3)

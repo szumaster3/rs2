@@ -12,6 +12,7 @@ import core.game.node.item.Item
 import core.game.system.SystemManager
 import core.game.system.SystemState
 import core.game.system.command.Privilege
+import core.game.system.communication.ProfanityFilter
 import core.game.world.GameWorld
 import core.game.world.repository.Repository
 import core.plugin.Initializable
@@ -73,6 +74,7 @@ class SystemCommandSet : CommandSet(Privilege.ADMIN) {
                                 sendDialogue(player, "Failed: Password Is Username")
                             } else {
                                 GameWorld.authenticator.updatePassword(player.details.accountInfo.username, newPass)
+                                player.session?.chatPasswordGuard = ProfanityFilter.passwordGuard(newPass)
                                 sendDialogue(player, "Success: Password Updated!")
                             }
                         }
@@ -114,6 +116,7 @@ class SystemCommandSet : CommandSet(Privilege.ADMIN) {
                 }
 
                 GameWorld.authenticator.updatePassword(otherUser, newPass)
+                Repository.getPlayerByName(otherUser)?.session?.chatPasswordGuard = ProfanityFilter.passwordGuard(newPass)
                 notify(player, "Password updated successfully.")
             } else {
                 reject(player, "USER DOES NOT EXIST!")

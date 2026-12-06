@@ -1,6 +1,7 @@
 package core.net.event
 
 import core.auth.AuthResponse
+import core.game.system.communication.ProfanityFilter
 import core.game.node.entity.player.info.ClientInfo
 import core.game.node.entity.player.info.PlayerDetails
 import core.game.world.GameWorld
@@ -35,6 +36,7 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
                 session.write(authResponse)
                 return
             }
+            session.chatPasswordGuard = ProfanityFilter.passwordGuard(info.password)
             val details = PlayerDetails(info.username)
             details.accountInfo = accountInfo
             details.communication.parse(accountInfo)

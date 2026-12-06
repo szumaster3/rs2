@@ -44,6 +44,7 @@ import core.game.system.command.CommandSystem
 import core.game.system.communication.ClanRank
 import core.game.system.communication.CommunicationInfo
 import core.game.system.communication.GlobalChat
+import core.game.system.communication.ProfanityFilter
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
@@ -290,6 +291,7 @@ object PacketProcessor {
             }
 
             is Packet.ChatMessage -> {
+                if (rejectChatPassword(pkt.player, pkt.message)) return
                 if (pkt.player.details.isMuted)
                     pkt.player.sendMessage("You have been muted due to breaking a rule.")
                 else {
@@ -297,7 +299,7 @@ object PacketProcessor {
                         if (getAttribute(pkt.player, GlobalChat.ATTR_GLOBAL_MUTE, false))
                             return
 
-                        val messages = splitChatMessage(pkt.message.substring(2), pkt.player.name.length + 3, false)
+                        val messages = splitChatMessage(ProfanityFilter.filter(pkt.message.substring(2)), pkt.player.name.length + 3, false)
                         for (message in messages) {
                             if (message.isNotBlank())
                                 GlobalChat.process(pkt.player.username, message, Rights.getChatIcon(pkt.player))
@@ -306,7 +308,7 @@ object PacketProcessor {
                     } else if (pkt.clan || (pkt.message.startsWith("/") && pkt.player.communication.clan != null)) {
                         if (pkt.player.communication.clan == null) return
                         val messages = splitChatMessage(
-                            if (pkt.clan) pkt.message else pkt.message.substring(1),
+                            ProfanityFilter.filter(if (pkt.clan) pkt.message else pkt.message.substring(1)),
                             pkt.player.communication.clan.name.length + pkt.player.name.length,
                             pkt.player.details.rights.ordinal != 0
                         )
@@ -322,7 +324,8 @@ object PacketProcessor {
                         return
                     }
                     PlayerMonitor.logChat(pkt.player, "public", pkt.message)
-                    val ctx = ChatMessage(pkt.player, pkt.message, pkt.effects, pkt.message.length)
+                    val filtered = ProfanityFilter.filter(pkt.message)
+                    val ctx = ChatMessage(pkt.player, filtered, pkt.effects, filtered.length)
                     pkt.player.updateMasks.register(EntityFlag.Chat, ctx)
                 }
             }
@@ -333,10 +336,11 @@ object PacketProcessor {
             }
 
             is Packet.PrivateMessage -> {
+                if (rejectChatPassword(pkt.player, pkt.message)) return
                 if (pkt.player.details.isMuted)
                     pkt.player.sendMessage("You have been muted due to breaking a rule.")
                 else
-                    CommunicationInfo.sendMessage(pkt.player, pkt.username, pkt.message)
+                    CommunicationInfo.sendMessage(pkt.player, pkt.username, ProfanityFilter.filter(pkt.message))
                 PlayerMonitor.logPrivateChat(pkt.player, pkt.username, pkt.message)
             }
 
@@ -1209,6 +1213,12 @@ object PacketProcessor {
             container.insert(slot, secondSlot, false)
         }
         container.refresh()
+    }
+
+    private fun rejectChatPassword(player: Player, message: String): Boolean {
+        if (player.session?.chatPasswordGuard?.matches(message) != true) return false
+        player.sendMessage("You appear to be telling someone your password - please don't! If you are not, please change your password to something more obscure!")
+        return true
     }
 
     fun splitChatMessage(message: String, clanLength: Int, rankPresent: Boolean): ArrayList<String> {

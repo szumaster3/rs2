@@ -2837,6 +2837,22 @@ fun sendInputDialogue(
 }
 
 /**
+ * Opens a free-text input prompt with an optional existing value (50 characters).
+ */
+fun sendEditableInputDialogue(
+    player: Player,
+    prompt: String,
+    initialText: String,
+    handler: (value: Any) -> Unit,
+) {
+    removeAttribute(player, "parseamount")
+    // meslayer_mode13 takes (prompt, initialText); script arguments use wire order.
+    player.packetDispatch.sendRunScript(2463, "ss", initialText, prompt)
+    setAttribute(player, "runscript", handler)
+    setAttribute(player, "input-type", InputType.STRING_LONG)
+}
+
+/**
  * Makes the entity flee from another entity.
  *
  * @param entity The entity that is fleeing.
