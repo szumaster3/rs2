@@ -368,7 +368,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 364 | trail_reward                          | TODO — ClueLevel, RewardChest
  [X] - 365 | trail_sextant                         | SextantPlugin
  [ ] - 366 | trawler_overlay                       | TODO — FishingTrawlerOverlay, FishingTrawlerSession
- [ ] - 367 | trawler_reward                        | TODO — FishingTrawlerRewardInterface, FishingTrawlerContainer
+ [X] - 367 | trawler_reward                        | FishingTrawlerRewardInterface, FishingTrawlerContainer
  [ ] - 368 | trawler_start                         | TODO — FishingTrawlerSession
  [ ] - 369 | tribal_door                           | TODO — CombinationLockInterface, TribalTotemPlugin
  [X] - 370 | interface_370                         | NO MIGRATION REQUIRED — GodWarsBoulderShortcut, IcePathZone, WaterbirthIsland

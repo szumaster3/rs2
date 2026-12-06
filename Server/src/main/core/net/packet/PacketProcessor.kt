@@ -1,6 +1,7 @@
 package core.net.packet
 
 import content.global.plugins.iface.tab.NotesInterface
+import content.minigame.trawler.plugin.FishingTrawlerContainer
 import content.global.plugins.iface.tab.SummoningTabInterface
 import core.game.node.entity.Entity
 
@@ -540,6 +541,20 @@ object PacketProcessor {
             if (pkt.sourceItem == 65535 && pkt.targetItem == 65535 && pkt.targetSlot == 65535 &&
                 (player.interfaceManager.activeProperties(pkt.target, -1).events and (1 shl 21)) != 0) {
                 NotesInterface.handleDrop(player, pkt.sourceSlot, pkt.target)
+            }
+            return
+        }
+        val trawlerInterface = FishingTrawlerContainer.INTERFACE_ID
+        if (pkt.source == ((trawlerInterface shl 16) or FishingTrawlerContainer.CONTAINER_CHILD)) {
+            if (!activeWidget(player, pkt.source)) return
+            val container = player.getAttribute<FishingTrawlerContainer>("ft-container") ?: return
+            if (pkt.target ushr 16 == trawlerInterface &&
+                (pkt.target and 65535) in FishingTrawlerContainer.BANK_MODEL_CHILD..FishingTrawlerContainer.BANK_TEXT_CHILD &&
+                pkt.targetSlot == 65535 && pkt.targetItem == 65535 &&
+                pkt.sourceSlot in 0 until container.capacity() &&
+                (player.interfaceManager.activeProperties(pkt.source, pkt.sourceSlot).events ushr 18 and 7) == 1 &&
+                (player.interfaceManager.activeProperties(pkt.target, -1).events and (1 shl 21)) != 0) {
+                container.depositToBank(pkt.sourceSlot, pkt.sourceItem)
             }
             return
         }

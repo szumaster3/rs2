@@ -632,6 +632,27 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
         }
 
         /*
+         * Command for adding Fishing Trawler rewards without opening the container.
+         */
+
+        define(
+            name = "addtrawlerloot",
+            privilege = Privilege.ADMIN,
+            usage = "::addtrawlerloot <lt>ROLL COUNT<gt>",
+            description = "Adds pending Fishing Trawler loot to the reward net."
+        ) { player, args ->
+            val rolls = if (args.size < 2) 100 else args[1].toIntOrNull() ?: 0
+            if (rolls <= 0) {
+                sendMessage(player, "Enter a positive roll count.")
+                return@define
+            }
+            player.setAttribute("/save:ft-rolls", rolls)
+            player.setAttribute("/save:ft-fishing-level", player.skills.getLevel(Skills.FISHING, true))
+            player.setAttribute("/save:ft-elite-eligible", false)
+            sendMessage(player, "Fishing Trawler reward ready with $rolls rolls. Inspect the reward net to claim it.")
+        }
+
+        /*
          * Command for filling the bank with one of each item.
          */
 

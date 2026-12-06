@@ -2,9 +2,11 @@ package content.minigame.trawler.plugin
 
 import core.api.sendMessage
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 
 /**
  * Represents the Fishing trawler reward interface.
+ * https://youtu.be/7My3i0ewdtM?si=5ci64SSI_ePYRdPw&t=525
  */
 class FishingTrawlerRewardInterface : InterfaceListener {
 
@@ -30,18 +32,18 @@ class FishingTrawlerRewardInterface : InterfaceListener {
          * Handles withdraw for buttons.
          */
 
-        on(FishingTrawlerContainer.INTERFACE_ID) { player, _, opcode, _, slot, _ ->
-            val container = player.getAttribute<FishingTrawlerContainer>("ft-container") ?: return@on true
+        onNative(FishingTrawlerContainer.INTERFACE_ID, FishingTrawlerContainer.CONTAINER_CHILD) { player, _, operation, _, slot, itemId ->
+            val container = player.getAttribute<FishingTrawlerContainer>("ft-container") ?: return@onNative true
+            val item = container[slot] ?: return@onNative true
+            if (container.isClosed || item.id != itemId) return@onNative true
 
-            when (opcode) {
-                81 -> container.withdraw(slot, 1)
-                206 -> {
-                    val it = container[slot] ?: return@on true
-                    container.withdraw(slot, it.amount)
-                }
+            when (operation) {
+                InterfaceOperation.OP1 -> container.withdraw(slot, 1)
+                InterfaceOperation.OP2 -> container.withdraw(slot, item.amount)
+                InterfaceOperation.OP10 -> sendMessage(player, item.definition.examine)
             }
 
-            return@on true
+            return@onNative true
         }
     }
 }

@@ -2,12 +2,14 @@ package content.minigame.trawler.plugin
 
 import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary.Companion.EliteTasks
 import core.api.ContainerListener
+import core.api.IfaceSettingsBuilder
 import core.api.finishDiaryTask
+import core.api.unnote
 import core.game.container.Container
 import core.game.container.ContainerEvent
 import core.game.container.ContainerType
 import core.game.container.SortType
-import core.game.container.access.InterfaceContainer
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
@@ -54,10 +56,13 @@ class FishingTrawlerContainer(val player: Player) :
             }
         }
 
-        player.setAttribute("ft-container", this)
         player.interfaceManager.openComponent(INTERFACE_ID)
-        rewardListener?.update(this, null)
-        rewardListener?.refresh(this)
+        player.setAttribute("ft-container", this)
+        val settings = IfaceSettingsBuilder()
+            .enableOptions(InterfaceOperation.OP1, InterfaceOperation.OP2, InterfaceOperation.OP10)
+            .setInterfaceEventsDepth(1).build()
+        player.packetDispatch.sendIfaceSettings(settings, CONTAINER_CHILD, INTERFACE_ID, 0, CONTAINER_SIZE - 1)
+        refresh()
     }
 
     /**
@@ -102,8 +107,43 @@ class FishingTrawlerContainer(val player: Player) :
         }
 
         shift()
-        rewardListener?.update(this, null)
-        rewardListener?.refresh(this)
+    }
+
+    /**
+     * Sends the entire selected catch stack to the bank.
+     */
+    fun depositToBank(slot: Int, itemId: Int) {
+        if (isClosed) return
+        val item = get(slot)
+        if (item == null || item.id != itemId || item.amount <= 0) {
+            refresh()
+            return
+        }
+
+        val bank = player.bank
+        val deposit = unnote(item)
+        if (!bank.canAdd(item)) {
+            player.sendMessage("You can't bank that item.")
+            refresh()
+            return
+        }
+        if (!bank.hasSpaceFor(deposit) || bank.getAddSlot(deposit) == -1) {
+            player.sendMessage("There is not enough space left in your bank.")
+            refresh()
+            return
+        }
+
+        if (!remove(item, slot, false)) {
+            refresh()
+            return
+        }
+        if (!bank.add(deposit)) {
+            replace(item, slot, false)
+            refresh()
+            return
+        }
+        // The drag-complete script hides the source child until the inventory is rebuilt.
+        refresh()
     }
 
     /**
@@ -114,8 +154,7 @@ class FishingTrawlerContainer(val player: Player) :
         isClosed = true
         dropAllRemainingItems()
         clear()
-        rewardListener?.update(this, null)
-        rewardListener?.refresh(this)
+        player.packetDispatch.deleteClientContainer(CONTAINER_ID, false)
     }
 
     /**
@@ -139,41 +178,36 @@ class FishingTrawlerContainer(val player: Player) :
 
     inner class RewardListener : ContainerListener {
         override fun update(c: Container?, event: ContainerEvent?) {
-            InterfaceContainer.generateItems(
-                player,
-                c!!.toList(),
-                WITHDRAW_OPTIONS,
-                INTERFACE_ID,
-                CONTAINER_CHILD,
-                8,
-                5,
-                75
-            )
+            refresh(c)
         }
 
         override fun refresh(c: Container?) {
+            if (c == null || isClosed || player.getAttribute<FishingTrawlerContainer>("ft-container") !== this@FishingTrawlerContainer) return
             PacketRepository.send(
                 Encoders578.CONTAINER_PACKET,
-                ContainerContext(player, INTERFACE_ID, CONTAINER_CHILD, -1, c!!.toArray(), false)
+                ContainerContext(player, INTERFACE_ID, CONTAINER_CHILD, CONTAINER_ID, c.toArray(), false)
             )
         }
     }
 
     companion object {
         /**
-         * The available options.
-         */
-        private val WITHDRAW_OPTIONS = listOf("Withdraw 1", "Withdraw All")
-
-        /**
          * The fishing trawler reward interface id.
          */
         const val INTERFACE_ID = Components.TRAWLER_REWARD_367
 
         /**
-         * The container id.
+         * The native reward grid component.
          */
-        const val CONTAINER_CHILD = 75
+        const val CONTAINER_CHILD = 18
+
+        const val BANK_MODEL_CHILD = 15
+        const val BANK_TEXT_CHILD = 16
+
+        /**
+         * The inventory read by trawler_reward_setup.
+         */
+        private const val CONTAINER_ID = 0
 
         /**
          * The size of the container.
