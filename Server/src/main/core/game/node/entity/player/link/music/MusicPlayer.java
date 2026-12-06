@@ -33,7 +33,7 @@ public final class MusicPlayer {
     /**
      * The configuration IDs used to send unlock state to the client interface.
      */
-    private static final int[] CONFIG_IDS = {20, 21, 22, 23, 24, 25, 298, 311, 346, 414, 464, 598, 662, 721, 906, 1009, 1104, 1136, 1180, 1202};
+    private static final int[] CONFIG_IDS = {20, 21, 22, 23, 24, 25, 298, 311, 346, 414, 464, 598, 662, 721, 906, 1009, 1104, 1136, 1180, 1202, 1381, 1394, 1434, 1596};
 
     /**
      * The player this music player is associated with.
@@ -84,11 +84,6 @@ public final class MusicPlayer {
     public void init() {
         refreshList();
         setVarp(player, Vars.VARP_MUSIC_LOOP_19, looping ? 1 : 0);
-        int value = 0;
-        for (int i = 0; i < CONFIG_IDS.length; i++) {
-            value |= 2 << i;
-        }
-        player.getPacketDispatch().sendIfaceSettings(value, 1, 187, 0, CONFIG_IDS.length * 64);
         if (!unlocked.containsKey(TUTORIAL_MUSIC)) {
             unlock(TUTORIAL_MUSIC, false);
         }

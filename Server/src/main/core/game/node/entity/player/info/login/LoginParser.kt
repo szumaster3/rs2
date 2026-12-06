@@ -10,6 +10,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.GameWorld.loginListeners
 import core.game.world.repository.Repository
+import core.game.world.update.PlayerRenderer
 import java.util.function.Consumer
 
 /**
@@ -81,6 +82,7 @@ class LoginParser(val details: PlayerDetails) {
         player.isActive = true
         flag(AuthResponse.Success)
         player.updateSceneGraph(true)
+        if (!PlayerRenderer.initializeAppearance(player)) return
         reinitVarps(player)
         LoginConfiguration.configureGameWorld(player)
     }

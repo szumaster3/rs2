@@ -14,6 +14,7 @@ import core.game.node.entity.player.link.emote.Emotes
 import core.game.world.GameWorld
 import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
+import core.game.world.update.PlayerRenderer
 import core.game.world.update.UpdateSequence
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
@@ -38,6 +39,7 @@ object LoginConfiguration {
     @JvmStatic
     fun configureLobby(player: Player) {
         player.updateSceneGraph(true)
+        if (!PlayerRenderer.initializeAppearance(player)) return
         if (player.isArtificial || !isTutorialCompleted(player) || !player.isNotReconnecting()) configureGameWorld(player)
         else sendLobbyScreen(player)
     }

@@ -7,6 +7,29 @@ import core.ServerConstants
 import java.nio.BufferOverflowException
 
 object PlayerRenderer {
+    /**
+     * Sends the first local appearance before opening interfaces that read it in CS2.
+     */
+    fun initializeAppearance(player: Player): Boolean {
+        if (player.isArtificial) return true
+        val session = player.session ?: return false
+        if (!session.isActive) return false
+        val view = session.playerInfo ?: return false
+        if (!view.needsAppearance(player.index)) return true
+
+        player.renderInfo.localPlayers.clear()
+        player.renderInfo.localPlayerIndices.clear()
+        val frame = try {
+            track(view, player)
+            view.encode()
+        } catch (_: BufferOverflowException) {
+            session.disconnect()
+            return false
+        }
+        session.write(frame)
+        return session.isActive
+    }
+
     @JvmStatic
     fun render(player: Player) {
         val session = player.session ?: return
