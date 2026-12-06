@@ -66215,9 +66215,9 @@
     "equipment_slot": "0"
   },
   {
-    "examine": "I can use this at the Varrock clothes shop.",
+    "examine": "Open the box and choose a gift.",
     "durability": null,
-    "name": "Frog token",
+    "name": "Random event gift",
     "tradeable": "false",
     "archery_ticket_price": "0",
     "weight": "2.0",

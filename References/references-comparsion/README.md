@@ -10,7 +10,6 @@ added/removed-only definitions or empty tables.
 | [Identity Kits](comparsion/identity-kits.md)                                                         | 9                   |
 | [Interfaces](comparsion/interfaces.md)                                                               | 692                 |
 | [Inventories](comparsion/inventories.md)                                                             | 55                  |
-| [Items](comparsion/items.md)                                                                         | 1                   |
 | [Npcs](comparsion/npcs.md)                                                                           | 289                 |
 | [Params](comparsion/params.md)                                                                       | 20                  |
 | [Quickchat Categories](comparsion/quickchat-categories.md)                                           | 9                   |
