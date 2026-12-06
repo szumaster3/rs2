@@ -1,7 +1,7 @@
 package core.cache.def.impl
 
 import core.cache.Cache
-import core.tools.StringUtils
+import core.tools.CP1252
 import java.nio.ByteBuffer
 
 object VarcDefinition {
@@ -20,7 +20,7 @@ object VarcDefinition {
         while (true) {
             when (val opcode = buffer.get().toInt() and 0xff) {
                 0 -> return Metadata(type, persistent)
-                1 -> type = StringUtils.getFromByte(buffer.get())
+                1 -> type = CP1252.getFromByte(buffer.get())
                 2 -> persistent = true
                 else -> error("Unknown Varc opcode $opcode at ${buffer.position() - 1}")
             }

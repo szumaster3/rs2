@@ -1,10 +1,10 @@
 package core.net.lobby;
 
 import core.net.IoSession;
+import core.tools.CP1252;
 
 import java.io.ByteArrayOutputStream;
 import java.nio.ByteBuffer;
-import java.nio.charset.Charset;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
@@ -14,9 +14,6 @@ import java.util.Objects;
 import java.util.zip.CRC32;
 
 public final class WorldList {
-
-    private static final Charset CP1252 =
-            Charset.forName("windows-1252");
 
     // World list protocol.
     public static final int SUCCESS = 0;
@@ -441,7 +438,7 @@ public final class WorldList {
             );
         }
 
-        byte[] bytes = value.getBytes(CP1252);
+        byte[] bytes = CP1252.toBytes(value);
 
         putByte(buffer, 0);
         buffer.write(bytes, 0, bytes.length);

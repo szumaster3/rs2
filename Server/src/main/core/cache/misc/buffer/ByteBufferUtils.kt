@@ -1,6 +1,6 @@
 package core.cache.misc.buffer
 
-import core.tools.StringUtils
+import core.tools.CP1252
 import java.io.ObjectInputStream
 import java.nio.ByteBuffer
 
@@ -11,7 +11,7 @@ object ByteBufferUtils {
         while (true) {
             val value = buffer.get()
             if (value == 0.toByte()) break
-            append(StringUtils.getFromByte(value))
+            append(CP1252.getFromByte(value))
         }
     }
 

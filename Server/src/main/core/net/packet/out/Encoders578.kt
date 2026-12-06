@@ -61,6 +61,7 @@ import core.net.packet.out.PacketContext.VarcUpdateContext
 import core.net.packet.out.PacketContext.VarcStringUpdateContext
 import core.net.packet.out.PacketContext.WalkOptionContext
 import core.net.packet.out.PacketContext.WindowsPaneContext
+import core.tools.CP1252
 import core.tools.StringUtils.encryptPlayerChat
 import core.tools.StringUtils.stringToLong
 import kotlin.math.ceil
@@ -84,8 +85,8 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     }),
     TEXT_COORD(encode<PacketContext.CoordText> { c ->
         if (c.duration !in 0..65535 || c.height !in 0..255 || c.colour !in 0..0xffffff || c.text.contains('\u0000')) return@encode
-        val bytes = c.text.toByteArray(charset("windows-1252"))
-        if (bytes.size > 246 || !charset("windows-1252").newEncoder().canEncode(c.text)) return@encode
+        if (c.text.length > 246 || !CP1252.canEncode(c.text)) return@encode
+        val bytes = CP1252.toBytes(c.text)
         val b = checkedZone(c.player, c.location) ?: return@encode
         c.player.session.write(ZoneProt.TEXT_COORD.start(b).put(0).put(tileHash(c.location))
             .putShort(c.duration).put(c.height).putTri(c.colour).put(bytes).put(0))
@@ -756,7 +757,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         val player = context.player
         val other = context.other
         if (other.contains('\u0000') || context.message.contains('\u0000') || other.length > 254 || context.message.length > 32767) return@encode
-        val plain = ProfanityFilter.filter(context.message).toByteArray(charset("windows-1252"))
+        val plain = CP1252.toBytes(ProfanityFilter.filter(context.message))
         val bytes = ByteArray(plain.size * 4 + 8)
         val length = encryptPlayerChat(bytes, 0, 0, plain.size, plain)
         if (length < 0 || length > bytes.size || (plain.isNotEmpty() && length == 0)) return@encode

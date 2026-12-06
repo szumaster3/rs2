@@ -8,8 +8,8 @@ import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.update.flag.context.*
 import core.net.packet.IoBuffer
+import core.tools.CP1252
 import core.tools.StringUtils
-import java.nio.charset.Charset
 import kotlin.reflect.typeOf
 
 /** A one-shot player facing angle and the position at which it was requested. */
@@ -23,9 +23,6 @@ sealed class PlayerFlags(
     o: Int,
     f: EntityFlag,
 ) : EFlagProvider(ServerConstants.REVISION, EFlagType.Player, p, o, f) {
-    companion object {
-        private val cp1252 = Charset.forName("windows-1252")
-    }
     /** Persistent client movement type: crawl=0, walk=1, run=2. */
     class MovementType : PlayerFlags(0x20, 0, EntityFlag.MovementType) {
         override fun writeTo(buffer: IoBuffer, context: Any?) {
@@ -63,7 +60,7 @@ sealed class PlayerFlags(
             }
             buffer.p2add(context.effects and 0x7fff)
             buffer.p1neg(context.chatIcon)
-            val text = ProfanityFilter.filter(context.text).toByteArray(cp1252)
+            val text = CP1252.toBytes(ProfanityFilter.filter(context.text))
             val compressed = ByteArray(1024)
             var length = minOf(text.size, 255)
             var size: Int

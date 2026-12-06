@@ -2,7 +2,7 @@ package core.cache.def.impl
 
 import core.cache.Cache
 import core.cache.misc.buffer.ByteBufferUtils
-import core.tools.StringUtils
+import core.tools.CP1252
 import java.nio.ByteBuffer
 
 class ParamDefinition private constructor(val id: Int) {
@@ -29,7 +29,7 @@ class ParamDefinition private constructor(val id: Int) {
             while (true) {
                 when (val opcode = buffer.get().toInt() and 0xff) {
                     0 -> return result
-                    1 -> result.type = StringUtils.getFromByte(buffer.get())
+                    1 -> result.type = CP1252.getFromByte(buffer.get())
                     2 -> result.defaultInt = buffer.int
                     4 -> result.autoDisable = false
                     5 -> result.defaultString = ByteBufferUtils.getString(buffer)

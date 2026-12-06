@@ -322,10 +322,10 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
          */
 
         define(
-            name = "ancientpages",
+            name = "addancientpages",
             privilege = Privilege.ADMIN,
-            usage = "::ancientpages",
-            description = "Spawn all ancient pages into the inventory.",
+            usage = "::addancientpages",
+            description = "Add all ancient pages into the inventory.",
         ) { player, _ ->
             for (pages in (Items.ANCIENT_PAGE_11341..Items.ANCIENT_PAGE_11366).toIntArray())
             addItem(player, pages)

@@ -5,6 +5,7 @@ import core.cache.misc.buffer.ByteBufferUtils;
 import core.game.node.entity.player.Player;
 import core.net.packet.IoBuffer;
 import core.net.packet.PacketHeader;
+import core.tools.CP1252;
 import core.tools.StringUtils;
 import java.nio.ByteBuffer;
 import java.util.Locale;
@@ -337,7 +338,7 @@ public final class Decoders578 {
         for (int i = 0; i < raw.length(); i++) {
             byte value = (byte) raw.charAt(i);
             if (value == 0) return "";
-            text.append(StringUtils.getFromByte(value));
+            text.append(CP1252.getFromByte(value));
         }
         return text.toString();
     }

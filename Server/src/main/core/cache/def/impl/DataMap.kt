@@ -2,7 +2,7 @@ package core.cache.def.impl
 
 import core.cache.Cache
 import core.cache.misc.buffer.ByteBufferUtils
-import core.tools.StringUtils
+import core.tools.CP1252
 import java.nio.ByteBuffer
 
 class DataMap(val id: Int) {
@@ -38,8 +38,8 @@ class DataMap(val id: Int) {
             while (true) {
                 when (val opcode = buffer.get().toInt() and 0xFF) {
                     0 -> return definition
-                    1 -> definition.keyType = StringUtils.getFromByte(buffer.get())
-                    2 -> definition.valueType = StringUtils.getFromByte(buffer.get())
+                    1 -> definition.keyType = CP1252.getFromByte(buffer.get())
+                    2 -> definition.valueType = CP1252.getFromByte(buffer.get())
                     3 -> definition.defaultString = ByteBufferUtils.getString(buffer)
                     4 -> definition.defaultInt = buffer.int
                     5, 6 -> {

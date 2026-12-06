@@ -17,41 +17,10 @@ object StringUtils {
     val anIntArray241 = intArrayOf(215, 203, 83, 158, 104, 101, 93, 84, 107, 103, 109, 95, 94, 98, 89, 86, 70, 41, 32, 27, 24, 23, -1, -2, 26, -3, -4, 31, 30, -5, -6, -7, 37, 38, 36, -8, -9, -10, 40, -11, -12, 55, 48, 46, 47, -13, -14, -15, 52, 51, -16, -17, 54, -18, -19, 63, 60, 59, -20, -21, 62, -22, -23, 67, 66, -24, -25, 69, -26, -27, 199, 132, 80, 77, 76, -28, -29, 79, -30, -31, 87, 85, -32, -33, -34, -35, -36, 197, -37, 91, -38, 134, -39, -40, -41, 97, -42, -43, 133, 106, -44, 117, -45, -46, 139, -47, -48, 110, -49, -50, 114, 113, -51, -52, 116, -53, -54, 135, 138, 136, 129, 125, 124, -55, -56, 130, 128, -57, -58, -59, 183, -60, -61, -62, -63, -64, 148, -65, -66, 153, 149, 145, 144, -67, -68, 147, -69, -70, -71, 152, 154, -72, -73, -74, 157, 171, -75, -76, 207, 184, 174, 167, 166, 165, -77, -78, -79, 172, 170, -80, -81, -82, 178, -83, 177, 182, -84, -85, 187, 181, -86, -87, -88, -89, 206, 221, -90, 189, -91, 198, 254, 262, 195, 196, -92, -93, -94, -95, -96, 252, 255, 250, -97, 211, 209, -98, -99, 212, -100, 213, -101, -102, -103, 224, -104, 232, 227, 220, 226, -105, -106, 246, 236, -107, 243, -108, -109, 231, 237, 235, -110, -111, 239, 238, -112, -113, -114, -115, -116, 241, -117, 244, -118, -119, 248, -120, 249, -121, -122, -123, 253, -124, -125, -126, -127, 259, 258, -128, -129, 261, -130, -131, 390, 327, 296, 281, 274, 271, 270, -132, -133, 273, -134, -135, 278, 277, -136, -137, 280, -138, -139, 289, 286, 285, -140, -141, 288, -142, -143, 293, 292, -144, -145, 295, -146, -147, 312, 305, 302, 301, -148, -149, 304, -150, -151, 309, 308, -152, -153, 311, -154, -155, 320, 317, 316, -156, -157, 319, -158, -159, 324, 323, -160, -161, 326, -162, -163, 359, 344, 337, 334, 333, -164, -165, 336, -166, -167, 341, 340, -168, -169, 343, -170, -171, 352, 349, 348, -172, -173, 351, -174, -175, 356, 355, -176, -177, 358, -178, -179, 375, 368, 365, 364, -180, -181, 367, -182, -183, 372, 371, -184, -185, 374, -186, -187, 383, 380, 379, -188, -189, 382, -190, -191, 387, 386, -192, -193, 389, -194, -195, 454, 423, 408, 401, 398, 397, -196, -197, 400, -198, -199, 405, 404, -200, -201, 407, -202, -203, 416, 413, 412, -204, -205, 415, -206, -207, 420, 419, -208, -209, 422, -210, -211, 439, 432, 429, 428, -212, -213, 431, -214, -215, 436, 435, -216, -217, 438, -218, -219, 447, 444, 443, -220, -221, 446, -222, -223, 451, 450, -224, -225, 453, -226, -227, 486, 471, 464, 461, 460, -228, -229, 463, -230, -231, 468, 467, -232, -233, 470, -234, -235, 479, 476, 475, -236, -237, 478, -238, -239, 483, 482, -240, -241, 485, -242, -243, 499, 495, 492, 491, -244, -245, 494, -246, -247, 497, -248, 502, -249, 506, 503, -250, -251, 505, -252, -253, 508, -254, 510, -255, -256, 0)
 
     /**
-     * The modified set of 'extended ASCII' characters used by the client.
-     */
-    val CHAR_MAP = charArrayOf('\u20AC', '\u0000', '\u201A', '\u0192', '\u201E', '\u2026', '\u2020', '\u2021',
-        '\u02C6', '\u2030', '\u0160', '\u2039', '\u0152', '\u0000', '\u017D', '\u0000', '\u0000', '\u2018', '\u2019',
-        '\u201C', '\u201D', '\u2022', '\u2013', '\u2014', '\u02DC', '\u2122', '\u0161', '\u203A', '\u0153', '\u0000',
-        '\u017E', '\u0178')
-
-    /**
      * Hashes the specified string.
      */
     fun hash(string: String): Int {
         return string.hashCode()
-    }
-
-    /**
-     * Converts a byte value to a CP1252 character.
-     *
-     * @param value the byte to convert
-     * @return the corresponding CP1252 character
-     * @throws IllegalArgumentException if the byte represents 0 (invalid character)
-     */
-    @JvmStatic
-    fun getFromByte(value: Byte): Char {
-        var out = value.toInt() and 0xFF
-        if (out == 0) {
-            throw IllegalArgumentException("Non cp1252 character 0x${out.toString(16)} provided")
-        }
-        if (out in 128 until 160) {
-            var cp1252 = CHAR_MAP[out - 128]
-            if (cp1252 == '\u0000') {
-                cp1252 = '?'
-            }
-            out = cp1252.code
-        }
-        return out.toChar()
     }
 
     /**
@@ -140,99 +109,6 @@ object StringUtils {
     }
 
     /**
-     * Converts a character to its byte representation in CP1252.
-     *
-     * @param c the character to convert
-     * @return byte representation
-     */
-    @JvmStatic
-    private fun getByte(c: Char): Byte {
-        val charByte =
-            if (c.code > 0 && c < '\u0080' || c >= '\u00a0' && c <= '\u00ff') {
-                c.code.toByte()
-            } else if (c != '\u20AC') {
-                if (c != '\u201A') {
-                    if (c != '\u0192') {
-                        if (c == '\u201E') {
-                            -124
-                        } else if (c != '\u2026') {
-                            if (c != '\u2020') {
-                                if (c == '\u2021') {
-                                    -121
-                                } else if (c == '\u02C6') {
-                                    -120
-                                } else if (c == '\u2030') {
-                                    -119
-                                } else if (c == '\u0160') {
-                                    -118
-                                } else if (c == '\u2039') {
-                                    -117
-                                } else if (c == '\u0152') {
-                                    -116
-                                } else if (c != '\u017D') {
-                                    if (c == '\u2018') {
-                                        -111
-                                    } else if (c != '\u2019') {
-                                        if (c != '\u201C') {
-                                            if (c == '\u201D') {
-                                                -108
-                                            } else if (c != '\u2022') {
-                                                if (c == '\u2013') {
-                                                    -106
-                                                } else if (c == '\u2014') {
-                                                    -105
-                                                } else if (c == '\u02DC') {
-                                                    -104
-                                                } else if (c == '\u2122') {
-                                                    -103
-                                                } else if (c != '\u0161') {
-                                                    if (c == '\u203A') {
-                                                        -101
-                                                    } else if (c != '\u0153') {
-                                                        if (c == '\u017E') {
-                                                            -98
-                                                        } else if (c != '\u0178') {
-                                                            63
-                                                        } else {
-                                                            -97
-                                                        }
-                                                    } else {
-                                                        -100
-                                                    }
-                                                } else {
-                                                    -102
-                                                }
-                                            } else {
-                                                -107
-                                            }
-                                        } else {
-                                            -109
-                                        }
-                                    } else {
-                                        -110
-                                    }
-                                } else {
-                                    -114
-                                }
-                            } else {
-                                -122
-                            }
-                        } else {
-                            -123
-                        }
-                    } else {
-                        -125
-                    }
-                } else {
-                    -126
-                }
-            } else {
-                -128
-            }
-        return charByte
-    }
-
-    /**
      * Converts a string to a [Double], ignoring commas and non-numeric characters.
      *
      * @param s the input string containing a number
@@ -265,7 +141,7 @@ object StringUtils {
     /**
      * Generates a hash code for a name string.
      *
-     * Lowercases the string and computes a hash using RSPS 530-specific byte conversion.
+     * Lowercases the string and computes a hash using the client CP1252 byte conversion.
      *
      * @param str the input string
      * @return hash code as an [Int]
@@ -275,7 +151,7 @@ object StringUtils {
         var str = str
         str = str.lowercase(Locale.getDefault())
         var hash = 0
-        for (index in 0 until str.length) hash = getByte(str[index]) + ((hash shl 5) - hash)
+        for (index in 0 until str.length) hash = CP1252.getByte(str[index]) + ((hash shl 5) - hash)
         return hash
     }
 
