@@ -21,7 +21,7 @@ import shared.consts.NPCs
 
 /* TODO:
  * [ ] CHECK IF tiara is also accepted or if I made it up to myself at the time.:
- *     - Show every regular talisman or tiara available, excluding the elemental talisman for omni-talisman.
+ * [ ]- Show every regular talisman or tiara available, excluding the elemental talisman for omni-talisman.
  * [x] - Restored npc descriptions.
  * [ ] - Check if task is possible to complete.
  * [ ] - Added onUseWith interaction [Talisman on NPC].

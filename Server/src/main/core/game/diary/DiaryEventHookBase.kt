@@ -81,12 +81,6 @@ abstract class DiaryEventHookBase(
         player.hook(Event.PrayerPointsRecharged, EventHandler(this, ::onPrayerPointsRecharged))
     }
 
-    protected fun fulfillTaskRequirement(player: Player, level: DiaryLevel, task: Int, varbitId: Int) {
-        if (getVarbit(player, varbitId) >= 1) return
-
-        finishTask(player, level, task, varbitId)
-    }
-
     protected fun progressIncrementalTask(player: Player, progress: DiaryProgress) {
         progressTask(player, progress) { (it + 1).coerceAtMost(progress.target) }
     }
@@ -109,9 +103,7 @@ abstract class DiaryEventHookBase(
         }
     }
 
-    protected fun finishTask(player: Player, level: DiaryLevel, task: Int, varbitId: Int, completedValue: Int = 1) {
-        setVarbit(player, varbitId, completedValue, true)
-
+    protected fun finishTask(player: Player, level: DiaryLevel, task: Int) {
         player.achievementDiaryManager.finishTask(
             player,
             diaryType,
@@ -129,8 +121,8 @@ abstract class DiaryEventHookBase(
 
     protected open fun onAreaVisited(player: Player) {
         areaTasks.forEach {
-            it.whenSatisfied(player) {
-                finishTask(player, it.diaryLevel, it.taskId, it.varbitId, it.requiredAmount)
+            if (it.isSatisfied(player)) {
+                finishTask(player, it.diaryLevel, it.taskId)
             }
         }
     }

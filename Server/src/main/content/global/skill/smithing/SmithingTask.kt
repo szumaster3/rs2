@@ -1,6 +1,7 @@
 package content.global.skill.smithing
 
 import content.data.Quests
+import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
 
 import core.api.*
 import core.game.node.entity.player.Player
@@ -9,13 +10,13 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import shared.consts.Animations
 import shared.consts.Items
-import shared.consts.Vars
 import content.data.GameAttributes
 import content.global.skill.smithing.bar.BarItemProduct
 import core.game.event.ResourceProducedEvent
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.world.map.Location
 import core.tools.StringUtils
+import core.tools.RandomFunction
 
 class SmithingTask(
     player: Player,
@@ -23,6 +24,13 @@ class SmithingTask(
     private val bar: BarItemProduct,
     private var amount: Int,
 ) : SkillingTask<Item>(player, item, cycleTicks = 4) {
+
+    private var smithingCycleTicks = 4
+
+    override fun nextCycleTicks(): Int {
+        smithingCycleTicks = if (player.achievementDiaryManager.armour >= 1 && RandomFunction.random(10) == 0) 3 else 4
+        return smithingCycleTicks
+    }
 
     override fun canStart(): Boolean {
         if (!player.inventory.contains(bar.barType.barType, bar.smithingType.required * amount)) {
@@ -99,10 +107,13 @@ class SmithingTask(
     }
 
     override fun process(): Boolean {
-        lock(player, 4)
-        removeItem(player, Item(bar.barType.barType, bar.smithingType.required))
+        lock(player, smithingCycleTicks)
+        if (!removeItem(player, Item(bar.barType.barType, bar.smithingType.required))) return true
         val product = Item(node!!.id, bar.smithingType.productAmount)
-        player.inventory.add(product)
+        val produced = player.inventory.add(product)
+        if (produced && bar == BarItemProduct.RUNITE_LIMBS && product.id == Items.RUNITE_LIMBS_9431) {
+            ArdougneAchievementDiary.recordCrossbowProduction(player, product.id)
+        }
 
         player.dispatch(ResourceProducedEvent(product.id, 1, player, bar.barType.barType))
         rewardXP(player, Skills.SMITHING, bar.barType.experience * bar.smithingType.required)
@@ -122,7 +133,6 @@ class SmithingTask(
             withinDistance(player, Location(3000, 3145, 0), 10)
         ) {
             finishDiaryTask(player, DiaryType.FALADOR, 1, 9)
-            setVarbit(player, Vars.VARBIT_DIARY_FALADOR_SMITHING_5715, 1, true)
         }
 
         amount--

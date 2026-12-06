@@ -17,7 +17,6 @@ import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
-import shared.consts.Vars
 
 /**
  * Represents the Estate Agent dialogue.
@@ -181,7 +180,6 @@ class EstateAgentDialogue(player: Player? = null) : Dialogue(player) {
                 )
                 if (inBorders(player, getRegionBorders(REGION_VARROCK_NE)) && !hasDiaryTaskComplete(player, DiaryType.VARROCK, 0, 11)) {
                     finishDiaryTask(player, DiaryType.VARROCK, 0, 11)
-                    setVarbit(player, Vars.VARBIT_DIARY_VARROCK_ESTATE_AGENT_EASY_3997, 1 ,true)
                 }
                 stage = END_DIALOGUE
             }
@@ -214,7 +212,6 @@ class EstateAgentDialogue(player: Player? = null) : Dialogue(player) {
                 npc("Your house has been redecorated.")
                 if (inBorders(player, getRegionBorders(REGION_VARROCK_NE)) && !hasDiaryTaskComplete(player, DiaryType.VARROCK, 2, 7)) {
                     finishDiaryTask(player, DiaryType.VARROCK, 2, 7)
-                    setVarbit(player, Vars.VARBIT_DIARY_VARROCK_ESTATE_AGENT_HARD_4034, 1, true)
                 }
                 stage = END_DIALOGUE
             }

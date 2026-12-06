@@ -3,6 +3,7 @@ package content.global.skill.fletching
 import content.data.Quests
 
 import content.global.skill.slayer.SlayerManager.Companion.getInstance
+import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
 import core.api.*
 import core.game.dialogue.SkillDialogueHandler
 import core.game.dialogue.SkillDialogueHandler.SkillDialogue
@@ -190,7 +191,10 @@ class FletchingListener : InteractionListener {
                                 }
                             }
 
-                            addItem(player, product.id, product.amount)
+                            val produced = addItem(player, product.id, product.amount)
+                            if (produced && product.id == Items.YEW_STOCK_9452) {
+                                ArdougneAchievementDiary.recordCrossbowProduction(player, product.id)
+                            }
                             rewardXP(player, Skills.FLETCHING, entry.xp)
 
                             remaining--
@@ -273,7 +277,10 @@ class FletchingListener : InteractionListener {
                             return@queueScript stopExecuting(player)
                         }
 
-                        addItem(player, enum.bowId)
+                        val produced = addItem(player, enum.bowId)
+                        if (produced && enum.bowId == Items.RUNE_CROSSBOW_9185) {
+                            ArdougneAchievementDiary.recordCrossbowProduction(player, enum.bowId)
+                        }
                         rewardXP(player, Skills.FLETCHING, enum.xp)
                         sendMessage(player, "You add a string to the bow.")
 
@@ -289,7 +296,6 @@ class FletchingListener : InteractionListener {
                         ) {
                             finishDiaryTask(player, DiaryType.SEERS_VILLAGE, 2, 2)
 
-                            setVarbit(player, Vars.VARBIT_DIARY_SEERS_FLETCHING_5810, 1, true)
                         }
 
                         remaining--
@@ -471,7 +477,10 @@ class FletchingListener : InteractionListener {
                                 return@queueScript stopExecuting(player)
                             }
 
-                            addItem(player, arrow.arrowId, realBatch)
+                            val bonus = if (player.achievementDiaryManager.headband == 2) {
+                                (0 until realBatch).count { RandomFunction.random(10) == 0 }
+                            } else 0
+                            addItemOrDrop(player, arrow.arrowId, realBatch + bonus)
                             rewardXP(player, Skills.FLETCHING, arrow.xp * realBatch)
 
                             sendMessage(
@@ -612,7 +621,10 @@ class FletchingListener : InteractionListener {
                             return@queueScript stopExecuting(player)
                         }
 
-                        addItem(player, limbEnum.cbowId)
+                        val produced = addItem(player, limbEnum.cbowId)
+                        if (produced && limbEnum.cbowId == Items.RUNITE_CBOW_U_9465) {
+                            ArdougneAchievementDiary.recordCrossbowProduction(player, limbEnum.cbowId)
+                        }
                         rewardXP(player, Skills.FLETCHING, limbEnum.xp)
                         sendMessage(player, "You attach the metal limbs to the stock.")
 

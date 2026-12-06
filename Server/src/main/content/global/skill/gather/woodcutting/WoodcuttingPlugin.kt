@@ -8,7 +8,6 @@ import content.global.skill.firemaking.LogItem
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.*
 import core.cache.def.impl.ItemDefinition
-import core.game.container.impl.EquipmentContainer
 import core.game.event.ResourceProducedEvent
 import core.game.interaction.Clocks
 import core.game.interaction.IntType
@@ -16,7 +15,6 @@ import core.game.interaction.InteractionListener
 import core.game.node.Node
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
@@ -251,19 +249,9 @@ class WoodcuttingPlugin : InteractionListener {
             amount = 0
         }
 
-        // Bonus for Seers' Village diary and region.
-        if (reward == Items.LOGS_1511 &&
-            (0..2).any { level -> isDiaryComplete(player, DiaryType.SEERS_VILLAGE, level) } &&
-            player.viewport.region?.id == 10806
-        ) {
+        // Seers' headbands grant one additional normal log, if there is room.
+        if (reward == Items.LOGS_1511 && player.achievementDiaryManager.headband >= 0 && freeSlots(player) >= 2) {
             amount = 2
-        }
-
-        // Bonus if wearing Seers' headband.
-        if (reward == Items.LOGS_1511 &&
-            inEquipment(player, Items.SEERS_HEADBAND_3_14663)
-        ) {
-            amount += 1
         }
 
         return amount
@@ -282,22 +270,11 @@ class WoodcuttingPlugin : InteractionListener {
             if (actualAmount >= 1) experience = 275.2 else actualAmount = 1
         }
 
-        // Bonus for Maple logs & Seers headband & diary
-        if (reward == Items.MAPLE_LOGS_1517 &&
-            player.equipment.get(EquipmentContainer.SLOT_HAT)?.id == Items.SEERS_HEADBAND_3_14663 &&
-            isDiaryComplete(player, DiaryType.SEERS_VILLAGE, 1)
-        ) {
+        if (reward == Items.MAPLE_LOGS_1517 && player.achievementDiaryManager.headband >= 1) {
             experience *= 1.10
         }
 
-        // Extra bonus for Seers headband on normal logs/
-        if (reward == Items.LOGS_1511 &&
-            inEquipment(player, Items.SEERS_HEADBAND_3_14663)
-        ) {
-            experience *= 1.05
-        }
-
-        return experience * actualAmount
+        return experience * if (reward == Items.LOGS_1511) 1 else actualAmount
     }
 
     private fun WoodcuttingNode.isJungleTree() = this.identifier.toInt() == 4

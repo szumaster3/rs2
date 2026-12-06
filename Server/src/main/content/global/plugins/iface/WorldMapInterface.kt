@@ -30,9 +30,9 @@ class WorldMapInterface : InterfaceListener {
 
         // script285 creates an icon and text operation for each key option.
         private val keyOptions = mapOf(
-            0 to HIDE_POSITION_VARBIT, 1 to HIDE_POSITION_VARBIT,
-            3 to HIDE_LINKS_VARBIT, 4 to HIDE_LINKS_VARBIT,
-            11 to HIDE_LABELS_VARBIT, 12 to HIDE_LABELS_VARBIT,
+            0  to HIDE_POSITION_VARBIT,  1 to HIDE_POSITION_VARBIT,
+            3  to HIDE_LINKS_VARBIT,     4 to HIDE_LINKS_VARBIT,
+            11 to HIDE_LABELS_VARBIT,   12 to HIDE_LABELS_VARBIT,
             14 to HIDE_TOOLTIPS_VARBIT, 16 to HIDE_TOOLTIPS_VARBIT,
         )
 

@@ -34,7 +34,6 @@ import core.tools.RandomFunction;
 import shared.consts.*;
 
 import static core.api.ContentAPIKt.playAudio;
-import static core.api.ContentAPIKt.setVarbit;
 
 /**
  * The Giant mole npc.
@@ -203,7 +202,6 @@ public final class GiantMoleNPC extends AbstractNPC {
 
                     if (!player.getAchievementDiaryManager().getDiary(DiaryType.FALADOR).isComplete(0, 5)) {
                         player.getAchievementDiaryManager().getDiary(DiaryType.FALADOR).updateTask(player, 0, 5, true);
-                        setVarbit(player, Vars.VARBIT_DIARY_FALADOR_KILL_GIANT_MOLE_5696, 1, true);
                     }
                     return null;
                 });

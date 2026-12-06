@@ -2,7 +2,8 @@ package content.region.kandarin.west_ardougne.dialogue
 
 import content.global.skill.construction.decoration.costumeroom.Storable
 import content.global.skill.construction.decoration.costumeroom.Storable.Companion.hasStorableEquipped
-import core.api.addItem
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import core.api.addItemOrDrop
 import core.api.inInventory
 import core.api.removeItem
 import core.api.sendItemDialogue
@@ -39,7 +40,9 @@ val cats = intArrayOf(
     Items.WILY_CAT_6557,
     Items.WILY_CAT_6558,
     Items.WILY_CAT_6559,
-    Items.WILY_CAT_6560
+    Items.WILY_CAT_6560,
+    Items.PET_CAT_14090,
+    Items.OVERGROWN_CAT_14092
 )
 
 @Initializable
@@ -110,10 +113,11 @@ class CivilianDialogue(player: Player? = null) : Dialogue(player) {
             13 -> playerl(FaceAnim.HALF_THINKING, "Erm...kind of...").also { stage++ }
             14 -> npcl(FaceAnim.HAPPY, "I don't have much in the way of money, but I do have these!").also { stage++ }
             15 -> {
-                cats.forEachIndexed { index, catItem ->
-                    if (removeItem(player, catItem)) {
-                        player.familiarManager.removeDetails(index)
-                        addItem(player, Items.DEATH_RUNE_560, 100)
+                cats.forEach { catId ->
+                    val cat = player.inventory.toArray().firstOrNull { it?.id == catId } ?: return@forEach
+                    if (removeItem(player, cat)) {
+                        player.familiarManager.removeDetails(cat.idHash)
+                        addItemOrDrop(player, Items.DEATH_RUNE_560, ArdougneCloakPlugin.catDeathRuneReward(player))
                         sendItemDialogue(player, Items.DEATH_RUNE_560, "The peasant shows you a sack of death runes.")
                         stage = END_DIALOGUE
                         return true

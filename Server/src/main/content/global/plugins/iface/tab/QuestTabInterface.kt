@@ -63,7 +63,6 @@ class QuestTabInterface : InterfaceListener {
             val type = DiaryType.forChild(buttonID) ?: return@onNative false
             val diary = player.achievementDiaryManager.getDiary(type) ?: return@onNative false
             val level = type.childIds.indexOf(buttonID) - 1
-            if (type == DiaryType.ARDOUGNE && level == 3 && !diary.isStarted(3)) return@onNative false
             diary.open(player, level.takeIf { it >= 0 })
             true
         }

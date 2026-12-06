@@ -1,6 +1,7 @@
 package content.global.skill.thieving.pickpocket
 
 import content.data.Quests
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
 
 import content.global.plugins.item.equipment.GlovesOfSilence
 import content.global.skill.thieving.blackjack.BlackjackUtils
@@ -106,11 +107,9 @@ class PickpocketListener : InteractionListener {
         when {
             inBorders(player, VARROCK_PALACE) && npc.id == NPCs.FAI_VARROCK_GUARD_CAPTAIN_5920 -> {
                 finishDiaryTask(player, DiaryType.VARROCK, 1, 12)
-                setVarbit(player, Vars.VARBIT_DIARY_VARROCK_PICKPOCKET_GUARD_CAPTAIN_4018, 1, true)
             }
             inBorders(player, FALADOR) && npc.id in FALADOR_GUARDS -> {
                 finishDiaryTask(player, DiaryType.FALADOR, 1, 6)
-                setVarbit(player, Vars.VARBIT_DIARY_FALADOR_PICKPOCKET_GUARD_5712, 1, true)
             }
         }
     }
@@ -147,7 +146,9 @@ class PickpocketListener : InteractionListener {
                 successMod += 5
             }
             val chance = RandomFunction.randomDouble(1.0, 100.0)
-            val failThreshold = RandomFunction.getSkillSuccessChance(low, high, getStatLevel(player, Skills.THIEVING)) + successMod
+            val baseChance = RandomFunction.getSkillSuccessChance(low, high, getStatLevel(player, Skills.THIEVING))
+            val multiplier = ArdougneCloakPlugin.thievingMultiplier(player, player.location, true)
+            val failThreshold = (baseChance * multiplier + successMod).coerceAtMost(100.0)
             return if (chance > failThreshold) null else table.roll()
         }
     }

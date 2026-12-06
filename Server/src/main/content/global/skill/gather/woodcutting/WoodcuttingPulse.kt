@@ -5,13 +5,11 @@ import content.data.skill.SkillingTool.Companion.getAxe
 import content.global.skill.farming.FarmingPatch.Companion.forObject
 import core.api.*
 import core.cache.def.impl.ItemDefinition.Companion.forId
-import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.FaceAnim
 import core.game.event.ResourceProducedEvent
 import core.game.node.entity.impl.Animator
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
@@ -213,10 +211,8 @@ class WoodcuttingPulse(private val player: Player, private val node: Scenery) : 
             amount = 0
         }
 
-        // Seers village medium reward - extra normal log while in seer's village
-        if (reward == Items.LOGS_1511 && player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)
-                !!.isComplete(1) && player.viewport.region!!.id == 10806
-        ) {
+        // Seers' headbands grant one additional normal log, if there is room.
+        if (reward == Items.LOGS_1511 && player.achievementDiaryManager.headband >= 0 && freeSlots(player) >= 2) {
             amount = 2
         }
 
@@ -241,15 +237,11 @@ class WoodcuttingPulse(private val player: Player, private val node: Scenery) : 
             }
         }
 
-        // Seers village medium reward - extra 10% xp from maples while wearing headband
-        if (reward == Items.MAPLE_LOGS_1517 && player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)
-                !!.isComplete(1)
-            && player.equipment[EquipmentContainer.SLOT_HAT] != null && player.equipment[EquipmentContainer.SLOT_HAT].id == 14631
-        ) {
+        if (reward == Items.MAPLE_LOGS_1517 && player.achievementDiaryManager.headband >= 1) {
             experience *= 1.10
         }
 
-        return experience * amount
+        return experience * if (reward == Items.LOGS_1511) 1 else amount
     }
 
     private fun calculateReward(reward: Int): Int {

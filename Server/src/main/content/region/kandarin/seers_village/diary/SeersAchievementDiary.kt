@@ -24,7 +24,6 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
     companion object {
         private val SEERS_VILLAGE_AREA = ZoneBorders(2687, 3455, 2742, 3507)
         private val SEERS_BANK_AREA = ZoneBorders(2721, 3490, 2730, 3493)
-        private val SEERS_COAL_TRUCKS_AREA = ZoneBorders(2690, 3502, 2699, 3508)
         private val SEERS_COURTHOUSE_AREA = ZoneBorders(2732, 3467, 2739, 3471)
         private val RANGING_GUILD_LOCATION = Location(2657, 3439)
 
@@ -84,8 +83,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
             finishTask(
                 player,
                 DiaryLevel.HARD,
-                HardTasks.ENTER_SEERS_COURTHOUSE_WITH_PIETY,
-                5809
+                HardTasks.ENTER_SEERS_COURTHOUSE_WITH_PIETY
             )
         }
     }
@@ -95,8 +93,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
             finishTask(
                 player,
                 DiaryLevel.HARD,
-                HardTasks.CHARGE_5_WATER_ORBS_AT_ONCE,
-                5816
+                HardTasks.CHARGE_5_WATER_ORBS_AT_ONCE
             )
         }
 
@@ -118,8 +115,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
                     finishTask(
                         player,
                         DiaryLevel.EASY,
-                        EasyTasks.SINCLAIR_MANSION_USE_CHURN,
-                        5791
+                        EasyTasks.SINCLAIR_MANSION_USE_CHURN
                     )
                 }
             }
@@ -130,27 +126,16 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
                         finishTask(
                             player,
                             DiaryLevel.EASY,
-                            EasyTasks.CATCH_MACKEREL,
-                            5784
+                            EasyTasks.CATCH_MACKEREL
                         )
                     }
 
                     Items.RAW_BASS_363 -> {
-                        fulfillTaskRequirement(
-                            player,
-                            DiaryLevel.MEDIUM,
-                            MediumTasks.CATHERBY_CATCH_AND_COOK_BASS,
-                            5801
-                        )
+                        progressFlaggedTask(player, DiaryProgress.SEERS_BASS, 1)
                     }
 
                     Items.BASS_365 -> {
-                        fulfillTaskRequirement(
-                            player,
-                            DiaryLevel.MEDIUM,
-                            MediumTasks.CATHERBY_CATCH_AND_COOK_BASS,
-                            5801
-                        )
+                        progressFlaggedTask(player, DiaryProgress.SEERS_BASS, 2)
                     }
 
                     Items.RAW_SHARK_383 -> {
@@ -190,8 +175,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
                         finishTask(
                             player,
                             DiaryLevel.HARD,
-                            HardTasks.RANGING_GUILD_TELEPORT,
-                            5811
+                            HardTasks.RANGING_GUILD_TELEPORT
                         )
                     }
                 }
@@ -206,25 +190,11 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
                     finishTask(
                         player,
                         DiaryLevel.HARD,
-                        HardTasks.LIGHT_MAGIC_LOG,
-                        5808
+                        HardTasks.LIGHT_MAGIC_LOG
                     )
                 }
             }
         }
-    }
-
-    override fun onInteracted(player: Player, event: InteractionEvent) {
-        if (!inBorders(player, SEERS_COAL_TRUCKS_AREA)) return
-
-        if (event.option != "remove-coal") return
-
-        fulfillTaskRequirement(
-            player,
-            DiaryLevel.MEDIUM,
-            MediumTasks.TRANSPORT_FULL_LOAD_OF_COAL,
-            5794
-        )
     }
 
     override fun onDialogueOptionSelected(player: Player, event: DialogueOptionSelectionEvent) {
@@ -234,8 +204,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
                     finishTask(
                         player,
                         DiaryLevel.EASY,
-                        EasyTasks.SIR_GALAHAD_MAKE_TEA,
-                        5785
+                        EasyTasks.SIR_GALAHAD_MAKE_TEA
                     )
                 }
             }
@@ -248,8 +217,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
                 finishTask(
                     player,
                     DiaryLevel.HARD,
-                    HardTasks.HIGH_ALCH_MAGIC_SHORTBOW_INSIDE_BANK,
-                    5812
+                    HardTasks.HIGH_ALCH_MAGIC_SHORTBOW_INSIDE_BANK
                 )
             }
         }
@@ -260,8 +228,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
             finishTask(
                 player,
                 DiaryLevel.HARD,
-                HardTasks.DIAL_FAIRY_RING_MCGRUBORS_WOOD,
-                5807
+                HardTasks.DIAL_FAIRY_RING_MCGRUBORS_WOOD
             )
         }
     }
@@ -271,16 +238,14 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
             finishTask(
                 player,
                 DiaryLevel.EASY,
-                EasyTasks.BUY_CANDLE,
-                5793
+                EasyTasks.BUY_CANDLE
             )
         }
         if (event.itemId in RANGING_GUILD_STOCK && player.viewport.region!!.id == 10549) {
             finishTask(
                 player,
                 DiaryLevel.MEDIUM,
-                MediumTasks.RANGING_GUILD_BUY_SOMETHING_FOR_TICKETS,
-                5802
+                MediumTasks.RANGING_GUILD_BUY_SOMETHING_FOR_TICKETS
             )
         }
     }
@@ -291,8 +256,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
                 finishTask(
                     player,
                     DiaryLevel.EASY,
-                    EasyTasks.PRAY_AT_ALTAR,
-                    5792
+                    EasyTasks.PRAY_AT_ALTAR
                 )
             }
         }
@@ -303,8 +267,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
             finishTask(
                 player,
                 DiaryLevel.MEDIUM,
-                MediumTasks.THORMAC_SORCERER_TALK_ABOUT_MYSTIC_STAVES,
-                5805
+                MediumTasks.THORMAC_SORCERER_TALK_ABOUT_MYSTIC_STAVES
             )
         }
     }
@@ -319,8 +282,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
             finishTask(
                 player,
                 DiaryLevel.MEDIUM,
-                MediumTasks.TELEPORT_TO_CAMELOT,
-                5800
+                MediumTasks.TELEPORT_TO_CAMELOT
             )
         }
     }

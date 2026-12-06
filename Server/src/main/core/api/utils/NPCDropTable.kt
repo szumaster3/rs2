@@ -1,6 +1,8 @@
 package core.api.utils
 
 import core.game.node.entity.Entity
+import core.game.node.entity.player.Player
+import shared.consts.Items
 import core.game.node.item.Item
 
 /**
@@ -40,9 +42,20 @@ class NPCDropTable : WeightBasedTable() {
         times: Int,
     ): ArrayList<Item> {
         val items = ArrayList<Item>()
+        val multiplier: ((WeightedItem) -> Double)? =
+            if (receiver is Player && receiver.achievementDiaryManager.armour >= 0) {
+                { item -> if (item.id in SCEPTRE_PARTS) 2.0 else 1.0 }
+            } else null
         charmDrops.rollInto(receiver, times, items)
-        tertiaryDrops.rollInto(receiver, times, items)
-        rollInto(receiver, times, items)
+        tertiaryDrops.rollInto(receiver, times, items, multiplier)
+        rollInto(receiver, times, items, multiplier)
         return items
+    }
+
+    companion object {
+        private val SCEPTRE_PARTS = setOf(
+            Items.RIGHT_SKULL_HALF_9007, Items.LEFT_SKULL_HALF_9008,
+            Items.TOP_OF_SCEPTRE_9010, Items.BOTTOM_OF_SCEPTRE_9011,
+        )
     }
 }

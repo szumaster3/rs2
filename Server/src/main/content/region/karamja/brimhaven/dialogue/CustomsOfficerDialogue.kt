@@ -8,7 +8,6 @@ import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import core.game.world.map.Location
 import core.plugin.Initializable
@@ -36,7 +35,7 @@ class CustomsOfficerDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        val amount = if (isDiaryComplete(player!!, DiaryType.KARAMJA, 0)) 15 else 30
+        val amount = CharterShip.karamjaFare(player!!)
         when (stage) {
             0 -> options("Can I journey on this ship?", "Does Karamja have unusual customs then?").also { stage++ }
             1 -> when (buttonId) {
@@ -60,7 +59,7 @@ class CustomsOfficerDialogue(player: Player? = null) : Dialogue(player) {
                 npc(FaceAnim.HALF_GUILTY, "Well you've got some odd stuff, but it's all legal. Now", "you need to pay a boarding charge of 30 coins.").also { stage++ }
             }
             121 -> {
-                if (isDiaryComplete(player!!, DiaryType.KARAMJA, 0)) {
+                if (amount == 15) {
                     sendNPCDialogue(player, NPCs.CUSTOMS_OFFICER_380, "Hang on a sec, didn't you earn Karamja gloves? I thought I'd seen you helping around the island. You can go on half price, mate.").also { stage++ }
                 } else {
                     options("Ok.", "Oh, I'll not bother then.").also { stage = 123 }

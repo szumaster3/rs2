@@ -328,7 +328,6 @@ object BalloonUtils {
             when (destination) {
                 BalloonTravelDefinition.VARROCK -> {
                     finishDiaryTask(player, DiaryType.VARROCK, 1, 17)
-                    setVarbit(player, Vars.VARBIT_DIARY_VARROCK_BALLOON_TRAVEL_4023, 1, true)
                 }
                 BalloonTravelDefinition.CASTLE_WARS -> {
                     if (player.location == destination.destination) finishDiaryTask(player, DiaryType.ARDOUGNE, 1, 7)

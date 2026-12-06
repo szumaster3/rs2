@@ -7,6 +7,7 @@ import core.game.dialogue.FaceAnim
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
@@ -24,7 +25,7 @@ class BrimhavenDungeonPlugin : InteractionListener {
          */
 
         on(ENTRANCE, IntType.SCENERY, "enter") { player, _ ->
-            if (!getAttribute(player, "saniboch:paid", false) || !player.achievementDiaryManager.getDiary(DiaryType.KARAMJA)!!.isComplete) {
+            if (!getAttribute(player, "saniboch:paid", false) && !Diary.hasClaimedLevelRewards(player, DiaryType.KARAMJA, 2)) {
                 sendNPCDialogue(player, NPCs.SANIBOCH_1595, "You can't go in there without paying!", FaceAnim.NEUTRAL)
                 return@on true
             }

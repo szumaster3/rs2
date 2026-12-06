@@ -1,10 +1,9 @@
 package content.global.skill.crafting
 
+import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
 import core.api.*
-import core.game.container.impl.EquipmentContainer
 import core.game.interaction.*
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.diary.DiaryManager
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
@@ -105,13 +104,13 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
 
             var delay = 5
 
-            if (
-                player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)?.isComplete(2) == true &&
-                withinDistance(player, Location(2711, 3471, 1)) &&
-                player.equipment[EquipmentContainer.SLOT_HAT] != null &&
-                DiaryManager(player).headband == 2
-            ) {
-                delay = 2
+            if (wheel.location.regionId == 10806 && wheel.location.z == 1 &&
+                withinDistance(player, Location(2711, 3471, 1))) {
+                delay = when (player.achievementDiaryManager.headband) {
+                    1 -> 4
+                    2 -> 2
+                    else -> 5
+                }
             }
 
             if (!inInventory(player, spin.need, 1)) {
@@ -127,7 +126,10 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
                 return@queueScript stopExecuting(player)
             }
 
-            addItem(player, spin.product, 1)
+            val produced = addItem(player, spin.product, 1)
+            if (produced && spin.product == Items.CROSSBOW_STRING_9438) {
+                ArdougneAchievementDiary.recordCrossbowProduction(player, spin.product, wheel.location, spin.need)
+            }
             rewardXP(player, Skills.CRAFTING, spin.exp)
             remaining--
 
@@ -135,11 +137,10 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
              * Seers' Village diary.
              */
             val spun = getAttribute(player, "diary:seers:bowstrings-spun", 0)
-            if (player.viewport.region?.id == 10806 && !hasDiaryTaskComplete(player, DiaryType.SEERS_VILLAGE, 0, 4)) {
+            if (spin.product == Items.BOW_STRING_1777 && player.viewport.region?.id == 10806 && !hasDiaryTaskComplete(player, DiaryType.SEERS_VILLAGE, 0, 4)) {
                 if (spun >= 4) {
                     setAttribute(player, "/save:diary:seers:bowstrings-spun", 5)
                     finishDiaryTask(player, DiaryType.SEERS_VILLAGE, 0, 4)
-                    setVarbit(player, Vars.VARBIT_DIARY_SEERS_SPIN_BOWSTRINGS_5786, 5, true)
                 } else {
                     setAttribute(player, "/save:diary:seers:bowstrings-spun", spun + 1)
                 }

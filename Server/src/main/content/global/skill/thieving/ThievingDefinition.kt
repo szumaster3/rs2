@@ -1,6 +1,9 @@
 package content.global.skill.thieving
 
 import content.data.Quests
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import core.game.world.map.zone.impl.BankZone
+import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary.Companion.EliteTasks
 
 import core.api.*
 import core.game.event.ResourceProducedEvent
@@ -121,7 +124,9 @@ object ThievingDefinition {
 
                 queueScript(player, 1, QueueStrength.WEAK) {
                     val item = stall.randomLoot
-                    val success = RandomFunction.random(15) >= 4
+                    val multiplier = ArdougneCloakPlugin.thievingMultiplier(player, node.location, false)
+                    val success = if (multiplier == 1.0) RandomFunction.random(15) >= 4
+                    else RandomFunction.randomDouble(100.0) < (100.0 * 11 / 15 * multiplier).coerceAtMost(100.0)
 
                     if (!success) {
                         val guard = RegionManager.getLocalNpcs(player.location, 16)
@@ -289,7 +294,9 @@ object ThievingDefinition {
                 sendMessage(player, "The door is already unlocked.")
                 return
             }
-            if (getStatLevel(player, Skills.THIEVING) < level) {
+            val thievingLevel = if (this == YANILLE_DUNGEON) player.skills.getLevel(Skills.THIEVING, true)
+                else getStatLevel(player, Skills.THIEVING)
+            if (thievingLevel < level) {
                 sendMessage(player, "You attempt to pick the lock.")
                 val hit = RandomFunction.random(10) < 5
                 impact(player, RandomFunction.random(1, 3), ImpactHandler.HitsplatType.NORMAL)
@@ -302,6 +309,9 @@ object ThievingDefinition {
             }
 
             delayClock(player, Clocks.SKILLING, 2)
+            if (this == YANILLE_DUNGEON) {
+                finishDiaryTask(player, DiaryType.ARDOUGNE, 3, EliteTasks.PICKLOCK_YANILLE_DUNGEON)
+            }
             if (door.id == shared.consts.Scenery.DOOR_34812 && door.location.isInRegion(10547)) {
                 finishDiaryTask(player, DiaryType.ARDOUGNE, 0, 11)
             }
@@ -444,6 +454,9 @@ object ThievingDefinition {
                             replaceScenery(scenery, 2574, 3)
                         }
                         setRespawn()
+                        if ((this == PALADIN || this == BLOOD_RUNES) && ArdougneCloakPlugin.equippedTier(player) >= 3) {
+                            teleport(player, BankZone.ARDOUGNE_EAST_NORTH_BANK.randomWalkableLoc)
+                        }
                         return@queueScript stopExecuting(player)
                     }
 

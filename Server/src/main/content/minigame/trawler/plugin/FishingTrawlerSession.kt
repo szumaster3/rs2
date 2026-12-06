@@ -6,6 +6,7 @@ import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
+import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
@@ -155,7 +156,7 @@ class FishingTrawlerSession(
                 session.spawnHole()
             }
 
-            if (session.timeLeft <= 0) {
+            if (session.timeLeft <= 0 && !session.boatSank) {
                 session.isActive = false
                 for (player in session.players) {
                     player.interfaceManager.closeOverlay()
@@ -163,6 +164,8 @@ class FishingTrawlerSession(
                     val rolls = ceil(session.fishAmount / session.players.size.toDouble()).toInt()
                     player.removeAttribute("ft-session")
                     player.setAttribute("/save:ft-rolls", rolls)
+                    player.setAttribute("/save:ft-fishing-level", player.skills.getLevel(Skills.FISHING, true))
+                    player.setAttribute("/save:ft-elite-eligible", player.achievementDiaryManager.getDiary(DiaryType.ARDOUGNE)?.isStarted(3) == true)
 
                     clearLogoutListener(player, "ft-logout")
                 }

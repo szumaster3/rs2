@@ -37,7 +37,6 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery as Objects
-import shared.consts.Vars
 
 class FremennikTrialsPlugin : InteractionListener {
 
@@ -624,7 +623,6 @@ class FremennikTrialsPlugin : InteractionListener {
             val reward = when {
                 hasRing && fish == Items.RAW_BASS_363 -> {
                     finishDiaryTask(player, DiaryType.FREMENNIK, 1, 4)
-                    setVarbit(player, Vars.VARBIT_DIARY_FREMENNIK_ENCHANT_LYRE_WITH_BASS_5662,1, true)
                     if (hasBoots) Items.ENCHANTED_LYRE_3_6126 else Items.ENCHANTED_LYRE_2_6125
                 }
 

@@ -18,6 +18,7 @@ class SkullSceptrePlugin : InteractionListener {
         on(Items.SKULL_SCEPTRE_9013, IntType.ITEM, "invoke", "divine", "operate") { player, node ->
             val option = getUsedOption(player)
             val charge = getCharge(node)
+            val chargeCost = if (player.achievementDiaryManager.armour >= 0) 100 else 200
 
             fun notEnoughCharges(): Boolean {
                 if (charge < 1) {
@@ -61,16 +62,22 @@ class SkullSceptrePlugin : InteractionListener {
                         }
                     })
 
-                    setCharge(node, charge - 200)
-                    if (getCharge(node) < 1) {
-                        removeItem(player, Items.SKULL_SCEPTRE_9013, Container.INVENTORY)
-                        sendMessage(player, "Your staff crumbles to dust as you use its last charge.")
+                    if (charge <= chargeCost) {
+                        val item = node.asItem()
+                        val container = if (player.equipment.toArray().any { it === item }) Container.EQUIPMENT else Container.INVENTORY
+                        if (removeItem(player, item, container)) {
+                            sendMessage(player, "Your staff crumbles to dust as you use its last charge.")
+                        } else {
+                            setCharge(node, 0)
+                        }
+                    } else {
+                        setCharge(node, charge - chargeCost)
                     }
                 }
 
                 "divine" -> {
                     if (notEnoughCharges()) return@on true
-                    sendMessage(player, "Concentrating deeply, you divine that the sceptre has ${charge / 200} charges left.")
+                    sendMessage(player, "Concentrating deeply, you divine that the sceptre has ${(charge + chargeCost - 1) / chargeCost} charges left.")
                 }
             }
 

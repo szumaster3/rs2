@@ -61,7 +61,8 @@ class PortalChamberPlugin : OptionHandler() {
                     if (alt) Location.create(3165, 3472, 0) else loc.location
                 }
                 Locations.CAMELOT -> {
-                    val alt = getAttribute(player, GameAttributes.ATTRIBUTE_CAMELOT_ALT_TELE, false)
+                    val alt = core.game.node.entity.player.link.diary.Diary.hasClaimedLevelRewards(player, core.game.node.entity.player.link.diary.DiaryType.SEERS_VILLAGE, 2) &&
+                        getAttribute(player, GameAttributes.ATTRIBUTE_CAMELOT_ALT_TELE, true)
                     if (alt) Location.create(2731, 3485, 0) else loc.location
                 }
                 else -> loc.location

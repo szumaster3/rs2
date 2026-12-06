@@ -236,8 +236,8 @@ public final class ImpactHandler {
             if (p.getZoneMonitor().getType() != ZoneType.SAFE.getId() && (p.getEquipment().contains(Items.RING_OF_LIFE_2570, 1))) {
                 int percentage = (int) (entity.getSkills().getStaticLevel(Skills.HITPOINTS) * 0.10);
                 if (p.getSkills().getLifepoints() <= percentage) {
-                    Item rolItem = new Item(Items.RING_OF_LIFE_2570);
-                    if (EnchantedJewellery.RING_OF_LIFE.attemptTeleport(p, rolItem, 0, true)) {
+                    Item rolItem = p.getEquipment().get(EquipmentContainer.SLOT_RING);
+                    if (rolItem != null && rolItem.getId() == Items.RING_OF_LIFE_2570 && EnchantedJewellery.RING_OF_LIFE.attemptTeleport(p, rolItem, 0, true)) {
                         p.sendMessage("Your ring of life saves you and in the process is destroyed.");
                     }
                 }

@@ -1,5 +1,6 @@
 package core.game.node.entity.npc.drop;
 
+import content.global.activity.creation.CreatureCreationPlugin;
 import core.api.utils.NPCDropTable;
 import core.cache.def.impl.NPCDefinition;
 import core.game.ge.GrandExchange;
@@ -76,6 +77,9 @@ public final class NPCDropTables {
         Player p = looter instanceof Player ? (Player) looter : null;
         ArrayList<Item> drops = table.roll(looter, 1);
         npc.behavior.onDropTableRolled(npc, looter, drops);
+        if (p != null) {
+            CreatureCreationPlugin.applyCloakReward(npc.getId(), p, drops);
+        }
         drops.forEach(item -> createDrop(item, p, npc, npc.getDropLocation()));
     }
 
@@ -90,6 +94,9 @@ public final class NPCDropTables {
     public List<Item> roll(NPC npc, Entity looter, int times) {
         ArrayList<Item> drops = table.roll(looter, times);
         npc.behavior.onDropTableRolled(npc, looter, drops);
+        if (looter instanceof Player) {
+            CreatureCreationPlugin.applyCloakReward(npc.getId(), (Player) looter, drops);
+        }
         return drops;
     }
 

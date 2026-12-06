@@ -68,9 +68,16 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
         return items
     }
 
-    internal fun rollInto(receiver: Entity?, times: Int, items: ArrayList<Item>) {
+    internal fun rollInto(
+        receiver: Entity?,
+        times: Int,
+        items: ArrayList<Item>,
+        weightMultiplier: ((WeightedItem) -> Double)? = null,
+    ) {
         if (isEmpty() && guaranteedItems.isEmpty()) return
         val weightedItemsToDrop = ArrayList<WeightedItem>()
+        val effectiveWeight = if (weightMultiplier == null) totalWeight
+            else sumOf { it.weight * weightMultiplier(it) }
 
         repeat(times) {
             // Guaranteed items
@@ -87,10 +94,10 @@ open class WeightBasedTable : ArrayList<WeightedItem>() {
             }
 
             // Weighted roll (one per table roll)
-            if (isNotEmpty()) {
-                var rngWeight = RandomFunction.randomDouble(totalWeight)
+            if (isNotEmpty() && effectiveWeight > 0.0) {
+                var rngWeight = RandomFunction.randomDouble(effectiveWeight)
                 for (item in this) {
-                    rngWeight -= item.weight
+                    rngWeight -= item.weight * (weightMultiplier?.invoke(item) ?: 1.0)
                     if (rngWeight <= 0) {
                         if (isSpecialSlot(item.id)) {
                             val rolls = item.rollAmount()

@@ -150,7 +150,7 @@ class AllFiredUp : Quest(Quests.ALL_FIRED_UP) {
             addItem(player, Items.COINS_995, 20000)
         }
         AFUBeacon.resetAllBeacons(player)
-        setVarbit(player, Vars.VARBIT_QUEST_ALL_FIREDUP_PROGRESS_1283, 0)
+        setVarbit(player, 1283, 0)
         setVarbit(player, 5134, 1, true)
         updateQuestTab(player)
     }

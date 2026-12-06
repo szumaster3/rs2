@@ -83,4 +83,5 @@ settings.properties
 Config/target/**
 Tools/
 Tools/settings.properties
+npc_spawns.txt
 Dumps/**

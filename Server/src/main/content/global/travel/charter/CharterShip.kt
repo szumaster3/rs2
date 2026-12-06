@@ -2,6 +2,7 @@ package content.global.travel.charter
 
 import core.api.*
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.system.task.Pulse
 import core.game.world.map.Location
@@ -39,6 +40,12 @@ enum class CharterShip(val location: Location, val config: Int, val delay: Int, 
     }
 
     companion object {
+        /**
+         * Returns the regular Karamja ferry fare after the medium diary reward.
+         */
+        fun karamjaFare(player: Player): Int =
+            if (Diary.hasClaimedLevelRewards(player, DiaryType.KARAMJA, 1)) 15 else 30
+
         /**
          * Starts the sailing pulse.
          */
@@ -97,20 +104,16 @@ private class CharterPulse(private val player: Player, private val charter: Char
         when (charter) {
             CharterShip.MUSA_POINT_TO_PORT_SARIM -> {
                 finishDiaryTask(player, DiaryType.KARAMJA, 0, 3)
-                setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_MUSA_POINT_TO_PORT_SARIM_3569,1,true)
 
             }
             CharterShip.BRIMHAVEN_TO_ARDOUGNE -> {
                 finishDiaryTask(player, DiaryType.KARAMJA, 0, 4)
-                setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_BRIMHAVEN_TO_ARDOUGNE_3570,1, true)
             }
             CharterShip.CAIRN_ISLAND_TO_PORT_KHAZARD -> {
                 finishDiaryTask(player, DiaryType.KARAMJA, 1, 6)
-                setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_CAIRN_ISLAND_TO_PORT_KHAZARD_3585,1, true)
             }
             CharterShip.PORT_SARIM_TO_ENTRANA -> {
                 finishDiaryTask(player, DiaryType.FALADOR, 0, 14)
-                setVarbit(player, Vars.VARBIT_DIARY_FALADOR_PORT_SARIM_TO_ENTRANA_5705,1, true)
             }
             CharterShip.ARDOUGNE_TO_BRIMHAVEN -> finishDiaryTask(player, DiaryType.ARDOUGNE, 0, 10)
             else -> {}

@@ -2,6 +2,8 @@ package content.minigame.castlewars.plugin.areas
 
 import content.data.GameAttributes
 import content.data.God
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import core.game.node.entity.skill.Skills
 import content.minigame.castlewars.plugin.CastleWars
 import content.minigame.castlewars.plugin.CastleWarsOverlay
 import core.api.*
@@ -35,6 +37,14 @@ class CastleWarsWaitingArea :
             player,
             spawnTimer(GameAttributes.TELEBLOCK_TIMER, (CastleWars.gameCooldownMinutes + CastleWars.gameTimeMinutes) * 60 * 2),
         )
+
+        // The portals prohibit worn capes, so the diary cloak must be carried into the waiting room.
+        if (player.attributes[CastleWars.portalAttribute] != null && ArdougneCloakPlugin.carriesCloak(player)) {
+            val maximum = getStatLevel(player, Skills.PRAYER).toDouble()
+            val current = player.skills.prayerPoints
+            val boosted = minOf(maximum * 1.10, current + maximum * 0.10)
+            if (boosted > current) player.skills.updatePrayerPoints(boosted)
+        }
 
         if (zamorakWaitingRoom.insideBorder(player.location)) {
             player.equipment.replace(Item(CastleWars.zamorakTeamHoodedCloak), 1)

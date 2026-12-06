@@ -1,6 +1,9 @@
 package content.global.skill.slayer
 
 import content.data.Quests
+import content.data.GameAttributes
+import core.api.getAttribute
+import core.api.setAttribute
 
 import content.global.skill.slayer.SlayerManager.Companion.getInstance
 import content.global.skill.slayer.SlayerMaster.Companion.forId
@@ -57,12 +60,7 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
             when (stage) {
                 999 -> end()
                 -1 -> {
-                    options(
-                        "What is the Achievement Diary?",
-                        "What are the rewards?",
-                        "How do I claim the rewards?",
-                        "See you later.",
-                    )
+                    showDiaryOptions()
                     stage++
                 }
 
@@ -86,6 +84,22 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
                         player("See you later.")
                         stage = 999
                     }
+                    5 -> if (Diary.hasClaimedLevelRewards(player, DiaryType.VARROCK, level)) {
+                        val alternate = getAttribute(player, GameAttributes.ATTRIBUTE_VARROCK_ALT_TELE, false)
+                        options(if (alternate) "Teleport to Varrock square." else "Teleport to the Grand Exchange.", "Never mind.")
+                        stage = 470
+                    }
+                }
+
+                470 -> {
+                    if (buttonId == 1 && Diary.hasClaimedLevelRewards(player, DiaryType.VARROCK, level)) {
+                        val alternate = !getAttribute(player, GameAttributes.ATTRIBUTE_VARROCK_ALT_TELE, false)
+                        setAttribute(player, GameAttributes.ATTRIBUTE_VARROCK_ALT_TELE, alternate)
+                        npc(if (alternate) "Your Varrock Teleport will now take you to the Grand Exchange." else "Your Varrock Teleport will now take you to Varrock square.")
+                        stage = 999
+                    } else {
+                        end()
+                    }
                 }
 
                 440 -> {
@@ -103,7 +117,10 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 442 -> {
-                    Diary.grantReplacement(player, DiaryType.VARROCK, level)
+                    if (!Diary.flagRewarded(player, DiaryType.VARROCK, level)) {
+                        end()
+                        return true
+                    }
                     npc(
                         getExpression(master),
                         "I'm happy to say that you've done well, so I will reward",
@@ -123,10 +140,10 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
                         "He waves his hands over the symbols and the armour appears to glow",
                         "brilliantly.",
                     )
-                    stage++
+                    stage = -1
                 }
 
-                450 -> {
+                460 -> {
                     Diary.grantReplacement(player, DiaryType.VARROCK, level)
                     npc(getExpression(master), "You better be more careful this time.")
                     stage = -1
@@ -784,6 +801,14 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
         return FaceAnim.HALF_GUILTY
     }
 
+    private fun showDiaryOptions() {
+        val choices = mutableListOf("What is the Achievement Diary?", "What are the rewards?", "How do I claim the rewards?", "See you later.")
+        if (Diary.hasClaimedLevelRewards(player, DiaryType.VARROCK, level)) {
+            choices.add("Can I change my Varrock Teleport point?")
+        }
+        options(*choices.toTypedArray())
+    }
+
     private fun sendDiaryDialogue() {
         isDiary = true
         if (Diary.canClaimLevelRewards(player, DiaryType.VARROCK, level)) {
@@ -799,12 +824,7 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
             stage = 460
             return
         } else {
-            options(
-                "What is the Achievement Diary?",
-                "What are the rewards?",
-                "How do I claim the rewards?",
-                "See you later.",
-            )
+            showDiaryOptions()
             stage = 0
         }
     }

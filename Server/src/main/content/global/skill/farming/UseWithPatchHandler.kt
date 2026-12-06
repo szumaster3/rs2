@@ -243,13 +243,9 @@ class UseWithPatchHandler : InteractionListener {
                                     CompostType.COMPOST
                                 }
                                 if (p.compost == CompostType.SUPER_COMPOST) {
-                                    rewardXP(
-                                        player,
-                                        Skills.FARMING,
-                                        26.0,
-                                    )
+                                    patch.rewardExperience(player, 26.0)
                                 } else {
-                                    rewardXP(player, Skills.FARMING, 18.5)
+                                    patch.rewardExperience(player, 18.5)
                                 }
                                 if (p.plantable != null && p.plantable?.applicablePatch != PatchType.FLOWER_PATCH) {
                                     p.harvestAmt += if (p.compost == CompostType.COMPOST) {
@@ -370,7 +366,7 @@ class UseWithPatchHandler : InteractionListener {
                                         player.achievementDiaryManager.finishTask(player, DiaryType.SEERS_VILLAGE, 0, 7)
                                     }
                                     p.plant(plantable)
-                                    rewardXP(player, Skills.FARMING, plantable.plantingXP)
+                                    patch.rewardExperience(player, plantable.plantingXP)
                                     p.setNewHarvestAmount()
                                     if (p.patch.type == PatchType.TREE_PATCH || p.patch.type == PatchType.FRUIT_TREE_PATCH || p.patch.type == PatchType.SPIRIT_TREE_PATCH) {
                                         addItem(player, Items.PLANT_POT_5350)

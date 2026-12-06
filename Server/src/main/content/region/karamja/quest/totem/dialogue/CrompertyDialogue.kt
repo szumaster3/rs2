@@ -3,11 +3,16 @@ package content.region.karamja.quest.totem.dialogue
 import content.data.Quests
 
 import content.global.travel.EssenceTeleport
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import core.game.diary.DiaryLevel
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
+import core.game.dialogue.IfTopic
+import core.ServerStore
+import core.game.node.item.Item
 import core.game.interaction.QueueStrength
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
@@ -47,18 +52,41 @@ class CrompertyDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> npcl(FaceAnim.HAPPY, "Hello ${player.name}, I'm Cromperty. Sedridor has told me about you. As a wizard and an inventor he has aided me in my great invention!").also { stage++ }
-            1 -> options("Two jobs? that's got to be tough", "So what have you invented?", "Can you teleport me to the Rune Essence?").also { stage++ }
-            2 -> when (buttonId) {
-                1 -> playerl(FaceAnim.HAPPY, "Two jobs? That's got to be tough.").also { stage = 4 }
-                2 -> playerl(FaceAnim.ASKING, "So, what have you invented?").also { stage = 8 }
-                3 -> playerl(FaceAnim.HAPPY, "Can you teleport me to the Rune Essence?").also {
-                    if (isQuestComplete(player, Quests.RUNE_MYSTERIES.questName)) {
-                        end()
-                        EssenceTeleport.teleport(npc!!, player)
-                    } else {
-                        stage++
-                    }
+            1 -> showTopics(
+                Topic("Two jobs? That's got to be tough.", 4),
+                Topic("So, what have you invented?", 8),
+                Topic("Can you teleport me to the Rune Essence?", 60),
+                IfTopic("Can I collect my pure essence?", 61, essenceAllowance() > 0)
+            )
+            60 -> {
+                if (isQuestComplete(player, Quests.RUNE_MYSTERIES.questName)) {
+                    end()
+                    EssenceTeleport.teleport(npc!!, player)
+                } else {
+                    npcl(FaceAnim.THINKING, "I have no idea what you're talking about.")
+                    stage = END_DIALOGUE
                 }
+            }
+            61 -> {
+                val limit = essenceAllowance()
+                if (limit == 0) {
+                    end()
+                    return true
+                }
+                val itemId = Items.PURE_ESSENCE_7936
+                val remaining = ServerStore.getNPCItemStock(NPCs.WIZARD_CROMPERTY_844, itemId, limit, player)
+                val amount = minOf(remaining, player.inventory.getMaximumAdd(Item(itemId, remaining)))
+                if (remaining == 0) {
+                    npcl(FaceAnim.FRIENDLY, "You've collected all your pure essence for today. Come back tomorrow.")
+                } else if (amount <= 0) {
+                    npcl(FaceAnim.FRIENDLY, "You don't have enough room for any pure essence.")
+                } else if (addItem(player, itemId, amount)) {
+                    ServerStore.addNPCItemAmount(NPCs.WIZARD_CROMPERTY_844, itemId, limit, player, amount)
+                    sendItemDialogue(player, itemId, "Wizard Cromperty gives you $amount pure essence.")
+                } else {
+                    npcl(FaceAnim.FRIENDLY, "I couldn't give you the essence. Please try again.")
+                }
+                stage = END_DIALOGUE
             }
             3 -> npcl(FaceAnim.THINKING, "I have no idea what you're talking about.").also { stage = 1000 }
             4 -> npcl(FaceAnim.HAPPY, "Not when you combine them it isn't! Invent MAGIC things!").also { stage++ }
@@ -167,6 +195,12 @@ class CrompertyDialogue(player: Player? = null) : Dialogue(player) {
             1000 -> end()
         }
         return true
+    }
+
+    private fun essenceAllowance(): Int = when {
+        ArdougneCloakPlugin.hasReward(player, DiaryLevel.HARD) -> 150
+        ArdougneCloakPlugin.hasReward(player, DiaryLevel.MEDIUM) -> 100
+        else -> 0
     }
 
     override fun newInstance(player: Player?): Dialogue = CrompertyDialogue(player)

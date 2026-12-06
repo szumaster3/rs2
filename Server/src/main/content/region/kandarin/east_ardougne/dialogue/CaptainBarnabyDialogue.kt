@@ -2,12 +2,10 @@ package content.region.kandarin.east_ardougne.dialogue
 
 import content.global.travel.charter.CharterShip
 import core.api.inEquipment
-import core.api.isDiaryComplete
 import core.api.removeItem
 import core.api.sendMessage
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
-import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -19,7 +17,7 @@ import shared.consts.Items
 class CaptainBarnabyDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         val hasCharosRing = inEquipment(player!!, Items.RING_OF_CHAROS_A_6465)
-        val amount = if (isDiaryComplete(player!!, DiaryType.KARAMJA, 0)) 15 else 30
+        val amount = CharterShip.karamjaFare(player!!)
         when (stage) {
             0 -> {
                 npcl("Do you want to go on a trip to Brimhaven?")
@@ -43,7 +41,7 @@ class CaptainBarnabyDialogue : DialogueFile() {
             3 -> {
                 when (buttonID) {
                     1 -> {
-                        if (isDiaryComplete(player!!, DiaryType.KARAMJA, 0) || player!!.achievementDiaryManager.hasGlove()) {
+                        if (amount == 15) {
                             npcl("Wait a minute, didn't you earn Karamja gloves? Thought I'd seen you helping around the island. You can go on half price.")
                             stage = 4
                         } else {

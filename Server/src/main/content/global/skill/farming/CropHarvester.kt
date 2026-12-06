@@ -115,7 +115,7 @@ class CropHarvester : OptionHandler() {
                         patch.patch in arrayOf(FarmingPatch.ARDOUGNE_ALLOTMENT_N, FarmingPatch.ARDOUGNE_ALLOTMENT_S)) {
                         finishDiaryTask(player, DiaryType.ARDOUGNE, 1, 5)
                     }
-                    rewardXP(player, Skills.FARMING, plantable.harvestXP)
+                    fPatch.rewardExperience(player, plantable.harvestXP)
                     if (patch.patch.type in livesBased) {
                         patch.rollLivesDecrement(
                             getDynLevel(player, Skills.FARMING),

@@ -11,7 +11,6 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.Log
 import java.util.concurrent.TimeUnit
-import shared.consts.Vars
 
 @Initializable
 class HealthChecker : OptionHandler() {
@@ -49,7 +48,6 @@ class HealthChecker : OptionHandler() {
                 sendMessage(player, "You examine the tree for signs of disease and find that it is in perfect health.")
                 if (fPatch == FarmingPatch.BRIMHAVEN_FRUIT_TREE) {
                     finishDiaryTask(player, DiaryType.KARAMJA, 1, 12)
-                    setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_BRIMHAVEN_FRUIT_TREE_HEALTH_3591, 1, true)
                 }
             }
             PatchType.SPIRIT_TREE_PATCH -> {

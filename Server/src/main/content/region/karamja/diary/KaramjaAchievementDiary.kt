@@ -85,8 +85,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
         DiaryAreaTask(
             zoneBorders = CAIRN_ISLE_AREA,
             diaryLevel = DiaryLevel.EASY,
-            taskId = EasyTasks.CAIRN_ISLE_VISIT,
-            3571
+            taskId = EasyTasks.CAIRN_ISLE_VISIT
         ),
     )
 
@@ -96,8 +95,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                 finishTask(
                     player = player,
                     level = DiaryLevel.MEDIUM,
-                    task = MediumTasks.COOK_SPIDER_ON_STICK,
-                    3584
+                    task = MediumTasks.COOK_SPIDER_ON_STICK
                 )
             }
         }
@@ -107,8 +105,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                 finishTask(
                     player = player,
                     level = DiaryLevel.EASY,
-                    task = EasyTasks.BRIMHAVEN_MINE_GOLD,
-                    3568
+                    task = EasyTasks.BRIMHAVEN_MINE_GOLD
                 )
             }
 
@@ -116,8 +113,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                 finishTask(
                     player = player,
                     level = DiaryLevel.MEDIUM,
-                    task = MediumTasks.MINE_RED_TOPAZ,
-                    3596
+                    task = MediumTasks.MINE_RED_TOPAZ
                 )
             }
 
@@ -133,8 +129,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                         finishTask(
                             player = player,
                             level = DiaryLevel.EASY,
-                            task = EasyTasks.USE_FISHING_SPOTS_BANANA_PLANTATION,
-                            3572
+                            task = EasyTasks.USE_FISHING_SPOTS_BANANA_PLANTATION
                         )
                     }
                 }
@@ -146,8 +141,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                         finishTask(
                             player = player,
                             level = DiaryLevel.MEDIUM,
-                            task = MediumTasks.CUT_MAHOGANY_TREE,
-                            3587
+                            task = MediumTasks.CUT_MAHOGANY_TREE
                         )
                     }
 
@@ -155,8 +149,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                         finishTask(
                             player = player,
                             level = DiaryLevel.MEDIUM,
-                            task = MediumTasks.CUT_TEAK_TREE,
-                            3586
+                            task = MediumTasks.CUT_TEAK_TREE
                         )
                     }
                 }
@@ -170,8 +163,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                 finishTask(
                     player = player,
                     level = DiaryLevel.HARD,
-                    task = HardTasks.BRIMHAVEN_DUNGEON_KILL_METAL_DRAGON,
-                    3609
+                    task = HardTasks.BRIMHAVEN_DUNGEON_KILL_METAL_DRAGON
                 )
             }
 
@@ -179,8 +171,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                 finishTask(
                     player = player,
                     level = DiaryLevel.EASY,
-                    task = EasyTasks.POTHOLE_DUNGEON_KILL_JOGRE,
-                    3575
+                    task = EasyTasks.POTHOLE_DUNGEON_KILL_JOGRE
                 )
             }
 
@@ -188,8 +179,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                 finishTask(
                     player = player,
                     level = DiaryLevel.HARD,
-                    task = HardTasks.KHARAZI_JUNGLE_KILL_DEATHWING,
-                    3605
+                    task = HardTasks.KHARAZI_JUNGLE_KILL_DEATHWING
                 )
             }
 
@@ -197,8 +187,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                 finishTask(
                     player = player,
                     level = DiaryLevel.HARD,
-                    task = HardTasks.FIGHT_CAVE_KILL_KET_ZEK,
-                    3601
+                    task = HardTasks.FIGHT_CAVE_KILL_KET_ZEK
                 )
             }
         }
@@ -224,8 +213,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                 finishTask(
                     player = player,
                     level = DiaryLevel.EASY,
-                    task = MediumTasks.BRIMHAVEN_DUNGEON_CLIMB_STAIRS,
-                    3595
+                    task = MediumTasks.BRIMHAVEN_DUNGEON_CLIMB_STAIRS
                 )
             }
 
@@ -234,8 +222,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                     finishTask(
                         player = player,
                         level = DiaryLevel.MEDIUM,
-                        task = MediumTasks.BRIMHAVEN_GROW_HEALTHY_FRUIT_TREE,
-                        3591
+                        task = MediumTasks.BRIMHAVEN_GROW_HEALTHY_FRUIT_TREE
                     )
                 }
             }
@@ -244,8 +231,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
                 finishTask(
                     player,
                     DiaryLevel.MEDIUM,
-                    MediumTasks.TRAP_HORNED_GRAAHK,
-                    3592
+                    MediumTasks.TRAP_HORNED_GRAAHK
                 )
             }
         }

@@ -14,7 +14,6 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Animations
 import shared.consts.Sounds
-import shared.consts.Vars
 
 /**
  * Handles the rope swing shortcut.
@@ -59,7 +58,6 @@ class MossGiantRopeShortcut : AgilityShortcut(intArrayOf(2322, 2323), 10, 0.0, "
                     "You skillfully swing across.",
                 )
                 finishDiaryTask(player, DiaryType.KARAMJA, 0, 1)
-                setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_MOSS_GIANT_ROPE_SWING_3567,1, true)
                 return true
             }
         })

@@ -9,7 +9,6 @@ import core.api.openInterface
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.diary.DiaryManager
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Components
@@ -30,7 +29,7 @@ class ThormacDialogue(player: Player? = null) : Dialogue(player) {
         /*
          * Represents the headband, when a player owns, receives a discount.
          */
-        val hasHeadband = DiaryManager(player).hasHeadband()
+        val hasHeadband = player.achievementDiaryManager.headband == 2
 
         when (stage) {
 

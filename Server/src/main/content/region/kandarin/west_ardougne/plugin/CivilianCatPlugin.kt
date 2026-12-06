@@ -1,6 +1,7 @@
 package content.region.kandarin.west_ardougne.plugin
 
-import content.global.skill.summoning.pets.Pets
+import content.region.kandarin.west_ardougne.dialogue.cats
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -11,14 +12,16 @@ class CivilianCatPlugin : InteractionListener {
 
     override fun defineListeners() {
         onUseWith(IntType.NPC, GROWN_CATS, *CIVILIANS) { player, used, _ ->
-            if (!removeItem(player, used.id)) return@onUseWith true
-            Pets.forId(used.id)?.let { player.familiarManager.removeDetails(used.id) }
+            val cat = used.asItem()
+            if (!removeItem(player, cat)) return@onUseWith true
+            player.familiarManager.removeDetails(cat.idHash)
 
-            addItemOrDrop(player, Items.DEATH_RUNE_560, 100)
+            val amount = ArdougneCloakPlugin.catDeathRuneReward(player)
+            addItemOrDrop(player, Items.DEATH_RUNE_560, amount)
             sendItemDialogue(
                 player,
                 Items.DEATH_RUNE_560,
-                "You hand over the cat.<br>You are given 100 Death Runes."
+                "You hand over the cat.<br>You are given $amount Death Runes."
             )
             return@onUseWith true
         }
@@ -38,15 +41,14 @@ class CivilianCatPlugin : InteractionListener {
         /**
          * The grown cats.
          */
-        private val GROWN_CATS = Pets.values()
-            .flatMap { listOfNotNull(it.grownItemId.takeIf { id -> id > 0 }, it.overgrownItemId.takeIf { id -> id > 0 }) }
-            .toIntArray()
+        private val GROWN_CATS = cats
 
         /**
          * The kittens.
          */
-        private val KITTENS = Pets.values()
-            .map { it.babyItemId }
-            .toIntArray()
+        private val KITTENS = intArrayOf(
+            Items.PET_KITTEN_1555, Items.PET_KITTEN_1556, Items.PET_KITTEN_1557,
+            Items.PET_KITTEN_1558, Items.PET_KITTEN_1559, Items.PET_KITTEN_1560, Items.PET_KITTEN_14089
+        )
     }
 }

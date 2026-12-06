@@ -83,7 +83,6 @@ class LunarSpell : SpellListener("lunar") {
                     }
                     if (!hasDiaryTaskComplete(player, DiaryType.FREMENNIK, 2, 6)) {
                         finishDiaryTask(player, DiaryType.FREMENNIK, 2 , 6)
-                        setVarbit(player, Vars.VARBIT_DIARY_FREMENNIK_LUNAR_SPELL_5675,1, true)
                     }
                     return false
                 }

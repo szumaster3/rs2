@@ -1,6 +1,7 @@
 package core.game.node.entity.player;
 
 import content.data.RespawnPoint;
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin;
 import content.global.plugins.item.equipment.BarrowsEquipment;
 import content.global.plugins.item.equipment.EquipmentDegrade;
 import content.global.plugins.item.equipment.bolt_pouch.BoltPouchManager;
@@ -815,6 +816,9 @@ public class Player extends Entity {
 
     @Override
     public boolean isAttackable(Entity entity, CombatStyle style, boolean message) {
+        if (ArdougneCloakPlugin.hasLeverProtection(this)) {
+            return false;
+        }
         if (entity instanceof NPC && !((NPC) entity).getDefinition().hasAction("attack") && !((NPC) entity).isIgnoreAttackRestrictions(this)) {
             return false;
         }

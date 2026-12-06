@@ -31,14 +31,13 @@ class CookingGuildPlugin : InteractionListener {
             when (node.id) {
                 26810 -> {
                     val hasVarrockArmour = inEquipment(player, Items.VARROCK_ARMOUR_3_11758)
-                    val cookingLevel = getStatLevel(player, Skills.COOKING)
                     val isMembers = GameWorld.settings?.isMembers ?: true
 
-                    if (player.location.x <= 3143 && (!hasVarrockArmour || cookingLevel < 99)) {
+                    if (player.location.x <= 3143 && (!isMembers || !hasVarrockArmour)) {
                         if (!isMembers) {
                             sendNPCDialogue(player, NPCs.HEAD_CHEF_847, "The bank's closed. You just can't get the staff these days.")
                         } else {
-                            sendNPCDialogue(player, NPCs.HEAD_CHEF_847, "You need to have completed the hard Varrock diary and have 99 Cooking to enter.")
+                            sendNPCDialogue(player, NPCs.HEAD_CHEF_847, "You need to be wearing Varrock armour 3 to enter.")
                         }
                     } else {
                         DoorActionHandler.handleAutowalkDoor(player, node.asScenery())

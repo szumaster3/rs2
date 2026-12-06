@@ -20,7 +20,6 @@ import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
-import shared.consts.Vars
 
 @Initializable
 class SlashWebOptionPlugin : OptionHandler() {
@@ -69,7 +68,6 @@ class SlashWebOptionPlugin : OptionHandler() {
 
             if (scenery.id == shared.consts.Scenery.SPIDERWEB_29354) {
                 finishDiaryTask(player, DiaryType.VARROCK, 0, VarrockAchievementDiary.Companion.EasyTasks.SEWERS_CUT_COBWEB)
-                setVarbit(player, Vars.VARBIT_DIARY_VARROCK_SEWERS_CUT_COBWEB_4005,1,true)
             }
 
             if (scenery.id == shared.consts.Scenery.SPIDERWEB_29354 &&
@@ -77,7 +75,6 @@ class SlashWebOptionPlugin : OptionHandler() {
                 player.location.y <= 9897
             ) {
                 finishDiaryTask(player, DiaryType.VARROCK, 1, VarrockAchievementDiary.Companion.MediumTasks.SEWER_GATHER_RED_SPIDERS_EGGS)
-                setVarbit(player, Vars.VARBIT_DIARY_VARROCK_GATHER_RED_SPIDERS_EGGS_4010, 1, true)
             }
         } else {
             sendMessage(player, "You fail to cut through it.")

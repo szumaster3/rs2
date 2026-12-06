@@ -1,5 +1,6 @@
 package content.global.dialogue
 
+import core.api.inBorders
 import core.api.produceGroundItem
 import core.api.sendMessage
 import core.api.setAttribute
@@ -26,7 +27,8 @@ class ManDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         if (npc == null) return false
         if ((args.size > 1 && args[1] is Item) && (args[1] as Item) == Item(Items.CIDER_5763) && player.inventory.remove(Item(Items.CIDER_5763))) {
-            if (!player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.isComplete(0, 6)) {
+            if (inBorders(player, 2689, 3488, 2700, 3498) && inBorders(npc, 2689, 3488, 2700, 3498) &&
+                !player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.isComplete(0, 6)) {
                 if (player.getAttribute("diary:seers:pub-cider", 0) >= 4) {
                     setAttribute(player, "/save:diary:seers:pub-cider", 5)
                     player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.updateTask(player, 0, 6, true)

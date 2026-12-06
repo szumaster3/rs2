@@ -211,7 +211,6 @@ class LecternPlugin : OptionHandler() {
                     (lectern == Decoration.MAHOGANY_EAGLE_LECTERN.objectId ||
                         lectern == Decoration.MAHOGANY_DEMON_LECTERN.objectId)) {
                     finishDiaryTask(player, DiaryType.VARROCK, 2, VarrockAchievementDiary.Companion.HardTasks.MAKE_VARROCK_TELEPORT_TABLET_OR_MAHOGANY_LECTERN)
-                    setVarbit(player, Vars.VARBIT_DIARY_VARROCK_MAKE_TELEPORT_TABLET_OR_LECTERN_4035, 1, true)
                 }
                 remaining--
                 if (remaining > 0) delayScript(player, 1) else stopExecuting(player)

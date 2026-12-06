@@ -174,7 +174,6 @@ class GliderPulse(
                 }
                 if (!crash && glider == GnomeGlider.GANDIUS) {
                     finishDiaryTask(player, DiaryType.KARAMJA, 1, 11)
-                    setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_GANDIUS_GLIDER_3590,1,true)
                 }
                 return true
             }

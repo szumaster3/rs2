@@ -8,10 +8,13 @@ import content.global.skill.magic.SpellListener
 import content.global.skill.magic.TeleportMethod
 import content.global.skill.magic.spells.ModernSpells
 import core.ServerConstants
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import core.game.diary.DiaryLevel
 import core.api.*
 import core.game.event.TeleportEvent
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
+import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import core.game.system.task.Pulse
@@ -81,8 +84,8 @@ class ModernSpellbookTeleport : SpellListener("modern") {
 
         onCast(ModernSpells.CAMELOT_TELEPORT, NONE) { player, _ ->
             requires(player = player, magicLevel = 45, runes = arrayOf(Item(Items.AIR_RUNE_556, 5), Item(Items.LAW_RUNE_563)))
-            val alternateTeleport = getAttribute(player, GameAttributes.ATTRIBUTE_CAMELOT_ALT_TELE, false) ||
-                    inEquipment(player, Items.SEERS_HEADBAND_3_14663)
+            val claimedHard = Diary.hasClaimedLevelRewards(player, DiaryType.SEERS_VILLAGE, 2)
+            val alternateTeleport = claimedHard && getAttribute(player, GameAttributes.ATTRIBUTE_CAMELOT_ALT_TELE, true)
             val dest = if (alternateTeleport) {
                 Location.create(2731, 3485, 0)
             } else {
@@ -114,7 +117,7 @@ class ModernSpellbookTeleport : SpellListener("modern") {
                 return@onCast
             }
             requires(player = player, magicLevel = 58, runes = arrayOf(Item(Items.EARTH_RUNE_557, 2), Item(Items.LAW_RUNE_563, 2)))
-            val alternate = isDiaryComplete(player, DiaryType.ARDOUGNE, 2) &&
+            val alternate = ArdougneCloakPlugin.hasReward(player, DiaryLevel.HARD) &&
                 getAttribute(player, GameAttributes.ATTRIBUTE_WATCHTOWER_ALT_TELE, false)
             val destination = if (alternate) Location.create(2606, 3093, 0) else Location.create(2549, 3112, 0)
             sendTeleport(player = player, xp = 68.0, location = destination, diaryLevel = 2, diaryTask = 11)

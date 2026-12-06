@@ -23,8 +23,8 @@ class PotteryPlugin : InteractionListener {
          * Handles use soft clay on pottery wheels.
          */
 
-        onUseWith(IntType.ITEM, Items.SOFT_CLAY_1761, *CraftingDefinition.POTTERY_WHEELS) { player, _, _ ->
-            handlePotteryWheel(player)
+        onUseWith(IntType.ITEM, Items.SOFT_CLAY_1761, *CraftingDefinition.POTTERY_WHEELS) { player, _, wheel ->
+            handlePotteryWheel(player, wheel)
             return@onUseWith true
         }
 
@@ -62,7 +62,7 @@ class PotteryPlugin : InteractionListener {
         }
     }
 
-    private fun handlePotteryWheel(player: Player) {
+    private fun handlePotteryWheel(player: Player, wheel: Node) {
         val items = CraftingDefinition.Pottery.values()
             .map { it.unfinished }
             .toTypedArray()
@@ -86,7 +86,7 @@ class PotteryPlugin : InteractionListener {
                     exp = pottery.exp,
                     animation = 883
                 ) {
-                    handleDiaryWheel(player, pottery)
+                    handleDiaryWheel(player, pottery, wheel)
 
                     val article =
                         if (StringUtils.isPlusN(pottery.unfinished.name)) "an" else "a"
@@ -129,7 +129,7 @@ class PotteryPlugin : InteractionListener {
                 ) {
                     sendMessage(player, "You put ${pottery.unfinished.name.lowercase(Locale.getDefault())} in the oven.")
                     sendMessage(player, "You remove ${pottery.product.name.lowercase(Locale.getDefault())} from the oven.")
-                    handleDiaryOven(player, pottery)
+                    handleDiaryOven(player, pottery, oven)
                 }
             }
 
@@ -229,7 +229,8 @@ class PotteryPlugin : InteractionListener {
 
     private fun handleDiaryWheel(
         player: Player,
-        pottery: CraftingDefinition.Pottery
+        pottery: CraftingDefinition.Pottery,
+        wheel: Node
     ) {
         when (pottery) {
             CraftingDefinition.Pottery.BOWL ->
@@ -242,15 +243,13 @@ class PotteryPlugin : InteractionListener {
                 }
 
             CraftingDefinition.Pottery.POT ->
-                if (withinDistance(player, Location(3086, 3410, 0))) {
+                if (wheel.id == Scenery.POTTERS_WHEEL_2642 && LumbridgeAchievementDiary.DRAYNOR_POTTERY_HOUSE.insideBorder(wheel) && inBorders(player, LumbridgeAchievementDiary.DRAYNOR_POTTERY_HOUSE)) {
                     finishDiaryTask(
                         player,
                         DiaryType.LUMBRIDGE,
                         0,
-                        LumbridgeAchievementDiary.Companion.BeginnerTasks.BARBARIAN_VILLAGE_MAKE_A_POT
+                        LumbridgeAchievementDiary.Companion.BeginnerTasks.DRAYNOR_MAKE_A_POT
                     )
-
-                    setVarbit(player, Vars.VARBIT_VINE_PATCH_STATUS_4_4956, 1, true)
                 }
 
             else -> {}
@@ -259,7 +258,8 @@ class PotteryPlugin : InteractionListener {
 
     private fun handleDiaryOven(
         player: Player,
-        pottery: CraftingDefinition.Pottery
+        pottery: CraftingDefinition.Pottery,
+        oven: Node
     ) {
         when (pottery) {
             CraftingDefinition.Pottery.BOWL ->
@@ -274,19 +274,16 @@ class PotteryPlugin : InteractionListener {
                         VarrockAchievementDiary.Companion.EasyTasks.BARBARIAN_VILLAGE_SPIN_A_BOWL
                     )
 
-                    setVarbit(player, Vars.VARBIT_DIARY_VARROCK_SPIN_BOWL_3995, 1, true)
                 }
 
             CraftingDefinition.Pottery.POT ->
-                if (withinDistance(player, Location(3085, 3408, 0))) {
+                if (oven.id == Scenery.POTTERY_OVEN_11601 && LumbridgeAchievementDiary.DRAYNOR_POTTERY_HOUSE.insideBorder(oven) && inBorders(player, LumbridgeAchievementDiary.DRAYNOR_POTTERY_HOUSE)) {
                     finishDiaryTask(
                         player,
                         DiaryType.LUMBRIDGE,
                         0,
-                        LumbridgeAchievementDiary.Companion.BeginnerTasks.BARBARIAN_VILLAGE_FIRE_A_POT
+                        LumbridgeAchievementDiary.Companion.BeginnerTasks.DRAYNOR_FIRE_A_POT
                     )
-
-                    setVarbit(player, Vars.VARBIT_VINE_PATCH_STATUS_5_4957, 1, true)
                 }
 
             else -> {}

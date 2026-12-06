@@ -41,7 +41,8 @@ abstract class SkillingTask<T : Node>(
                 return@queueScript false
             }
 
-            delayClock(player, Clocks.SKILLING, cycleTicks)
+            val duration = nextCycleTicks()
+            delayClock(player, Clocks.SKILLING, duration)
             playAnimation()
 
             val finished = process()
@@ -51,10 +52,15 @@ abstract class SkillingTask<T : Node>(
                 return@queueScript true
             }
 
-            delayScript(player, cycleTicks)
+            delayScript(player, duration)
             return@queueScript false
         }
     }
+
+    /**
+     * Returns the duration of the next processing cycle in game ticks.
+     */
+    protected open fun nextCycleTicks(): Int = cycleTicks
 
     /**
      * Can this task start?

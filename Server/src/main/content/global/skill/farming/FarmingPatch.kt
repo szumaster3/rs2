@@ -2,9 +2,13 @@ package content.global.skill.farming
 
 import content.global.skill.farming.timers.CropGrowth
 import core.api.getOrStartTimer
+import core.api.inEquipment
+import core.api.rewardXP
 import core.cache.def.impl.SceneryDefinition
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
+import core.game.node.entity.skill.Skills
+import shared.consts.Items
 
 enum class FarmingPatch(
     val varbit: Int,
@@ -65,6 +69,18 @@ enum class FarmingPatch(
     CALQUAT_TREE(726, PatchType.FRUIT_TREE_PATCH),
     ENRICHED_SEED(5533, PatchType.SPECIAL_PATCH),
     ;
+
+    /**
+     * Grants Farming experience, including the Falador shield bonus on the patches north of Port Sarim.
+     */
+    fun rewardExperience(player: Player, experience: Double) {
+        val bonus = when (this) {
+            S_FALADOR_ALLOTMENT_NW, S_FALADOR_ALLOTMENT_SE, S_FALADOR_HERB_NE, S_FALADOR_FLOWER_C ->
+                inEquipment(player, Items.FALADOR_SHIELD_2_14578) || inEquipment(player, Items.FALADOR_SHIELD_3_14579)
+            else -> false
+        }
+        rewardXP(player, Skills.FARMING, if (bonus) experience * 1.10 else experience)
+    }
 
     companion object {
         @JvmField

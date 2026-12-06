@@ -2,7 +2,10 @@ package content.global.skill.runecrafting.item
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
+import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary.Companion.EliteTasks
 import core.api.*
+import core.game.node.entity.player.link.diary.DiaryType
 import core.game.container.Container
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -123,6 +126,10 @@ class PouchManager(val player: Player) {
                 return
             }
             pouch.remakeContainer()
+            if (pouchId == Items.GIANT_POUCH_5514 && essence.id == Items.PURE_ESSENCE_7936 &&
+                ArdougneAchievementDiary.isAtOuraniaAltar(player)) {
+                finishDiaryTask(player, DiaryType.ARDOUGNE, 3, EliteTasks.EMPTY_GIANT_POUCH_AT_OURANIA)
+            }
         }
     }
 

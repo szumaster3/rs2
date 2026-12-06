@@ -21,7 +21,6 @@ import shared.consts.Animations
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Sounds
-import shared.consts.Vars
 
 @Initializable
 class FaladorGrapple : OptionHandler() {
@@ -139,7 +138,6 @@ class FaladorGrapple : OptionHandler() {
                                     closeOverlay(player)
                                     closeInterface(player)
                                     finishDiaryTask(player, DiaryType.FALADOR, 1, 2)
-                                    setVarbit(player, Vars.VARBIT_DIARY_FALADOR_GRAPPLE_5723, 1, true)
                                     AgilityHandler.checkGrappleBreak(player)
                                     player.logoutListeners.remove("falador-grapple")
                                     return true

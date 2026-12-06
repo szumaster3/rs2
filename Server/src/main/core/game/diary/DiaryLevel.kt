@@ -5,4 +5,5 @@ enum class DiaryLevel {
     EASY,
     MEDIUM,
     HARD,
+    ELITE,
 }

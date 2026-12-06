@@ -8,7 +8,6 @@ import content.global.skill.summoning.familiar.FamiliarSpecial
 import core.api.finishDiaryTask
 import core.api.lock
 import core.api.sendMessage
-import core.api.setVarbit
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
 import core.game.node.entity.combat.equipment.WeaponInterface
@@ -31,7 +30,6 @@ import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Animations
-import shared.consts.Vars
 
 @Initializable
 class PyrelordNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.PYRELORD_7377) :
@@ -115,7 +113,6 @@ class PyrelordNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPC
                         SceneryBuilder.add(`object`, logItem.life, FiremakingListener.getAsh(player, logItem, `object`))
                         if (player.viewport.region?.id == 10806) {
                             finishDiaryTask(player, DiaryType.SEERS_VILLAGE, 1, 9)
-                            setVarbit(player, Vars.VARBIT_DIARY_SEERS_FAMILIAR_FIREMAKING_5803,1,true)
                         }
                         return true
                     }

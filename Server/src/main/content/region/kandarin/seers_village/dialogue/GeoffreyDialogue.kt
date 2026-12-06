@@ -30,7 +30,13 @@ class GeoffreyDialogue(player: Player? = null) : Dialogue(player) {
         val store = getStoreFile()
         val username = player?.username?.lowercase() ?: ""
         val alreadyClaimed = store[username]?.asBoolean ?: false
-        val hasSpace = hasSpaceFor(player, Item(Items.FLAX_1780, 1)) ?: false
+        val amount = when (gotoStage) {
+            11 -> 30
+            12 -> 60
+            13 -> 120
+            else -> 0
+        }
+        val hasSpace = hasSpaceFor(player, Item(Items.FLAX_1780, amount))
 
         if (gotoStage != 0) {
             player("Hello there. Are you Geoff-erm-Flax? I've been told that", "you'll give me some flax.")
@@ -70,11 +76,19 @@ class GeoffreyDialogue(player: Player? = null) : Dialogue(player) {
     override fun newInstance(player: Player?): Dialogue = GeoffreyDialogue(player)
 
     private fun rewardFlax(amount: Int, vararg messages: String) {
-        npc(*messages)
-        player?.inventory?.add(Item(Items.FLAX_1780, amount))
+        val recipient = player ?: return
         val store = getStoreFile()
-        val username = player?.username?.lowercase() ?: return
-        store.addProperty(username, true)
+        val username = recipient.username.lowercase()
+        val reward = Item(Items.FLAX_1780, amount)
+        when {
+            store[username]?.asBoolean == true -> npc("You can have some more tomorrow.")
+            !recipient.inventory.hasSpaceFor(reward) || !recipient.inventory.add(reward) ->
+                npc("Come back when you have some space for GLORIOUS flax.")
+            else -> {
+                store.addProperty(username, true)
+                npc(*messages)
+            }
+        }
         stage = END_DIALOGUE
     }
 

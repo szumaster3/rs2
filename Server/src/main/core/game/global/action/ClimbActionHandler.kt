@@ -1,5 +1,6 @@
 package core.game.global.action
 
+import core.api.inEquipment
 import core.api.sendMessage
 import core.api.setTitle
 import core.game.dialogue.Dialogue
@@ -12,6 +13,7 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
+import shared.consts.Items
 
 object ClimbActionHandler {
 
@@ -121,8 +123,13 @@ object ClimbActionHandler {
         }
 
         SpecialLadder.getDestination(startLadder.location)?.let { destination ->
+            val ladder = SpecialLadder.getSpecialLadder(startLadder.location)
+            if (ladder == SpecialLadder.GEM_MINE && !inEquipment(player, Items.KARAMJA_GLOVES_3_11140)) {
+                sendMessage(player, "You need to be wearing Karamja gloves 3 to enter the gem mine.")
+                return true
+            }
             climb(player, animation, destination)
-            SpecialLadder.getSpecialLadder(startLadder.location)?.checkAchievement(player)
+            ladder?.checkAchievement(player)
             return true
         }
 

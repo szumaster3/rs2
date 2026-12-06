@@ -267,10 +267,10 @@ class  WysonTheGardenerDialogue(player: Player? = null) : Dialogue(player) {
         // remove the counted number of skins
         if(removeItem(player, Item(Items.MOLE_SKIN_7418, nestAmount), Container.INVENTORY)) {
             // add the counted number of nests. one by one so they each have random contents
-            // if Falador Hard diary is complete, add a white lilly seed
+            // Falador shield 3 grants a white lily seed for each skin.
             for (i in 0 until nestAmount) {
                 addItemOrDrop(player, BirdNestDropTable.getRandomNest(true)!!.nest.id, 1)
-                if (player.achievementDiaryManager.getDiary(DiaryType.FALADOR)!!.isComplete(2)) {
+                if (inEquipment(player, Items.FALADOR_SHIELD_3_14579)) {
                     addItemOrDrop(player, Items.WHITE_LILY_SEED_14589, 1)
                 }
             }

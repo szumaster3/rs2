@@ -32,8 +32,8 @@ class SirKayDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         // Diary consts.
-        val alternateTeleport = getAttribute(player, GameAttributes.ATTRIBUTE_CAMELOT_ALT_TELE, false)
-        val hardDiaryComplete = Diary.hasCompletedLevel(player!!, DiaryType.SEERS_VILLAGE, diaryLevel)
+        val hardDiaryComplete = Diary.hasClaimedLevelRewards(player, DiaryType.SEERS_VILLAGE, diaryLevel)
+        val alternateTeleport = hardDiaryComplete && getAttribute(player, GameAttributes.ATTRIBUTE_CAMELOT_ALT_TELE, true)
 
         // Quest consts.
         var merlinQuestStage = getQuestStage(player!!, Quests.MERLINS_CRYSTAL.questName)
@@ -80,7 +80,7 @@ class SirKayDialogue(player: Player? = null) : Dialogue(player) {
                 stage = END_DIALOGUE
             }
             11 -> npcl(FaceAnim.NEUTRAL, "While wearing it, 'Flax' will give you 120 flax per day, he will make you faster at spinning, you'll be able to see better in the dark and both your Prayer and defence against magic attacks will be boosted.").also { stage++ }
-            12 -> npcl(FaceAnim.NEUTRAL, "Stankers will allow 308 pieces of coal in his coal truck, and you'll get bonuses when cutting maple and normal trees. I'm not finished! Your Camelot Teleport spell can be switched to Seers' Village and Thormac will lower his prices somewhat.").also { stage++ }
+            12 -> npcl(FaceAnim.NEUTRAL, "Stankers will allow 196 pieces of coal in his coal truck, and you'll get bonuses when cutting maple and normal trees. I'm not finished! Your Camelot Teleport spell can be switched to Seers' Village and Thormac will lower his prices somewhat.").also { stage++ }
             13 -> npcl(FaceAnim.HAPPY, "Phew! Oh, and how could I forget + you'll get a bonus when you use the altar in the chapel here, but you don't need to wear the headband for that.").also { stage++ }
             14 -> playerl(FaceAnim.FRIENDLY, "Thank you, Sir Kay. I'll try not to harm anyone with my spinning.").also { stage++ }
             15 -> npcl(FaceAnim.HAPPY, "You are most welcome. You may also find that the Lady of the Lake is prepared to reward you for your services if you wear the headband in her presence.").also { stage = END_DIALOGUE }

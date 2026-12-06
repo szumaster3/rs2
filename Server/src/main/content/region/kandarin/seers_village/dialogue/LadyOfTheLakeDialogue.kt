@@ -4,12 +4,13 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import core.api.*
+import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.diary.DiaryManager
+import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import core.plugin.Initializable
@@ -49,7 +50,7 @@ class LadyOfTheLakeDialogue(player: Player? = null) : Dialogue(player) {
         } else {
             when (stage) {
                 0 -> {
-                    if (player!!.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.isComplete(2) && DiaryManager(player).headband == 2 && player!!.equipment.contains(Items.EXCALIBUR_35, 1)) {
+                    if (Diary.hasClaimedLevelRewards(player, DiaryType.SEERS_VILLAGE, 2) && inEquipmentOrInventory(player, Items.EXCALIBUR_35)) {
                         npcl(FaceAnim.HAPPY, "I am the Lady of the Lake.")
                         stage = 110
                     } else {
@@ -58,20 +59,46 @@ class LadyOfTheLakeDialogue(player: Player? = null) : Dialogue(player) {
                     }
                 }
                 110 -> player("And I'm-").also { stage++ }
-                111 -> npc("You're " + player!!.username + ". And I see from the sign you", "wear that you have earned the trust of Sir Kay.").also { stage++ }
+                111 -> npc("You're " + player!!.username + ". I see that you have", "earned the trust of Sir Kay.").also { stage++ }
 
                 112 -> player("It was nothing.. really...").also { stage++ }
                 113 -> npc("You shall be rewarded handsomely!").also { stage++ }
                 114 -> {
-                    interpreter!!.sendItemMessage(Items.EXCALIBUR_35, "The Lady of the Lake reaches out and touches the", "blade Excalibur which seems to vibrate with new power.").also {
-                        if (removeItem(player!!, Items.EXCALIBUR_35)) {
-                            addItemOrDrop(player!!, Items.ENHANCED_EXCALIBUR_14632)
-                        } else if (player!!.equipment.containsAtLeastOneItem(Items.EXCALIBUR_35)) {
-                            player!!.equipment.remove(Item(Items.EXCALIBUR_35))
-                            player!!.equipment.add(Item(Items.ENHANCED_EXCALIBUR_14632), true, false)
-                        }
-                        stage++
+                    val recipient = player ?: return false
+                    if (!Diary.hasClaimedLevelRewards(recipient, DiaryType.SEERS_VILLAGE, 2)) {
+                        npc("You have not yet claimed Sir Kay's reward.")
+                        stage = END_DIALOGUE
+                        return true
                     }
+                    val slot = recipient.inventory.getSlot(Item(Items.EXCALIBUR_35))
+                    val weapon = recipient.equipment[EquipmentContainer.SLOT_WEAPON]
+                    when {
+                        slot >= 0 -> recipient.inventory.replace(Item(Items.ENHANCED_EXCALIBUR_14632), slot)
+                        weapon?.id == Items.EXCALIBUR_35 -> {
+                            val reward = Item(Items.ENHANCED_EXCALIBUR_14632)
+                            if (!recipient.inventory.hasSpaceFor(reward)) {
+                                npc("Make some room in your inventory first.")
+                                stage = END_DIALOGUE
+                                return true
+                            }
+                            if (!recipient.equipment.remove(weapon)) {
+                                stage = END_DIALOGUE
+                                return true
+                            }
+                            if (!recipient.inventory.add(reward)) {
+                                addItemOrDrop(recipient, Items.EXCALIBUR_35)
+                                stage = END_DIALOGUE
+                                return true
+                            }
+                        }
+                        else -> {
+                            npc("You must bring Excalibur to me first.")
+                            stage = END_DIALOGUE
+                            return true
+                        }
+                    }
+                    interpreter!!.sendItemMessage(Items.ENHANCED_EXCALIBUR_14632, "The Lady of the Lake reaches out and touches the", "blade Excalibur which seems to vibrate with new power.")
+                    stage++
                 }
                 115 -> player("What does this do then?").also { stage++ }
                 116 -> npc("I made the blade more powerful, and also gave it a", "rather healthy effect when you use the special.").also { stage++ }

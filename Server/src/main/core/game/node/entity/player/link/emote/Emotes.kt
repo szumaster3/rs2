@@ -18,7 +18,6 @@ import core.game.world.update.flag.context.Graphics
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
-import shared.consts.Vars
 
 enum class Emotes(
     val buttonId: Int,
@@ -192,7 +191,6 @@ enum class Emotes(
             if (isEligibleForSalute(player)) {
                 forceEmote(player, Animation(Animations.EMOTE_FREMMENIK_SALUTE_2112), Graphics(-1))
                 finishDiaryTask(player, DiaryType.FALADOR, 1, 8)
-                setVarbit(player, Vars.VARBIT_DIARY_FALADOR_FREMENNIK_SALUTE_5714,1, true)
             } else {
                 super.play(player)
             }

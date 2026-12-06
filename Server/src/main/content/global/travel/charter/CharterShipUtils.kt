@@ -14,7 +14,6 @@ import core.tools.StringUtils
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
-import shared.consts.Vars
 
 /**
  * Utility for charter ship travel.
@@ -167,7 +166,6 @@ object CharterShipUtils {
                         when(destination){
                             SHIPYARD.destination -> {
                                 finishDiaryTask(player, DiaryType.KARAMJA, 1, 17)
-                                setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_SHIPYARD_CHARTER_3597,1,true)
                             }
                         }
                         return@queueScript stopExecuting(player)

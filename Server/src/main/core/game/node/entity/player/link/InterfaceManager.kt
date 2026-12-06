@@ -1089,6 +1089,13 @@ class InterfaceManager(val player: Player) {
         openExtraTab(AREA_TASKS_TAB, Components.AREA_TASK_259)
     }
 
+    fun refreshAreaTasksLayout() {
+        prepareAttachmentSession()
+        if (isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, AREA_TASKS_TAB), Components.AREA_TASK_259)) {
+            player.packetDispatch.sendRunScript(1393, "")
+        }
+    }
+
     private fun openExtraTab(index: Int, id: Int) {
         PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, windowPaneId,
             Gameframe.tabChild(windowPaneId, index), id, true))
@@ -1096,11 +1103,13 @@ class InterfaceManager(val player: Player) {
             core.api.sendIfaceSettings(player, 2, it, windowPaneId, -1, -1)
         }
         if (id == Components.AREA_TASK_259) {
-            for (child in 2..34) {
-                if (child in 6..9) continue
-                core.api.sendIfaceSettings(player, 2, child, Components.AREA_TASK_259, -1, -1)
+            for (diary in player.achievementDiaryManager.diaries) {
+                for (child in diary.type.childIds) {
+                    core.api.sendIfaceSettings(player, 2, child, Components.AREA_TASK_259, -1, -1)
+                }
+                diary.drawStatus(player)
             }
-            player.achievementDiaryManager.diaries.forEach { it.drawStatus(player) }
+            refreshAreaTasksLayout()
         }
         if (id == NotesInterface.ID) {
             NotesInterface.sync(player)

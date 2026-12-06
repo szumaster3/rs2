@@ -9,7 +9,6 @@ import core.api.*
 import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.NPCs
@@ -45,7 +44,7 @@ class ArdougnePlugin : InteractionListener {
 
         on(NPCs.CAPTAIN_BARNABY_MODEL_4974, IntType.NPC, "pay-fare") { player, _ ->
             val hasCharosRing = inEquipment(player, Items.RING_OF_CHAROS_A_6465)
-            val fareAmount = if (isDiaryComplete(player, DiaryType.KARAMJA, 0)) 15 else 30
+            val fareAmount = CharterShip.karamjaFare(player)
 
             if (hasCharosRing || removeItem(player, Item(Items.COINS_995, fareAmount))) {
                 if (hasCharosRing) {

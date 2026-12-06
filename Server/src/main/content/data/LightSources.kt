@@ -63,7 +63,6 @@ enum class LightSources(val level: Int, val emptyId: Int, val fullId: Int = -1, 
          */
         fun isActive(player: Player, src: LightSources): Boolean = when (src) {
             GLOWING_FUNGUS -> inInventory(player, src.litId)
-            HEADBAND_1, HEADBAND_2, HEADBAND_3 -> inEquipment(player, src.litId)
             else -> inInventory(player, src.litId) || inEquipment(player, src.litId)
         }
 

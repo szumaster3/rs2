@@ -1,0 +1,200 @@
+ACHIEVEMENT DIARY REWARDS (16-21 December 2009).
+
+ARDOUGNE TASK REWARDS:
+
+Easy:
+ [x] - Receive Ardougne cloak 1 from Doctor Orbon.
+ [x] - Receive a 1,000 XP lamp for a skill above level 25. (Server uses an inclusive minimum skill level.)
+ [x] - Unlimited teleports to the monastery south of Ardougne, including from inventory.
+ [x] - Better chance at successful thieving in Ardougne. (10% relative bonus reconstructed; city boundaries require in-game verification.)
+ [x] - Receive 200 death runes instead of 100 when trading a cat in West Ardougne while wearing the cloak.
+ [x] - More Tower of Life creature drops are noted. (25% chance per eligible creature product drop while wearing cloak 1; reconstructed rate.)
+ [x] - Receive a 10% Prayer boost upon entering Castle Wars. (Carry the cloak through the portal; wearing capes is prohibited.)
+
+Medium:
+ [x] - Receive Ardougne cloak 2 from the Town crier.
+ [x] - Receive a 7,500 XP lamp for a skill above level 45. (Server uses an inclusive minimum skill level.)
+ [x] - Teleport to the farming patch north of Ardougne once per day.
+ [x] - Collect 100 pure essence daily from Wizard Cromperty.
+ [x] - Toggle Ring of Life teleport destination to Ardougne.
+ [x] - Receive 10 seconds of protection from attack after using the Ardougne Wilderness lever. (17 game ticks of protection against new attacks after the outbound lever teleport, with cloak 2 or 3 equipped.)
+ [x] - Even more Tower of Life creature drops are noted. (50% chance per eligible creature product drop while wearing cloak 2; reconstructed rate.)
+ [x] - Better chance at successful pickpocketing in Ardougne. (10% relative bonus reconstructed.)
+ [x] - Better chance of receiving additional runes at the Ourania Altar. (10% extra rune chance per essence with cloak 2 or 3; reconstructed rate.)
+
+Hard:
+ [x] - Receive Ardougne cloak 3 from Aleck.
+ [x] - Receive a 28,000 XP lamp for a skill at level 60 or higher.
+ [x] - Better chance of successful stealing and pickpocketing throughout RuneScape. (10% relative bonus reconstructed.)
+ [x] - Teleport to East Ardougne north bank after stealing from the Ardougne Castle or chaos druid tower chests. (Cloak 3; ordinary random chest teleport remains unimplemented.)
+ [x] - Further increase the number of noted Tower of Life drops. (100% chance per eligible creature product drop while wearing cloak 3; reconstructed rate.)
+ [x] - Collect 150 pure essence daily from Wizard Cromperty.
+ [x] - Toggle Watchtower Teleport to Yanille by speaking to Aleck.
+
+Elite:
+ [x] - Receive four lamps (15351), each granting 50,000 XP to a skill at level 85 or higher.
+ [x] - Unlimited teleports to the farming patch north of Ardougne.
+
+FALADOR TASK REWARDS:
+
+Easy:
+ [x] - Receive Falador shield 1 from Redbeard Frank.
+ [x] - Receive a 1,000 XP lamp with a level 30 requirement.
+ [x] - Restore 25% of maximum Prayer once per day.
+ [x] - Gain +3 Prayer equipment bonus. (Prayer bonus set to 3 during item configuration loading.)
+ [x] - Perform the shield emote through the Operate option.
+
+Medium:
+ [x] - Receive Falador shield 2 from the Chemist.
+ [x] - Receive a 5,000 XP lamp with a level 40 requirement.
+ [x] - Restore 50% of maximum Prayer once per day.
+ [x] - Gain +5 Prayer equipment bonus. (Prayer bonus set to 5 during item configuration loading.)
+ [x] - Gain 10% extra Farming XP from allotment, flower and herb patches north of Port Sarim. (Shield 2 or 3 must be equipped.)
+
+Hard:
+ [x] - Receive Falador shield 3 from the Squire.
+ [x] - Receive a 10,000 XP lamp.
+ [x] - Restore 100% of maximum Prayer once per day.
+ [x] - Gain +7 Prayer equipment bonus. (Prayer bonus set to 7 during item configuration loading.)
+ [x] - Exchange each mole skin for a white lily seed and a bird's nest while wielding shield 3.
+ [x] - White lilies protect allotment crops when planted in the flower patch.
+ [x] - Retain the Farming XP bonus north of Port Sarim. (Shield 2 or 3 must be equipped.)
+
+FREMENNIK TASK REWARDS:
+
+Easy:
+ [x] - Receive Fremennik sea boots 1 from the Council workman.
+ [x] - Receive a 5,000 XP lamp with a level 30 requirement.
+ [x] - Deposit items into the bank through Peer the Seer.
+ [x] - Contact the Fossegrimen remotely and enchant the lyre through the boots.
+ [x] - Receive additional lyre charges when making an offering in person.
+
+Medium:
+ [x] - Receive Fremennik sea boots 2 from Yrsa.
+ [x] - Receive a 10,000 XP lamp.
+ [x] - Jump between Miscellania and Etceteria piers while wearing boots 2 or 3.
+ [x] - Remotely charge an empty lyre once using a raw shark.
+ [ ] - Increase Miscellania/Etceteria approval faster. (Awaiting Managing Miscellania implementation (approval system).)
+ [x] - Use one free lyre teleport per day while carrying the lyre.
+
+Hard:
+ [x] - Receive Fremennik sea boots 3 from Advisor Ghrim.
+ [x] - Receive a 15,000 XP lamp with a level 50 requirement.
+ [x] - Change the lyre destination to Waterbirth Island.
+ [x] - Retain remote charging with one raw shark and an empty lyre.
+ [ ] - Sell unnoted flatpack furniture to Advisor Ghrim at 10% of its value, depositing the proceeds into kingdom coffers. (Awaiting Managing Miscellania implementation (kingdom coffers and furniture sales).)
+
+KARAMJA TASK REWARDS:
+
+Easy:
+ [x] - Receive Karamja gloves 1 from Pirate Jackie the Fruit.
+ [x] - Receive a 1,000 XP lamp for a skill at level 30 or higher.
+ [x] - Collect 40 free pineapples daily from Dell Monti. (40 noted pineapples; NPC spawn not verified.)
+
+Medium:
+ [x] - Receive Karamja gloves 2 from Kaleb Paramaya.
+ [x] - Receive a 5,000 XP lamp.
+ [x] - Gain 10% extra Agility XP from Brimhaven Agility Arena obstacles.
+ [x] - Gain 10% extra Agility XP when redeeming Brimhaven agility tickets while wearing gloves 2 or 3.
+ [x] - Receive cheaper ship rides on Karamja. (15 instead of 30 coins on regular Port Sarim–Musa Point and Ardougne–Brimhaven ferries after claiming Medium; charter-specific discounts are not established by the supplied Wiki.)
+ [x] - Retain the daily pineapple allowance from Dell Monti.
+
+Hard:
+ [x] - Receive Karamja gloves 3 from the Jungle forester.
+ [x] - Receive a 10,000 XP lamp with a level 50 requirement.
+ [x] - Teleport directly to the underground Shilo Village gem mine using gloves 3.
+ [x] - Access the underground gem mine by climbing down while wearing gloves 3.
+ [x] - Gain 10% extra Agility XP from Brimhaven arena obstacles while wearing gloves 3.
+ [x] - Gain 10% extra Agility XP from redeeming agility tickets while wearing gloves 3.
+ [x] - Enter Brimhaven Dungeon free of charge.
+
+LUMBRIDGE AND DRAYNOR TASK REWARDS:
+
+Beginner:
+ [x] - Receive Explorer's ring 1 from Explorer Jack.
+ [x] - Receive a 500 XP lamp.
+ [x] - Restore 50% run energy once per day.
+ [x] - Unlock the Explore emote.
+
+Easy:
+ [x] - Upgrade to Explorer's ring 2 through Bob.
+ [x] - Receive a 1,000 XP lamp for a skill at level 30 or higher.
+ [x] - Restore 50% run energy twice per day.
+ [x] - Chance of producing extra air, water, earth and fire runes.
+ [x] - Cast Low Level Alchemy 30 times per day without runes, subject to level 21 Magic.
+
+Medium:
+ [x] - Upgrade to Explorer's ring 3 through Ned.
+ [x] - Receive a 1,500 XP lamp for a skill at level 35 or higher.
+ [x] - Restore 50% run energy three times per day.
+ [x] - Cast Low Level Alchemy 30 times per day without runes.
+ [x] - Chance of producing extra air, water, earth and fire runes.
+ [x] - Unlimited free teleports to the cabbage field near Falador.
+
+SEERS' VILLAGE TASK REWARDS:
+
+Easy:
+ [x] - Receive Seers' headband 1 from the Seer.
+ [x] - Receive a 1,000 XP lamp with a level 30 requirement.
+ [x] - Use the headband as a light source, including when carried.
+ [x] - Collect 30 free flax daily from Geoffrey.
+ [x] - Receive an extra normal log anywhere, with XP for one log only.
+ [x] - Increase coal truck capacity to 140 coal while wearing headband 1.
+
+Medium:
+ [x] - Receive Seers' headband 2 from Stankers.
+ [x] - Receive a 5,000 XP lamp with a level 40 requirement.
+ [x] - Use the headband as a medium light source, including when carried.
+ [x] - Collect 60 free flax daily from Geoffrey.
+ [x] - Increase coal truck capacity to 168 coal while wearing headband 2.
+ [x] - Receive an extra normal log anywhere, with XP for one log only.
+ [x] - Receive 10% extra Woodcutting XP from maple trees while wearing headband 2.
+ [x] - Spin items faster on the Seers' Village spinning wheel. (Medium spinning delay is reconstructed.)
+
+Hard:
+ [x] - Receive Seers' headband 3 from Sir Kay.
+ [x] - Receive a 10,000 XP lamp with a level 50 requirement.
+ [x] - Use the headband as a bright light source, including when carried.
+ [x] - Collect 120 free flax daily from Geoffrey.
+ [x] - Increase coal truck capacity to 196 coal while wearing headband 3.
+ [x] - Receive an extra normal log anywhere, with XP for one log only.
+ [x] - Receive 10% extra Woodcutting XP from maple trees while wearing headband 3.
+ [x] - Significantly increase spinning speed on the Seers' Village spinning wheel while wearing headband 3.
+ [x] - Enchant mystic staves for 27,000 coins instead of 40,000 through Thormac.
+ [x] - Chance of producing additional arrows while Fletching. (10% extra arrow chance per ordinary arrow with headband 3; reconstructed rate, no extra XP.)
+ [x] - Receive +2 Prayer points above the normal maximum at the Seers' Village altar.
+ [x] - Upgrade Excalibur to Enhanced Excalibur through the Lady of the Lake. (Exchange implemented; equipment stats remain unverified.)
+ [x] - Enhanced Excalibur special attack: increased Defence and 20 HP healing in five increments of 4.
+ [x] - Camelot Teleport spell goes to central Seers' Village without changing the tablet destination.
+
+VARROCK TASK REWARDS:
+
+Easy:
+ [x] - Receive Varrock armour 1 from Rat Burgiss.
+ [x] - Receive a 1,000 XP lamp for a skill at level 30 or higher.
+ [x] - Chance of smelting two bars up to steel at the Edgeville furnace while wearing armour 1.
+ [x] - Count double iron smelting as only one Ring of Forging use.
+ [x] - Chance of mining two ores up to coal while wearing armour 1.
+ [x] - Buy up to 16 battlestaves per day from Zaff.
+ [x] - Increase the chance of obtaining Skull Sceptre parts in the Stronghold of Security. (Doubled relative drop weight with Varrock armour; reconstructed rate.)
+ [x] - Increase Skull Sceptre charges from five to ten while wearing Varrock armour.
+ [x] - Change Varrock Teleport destination to the Grand Exchange by speaking to Rat Burgiss.
+
+Medium:
+ [x] - Receive Varrock armour 2 from Reldo.
+ [x] - Receive a 5,000 XP lamp for a skill at level 40 or higher.
+ [x] - Chance of smelting two bars up to mithril at the Edgeville furnace.
+ [x] - Chance of mining two ores up to mithril.
+ [x] - Chance of smithing slightly faster. (10% chance of a 3-tick instead of 4-tick standard anvil cycle with armour 2 or 3; reconstructed rate.)
+ [x] - Buy up to 32 battlestaves daily from Zaff.
+ [x] - Change Varrock Teleport destination by speaking to Reldo.
+
+Hard:
+ [x] - Receive Varrock armour 3 from Vannaka.
+ [x] - Receive a 10,000 XP lamp.
+ [x] - Chance of smelting two bars up to adamantite at the Edgeville furnace.
+ [x] - Chance of mining two ores up to adamantite.
+ [x] - Access the Cooks' Guild bank and range using Varrock armour 3.
+ [x] - Use Varrock armour 3 instead of a chef's hat to enter the Cooks' Guild.
+ [x] - Buy up to 64 battlestaves daily from Zaff.
+ [x] - Change Varrock Teleport destination by speaking to Vannaka.

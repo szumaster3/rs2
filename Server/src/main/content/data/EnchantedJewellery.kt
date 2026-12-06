@@ -3,12 +3,13 @@ package content.data
 import content.global.skill.magic.TeleportMethod
 import content.global.skill.slayer.SlayerManager
 import core.Util
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import core.game.diary.DiaryLevel
 import core.api.*
 import core.game.dialogue.FaceAnim
 import core.game.event.TeleportEvent
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.player.link.TeleportManager
 import core.game.node.item.Item
 import core.game.world.map.Location
@@ -227,6 +228,8 @@ enum class EnchantedJewellery(
         val itemIndex = getItemIndex(item)
         val nextItem = Item(getNext(itemIndex))
 
+        if (this == RING_OF_LIFE && (player.isTeleBlocked || !inEquipment(player, item.id))) return false
+
         if (!canTeleport(player, nextItem)) {
             return false
         }
@@ -234,7 +237,7 @@ enum class EnchantedJewellery(
         lock(player, 4)
 
         val location = if (this == RING_OF_LIFE) {
-            if (isDiaryComplete(player, DiaryType.ARDOUGNE, 1) &&
+            if (ArdougneCloakPlugin.hasReward(player, DiaryLevel.MEDIUM) &&
                 getAttribute(player, GameAttributes.ATTRIBUTE_RING_OF_LIFE_ALT_TELE, false)) {
                 Location.create(2662, 3307, 0)
             } else {

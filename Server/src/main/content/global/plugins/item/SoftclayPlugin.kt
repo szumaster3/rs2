@@ -1,11 +1,13 @@
 package content.global.plugins.item
 
 import content.global.plugins.inter.with_scenery.WaterSourcePlugin.WaterVessel
+import content.region.misthalin.lumbridge.diary.LumbridgeAchievementDiary
 import core.api.*
 import core.game.dialogue.SkillDialogueHandler
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.plugin.Initializable
@@ -77,6 +79,9 @@ class SoftclayPlugin : UseWithHandler(Items.CLAY_434) {
         removeItem(player, waterId)
         addItem(player, softClayId)
         addItemOrDrop(player, emptyId)
+        if (inBorders(player, LumbridgeAchievementDiary.DRAYNOR_POTTERY_HOUSE)) {
+            finishDiaryTask(player, DiaryType.LUMBRIDGE, 0, LumbridgeAchievementDiary.Companion.BeginnerTasks.DRAYNOR_MAKE_SOFT_CLAY)
+        }
 
         sendMessages(
             player,

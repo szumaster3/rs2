@@ -1,6 +1,7 @@
 package content.global.skill.cooking
 
 import content.data.Quests
+import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
 
 import core.api.*
 import core.game.event.ResourceProducedEvent
@@ -182,7 +183,10 @@ open class CookingPulse(
         }
         if (player.inventory.remove(initialItem)) {
             if (!burned) {
-                player.inventory.add(productItem)
+                val produced = player.inventory.add(productItem)
+                if (produced && product == Items.SINEW_9436 && initial in intArrayOf(Items.RAW_BEEF_2132, Items.RAW_BEAR_MEAT_2136)) {
+                    ArdougneAchievementDiary.makeRuneCrossbowFromScratch(player, product, scenery.location, initial)
+                }
                 player.dispatch(ResourceProducedEvent(productItem.id, 1, sceneryId!!, initialItem.id))
                 player.getSkills().addExperience(Skills.COOKING, experience, true)
             } else {

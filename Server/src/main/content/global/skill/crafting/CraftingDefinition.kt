@@ -533,7 +533,6 @@ object CraftingDefinition {
 
                 if (def == SOFT_LEATHER) {
                     finishDiaryTask(player, DiaryType.LUMBRIDGE, 1, 2)
-                    setVarbit(player, Vars.VARBIT_DIARY_LUMBRIDGE_SOFT_LEATHER_4974, 1, true)
                 }
             }
         }

@@ -14,6 +14,7 @@ import core.game.diary.DiaryLevel
 import core.game.event.*
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import core.game.world.map.Location
@@ -43,6 +44,43 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
     private val FIGHT_ARENA_REGION = 10545
 
     companion object {
+        object EliteTasks {
+            const val CATCH_MANTA_RAY = 0
+            const val CRAFT_RUNES_WITH_ABYSSAL_TITAN = 1
+            const val PICKLOCK_YANILLE_DUNGEON = 2
+            const val EMPTY_GIANT_POUCH_AT_OURANIA = 3
+        }
+
+        private val OURANIA_ALTAR = Location(3315, 4810, 0)
+
+        fun isAtOuraniaAltar(player: Player): Boolean =
+            player.location.withinDistance(OURANIA_ALTAR, 4)
+
+        private fun inCrossbowTown(location: Location): Boolean =
+            location.z == 0 && (
+                (location.x in 2544..2623 && location.y in 3072..3115) ||
+                (location.x in 2700..2743 && location.y in 3265..3300)
+            )
+
+        fun recordCrossbowProduction(player: Player, product: Int, source: Location = player.location, original: Int = -1) {
+            if (player.isArtificial || !inCrossbowTown(player.location) || !inCrossbowTown(source)) return
+            val diary = player.achievementDiaryManager.getDiary(DiaryType.ARDOUGNE) ?: return
+            val step = when (product) {
+                Items.SINEW_9436 -> Diary.CrossbowStep.SINEW
+                Items.CROSSBOW_STRING_9438 -> Diary.CrossbowStep.STRING
+                Items.YEW_STOCK_9452 -> Diary.CrossbowStep.STOCK
+                Items.RUNITE_LIMBS_9431 -> Diary.CrossbowStep.LIMBS
+                Items.RUNITE_CBOW_U_9465 -> Diary.CrossbowStep.ASSEMBLE
+                Items.RUNE_CROSSBOW_9185 -> Diary.CrossbowStep.STRING_CROSSBOW
+                else -> return
+            }
+            // Oak roots provide an alternative to sinew for the crossbow string.
+            if (step == Diary.CrossbowStep.STRING && original == Items.OAK_ROOTS_6043) {
+                diary.recordArdougneCrossbowStep(player, Diary.CrossbowStep.SINEW)
+            }
+            diary.recordArdougneCrossbowStep(player, step)
+        }
+
         object EasyTasks {
             const val WIZARD_CROMPERTY_TELEPORT_TO_ESSENCE_MINE = 0
             const val STEAL_FROM_STALL_OR_GUARD = 1 // Outside
@@ -115,12 +153,6 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
         if (inBorders(player, COMBAT_TRAINING_CAMP_AREA)) {
             finishTask(player, DiaryLevel.EASY, EasyTasks.ENTER_COMBAT_TRAINING_CAMP)
         }
-    }
-
-    private fun finishTask(player: Player, level: DiaryLevel, task: Int) {
-        val index = DiaryType.ARDOUGNE.levelNames.indexOf(level.name.lowercase().replaceFirstChar { it.uppercase() })
-        require(index >= 0)
-        player.achievementDiaryManager.finishTask(player, DiaryType.ARDOUGNE, index, task)
     }
 
     override fun onPrayerPointsRecharged(player: Player, event: PrayerPointsRechargeEvent) {

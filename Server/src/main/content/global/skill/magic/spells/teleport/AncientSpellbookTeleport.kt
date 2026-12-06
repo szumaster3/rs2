@@ -5,7 +5,6 @@ import content.global.skill.magic.spells.AncientSpells
 import content.region.misthalin.varrock.diary.VarrockAchievementDiary
 import core.api.finishDiaryTask
 import core.api.sendMessage
-import core.api.setVarbit
 import core.game.component.Component
 import core.game.node.entity.combat.spell.Runes
 import core.game.node.entity.player.Player
@@ -17,7 +16,6 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.tools.RandomFunction
 import shared.consts.Components
-import shared.consts.Vars
 
 class AncientSpellbookTeleport : SpellListener("ancient") {
 
@@ -29,7 +27,6 @@ class AncientSpellbookTeleport : SpellListener("ancient") {
             requires(player, 0, runes)
             sendTeleport(player, 0.0, "Edgeville", Location.create(3095, 3513, 0), runes, isHome = true)
             finishDiaryTask(player, DiaryType.VARROCK, 2,11)
-            setVarbit(player, Vars.VARBIT_DIARY_VARROCK_ANCIENT_SPELLBOOK_TELEPORT_4038,1, true)
         }
 
         onCast(AncientSpells.PADDEWWA_TELEPORT, NONE) { player, _ ->

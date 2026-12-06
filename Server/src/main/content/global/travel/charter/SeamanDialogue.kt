@@ -13,7 +13,6 @@ import core.game.node.item.Item
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
-import shared.consts.Vars
 
 /**
  * Represents the Seaman dialogue.
@@ -26,8 +25,7 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
         if (args.size > 1 && isQuestComplete(player, Quests.PIRATES_TREASURE.questName)) {
             when {
                 hasCharosRing() -> travel()
-                hasKaramjaDiscount() -> pay(15)
-                else -> pay(30)
+                else -> pay(CharterShip.karamjaFare(player))
             }
             return true
         }
@@ -56,7 +54,7 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
             2 -> when (buttonId) {
                 1 -> {
                     player(FaceAnim.HALF_GUILTY, "Yes, please.")
-                    stage = if (hasKaramjaDiscount()) 3 else 4
+                    stage = 3
                 }
                 2 -> {
                     player(FaceAnim.HALF_GUILTY, "No, thank you.")
@@ -68,8 +66,7 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
 
-            3 -> pay(15)
-            4 -> pay(30)
+            3 -> pay(CharterShip.karamjaFare(player))
 
             5 -> {
                 npc(FaceAnim.HALF_GUILTY, "Mmmm ... Nothing at all you say ...")
@@ -80,7 +77,6 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
                 npc(FaceAnim.HALF_GUILTY, "Yes, why not - jump aboard then.")
                 if (!hasDiaryTaskComplete(player, DiaryType.FALADOR, 1, 10)) {
                     finishDiaryTask(player, DiaryType.FALADOR, 1, 10)
-                    setVarbit(player, Vars.VARBIT_DIARY_FALADOR_SEAMAN_TRAVEL_5716, 1, true)
                 }
                 travel()
                 stage = 7
@@ -106,7 +102,7 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
             return
         }
 
-        if (hasKaramjaDiscount()) {
+        if (price == 15) {
             sendMessages(player, "The Seaman smiles as he recognises you as having earned Karamja gloves", "and lets you pass for half price - 15 coins.")
         } else {
             sendMessage(player, "You pay $price coins and board the ship.")
@@ -122,8 +118,6 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     private fun hasCharosRing(): Boolean = player.equipment[EquipmentContainer.SLOT_RING]?.id == Items.RING_OF_CHAROS_A_6465
-
-    private fun hasKaramjaDiscount(): Boolean = isDiaryComplete(player, DiaryType.KARAMJA, 0) || player!!.achievementDiaryManager.hasGlove()
 
     override fun getIds(): IntArray =
         intArrayOf(NPCs.CAPTAIN_TOBIAS_376, NPCs.SEAMAN_LORRIS_377, NPCs.SEAMAN_THRESNOR_378)

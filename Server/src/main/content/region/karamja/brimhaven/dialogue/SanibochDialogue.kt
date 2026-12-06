@@ -5,6 +5,8 @@ import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.diary.Diary
+import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -35,7 +37,10 @@ class SanibochDialogue(player: Player? = null) : Dialogue(player) {
                 4 -> player(FaceAnim.NEUTRAL, "I'm impressed, that tree  is growing on that shed.").also { stage = 40 }
             }
             10 -> {
-                if (getAttribute(player, "saniboch:paid", false)) {
+                if (Diary.hasClaimedLevelRewards(player, DiaryType.KARAMJA, 2)) {
+                    npc("Most certainly, bwana. You may enter for free.")
+                    stage = END_DIALOGUE
+                } else if (getAttribute(player, "saniboch:paid", false)) {
                     npc(FaceAnim.NEUTRAL, "Most certainly, you have already given me lots of nice", "coins.")
                     stage = END_DIALOGUE
                 } else {
@@ -61,7 +66,10 @@ class SanibochDialogue(player: Player? = null) : Dialogue(player) {
             30 -> npc(FaceAnim.NEUTRAL, "It leads to a huge fearsome dungeon, populated by", "giants and strange dogs. Adventurers come from all", "around to explore its depths.").also { stage++ }
             31 -> npc(FaceAnim.NEUTRAL, "I know not what lies deeper in myself, for my skills in", "agility and woodcutting are inadequate, but I hear tell", "of even greater dangers deeper in.").also { stage = END_DIALOGUE }
             32 -> {
-                if (removeItem(player, Item(Items.COINS_995, 875))) {
+                if (Diary.hasClaimedLevelRewards(player, DiaryType.KARAMJA, 2)) {
+                    npc("You may enter for free, bwana.")
+                    stage = END_DIALOGUE
+                } else if (removeItem(player, Item(Items.COINS_995, 875))) {
                     sendMessage(player, "You pay Saniboch 875 coins.")
                     setAttribute(player, "saniboch:paid", true)
                     sendItemDialogue(player, Items.COINS_6964, "You give Saniboch 875 coins.")

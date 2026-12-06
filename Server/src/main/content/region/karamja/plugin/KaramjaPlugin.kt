@@ -14,6 +14,8 @@ import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
 import core.game.node.Node
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.TeleportManager
+import core.game.global.action.SpecialLadder
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.map.Location
@@ -28,6 +30,13 @@ class KaramjaPlugin : InteractionListener {
     }
 
     override fun defineListeners() {
+
+        on(Items.KARAMJA_GLOVES_3_11140, IntType.ITEM, "activate", "operate") { player, _ ->
+            if (!inEquipmentOrInventory(player, Items.KARAMJA_GLOVES_3_11140)) return@on true
+            val destination = SpecialLadder.getDestination(Location.create(2821, 2996, 0)) ?: return@on true
+            player.teleporter.send(destination, TeleportManager.TeleportType.RANDOM_EVENT_OLD, 1)
+            return@on true
+        }
 
         /*
          * Handles chopping dense jungle bushes with a machete to clear a path.

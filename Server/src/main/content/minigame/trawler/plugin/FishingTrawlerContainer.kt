@@ -1,18 +1,23 @@
 package content.minigame.trawler.plugin
 
+import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary.Companion.EliteTasks
 import core.api.ContainerListener
+import core.api.finishDiaryTask
 import core.game.container.Container
 import core.game.container.ContainerEvent
 import core.game.container.ContainerType
 import core.game.container.SortType
 import core.game.container.access.InterfaceContainer
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.diary.DiaryType
+import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.ContainerContext
 import shared.consts.Components
+import shared.consts.Items
 
 /**
  * Represents the Fishing Trawler reward container.
@@ -33,14 +38,20 @@ class FishingTrawlerContainer(val player: Player) :
     fun open() {
         val rolls = player.getAttribute<Int>("/save:ft-rolls") ?: 0
         if (rolls > 0) {
-            val fishingLevel = player.skills.getLevel(core.game.node.entity.skill.Skills.FISHING)
+            val fishingLevel = player.getAttribute("ft-fishing-level", player.skills.getLevel(Skills.FISHING, true))
+            val eliteEligible = player.getAttribute("ft-elite-eligible", false)
             val exp = (((0.015 * fishingLevel)) * fishingLevel) * rolls
-            player.skills.addExperience(core.game.node.entity.skill.Skills.FISHING, exp)
+            player.skills.addExperience(Skills.FISHING, exp)
             val loot = TrawlerLoot.getLoot(fishingLevel, rolls, skipJunk = false)
             for (item in loot) {
                 add(item)
             }
             player.removeAttribute("ft-rolls")
+            player.removeAttribute("ft-fishing-level")
+            player.removeAttribute("ft-elite-eligible")
+            if (eliteEligible && fishingLevel >= 81 && loot.any { it.id == Items.RAW_MANTA_RAY_389 }) {
+                finishDiaryTask(player, DiaryType.ARDOUGNE, 3, EliteTasks.CATCH_MANTA_RAY)
+            }
         }
 
         player.setAttribute("ft-container", this)

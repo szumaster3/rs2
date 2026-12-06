@@ -32,7 +32,7 @@ class MiscellaniaShortcut : OptionHandler() {
             return true
         }
 
-        if (!anyInEquipment(player, Items.FREMENNIK_SEA_BOOTS_1_14571, Items.FREMENNIK_SEA_BOOTS_2_14572, Items.FREMENNIK_SEA_BOOTS_3_14573)) {
+        if (!anyInEquipment(player, Items.FREMENNIK_SEA_BOOTS_2_14572, Items.FREMENNIK_SEA_BOOTS_3_14573)) {
             sendMessage(player, "You need to claim the reward for the medium Fremennik diary to use this shortcut.")
             return true
         }

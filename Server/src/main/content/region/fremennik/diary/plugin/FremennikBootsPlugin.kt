@@ -38,8 +38,13 @@ private class SeaBootsDialogue : DialogueFile() {
             else -> 0
         }
 
+        if (bootsTier == 0) {
+            end()
+            return
+        }
+
         when (stage) {
-            0 -> if (bootsTier > 0) {
+            0 -> {
                 setTitle(player!!, bootsTier + 2)
                 val options = mutableListOf("Contact the Fossegrimen.")
                 when (bootsTier) {
@@ -120,33 +125,28 @@ private class SeaBootsDialogue : DialogueFile() {
 
             5 -> {
                 setTitle(player!!, 2)
-                val option1 = if (inInventory(player!!, Items.RAW_BASS_363)) "A raw bass." else "A raw shark."
-                sendOptions(player!!, "What do you offer?", option1, "Nothing at the moment.")
+                sendOptions(player!!, "What do you offer?", "A raw shark.", "Nothing at the moment.")
                 stage++
             }
 
             6 -> when (buttonID) {
                 1 -> {
-                    if (inInventory(player!!, Items.RAW_BASS_363) &&
-                        (inEquipmentOrInventory(player!!, Items.RING_OF_CHAROS_A_6465) || inEquipmentOrInventory(player!!, Items.RING_OF_CHAROS_4202))) {
-                        npcl(FaceAnim.HALF_GUILTY, "A raw bass? You should know that is not a worthy offering, outlander.")
+                    val p = player!!
+                    if (anyInInventory(p, *enchantedLyre)) {
+                        sendDialogue(p, "All lyre charges must be used up before it will allow a charge to the lyre.")
                         stage = 0
-                    } else if (hasAnItem(player!!, *enchantedLyre).container == player!!.inventory) {
-                        player!!.dialogueInterpreter.sendDialogue(
-                            "All lyre charges must be used up before it will allow a charge",
-                            "to the lyre."
-                        )
-                        stage = 0
-                    } else if (inInventory(player!!, Items.RAW_SHARK_383) &&
-                        hasAnItem(player!!, Items.ENCHANTED_LYRE_3690).container == player!!.inventory &&
-                        removeItem(player!!, Items.ENCHANTED_LYRE_3690, Container.INVENTORY) &&
-                        removeItem(player!!, Items.RAW_SHARK_383, Container.INVENTORY)
-                    ) {
-                        npc(FaceAnim.FRIENDLY, "I offer you this enchantment for your worthy offering.")
-                        addItemOrDrop(player!!, Items.ENCHANTED_LYRE_1_3691, 1)
+                    } else if (inInventory(p, Items.RAW_SHARK_383) && inInventory(p, Items.ENCHANTED_LYRE_3690) &&
+                        removeItem(p, Items.RAW_SHARK_383)) {
+                        if (removeItem(p, Items.ENCHANTED_LYRE_3690)) {
+                            addItemOrDrop(p, Items.ENCHANTED_LYRE_1_3691, 1)
+                            npc(FaceAnim.FRIENDLY, "I offer you this enchantment for your worthy offering.")
+                        } else {
+                            addItemOrDrop(p, Items.RAW_SHARK_383, 1)
+                            sendDialogue(p, "You need an empty enchanted lyre.")
+                        }
                         stage = 0
                     } else {
-                        sendDialogue(player!!, "You don't have required items in your inventory.")
+                        sendDialogue(p, "You need an empty enchanted lyre and a raw shark in your inventory.")
                         stage = 0
                     }
                 }
@@ -175,7 +175,10 @@ private class SeaBootsDialogue : DialogueFile() {
 
             9 -> when (buttonID) {
                 1 -> {
-                    if (LyreTeleport.getStoreFile().getBoolean(player!!.username.lowercase())) {
+                    if (bootsTier < 2 || !anyInInventory(player!!, Items.ENCHANTED_LYRE_3690, *enchantedLyre)) {
+                        sendDialogue(player!!, "You need your lyre and Fremennik sea boots 2 or 3 to do this.")
+                        stage = 0
+                    } else if (LyreTeleport.getStoreFile().getBoolean(player!!.username.lowercase())) {
                         sendDialogue(player!!, "This can only be done once per day.")
                         stage = 0
                     } else {

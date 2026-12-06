@@ -2,6 +2,7 @@ package core.game.node.entity.player.link;
 
 import content.data.GameAttributes;
 import content.global.plugins.item.ForinthryBraceletPlugin;
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin;
 import content.region.other.tutorial_island.plugin.*;
 import core.ServerConstants;
 import core.game.interaction.QueueStrength;
@@ -215,6 +216,10 @@ public class TeleportManager {
                             return false;
                         case 3:
                             entity.getProperties().setTeleportLocation(Location.create(location));
+                            if (entity instanceof Player && entity.getTeleporter().teleportType == WILDERNESS_TELEPORT
+                                    && location.equals(3154, 3923, 0)) {
+                                ArdougneCloakPlugin.grantLeverProtection((Player) entity);
+                            }
                             fireRandom(entity, location);
                             return false;
                         case 4:

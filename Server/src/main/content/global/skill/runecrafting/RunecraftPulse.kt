@@ -9,6 +9,10 @@ import content.global.skill.runecrafting.item.Rune
 import content.global.skill.runecrafting.item.Talisman
 import content.global.skill.runecrafting.item.Talisman.Companion.forName
 import content.region.asgarnia.falador.diary.FaladorAchievementDiary
+import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary.Companion.EliteTasks
+import content.global.skill.summoning.familiar.npc.AbyssalTitanNPC
 import core.ServerConstants
 import core.api.*
 import core.game.container.impl.EquipmentContainer
@@ -25,7 +29,6 @@ import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
-import shared.consts.Vars
 import kotlin.math.max
 
 /**
@@ -39,10 +42,10 @@ class RunecraftPulse(
     private val combo: CombinationRune?,
 ) : SkillPulse<Item?>(player, node) {
     private val rune: Rune
+        get() = requireNotNull(altar.rune)
     private var talisman: Talisman? = null
 
     init {
-        this.rune = altar.rune!!
         this.resetAnimation = false
     }
 
@@ -129,7 +132,9 @@ class RunecraftPulse(
      * Handles craft the standard runes at an altar.
      */
     private fun craft() {
-        val item = Item(essence.id, essenceAmount)
+        val essenceCount = essenceAmount
+        if (essenceCount <= 0) return
+        val item = Item(essence.id, essenceCount)
         val amount = player.inventory.getAmount(item)
 
         if (!altar.isOurania()) {
@@ -174,16 +179,16 @@ class RunecraftPulse(
                 // Diary checks
                 if (altar == Altar.NATURE) {
                     finishDiaryTask(player, DiaryType.KARAMJA, 2, 3)
-                    setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_CRAFT_NATURE_RUNES_3603, 1, true)
                 }
-                if (altar == Altar.AIR && craftedRunes.amount >= 196) {
-                    finishDiaryTask(player, DiaryType.FALADOR, 2, FaladorAchievementDiary.Companion.HardTasks.CRAFT_196_AIR_RUNES_AT_ONCE)
-                    setVarbit(player, Vars.VARBIT_DIARY_FALADOR_CRAFT_196_AIR_RUNES_5720, 1, true)
+                if (altar == Altar.MIND && !combination && craftedRunes.amount >= 140) {
+                    finishDiaryTask(player, DiaryType.FALADOR, 2, FaladorAchievementDiary.Companion.HardTasks.CRAFT_140_MIND_RUNES_AT_ONCE)
+
                 }
             }
         } else {
             if (removeItem(player, item)) {
                 sendMessage(player, "You bind the temple's power into runes.")
+                val cloakBonus = ArdougneCloakPlugin.equippedTier(player) >= 2
                 for (i in 0 until amount) {
                     var rune: Rune? = null
                     while (rune == null) {
@@ -195,9 +200,17 @@ class RunecraftPulse(
                         }
                     }
                     rewardXP(player, Skills.RUNECRAFTING, rune.experience * 2)
-                    addItem(player, rune.rune.id)
+                    val extraRune = cloakBonus && RandomFunction.random(10) == 0
+                    addItemOrDrop(player, rune.rune.id, if (extraRune) 2 else 1)
                 }
-                if (amount > 0) finishDiaryTask(player, DiaryType.ARDOUGNE, 1, 3)
+                if (amount > 0) {
+                    finishDiaryTask(player, DiaryType.ARDOUGNE, 1, 3)
+                    val titan = if (player.familiarManager.hasFamiliar()) player.familiarManager.familiar as? AbyssalTitanNPC else null
+                    if (ArdougneAchievementDiary.isAtOuraniaAltar(player) && titan != null &&
+                        (titan.container.contains(Items.RUNE_ESSENCE_1436, 1) || titan.container.contains(Items.PURE_ESSENCE_7936, 1))) {
+                        finishDiaryTask(player, DiaryType.ARDOUGNE, 3, EliteTasks.CRAFT_RUNES_WITH_ABYSSAL_TITAN)
+                    }
+                }
             }
         }
     }
@@ -257,7 +270,7 @@ class RunecraftPulse(
      */
     private val essenceAmount: Int
         get() {
-            if (altar.isOurania() && inInventory(player, Items.PURE_ESSENCE_7936)) {
+            if (altar.isOurania()) {
                 return amountInInventory(player, Items.PURE_ESSENCE_7936)
             }
             return if (!rune.isNormal && inInventory(player, Items.PURE_ESSENCE_7936)) {
@@ -275,7 +288,7 @@ class RunecraftPulse(
      */
     private val essence: Item
         get() {
-            if (altar.isOurania() && inInventory(player, Items.PURE_ESSENCE_7936)) {
+            if (altar.isOurania()) {
                 return Item(PURE_ESSENCE)
             }
             return if (!rune.isNormal && inInventory(player, Items.PURE_ESSENCE_7936)) {

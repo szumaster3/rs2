@@ -374,7 +374,7 @@ class BrimhavenCourse : OptionHandler() {
             AgilityHandler.walk(player, -1, player.location, player.location.transform(dir.stepX * 7, dir.stepY * 7, 0), Animation.create(Animations.GOLEM_READY_155), getExp(player, 12.0), null)
         }
 
-        private fun getExp(player: Player, exp: Double): Double = if (player.achievementDiaryManager.karamjaGlove > 1) exp + (exp * 0.10) else exp
+        private fun getExp(player: Player, exp: Double): Double = if (player.achievementDiaryManager.karamjaGlove >= 1) exp + (exp * 0.10) else exp
 
         private fun getHitAmount(player: Player): Int {
             var hit = player.getSkills().lifepoints / 12

@@ -4,7 +4,6 @@ import content.data.Quests
 
 import core.api.getQuestStage
 import core.api.setQuestStage
-import core.api.setVarbit
 import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -15,7 +14,6 @@ import core.game.node.item.Item
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
-import shared.consts.Vars
 
 /**
  * Represents the Apothecary dialogue.
@@ -122,7 +120,6 @@ class ApothecaryDialogue(player: Player? = null) : Dialogue(player) {
                 player.inventory.add(POTION)
                 end()
                 player.achievementDiaryManager.finishTask(player, DiaryType.VARROCK, 1, 0)
-                setVarbit(player,Vars.VARBIT_DIARY_VARROCK_APOTHECARY_POTION_4003, 1,true)
             }
 
             11 -> {

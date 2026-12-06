@@ -3,6 +3,7 @@ package content.region.asgarnia.falador.diary
 import content.data.LightSources
 import content.global.skill.farming.FarmingPatch
 import content.global.travel.fairyring.FairyRing
+import content.region.asgarnia.falador.dialogue.PartyPeteDialogue
 import content.region.asgarnia.falador.dialogue.RisingSunInnBartenderDialogue
 import core.api.*
 import core.game.diary.DiaryAreaTask
@@ -19,7 +20,6 @@ import shared.consts.Scenery
 
 class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
     companion object {
-        private val FALADOR_PARTY_ROOM = 12084
         private val PORT_SARIM_CHURCH_ALTAR = 11825
         private val MINING_GUILD_AREA = ZoneBorders(3016, 9731, 3055, 9756)
         private val DARK_WIZARDS_TOWER_ROOF_AREA = ZoneBorders(2904, 3331, 2911, 3338, 2)
@@ -35,16 +35,6 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
             intArrayOf(Items.PROSELYTE_SALLET_9672, Items.PROSELYTE_HAUBERK_9674, Items.PROSELYTE_CUISSE_9676)
         private val PROSELYTE_FULL_ARMOR_FEMALE =
             intArrayOf(Items.PROSELYTE_SALLET_9672, Items.PROSELYTE_HAUBERK_9674, Items.PROSELYTE_TASSET_9678)
-        private val PARTY_BALLOONS = intArrayOf(
-            Scenery.PARTY_BALLOON_115,
-            Scenery.PARTY_BALLOON_116,
-            Scenery.PARTY_BALLOON_117,
-            Scenery.PARTY_BALLOON_118,
-            Scenery.PARTY_BALLOON_119,
-            Scenery.PARTY_BALLOON_120,
-            Scenery.PARTY_BALLOON_121,
-            Scenery.PARTY_BALLOON_122
-        )
         private val PARK_DUCKS = intArrayOf(NPCs.DUCK_46, NPCs.DUCK_FEMALE_2693)
         private val BLACK_KNIGHTS = intArrayOf(
             NPCs.BLACK_KNIGHT_178,
@@ -93,8 +83,8 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
             const val HEAL_ELEMENTAL_WIZARD_WITH_SPELL = 8
             const val PARK_KILL_A_DUCK = 9
             const val SOUTHERN_ROAD_KILL_HIGHWAYMAN = 10
-            const val MAKE_AIR_TIARA = 11
-            const val POP_PARTY_BALLOON = 12
+            const val MAKE_MIND_TIARA = 11
+            const val TALK_TO_PARTY_PETE = 12
             const val PORT_SARIM_RECHARGE_PRAYER_POINTS = 13
             const val TAKE_BOAT_TO_ENTRANA = 14
         }
@@ -117,7 +107,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
         object HardTasks {
             const val DARK_WIZARDS_TOWER_ASCEND_IN_FULL_PROSELYTE_ARMOR = 0
             const val CHANGE_FAMILY_CREST_TO_SARADOMIN = 1
-            const val CRAFT_196_AIR_RUNES_AT_ONCE = 2
+            const val CRAFT_140_MIND_RUNES_AT_ONCE = 2
             const val CUT_DOWN_GROWN_YEW_OR_MAGIC_TREE = 3
             const val DIAL_FAIRY_RING_MUDSKIPPER_POINT = 4
             const val PORT_SARIM_BETTY_DYE_CAPE_PINK = 5
@@ -132,20 +122,17 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
         DiaryAreaTask(
             WHITE_KNIGHTS_CASTLE_ROOF_AREA,
             DiaryLevel.EASY,
-            EasyTasks.WHITE_KNIGHTS_CASTLE_CLIMB_TO_TOP,
-            5694
+            EasyTasks.WHITE_KNIGHTS_CASTLE_CLIMB_TO_TOP
         ),
         DiaryAreaTask(
             MINING_GUILD_AREA,
             DiaryLevel.HARD,
-            HardTasks.ENTER_MINING_GUILD,
-            5724
+            HardTasks.ENTER_MINING_GUILD
         ),
         DiaryAreaTask(
             DARK_WIZARDS_TOWER_ROOF_AREA,
             DiaryLevel.HARD,
-            HardTasks.DARK_WIZARDS_TOWER_ASCEND_IN_FULL_PROSELYTE_ARMOR,
-            5718
+            HardTasks.DARK_WIZARDS_TOWER_ASCEND_IN_FULL_PROSELYTE_ARMOR
         ) { player ->
             allInEquipment(player, *PROSELYTE_FULL_ARMOR_MALE) ||
                     allInEquipment(
@@ -155,27 +142,21 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
         },
     )
 
+    override fun onDialogueOpened(player: Player, event: DialogueOpenEvent) {
+        if (event.dialogue is PartyPeteDialogue) {
+            finishTask(player, DiaryLevel.EASY, EasyTasks.TALK_TO_PARTY_PETE)
+        }
+    }
+
     override fun onInteracted(player: Player, event: InteractionEvent) {
         when (player.viewport.region!!.regionId) {
-            FALADOR_PARTY_ROOM -> {
-                if (event.option == "burst" && event.target.id in PARTY_BALLOONS) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.POP_PARTY_BALLOON,
-                        5703
-                    )
-                }
-            }
-
             PORT_SARIM_CHURCH_ALTAR -> {
                 if (player.skills.prayerPoints < getDynLevel(player, Skills.PRAYER)) {
                     if (event.option == "pray" && event.target.id == Scenery.ALTAR_39842) {
                         finishTask(
                             player,
                             DiaryLevel.EASY,
-                            EasyTasks.PORT_SARIM_RECHARGE_PRAYER_POINTS,
-                            5704
+                            EasyTasks.PORT_SARIM_RECHARGE_PRAYER_POINTS
                         )
                     }
                 }
@@ -190,8 +171,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
                     finishTask(
                         player,
                         DiaryLevel.EASY,
-                        EasyTasks.RISING_SUN_BUY_A_STATBOOST,
-                        5692
+                        EasyTasks.RISING_SUN_BUY_A_STATBOOST
                     )
                 }
             }
@@ -207,8 +187,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
                             finishTask(
                                 player,
                                 DiaryLevel.HARD,
-                                HardTasks.CUT_DOWN_GROWN_YEW_OR_MAGIC_TREE,
-                                5721
+                                HardTasks.CUT_DOWN_GROWN_YEW_OR_MAGIC_TREE
                             )
                         }
                     }
@@ -221,23 +200,11 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
                         finishTask(
                             player,
                             DiaryLevel.MEDIUM,
-                            MediumTasks.SMITH_BLURITE_CROSSBOW_LIMBS_ON_THURGOS_ANVIL,
-                            5715
+                            MediumTasks.SMITH_BLURITE_CROSSBOW_LIMBS_ON_THURGOS_ANVIL
                         )
                 }
             }
 
-            11339 -> {
-                when (event.itemId) {
-                    Items.AIR_TIARA_5527 ->
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.MAKE_AIR_TIARA,
-                            5702
-                        )
-                }
-            }
         }
     }
 
@@ -246,8 +213,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
             finishTask(
                 player,
                 DiaryLevel.MEDIUM,
-                MediumTasks.INCREASE_WHITE_KNIGHT_REPUTATION,
-                5709
+                MediumTasks.INCREASE_WHITE_KNIGHT_REPUTATION
             )
         }
 
@@ -257,8 +223,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
                     finishTask(
                         player,
                         DiaryLevel.EASY,
-                        EasyTasks.PARK_KILL_A_DUCK,
-                        5700
+                        EasyTasks.PARK_KILL_A_DUCK
                     )
                 }
             }
@@ -267,15 +232,13 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
                 in SKELETAL_WYVERNS -> finishTask(
                     player,
                     DiaryLevel.HARD,
-                    HardTasks.ICE_DUNGEON_KILL_SKELETAL_WYVERN,
-                    5726
+                    HardTasks.ICE_DUNGEON_KILL_SKELETAL_WYVERN
                 )
 
                 in ICE_GIANTS -> finishTask(
                     player,
                     DiaryLevel.MEDIUM,
-                    MediumTasks.ICE_DUNGEON_KILL_ICE_GIANT,
-                    5710
+                    MediumTasks.ICE_DUNGEON_KILL_ICE_GIANT
                 )
             }
         }
@@ -284,11 +247,10 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
     override fun onItemPurchasedFromShop(player: Player, event: ItemShopPurchaseEvent) {
         when {
             inBorders(player, WAYNES_CHAINS_AREA) && (event.itemId == Items.BLACK_CHAINBODY_1107) -> {
-                fulfillTaskRequirement(
+                finishTask(
                     player,
                     DiaryLevel.EASY,
-                    EasyTasks.WAYNE_BUY_AND_WEAR_BLACK_CHAINBODY,
-                    5693
+                    EasyTasks.WAYNE_BUY_AND_WEAR_BLACK_CHAINBODY
                 )//Todo
             }
 
@@ -296,8 +258,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
                 finishTask(
                     player,
                     DiaryLevel.EASY,
-                    EasyTasks.PORT_SARIM_SARAH_BUY_FARMING_AMULET,
-                    5691
+                    EasyTasks.PORT_SARIM_SARAH_BUY_FARMING_AMULET
                 )
             }
         }
@@ -308,8 +269,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
             finishTask(
                 player,
                 DiaryLevel.HARD,
-                HardTasks.DIAL_FAIRY_RING_MUDSKIPPER_POINT,
-                5708
+                HardTasks.DIAL_FAIRY_RING_MUDSKIPPER_POINT
             )
         }
     }
@@ -320,8 +280,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
                 finishTask(
                     player,
                     DiaryLevel.MEDIUM,
-                    MediumTasks.CHEMISTS_LIGHT_BULLSEYE_LANTERN,
-                    5711
+                    MediumTasks.CHEMISTS_LIGHT_BULLSEYE_LANTERN
                 )
             }
         }
@@ -342,29 +301,26 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
                     finishTask(
                         player,
                         DiaryLevel.MEDIUM,
-                        MediumTasks.PORT_SARIM_NORTHERN_PATCH_PLACE_SCARECROW,
-                        5713
+                        MediumTasks.PORT_SARIM_NORTHERN_PATCH_PLACE_SCARECROW
                     )
                 }
             }
         }
 
         if (event.used == Items.PINK_DYE_6955 && event.with in CAPES) {
-            fulfillTaskRequirement(
+            finishTask(
                 player,
                 DiaryLevel.HARD,
-                HardTasks.PORT_SARIM_BETTY_DYE_CAPE_PINK,
-                5722
+                HardTasks.PORT_SARIM_BETTY_DYE_CAPE_PINK
             )
         }
 
         if (event.used == Items.CHEESE_1985 && event.with == Scenery.TREADMILL_11677) {
             runTask(player, 1) {
-                fulfillTaskRequirement(
+                finishTask(
                     player,
                     DiaryLevel.EASY,
-                    EasyTasks.FEED_RIDGELEY_AT_HAIRDRESSERS,
-                    5697
+                    EasyTasks.FEED_RIDGELEY_AT_HAIRDRESSERS
                 )
             }
         }

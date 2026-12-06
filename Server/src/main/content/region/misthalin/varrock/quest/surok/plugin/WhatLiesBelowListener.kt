@@ -20,7 +20,6 @@ class WhatLiesBelowListener : InteractionListener {
         on(Scenery.PORTAL_23095, IntType.SCENERY, "enter") { player, _ ->
             player.teleport(Location(2270, 4836, 1))
             finishDiaryTask(player, DiaryType.VARROCK, 1, 2)
-            setVarbit(player, Vars.VARBIT_DIARY_VARROCK_ENTER_CHAOS_PORTAL_4008,1,true)
             return@on true
         }
 

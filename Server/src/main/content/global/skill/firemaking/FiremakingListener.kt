@@ -481,7 +481,7 @@ class FiremakingListener : InteractionListener {
             rewardXP(player, Skills.FIREMAKING, fire.xp)
 
             setLastFire(player)
-            player.dispatch(LitFireEvent(fire.logId))
+            player.dispatch(LitFireEvent(fire.logId, scenery.location))
 
             sendMessage(
                 player,

@@ -1,10 +1,12 @@
 package content.global.skill.runecrafting
 
 import content.global.skill.runecrafting.item.RunecraftingStaff
+import content.region.asgarnia.falador.diary.FaladorAchievementDiary
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import shared.consts.Items
@@ -107,9 +109,13 @@ class RunecraftingListener : InteractionListener {
         product: RunecraftingStaff,
     ) {
         closeDialogue(player)
-        removeItem(player, if (buttonId == 3) Items.RUNECRAFTING_STAFF_13629 else Items.TIARA_5525)
+        if (buttonId !in 2..3 || player.inventory.get(itemId.index)?.id != product.talisman) return
+        if (!removeItem(player, if (buttonId == 3) Items.RUNECRAFTING_STAFF_13629 else Items.TIARA_5525)) return
         replaceSlot(player, itemId.index, if (buttonId == 3) Item(product.staffId, 1) else Item(product.tiaraId, 1))
         rewardXP(player, Skills.RUNECRAFTING, product.experience)
+        if (product == RunecraftingStaff.MIND && buttonId == 2) {
+            finishDiaryTask(player, DiaryType.FALADOR, 0, FaladorAchievementDiary.Companion.EasyTasks.MAKE_MIND_TIARA)
+        }
         sendMessage(player, "You bind the power of the talisman into your ${if (buttonId == 3) "staff" else "tiara"}.")
     }
 }

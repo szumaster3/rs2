@@ -1,5 +1,7 @@
 package content.region.kandarin.west_ardougne.diary.dialogue
 
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import core.game.diary.DiaryLevel
 import core.api.*
 import content.data.GameAttributes
 import content.data.Quests
@@ -19,8 +21,8 @@ class TownCrierDiaryDialogue : DialogueFile() {
                 IfTopic("Ah, the cloak-wearer! How are you finding it?", 14, Diary.canReplaceReward(player!!, DiaryType.ARDOUGNE, 1)),
                 IfTopic("I've completed all of the Medium Tasks in the Ardougne set.", 1, Diary.canClaimLevelRewards(player!!, DiaryType.ARDOUGNE, 1)),
                 Topic("Tell me about the Achievement Diary.", 7),
-                IfTopic("Toggle Ring of Life teleport location.", 20, isDiaryComplete(player!!, DiaryType.ARDOUGNE, 1)),
-                IfTopic("I'd like to change my Watchtower Teleport point.", 18, isDiaryComplete(player!!, DiaryType.ARDOUGNE, 2)),
+                IfTopic("Toggle Ring of Life teleport location.", 20, ArdougneCloakPlugin.hasReward(player!!, DiaryLevel.MEDIUM)),
+                IfTopic("I'd like to change my Watchtower Teleport point.", 18, ArdougneCloakPlugin.hasReward(player!!, DiaryLevel.HARD)),
 
             )
             1 -> npcl(FaceAnim.FRIENDLY, "So you have. I have a special cloak I've kept aside for you.").also { stage++ }
@@ -58,13 +60,13 @@ class TownCrierDiaryDialogue : DialogueFile() {
                 stage = 0
             }
             18 -> {
-                if (!isDiaryComplete(player!!, DiaryType.ARDOUGNE, 2) || !hasRequirement(player!!, Quests.WATCHTOWER.questName)) { end(); return }
+                if (!ArdougneCloakPlugin.hasReward(player!!, DiaryLevel.HARD) || !hasRequirement(player!!, Quests.WATCHTOWER.questName)) { end(); return }
                 val alternate = getAttribute(player!!, GameAttributes.ATTRIBUTE_WATCHTOWER_ALT_TELE, false)
                 sendOptions(player!!, "Toggle Watchtower Teleport to ${if (alternate) "Watchtower" else "centre of Yanille"}?", "Yes", "No")
                 stage = 19
             }
             19 -> {
-                if (buttonID == 1 && isDiaryComplete(player!!, DiaryType.ARDOUGNE, 2) && hasRequirement(player!!, Quests.WATCHTOWER.questName)) {
+                if (buttonID == 1 && ArdougneCloakPlugin.hasReward(player!!, DiaryLevel.HARD) && hasRequirement(player!!, Quests.WATCHTOWER.questName)) {
                     val alternate = !getAttribute(player!!, GameAttributes.ATTRIBUTE_WATCHTOWER_ALT_TELE, false)
                     setAttribute(player!!, GameAttributes.ATTRIBUTE_WATCHTOWER_ALT_TELE, alternate)
                     sendMessage(player!!, "Watchtower Teleport will now teleport you to the ${if (alternate) "centre of Yanille" else "Watchtower"}.")
@@ -72,13 +74,13 @@ class TownCrierDiaryDialogue : DialogueFile() {
                 end()
             }
             20 -> {
-                if (!isDiaryComplete(player!!, DiaryType.ARDOUGNE, 1)) { end(); return }
+                if (!ArdougneCloakPlugin.hasReward(player!!, DiaryLevel.MEDIUM)) { end(); return }
                 val alternate = getAttribute(player!!, GameAttributes.ATTRIBUTE_RING_OF_LIFE_ALT_TELE, false)
                 sendOptions(player!!, "Toggle Ring of Life to ${if (alternate) "your respawn point" else "Ardougne"}?", "Yes", "No")
                 stage = 21
             }
             21 -> {
-                if (buttonID == 1 && isDiaryComplete(player!!, DiaryType.ARDOUGNE, 1)) {
+                if (buttonID == 1 && ArdougneCloakPlugin.hasReward(player!!, DiaryLevel.MEDIUM)) {
                     val alternate = !getAttribute(player!!, GameAttributes.ATTRIBUTE_RING_OF_LIFE_ALT_TELE, false)
                     setAttribute(player!!, GameAttributes.ATTRIBUTE_RING_OF_LIFE_ALT_TELE, alternate)
                     sendMessage(player!!, "Rings of life will now teleport you to ${if (alternate) "Ardougne" else "your respawn point"}.")

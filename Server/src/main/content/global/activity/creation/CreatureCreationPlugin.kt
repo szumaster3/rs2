@@ -1,6 +1,9 @@
 package content.global.activity.creation
 
 import content.data.Quests
+import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
+import core.game.node.item.Item
+import core.tools.RandomFunction
 
 import core.api.*
 import core.game.dialogue.FaceAnim
@@ -191,6 +194,26 @@ class CreatureCreationPlugin : InteractionListener {
         private const val DEFAULT_SCENERY_CHARGE = 1000
         private val UNICOW_SPAWN_BASE = Location(3018, 4410, 0)
         private val UNICOW_SPAWN_RANDOM_BASE = Location(3022, 4403, 0)
+
+        /**
+         * Converts eligible creature products to notes according to the equipped Ardougne cloak.
+         * Ordinary drops, including bones and charms, are left unchanged.
+         */
+        @JvmStatic
+        fun applyCloakReward(npcId: Int, player: Player, drops: MutableList<Item>) {
+            val creature = CreatureCreation.values().firstOrNull { it.npcId == npcId } ?: return
+            val chance = when (ArdougneCloakPlugin.equippedTier(player)) {
+                1 -> 25
+                2 -> 50
+                3 -> 100
+                else -> return
+            }
+            for (index in drops.indices) {
+                val item = drops[index]
+                if (item.id !in creature.materials || !item.definition.isUnnoted || item.definition.noteId < 0) continue
+                if (RandomFunction.random(100) < chance) drops[index] = note(item)
+            }
+        }
     }
 }
 

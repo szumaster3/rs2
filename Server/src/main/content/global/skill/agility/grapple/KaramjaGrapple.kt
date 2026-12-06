@@ -23,7 +23,6 @@ import core.plugin.Plugin
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Graphics as Gfx
-import shared.consts.Vars
 
 @Initializable
 class KaramjaGrapple : OptionHandler() {
@@ -142,7 +141,6 @@ class KaramjaGrapple : OptionHandler() {
                     34 -> {
                         player.unlock()
                         finishDiaryTask(player, DiaryType.KARAMJA, 2, 6)
-                        setVarbit(player, Vars.VARBIT_DIARY_KARAMJA_GRAPPLE_3606,1, true)
                         handleObjects(false, player)
                         AgilityHandler.checkGrappleBreak(player)
                         player.logoutListeners.remove("karamja-grapple")

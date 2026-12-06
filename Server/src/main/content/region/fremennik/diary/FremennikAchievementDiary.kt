@@ -85,8 +85,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         DiaryAreaTask(
             WINDSWEPT_TREE_AREA,
             DiaryLevel.EASY,
-            EasyTasks.MAINLAND_FIND_HIGHEST_TREE,
-            5650
+            EasyTasks.MAINLAND_FIND_HIGHEST_TREE
         ),
     )
 
@@ -113,8 +112,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                 finishTask(
                     player,
                     DiaryLevel.EASY,
-                    EasyTasks.BARBARIAN_ASSAULT_VIEW_REWARDS,
-                    5651
+                    EasyTasks.BARBARIAN_ASSAULT_VIEW_REWARDS
                 )
             }
 
@@ -122,8 +120,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                 finishTask(
                     player,
                     DiaryLevel.EASY,
-                    EasyTasks.FIND_HUNTING_EXPERT,
-                    5654
+                    EasyTasks.FIND_HUNTING_EXPERT
                 )
             }
         }
@@ -139,8 +136,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.MEDIUM,
-                        MediumTasks.LEARN_HISTORY_FROM_CHIEFTAIN_BRUNDT,
-                        5658
+                        MediumTasks.LEARN_HISTORY_FROM_CHIEFTAIN_BRUNDT
                     )
                 }
             }
@@ -157,22 +153,19 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.EASY,
-                        EasyTasks.PIER_CATCH_FISH,
-                        5655
+                        EasyTasks.PIER_CATCH_FISH
                     )
                 } else if (event.itemId == Items.CHEESE_1985) {
                     finishTask(
                         player,
                         DiaryLevel.MEDIUM,
-                        MediumTasks.MAKE_CHEESE_WITH_CHURN,
-                        5664
+                        MediumTasks.MAKE_CHEESE_WITH_CHURN
                     )
                 } else if (event.source.id == Scenery.FISH_STALL_4277) {
                     finishTask(
                         player,
                         DiaryLevel.MEDIUM,
-                        MediumTasks.STEAL_FISH_FROM_STALL,
-                        5668
+                        MediumTasks.STEAL_FISH_FROM_STALL
                     )
                 }
         }
@@ -193,8 +186,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.EASY,
-                        EasyTasks.SLAYER_CAVE_KILL_CAVE_CRAWLER,
-                        5648
+                        EasyTasks.SLAYER_CAVE_KILL_CAVE_CRAWLER
                     )
                 }
 
@@ -203,8 +195,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.EASY,
-                        EasyTasks.KILL_ADULT_BLACK_UNICORN,
-                        5657
+                        EasyTasks.KILL_ADULT_BLACK_UNICORN
                     )
                 }
 
@@ -218,8 +209,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.HARD,
-                        HardTasks.KILL_MITHRIL_DRAGON,
-                        5676
+                        HardTasks.KILL_MITHRIL_DRAGON
                     )
                 }
 
@@ -228,8 +218,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.MEDIUM,
-                        MediumTasks.KILL_ICE_TROLL_WHILE_WEARING_YAK_ARMOR,
-                        5663
+                        MediumTasks.KILL_ICE_TROLL_WHILE_WEARING_YAK_ARMOR
                     )
                 }
         }
@@ -255,8 +244,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
             finishTask(
                 player,
                 DiaryLevel.MEDIUM,
-                MediumTasks.DIAL_FAIRY_RING_MOUNTAINTOP,
-                5665
+                MediumTasks.DIAL_FAIRY_RING_MOUNTAINTOP
             )
         }
     }
@@ -271,8 +259,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.EASY,
-                        EasyTasks.GATE_OBELISK_RECHARGE_POINTS,
-                        5656
+                        EasyTasks.GATE_OBELISK_RECHARGE_POINTS
                     )
                 }
         }
@@ -288,8 +275,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.MEDIUM,
-                        MediumTasks.BROWSE_BOOT_COLORS_YRSA,
-                        5666
+                        MediumTasks.BROWSE_BOOT_COLORS_YRSA
                     )
                 }
         }
@@ -305,8 +291,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.HARD,
-                        HardTasks.LUNAR_ISLE_MINE_PURE_ESSENCE,
-                        5672
+                        HardTasks.LUNAR_ISLE_MINE_PURE_ESSENCE
                     )
                 }
 
@@ -321,8 +306,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.MEDIUM,
-                        MediumTasks.HUNT_SABRE_TOOTHED_KYATT,
-                        5667
+                        MediumTasks.HUNT_SABRE_TOOTHED_KYATT
                     )
                 }
         }
@@ -331,8 +315,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
             finishTask(
                 player,
                 DiaryLevel.MEDIUM,
-                MediumTasks.TOWER_GUARDS_WATCH_SHOUTING_MATCH,
-                5659
+                MediumTasks.TOWER_GUARDS_WATCH_SHOUTING_MATCH
             )
         }
 
@@ -340,8 +323,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
             finishTask(
                 player,
                 DiaryLevel.MEDIUM,
-                MediumTasks.INTERACT_WITH_PET_ROCK,
-                5660
+                MediumTasks.INTERACT_WITH_PET_ROCK
             )
         }
     }
@@ -362,8 +344,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     finishTask(
                         player,
                         DiaryLevel.MEDIUM,
-                        MediumTasks.MAKE_3_VIALS,
-                        5661
+                        MediumTasks.MAKE_3_VIALS
                     )
                 }
             }

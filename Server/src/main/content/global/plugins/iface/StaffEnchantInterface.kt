@@ -2,7 +2,6 @@ package content.global.plugins.iface
 
 import core.api.*
 import core.game.interaction.InterfaceListener
-import core.game.node.entity.player.link.diary.DiaryManager
 import core.game.node.item.Item
 import core.tools.StringUtils
 import shared.consts.Components
@@ -23,7 +22,7 @@ class StaffEnchantInterface : InterfaceListener {
         }
 
         on(Components.THORMAC_332) { player, _, _, buttonID, _, _ ->
-            val price = if (DiaryManager(player).hasHeadband()) 27000 else 40000
+            val price = if (player.achievementDiaryManager.headband == 2) 27000 else 40000
 
             val basicStaffId = EnchantedStaff.childToBasic[buttonID] ?: return@on true
             val basicStaff = Item(basicStaffId)
