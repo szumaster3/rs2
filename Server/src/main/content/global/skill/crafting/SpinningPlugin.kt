@@ -128,7 +128,7 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
 
             val produced = addItem(player, spin.product, 1)
             if (produced && spin.product == Items.CROSSBOW_STRING_9438) {
-                ArdougneAchievementDiary.recordCrossbowProduction(player, spin.product, wheel.location, spin.need)
+                ArdougneAchievementDiary.makeRuneCrossbowFromScratch(player, spin.product, wheel.location, spin.need)
             }
             rewardXP(player, Skills.CRAFTING, spin.exp)
             remaining--

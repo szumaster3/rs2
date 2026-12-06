@@ -62,7 +62,7 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
                 (location.x in 2700..2743 && location.y in 3265..3300)
             )
 
-        fun recordCrossbowProduction(player: Player, product: Int, source: Location = player.location, original: Int = -1) {
+        fun makeRuneCrossbowFromScratch(player: Player, product: Int, source: Location = player.location, original: Int = -1) {
             if (player.isArtificial || !inCrossbowTown(player.location) || !inCrossbowTown(source)) return
             val diary = player.achievementDiaryManager.getDiary(DiaryType.ARDOUGNE) ?: return
             val step = when (product) {

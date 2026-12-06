@@ -112,7 +112,7 @@ class SmithingTask(
         val product = Item(node!!.id, bar.smithingType.productAmount)
         val produced = player.inventory.add(product)
         if (produced && bar == BarItemProduct.RUNITE_LIMBS && product.id == Items.RUNITE_LIMBS_9431) {
-            ArdougneAchievementDiary.recordCrossbowProduction(player, product.id)
+            ArdougneAchievementDiary.makeRuneCrossbowFromScratch(player, product.id)
         }
 
         player.dispatch(ResourceProducedEvent(product.id, 1, player, bar.barType.barType))

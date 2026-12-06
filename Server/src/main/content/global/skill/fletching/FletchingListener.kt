@@ -193,7 +193,7 @@ class FletchingListener : InteractionListener {
 
                             val produced = addItem(player, product.id, product.amount)
                             if (produced && product.id == Items.YEW_STOCK_9452) {
-                                ArdougneAchievementDiary.recordCrossbowProduction(player, product.id)
+                                ArdougneAchievementDiary.makeRuneCrossbowFromScratch(player, product.id)
                             }
                             rewardXP(player, Skills.FLETCHING, entry.xp)
 
@@ -279,7 +279,7 @@ class FletchingListener : InteractionListener {
 
                         val produced = addItem(player, enum.bowId)
                         if (produced && enum.bowId == Items.RUNE_CROSSBOW_9185) {
-                            ArdougneAchievementDiary.recordCrossbowProduction(player, enum.bowId)
+                            ArdougneAchievementDiary.makeRuneCrossbowFromScratch(player, enum.bowId)
                         }
                         rewardXP(player, Skills.FLETCHING, enum.xp)
                         sendMessage(player, "You add a string to the bow.")
@@ -623,7 +623,7 @@ class FletchingListener : InteractionListener {
 
                         val produced = addItem(player, limbEnum.cbowId)
                         if (produced && limbEnum.cbowId == Items.RUNITE_CBOW_U_9465) {
-                            ArdougneAchievementDiary.recordCrossbowProduction(player, limbEnum.cbowId)
+                            ArdougneAchievementDiary.makeRuneCrossbowFromScratch(player, limbEnum.cbowId)
                         }
                         rewardXP(player, Skills.FLETCHING, limbEnum.xp)
                         sendMessage(player, "You attach the metal limbs to the stock.")
