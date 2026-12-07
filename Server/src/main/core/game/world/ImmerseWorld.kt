@@ -41,7 +41,7 @@ class ImmerseWorld : StartupListener {
                     immerseSeersAndCatherby()
                     immerseLumbridgeDraynor()
                     immerseVarrock()
-                    immerseWilderness()
+                    //immerseWilderness()
                     immerseFishingGuild()
                     immerseAdventurer()
                     immerseFalador()
