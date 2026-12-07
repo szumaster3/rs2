@@ -8,7 +8,7 @@ import core.game.world.map.path.bfs.StepValidator
 import core.game.world.map.path.bfs.reach.DefaultReachStrategy
 
 /**
- * Greedy pursuit and projectile routes must stop at obstructions without a BFS detour.
+ * Direct pursuit and projectile movement without a BFS detour.
  */
 class DirectPathfinder(private val projectile: Boolean) : Pathfinder() {
     override fun find(
@@ -18,7 +18,7 @@ class DirectPathfinder(private val projectile: Boolean) : Pathfinder() {
         val path = Path()
         if (start.z != end.z || size < 1) return path
         if (projectile) {
-            path.isSuccessful = LineValidator.traceProjectilePath(start.x, start.y, start.z, end.x, end.y, path)
+            path.isSuccessful = LineValidator.traceProjectilePath(start.x, start.y, start.z, end.x, end.y, size, path)
             path.isMoveNear = !path.isSuccessful && path.points.isNotEmpty()
             return path
         }
@@ -29,11 +29,11 @@ class DirectPathfinder(private val projectile: Boolean) : Pathfinder() {
         var x = start.x
         var y = start.y
         if (type == 0 && sizeX == 0 && sizeY == 0) {
-            if (LineValidator.hasLineOfWalk(x, y, start.z, end.x, end.y, validator, size, path)) {
+            if (LineValidator.traceWalkingPath(x, y, start.z, end.x, end.y, validator, size, path)) {
                 path.isSuccessful = true
                 return path
             }
-            // Continue from the obstruction to try the original horizontal/vertical alternatives.
+            // Try cardinal alternatives from the last traversable tile.
             path.points.peekLast()?.let { last ->
                 x = last.x
                 y = last.y
@@ -46,7 +46,11 @@ class DirectPathfinder(private val projectile: Boolean) : Pathfinder() {
         ) {
             val dx = end.x.compareTo(x)
             val dy = end.y.compareTo(y)
-            // When entering a rectangular target diagonally, SRC tries the vertical step first.
+            if (dx == 0 && dy == 0) {
+                path.isMoveNear = path.points.isNotEmpty()
+                return path
+            }
+            // Prefer a cardinal approach to rectangular targets.
             val cardinalFirst = sizeX != 0 && sizeY != 0 && x + dx == end.x && y + dy == end.y
             val diagonal = dx != 0 && dy != 0
             var direction: Direction? = null

@@ -5,7 +5,6 @@ import core.api.sendMessage
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
@@ -94,10 +93,10 @@ class LumbridgeCellarPlugin : OptionHandler() {
 
                     override fun pulse(): Boolean {
                         when (counter) {
-                            1 -> ForceMovement.run(player, player.location, first, JUMP_ANIMATION, 20)
+                            1 -> forceMove(player, player.location, first, JUMP_ANIMATION, 20)
                             3 -> {
                                 player.unlock()
-                                ForceMovement.run(player, player.location, second, JUMP_ANIMATION, 20)
+                                forceMove(player, player.location, second, JUMP_ANIMATION, 20)
                                 sendMessage(player, "You leap across with a mighty leap!")
                                 return true
                             }
@@ -202,7 +201,7 @@ class LumbridgeCellarPlugin : OptionHandler() {
                         0
                     )
                     if (canMove(l)) {
-                        Pathfinder.find(this, l, true, Pathfinder.PROJECTILE).walk(this)
+                        Pathfinder.find(this, l, true, Pathfinder.PROJECTILE_MOVEMENT).walk(this)
                     }
                 }
             }

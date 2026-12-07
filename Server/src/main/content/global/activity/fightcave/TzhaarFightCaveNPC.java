@@ -14,6 +14,7 @@ import core.game.node.entity.npc.NPC;
 import core.game.system.task.Pulse;
 import core.game.world.map.Location;
 import core.game.world.map.MapDistance;
+import core.game.world.map.path.bfs.LineValidator;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.tools.RandomFunction;
@@ -101,10 +102,6 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
         }
     }
 
-    @Override
-    public boolean shouldPreventStacking(Entity mover) {
-        return mover instanceof TzhaarFightCaveNPC;
-    }
 
     /**
      * Heal.
@@ -191,7 +188,7 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
         @Override
         public InteractionType canSwing(Entity entity, Entity victim) {
             if (getType() != CombatStyle.MELEE) {
-                if (!isProjectileClipped(entity, victim, false)) {
+                if (!LineValidator.hasLineOfSight(entity, victim, false)) {
                     return InteractionType.NO_INTERACT;
                 }
                 int distance = MapDistance.RENDERING.getDistance();

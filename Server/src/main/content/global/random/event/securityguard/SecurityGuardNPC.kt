@@ -66,7 +66,7 @@ class SecurityGuardNPC(
             AntiMacro.terminateEventNpc(player)
         }
         super.tick()
-        if (!player.viewport.currentPlane!!.npcs.contains(this)) {
+        if (isActive && player.viewport.currentPlane?.npcs?.contains(this) != true) {
             this.clear()
         }
     }

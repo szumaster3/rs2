@@ -240,7 +240,7 @@ class TelekineticTheatrePlugin @JvmOverloads constructor(val player: Player? = n
                     }
                     val next = statue!!.location.transform(dir, 1)
                     val path = Pathfinder.find(statue!!.location, next)
-                    val end = !path.isSuccessful || path.isMoveNear || path.points.size > 2
+                    val end = !path.isSuccessful || path.isMoveNear || path.stepCount > 1
                     if (end) {
                         return true
                     }

@@ -118,7 +118,7 @@ class CombatPulse(
         if (victim == null || DeathTask.isDead(entity!!) || DeathTask.isDead(victim!!)) {
             return true
         }
-        if (!entity!!.viewport.region!!.isActive || !victim!!.viewport.region!!.isActive) {
+        if (entity!!.viewport.region?.isActive != true || victim!!.viewport.region?.isActive != true) {
             return true
         }
         if (!interactable()) {
@@ -321,7 +321,6 @@ class CombatPulse(
      */
     fun setVictim(victim: Node?) {
         super.addNodeCheck(1, victim)
-        movement.setLast(null)
         movement.setDestination(victim)
         this.victim = victim as Entity?
         combatTimeOut = 0

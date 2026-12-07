@@ -279,10 +279,9 @@ public final class PestControlSession {
 	private void spawnNPCs() {
 		Location l = region.getBaseLocation();
 		int baseId = 6142;
-		if (activity.getType().ordinal() == 1) {
+		if (activity.getType().ordinal() != 0) {
+			// Revision 578 has no separate veteran portal definitions.
 			baseId = 6150;
-		} else if (activity.getType().ordinal() == 2) {
-			baseId = 7551;
 		}
 		portals[0] = NPC.create(baseId, l.transform(4, 31, 0));
 		portals[1] = NPC.create(baseId + 1, l.transform(56, 28, 0));

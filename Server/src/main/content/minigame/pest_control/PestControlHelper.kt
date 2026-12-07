@@ -12,11 +12,10 @@ object PestControlHelper {
     var GATE_ENTRIES = listOf(14233, 14235)
     var Portals_AttackableN = listOf(6142, 6143, 6144, 6145).toMutableList()
     var Portals_AttackableI = listOf(6150, 6151, 6152, 6153).toMutableList()
-    var Portals_AttackableV = listOf(7551, 7552, 7553, 7554).toMutableList()
+    var Portals_AttackableV = listOf(6150, 6151, 6152, 6153).toMutableList()
     val portalIds = arrayOf(
             6142, 6143, 6144, 6145, 6146, 6147, 6148, 6149,
-            6150, 6151, 6152, 6153, 6154, 6155, 6156, 6157,
-            7551, 7552, 7553, 7554, 7555, 7556, 7557, 7558)
+            6150, 6151, 6152, 6153, 6154, 6155, 6156, 6157)
     var PORTAL_ENTRIES = listOf(*portalIds)
     val PestControlLanderIntermediate = Location.create(2644, 2646, 0)
     val PestControlLanderNovice = Location.create(2657, 2642, 0)

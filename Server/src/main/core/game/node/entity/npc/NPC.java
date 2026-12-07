@@ -99,6 +99,11 @@ public class NPC extends Entity {
      * Behavior used for the current collision registration.
      */
     private NPCBehavior collisionBehavior;
+
+    /**
+     * Optional per-NPC collision profile overriding its behavior.
+     */
+    private NpcCollision collisionOverride;
     /**
      * The Is respawning.
      */
@@ -218,14 +223,16 @@ public class NPC extends Entity {
      * Whether this NPC blocks players.
      */
     public boolean blocksPlayers() {
-        return behavior.getBlockPlayers();
+        NpcCollision mode = getCollisionMode();
+        return mode != null ? mode.getBlockPlayers() : behavior.getBlockPlayers();
     }
 
     /**
      * Whether this NPC blocks other NPCs.
      */
     public boolean blocksNpcs() {
-        return behavior.getBlockNpcs();
+        NpcCollision mode = getCollisionMode();
+        return mode != null ? mode.getBlockNpcs() : behavior.getBlockNpcs();
     }
 
     /**
@@ -243,7 +250,39 @@ public class NPC extends Entity {
      * Whether this NPC blocks projectiles crossing its occupied tiles.
      */
     public boolean blocksLineOfSight() {
-        return behavior.getBlockLineOfSight();
+        NpcCollision mode = getCollisionMode();
+        return mode != null ? mode.getBlockLineOfSight() : behavior.getBlockLineOfSight();
+    }
+
+    /**
+     * Gets the effective collision profile, or null for individual behavior rules.
+     */
+    public NpcCollision getCollisionMode() {
+        return collisionOverride != null ? collisionOverride : behavior.getCollisionMode();
+    }
+
+    /**
+     * Overrides collision rules for this NPC. A null value restores behavior defaults.
+     */
+    public void setCollisionMode(NpcCollision mode) {
+        collisionOverride = mode;
+        refreshCollision();
+    }
+
+    /**
+     * Whether player occupancy blocks this NPC's normal movement.
+     */
+    public boolean isBlockedByPlayers() {
+        NpcCollision mode = getCollisionMode();
+        return mode != null ? mode.getBlockedByPlayers() : behavior.getBlockedByPlayers();
+    }
+
+    /**
+     * Whether blocking NPCs prevent this NPC's normal movement.
+     */
+    public boolean isBlockedByNpcs() {
+        NpcCollision mode = getCollisionMode();
+        return mode != null ? mode.getBlockedByNpcs() : behavior.getBlockedByNpcs();
     }
 
     /**
@@ -517,9 +556,9 @@ public class NPC extends Entity {
         Location l = getMovementDestination();
         if (canMove(l)) {
             if ((Boolean) definition.getHandlers().getOrDefault("water_npc", false)) {
-                Pathfinder.findWater(this, l, true, Pathfinder.DUMB).walkValidated(this);
+                Pathfinder.findWater(this, l, true, Pathfinder.DIRECT).walkValidated(this);
             } else {
-                Pathfinder.find(this, l, true, Pathfinder.DUMB).walkValidated(this);
+                Pathfinder.find(this, l, true, Pathfinder.DIRECT).walkValidated(this);
             }
         }
         return false;

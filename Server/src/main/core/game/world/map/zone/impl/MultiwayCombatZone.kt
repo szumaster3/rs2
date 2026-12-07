@@ -3,9 +3,7 @@ package core.game.world.map.zone.impl
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
-import core.game.world.map.MapDistance
-import core.game.world.map.RegionManager.getLocalNpcs
-import core.game.world.map.path.Pathfinder
+import core.game.world.map.path.EntityCollision
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
 
@@ -99,27 +97,8 @@ private constructor() : MapZone("Multicombat", true) {
         return super.leave(e, logout)
     }
 
-    override fun move(e: Entity, loc: Location, destination: Location): Boolean {
-        if (e.properties.isNPCWalkable) {
-            return true
-        }
-        for (n in getLocalNpcs(e, MapDistance.RENDERING.distance / 2)) {
-            if (n.isInvisible || !n.definition.hasAttackOption() || n === e) {
-                continue
-            }
-            if (n.shouldPreventStacking(e)) {
-                val s1 = e.size()
-                val s2 = n.size()
-                val x = destination.x
-                val y = destination.y
-                val l = n.location
-                if (Pathfinder.isStandingIn(x, y, s1, s1, l.x, l.y, s2, s2)) {
-                    return false
-                }
-            }
-        }
-        return true
-    }
+    override fun move(e: Entity, loc: Location, destination: Location): Boolean =
+        !EntityCollision.blocksStacking(e, destination)
 
     companion object {
         @JvmStatic

@@ -8,6 +8,7 @@ import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
+import core.game.interaction.SceneryApproach
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
@@ -170,46 +171,15 @@ object ClimbActionHandler {
 
     @JvmStatic
     fun getDestination(scenery: Scenery): Location? {
-        var sizeX = scenery.definition.sizeX
-        var sizeY = scenery.definition.sizeY
-
-        if (scenery.rotation % 2 != 0) {
-            sizeX = scenery.definition.sizeY.also { sizeY = scenery.definition.sizeX }
+        val preferred = Direction.forWalkFlag(scenery.definition.walkingFlag, scenery.rotation)
+        val direction = preferred ?: when (scenery.rotation) {
+            0 -> Direction.SOUTH
+            1 -> Direction.EAST
+            2 -> Direction.NORTH
+            3 -> Direction.WEST
+            else -> return null
         }
-
-        val dir = Direction.forWalkFlag(scenery.definition.walkingFlag, scenery.rotation)
-        return dir?.let { getDestination(scenery, sizeX, sizeY, it, 0) }
-            ?: when (scenery.rotation) {
-                0 -> getDestination(scenery, sizeX, sizeY, Direction.SOUTH, 0)
-                1 -> getDestination(scenery, sizeX, sizeY, Direction.EAST, 0)
-                2 -> getDestination(scenery, sizeX, sizeY, Direction.NORTH, 0)
-                3 -> getDestination(scenery, sizeX, sizeY, Direction.WEST, 0)
-                else -> null
-            }
-    }
-
-    @JvmStatic
-    private fun getDestination(scenery: Scenery, sizeX: Int, sizeY: Int, dir: Direction, count: Int): Location? {
-        val loc = scenery.location
-
-        if (dir.toInteger() % 2 != 0) {
-            var x = dir.stepX
-            if (x > 0) x *= sizeX
-            repeat(sizeY) { y ->
-                val l = loc.transform(x, y, 0)
-                if (RegionManager.isTeleportPermitted(l) && dir.canMove(l)) return l
-            }
-        } else {
-            var y = dir.stepY
-            if (y > 0) y *= sizeY
-            repeat(sizeX) { x ->
-                val l = loc.transform(x, y, 0)
-                if (RegionManager.isTeleportPermitted(l) && dir.canMove(l)) return l
-            }
-        }
-
-        return if (count >= 3) null
-        else getDestination(scenery, sizeX, sizeY, Direction.get((dir.toInteger() + 1) % 4), count + 1)
+        return SceneryApproach.find(scenery, direction, 4)
     }
 
     @JvmStatic

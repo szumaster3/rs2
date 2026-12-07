@@ -55,7 +55,7 @@ class DartTrap : MovementHook {
                                 hit = 2
                             }
                             delay = 1
-                            AgilityHandler.failWalk(player, 1, l, start, start, Animation.create(Animations.AGILITYARENA_PLAYER_SPIKEDBACK_1114), 10, hit, null).direction = dir
+                            AgilityHandler.failWalk(player, 1, l, start, start, Animation.create(Animations.AGILITYARENA_PLAYER_SPIKEDBACK_1114), 10, hit, null, direction = dir)
                         } else {
                             if (dir.toInteger() % 2 != 0) {
                                 val mod = if (dir == Direction.WEST) -1 else 1

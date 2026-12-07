@@ -169,7 +169,7 @@ class TrollStrongholdPlugin : InteractionListener {
                     trigger = false
                     when (stage) {
                         0 -> {
-                            forceWalk(npc, Location(2831, if (npcId == NPCs.TROLL_EADGAR_1113) 10082 else 10078, 0), "DUMB")
+                            forceWalk(npc, Location(2831, if (npcId == NPCs.TROLL_EADGAR_1113) 10082 else 10078, 0), "direct")
                             npc.walkRadius = 11
                             npc.isWalks = false
                             targetLocation = Location(2831, if (npcId == NPCs.TROLL_EADGAR_1113) 10082 else 10078, 0)
@@ -179,7 +179,7 @@ class TrollStrongholdPlugin : InteractionListener {
                             targetLocation = Location(2832, if (npcId == NPCs.TROLL_EADGAR_1113) 10082 else 10078, 0)
                         }
                         4 -> {
-                            forceWalk(npc, Location(2836, if (npcId == NPCs.TROLL_EADGAR_1113) 10082 else 10078, 0), "DUMB")
+                            forceWalk(npc, Location(2836, if (npcId == NPCs.TROLL_EADGAR_1113) 10082 else 10078, 0), "direct")
                             targetLocation = Location(2836, if (npcId == NPCs.TROLL_EADGAR_1113) 10082 else 10078, 0)
                         }
                         5 -> {

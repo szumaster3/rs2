@@ -50,6 +50,8 @@ class RegionFlags(
         const val SOLID_TILE = CollisionFlag.FLOOR
         const val OBJ_10_PROJECTILE = CollisionFlag.OBJECT_PROJECTILE_BLOCKER
         const val OBJ_10 = CollisionFlag.OBJECT
+        private const val PROJECTILE_WALL_SHIFT = 9
+        private const val ROUTE_WALL_SHIFT = 22
     }
 
     constructor(plane: Int, x: Int, y: Int) : this(plane, x, y, false)
@@ -83,8 +85,7 @@ class RegionFlags(
      */
     @JvmOverloads
     fun flagSolidObject(x: Int, y: Int, sizeX: Int, sizeY: Int, projectileClipped: Boolean, source: ClipSource? = null) {
-        var clipdata = OBJ_10
-        if (projectileClipped) clipdata += OBJ_10_PROJECTILE
+        val clipdata = solidObjectMask(projectileClipped)
         for (i in x until x + sizeX) {
             for (j in y until y + sizeY) {
                 flag(i, j, clipdata, source)
@@ -97,8 +98,7 @@ class RegionFlags(
      */
     @JvmOverloads
     fun unflagSolidObject(x: Int, y: Int, sizeX: Int, sizeY: Int, projectileClipped: Boolean, source: ClipSource? = null) {
-        var clipdata = OBJ_10
-        if (projectileClipped) clipdata += OBJ_10_PROJECTILE
+        val clipdata = solidObjectMask(projectileClipped)
         for (i in x until x + sizeX) {
             for (j in y until y + sizeY) {
                 unflag(i, j, clipdata, source)
@@ -208,129 +208,77 @@ class RegionFlags(
         when (type) {
             0 -> when (rotation) {
                 0 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_WEST, add, source)
-                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, projectileClipped, add, source)
                 }
                 1 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH, add, source)
-                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH, projectileClipped, add, source)
+                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, projectileClipped, add, source)
                 }
                 2 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_EAST, add, source)
-                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, projectileClipped, add, source)
                 }
                 3 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH, add, source)
-                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH, projectileClipped, add, source)
+                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, projectileClipped, add, source)
                 }
             }
             1, 3 -> when (rotation) {
                 0 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_WEST, add, source)
-                    updateDoorFlag(x - 1, y + 1, CollisionFlag.WALL_SOUTH_EAST, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x - 1, y + 1, CollisionFlag.WALL_SOUTH_EAST, projectileClipped, add, source)
                 }
                 1 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_EAST, add, source)
-                    updateDoorFlag(x + 1, y + 1, CollisionFlag.WALL_SOUTH_WEST, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x + 1, y + 1, CollisionFlag.WALL_SOUTH_WEST, projectileClipped, add, source)
                 }
                 2 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_EAST, add, source)
-                    updateDoorFlag(x + 1, y - 1, CollisionFlag.WALL_NORTH_WEST, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x + 1, y - 1, CollisionFlag.WALL_NORTH_WEST, projectileClipped, add, source)
                 }
                 3 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_WEST, add, source)
-                    updateDoorFlag(x - 1, y - 1, CollisionFlag.WALL_NORTH_EAST, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x - 1, y - 1, CollisionFlag.WALL_NORTH_EAST, projectileClipped, add, source)
                 }
             }
             2 -> when (rotation) {
                 0 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH or CollisionFlag.WALL_WEST, add, source)
-                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, add, source)
-                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH or CollisionFlag.WALL_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, projectileClipped, add, source)
                 }
                 1 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH or CollisionFlag.WALL_EAST, add, source)
-                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, add, source)
-                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH or CollisionFlag.WALL_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, projectileClipped, add, source)
+                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, projectileClipped, add, source)
                 }
                 2 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH, add, source)
-                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, add, source)
-                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH, projectileClipped, add, source)
+                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, projectileClipped, add, source)
                 }
                 3 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST, add, source)
-                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, add, source)
-                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, add, source)
+                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, projectileClipped, add, source)
+                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, projectileClipped, add, source)
                 }
             }
         }
 
-        if (projectileClipped) {
-            when (type) {
-                0 -> when (rotation) {
-                    0 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER, add, source)
-                    }
-                    1 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER, add, source)
-                    }
-                    2 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
-                    }
-                    3 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER, add, source)
-                    }
-                }
-                1, 3 -> when (rotation) {
-                    0 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_WEST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x - 1, y + 1, CollisionFlag.WALL_SOUTH_EAST_PROJECTILE_BLOCKER, add, source)
-                    }
-                    1 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_EAST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x + 1, y + 1, CollisionFlag.WALL_SOUTH_WEST_PROJECTILE_BLOCKER, add, source)
-                    }
-                    2 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_EAST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x + 1, y - 1, CollisionFlag.WALL_NORTH_WEST_PROJECTILE_BLOCKER, add, source)
-                    }
-                    3 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_WEST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x - 1, y - 1, CollisionFlag.WALL_NORTH_EAST_PROJECTILE_BLOCKER, add, source)
-                    }
-                }
-                2 -> when (rotation) {
-                    0 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER or CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER, add, source)
-                    }
-                    1 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER or CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
-                    }
-                    2 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER or CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER, add, source)
-                    }
-                    3 -> {
-                        updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER or CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER, add, source)
-                        updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER, add, source)
-                    }
-                }
-            }
-        }
     }
 
-    private fun updateDoorFlag(x: Int, y: Int, mask: Int, add: Boolean, source: ClipSource?) {
+    private fun solidObjectMask(projectileClipped: Boolean): Int {
+        var mask = OBJ_10
+        if (projectileClipped) mask = mask or OBJ_10_PROJECTILE
+        if (!projectile) mask = mask or CollisionFlag.OBJECT_ROUTE_BLOCKER
+        return mask
+    }
+
+    private fun updateDoorFlag(x: Int, y: Int, wall: Int, projectileClipped: Boolean, add: Boolean, source: ClipSource?) {
+        var mask = wall
+        if (projectileClipped) mask = mask or (wall shl PROJECTILE_WALL_SHIFT)
+        if (!projectile) mask = mask or (wall shl ROUTE_WALL_SHIFT)
         if (add) flag(x, y, mask, source) else unflag(x, y, mask, source)
     }
 }

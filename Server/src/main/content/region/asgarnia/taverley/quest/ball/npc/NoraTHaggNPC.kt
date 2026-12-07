@@ -2,7 +2,6 @@ package content.region.asgarnia.taverley.quest.ball.npc
 
 import core.api.*
 import core.game.node.entity.Entity
-import core.game.node.entity.combat.CombatSwingHandler.Companion.isProjectileClipped
 import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
@@ -10,6 +9,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.map.Direction
 import core.game.world.map.Location
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
@@ -132,7 +132,7 @@ class NoraTHaggNPC : AbstractNPC {
                 !canTeleport(
                     player,
                 ) ||
-                !isProjectileClipped(this, player, false)
+                !LineValidator.hasLineOfSight(this, player, false)
             ) {
                 continue
             }

@@ -4,7 +4,6 @@ import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -36,7 +35,7 @@ class DesertWallShortcut : OptionHandler() {
         val scenery = node as Scenery
 
         if (scenery.id == SCENERY_ID) {
-            ForceMovement.run(
+            forceMove(
                 player,
                 START_LOCATION,
                 scenery.location,
@@ -57,7 +56,7 @@ class DesertWallShortcut : OptionHandler() {
                             }
 
                             3 -> {
-                                ForceMovement.run(player, END_LOCATION, END_LOCATION, CLIMB_UP)
+                                forceMove(player, END_LOCATION, END_LOCATION, CLIMB_UP)
                                 true
                             }
 

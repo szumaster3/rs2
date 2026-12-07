@@ -4,6 +4,7 @@ import core.cache.def.impl.AnimationDefinition
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.tools.cyclesToTicks
+import core.tools.ticksToCycles
 import kotlin.math.abs
 
 /**
@@ -30,6 +31,19 @@ data class ForceMoveCtx @JvmOverloads constructor(
     fun snapshot(): ForceMoveCtx = copy(start = Location.create(start), dest = Location.create(dest))
 
     companion object {
+        /**
+         * Converts a movement speed in tenths of a tile per tick into client cycles.
+         */
+        @JvmStatic
+        fun cyclesForDistance(distance: Double, speed: Int): Int {
+            require(distance.isFinite() && distance >= 0.0) { "Invalid force movement distance" }
+            if (distance == 0.0) return 0
+            require(speed > 0) { "Force movement speed must be positive for a nonzero distance" }
+            val ticks = kotlin.math.ceil(distance / (speed * 0.1))
+            require(ticks <= Int.MAX_VALUE / ticksToCycles(1)) { "Force movement duration overflows client cycles" }
+            return ticksToCycles(ticks.toInt())
+        }
+
         /**
          * Player.method4068 cancels sequences whose opcode 10 is set to abort on movement.
          */

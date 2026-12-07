@@ -17,7 +17,6 @@ class MineCartNPC : NPCBehavior(NPCs.TOURTRAP_QIP_MINECART_ANAINABARREL_4980) {
                 )
             self.configureMovementPath(*cartRoute)
             self.isWalks = true
-            self.shouldPreventStacking(self)
         }
     }
 }

@@ -109,8 +109,7 @@ public final class PCPortalNPC extends AbstractNPC {
 	 */
 	final static Integer[] portalIds = new Integer[] {
 		6142, 6143, 6144, 6145, 6146, 6147, 6148, 6149,
-		6150, 6151, 6152, 6153, 6154, 6155, 6156, 6157,
-		7551, 7552, 7553, 7554, 7555, 7556, 7557, 7558
+		6150, 6151, 6152, 6153, 6154, 6155, 6156, 6157
 	};
 
 	/**
@@ -157,10 +156,6 @@ public final class PCPortalNPC extends AbstractNPC {
 		}
 	}
 
-	@Override
-	public boolean shouldPreventStacking(Entity mover) {
-		return true;
-	}
 
 	@Override
 	public void onImpact(final Entity entity, BattleState state) {
@@ -302,8 +297,7 @@ public final class PCPortalNPC extends AbstractNPC {
 	public int[] getIds() {
 		return new int[] { 
 			6142, 6143, 6144, 6145, 6146, 6147, 6148, 6149,
-			6150, 6151, 6152, 6153, 6154, 6155, 6156, 6157,
-			7551, 7552, 7553, 7554, 7555, 7556, 7557, 7558
+			6150, 6151, 6152, 6153, 6154, 6155, 6156, 6157
 		};
 	}
 
@@ -312,8 +306,8 @@ public final class PCPortalNPC extends AbstractNPC {
 	 * @return The index.
 	 */
 	public int getDifficultyIndex() {
-		if (getId() > 7550) {
-			return 2;
+		if (session != null) {
+			return session.getActivity().getType().ordinal();
 		}
 		if (getId() > 6149) {
 			return 1;
@@ -326,9 +320,6 @@ public final class PCPortalNPC extends AbstractNPC {
 	 * @return The index.
 	 */
 	public int getPortalIndex() {
-		if (getId() > 7550) {
-			return (getId() - 7551) % 4;
-		}
 		if (getId() > 6149) {
 			return (getId() - 6150) % 4;
 		}

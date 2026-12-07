@@ -138,7 +138,7 @@ class KingBolrenDialogueFile : DialogueFile() {
                                     override fun pulse(): Boolean {
                                         when (count) {
                                             0 -> {
-                                                forceWalk(player!!, Location(2542, 3170, 0), "DUMB")
+                                                forceWalk(player!!, Location(2542, 3170, 0), "direct")
                                             }
 
                                             2 -> {

@@ -23,7 +23,7 @@ class PathfindingRegressionTests {
             if (x == blockedX && y == start.y) CollisionFlag.OBJECT else 0
         }
         val smart = Pathfinder.SMART.find(start, 1, destination, 0, 0, 0, 0, 0, false, flags)
-        val direct = Pathfinder.DUMB.find(start, 1, destination, 0, 0, 0, 0, 0, false, flags)
+        val direct = Pathfinder.DIRECT.find(start, 1, destination, 0, 0, 0, 0, 0, false, flags)
 
         assertTrue(smart.isSuccessful)
         assertFalse(smart.isMoveNear)
@@ -92,7 +92,7 @@ class PathfindingRegressionTests {
 
     @Test
     fun pathfindersRejectCrossPlaneRoutes() {
-        for (finder in listOf(Pathfinder.SMART, Pathfinder.DUMB, Pathfinder.PROJECTILE)) {
+        for (finder in listOf(Pathfinder.SMART, Pathfinder.DIRECT, Pathfinder.PROJECTILE_MOVEMENT)) {
             val path: Path = finder.find(start, 1, destination.transform(0, 0, 1), 0, 0, 0, 0, 0, false, clearFlags)
             assertFalse(path.isSuccessful)
             assertTrue(path.points.isEmpty())

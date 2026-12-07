@@ -14,4 +14,10 @@ public object AccessBitFlag {
     public const val BLOCK_EAST: Int = 0x2
     public const val BLOCK_SOUTH: Int = 0x4
     public const val BLOCK_WEST: Int = 0x8
+
+    /**
+     * Rotates the scenery access mask using the revision 578 client rule.
+     */
+    public fun rotate(mask: Int, rotation: Int): Int =
+        if (rotation == 0) mask else ((mask shl rotation) and 0xF) + (mask shr (4 - rotation))
 }

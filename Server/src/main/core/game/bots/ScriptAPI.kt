@@ -26,7 +26,7 @@ import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
-import core.game.world.map.path.Pathfinder
+import core.game.world.map.path.PathRange
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.ChatMessage
 import core.game.world.update.flag.context.Graphics
@@ -49,7 +49,6 @@ import kotlin.math.max
 import kotlin.math.pow
 import kotlin.math.sqrt
 import core.ServerConstants
-import core.api.utils.Vector
 import kotlin.random.Random
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
@@ -212,10 +211,10 @@ class ScriptAPI(private val bot: Player) {
             return false
 
         if (acceptedPredicate != null) {
-            return acceptedPredicate(e) && !Pathfinder.find(bot, e).isMoveNear
+            return acceptedPredicate(e) && canReach(bot, e)
         } else {
             val matchesName = acceptedNames?.any { it.equals(e.name, true) } ?: true
-            return matchesName && !Pathfinder.find(bot, e).isMoveNear
+            return matchesName && canReach(bot, e)
         }
     }
 
@@ -436,17 +435,10 @@ class ScriptAPI(private val bot: Player) {
      * @author Ceikry
      */
     private fun walkToIterator(loc: Location) {
-        val vector = Vector.betweenLocs(bot.location, loc)
-        val distance = vector.magnitude()
-        if (distance == 0.0) return
-
-        val limit = ServerConstants.MAX_PATHFIND_DISTANCE - 1
-        val destination = if (distance <= limit) {
-            Location.create(loc.x, loc.y, bot.location.z)
-        } else {
-            val step = vector.normalized() * limit
-            bot.location.transform(kotlin.math.floor(step.x).toInt(), kotlin.math.floor(step.y).toInt(), 0)
-        }
+        val origin = bot.location
+        val requested = Location.create(loc.x, loc.y, origin.z)
+        if (origin == requested) return
+        val destination = PathRange.truncate(origin, requested, PathRange.limit(bot.size())) ?: requested
         bot.pulseManager.run(object : MovementPulse(bot, destination) {
             override fun pulse(): Boolean = true
         })

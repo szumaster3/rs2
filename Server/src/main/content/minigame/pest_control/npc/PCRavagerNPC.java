@@ -173,10 +173,6 @@ public class PCRavagerNPC extends AbstractNPC {
 		return true;
 	}
 
-    @Override
-    public boolean shouldPreventStacking(Entity mover) {
-        return mover instanceof NPC;
-    }
 
 	@Override
 	public void onImpact(final Entity entity, BattleState state) {

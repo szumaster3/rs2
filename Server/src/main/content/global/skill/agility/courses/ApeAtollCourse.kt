@@ -5,7 +5,6 @@ import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.node.Node
 import core.game.node.entity.combat.ImpactHandler
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -240,11 +239,11 @@ class ApeAtollCourse : AgilityCourse {
 
                 override fun pulse(): Boolean {
                     when (pulseCounter++) {
-                        1 -> ForceMovement.run(player, player.location, toTile, Animation(Animations.SEQ_100_ILM_MONKEY_DOWN_VINE_3494))
+                        1 -> forceMove(player, player.location, toTile, Animation(Animations.SEQ_100_ILM_MONKEY_DOWN_VINE_3494))
                         9 -> {
                             animate(player, 3488)
                             sendMessage(player, "..And make it carefully to the end of it.")
-                            ForceMovement.run(player, toTile2)
+                            forceMove(player, toTile2)
                             player.unlock()
                             finish()
                             return true

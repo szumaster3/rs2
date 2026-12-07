@@ -49,7 +49,8 @@ class FloorSpikes : MovementHook {
                             10,
                             hit,
                             "You were hit by some floor spikes!",
-                        ).direction = dir
+                            direction = dir,
+                        )
                     } else {
                         AgilityHandler.forceWalk(
                             player,

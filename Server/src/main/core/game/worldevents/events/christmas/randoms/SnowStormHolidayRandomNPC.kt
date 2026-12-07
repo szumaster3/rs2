@@ -4,9 +4,9 @@ import core.api.getPathableRandomLocalCoordinate
 import core.api.getWorldTicks
 import core.api.playGlobalAudio
 import core.api.poofClear
+import core.api.walkTo
 import core.game.node.entity.npc.NPC
 import core.game.world.map.RegionManager
-import core.game.world.map.path.Pathfinder
 import core.game.worldevents.events.HolidayRandomEventNPC
 import core.tools.RandomFunction
 import core.tools.minutesToTicks
@@ -49,8 +49,7 @@ class SnowStormHolidayRandomNPC : HolidayRandomEventNPC(NPCs.XMAS07_SNOW_IN_WIND
 
     private fun moveSnow() {
         for (snow in snowNPCs) {
-            val snowPath = Pathfinder.find(snow, getPathableRandomLocalCoordinate(player, 4, player.location))
-            snowPath.walkValidated(snow)
+            walkTo(snow, getPathableRandomLocalCoordinate(snow, 4, player.location), near = true)
 
             if (RandomFunction.roll(4)) {
                 playGlobalAudio(snow.location, Sounds.ICY_WIND_2078)

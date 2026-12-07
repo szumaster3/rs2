@@ -232,7 +232,7 @@ class EntityCollisionTests {
             assertFalse(hasLineOfSight(mover, target))
             assertTrue(hasLineOfSight(mover, blocker))
             assertTrue(LineValidator.hasLineOfSight(start.x, start.y, 0, blocker.location.x, blocker.location.y, target = blocker))
-            assertTrue(Pathfinder.PROJECTILE.find(start, 1, dest, 0, 0, 0, 0, 0, false, clearFlags).isSuccessful)
+            assertTrue(Pathfinder.PROJECTILE_MOVEMENT.find(start, 1, dest, 0, 0, 0, 0, 0, false, clearFlags).isSuccessful)
             assertFalse(EntityCollision.blocksMovement(mover, 0, start.x + 1, start.y, start.x + 2, start.y))
             EntityCollision.unregister(blocker)
             assertTrue(LineValidator.hasLineOfSight(start.x, start.y, 0, dest.x, dest.y))

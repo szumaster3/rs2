@@ -48,11 +48,7 @@ class SnowballOptionPlugin : InteractionListener {
             return true
         }
 
-        val start = player.location
-        val end = other.location
-        if (player.size() < 1 || start.z != end.z || !LineValidator.hasLineOfSight(
-                start.x, start.y, start.z, end.x, end.y, source = player, target = other
-            )) {
+        if (!LineValidator.hasLineOfSight(player, other)) {
             sendDialogue(player, "You can't reach them!")
             return true
         }

@@ -4,7 +4,6 @@ import core.api.*
 import core.game.interaction.QueueStrength
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
-import core.game.world.map.path.Pathfinder
 import core.game.world.update.flag.context.Graphics
 import core.game.worldevents.events.HolidayRandomEventNPC
 import core.tools.minutesToTicks
@@ -24,8 +23,7 @@ class JackFrostHolidayRandomNPC : HolidayRandomEventNPC(NPCs.XMAS08_JACK_VISIBLE
             if (this.location.withinDistance(player.location, 1) ||
                 this.location.getDistance(player.location).toInt() > 3
             ) {
-                val path = Pathfinder.find(this, getPathableRandomLocalCoordinate(this, 3, player.location))
-                path.walkValidated(this)
+                walkTo(this, getPathableRandomLocalCoordinate(this, 3, player.location), near = true)
             } else {
                 throwSnowball()
             }

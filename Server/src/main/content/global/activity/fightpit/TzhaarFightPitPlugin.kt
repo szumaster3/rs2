@@ -1,5 +1,7 @@
 package content.global.activity.fightpit
 
+import core.api.forceMove
+
 import core.api.setAttribute
 import core.api.setVarp
 import core.game.activity.ActivityPlugin
@@ -12,7 +14,6 @@ import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
@@ -109,7 +110,7 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
         player.achievementDiaryManager.finishTask(player, DiaryType.KARAMJA, 0, 8)
         if (!login) {
             setAttribute(player, "fight_pits", true)
-            ForceMovement.run(player, Location.create(2399, 5177, 0), Location.create(2399, 5175, 0))
+            forceMove(player, Location.create(2399, 5177, 0), Location.create(2399, 5175, 0))
             return true
         }
         if (WAR_ZONE.insideBorder(player.location.x, player.location.y)) {
@@ -154,13 +155,13 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
         if (target is Scenery) {
             val o = target
             if (o.id == 9369) {
-                ForceMovement.run(e, Location.create(2399, 5175, 0), Location.create(2399, 5177, 0))
+                forceMove(e, Location.create(2399, 5175, 0), Location.create(2399, 5177, 0))
                 return true
             }
             if (o.id == 9368) {
                 if (WAR_PLAYERS.contains(e)) {
                     removeFromBattle(e)
-                    ForceMovement.run(e, Location.create(2399, 5167, 0), Location.create(2399, 5169, 0))
+                    forceMove(e, Location.create(2399, 5167, 0), Location.create(2399, 5169, 0))
                     return true
                 }
                 (e as Player).packetDispatch.sendMessage("This vent is too hot for you to pass!")

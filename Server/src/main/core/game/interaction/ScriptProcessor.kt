@@ -3,13 +3,10 @@ package core.game.interaction
 import core.api.*
 import core.game.node.Node
 import core.game.node.entity.Entity
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.item.GroundItem
-import core.game.node.scenery.Scenery
 import core.game.world.GameWorld
-import core.game.world.map.Location
-import core.game.world.map.path.Pathfinder
 import core.tools.Log
 import java.io.PrintWriter
 import java.io.StringWriter
@@ -17,6 +14,8 @@ import java.lang.Integer.max
 
 /**
  * Handles movement-based interaction scripts for an entity.
+ *
+ * Reference (OSRS): [Entity Interactions](https://osrs-docs.com/docs/mechanics/entity-interactions/).
  *
  * @property entity The controlled entity.
  */
@@ -30,9 +29,11 @@ class ScriptProcessor(val entity: Entity) {
     var delay = 0
     var interacted = false
     var apRangeCalled = false
+        private set
     var apRange = 10
+        private set
+    private var interactionMovement: MovementPulse? = null
     var persistent = false
-    var targetDestination: Location? = null
 
     /**
      * Called before movement to handle interaction range checks and processing.
@@ -43,63 +44,103 @@ class ScriptProcessor(val entity: Entity) {
             allSkipped = processQueue()
         }
 
-        if (isStunned(entity)) return
-        if (entity.delayed()) return
-
-        var canProcess = !entity.delayed()
-        if (entity is Player)
-            canProcess = canProcess && !entity.hasModalOpen()
-
-        if (entity !is Player) return
-        if (!entity.delayed() && canProcess && interactTarget != null) {
-            if (opScript != null && inOperableDistance()) {
-                face(entity, interactTarget?.getFaceLocation(entity.location) ?: return reset())
-                processInteractScript(opScript ?: return reset())
-            } else if (apScript != null && inApproachDistance(apScript ?: return reset())) {
-                face(entity, interactTarget?.getFaceLocation(entity.location) ?: return reset())
-                processInteractScript(apScript ?: return reset())
-            } else if (apScript == null && opScript == null && inOperableDistance()) {
-                sendMessage(entity, "Nothing interesting happens.")
-            }
-        }
+        interacted = false
+        apRangeCalled = false
+        processInteraction(beforeMovement = true, didMove = false)
     }
 
     /**
      * Called after movement to process interactions and reset state if needed.
-     *
-     * @param didMove Whether the entity moved.
      */
     fun postMovement(didMove: Boolean) {
         if (didMove)
             entity.clocks[Clocks.MOVEMENT] = GameWorld.ticks + if (entity.walkingQueue.isRunning) 0 else 1
-        var canProcess = !entity.delayed()
-        if (entity is Player)
-            canProcess = canProcess && !entity.interfaceManager.isOpened() && !entity.interfaceManager.hasChatbox()
+        if (interacted && !apRangeCalled && !persistent) {
+            reset()
+            return
+        }
+        if (interactTarget?.isActive == false) {
+            reset()
+            return
+        }
+        if (!canProcessInteraction()) return
+        if (!interacted || apRangeCalled) processInteraction(beforeMovement = false, didMove = didMove)
+        if (getActiveInteraction() == null) return
+        if (!interacted && !didMove && !entity.walkingQueue.hasSteps() &&
+            interactionMovement?.isRunning != true && !isInteractionReady()) {
+            if (entity is Player) sendMessage(entity, "I can't reach that!")
+            reset()
+        } else if (interacted && !apRangeCalled && !persistent) {
+            reset()
+        }
+    }
 
-        if (entity !is Player) return
-        if (!entity.delayed() && canProcess && interactTarget != null && !interacted) {
-            if (opScript != null && inOperableDistance()) {
-                face(entity, interactTarget?.centerLocation ?: return reset())
-                processInteractScript(opScript ?: return reset())
-            } else if (apScript != null && inApproachDistance(apScript ?: return reset())) {
-                face(entity, interactTarget?.centerLocation ?: return reset())
-                processInteractScript(apScript ?: return reset())
-            } else if (apScript == null && opScript == null && inOperableDistance()) {
-                sendMessage(entity, "Nothing interesting happens.")
-            }
+    private fun canProcessInteraction(): Boolean {
+        val active = getActiveInteraction() ?: return false
+        if (isStunned(entity) || entity.delayed() || entity.updateMasks.isForceMoveActive()) return false
+        return when (entity) {
+            is Player -> !entity.hasModalOpen()
+            is NPC -> active is NpcInteraction && !entity.locks.isInteractionLocked()
+            else -> false
         }
-        if (canProcess && (apScript != null || opScript != null)) {
-            if (!interacted && !didMove && finishedMoving(entity)) {
-                sendMessage(entity, "I can't reach that!")
-                reset()
-            }
+    }
+
+    private fun processInteraction(beforeMovement: Boolean, didMove: Boolean) {
+        val target = interactTarget ?: return
+        if (entity is NPC && (!entity.isActive || DeathTask.isDead(entity) || interactionMovement?.isRunning != true)) {
+            reset()
+            return
         }
-        if (interacted && !apRangeCalled && !persistent) reset()
-        if (interactTarget != null && interactTarget?.isActive != true) reset()
+        if (!canProcessInteraction()) return
+        if (!target.isActive || (entity is Player &&
+                ((apScript as? UseWithInteraction)?.hasSource(entity) == false ||
+                    (opScript as? UseWithInteraction)?.hasSource(entity) == false))) {
+            reset()
+            return
+        }
+        val operable = operableScript()
+        val approach = apScript
+        val script = when {
+            operable != null && inOperableDistance() && (target is Entity || (!beforeMovement && !didMove)) -> operable
+            approach != null && inApproachDistance(approach) -> approach
+            else -> null
+        } ?: return
+        if (script.nextExecution >= GameWorld.ticks) return
+        apRangeCalled = false
+        persistent = script.persist
+        face(entity, target.getFaceLocation(entity.location))
+        processInteractScript(script)
+        if (isActiveInteraction(script) && (!apRangeCalled || isInteractionReady())) {
+            interactionMovement?.pauseInteractionRoute()
+        }
+    }
+
+    /**
+     * Updates the active interaction's approach distance. -1 requires operable reach.
+     */
+    fun updateApproachRange(range: Int) {
+        require(range in -1..10) { "Approach range must be between -1 and 10." }
+        if (getActiveInteraction() == null) return
+        if (currentScript != null && !isActiveInteraction(currentScript)) return
+        apRange = range
+        apRangeCalled = true
+    }
+
+    fun bindInteractionMovement(movement: MovementPulse) {
+        interactionMovement = movement
+    }
+
+    fun ownsInteractionMovement(movement: MovementPulse): Boolean = interactionMovement === movement
+
+    fun isInteractionReady(): Boolean {
+        if (operableScript() != null && inOperableDistance()) return true
+        val script = apScript ?: return false
+        return inApproachDistance(script)
     }
 
     /**
      * Executes any ready scripts in the queue.
+     * Normal scripts wait while a player has a modal interface open.
      *
      * @return `true` if all scripts were skipped.
      */
@@ -115,7 +156,6 @@ class ScriptProcessor(val entity: Entity) {
 
         if (strongInQueue) {
             removeWeakScripts()
-            removeNormalScripts()
         }
 
         val toRemove = ArrayList<Script<*>>()
@@ -126,6 +166,8 @@ class ScriptProcessor(val entity: Entity) {
                     if (entity.delayed() && script.strength != QueueStrength.SOFT)
                         continue
                     if (script.nextExecution > GameWorld.ticks)
+                        continue
+                    if (script.strength == QueueStrength.NORMAL && entity is Player && entity.hasModalOpen())
                         continue
                     if ((script.strength == QueueStrength.STRONG) && entity is Player) {
                         closeAllInterfaces(entity)
@@ -149,6 +191,8 @@ class ScriptProcessor(val entity: Entity) {
                         continue
                     }
                     if (script.nextExecution > GameWorld.ticks)
+                        continue
+                    if (script.strength == QueueStrength.NORMAL && entity.hasModalOpen())
                         continue
                     if ((script.strength == QueueStrength.STRONG)) {
                         closeAllInterfaces(entity)
@@ -180,15 +224,15 @@ class ScriptProcessor(val entity: Entity) {
      * Executes an interaction script.
      */
     fun processInteractScript(script: Script<*>) {
-        if (interactTarget == null || !interactTarget!!.isActive) {
-            log(this::class.java, Log.FINE, "Interact target $interactTarget no longer active, cancelling interaction.")
+        if (interactTarget?.isActive != true) {
             reset()
+            return
         }
         if (script.nextExecution < GameWorld.ticks) {
             val finished = executeScript(script)
+            if (!isActiveInteraction(script)) return
             script.state++
-            if (finished && isPersist(script))
-                script.state = 0
+            if (finished && isPersist(script)) script.state = 0
             interacted = true
         }
     }
@@ -199,11 +243,18 @@ class ScriptProcessor(val entity: Entity) {
      * @return `true` if the script completed.
      */
     fun executeScript(script: Script<*>): Boolean {
+        val previousScript = currentScript
         currentScript = script
         try {
             when (script) {
                 is Interaction -> return script.execution.invoke(
                     entity as? Player ?: return true,
+                    interactTarget ?: return true,
+                    script.state
+                )
+
+                is NpcInteraction -> return script.execution.invoke(
+                    entity as? NPC ?: return true,
                     interactTarget ?: return true,
                     script.state
                 )
@@ -233,8 +284,9 @@ class ScriptProcessor(val entity: Entity) {
                 "Error processing ${script::class.java.simpleName} - stopping the script. Exception follows: $sw"
             )
             reset()
+        } finally {
+            if (currentScript === script) currentScript = previousScript
         }
-        currentScript = null
         return true
     }
 
@@ -258,32 +310,23 @@ class ScriptProcessor(val entity: Entity) {
      * Checks if the entity is in approach range of the target.
      */
     fun inApproachDistance(script: Script<*>): Boolean {
-        val distance = when (script) {
-            is Interaction -> script.distance
-            is UseWithInteraction -> script.distance
-            else -> 10
-        }
-        targetDestination?.let {
-            return it.location.getDistance(entity.location) <= distance && hasLineOfSight(entity, it)
-        }
-        return false
+        if (script !== apScript || apRange < 0) return false
+        return interactTarget?.let { InteractionReach.approachable(entity, it, apRange) } ?: false
     }
 
     /**
-     * Checks if the entity is in approach range of the target.
+     * Checks operable reach using the same target geometry as BFS.
      */
-    fun inOperableDistance(): Boolean {
-        targetDestination?.let {
-            return it.cardinalTiles.any { loc -> loc == entity.location } && hasLineOfSight(entity, it)
-        }
-        return false
-    }
+    fun inOperableDistance(): Boolean = interactTarget?.let { InteractionReach.operable(entity, it) } ?: false
 
     /**
      * Resets the state of the script processor, clearing active scripts and interactions.
      */
     @JvmOverloads
     fun reset(preserveRestAnimation: Boolean = false) {
+        val movement = interactionMovement
+        interactionMovement = null
+        movement?.cancelInteractionRoute()
         apScript = null
         opScript = null
         currentScript = null
@@ -292,9 +335,9 @@ class ScriptProcessor(val entity: Entity) {
         apRange = 10
         interactTarget = null
         persistent = false
-        targetDestination = null
         val player = entity as? Player ?: return
-        if (!preserveRestAnimation || (!player.settings.isResting && !player.settings.isStandingUpFromRest)) {
+        if (!player.updateMasks.isForceMoveActive() &&
+            (!preserveRestAnimation || (!player.settings.isResting && !player.settings.isStandingUpFromRest))) {
             resetAnimator(player)
         }
     }
@@ -303,41 +346,57 @@ class ScriptProcessor(val entity: Entity) {
      * Sets the interaction script for the given target node.
      */
     fun setInteractionScript(target: Node, script: Script<*>?) {
-        if (apScript != null && script != null && script.execution == apScript!!.execution) return
-        if (opScript != null && script != null && script.execution == opScript!!.execution) return
-        reset()
-        interactTarget = target
-        if (script != null) {
-            apRange = when (script) {
-                is Interaction -> script.distance
-                is UseWithInteraction -> script.distance
-                else -> 10
-            }
-            persistent = script.persist
-            if (apRange == -1)
-                opScript = script
-            else
-                apScript = script
-            targetDestination = when (interactTarget) {
-                is NPC -> DestinationFlag.ENTITY.getDestination(entity, interactTarget)
-                is Scenery -> {
-                    val basicPath = Pathfinder.find(entity, interactTarget)
-                    val path = basicPath.points.lastOrNull()
-                    if (basicPath.isMoveNear) {
-                        target.location
-                        return
-                    }
-                    if (path == null) {
-                        clearScripts(entity)
-                        return
-                    }
-                    Location.create(path.x, path.y, entity.location.z)
-                }
+        setInteractionScripts(target, script, null)
+    }
 
-                is GroundItem -> DestinationFlag.ITEM.getDestination(entity, interactTarget)
-                else -> target.location
-            }
+    /**
+     * Sets independent approach and operate scripts for the same target.
+     * The operate script takes priority when the target is reachable.
+     */
+    fun setInteractionScripts(target: Node, approach: Script<*>?, operate: Script<*>?) {
+        reset()
+        if (approach == null && operate == null) return
+        interactTarget = target
+        apRange = approachDistance(approach)
+        require(apRange in -1..10) { "Approach range must be between -1 and 10." }
+        apScript = approach
+        opScript = operate
+        persistent = (approach ?: operate)?.persist == true
+    }
+
+    private fun approachDistance(script: Script<*>?): Int = when (script) {
+        is Interaction -> script.distance
+        is NpcInteraction -> script.distance
+        is UseWithInteraction -> script.distance
+        null -> -1
+        else -> 10
+    }
+
+    /**
+     * Starts a movement-backed approach or operate interaction.
+     */
+    internal fun startInteraction(target: Node, approach: Script<*>?, operate: Script<*>?, flag: DestinationFlag? = null): Boolean {
+        if ((approach == null && operate == null) || !entity.isActive || !target.isActive || entity.locks.isInteractionLocked()) return false
+        if (entity is NPC && DeathTask.isDead(entity)) return false
+        val source = entity.location ?: return false
+        val destination = target.location ?: return false
+        if (source.z != destination.z) return false
+        val range = approachDistance(approach)
+        require(range in -1..10) { "Approach range must be between -1 and 10." }
+        if (entity.locks.isMovementLocked() &&
+            !(approach != null && InteractionReach.approachable(entity, target, range)) &&
+            !(operate != null && InteractionReach.operable(entity, target))) return false
+        setInteractionScripts(target, approach, operate)
+        val movement = object : MovementPulse(entity, target, flag) {
+            override fun pulse(): Boolean = true
         }
+        bindInteractionMovement(movement)
+        entity.pulseManager.run(movement)
+        if (entity.pulseManager.current !== movement) {
+            reset()
+            return false
+        }
+        return true
     }
 
     /**
@@ -367,8 +426,13 @@ class ScriptProcessor(val entity: Entity) {
     }
 
     private fun getActiveInteraction(): Script<*>? {
-        return opScript ?: apScript
+        return if (apRange == -1) operableScript() else apScript ?: opScript
     }
+
+    private fun operableScript(): Script<*>? = opScript ?: if (apRange == -1) apScript else null
+
+    private fun isActiveInteraction(script: Script<*>?): Boolean =
+        script != null && (script === apScript || script === opScript)
 
     /**
      * Checks if a script of the given strength exists in the queue.

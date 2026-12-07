@@ -14,7 +14,6 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.world.GameWorld
-import core.game.world.map.path.Pathfinder
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import shared.consts.Animations
@@ -69,7 +68,7 @@ class FishingListener : InteractionListener {
                 return clearScripts(player)
 
             forager?.let {
-                Pathfinder.find(it, player.location.transform(player.direction)).walkValidated(it)
+                walkTo(it, player.location.transform(player.direction), near = true)
             }
 
             sendStartMessage(player, spot, option)

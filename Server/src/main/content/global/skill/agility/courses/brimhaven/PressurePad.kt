@@ -50,7 +50,8 @@ class PressurePad : MovementHook {
                                 10,
                                 hit,
                                 "You were hit by some falling rocks!",
-                            ).direction = dir
+                                direction = dir,
+                            )
                     } else {
                         AgilityHandler.forceWalk(
                             player,

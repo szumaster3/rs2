@@ -5,7 +5,6 @@ import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.interaction.QueueStrength
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.system.task.Pulse
@@ -48,7 +47,7 @@ class SteppingStoneShortcut : OptionHandler() {
             if (!there) {
                 lock(player, 3)
                 player.locks.lockTeleport(3)
-                ForceMovement.run(player,player.location,player.location.transform(offset.first,offset.second,0), ANIMATION,10)
+                forceMove(player, player.location.transform(offset.first, offset.second, 0), 10, ANIMATION.id)
                 return@queueScript delayScript(player, 2)
             }
             return@queueScript stopExecuting(player)

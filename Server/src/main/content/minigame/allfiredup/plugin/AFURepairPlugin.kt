@@ -6,7 +6,6 @@ import content.global.skill.construction.items.NailType
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
@@ -161,7 +160,7 @@ class AFURepairPlugin : InteractionListener {
         val destination = rco.getOtherLocation(player) ?: return
         val direction = rco.getDirection(player)
         val animation = rco.getAnimation(player)
-        ForceMovement.run(player, location, destination, animation, animation, direction, 20).endAnimation = Animation.RESET
+        forceMove(player, location, destination, animation, animation, direction, 20).endAnimation = Animation.RESET
     }
 
     private enum class RepairClimbObject(val varbit: Int, val destinationUp: Location?, val destinationDown: Location?, val levelRequirement: Pair<Int, Int>?) {

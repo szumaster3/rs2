@@ -53,11 +53,11 @@ abstract class RandomEventNPC(
      */
     open val blockLineOfSight: Boolean get() = fullBlock
 
-    override fun blocksPlayers(): Boolean = blockPlayers || super.blocksPlayers()
+    override fun blocksPlayers(): Boolean = (collisionMode == null && blockPlayers) || super.blocksPlayers()
 
-    override fun blocksNpcs(): Boolean = blockNpcs || super.blocksNpcs()
+    override fun blocksNpcs(): Boolean = (collisionMode == null && blockNpcs) || super.blocksNpcs()
 
-    override fun blocksLineOfSight(): Boolean = blockLineOfSight || super.blocksLineOfSight()
+    override fun blocksLineOfSight(): Boolean = (collisionMode == null && blockLineOfSight) || super.blocksLineOfSight()
 
     lateinit var player: Player
     abstract var loot: WeightBasedTable?
@@ -92,7 +92,7 @@ abstract class RandomEventNPC(
 
     open fun follow() {
         pulseManager.run(
-            (object : MovementPulse(this, player, Pathfinder.DUMB) {
+            (object : MovementPulse(this, player, Pathfinder.DIRECT) {
                 override fun pulse(): Boolean {
                     face(player)
                     return false

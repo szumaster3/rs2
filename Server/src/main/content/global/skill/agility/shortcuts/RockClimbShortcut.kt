@@ -2,13 +2,14 @@ package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityShortcut
+import core.api.animate
+import core.api.forceMove
 import core.api.getStatLevel
 import core.api.impact
 import core.api.sendChat
 import core.api.sendMessage
 import core.api.utils.Vector
 import core.game.node.entity.combat.ImpactHandler
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -34,8 +35,8 @@ class RockClimbShortcut :
         when (scenery.id) {
             2231 -> handleClimbShortcut(player, scenery, scalingAnim)
             19849 -> handleEaglesPeakShortcut(player, scalingAnim)
-            9335 -> ForceMovement.run(player, player.location, Location.create(3427, 3478, 0), scalingAnim, scalingAnim, Direction.WEST, 13).endAnimation = Animation.RESET
-            9336 -> ForceMovement.run(player, player.location, Location.create(3424, 3476, 0), scalingAnim, scalingAnim, Direction.WEST, 13).endAnimation = Animation.RESET
+            9335 -> forceMove(player, Location.create(3427, 3478, 0), 13, scalingAnim.id, Direction.WEST) { animate(player, Animation.RESET, true) }
+            9336 -> forceMove(player, Location.create(3424, 3476, 0), 13, scalingAnim.id, Direction.WEST) { animate(player, Animation.RESET, true) }
             in arrayOf(26327, 26328, 26324, 26323) -> handleGodWarsShortcut(player, scenery, scalingAnim)
             in arrayOf(9297, 9296) -> handleArandarShortcut(player, scenery, scalingAnim, req)
         }
@@ -63,7 +64,7 @@ class RockClimbShortcut :
                             sendMessage(player, "You fall and hurt yourself.")
                             impact(player, damage.toInt(), ImpactHandler.HitsplatType.NORMAL)
                             impact(player, damage.toInt(), ImpactHandler.HitsplatType.NORMAL)
-                            ForceMovement.run(
+                            forceMove(
                                 player,
                                 scenery.location,
                                 scenery.location.transform(1, 0, 0),
@@ -73,7 +74,7 @@ class RockClimbShortcut :
                                 13
                             ).endAnimation = Animation.RESET
                         } else {
-                            ForceMovement.run(
+                            forceMove(
                                 player,
                                 scenery.location,
                                 targetLocation,
@@ -96,15 +97,9 @@ class RockClimbShortcut :
         if (getStatLevel(player, Skills.AGILITY) >= 25) {
             val targetLocation =
                 if (player.location.x <= 2322) Location.create(2324, 3497, 0) else Location.create(2322, 3502, 0)
-            ForceMovement.run(
-                player,
-                player.location,
-                targetLocation,
-                scalingAnim,
-                scalingAnim,
-                Direction.SOUTH,
-                13
-            ).endAnimation = Animation.RESET
+            forceMove(player, targetLocation, 13, scalingAnim.id, Direction.SOUTH) {
+                animate(player, Animation.RESET, true)
+            }
         } else {
             sendMessage(player, "You need an agility level of at least 25 to do this.")
         }
@@ -120,8 +115,9 @@ class RockClimbShortcut :
                 26323 -> Location.create(2927, 3761, 0)
                 else -> return
             }
-            ForceMovement.run(player, player.location, targetLocation, scalingAnim, scalingAnim, dir, 13).endAnimation =
-                Animation.RESET
+            forceMove(player, targetLocation, 13, scalingAnim.id, dir) {
+                animate(player, Animation.RESET, true)
+            }
         } else {
             sendMessage(player, "You need an agility level of at least 60 to do this.")
         }
@@ -135,8 +131,9 @@ class RockClimbShortcut :
                 9296 -> Location.create(2344, 3294, 0)
                 else -> return
             }
-            ForceMovement.run(player, player.location, targetLocation, scalingAnim, scalingAnim, dir, 13).endAnimation =
-                Animation.RESET
+            forceMove(player, targetLocation, 13, scalingAnim.id, dir) {
+                animate(player, Animation.RESET, true)
+            }
         } else {
             sendMessage(player, "You need an agility level of at least $req to do this.")
         }
