@@ -1,6 +1,7 @@
 package content.global.bots
 
 import core.ServerConstants
+import core.api.canReach
 import content.region.wilderness.plugin.WildernessDitchPlugin
 import core.game.interaction.DestinationFlag
 import core.game.interaction.MovementPulse
@@ -13,7 +14,6 @@ import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
-import core.game.world.map.path.Pathfinder
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.impl.WildernessZone
 import core.tools.RandomFunction
@@ -258,10 +258,7 @@ class GreenDragonKiller(val style: CombatStyle, area: ZoneBorders? = null) : Scr
                 scriptAPI.walkTo(start)
                 return
             }
-            if (bot.location != start) {
-                val path = Pathfinder.find(bot, start)
-                if (!path.isSuccessful || path.isMoveNear) continue
-            }
+            if (bot.location != start && !canReach(bot, start)) continue
             scriptAPI.interact(bot, ditch, "Cross")
             return
         }

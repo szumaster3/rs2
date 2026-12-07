@@ -9,6 +9,7 @@ import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.world.map.path.WorldClipMaskSupplier
 import core.game.world.map.path.ClipMaskSupplier
+import core.game.world.map.path.RouteClipMaskSupplier
 import core.game.world.map.path.Pathfinder
 
 /**
@@ -16,6 +17,8 @@ import core.game.world.map.path.Pathfinder
  * movement and lifecycle handling.
  *
  * @property ids The NPC ids this behavior applies to.
+ *
+ * Reference [osrs-docs.com](https://osrs-docs.com/docs/mechanics/entity-collision/).
  */
 open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
 
@@ -54,27 +57,7 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
     /**
      * Supplies standard world collision flags for NPC pathfinding.
      */
-    object StandardClipMaskSupplier : ClipMaskSupplier by WorldClipMaskSupplier {
-
-        /**
-         * Reads a column of world collision flags into the destination array.
-         *
-         * @param z The plane.
-         * @param x The world x-coordinate.
-         * @param y The starting world y-coordinate.
-         * @param length The number of tiles to read.
-         * @param dest The destination array.
-         * @param offset The starting index in the destination array.
-         */
-        override fun readColumn(
-            z: Int,
-            x: Int,
-            y: Int,
-            length: Int,
-            dest: IntArray,
-            offset: Int,
-        ) = WorldClipMaskSupplier.readColumn(z, x, y, length, dest, offset)
-    }
+    object StandardClipMaskSupplier : RouteClipMaskSupplier by WorldClipMaskSupplier
 
     /**
      * Enables blocking of movement by players and NPCs through this NPC's footprint.
@@ -83,6 +66,22 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
      * Call [NPC.refreshCollision] after changing collision options on an active NPC.
      */
     open val fullBlock: Boolean = false
+
+    /**
+     * Optional collision profile for NPCs using this behavior.
+     * A null profile preserves the individual collision rules below.
+     */
+    open val collisionMode: NpcCollision? = null
+
+    /**
+     * Prevents this NPC from entering tiles occupied by players.
+     */
+    open val blockedByPlayers: Boolean = false
+
+    /**
+     * Prevents this NPC from entering tiles occupied by blocking NPCs.
+     */
+    open val blockedByNpcs: Boolean = true
 
     /**
      * Prevents players from entering the occupied tiles when this NPC is visible to them.
@@ -99,6 +98,12 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
      * Defaults to [fullBlock]; NPCs with movement-only blocking can override it independently.
      */
     open val blockLineOfSight: Boolean get() = fullBlock
+
+    /**
+     * Determines whether this NPC prevents the mover from occupying its footprint in multiway combat.
+     * This is independent of normal movement and projectile collision profiles.
+     */
+    open fun blocksStacking(self: NPC, mover: Entity): Boolean = false
 
     /**
      * Processes the NPC's custom behavior during a game tick.

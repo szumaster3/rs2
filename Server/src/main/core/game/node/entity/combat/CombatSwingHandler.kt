@@ -2,7 +2,6 @@ package core.game.node.entity.combat
 
 import core.game.component.Component
 import core.game.container.impl.EquipmentContainer
-import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.equipment.*
 import core.game.node.entity.npc.NPC
@@ -16,7 +15,6 @@ import core.api.playGlobalAudio
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.path.WorldClipMaskSupplier
-import core.game.world.map.path.bfs.LineValidator
 import core.game.world.map.path.bfs.StepValidator
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
@@ -615,35 +613,6 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
          */
         @JvmField
         var EXPERIENCE_MOD = 4.0
-
-        /**
-         * Checks if a projectile can be fired from the node location to the victim
-         * location.
-         * @param entity The node.
-         * @param victim The victim.
-         * @param checkClose If we are checking for a melee attack rather than a
-         * projectile.
-         * @return `True` if so.
-         */
-        @JvmStatic
-        fun isProjectileClipped(entity: Node, victim: Node?, checkClose: Boolean): Boolean {
-            for (x1 in 0 until entity.size()) {
-                for (y1 in 0 until entity.size()) {
-                    val src = entity.location.transform(x1, y1, 0)
-                    for (x2 in 0 until victim!!.size()) {
-                        for (y2 in 0 until victim!!.size()) {
-                            val dst = victim!!.location.transform(x2, y2, 0)
-                            if (src.z == dst.z && (!checkClose ||
-                                    (kotlin.math.abs(src.x - dst.x) <= 1 && kotlin.math.abs(src.y - dst.y) <= 1)) &&
-                                LineValidator.hasLineOfSight(src.x, src.y, src.z, dst.x, dst.y, source = entity, target = victim)) {
-                                return true
-                            }
-                        }
-                    }
-                }
-            }
-            return false
-        }
     }
 
 }

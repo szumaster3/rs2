@@ -257,6 +257,9 @@ object InteractionListeners {
 
         if (player.locks.isInteractionLocked()) return false
 
+        val metadata = if (type != IntType.ITEM) useWithInteractions["${type.ordinal}:${used.id}:${if (with is Player) -1 else with.id}"] else null
+        if (metadata != null) return runScriptedUseWith(player, used, with, flag, metadata)
+
         var flipped = false
 
         val method = if (with is Player) {
@@ -319,6 +322,31 @@ object InteractionListeners {
         return true
     }
 
+    private fun runScriptedUseWith(
+        player: Player, used: Node, with: Node, flag: DestinationFlag,
+        metadata: InteractionListener.UseWithMetadata,
+    ): Boolean {
+        var dispatched = false
+        fun wrap(handler: UseWithExecutor, distance: Int): UseWithInteraction {
+            return UseWithInteraction({ actor, item, target, state ->
+                if (actor.zoneMonitor.useWith(item.asItem(), target)) {
+                    actor.scripts.reset()
+                    true
+                } else {
+                    if (!dispatched) {
+                        dispatched = true
+                        actor.dispatch(UseWithEvent(item.id, target.id))
+                    }
+                    handler(actor, item, target, state)
+                }
+            }, distance, metadata.persist, used, with)
+        }
+        val approach = metadata.handler?.let { wrap(it, metadata.distance) }
+        val operate = metadata.operate?.let { wrap(it, -1) }
+        if (approach?.hasSource(player) == false || operate?.hasSource(player) == false) return false
+        return player.scripts.startInteraction(with, approach, operate, flag)
+    }
+
     /**
      * Runs a standard interaction on a node.
      */
@@ -345,13 +373,8 @@ object InteractionListeners {
             val inter = interactions["${type.ordinal}:$id:$normalizedOption"]
                 ?: interactions["${type.ordinal}:$normalizedOption"] ?: return false
             val script = Interaction(inter.handler, inter.distance, inter.persist)
-            player.scripts.setInteractionScript(node, script)
-            player.pulseManager.run(
-                object : MovementPulse(player, node, flag) {
-                    override fun pulse(): Boolean = true
-                },
-            )
-            return true
+            val operate = inter.operate?.let { Interaction(it, -1, inter.persist) }
+            return player.scripts.startInteraction(node, script, operate, flag)
         }
 
         val destOverride = destinationOverrides["${type.ordinal}:$id:$normalizedOption"]
@@ -436,7 +459,7 @@ object InteractionListeners {
      */
     fun addGenericMetadata(options: Array<out String>, type: IntType, metadata: InteractionListener.InteractionMetadata) {
         for (opt in options) {
-            interactions["${type.ordinal}:$opt"] = metadata
+            interactions["${type.ordinal}:${opt.lowercase()}"] = metadata
         }
     }
 
@@ -445,7 +468,7 @@ object InteractionListeners {
      */
     fun addMetadata(used: Int, with: IntArray, type: IntType, metadata: InteractionListener.UseWithMetadata) {
         for (id in with) {
-            useWithInteractions["${type.ordinal}:$used:$with"] = metadata
+            addMetadata(used, id, type, metadata)
         }
     }
 
@@ -453,5 +476,8 @@ object InteractionListeners {
      * Adds metadata for a specific use-with pair.
      */
     fun addMetadata(used: Int, with: Int, type: IntType, metadata: InteractionListener.UseWithMetadata) {
+        val key = "${type.ordinal}:$used:$with"
+        require(!useWithInteractions.containsKey(key)) { "Use-with interaction already registered: $key" }
+        useWithInteractions[key] = metadata
     }
 }

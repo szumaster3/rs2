@@ -1,12 +1,13 @@
 package content.global.skill.agility.shortcuts
 
+import core.api.forceMove
+
 import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityShortcut
 import core.api.finishDiaryTask
 import core.api.hasDiaryTaskComplete
 import core.api.refreshAppearance
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.scenery.Scenery
@@ -54,7 +55,7 @@ class MonkeyBarShortcut : AgilityShortcut {
         val start = player.location
         val dir = direct
         var failed: Boolean = false
-        ForceMovement.run(
+        forceMove(
             player,
             start.transform(dir),
             start.transform(dir.stepX shl 1, dir.stepY shl 1, 0),

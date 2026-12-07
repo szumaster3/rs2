@@ -2,13 +2,13 @@ package content.global.bots
 
 import content.global.skill.crafting.CraftingDefinition
 import content.global.skill.crafting.SpinningPlugin
+import core.api.walkTo
 import core.game.bots.*
 import core.game.interaction.DestinationFlag
 import core.game.interaction.MovementPulse
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
-import core.game.world.map.path.Pathfinder
 import shared.consts.Items
 
 @PlayerCompatible
@@ -35,11 +35,12 @@ class SeersFlax : Script(){
             }
 
             State.TO_SPINNER -> {
-                if(stage == 0)
-                    Pathfinder.find(bot, Location.create(2736, 3442, 0)).walkValidated(bot).also { stage++ }
+                if (stage == 0 && walkTo(bot, Location.create(2736, 3442, 0), near = false)) {
+                    stage++
+                }
                 when(bot.location){
-                    Location.create(2736, 3442, 0) -> Pathfinder.find(bot,Location.create(2722, 3456, 0)).walkValidated(bot)
-                    Location.create(2722, 3456, 0) -> Pathfinder.find(bot,Location.create(2716, 3472, 0)).walkValidated(bot)
+                    Location.create(2736, 3442, 0) -> walkTo(bot, Location.create(2722, 3456, 0), near = true)
+                    Location.create(2722, 3456, 0) -> walkTo(bot, Location.create(2716, 3472, 0), near = true)
                     Location.create(2716, 3472, 0) -> {
                         val door = scriptAPI.getNearestNode(25819,true)
                         if(door != null && door.location?.withinDistance(bot.location,2)!!){
@@ -75,17 +76,17 @@ class SeersFlax : Script(){
                         val ladder = scriptAPI.getNearestNode(25939,true) ?: return
                         ladder.interaction?.handle(bot,ladder.interaction[0])
                     }
-                    Location.create(2714, 3470, 0) -> Pathfinder.find(bot,Location.create(2715, 3472, 0)).walkValidated(bot)
+                    Location.create(2714, 3470, 0) -> walkTo(bot, Location.create(2715, 3472, 0), near = true)
                     Location.create(2715, 3472, 0) -> {
                         val door = scriptAPI.getNearestNode(25819,true)
                         if(door != null && door.location?.withinDistance(bot.location,2)!!){
                             door.interaction?.handle(bot, door.interaction[0])
                             doorOpen = true
                         } else {
-                            Pathfinder.find(bot,Location.create(2726, 3481, 0)).walkValidated(bot)
+                            walkTo(bot, Location.create(2726, 3481, 0), near = true)
                         }
                     }
-                    Location.create(2726, 3481, 0) -> Pathfinder.find(bot,Location.create(2724, 3491, 0)).walkValidated(bot)
+                    Location.create(2726, 3481, 0) -> walkTo(bot, Location.create(2724, 3491, 0), near = true)
                     Location.create(2724, 3491, 0) -> state = State.BANKING
                 }
             }
@@ -112,9 +113,9 @@ class SeersFlax : Script(){
                 if (flax != null) {
                     state = State.PICKING
                 } else if (bot.location.withinMaxnormDistance(waypoint1, 5)) {
-                    Pathfinder.find(bot, waypoint2).walkValidated(bot)
+                    walkTo(bot, waypoint2, near = true)
                 } else {
-                    Pathfinder.find(bot, waypoint1).walkValidated(bot)
+                    walkTo(bot, waypoint1, near = true)
                 }
             }
 

@@ -1,11 +1,13 @@
 package content.global.skill.agility.courses.brimhaven
 
+import core.api.forceMove
+
 import content.global.skill.agility.AgilityHandler
 import core.api.refreshAppearance
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
+import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -63,7 +65,7 @@ class BrimhavenCourse : OptionHandler() {
                 if (AgilityHandler.hasFailed(player, 1, 0.05)) {
                     val end = start.transform(dir)
                     AgilityHandler.failWalk(player, 2, start, end, end, Animation.create(Animations.HUMAN_LOWWALL_FAIL_1106), 15, getHitAmount(player), "You lost your balance!")
-                    AgilityHandler.forceWalk(player, -1, end, player.location, ForceMovement.WALK_ANIMATION, 10, 0.0, null, 4)
+                    AgilityHandler.forceWalk(player, -1, end, player.location, ForceMoveSequence.WALK_ANIMATION, 10, 0.0, null, 4)
                     return true
                 }
                 AgilityHandler.forceWalk(player, -1, start, start.transform(dir.stepX * 3, dir.stepY * 3, 0), Animation.create(Animations.HUMAN_LOWWALL_1252), 6, getExp(player, 8.0), null)
@@ -194,12 +196,12 @@ class BrimhavenCourse : OptionHandler() {
                         } else if (count == 6) {
                             player.appearance.setAnimations()
                             refreshAppearance(player)
-                            AgilityHandler.forceWalk(player, -1, last, last.transform(dir), Animation.create(1120 + m), 5, getExp(player, 22.0), null).direction = faceDirection
+                            AgilityHandler.forceWalk(player, -1, last, last.transform(dir), Animation.create(1120 + m), 5, getExp(player, 22.0), null, direction = faceDirection)
                             player.logoutListeners.remove("brimcourse")
                             return true
                         }
                         player.logoutListeners.remove("brimcourse")
-                        AgilityHandler.forceWalk(player, -1, last, last.transform(dir).also { last = it }, Animation.create(1118 + m), 5, 0.0, null).direction = faceDirection
+                        AgilityHandler.forceWalk(player, -1, last, last.transform(dir).also { last = it }, Animation.create(1118 + m), 5, 0.0, null, direction = faceDirection)
                         return false
                     }
                 },
@@ -228,7 +230,7 @@ class BrimhavenCourse : OptionHandler() {
             player.lock(5)
             val dir = Direction.get((scenery.direction.toInteger() + 2) % 4)
             val start = player.location
-            ForceMovement.run(player, start.transform(dir), start.transform(dir.stepX shl 1, dir.stepY shl 1, 0), Animation.create(Animations.HUMAN_MONKEYBARS_ON_742), Animation.create(Animations.HUMAN_MONKEYBARS_WALK_744))
+            forceMove(player, start.transform(dir), start.transform(dir.stepX shl 1, dir.stepY shl 1, 0), Animation.create(Animations.HUMAN_MONKEYBARS_ON_742), Animation.create(Animations.HUMAN_MONKEYBARS_WALK_744))
             player.logoutListeners["brimcourse"] = { p: Player ->
                 p.location = start
             }

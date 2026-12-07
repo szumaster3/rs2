@@ -14,6 +14,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.map.RegionManager.isTeleportPermitted
+import core.game.world.map.path.bfs.LineValidator
 
 /**
  * Controls the six morphing orb NPCs during a single altar round.
@@ -189,7 +190,7 @@ class GOPRound(private val session: GOPSession) {
         val activeOrb = orb as? MinigameOrb ?: return
         if (!isReady(activeOrb)) return
 
-        if (!session.canPlay(player) || orb.isHidden(player) || player.location.getDistance(orb.location) > 10 || !core.game.node.entity.combat.CombatSwingHandler.isProjectileClipped(player, orb, false)) return
+        if (!session.canPlay(player) || orb.isHidden(player) || player.location.getDistance(orb.location) > 10 || !LineValidator.hasLineOfSight(player, orb, false)) return
         if (getAttribute(player, GOPUtils.ATTR_GOP_TEAM, Team.NONE) != team || !hasWand(player, attract, team)) return
         if (session.ticksRemaining <= 50 && activeOrb.team != team) return
         val currentInteracter = orbInteracters[activeOrb]?.player
@@ -231,7 +232,7 @@ class GOPRound(private val session: GOPSession) {
             }
 
             // stop if line of sight lost
-            if (!core.game.node.entity.combat.CombatSwingHandler.isProjectileClipped(player, activeOrb, false)) {
+            if (!LineValidator.hasLineOfSight(player, activeOrb, false)) {
                 brokenLinks.add(activeOrb)
                 return@forEach
             }

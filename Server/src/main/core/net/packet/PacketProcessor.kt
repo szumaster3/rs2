@@ -15,7 +15,6 @@ import content.global.skill.magic.SpellUtils
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import core.ServerConstants
 import core.api.*
-import core.api.utils.Vector
 import core.cache.def.impl.ItemDefinition
 import core.cache.def.impl.ParamDefinition
 import core.cache.def.impl.NPCDefinition
@@ -780,14 +779,9 @@ object PacketProcessor {
             //there's more data in this packet, we're just not using it
         }
 
-        var loc = Location.create(x, y, player.location.z)
+        val requested = Location.create(x, y, player.location.z)
+        val loc = truncatedLocationOrNull(player, requested) ?: requested
         var canWalk = !player.locks.isMovementLocked()
-
-        val vec = Vector.betweenLocs(player.location, loc)
-        if (vec.magnitude() > ServerConstants.MAX_PATHFIND_DISTANCE) {
-            val newVec = vec.normalized() * (ServerConstants.MAX_PATHFIND_DISTANCE - 1)
-            loc = player.location.transform(newVec)
-        }
 
         if (canWalk && player.interfaceManager.isOpened() && !player.interfaceManager.opened!!.definition!!.isWalkable)
             canWalk = canWalk && player.interfaceManager.close()

@@ -5,6 +5,7 @@ import content.global.skill.gather.woodcutting.WoodcuttingNode
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import content.global.skill.summoning.familiar.Forager
 import core.api.sendMessages
+import core.api.walkTo
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.SkillBonus
 import core.game.node.entity.skill.Skills
@@ -14,7 +15,6 @@ import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.map.Direction
-import core.game.world.map.path.Pathfinder
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.RandomFunction
@@ -55,7 +55,7 @@ class BeaverNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.
             return false
         }
         val dir = Direction.getLogicalDirection(getLocation(), `object`.location)
-        Pathfinder.find(getLocation(), `object`.location.transform(dir)).walkValidated(this)
+        if (!walkTo(this, `object`.location.transform(dir), near = true)) return false
         val ticks = 2 + floor(owner.location.getDistance(`object`.location.transform(dir)) * 0.5).toInt()
         owner.lock(ticks)
         multiChop = true

@@ -147,10 +147,10 @@ public abstract class Entity extends Node {
             return;
         }
         Path path;
-        if (!(path = Pathfinder.find(this, getLocation().transform(-1, 0, 0), false, Pathfinder.DUMB)).isSuccessful()) {
-            if (!(path = Pathfinder.find(this, getLocation().transform(0, -1, 0), false, Pathfinder.DUMB)).isSuccessful()) {
-                if (!(path = Pathfinder.find(this, getLocation().transform(1, 0, 0), false, Pathfinder.DUMB)).isSuccessful()) {
-                    if (!(path = Pathfinder.find(this, getLocation().transform(0, 1, 0), false, Pathfinder.DUMB)).isSuccessful()) {
+        if (!(path = Pathfinder.find(this, getLocation().transform(-1, 0, 0), false, Pathfinder.DIRECT)).isSuccessful()) {
+            if (!(path = Pathfinder.find(this, getLocation().transform(0, -1, 0), false, Pathfinder.DIRECT)).isSuccessful()) {
+                if (!(path = Pathfinder.find(this, getLocation().transform(1, 0, 0), false, Pathfinder.DIRECT)).isSuccessful()) {
+                    if (!(path = Pathfinder.find(this, getLocation().transform(0, 1, 0), false, Pathfinder.DIRECT)).isSuccessful()) {
                         path = null;
                     }
                 }
@@ -321,16 +321,6 @@ public abstract class Entity extends Node {
         if (this instanceof NPC) {
             return ((NPC) this).behavior.shouldIgnoreMultiRestrictions((NPC) this, victim);
         }
-        return false;
-    }
-
-    /**
-     * Should prevent stacking boolean.
-     *
-     * @param mover the mover
-     * @return the boolean
-     */
-    public boolean shouldPreventStacking(Entity mover) {
         return false;
     }
 

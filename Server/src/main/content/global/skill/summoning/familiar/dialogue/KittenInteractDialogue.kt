@@ -10,7 +10,6 @@ import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.map.RegionManager.getLocalNpcs
-import core.game.world.map.path.Pathfinder
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Animations
@@ -68,9 +67,12 @@ class KittenInteractDialogue(player: Player? = null) : Dialogue(player) {
                     return true
                 }
 
+                if (!walkTo(familiar, rat, near = true)) {
+                    sendMessage(player, "Your cat cannot get to its prey.")
+                    return true
+                }
                 playAudio(player, Sounds.KITTENS_MEW_339)
                 familiar.sendChat("Meeeeeoooow!")
-                Pathfinder.find(familiar, rat).walkValidated(familiar)
                 rat.sendChat("Eeek!")
 
                 Pulser.submit(object : Pulse(5) {

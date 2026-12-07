@@ -12,6 +12,7 @@ internal class SearchCollision : ClipMaskSupplier {
     private val tiles = IntArray(stride * stride)
     private var originX = 0
     private var originY = 0
+    private var originIndex = 0
     private var previousMinX = 1
     private var previousMaxX = 0
     private var previousMinY = 1
@@ -28,6 +29,7 @@ internal class SearchCollision : ClipMaskSupplier {
     ) {
         originX = baseX - 1
         originY = baseY - 1
+        originIndex = originX * stride + originY
         val minX = maxOf(0, startX - depth)
         val minY = maxOf(0, startY - depth)
         val maxX = minOf(stride - 1, startX + depth + size + 1)
@@ -50,13 +52,13 @@ internal class SearchCollision : ClipMaskSupplier {
         if (from <= to) source.readColumn(z, originX + x, originY + from, to - from + 1, tiles, x * stride + from)
     }
 
-    override fun getClippingFlag(z: Int, x: Int, y: Int): Int = tiles[(x - originX) * stride + y - originY]
+    override fun getClippingFlag(z: Int, x: Int, y: Int): Int = tiles[x * stride + y - originIndex]
 }
 
 /**
  * Copies contiguous tiles from src live region arrays before BFS starts.
  */
-object WorldClipMaskSupplier : ClipMaskSupplier {
+object WorldClipMaskSupplier : RouteClipMaskSupplier {
     override fun getClippingFlag(z: Int, x: Int, y: Int): Int = RegionManager.getClippingFlag(z, x, y)
 
     override fun readColumn(z: Int, x: Int, y: Int, length: Int, dest: IntArray, offset: Int) {

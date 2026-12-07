@@ -5,7 +5,7 @@ import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
+import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
@@ -123,10 +123,10 @@ class RiverLumGrapple : OptionHandler() {
                         val target = if (player.location.x > 3258) Location.create(3253, 3179, 0)
                         else Location.create(3251, 3179, 0)
 
-                        ForceMovement.run(
+                        forceMove(
                             player, player.location, target,
                             Animation.create(Animations.XBOWS_KARAMJA_NORTH_SWIMMING_ANIM_4464),
-                            ForceMovement.WALKING_SPEED
+                            ForceMoveSequence.WALKING_SPEED
                         )
                     }
                     12 -> handleRopeScenery(false, player)
@@ -134,9 +134,9 @@ class RiverLumGrapple : OptionHandler() {
                         val target = if (player.location.x > 3258) Location.create(3252, 3180, 0)
                         else Location.create(3253, 3179, 0)
 
-                        ForceMovement.run(
+                        forceMove(
                             player, player.location, target,
-                            ForceMovement.WALK_ANIMATION, ForceMovement.WALKING_SPEED
+                            ForceMoveSequence.WALK_ANIMATION, ForceMoveSequence.WALKING_SPEED
                         )
                     }
                     16 -> {
@@ -160,10 +160,10 @@ class RiverLumGrapple : OptionHandler() {
                         val target = if (player.location.x > 3258) Location.create(3246, 3179, 0)
                         else Location.create(3259, 3179, 0)
 
-                        ForceMovement.run(
+                        forceMove(
                             player, player.location, target,
                             Animation.create(Animations.XBOWS_LUMBRIDGE_EAST_SWIMMING_ANIM_4466),
-                            ForceMovement.WALKING_SPEED
+                            ForceMoveSequence.WALKING_SPEED
                         )
                     }
                     26 -> {

@@ -1,5 +1,6 @@
 package content.global.bots
 
+import core.api.walkTo
 import core.game.bots.*
 import core.game.interaction.DestinationFlag
 import core.game.interaction.IntType
@@ -10,7 +11,6 @@ import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
-import core.game.world.map.path.Pathfinder
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
@@ -120,11 +120,11 @@ class LobsterCatcher : Script() {
                     bot.pulseManager.run(BankingPulse())
                 } else {
                     if (bot.location.x > 2837) {
-                        Pathfinder.find(bot, Location.create(2837, 3435, 0)).walkValidated(bot)
+                        walkTo(bot, Location.create(2837, 3435, 0), near = true)
                     } else if (bot.location.x > 2821) {
-                        Pathfinder.find(bot, Location.create(2821, 3435, 0)).walkValidated(bot)
+                        walkTo(bot, Location.create(2821, 3435, 0), near = true)
                     } else if (bot.location.x > 2809){
-                        Pathfinder.find(bot,Location.create(2809, 3436, 0)).walkValidated(bot)
+                        walkTo(bot, Location.create(2809, 3436, 0), near = true)
                     }
                 }
             }

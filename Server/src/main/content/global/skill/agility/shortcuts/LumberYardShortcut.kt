@@ -1,9 +1,10 @@
 package content.global.skill.agility.shortcuts
 
+import core.api.forceMove
+
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -26,7 +27,7 @@ class LumberYardShortcut : OptionHandler() {
         val start = Location(if (right) 3296 else player.location.x, 3498, player.location.z)
         val dest  = Location(if (right) 3295 else 3296, 3498, player.location.z)
 
-        ForceMovement.run(
+        forceMove(
             player,
             start,
             dest,

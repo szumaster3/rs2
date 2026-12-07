@@ -6,7 +6,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
 import core.game.node.entity.impl.Animator
-import core.game.node.entity.impl.ForceMovement
+import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
@@ -78,7 +78,7 @@ class PitfallPlugin : InteractionListener {
             val dir = PitfallDefinition.pitJumpSpots(pit.location)?.get(src) ?: return@on true
             val dst = src.transform(dir, 3)
 
-            ForceMovement.run(player, src, dst, ForceMovement.WALK_ANIMATION, Animation(Animations.HUMAN_JUMP_HURDLE_1603), dir, 16)
+            forceMove(player, src, dst, ForceMoveSequence.WALK_ANIMATION, Animation(Animations.HUMAN_JUMP_HURDLE_1603), dir, 16)
             playAudio(player, Sounds.HUNTING_JUMP_2635)
 
             synchronized(pitNpcList) {

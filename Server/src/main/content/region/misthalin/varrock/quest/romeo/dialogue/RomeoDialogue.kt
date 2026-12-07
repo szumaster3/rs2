@@ -818,11 +818,12 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
                         override fun pulse(): Boolean {
                             npc("Hey...Juliet...")
                             stage = 745
-                            phill = NPC.create(NPCs.PHILLIPA_3325, cutscene!!.base.transform(30, 37, 0))
-                            phill!!.init()
-                            cutscene!!.npcs.add(phill)
-                            val path = Pathfinder.find(phill, cutscene!!.base.transform(20, 35, 0))
-                            path.walk(phill)
+                            val scene = cutscene!!
+                            val philippa = NPC.create(NPCs.PHILLIPA_3325, scene.base.transform(30, 37, 0))
+                            phill = philippa
+                            philippa.init()
+                            scene.npcs.add(philippa)
+                            Pathfinder.find(philippa, scene.base.transform(20, 35, 0)).walk(philippa)
                             return true
                         }
                     },

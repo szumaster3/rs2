@@ -22,9 +22,10 @@ internal fun reachExclusiveRectangle(
     srcSize: Int,
     destWidth: Int,
     destHeight: Int
-): Boolean = !RectangleBoundaryUtils.collides(
-    x, y, destX, destY, srcSize, srcSize, destWidth, destHeight
-) && RectangleBoundaryUtils.reachRectangleN(
-    flags, x, y, z, accessBitMask, destX, destY,
-    srcSize, srcSize, destWidth, destHeight
-)
+): Boolean {
+    if (RectangleBoundaryUtils.collides(x, y, destX, destY, srcSize, srcSize, destWidth, destHeight)) return false
+    // Revision 578 checks the destination edge for exclusive reach at every mover size.
+    return RectangleBoundaryUtils.reachRectangleN(
+        flags, x, y, z, accessBitMask, destX, destY, srcSize, srcSize, destWidth, destHeight
+    )
+}

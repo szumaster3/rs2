@@ -6,7 +6,7 @@ import core.game.container.impl.EquipmentContainer
 import core.game.interaction.MovementPulse
 import core.game.interaction.QueueStrength
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
-import core.game.node.entity.impl.ForceMovement
+import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.impl.PulseType
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
@@ -60,29 +60,16 @@ object AgilityHandler {
         hit: Int,
         message: String?,
         direction: Direction? = null
-    ): ForceMovement {
-        val failureLanding = destination
-        val movement = object : ForceMovement(player, start, end, anim, speed) {
-            override fun landingLocation(): Location = failureLanding
-
-            override fun stop() {
-                super.stop()
-                if (!hasCompleted()) return
+    ): ForceMoveSequence = forceMove(player, start, end, anim, speed, direction = direction,
+        landing = destination, lockOnStart = false, onFinished = { completed ->
+            if (completed) {
                 if (hit > 0) {
                     player.impactHandler.disabledTicks = 0
                     player.impactHandler.manualHit(player, hit, HitsplatType.NORMAL)
                 }
-                if (message != null) {
-                    player.packetDispatch.sendMessage(message)
-                }
+                message?.let { player.packetDispatch.sendMessage(it) }
             }
-        }
-        direction?.let { movement.direction = it }
-        movement.delay = delay
-        movement.start()
-        if (movement.isRunning) GameWorld.Pulser.submit(movement)
-        return movement
-    }
+        })
 
     @JvmStatic
     fun failWalk(
@@ -96,7 +83,7 @@ object AgilityHandler {
         hit: Int,
         message: String?
     ):
-            ForceMovement = failWalk(player, delay, start, end, destination, anim, speed, hit, message, null)
+            ForceMoveSequence = failWalk(player, delay, start, end, destination, anim, speed, hit, message, null)
 
     /**
      * Teleports player and deals damage after a delay on failure.
@@ -129,67 +116,32 @@ object AgilityHandler {
      * Forces player to walk with animation and gain XP.
      */
     @JvmStatic
-    fun forceWalk(player: Player, courseIndex: Int, start: Location, end: Location, anim: Animation, speed: Int, experience: Double, message: String?): ForceMovement {
-        registerLogoutListener(player, "forcewalk") { p ->
-            p.location = player.location.transform(0, 0, 0)
-        }
-
-        lock(player, (start.getDistance(end).toInt()) * 3)
-
-        val movement = object : ForceMovement(player, start, end, anim, speed) {
-            override fun stop() {
-                super.stop()
-                if (!hasCompleted()) {
-                    clearLogoutListener(player, "forcewalk")
-                    return
-                }
-                message?.let { player.packetDispatch.sendMessage(it) }
-                if (experience > 0.0) player.skills.addExperience(Skills.AGILITY, experience, true)
-                setObstacleFlag(player, courseIndex)
-                clearLogoutListener(player, "forcewalk")
-            }
-        }
-        movement.start()
-        if (movement.isRunning) GameWorld.Pulser.submit(movement)
-        else clearLogoutListener(player, "forcewalk")
-        return movement
-    }
+    @JvmOverloads
+    fun forceWalk(player: Player, courseIndex: Int, start: Location, end: Location, anim: Animation, speed: Int, experience: Double, message: String?, direction: Direction? = null): ForceMoveSequence =
+        forceWalkInternal(player, courseIndex, start, end, anim, speed, experience, message, 0, direction)
 
     @JvmStatic
-    fun forceWalk(player: Player, courseIndex: Int, start: Location, end: Location, anim: Animation, speed: Int, experience: Double, message: String?, delay: Int): ForceMovement {
-        registerLogoutListener(player, "forcewalk") { p ->
-            p.location = player.location.transform(0, 0, 0)
-        }
-        lock(player, (start.getDistance(end).toInt()) * 3)
+    fun forceWalk(player: Player, courseIndex: Int, start: Location, end: Location, anim: Animation, speed: Int, experience: Double, message: String?, delay: Int): ForceMoveSequence =
+        forceWalkInternal(player, courseIndex, start, end, anim, speed, experience, message, delay, null)
 
-        if (delay < 1) {
-            return forceWalk(player, courseIndex, start, end, anim, speed, experience, message)
-        }
-
-        val movement = object : ForceMovement(player, start, end, anim, speed) {
-            override fun stop() {
-                super.stop()
-                if (!hasCompleted()) {
+    private fun forceWalkInternal(player: Player, courseIndex: Int, start: Location, end: Location, anim: Animation, speed: Int, experience: Double, message: String?, delay: Int, direction: Direction?): ForceMoveSequence {
+        registerLogoutListener(player, "forcewalk") { p -> p.location = player.location.transform(0, 0, 0) }
+        lock(player, start.getDistance(end).toInt() * 3)
+        return forceMove(player, start, end, anim, speed, direction = direction, delay = delay,
+            lockOnStart = false, onFinished = { completed ->
+                try {
+                    if (completed) {
+                        message?.let { sendMessage(player, it) }
+                        if (experience > 0.0) {
+                            if (delay < 1) player.skills.addExperience(Skills.AGILITY, experience, true)
+                            else rewardXP(player, Skills.AGILITY, experience)
+                        }
+                        setObstacleFlag(player, courseIndex)
+                    }
+                } finally {
                     clearLogoutListener(player, "forcewalk")
-                    return
                 }
-                message?.let { sendMessage(player, it) }
-                if (experience > 0.0) rewardXP(player, Skills.AGILITY, experience)
-                setObstacleFlag(player, courseIndex)
-                clearLogoutListener(player, "forcewalk")
-            }
-        }
-
-        GameWorld.Pulser.submit(object : Pulse(delay, player) {
-            override fun pulse(): Boolean {
-                movement.start()
-                if (movement.isRunning) GameWorld.Pulser.submit(movement)
-                else clearLogoutListener(player, "forcewalk")
-                return true
-            }
-        })
-
-        return movement
+            })
     }
 
     /**

@@ -3,6 +3,7 @@ package content
 import TestUtils
 import core.api.EquipmentSlot
 import core.game.container.impl.EquipmentContainer.updateBonuses
+import core.game.node.entity.combat.CombatPulse
 import core.game.node.entity.combat.MagicSwingHandler
 import core.game.node.entity.combat.MeleeSwingHandler
 import core.game.node.entity.combat.RangeSwingHandler
@@ -12,6 +13,7 @@ import core.game.node.entity.combat.equipment.special.ChinchompaSwingHandler
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
+import core.game.world.map.RegionManager
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 import shared.consts.Items
@@ -19,6 +21,35 @@ import shared.consts.Items
 class CombatTests {
     init {
         TestUtils.preTestSetup()
+    }
+
+    @Test
+    fun combatPulseShouldStopWhenEitherRegionIsMissing() {
+        TestUtils.getMockPlayer("combat-region-attacker").use { attacker ->
+            TestUtils.getMockPlayer("combat-region-target").use { target ->
+                RegionManager.move(attacker)
+                RegionManager.move(target)
+                val pulse = CombatPulse(attacker)
+                pulse.setVictim(target)
+
+                val attackerRegion = attacker.viewport.region
+                val targetRegion = target.viewport.region
+                try {
+                    Assertions.assertNotNull(attackerRegion)
+                    Assertions.assertNotNull(targetRegion)
+                    Assertions.assertTrue(attackerRegion!!.isActive)
+                    Assertions.assertTrue(targetRegion!!.isActive)
+                    attacker.viewport.region = null
+                    Assertions.assertTrue(pulse.pulse())
+                    attacker.viewport.region = attackerRegion
+                    target.viewport.region = null
+                    Assertions.assertTrue(pulse.pulse())
+                } finally {
+                    attacker.viewport.region = attackerRegion
+                    target.viewport.region = targetRegion
+                }
+            }
+        }
     }
 
     @Test

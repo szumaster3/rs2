@@ -11,7 +11,6 @@ import content.global.skill.summoning.familiar.BurdenBeast
 import core.ServerConstants
 import core.api.utils.PlayerCamera
 import core.api.utils.PlayerStatsCounter
-import core.api.utils.Vector
 import core.cache.def.impl.*
 import core.game.activity.Cutscene
 import core.game.component.Component
@@ -24,17 +23,20 @@ import core.game.ge.ExchangeHistory
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.Clocks
 import core.game.interaction.InteractionListeners
+import core.game.interaction.InteractionReach
+import core.game.interaction.NpcInteractExecutor
+import core.game.interaction.NpcInteraction
 import core.game.interaction.QueueStrength
 import core.game.interaction.QueuedScript
 import core.game.node.Node
 import core.game.node.entity.Entity
-import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.impl.Animator
-import core.game.node.entity.impl.ForceMovement
+import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.impl.PulseType
 import core.game.node.entity.npc.NPC
+import core.game.node.entity.npc.NpcCollision
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.LogType
 import core.game.node.entity.player.info.PlayerMonitor
@@ -69,7 +71,12 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.RegionManager.getRegionChunk
+import core.game.world.map.path.EntityCollision
 import core.game.world.map.path.Pathfinder
+import core.game.world.map.path.PathRange
+import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.bfs.StepValidator
+import core.game.world.map.path.routeMovementStrategy
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
@@ -1949,27 +1956,46 @@ fun reinitVarps(player: Player) {
 
 /**
  * Forces the entity to walk to a specified destination using a specified type of pathfinding.
+ * The route is planned with map clipping but is not revalidated as it is executed.
+ * Use [walkTo] for ordinary movement with live collision checks.
  *
  * @param entity The entity to move.
  * @param dest The destination location.
- * @param type The type of pathfinding to use.
+ * @param type Use "smart" for BFS; otherwise use direct clipped movement.
  */
 fun forceWalk(
     entity: Entity,
     dest: Location,
     type: String,
 ) {
-    if (type == "clip") {
-        ForceMovement(entity, dest, 10, 10).run()
-        return
-    }
+    require(type != "clip") { "Use forceMove for unclipped player movement." }
     val pathfinder =
         when (type) {
             "smart" -> Pathfinder.SMART
-            else -> Pathfinder.DUMB
+            else -> Pathfinder.DIRECT
         }
     val path = Pathfinder.find(entity, dest, true, pathfinder)
     path.walk(entity)
+}
+
+/**
+ * Queues a normal BFS route with live map and entity collision checks.
+ * Does not replace the walking queue if no acceptable route can be found.
+ *
+ * @param entity The entity to move.
+ * @param destination The tile or node to approach.
+ * @param near Whether to accept a partial route when the destination is unreachable.
+ * @return True if the route was accepted, including an already reached destination.
+ *
+ * Example: `walkTo(npc, location(3200, 3200, 0))`.
+ */
+fun walkTo(entity: Entity, destination: Node, near: Boolean = false): Boolean {
+    if (entity.location == null || destination.location == null || !destination.isActive ||
+        entity.locks.isMovementLocked() || entity.updateMasks.isForceMoveActive()) return false
+    val path = Pathfinder.find(entity, destination, near, Pathfinder.SMART)
+    if (!path.isSuccessful || (!near && path.isMoveNear)) return false
+    path.walkValidated(entity)
+    return true
 }
 
 /**
@@ -1993,6 +2019,79 @@ fun forceMove(
     dir: Direction? = null,
     anim: Int = 819,
     callback: (() -> Unit)? = null,
+) = forceMoveInternal(player, start, dest, startArrive, destArrive, dir, anim, callback)
+
+/**
+ * Forces movement from the player's current tile at a speed in tenths of a tile per tick.
+ */
+fun forceMove(
+    player: Player,
+    dest: Location,
+    speed: Int,
+    anim: Int,
+    dir: Direction? = null,
+    callback: (() -> Unit)? = null,
+) {
+    val start = Location.create(player.location)
+    forceMove(player, start, dest, Animation(anim), speed,
+        direction = dir ?: if (start == dest) player.direction else null,
+        delayScripts = true, onFinished = { if (it) callback?.invoke() })
+}
+
+/**
+ * Forces an entity along a scripted route at the specified movement speed.
+ */
+fun forceMove(
+    entity: Entity,
+    start: Location,
+    dest: Location,
+    animation: Animation? = ForceMoveSequence.WALK_ANIMATION,
+    speed: Int = ForceMoveSequence.WALKING_SPEED,
+    direction: Direction? = null,
+    landing: Location = dest,
+    delay: Int = 0,
+    lockOnStart: Boolean = true,
+    delayScripts: Boolean = false,
+    onFinished: ((Boolean) -> Unit)? = null,
+): ForceMoveSequence = forceMove(entity, start, dest, ForceMoveSequence.WALK_ANIMATION, animation,
+    direction, speed, landing = landing, delay = delay, lockOnStart = lockOnStart,
+    delayScripts = delayScripts, onFinished = onFinished)
+
+/**
+ * Forces movement with separate approach and travel animations.
+ */
+fun forceMove(
+    entity: Entity,
+    start: Location,
+    dest: Location,
+    approachAnimation: Animation?,
+    travelAnimation: Animation?,
+    direction: Direction? = null,
+    speed: Int = ForceMoveSequence.WALKING_SPEED,
+    approachSpeed: Int = ForceMoveSequence.WALKING_SPEED,
+    landing: Location = dest,
+    delay: Int = 0,
+    lockOnStart: Boolean = true,
+    delayScripts: Boolean = false,
+    onFinished: ((Boolean) -> Unit)? = null,
+): ForceMoveSequence = ForceMoveSequence(entity, start, dest, approachAnimation, travelAnimation,
+    ForceMoveCtx.cardinalDirection(start, dest, direction), approachSpeed, speed, landing,
+    lockOnStart, delayScripts, onFinished).also { it.schedule(delay) }
+
+/**
+ * Forces an entity to walk from its current location.
+ */
+fun forceMove(entity: Entity, dest: Location): ForceMoveSequence = forceMove(entity, entity.location, dest)
+
+private fun forceMoveInternal(
+    player: Player,
+    start: Location,
+    dest: Location,
+    startArrive: Int,
+    destArrive: Int,
+    dir: Direction?,
+    anim: Int,
+    callback: (() -> Unit)?,
 ) {
     val startLoc = Location.create(start)
     val destLoc = Location.create(dest)
@@ -2054,8 +2153,10 @@ fun forceMove(
         }
     }
 
-    if (!begin() && !rejected) keepApproachLocked()
-    if (rejected) return
+    if (!begin()) {
+        if (rejected) return
+        keepApproachLocked()
+    }
     queueScript(player, 0, QueueStrength.SOFT) {
         if (origin == null) {
             if (!begin()) {
@@ -2868,7 +2969,7 @@ fun flee(
     val diffX = entity.location.x - from.location.x
     val diffY = entity.location.y - from.location.y
 
-    forceWalk(entity, entity.location.transform(diffX, diffY, 0), "DUMB")
+    forceWalk(entity, entity.location.transform(diffX, diffY, 0), "direct")
 }
 
 /**
@@ -3356,6 +3457,62 @@ fun Player.getCutsceneStage(): Int = getAttribute(this, Cutscene.ATTRIBUTE_CUTSC
 fun getServerConfig(): Toml = ServerConfigParser.tomlData ?: Toml()
 
 /**
+ * Checks whether a complete BFS route to a tile or interaction target exists.
+ * Uses the entity's footprint and clipping rules, without changing its walking queue.
+ * Temporary entity occupancy and movement locks are not considered by this search.
+ *
+ * @param entity The entity that would move.
+ * @param target The destination tile or interaction target.
+ * @return True if the target is reachable without a partial route.
+ *
+ * Example: `if (canReach(npc, player)) walkTo(npc, player)`.
+ */
+fun canReach(entity: Entity, target: Node): Boolean {
+    val origin = entity.location ?: return false
+    return canReachFrom(entity, origin, target)
+}
+
+private fun canReachFrom(entity: Entity, origin: Location, target: Node): Boolean {
+    if (!target.isActive || target.location == null) return false
+    val path = Pathfinder.find(origin, entity.size(), target, false, Pathfinder.SMART,
+        Pathfinder.clippingSupplier(entity))
+    return path.isSuccessful && !path.isMoveNear
+}
+
+/**
+ * Checks whether the entity is already in operable range of a target.
+ * Uses interaction reach rules, including scenery access masks and entity footprints.
+ * Does not search for a route or start an interaction.
+ *
+ * Reference (OSRS): [Entity Interactions](https://osrs-docs.com/docs/mechanics/entity-interactions/).
+ *
+ * Example: `if (isWithinReach(player, scenery)) faceLocation(player, scenery.location)`.
+ */
+fun isWithinReach(entity: Entity, target: Node): Boolean = InteractionReach.operable(entity, target)
+
+/**
+ * Checks whether an adjacent step is clear of map clipping and blocking entities.
+ * Does not check movement locks, timers or general zone movement restrictions.
+ *
+ * Reference (OSRS): [Entity Collision](https://osrs-docs.com/docs/mechanics/entity-collision/).
+ *
+ * Example: `canStep(npc, Direction.NORTH)`.
+ */
+fun canStep(entity: Entity, direction: Direction): Boolean {
+    val origin = entity.location ?: return false
+    val size = entity.size()
+    if (size < 1) return false
+    val flags = Pathfinder.clippingSupplier(entity)
+    if (!StepValidator(flags).canTravel(origin.z, origin.x, origin.y,
+            direction.stepX, direction.stepY, size, 0, flags.routeMovementStrategy())) return false
+    val destX = origin.x + direction.stepX
+    val destY = origin.y + direction.stepY
+    if (EntityCollision.blocksMovement(entity, origin.z, origin.x, origin.y, destX, destY)) return false
+    return !EntityCollision.hasStackingRestrictions(entity) ||
+        !EntityCollision.blocksStacking(entity, Location.create(destX, destY, origin.z))
+}
+
+/**
  * Attempts to find a pathable random location within a specified radius around a given center location.
  *
  * @param target The target entity.
@@ -3370,19 +3527,14 @@ fun getPathableRandomLocalCoordinate(
     center: Location,
     maxAttempts: Int = 3,
 ): Location {
-    var maxRadius = Vector.deriveWithEqualComponents(ServerConstants.MAX_PATHFIND_DISTANCE.toDouble()).x - 1
-    var effectiveRadius = min(radius, maxRadius.toInt())
-    val swCorner = center.transform(-effectiveRadius, -effectiveRadius, center.z)
-    val neCorner = center.transform(effectiveRadius, effectiveRadius, center.z)
-    val borders = ZoneBorders(swCorner.x, swCorner.y, neCorner.x, neCorner.y, center.z)
+    val effectiveRadius = min(radius.coerceAtLeast(0), PathRange.squareRadius(target.size()))
+    val borders = ZoneBorders(center.x - effectiveRadius, center.y - effectiveRadius,
+        center.x + effectiveRadius, center.y + effectiveRadius, center.z)
 
     var attempts = maxAttempts
-    var success: Boolean
     while (attempts-- > 0) {
         val dest = borders.randomLoc
-        val path = Pathfinder.find(center, dest, target.size())
-        success = path.isSuccessful && !path.isMoveNear
-        if (success) return dest
+        if (canReachFrom(target, center, dest)) return dest
     }
 
     return target.location
@@ -3399,11 +3551,8 @@ fun getPathableCardinal(
     target: Entity,
     center: Location,
 ): Location {
-    var tiles = center.getCardinalTiles()
-
-    for (tile in tiles) {
-        val path = Pathfinder.find(center, tile, target.size())
-        if (path.isSuccessful && !path.isMoveNear) return tile
+    for (tile in center.getCardinalTiles()) {
+        if (canReachFrom(target, center, tile)) return tile
     }
 
     return center
@@ -3573,17 +3722,78 @@ fun delayEntity(
 }
 
 /**
- * Sets the action points range for the entity.
+ * Sets the approach range for the current interaction.
+ * Call apRange(player, -1) from an approach handler to require operable reach.
+ * If a separate operate handler is registered, it takes over once reachable.
+ * Otherwise the existing handler continues at operable reach.
+ *
+ * For example, apRange(player, 2) makes the player approach until the target is
+ * within two tiles and visible before the approach handler can run again.
+ * Calling apRange(player, -1) instead makes the player continue to a position
+ * where the target can be operated; this may be adjacent to a wall or scenery.
+ * An operate handler can take priority before the requested approach runs.
+ *
+ * Reference (OSRS): [Entity Interactions](https://osrs-docs.com/docs/mechanics/entity-interactions/).
  *
  * @param entity The entity to modify.
- * @param apRange The range of action points to set.
+ * @param apRange The range in tiles (0..10), or -1 for operable reach.
  */
 fun apRange(
     entity: Entity,
     apRange: Int,
 ) {
-    entity.scripts.apRange = apRange
-    entity.scripts.apRangeCalled = true
+    entity.scripts.updateApproachRange(apRange)
+}
+
+/**
+ * Makes an NPC approach and interact with a world node.
+ * The optional approach handler runs within the given range and line of sight.
+ * The operate handler runs once the target is reachable, taking priority over approach.
+ * Use apRange(npc, -1) to continue from approach to operate.
+ *
+ * The NPC walks towards the player and, when within five tiles with line of sight,
+ * says "Wait a moment!" overhead. It then continues towards the player and says
+ * "Hello!" upon reaching operable distance. If the NPC starts within operable reach,
+ * only the greeting is shown. The interaction then ends.
+ *
+ * ```kotlin
+ * interactWith(npc, player, distance = 5,
+ *     approach = { actor, _, _ ->
+ *         sendChat(actor, "Wait a moment!")
+ *         apRange(actor, -1)
+ *         true
+ *     },
+ *     operate = { actor, _, _ ->
+ *         sendChat(actor, "Hello!")
+ *         true
+ *     }
+ * )
+ * ```
+ *
+ * The result indicates whether the NPC interaction was scheduled, not whether
+ * the NPC has reached the player or completed the greeting.
+ *
+ * Reference (OSRS): [Entity Interactions](https://osrs-docs.com/docs/mechanics/entity-interactions/).
+ *
+ * @param npc The NPC performing the interaction.
+ * @param target The world node to interact with.
+ * @param distance The approach range in tiles (0..10).
+ * @param persistent Whether the interaction repeats across ticks.
+ * @param approach The optional approach handler.
+ * @param operate The handler for operable reach.
+ * @return True if the interaction was scheduled.
+ */
+fun interactWith(
+    npc: NPC,
+    target: Node,
+    distance: Int = 10,
+    persistent: Boolean = false,
+    approach: NpcInteractExecutor? = null,
+    operate: NpcInteractExecutor,
+): Boolean {
+    require(distance in 0..10) { "Approach range must be between 0 and 10." }
+    val ap = approach?.let { NpcInteraction(it, distance, persistent) }
+    return npc.scripts.startInteraction(target, ap, NpcInteraction(operate, -1, persistent))
 }
 
 /**
@@ -3596,7 +3806,7 @@ fun apRange(
 fun hasLineOfSight(
     entity: Entity,
     target: Node,
-): Boolean = CombatSwingHandler.isProjectileClipped(entity, target, false)
+): Boolean = LineValidator.hasLineOfSight(entity, target, false)
 
 /**
  * Checks if the animation for an entity has finished.
@@ -4422,12 +4632,15 @@ fun hasStarted(player: Player, quest: String): Boolean {
 }
 
 /**
- * Checks if the specified entity has finished its movement.
+ * Checks if the specified entity has finished its movement, including queued steps
+ * and active forced movement, while retaining the interaction movement clock delay.
  *
  * @param entity The entity whose movement status is being checked.
  * @return True if the entity has finished moving, otherwise false.
  */
-fun finishedMoving(entity: Entity): Boolean = entity.clocks[Clocks.MOVEMENT] < GameWorld.ticks
+fun finishedMoving(entity: Entity): Boolean =
+    !entity.updateMasks.isForceMoveActive() && !entity.walkingQueue.hasSteps() &&
+        entity.clocks[Clocks.MOVEMENT] < GameWorld.ticks
 
 /**
  * Truncates the movement path of an entity towards a destination location if the distance is too far.
@@ -4441,35 +4654,19 @@ fun truncateLoc(
     mover: Entity,
     destination: Location,
 ): Pair<Boolean, Location> {
-    val origin = mover.location
-    val vector = Vector.betweenLocs(origin, destination)
-    val magnitude = vector.magnitude()
-    val limit = pathTruncationLimit(mover)
-    val distance = min(limit, magnitude)
-    return Pair(limit == distance, projectPathLocation(origin, vector, magnitude, distance))
+    val truncated = truncatedLocationOrNull(mover, destination)
+    return Pair(truncated != null, truncated ?: destination)
 }
 
 /**
- * Returns the limited destination when the path reaches or exceeds the movement distance limit.
+ * Returns the limited destination when the requested movement exceeds the distance limit.
  *
  * @param mover The moving entity.
  * @param destination The requested destination.
- * @return The truncated location, or null when the original destination can be used.
+ * @return The truncated location, or null when no truncation is needed.
  */
-fun truncatedLocationOrNull(mover: Entity, destination: Location): Location? {
-    val origin = mover.location
-    val vector = Vector.betweenLocs(origin, destination)
-    val magnitude = vector.magnitude()
-    val limit = pathTruncationLimit(mover)
-    if (magnitude < limit) return null
-    return projectPathLocation(origin, vector, magnitude, limit)
-}
-
-private fun pathTruncationLimit(mover: Entity): Double =
-    if (mover is NPC) 14.0 else ServerConstants.MAX_PATHFIND_DISTANCE.toDouble()
-
-private fun projectPathLocation(origin: Location, vector: Vector, magnitude: Double, distance: Double): Location =
-    origin.transform(Vector(vector.x / magnitude * distance, vector.y / magnitude * distance))
+fun truncatedLocationOrNull(mover: Entity, destination: Location): Location? =
+    PathRange.truncate(mover.location, destination, PathRange.limit(mover.size(), mover is NPC))
 
 /**
  * Produces a ground item at the player's location.
@@ -4688,6 +4885,32 @@ fun getSlayerTip(player: Player): Array<out String> =
     } else {
         arrayOf("You need something new to hunt.")
     }
+
+/**
+ * Sets the collision rules for an NPC without changing its map clipping.
+ * Affects normal validated movement and projectile checks.
+ *
+ * Reference (OSRS): [Entity Collision](https://osrs-docs.com/docs/mechanics/entity-collision/).
+ *
+ * @param npc The NPC whose collision rules will change.
+ * @param mode The collision profile to apply.
+ *
+ * Example: `setNpcCollision(npc, NpcCollision.FULL)`.
+ */
+fun setNpcCollision(npc: NPC, mode: NpcCollision) {
+    npc.setCollisionMode(mode)
+}
+
+/**
+ * Restores the NPC's behavior-defined collision rules.
+ *
+ * Reference (OSRS): [Entity Collision](https://osrs-docs.com/docs/mechanics/entity-collision/).
+ *
+ * @param npc The NPC whose collision override will be removed.
+ */
+fun resetNpcCollision(npc: NPC) {
+    npc.setCollisionMode(null)
+}
 
 /**
  * Transforms an NPC into another NPC for a specified duration before reverting back.

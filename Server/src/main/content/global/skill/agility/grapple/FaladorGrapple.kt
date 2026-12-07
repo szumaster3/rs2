@@ -6,7 +6,6 @@ import core.cache.def.impl.SceneryDefinition
 import core.game.component.Component
 import core.game.interaction.OptionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
@@ -73,7 +72,7 @@ class FaladorGrapple : OptionHandler() {
         val current = player.location
         when (option) {
             "jump" ->
-                ForceMovement.run(
+                forceMove(
                     player,
                     current,
                     if (node.asScenery().id ==

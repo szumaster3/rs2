@@ -5,7 +5,7 @@ import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
+import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
@@ -155,11 +155,11 @@ class KaramjaGrapple : OptionHandler() {
     }
 
     private fun handleWalk(player: Player, location: Location) {
-        ForceMovement.run(player, player.location, location, null, ForceMovement.WALKING_SPEED)
+        forceMove(player, player.location, location, null, ForceMoveSequence.WALKING_SPEED)
     }
 
     private fun handleRun(player: Player, location: Location) {
-        ForceMovement.run(player, player.location, location, RUN_ANIMATION, ForceMovement.RUNNING_SPEED)
+        forceMove(player, player.location, location, RUN_ANIMATION, ForceMoveSequence.RUNNING_SPEED)
     }
 
     override fun getDestination(moving: Node, destination: Node): Location =

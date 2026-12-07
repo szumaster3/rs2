@@ -12,7 +12,7 @@ class LightCreatureBehavior : NPCBehavior(NPCs.TOG_LIGHT_CREATURE_2021) {
     companion object {
         fun moveLightCreature(self: NPC, location: Location) {
             self.setNextWalk()
-            Pathfinder.find(self, location, true, Pathfinder.PROJECTILE).walk(self)
+            Pathfinder.find(self, location, true, Pathfinder.PROJECTILE_MOVEMENT).walk(self)
         }
     }
 
@@ -29,7 +29,7 @@ class LightCreatureBehavior : NPCBehavior(NPCs.TOG_LIGHT_CREATURE_2021) {
                         0,
                     )
                 if (self.canMove(l)) {
-                    Pathfinder.find(self, l, true, Pathfinder.PROJECTILE).walk(self)
+                    Pathfinder.find(self, l, true, Pathfinder.PROJECTILE_MOVEMENT).walk(self)
                 }
             }
         }
@@ -115,7 +115,7 @@ class LightCreatureBehavior : NPCBehavior(NPCs.TOG_LIGHT_CREATURE_2021) {
 					setNextWalk();
 					Location l = getLocation().transform(-5 + RandomFunction.random(getWalkRadius()), -5 + RandomFunction.random(getWalkRadius()), 0);
 					if (canMove(l)) {
-						Pathfinder.find(this, l, true, Pathfinder.PROJECTILE).walk(this);
+						Pathfinder.find(this, l, true, Pathfinder.PROJECTILE_MOVEMENT).walk(this);
 					}
 				}
 			}

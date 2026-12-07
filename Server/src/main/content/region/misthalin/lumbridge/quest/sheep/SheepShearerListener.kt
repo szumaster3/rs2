@@ -78,6 +78,6 @@ class SheepShearerListener: InteractionListener {
         val sheepWalkToLocation = Location(xWalkLocation, yWalkLocation, sheepLocation.z)
         sendMessage(player, messagePlayer)
         unlock(sheep)
-        forceWalk(sheep, sheepWalkToLocation, "DUMB")
+        forceWalk(sheep, sheepWalkToLocation, "direct")
     }
 }

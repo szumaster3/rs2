@@ -66,10 +66,6 @@ public class TormentedDemonNPC extends AbstractNPC {
         this.setDefaultBehavior();
     }
 
-    @Override
-    public boolean shouldPreventStacking(Entity other) {
-        return other instanceof TormentedDemonNPC;
-    }
 
     @Override
     public void handleTickActions() {

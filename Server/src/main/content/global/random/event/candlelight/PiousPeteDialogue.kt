@@ -17,7 +17,7 @@ class PiousPeteDialogue : DialogueFile() {
         npc = NPC(NPCs.CHOSEN_ZANIK_FOLLOWER_3207)
         when (stage) {
             0 -> if (CandlelightInterface.areCandlesLit(player!!)) {
-                queueScript(player!!, 0, QueueStrength.NORMAL) { stage: Int ->
+                queueScript(player!!, 0, QueueStrength.STRONG) { stage: Int ->
                     when (stage) {
                         0 -> {
                             sendNPCDialogueLines(player!!, NPCs.CHOSEN_ZANIK_FOLLOWER_3207,FaceAnim.FRIENDLY,true, "Wonderful! All the candles are lit.")

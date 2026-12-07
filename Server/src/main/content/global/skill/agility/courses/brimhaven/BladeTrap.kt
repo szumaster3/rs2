@@ -47,7 +47,8 @@ class BladeTrap : MovementHook {
                             10,
                             3,
                             "You were hit by the saw blade!",
-                        ).direction = d
+                            direction = d,
+                        )
                         player.logoutListeners.remove("blade-trap")
                         return true
                     }

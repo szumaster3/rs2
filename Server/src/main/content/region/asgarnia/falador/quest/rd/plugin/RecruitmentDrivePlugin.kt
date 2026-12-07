@@ -112,7 +112,7 @@ class RecruitmentDrivePlugin : InteractionListener, MapArea {
                         }
 
                         2 -> {
-                            forceWalk(player, currentStageEnum.destination, "DUMB")
+                            forceWalk(player, currentStageEnum.destination, "direct")
                             return@queueScript delayScript(player, 1)
                         }
 
@@ -169,7 +169,7 @@ class RecruitmentDrivePlugin : InteractionListener, MapArea {
                         }
 
                         2 -> {
-                            forceWalk(player, currentStageEnum.destination, "DUMB")
+                            forceWalk(player, currentStageEnum.destination, "direct")
                             return@queueScript delayScript(player, 1)
                         }
 

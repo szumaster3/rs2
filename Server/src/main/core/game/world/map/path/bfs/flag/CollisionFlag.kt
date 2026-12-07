@@ -30,40 +30,172 @@ public object CollisionFlag {
     public const val OBJECT_PROJECTILE_BLOCKER: Int = 0x20000
     public const val FLOOR_DECORATION: Int = 0x40000
 
-    public const val FLOOR: Int = 0x200000
+    /**
+     * Custom flag dedicated to blocking NPCs.
+     */
+    public const val BLOCK_NPCS: Int = 0x80000
 
-    private const val ROUTE_FLAG_SHIFT = 22
+    /**
+     * Custom flag dedicated to blocking players, projectiles as well as NPCs.
+     * An example of a monster to set this flag is Brawler. Note that it is unclear if this flag
+     * prevents NPCs, as there is a separate flag option for it.
+     * This flag is similar to the one above, except it's strictly for NPCs.
+     */
+    public const val BLOCK_PLAYERS: Int = 0x100000
+
+    public const val FLOOR: Int = 0x200000
+    public const val WALL_NORTH_WEST_ROUTE_BLOCKER: Int = 0x400000
+    public const val WALL_NORTH_ROUTE_BLOCKER: Int = 0x800000
+    public const val WALL_NORTH_EAST_ROUTE_BLOCKER: Int = 0x1000000
+    public const val WALL_EAST_ROUTE_BLOCKER: Int = 0x2000000
+    public const val WALL_SOUTH_EAST_ROUTE_BLOCKER: Int = 0x4000000
+    public const val WALL_SOUTH_ROUTE_BLOCKER: Int = 0x8000000
+    public const val WALL_SOUTH_WEST_ROUTE_BLOCKER: Int = 0x10000000
+    public const val WALL_WEST_ROUTE_BLOCKER: Int = 0x20000000
+    public const val OBJECT_ROUTE_BLOCKER: Int = 0x40000000
+
+    /**
+     * Roof flag, used to bind NPCs to not leave the buildings they spawn in. This is a custom flag.
+     */
+    public const val ROOF: Int = 0x80000000.toInt()
+
+    /* A shorthand combination of both the floor flags. */
     private const val FLOOR_BLOCKED = FLOOR or FLOOR_DECORATION
 
-    private const val ROUTE_BLOCK_WEST = 0x42240000
-    private const val ROUTE_BLOCK_EAST = 0x60240000
-    private const val ROUTE_BLOCK_SOUTH = 0x40A40000
-    private const val ROUTE_BLOCK_NORTH = 0x48240000
-    private const val ROUTE_BLOCK_SOUTH_WEST = 0x43A40000
-    private const val ROUTE_BLOCK_SOUTH_EAST = 0x60E40000
-    private const val ROUTE_BLOCK_NORTH_WEST = 0x4E240000
-    private const val ROUTE_BLOCK_NORTH_EAST = 0x78240000
-    private const val ROUTE_BLOCK_NORTH_AND_SOUTH_EAST = 0x4FA40000
-    private const val ROUTE_BLOCK_NORTH_AND_SOUTH_WEST = 0x78E40000
-    private const val ROUTE_BLOCK_NORTH_EAST_AND_WEST = 0x63E40000
-    private const val ROUTE_BLOCK_SOUTH_EAST_AND_WEST = 0x7E240000
+    /* Mixed masks of the above flags */
+    public const val BLOCK_WEST: Int = WALL_EAST or
+        OBJECT or
+        FLOOR_BLOCKED
 
-    public const val BLOCK_WEST: Int = (ROUTE_BLOCK_WEST ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_EAST: Int = (ROUTE_BLOCK_EAST ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_SOUTH: Int = (ROUTE_BLOCK_SOUTH ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_NORTH: Int = (ROUTE_BLOCK_NORTH ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_SOUTH_WEST: Int = (ROUTE_BLOCK_SOUTH_WEST ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_SOUTH_EAST: Int = (ROUTE_BLOCK_SOUTH_EAST ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_NORTH_WEST: Int = (ROUTE_BLOCK_NORTH_WEST ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_NORTH_EAST: Int = (ROUTE_BLOCK_NORTH_EAST ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_NORTH_AND_SOUTH_EAST: Int =
-        (ROUTE_BLOCK_NORTH_AND_SOUTH_EAST ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_NORTH_AND_SOUTH_WEST: Int =
-        (ROUTE_BLOCK_NORTH_AND_SOUTH_WEST ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_NORTH_EAST_AND_WEST: Int =
-        (ROUTE_BLOCK_NORTH_EAST_AND_WEST ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
-    public const val BLOCK_SOUTH_EAST_AND_WEST: Int =
-        (ROUTE_BLOCK_SOUTH_EAST_AND_WEST ushr ROUTE_FLAG_SHIFT) or FLOOR_BLOCKED
+    public const val BLOCK_EAST: Int = WALL_WEST or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    public const val BLOCK_SOUTH: Int = WALL_NORTH or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    public const val BLOCK_NORTH: Int = WALL_SOUTH or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    public const val BLOCK_SOUTH_WEST: Int = WALL_NORTH or
+        WALL_NORTH_EAST or
+        WALL_EAST or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    public const val BLOCK_SOUTH_EAST: Int = WALL_NORTH_WEST or
+        WALL_NORTH or
+        WALL_WEST or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    public const val BLOCK_NORTH_WEST: Int = WALL_EAST or
+        WALL_SOUTH_EAST or
+        WALL_SOUTH or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    public const val BLOCK_NORTH_EAST: Int = WALL_SOUTH or
+        WALL_SOUTH_WEST or
+        WALL_WEST or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    public const val BLOCK_NORTH_AND_SOUTH_EAST: Int = WALL_NORTH or
+        WALL_NORTH_EAST or
+        WALL_EAST or
+        WALL_SOUTH_EAST or
+        WALL_SOUTH or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    public const val BLOCK_NORTH_AND_SOUTH_WEST: Int = WALL_NORTH_WEST or
+        WALL_NORTH or
+        WALL_SOUTH or
+        WALL_SOUTH_WEST or
+        WALL_WEST or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    public const val BLOCK_NORTH_EAST_AND_WEST: Int = WALL_NORTH_WEST or
+        WALL_NORTH or
+        WALL_NORTH_EAST or
+        WALL_EAST or
+        WALL_WEST or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    public const val BLOCK_SOUTH_EAST_AND_WEST: Int = WALL_EAST or
+        WALL_SOUTH_EAST or
+        WALL_SOUTH or
+        WALL_SOUTH_WEST or
+        WALL_WEST or
+        OBJECT or
+        FLOOR_BLOCKED
+
+    /* Route blocker flags. These are used in ~550+ clients to generate paths through bankers and such. */
+    public const val BLOCK_WEST_ROUTE_BLOCKER: Int = WALL_EAST_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_EAST_ROUTE_BLOCKER: Int = WALL_WEST_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_SOUTH_ROUTE_BLOCKER: Int = WALL_NORTH_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_NORTH_ROUTE_BLOCKER: Int = WALL_SOUTH_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_SOUTH_WEST_ROUTE_BLOCKER: Int = WALL_NORTH_ROUTE_BLOCKER or
+        WALL_NORTH_EAST_ROUTE_BLOCKER or
+        WALL_EAST_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_SOUTH_EAST_ROUTE_BLOCKER: Int = WALL_NORTH_WEST_ROUTE_BLOCKER or
+        WALL_NORTH_ROUTE_BLOCKER or
+        WALL_WEST_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_NORTH_WEST_ROUTE_BLOCKER: Int = WALL_EAST_ROUTE_BLOCKER or
+        WALL_SOUTH_EAST_ROUTE_BLOCKER or
+        WALL_SOUTH_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_NORTH_EAST_ROUTE_BLOCKER: Int = WALL_SOUTH_ROUTE_BLOCKER or
+        WALL_SOUTH_WEST_ROUTE_BLOCKER or
+        WALL_WEST_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_NORTH_AND_SOUTH_EAST_ROUTE_BLOCKER: Int = WALL_NORTH_ROUTE_BLOCKER or
+        WALL_NORTH_EAST_ROUTE_BLOCKER or
+        WALL_EAST_ROUTE_BLOCKER or
+        WALL_SOUTH_EAST_ROUTE_BLOCKER or
+        WALL_SOUTH_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_NORTH_AND_SOUTH_WEST_ROUTE_BLOCKER: Int = WALL_NORTH_WEST_ROUTE_BLOCKER or
+        WALL_NORTH_ROUTE_BLOCKER or
+        WALL_SOUTH_ROUTE_BLOCKER or
+        WALL_SOUTH_WEST_ROUTE_BLOCKER or
+        WALL_WEST_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_NORTH_EAST_AND_WEST_ROUTE_BLOCKER: Int = WALL_NORTH_WEST_ROUTE_BLOCKER or
+        WALL_NORTH_ROUTE_BLOCKER or
+        WALL_NORTH_EAST_ROUTE_BLOCKER or
+        WALL_EAST_ROUTE_BLOCKER or
+        WALL_WEST_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
+    public const val BLOCK_SOUTH_EAST_AND_WEST_ROUTE_BLOCKER: Int = WALL_EAST_ROUTE_BLOCKER or
+        WALL_SOUTH_EAST_ROUTE_BLOCKER or
+        WALL_SOUTH_ROUTE_BLOCKER or
+        WALL_SOUTH_WEST_ROUTE_BLOCKER or
+        WALL_WEST_ROUTE_BLOCKER or
+        OBJECT_ROUTE_BLOCKER or
+        FLOOR_BLOCKED
 
     /**
      * Wall reach uses low clipping flags, including bit 19, in CollisionMap.method1629.

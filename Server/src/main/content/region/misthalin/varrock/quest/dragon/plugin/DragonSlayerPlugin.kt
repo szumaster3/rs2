@@ -1,5 +1,7 @@
 package content.region.misthalin.varrock.quest.dragon.plugin
 
+import core.api.forceMove
+
 import content.data.Quests
 
 import content.region.misthalin.varrock.quest.dragon.DragonSlayer
@@ -15,7 +17,6 @@ import core.game.global.action.DoorActionHandler.handleAutowalkDoor
 import core.game.interaction.OptionHandler
 import core.game.node.Node
 import core.game.node.entity.Entity
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
@@ -106,14 +107,12 @@ class DragonSlayerPlugin : OptionHandler() {
             }
             25161 -> {
                 if (player.location.x >= 2847) {
-                    val movement =
-                        ForceMovement(
-                            player,
-                            player.location,
-                            player.location.transform(if (player.location.x == 2845) 2 else -2, 0, 0),
-                            Animation(Animations.HUMAN_WALK_STYLE_839)
-                        )
-                    movement.run(player, 10)
+                    forceMove(
+                        player,
+                        player.location,
+                        player.location.transform(if (player.location.x == 2845) 2 else -2, 0, 0),
+                        Animation(Animations.HUMAN_WALK_STYLE_839)
+                    )
                     return true
                 }
                 if (
@@ -132,14 +131,12 @@ class DragonSlayerPlugin : OptionHandler() {
                     getQuestStage(player, Quests.DRAGON_SLAYER.questName) == 40 &&
                     !player.inventory.containsItem(DragonSlayer.ELVARG_HEAD)
                 ) {
-                    val movement =
-                        ForceMovement(
-                            player,
-                            player.location,
-                            player.location.transform(if (player.location.x == 2845) 2 else -2, 0, 0),
-                            Animation(Animations.HUMAN_WALK_STYLE_839)
-                        )
-                    movement.run(player, 10)
+                    forceMove(
+                        player,
+                        player.location,
+                        player.location.transform(if (player.location.x == 2845) 2 else -2, 0, 0),
+                        Animation(Animations.HUMAN_WALK_STYLE_839)
+                    )
                     if (player.location.x <= 2845) {
                         val npcs = getLocalNpcs(player)
                         for (n in npcs) {

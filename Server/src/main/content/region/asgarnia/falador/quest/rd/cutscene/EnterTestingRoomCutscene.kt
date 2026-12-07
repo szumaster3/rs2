@@ -59,7 +59,7 @@ class EnterTestingRoomCutscene(player: Player) : Cutscene(player) {
                             }
 
                             1 -> {
-                                forceWalk(player, firstStage.destination, "DUMB")
+                                forceWalk(player, firstStage.destination, "direct")
                                 return@queueScript delayScript(player, 2)
                             }
 

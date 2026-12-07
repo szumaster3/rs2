@@ -7,7 +7,7 @@ import core.cache.def.impl.SceneryDefinition
 import core.cache.def.impl.ConfigFileDefinition
 import core.game.global.action.ClimbActionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
+import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
@@ -129,7 +129,7 @@ class AgilityPyramidCourse : AgilityCourse {
         }
         playAudio(player, Sounds.CLIMBING_LOOP_2454, 0, 6)
         if (!scale) {
-            ForceMovement.run(
+            forceMove(
                 player,
                 player.location,
                 end,
@@ -139,7 +139,7 @@ class AgilityPyramidCourse : AgilityCourse {
                 13,
             ).endAnimation = Animation.RESET
         } else {
-            ForceMovement.run(
+            forceMove(
                 player,
                 player.location,
                 end,
@@ -203,7 +203,7 @@ class AgilityPyramidCourse : AgilityCourse {
                 -1,
                 end,
                 player.location,
-                ForceMovement.WALK_ANIMATION,
+                ForceMoveSequence.WALK_ANIMATION,
                 10,
                 0.0,
                 null,
@@ -229,7 +229,7 @@ class AgilityPyramidCourse : AgilityCourse {
         player: Player,
         scenery: Scenery,
     ) {
-        val d = Direction.getLogicalDirection(player.location, getLedgeLocation(player, scenery))
+        val d = Direction.getLogicalDirection(player.location, getLedgeLocation(player, scenery) ?: return)
         val dir = d
         val diff = if (scenery.rotation == 3 && dir == Direction.EAST) {
             1
@@ -338,7 +338,7 @@ class AgilityPyramidCourse : AgilityCourse {
         player: Player,
         scenery: Scenery,
     ) {
-        val dir = Direction.getDirection(player.location, getGapLocation(player, scenery))
+        val dir = Direction.getDirection(player.location, getGapLocation(player, scenery) ?: return)
         val fail = player.getSkills().getLevel(Skills.AGILITY) < 75 && hasFailed(player)
         player.packetDispatch.sendMessage("You jump the gap...")
         if (fail) {
@@ -405,7 +405,7 @@ class AgilityPyramidCourse : AgilityCourse {
         player: Player,
         scenery: Scenery,
     ) {
-        val dir = Direction.getLogicalDirection(player.location, getGapCrossLocation(player, scenery))
+        val dir = Direction.getLogicalDirection(player.location, getGapCrossLocation(player, scenery) ?: return)
         val fail = player.getSkills().getLevel(Skills.AGILITY) < 75 && hasFailed(player)
         val end = player.location.transform(dir, if (fail) 4 else 5)
         val rot = scenery.rotation
@@ -543,24 +543,24 @@ class AgilityPyramidCourse : AgilityCourse {
         player: Player,
         scenery: Scenery,
     ): Location? {
-        val data = getLocationData(GAP_LOCATIONS, scenery.location)
-        return getClosest(arrayOf(data!![0], data[1]), player.location)
+        val data = getLocationData(GAP_LOCATIONS, scenery.location) ?: return null
+        return getClosest(arrayOf(data[0], data[1]), player.location)
     }
 
     private fun getGapCrossLocation(
         player: Player,
         scenery: Scenery,
     ): Location? {
-        val data = getLocationData(GAP_CROSS_LOCATIONS, scenery.location)
-        return getClosest(arrayOf(data!![4], data[5]), player.location)
+        val data = getLocationData(GAP_CROSS_LOCATIONS, scenery.location) ?: return null
+        return getClosest(arrayOf(data[4], data[5]), player.location)
     }
 
     private fun getLedgeLocation(
         player: Player,
         scenery: Scenery,
     ): Location? {
-        val data = getLocationData(LEDGE_LOCATIONS, scenery.location)
-        return getClosest(arrayOf(data!![4], data[5]), player.location)
+        val data = getLocationData(LEDGE_LOCATIONS, scenery.location) ?: return null
+        return getClosest(arrayOf(data[4], data[5]), player.location)
     }
 
     private fun getClosest(
@@ -604,9 +604,9 @@ class AgilityPyramidCourse : AgilityCourse {
             10865 -> return null
             10857 -> return n.location.transform(0, -1, 0)
             10858 -> return n.location.transform(0, 2, 0)
-            10859 -> return getClosest(getLocationData(GAP_LOCATIONS, n.location)!!, node.location)
+            10859 -> return getClosest(getLocationData(GAP_LOCATIONS, n.location) ?: return null, node.location)
             10860, 10886, 10887, 10888, 10889 -> return getClosest(
-                getLocationData(LEDGE_LOCATIONS, n.location)!!,
+                getLocationData(LEDGE_LOCATIONS, n.location) ?: return null,
                 node.location,
             )
 
@@ -615,7 +615,7 @@ class AgilityPyramidCourse : AgilityCourse {
                 if (n.id == 10863 && n.location == Location(3372, 2832, 1)) {
                     return Location.create(3372, 2832, 1)
                 }
-                return getClosest(getLocationData(GAP_CROSS_LOCATIONS, n.location)!!, node.location)
+                return getClosest(getLocationData(GAP_CROSS_LOCATIONS, n.location) ?: return null, node.location)
             }
         }
         return null

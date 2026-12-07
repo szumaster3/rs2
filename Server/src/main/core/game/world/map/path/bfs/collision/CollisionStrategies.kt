@@ -10,4 +10,13 @@ package core.game.world.map.path.bfs.collision
 
 public object CollisionStrategies {
     public val Normal: CollisionStrategy = NormalBlockFlagCollision()
+    internal val RouteBlocker: CollisionStrategy = RouteBlockFlagCollision(Normal)
+    internal val RouteMovement: CollisionStrategy = RouteMovementFlagCollision
+
+    internal fun withRouteBlockers(delegate: CollisionStrategy): CollisionStrategy =
+        if (delegate === Normal) RouteBlocker else RouteBlockFlagCollision(delegate)
+    public val Blocked: CollisionStrategy = BlockedFlagCollision()
+    public val Fly: CollisionStrategy = LineOfSightBlockFlagCollision()
+    public val Indoors: CollisionStrategy = IndoorsFlagCollision()
+    public val Outdoors: CollisionStrategy = OutdoorsFlagCollision()
 }

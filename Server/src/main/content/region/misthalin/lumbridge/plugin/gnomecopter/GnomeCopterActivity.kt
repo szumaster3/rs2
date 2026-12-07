@@ -8,7 +8,7 @@ import core.game.container.impl.EquipmentContainer
 import core.game.interaction.Option
 import core.game.node.Node
 import core.game.node.entity.Entity
-import core.game.node.entity.impl.ForceMovement
+import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
@@ -106,11 +106,11 @@ class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) 
                 if (++stage == 1) {
                     player.interfaceManager.removeTabs(0,1,2,3,4,5,6,7,11)
 
-                    ForceMovement.run(
+                    forceMove(
                         player,
                         player.location,
                         scenery.location,
-                        ForceMovement.WALK_ANIMATION,
+                        ForceMoveSequence.WALK_ANIMATION,
                         Animation(Animations.GLOMEM_MYTHICAL_BEAST_ATTACK_8955),
                         Direction.NORTH,
                         8
@@ -199,7 +199,7 @@ class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) 
 
                     player.equipment.replace(null, 3)
 
-                    ForceMovement.run(
+                    forceMove(
                         player,
                         player.location,
                         player.location.transform(0, -1, 0),

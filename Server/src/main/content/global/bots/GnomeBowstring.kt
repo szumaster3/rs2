@@ -3,12 +3,12 @@ package content.global.bots
 import content.global.skill.crafting.CraftingDefinition
 import content.global.skill.crafting.SpinningPlugin
 import core.api.freeSlots
+import core.api.walkTo
 import core.game.bots.*
 import core.game.interaction.DestinationFlag
 import core.game.interaction.MovementPulse
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
-import core.game.world.map.path.Pathfinder
 import core.game.world.map.zone.ZoneBorders
 import shared.consts.Items
 
@@ -69,12 +69,13 @@ class GnomeBowstring : Script() {
                         }
                     }
                 }
-                if(stage == 0)
-                    Pathfinder.find(bot, Location.create(2475,3399, 1)).walkValidated(bot).also { stage++ }
+                if (stage == 0 && walkTo(bot, Location.create(2475,3399, 1), near = false)) {
+                    stage++
+                }
                 when(bot.location){
-                    Location.create(2475,3399, 1) -> Pathfinder.find(bot, Location.create(2477, 3399,1)).walkValidated(bot)
-                    Location.create(2477,3399, 1) -> Pathfinder.find(bot, Location.create(2477,3398, 1)).walkValidated(bot)
-                    Location.create(2477,3398, 1) -> Pathfinder.find(bot, Location.create(2476,3398, 1)).walkValidated(bot)
+                    Location.create(2475,3399, 1) -> walkTo(bot, Location.create(2477, 3399,1), near = true)
+                    Location.create(2477,3399, 1) -> walkTo(bot, Location.create(2477,3398, 1), near = true)
+                    Location.create(2477,3398, 1) -> walkTo(bot, Location.create(2476,3398, 1), near = true)
                     Location.create(2476,3398, 1) -> {
                         val spinner = scriptAPI.getNearestNode(2644, true)
                         bot.faceLocation(spinner?.location)

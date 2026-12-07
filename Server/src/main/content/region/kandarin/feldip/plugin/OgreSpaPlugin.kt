@@ -1,10 +1,11 @@
 package content.region.kandarin.feldip.plugin
 
+import core.api.forceMove
+
 import core.api.refreshAppearance
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
-import core.game.node.entity.impl.ForceMovement
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
@@ -49,7 +50,7 @@ class OgreSpaPlugin : OptionHandler() {
         val anim = if (isInside) 8698 else 8694
         val animDuration = if (isInside) 13 else 8
 
-        ForceMovement.run(
+        forceMove(
             player,
             player.location,
             destination,

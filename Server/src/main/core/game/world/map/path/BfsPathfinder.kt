@@ -1,51 +1,45 @@
 package core.game.world.map.path
 
-import core.ServerConstants
-import core.api.utils.Vector
 import core.game.world.map.Location
-import core.game.world.map.path.bfs.PathFinder
+import core.game.world.map.path.bfs.DEFAULT_SEARCH_MAP_SIZE
+import core.game.world.map.path.bfs.BfsSearch
 import core.game.world.map.path.bfs.StepValidator
-import kotlin.math.floor
 
 class BfsPathfinder : Pathfinder() {
-    private val searches = ThreadLocal<PathFinder>()
+    private val searches = ThreadLocal<BfsSearch>()
 
     override fun find(
         start: Location, moverSize: Int, dest: Location, sizeX: Int, sizeY: Int,
         rotation: Int, type: Int, walkingFlag: Int, near: Boolean, clipMaskSupplier: ClipMaskSupplier
     ): Path {
-        if (start.z != dest.z) return Path()
-        val vector = Vector.betweenLocs(start, dest)
-        val distance = floor(vector.magnitude())
-        val end = if (distance > ServerConstants.MAX_PATHFIND_DISTANCE) {
-            if (distance >= TRUNCATION_LIMIT) {
-                return Path().apply { isMoveNear = true }
-            }
-            start.transform(vector.normalized() * (ServerConstants.MAX_PATHFIND_DISTANCE - 1))
-        } else dest
+        if (start.z != dest.z || moverSize !in 1..(DEFAULT_SEARCH_MAP_SIZE / 2)) return Path()
+        val truncated = PathRange.truncate(start, dest, PathRange.limit(moverSize))
+        if (truncated != null && !near) return Path().apply { isMoveNear = true }
+        val end = truncated ?: dest
+        val partial = truncated != null
         // A region load or a custom supplier may request another route on this thread.
-        val search = searches.get() ?: PathFinder()
+        val search = searches.get() ?: BfsSearch()
         searches.set(null)
         val route = try {
             search.findPath(
                 start.x, start.y, start.z,
-                end.x, end.y, moverSize, sizeX, sizeY, rotation, routeShape(type, sizeX, sizeY),
-                walkingFlag, near, clipMaskSupplier
+                end.x, end.y, moverSize,
+                if (partial) 0 else sizeX, if (partial) 0 else sizeY,
+                if (partial) 0 else rotation, if (partial) EXACT_TILE else routeShape(type, sizeX, sizeY),
+                if (partial) 0 else walkingFlag, near, clipMaskSupplier, maxTurns = Int.MAX_VALUE,
+                collisionStrategy = clipMaskSupplier.routeCollisionStrategy()
             )
         } finally {
             searches.set(search)
         }
-        val path = if (route.success) Path(route.coords) else Path()
-        if (route.success && path.points.isNotEmpty()) {
-            path.setStepValidation(start.z, StepValidator(clipMaskSupplier))
-        }
+        val path = if (route.success) {
+            Path.fromWaypoints(start.x, start.y, route.coords).apply {
+                setStepValidation(start.z, StepValidator(clipMaskSupplier), clipMaskSupplier.routeMovementStrategy())
+            }
+        } else Path()
         path.isSuccessful = route.success
-        path.isMoveNear = route.alternative || (route.success && end != dest)
+        path.isMoveNear = route.alternative || partial
         return path
-    }
-
-    private companion object {
-        const val TRUNCATION_LIMIT = 50
     }
 }
 

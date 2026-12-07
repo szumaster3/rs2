@@ -14,7 +14,8 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
-import core.game.world.map.path.Pathfinder
+import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.bfs.bound.RectangleBoundaryUtils
 import core.tools.RandomFunction
 import kotlin.math.floor
 import shared.consts.Items
@@ -36,7 +37,7 @@ open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             distance += if (entity.walkingQueue.isRunningBoth) 2 else 1
             goodRange = canMelee(entity, victim, distance)
         }
-        if (!isProjectileClipped(entity, victim, !usingHalberd(entity))) {
+        if (!LineValidator.hasLineOfSight(entity, victim, !usingHalberd(entity))) {
             return InteractionType.NO_INTERACT
         }
         val isRunning = entity.walkingQueue.runDir != -1
@@ -374,16 +375,16 @@ open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             val size = entity.size()
             if (distance == 1) {
                 for (i in 0 until size) {
-                    if (Pathfinder.isStandingIn(e.x - 1, e.y + i, 1, 1, x, y, victim.size(), victim.size())) {
+                    if (RectangleBoundaryUtils.collides(e.x - 1, e.y + i, x, y, 1, 1, victim.size(), victim.size())) {
                         return true
                     }
-                    if (Pathfinder.isStandingIn(e.x + size, e.y + i, 1, 1, x, y, victim.size(), victim.size())) {
+                    if (RectangleBoundaryUtils.collides(e.x + size, e.y + i, x, y, 1, 1, victim.size(), victim.size())) {
                         return true
                     }
-                    if (Pathfinder.isStandingIn(e.x + i, e.y - 1, 1, 1, x, y, victim.size(), victim.size())) {
+                    if (RectangleBoundaryUtils.collides(e.x + i, e.y - 1, x, y, 1, 1, victim.size(), victim.size())) {
                         return true
                     }
-                    if (Pathfinder.isStandingIn(e.x + i, e.y + size, 1, 1, x, y, victim.size(), victim.size())) {
+                    if (RectangleBoundaryUtils.collides(e.x + i, e.y + size, x, y, 1, 1, victim.size(), victim.size())) {
                         return true
                     }
                 }

@@ -98,7 +98,7 @@ abstract class PyramidPlunderNPC(
 
     fun startFollowing() {
         pulseManager.run(
-            object : MovementPulse(this, player, Pathfinder.DUMB) {
+            object : MovementPulse(this, player, Pathfinder.DIRECT) {
                 override fun pulse(): Boolean = false
             },
             PulseType.STANDARD,
