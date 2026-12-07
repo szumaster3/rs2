@@ -1,0 +1,4 @@
+{
+  "cache": "../../Server/data/cache",
+  "xteas": "../../Server/data/configs/xteas.json"
+}
