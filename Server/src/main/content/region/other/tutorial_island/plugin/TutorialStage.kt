@@ -1255,19 +1255,31 @@ object TutorialStage {
 
             }
 
-            player.teleporter.send(Location.create(3233, 3230, 0))
-
-            queueScript(player, 3, QueueStrength.SOFT) {
-                player.dialogueInterpreter.sendDialogues(
-                    "Welcome to Lumbridge! To get more help, simply click on the",
-                    "Lumbridge Guide or one of the Tutors - these can be found by",
-                    "looking for the question mark icon on your minimap. If you find you",
-                    "are lost at any time, look for a signpost or use the Lumbridge Home",
-                    "Teleport spell.",
-                )
-                setAttribute(player, "close_c_", true)
-                return@queueScript stopExecuting(player)
+            removeAttribute(player, "close_c_")
+            val destination = Location.create(3233, 3230, 0)
+            if (player.teleporter.send(destination)) {
+                showWelcomeAfterArrival(player, destination)
             }
+        }
+    }
+
+    /**
+     * Displays the tutorial completion message after the destination has been applied.
+     */
+    @JvmStatic
+    fun showWelcomeAfterArrival(player: Player, destination: Location) {
+        queueScript(player, 1, QueueStrength.NORMAL) { stage ->
+            if (player.location != destination || player.properties.teleportLocation != null) {
+                return@queueScript stage >= 20
+            }
+            player.dialogueInterpreter.sendDialogues(
+                "Welcome to Lumbridge! To get more help, simply click on the",
+                "Lumbridge Guide or one of the Tutors - these can be found by",
+                "looking for the question mark icon on your minimap. If you find you",
+                "are lost at any time, look for a signpost or use the Lumbridge Home",
+                "Teleport spell.",
+            )
+            return@queueScript stopExecuting(player)
         }
     }
 }

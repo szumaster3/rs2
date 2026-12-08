@@ -140,7 +140,7 @@ class ScriptProcessor(val entity: Entity) {
 
     /**
      * Executes any ready scripts in the queue.
-     * Normal scripts wait while a player has a modal interface open.
+     * Modal interfaces do not delay queued scripts; entity delays still apply.
      *
      * @return `true` if all scripts were skipped.
      */
@@ -161,7 +161,6 @@ class ScriptProcessor(val entity: Entity) {
             }
             if (script.nextExecution > GameWorld.ticks) continue
             if (entity is Player) {
-                if (strength == QueueStrength.NORMAL && entity.hasModalOpen()) continue
                 if (strength == QueueStrength.STRONG) {
                     closeAllInterfaces(entity)
                     // Closing an interface may run callbacks which change the queue or delay.

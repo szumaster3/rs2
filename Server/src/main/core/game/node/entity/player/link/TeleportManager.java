@@ -138,8 +138,7 @@ public class TeleportManager {
             }
         }
         if (entity instanceof Player) {
-            ((Player) entity).getDialogueInterpreter().close();
-            ((Player) entity).getInterfaceManager().close();
+            closeAllInterfaces((Player) entity);
         }
         if (entity.getAttribute("tablet-spell", false)) {
             type = TeleportType.TELETABS;
@@ -342,7 +341,7 @@ public class TeleportManager {
                     if (stage == 18) {
                         player.getProperties().setTeleportLocation(location);
                         if (player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1) == 72) {
-                            completeTutorial(player);
+                            completeTutorial(player, location);
                         }
                         return true;
                     }
@@ -675,7 +674,7 @@ public class TeleportManager {
      *
      * @param player the player for whom the tutorial complete.
      */
-    private static void completeTutorial(Player player) {
+    private static void completeTutorial(Player player, Location destination) {
         setVarbit(player, TutorialStage.FLASHING_ICON, 0);
         setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_281, 1000, true);
         setVarbit(player, Vars.VARBIT_TUTORIAL_ISLAND_LOCK_COMPONENTS_4895, 0, true);
@@ -707,8 +706,9 @@ public class TeleportManager {
         player.getInterfaceManager().restoreTabs();
         player.getInterfaceManager().setViewedTab(3);
         player.getInterfaceManager().openDefaultTabs();
-        player.getDialogueInterpreter().sendDialogues("Welcome to Lumbridge! To get more help, simply click on the", "Lumbridge Guide or one of the Tutors - these can be found by", "looking for the question mark icon on your minimap. If you find you", "are lost at any time, look for a signpost or use the Lumbridge Home", "Teleport spell.");
-        setAttribute(player, "close_c_", true);
+        removeAttribute(player, "close_c_");
+        player.getInterfaceManager().closeChatbox();
+        TutorialStage.showWelcomeAfterArrival(player, destination);
     }
 
     /**

@@ -2,6 +2,7 @@ package core
 
 import TestUtils
 import core.api.stopWalk
+import core.api.queueScript
 import core.game.component.Component
 import core.game.interaction.MovementPulse
 import core.game.interaction.QueueStrength
@@ -71,19 +72,51 @@ class ScriptQueueTests {
     }
 
     @Test
-    fun weakAndSoftRunWithModalButNormalWaits() = withPlayer { player ->
-        val executed = mutableListOf<QueueStrength>()
-        val modal = Component(49)
-        player.interfaceManager.opened = modal
-        for (strength in listOf(QueueStrength.NORMAL, QueueStrength.WEAK, QueueStrength.SOFT)) {
-            enqueue(player, strength) { executed.add(strength); true }
+    fun weakNormalAndSoftRunWithModalForBothQueueTypes() = withPlayer { player ->
+        for (useWith in listOf(false, true)) {
+            val executed = mutableListOf<QueueStrength>()
+            val modal = Component(49)
+            player.interfaceManager.opened = modal
+            for (strength in listOf(QueueStrength.NORMAL, QueueStrength.WEAK, QueueStrength.SOFT)) {
+                enqueue(player, strength, useWith = useWith) { executed.add(strength); true }
+            }
+            tick(player)
+            assertEquals(listOf(QueueStrength.NORMAL, QueueStrength.WEAK, QueueStrength.SOFT), executed)
+            assertSame(modal, player.interfaceManager.opened)
+            player.interfaceManager.opened = null
+            tick(player)
+            assertEquals(3, executed.size)
         }
+    }
+
+    @Test
+    fun normalScriptsRespectDelaysAndKeepTheDialogueOpen() = withPlayer { player ->
+        val dialogue = player.dialogueInterpreter.sendDialogue("Please continue.")
+        val stages = mutableListOf<Int>()
+        queueScript(player, 1, QueueStrength.NORMAL) { stage ->
+            stages.add(stage)
+            stage == 1
+        }
+        player.scripts.delay = GameWorld.ticks + 2
         tick(player)
-        assertEquals(listOf(QueueStrength.WEAK, QueueStrength.SOFT), executed)
-        assertSame(modal, player.interfaceManager.opened)
-        player.interfaceManager.opened = null
+        assertTrue(stages.isEmpty())
         tick(player)
-        assertEquals(listOf(QueueStrength.WEAK, QueueStrength.SOFT, QueueStrength.NORMAL), executed)
+        assertEquals(listOf(0), stages)
+        tick(player)
+        assertEquals(listOf(0, 1), stages)
+        assertSame(dialogue, player.interfaceManager.chatbox)
+        assertFalse(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
+    }
+
+    @Test
+    fun normalScriptsRemainInterruptible() = withPlayer { player ->
+        player.dialogueInterpreter.sendDialogue("Please continue.")
+        queueScript(player, 1, QueueStrength.NORMAL) {
+            fail<Boolean>("Interrupted script must not execute")
+        }
+        player.scripts.interruptQueuedActions()
+        tick(player)
+        assertFalse(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
     }
 
     @Test

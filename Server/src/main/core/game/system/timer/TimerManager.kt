@@ -47,12 +47,10 @@ class TimerManager(
         newTimers.removeAll(toRemoveTimers.toSet())
         toRemoveTimers.clear()
 
-        val canRunNormalTimers =
-            (entity !is Player) || !(entity.asPlayer().hasModalOpen() || entity.scripts.delay > getWorldTicks())
-
         for (timer in activeTimers) {
             if (timer.nextExecution > getWorldTicks()) continue
-            if (!canRunNormalTimers && !timer.isSoft) continue
+            if (!timer.isSoft && entity is Player &&
+                (entity.hasModalOpen() || entity.scripts.delay > getWorldTicks())) continue
 
             try {
                 if (timer.run(entity)) {

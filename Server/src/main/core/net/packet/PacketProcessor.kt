@@ -1182,13 +1182,12 @@ object PacketProcessor {
     }
 
     /**
-     * Ends active dialogues and pending dialogue actions before a new world interaction.
-     * Standalone informational panels and dialogue-driven interface openings are not interrupted.
+     * Interrupts ordinary chatbox dialogues before a new world interaction.
+     * Tutorial instructions and walkable informational panels remain visible.
      */
     private fun interruptWorldDialogue(player: Player): Boolean {
-        val interpreter = player.dialogueInterpreter
-        if (interpreter.dialogue == null && interpreter.actions.isEmpty()) return true
-        return player.interfaceManager.interruptChatbox()
+        val manager = player.interfaceManager
+        return !manager.hasMovementInterruptibleChatbox() || manager.interruptChatbox()
     }
 
     private fun sendClearMinimap(player: Player) {

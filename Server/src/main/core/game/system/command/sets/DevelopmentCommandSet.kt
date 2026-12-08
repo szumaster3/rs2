@@ -224,7 +224,6 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
 
         define(name = "exit", Privilege.ADMIN) { p, _ ->
             TutorialStage.completeTutorial(p)
-            p.teleporter.send(Location.create(3233, 3230, 0))
         }
 
         /*

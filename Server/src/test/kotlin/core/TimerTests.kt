@@ -8,6 +8,13 @@ import core.game.node.item.Item
 import core.game.system.timer.RSTimer
 import core.game.system.timer.TimerFlag
 import core.game.system.timer.impl.Disease
+import core.game.system.timer.impl.Frozen
+import core.game.system.timer.impl.FrozenImmunity
+import core.game.system.timer.impl.Miasmic
+import core.game.system.timer.impl.MiasmicImmunity
+import core.game.system.timer.impl.Skulled
+import core.game.system.timer.impl.Teleblock
+import core.game.world.GameWorld
 import core.game.system.timer.impl.SkillRestore
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -16,6 +23,115 @@ import shared.consts.Items
 class TimerTests {
     init {
         TestUtils.preTestSetup()
+    }
+
+    @Test fun combatTimersWaitForDialogueToClose() {
+        val ticks = GameWorld.ticks
+        try {
+            TestUtils.getMockPlayer("dialogue-combat-timers").use { p ->
+                val chatbox = p.dialogueInterpreter.sendDialogue("Please continue.")
+                val timers = listOf(Frozen(), FrozenImmunity(), Miasmic(), MiasmicImmunity(), Skulled(), Teleblock())
+                for (timer in timers) {
+                    Assertions.assertFalse(timer.isSoft, timer.identifier)
+                }
+                val teleblock = Teleblock().apply { runInterval = 2 }
+                val frozen = Frozen().apply { runInterval = 2 }
+                p.timers.registerTimer(teleblock)
+                p.timers.registerTimer(frozen)
+                p.timers.processTimers()
+                GameWorld.ticks++
+                p.timers.processTimers()
+                Assertions.assertSame(teleblock, p.timers.getTimer<Teleblock>())
+                Assertions.assertSame(frozen, p.timers.getTimer<Frozen>())
+                GameWorld.ticks++
+                p.timers.processTimers()
+                Assertions.assertSame(teleblock, p.timers.getTimer<Teleblock>())
+                Assertions.assertSame(frozen, p.timers.getTimer<Frozen>())
+                Assertions.assertSame(chatbox, p.interfaceManager.chatbox)
+                closeDialogue(p)
+                Assertions.assertFalse(p.hasModalOpen())
+                GameWorld.ticks++
+                p.timers.processTimers()
+                Assertions.assertNull(p.timers.getTimer<Teleblock>())
+                Assertions.assertNull(p.timers.getTimer<Frozen>())
+            }
+        } finally {
+            GameWorld.ticks = ticks
+        }
+    }
+
+    @Test fun softTimersRunWhileNormalTimersWaitForEntityDelay() {
+        val ticks = GameWorld.ticks
+        try {
+            TestUtils.getMockPlayer("soft-timer-delay").use { p ->
+                var normalRuns = 0
+                var softRuns = 0
+                p.timers.registerTimer(object : RSTimer(1) {
+                    override fun run(entity: Entity): Boolean {
+                        normalRuns++
+                        return false
+                    }
+                })
+                p.timers.registerTimer(object : RSTimer(1, isSoft = true) {
+                    override fun run(entity: Entity): Boolean {
+                        softRuns++
+                        return false
+                    }
+                })
+                p.timers.processTimers()
+                p.scripts.delay = GameWorld.ticks + 2
+                GameWorld.ticks++
+                p.timers.processTimers()
+                Assertions.assertEquals(0, normalRuns)
+                Assertions.assertEquals(1, softRuns)
+                GameWorld.ticks++
+                p.timers.processTimers()
+                Assertions.assertEquals(1, normalRuns)
+                Assertions.assertEquals(1, softRuns)
+            }
+        } finally {
+            GameWorld.ticks = ticks
+        }
+    }
+
+    @Test fun timerChecksModalStateAgainAfterPreviousTimerOpensDialogue() {
+        val ticks = GameWorld.ticks
+        try {
+            TestUtils.getMockPlayer("timer-modal-transition").use { p ->
+                var normalRuns = 0
+                var softRuns = 0
+                p.timers.registerTimer(object : RSTimer(1, isSoft = true) {
+                    override fun run(entity: Entity): Boolean {
+                        p.dialogueInterpreter.sendDialogue("Please continue.")
+                        return false
+                    }
+                })
+                p.timers.registerTimer(object : RSTimer(1) {
+                    override fun run(entity: Entity): Boolean {
+                        normalRuns++
+                        return false
+                    }
+                })
+                p.timers.registerTimer(object : RSTimer(1, isSoft = true) {
+                    override fun run(entity: Entity): Boolean {
+                        softRuns++
+                        return false
+                    }
+                })
+                p.timers.processTimers()
+                GameWorld.ticks++
+                p.timers.processTimers()
+                Assertions.assertTrue(p.hasModalOpen())
+                Assertions.assertEquals(0, normalRuns)
+                Assertions.assertEquals(1, softRuns)
+                closeDialogue(p)
+                GameWorld.ticks++
+                p.timers.processTimers()
+                Assertions.assertEquals(1, normalRuns)
+            }
+        } finally {
+            GameWorld.ticks = ticks
+        }
     }
 
     @Test fun diseaseTimerShouldRunWithoutBraceletPluginInitialization() {

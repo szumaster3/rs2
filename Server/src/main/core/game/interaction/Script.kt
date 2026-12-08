@@ -23,7 +23,7 @@ enum class QueueStrength {
     WEAK,
 
     /**
-     * Cancelled by another action; waits for modal interfaces and survives STRONG.
+     * Cancelled by another action; survives STRONG and does not wait for modal interfaces.
      */
     NORMAL,
 
@@ -59,5 +59,9 @@ class UseWithInteraction(execution: UseWithExecutor, val distance: Int, persist:
             (player.inventory[item.slot] === item || player.equipment[item.slot] === item)
     }
 }
-class QueuedScript(executor: VoidExecutor, val strength: QueueStrength, persist: Boolean) : Script<VoidExecutor>(executor, persist)
+class QueuedScript(
+    executor: VoidExecutor,
+    val strength: QueueStrength,
+    persist: Boolean,
+) : Script<VoidExecutor>(executor, persist)
 class QueuedUseWith(executor: UseWithExecutor, val strength: QueueStrength, persist: Boolean, val used: Node, val with: Node) : Script<UseWithExecutor>(executor, persist)
