@@ -723,6 +723,7 @@ object PacketProcessor {
         if (book != "none" && selection != null && !allowsSpellTarget(selection, iface, child, type, player, target)) return
         if (book != "none") {
             player.settings.interruptRest()
+            player.scripts.interruptQueuedActions()
             SpellListeners.run(child, type, book, player, target)
         }
         when (iface) {
@@ -806,7 +807,7 @@ object PacketProcessor {
 
         player.face(null)
         player.faceLocation(null)
-        player.scripts.reset(preserveRestAnimation = true)
+        player.scripts.interruptAction(preserveRestAnimation = true)
 
         player.pulseManager.run(object : MovementPulse(player, loc, isRunning) {
             override fun pulse(): Boolean {
@@ -823,6 +824,7 @@ object PacketProcessor {
             if (player.session.isActive && !player.isPlaying) LoginConfiguration.configureGameWorld(player)
             return
         }
+        if (player.interfaceManager.isOpened()) player.scripts.removeWeakScripts()
         player.interfaceManager.close()
         if (player.getAttribute<Any?>("worldMap:viewing") != null) {
             player.removeAttribute("worldMap:viewing")
@@ -1004,7 +1006,7 @@ object PacketProcessor {
 
         if (type != IntType.ITEM && !interruptWorldDialogue(player)) return sendClearMinimap(player)
         player.settings.interruptRest()
-        player.scripts.reset()
+        player.scripts.interruptAction()
         if (player.zoneMonitor.useWith(item, node))
             return
         if (InteractionListeners.run(item, node, type, player))
@@ -1034,7 +1036,7 @@ object PacketProcessor {
         }
         if (!interruptWorldDialogue(player)) return sendClearMinimap(player)
         player.settings.interruptRest()
-        player.scripts.reset()
+        player.scripts.interruptAction()
         if (PluginInteractionManager.handle(player, item, option))
             return
         if (InteractionListeners.run(item.id, IntType.GROUND_ITEM, option.name, player, item))
@@ -1052,7 +1054,7 @@ object PacketProcessor {
         val option = player.interaction[pkt.optIndex] ?: return sendClearMinimap(player)
         if (!interruptWorldDialogue(player)) return sendClearMinimap(player)
         player.settings.interruptRest()
-        player.scripts.reset()
+        player.scripts.interruptAction()
         if (!InteractionListeners.run(-1, IntType.PLAYER, option.name.lowercase(), player, other)) {
             other.interaction.handle(player, option)
         }
@@ -1112,7 +1114,7 @@ object PacketProcessor {
 
         if (!interruptWorldDialogue(player)) return sendClearMinimap(player)
         player.settings.interruptRest()
-        player.scripts.reset()
+        player.scripts.interruptAction()
         if (InteractionListeners.run(wrapperChild.id, IntType.SCENERY, option.name, player, wrapperChild))
             return
         if (PluginInteractionManager.handle(player, wrapperChild))
@@ -1146,7 +1148,7 @@ object PacketProcessor {
         if (!interruptWorldDialogue(pkt.player)) return sendClearMinimap(pkt.player)
         val preserveRest = option.name.equals("talk-to", true) || option.name.equals("listen-to", true)
         if (!preserveRest) pkt.player.settings.interruptRest()
-        pkt.player.scripts.reset(preserveRestAnimation = preserveRest)
+        pkt.player.scripts.interruptAction(preserveRestAnimation = preserveRest)
         if (InteractionListeners.run(wrapperChild.id, IntType.NPC, option.name, pkt.player, npc))
             return
         if (PluginInteractionManager.handle(pkt.player, wrapperChild, option))
@@ -1165,8 +1167,8 @@ object PacketProcessor {
         if (pkt.player.locks.isInteractionLocked())
             return
         pkt.player.settings.interruptRest()
+        pkt.player.scripts.interruptAction()
         item.interaction.handleItemOption(pkt.player, option, container)
-        pkt.player.scripts.reset()
         pkt.player.debug("[ITEM INTERACT] ID: ${item.id}, Slot: ${pkt.slot}, Opt: ${option.name}")
     }
 
@@ -1206,6 +1208,7 @@ object PacketProcessor {
             return
         }
         player.settings.interruptRest()
+        if (slot != secondSlot && container === player.inventory) player.scripts.interruptQueuedActions()
         if (!insert) {
             container.replace(second, slot, false)
             container.replace(item, secondSlot, false)

@@ -5,7 +5,6 @@ import content.global.plugins.item.ForinthryBraceletPlugin;
 import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin;
 import content.region.other.tutorial_island.plugin.*;
 import core.ServerConstants;
-import core.game.interaction.MovementPulse;
 import core.game.interaction.QueueStrength;
 import core.game.node.entity.Entity;
 import core.game.node.entity.impl.Animator.Priority;
@@ -146,15 +145,7 @@ public class TeleportManager {
             type = TeleportType.TELETABS;
         }
         this.teleportType = teleportType;
-        MovementPulse movement = entity.currentMovement;
-        if (movement != null) {
-            if (entity.scripts.ownsInteractionMovement(movement)) {
-                entity.scripts.reset();
-            } else if (movement.isRunning()) {
-                movement.stop();
-            }
-        }
-        entity.getWalkingQueue().reset();
+        stopWalk(entity);
         entity.lock(12);
         entity.getLocks().lockComponent(12);
         entity.getImpactHandler().setDisabledTicks(teleportType == -1 ? 5 : 12);

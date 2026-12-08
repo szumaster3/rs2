@@ -2195,11 +2195,22 @@ private fun forceMoveInternal(
 }
 
 /**
- * Stops the walking action for the specified entity.
+ * Stops movement, including combat pursuit, and clears queued steps.
+ * Does not cancel queued scripts.
  *
  * @param entity The entity whose walking action will be stopped.
  */
 fun stopWalk(entity: Entity) {
+    val combat = entity.properties.combatPulse
+    if (combat.isRunning) combat.stop()
+    val movement = entity.currentMovement
+    if (movement != null) {
+        if (entity.scripts.ownsInteractionMovement(movement)) {
+            entity.scripts.reset()
+        } else if (movement.isRunning) {
+            movement.stop()
+        }
+    }
     entity.walkingQueue.reset()
 }
 

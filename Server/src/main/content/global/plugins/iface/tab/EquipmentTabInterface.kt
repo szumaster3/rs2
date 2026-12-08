@@ -121,11 +121,15 @@ class EquipmentTabInterface : InterfaceListener {
         val item = player.equipment.get(slot) ?: return
         if (item.id != itemID) return
         when (operation) {
-            InterfaceOperation.OP1 -> EquipHandler.unequip(player, slot, itemID)
+            InterfaceOperation.OP1 -> {
+                player.scripts.interruptQueuedActions()
+                EquipHandler.unequip(player, slot, itemID)
+            }
             InterfaceOperation.OP10 -> sendMessage(player, item.definition.examine)
             in InterfaceOperation.OP2..InterfaceOperation.OP5 -> {
                 val option = item.definition.getParam(528 + operation - InterfaceOperation.OP2, "") ?: return
                 if (option.isBlank()) return
+                player.scripts.interruptQueuedActions()
                 if (option.equals("operate", ignoreCase = true)) operateItem(player, slot)
                 else InteractionListeners.run(item.id, IntType.ITEM, option.lowercase(), player, item)
             }
@@ -136,6 +140,7 @@ class EquipmentTabInterface : InterfaceListener {
         val item = player.inventory.get(slot) ?: return
 
         if (item.definition.options.any { it in arrayOf("Equip", "Wield", "Wear") }) {
+            player.scripts.interruptQueuedActions()
             InteractionListeners.run(item.id, IntType.ITEM, "equip", player, item)
         } else {
             sendMessage(player, "You can't wear that.")

@@ -190,8 +190,9 @@ class CombatPulse(
                 victim.interfaceManager.close()
             }
         }
+        victim.scripts.removeWeakScripts()
         if (!victim.pulseManager.isMovingPulse) {
-            victim.pulseManager.clear()
+            victim.pulseManager.clearPulses()
         }
         victim.setAttribute("combat-time", System.currentTimeMillis() + 10000)
         victim.setAttribute("combat-attacker", entity)

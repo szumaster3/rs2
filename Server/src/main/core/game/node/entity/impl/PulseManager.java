@@ -53,12 +53,15 @@ public final class PulseManager {
 			return;
 		}
 
-		if (!clear(pulseType)) {
-			return;
+		// A standard pulse started by a script is part of that script's action.
+		// Custom pulses are independent of the action queue.
+		if (pulseType == PulseType.STANDARD && !entity.scripts.isExecutingScript()) {
+			entity.scripts.interruptQueuedActions();
 		}
+		stopPulse(pulseType);
 
 		if (pulseType == PulseType.STRONG) {
-			 clear();
+			clear();
 		}
 
 		currentPulses.put(pulseType, pulse);
@@ -69,9 +72,14 @@ public final class PulseManager {
 	}
 
 	public void clear() {
-		entity.scripts.removeWeakScripts();
-		entity.scripts.removeNormalScripts();
+		entity.scripts.interruptQueuedActions();
+		clearPulses();
+	}
 
+	/**
+	 * Stops interruptible pulses without cancelling queued scripts.
+	 */
+	public void clearPulses() {
 		currentPulses.forEach((type, pulse) -> {
 			if (type != PulseType.STRONG && pulse != null) pulse.stop();
 		});
@@ -81,16 +89,16 @@ public final class PulseManager {
 	 * Clears the pulses.
      */
 	public boolean clear(PulseType pulseType) {
-		entity.scripts.removeWeakScripts();
-		entity.scripts.removeNormalScripts();
-
-		Pulse pulse = currentPulses.get(pulseType);
-
-		if (pulse != null) {
-			pulse.stop();
-			currentPulses.remove(pulseType);
+		if (pulseType == PulseType.STANDARD || pulseType == PulseType.STRONG) {
+			entity.scripts.interruptQueuedActions();
 		}
+		stopPulse(pulseType);
 		return true;
+	}
+
+	private void stopPulse(PulseType pulseType) {
+		Pulse pulse = currentPulses.remove(pulseType);
+		if (pulse != null) pulse.stop();
 	}
 
 	/**

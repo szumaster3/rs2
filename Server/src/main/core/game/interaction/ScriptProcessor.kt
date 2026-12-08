@@ -144,72 +144,37 @@ class ScriptProcessor(val entity: Entity) {
      *
      * @return `true` if all scripts were skipped.
      */
-    fun processQueue() : Boolean {
+    fun processQueue(): Boolean {
+        if (queue.isEmpty()) return true
+        if (hasTypeInQueue(QueueStrength.STRONG)) removeWeakScripts()
         var anyExecuted = false
-        val strongInQueue = hasTypeInQueue(QueueStrength.STRONG)
 
-        if (strongInQueue) {
+        // Callbacks can add or cancel scripts. Only process entries still in the queue.
+        for (script in queue.toList()) {
+            if (script !in queue) continue
+            val strength = queueStrength(script) ?: continue
+            if (entity.delayed() && strength != QueueStrength.SOFT) continue
+            if (script is QueuedUseWith && entity !is Player) {
+                queue.remove(script)
+                log(this::class.java, Log.ERR, "Tried to queue an item UseWith interaction for a non-player!")
+                continue
+            }
+            if (script.nextExecution > GameWorld.ticks) continue
             if (entity is Player) {
-                closeAllInterfaces(entity)
-            }
-        }
-
-        if (strongInQueue) {
-            removeWeakScripts()
-        }
-
-        val toRemove = ArrayList<Script<*>>()
-
-        for (i in 0 until queue.size) {
-            when (val script = queue[i]) {
-                is QueuedScript -> {
-                    if (entity.delayed() && script.strength != QueueStrength.SOFT)
-                        continue
-                    if (script.nextExecution > GameWorld.ticks)
-                        continue
-                    if (script.strength == QueueStrength.NORMAL && entity is Player && entity.hasModalOpen())
-                        continue
-                    if ((script.strength == QueueStrength.STRONG) && entity is Player) {
-                        closeAllInterfaces(entity)
-                    }
-                    script.nextExecution = GameWorld.ticks + 1
-                    val finished = executeScript(script)
-                    script.state++
-                    if (finished && !script.persist)
-                        toRemove.add(script)
-                    else if (finished)
-                        script.state = 0
-                    anyExecuted = true
-                }
-
-                is QueuedUseWith -> {
-                    if (entity.delayed() && script.strength != QueueStrength.SOFT)
-                        continue
-                    if (entity !is Player) {
-                        toRemove.add(script)
-                        log(this::class.java, Log.ERR, "Tried to queue an item UseWith interaction for a non-player!")
-                        continue
-                    }
-                    if (script.nextExecution > GameWorld.ticks)
-                        continue
-                    if (script.strength == QueueStrength.NORMAL && entity.hasModalOpen())
-                        continue
-                    if ((script.strength == QueueStrength.STRONG)) {
-                        closeAllInterfaces(entity)
-                    }
-                    script.nextExecution = GameWorld.ticks + 1
-                    val finished = executeScript(script)
-                    script.state++
-                    if (finished && !script.persist)
-                        toRemove.add(script)
-                    else if (finished)
-                        script.state = 0
-                    anyExecuted = true
+                if (strength == QueueStrength.NORMAL && entity.hasModalOpen()) continue
+                if (strength == QueueStrength.STRONG) {
+                    closeAllInterfaces(entity)
+                    // Closing an interface may run callbacks which change the queue or delay.
+                    if (script !in queue || entity.delayed()) continue
                 }
             }
+            script.nextExecution = GameWorld.ticks + 1
+            val finished = executeScript(script)
+            script.state++
+            if (finished && !script.persist) queue.remove(script)
+            else if (finished) script.state = 0
+            anyExecuted = true
         }
-
-        queue.removeAll(toRemove.toSet())
         return !anyExecuted
     }
 
@@ -294,16 +259,43 @@ class ScriptProcessor(val entity: Entity) {
      * Removes weak scripts from the queue.
      */
     fun removeWeakScripts() {
-        queue.removeAll(queue.filter { it is QueuedScript && it.strength == QueueStrength.WEAK || it is QueuedUseWith && it.strength == QueueStrength.WEAK }
-            .toSet())
+        queue.removeAll { queueStrength(it) == QueueStrength.WEAK }
     }
 
     /**
      * Removes normal priority scripts from the queue.
      */
     fun removeNormalScripts() {
-        queue.removeAll(queue.filter { it is QueuedScript && it.strength == QueueStrength.NORMAL || it is QueuedUseWith && it.strength == QueueStrength.NORMAL }
-            .toSet())
+        queue.removeAll { queueStrength(it) == QueueStrength.NORMAL }
+    }
+
+    /**
+     * Cancels scripts interrupted by a new action without affecting STRONG or SOFT.
+     */
+    fun interruptQueuedActions() {
+        queue.removeAll {
+            val strength = queueStrength(it)
+            strength == QueueStrength.WEAK || strength == QueueStrength.NORMAL
+        }
+    }
+
+    /**
+     * Whether a script is currently executing, rather than merely waiting for its target.
+     */
+    fun isExecutingScript(): Boolean = currentScript != null
+
+    /**
+     * Interrupts the previous action before accepting a new player interaction.
+     */
+    fun interruptAction(preserveRestAnimation: Boolean = false) {
+        interruptQueuedActions()
+        reset(preserveRestAnimation)
+    }
+
+    private fun queueStrength(script: Script<*>): QueueStrength? = when (script) {
+        is QueuedScript -> script.strength
+        is QueuedUseWith -> script.strength
+        else -> null
     }
 
     /**
@@ -320,7 +312,7 @@ class ScriptProcessor(val entity: Entity) {
     fun inOperableDistance(): Boolean = interactTarget?.let { InteractionReach.operable(entity, it) } ?: false
 
     /**
-     * Resets the state of the script processor, clearing active scripts and interactions.
+     * Resets the active approach/operate interaction without clearing the queue.
      */
     @JvmOverloads
     fun reset(preserveRestAnimation: Boolean = false) {
@@ -329,7 +321,7 @@ class ScriptProcessor(val entity: Entity) {
         movement?.cancelInteractionRoute()
         apScript = null
         opScript = null
-        currentScript = null
+        if (currentScript?.let { queueStrength(it) } == null) currentScript = null
         apRangeCalled = false
         interacted = false
         apRange = 10
@@ -411,9 +403,12 @@ class ScriptProcessor(val entity: Entity) {
             )
             return
         }
-        if (strength == QueueStrength.STRONG && entity is Player) {
-            closeAllInterfaces(entity)
+        if (queueStrength(script) != strength) {
+            log(this::class.java, Log.ERR, "Queue strength does not match the script strength!")
+            return
         }
+        if (strength == QueueStrength.WEAK && hasTypeInQueue(QueueStrength.STRONG)) return
+        if (strength == QueueStrength.STRONG) removeWeakScripts()
         script.nextExecution = max(GameWorld.ticks + 1, script.nextExecution)
         queue.add(script)
     }
@@ -438,12 +433,6 @@ class ScriptProcessor(val entity: Entity) {
      * Checks if a script of the given strength exists in the queue.
      */
     fun hasTypeInQueue(type: QueueStrength): Boolean {
-        for (script in queue) {
-            if (script is QueuedScript && script.strength == type)
-                return true
-            else if (script is QueuedUseWith && script.strength == type)
-                return true
-        }
-        return false
+        return queue.any { queueStrength(it) == type }
     }
 }

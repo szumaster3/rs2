@@ -10,7 +10,35 @@ typealias InteractExecutor = (Player, Node, Int) -> Boolean
 typealias NpcInteractExecutor = (NPC, Node, Int) -> Boolean
 typealias VoidExecutor = (Int) -> Boolean
 
-enum class QueueStrength { WEAK, NORMAL, STRONG, SOFT }
+/**
+ * Cancellation and execution rules for server scripts.
+ * WEAK, NORMAL and STRONG wait while the entity is delayed.
+ * Unlike the modern OSRS queue, SOFT does not close interfaces in this revision.
+ * Reference: https://osrs-docs.com/docs/mechanics/queues/
+ */
+enum class QueueStrength {
+    /**
+     * Cancelled by another action or by the presence of a STRONG script.
+     */
+    WEAK,
+
+    /**
+     * Cancelled by another action; waits for modal interfaces and survives STRONG.
+     */
+    NORMAL,
+
+    /**
+     * Cancels WEAK scripts and closes interfaces before execution.
+     * Ordinary action cancellation cannot remove it.
+     */
+    STRONG,
+
+    /**
+     * Executes even during entity delays, without closing interfaces or cancelling scripts.
+     * Ordinary action cancellation cannot remove it.
+     */
+    SOFT
+}
 
 open class Script<T> (val execution: T, val persist: Boolean) {
     var state: Int = 0

@@ -150,8 +150,8 @@ abstract class MovementPulse(
     }
 
     override fun update(): Boolean {
-        if (mover.viewport.region?.isActive != true) return false
         if (!isRunning) return true
+        if (mover.viewport.region?.isActive != true) return false
         val target = destination
         if (target == null || hasInactiveNode()) {
             stop()
@@ -170,8 +170,6 @@ abstract class MovementPulse(
             pauseInteractionRoute()
             return false
         }
-        mover.scripts.removeWeakScripts()
-        mover.scripts.removeNormalScripts()
         mover.face(null)
         updatePath()
         if (scripted) {
@@ -249,7 +247,7 @@ abstract class MovementPulse(
 
     override fun stop() {
         super.stop()
-        if (mover.currentMovement === this && mover.scripts.ownsInteractionMovement(this)) {
+        if (mover.currentMovement === this) {
             mover.walkingQueue.clearRoute(queuedValidation)
         }
         queuedValidation = null

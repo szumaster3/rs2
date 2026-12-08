@@ -40,6 +40,7 @@ class MagicTabInterface : InterfaceListener {
                 val label = IfaceDefinition.forId(book.interfaceId, buttonID)?.ops?.getOrNull(0)?.substringBefore('<')
                 if (label != "Cast") return@onNative false
                 if (GameWorld.ticks < getAttribute(player, "magic:delay", -1)) return@onNative true
+                player.scripts.interruptQueuedActions()
                 SpellListeners.run(buttonID, SpellListener.NONE, book.name.lowercase(), player)
                 MagicSpell.castSpell(player, book, buttonID, player)
             }
