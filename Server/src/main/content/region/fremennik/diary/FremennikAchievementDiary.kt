@@ -22,6 +22,10 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+// TODO
+//  [ ] - Increase Miscellania/Etceteria approval faster. (Awaiting Managing Miscellania implementation (approval system).)
+//  [ ] - Sell unnoted flatpack furniture to Advisor Ghrim at 10% of its value, depositing the proceeds into kingdom coffers. (Awaiting Managing Miscellania implementation (kingdom coffers and furniture sales).)
+
 class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
     companion object {
         private const val ATTRIBUTE_SEAWEED_PICKED = "diary:fremennik:seaweed-picked"

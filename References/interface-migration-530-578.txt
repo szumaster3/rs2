@@ -1,0 +1,908 @@
+AdINTERFACE MIGRATION 530 TO 578
+
+
+ [X] -   0 | interface_0                           | complete
+ [X] -   1 | interface_1                           | complete
+ [ ] -   2 | 100guide_inv_flour                    | TODO Diary
+ [X] -   3 | interface_3                           | complete
+ [ ] -   4 | tog_water_bowl                        | TODO TearsOfGuthixActivity
+ [ ] -   5 | agilityarena_overlay                  | TODO BrimhavenArena
+ [X] -   6 | interface_6                           | AgilityTicketInterface
+ [X] -   7 | interface_7                           | complete GhostsAhoyListener GhostsAhoyUtils
+ [ ] -   8 | ahoy_islandmap                        | TODO GhostsAhoyListener
+ [ ] -   9 | ahoy_runedraw                         | TODO GhostsAhoyListener RobinDialogueFile
+ [X] -  10 | interface_10                          | complete WindSpeedInterface
+ [X] -  11 | bank_deposit_box                      | BankDepositBoxInterface
+ [X] -  12 | interface_12                          | GenericItemSelect
+ [X] -  13 | bankpin_main                          | BankPinInterface
+ [X] -  14 | bankpin_settings                      | BankPinInterface
+ [ ] -  15 | trawler_game_overlay                  | not implemented
+ [ ] -  16 | interface_16                          | not implemented
+ [ ] -  17 | interface_17                          | not implemented
+ [ ] -  18 | interface_18                          | not implemented
+ [ ] -  19 | interface_19                          | not implemented
+ [ ] -  20 | interface_20                          | not implemented
+ [ ] -  21 | interface_21                          | not implemented
+ [ ] -  22 | interface_22                          | not implemented
+ [ ] -  23 | interface_23                          | not implemented
+ [ ] -  24 | barrows_overlay                       | TODO BarrowsActivityPlugin
+ [X] -  25 | interface_25                          | complete BarrowsPuzzle
+ [X] -  26 | interface_26                          | BookInterface
+ [X] -  27 | interface_27                          | BookInterface
+ [ ] -  28 | blast_furnace_bar_stock               | TODO BlastFurnaceInterface BlastFurnacePlugin
+ [X] -  29 | interface_29                          | complete BlastFurnaceForemanDialogue
+ [ ] -  30 | blast_furnace_temp_gauge              | TODO BlastFurnaceInterface BlastFurnacePlugin (Rejected IF_SETHIDE for missing component 30:53)
+ [ ] -  31 | boardgames_challenge                  | not implemented
+ [ ] -  32 | boardgames_draughts                   | not implemented
+ [ ] -  33 | interface_33                          | not implemented
+ [X] -  34 | notes                                 | NotesInterface
+ [ ] -  35 | interface_35                          | not implemented
+ [ ] -  36 | boardgames_runelink                   | not implemented
+ [ ] -  37 | interface_37                          | not implemented
+ [ ] -  38 | interface_38                          | not implemented
+ [ ] -  39 | interface_39                          | not implemented
+ [ ] -  40 | boardgames_runesquares                | not implemented
+ [ ] -  41 | interface_41                          | not implemented
+ [ ] -  42 | interface_42                          | not implemented
+ [ ] -  43 | boardgames_runesquares_view           | not implemented
+ [ ] -  44 | boardgames_runeversi                  | not implemented
+ [ ] -  45 | interface_45                          | not implemented
+ [ ] -  46 | interface_46                          | not implemented
+ [ ] -  47 | interface_47                          | not implemented
+ [ ] -  48 | bob_locator_amulet                    | not implemented
+ [X] -  49 | interface_49                          | BookInterface
+ [ ] -  50 | brooch_closeup                        | TODO LostTribePlugin
+ [ ] -  51 | burgh_map                             | not implemented
+ [ ] -  52 | canoe                                 | TODO CanoePlugin
+ [ ] -  53 | canoe_stations_map                    | TODO CanoePlugin
+ [ ] -  54 | castlewars_catapult                   | not implemented
+ [ ] -  55 | castlewars_score                      | not implemented
+ [X] -  56 | interface_56                          | complete
+ [X] -  57 | interface_57                          | complete CastleWarsWaitingArea
+ [ ] -  58 | castlewars_status_overlay_saradomin   | TODO CastleWarsGameArea
+ [ ] -  59 | castlewars_status_overlay_zamorak     | TODO CastleWarsGameArea
+ [ ] -  60 | castlewars_trade                      | not implemented
+ [ ] -  61 | cat_naming                            | TODO FelkrashDialogue
+ [ ] -  62 | cave_goblin_markers                   | TODO CaveRockPlugin
+ [ ] -  63 | champions_scroll                      | TODO ChampionChallengeNPC ChampionChallengePlugin
+ [X] -  64 | chat1                                 | DialogueInterpreter PacketProcessor
+ [X] -  65 | chat2                                 | DialogueInterpreter
+ [X] -  66 | chat3                                 | DialogueInterpreter
+ [X] -  67 | chat4                                 | DialogueInterpreter
+ [X] -  68 | interface_68                          | DialogueInterpreter
+ [X] -  69 | interface_69                          | DialogueInterpreter
+ [X] -  70 | interface_70                          | DialogueInterpreter
+ [X] -  71 | interface_71                          | DialogueInterpreter
+ [ ] -  72 | interface_72                          | TODO DairyChurnPlugin
+ [ ] -  73 | interface_73                          | TODO DairyChurnPlugin
+ [ ] -  74 | interface_74                          | TODO DairyChurnPlugin
+ [ ] -  75 | wtl_cutscenes                         | not implemented
+ [ ] -  76 | interface_76                          | not implemented
+ [ ] -  77 | interface_77                          | not implemented
+ [ ] -  78 | interface_78                          | not implemented
+ [X] -  79 | interface_79                          | SummoningInterface
+ [X] -  80 | vm_map_timeline1                      | MusemInterfaceListener
+ [X] -  81 | vm_map_basement                       | MusemInterfaceListener
+ [X] -  82 | vm_map_timeline2                      | MusemInterfaceListener
+ [X] -  83 | vm_map_digsite                        | MusemInterfaceListener
+ [ ] -  84 | champions2_bannerselect               | not implemented
+ [ ] -  85 | mah4_cutscene_overlay                 | not implemented
+ [ ] -  86 | mah4_fort_letter                      | not implemented
+ [X] -  87 | poh_bookcase                          | BookcaseInterface
+ [ ] -  88 | quest_lunar_contact_npc_spell_v2      | not implemented
+ [ ] -  89 | fade2                                 | not implemented
+ [ ] -  90 | interface_90                          | TODO VisualCommand
+ [ ] -  91 | interface_91                          | not implemented
+ [ ] -  92 | interface_92                          | not implemented
+ [ ] -  93 | interface_93                          | not implemented
+ [X] -  94 | interface_94                          | complete DialogueInterpreter
+ [ ] -  95 | sailing_transport_world_map           | TODO CharterOptionPlugin CharterShipUtils
+ [X] -  96 | interface_96                          | complete DarkZone
+ [X] -  97 | interface_97                          | complete LightSources
+ [X] -  98 | interface_98                          | complete LightSources
+ [ ] -  99 | death_dice                            | TODO DeathDiceInterface HaroldDialogueFile
+ [X] - 100 | interface_100                         | complete
+ [ ] - 101 | brut_found_doc                        | TODO AncientPagePlugin
+ [ ] - 102 | interface_102                         | TODO EquipmentTabInterface
+ [ ] - 103 | pattern_next                          | TODO MordautDialogue PatternRecognitionInterface SurpriseExamUtils
+ [ ] - 104 | qip_obs_starchart                     | TODO ObservatoryPlugin PCRewardInterface StarChartInterface
+ [X] - 105 | stockmarket                           | StockMarket
+ [ ] - 106 | interface_106                         | TODO GrandExchangeCutscene PCRewardInterface
+ [X] - 107 | interface_107                         | StockMarket
+ [ ] - 108 | interface_108                         | TODO GrandExchangeCutscene
+ [X] - 109 | stockcollect                          | GEInterface
+ [ ] - 110 | interface_110                         | TODO GrandExchangeCutscene
+ [ ] - 111 | dwarf_rock_book                       | not implemented
+ [ ] - 112 | dwarf_rock_cannon                     | not implemented
+ [ ] - 113 | dwarf_rock_schematics                 | not implemented
+ [ ] - 114 | dwarf_rock_schematics_control         | not implemented
+ [X] - 115 | interface_115                         | complete AncientCavernPlugin CharterShipUtils CutscenePlugin EntranaPlugin FaladorGrapple FiftyPercentLukeDialogue FishPlatformUtils FishingPlatform GnomeGliderPlugin GodwarsEntrancePlugin GodwarsZone GrandSeedPodOptionPlugin GutanothPlugin GypsyArisDialogue IceTrollCavePlugin JorralDialogue KeldagrimCartPlugin LokarSearunnerDialogue LostAndFoundNPC LunarIsleMineShortcut OgreCityGuardDialogue PiratePeteDialogue PrisonPeteDialogue RellekkaUtils RunecraftingPlugin SlayerOptionPlugin SophanemPlugin SorceressElementalNPC SorceressGardenPlugin TokTzKetDillPlugin TouristTrap TouristTrapPlugin WatchTowerPlugin WhileGuthixSleepsPlugin YanilleGrapple
+ [ ] - 116 | elid_ballad                           | not implemented
+ [X] - 117 | interface_117                         | complete
+ [X] - 118 | interface_118                         | complete SmokeDungeonPlugin
+ [X] - 119 | interface_119                         | complete
+ [ ] - 120 | fade_to_black                         | TODO AggieDialogue AncientCavernPlugin BackToMyRootsPlugin BalloonCrashSitesHandler CrateMMDialogue Cutscene DaeroDialogue DwarvenBoatmanDialogue DwarvenFerrymanDialogue EagleTransportPlugin ElkoyDialogue FatherAndMotherTrollDialogue ForemanDialogue GoblinFollower InPyreNeedPlugin KathyCorkatDialogue KeldagrimCartPlugin LadyTableDialogue MonkeyMinderDialogue MonkeyMinderHumanDialogue MorytaniaPlugin PyramidArea RDUtils ShiloVillagePlugin ShipyardCutscene SweptAwayPlugin SweptUtils TrickOrTreatHandler
+ [X] - 121 | interface_121                         | complete
+ [X] - 122 | interface_122                         | complete
+ [ ] - 123 | fairy_certificate                     | not implemented
+ [ ] - 124 | fairy_symptoms                        | not implemented
+ [X] - 125 | farming_tools                         | ToolLeprechaunInterface
+ [X] - 126 | farming_tools_side                    | ToolLeprechaunInterface
+ [ ] - 127 | favour_keyring                        | not implemented
+ [ ] - 128 | forget_traintrack_puzzle1             | not implemented
+ [ ] - 129 | forget_traintrack_puzzle2             | not implemented
+ [ ] - 130 | forget_traintrack_puzzle3             | not implemented
+ [X] - 131 | interface_131                         | DialogueInterpreter SweptUtils
+ [ ] - 132 | garden_list                           | not implemented
+ [ ] - 133 | garden_quiz                           | not implemented
+ [ ] - 134 | interface_134                         | TODO ExperienceInterface ExperienceLampOptionPlugin LarryDialogue PatternRecognitionPlugin
+ [ ] - 135 | aide_compass                          | TODO SignpostOptionPlugin
+ [X] - 136 | interface_136                         | complete
+ [X] - 137 | chatdefault                           | InterfaceManager KathyCorkatDialogue LawCrafter LoginConfiguration MimeUtils PinballUtils QuickChatTutorialInterface
+ [X] - 138 | glidermap                             | GnomeGliderPlugin
+ [X] - 139 | interface_139                         | complete
+ [ ] - 140 | interface_140                         | TODO FruitCuttingPlugin
+ [ ] - 141 | gravedigger_macro2                    | TODO GravediggerPlugin
+ [ ] - 142 | horror_metaldoor                      | TODO HorrorFromTheDeepPlugin MetalDoorInterface
+ [ ] - 143 | gravedigger_macro3                    | TODO GravediggerPlugin
+ [ ] - 144 | hauntedmine_controls                  | TODO HauntedMinePlugin
+ [ ] - 145 | hundred_subquest_journal              | not implemented
+ [X] - 146 | interface_146                         | complete
+ [ ] - 147 | icthalarins_tile_game                 | not implemented
+ [ ] - 148 | interface_148                         | not implemented
+ [X] - 149 | inventory                             | PacketProcessor InventoryListener InterfaceManager
+ [X] - 150 | interface_150                         | complete
+ [X] - 151 | interface_151                         | complete
+ [X] - 152 | interface_152                         | complete
+ [ ] - 153 | interface_153                         | TODO DeathInterface Player
+ [ ] - 154 | leather_crafting                      | TODO LeatherCraftingPlugin
+ [X] - 155 | interface_155                         | complete DesertTreasureListeners
+ [ ] - 156 | letter_lj                             | not implemented
+ [X] - 157 | quickchat_tutorial                    | QuickChatTutorialInterface
+ [X] - 158 | interface_158                         | complete
+ [ ] - 159 | rocko_brasshand                       | not implemented
+ [ ] - 160 | rocko_kittens                         | not implemented
+ [ ] - 161 | interface_161                         | TODO SlayerRewardInterface
+ [X] - 162 | interface_162                         | complete
+ [ ] - 163 | interface_163                         | TODO SlayerRewardInterface
+ [ ] - 164 | interface_164                         | TODO SlayerMasterPlugin SlayerRewardInterface
+ [X] - 165 | interface_165                         | complete
+ [ ] - 166 | rocko_cannonball                      | not implemented
+ [X] - 167 | interface_167                         | complete
+ [X] - 168 | interface_168                         | complete
+ [ ] - 169 | ii_impling_overlay                    | TODO ImpetuousImpulsesPlugin
+ [ ] - 170 | fade_from_black                       | TODO AggieDialogue AncientCavernPlugin BalloonCrashSitesHandler BalloonUtils CanoePlugin CrateMMDialogue Cutscene DaeroDialogue DwarvenBoatmanDialogue DwarvenFerrymanDialogue EagleTransportPlugin ElkoyDialogue EntranaPlugin FatherAndMotherTrollDialogue FiftyPercentLukeDialogue FishPlatformUtils FishingPlatform ForemanDialogue FrogUtils GoblinFollower GodwarsEntrancePlugin GutanothPlugin IceTrollCavePlugin InPyreNeedPlugin JorralDialogue KathyCorkatDialogue KeldagrimCartPlugin LadyTableDialogue LostAndFoundNPC LunarIsleMineShortcut MonkeyMinderDialogue MonkeyMinderHumanDialogue MorytaniaPlugin OgreCityGuardDialogue PiratePeteDialogue PrisonPeteDialogue PyramidArea RDUtils RellekkaUtils ShiloVillagePlugin ShipyardCutscene SlayerOptionPlugin SweptAwayPlugin SweptUtils TokTzKetDillPlugin TrickOrTreatHandler WatchTowerPlugin WhileGuthixSleepsPlugin
+ [X] - 171 | interface_171                         | complete
+ [ ] - 172 | eyeglo_gnome_machine_unlocked         | not implemented
+ [ ] - 173 | interface_173                         | not implemented
+ [ ] - 174 | wom_scroll                            | not implemented
+ [X] - 175 | interface_175                         | complete
+ [ ] - 176 | interface_176                         | not implemented
+ [X] - 177 | interface_177                         | complete
+ [ ] - 178 | interface_178                         | TODO CandlelightInterface
+ [X] - 179 | interface_179                         | complete
+ [ ] - 180 | lightning_flash                       | not implemented
+ [ ] - 181 | lighttemple_piller                    | not implemented
+ [X] - 182 | logout                                | LogoutTabInterface
+ [ ] - 183 | lost_tribe_symbol_book                | TODO HistoryOfTheGoblinRace LostTribePlugin
+ [X] - 184 | macro_certer                          | CerterInterface
+ [ ] - 185 | interface_185                         | not implemented
+ [X] - 186 | macro_evil_bob                        | ServantCutscene
+ [X] - 187 | music_v3                              | MusicTabInterface
+ [ ] - 188 | macro_mime_emotes                     | TODO MimeInterface MimeUtils
+ [ ] - 189 | interface_189                         | TODO PilloryInterface PilloryUtils
+ [X] - 190 | questlist_v4                          | QuestTabInterface
+ [ ] - 191 | macro_quizshow                        | TODO QuizMasterDialogue
+ [X] - 192 | magic                                 | MagicTabInterface SpellbookInterface
+ [X] - 193 | interface_193                         | MagicTabInterface SpellbookInterface
+ [X] - 194 | interface_194                         | complete AlchemistPlaygroundPlugin MTARoomType
+ [X] - 195 | interface_195                         | complete DraynorWillows EnchantmentChamberPlugin MTARoomType ScriptAPI
+ [X] - 196 | interface_196                         | complete MTARoomType
+ [X] - 197 | magictraining_shop                    | MTAShopPlugin
+ [X] - 198 | interface_198                         | complete MTARoomType TelekineticTheatrePlugin
+ [ ] - 199 | interface_199                         | not implemented
+ [ ] - 200 | interface_200                         | not implemented
+ [X] - 201 | ame_costumes                          | ClaimRewardInterface
+ [X] - 202 | ame_rewards                           | RandomEventGiftInterface
+ [ ] - 203 | interface_203                         | not implemented
+ [ ] - 204 | interface_204                         | not implemented
+ [X] - 205 | interface_205                         | AppearanceInterface
+ [X] - 206 | trade_pricechecker                    | PriceCheckerInterface
+ [X] - 207 | trade_pricechecker_side               | PriceCheckerInterface
+ [ ] - 208 | interface_208                         | not implemented
+ [ ] - 209 | mazetimer                             | TODO MazeNPC
+ [X] - 210 | message1                              | DialogueInterpreter
+ [X] - 211 | message2                              | DialogueInterpreter
+ [X] - 212 | message3                              | DialogueInterpreter
+ [X] - 213 | message4                              | DialogueInterpreter
+ [X] - 214 | message5                              | DialogueInterpreter
+ [X] - 215 | interface_215                         | complete
+ [X] - 216 | interface_216                         | complete
+ [X] - 217 | interface_217                         | complete
+ [X] - 218 | interface_218                         | complete
+ [X] - 219 | interface_219                         | complete
+ [ ] - 220 | messagescroll                         | TODO BarcrawlManager KnightsNotesScroll LeoDialogue LumbridgePlugin ScrollInterface ScrumpledPaperRecipeScroll TatteredScroll TheGolemListener TheGrandTreePlugin TodoScroll WomDeliveryPlugin
+ [ ] - 221 | messagescroll2                        | TODO WaterfallListeners
+ [ ] - 222 | messagescroll_handwriting             | TODO AccessScroll CrumpledScroll DeathPlateauPlugin EW2Plugin EW2Utils FaladorPlugin FibonacciNote GnomecopterTicketPlugin HazeelCultPlugin MakingHistoryPlugin PiratesTreasureListener PlagueCityPlugin ScrawledNote ScrumpledNote TheFeudNote TheGrandTreePlugin TheHandintheSandPlugin
+ [ ] - 223 | peng_emote                            | not implemented
+ [ ] - 224 | misc_shipjourney                      | TODO RellekkaUtils
+ [ ] - 225 | mm_message                            | not implemented
+ [X] - 226 | interface_226                         | complete
+ [ ] - 227 | mourning_deathalter_list              | not implemented
+ [X] - 228 | multi2                                | Dialogue DialogueInterpreter EW2Plugin
+ [ ] - 229 | interface_229                         | not implemented
+ [X] - 230 | multi3                                | Dialogue DialogueInterpreter
+ [ ] - 231 | interface_231                         | not implemented
+ [X] - 232 | multi4                                | Dialogue DialogueInterpreter
+ [ ] - 233 | interface_233                         | not implemented
+ [X] - 234 | multi5                                | Dialogue DialogueInterpreter
+ [ ] - 235 | interface_235                         | not implemented
+ [ ] - 236 | interface_236                         | not implemented
+ [ ] - 237 | interface_237                         | not implemented
+ [ ] - 238 | interface_238                         | not implemented
+ [ ] - 239 | catcon_engineer_letter                | not implemented
+ [ ] - 240 | interface_240                         | TODO EvilTwinInterface EvilTwinPlugin EvilTwinUtils
+ [X] - 241 | interface_241                         | DialogueInterpreter SeerMirrorDialogue ThormacRequestDialogue
+ [X] - 242 | interface_242                         | DialogueInterpreter
+ [X] - 243 | interface_243                         | DialogueInterpreter
+ [X] - 244 | interface_244                         | DialogueInterpreter
+ [X] - 245 | interface_245                         | DialogueInterpreter
+ [X] - 246 | interface_246                         | DialogueInterpreter
+ [X] - 247 | interface_247                         | DialogueInterpreter
+ [X] - 248 | interface_248                         | DialogueInterpreter
+ [ ] - 249 | surok_letter1                         | TODO WhatLiesBelowListener
+ [ ] - 250 | surok_letter2                         | TODO WhatLiesBelowListener
+ [ ] - 251 | surok_zaffinstructions                | TODO WhatLiesBelowListener
+ [ ] - 252 | olaf2_lock_gate                       | TODO LockGateInterface OlafsQuestPlugin
+ [ ] - 253 | olaf2_skull_puzzle                    | TODO OlafsQuestPlugin SkullPuzzleInterface
+ [ ] - 254 | olaf2_treasuremap                     | TODO OlafsQuestPlugin
+ [ ] - 255 | olaf2_ulric_parchment                 | TODO OlafsQuestPlugin
+ [ ] - 256 | barbassault_over_recruit_player_names | not implemented
+ [X] - 257 | interface_257                         | complete
+ [X] - 258 | interface_258                         | complete
+ [X] - 259 | area_task                             | QuestTabInterface
+ [ ] - 260 | dream_armour                          | not implemented
+ [X] - 261 | options                               | SettingsTabInterface
+ [ ] - 262 | elem_magicpress_pipes                 | TODO EW2Plugin JunctionBoxInterface
+ [ ] - 263 | pinball_interface                     | TODO PinballNPC PinballPlugin
+ [ ] - 264 | paint_cannon                          | not implemented
+ [ ] - 265 | clanwars_overlay                      | TODO ClanWarsActivityPlugin
+ [ ] - 266 | gravestone_plaque                     | TODO GraveController
+ [ ] - 267 | interface_267                         | TODO PCRewardInterface
+ [X] - 268 | interface_268                         | complete
+ [ ] - 269 | scab_rune_game                        | not implemented
+ [ ] - 270 | playermap_east                        | TODO LumbridgePlugin TutorMapOptionPlugin
+ [X] - 271 | prayer                                | PrayerTabInterface
+ [ ] - 272 | priestperil_gravemonument             | TODO PriestInPerilPlugin
+ [ ] - 273 | prisonpete                            | TODO PrisonPeteInterface PrisonPetePlugin VisualCommand
+ [ ] - 274 | interface_274                         | not implemented
+ [ ] - 275 | interface_275                         | TODO Diary ImplingController MiscCommandSet Quest QuestCommandSet QuestJournal QuestTabInterface TowerOfLife
+ [ ] - 276 | interface_276                         | not implemented
+ [ ] - 277 | questscroll_ver3                      | TODO AllFiredUp BigChompyBirdHunting Biohazard ClockTower CooksAssistant CreatureOfFenkenstrain DemonSlayer DesertTreasure DungeonPlanCutscene DungeonPlanWithAwowogeiCutscene DwarfCannon ElementalWorkshop ErnestTheChicken FightArena GertrudesCat GhostsAhoy HauntedMine HazeelCult HorrorFromTheDeep ImpCatcher InSearchOfTheMyreque KingNarnodeMMDialogue KingsRansom LostTribe MurderMystery NatureSpirit PerilsOfIceMountain PlagueCity ProfessorHenryDialogue Quest RagAndBoneMan RestlessGhost RomeoAndJuliet RovingElves RuneMysteries ScorpionCatcherPlugin SheepShearer ShieldofArrav ShipyardCutscene TearsOfGuthix TempleOfIkov TheDigSite TheFremennikIsles TouristTrap VampireSlayer Watchtower WaterFall WitchPotion ZooknockDialogueFile
+ [X] - 278 | rangingguild_trade                    | RangingGuildTicketExchange
+ [ ] - 279 | ratcatcher_cat_betting                | not implemented
+ [ ] - 280 | ratcatcher_cat_betting_confirm        | not implemented
+ [ ] - 281 | ratcatcher_cat_scores                 | not implemented
+ [ ] - 282 | ratcatcher_flute                      | not implemented
+ [ ] - 283 | ratcatcher_flute_music                | not implemented
+ [ ] - 284 | interface_284                         | TODO Ratpit
+ [ ] - 285 | rd_combolock                          | TODO CombinationLockInterface RecruitmentDrivePlugin
+ [ ] - 286 | regicide_still                        | not implemented
+ [ ] - 287 | reinitialisation_puzzle               | not implemented
+ [ ] - 288 | rogue_trader_casket_big               | not implemented
+ [ ] - 289 | rogue_trader_casket_small             | not implemented
+ [ ] - 290 | roguesden_dials                       | not implemented
+ [ ] - 291 | interface_291                         | not implemented
+ [ ] - 292 | interface_292                         | not implemented
+ [ ] - 293 | roguesden_puzzle                      | not implemented
+ [ ] - 294 | rum_deal_censor                       | not implemented
+ [X] - 295 | interface_295                         | complete ZombieProtestCutscene
+ [ ] - 296 | sandstorm                             | not implemented
+ [X] - 297 | sandwich_tray                         | SandwichLadyInterface
+ [X] - 298 | seer_combolock                        | SeerLockInterface
+ [ ] - 299 | ship_journey                          | TODO CharterShip
+ [ ] - 300 | interface_300                         | TODO SmithingInterface SmithingPlugin
+ [X] - 301 | assister_interface                    | RequestAssistInterface
+ [ ] - 302 | interface_302                         | not implemented
+ [ ] - 303 | glomem_black_overlay                  | not implemented
+ [ ] - 304 | glomem_diary_page                     | not implemented
+ [ ] - 305 | glomem_sepia_overlay                  | not implemented
+ [ ] - 306 | easter09_nuts                         | not implemented
+ [X] - 307 | interface_307                         | MIGRATED TO 513 CookingDialogue
+ [ ] - 308 | chosen_reward_statue_interface        | not implemented
+ [X] - 309 | interface_309                         | AppearanceInterface
+ [ ] - 310 | interface_310                         | not implemented
+ [X] - 311 | smelting                              | SmeltingInterface
+ [X] - 312 | interface_312                         | PlaqueInterfaceListener
+ [X] - 313 | interface_313                         | complete
+ [ ] - 314 | interface_314                         | not implemented
+ [ ] - 315 | soulbane_angerbar                     | not implemented
+ [ ] - 316 | tzhaar_fightcave                      | not implemented
+ [X] - 317 | interface_317                         | complete CharterShip DragonSlayerCutscene
+ [ ] - 318 | soulbane_scare                        | not implemented
+ [ ] - 319 | interface_319                         | not implemented
+ [X] - 320 | stats                                 | StatsTabInterface
+ [X] - 321 | interface_321                         | complete MorytaniaPlugin
+ [X] - 322 | interface_322                         | complete MorytaniaPlugin
+ [ ] - 323 | tai_bwo_wannai_post                   | not implemented
+ [X] - 324 | tanner                                | TanningPlugin
+ [ ] - 325 | target                                | TODO ArcheryCompetitionPulse
+ [ ] - 326 | teleport_other                        | TODO AncientSpellbookTeleport LunarGroupTeleport TeleotherInterface TeleportOtherSpell
+ [ ] - 327 | cws_warning_11                        | not implemented
+ [X] - 328 | interface_328                         | complete
+ [ ] - 329 | templetrek_map                        | TODO DalcianFangDialogue FyionaFrayDialogue JayeneKliynDialogue
+ [ ] - 330 | the_feud_safe                         | not implemented
+ [ ] - 331 | the_feud_scrap_paper                  | not implemented
+ [ ] - 332 | thormac                               | TODO SeersAchievementDiary StaffEnchantInterface ThormacDialogue
+ [X] - 333 | interface_333                         | complete AppearanceInterface BalloonUtils CanoePlugin InterfaceManager SeerLockInterface
+ [X] - 334 | tradeconfirm                          | TradeInterface
+ [X] - 335 | trademain                             | TradeInterface
+ [X] - 336 | interface_336                         | TradeInterface
+ [ ] - 337 | trail_clue_easy_map006                | not implemented
+ [ ] - 338 | trail_clue_hard_map006                | not implemented
+ [ ] - 339 | trail_clue_hard_map007                | not implemented
+ [ ] - 340 | trail_clue_medium_map008              | not implemented
+ [ ] - 341 | trail_clue_medium_map009              | not implemented
+ [ ] - 342 | trail_clue_medium_map010              | not implemented
+ [ ] - 343 | trail_clue_medium_map011              | not implemented
+ [ ] - 344 | trail_clue_medium_map012              | not implemented
+ [ ] - 345 | trail_cluelong                        | not implemented
+ [ ] - 346 | trail_map01                           | not implemented
+ [ ] - 347 | trail_map02                           | not implemented
+ [ ] - 348 | trail_map03                           | not implemented
+ [ ] - 349 | trail_map04                           | not implemented
+ [ ] - 350 | trail_map05                           | not implemented
+ [ ] - 351 | trail_map06                           | not implemented
+ [ ] - 352 | trail_map07                           | not implemented
+ [ ] - 353 | trail_map08                           | not implemented
+ [ ] - 354 | trail_map09                           | not implemented
+ [ ] - 355 | trail_map10                           | not implemented
+ [ ] - 356 | trail_map11                           | not implemented
+ [ ] - 357 | trail_map12                           | not implemented
+ [ ] - 358 | trail_map13                           | not implemented
+ [ ] - 359 | trail_map14                           | not implemented
+ [ ] - 360 | trail_map15                           | not implemented
+ [ ] - 361 | trail_map16                           | not implemented
+ [ ] - 362 | trail_map17                           | not implemented
+ [ ] - 363 | trail_puzzle                          | TODO MonkeyMadnessPlugin PuzzleBoxPlugin
+ [ ] - 364 | trail_reward                          | TODO ClueLevel RewardChest
+ [X] - 365 | trail_sextant                         | SextantPlugin
+ [ ] - 366 | trawler_overlay                       | TODO FishingTrawlerOverlay FishingTrawlerSession
+ [X] - 367 | trawler_reward                        | FishingTrawlerRewardInterface FishingTrawlerContainer
+ [ ] - 368 | trawler_start                         | TODO FishingTrawlerSession
+ [ ] - 369 | tribal_door                           | TODO CombinationLockInterface TribalTotemPlugin
+ [X] - 370 | interface_370                         | complete GodWarsBoulderShortcut IcePathZone WaterbirthIsland
+ [ ] - 371 | tutorial_progress                     | TODO InterfaceManager TutorialStage
+ [X] - 372 | tutorial_text                         | DialogueInterpreter InterfaceManager Player
+ [ ] - 373 | tzhaar_fightpit                       | TODO TzhaarFightPitPlugin
+ [ ] - 374 | tzhaar_fightpit_orb                   | TODO OrbViewingInterface
+ [ ] - 375 | tzhaar_unmorph                        | TODO MorphOptionPlugin UnmorphInterface
+ [ ] - 376 | viking_mural                          | not implemented
+ [ ] - 377 | village_community_score               | not implemented
+ [X] - 378 | welcome_screen                        | LoginInterface
+ [ ] - 379 | werewolf_goal                         | not implemented
+ [ ] - 380 | questscroll_ver3_big                  | not implemented
+ [ ] - 381 | wilderness_overlay                    | TODO WildernessZone
+ [ ] - 382 | wilderness_warning                    | TODO WarningManager
+ [ ] - 383 | win05_paintingb                       | not implemented
+ [ ] - 384 | interface_384.if                      | not implemented
+ [X] - 385 | interface_385                         | complete DBRCutscenePlugin
+ [X] - 386 | interface_386                         | complete TelescopeCutscene
+ [X] - 387 | wornitems                             | EquipmentTabInterface
+ [ ] - 388 | interface_388                         | not implemented
+ [X] - 389 | objdialog                             | GEInterface
+ [ ] - 390 | kr_jewellery_boxes                    | not implemented
+ [ ] - 391 | misc_both_manage                      | not implemented
+ [ ] - 392 | interface_392                         | not implemented
+ [ ] - 393 | poh_hangman                           | not implemented
+ [ ] - 394 | interface_394                         | not implemented
+ [X] - 395 | interface_395                         | complete
+ [X] - 396 | interface_396                         | BuildInterface
+ [X] - 397 | poh_furniture_creation_menu           | WorkbenchPlugin
+ [X] - 398 | interface_398                         | HouseOptionInterface
+ [ ] - 399 | poh_loading_screen_test               | TODO HouseManager
+ [X] - 400 | interface_400                         | LecternPlugin
+ [ ] - 401 | poh_ranging                           | not implemented
+ [X] - 402 | poh_room_creation_menu                | BuildInterface
+ [X] - 403 | interface_403                         | SawmillInterface
+ [X] - 404 | interface_404                         | complete PortalChamberPlugin
+ [ ] - 405 | banner_poh                            | not implemented
+ [ ] - 406 | interface_406                         | not implemented
+ [X] - 407 | interface_407                         | complete PCLanderZone PestControlActivityPlugin
+ [X] - 408 | interface_408                         | complete PestControlSession
+ [ ] - 409 | mcannon_interface                     | TODO DwarfCannonPlugin
+ [ ] - 410 | warguild_defence                      | TODO CatapultRoomPlugin WarriorsGuildPlugin
+ [ ] - 411 | warguild_defence_mini                 | TODO CatapultRoomPlugin WarriorsGuildPlugin
+ [ ] - 412 | warguild_dummy                        | TODO DummyRoomPlugin
+ [ ] - 413 | interface_413.if                      | not implemented
+ [ ] - 414 | brew_game_over                        | not implemented
+ [ ] - 415 | brew_overlay                          | not implemented
+ [ ] - 416 | interface_416                         | not implemented
+ [ ] - 417 | brew_tools                            | not implemented
+ [X] - 418 | interface_418                         | complete
+ [X] - 419 | patchy_interface                      | SewInterface
+ [ ] - 420 | beehive                               | not implemented
+ [X] - 421 | tutorial_text2                        | DialogueInterpreter InterfaceManager Player
+ [ ] - 422 | interface_422                         | not implemented
+ [ ] - 423 | fairy2_certificate_broken             | not implemented
+ [ ] - 424 | fairy2_message                        | not implemented
+ [ ] - 425 | fairy2_runetemple_sign                | not implemented
+ [X] - 426 | interface_426                         | complete
+ [ ] - 427 | scroll_godfather                      | not implemented
+ [ ] - 428 | ntk_overlay                           | TODO PlunderUtils
+ [X] - 429 | interface_429                         | NPCContactInterface
+ [X] - 430 | magic_lunar                           | MagicTabInterface SpellbookInterface
+ [ ] - 431 | quest_lunar_galleon                   | TODO RellekkaUtils
+ [X] - 432 | interface_432                         | BoltEnchantInterface
+ [X] - 433 | xbows_pouch                           | BoltPouchPlugin
+ [ ] - 434 | interface_434                         | TODO GnomeCookingInterface GnomeCookingListener
+ [ ] - 435 | interface_435                         | TODO GnomeCookingInterface GnomeCookingListener
+ [ ] - 436 | interface_436                         | TODO GnomeCookingInterface GnomeCookingListener
+ [ ] - 437 | interface_437                         | TODO GnomeCookingInterface GnomeCookingListener
+ [ ] - 438 | interface_438                         | TODO SilverCraftingPlugin
+ [X] - 439 | interface_439                         | complete
+ [ ] - 440 | qip_digsite_cert_lv1                  | TODO ExaminerDialogue TheDigSitePlugin
+ [ ] - 441 | qip_digsite_cert_lv2                  | TODO ExaminerDialogue TheDigSitePlugin
+ [ ] - 442 | eyeglo_change_machine_v4              | not implemented
+ [ ] - 443 | eyeglo_clue_panel                     | not implemented
+ [ ] - 444 | qip_digsite_cert_lv3                  | TODO ExaminerDialogue TheDigSitePlugin
+ [ ] - 445 | openurl                               | not implemented
+ [ ] - 446 | crafting_gold                         | TODO CraftingDefinition JewelleryCraftingPlugin
+ [ ] - 447 | interface_447                         | not implemented
+ [ ] - 448 | brain_water_overlay                   | not implemented
+ [X] - 449 | obj_info                              | Shops
+ [X] - 450 | interface_450                         | complete
+ [ ] - 451 | interface_451                         | not implemented
+ [ ] - 452 | myq3_statue_painting                  | not implemented
+ [X] - 453 | interface_453                         | complete
+ [X] - 454 | interface_454                         | complete
+ [ ] - 455 | myq3_castle_sketch_north              | not implemented
+ [ ] - 456 | myq3_castle_sketch_south              | not implemented
+ [ ] - 457 | myq3_castle_sketch_west               | not implemented
+ [ ] - 458 | interface_458                         | not implemented
+ [X] - 459 | crafting_spinning                     | SpinningPlugin
+ [ ] - 460 | slug2_ressembling_torn_paper          | not implemented
+ [ ] - 461 | seaslug_boat_travel                   | TODO FishPlatformUtils
+ [ ] - 462 | slug2_ressembling_torn_paper_controll | not implemented
+ [ ] - 463 | kings_letter_v2                       | TODO IorwerthsMessageScroll KingsMessageScroll
+ [X] - 464 | emotes                                | EmoteTabInterface
+ [ ] - 465 | afr_newspaper_interface               | not implemented
+ [ ] - 466 | elem2_maintenance_scroll              | TODO EW2Plugin EW2Utils
+ [X] - 467 | poh_costume_room_menu                 | StorageBoxManager
+ [ ] - 468 | interface_468                         | TODO DiangoReclaimableInterface
+ [ ] - 469 | zep_balloon_map                       | TODO AssistantDialogue AugusteDialogue BalloonFlightHandler BalloonUtils
+ [ ] - 470 | zep_interface                         | TODO AugusteDialogue BalloonFlightInterface BalloonUtils
+ [X] - 471 | zep_interface_side                    | BalloonFlightInterface
+ [ ] - 472 | zep_if_balloon_blueprint              | TODO AugusteDialogue
+ [ ] - 473 | interface_473.if                      | not implemented
+ [ ] - 474 | interface_474.if                      | not implemented
+ [ ] - 475 | interface_475.if                      | not implemented
+ [ ] - 476 | interface_476.if                      | not implemented
+ [ ] - 477 | hunting_customfurs                    | TODO AsyffDialogue FurClothingInterface
+ [ ] - 478 | bank_deposit_imp                      | TODO ImpBoxPlugin
+ [ ] - 479 | qip_watchtower_skavid_map             | TODO WatchTowerPlugin
+ [ ] - 480 | anma_rgb                              | TODO AnimalMagnetismPlugin
+ [X] - 481 | interface_481                         | complete SnowZone
+ [X] - 482 | interface_482                         | complete SnowZone
+ [X] - 483 | interface_483                         | complete SnowZone
+ [ ] - 484 | barbassault_horn                      | not implemented
+ [ ] - 485 | barbassault_over_att                  | not implemented
+ [ ] - 486 | barbassault_over_col                  | not implemented
+ [ ] - 487 | barbassault_over_def                  | not implemented
+ [ ] - 488 | barbassault_over_heal                 | not implemented
+ [ ] - 489 | barbassault_over_recruit              | not implemented
+ [ ] - 490 | barbassault_playerstat                | not implemented
+ [ ] - 491 | interface_491                         | TODO BarbarianAssaultPlugin
+ [ ] - 492 | barbassault_scroll_pl1_b              | not implemented
+ [ ] - 493 | barbassault_scroll_pl2_b              | not implemented
+ [X] - 494 | barbassault_timer_overlay             | complete
+ [ ] - 495 | barbassault_turret                    | not implemented
+ [ ] - 496 | barbassault_tutorial                  | TODO BarbarianAssaultPlugin CaptainCainDialogue
+ [ ] - 497 | barbassault_wavecomplete              | not implemented
+ [ ] - 498 | contact_scroll_blood                  | TODO AncientPagePlugin ContactPlugin
+ [X] - 499 | skill_guide_v2                        | StatsTabInterface
+ [ ] - 500 | interface_500                         | not implemented
+ [ ] - 501 | quest_fever_gun_locker                | not implemented
+ [ ] - 502 | quest_fever_repair_locker             | not implemented
+ [ ] - 503 | peng_clockwork_book_interface         | not implemented
+ [X] - 504 | interface_504                         | complete
+ [ ] - 505 | peng_ship_journey                     | TODO RellekkaUtils
+ [ ] - 506 | frisd_jestertask                      | not implemented
+ [ ] - 507 | poh_hangman_german                    | not implemented
+ [ ] - 508 | tol_homonculus_overlay                | not implemented
+ [ ] - 509 | tol_cage_puzzle                       | not implemented
+ [ ] - 510 | tol_pressure_machine                  | not implemented
+ [ ] - 511 | tol_pipe_machine                      | not implemented
+ [ ] - 512 | interface_512                         | not implemented
+ [X] - 513 | interface_513                         | SkillDialoguePlugin SkillDialogueHandler CookingDialogue ContentAPI InterfaceManager
+ [ ] - 514 | brain_cat_overlay                     | not implemented
+ [ ] - 515 | brain_gas_overlay                     | not implemented
+ [X] - 516 | interface_516                         | complete
+ [ ] - 517 | ttrek_food_give_inv                   | not implemented
+ [ ] - 518 | trek_follower_inv                     | not implemented
+ [X] - 519 | interface_519                         | DialogueInterpreter
+ [X] - 520 | interface_520                         | complete
+ [ ] - 521 | dream_cyrisus                         | not implemented
+ [ ] - 522 | dream_monster_stat                    | TODO LunarSpell
+ [ ] - 523 | dream_player_stats                    | TODO LunarSpell
+ [X] - 524 | interface_524                         | complete
+ [ ] - 525 | interface_525                         | not implemented
+ [ ] - 526 | qip_soa_arrav_shield_interface        | not implemented
+ [ ] - 527 | interface_527                         | not implemented
+ [ ] - 528 | vm_digsite                            | TODO MuseumDisplayInterface
+ [ ] - 529 | interface_529                         | not implemented
+ [ ] - 530 | qip_soa_varrock_herald_newspaper      | TODO NewspaperOptionPlugin
+ [ ] - 531 | qip_soa_vtam_interface                | TODO VarrockPlugin
+ [ ] - 532 | vm_kudos                              | TODO KudosInterface MusemInterfaceListener VarrockMuseum
+ [ ] - 533 | vm_natural_history                    | TODO MusemInterfaceListener
+ [ ] - 534 | vm_timeline                           | TODO MuseumDisplayInterface
+ [ ] - 535 | grim_piano                            | not implemented
+ [ ] - 536 | grim_recipe                           | not implemented
+ [ ] - 537 | grim_sheet_music                      | not implemented
+ [ ] - 538 | grim_tasklist                         | not implemented
+ [ ] - 539 | interface_539                         | not implemented
+ [ ] - 540 | ii_elnocks_exchange                   | TODO ElnockExchangeInterface ElnockInquisitorDialogue ElnockOptionPlugin
+ [X] - 541 | interface_541                         | complete
+ [ ] - 542 | crafting_glass                        | TODO FremennikAchievementDiary GlassblowingPlugin
+ [X] - 543 | interface_543                         | complete DragonSlayerCutscene
+ [ ] - 544 | dragon_slayer_qip_cr_journey          | TODO CharterShip
+ [X] - 545 | interface_545                         | complete DragonSlayerCutscene
+ [X] - 546 | interface_546                         | complete DragonSlayerCutscene
+ [ ] - 547 | dragon_slayer_qip_map                 | TODO DragonSlayerListener
+ [X] - 548 | toplevel                              | AdvisorInterface MainGameInterface
+ [ ] - 549 | boothpreview                          | not implemented
+ [ ] - 550 | friends2                              | TODO InterfaceManager LoginConfiguration TutorialStage
+ [ ] - 551 | interface_551                         | TODO InterfaceManager TutorialStage
+ [ ] - 552 | qip_obs_telescope                     | TODO ObservatoryPlugin
+ [ ] - 553 | mom2_scroll_of_the_dead               | not implemented
+ [ ] - 554 | interface_554                         | not implemented
+ [ ] - 555 | interface_555                         | not implemented
+ [ ] - 556 | interface_556                         | not implemented
+ [ ] - 557 | interface_557                         | not implemented
+ [ ] - 558 | mah1_tutorialsplines                  | not implemented
+ [ ] - 559 | pattern_cards                         | not implemented
+ [ ] - 560 | cws_warning_9                         | not implemented
+ [ ] - 561 | cws_warning_21                        | not implemented
+ [ ] - 562 | cws_warning_2                         | not implemented
+ [ ] - 563 | cws_warning_5                         | not implemented
+ [ ] - 564 | cws_warning_23                        | TODO RangingGuildPlugin
+ [ ] - 565 | cws_warning_10                        | not implemented
+ [ ] - 566 | cws_warning_6                         | not implemented
+ [ ] - 567 | cws_warning_14                        | not implemented
+ [ ] - 568 | cws_warning_3                         | not implemented
+ [ ] - 569 | cws_warning_16                        | not implemented
+ [ ] - 570 | cws_warning_17                        | not implemented
+ [ ] - 571 | cws_warning_19                        | not implemented
+ [ ] - 572 | cws_warning_13                        | not implemented
+ [ ] - 573 | cws_warning_12                        | not implemented
+ [ ] - 574 | cws_warning_1                         | not implemented
+ [ ] - 575 | firedup_beacon_map                    | TODO BeaconMapInterface
+ [ ] - 576 | cws_warning_8                         | not implemented
+ [ ] - 577 | cws_warning_18                        | not implemented
+ [ ] - 578 | cws_warning_15                        | not implemented
+ [ ] - 579 | cws_warning_4                         | TODO StrongholdOfSecurityPlugin
+ [ ] - 580 | cws_warning_20                        | not implemented
+ [ ] - 581 | cws_warning_24                        | not implemented
+ [ ] - 582 | mah1_orbitsplines                     | not implemented
+ [ ] - 583 | cws_doomsayer                         | TODO DoomsayerDialogue LumbridgeAchievementDiary LumbridgePlugin WarningInterface
+ [X] - 584 | interface_584                         | complete
+ [ ] - 585 | kr_pyramid_escape                     | not implemented
+ [ ] - 586 | kr_address_form                       | TODO KingsRansomPlugin
+ [ ] - 587 | kr_scrap_paper                        | TODO KingsRansomPlugin
+ [ ] - 588 | kr_picklock                           | not implemented
+ [X] - 589 | clanjoin                              | ClanSettingsInterface
+ [X] - 590 | interface_590                         | ClanSettingsInterface
+ [ ] - 591 | pvpwildy_overlay                      | not implemented
+ [ ] - 592 | interface_592                         | not implemented
+ [ ] - 593 | interface_593                         | not implemented
+ [ ] - 594 | snapshot_main_v2                      | TODO GuardDialogue MainGameInterface
+ [ ] - 595 | mom2_completion                       | not implemented
+ [ ] - 596 | interface_596                         | not implemented
+ [ ] - 597 | interface_597                         | not implemented
+ [ ] - 598 | interface_598                         | TODO GodwarsZone
+ [ ] - 599 | godwars_overlay_darkness1             | not implemented
+ [ ] - 600 | cws_warning_25                        | not implemented
+ [ ] - 601 | godwars_overlay                       | TODO GodWarsFaction
+ [X] - 602 | interface_602                         | complete
+ [ ] - 603 | pog_tele_seed_ready                   | not implemented
+ [X] - 604 | interface_604                         | complete
+ [ ] - 605 | pog_door_hatch                        | not implemented
+ [ ] - 606 | pog_tele_seed_breaking                | not implemented
+ [ ] - 607 | pog_poster_01                         | not implemented
+ [ ] - 608 | pog_spirit_tree_alone                 | not implemented
+ [X] - 609 | interface_609                         | complete
+ [ ] - 610 | pog_door_hatch_close                  | not implemented
+ [ ] - 611 | pog_arg_bol_poster                    | not implemented
+ [ ] - 612 | interface_612                         | not implemented
+ [ ] - 613 | pog_coin_machine                      | TODO ThePathOfGlouphriePlugin YewnockMachinePlugin
+ [ ] - 614 | pog_poster_02                         | not implemented
+ [ ] - 615 | pog_bolrie_dream                      | not implemented
+ [X] - 616 | interface_616                         | complete
+ [ ] - 617 | pog_bolries_diary                     | TODO BolriesDiaryPlugin ThePathOfGlouphriePlugin
+ [X] - 618 | interface_618                         | complete
+ [ ] - 619 | rc_zmi_rune                           | TODO EniolaDialogue OuraniaBankPlugin
+ [X] - 620 | interface_620                         | Shops
+ [X] - 621 | interface_621                         | Shops
+ [ ] - 622 | interface_622                         | not implemented
+ [ ] - 623 | interface_623                         | not implemented
+ [ ] - 624 | lotg_fairy_ring_power_interface       | not implemented
+ [ ] - 625 | lotg_goblin_changing_room             | not implemented
+ [X] - 626 | interface_626                         | DuelSession
+ [ ] - 627 | cws_warning_26                        | not implemented
+ [X] - 628 | interface_628                         | complete
+ [ ] - 629 | interface_629                         | not implemented
+ [ ] - 630 | eyeglo_gnome_machine_locked           | not implemented
+ [X] - 631 | interface_631                         | DuelSession
+ [ ] - 632 | interface_632                         | TODO DuelArenaActivity
+ [ ] - 633 | interface_633                         | TODO DuelSession
+ [X] - 634 | interface_634                         | DuelSession
+ [ ] - 635 | interface_635                         | not implemented
+ [ ] - 636 | interface_636                         | not implemented
+ [X] - 637 | interface_637                         | DuelSession
+ [ ] - 638 | interface_638                         | TODO DuelArenaActivity
+ [X] - 639 | interface_639                         | DuelSession
+ [X] - 640 | interface_640                         | DuelComponentPlugin
+ [ ] - 641 | interface_641                         | not implemented
+ [ ] - 642 | interface_642                         | not implemented
+ [ ] - 643 | exchange_history                      | TODO ExchangeHistory
+ [X] - 644 | interface_644                         | GEInterface
+ [X] - 645 | interface_645                         | GEInterface
+ [ ] - 646 | exchange_sand_timer                   | TODO GrandExchangeCutscene
+ [ ] - 647 | partydrop_main_rwt                    | TODO ChestViewer PartyRoomPlugin
+ [X] - 648 | interface_648                         | complete ChestViewer PartyRoomPlugin
+ [ ] - 649 | clanwars_viewing_orb                  | TODO OrbViewingInterface
+ [ ] - 650 | cws_warning_30                        | not implemented
+ [X] - 651 | interface_651                         | complete
+ [ ] - 652 | gravestone_shop                       | TODO BlasidarTheSculptorDialogue FatherAereckDialogue GravePurchaseInterface LumbridgeAchievementDiary
+ [ ] - 653 | interface_653                         | TODO BountyEntry BountyHunterActivity
+ [ ] - 654 | interface_654                         | TODO BHScoreBoard
+ [ ] - 655 | interface_655                         | not implemented
+ [ ] - 656 | interface_656                         | TODO BountyHunterActivity
+ [ ] - 657 | interface_657                         | TODO BountyHunterActivity
+ [ ] - 658 | xmas07_hat                            | not implemented
+ [ ] - 659 | xmas07_snowglobe                      | TODO DiangoReclaimableOptionPlugin SnowGlobeInterface
+ [X] - 660 | interface_660                         | complete
+ [ ] - 661 | scab_wall_clue                        | not implemented
+ [X] - 662 | lore_stats_side                       | SummoningTabInterface
+ [ ] - 663 | lore_cats_side                        | not implemented
+ [ ] - 664 | interface_664                         | not implemented
+ [X] - 665 | interface_665                         | BurdenBeastInterface
+ [ ] - 666 | interface_666                         | not implemented
+ [X] - 667 | interface_667                         | EquipmentTabInterface
+ [ ] - 668 | lore_buydog                           | TODO PetshopOwnerDialogue PuppyInterface
+ [ ] - 669 | interface_669                         | not implemented
+ [X] - 670 | interface_670                         | EquipmentTabInterface
+ [X] - 671 | lore_bank                             | BurdenBeastInterface
+ [ ] - 672 | interface_672                         | not implemented
+ [ ] - 673 | interface_673                         | not implemented
+ [ ] - 674 | peng_rak_engine_overlay               | not implemented
+ [ ] - 675 | interface_675                         | not implemented
+ [ ] - 676 | cws_warning_27                        | not implemented
+ [ ] - 677 | cws_warning_28                        | not implemented
+ [ ] - 678 | cws_warning_29                        | not implemented
+ [ ] - 679 | banner_summoning                      | not implemented
+ [ ] - 680 | catcon_calibration_puzzle             | not implemented
+ [ ] - 681 | catcon_repair_puzzle                  | not implemented
+ [ ] - 682 | catcon_calibration_puzzle_control     | not implemented
+ [ ] - 683 | catcon_repair_puzzle_side             | not implemented
+ [ ] - 684 | rabbit_instructions_sign03            | not implemented
+ [ ] - 685 | interface_685                         | not implemented
+ [X] - 686 | rabbit_shop                           | VinesweeperPlugin
+ [ ] - 687 | rabbit_instructions_sign01            | not implemented
+ [ ] - 688 | rabbit_instructions_sign04            | not implemented
+ [ ] - 689 | rabbit_overlay                        | TODO VinesweeperPlugin
+ [ ] - 690 | rabbit_instructions_sign02            | not implemented
+ [X] - 691 | interface_691                         | complete BorkNPC
+ [X] - 692 | interface_692                         | complete BorkNPC
+ [X] - 693 | interface_693                         | complete BorkNPC
+ [ ] - 694 | interface_694                         | not implemented
+ [X] - 695 | interface_695                         | PlaqueInterfaceListener
+ [ ] - 696 | interface_696                         | TODO PlayerSafetyTestInterface
+ [ ] - 697 | interface_697                         | TODO PlayerSafetyTestInterface StrongholdOfPlayerSafetyPlugin
+ [X] - 698 | interface_698                         | PlaqueInterfaceListener
+ [ ] - 699 | interface_699                         | TODO PlayerSafetyTestInterface
+ [ ] - 700 | peng_rak_telegram                     | not implemented
+ [X] - 701 | interface_701                         | PlaqueInterfaceListener
+ [ ] - 702 | interface_702                         | not implemented
+ [X] - 703 | interface_703                         | PlaqueInterfaceListener
+ [ ] - 704 | interface_704                         | TODO PlayerSafetyTestInterface
+ [ ] - 705 | interface_705                         | TODO PlayerSafetyTestInterface
+ [X] - 706 | interface_706                         | PlaqueInterfaceListener
+ [ ] - 707 | interface_707                         | TODO PlayerSafetyTestInterface
+ [ ] - 708 | interface_708                         | TODO PlayerSafetyTestInterface
+ [ ] - 709 | interface_709                         | not implemented
+ [ ] - 710 | interface_710                         | TODO PlayerSafetyTestInterface
+ [X] - 711 | interface_711                         | PlaqueInterfaceListener
+ [ ] - 712 | ken_kent_note                         | not implemented
+ [X] - 713 | interface_713                         | complete
+ [X] - 714 | interface_714                         | complete
+ [ ] - 715 | interface_715                         | not implemented
+ [ ] - 716 | easter08_chocatrice_side              | not implemented
+ [ ] - 717 | easter08_incubator_side               | TODO IncubationInterface
+ [ ] - 718 | interface_718                         | not implemented
+ [ ] - 719 | easter08_incubator_signpost           | not implemented
+ [ ] - 720 | interface_720                         | not implemented
+ [ ] - 721 | easter08_chocatrice_hatching          | not implemented
+ [X] - 722 | interface_722                         | complete
+ [ ] - 723 | interface_723                         | TODO InformationSign
+ [ ] - 724 | interface_724                         | not implemented
+ [X] - 725 | interface_725                         | AppearanceInterface
+ [ ] - 726 | mah1_beast_identity_overlay           | not implemented
+ [ ] - 727 | mah1_map_journey                      | not implemented
+ [X] - 728 | player_kit_feet                       | AppearanceInterface
+ [X] - 729 | player_kit_tailor                     | AppearanceInterface
+ [ ] - 730 | hvh_game                              | not implemented
+ [ ] - 731 | hvh_waiting_entrance                  | TODO FOGLobby
+ [X] - 732 | hvh_rewards                           | FOGRewardInterface
+ [ ] - 733 | myq4_flail_intructions                | not implemented
+ [X] - 734 | interface_734                         | FairyRingInterface
+ [X] - 735 | interface_735                         | FairyRingInterface
+ [X] - 736 | interface_736                         | complete
+ [ ] - 737 | gertrudes_qip_pickcat                 | not implemented
+ [ ] - 738 | dillo_shopping_list                   | TODO TokTzKetDillPlugin
+ [ ] - 739 | dillo_tzhaar_number_scroll            | TODO TzHaarTouristGuideBook
+ [ ] - 740 | interface_740                         | TODO LevelUp
+ [X] - 741 | interface_741                         | StatsTabInterface
+ [ ] - 742 | graphics_options                      | TODO SettingsTabInterface
+ [ ] - 743 | interface_743                         | TODO SettingsTabInterface
+ [ ] - 744 | loginscreen                           | not implemented
+ [X] - 745 | statusicons                           | InterfaceManager
+ [X] - 746 | interface_746                         | AdvisorInterface MainGameInterface
+ [X] - 747 | topstat_lore                          | SummoningTabInterface
+ [ ] - 748 | topstat_hitpoints                     | TODO InterfaceManager
+ [X] - 749 | topstat_prayer                        | PrayerTabInterface
+ [X] - 750 | interface_750                         | MainGameInterface
+ [X] - 751 | interface_751                         | MainGameInterface
+ [ ] - 752 | interface_752                         | TODO InterfaceType
+ [ ] - 753 | interface_753                         | not implemented
+ [ ] - 754 | interface_754                         | TODO RottenPotatoExtraDialogue
+ [X] - 755 | worldmap                              | WorldMapInterface
+ [ ] - 756 | boardgames_options                    | not implemented
+ [ ] - 757 | interface_757                         | not implemented
+ [ ] - 758 | canoe_travel                          | TODO CanoePlugin
+ [ ] - 759 | interface_759                         | not implemented
+ [ ] - 760 | interface_760                         | not implemented
+ [ ] - 761 | interface_761                         | not implemented
+ [X] - 762 | interface_762                         | BankInterface
+ [X] - 763 | interface_763                         | BankInterface
+ [X] - 764 | interface_764                         | ObjectiveInterface
+ [ ] - 765 | peng_rak_engine                       | not implemented
+ [ ] - 766 | wc_update09_sawmill_overlay           | not implemented
+ [X] - 767 | interface_767                         | BankInterface
+ [ ] - 768 | boardgames_rank_overlay               | not implemented
+ [ ] - 769 | boardgames_view                       | not implemented
+ [ ] - 770 | interface_770                         | not implemented
+ [ ] - 771 | wc_update09_sawmill_wagon_side        | not implemented
+ [ ] - 772 | interface_772                         | not implemented
+ [X] - 773 | interface_773                         | complete
+ [ ] - 774 | hist_interface_key                    | not implemented
+ [ ] - 775 | sum1_spirit_overlay                   | not implemented
+ [X] - 776 | interface_776                         | complete
+ [X] - 777 | interface_777                         | complete
+ [X] - 778 | interface_778                         | complete
+ [ ] - 779 | rcguild_rewards                       | TODO ElrissStorePlugin RunecraftingGuildPlugin WizardElrissDialogue
+ [ ] - 780 | rcguild_map                           | TODO RunecraftingGuildPlugin
+ [ ] - 781 | rcguild_overlay                       | TODO GOPListeners GOPOverlay
+ [ ] - 782 | star_telescope_meteor                 | TODO TelescopePlugin
+ [ ] - 783 | crcs_tightrope                        | not implemented
+ [X] - 784 | interface_784                         | complete
+ [ ] - 785 | crcs_rewards                          | not implemented
+ [ ] - 786 | interface_786                         | not implemented
+ [ ] - 787 | star_noticeboard                      | TODO ShootingStarPlugin
+ [ ] - 788 | crcs_scoreboard                       | not implemented
+ [ ] - 789 | clanwars_ffa_overlay                  | not implemented
+ [ ] - 790 | clanwars_end                          | not implemented
+ [ ] - 791 | clanwars_setup                        | not implemented
+ [X] - 792 | interface_792                         | complete
+ [ ] - 793 | clanwars_ffa_warning                  | not implemented
+ [ ] - 794 | zemo_varrok_census                    | TODO MusemInterfaceListener VarrockPlugin
+ [X] - 795 | interface_795                         | complete BackToMyRootsPlugin
+ [X] - 796 | interface_796                         | complete
+ [ ] - 797 | interface_797                         | not implemented
+ [ ] - 798 | interface_798                         | not implemented
+ [ ] - 799 | swept_chalkboard                      | TODO SweptAwayPlugin SweptUtils
+ [ ] - 800 | interface_800                         | not implemented
+ [ ] - 801 | interface_801                         | TODO LoginConfiguration
+ [ ] - 802 | sc_tutorial_overlay                   | not implemented
+ [ ] - 803 | interface_803                         | not implemented
+ [ ] - 804 | sc_lobby_team_overlay                 | TODO StealingCreation
+ [ ] - 805 | sc_item_transfer                      | not implemented
+ [ ] - 806 | sc_remaining_clay                     | not implemented
+ [X] - 807 | interface_807                         | complete
+ [X] - 808 | interface_808                         | complete
+ [ ] - 809 | sc_in_game_overlay                    | not implemented
+ [ ] - 810 | sc_scores                             | not implemented
+ [ ] - 811 | interface_811                         | TODO RewardsMysticDialogue StealingCreationMinigame StealingCreationStore
+ [X] - 812 | interface_812                         | complete
+ [ ] - 813 | sc_processing                         | not implemented
+ [ ] - 814 | interface_814                         | not implemented
+ [X] - 815 | interface_815                         | complete
+ [X] - 816 | interface_816                         | complete
+ [X] - 817 | interface_817                         | complete
+ [ ] - 818 | luc2_chasm_cutscene                   | not implemented
+ [ ] - 819 | luc2_wanted_poster                    | TODO FaladorPlugin
+ [ ] - 820 | luc2_research_notes_loose             | not implemented
+ [X] - 821 | interface_821                         | complete
+ [ ] - 822 | interface_822                         | not implemented
+ [ ] - 823 | interface_823                         | not implemented
+ [X] - 824 | interface_824                         | complete
+ [ ] - 825 | luc2_chasm_cutscene_reverse           | not implemented
+ [ ] - 826 | interface_826                         | not implemented
+ [X] - 827 | interface_827                         | complete
+ [ ] - 828 | luc2_research_notes_book              | not implemented
+ [ ] - 829 | luc2_rune_door_interface              | not implemented
+ [ ] - 830 | motwl_cave_wall_carving_climbing      | not implemented
+ [ ] - 831 | motwl_cave_wall_carving_reaper        | not implemented
+ [ ] - 832 | motwl_cave_wall_carving_pottery       | not implemented
+ [ ] - 833 | motwl_cave_wall_carving_horn          | not implemented
+ [ ] - 834 | interface_834                         | not implemented
+ [ ] - 835 | interface_835                         | not implemented
+ [ ] - 836 | interface_836                         | not implemented
+ [ ] - 837 | interface_837                         | not implemented
+ [ ] - 838 | interface_838                         | not implemented
+ [ ] - 839 | interface_839                         | not implemented
+ [ ] - 840 | interface_840                         | not implemented
+ [ ] - 841 | interface_841                         | not implemented
+ [ ] - 842 | interface_842                         | not implemented
+ [ ] - 843 | interface_843                         | not implemented
+ [ ] - 844 | interface_844                         | not implemented
+ [ ] - 845 | interface_845                         | not implemented
+ [ ] - 846 | interface_846                         | not implemented
+ [ ] - 847 | interface_847                         | not implemented
+ [ ] - 848 | interface_848                         | not implemented
+ [ ] - 849 | interface_849                         | not implemented
+ [ ] - 850 | interface_850                         | not implemented
+ [ ] - 851 | interface_851                         | not implemented
+ [ ] - 852 | interface_852                         | not implemented
+ [ ] - 853 | interface_853                         | not implemented
+ [ ] - 854 | interface_854                         | not implemented
+ [ ] - 855 | interface_855                         | not implemented
+ [ ] - 856 | interface_856                         | not implemented
+ [ ] - 857 | interface_857                         | not implemented
+ [ ] - 858 | interface_858                         | not implemented
+ [ ] - 859 | interface_859                         | not implemented
+ [ ] - 860 | interface_860                         | not implemented
+ [ ] - 861 | interface_861                         | not implemented
+ [ ] - 862 | interface_862                         | not implemented
+ [ ] - 863 | interface_863                         | not implemented
+ [ ] - 864 | interface_864                         | not implemented
+ [ ] - 865 | interface_865                         | not implemented
+ [ ] - 866 | interface_866                         | not implemented
+ [ ] - 867 | interface_867                         | not implemented
+ [ ] - 868 | interface_868                         | not implemented
+ [ ] - 869 | interface_869                         | not implemented
+ [ ] - 870 | interface_870                         | not implemented
+ [ ] - 871 | interface_871                         | not implemented
+ [ ] - 872 | interface_872                         | not implemented
+ [ ] - 873 | interface_873                         | not implemented
+ [ ] - 874 | interface_874                         | not implemented
+ [ ] - 875 | interface_875                         | not implemented
+ [ ] - 876 | interface_876                         | not implemented
+ [ ] - 877 | interface_877                         | not implemented
+ [ ] - 878 | interface_878                         | not implemented
+ [ ] - 879 | interface_879                         | not implemented
+ [ ] - 880 | interface_880                         | not implemented
+ [ ] - 881 | interface_881                         | not implemented
+ [ ] - 882 | interface_882                         | not implemented
+ [ ] - 883 | interface_883                         | not implemented
+ [X] - 884 | interface_884                         | CombatTabInterface
+ [X] - 885 | interface_885                         | GEInterface
+ [ ] - 886 | interface_886                         | not implemented
+ [ ] - 887 | interface_887                         | not implemented
+ [ ] - 888 | interface_888                         | not implemented
+ [ ] - 889 | interface_889                         | not implemented
+ [ ] - 890 | interface_890                         | not implemented
+ [X] - 891 | interface_891                         | AdvisorInterface ObjectiveInterface
+ [ ] - 892 | interface_892                         | not implemented
+ [ ] - 893 | interface_893                         | not implemented
+ [ ] - 894 | interface_894                         | not implemented
+ [ ] - 895 | interface_895                         | TODO AdvisorInterface
+ [ ] - 896 | interface_896                         | not implemented
+ [ ] - 897 | interface_897                         | not implemented
+ [ ] - 898 | interface_898                         | not implemented
+ [ ] - 899 | interface_899                         | not implemented
+ [X] - 900 | interface_900                         | CharacterDesign AppearanceInterface PacketProcessor
+ [ ] - 901 | interface_901                         | not implemented
+ [ ] - 902 | interface_902                         | not implemented
+ [ ] - 903 | interface_903                         | not implemented
+ [ ] - 904 | interface_904                         | not implemented
