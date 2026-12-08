@@ -94,6 +94,7 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
         combatAction = new CombatAction(this, style);
         getProperties().setCombatTimeOut(Integer.MAX_VALUE);
         super.setWalkRadius(64);
+        setCombatRange(0);
         if (activity != null) {
             activity.activeNPCs.add(this);
             if (getId() != NPCs.YT_HURKOT_2746) {

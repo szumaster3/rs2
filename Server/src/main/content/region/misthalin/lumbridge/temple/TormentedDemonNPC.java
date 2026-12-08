@@ -43,6 +43,7 @@ public class TormentedDemonNPC extends AbstractNPC {
         super.init();
         getAggressiveHandler().setChanceRatio(10);
         getAggressiveHandler().setRadius(64);
+        setCombatRange(0);
         getAggressiveHandler().setAllowTolerance(false);
     }
 

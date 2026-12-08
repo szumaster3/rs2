@@ -23,6 +23,7 @@ class PCDefilerNPC @JvmOverloads constructor(id: Int = 3762, location: Location?
         super.init()
         definition.combatDistance = 10
         walkRadius = 64
+        combatRange = 0
         properties.combatPulse.style = CombatStyle.RANGE
         session = getExtension(PestControlSession::class.java)
     }

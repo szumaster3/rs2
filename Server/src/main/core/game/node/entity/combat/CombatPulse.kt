@@ -103,12 +103,12 @@ class CombatPulse(
     /**
      * The last attack sent.
      */
-    var lastSentAttack = 0
+    var lastSentAttack = -1
 
     /**
-     * The last attack recieved.
+     * The last attack received.
      */
-    var lastReceivedAttack = 0
+    var lastReceivedAttack = -1
 
     init {
         running = false
@@ -118,7 +118,11 @@ class CombatPulse(
         if (victim == null || DeathTask.isDead(entity!!) || DeathTask.isDead(victim!!)) {
             return true
         }
-        if (entity!!.viewport.region?.isActive != true || victim!!.viewport.region?.isActive != true) {
+        if (!entity!!.isActive || !victim!!.isActive || entity.viewport.region == null || victim!!.viewport.region == null) {
+            return true
+        }
+        if (entity is NPC && !entity.canPursue(victim!!)) {
+            entity.walkingQueue.reset(false)
             return true
         }
         if (!interactable()) {
@@ -190,6 +194,8 @@ class CombatPulse(
                 victim.interfaceManager.close()
             }
         }
+        lastSentAttack = GameWorld.ticks
+        victim.properties.combatPulse.lastReceivedAttack = GameWorld.ticks
         victim.scripts.removeWeakScripts()
         if (!victim.pulseManager.isMovingPulse) {
             victim.pulseManager.clearPulses()
@@ -268,6 +274,7 @@ class CombatPulse(
         if (victim === this.victim && isAttacking) {
             return
         }
+        if (entity is NPC && victim is Entity && !entity.canPursue(victim)) return
         //makes sure lumbridge dummies can't attack back (lol)
         if (victim is Player && (entity.id == 4474 || entity.id == 7891)) {
             return
@@ -322,6 +329,13 @@ class CombatPulse(
      */
     fun setVictim(victim: Node?) {
         super.addNodeCheck(1, victim)
+        if (victim != null && entity is NPC) {
+            entity.cancelSpawnReturn()
+            if (entity.currentMovement !== movement) {
+                entity.currentMovement?.stop()
+                entity.currentMovement = movement
+            }
+        }
         movement.setDestination(victim)
         this.victim = victim as Entity?
         combatTimeOut = 0
@@ -407,8 +421,9 @@ class CombatPulse(
      */
     val isInCombat: Boolean
         get() {
-            val entity = entity!!.getAttribute<Entity>("combat-attacker")
-            return entity != null && entity.properties.combatPulse.isAttacking
+            val attacker = entity!!.getAttribute<Entity>("combat-attacker")
+            return attacker != null && attacker.isActive && attacker.properties.combatPulse.isAttacking &&
+                attacker.properties.combatPulse.getVictim() === entity
         }
 
     /**
@@ -467,6 +482,7 @@ class CombatPulse(
                         } else if (state.estimatedHit != 0 && victim is Player) {
                             playHurtAudio(victim.asPlayer())
                         }
+                        victim.properties.combatPulse.lastReceivedAttack = GameWorld.ticks
                         handler.impact(entity, victim, state)
                         handler.onImpact(entity, victim, state)
                         return true

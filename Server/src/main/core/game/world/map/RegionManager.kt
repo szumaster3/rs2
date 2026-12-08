@@ -9,6 +9,7 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.path.bfs.flag.CollisionFlag
 import core.game.world.map.build.RegionFlags.ClipSource
+import core.game.world.repository.Repository
 import core.tools.Log
 import core.tools.RandomFunction
 import java.util.*
@@ -552,6 +553,10 @@ object RegionManager {
         }
         viewport.region = current
         viewport.currentPlane = plane
+        if (entity is NPC) {
+            if (current.isActive) Repository.addRenderableNPC(entity)
+            else Repository.removeRenderableNPC(entity)
+        }
         val view: MutableList<RegionPlane> = LinkedList()
         for (regionX in ((entity.location.regionX shr 3) - 1)..((entity.location.regionX shr 3) + 1)) {
             for (regionY in ((entity.location.regionY shr 3) - 1)..((entity.location.regionY shr 3) + 1)) {

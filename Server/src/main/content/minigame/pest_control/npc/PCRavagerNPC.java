@@ -75,6 +75,7 @@ public class PCRavagerNPC extends AbstractNPC {
 	public void init() {
 		super.init();
 		super.walkRadius = 64;
+		setCombatRange(0);
 		if ((session = getExtension(PestControlSession.class)) != null) {
 			Location l = session.getRegion().getBaseLocation();
 			offLimits = new ZoneBorders(l.getX() + 20, l.getY() + 26, l.getX() + 44, l.getY() + 57);

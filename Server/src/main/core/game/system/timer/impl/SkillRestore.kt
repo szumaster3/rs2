@@ -5,6 +5,9 @@ import core.game.event.EventHook
 import core.game.event.PrayerActivatedEvent
 import core.game.event.PrayerDeactivatedEvent
 import core.game.node.entity.Entity
+import core.game.node.entity.combat.DeathTask
+import core.game.node.entity.npc.NPC
+import core.game.system.config.NPCConfigParser
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.game.node.entity.skill.Skills
@@ -26,6 +29,10 @@ class SkillRestore :
 
         for (i in 0 until 24) {
             if (i == Skills.PRAYER || i == Skills.SUMMONING) continue
+            if (i == Skills.HITPOINTS && entity is NPC) {
+                regenerateNpcHealth(entity)
+                continue
+            }
             val restoreRate = if (i == Skills.HITPOINTS && entity is Player &&
                 skills.lifepoints in 1 until skills.maximumLifepoints) {
                 when {
@@ -55,6 +62,29 @@ class SkillRestore :
         }
 
         return true
+    }
+
+    /**
+     * Restores one pre-Constitution hitpoint outside combat at the NPC's configured rate.
+     */
+    private fun regenerateNpcHealth(npc: NPC) {
+        val skills = npc.skills
+        if (DeathTask.isDead(npc) || skills.lifepoints <= 0) return
+        val rate = npc.definition.getConfiguration(NPCConfigParser.REGEN_RATE, NpcRegenerationClock.DEFAULT_RATE).coerceAtLeast(1)
+        val slot = Skills.HITPOINTS
+        val fullHealth = skills.lifepoints >= skills.maximumLifepoints
+        val combat = npc.properties.combatPulse
+        val tick = getWorldTicks()
+        val inCombat = !fullHealth && (combat.isAttacking || combat.isInCombat ||
+            NpcRegenerationClock.recentAttack(combat.lastReceivedAttack, tick) ||
+            NpcRegenerationClock.recentAttack(combat.lastSentAttack, tick))
+        val next = NpcRegenerationClock.advance(ticksSinceLastRestore[slot], rate, fullHealth, inCombat)
+        if (next == NpcRegenerationClock.HEAL) {
+            skills.heal(1)
+            ticksSinceLastRestore[slot] = 0
+        } else {
+            ticksSinceLastRestore[slot] = next
+        }
     }
 
     override fun onRegister(entity: Entity) {

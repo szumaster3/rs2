@@ -27,12 +27,12 @@ class UpdateSequence {
     fun start() {
         lobbyList = Repository.lobbyPlayers
         playersList = renderablePlayers
-        npcList = Repository.renderableNpcs
+        npcList = Repository.npcs.toList()
         // Welcome screen has no active scene UI; reset inbound throttling without ticking gameplay.
         lobbyList!!.forEach { java.util.Arrays.fill(it.opCounts, 0.toByte()) }
 
         var npcTickStart = System.currentTimeMillis()
-        npcList!!.forEach(NPC::tick)
+        npcList!!.forEach { if (it.isActive) it.tick() }
         Grafana.npcTickTime = (System.currentTimeMillis() - npcTickStart).toInt()
 
         var playerTickStart = System.currentTimeMillis()
@@ -54,7 +54,7 @@ class UpdateSequence {
      */
     fun end() {
         playersList!!.forEach(Player::reset)
-        npcList!!.forEach(NPC::reset)
+        npcList!!.forEach { if (it.isActive) it.reset() }
         renderablePlayers.sync()
         RegionManager.pulse()
         GroundItemManager.pulse()

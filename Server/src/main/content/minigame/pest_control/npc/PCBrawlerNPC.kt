@@ -24,6 +24,7 @@ class PCBrawlerNPC @JvmOverloads constructor(id: Int = NPCs.PEST_BRAWLER_1_3772,
         super.init()
         definition.combatDistance = 1
         walkRadius = 64
+        combatRange = 0
         properties.combatPulse.style = CombatStyle.MELEE
         session = getExtension(PestControlSession::class.java)
     }

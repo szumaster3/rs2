@@ -56,6 +56,7 @@ public final class PCSplatterNPC extends AbstractNPC {
 	public void init() {
 		super.init();
 		super.walkRadius = 64;
+		setCombatRange(0);
 		session = getExtension(PestControlSession.class);
 	}
 

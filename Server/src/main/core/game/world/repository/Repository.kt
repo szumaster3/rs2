@@ -1,6 +1,5 @@
 package core.game.world.repository
 
-import content.region.wilderness.npc.revenants.RevenantNPC
 import core.ServerConstants
 import core.api.sendMessage
 import core.game.node.entity.npc.NPC
@@ -105,11 +104,10 @@ object Repository {
      */
     @JvmStatic
     fun addRenderableNPC(npc: NPC) {
-        if (npc is RevenantNPC) return // hack to make sure we can update revenants every tick.
         if (!RENDERABLE_NPCS.contains(npc)) {
             RENDERABLE_NPCS.add(npc)
-            npc.isRenderable = true
         }
+        npc.isRenderable = true
     }
 
     /**
@@ -118,7 +116,6 @@ object Repository {
      */
     @JvmStatic
     fun removeRenderableNPC(npc: NPC) {
-        if (npc is RevenantNPC) return // hack to make sure we can update revenants every tick.
         RENDERABLE_NPCS.remove(npc)
         npc.isRenderable = false
     }

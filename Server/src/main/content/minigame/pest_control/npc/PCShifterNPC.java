@@ -63,6 +63,7 @@ public final class PCShifterNPC extends AbstractNPC {
 		super.init();
 		super.getDefinition().setCombatDistance(1);
 		super.walkRadius = 64;
+		setCombatRange(0);
 		getProperties().getCombatPulse().setStyle(CombatStyle.MELEE);
 		session = getExtension(PestControlSession.class);
 	}

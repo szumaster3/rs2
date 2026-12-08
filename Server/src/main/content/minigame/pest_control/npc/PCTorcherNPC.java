@@ -77,6 +77,7 @@ public final class PCTorcherNPC extends AbstractNPC {
 		super.init();
 		super.getDefinition().setCombatDistance(10);
 		super.walkRadius = 64;
+		setCombatRange(0);
 		getProperties().getCombatPulse().setStyle(CombatStyle.MAGIC);
 		super.getProperties().setAutocastSpell(SPELL);
 		session = getExtension(PestControlSession.class);

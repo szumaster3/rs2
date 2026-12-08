@@ -11,7 +11,6 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.path.Pathfinder
-import core.game.world.repository.Repository
 import core.game.world.update.flag.context.Graphics
 import core.tools.Log
 import core.tools.RandomFunction
@@ -44,11 +43,10 @@ class RevenantController : TickListener, Commands {
             movementStartTick[revenantNPC] = GameWorld.ticks
             lastKnownLocation[revenantNPC] = revenantNPC.location
             failedAttempts[revenantNPC] = 0
-            Repository.RENDERABLE_NPCS.add(revenantNPC)
         }
 
         @JvmStatic
-        fun unregisterRevenant(revenantNPC: RevenantNPC, removeRender: Boolean = true) {
+        fun unregisterRevenant(revenantNPC: RevenantNPC) {
             trackedRevenants.remove(revenantNPC)
             taskTimeRemaining.remove(revenantNPC)
             currentTask.remove(revenantNPC)
@@ -56,8 +54,6 @@ class RevenantController : TickListener, Commands {
             lastKnownLocation.remove(revenantNPC)
             failedAttempts.remove(revenantNPC)
             groupPatrolQueue.remove(revenantNPC)
-            if (removeRender)
-                Repository.RENDERABLE_NPCS.remove(revenantNPC)
         }
 
         private fun route(vararg coords: Pair<Int, Int>): Array<Location> =

@@ -128,6 +128,7 @@ public final class GodwarsBossNPC extends AbstractNPC {
                         npc.getAggressiveHandler().setChanceRatio(6);
                         npc.getAggressiveHandler().setAllowTolerance(false);
                         npc.getAggressiveHandler().setRadius(28);
+                        npc.setCombatRange(0);
                     }
                 }
             }
@@ -138,6 +139,7 @@ public final class GodwarsBossNPC extends AbstractNPC {
         getAggressiveHandler().setRadius(28);
         getAggressiveHandler().setAllowTolerance(false);
         walkRadius = 28;
+        setCombatRange(0);
     }
 
     @Override

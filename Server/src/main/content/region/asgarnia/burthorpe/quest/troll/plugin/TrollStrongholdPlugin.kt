@@ -151,7 +151,9 @@ class TrollStrongholdPlugin : InteractionListener {
 
         val npc = findNPC(npcId)!!
         sendNPCDialogue(player, npcId, npcMessage)
+        val originalCombatRange = npc.combatRange
         npc.walkRadius = 40
+        npc.combatRange = 0
 
         submitWorldPulse(object : Pulse(1) {
             var count = 0
@@ -171,6 +173,7 @@ class TrollStrongholdPlugin : InteractionListener {
                         0 -> {
                             forceWalk(npc, Location(2831, if (npcId == NPCs.TROLL_EADGAR_1113) 10082 else 10078, 0), "direct")
                             npc.walkRadius = 11
+                            npc.combatRange = originalCombatRange
                             npc.isWalks = false
                             targetLocation = Location(2831, if (npcId == NPCs.TROLL_EADGAR_1113) 10082 else 10078, 0)
                         }

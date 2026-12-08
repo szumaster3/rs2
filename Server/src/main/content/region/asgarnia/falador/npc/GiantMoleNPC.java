@@ -71,6 +71,7 @@ public final class GiantMoleNPC extends AbstractNPC {
         super.init();
         super.setWalks(true);
         super.walkRadius = 128;
+        setCombatRange(0);
     }
 
     private void dig() {

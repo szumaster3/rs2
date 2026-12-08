@@ -9,11 +9,15 @@ import core.game.interaction.*
 import core.game.node.Node
 import core.game.node.entity.impl.PulseType
 import core.game.node.entity.npc.NPC
+import core.game.node.entity.skill.Skills
+import core.game.system.timer.impl.SkillRestore
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.repository.Repository
+import core.game.system.config.NPCConfigParser
 import core.plugin.Plugin
 import core.tools.Log
 import org.junit.jupiter.api.Assertions
@@ -251,37 +255,179 @@ class PathfinderTests {
     }
 
     @Test fun npcShouldReliablyReturnToSpawnLocationIfTooFar() {
-        // spawn a player into the area just to make sure it ticks...
+        val home = requireNotNull(ServerConstants.HOME_LOCATION)
         TestUtils.getMockPlayer("areatest").use { p ->
+            p.location = home
             val npc = NPC(1, Location.create(3240, 3226, 0))
-            npc.isWalks = true
-            npc.isNeverWalks = false
-            npc.walkRadius = 5
             npc.init()
-            npc.properties.spawnLocation = ServerConstants.HOME_LOCATION
-            TestUtils.advanceTicks(5, false)
-            Assertions.assertEquals(true, npc.getAttribute("return-to-spawn", false))
-            TestUtils.advanceTicks(50, false)
-            Assertions.assertEquals(true, npc.location.getDistance(ServerConstants.HOME_LOCATION!!) <= 9)
+            try {
+                npc.isWalks = true
+                npc.isNeverWalks = false
+                npc.walkRadius = 5
+                npc.combatRange = 7
+                npc.properties.spawnLocation = home
+                Assertions.assertTrue(npc.viewport.region!!.isActive)
+                TestUtils.advanceTicks(5, false)
+                Assertions.assertEquals(true, npc.getAttribute("return-to-spawn", false))
+                TestUtils.advanceTicks(50, false)
+                Assertions.assertEquals(true, npc.location.getDistance(home) <= 9)
+            } finally {
+                npc.clear()
+            }
         }
     }
 
     @Test fun npcShouldReliablyReturnToSpawnEvenIfRegionUnloaded() {
-        // spawn a player into the area just to make sure it ticks...
-        TestUtils.getMockPlayer("areaunloadtest").use { p ->
-            val npc = NPC(1, Location.create(3240, 3226, 0))
+        val home = requireNotNull(ServerConstants.HOME_LOCATION)
+        val p = TestUtils.getMockPlayer("areaunloadtest")
+        val npc = NPC(1, Location.create(3240, 3226, 0))
+        try {
+            p.location = home
+            npc.init()
             npc.isWalks = true
             npc.isNeverWalks = false
             npc.walkRadius = 5
-            npc.init()
-            npc.properties.spawnLocation = ServerConstants.HOME_LOCATION
+            npc.combatRange = 7
+            npc.properties.spawnLocation = home
+            Assertions.assertTrue(npc.viewport.region!!.isActive)
             TestUtils.advanceTicks(3, false)
             Assertions.assertEquals(true, npc.getAttribute("return-to-spawn", false))
-            p.clear()
-            RegionManager.forId(npc.location.getRegionId()).flagInactive(true)
+            p.close()
+            val beforeUnload = npc.location
+            val health = npc.skills.lifepoints
+            RegionManager.forId(npc.location.regionId).flagInactive(true)
+            Assertions.assertEquals(beforeUnload, npc.location)
+            Assertions.assertEquals(health, npc.skills.lifepoints)
             TestUtils.advanceTicks(50, false)
             Assertions.assertEquals(false, npc.getAttribute("return-to-spawn", false))
-            Assertions.assertEquals(true, npc.location.getDistance(ServerConstants.HOME_LOCATION!!) <= 5)
+            Assertions.assertEquals(true, npc.location.getDistance(home) <= 5)
+            Assertions.assertEquals(npc.location.regionId, npc.viewport.region!!.id)
+            Assertions.assertFalse(npc.locks.isMovementLocked())
+        } finally {
+            if (npc.viewport.region != null) npc.clear()
+            if (p.isActive) p.close()
+        }
+    }
+
+    @Test fun npcShouldUpdateRegionMembershipAfterOffscreenTeleport() {
+        val spawn = requireNotNull(ServerConstants.HOME_LOCATION)
+        val npc = NPC(1, spawn)
+        npc.init()
+        try {
+            npc.isNeverWalks = true
+            npc.isWalks = false
+            val previous = requireNotNull(npc.viewport.currentPlane)
+            val destination = spawn.transform(64, 0, 1)
+            npc.teleport(destination)
+            TestUtils.advanceTicks(2, false)
+            val current = requireNotNull(npc.viewport.currentPlane)
+            Assertions.assertEquals(destination, npc.location)
+            Assertions.assertEquals(destination.regionId, current.region.id)
+            Assertions.assertEquals(destination.z, current.plane)
+            Assertions.assertFalse(previous.getNpcs().contains(npc))
+            Assertions.assertTrue(current.getNpcs().contains(npc))
+        } finally {
+            npc.clear()
+        }
+    }
+
+    @Test fun npcCombatRangeShouldNotDependOnWanderingRadius() {
+        val spawn = requireNotNull(ServerConstants.HOME_LOCATION)
+        val npc = NPC(1, spawn)
+        val target = NPC(1, spawn.transform(6, 0, 0))
+        npc.properties.spawnLocation = spawn
+        npc.combatRange = 5
+        npc.properties.combatPulse.style = core.game.node.entity.combat.CombatStyle.MELEE
+        npc.walkRadius = 3
+        Assertions.assertTrue(npc.canPursue(target))
+        npc.walkRadius = 64
+        Assertions.assertEquals(5, npc.combatRange)
+        Assertions.assertTrue(npc.canPursue(target))
+        target.location = spawn.transform(7, 0, 0)
+        Assertions.assertFalse(npc.canPursue(target))
+    }
+
+    @Test fun npcHealthShouldRegenerateGraduallyOutsideCombat() {
+        val spawn = Location.create(2800, 3400, 0)
+        val region = RegionManager.forId(spawn.regionId)
+        val npc = NPC(1, spawn)
+        val attacker = NPC(1, spawn.transform(1, 0, 0))
+        npc.init()
+        try {
+            npc.isNeverWalks = true
+            npc.isWalks = false
+            npc.combatRange = 0
+            npc.skills.setStaticLevel(Skills.HITPOINTS, 20)
+            npc.skills.lifepoints = 10
+            val rate = npc.definition.getConfiguration(NPCConfigParser.REGEN_RATE, 25).coerceAtLeast(1)
+            val timer = npc.timers.getTimer<SkillRestore>() ?: SkillRestore().also { npc.timers.registerTimer(it) }
+            region.flagInactive(true)
+            Assertions.assertFalse(region.isActive)
+            Assertions.assertFalse(Repository.renderableNpcs.contains(npc))
+
+            // TimerManager activates newly registered timers at the end of the first tick.
+            TestUtils.advanceTicks(1, false)
+            timer.ticksSinceLastRestore[Skills.HITPOINTS] = 0
+            val tick = GameWorld.ticks
+            attacker.properties.combatPulse.setCombatFlags(npc)
+            Assertions.assertEquals(tick, attacker.properties.combatPulse.lastSentAttack)
+            Assertions.assertEquals(tick, npc.properties.combatPulse.lastReceivedAttack)
+            TestUtils.advanceTicks(8, false)
+            Assertions.assertEquals(tick + 8, GameWorld.ticks)
+            Assertions.assertEquals(0, timer.ticksSinceLastRestore[Skills.HITPOINTS])
+            Assertions.assertEquals(10, npc.skills.lifepoints)
+            TestUtils.advanceTicks(rate, false)
+            Assertions.assertEquals(rate, timer.ticksSinceLastRestore[Skills.HITPOINTS])
+            Assertions.assertEquals(10, npc.skills.lifepoints)
+            TestUtils.advanceTicks(1, false)
+            Assertions.assertEquals(11, npc.skills.lifepoints)
+            Assertions.assertEquals(0, timer.ticksSinceLastRestore[Skills.HITPOINTS])
+            TestUtils.advanceTicks(rate + 1, false)
+            Assertions.assertEquals(12, npc.skills.lifepoints)
+            Assertions.assertFalse(region.isActive)
+        } finally {
+            npc.clear()
+        }
+    }
+
+    @Test fun npcShouldTickAndResetOncePerWorldTickInInactiveRegion() {
+        val spawn = Location.create(2800, 3400, 0)
+        val region = RegionManager.forId(spawn.regionId)
+        var ticks = 0
+        var resets = 0
+        val npc = object : NPC(1, spawn) {
+            override fun tick() {
+                ticks++
+                super.tick()
+            }
+
+            override fun reset() {
+                resets++
+                super.reset()
+            }
+        }
+        npc.init()
+        try {
+            npc.isNeverWalks = true
+            npc.isWalks = false
+            npc.combatRange = 0
+            region.flagInactive(true)
+            Assertions.assertFalse(region.isActive)
+            Assertions.assertFalse(Repository.renderableNpcs.contains(npc))
+            val before = GameWorld.ticks
+            TestUtils.advanceTicks(10, false)
+            Assertions.assertEquals(before + 10, GameWorld.ticks)
+            Assertions.assertEquals(10, ticks)
+            Assertions.assertEquals(10, resets)
+            region.flagActive()
+            Assertions.assertTrue(Repository.renderableNpcs.contains(npc))
+            TestUtils.advanceTicks(10, false)
+            Assertions.assertEquals(before + 20, GameWorld.ticks)
+            Assertions.assertEquals(20, ticks)
+            Assertions.assertEquals(20, resets)
+        } finally {
+            npc.clear()
+            region.flagInactive(true)
         }
     }
 }

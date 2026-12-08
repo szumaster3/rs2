@@ -15,6 +15,7 @@ import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
 import core.game.node.entity.combat.CombatSwingHandler;
+import core.game.node.entity.combat.DeathTask;
 import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.combat.spell.CombatSpell;
 import core.game.node.entity.combat.spell.DefaultCombatSpell;
@@ -30,7 +31,6 @@ import core.game.world.GameWorld;
 import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
-import core.game.world.map.build.DynamicRegion;
 import core.game.world.map.path.Pathfinder;
 import core.game.world.map.path.EntityCollision;
 import core.game.world.repository.Repository;
@@ -84,6 +84,11 @@ public class NPC extends Entity {
      * The Next walk.
      */
     protected int nextWalk;
+    private static final int DEFAULT_COMBAT_RANGE = 7;
+    private static final int SPAWN_RETURN_RETRY_TICKS = 5;
+    private static final int SPAWN_RETURN_STUCK_TICKS = 500;
+    private Integer combatRange;
+    private int nextSpawnReturn;
     private NPC[] children;
     private double slayerExperience;
     private Tasks task;
@@ -186,14 +191,14 @@ public class NPC extends Entity {
         initConfig();
         Repository.getNpcs().add(this);
         RegionManager.move(this);
-        if (getViewport().getRegion().isActive()) {
-            Repository.addRenderableNPC(this);
-        }
         interactPlugin.setDefault();
         configure();
         setDefaultBehavior();
         refreshMorphChildren();
         behavior.onCreation(this);
+        if (combatRange == null) {
+            combatRange = walkRadius > 0 && walkRadius <= 20 ? DEFAULT_COMBAT_RANGE : 0;
+        }
         refreshCollision();
         // FIXME: hack around MovementPulse's constructor getting run while behavior is null when behavior is set between NPC constructor and init.
         // FIXME: Commented out as a fix. most npcs were not being able to attack with range/magic due to setting the combat pulse.
@@ -202,6 +207,9 @@ public class NPC extends Entity {
 
     @Override
     public void clear() {
+        MovementPulse returnPulse = getAttribute("return-to-spawn-pulse");
+        if (returnPulse != null) returnPulse.stop();
+        nextSpawnReturn = 0;
         super.clear();
         EntityCollision.unregister(this);
         collisionBehavior = null;
@@ -310,6 +318,7 @@ public class NPC extends Entity {
             getAggressiveHandler().setRadius(64);
         }
         walkRadius = 64;
+        setCombatRange(0);
     }
 
     /**
@@ -365,6 +374,8 @@ public class NPC extends Entity {
         if (definition.getConfiguration("movement_radius") != null) {
             this.setWalkRadius(definition.getConfiguration("movement_radius"));
         }
+        Integer configuredCombatRange = definition.getConfiguration(NPCConfigParser.COMBAT_RANGE);
+        if (configuredCombatRange != null) setCombatRange(configuredCombatRange);
         if (definition.getConfiguration("death_gfx") != null) {
             getProperties().setDeathGfx(new Graphics(definition.getConfiguration("death_gfx")));
         }
@@ -465,11 +476,13 @@ public class NPC extends Entity {
 
     @Override
     public void tick() {
-        if (collisionBehavior != behavior) refreshCollision();
-        if (!getViewport().getRegion().isActive()) {
-            onRegionInactivity();
-            return;
+        if (!isActive() || getLocation() == null || getViewport().getRegion() == null) return;
+        if (getViewport().getCurrentPlane() == null
+                || getViewport().getRegion().getId() != getLocation().getRegionId()
+                || getViewport().getCurrentPlane().getPlane() != getLocation().getZ()) {
+            RegionManager.move(this);
         }
+        if (collisionBehavior != behavior) refreshCollision();
         if (respawnTick > GameWorld.getTicks()) {
             if (respawnTick - GameWorld.getTicks() == 2) teleport(getProperties().getSpawnLocation());
             return;
@@ -481,7 +494,7 @@ public class NPC extends Entity {
             isRespawning = false;
         }
         handleTickActions();
-        super.tick();
+        if (isActive()) super.tick();
     }
 
     /**
@@ -495,39 +508,15 @@ public class NPC extends Entity {
      */
     public void handleTickActions() {
         if (!behavior.tick(this)) return;
+        if (!isActive() || DeathTask.isDead(this) || getAttribute("return-to-spawn", false)) return;
         if (!getLocks().isInteractionLocked()) {
             if (!getLocks().isMovementLocked()) {
-                if (!pathBoundMovement && walkRadius > 0 && walkRadius <= 20 && !getLocation().withinDistance(getProperties().getSpawnLocation(), (int) (walkRadius * 1.5)) && !getAttribute("no-spawn-return", false)) {
-                    MovementPulse current = getAttribute("return-to-spawn-pulse");
-                    if (current != null && current.isRunning()) return;
-
-                    if (!isNeverWalks()) {
-                        if (walkRadius == 0) walkRadius = 3;
+                if (GameWorld.getTicks() >= nextSpawnReturn) {
+                    nextSpawnReturn = 0;
+                    if (needsSpawnReturn()) {
+                        startSpawnReturn();
+                        return;
                     }
-                    if (aggressiveHandler != null) {
-                        aggressiveHandler.setPauseTicks(walkRadius + 1);
-                    }
-                    nextWalk = GameWorld.getTicks() + walkRadius + 1;
-                    getLocks().lockMovement(100);
-                    getImpactHandler().setDisabledTicks(100);
-                    setAttribute("return-to-spawn", true);
-
-                    MovementPulse returnPulse = new MovementPulse(this, getProperties().getSpawnLocation(), Pathfinder.SMART) {
-                        @Override
-                        public boolean pulse() {
-                            getProperties().getCombatPulse().stop();
-                            getLocks().unlockMovement();
-                            fullRestore();
-                            getImpactHandler().setDisabledTicks(0);
-                            removeAttribute("return-to-spawn");
-                            removeAttribute("return-to-spawn-pulse");
-                            return true;
-                        }
-                    };
-
-                    setAttribute("return-to-spawn-pulse", returnPulse);
-                    GameWorld.getPulser().submit(returnPulse);
-                    return;
                 }
                 if (dialoguePlayer == null || !dialoguePlayer.isActive() || !dialoguePlayer.getInterfaceManager().hasChatbox()) {
                     dialoguePlayer = null;
@@ -548,6 +537,144 @@ public class NPC extends Entity {
             sendChat(text);
             setAttribute("lastForceTalk", GameWorld.getTicks() + RandomFunction.random(15, 30));
         }
+    }
+
+    /**
+     * Returns the combat leash range; zero disables the leash.
+     */
+    public int getCombatRange() {
+        return combatRange == null ? DEFAULT_COMBAT_RANGE : combatRange;
+    }
+
+    /**
+     * Sets the combat leash independently of the wandering radius.
+     */
+    public void setCombatRange(int range) {
+        combatRange = Math.max(0, range);
+    }
+
+    private boolean hasSpawnLeash() {
+        return getProperties().getSpawnLocation() != null && !pathBoundMovement
+                && !(this instanceof Familiar) && getCombatRange() > 0
+                && !getAttribute("no-spawn-return", false);
+    }
+
+    /**
+     * Checks whether a combat target is within the NPC's spawn leash.
+     */
+    public boolean canPursue(Entity target) {
+        if (!hasSpawnLeash() || target instanceof Familiar) return true;
+        Location spawn = getProperties().getSpawnLocation();
+        Location tile = target.getLocation();
+        if (tile == null || tile.getZ() != spawn.getZ()) return false;
+        CombatStyle style = getProperties().getCombatPulse().getStyle();
+        int attackRange = style == CombatStyle.MELEE ? 1 : style == CombatStyle.RANGE ? 7 : 10;
+        if (style != CombatStyle.MELEE && definition.getCombatDistance() > 0) {
+            attackRange = definition.getCombatDistance();
+        }
+        int range = getCombatRange() + attackRange;
+        int dx = Math.abs(tile.getX() - spawn.getX());
+        int dy = Math.abs(tile.getY() - spawn.getY());
+        return dx <= range && dy <= range && !(attackRange == 1 && dx == range && dy == range);
+    }
+
+    /**
+     * Checks whether an idle NPC is outside its permitted spawn area.
+     */
+    private boolean needsSpawnReturn() {
+        if (!hasSpawnLeash() || neverWalks || getPulseManager().hasPulseRunning()
+                || getProperties().getCombatPulse().isAttacking()) return false;
+        int range = Math.max(getCombatRange(), walkRadius / 2);
+        return !getLocation().withinMaxnormDistance(getProperties().getSpawnLocation(), range);
+    }
+
+    /**
+     * Cancels a return route when the NPC resumes combat or is removed.
+     */
+    public void cancelSpawnReturn() {
+        MovementPulse pulse = getAttribute("return-to-spawn-pulse");
+        if (pulse != null) pulse.stop();
+    }
+
+    /**
+     * Starts a clipped route back to the NPC's spawn location.
+     */
+    private void startSpawnReturn() {
+        Location spawn = getProperties().getSpawnLocation();
+        getWalkingQueue().reset(false);
+        nextWalk = GameWorld.getTicks() + SPAWN_RETURN_RETRY_TICKS;
+
+        MovementPulse returnPulse = new MovementPulse(this, spawn, Pathfinder.SMART) {
+            private Location lastLocation = NPC.this.getLocation();
+            private int lastProgress = GameWorld.getTicks();
+            private int retryAt;
+            private boolean updating;
+
+            @Override
+            public boolean update() {
+                if (!isRunning()) return true;
+                if (!NPC.this.isActive() || DeathTask.isDead(NPC.this) || currentMovement != this) {
+                    stop();
+                    return true;
+                }
+                Location current = NPC.this.getLocation();
+                if (spawn.equals(current)) {
+                    stop();
+                    return true;
+                }
+                if (!current.equals(lastLocation)) {
+                    lastLocation = current;
+                    lastProgress = GameWorld.getTicks();
+                }
+                if (getLocks().isMovementLocked() || getLocks().isInteractionLocked()
+                        || getUpdateMasks().isForceMoveActive()) {
+                    pauseInteractionRoute();
+                    lastProgress = GameWorld.getTicks();
+                    return false;
+                }
+                if (GameWorld.getTicks() - lastProgress >= SPAWN_RETURN_STUCK_TICKS) {
+                    NPC.this.teleport(spawn);
+                    stop();
+                    return true;
+                }
+                if (GameWorld.getTicks() < retryAt) return false;
+
+                boolean finished;
+                updating = true;
+                try {
+                    finished = super.update();
+                } finally {
+                    updating = false;
+                }
+                if (!finished) return false;
+                if (spawn.equals(NPC.this.getLocation()) || currentMovement != this) {
+                    stop();
+                    return true;
+                }
+                setDestination(spawn);
+                start();
+                retryAt = GameWorld.getTicks() + SPAWN_RETURN_RETRY_TICKS;
+                return false;
+            }
+
+            @Override
+            public boolean pulse() {
+                return true;
+            }
+
+            @Override
+            public void stop() {
+                super.stop();
+                if (!updating && NPC.this.<MovementPulse>getAttribute("return-to-spawn-pulse") == this) {
+                    removeAttribute("return-to-spawn");
+                    removeAttribute("return-to-spawn-pulse");
+                    nextSpawnReturn = GameWorld.getTicks() + SPAWN_RETURN_RETRY_TICKS;
+                }
+            }
+        };
+        setAttribute("return-to-spawn", true);
+        setAttribute("return-to-spawn-pulse", returnPulse);
+        GameWorld.getPulser().submit(returnPulse);
     }
 
     private boolean walkToNextDest() {
@@ -583,21 +710,7 @@ public class NPC extends Entity {
      * On region inactivity.
      */
     public void onRegionInactivity() {
-        getWalkingQueue().reset();
-        getPulseManager().clear();
-        getUpdateMasks().reset();
-        if (getAttribute("return-to-spawn", false)) {
-            this.location = getProperties().getSpawnLocation();
-            MovementPulse returnPulse = getAttribute("return-to-spawn-pulse");
-            if (returnPulse != null) {
-                returnPulse.pulse();
-                returnPulse.stop();
-            }
-        }
         Repository.removeRenderableNPC(this);
-        if (getViewport().getRegion() instanceof DynamicRegion) {
-            clear();
-        }
     }
 
     @Override
@@ -812,9 +925,10 @@ public class NPC extends Entity {
      */
     protected Location getMovementDestination() {
         if (!pathBoundMovement || movementPath == null || movementPath.length < 1) {
+            int width = Math.max(1, getWalkRadius());
             Location returnToSpawnLocation = getProperties().getSpawnLocation().transform(
-                    -5 + RandomFunction.random(getWalkRadius()),
-                    -5 + RandomFunction.random(getWalkRadius()),
+                    RandomFunction.random(width) - width / 2,
+                    RandomFunction.random(width) - width / 2,
                     0
             );
             int dist = (int) location.getDistance(returnToSpawnLocation);

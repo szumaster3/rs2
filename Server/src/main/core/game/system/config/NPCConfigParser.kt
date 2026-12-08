@@ -37,6 +37,8 @@ class NPCConfigParser {
         const val SLAYER_EXP = "slayer_exp"
         const val POISON_AMOUNT = "poison_amount"
         const val MOVEMENT_RADIUS = "movement_radius"
+        const val COMBAT_RANGE = "combat_range"
+        const val REGEN_RATE = "regen_rate"
         const val SPAWN_ANIMATION = "spawn_animation"
         const val START_HEIGHT = "start_height"
         const val PROJECTILE_HEIGHT = "prj_height"
@@ -121,6 +123,8 @@ class NPCConfigParser {
                         "defence_level",
                         "range_level",
                         "movement_radius",
+                        COMBAT_RANGE,
+                        REGEN_RATE,
                         "agg_radius",
                         "attack_speed",
                         "poison_amount",

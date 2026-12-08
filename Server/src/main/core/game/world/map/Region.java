@@ -197,10 +197,11 @@ public class Region {
      */
     public void remove(NPC npc) {
         RegionPlane plane = npc.getViewport().getCurrentPlane();
-        if (plane != null && plane != planes[npc.getLocation().getZ()]) {
+        if (plane != null) {
             plane.remove(npc);
+        } else {
+            planes[npc.getLocation().getZ()].remove(npc);
         }
-        planes[npc.getLocation().getZ()].remove(npc);
     }
 
     /**

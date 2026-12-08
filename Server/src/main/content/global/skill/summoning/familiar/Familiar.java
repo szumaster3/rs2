@@ -275,6 +275,7 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
 
     @Override
     public void onRegionInactivity() {
+        super.onRegionInactivity();
         call();
     }
 
@@ -641,11 +642,6 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
             startFollowing();
         } else {
             face(owner);
-        }
-        if (!isRenderable() && owner.isActive()) {
-
-            getWalkingQueue().update();
-            getUpdateMasks().prepare(this);
         }
         return true;
     }

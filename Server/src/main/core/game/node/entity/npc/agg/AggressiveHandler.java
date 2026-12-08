@@ -9,6 +9,9 @@ import core.game.node.entity.player.info.Rights;
 import core.game.world.GameWorld;
 import core.tools.RandomFunction;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * Used to handle entity aggressiveness.
  *
@@ -82,7 +85,15 @@ public final class AggressiveHandler {
         if (RandomFunction.randomize(10) > chanceRatio) {
             return false;
         }
-        Entity target = behavior.getLogicalTarget(entity, behavior.getPossibleTargets(entity, radius));
+        List<Entity> targets = behavior.getPossibleTargets(entity, radius);
+        if (entity instanceof NPC) {
+            NPC npc = (NPC) entity;
+            if (npc.getCombatRange() > 0) {
+                targets = new ArrayList<>(targets);
+                targets.removeIf(target -> !npc.canPursue(target));
+            }
+        }
+        Entity target = behavior.getLogicalTarget(entity, targets);
         if (target instanceof Player) {
             if (target.getAttribute("ignore_aggression", false)) {
                 return false;

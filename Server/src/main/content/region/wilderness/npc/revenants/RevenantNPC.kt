@@ -36,7 +36,7 @@ class RevenantNPC @JvmOverloads constructor(id: Int = -1, location: Location? = 
         isWalks = true
         isRespawn = false
         isAggressive = true
-        isRenderable = true
+        combatRange = 0
         setDefaultBehavior()
         getAggressiveHandler().radius = 64 * 2
         getAggressiveHandler().chanceRatio = 9
@@ -60,7 +60,7 @@ class RevenantNPC @JvmOverloads constructor(id: Int = -1, location: Location? = 
 
     override fun clear() {
         super.clear()
-        unregisterRevenant(this, true)
+        unregisterRevenant(this)
     }
 
     override fun finalizeDeath(killer: Entity) {
@@ -71,9 +71,8 @@ class RevenantNPC @JvmOverloads constructor(id: Int = -1, location: Location? = 
     override fun tick() {
         skills.pulse()
         walkingQueue.update()
-        if (viewport.region!!.isActive) {
-            updateMasks.prepare(this)
-        }
+        timers.processTimers()
+        updateMasks.prepare(this)
         if (!DeathTask.isDead(this)) {
             val curhp = getSkills().lifepoints
             val maxhp = getSkills().getStaticLevel(Skills.HITPOINTS)

@@ -151,7 +151,7 @@ abstract class MovementPulse(
 
     override fun update(): Boolean {
         if (!isRunning) return true
-        if (mover.viewport.region?.isActive != true) return false
+        if (mover.viewport.region == null || (mover is Player && mover.viewport.region?.isActive != true)) return false
         val target = destination
         if (target == null || hasInactiveNode()) {
             stop()
