@@ -48,16 +48,29 @@ class ScriptQueueTests {
     }
 
     @Test
-    fun allStrengthsRespectEntityDelayAndOnlyStrongClosesModal() = withPlayer { player ->
+    fun nonSoftStrengthsRespectEntityDelayAndReadyScriptsRunInQueueOrder() = withPlayer { player ->
         for (useWith in listOf(false, true)) {
             val executed = mutableListOf<QueueStrength>()
             val modal = Component(49)
             player.interfaceManager.opened = modal
             player.scripts.delay = GameWorld.ticks + 3
             enqueue(player, QueueStrength.WEAK, useWith = useWith) { executed.add(QueueStrength.WEAK); true }
-            enqueue(player, QueueStrength.NORMAL, useWith = useWith) { executed.add(QueueStrength.NORMAL); true }
-            enqueue(player, QueueStrength.STRONG, useWith = useWith) { executed.add(QueueStrength.STRONG); true }
-            enqueue(player, QueueStrength.SOFT, useWith = useWith) { executed.add(QueueStrength.SOFT); true }
+            val observedModals = mutableListOf<Component?>()
+            enqueue(player, QueueStrength.NORMAL, useWith = useWith) {
+                observedModals.add(player.interfaceManager.opened)
+                executed.add(QueueStrength.NORMAL)
+                true
+            }
+            enqueue(player, QueueStrength.STRONG, useWith = useWith) {
+                observedModals.add(player.interfaceManager.opened)
+                executed.add(QueueStrength.STRONG)
+                true
+            }
+            enqueue(player, QueueStrength.SOFT, useWith = useWith) {
+                observedModals.add(player.interfaceManager.opened)
+                executed.add(QueueStrength.SOFT)
+                true
+            }
             assertFalse(player.scripts.hasTypeInQueue(QueueStrength.WEAK))
             assertSame(modal, player.interfaceManager.opened)
             tick(player)
@@ -66,7 +79,11 @@ class ScriptQueueTests {
             tick(player)
             assertSame(modal, player.interfaceManager.opened)
             tick(player)
-            assertEquals(listOf(QueueStrength.SOFT, QueueStrength.STRONG, QueueStrength.NORMAL), executed)
+            assertEquals(listOf(QueueStrength.SOFT, QueueStrength.NORMAL, QueueStrength.STRONG), executed)
+            assertEquals(3, observedModals.size)
+            assertSame(modal, observedModals[0])
+            assertSame(modal, observedModals[1])
+            assertNull(observedModals[2])
             assertNull(player.interfaceManager.opened)
         }
     }
