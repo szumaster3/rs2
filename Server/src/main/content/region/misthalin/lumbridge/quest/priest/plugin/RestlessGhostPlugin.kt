@@ -199,7 +199,7 @@ class RestlessGhostPlugin : InteractionListener {
      * Spawns a skeleton NPC.
      */
     private fun spawnSkeleton(player: Player) {
-        val skeleton = core.game.node.entity.npc.NPC.create(NPCs.SKULL_SKELETON_459, Location.create(3120, 9568, 0))
+        val skeleton = RestlessGhostNPC(NPCs.SKULL_SKELETON_459, Location.create(3120, 9568, 0))
         skeleton.isWalks = false
         skeleton.isRespawn = false
         skeleton.setAttribute("player", player)

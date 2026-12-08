@@ -250,10 +250,7 @@ class SkippyDialogueFile : DialogueFile() {
                     3 -> player("I'll stay here for the Tutorial.").also { stage = 94 }
                 }
 
-            97 -> {
-                end()
-                TutorialStage.completeTutorial(player!!)
-            }
+            97 -> TutorialStage.completeTutorial(player!!)
         }
     }
 }

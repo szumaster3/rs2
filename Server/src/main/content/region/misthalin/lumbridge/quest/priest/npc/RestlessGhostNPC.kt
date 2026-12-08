@@ -65,5 +65,5 @@ class RestlessGhostNPC(
         return isQuestComplete(player, Quests.THE_RESTLESS_GHOST.questName) || (pl != null && player !== pl)
     }
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.SKULL_SKELETON_459, NPCs.GHOSTX_457)
+    override fun getIds(): IntArray = intArrayOf(NPCs.GHOSTX_457)
 }

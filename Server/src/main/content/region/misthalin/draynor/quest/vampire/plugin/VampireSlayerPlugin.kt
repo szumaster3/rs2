@@ -1,6 +1,7 @@
 package content.region.misthalin.draynor.quest.vampire.plugin
 
 import content.data.Quests
+import content.region.misthalin.draynor.quest.vampire.npc.CountDraynorNPC
 
 import core.api.*
 import core.game.interaction.IntType
@@ -53,14 +54,16 @@ class VampireSlayerPlugin: InteractionListener {
                     if (o == null || !o.isActive) {
                         val vampire =
                             core.game.node.entity.npc.NPC
-                                .create(NPCs.MISC_PRINCE_BRAND_MULTICHILD_757, Location.create(3078, 9775))
+                                .create(CountDraynorNPC.SPAWN_ID, Location.create(3078, 9775))
                         vampire.isRespawn = false
                         vampire.setAttribute("player", player)
+                        vampire.setAttribute("vs-emerging", true)
                         vampire.init()
                         setAttribute(player, "vs-exit", true)
                         runTask(player, 5) {
                             teleport(vampire, Location(3078, 9774, 0))
                             vampire.animator.reset()
+                            vampire.removeAttribute("vs-emerging")
                             vampire.properties.combatPulse.attack(player)
                             removeAttribute(player, "vs-exit")
                         }

@@ -53,6 +53,8 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
      */
     public static final int WEAKENED_DELRITH = NPCs.WEAKENED_DELRITH_880;
 
+    private static final int DENATH = NPCs.DENATH_4663;
+
     /**
      * The wizard animation.
      */
@@ -107,7 +109,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
 
     @Override
     public boolean start(final Player player, final boolean login, Object... args) {
-        final NPC[] npcs = new NPC[]{NPC.create(NPCs.DARK_WIZARD_4658, base.transform(29, 43, 0)), NPC.create(NPCs.DARK_WIZARD_4659, base.transform(29, 40, 0)), NPC.create(NPCs.SNOWMAN_4662, base.transform(26, 40, 0)), NPC.create(NPCs.DARK_WIZARD_4660, base.transform(26, 43, 0))};
+        final NPC[] npcs = new NPC[]{NPC.create(NPCs.DARK_WIZARD_4658, base.transform(29, 43, 0)), NPC.create(NPCs.DARK_WIZARD_4659, base.transform(29, 40, 0)), NPC.create(DENATH, base.transform(26, 40, 0)), NPC.create(NPCs.DARK_WIZARD_4660, base.transform(26, 43, 0))};
         for (NPC n : npcs) {
             playAudio(player, DELRITH_APPEAR);
             n.init();
@@ -128,7 +130,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.POSITION, player.getLocation().getX(), player.getLocation().getY(), 450, 1, 100));
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.ROTATION, player.getLocation().getX() - 15, player.getLocation().getY() + -55, 450, 1, 100));
         player.lock();
-        player.getDialogueInterpreter().open(NPCs.SNOWMAN_4662, npcs.get(3), this);
+        player.getDialogueInterpreter().open(DENATH, npcs.get(2), this);
     }
 
     @Override
@@ -567,7 +569,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
 
         @Override
         public int[] getIds() {
-            return new int[]{4662};
+            return new int[]{DENATH};
         }
     }
 }

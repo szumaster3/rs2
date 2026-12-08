@@ -5,7 +5,6 @@ import content.data.Quests
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.node.entity.npc.NPC
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.map.Location
@@ -28,16 +27,12 @@ class GertrudesCatListener : InteractionListener {
                 setQuestStage(player, Quests.GERTRUDES_CAT.questName, 40)
             }
 
-            if (node is NPC) {
-                sendMessage(player, "You search the crate.")
-                sendMessage(player, "You find nothing.", 1)
-            }
-
             if (getQuestStage(player, Quests.GERTRUDES_CAT.questName) == 40) {
                 if (getAttribute(player, "findkitten", false) && freeSlots(player) > 0) {
                     setQuestStage(player, Quests.GERTRUDES_CAT.questName, 50)
                     sendDialogue(player, "You find a kitten! You carefully place it in your backpack.")
                     addItem(player, Items.THREE_LITTLE_KITTENS_13236)
+                    return@on true
                 }
 
                 sendMessage(player, "You search the crate.")

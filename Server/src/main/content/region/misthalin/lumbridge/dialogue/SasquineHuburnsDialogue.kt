@@ -1,4 +1,11 @@
+/*
 package content.region.misthalin.lumbridge.dialogue
+
+
+
+// Removed by: 25 March 2009 (Update)
+// https://runescape.wiki/w/Update:Pre-purchase_advice_and_more
+
 
 import core.api.*
 import core.game.dialogue.Dialogue
@@ -77,5 +84,6 @@ class SasquineHuburnsDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.EASTER09_IMPLING_EGGPAINT_TRAINED_7421)
+    override fun getIds(): IntArray = intArrayOf(7421)
 }
+*/

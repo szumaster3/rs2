@@ -2,12 +2,17 @@ package core
 
 import TestUtils
 import content.data.GameAttributes
-import content.region.other.tutorial_island.plugin.TutorialStage
+import content.global.activity.mogre.SkippyDialogueFile
 import core.ServerConstants
 import core.api.setAttribute
 import core.game.component.Component
+import core.game.event.DialogueCloseEvent
+import core.game.event.EventHook
+import core.game.node.entity.Entity
+import core.game.node.entity.npc.NPC
 import core.game.world.GameWorld
 import shared.consts.Components
+import shared.consts.NPCs
 import core.game.interaction.MovementPulse
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
@@ -94,19 +99,35 @@ class TeleportMovementTests {
             TestUtils.getMockPlayer("tutorial-skip-arrival").use { player ->
                 val destination = Location.create(3233, 3230, 0)
                 player.location = Location.create(3094, 3107, 0)
-                setAttribute(player, GameAttributes.TUTORIAL_STAGE, 71)
+                setAttribute(player, GameAttributes.TUTORIAL_STAGE, 39)
                 setAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)
                 player.interfaceManager.openChatbox(Components.TUTORIAL_TEXT_372)
                 Component.setUnclosable(player, player.interfaceManager.chatbox!!)
-                TutorialStage.completeTutorial(player)
+
+                val closedStages = mutableListOf<Int>()
+                player.hook(DialogueCloseEvent::class.java, object : EventHook<DialogueCloseEvent> {
+                    override fun process(entity: Entity, event: DialogueCloseEvent) {
+                        closedStages.add(entity.getAttribute(GameAttributes.TUTORIAL_STAGE, -1))
+                        assertTrue(entity.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false))
+                    }
+                })
+                val dialogue = SkippyDialogueFile().apply { stage = 89 }
+                player.dialogueInterpreter.open(dialogue, NPC(NPCs.SKIPPY_2796, player.location))
+                dialogue.handle(0, 1)
+                assertEquals(97, dialogue.stage)
+                player.dialogueInterpreter.handle(player.interfaceManager.chatbox!!.id, 1)
+
+                assertEquals(listOf(73), closedStages)
+                assertNull(player.dialogueInterpreter.dialogue)
+                assertFalse(player.interfaceManager.hasChatbox())
                 repeat(3) {
                     advanceMovementTick(player)
                     assertNotEquals(destination, player.location)
-                    assertNotEquals(Components.MESSAGE5_214, player.interfaceManager.chatbox?.id)
+                    assertFalse(player.interfaceManager.hasChatbox())
                 }
                 advanceMovementTick(player)
                 assertEquals(destination, player.location)
-                assertNotEquals(Components.MESSAGE5_214, player.interfaceManager.chatbox?.id)
+                assertFalse(player.interfaceManager.hasChatbox())
                 advanceMovementTick(player)
                 assertEquals(Components.MESSAGE5_214, player.interfaceManager.chatbox?.id)
                 assertFalse(player.getAttribute("close_c_", false))

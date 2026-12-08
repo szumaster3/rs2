@@ -1212,13 +1212,20 @@ object TutorialStage {
         if (player.rights != Rights.ADMINISTRATOR) {
             queueScript(player, 1, QueueStrength.SOFT) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 71)
-                load(player, 71)
+                removeAttribute(player, "close_c_")
+                player.interfaceManager.closeChatbox()
+                player.dialogueInterpreter.close()
+                if (!player.interfaceManager.hasChatbox()) load(player, 71)
                 player.teleporter.send(Location.create(3141, 3089, 0))
                 return@queueScript stopExecuting(player)
             }
         } else {
             setAttribute(player, GameAttributes.TUTORIAL_STAGE, 73)
             setAttribute(player, GameAttributes.TUTORIAL_COMPLETE, true)
+            removeAttribute(player, "close_c_")
+            player.interfaceManager.closeChatbox()
+            player.dialogueInterpreter.close()
+            removeHintIcon(player)
             setVarbit(player, FLASHING_ICON, 0)
             setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_281, 1000, true)
             setVarbit(player, Vars.VARBIT_TUTORIAL_ISLAND_LOCK_COMPONENTS_4895, 0, true)
@@ -1255,7 +1262,6 @@ object TutorialStage {
 
             }
 
-            removeAttribute(player, "close_c_")
             val destination = Location.create(3233, 3230, 0)
             if (player.teleporter.send(destination)) {
                 showWelcomeAfterArrival(player, destination)

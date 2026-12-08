@@ -379,9 +379,6 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
                 state.secondaryHit = 14
             }
         }
-        if (victim.id == 757) {
-            EXPERIENCE_MOD = 0.01
-        }
         // Recursively adjustBattleState targets so that multi-target attacks have protection prayers applied.
         if (state.targets != null && state.targets.isNotEmpty()) {
             if (!(state.targets.size == 1 && state.targets[0] == state)) {
