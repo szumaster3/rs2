@@ -18,6 +18,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Vars
 
+/**
+ * @author Vexia
+ */
 class AvaDialogue(player: Player? = null) : Dialogue(player) {
 
     private var quest: Quest? = null

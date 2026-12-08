@@ -21,6 +21,7 @@ import shared.consts.Vars
  *
  * Related Components:
  *  - [Request Assist interface][content.global.plugins.iface.RequestAssistInterface]
+ * @author 'Vexia (original AssistSession)
  */
 class AssistSessionPulse : Pulse, RequestModule {
     /**

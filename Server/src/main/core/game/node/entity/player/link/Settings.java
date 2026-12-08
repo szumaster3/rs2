@@ -24,6 +24,7 @@ import shared.consts.Vars;
 
 /**
  * Manages a player and interface settings.
+ * @author Emperor
  */
 public final class Settings {
 

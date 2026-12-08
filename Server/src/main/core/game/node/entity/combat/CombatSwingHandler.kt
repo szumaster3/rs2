@@ -28,6 +28,8 @@ import java.util.*
  * Handles a combat swing.
  *
  * @author Emperor, Ceikry, Player Name
+ * @author Ceikry - Kotlin refactoring, general cleanup
+ * @author Player Name - converted `flags` to ArrayList
  */
 abstract class CombatSwingHandler(var type: CombatStyle?) {
     var flags: ArrayList<SwingHandlerFlag> = ArrayList(SwingHandlerFlag.values().size)

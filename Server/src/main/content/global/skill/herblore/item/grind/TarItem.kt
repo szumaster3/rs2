@@ -5,6 +5,7 @@ import shared.consts.Items
 
 /**
  * Represents the herb tars.
+ * @author 'Vexia (original Tars)
  */
 enum class TarItem(val ingredient: Int, val product: Int, val level: Int, val experience: Double) {
     GUAM_TAR(HerbItem.GUAM.product.id, Items.GUAM_TAR_10142, 19, 30.0),

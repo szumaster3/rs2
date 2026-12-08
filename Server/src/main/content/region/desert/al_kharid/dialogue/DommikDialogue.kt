@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Dommik dialogue.
+ * @author 'Vexia
  */
 class DommikDialogue : DialogueFile() {
 

@@ -101,6 +101,7 @@ fun String.shuffle(): String {
  *
  * @param noun the word to prepend the article to
  * @return the word prefixed with the appropriate article
+ * @author bushtail
  */
 fun prependArticle(noun: String): String {
     val exceptions = hashMapOf("unicorn" to "a", "herb" to "an", "hour" to "an")

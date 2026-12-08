@@ -14,6 +14,8 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * The type Skull manager.
+ * @author Vexia
+ * @author Emperor
  */
 public final class SkullManager {
 

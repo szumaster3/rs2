@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Party Pete dialogue.
+ * @author 'Vexia (original PartyPeteDialoguePlugin)
  */
 @Initializable
 class PartyPeteDialogue(player: Player? = null) : Dialogue(player) {

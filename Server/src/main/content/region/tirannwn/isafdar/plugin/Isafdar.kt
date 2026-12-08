@@ -12,6 +12,9 @@ import core.game.world.map.zone.ZoneBuilder
 import core.plugin.Initializable
 import core.plugin.Plugin
 
+/**
+ * @authors downthecrop (original IsafdarZone)
+ */
 @Initializable
 class Isafdar :
     MapZone("Isafdar", true),

@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Tostig dialogue.
+ * @author 'Vexia
  */
 class TostigDialogue : DialogueFile() {
 

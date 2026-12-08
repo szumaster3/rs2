@@ -9,6 +9,10 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import shared.consts.Items
 
+/**
+ * @author ovenbreado
+ * @author Vexia
+ */
 class GrimDiary : InteractionListener {
     /*
      * Obtained during the Halloween event.

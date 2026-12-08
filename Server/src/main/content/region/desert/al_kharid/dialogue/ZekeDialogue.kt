@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Zeke dialogue.
+ * @author 'Vexia
  */
 class ZekeDialogue : DialogueFile() {
 

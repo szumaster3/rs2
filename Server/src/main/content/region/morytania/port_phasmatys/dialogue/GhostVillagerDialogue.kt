@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ghost Villager dialogue.
+ * @author Vexia
  */
 @Initializable
 class GhostVillagerDialogue(player: Player? = null) : Dialogue(player) {

@@ -9,6 +9,12 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia (original MazeDemonNPC)
+ * @author 'Vexia (original MazeGhostNPC)
+ * @author 'Vexia (original MazeSkeletonNPC)
+ * @author 'Vexia (original MazeZombieNPC)
+ */
 class MazeKeyNPC : AbstractNPC {
 
     constructor() : super(0, null)

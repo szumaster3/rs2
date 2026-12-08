@@ -6,6 +6,9 @@ import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * @author afaroutdude (original SchoolchildMuseumDialogue)
+ */
 @Initializable
 class SchoolBoyDialogue(player: Player? = null) : Dialogue(player) {
 

@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Draul Leptoc dialogue.
+ * @author 'Vexia (original DraulLeptoc)
  */
 @Initializable
 class DraulLeptocDialogue(player: Player? = null) : Dialogue(player) {

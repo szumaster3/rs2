@@ -11,6 +11,7 @@ import shared.consts.Items
 
 /**
  * The type Bug swarm npc.
+ * @author 'Vexia
  */
 @Initializable
 class BugSwarmNPC : AbstractNPC {

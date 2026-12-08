@@ -23,6 +23,9 @@ import java.io.IOException
 import java.lang.Math.ceil
 import java.util.*
 
+/**
+ * @author Ceikry
+ */
 class PlayerSaver(val player: Player) {
 
     companion object {

@@ -7,6 +7,7 @@ import core.tools.colorize
 
 /**
  * The command system responsible for parsing and executing player commands.
+ * @author Vexia
  */
 class CommandSystem {
     /**

@@ -25,6 +25,9 @@ import shared.consts.NPCs
 
 /**
  * Represents the Zaff dialogue.
+ * @author 'Vexia (original ZaffPlugin)
+ * @author 'Vexia
+ * @author 'Vexia (original ZaffPlugin.ZaffStaveDialogue)
  */
 @Initializable
 class ZaffDialogue : OptionHandler() {

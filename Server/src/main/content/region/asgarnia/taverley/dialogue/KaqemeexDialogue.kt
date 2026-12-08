@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Kaqemeex dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {

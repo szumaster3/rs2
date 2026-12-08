@@ -8,6 +8,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Fadli dialogue.
+ * @author bushtail
  */
 class FadliDialogue : DialogueFile() {
 

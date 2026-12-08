@@ -6,6 +6,9 @@ import core.game.node.item.WeightedChanceItem
 import core.tools.RandomFunction
 import shared.consts.Items
 
+/**
+ * @author Ceikry, RiL
+ */
 object TrawlerLoot {
     private val junkItems =
         arrayOf(

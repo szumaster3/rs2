@@ -16,6 +16,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Animations
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class GertrudesCatDialogue(player: Player? = null) : Dialogue(player) {
 

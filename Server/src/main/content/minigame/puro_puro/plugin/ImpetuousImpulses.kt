@@ -21,6 +21,10 @@ import core.tools.RandomFunction
 import shared.consts.Sounds
 import shared.consts.Animations
 
+/**
+ * @author Vexia (original PuroPuroPlugin)
+ * @author Vexia (original PuroPuroPlugin.PuroOptionHandler)
+ */
 @Initializable
 class ImpetuousImpulses : MapZone("puro puro", true), Plugin<Any> {
 

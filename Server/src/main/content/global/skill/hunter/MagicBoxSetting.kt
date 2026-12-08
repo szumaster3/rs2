@@ -5,6 +5,9 @@ import core.game.node.entity.player.Player
 import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
 
+/**
+ * @author Vexia
+ */
 class MagicBoxSetting : TrapSetting(
     /* nodeId = */              10025,
     /* objectIds = */           intArrayOf(19223),

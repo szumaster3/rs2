@@ -8,6 +8,9 @@ import core.game.world.GameWorld
 import core.game.world.map.Location
 import shared.consts.Components
 
+/**
+ * @author Ceikry
+ */
 object GoblinFollower {
     fun sendToMines(player: Player) {
         travel(player, Location.create(3319, 9616, 0))

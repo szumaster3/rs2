@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Tarquin dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class TarquinDialogue(player: Player? = null) : Dialogue(player) {

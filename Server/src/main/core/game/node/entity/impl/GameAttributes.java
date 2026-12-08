@@ -18,6 +18,7 @@ import java.util.Map;
  * The {@code GameAttributes} class is responsible for managing game-related attributes for entities.
  * It provides methods to set, get, remove, and parse attributes from XML files.
  * Additionally, it supports the handling of attributes that are flagged for saving.
+ * @author Emperor
  */
 public final class GameAttributes {
 

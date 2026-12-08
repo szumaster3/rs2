@@ -27,6 +27,8 @@ import shared.consts.Scenery as Objects
 
 /**
  * Handles the Barbarian Outpost Agility Course.
+ * @author Woah
+ * @author Woah (original BarbarianOutpostCourse.BarbarianGuardDialogue)
  */
 @Initializable
 class BarbarianOutpostCourse(player: Player? = null) : AgilityCourse(player, 6, 46.2) {

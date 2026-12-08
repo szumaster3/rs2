@@ -15,6 +15,10 @@ import shared.consts.Music
 import shared.consts.Vars
 import java.util.concurrent.TimeUnit
 
+/**
+ * @author Emperor (original LoginValidationPlugin)
+ * @author Vexia (original LoginValidationPlugin)
+ */
 @Initializable
 @PluginManifest(type = PluginType.LOGIN)
 class LoginOptionPlugin : Plugin<Player> {

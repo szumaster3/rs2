@@ -14,6 +14,9 @@ import core.plugin.Initializable
 import shared.consts.NPCs
 import shared.consts.Sounds
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class ErnestDialogue(player: Player? = null) : Dialogue(player) {
 

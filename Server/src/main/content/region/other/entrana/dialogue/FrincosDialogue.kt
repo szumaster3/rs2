@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Frincos dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class FrincosDialogue(player: Player? = null) : Dialogue(player) {

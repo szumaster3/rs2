@@ -10,6 +10,9 @@ import core.net.packet.PacketProcessor;
 import core.net.packet.in.Packet;
 import java.nio.ByteBuffer;
 
+/**
+ * @author Emperor
+ */
 public final class GameReadEvent extends IoReadEvent {
     public GameReadEvent(IoSession session, ByteBuffer buffer) {
         super(session, buffer);

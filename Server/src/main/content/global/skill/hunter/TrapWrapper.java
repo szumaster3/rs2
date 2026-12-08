@@ -15,6 +15,7 @@ import shared.consts.Animations;
 
 /**
  * Represents a wrapper around a Hunter trap.
+ * @author Vexia
  */
 public final class TrapWrapper {
 

@@ -24,6 +24,7 @@ import shared.consts.Items
  * Handles a melee combat swing.
  *
  * @author Emperor, Ceikry, Kotlin conversion + cleanup
+ * @author Ceikry, Kotlin conversion + cleanup
  */
 open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandler(CombatStyle.MELEE, *flags) {
 

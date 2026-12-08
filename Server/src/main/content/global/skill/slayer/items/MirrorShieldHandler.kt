@@ -9,6 +9,7 @@ import core.game.node.entity.skill.Skills
 
 /**
  * Handler for the Mirror Shield special effect.
+ * @author Vexia
  */
 object MirrorShieldHandler : MeleeSwingHandler() {
     private val SKILLS = intArrayOf(Skills.ATTACK, Skills.STRENGTH, Skills.DEFENCE, Skills.RANGE)

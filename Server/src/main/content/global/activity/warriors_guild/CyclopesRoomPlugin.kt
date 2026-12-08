@@ -36,6 +36,10 @@ import shared.consts.NPCs
 /*
  * TODO: "Kamfreena reports that # cyclopes have been slain in the guild today. She hopes that warriors will step up and kill more!"
  */
+/**
+ * @author Emperor (original CyclopesRoom)
+ * @author Emperor (original CyclopesRoom.KamfreenaDial)
+ */
 @Initializable
 class CyclopesRoomPlugin :
     MapZone("wg cyclopes", true, ZoneRestriction.RANDOM_EVENTS),

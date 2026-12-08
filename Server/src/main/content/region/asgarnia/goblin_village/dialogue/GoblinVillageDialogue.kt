@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Goblin Village dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class GoblinVillageDialogue(player: Player? = null) : Dialogue(player) {

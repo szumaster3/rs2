@@ -22,6 +22,10 @@ import shared.consts.Sounds
 import shared.consts.Scenery as Objects
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author 'Vexia
+ * @author Player Name
+ */
 @Initializable
 class WildernessObeliskPlugin : OptionHandler() {
 
@@ -100,6 +104,7 @@ class WildernessObeliskPlugin : OptionHandler() {
      * Enum representing various Obelisks in the game world.
      *
      * @property location The coordinates of the obelisk in the game world.
+     * @author 'Vexia
      */
     enum class Obelisk(val location: Location) {
         LEVEL_13(Location(3156, 3620, 0)),

@@ -11,6 +11,8 @@ import core.tools.START_DIALOGUE
 
 /**
  * Represents the Penda dialogue.
+ * @author 'Vexia
+ * @author ovenbread
  */
 class PendaDialogue : DialogueFile() {
 

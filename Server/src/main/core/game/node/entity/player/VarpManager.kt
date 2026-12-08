@@ -4,6 +4,9 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import core.game.node.entity.player.link.diary.Diary
 
+/**
+ * @author Ceikry
+ */
 class VarpManager(val player: Player) {
 
     fun save(root: JsonObject) {

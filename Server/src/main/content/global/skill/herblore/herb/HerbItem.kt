@@ -5,6 +5,7 @@ import shared.consts.Items
 
 /**
  * Represents types of herbs.
+ * @author 'Vexia (original Herbs)
  */
 enum class HerbItem(val herb: Item, val product: Item, val level: Int, val experience: Double) {
     GUAM(Item(Items.GRIMY_GUAM_199), Item(Items.CLEAN_GUAM_249), 3, 2.5),

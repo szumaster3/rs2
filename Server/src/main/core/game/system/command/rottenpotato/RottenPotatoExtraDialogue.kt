@@ -11,6 +11,9 @@ import core.game.world.repository.Repository
 import core.plugin.Initializable
 import core.tools.colorize
 
+/**
+ * @author Ceikry (original RottenPotatoExtraDialogue)
+ */
 @Initializable
 class RottenPotatoExtraDialogue(player: Player? = null) : Dialogue(player) {
 

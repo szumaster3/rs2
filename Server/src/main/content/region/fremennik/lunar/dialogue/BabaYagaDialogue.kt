@@ -15,6 +15,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author qmqz
+ */
 @Initializable
 class BabaYagaDialogue(player: Player? = null) : Dialogue(player) {
 

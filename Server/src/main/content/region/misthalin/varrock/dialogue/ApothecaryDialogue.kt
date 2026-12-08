@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Apothecary dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class ApothecaryDialogue(player: Player? = null) : Dialogue(player) {

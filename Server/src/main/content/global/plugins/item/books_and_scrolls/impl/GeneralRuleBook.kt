@@ -9,6 +9,10 @@ import core.api.setAttribute
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
 
+/**
+ * @author ovenbreado
+ * @author 'Vexia
+ */
 class GeneralRuleBook {
     /*
      * This is not an item book, but opened when asking

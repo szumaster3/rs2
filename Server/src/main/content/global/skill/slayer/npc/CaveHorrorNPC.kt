@@ -12,6 +12,7 @@ import core.tools.RandomFunction
 
 /**
  * The type Cave horror npc.
+ * @author Splinter
  */
 @Initializable
 class CaveHorrorNPC : AbstractNPC {

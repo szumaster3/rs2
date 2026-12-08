@@ -32,6 +32,7 @@ import shared.consts.Items
 
 /**
  * Represents the Telekinetic Theatre.
+ * @author Vexia, Player Name (original TelekineticZone)
  */
 class TelekineticTheatrePlugin @JvmOverloads constructor(val player: Player? = null) :
     MTAZone("Telekinetic Theatre", arrayOf()) {
@@ -331,6 +332,7 @@ class TelekineticTheatrePlugin @JvmOverloads constructor(val player: Player? = n
      * @property endLocation Maze's end goal location.
      * @property cameraLocation Camera position for observation.
      * @property data Boundary coordinates used for directional checks.
+     * @author Vexia
      */
     enum class Maze(val base: Location, val statueLocation: Location, val guardianLocation: Location, val endLocation: Location, val cameraLocation: Location, val data: IntArray) {
         FIRST(Location(8, 54, 0), Location(15, 41, 0), Location(8, 39, 0), Location(19, 50, 0), Location(15, 45, 0), intArrayOf(51, 40, 9, 20)),

@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Tegid dialogue.
+ * @author 'Vexia (original TeegidDialogue)
  */
 class TegidDialogue : DialogueFile() {
 

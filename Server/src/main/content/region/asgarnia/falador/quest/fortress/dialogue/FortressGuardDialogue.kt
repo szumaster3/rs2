@@ -19,6 +19,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Black Knights Fortress][content.region.asgarnia.falador.quest.fortress.BlackKnightsFortress]
+ * @author 'Vexia
  */
 @Initializable
 class FortressGuardDialogue(player: Player? = null) : Dialogue(player) {

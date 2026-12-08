@@ -6,6 +6,8 @@ import shared.consts.Items
 
 /**
  * Represents a smithing product that can be created from a specific bar type.
+ * @author Emperor (original Bars)
+ * @author 'Vexia (original Bars)
  */
 enum class BarItemProduct(
     val barType: BarType,

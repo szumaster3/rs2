@@ -10,6 +10,7 @@ import shared.consts.Items
 
 /**
  * Represents the god books.
+ * @author Vexia
  */
 enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: IntArray, val pageIds: IntArray) {
     HOLY_BOOK(Items.HOLY_BOOK_3840, Items.DAMAGED_BOOK_3839, intArrayOf(Items.HOLY_SYMBOL_1718), intArrayOf(Items.SARADOMIN_PAGE_1_3827, Items.SARADOMIN_PAGE_2_3828, Items.SARADOMIN_PAGE_3_3829, Items.SARADOMIN_PAGE_4_3830)),

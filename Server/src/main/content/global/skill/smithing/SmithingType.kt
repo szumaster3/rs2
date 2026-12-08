@@ -4,6 +4,9 @@ import content.global.skill.smithing.bar.BarItemProduct
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 
+/**
+ * @author Emperor
+ */
 enum class SmithingType(
     val required: Int,
     val child: Int,

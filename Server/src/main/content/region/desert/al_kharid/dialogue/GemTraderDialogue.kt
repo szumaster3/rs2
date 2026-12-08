@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Gem Trader dialogue.
+ * @author plex
  */
 @Initializable
 class GemTraderDialogue(player: Player? = null) : Dialogue(player) {

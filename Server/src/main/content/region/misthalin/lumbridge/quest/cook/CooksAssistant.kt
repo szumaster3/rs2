@@ -12,6 +12,9 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author Qweqker
+ */
 @Initializable
 class CooksAssistant : Quest(Quests.COOKS_ASSISTANT) {
 

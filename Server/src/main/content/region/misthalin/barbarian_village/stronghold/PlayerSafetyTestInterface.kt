@@ -5,6 +5,11 @@ import core.game.interaction.InterfaceListener
 import core.game.node.entity.player.Player
 import shared.consts.Components
 
+/**
+ * @author Tyler Telis (original PlayerSafetyTest)
+ * @author Vexia (original PlayerSafetyTest)
+ * @author gregf36665 (original PlayerSafetyTest)
+ */
 class PlayerSafetyTestInterface : InterfaceListener {
     companion object {
         /*

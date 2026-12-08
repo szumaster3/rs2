@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ulizius dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class UliziusDialogue(player: Player? = null) : Dialogue(player) {

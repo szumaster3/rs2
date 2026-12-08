@@ -13,6 +13,9 @@ import core.game.world.update.flag.context.Graphics
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Emperor
+ */
 class PressurePad : MovementHook {
 
     override fun handle(e: Entity, dest: Location): Boolean {

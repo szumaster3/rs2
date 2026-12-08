@@ -6,6 +6,9 @@ import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 import core.plugin.ClassScanner.definePlugin
 
+/**
+ * @author Vexia
+ */
 class FOGActivityPlugin : ActivityPlugin("Fist of Guthix", false, true, true) {
     var round = 0
 

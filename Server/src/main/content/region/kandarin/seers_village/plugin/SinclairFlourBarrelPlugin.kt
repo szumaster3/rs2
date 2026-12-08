@@ -9,6 +9,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author afaroutdude
+ */
 class SinclairFlourBarrelPlugin : InteractionListener {
 
     companion object {

@@ -15,6 +15,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 class VampireBatNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_VAMPIRE_BAT_6835) :
     Familiar(owner, id, 3300, Items.VAMPIRE_BAT_POUCH_12053, 4, WeaponInterface.STYLE_CONTROLLED) {

@@ -22,6 +22,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Moss giant NPC.
+ * @author Splinter (original MossGiantGuardianNPC)
  */
 class MossGiantNPC : AbstractNPC {
     constructor() : super(0, null)

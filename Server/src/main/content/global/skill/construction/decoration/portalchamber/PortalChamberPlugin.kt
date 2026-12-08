@@ -31,12 +31,14 @@ import shared.consts.Animations
 /**
  * Handles interactions and construction
  * features of the Portal Chamber room.
+ * @author Clayton Williams
  */
 @Initializable
 class PortalChamberPlugin : OptionHandler() {
 
     /**
      * Supported portal destinations together with required runes.
+     * @author Clayton Williams
      */
     enum class Locations(val location: Location, vararg val runes: Item) {
         VARROCK(Location.create(3213, 3428, 0), Item(Rune.FIRE.rune.id, 100), Item(Rune.AIR.rune.id, 300), Item(Rune.LAW.rune.id, 100)),
@@ -182,6 +184,7 @@ class PortalChamberPlugin : OptionHandler() {
 
     /**
      * The dialogue shown when redirecting a portal.
+     * @author Clayton Williams
      */
     private class DirectPortalDialogue(player: Player? = null) : Dialogue(player) {
         override fun open(vararg args: Any?): Boolean {

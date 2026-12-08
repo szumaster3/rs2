@@ -16,6 +16,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 class MagpieNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MAGPIE_6824) :
     Forager(owner, id, 3400, Items.MAGPIE_POUCH_12041, 12, *ITEMS) {

@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Father Lawrence dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class FatherLawrenceDialogue(player: Player? = null) : Dialogue(player) {

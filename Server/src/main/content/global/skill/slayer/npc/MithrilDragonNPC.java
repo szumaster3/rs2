@@ -20,6 +20,7 @@ import shared.consts.Animations;
 
 /**
  * The type Mithril dragon npc.
+ * @author Vexia
  */
 @Initializable
 public class MithrilDragonNPC extends AbstractNPC {

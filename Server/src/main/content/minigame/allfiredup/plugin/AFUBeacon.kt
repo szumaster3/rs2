@@ -10,6 +10,7 @@ import shared.consts.Vars
 
 /**
  * Represents a beacon in the All Fired Up minigame.
+ * @author Ceikry, Player Name
  */
 enum class AFUBeacon(val title: String, val fmLevel: Int, val varbit: Int, val location: Location, val experience: Double, val keeper: Int = 0) {
     RIVER_SALVE("", 43, Vars.VARBIT_BEACON_RIVER_SALVE_5146, Location.create(3396, 3464, 0), 216.2, 8065),

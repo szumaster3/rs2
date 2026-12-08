@@ -14,6 +14,8 @@ import shared.consts.Graphics as Gfx
 
 /**
  * Represents configuration of curse spells.
+ * @author Emperor (original CurseSpells)
+ * @author 'Vexia (original CurseSpells)
  */
 enum class CurseSpellDefinition(val type: SpellType, val buttonId: Int, val level: Int, val xp: Double, val castSound: Int, val impactSound: Int, val animation : Animation, val start: Graphics, val projectile: Projectile, val end: Graphics, val runes: Array<Item>) {
     CONFUSE(SpellType.CONFUSE, ModernSpells.CONFUSE, 3, 13.0, Sounds.CONFUSE_CAST_AND_FIRE_119, Sounds.CONFUSE_HIT_121, Animation(Animations.HUMAN_CASTCONFUSE_STAFF_1163), Graphics(Gfx.CONFUSE_CASTING_102, 92), SpellProjectile.create(Gfx.CONFUSE_TRAVEL_103), Graphics(Gfx.CONFUSE_IMPACT_104, 92), arrayOf(Runes.BODY_RUNE.getItem(1), Runes.EARTH_RUNE.getItem(2), Runes.WATER_RUNE.getItem(3))),

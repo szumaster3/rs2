@@ -21,6 +21,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ned dialogue.
+ * @author Ceikry
  */
 @Initializable
 class NedDialogue(player: Player? = null) : Dialogue(player) {

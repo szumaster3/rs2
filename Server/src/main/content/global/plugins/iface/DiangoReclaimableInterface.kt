@@ -14,6 +14,7 @@ import shared.consts.Components
 /**
  * Represents interface listener for the Diango Reclaimable.
  * @author Ceikry
+ * @author ceik, for the interface, and for most of the holiday items/toys (original DiangoReclaimInterface)
  */
 class DiangoReclaimableInterface : InterfaceListener {
 

@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Oracle dialogue for the Dragon Slayer quest.
+ * @author 'Vexia
  */
 @Initializable
 class OracleDialogue(player: Player? = null) : Dialogue(player) {

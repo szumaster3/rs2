@@ -12,6 +12,9 @@ import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 class MonkOfZamorakNPC : NPCBehavior(*MONK_NPCS) {
 
     companion object {

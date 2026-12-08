@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Mawrth dialogue.
+ * @author qmqz
  */
 @Initializable
 class MawrthDialogue(player: Player? = null) : Dialogue(player) {

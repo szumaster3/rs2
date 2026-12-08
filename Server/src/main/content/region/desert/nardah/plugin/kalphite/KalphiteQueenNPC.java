@@ -28,6 +28,7 @@ import shared.consts.Animations;
 
 /**
  * The type Kalphite queen.
+ * @author Emperor
  */
 @Initializable
 public final class KalphiteQueenNPC extends AbstractNPC {
@@ -133,6 +134,7 @@ public final class KalphiteQueenNPC extends AbstractNPC {
 
     /**
      * The type Kq combat swing handler.
+     * @author Emperor
      */
     static class KQCombatSwingHandler extends CombatSwingHandler {
         private static final Animation MELEE_ATTACK_1 = new Animation(Animations.KALPHITE_UPDATE_QUEEN_JAWS_ATTACK_6241, Priority.HIGH);

@@ -7,6 +7,9 @@ import core.game.world.map.zone.ZoneBuilder
 import core.plugin.Initializable
 import core.plugin.Plugin
 
+/**
+ * @author Vexia (original CrandorZone)
+ */
 @Initializable
 class CrandorPlugin : MapZone("crandor", true), Plugin<Any?> {
 

@@ -23,6 +23,10 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Vexia (original YanilleAgilityDungeon.SalarinTwistedNPC)
+ * @author Vexia (original YanilleAgilityDungeon)
+ */
 class YanilleAgilityDungeonPlugin : MapZone("Yanille agility", true), InteractionListener {
 
     private val sinisterChestContent = arrayOf(

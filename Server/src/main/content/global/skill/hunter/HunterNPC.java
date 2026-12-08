@@ -20,6 +20,7 @@ import static core.api.ContentAPIKt.sendGraphics;
 /**
  * Represents a Hunter NPC used in the Hunter skill.
  * Handles imp behaviour including periodic teleporting.
+ * @author Vexia
  */
 public final class HunterNPC extends AbstractNPC {
 

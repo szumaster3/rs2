@@ -14,6 +14,10 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Vexia
+ * @author Ported to Kotlin by oftheshire
+ */
 @Initializable
 class GertrudeDialogue(player: Player? = null) : Dialogue(player) {
 

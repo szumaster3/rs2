@@ -12,6 +12,11 @@ import shared.consts.Animations
 import shared.consts.Graphics
 import shared.consts.Items
 
+/**
+ * @author 'Vexia (original SkullSceptreOption)
+ * @author 'Vexia
+ * @author 'Vexia (original SkullSceptreDialogue)
+ */
 class SkullSceptrePlugin : InteractionListener {
 
     override fun defineListeners() {

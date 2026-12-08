@@ -10,6 +10,7 @@ import shared.consts.Components
 
 /**
  * The Diary manager.
+ * @author Vexia (original AchievementDiaryManager)
  */
 class DiaryManager(val player: Player) {
 

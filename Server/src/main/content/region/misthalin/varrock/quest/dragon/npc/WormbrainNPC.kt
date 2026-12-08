@@ -15,6 +15,9 @@ import core.game.node.item.GroundItemManager
 import core.game.world.map.Location
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 class WormbrainNPC : AbstractNPC {
     constructor() : super(0, null)
 

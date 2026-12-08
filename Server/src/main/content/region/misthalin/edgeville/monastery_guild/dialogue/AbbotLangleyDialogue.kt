@@ -16,6 +16,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [CrypticClue][content.global.activity.trails.clues.CrypticClue]
+ * @author Vexia
  */
 @Initializable
 class AbbotLangleyDialogue(player: Player? = null) : Dialogue(player) {

@@ -17,6 +17,7 @@ import kotlin.math.min
  * The outgoing packet used for updating a player's grand exchange data.
  *
  * @author Emperor, Vexia, Angle
+ * @author Ceikry
  */
 class GrandExchangeOffer {
     /**

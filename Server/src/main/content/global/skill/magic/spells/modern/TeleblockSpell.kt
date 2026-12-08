@@ -23,6 +23,9 @@ import shared.consts.Animations
 import shared.consts.Sounds
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Splinter
+ */
 @Initializable
 class TeleblockSpell : CombatSpell {
 

@@ -30,6 +30,10 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
 
+/**
+ * @author Vexia (original FalconryActivityPlugin)
+ * @author Vexia (original FalconryActivityPlugin.FalconryPlugin)
+ */
 class FalconryPlugin : ActivityPlugin(FALCONRY_ZONE, false, false, false), MapArea {
 
     companion object {
@@ -168,6 +172,9 @@ class FalconryPlugin : ActivityPlugin(FALCONRY_ZONE, false, false, false), MapAr
         arrayOf(ZoneRestriction.CANNON, ZoneRestriction.FIRES, ZoneRestriction.RANDOM_EVENTS)
 }
 
+/**
+ * @author Vexia
+ */
 private enum class FalconCatch(val npc: Int, val level: Int, val experience: Double, val item: Item) {
     SPOTTED_KEBBIT(NPCs.SPOTTED_KEBBIT_5098, 43, 104.0, Item(Items.SPOTTED_KEBBIT_FUR_10125)),
     DARK_KEBBIT(NPCs.DARK_KEBBIT_5099, 57, 132.0, Item(Items.DARK_KEBBIT_FUR_10115)),
@@ -187,6 +194,9 @@ private enum class FalconCatch(val npc: Int, val level: Int, val experience: Dou
     }
 }
 
+/**
+ * @author Vexia
+ */
 private class FalconryCatchPulse(player: Player?, node: NPC, private val falconCatch: FalconCatch) :
     SkillPulse<NPC?>(player, node) {
     private val originalLocation: Location = node.location

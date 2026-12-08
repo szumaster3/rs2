@@ -13,6 +13,10 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Emperor
+ * @author 'Vexia
+ */
 @Initializable
 class SanibochDialogue(player: Player? = null) : Dialogue(player) {
 

@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Dwarf (Mining guild) dialogue.
+ * @author 'Vexia (original MiningSkillCapeDwarfDialogue)
  */
 @Initializable
 class DwarfSkillcapeDialogue(player: Player? = null) : Dialogue(player) {

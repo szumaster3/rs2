@@ -7,6 +7,9 @@ import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia (original MagicStoreDialogue)
+ */
 @Initializable
 class MagicStoreOwnerDialogue(player: Player? = null) : Dialogue(player) {
 

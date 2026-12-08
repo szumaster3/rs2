@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Herquin dialogue.
+ * @author 'Vexia
  */
 class HerquinDialogue : DialogueFile() {
 

@@ -19,6 +19,7 @@ import kotlin.random.Random
 
 /**
  * Handles the repair and climbing interactions for the All Fired Up minigame.
+ * @author Ceikry (original AFURepairClimbHandler)
  */
 class AFURepairPlugin : InteractionListener {
     private val repairIDs = intArrayOf(Scenery.IRON_PEGS_38480, Scenery.WINDBREAK_38494, Scenery.LADDER_38470)

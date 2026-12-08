@@ -9,6 +9,8 @@ import core.plugin.Plugin
 
 /**
  * Handles interaction options for summoning familiars.
+ * @author Emperor
+ * @author 'Vexia
  */
 @Initializable
 class FamiliarNPCOptionPlugin : OptionHandler() {

@@ -14,6 +14,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 class AlbinoRatNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_GIANT_RAT_6847) :
     Forager(owner, id, 2200, Items.ALBINO_RAT_POUCH_12067, 6, WeaponInterface.STYLE_ACCURATE, CHEESE) {

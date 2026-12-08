@@ -3,6 +3,9 @@ package core.game.node.entity.player.link
 import com.google.gson.JsonObject
 import content.data.GodBook
 
+/**
+ * @author 'Vexia
+ */
 class GlobalData {
     private var runReplenishCharges: Int = 0
     private var lowAlchemyCharges: Int = 0

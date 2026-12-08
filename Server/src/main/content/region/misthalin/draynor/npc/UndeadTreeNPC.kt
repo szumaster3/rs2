@@ -12,6 +12,9 @@ import core.tools.RandomFunction
 import shared.consts.NPCs
 import shared.consts.Animations
 
+/**
+ * @author 'Vexia (original DraynorTreeNPC)
+ */
 @Initializable
 class UndeadTreeNPC : AbstractNPC {
     private var attackDelay = 0

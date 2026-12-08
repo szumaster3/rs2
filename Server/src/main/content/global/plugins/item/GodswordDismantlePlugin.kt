@@ -6,6 +6,9 @@ import core.game.interaction.InteractionListener
 import core.game.node.item.Item
 import shared.consts.Items
 
+/**
+ * @author Emperor
+ */
 class GodswordDismantlePlugin : InteractionListener {
 
     private val godswordItem = intArrayOf(

@@ -22,6 +22,10 @@ import shared.consts.NPCs
 import shared.consts.Vars
 import java.util.*
 
+/**
+ * @author Ceikry
+ * @author Player Name
+ */
 object TutorialStage {
     const val FLASHING_ICON = Vars.VARBIT_FLASHING_TAB_ICON_3756
 

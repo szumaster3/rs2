@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Barker dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class BarkerDialogue(player: Player? = null) : Dialogue(player) {

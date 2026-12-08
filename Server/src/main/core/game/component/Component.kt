@@ -12,6 +12,7 @@ import core.net.packet.out.PacketContext.InterfaceContext
 
 /**
  * Represents a UI component that can be opened, closed, and interacted with by a player.
+ * @author Emperor
  */
 open class Component {
     /**

@@ -10,6 +10,7 @@ import shared.consts.Vars
 
 /**
  * Represents the dialogue plugin used to automatically handle skill dialogues with creation amounts.
+ * @author Vexia
  */
 @Initializable
 class SkillDialoguePlugin(player: Player? = null) : Dialogue(player) {

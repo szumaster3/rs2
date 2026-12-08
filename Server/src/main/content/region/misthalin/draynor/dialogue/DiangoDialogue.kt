@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Diango dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class DiangoDialogue(player: Player? = null) : Dialogue(player) {

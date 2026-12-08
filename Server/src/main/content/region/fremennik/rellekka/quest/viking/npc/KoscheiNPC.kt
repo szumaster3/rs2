@@ -20,6 +20,7 @@ import shared.consts.NPCs
 
 /**
  * Represents Koschei the Deathless NPC.
+ * @author NixWigton
  */
 class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSession? = null) : AbstractNPC(id, location) {
     val session: KoscheiSession?
@@ -116,6 +117,7 @@ class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSessio
 
     /**
      * Enum representing the transformation phases of Koschei NPC.
+     * @author NixWigton
      */
     enum class KoscheiType(var npcId: Int, var appearMessage: String?, vararg var appearDialogues: String?) {
         FIRST_FORM(NPCs.KOSCHEI_THE_DEATHLESS_1290, "You must prove yourself... now!"),

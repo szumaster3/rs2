@@ -11,6 +11,16 @@ import core.tools.START_DIALOGUE
 
 /**
  * Represents the Burthorpe dialogues.
+ * @author 'Vexia (original BreocaDialogue)
+ * @author ovenbread (original BreocaDialogue)
+ * @author 'Vexia (original CeolburgDialogue)
+ * @author ovenbread (original CeolburgDialogue)
+ * @author 'Vexia (original HildDialogue)
+ * @author ovenbread (original HildDialogue)
+ * @author 'Vexia (original HygdDialogue)
+ * @author ovenbread (original HygdDialogue)
+ * @author 'Vexia (original OcgaDialogue)
+ * @author ovenbread (original OcgaDialogue)
  */
 class BurthorpeNPCDialogue : DialogueFile() {
 

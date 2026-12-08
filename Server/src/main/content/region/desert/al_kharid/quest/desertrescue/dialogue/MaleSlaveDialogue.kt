@@ -14,6 +14,9 @@ import core.game.world.map.Location
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 class MaleSlaveDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {

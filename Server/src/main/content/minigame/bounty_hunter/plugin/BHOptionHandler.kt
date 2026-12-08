@@ -13,6 +13,9 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Plugin
 import shared.consts.Animations
 
+/**
+ * @author Emperor
+ */
 class BHOptionHandler : OptionHandler() {
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {

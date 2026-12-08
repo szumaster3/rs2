@@ -1,5 +1,8 @@
 package core.game.node.entity.player.link.audio
 
+/**
+ * @author Zerken
+ */
 class Audio
 @JvmOverloads constructor(
     @JvmField val id: Int,

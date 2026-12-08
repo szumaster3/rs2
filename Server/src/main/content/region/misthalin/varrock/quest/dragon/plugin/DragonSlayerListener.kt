@@ -15,6 +15,10 @@ import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import shared.consts.*
 
+/**
+ * @author 'Vexia (original CrandorMapPlugin)
+ * @author Vexia (original DSMagicDoorPlugin)
+ */
 class DragonSlayerListener : InteractionListener {
 
     override fun defineListeners() {

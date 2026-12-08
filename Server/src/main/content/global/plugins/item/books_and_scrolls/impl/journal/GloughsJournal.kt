@@ -10,6 +10,9 @@ import core.game.node.entity.player.Player
 import core.game.world.GameWorld.settings
 import shared.consts.Items
 
+/**
+ * @author crop & szu & ovenbreado
+ */
 class GloughsJournal : InteractionListener {
     /*
      * Glough's journal is found during The Grand Tree quest and looks

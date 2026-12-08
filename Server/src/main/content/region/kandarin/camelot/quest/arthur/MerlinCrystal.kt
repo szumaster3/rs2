@@ -12,6 +12,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author Splinter
+ */
 @Initializable
 class MerlinCrystal : Quest(Quests.MERLINS_CRYSTAL) {
 

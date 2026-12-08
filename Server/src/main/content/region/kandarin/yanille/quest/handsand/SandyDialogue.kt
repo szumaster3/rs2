@@ -18,6 +18,7 @@ import shared.consts.Vars
 
 /**
  * Handles the Sandy dialogue in The Hand in the Sand quest.
+ * @author Edith
  */
 @Initializable
 class SandyDialogue(player: Player? = null) : Dialogue(player) {

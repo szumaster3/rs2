@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Void Knight dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class VoidKnightDialogue(player: Player? = null) : Dialogue(player) {

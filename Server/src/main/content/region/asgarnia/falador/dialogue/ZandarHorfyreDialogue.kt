@@ -8,6 +8,9 @@ import core.game.node.entity.player.link.TeleportManager
 import core.game.world.map.Location
 import core.tools.END_DIALOGUE
 
+/**
+ * @author bushtail
+ */
 class ZandarHorfyreDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {

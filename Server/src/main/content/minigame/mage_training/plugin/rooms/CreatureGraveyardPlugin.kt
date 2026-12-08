@@ -27,6 +27,7 @@ import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Creature Graveyard.
+ * @author Vexia (original GraveyardZone)
  */
 class CreatureGraveyardPlugin :
     MTAZone("Creature Graveyard", arrayOf(Item(Items.ANIMALS_BONES_6904), Item(Items.ANIMALS_BONES_6905), Item(Items.ANIMALS_BONES_6906), Item(Items.ANIMALS_BONES_6907), Item(Items.BANANA_1963), Item(Items.PEACH_6883)),) {
@@ -127,6 +128,9 @@ class CreatureGraveyardPlugin :
         register(ZoneBorders(3333, 9610, 3390, 9663, 1, true))
     }
 
+    /**
+     * @author Vexia
+     */
     enum class BoneType(val objectsId: Int, val item: Item) {
         FIRST(shared.consts.Scenery.BONES_10725, Item(Items.ANIMALS_BONES_6904)),
         SECOND(shared.consts.Scenery.BONES_10726, Item(Items.ANIMALS_BONES_6905)),

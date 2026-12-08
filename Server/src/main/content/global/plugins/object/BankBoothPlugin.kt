@@ -15,6 +15,9 @@ import core.game.world.repository.Repository
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author vddCore (original BankBoothListener)
+ */
 class BankBoothPlugin : InteractionListener {
     /**
      * Finds a banker NPC next to the given node (N/E/S/W).

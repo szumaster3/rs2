@@ -17,6 +17,9 @@ import core.game.world.GameWorld
 import core.game.world.map.RegionManager.getTeleportLocation
 import core.plugin.Plugin
 
+/**
+ * @author Emperor
+ */
 class BountyLocateSpell :
     MagicSpell(
         SpellBookManager.SpellBook.MODERN,

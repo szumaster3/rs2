@@ -14,6 +14,8 @@ import shared.consts.Items
 /**
  * Represents the sawmill interface.
  * @author Vexia (original java version), Oct 8, 2013
+ * @author 'Vexia (original SawmillPlankInterface)
+ * @author 'Vexia (original SawmillPlankInterface.Plank)
  */
 class SawmillInterface : InterfaceListener
 {

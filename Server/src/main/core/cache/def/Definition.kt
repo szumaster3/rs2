@@ -3,6 +3,9 @@ package core.cache.def
 import core.game.node.Node
 import core.tools.StringUtils
 
+/**
+ * @author Emperor
+ */
 open class Definition<T : Node> {
     open var id = 0
     open var name = "null"

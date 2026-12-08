@@ -51,6 +51,8 @@ private data class ChurnOption(val churnable: Churnable, val amount: Int)
 
 /**
  * Handles interactions with dairy churns.
+ * @author 'Vexia (original DairyChurnOptionPlugin)
+ * @author 'Vexia (original DairyProduct)
  */
 class DairyChurnPlugin : InteractionListener {
 
@@ -86,6 +88,9 @@ class DairyChurnPlugin : InteractionListener {
         }
     }
 
+    /**
+     * @author 'Vexia
+     */
     inner
     /**
      * Dialogue shown when interacting with a dairy churn.
@@ -158,6 +163,7 @@ class DairyChurnPlugin : InteractionListener {
 
 /**
  * Handles the churning process for dairy products.
+ * @author 'Vexia
  */
 private class DairyChurnPulse(
     player: Player,

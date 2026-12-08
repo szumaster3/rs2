@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Grum dialogue.
+ * @author 'Vexia
  */
 class GrumDialogue : DialogueFile() {
 

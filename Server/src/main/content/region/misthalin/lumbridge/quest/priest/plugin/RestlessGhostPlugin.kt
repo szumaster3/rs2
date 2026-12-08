@@ -18,6 +18,10 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import shared.consts.*
 
+/**
+ * @author 'Vexia
+ * @author 'Vexia (original RestlessGhostPlugin.RestlessGhostNPC)
+ */
 class RestlessGhostPlugin : InteractionListener {
     override fun defineListeners() {
 

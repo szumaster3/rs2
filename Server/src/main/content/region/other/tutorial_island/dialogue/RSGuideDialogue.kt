@@ -12,6 +12,10 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * @author Ceikry (original TutorialRSGuideDialogue)
+ * @author Player Name (original TutorialRSGuideDialogue)
+ */
 @Initializable
 class RSGuideDialogue(player: Player? = null) : Dialogue(player) {
 

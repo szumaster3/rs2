@@ -19,6 +19,8 @@ import shared.consts.Animations
 
 /**
  * Represents the Brother Omad dialogue.
+ * @author Kya (original BrotherOmadDialogue)
+ * @author Kya (original BrotherOmadDialogue.BrotherOmadListener)
  */
 class BrotherOmadDialogueFile : DialogueFile() {
 

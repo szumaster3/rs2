@@ -13,6 +13,9 @@ import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.NPCs
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class MonkNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 
@@ -24,6 +27,9 @@ class MonkNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, locatio
 
     override fun getSwingHandler(swing: Boolean): CombatSwingHandler = CombatAction()
 
+    /**
+     * @author Emperor
+     */
     private class CombatAction : MeleeSwingHandler() {
         override fun swing(
             entity: Entity?,

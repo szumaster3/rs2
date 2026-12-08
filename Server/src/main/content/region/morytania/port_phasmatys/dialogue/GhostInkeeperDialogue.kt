@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Innkeeper (Port Phasmatys) dialogue.
+ * @author Vexia
  */
 @Initializable
 class GhostInkeeperDialogue(player: Player? = null) : Dialogue(player) {

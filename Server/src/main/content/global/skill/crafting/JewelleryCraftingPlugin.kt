@@ -14,6 +14,9 @@ import core.tools.StringUtils
 import shared.consts.Components
 import shared.consts.Items
 
+/**
+ * @author 'Vexia (original JewelleryInterface)
+ */
 class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
 
     private val goldBarIds = intArrayOf(Items.GOLD_BAR_2357, Items.PERFECT_GOLD_BAR_2365)

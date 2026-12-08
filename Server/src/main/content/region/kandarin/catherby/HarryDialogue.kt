@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Harry dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class HarryDialogue(player: Player? = null) : Dialogue(player) {

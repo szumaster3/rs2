@@ -16,6 +16,9 @@ import shared.consts.NPCs
 import shared.consts.Scenery
 import shared.consts.Animations
 
+/**
+ * @author Ceikry (original RellekkaListeners)
+ */
 class RellekkaPlugin : InteractionListener, MapArea {
 
     companion object {

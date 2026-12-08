@@ -38,6 +38,9 @@ private const val HOLE_SOUTH_Y = 23
 private const val LEAKING_ID = 2167
 private const val PATCHED_ID = 2168
 
+/**
+ * @author Ceikry
+ */
 class FishingTrawlerSession(
     val activity: FishingTrawlerActivity? = null,
 ) : MapArea {

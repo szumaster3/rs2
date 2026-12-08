@@ -18,6 +18,7 @@ import static core.api.ContentAPIKt.setTitle;
 
 /**
  * Handles the build options.
+ * @author Emperor
  */
 @Initializable
 public final class BuildOptionPlugin extends OptionHandler {
@@ -113,6 +114,9 @@ public final class BuildOptionPlugin extends OptionHandler {
         }
     }
 
+    /**
+     * @author Emperor
+     */
     private static class RemoveDialogue extends Dialogue {
 
         private Scenery scenery;

@@ -22,6 +22,13 @@ import core.game.node.item.Item
 import core.game.world.map.Location
 import shared.consts.*
 
+/**
+ * @author Ceikry (original MuddyChestHandler)
+ * @author 'Vexia
+ * @author Splinter
+ * @author 'Vexia (original WildernessPlugin.KBDPlugin)
+ * @author Player Name (original WildernessPlugin.KBDPlugin)
+ */
 class WildernessPlugin : InteractionListener {
 
     companion object {

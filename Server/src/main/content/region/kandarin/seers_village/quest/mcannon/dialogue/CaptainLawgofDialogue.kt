@@ -13,6 +13,9 @@ import shared.consts.NPCs
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author Vexia
+ */
 class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
     private var quest: Quest? = null

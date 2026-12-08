@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Outpost Squire dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class OutpostSquireDialogue(player: Player? = null) : Dialogue(player) {

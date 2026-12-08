@@ -9,6 +9,7 @@ import shared.consts.Vars
 
 /**
  * Enum representing different GrubFoot types.
+ * @author Vexia
  */
 enum class GrubFoot(val id: Int, val value: Int, val mail: Item) {
     NORMAL(4495, 1, Item(Items.GOBLIN_MAIL_288)),

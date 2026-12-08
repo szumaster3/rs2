@@ -17,6 +17,9 @@ import core.game.world.map.RegionManager
 import core.tools.RandomFunction
 import shared.consts.Components
 
+/**
+ * @author 'Vexia (original AncientTeleportPlugin)
+ */
 class AncientSpellbookTeleport : SpellListener("ancient") {
 
     private var castRunes: Array<Item> = emptyArray()

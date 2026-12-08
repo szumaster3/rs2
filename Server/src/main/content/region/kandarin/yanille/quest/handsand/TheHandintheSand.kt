@@ -18,6 +18,7 @@ import shared.consts.Vars
 
 /**
  * Represents the Hand in the Sand quest journal.
+ * @author Edith
  */
 @Initializable
 class TheHandintheSand : Quest(Quests.THE_HAND_IN_THE_SAND) {

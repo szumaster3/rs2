@@ -11,6 +11,9 @@ import javax.xml.parsers.DocumentBuilder
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.parsers.ParserConfigurationException
 
+/**
+ * @author Von Hresvelg
+ */
 class HerbDropTable : StartupListener {
     override fun startup() {
         if (ServerConstants.HDT_DATA_PATH != null && !File(ServerConstants.HDT_DATA_PATH!!).exists()) {

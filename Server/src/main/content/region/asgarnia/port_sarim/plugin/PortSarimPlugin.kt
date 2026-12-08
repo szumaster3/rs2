@@ -13,6 +13,9 @@ import core.game.world.map.Location
 import core.tools.RandomFunction
 import shared.consts.*
 
+/**
+ * @author 'Vexia
+ */
 class PortSarimPlugin : InteractionListener {
 
     companion object {

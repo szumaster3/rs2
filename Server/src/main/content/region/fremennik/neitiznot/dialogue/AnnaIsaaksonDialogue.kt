@@ -7,6 +7,9 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * @author ceik (original AnnaIsaakson)
+ */
 @Initializable
 class AnnaIsaaksonDialogue(player: Player? = null) : Dialogue(player) {
 

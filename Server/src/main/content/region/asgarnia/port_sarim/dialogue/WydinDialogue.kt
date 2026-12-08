@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Wydin dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class WydinDialogue(player: Player? = null) : Dialogue(player) {

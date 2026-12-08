@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Veronica (Draynor Mansion) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class VeronicaDialogue(player: Player? = null) : Dialogue(player) {

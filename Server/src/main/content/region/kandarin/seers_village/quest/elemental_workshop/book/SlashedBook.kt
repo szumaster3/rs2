@@ -8,6 +8,10 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import shared.consts.Items
 
+/**
+ * @author Woah, with love (original BatteredBookHandler)
+ * @author Woah, with love (original SlashedBookHandler)
+ */
 class SlashedBook : InteractionListener {
 
     companion object {

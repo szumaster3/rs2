@@ -7,6 +7,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Byte (original PoisonFountainListener)
+ */
 class PoisonFountainPlugin : InteractionListener {
 
     override fun defineListeners() {

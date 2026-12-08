@@ -4,6 +4,7 @@ import core.game.node.entity.player.Player;
 
 /**
  * The type Run script.
+ * @author Vexia
  */
 public abstract class RunScript {
 

@@ -114,6 +114,7 @@ class UriNPC : AbstractNPC {
 
     /**
      * Dialogue handler for Uri NPC interactions during treasure trails.
+     * @author Vexia
      */
     class UriDialogue : Dialogue {
         constructor() : super()

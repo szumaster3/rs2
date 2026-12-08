@@ -20,6 +20,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Ceikry (original FishingPulse)
+ */
 class FishingListener : InteractionListener {
 
     override fun defineListeners() {

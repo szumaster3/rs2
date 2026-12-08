@@ -37,6 +37,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class BorkNPC : AbstractNPC {
     private val legions: MutableList<NPC> = ArrayList(20)
@@ -236,6 +239,7 @@ class BorkNPC : AbstractNPC {
 
     /**
      * Represents the Ork Legion NPC.
+     * @author Vexia
      */
     inner class OrkLegion : AbstractNPC {
         private var player: Player? = null
@@ -278,6 +282,7 @@ class BorkNPC : AbstractNPC {
 
     /**
      * Represents the Dagon elite NPC.
+     * @author Vexia
      */
     inner class DagonElite : AbstractNPC {
         private var player: Player? = null
@@ -325,6 +330,7 @@ class BorkNPC : AbstractNPC {
 
     /**
      * Represents the Bork cutscene.
+     * @author Vexia
      */
     inner class BorkCutscene() : CutscenePlugin("Bork cutscene") {
         private var bork: BorkNPC? = null
@@ -426,6 +432,7 @@ class BorkNPC : AbstractNPC {
 
     /**
      * Represents the Dagon dialogue.
+     * @author Vexia
      */
     inner class DagonDialogue : Dialogue {
         private var cutscene: BorkCutscene? = null

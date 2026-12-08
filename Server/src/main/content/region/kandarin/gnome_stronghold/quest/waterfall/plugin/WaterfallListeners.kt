@@ -8,6 +8,9 @@ import core.game.world.map.Location
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author Bishop
+ */
 class WaterfallListeners : InteractionListener {
     companion object {
         const val HUDON = NPCs.HUDON_WATERFALL_QUEST_305

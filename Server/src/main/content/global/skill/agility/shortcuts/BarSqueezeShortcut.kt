@@ -19,6 +19,7 @@ import shared.consts.Animations
 
 /**
  * Handles the various bar squeeze shortcuts.
+ * @author Vexia
  */
 @Initializable
 class BarSqueezeShortcut : AgilityShortcut(intArrayOf(9334, 9337, 2186), 66, 1.0, "squeeze-through") {

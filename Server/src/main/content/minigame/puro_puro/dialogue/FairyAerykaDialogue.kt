@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Fairy Aeryka dialogue.
+ * @author Vexia
  */
 @Initializable
 class FairyAerykaDialogue(player: Player? = null) : Dialogue(player) {

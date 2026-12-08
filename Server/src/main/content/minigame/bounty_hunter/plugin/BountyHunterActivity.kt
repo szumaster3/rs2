@@ -35,6 +35,9 @@ import shared.consts.Animations
 import shared.consts.Components
 import java.util.*
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class BountyHunterActivity
     @JvmOverloads

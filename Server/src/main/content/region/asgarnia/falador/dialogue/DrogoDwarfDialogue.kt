@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Drogo dwarf dialogue.
+ * @author qmqz (original DrogoDialogue)
  */
 class DrogoDwarfDialogue : DialogueFile() {
 

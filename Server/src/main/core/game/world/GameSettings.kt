@@ -44,6 +44,9 @@ class GameSettings internal constructor(
         "GameSettings [name=$name, debug=$isBeta, devMode=$isDevMode, worldId=$worldId]"
 
     companion object {
+        /**
+         * @author Ceikry
+         */
         fun parse(data: JsonObject): GameSettings {
             val name = ServerConstants.SERVER_NAME
             val debug = data.get("debug")?.asBoolean ?: false

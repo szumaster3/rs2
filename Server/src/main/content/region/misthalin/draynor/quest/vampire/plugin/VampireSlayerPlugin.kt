@@ -10,6 +10,9 @@ import core.game.node.entity.npc.NPC
 import core.game.world.map.Location
 import shared.consts.*
 
+/**
+ * @author 'Vexia
+ */
 class VampireSlayerPlugin: InteractionListener {
     override fun defineListeners() {
         on(Scenery.CUPBOARD_33502, IntType.SCENERY, "open") { player, node ->

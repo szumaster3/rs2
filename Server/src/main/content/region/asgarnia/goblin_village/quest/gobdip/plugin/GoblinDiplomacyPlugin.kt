@@ -11,6 +11,12 @@ import core.game.world.GameWorld.ticks
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Vexia
+ * @author 'Vexia (original GoblinDiplomacyPlugin.GoblinMailPlugin)
+ * @author 'Vexia (original GoblinDiplomacyPlugin.GoblinMail)
+ * @author 'Vexia (original GoblinDiplomacyPlugin.Dyes)
+ */
 class GoblinDiplomacyPlugin : InteractionListener {
 
     companion object {

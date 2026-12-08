@@ -10,6 +10,11 @@ import core.game.node.item.Item
 import shared.consts.Components
 import shared.consts.Items
 
+/**
+ * @author Vexia (original SlayerRewardPlugin)
+ * @author Vexia (original SlayerRewardPlugin.SlayerMasterPlugin)
+ * @author Vexia (original SlayerRewardPlugin.SlayerHelmCraftPlugin)
+ */
 class SlayerRewardInterface : InterfaceListener {
 
     companion object {

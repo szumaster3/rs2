@@ -13,6 +13,7 @@ import shared.consts.Animations
 
 /**
  * The `DigSpadeHandler` object manages the logic for digging actions.
+ * @author Emperor
  */
 object DigSpadeHandler {
     /**

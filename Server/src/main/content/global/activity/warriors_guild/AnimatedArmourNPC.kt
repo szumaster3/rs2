@@ -16,6 +16,9 @@ import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author Emperor (original AnimatedArmour)
+ */
 class AnimatedArmourNPC internal constructor(private val player: Player, location: Location?, private val set: AnimatedRoomPlugin.ArmourSet) : NPC(set.npcId, location) {
 
     private var running = false

@@ -18,6 +18,7 @@ import static core.api.ContentAPIKt.playAudio;
 
 /**
  * The type Moving block npc.
+ * @author 'Vexia
  */
 public final class MovingBlockNPC extends AbstractNPC {
 
@@ -158,6 +159,7 @@ public final class MovingBlockNPC extends AbstractNPC {
 
     /**
      * The type Moving block trap.
+     * @author 'Vexia
      */
     public final class MovingBlockTrap implements MovementHook {
 

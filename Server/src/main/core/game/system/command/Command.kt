@@ -12,6 +12,7 @@ import core.game.world.GameWorld
  * @property usage The usage instructions for the command.
  * @property description The description of the command.
  * @property handle The function to execute when the command is invoked.
+ * @author Ceikry, Player Name
  */
 class Command(
     val name: String,

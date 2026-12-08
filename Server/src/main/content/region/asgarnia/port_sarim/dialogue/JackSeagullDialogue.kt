@@ -7,6 +7,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Jack Seagull dialogue.
+ * @author 'Vexia
  */
 class JackSeagullDialogue : DialogueFile() {
 

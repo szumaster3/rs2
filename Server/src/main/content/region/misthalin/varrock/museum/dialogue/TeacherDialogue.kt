@@ -9,6 +9,9 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia (original TeacherandPupilMuseumDialogue)
+ */
 @Initializable
 class TeacherDialogue(player: Player? = null) : Dialogue(player) {
 

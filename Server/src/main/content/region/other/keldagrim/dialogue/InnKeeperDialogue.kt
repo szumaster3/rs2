@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Innkeeper (Keldagrim) dialogue.
+ * @author qmqz
  */
 @Initializable
 class InnKeeperDialogue(player: Player? = null) : Dialogue(player) {

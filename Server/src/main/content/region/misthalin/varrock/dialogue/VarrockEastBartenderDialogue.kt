@@ -14,6 +14,7 @@ import shared.consts.Items
 
 /**
  * Represents the Bartender (East Varrock) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class VarrockEastBartenderDialogue(player: Player? = null) : Dialogue(player) {

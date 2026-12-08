@@ -37,6 +37,7 @@ import static core.api.ContentAPIKt.playAudio;
 
 /**
  * The Giant mole npc.
+ * @author Emperor
  */
 @Initializable
 public final class GiantMoleNPC extends AbstractNPC {

@@ -8,6 +8,9 @@ import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Vars
 
+/**
+ * @author Byte (original GWDEntranceRopeListener)
+ */
 class GWDEntranceRopePlugin : InteractionListener {
     override fun defineListeners() {
 

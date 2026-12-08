@@ -14,6 +14,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class BlackKnightsFortress : Quest(Quests.BLACK_KNIGHTS_FORTRESS) {
 

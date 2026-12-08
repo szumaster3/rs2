@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 
 /**
  * The type Body part.
+ * @author 'Vexia
  */
 public final class BodyPart {
     private int look;

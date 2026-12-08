@@ -15,6 +15,9 @@ import shared.consts.Items
 
 private val ROTTEN_POTATO_OPTIONS = arrayOf("RS HD", "Heal", "Extra", "Commands")
 
+/**
+ * @author Ceikry
+ */
 @Initializable
 class RottenPotatoOptionHandler : OptionHandler() {
 

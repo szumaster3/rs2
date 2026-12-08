@@ -12,6 +12,7 @@ import core.game.system.command.CommandMapping.get
  * @property reporter The username of the player submitting the report.
  * @property victim The username of the reported player.
  * @property rule The specific rule that was violated.
+ * @author 'Vexia
  */
 class AbuseReport(
     private val reporter: String,

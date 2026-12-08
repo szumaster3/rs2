@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Rellekka Hunting Expert dialogue.
+ * @author vddcore (original HuntingExpertRellekkaDialogue)
  */
 @Initializable
 class RellekkaHuntingExpertDialogue(player: Player? = null) : Dialogue(player) {

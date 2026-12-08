@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Sailor (Port Phasmatys) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class GhostSailorDialogue(player: Player? = null) : Dialogue(player) {

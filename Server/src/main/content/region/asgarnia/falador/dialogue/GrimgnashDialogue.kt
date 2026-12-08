@@ -14,6 +14,7 @@ import core.tools.END_DIALOGUE
  * - varbit id: 3717
  * - scenery id: 24839
  * - npc id: 5989 (sleep)
+ * @author 'Vexia
  */
 @Initializable
 class GrimgnashDialogue(player: Player? = null) : Dialogue(player) {

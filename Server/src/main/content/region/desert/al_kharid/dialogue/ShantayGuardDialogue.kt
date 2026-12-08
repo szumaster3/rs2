@@ -19,6 +19,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Shantay Guard dialogue.
+ * @author Vexia (original ShantayGuard)
  */
 @Initializable
 class ShantayGuardDialogue(player: Player? = null) : Dialogue(player) {

@@ -10,6 +10,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * The type Player details.
+ * @author Vexia
  */
 public class PlayerDetails {
 

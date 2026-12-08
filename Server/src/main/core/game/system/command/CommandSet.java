@@ -9,6 +9,7 @@ import java.util.List;
 
 /**
  * The enum Command set.
+ * @author Vexia
  */
 public enum CommandSet {
 

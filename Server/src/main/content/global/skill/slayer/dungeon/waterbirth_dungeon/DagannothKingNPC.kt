@@ -12,6 +12,8 @@ import shared.consts.NPCs
 
 /**
  * Handles Dagannoth King NPC.
+ * @author Vexia
+ * @author Vexia (original DagannothKingNPC.DagType)
  */
 class DagannothKingNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 

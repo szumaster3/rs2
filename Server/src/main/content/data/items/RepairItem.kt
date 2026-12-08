@@ -6,6 +6,8 @@ import shared.consts.Items
 /**
  * Represents a repairable item, its repaired product, and the repair cost.
  * @author szu
+ * @author Vexia
+ * @author Damighty - Kotlin conversion
  */
 enum class RepairItem(val item: Item, val product: Item, val cost: Int) {
     // Bronze items.

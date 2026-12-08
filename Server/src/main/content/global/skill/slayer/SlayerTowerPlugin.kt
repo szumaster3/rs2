@@ -11,6 +11,9 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
 import shared.consts.Scenery
 
+/**
+ * @author Vexia
+ */
 class SlayerTowerPlugin : InteractionListener {
 
     companion object {

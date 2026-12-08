@@ -9,6 +9,9 @@ import core.game.world.map.Location
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class FluffNPC(id: Int = 0, location: Location? = null, ) : AbstractNPC(id, location) {
 

@@ -15,6 +15,9 @@ import core.plugin.Plugin
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author Emperor (original KalphiteEntranceHandler)
+ */
 @Initializable
 class KalphiteEntrancePlugin : OptionHandler() {
 

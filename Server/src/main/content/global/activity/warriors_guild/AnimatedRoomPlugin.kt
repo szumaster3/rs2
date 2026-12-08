@@ -21,11 +21,15 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
 
+/**
+ * @author Emperor (original AnimationRoom)
+ */
 @Initializable
 class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
 
     /**
      * Represents types of armour sets available to spawn.
+     * @author Emperor
      */
     enum class ArmourSet(val npcId: Int, val tokenAmount: Int, val pieces: IntArray) {
         BRONZE(NPCs.WARGUILD_BRONZE_ARMOUR_4278, 5, intArrayOf(Items.BRONZE_FULL_HELM_1155, Items.BRONZE_PLATEBODY_1117, Items.BRONZE_PLATELEGS_1075)),

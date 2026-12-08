@@ -1,5 +1,8 @@
 package core.game.node.entity.player.info.portal
 
+/**
+ * @author Vexia
+ */
 enum class Icon(val id: Int, val index: Int) {
     NOTHING(0, 0),
     GREEN(1, 5),

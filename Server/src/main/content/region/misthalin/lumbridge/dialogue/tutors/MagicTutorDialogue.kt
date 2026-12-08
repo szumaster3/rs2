@@ -17,6 +17,7 @@ import shared.consts.Items
 
 /**
  * Represents the Magic Tutor dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class MagicTutorDialogue(player: Player? = null) : Dialogue(player) {

@@ -19,6 +19,7 @@ import shared.consts.NPCs;
 
 /**
  * Handles Juliet cutscene.
+ * @author 'Vexia (original JulietCutscenePlugin)
  */
 @Initializable
 public final class JulietCutscene extends CutscenePlugin {

@@ -12,6 +12,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * Original framework of the quest and about half the dialogue is credit to szumaster.
+ */
 @Initializable
 class HazeelCult : Quest(Quests.HAZEEL_CULT) {
     override fun drawJournal(

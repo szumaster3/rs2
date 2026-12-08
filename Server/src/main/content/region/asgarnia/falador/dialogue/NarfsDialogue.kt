@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Narfs dialogue.
+ * @author 'Vexia
  */
 class NarfsDialogue : DialogueFile() {
 

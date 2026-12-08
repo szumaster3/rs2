@@ -7,6 +7,9 @@ import core.game.system.command.Privilege
 import core.game.world.repository.Repository
 import core.plugin.Initializable
 
+/**
+ * @author ovenbread
+ */
 @Initializable
 class PlayerAttributeCommandSet : CommandSet(Privilege.ADMIN) {
 

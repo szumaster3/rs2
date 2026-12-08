@@ -24,6 +24,9 @@ import core.tools.RandomFunction
 import core.tools.prependArticle
 import shared.consts.Items
 
+/**
+ * @author: bushtail (original ProspectListener)
+ */
 class MiningPlugin : InteractionListener {
     private val witchavenDungeon = ZoneBorders(2728, 9696, 2742, 9681)
     private val gemRewards = arrayOf(

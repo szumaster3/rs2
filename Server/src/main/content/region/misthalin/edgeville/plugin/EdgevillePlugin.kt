@@ -13,6 +13,9 @@ import shared.consts.Animations
 import shared.consts.Scenery
 import shared.consts.Vars
 
+/**
+ * @author 'Vexia (original EdgevilleNodePlugin)
+ */
 class EdgevillePlugin : InteractionListener {
 
     companion object {

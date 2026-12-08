@@ -11,6 +11,10 @@ import core.game.node.item.Item
 import core.tools.Log
 import shared.consts.Items
 
+/**
+ * @author Ceikry (original LightSourceExtinguisher)
+ * @author Ceikry
+ */
 class LightSourceLighter : InteractionListener {
 
     override fun defineListeners() {

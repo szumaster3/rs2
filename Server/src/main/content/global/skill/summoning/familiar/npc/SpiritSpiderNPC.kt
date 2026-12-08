@@ -17,6 +17,10 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Animations
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 class SpiritSpiderNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_SPIDER_6841) :
     Familiar(owner, id, 1500, Items.SPIRIT_SPIDER_POUCH_12059, 6, WeaponInterface.STYLE_CONTROLLED) {

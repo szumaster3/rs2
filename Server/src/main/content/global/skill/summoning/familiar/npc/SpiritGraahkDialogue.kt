@@ -13,6 +13,10 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * @author Splinter
+ * @author Bishop
+ */
 @Initializable
 class SpiritGraahkDialogue : Dialogue {
     constructor()

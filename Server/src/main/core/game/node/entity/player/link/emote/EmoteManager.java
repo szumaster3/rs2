@@ -11,6 +11,7 @@ import shared.consts.Vars;
 
 /**
  * Manages emotes for a player.
+ * @author Vexia
  */
 public class EmoteManager {
 

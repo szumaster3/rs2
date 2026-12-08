@@ -9,6 +9,13 @@ import core.game.node.entity.player.Player
 import core.game.world.map.zone.ZoneBorders
 import shared.consts.Items
 
+/**
+ * @author Vexia
+ * @author 'Vexia (original DemonSlayerCutscene.DarkWizardNPC)
+ * @author 'Vexia (original DemonSlayerCutscene.DelrithNPC)
+ * @author 'Vexia (original DemonSlayerCutscene.DelrithDialoguePlugin)
+ * @author 'Vexia (original DemonSlayerCutscene.DenathDialogue)
+ */
 class DemonSlayerCutscene : MapArea {
     override fun defineAreaBorders(): Array<ZoneBorders> = arrayOf(ZoneBorders(3222, 3364, 3234, 3375))
 

@@ -25,6 +25,7 @@ import shared.consts.NPCs
  * @property session The Kolodion session associated with this NPC.
  * @property type The current type/form of Kolodion.
  * @property isCommenced Flag indicating if the fight has started.
+ * @author Vexia
  */
 class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSession? = null) :
     AbstractNPC(id, location) {
@@ -113,6 +114,9 @@ class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSess
             NPCs.KOLODION_911
         )
 
+    /**
+     * @author Vexia
+     */
     enum class KolodionType(val npcId: Int, private val appearAnimation: Int?, private val graphicId: Int, private val appearMessage: String?) {
         HUMAN(NPCs.KOLODION_907, Animations.PLAYER_REAPPEARS_6941, -1, "You must prove yourself... now!"),
         OGRE(NPCs.KOLODION_908, Animations.PLAYER_REAPPEARS_6941, Graphics.SMOKEPUFF_4_188, "This is only the beginning; you can't beat me!"),

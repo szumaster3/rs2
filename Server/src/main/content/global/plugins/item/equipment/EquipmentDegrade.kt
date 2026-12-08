@@ -9,6 +9,7 @@ import core.game.node.item.Item
 
 /**
  * Handles degradation of equipment items that have limited durability or charges.
+ * @author ceik (original EquipmentDegrader)
  */
 class EquipmentDegrade {
     companion object StaticDegrade {

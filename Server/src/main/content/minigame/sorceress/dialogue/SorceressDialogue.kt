@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Sorceress dialogue.
+ * @author Vexia (original SorcceresDialouge)
  */
 @Initializable
 class SorceressDialogue(player: Player? = null) : Dialogue(player) {

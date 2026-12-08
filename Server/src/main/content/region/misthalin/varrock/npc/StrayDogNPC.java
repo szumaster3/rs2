@@ -18,6 +18,7 @@ import java.util.List;
 
 /**
  * Represents a stray dog NPC in Varrock.
+ * @author 'Vexia
  */
 @Initializable
 public class StrayDogNPC extends AbstractNPC {

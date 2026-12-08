@@ -4,6 +4,7 @@ import shared.consts.Items
 
 /**
  * Represents finished potions in the Herblore skill.
+ * @author Vexia, oftheshire
  */
 enum class FinishedPotion(val base: UnfinishedPotion, val ingredient: Int, val product: Int, val level: Int, val xp: Double) {
     ATTACK_POTION(UnfinishedPotion.GUAM, Items.EYE_OF_NEWT_221, Items.ATTACK_POTION_3_121, 3, 25.0),

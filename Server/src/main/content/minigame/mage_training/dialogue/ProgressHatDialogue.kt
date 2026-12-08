@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Progress hat dialogue.
+ * @author Vexia
  */
 @Initializable
 class ProgressHatDialogue(player: Player? = null) : Dialogue(player) {

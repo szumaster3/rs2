@@ -3,6 +3,9 @@ package core.game.node.entity.player.link
 import com.google.gson.JsonObject
 import kotlin.math.min
 
+/**
+ * @author 'Vexia
+ */
 class ActivityData {
     // Points.
     var pestControlPoints: Int = 0

@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Telekinetic guardian dialogue.
+ * @author Vexia
  */
 @Initializable
 class TelekineticGuardianDialogue(player: Player? = null) : Dialogue(player) {

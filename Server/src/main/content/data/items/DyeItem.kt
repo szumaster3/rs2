@@ -2,6 +2,9 @@ package content.data.items
 
 import shared.consts.Items
 
+/**
+ * @author Vexia (original Dyes)
+ */
 enum class DyeItem(val dyeId: Int, val capeId: Int, val goblinMailId: Int, val origamiBalloonId : Int) {
     BLACK(Items.BLACK_MUSHROOM_INK_4622, Items.CAPE_1019, Items.BLACK_GOBLIN_MAIL_9055, Items.BLACK_BALLOON_9942),
     RED(Items.RED_DYE_1763, Items.CAPE_1007, Items.RED_GOBLIN_MAIL_9054, Items.RED_BALLOON_9937),

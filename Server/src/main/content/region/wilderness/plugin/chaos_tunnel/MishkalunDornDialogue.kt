@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Mishkalun Dorn dialogue.
+ * @author Vexia
  */
 class MishkalunDornDialogue : DialogueFile() {
 

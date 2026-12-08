@@ -11,6 +11,16 @@ import core.game.node.item.Item
 import shared.consts.*
 import kotlin.math.min
 
+/**
+ * @author 'Vexia (original LeatherCrafting)
+ * @author 'Vexia (original LeatherCrafting.DragonHide)
+ * @author 'Vexia (original LeatherCrafting.SoftLeather)
+ * @author Ceikry (original JewelleryCrafting)
+ * @author 'Vexia (original JewelleryCrafting.JewelleryItem)
+ * @author 'Vexia (original PotteryItem)
+ * @author vddCore (original SilverProduct)
+ * @author 'Vexia (original SpinningItem)
+ */
 object CraftingDefinition {
     /**
      * Base item ids for crafting.
@@ -651,6 +661,7 @@ object CraftingDefinition {
 
     /**
      * Increases the thread's charge by 1 if present.
+     * @author Player Name
      */
     @JvmStatic
     fun decayThread(player: Player) {

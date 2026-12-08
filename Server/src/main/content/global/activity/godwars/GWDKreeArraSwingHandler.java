@@ -23,6 +23,7 @@ import shared.consts.Animations;
 
 /**
  * The type Gwd kree arra swing handler.
+ * @author Emperor
  */
 public final class GWDKreeArraSwingHandler extends CombatSwingHandler {
 

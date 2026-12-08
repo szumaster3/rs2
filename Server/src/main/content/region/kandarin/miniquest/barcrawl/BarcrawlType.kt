@@ -15,6 +15,9 @@ import core.tools.StringUtils
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 enum class BarcrawlType {
     BLUE_MOON(NPCs.BLUEMOON_BARTENDER_733, 50, "Uncle Humphrey's Gutrot", arrayOf("Oh no not another of you guys. These barbarian", "barcrawls cause too much damage to my bar."), arrayOf("You're going to have to pay me 50 gold for the Uncle", "Humphrey's Gutrot.")) {
         override fun effect(player: Player) {

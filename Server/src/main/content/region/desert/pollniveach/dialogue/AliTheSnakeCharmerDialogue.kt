@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ali The Snake Charmer dialogue.
+ * @author ceik (original SnakeCharmerBasket)
  */
 @Initializable
 class AliTheSnakeCharmerDialogue(player: Player? = null) : Dialogue(player) {

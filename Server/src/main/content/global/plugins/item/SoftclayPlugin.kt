@@ -16,6 +16,7 @@ import shared.consts.Items
 
 /**
  * Plugin that allows players to convert [Items.CLAY_434] into [Items.SOFT_CLAY_1761].
+ * @author 'Vexia
  */
 @Initializable
 class SoftclayPlugin : UseWithHandler(Items.CLAY_434) {

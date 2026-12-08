@@ -32,6 +32,9 @@ import kotlin.collections.ArrayList
 import shared.consts.Scenery as Objects
 import shared.consts.Animations
 
+/**
+ * @author Bishop (original PyreSiteListener)
+ */
 @Initializable
 class PyreBoatOptionPlugin : OptionHandler() {
 

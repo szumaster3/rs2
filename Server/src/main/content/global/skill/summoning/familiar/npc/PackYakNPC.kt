@@ -19,6 +19,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class PackYakNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_PACK_YAK_6873) :
     BurdenBeast(owner, id, 5800, Items.PACK_YAK_POUCH_12093, 12, 30, WeaponInterface.STYLE_AGGRESSIVE) {

@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Dron dialogue.
+ * @author qmqz
  */
 @Initializable
 class DronDialogue(player: Player? = null) : Dialogue(player) {

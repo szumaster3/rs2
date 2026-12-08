@@ -10,6 +10,8 @@ import core.game.world.GameWorld.ticks
  * Handles request validation, initiation, and acceptance logic.
  *
  * @property player The player sending the request.
+ * @author Vexia
+ * @author dginovker
  */
 class RequestManager(
     val player: Player,

@@ -10,6 +10,9 @@ import core.game.world.map.Location
 import core.plugin.Initializable
 import core.plugin.Plugin
 
+/**
+ * @author Emperor (original LadderManagingPlugin)
+ */
 @Initializable
 class LadderOptionPlugin : OptionHandler() {
     @Throws(Throwable::class)

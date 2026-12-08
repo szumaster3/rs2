@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Kelyn dialogue.
+ * @author qmqz
  */
 @Initializable
 class KelynDialogue(player: Player? = null) : Dialogue(player) {

@@ -5,6 +5,7 @@ import core.tools.StringUtils;
 
 /**
  * The type Uid info.
+ * @author Vexia
  */
 public class UIDInfo {
 

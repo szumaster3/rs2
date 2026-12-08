@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Mama dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class MamaDialogue(player: Player? = null) : Dialogue(player) {

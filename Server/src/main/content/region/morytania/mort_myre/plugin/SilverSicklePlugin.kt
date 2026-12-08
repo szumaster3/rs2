@@ -11,6 +11,9 @@ import core.game.node.item.Item
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author Splinter
+ */
 class SilverSicklePlugin : InteractionListener {
 
     private val sickleIDs = intArrayOf(Items.SILVER_SICKLE_B_2963, Items.ENCHANTED_SICKLE_EMERALD_B_13156, Items.SILVER_SICKLE_EMERALD_B_13155)

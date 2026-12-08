@@ -6,6 +6,9 @@ import core.cache.def.impl.ItemDefinition
 import core.integration.mysql.SQLiteProvider
 import java.sql.Connection
 
+/**
+ * @author Ceikry (original GEDB)
+ */
 object GEDatabase {
     lateinit var db: SQLiteProvider
 

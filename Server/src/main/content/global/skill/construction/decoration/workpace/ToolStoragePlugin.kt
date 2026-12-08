@@ -10,6 +10,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Clayton Williams (original ToolsPlugin)
+ */
 class ToolStoragePlugin : InteractionListener {
 
     override fun defineListeners() {
@@ -20,6 +23,9 @@ class ToolStoragePlugin : InteractionListener {
         }
     }
 
+    /**
+     * @author Clayton Williams
+     */
     private class ToolDialogue(
         private val tools: List<Int>
     ) : DialogueFile() {

@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Hooknosed Jack dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class HooknosedJackDialogue(player: Player? = null) : Dialogue(player) {

@@ -19,6 +19,7 @@ import static core.api.ContentAPIKt.playAudio;
 
 /**
  * The type Rolling block.
+ * @author 'Vexia
  */
 public final class RollingBlock implements MovementHook {
 
@@ -103,6 +104,7 @@ public final class RollingBlock implements MovementHook {
 
     /**
      * The enum Block sets.
+     * @author 'Vexia
      */
     public enum BlockSets {
 

@@ -5,6 +5,7 @@ import core.plugin.Plugin;
 
 /**
  * Represents a plugin handler for interface components.
+ * @author Vexia
  */
 public abstract class ComponentPlugin implements Plugin<Object> {
 

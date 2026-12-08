@@ -6,6 +6,9 @@ import core.game.system.task.Pulse
 import core.game.world.map.Location
 import shared.consts.Graphics
 
+/**
+ * @author Vexia
+ */
 class KolodionSession(val player: Player) {
     private val kolodion =
         KolodionNPC(

@@ -16,6 +16,7 @@ import static core.api.ContentAPIKt.addItemOrBank;
 
 /**
  * The type Gertrudes cat.
+ * @author 'Vexia
  */
 @Initializable
 public class GertrudesCat extends Quest {

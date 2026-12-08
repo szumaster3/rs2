@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Handles the Guard Captain dialogue in The Hand in the Sand quest.
+ * @author Edith
  */
 @Initializable
 class GuardCaptainDialogue(player: Player? = null) : Dialogue(player) {

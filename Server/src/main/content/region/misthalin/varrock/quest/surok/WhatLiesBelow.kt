@@ -13,6 +13,7 @@ import shared.consts.Items
 /**
  * Represents the What lie below quest.
  * @author Vexia
+ * @author Vexa
  */
 @Initializable
 class WhatLiesBelow : Quest(Quests.WHAT_LIES_BELOW) {

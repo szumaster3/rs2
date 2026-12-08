@@ -5,6 +5,7 @@ import core.game.world.map.Location;
 
 /**
  * Hook for custom movement handling logic.
+ * @author Emperor
  */
 public interface MovementHook {
 

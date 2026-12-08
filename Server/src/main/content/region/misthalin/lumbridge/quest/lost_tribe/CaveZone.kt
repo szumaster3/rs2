@@ -17,6 +17,9 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Animations
 
+/**
+ * @author Ceikry (original CaveZone)
+ */
 @Initializable
 class CaveZone :
     MapZone("TLT Cave Zone", true),

@@ -7,6 +7,7 @@ import core.tools.RandomFunction;
  * Represents an item with a chance-rate.
  *
  * @author Emperor
+ * @author Bishop (Kotlin conversion)
  */
 public final class ChanceItem extends Item {
 

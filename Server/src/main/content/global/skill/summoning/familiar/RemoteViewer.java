@@ -12,6 +12,7 @@ import core.net.packet.out.PacketContext.CameraContext;
 
 /**
  * Handles the remote viewing functionality for a player's familiar.
+ * @author Vexia
  */
 public final class RemoteViewer {
 
@@ -179,6 +180,7 @@ public final class RemoteViewer {
 
     /**
      * Represents the type of remote view (directional or straight up).
+     * @author Vexia
      */
     public enum ViewType {
 

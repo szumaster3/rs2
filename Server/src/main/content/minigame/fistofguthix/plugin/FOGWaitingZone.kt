@@ -8,6 +8,9 @@ import core.game.world.map.zone.ZoneBuilder
 import core.plugin.Plugin
 import java.util.*
 
+/**
+ * @author Vexia
+ */
 class FOGWaitingZone :
     MapZone("Fog Waiting Room", true),
     Plugin<Any?> {

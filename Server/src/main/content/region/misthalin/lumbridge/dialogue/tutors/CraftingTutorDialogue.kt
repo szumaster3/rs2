@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Crafting Tutor dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class CraftingTutorDialogue(player: Player? = null) : Dialogue(player) {

@@ -30,6 +30,9 @@ import shared.consts.NPCs
 import shared.consts.Scenery
 import shared.consts.Animations
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class RunecraftingPlugin : OptionHandler() {
 

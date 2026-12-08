@@ -7,6 +7,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Ali The Farmer dialogue.
+ * @author qmqz
  */
 class AliTheFarmerDialogue : DialogueFile() {
 

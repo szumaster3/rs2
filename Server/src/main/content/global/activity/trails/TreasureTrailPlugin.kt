@@ -19,6 +19,8 @@ import core.plugin.Plugin
 
 /**
  * Plugin handling interactions with clue scrolls and caskets in Treasure Trails.
+ * @author Vexia
+ * @author Vexia (original TreasureTrailPlugin.TTrailOptionHandler)
  */
 @Initializable
 class TreasureTrailPlugin : OptionHandler() {
@@ -78,6 +80,7 @@ class TreasureTrailPlugin : OptionHandler() {
 
     /**
      * Managing item behavior for clue scrolls when dropped or picked up.
+     * @author Vexia
      */
     inner class ClueItemPlugin : ItemPlugin() {
 

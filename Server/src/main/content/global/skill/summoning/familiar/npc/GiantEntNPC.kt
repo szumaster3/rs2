@@ -25,6 +25,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import java.util.*
 
+/**
+ * @author Aero
+ */
 @Initializable
 class GiantEntNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_ENT_6800) :
     Forager(owner, id, 4900, Items.GIANT_ENT_POUCH_12013, 6, WeaponInterface.STYLE_CONTROLLED, *ITEMS) {

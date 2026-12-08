@@ -5,6 +5,9 @@ import core.api.setVarp
 import core.game.node.entity.player.Player
 import shared.consts.Vars
 
+/**
+ * @author dginovker
+ */
 object CastleWarsOverlay {
     @JvmStatic
     fun sendLobbyUpdate(

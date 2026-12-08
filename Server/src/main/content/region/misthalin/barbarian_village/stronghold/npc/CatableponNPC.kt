@@ -16,6 +16,7 @@ import shared.consts.Animations
 
 /**
  * Represents the Catablepon NPC.
+ * @author 'Vexia
  */
 @Initializable
 class CatableponNPC : AbstractNPC {

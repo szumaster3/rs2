@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Archer (Lumbridge swamp) dialogue.
+ * @author 'Vexia (original LumbridgeSwampArcher)
  */
 @Initializable
 class LumbridgeArcherDialogue(player: Player? = null) : Dialogue(player) {

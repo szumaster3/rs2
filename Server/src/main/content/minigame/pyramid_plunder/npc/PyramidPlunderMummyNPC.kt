@@ -6,6 +6,9 @@ import core.game.world.map.Location
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+/**
+ * @author ceik
+ */
 class PyramidPlunderMummyNPC(location: Location?, player: Player?) : PyramidPlunderNPC(IDS[0], location, player!!) {
 
     override fun init() {

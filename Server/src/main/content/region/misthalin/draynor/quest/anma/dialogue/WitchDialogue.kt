@@ -14,6 +14,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Vexia
+ */
 class WitchDialogue(player: Player? = null) : Dialogue(player) {
 
     private var quest: Quest? = null

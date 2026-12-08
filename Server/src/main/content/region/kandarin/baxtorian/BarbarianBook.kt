@@ -11,6 +11,10 @@ import core.game.node.entity.player.Player
 import core.tools.BLUE
 import shared.consts.Items
 
+/**
+ * @author Damighty (original BarbarianSkillsBook)
+ * @author Bishop (original BarbarianSkillsBook)
+ */
 class BarbarianBook : InteractionListener {
     companion object {
         private val TITLE = "What Otto told me."

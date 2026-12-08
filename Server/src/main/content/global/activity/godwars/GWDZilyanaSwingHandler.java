@@ -19,6 +19,7 @@ import shared.consts.Animations;
 
 /**
  * The type Gwd zilyana swing handler.
+ * @author Emperor
  */
 public class GWDZilyanaSwingHandler extends CombatSwingHandler {
 

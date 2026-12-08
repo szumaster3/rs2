@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Sigurd dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class SigurdDialogue(player: Player? = null) : Dialogue(player) {

@@ -14,6 +14,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class BullAntNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_GIANT_ANT_6867) :
     BurdenBeast(owner, id, 3000, Items.BULL_ANT_POUCH_12087, 12, 9, WeaponInterface.STYLE_CONTROLLED) {

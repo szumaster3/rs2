@@ -23,6 +23,11 @@ import shared.consts.Animations
 import shared.consts.Items
 import kotlin.math.ceil
 
+/**
+ * @author Bishop (original BarbFirePulse)
+ * @author 'Vexia (original FireMakingPulse)
+ * @author Bishop
+ */
 class FiremakingListener : InteractionListener {
 
     override fun defineListeners() {

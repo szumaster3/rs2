@@ -18,6 +18,9 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author Splinter
+ */
 @Initializable
 class RovingElves : Quest(Quests.ROVING_ELVES) {
 

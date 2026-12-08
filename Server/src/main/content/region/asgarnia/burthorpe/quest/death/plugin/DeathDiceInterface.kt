@@ -7,6 +7,10 @@ import core.game.system.task.Pulse
 import shared.consts.Components
 import shared.consts.Sounds
 
+/**
+ * @author bushtail (original DiceGameInterfaceListener)
+ * @author ovenbread (original DiceGameInterfaceListener)
+ */
 class DeathDiceInterface : InterfaceListener {
     companion object {
         val GOLDSTACKS = intArrayOf(995, 996, 997, 998, 999, 1000, 1001, 1002, 1003, 1004)

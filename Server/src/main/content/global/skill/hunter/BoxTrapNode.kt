@@ -5,6 +5,9 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 
+/**
+ * @author Vexia
+ */
 open class BoxTrapNode(npcIds: IntArray, level: Int, experience: Double, rewards: Array<Item>, private val summoningLevel: Int) :
     TrapNode(
         npcIds     = npcIds,

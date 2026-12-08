@@ -4,6 +4,7 @@ import core.game.node.entity.player.Player;
 
 /**
  * The enum Rights.
+ * @author 'Vexia
  */
 public enum Rights {
 

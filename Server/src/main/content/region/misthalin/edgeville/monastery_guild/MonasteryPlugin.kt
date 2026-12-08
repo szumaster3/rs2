@@ -8,6 +8,9 @@ import core.game.world.map.Location
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author Vexia
+ */
 class MonasteryPlugin : InteractionListener {
 
     override fun defineListeners() {

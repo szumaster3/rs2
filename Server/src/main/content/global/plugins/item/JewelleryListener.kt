@@ -12,6 +12,9 @@ import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import shared.consts.Items
 
+/**
+ * @author Ceikry, downthecrop, Player Name (original EnchantedJewelleryListener)
+ */
 class JewelleryListener : InteractionListener {
 
     private val itemIds = EnchantedJewellery.idMap.keys

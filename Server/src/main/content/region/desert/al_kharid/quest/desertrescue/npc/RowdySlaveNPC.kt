@@ -17,6 +17,9 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 class RowdySlaveNPC : AbstractNPC {
     constructor() : super(0, null)
 

@@ -11,6 +11,9 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 class IrenaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {

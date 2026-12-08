@@ -8,6 +8,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Apprentice Workman dialogue.
+ * @author qmqz
  */
 class ApprenticeWorkmanDialogue : DialogueFile() {
 

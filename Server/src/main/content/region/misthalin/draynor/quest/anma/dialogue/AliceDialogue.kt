@@ -10,6 +10,9 @@ import core.game.node.entity.player.link.quest.Quest
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * @author Vexia
+ */
 class AliceDialogue(player: Player? = null) : Dialogue(player) {
 
     private var quest: Quest? = null

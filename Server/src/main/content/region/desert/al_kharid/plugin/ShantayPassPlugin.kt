@@ -14,6 +14,10 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author 'Vexia
+ * @author 'Vexia (original ShantayPassPlugin.ShantayComponentPlugin)
+ */
 class ShantayPassPlugin : InteractionListener {
 
     private val shantayPassSceneryId = intArrayOf(Scenery.SHANTAY_PASS_35542, Scenery.SHANTAY_PASS_35543, Scenery.SHANTAY_PASS_35544, Scenery.SHANTAY_PASS_35400)

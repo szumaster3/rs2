@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Prince Ali dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class PrinceAliDialogue(player: Player? = null) : Dialogue(player) {

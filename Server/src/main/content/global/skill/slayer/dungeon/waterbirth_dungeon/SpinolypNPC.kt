@@ -15,6 +15,10 @@ import core.game.world.map.RegionManager
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+/**
+ * @author Vexia
+ * @author Vexia (original SpinolypNPC.SpinolpySwingHandler)
+ */
 class SpinolypNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 
     private val DESPAWN_DISTANCE = 6

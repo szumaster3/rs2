@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Relobo Blinyo dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class ReloboBlinyoDialogue(player: Player? = null) : Dialogue(player) {

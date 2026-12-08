@@ -7,6 +7,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Shop NPCs.
+ * @author 'Vexia
  */
 @Initializable
 class ShopNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {

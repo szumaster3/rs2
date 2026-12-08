@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Daga dialogue.
+ * @author qmqz
  */
 @Initializable
 class DagaDialogue(player: Player? = null) : Dialogue(player) {

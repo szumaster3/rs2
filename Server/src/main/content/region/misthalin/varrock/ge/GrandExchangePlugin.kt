@@ -12,6 +12,10 @@ import core.game.node.entity.npc.NPC
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author 'Vexia
+ * @author 'Vexia (original GrandExchangePlugin.GENPCPlugin)
+ */
 class GrandExchangePlugin : InteractionListener {
     companion object {
         private val CLERK =

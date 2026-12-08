@@ -5,6 +5,7 @@ import shared.consts.Items
 
 /**
  * Enum representing unfinished potions used in Herblore.
+ * @author Vexia, oftheshire
  */
 enum class UnfinishedPotion(val base: Int, val ingredient: Int, val product: Int, val level: Int) {
     GUAM(PotionMakingPulse.VIAL_OF_WATER, HerbItem.GUAM.product.id, Items.GUAM_POTION_UNF_91, 3),

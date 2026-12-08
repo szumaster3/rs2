@@ -18,6 +18,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Sir Kay dialogue.
+ * @author afaroutdude
  */
 @Initializable
 class SirKayDialogue(player: Player? = null) : Dialogue(player) {

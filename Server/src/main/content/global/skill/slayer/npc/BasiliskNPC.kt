@@ -10,6 +10,7 @@ import core.plugin.Initializable
 
 /**
  * The type Basilisk npc.
+ * @author Vexia
  */
 @Initializable
 class BasiliskNPC : AbstractNPC {

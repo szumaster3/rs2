@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Silas Dahcsnu dialogue.
+ * @author Vexia
  */
 class SilasDahcsnuDialogue : DialogueFile() {
 

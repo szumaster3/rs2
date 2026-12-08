@@ -20,6 +20,9 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Components
 
+/**
+ * @author Vexia (original SmokeDungeon)
+ */
 @Initializable
 class SmokeDungeonPlugin : MapZone("smoke dungeon", true), Plugin<Any?> {
 

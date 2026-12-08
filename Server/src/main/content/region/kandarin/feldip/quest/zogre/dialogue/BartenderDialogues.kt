@@ -14,6 +14,7 @@ import shared.consts.Vars
 
 /**
  * Represents the Bartender dialogue file (Zogre flesh eaters).
+ * @author Edith (original DragonInnBartenderDialogue)
  */
 class BartenderDialogues : DialogueFile() {
 

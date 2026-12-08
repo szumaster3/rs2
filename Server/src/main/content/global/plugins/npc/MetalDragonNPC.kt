@@ -16,6 +16,9 @@ import shared.consts.Graphics
 import shared.consts.NPCs
 import shared.consts.Animations
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class MetalDragonNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 

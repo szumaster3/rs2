@@ -10,6 +10,7 @@ import core.plugin.Initializable
 
 /**
  * The type Infernal mage npc.
+ * @author Vexia
  */
 @Initializable
 class InfernalMageNPC : AbstractNPC {

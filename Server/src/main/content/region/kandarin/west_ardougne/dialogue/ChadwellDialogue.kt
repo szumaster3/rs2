@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Chadwell dialogue.
+ * @author qmqz
  */
 @Initializable
 class ChadwellDialogue(player: Player? = null) : Dialogue(player) {

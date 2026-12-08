@@ -8,6 +8,7 @@ package core.game.dialogue
  * @property text Dialogue text.
  * @property toStage Next dialogue stage.
  * @property skipPlayer Whether to skip the player (default false).
+ * @author Ceikry
  */
 open class Topic<T>
 @JvmOverloads

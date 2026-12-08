@@ -11,6 +11,8 @@ import shared.consts.NPCs
 
 /**
  * Handles Bogrog npc.
+ * @author Vexia
+ * @author Vexia (original BogrogPlugin.BogrogDialogue)
  */
 class BogrogPlugin : InteractionListener {
 

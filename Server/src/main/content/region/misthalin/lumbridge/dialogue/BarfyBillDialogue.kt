@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Barfy Bill dialogue.
+ * @author 'Vexia (original BarfyBill)
  */
 @Initializable
 class BarfyBillDialogue(player: Player? = null) : Dialogue(player) {

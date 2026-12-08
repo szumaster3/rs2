@@ -20,6 +20,7 @@ import java.util.Map;
 
 /**
  * The type Godwars boss npc.
+ * @author Emperor
  */
 @Initializable
 public final class GodwarsBossNPC extends AbstractNPC {

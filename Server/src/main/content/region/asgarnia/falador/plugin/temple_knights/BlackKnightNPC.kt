@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Black knight NPCs.
+ * @author afaroutdude
  */
 @Initializable
 class BlackKnightNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {

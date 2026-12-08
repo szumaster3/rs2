@@ -22,6 +22,8 @@ import kotlin.random.Random
 /**
  * Represents the Juna dialogue for Tears of Guthix activity.
  * @author szu
+ * @author Ovenbread
+ * @author Bishop (JunaStories object)
  */
 @Initializable
 class JunaDialogue(player: Player? = null) : Dialogue(player) {

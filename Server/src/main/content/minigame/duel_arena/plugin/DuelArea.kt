@@ -34,6 +34,9 @@ import core.tools.RandomFunction
 import core.tools.StringUtils
 import java.util.*
 
+/**
+ * @author Vexia
+ */
 class DuelArea
     @JvmOverloads
     constructor(
@@ -456,6 +459,9 @@ class DuelArea
             return true
         }
 
+        /**
+         * @author Vexia
+         */
         class ForfeitTrapdoorPlugin : OptionHandler() {
             @Throws(Throwable::class)
             override fun newInstance(arg: Any?): Plugin<Any> {

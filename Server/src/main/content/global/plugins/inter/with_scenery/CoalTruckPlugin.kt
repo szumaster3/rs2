@@ -11,6 +11,10 @@ import core.game.world.map.zone.ZoneBorders
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author ceik (original CoalTruckListener)
+ * @author vddCore (original CoalTruckListener)
+ */
 class CoalTruckPlugin : InteractionListener {
 
     companion object {

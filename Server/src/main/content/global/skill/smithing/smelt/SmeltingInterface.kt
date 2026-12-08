@@ -9,6 +9,10 @@ import core.game.interaction.InterfaceOperation
 import core.game.node.entity.impl.PulseType
 import shared.consts.Components
 
+/**
+ * @author 'Vexia
+ * @author 'Vexia (original SmeltingInterface.BarButton)
+ */
 class SmeltingInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
         onOpen(Components.SMELTING_311) { player, component ->

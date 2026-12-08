@@ -14,6 +14,7 @@ import core.tools.StringUtils
 
 /**
  * Represents god books.
+ * @author Vexia
  */
 enum class GodType(val capeId: Int, val staffId: Int, val statueId: Int, val npcId: Int, val dropMessage: String) {
     SARADOMIN(

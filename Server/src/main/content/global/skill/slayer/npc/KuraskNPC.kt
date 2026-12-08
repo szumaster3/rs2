@@ -10,6 +10,7 @@ import core.plugin.Initializable
 
 /**
  * The type Kurask npc.
+ * @author Vexia
  */
 @Initializable
 class KuraskNPC : AbstractNPC {

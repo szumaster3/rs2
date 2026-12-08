@@ -24,6 +24,7 @@ import shared.consts.Items
 
 /**
  * Handles the functionality of the Dwarf Multi-cannon.
+ * @author Emperor
  */
 class DMCHandler : LogoutListener {
 

@@ -12,6 +12,7 @@ import shared.consts.Items
 
 /**
  * Represents the Cradle of life dialogue.
+ * @author 'Vexia
  */
 class CradleOfLifeDialogue(player: Player? = null) : Dialogue(player) {
 

@@ -8,6 +8,9 @@ import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.plugin.Plugin
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class AttackOptionPlugin : OptionHandler() {
     override fun handle(

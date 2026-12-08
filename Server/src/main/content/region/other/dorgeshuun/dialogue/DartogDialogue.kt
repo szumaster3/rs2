@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Dartog dialogue.
+ * @author qmqz
  */
 @Initializable
 class DartogDialogue(player: Player? = null) : Dialogue(player) {

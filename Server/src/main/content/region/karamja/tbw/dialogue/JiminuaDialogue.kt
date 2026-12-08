@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Jiminua dialogue.
+ * @author 'afaroutdude
  */
 @Initializable
 class JiminuaDialogue(player: Player? = null) : Dialogue(player) {

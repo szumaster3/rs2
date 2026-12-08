@@ -9,6 +9,11 @@ import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Sounds
 
+/**
+ * @author 'Vexia (original BoxOfHealthDialogue)
+ * @author 'Vexia (original GiftOfPeaceDialogue)
+ * @author 'Vexia (original GrainOfPlentyDialogue)
+ */
 class StrongholdOfSecurityListener : InteractionListener {
 
     override fun defineListeners() {

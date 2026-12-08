@@ -10,6 +10,10 @@ import core.game.node.item.GroundItemManager
 import core.game.world.map.Location
 import shared.consts.*
 
+/**
+ * @author Vexia (original PiratesTreasurePlugin)
+ * @author 'Vexia (original PiratesTreasurePlugin.TreasureDigPlugin)
+ */
 class PiratesTreasureListener : InteractionListener {
 
     companion object {

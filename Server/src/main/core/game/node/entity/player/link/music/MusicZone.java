@@ -7,6 +7,7 @@ import core.game.world.map.zone.ZoneBorders;
 
 /**
  * Represents a music zone.
+ * @author Emperor
  */
 public final class MusicZone implements Zone {
 

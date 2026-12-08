@@ -1,7 +1,7 @@
 <h1>rs2</h1>
 
 <p>
-A RuneScape server based on the
+A private single-player project RuneScape server based on the
 <a href="https://gitlab.com/2009scape/2009scape">2009scape server</a>
 (RuneScape build 578, dated 2009-12-21).
 </p>
@@ -51,5 +51,3 @@ java -jar target/Server-1.0.0-jar-with-dependencies.jar
 ## License
 
 Licensed under [AGPL-3.0](LICENSE), inherited from upstream.
-
-RuneScape, its cache, client and game assets belong to Jagex and are not covered by this license.

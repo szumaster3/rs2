@@ -6,6 +6,9 @@ import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import shared.consts.NPCs
 
+/**
+ * @author Vexia (original KalebParamaya)
+ */
 class KalebParamayaDiaryDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {

@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the information clerk dialogue.
+ * @author 'Vexia (original InformationclerkMuseumDialogue)
  */
 @Initializable
 class InformationClerkDialogue(player: Player? = null) : Dialogue(player) {

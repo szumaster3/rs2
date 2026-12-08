@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Explorer Jack (Lumbridge diaries) dialogue.
+ * @author Vexia (original ExplorerJackDialogue)
  */
 @Initializable
 class ExplorerJackDiaryDialogue(player: Player? = null) : Dialogue(player) {

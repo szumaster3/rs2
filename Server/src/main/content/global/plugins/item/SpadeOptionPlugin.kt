@@ -14,6 +14,8 @@ import shared.consts.Sounds
 
 /**
  * A plugin that handles the "Dig" option on the spade item.
+ * @author 'Vexia (original SpadeDigOptionPlugin)
+ * @author Emperor (original SpadeDigOptionPlugin)
  */
 @Initializable
 class SpadeOptionPlugin : OptionHandler() {

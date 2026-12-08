@@ -7,6 +7,8 @@ import java.util.*
 
 /**
  * Represents a Slayer Master who assigns Slayer tasks.
+ * @author ceik (original Master)
+ * @author gregf (original Master)
  */
 enum class SlayerMaster(
     var npc: Int,

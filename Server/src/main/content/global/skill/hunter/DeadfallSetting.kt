@@ -13,6 +13,9 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author Vexia
+ */
 class DeadfallSetting :
     TrapSetting(
         /* nodeIds = */             intArrayOf(28935, 19205),

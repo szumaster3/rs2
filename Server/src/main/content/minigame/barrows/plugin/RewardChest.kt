@@ -12,6 +12,11 @@ import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.Items
 
+/**
+ * @author Ceikry
+ * @author kermit
+ * @author Player Name
+ */
 object RewardChest {
     private val REGULAR_DROPS = WeightBasedTable.create(
         WeightedItem(Items.COINS_995, 1, 777, 380.0),

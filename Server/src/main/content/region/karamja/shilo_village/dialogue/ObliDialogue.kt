@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Obli dialogue.
+ * @author qmqz
  */
 @Initializable
 class ObliDialogue(player: Player? = null) : Dialogue(player) {

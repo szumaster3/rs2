@@ -13,6 +13,10 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import shared.consts.*
 
+/**
+ * @authors Splinter & downthecrop (original RovingElvesObstacles)
+ * @author Splinter (original RovingElvesPlugin)
+ */
 class RovingElvesListeners : InteractionListener {
 
     private fun nodeCenter(node: Node): Location =

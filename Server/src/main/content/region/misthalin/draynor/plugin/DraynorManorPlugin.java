@@ -27,6 +27,7 @@ import static core.api.ContentAPIKt.sendMessage;
 
 /**
  * The type Draynor manor plugin.
+ * @author 'Vexia
  */
 @Initializable
 public final class DraynorManorPlugin extends OptionHandler {

@@ -34,6 +34,7 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * The type Tzhaar fight caves plugin.
+ * @author Emperor (original TzhaarFightCavesPlugin)
  */
 @Initializable
 public final class TzhaarFightCavePlugin extends ActivityPlugin {

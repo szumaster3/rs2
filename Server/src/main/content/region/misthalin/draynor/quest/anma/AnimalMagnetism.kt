@@ -18,6 +18,7 @@ import shared.consts.Items
 
 /**
  * The Animal magnetism quest journal.
+ * @author Vexia
  */
 @Initializable
 class AnimalMagnetism : Quest(Quests.ANIMAL_MAGNETISM) {

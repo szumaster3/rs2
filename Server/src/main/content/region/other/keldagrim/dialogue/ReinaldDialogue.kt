@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Reinald dialogue.
+ * @author Ceikry
  */
 @Initializable
 class ReinaldDialogue(player: Player? = null) : Dialogue(player) {

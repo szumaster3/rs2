@@ -17,6 +17,7 @@ import shared.consts.Animations
 
 /**
  * The type Banshee npc.
+ * @author Vexia
  */
 @Initializable
 class BansheeNPC : AbstractNPC {

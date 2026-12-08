@@ -11,6 +11,8 @@ import shared.consts.Items
 
 /**
  * Handles use the bug lantern.
+ * @author 'Vexia (original BuglanternPlugin)
+ * @author 'Vexia (original BuglanternPlugin.LightLanternPlugin)
  */
 class BugLanternPlugin : InteractionListener {
 

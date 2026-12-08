@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Saba dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class SabaDialogue(player: Player? = null) : Dialogue(player) {

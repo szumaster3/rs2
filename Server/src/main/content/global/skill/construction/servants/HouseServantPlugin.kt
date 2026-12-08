@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Plugin handling interactions with house servants.
+ * @author Splinter
  */
 @Initializable
 class HouseServantPlugin : UseWithHandler(*IDS) {

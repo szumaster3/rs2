@@ -11,6 +11,7 @@ import shared.consts.Items
 
 /**
  * Handles agility tickets exchange.
+ * @author 'Vexia
  */
 class AgilityTicketInterface : InterfaceListener {
 

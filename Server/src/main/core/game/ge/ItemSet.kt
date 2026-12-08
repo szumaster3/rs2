@@ -3,6 +3,9 @@ package core.game.ge
 import core.game.node.item.Item
 import shared.consts.Items
 
+/**
+ * @author Emperor (original GEItemSet)
+ */
 enum class ItemSet(val itemId: Int, vararg val components: Int) {
     /*
      * Standard armour sets.

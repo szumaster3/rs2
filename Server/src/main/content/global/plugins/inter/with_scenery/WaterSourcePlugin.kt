@@ -12,6 +12,7 @@ import shared.consts.Scenery
 
 /**
  * Handles filling water vessels from different water sources.
+ * @author Ceikry (original WaterSourceListener)
  */
 class WaterSourcePlugin : InteractionListener {
 

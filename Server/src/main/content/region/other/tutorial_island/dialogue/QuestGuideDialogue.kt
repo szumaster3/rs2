@@ -15,6 +15,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Vars
 
+/**
+ * @author Ceikry (original TutorialQuestGuideDialogue)
+ */
 @Initializable
 class QuestGuideDialogue(player: Player? = null) : Dialogue(player) {
 

@@ -8,6 +8,9 @@ import content.global.plugins.item.books_and_scrolls.PageSet
 import core.api.getVarbit
 import core.game.node.entity.player.Player
 
+/**
+ * @author Woah, with love
+ */
 object EWUtils {
     val PAGES =
         arrayOf(

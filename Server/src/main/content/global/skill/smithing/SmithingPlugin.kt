@@ -15,6 +15,9 @@ import core.game.node.item.Item
 import core.tools.StringUtils.formatDisplayName
 import shared.consts.*
 
+/**
+ * @author 'Vexia
+ */
 class SmithingPlugin : InteractionListener {
 
     companion object {

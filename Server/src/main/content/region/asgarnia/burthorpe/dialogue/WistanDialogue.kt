@@ -8,6 +8,9 @@ import core.tools.START_DIALOGUE
 
 /**
  * Represents the Wistan dialogue.
+ * @author 'Vexia
+ * @author ovenbread
+ * @author Trident101
  */
 class WistanDialogue: DialogueFile() {
 

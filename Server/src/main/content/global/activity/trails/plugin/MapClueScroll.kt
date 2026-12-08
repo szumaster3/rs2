@@ -57,6 +57,7 @@ abstract class MapClueScroll(
 
     /**
      * The type Map dig action.
+     * @author Vexia
      */
     inner class MapDigAction : DigAction {
         override fun run(player: Player?) {

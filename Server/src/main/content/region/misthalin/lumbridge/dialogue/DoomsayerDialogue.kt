@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Doomsayer dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class DoomsayerDialogue(player: Player? = null) : Dialogue(player) {

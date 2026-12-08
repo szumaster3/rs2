@@ -16,6 +16,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author Ceikry, Player Name
+ */
 object TutorialButtonReceiver : EventHook<ButtonClickEvent> {
     override fun process(entity: Entity, event: ButtonClickEvent) {
         if (entity !is Player) return

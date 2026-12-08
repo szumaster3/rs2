@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ajjat dialogue.
+ * @author 'Vexia (original AjjatDialoguePlugin)
  */
 @Initializable
 class AjjatDialogue(player: Player? = null) : Dialogue(player) {

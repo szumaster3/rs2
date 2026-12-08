@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Woodcutting Tutor dialogue.
+ * @author 'Vexia (original WoodsmanTutorDialogue)
  */
 @Initializable
 class WoodcuttingTutorDialogue(player: Player? = null) : Dialogue(player) {

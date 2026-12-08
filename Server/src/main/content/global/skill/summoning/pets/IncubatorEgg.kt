@@ -5,6 +5,7 @@ import shared.consts.Items
 
 /**
  * Represents the types of incubator eggs.
+ * @author Vexia
  */
 enum class IncubatorEgg(
     val egg: Item,

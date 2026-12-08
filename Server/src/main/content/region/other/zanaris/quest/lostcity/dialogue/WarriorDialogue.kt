@@ -14,6 +14,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Warrior dialogue.
+ * @author lila
+ * @author Vexia
  */
 @Initializable
 class WarriorDialogue(player: Player? = null) : Dialogue(player) {

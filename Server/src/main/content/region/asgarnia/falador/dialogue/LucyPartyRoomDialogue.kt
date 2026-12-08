@@ -13,6 +13,7 @@ import shared.consts.Items
 
 /**
  * Represents the Falador party room employee dialogue.
+ * @author 'Vexia (original LucyPartyRoomDialoguePlugin)
  */
 class LucyPartyRoomDialogue : DialogueFile() {
 

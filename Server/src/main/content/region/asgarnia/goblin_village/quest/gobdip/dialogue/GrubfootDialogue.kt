@@ -16,6 +16,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Goblin Diplomacy quest][content.region.asgarnia.goblin_village.quest.gobdip.GoblinDiplomacy]
+ * @author 'Vexia
  */
 class GrubfootDialogue(player: Player? = null) : Dialogue(player) {
 

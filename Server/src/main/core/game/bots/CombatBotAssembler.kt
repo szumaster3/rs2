@@ -15,6 +15,10 @@ import java.util.*
  * Replaces the old `PVMBotBuilder` system.
  *
  * @author Ceikry, Sir Kermit
+ * @author Kermit (original CombatBotAssembler.MeleeAdventurer)
+ * @author Kermit (original CombatBotAssembler.RangeAdventurer)
+ * @author Sir Kermit & Ceikry (original CombatBotAssembler.gearPCnRangedBot)
+ * @author Sir Kermit & Ceikry (original CombatBotAssembler.gearPCiRangedBot)
  */
 class CombatBotAssembler {
     /**
@@ -34,6 +38,7 @@ class CombatBotAssembler {
      * @param tier determines the range of skill levels and equipment
      * @param location spawn and respawn point of the bot
      * @return a configured [AIPlayer] instance
+     * @author Ceikry
      */
     fun produce(type: Type, tier: Tier, location: Location): AIPlayer {
         return when (type) {
@@ -129,6 +134,9 @@ class CombatBotAssembler {
     }
 
 
+    /**
+     * @author Ceikry
+     */
     private fun assembleRangedBot(tier: Tier, location: Location, crossbow: Boolean? = null): CombatBot {
         val bot = CombatBot(location)
 
@@ -142,6 +150,7 @@ class CombatBotAssembler {
      *
      * @param tier defines stat and gear scaling
      * @param location bot spawn location
+     * @author Ceikry
      */
     private fun assembleMeleeBot(tier: Tier, location: Location): CombatBot {
         val bot = CombatBot(location)
@@ -428,6 +437,7 @@ class CombatBotAssembler {
      * @param bot target bot
      * @param tier defines average skill strength
      * @param skills list of skills to randomize and assign
+     * @author Ceikry and Eli
      */
     private fun generateStats(bot: AIPlayer, tier: Tier, vararg skills: Int) {
         var totalXPAdd = 0.0
@@ -476,6 +486,7 @@ class CombatBotAssembler {
      * @param bot target bot
      * @param set array of item IDs to choose from
      * @param levelCap optional maximum level threshold for equipment
+     * @author Ceikry
      */
     private fun equipHighest(bot: AIPlayer, set: Array<Int>, levelCap: Int? = null) {
         val highestItems = ArrayList<Item>()

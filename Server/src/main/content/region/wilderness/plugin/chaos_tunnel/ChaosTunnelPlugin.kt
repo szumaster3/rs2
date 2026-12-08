@@ -31,6 +31,7 @@ import shared.consts.Scenery as Objects
 
 /**
  * Handles all teleportation and area interactions within the Chaos Tunnels region.
+ * @author Vexia (original ChaosTunnelZone)
  */
 class ChaosTunnelPlugin : MapArea, InteractionListener {
     override fun defineListeners() {

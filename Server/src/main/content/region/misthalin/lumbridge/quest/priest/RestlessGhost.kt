@@ -11,6 +11,9 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class RestlessGhost : Quest(Quests.THE_RESTLESS_GHOST) {
     override fun drawJournal(

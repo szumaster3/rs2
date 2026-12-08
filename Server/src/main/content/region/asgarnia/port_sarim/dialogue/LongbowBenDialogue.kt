@@ -10,6 +10,9 @@ import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.tools.END_DIALOGUE
 
+/**
+ * @author 'Vexia
+ */
 class LongbowBenDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {

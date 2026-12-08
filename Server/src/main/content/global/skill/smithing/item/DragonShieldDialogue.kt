@@ -10,6 +10,8 @@ import shared.consts.Items
 
 /**
  * Handles crafting of dragon shields.
+ * @author 'Vexia
+ * @author Player Name
  */
 @Initializable
 class DragonShieldDialogue : Dialogue {

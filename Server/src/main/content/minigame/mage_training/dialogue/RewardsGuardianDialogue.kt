@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Rewards guardian dialogue.
+ * @author Vexia
  */
 @Initializable
 class RewardsGuardianDialogue(player: Player? = null) : Dialogue(player) {

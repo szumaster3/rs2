@@ -17,6 +17,7 @@ internal data class PlayerFaceAngle(val angle: Int, val origin: Location)
 
 /**
  * Player update flags for syncing player state.
+ * @author Emperor
  */
 sealed class PlayerFlags(
     p: Int,

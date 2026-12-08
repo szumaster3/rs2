@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Barbarian dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class BarbarianDialogue(player: Player? = null) : Dialogue(player) {

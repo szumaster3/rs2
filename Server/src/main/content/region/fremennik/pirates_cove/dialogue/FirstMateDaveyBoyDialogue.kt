@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the First Mate Davey Boy dialogue.
+ * @author qmqz (original DaveyBoyDialogue)
  */
 @Initializable
 class FirstMateDaveyBoyDialogue(player: Player? = null) : Dialogue(player) {

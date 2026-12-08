@@ -7,6 +7,9 @@ import core.game.interaction.InterfaceListener
 import core.game.node.entity.player.Player
 import shared.consts.Components
 
+/**
+ * @author Ceikry (original HistoryOfTheGoblinRace)
+ */
 class HistoryOfTheGoblinRace : InterfaceListener {
 
     override fun defineInterfaceListeners() {

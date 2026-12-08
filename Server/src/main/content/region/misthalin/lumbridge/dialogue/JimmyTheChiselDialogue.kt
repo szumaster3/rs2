@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Jimmy The Chisel dialogue.
+ * @author qmqz
  */
 @Initializable
 class JimmyTheChiselDialogue(player: Player? = null) : Dialogue(player) {

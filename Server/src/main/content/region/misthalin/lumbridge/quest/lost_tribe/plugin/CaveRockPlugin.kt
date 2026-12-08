@@ -12,6 +12,9 @@ import core.plugin.Plugin
 import shared.consts.Components
 import shared.consts.Scenery
 
+/**
+ * @author Ceikry (original CaveRockHandler)
+ */
 @Initializable
 class CaveRockPlugin : OptionHandler() {
     override fun newInstance(arg: Any?): Plugin<Any> {

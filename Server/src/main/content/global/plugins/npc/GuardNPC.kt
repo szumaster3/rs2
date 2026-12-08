@@ -7,6 +7,7 @@ import shared.consts.NPCs
 
 /**
  * Handles the Guards NPC.
+ * @author 'Vexia
  */
 @Initializable
 class GuardNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {

@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Head Chef (Cooking guild) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class HeadChefDialogue(player: Player? = null) : Dialogue(player) {

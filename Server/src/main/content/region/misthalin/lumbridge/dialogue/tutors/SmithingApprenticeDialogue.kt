@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Smithing Apprentice dialogue.
+ * @author 'Vexia (original SmithingApparenticeDialogue)
  */
 @Initializable
 class SmithingApprenticeDialogue(player: Player? = null) : Dialogue(player) {

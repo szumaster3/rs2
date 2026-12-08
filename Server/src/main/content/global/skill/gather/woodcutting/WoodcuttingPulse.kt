@@ -28,6 +28,7 @@ import java.util.stream.Collectors
  * Woodcutting skill pulse.
  *
  * @author Ceikry
+ * @author ceik (original WoodcuttingSkillPulse)
  */
 class WoodcuttingPulse(private val player: Player, private val node: Scenery) : Pulse(1, player, node) {
 

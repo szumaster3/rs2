@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Matthias (Falconry) dialogue.
+ * @author 'Vexia (original MathiasFlaconryDialogue)
  */
 @Initializable
 class MatthiasDialogue(player: Player? = null) : Dialogue(player) {

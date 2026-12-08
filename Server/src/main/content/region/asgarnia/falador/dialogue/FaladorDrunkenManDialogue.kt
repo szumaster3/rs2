@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Drunken Man dialogue.
+ * @author qmqz (original DrunkenManDialogue)
  */
 class FaladorDrunkenManDialogue : DialogueFile() {
 

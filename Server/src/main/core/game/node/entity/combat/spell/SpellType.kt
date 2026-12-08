@@ -12,6 +12,7 @@ import core.game.node.entity.skill.Skills
  * a method to calculate the spell's impact amount (damage or effect).
  *
  * @property accuracyMod Modifier applied to the spell's accuracy.
+ * @author Emperor
  */
 enum class SpellType(val accuracyMod: Double) {
     STRIKE(1.0) {

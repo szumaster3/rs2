@@ -11,6 +11,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
 
+/**
+ * @author 'Vexia (original HerbTarPulse)
+ */
 class TarMakingTask(
     player: Player,
     private val tar: TarItem,

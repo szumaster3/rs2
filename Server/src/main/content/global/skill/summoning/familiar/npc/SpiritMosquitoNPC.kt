@@ -13,6 +13,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ * @author Aero
+ */
 @Initializable
 class SpiritMosquitoNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MOSQUITO_7331) :
     Familiar(owner, id, 1200, Items.SPIRIT_MOSQUITO_POUCH_12778, 3, WeaponInterface.STYLE_ACCURATE) {

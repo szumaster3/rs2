@@ -10,6 +10,7 @@ import java.util.Random;
 
 /**
  * Represents an impling NPC node in the Hunter skill.
+ * @author Vexia
  */
 public final class ImplingNode extends BNetNode {
 

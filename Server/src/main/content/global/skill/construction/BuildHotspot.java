@@ -6,6 +6,9 @@ import shared.consts.Scenery;
 import java.util.EnumMap;
 import java.util.Map;
 
+/**
+ * @author Emperor
+ */
 public enum BuildHotspot {
 
     CENTREPIECE_1(Scenery.CENTREPIECE_SPACE_15361, BuildHotspotType.INDIVIDUAL, BuildingUtils.BUILD_MID_ANIM, Decoration.PORTAL, Decoration.ROCK, Decoration.POND, Decoration.IMP_STATUE, Decoration.DUNGEON_ENTRANCE),

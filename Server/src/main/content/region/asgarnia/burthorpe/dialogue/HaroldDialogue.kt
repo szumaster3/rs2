@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Harold dialogue.
+ * @author ovenbread
  */
 @Initializable
 class HaroldDialogue(player: Player? = null) : Dialogue(player) {

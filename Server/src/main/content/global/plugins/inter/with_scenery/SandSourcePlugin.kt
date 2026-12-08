@@ -16,6 +16,7 @@ import shared.consts.Sounds
 
 /**
  * Handles the logic for filling containers (buckets and sandbags) with sand from sandpits or sand piles.
+ * @author Byte (original SandSourceListener)
  */
 class SandSourcePlugin : InteractionListener {
 

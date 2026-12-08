@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Rufus dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class RufusDialogue(player: Player? = null) : Dialogue(player) {

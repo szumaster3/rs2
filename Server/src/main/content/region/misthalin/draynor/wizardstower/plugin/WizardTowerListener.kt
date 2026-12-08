@@ -20,6 +20,10 @@ import shared.consts.NPCs
 import shared.consts.Scenery
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Ceikry (original DemonTauntHandler)
+ * @author vddCore (original DemonTauntHandler)
+ */
 class WizardTowerListener : InteractionListener {
 
     private val WIZARD_BOOKCASE = intArrayOf(Scenery.BOOKCASE_12539, Scenery.BOOKCASE_12540)

@@ -13,6 +13,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Qweqker
+ */
 @Initializable
 class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
 

@@ -16,6 +16,20 @@ import shared.consts.Scenery
 // TODO:
 //  You just need to bake these crunchies and garnish with chocolate dust to complete.
 
+/**
+ * @author Ceikry (original GnomeBattaCooker)
+ * @author Ceikry (original GnomeBattaDishFiller)
+ * @author Ceikry (original GnomeBattaGarnisher)
+ * @author Ceikry (original GnomeBattaPrepareHandler)
+ * @author Ceikry (original GnomeBowlGarnisher)
+ * @author Ceikry (original CocktailCooker)
+ * @author Ceikry (original CocktailFinisher)
+ * @author Ceikry (original CocktailShakerHandler)
+ * @author Ceikry (original PourMixerPlugin)
+ * @author Ceikry (original GnomeCrunchyCooker)
+ * @author Ceikry (original GnomeCrunchyGarnisher)
+ * @author Ceikry (original GnomeCrunchyTrayFiller)
+ */
 class GnomeCookingListener : InteractionListener {
 
     private val cookLoc = intArrayOf(Scenery.GNOME_COOKER_17131, Scenery.RANGE_2728)

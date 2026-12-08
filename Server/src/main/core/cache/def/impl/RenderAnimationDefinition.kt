@@ -5,6 +5,10 @@ import core.cache.Cache
 import core.tools.Log
 import java.nio.ByteBuffer
 
+/**
+ * @author Jagex
+ * @author Emperor
+ */
 class RenderAnimationDefinition {
     @JvmField var walkBackAnimationId: Int = -1
     @JvmField var opcode37Value: Int = -1

@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Sloane dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class SloaneDialogue(player: Player? = null) : Dialogue(player) {

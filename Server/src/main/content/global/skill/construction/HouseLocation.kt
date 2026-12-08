@@ -9,6 +9,7 @@ import shared.consts.Scenery
 
 /**
  * Represents the house locations.
+ * @author Emperor
  */
 enum class HouseLocation(
     val portalId: Int,

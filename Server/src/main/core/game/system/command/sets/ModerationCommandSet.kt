@@ -23,6 +23,9 @@ import java.io.FileReader
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
+/**
+ * @author Ceikry (original ModerationCommandSet)
+ */
 @Initializable
 class ModerationCommandSet : CommandSet(Privilege.MODERATOR) {
 

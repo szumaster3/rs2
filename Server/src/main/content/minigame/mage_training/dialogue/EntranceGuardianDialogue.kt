@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Entrance guardian dialogue.
+ * @author Vexia
  */
 @Initializable
 class EntranceGuardianDialogue(player: Player? = null) : Dialogue(player) {

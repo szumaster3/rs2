@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ranael dialogue.
+ * @author 'Vexia
  */
 class RanaelDialogue : DialogueFile() {
 

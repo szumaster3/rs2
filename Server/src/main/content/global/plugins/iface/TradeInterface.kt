@@ -10,7 +10,10 @@ import core.game.node.entity.player.link.request.trade.TradeModule
 import core.game.node.entity.player.link.request.trade.TradeModule.Companion.getExtension
 import shared.consts.Components
 
-/** Revision 578 trade widgets and their native operation indices. */
+/**
+ * Revision 578 trade widgets and their native operation indices. 
+ * @author 'Vexia (original TradeInterfacePlugin)
+ */
 class TradeInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
         onNative(Components.TRADECONFIRM_334) { player, _, operation, button, _, _ ->

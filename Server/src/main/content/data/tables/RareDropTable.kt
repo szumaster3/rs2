@@ -11,6 +11,9 @@ import javax.xml.parsers.DocumentBuilder
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.parsers.ParserConfigurationException
 
+/**
+ * @author Ceikry
+ */
 class RareDropTable : StartupListener {
     override fun startup() {
         if (ServerConstants.RDT_DATA_PATH != null && !File(ServerConstants.RDT_DATA_PATH!!).exists()) {

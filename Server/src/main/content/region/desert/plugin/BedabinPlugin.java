@@ -15,6 +15,7 @@ import core.plugin.Plugin;
 
 /**
  * The Bedabin plugin.
+ * @author 'Vexia
  */
 @Initializable
 public final class BedabinPlugin extends OptionHandler {

@@ -24,6 +24,9 @@ import core.tools.RandomFunction
 import shared.consts.NPCs
 import shared.consts.Animations
 
+/**
+ * @author Vexia (original LumbridgeDungeon)
+ */
 @Initializable
 class LumbridgeDungeonPlugin : MapZone("lumbridge swamp dungeon", true), Plugin<Any?> {
 
@@ -53,6 +56,9 @@ class LumbridgeDungeonPlugin : MapZone("lumbridge swamp dungeon", true), Plugin<
         register(ZoneBorders(3137, 9534, 3295, 9602))
     }
 
+    /**
+     * @author Vexia
+     */
     inner class WallBeastNPC : AbstractNPC {
         constructor(id: Int, location: Location) : super(id, location, false)
         constructor() : super(NPCs.SWAMP_WALLBEAST_COMBAT_7823, null, false)

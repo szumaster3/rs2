@@ -12,6 +12,9 @@ import core.game.world.map.RegionManager.getObject
 import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
 
+/**
+ * @author Emperor
+ */
 class SpinningBlades : MovementHook {
 
     override fun handle(e: Entity, l: Location): Boolean {

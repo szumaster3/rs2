@@ -23,6 +23,7 @@ import shared.consts.Animations
 
 /**
  * Represents the Magic dart spell.
+ * @author Emperor (original MagicDart)
  */
 @Initializable
 class MagicDartSpell : CombatSpell(

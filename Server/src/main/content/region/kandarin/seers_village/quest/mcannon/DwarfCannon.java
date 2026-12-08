@@ -20,6 +20,7 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * The type Dwarf cannon.
+ * @author Vexia
  */
 @Initializable
 public class DwarfCannon extends Quest {

@@ -23,6 +23,10 @@ import shared.consts.NPCs
 import kotlin.math.floor
 import shared.consts.Animations
 
+/**
+ * @author Vexia
+ * @author Aero
+ */
 @Initializable
 class BeaverNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_BEAVER_6808) :
     Forager(owner, id, 2700, Items.BEAVER_POUCH_12021, 3, *ITEMS) {

@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Sigmund dialogue (The Lost Tribe quest).
+ * @author 'Vexia
  */
 @Initializable
 class SigmundDialogue : Dialogue {

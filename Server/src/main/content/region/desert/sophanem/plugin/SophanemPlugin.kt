@@ -13,6 +13,9 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import shared.consts.*
 
+/**
+ * @author jamix77, Player Name
+ */
 class SophanemPlugin : InteractionListener {
 
     override fun defineListeners() {

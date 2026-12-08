@@ -16,6 +16,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia (original ThievingGuidePlugin)
+ */
 class ThievingGuideListener : InteractionListener {
 
     companion object {

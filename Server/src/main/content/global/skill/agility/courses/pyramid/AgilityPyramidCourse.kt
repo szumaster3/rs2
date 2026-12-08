@@ -23,6 +23,9 @@ import shared.consts.Items
 import shared.consts.Sounds
 import shared.consts.Animations
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class AgilityPyramidCourse : AgilityCourse {
 

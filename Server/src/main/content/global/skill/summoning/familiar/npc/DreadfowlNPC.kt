@@ -28,6 +28,9 @@ import kotlin.math.floor
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class DreadfowlNPC @JvmOverloads constructor(
     owner: Player? = null,

@@ -16,6 +16,7 @@ import shared.consts.Items
 
 /**
  * Represents the Klarense dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class KlarenseDialogue(player: Player? = null) : Dialogue(player) {

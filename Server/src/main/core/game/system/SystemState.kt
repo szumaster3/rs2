@@ -2,6 +2,7 @@ package core.game.system
 
 /**
  * Enum representing the different states of the system.
+ * @author Emperor
  */
 enum class SystemState {
     /**

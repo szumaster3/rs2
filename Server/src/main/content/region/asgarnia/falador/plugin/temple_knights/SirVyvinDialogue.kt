@@ -11,6 +11,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Sir Vyvin dialogue.
+ * @author 'Vexia
  */
 class SirVyvinDialogue: DialogueFile() {
 

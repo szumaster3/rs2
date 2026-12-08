@@ -18,6 +18,11 @@ import shared.consts.Scenery
 
 /**
  * Handles interactions in Wizards guild (Yanille).
+ * @author 'Vexia (original WizardGuildPlugin)
+ * @author 'Vexia (original WizardGuildPlugin.WizardDistentorDialogue)
+ * @author 'Vexia (original WizardGuildPlugin.ProfessorImblewynDialogue)
+ * @author 'Vexia (original WizardGuildPlugin.WizardFrumsconeDialogue)
+ * @author 'Vexia (original WizardGuildPlugin.RobeStoreDialogue)
  */
 class WizardsGuildPlugin : InteractionListener {
 

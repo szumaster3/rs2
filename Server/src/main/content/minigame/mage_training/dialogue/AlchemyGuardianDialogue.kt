@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Alchemy guardian dialogue.
+ * @author Vexia
  */
 @Initializable
 class AlchemyGuardianDialogue(player: Player? = null) : Dialogue(player) {

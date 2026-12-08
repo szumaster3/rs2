@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Makeover Mage dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class MakeOverMageDialogue(player: Player? = null) : Dialogue(player) {

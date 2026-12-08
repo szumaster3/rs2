@@ -3,6 +3,9 @@ package core.game.node.entity.player.link
 import core.game.node.entity.player.Player
 import java.nio.ByteBuffer
 
+/**
+ * @author 'Vexia
+ */
 class SavedData(
     val player: Player,
 ) {

@@ -19,6 +19,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Red beard Frank dialogue.
+ * @author afaroutdude
  */
 @Initializable
 class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {

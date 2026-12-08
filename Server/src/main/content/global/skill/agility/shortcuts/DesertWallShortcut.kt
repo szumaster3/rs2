@@ -16,6 +16,7 @@ import shared.consts.Animations
 
 /**
  * Represents the climb through desert wall shortcut.
+ * @author ceik (original WallShortcut)
  */
 @Initializable
 class DesertWallShortcut : OptionHandler() {

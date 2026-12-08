@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Lowe dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class LoweDialogue(player: Player? = null) : Dialogue(player) {

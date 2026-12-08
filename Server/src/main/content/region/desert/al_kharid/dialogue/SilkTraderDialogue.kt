@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Silk Trader dialogue.
+ * @author 'Vexia (original SilkTradeDialogue)
  */
 @Initializable
 class SilkTraderDialogue(player: Player? = null) : Dialogue(player) {

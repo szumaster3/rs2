@@ -14,6 +14,9 @@ import core.plugin.Plugin
 import shared.consts.Animations
 import shared.consts.Scenery
 
+/**
+ * @author 'Vexia (original ModeratorObject)
+ */
 @Initializable
 class ModeratorOptionPlugin : OptionHandler() {
     override fun newInstance(arg: Any?): Plugin<Any> {

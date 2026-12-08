@@ -16,6 +16,9 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class CaptainShanksDialogue(player: Player? = null) : Dialogue(player) {
 

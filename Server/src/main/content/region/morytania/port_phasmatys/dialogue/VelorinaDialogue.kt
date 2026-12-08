@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Velorina dialogue.
+ * @author Vexia
  */
 @Initializable
 class VelorinaDialogue(player: Player? = null) : Dialogue(player) {

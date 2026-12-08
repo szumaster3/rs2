@@ -30,6 +30,7 @@ import java.util.stream.IntStream
 
 /**
  * Handles login configuration, including lobby setup and game world initialization.
+ * @author Emperor
  */
 object LoginConfiguration {
     /**

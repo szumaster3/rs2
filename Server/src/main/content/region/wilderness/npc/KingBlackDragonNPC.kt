@@ -23,6 +23,9 @@ import shared.consts.NPCs
 import kotlin.math.ceil
 import shared.consts.Animations
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class KingBlackDragonNPC : AbstractNPC {
     private val combatHandler: CombatSwingHandler = KBDCombatSwingHandler()
@@ -51,6 +54,9 @@ class KingBlackDragonNPC : AbstractNPC {
 
     override fun newInstance(arg: Any?): Plugin<Any> = super.newInstance(arg)
 
+    /**
+     * @author Emperor
+     */
     internal class KBDCombatSwingHandler : CombatSwingHandler(CombatStyle.RANGE) {
         private var style = CombatStyle.RANGE
         var fireType: FireType = FireType.FIERY_BREATH

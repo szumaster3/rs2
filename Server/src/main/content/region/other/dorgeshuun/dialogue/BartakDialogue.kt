@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Bartak dialogue.
+ * @author qmqz
  */
 @Initializable
 class BartakDialogue(player: Player? = null) : Dialogue(player) {

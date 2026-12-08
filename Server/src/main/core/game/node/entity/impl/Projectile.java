@@ -9,6 +9,7 @@ import core.game.world.update.flag.chunk.ProjectileUpdateFlag;
 /**
  * Represents a projectile in the game.
  * A projectile is an object that is launched from a source entity towards a victim or a location.
+ * @author Emperor
  */
 public class Projectile {
 

@@ -5,6 +5,9 @@ import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 
+/**
+ * @author Emperor
+ */
 enum class CraterType(
     val level: Int,
     val roomLocation: Location,

@@ -23,6 +23,7 @@ import shared.consts.Scenery as Objects
 
 /**
  * Handles Spirit Kyatt familiar interactions.
+ * @author Splinter
  */
 @Initializable
 class SpiritKyattOptionPlugin : OptionHandler() {

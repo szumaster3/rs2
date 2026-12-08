@@ -13,6 +13,10 @@ import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ * @author gregf36665
+ */
 class MogreNPC(id: Int, val spawnLocation: Location) : AbstractNPC(id, spawnLocation, true) {
 
     override fun tick() {

@@ -24,6 +24,9 @@ import java.io.FileReader
 import java.sql.Timestamp
 import java.util.*
 
+/**
+ * @author Ceikry
+ */
 class PlayerSaveParser(val player: Player) {
     companion object {
         val contentHooks = ArrayList<PersistPlayer>()

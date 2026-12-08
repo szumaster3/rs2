@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Dalldav dialogue.
+ * @author qmqz (original DalldavDialogue)
  */
 @Initializable
 class DalldavArcheryShopDialogue(player: Player? = null) : Dialogue(player) {

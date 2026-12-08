@@ -15,6 +15,9 @@ import kotlinx.coroutines.launch
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author Sir Kermit (original MorytaniaListeners)
+ */
 class MortMyreSwampPlugin : InteractionListener {
 
     override fun defineListeners() {

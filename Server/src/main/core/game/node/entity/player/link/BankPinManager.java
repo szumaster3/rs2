@@ -24,6 +24,8 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * The type Bank pin manager.
+ * @author Vexia
+ * @author Emperor
  */
 public class BankPinManager {
 
@@ -680,6 +682,7 @@ public class BankPinManager {
 
     /**
      * The enum Pin status.
+     * @author Vexia/k
      */
     public enum PinStatus {
 

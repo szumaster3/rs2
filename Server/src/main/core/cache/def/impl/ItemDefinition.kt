@@ -20,6 +20,9 @@ import java.nio.ByteBuffer
 import java.util.*
 import shared.consts.Items
 
+/**
+ * @author Emperor
+ */
 class ItemDefinition : Definition<Item>() {
     var cacheTradeable: Boolean = false
         private set

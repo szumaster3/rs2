@@ -44,6 +44,9 @@ class LightCreatureBehavior : NPCBehavior(NPCs.TOG_LIGHT_CREATURE_2021) {
  * @author Vexia
  *
  */
+	/**
+	 * @author Vexia
+	 */
 	public class LightCreatureHandler extends UseWithHandler {
 
 		/**

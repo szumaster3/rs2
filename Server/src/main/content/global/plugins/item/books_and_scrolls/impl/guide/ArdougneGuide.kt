@@ -9,6 +9,11 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import shared.consts.Items
 
+/**
+ * @author ovenbreado (original ArdougneGuideBook)
+ * @author Splinter (original ArdougneGuideBook)
+ * @author Phil (original ArdougneGuideBook)
+ */
 class ArdougneGuide : InteractionListener {
 
     /*

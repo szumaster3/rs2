@@ -25,6 +25,9 @@ import core.game.worldevents.events.HolidayRandoms
 import shared.consts.Components
 import shared.consts.NPCs
 
+/**
+ * @author Ceikry (original NPCTalkListener)
+ */
 class NPCListener : InteractionListener {
 
     private val PEER_THE_SEER = NPCs.VIKING_PEER_1288

@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Cook (Varrock) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class VarrockCookDialogue(player: Player? = null) : Dialogue(player) {

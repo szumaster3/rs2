@@ -17,6 +17,8 @@ import shared.consts.Items
 
 /**
  * Handles the Magic Training Arena (MTA) shop interface logic.
+ * @author Vexia (original MTAShop)
+ * @author Vexia
  */
 class MTAShopPlugin : InterfaceListener {
     private val container = Container(ITEMS.size, ContainerType.SHOP)

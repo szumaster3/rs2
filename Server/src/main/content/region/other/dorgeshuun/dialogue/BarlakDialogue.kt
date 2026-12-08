@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Barlak dialogue.
+ * @author qmqz
  */
 @Initializable
 class BarlakDialogue(player: Player? = null) : Dialogue(player) {

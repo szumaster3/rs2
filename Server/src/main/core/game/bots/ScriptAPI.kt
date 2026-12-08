@@ -53,6 +53,11 @@ import kotlin.random.Random
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Ceikry (original ScriptAPI.distance)
+ * @author Ceikry (original ScriptAPI.getNearestNode)
+ * @author dginovker (original ScriptAPI.equipAndSetStats)
+ */
 class ScriptAPI(private val bot: Player) {
     private fun localScenery(location: Location): List<Scenery> =
         RegionManager.getLocalScenery(location, ServerConstants.MAX_PATHFIND_DISTANCE)

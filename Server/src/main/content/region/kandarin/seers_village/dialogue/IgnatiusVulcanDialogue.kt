@@ -18,6 +18,8 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Ignatius Vulcan NPC][content.region.kandarin.seers_village.npc.IgnatiusVulcanNPC]
+ * @author 'Vexia
+ * @author 'Vexia (original IgnatiusVulcanDialogue.IgnatiusVulcanNPC)
  */
 @Initializable
 class IgnatiusVulcanDialogue(player: Player? = null) : Dialogue(player) {

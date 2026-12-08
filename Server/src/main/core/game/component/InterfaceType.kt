@@ -4,6 +4,7 @@ import shared.consts.Components
 
 /**
  * Represents interface types for different components.
+ * @author Emperor
  */
 enum class InterfaceType(val fixedPaneId: Int, val resizablePaneId: Int, val fixedChildId: Int, val resizableChildId: Int) {
     // The resizable modal is sized by CS2 script722 (746:8).

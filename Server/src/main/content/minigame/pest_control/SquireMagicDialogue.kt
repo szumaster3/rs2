@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Squire Magic dialogue.
+ * @author 'Vexia (original SquireMagicDialougue)
  */
 @Initializable
 class SquireMagicDialogue(player: Player? = null) : Dialogue(player) {

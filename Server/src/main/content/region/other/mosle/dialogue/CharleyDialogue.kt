@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Charley dialogue.
+ * @author qmqz
  */
 @Initializable
 class CharleyDialogue(player: Player? = null) : Dialogue(player) {

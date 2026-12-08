@@ -11,6 +11,9 @@ import core.game.world.map.Location
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Sir Kermit (original IsafdarListeners)
+ */
 class IsafdarPlugin: InteractionListener {
     override fun defineListeners() {
         on(Scenery.CAVE_ENTRANCE_4006, IntType.SCENERY, "enter") { player, _ ->

@@ -19,8 +19,14 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class SorceressElementalNPC : AbstractNPC {
+    /**
+     * @author Sonicforce41
+     */
     internal enum class ElementalDefinition(private val npcId: Int, private val locations: Array<Location>) {
         AUTUMN_ELEMENTAL_5533(NPCs.NPC_100_OSMAN_AUTUMN_ELEMENTAL_1_5533, arrayOf(Location(2908, 5460, 0), Location(2898, 5460, 0))),
         AUTUMN_ELEMENTAL_5534(NPCs.NPC_100_OSMAN_AUTUMN_ELEMENTAL_2_5534, arrayOf(Location(2900, 5448, 0), Location(2900, 5455, 0))),

@@ -15,6 +15,7 @@ import shared.consts.Items
  * @param clue     the clue.
  *
  * @author Vexia
+ * @author Vexia, Kotlin conversion oftheshire (original CoordinateCluePlugin)
  */
 class CoordinateClue(
     name: String? = null,

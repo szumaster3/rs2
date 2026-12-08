@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Phillipa dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class PhillipaDialogue(player: Player? = null) : Dialogue(player) {

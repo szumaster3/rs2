@@ -17,6 +17,8 @@ import shared.consts.NPCs
 
 /**
  * Represents Sir Lancelot dialogue.
+ * @author 'Vexia
+ * @author Splinter
  */
 @Initializable
 class SirLancelotDialogue(player: Player? = null) : Dialogue(player) {

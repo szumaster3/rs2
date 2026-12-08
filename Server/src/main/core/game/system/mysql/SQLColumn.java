@@ -2,6 +2,7 @@ package core.game.system.mysql;
 
 /**
  * Represents a SQL column and its associated metadata.
+ * @author Emperor
  */
 public final class SQLColumn {
 

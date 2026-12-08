@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Monk (Lumbridge swamp) dialogue.
+ * @author 'Vexia (original LumbridgeSwampMonk)
  */
 @Initializable
 class LumbridgeMonkDialogue(player: Player? = null) : Dialogue(player) {

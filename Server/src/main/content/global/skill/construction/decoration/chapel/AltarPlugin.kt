@@ -19,6 +19,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
 
+/**
+ * @author Splinter (original BoneOfferPlugin)
+ */
 class AltarPlugin : InteractionListener {
 
     override fun defineListeners() {

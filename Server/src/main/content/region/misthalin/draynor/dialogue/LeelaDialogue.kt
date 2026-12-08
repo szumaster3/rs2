@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the leela dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class LeelaDialogue(player: Player? = null) : Dialogue(player) {

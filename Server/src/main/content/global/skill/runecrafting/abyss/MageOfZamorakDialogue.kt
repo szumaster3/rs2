@@ -14,6 +14,7 @@ import shared.consts.Vars
 
 /**
  * Represents the Mage Of Zamorak dialogue at Wilderness.
+ * @author Vexia (original ZamorakMageDialogue)
  */
 class MageOfZamorakDialogue(player: Player? = null) : Dialogue(player) {
 

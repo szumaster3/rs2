@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Gabooty dialogue.
+ * @author qmqz
  */
 @Initializable
 class GabootyDialogue(player: Player? = null) : Dialogue(player) {

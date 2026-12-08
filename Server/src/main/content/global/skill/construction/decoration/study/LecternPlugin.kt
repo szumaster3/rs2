@@ -27,6 +27,8 @@ import shared.consts.Vars
 
 /**
  * Handles lectern interactions.
+ * @author Ceikry
+ * @author Ceikry (original LecternPlugin.TeleTabInterface)
  */
 @Initializable
 class LecternPlugin : OptionHandler() {

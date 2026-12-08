@@ -9,6 +9,8 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Monastery Monk dialogue.
+ * @author Kya (original MonasteryMonkDialogue)
+ * @author Kya (original MonasteryMonkDialogue.MonasteryMonkListener)
  */
 class MonasteryMonkDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {

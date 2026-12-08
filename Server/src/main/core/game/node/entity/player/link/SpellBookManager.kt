@@ -11,6 +11,7 @@ import shared.consts.Vars
 
 /**
  * Manages a player's spellbook, allowing switching between different magic spellbooks.
+ * @author Vexia
  */
 class SpellBookManager {
     /**
@@ -43,6 +44,8 @@ class SpellBookManager {
     /**
      * Represents different spellbooks available to a player.
      * @property interfaceId The interface ID associated with the spellbook.
+     * @author 'Vexia
+     * @author Emperor
      */
     enum class SpellBook(
         val interfaceId: Int,

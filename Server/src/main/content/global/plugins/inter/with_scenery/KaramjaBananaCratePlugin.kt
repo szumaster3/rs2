@@ -9,6 +9,9 @@ import shared.consts.Items
 import shared.consts.Scenery
 import kotlin.math.min
 
+/**
+ * @author Byte (original KaramjaBananaCrateListener)
+ */
 class KaramjaBananaCratePlugin : InteractionListener {
 
     companion object {

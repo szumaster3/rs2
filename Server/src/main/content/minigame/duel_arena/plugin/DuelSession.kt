@@ -21,6 +21,10 @@ import java.text.DecimalFormat
 import java.util.*
 import shared.consts.Vars
 
+/**
+ * @author Emperor
+ * @author Vexia
+ */
 class DuelSession(
     val player: Player? = null,
     val other: Player? = null,

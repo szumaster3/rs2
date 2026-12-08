@@ -7,6 +7,9 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import shared.consts.Items
 
+/**
+ * @author 'Vexia
+ */
 class SeasonedSardinePlugin : InteractionListener {
 
     override fun defineListeners() {

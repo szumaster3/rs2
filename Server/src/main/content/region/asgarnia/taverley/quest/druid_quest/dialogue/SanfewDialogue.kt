@@ -14,6 +14,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class SanfewDialogue(player: Player? = null) : Dialogue(player) {
 

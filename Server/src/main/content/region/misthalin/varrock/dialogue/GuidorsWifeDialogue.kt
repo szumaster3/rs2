@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Guidors wife dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class GuidorsWifeDialogue(player: Player? = null) : Dialogue(player) {

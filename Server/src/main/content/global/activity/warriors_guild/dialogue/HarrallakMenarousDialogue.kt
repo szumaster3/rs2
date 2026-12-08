@@ -10,6 +10,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Harrallak Menarous dialogue.
+ * @author 'Vexia (original HarrallakMenarous)
+ * @author ovenbread (original HarrallakMenarous)
  */
 @Initializable
 class HarrallakMenarousDialogue(player: Player? = null) : Dialogue(player) {

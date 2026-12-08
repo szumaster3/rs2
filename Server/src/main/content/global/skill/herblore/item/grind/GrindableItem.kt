@@ -4,6 +4,7 @@ import shared.consts.Items
 
 /**
  * Represents an item that can be ground down.
+ * @author Vexia (original GrindingItem)
  */
 enum class GrindableItem(val items: Set<Int>, val product: Int, val message: String) {
     UNICORN_HORN(setOf(Items.UNICORN_HORN_237), Items.UNICORN_HORN_DUST_235, "You grind the Unicorn horn to dust."),

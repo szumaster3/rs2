@@ -39,6 +39,7 @@ import shared.consts.Vars
 
 /**
  * Handles the Barrows minigame activity.
+ * @author Emperor
  */
 @Initializable
 class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {

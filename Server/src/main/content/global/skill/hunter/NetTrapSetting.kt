@@ -13,6 +13,9 @@ import shared.consts.Scenery
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author Vexia
+ */
 class NetTrapSetting : TrapSetting(
     /* nodeIds = */             intArrayOf(19652, 19663, 19671, 19679, 28564),
     /* items = */               arrayOf(Item(Items.SMALL_FISHING_NET_303), Item(Items.ROPE_954)),
@@ -122,6 +125,9 @@ class NetTrapSetting : TrapSetting(
         return arrayOf(rotation, increment, x)
     }
 
+    /**
+     * @author Vexia
+     */
     enum class NetTrap(val original: Int, @JvmField val bent: Int, val failing: Int, @JvmField val failed: Int, val catching: Int, @JvmField val caught: Int, @JvmField val net: Int) {
         GREEN(Scenery.YOUNG_TREE_19679, Scenery.YOUNG_TREE_19678, Scenery.NET_TRAP_19676, Scenery.NET_TRAP_19677, Scenery.NET_TRAP_19674, Scenery.NET_TRAP_19675, Scenery.NET_TRAP_19651),
         SQUIRREL(Scenery.YOUNG_TREE_28564, Scenery.YOUNG_TREE_28563, Scenery.NET_TRAP_28752, Scenery.NET_TRAP_28753, Scenery.NET_TRAP_28750, Scenery.NET_TRAP_28751, Scenery.NET_TRAP_28566),

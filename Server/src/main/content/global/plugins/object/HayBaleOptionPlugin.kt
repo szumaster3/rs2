@@ -11,6 +11,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author 'Vexia (original HaystackPlugin)
+ */
 class HayBaleOptionPlugin : InteractionListener {
 
     override fun defineListeners() {

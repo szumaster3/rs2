@@ -25,6 +25,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Juliet dialogue.
+ * @author 'Vexia
  */
 class JulietDialogue(player: Player? = null) : Dialogue(player) {
 

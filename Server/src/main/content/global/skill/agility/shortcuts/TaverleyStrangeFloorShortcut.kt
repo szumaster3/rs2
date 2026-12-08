@@ -18,6 +18,7 @@ import kotlin.random.Random
 
 /**
  * Handles the strange floor shortcut at tav dungeon.
+ * @author Vexia (original StrangeFloorShortcut)
  */
 @Initializable
 class TaverleyStrangeFloorShortcut : AgilityShortcut(intArrayOf(9294), 80, 12.5, "jump-over") {

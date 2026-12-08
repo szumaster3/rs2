@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Wizard (Lumbridge swamp) dialogue.
+ * @author 'Vexia (original LumbridgeSwampWizard)
  */
 @Initializable
 class LumbridgeWizardDialogue(player: Player? = null) : Dialogue(player) {

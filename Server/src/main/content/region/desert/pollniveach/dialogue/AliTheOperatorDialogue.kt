@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ali The Operator dialogue.
+ * @author qmqz (original AliTheOperator)
  */
 @Initializable
 class AliTheOperatorDialogue(player: Player? = null) : Dialogue(player) {

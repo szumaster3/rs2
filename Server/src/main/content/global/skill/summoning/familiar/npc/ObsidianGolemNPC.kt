@@ -12,6 +12,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class ObsidianGolemNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_OBSIDIAN_GOLEM_7345) :
     Familiar(owner, id, 5500, Items.OBSIDIAN_GOLEM_POUCH_12792, 12, WeaponInterface.STYLE_AGGRESSIVE) {

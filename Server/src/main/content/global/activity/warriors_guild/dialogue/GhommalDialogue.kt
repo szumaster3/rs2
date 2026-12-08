@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ghommal dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class GhommalDialogue(player: Player? = null) : Dialogue(player) {

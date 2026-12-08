@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Drezel dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class DrezelDialogue(player: Player? = null) : Dialogue(player) {

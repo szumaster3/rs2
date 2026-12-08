@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Lundail dialogue.
+ * @author Vexia
  */
 @Initializable
 class LundailDialogue(player: Player? = null) : Dialogue(player) {

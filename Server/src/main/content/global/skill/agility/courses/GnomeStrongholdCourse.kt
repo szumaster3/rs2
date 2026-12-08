@@ -17,6 +17,9 @@ import shared.consts.Sounds
 import shared.consts.Animations
 import shared.consts.NPCs
 
+/**
+ * @author Woah
+ */
 @Initializable
 class GnomeStrongholdCourse
 @JvmOverloads constructor(player: Player? = null) : AgilityCourse(player, 7, 39.0) {

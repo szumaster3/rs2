@@ -11,6 +11,9 @@ private const val netRippedChild = 28
 private const val fishChild = 29
 private const val timeChild = 30
 
+/**
+ * @author Ceikry
+ */
 object FishingTrawlerOverlay {
     @JvmStatic
     fun sendUpdate(

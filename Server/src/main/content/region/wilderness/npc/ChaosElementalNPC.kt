@@ -22,6 +22,9 @@ import shared.consts.Animations
 import shared.consts.NPCs
 import shared.consts.Sounds
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class ChaosElementalNPC @JvmOverloads constructor(id: Int = -1, location: Location? = null) :
     AbstractNPC(id, location) {
@@ -51,6 +54,9 @@ class ChaosElementalNPC @JvmOverloads constructor(id: Int = -1, location: Locati
         super.finalizeDeath(killer)
     }
 
+    /**
+     * @author Vexia
+     */
     class ChaosCombatHandler : MultiSwingHandler(*ATTACKS) {
         override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
             super.impact(entity, victim, state)

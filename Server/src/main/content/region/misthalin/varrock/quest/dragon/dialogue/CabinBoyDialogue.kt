@@ -14,6 +14,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [DragonSlayer][content.region.misthalin.varrock.quest.dragon.DragonSlayer]
+ * @author 'Vexia (original CabinBoyJenkins)
  */
 class CabinBoyDialogue(player: Player? = null) : Dialogue(player) {
 

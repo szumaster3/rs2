@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ilfeen dialogue.
+ * @author qmqz
  */
 @Initializable
 class IlfeenDialogue(player: Player? = null) : Dialogue(player) {

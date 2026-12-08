@@ -31,6 +31,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import kotlin.math.ceil
 
+/**
+ * @author Emperor (original ShotPutRoom)
+ */
 @Initializable
 class ShotPutRoomPlugin(player: Player? = null) : Dialogue(player) {
 

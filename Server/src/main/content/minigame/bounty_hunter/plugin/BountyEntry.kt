@@ -4,6 +4,9 @@ import core.api.removeAttribute
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
 
+/**
+ * @author Emperor
+ */
 class BountyEntry {
     var target: Player? = null
 

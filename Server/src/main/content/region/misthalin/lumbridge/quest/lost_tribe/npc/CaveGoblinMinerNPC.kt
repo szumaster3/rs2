@@ -6,6 +6,9 @@ import core.game.world.map.Location
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * @author Ceikry (original CaveGoblinMinerNPC)
+ */
 @Initializable
 class CaveGoblinMinerNPC(
     id: Int = 0,

@@ -10,6 +10,9 @@ import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.Items
 
+/**
+ * @author qmqz (original CrateDialogues)
+ */
 class CrateMMDialogue(val it: Int) : DialogueFile() {
     private val monkeymadnessDungeon = Location.create(2804, 9168, 0)
 

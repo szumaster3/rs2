@@ -73,6 +73,7 @@ class BoltEnchantInterface : InterfaceListener {
      * @property exp Experience gained from enchanting.
      * @property enchanted The enchanted bolt item id.
      * @property modelComponent The component displaying the base bolt.
+     * @author SonicForce41
      */
     enum class Bolts(val button: Int, val bolt: Int, val level: Int, val runes: Array<Item>, val exp: Double, val enchanted: Int, val modelComponent: Int) {
         OPAL(14, Items.OPAL_BOLTS_879, 4, arrayOf(Item(Runes.COSMIC_RUNE.id, 1), Item(Runes.AIR_RUNE.id, 2)), 9.0, Items.OPAL_BOLTS_E_9236, 17),

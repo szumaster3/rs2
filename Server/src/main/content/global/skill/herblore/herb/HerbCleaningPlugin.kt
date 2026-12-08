@@ -8,6 +8,9 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 
+/**
+ * @author Woah (original HerbCleanListener)
+ */
 class HerbCleaningPlugin : InteractionListener {
 
     override fun defineListeners() {

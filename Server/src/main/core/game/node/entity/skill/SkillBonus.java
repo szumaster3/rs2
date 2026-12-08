@@ -2,6 +2,7 @@ package core.game.node.entity.skill;
 
 /**
  * The type Skill bonus.
+ * @author Emperor
  */
 public final class SkillBonus {
 

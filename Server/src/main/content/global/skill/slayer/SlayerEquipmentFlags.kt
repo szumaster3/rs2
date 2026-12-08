@@ -8,6 +8,7 @@ import shared.consts.Items
 /**
  * Contains helper functions and constants for identifying and handling Slayer-related equipment.
  * Used to determine player bonuses and status effects while on Slayer tasks.
+ * @author Ceikry
  */
 object SlayerEquipmentFlags {
 

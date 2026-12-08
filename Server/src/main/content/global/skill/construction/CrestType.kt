@@ -9,6 +9,10 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import shared.consts.Items
 
+/**
+ * @author Bishop
+ * @author Bishop (original PaintingType)
+ */
 enum class CrestType(
     val symbol: String,
     val cost: Int = 5000,

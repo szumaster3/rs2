@@ -16,6 +16,7 @@ import shared.consts.Animations
 
 /**
  * Represents the fence jump shortcut.
+ * @author Vexia (original FenceJumpShortcut)
  */
 @Initializable
 class VarrockFenceJumpShortcut : AgilityShortcut(intArrayOf(9300), 13, 0.0, "jump-over") {

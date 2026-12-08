@@ -12,6 +12,11 @@ import shared.consts.Graphics as Gfx
 
 /**
  * Configuration of modern elemental spells.
+ * @author Emperor (original AirSpell)
+ * @author 'Vexia (original EarthSpell)
+ * @author Emperor (original FireSpell)
+ * @author 'Vexia (original FireSpell)
+ * @author 'Vexia (original WaterSpell)
  */
 enum class ElementalSpellDefinition(val element: Element, val type: SpellType, val button: Int, val level: Int, val xp: Double, val sound: Int, val start: Graphics, val projectile: Projectile, val end: Graphics, val runes: Array<Item>) {
     AIR_STRIKE   (Element.AIR,   SpellType.STRIKE, ModernSpells.AIR_STRIKE, 1, 5.5,   Sounds.WINDSTRIKE_CAST_AND_FIRE_220,     Graphics(Gfx.ANCIENT_SPELLBOOK_TELEPORT_REWORK_SPOTANIM_NPC_1_90,92),  SpellProjectile.create(Gfx.STRIKE_TRAVEL_1_91),  Graphics(Gfx.STRIKE_IMPACT_1_92,92),  arrayOf(Runes.MIND_RUNE.getItem(1),  Runes.AIR_RUNE.getItem(1))),

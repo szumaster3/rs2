@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Hunting Expert dialogue.
+ * @author 'Vexia (original HuntingExpert)
  */
 @Initializable
 class HuntingExpertDialogue(player: Player? = null) : Dialogue(player) {

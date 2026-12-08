@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Fairy Fixit dialogue.
+ * @author qmqz (original FairyFixit)
  */
 @Initializable
 class FairyFixitDialogue(player: Player? = null) : Dialogue(player) {

@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Vanessa dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class VanessaDialogue(player: Player? = null) : Dialogue(player) {

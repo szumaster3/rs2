@@ -4,6 +4,7 @@ import shared.consts.Items
 
 /**
  * Represents the summoning scrolls.
+ * @author 'Vexia
  */
 enum class SummoningScroll(val slotId: Int, val itemId: Int, val xp: Double, val level: Int, vararg val items: Int) {
     HOWL_SCROLL(0, Items.HOWL_SCROLL_12425, 0.1, 1, Items.SPIRIT_WOLF_POUCH_12047),

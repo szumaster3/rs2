@@ -10,6 +10,9 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
 import shared.consts.NPCs
 
+/**
+ * @author Vexia
+ */
 class LollkDialogue(player: Player? = null) : Dialogue(player) {
 
     private var quest: Quest? = null

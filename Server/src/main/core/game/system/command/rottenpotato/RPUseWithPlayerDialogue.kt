@@ -5,6 +5,9 @@ import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 
+/**
+ * @author Ceikry (original RPUseWithPlayerDialogue)
+ */
 @Initializable
 class RPUseWithPlayerDialogue(player: Player? = null) : Dialogue(player) {
     var other: Player? = null

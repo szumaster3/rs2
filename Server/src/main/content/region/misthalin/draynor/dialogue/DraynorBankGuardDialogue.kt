@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Draynor Bank Guard dialogue.
+ * @author 'Vexia (original DraynorBankGuard)
  */
 @Initializable
 class DraynorBankGuardDialogue(player: Player? = null) : Dialogue(player) {

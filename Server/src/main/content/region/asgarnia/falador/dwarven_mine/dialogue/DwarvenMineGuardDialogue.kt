@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Dwarven Mine Guard dialogue.
+ * @author qmqz
  */
 class DwarvenMineGuardDialogue : DialogueFile() {
 

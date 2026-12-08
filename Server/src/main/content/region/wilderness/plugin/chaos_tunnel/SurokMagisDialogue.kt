@@ -13,6 +13,7 @@ import shared.consts.Music
 
 /**
  * Represents the Surok Magis dialogue.
+ * @author Vexia
  */
 class SurokMagisDialogue : DialogueFile() {
 
@@ -39,6 +40,9 @@ class SurokMagisDialogue : DialogueFile() {
         }
     }
 
+    /**
+     * @author Vexia
+     */
     class SurokCutscene() : CutscenePlugin("Surok Cutscene") {
         var scene: SurokScene? = null
 
@@ -62,6 +66,9 @@ class SurokMagisDialogue : DialogueFile() {
 
         override fun configure() {}
 
+        /**
+         * @author Vexia
+         */
         enum class SurokScene(val regionId: Int, val startData: IntArray) {
             ESCAPE(-1, intArrayOf())
         }

@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Miss Schism dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class MissSchismDialogue(player: Player? = null) : Dialogue(player) {

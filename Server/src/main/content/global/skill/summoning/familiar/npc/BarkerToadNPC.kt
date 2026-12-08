@@ -13,6 +13,9 @@ import shared.consts.NPCs
 import shared.consts.Sounds
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class BarkerToadNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_BARKER_TOAD_6889) :
     Familiar(owner, id, 800, Items.BARKER_TOAD_POUCH_12123, 6, WeaponInterface.STYLE_AGGRESSIVE) {

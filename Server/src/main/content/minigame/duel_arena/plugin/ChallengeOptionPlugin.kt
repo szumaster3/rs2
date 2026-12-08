@@ -10,6 +10,9 @@ import core.plugin.Plugin
 import java.util.*
 import shared.consts.Vars
 
+/**
+ * @author Vexia
+ */
 class ChallengeOptionPlugin : OptionHandler() {
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {

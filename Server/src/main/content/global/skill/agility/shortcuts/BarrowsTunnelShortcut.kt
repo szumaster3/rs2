@@ -9,6 +9,7 @@ import core.plugin.Initializable
 
 /**
  * Handles the barrows tunnel shortcut.
+ * @author Splinter - March 1st
  */
 @Initializable
 class BarrowsTunnelShortcut : AgilityShortcut(intArrayOf(30261, 30262, 30265), 1, 0.0, "open") {

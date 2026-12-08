@@ -9,6 +9,7 @@ import core.plugin.Initializable
 
 /**
  * Represents the Dismiss interaction dialogue for pets and familiars.
+ * @author 'Vexia (original DismissDialoguePlugin)
  */
 @Initializable
 class DismissDialogue : Dialogue {

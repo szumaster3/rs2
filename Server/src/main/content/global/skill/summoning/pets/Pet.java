@@ -13,6 +13,9 @@ import static core.api.ContentAPIKt.setVarp;
 /**
  * The type Pet represents a pet familiar that follows a player and can grow and age over time.
  * It includes methods to manage the pet's hunger and growth, handle interactions, and grow to the next stage.
+ * @author Emperor
+ * @author 'Vexia
+ * @author Player Name
  */
 public final class Pet extends Familiar {
 

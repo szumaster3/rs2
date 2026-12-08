@@ -10,6 +10,11 @@ import core.tools.RandomUtils
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author Ceikry (original FishCuttingPulse)
+ * @author Bishop (original FishCuttingPulse)
+ * @author Bishop (original KnifeWithFish)
+ */
 class FishingOffcutsPlugin : InteractionListener {
 
     private enum class FishData(val fishId: Int, val roe: Int, val xp: Double, val successDivider: Double, val offcutsChance: Double) {

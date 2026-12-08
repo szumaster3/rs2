@@ -12,6 +12,10 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import shared.consts.Items
 
+/**
+ * @author Ceikry, Player Name
+ * @author Ceikry (original PouchManager.RCPouch)
+ */
 class PouchManager(val player: Player) {
     val pouches = mapOf(
         Items.SMALL_POUCH_5509 to Pouches(3, 3, 1),
@@ -36,6 +40,9 @@ class PouchManager(val player: Player) {
         addToPouch(itemId, if (usePure) pureAmount else runeAmount, essence)
     }
 
+    /**
+     * @author Ceikry, Player Name
+     */
     fun addToPouch(itemId: Int, amount: Int, essence: Int) {
         val pouchId = if (isDecayedPouch(itemId)) itemId - 1 else itemId
         if (!checkRequirement(pouchId)) {
@@ -105,6 +112,9 @@ class PouchManager(val player: Player) {
         }
     }
 
+    /**
+     * @author Ceikry, Player Name
+     */
     fun withdrawFromPouch(itemId: Int) {
         val pouchId = if (isDecayedPouch(itemId)) itemId - 1 else itemId
         val pouch = pouches[pouchId] ?: return
@@ -152,6 +162,9 @@ class PouchManager(val player: Player) {
         return true
     }
 
+    /**
+     * @author Ceikry
+     */
     fun save(root: JsonObject) {
         val pouches = JsonArray()
 
@@ -176,6 +189,9 @@ class PouchManager(val player: Player) {
         root.add("pouches", pouches)
     }
 
+    /**
+     * @author Ceikry
+     */
     fun parse(data: JsonArray) {
         for (element in data) {
             val pouchJson = element.asJsonObject
@@ -200,12 +216,18 @@ class PouchManager(val player: Player) {
         }
     }
 
+    /**
+     * @author Ceikry
+     */
     private fun checkRequirement(pouchId: Int): Boolean {
         val p = pouches[pouchId]
         p ?: return false
         return player.skills.getLevel(Skills.RUNECRAFTING) >= p.levelRequirement
     }
 
+    /**
+     * @author Ceikry, Player Name
+     */
     fun checkAmount(itemId: Int) {
         val pouchId = if (isDecayedPouch(itemId)) itemId - 1 else itemId
         val p = pouches[pouchId]

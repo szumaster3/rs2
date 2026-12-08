@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Enchantment guardian dialogue.
+ * @author Vexia
  */
 @Initializable
 class EnchantmentGuardianDialogue(player: Player? = null) : Dialogue(player) {

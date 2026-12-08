@@ -13,6 +13,7 @@ import shared.consts.Sounds
 
 /**
  * Represents possible bird nest drop tables.
+ * @author Bishop (original BirdNest)
  */
 enum class BirdNestDropTable(
     /**

@@ -14,6 +14,9 @@ import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.ContainerContext
 import shared.consts.Components
 
+/**
+ * @author Vexia
+ */
 class StakeContainer(
     private val player: Player,
     val session: DuelSession,
@@ -83,6 +86,9 @@ class StakeContainer(
         PlayerParser.save(player)
     }
 
+    /**
+     * @author Vexia
+     */
     inner class StakeListener : ContainerListener {
         private fun syncBoth() {
             sync()

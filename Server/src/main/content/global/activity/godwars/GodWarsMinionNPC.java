@@ -12,6 +12,7 @@ import core.plugin.Initializable;
 
 /**
  * The type God wars minion npc.
+ * @author Emperor
  */
 @Initializable
 public final class GodWarsMinionNPC extends AbstractNPC {

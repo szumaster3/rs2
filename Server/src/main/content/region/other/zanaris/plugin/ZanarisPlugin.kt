@@ -17,6 +17,11 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import shared.consts.*
 
+/**
+ * @author Ceikry
+ * @author Vexia
+ * @author Vexia (original ZanarisPlugin.MagicDoorDialogue)
+ */
 class ZanarisPlugin : InteractionListener {
 
     companion object {

@@ -8,6 +8,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Fairy shopkeeper dialogue.
+ * @author bushtail (original AlKharidShopKeeperDialogue)
  */
 class FairyShopkeeperDialogue: DialogueFile() {
 

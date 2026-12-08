@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Seth Groats dialogue.
+ * @author Vexia
  */
 @Initializable
 class SethGroatsDialogue(player: Player? = null) : Dialogue(player) {

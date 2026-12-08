@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Tutor (Grand Exchange) dialogue.
+ * @author 'Vexia (original GrandExchangeTutor)
  */
 @Initializable
 class GrandExchangeTutorDialogue(player: Player? = null) : Dialogue(player) {

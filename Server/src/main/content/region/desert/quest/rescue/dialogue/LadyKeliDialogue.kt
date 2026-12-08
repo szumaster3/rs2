@@ -18,6 +18,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class LadyKeliDialogue(player: Player? = null) : Dialogue(player) {
 

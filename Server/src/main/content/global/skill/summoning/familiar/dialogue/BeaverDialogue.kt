@@ -13,6 +13,7 @@ import kotlin.random.Random
 
 /**
  * Represents the Beaver familiar dialogue.
+ * @author Empathy
  */
 @Initializable
 class BeaverDialogue : Dialogue {

@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Del Monty dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class DelMontyDialogue(player: Player? = null) : Dialogue(player) {

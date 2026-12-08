@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ali The Camel Man dialogue.
+ * @author ceik (original AliCamelMan)
  */
 @Initializable
 class AliTheCamelManDialogue(player: Player? = null) : Dialogue(player) {

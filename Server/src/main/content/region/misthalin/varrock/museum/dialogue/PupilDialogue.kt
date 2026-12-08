@@ -9,6 +9,9 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * @author 'qmqz (original TeacherandPupilMuseumMaleDialogue)
+ */
 @Initializable
 class PupilDialogue(player: Player? = null) : Dialogue(player) {
 

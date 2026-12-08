@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Afflicted dialogue.
+ * @author qmqz
  */
 @Initializable
 class AfflictedDialogue(player: Player? = null) : Dialogue(player) {

@@ -5,6 +5,7 @@ import core.plugin.Initializable;
 
 /**
  * The type Simple dialogue plugin.
+ * @author 'Vexia
  */
 @Initializable
 public class SimpleDialoguePlugin extends Dialogue {

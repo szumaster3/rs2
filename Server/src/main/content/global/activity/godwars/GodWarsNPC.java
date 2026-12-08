@@ -25,6 +25,7 @@ import static core.api.ContentAPIKt.sendGraphics;
 
 /**
  * The type God wars npc.
+ * @author Emperor
  */
 @Initializable
 public final class GodWarsNPC extends AbstractNPC {

@@ -13,6 +13,7 @@ import shared.consts.Vars
 
 /**
  * Represents the Knight at god wars entrance dialogue.
+ * @author Emperor (original GWDKnightDialogue)
  */
 @Initializable
 class KnightGWDDialogue(player: Player? = null) : Dialogue(player) {

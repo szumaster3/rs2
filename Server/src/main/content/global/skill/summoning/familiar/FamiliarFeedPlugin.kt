@@ -10,6 +10,8 @@ import shared.consts.NPCs
 
 /**
  * The familiar feed plugin.
+ * @author 'Vexia (original FamiliarDialoguePlugin)
+ * @author 'Vexia
  */
 @Initializable
 class FamiliarFeedPlugin : UseWithHandler(*FOOD_IDS) {

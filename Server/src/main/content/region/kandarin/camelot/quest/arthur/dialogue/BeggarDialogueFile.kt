@@ -21,6 +21,8 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Merlin Crystal][content.region.kandarin.camelot.quest.arthur.MerlinCrystal]
+ * @author 'Vexia (original BeggarDialogue)
+ * @author Splinter (original BeggarDialogue)
  */
 class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
 

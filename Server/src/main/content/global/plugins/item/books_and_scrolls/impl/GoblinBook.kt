@@ -11,6 +11,9 @@ import core.game.world.GameWorld
 import core.tools.RED
 import shared.consts.Items
 
+/**
+ * @author ovenbreado
+ */
 class GoblinBook : InteractionListener {
     companion object {
         private const val TITLE = "The Book of the Big High War God"

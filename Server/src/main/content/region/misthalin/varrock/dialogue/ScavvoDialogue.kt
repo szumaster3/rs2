@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Scavvo dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class ScavvoDialogue(player: Player? = null) : Dialogue(player) {

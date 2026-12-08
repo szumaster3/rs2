@@ -6,6 +6,9 @@ import core.game.node.item.Item;
 
 import java.nio.ByteBuffer;
 
+/**
+ * @author Emperor
+ */
 public final class Servant extends NPC {
 
     private final ServantType type;

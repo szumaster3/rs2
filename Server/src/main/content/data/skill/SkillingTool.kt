@@ -9,6 +9,7 @@ import shared.consts.Items
 
 /**
  * Represents a skilling tool items.
+ * @author Emperor
  */
 enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val animation: Int) {
     // Axes.

@@ -9,6 +9,10 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 
+/**
+ * @author Emperor
+ * @author Dragonkk
+ */
 object Cache {
     private lateinit var cacheFileManagers: Array<CacheFileManager?>
     private lateinit var reference: CacheFile

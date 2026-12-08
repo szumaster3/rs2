@@ -10,6 +10,7 @@ import shared.consts.Animations
  *  - [objectId]: the id of the object.
  *  - [anim]: the animation id when the player starts sitting down.
  *  - [sitAnim]: the animation id for the final seated position.
+ * @author Emperor (original ChairBenchPlugin)
  */
 enum class Chairs(
     val objectId: Int,

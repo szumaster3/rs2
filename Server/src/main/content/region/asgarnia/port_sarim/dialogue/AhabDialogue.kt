@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ahab dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class AhabDialogue(player: Player? = null) : Dialogue(player) {

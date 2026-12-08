@@ -12,6 +12,10 @@ import core.game.node.item.Item
 import core.game.world.GameWorld.settings
 import shared.consts.Items
 
+/**
+ * @author ovenbreado (original ConstructionGuideBook)
+ * @author Emperor (original ConstructionGuideBook)
+ */
 class ConstructionGuide : InteractionListener {
     companion object {
         private const val TITLE = "Construction guide book"

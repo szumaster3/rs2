@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Longhall Bouncer dialogue.
+ * @author qmqz
  */
 @Initializable
 class LonghallBouncerDialogue(player: Player? = null) : Dialogue(player) {

@@ -9,6 +9,7 @@ import core.plugin.Initializable
 
 /**
  * Represents the random Childrens dialogue.
+ * @author qmqz (original randomChildrenDialogue)
  */
 @Initializable
 class RandomChildrenDialogue(player: Player? = null) : Dialogue(player) {

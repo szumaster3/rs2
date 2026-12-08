@@ -13,6 +13,9 @@ import shared.consts.Items
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia (original ChristmasCrackerUsage)
+ */
 @Initializable
 class ChristmasCrackerPlugin : UseWithHandler() {
 

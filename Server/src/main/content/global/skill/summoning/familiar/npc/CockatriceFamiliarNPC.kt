@@ -22,6 +22,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class CockatriceFamiliarNPC : Plugin<Any?> {
 
@@ -66,6 +69,9 @@ class CockatriceFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Vexia
+     */
     inner class SpiritCockatrice
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_COCKATRICE_6875) :
         Forager(owner, id, 3600, Items.SP_COCKATRICE_POUCH_12095, 3, WeaponInterface.STYLE_CAST, COCKATRICE_EGG) {
@@ -83,6 +89,9 @@ class CockatriceFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Vexia
+     */
     inner class SpiritGuthatrice
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_GUTHATRICE_6877) :
         Forager(owner, id, 3600, Items.SP_GUTHATRICE_POUCH_12097, 3, WeaponInterface.STYLE_CAST, COCKATRICE_EGG) {
@@ -100,6 +109,9 @@ class CockatriceFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Vexia
+     */
     inner class SpiritZamatrice
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_ZAMATRICE_6881) :
         Forager(owner, id, 3600, Items.SP_ZAMATRICE_POUCH_12101, 3, WeaponInterface.STYLE_CAST, COCKATRICE_EGG) {
@@ -117,6 +129,9 @@ class CockatriceFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Vexia
+     */
     inner class SpiritPengatrice
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_PENGATRICE_6883) :
         Forager(owner, id, 3600, Items.SP_PENGATRICE_POUCH_12103, 3, WeaponInterface.STYLE_CAST, COCKATRICE_EGG) {
@@ -134,6 +149,9 @@ class CockatriceFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     */
     inner class SpiritCoraxatrice
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_CORAXATRICE_6885) :
         Forager(owner, id, 3600, Items.SP_CORAXATRICE_POUCH_12105, 3, WeaponInterface.STYLE_CAST, COCKATRICE_EGG) {
@@ -151,6 +169,9 @@ class CockatriceFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     */
     inner class SpiritVulatrice
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_VULATRICE_6887) :
         Forager(owner, id, 3600, Items.SP_VULATRICE_POUCH_12107, 3, WeaponInterface.STYLE_CAST, COCKATRICE_EGG) {
@@ -168,6 +189,9 @@ class CockatriceFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero - DeadlyGenga
+     */
     inner class SpiritSaratrice
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_SARATRICE_6879) :
         Forager(owner, id, 3600, Items.SP_SARATRICE_POUCH_12099, 3, WeaponInterface.STYLE_CAST, COCKATRICE_EGG) {

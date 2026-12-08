@@ -5,6 +5,7 @@ import core.ServerConstants;
 /**
  * Tracks duplication-related flags and logs for a player.
  * Supports priority-based log writing depending on flag severity.
+ * @author Emperor
  */
 public final class DuplicationLog extends MessageLog {
 

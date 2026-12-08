@@ -20,6 +20,7 @@ import shared.consts.Animations;
 
 /**
  * The type Church organ cutscene.
+ * @author 'Vexia (original OrganCutScene)
  */
 @Initializable
 public final class ChurchOrganCutscene extends CutscenePlugin {

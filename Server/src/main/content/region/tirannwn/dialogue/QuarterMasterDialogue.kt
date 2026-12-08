@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Quarter master dialogue.
+ * @author Vexia
  */
 @Initializable
 class QuarterMasterDialogue(player: Player? = null) : Dialogue(player) {

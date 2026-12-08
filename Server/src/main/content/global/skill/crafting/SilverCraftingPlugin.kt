@@ -13,6 +13,8 @@ import shared.consts.*
 
 /**
  * Handles crafting silver products.
+ * @author vddCore (original SilverCraftingListener)
+ * @author vddCore (original SilverCraftingPulse)
  */
 class SilverCraftingPlugin : InteractionListener, InterfaceListener {
 

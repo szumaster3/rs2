@@ -19,6 +19,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Vexia
+ */
 enum class Emotes(
     val buttonId: Int,
     val animation: Int? = -1,

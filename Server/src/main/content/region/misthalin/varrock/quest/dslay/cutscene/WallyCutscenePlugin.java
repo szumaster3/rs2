@@ -18,6 +18,7 @@ import static core.api.ContentAPIKt.playJingle;
 
 /**
  * The type Wally cutscene plugin.
+ * @author 'Vexia
  */
 public class WallyCutscenePlugin extends CutscenePlugin {
 

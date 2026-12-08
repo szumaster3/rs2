@@ -31,6 +31,8 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * The type Godwars zone.
+ * @author Emperor (original GodwarsMapzone)
+ * @author Emperor (original GodwarsMapzone.GodWarsFaction)
  */
 @Initializable
 public final class GodwarsZone extends MapZone implements Plugin<Object> {

@@ -6,6 +6,9 @@ import core.game.node.item.Item
 import core.tools.RandomFunction
 import shared.consts.Items
 
+/**
+ * @author 'Vexia (original OysterPlugin)
+ */
 class OysterOptionPlugin : InteractionListener {
 
     private val oysterIds =

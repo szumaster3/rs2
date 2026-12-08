@@ -16,6 +16,8 @@ import shared.consts.NPCs
 
 /**
  * Handles banker NPC behavior including interactions with banks and collection boxes.
+ * @author vddCore
+ * @author Player Name
  */
 @Initializable
 class BankerNPC : AbstractNPC, InteractionListener {

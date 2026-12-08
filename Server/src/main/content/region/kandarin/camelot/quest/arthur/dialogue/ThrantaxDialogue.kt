@@ -24,6 +24,8 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Merlin Crystal][content.region.kandarin.camelot.quest.arthur.MerlinCrystal]
+ * @author Vexia
+ * @author Splinter
  */
 class ThrantaxDialogue : DialogueFile() {
     val options = arrayOf("Snarthanto Candon Termtrick", "Snarthtrick Candanto Termon", "Snarthon Candtrick Termanto")

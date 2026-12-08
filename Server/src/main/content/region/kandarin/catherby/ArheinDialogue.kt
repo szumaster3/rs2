@@ -16,6 +16,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Arhein dialogue.
+ * @author lila
+ * @author lila (original ArheinMCDialogue)
  */
 @Initializable
 class ArheinDialogue(player: Player? = null) : Dialogue(player) {

@@ -7,6 +7,9 @@ import core.game.interaction.InteractionListener
 import core.game.node.item.Item
 import shared.consts.Items
 
+/**
+ * @author 'Vexia (original KaramjanSilkPlugin)
+ */
 class CleaningClothPlugin : InteractionListener {
 
     override fun defineListeners() {

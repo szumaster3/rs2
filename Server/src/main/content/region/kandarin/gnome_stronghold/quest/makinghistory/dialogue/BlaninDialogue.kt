@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Blanin dialogue.
+ * @author qmqz
  */
 @Initializable
 class BlaninDialogue(player: Player? = null) : Dialogue(player) {

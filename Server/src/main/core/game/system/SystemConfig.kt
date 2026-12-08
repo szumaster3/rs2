@@ -7,6 +7,7 @@ import java.util.*
 
 /**
  * Stores and manages system configuration settings.
+ * @author Vexia
  */
 class SystemConfig {
     private val configs: MutableMap<String, Any?> = HashMap()

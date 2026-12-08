@@ -2,6 +2,7 @@ package core.game.node.entity.player.info;
 
 /**
  * The type Client info.
+ * @author Emperor
  */
 public final class ClientInfo {
     private final ClientReports reports = new ClientReports();

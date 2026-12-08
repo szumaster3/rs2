@@ -8,6 +8,9 @@ import core.game.node.item.Item
 import core.plugin.Plugin
 import shared.consts.Items
 
+/**
+ * @author Ceikry, Player Name
+ */
 class RunePouchPlugin : OptionHandler() {
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {

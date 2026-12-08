@@ -23,6 +23,8 @@ import static core.api.ContentAPIKt.setVarp;
 
 /**
  * The type Tourist trap.
+ * @author Aero
+ * @author Vexia
  */
 @Initializable
 public final class TouristTrap extends Quest {

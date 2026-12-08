@@ -10,6 +10,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Byte (original CauldronOfThunderListener)
+ */
 class CauldronOfThunderPlugin : InteractionListener {
 
     private val ITEM_MAP = mapOf(

@@ -2,6 +2,7 @@ package core.game.node.entity.player.link.appearance;
 
 /**
  * The enum Gender.
+ * @author 'Vexia
  */
 public enum Gender {
 

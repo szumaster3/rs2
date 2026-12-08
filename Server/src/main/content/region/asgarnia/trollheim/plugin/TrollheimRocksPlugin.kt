@@ -30,6 +30,11 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.*
 
+/**
+ * @author 'Vexia (original TrollheimPlugin)
+ * @author 'Vexia (original TrollheimPlugin.WoundedSoldier)
+ * @author 'Vexia (original TrollheimPlugin.TrollNPC)
+ */
 @Initializable
 class TrollheimRocksPlugin : OptionHandler() {
 
@@ -211,6 +216,7 @@ class TrollheimRocksPlugin : OptionHandler() {
 
     /**
      * Represents Warning zone for Death Plateau quest.
+     * @author 'Vexia
      */
     class WarningZone : MapZone("trollheim-warning", true), Plugin<Any?> {
         override fun enter(entity: Entity): Boolean {
@@ -243,6 +249,7 @@ class TrollheimRocksPlugin : OptionHandler() {
 
     /**
      * Represents Warning cutscene for entering Trollheim from burthorpe destination.
+     * @author 'Vexia
      */
     class WarningCutscene : CutscenePlugin {
         constructor() : super("trollheim-warning")

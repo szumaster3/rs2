@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Kamfreena dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class KamfreenaDialogue(player: Player? = null) : Dialogue(player) {

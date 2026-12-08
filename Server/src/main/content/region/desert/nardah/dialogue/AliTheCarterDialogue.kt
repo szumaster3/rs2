@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ali The Carter dialogue.
+ * @author ceik (original AliTheCarter)
  */
 @Initializable
 class AliTheCarterDialogue(player: Player? = null) : Dialogue(player) {

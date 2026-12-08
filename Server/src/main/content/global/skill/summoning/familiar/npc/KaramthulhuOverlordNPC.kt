@@ -14,6 +14,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ */
 @Initializable
 class KaramthulhuOverlordNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_KARAMTHULHU_6809) :
     Familiar(owner, id, 4400, Items.KARAM_OVERLORD_POUCH_12023, 3, WeaponInterface.STYLE_RANGE_ACCURATE) {

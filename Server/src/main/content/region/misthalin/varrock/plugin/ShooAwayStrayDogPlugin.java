@@ -12,6 +12,7 @@ import shared.consts.Animations;
 
 /**
  * The type Shoo away stray dog plugin.
+ * @author Vexia + beckrickert (original ShooAwayStrayDogListener)
  */
 @Initializable
 public final class ShooAwayStrayDogPlugin extends OptionHandler {

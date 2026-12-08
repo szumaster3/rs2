@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Bjorn and Eldgrim dialogue.
+ * @author qmqz (original BjornAndEldgrimDialogues)
  */
 @Initializable
 class BjornAndEldgrimDialogue(player: Player? = null) : Dialogue(player) {

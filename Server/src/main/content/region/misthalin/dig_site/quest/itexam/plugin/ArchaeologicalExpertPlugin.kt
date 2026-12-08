@@ -14,6 +14,9 @@ import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author qmqz (original ArchaeologistcalExpertUsedOnDialogueFile)
+ */
 class ArchaeologicalExpertPlugin : InteractionListener {
 
     companion object {

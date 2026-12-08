@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Candle Seller dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class CandleSellerDialogue(player: Player? = null) : Dialogue(player) {

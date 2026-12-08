@@ -19,6 +19,7 @@ import shared.consts.Vars
 
 /**
  * Represents the Shield of Arrav quest.
+ * @author Vexia
  */
 @Initializable
 class ShieldofArrav : Quest(Quests.SHIELD_OF_ARRAV, Vars.VARP_QUEST_SHIELD_OF_ARRAV_PROGRESS_145, 0, 1, 7) {

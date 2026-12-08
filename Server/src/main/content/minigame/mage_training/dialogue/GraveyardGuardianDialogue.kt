@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Graveyard guardian dialogue.
+ * @author Vexia
  */
 @Initializable
 class GraveyardGuardianDialogue(player: Player? = null) : Dialogue(player) {

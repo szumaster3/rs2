@@ -16,6 +16,8 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Merlin Crystal][content.region.kandarin.camelot.quest.arthur.MerlinCrystal]
+ * @author 'Vexia (original CandleMakerDialogue)
+ * @author Splinter (original CandleMakerDialogue)
  */
 class CandleMakerDialogueFile : DialogueFile() {
 

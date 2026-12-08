@@ -11,6 +11,9 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Scenery
 
+/**
+ * @author 'Vexia (original DummyAttackPlugin)
+ */
 @Initializable
 class DummyAttack : OptionHandler() {
     @Throws(Throwable::class)

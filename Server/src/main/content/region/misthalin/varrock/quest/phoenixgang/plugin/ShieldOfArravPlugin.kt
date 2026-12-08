@@ -24,6 +24,9 @@ import core.game.world.repository.Repository
 import core.plugin.Plugin
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia (original ShieldArravPlugin)
+ */
 class ShieldOfArravPlugin : OptionHandler() {
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {

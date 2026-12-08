@@ -21,6 +21,7 @@ import java.util.List;
  * Represents the plugin used to handle a cutscene.
  *
  * @author Vexia (28/12/2013)
+ * @author Vexia
  */
 @PluginManifest(type = PluginType.ACTIVITY)
 public abstract class CutscenePlugin extends ActivityPlugin {
@@ -202,6 +203,7 @@ public abstract class CutscenePlugin extends ActivityPlugin {
      * dramatic effect for entering a cutscene.
      *
      * @author Vexia (30/12/2013)
+     * @author 'Vexia
      */
     public class EndPulse extends Pulse {
 

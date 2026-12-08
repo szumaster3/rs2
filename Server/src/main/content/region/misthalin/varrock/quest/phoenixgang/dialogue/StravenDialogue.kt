@@ -18,6 +18,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Shield of Arrav][content.region.misthalin.varrock.quest.phoenixgang.ShieldofArrav]
+ * @author 'Vexia
  */
 class StravenDialogue(player: Player? = null) : Dialogue(player) {
 

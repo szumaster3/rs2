@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents Sir Gawain dialogue.
+ * @author afaroutdude
  */
 @Initializable
 class SirGawainDialogue(player: Player? = null) : Dialogue(player) {

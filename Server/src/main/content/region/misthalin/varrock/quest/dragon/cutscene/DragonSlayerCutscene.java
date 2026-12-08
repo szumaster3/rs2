@@ -34,6 +34,7 @@ import static core.api.ContentAPIKt.setVarp;
 
 /**
  * Handles Dragon slayer cutscene.
+ * @author Vexia
  */
 public final class DragonSlayerCutscene extends CutscenePlugin {
 
@@ -131,6 +132,7 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
 
     /**
      * The type Bobing pulse.
+     * @author 'Vexia
      */
     public class BobingPulse extends Pulse {
 
@@ -219,6 +221,7 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
 
     /**
      * The type Ds ned dialogue.
+     * @author 'Vexia
      */
     public static final class DSNedDialogue extends Dialogue {
 

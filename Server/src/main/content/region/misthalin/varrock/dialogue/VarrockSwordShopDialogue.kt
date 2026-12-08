@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Sword shop (Varrock) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class VarrockSwordShopDialogue(player: Player? = null) : Dialogue(player) {

@@ -19,6 +19,8 @@ import shared.consts.Scenery as Obj
 
 /**
  * Handles interaction with fireplace.
+ * @author Splinter
+ * @author Emperor
  */
 @Initializable
 class FireplacePlugin : OptionHandler() {

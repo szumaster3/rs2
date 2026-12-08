@@ -6,6 +6,7 @@ package core.game.system.communication
  * @property username the username of the contact
  * @property worldId the ID of the world the contact is in
  * @property rank the clan rank of the contact
+ * @author Emperor
  */
 class Contact(
     @JvmField val username: String

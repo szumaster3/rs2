@@ -20,6 +20,8 @@ import shared.consts.*
 
 /**
  * Represents the Betty dialogue.
+ * @author Edith
+ * @author Edith (original HITSBettyDialogueFile)
  */
 @Initializable
 class BettyDialogue(player: Player? = null) : Dialogue(player) {

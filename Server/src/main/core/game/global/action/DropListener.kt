@@ -21,6 +21,7 @@ import shared.consts.Sounds
  * Represents the item drop, destroy, or dissolve handler.
  *
  * @author Ceikry, ovenbreado, Player name
+ * @author Ceikry, ovenbreado
  */
 class DropListener : InteractionListener {
 

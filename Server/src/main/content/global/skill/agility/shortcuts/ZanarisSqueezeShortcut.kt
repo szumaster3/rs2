@@ -18,6 +18,7 @@ import shared.consts.Sounds
 
 /**
  * Handles the jutting wall shortcut.
+ * @author Splinter
  */
 @Initializable
 class ZanarisSqueezeShortcut : AgilityShortcut(intArrayOf(Scenery.JUTTING_WALL_12127), 0, 0.0, "squeeze-past") {

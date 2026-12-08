@@ -9,6 +9,7 @@ import core.tools.RandomFunction
  *
  * @property wrapper the trap wrapper associated with this hook
  * @property locations possible locations where the trap can be triggered
+ * @author Vexia
  */
 class TrapHook(val wrapper: TrapWrapper, val locations: Array<Location>) {
 

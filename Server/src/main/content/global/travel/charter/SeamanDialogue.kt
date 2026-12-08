@@ -16,6 +16,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Seaman dialogue.
+ * @author Vexia
+ * @author Ported to Kotlin by oftheshire
  */
 @Initializable
 class SeamanDialogue(player: Player? = null) : Dialogue(player) {

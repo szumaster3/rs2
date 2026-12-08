@@ -13,6 +13,10 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author bushtail
+ * @author ovenbread
+ */
 @Initializable
 class DeathPlateau : Quest(Quests.DEATH_PLATEAU) {
 

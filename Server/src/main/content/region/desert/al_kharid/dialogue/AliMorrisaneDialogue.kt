@@ -16,6 +16,7 @@ import shared.consts.Vars
 
 /**
  * Represents the Ali Morrisane dialogue.
+ * @author 'Vexia
  */
 class AliMorrisaneDialogue : DialogueFile() {
 

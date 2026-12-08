@@ -12,6 +12,11 @@ import kotlin.math.max
 
 /**
  * Handles leather crafting.
+ * @author 'Vexia (original LeatherCraftDialogue)
+ * @author 'Vexia (original DragonCraftPulse)
+ * @author 'Vexia (original HardCraftPulse)
+ * @author 'Vexia (original SnakeSkinPulse)
+ * @author 'Vexia (original SoftCraftPulse)
  */
 class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
 

@@ -7,6 +7,9 @@ import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.colorize
 
+/**
+ * @author Ceikry
+ */
 @Initializable
 class RPUseWithNPCDialogue(player: Player? = null) : Dialogue(player) {
 

@@ -7,6 +7,9 @@ import core.game.interaction.InteractionListener
 import core.game.node.item.Item
 import shared.consts.Items
 
+/**
+ * @author 'Ceikry
+ */
 class GrindItemPlugin : InteractionListener {
 
     override fun defineListeners() {

@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Bartender (Varrock) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class VarrockBartenderDialogue(player: Player? = null) : Dialogue(player) {

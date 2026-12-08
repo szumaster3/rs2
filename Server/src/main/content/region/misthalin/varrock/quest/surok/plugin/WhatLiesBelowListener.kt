@@ -14,6 +14,11 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import shared.consts.*
 
+/**
+ * @author Vexia (original WLBelowPlugin)
+ * @author Vexia (original WLBelowPlugin.MetalWandHandler)
+ * @author Vexia (original WLBelowPlugin.FolderHandler)
+ */
 class WhatLiesBelowListener : InteractionListener {
 
     override fun defineListeners() {

@@ -15,6 +15,8 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Death Plateau][content.region.asgarnia.burthorpe.quest.death.DeathPlateau]
+ * @author bushtail
+ * @author ovenbread
  */
 class DenulthDialogueFile : DialogueFile() {
 

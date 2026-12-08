@@ -15,6 +15,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [DragonSlayer]
+ * @author Vexia
  */
 class GuildmasterDialogue(player: Player? = null) : Dialogue(player) {
 

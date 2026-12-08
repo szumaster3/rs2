@@ -24,6 +24,7 @@ import static core.api.ContentAPIKt.playAudio;
  * Represents the plugin to handle the crossing.
  *
  * @author Vexia
+ * @author Emperor (original WildernessInterfacePlugin)
  */
 @Initializable
 public final class WildernessDitchPlugin extends OptionHandler {

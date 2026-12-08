@@ -12,6 +12,7 @@ import core.game.world.update.flag.context.Animation;
  * The type Skill pulse.
  *
  * @param <T> the type parameter
+ * @author Emperor
  */
 public abstract class SkillPulse<T extends Node> extends Pulse {
 

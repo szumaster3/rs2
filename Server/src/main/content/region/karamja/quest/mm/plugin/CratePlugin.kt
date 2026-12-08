@@ -11,6 +11,9 @@ import core.game.system.task.Pulse
 import shared.consts.Animations
 import shared.consts.Scenery
 
+/**
+ * @author qmqz (original CrateHandler)
+ */
 class CratePlugin : InteractionListener {
     private val monkeyAmuletMouldCrate = Scenery.CRATE_4724
     private val threadCrate = Scenery.CRATE_4718

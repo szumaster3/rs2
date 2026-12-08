@@ -16,6 +16,7 @@ import shared.consts.*
 
 /**
  * Handles all interactions in The Hand in the Sand quest.
+ * @author Edith (original TheHandintheSandListeners)
  */
 class TheHandintheSandPlugin : InteractionListener {
 

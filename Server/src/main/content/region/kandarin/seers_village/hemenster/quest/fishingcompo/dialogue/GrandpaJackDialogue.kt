@@ -18,6 +18,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Fishing Contest][content.region.kandarin.quest.fishingcompo.FishingContest]
+ * @author Woah (original grandpaJack)
  */
 @Initializable
 class GrandpaJackDialogue(player: Player? = null) : Dialogue(player) {

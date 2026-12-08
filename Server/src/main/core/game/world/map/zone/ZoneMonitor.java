@@ -20,6 +20,7 @@ import java.util.Set;
  * Handles the zones for an entity.
  *
  * @author Emperor
+ * @author Player Name
  */
 
 public final class ZoneMonitor {

@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Gate guard (Varrock) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class VarrockGateGuardDialogue(player: Player? = null) : Dialogue(player) {

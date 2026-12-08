@@ -18,6 +18,12 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Vexia (original HeroGuildPlugin)
+ * @author Player Name (original HeroGuildPlugin)
+ * @author Vexia (original HeroGuildPlugin.JewelleryRechargePlugin)
+ * @author Player Name (original HeroGuildPlugin.JewelleryRechargePlugin)
+ */
 class HeroesGuildPlugin : InteractionListener {
     override fun defineListeners() {
 

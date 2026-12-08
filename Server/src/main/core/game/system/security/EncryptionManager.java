@@ -5,6 +5,7 @@ import java.security.SecureRandom;
 
 /**
  * The type Encryption manager.
+ * @author Unknown
  */
 public class EncryptionManager {
 
@@ -85,6 +86,7 @@ public class EncryptionManager {
 
     /**
      * The type B crypt.
+     * @author Damien Miller
      */
     public static class BCrypt {
         // BCrypt parameters

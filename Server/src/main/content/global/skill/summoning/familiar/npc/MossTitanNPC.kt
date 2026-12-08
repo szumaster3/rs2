@@ -7,6 +7,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ */
 @Initializable
 class MossTitanNPC
 @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MOSS_TITAN_7357) :

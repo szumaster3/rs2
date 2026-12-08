@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Fishing Tutor dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class FishingTutorDialogue(player: Player? = null) : Dialogue(player) {

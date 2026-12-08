@@ -8,6 +8,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Cape Merchant dialogue.
+ * @author Vexia
  */
 class CapeMerchantDialogue : DialogueFile() {
 

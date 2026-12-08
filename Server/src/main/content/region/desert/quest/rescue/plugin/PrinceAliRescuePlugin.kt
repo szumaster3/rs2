@@ -21,6 +21,9 @@ import core.plugin.Plugin
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class PrinceAliRescuePlugin : OptionHandler() {
     @Throws(Throwable::class)

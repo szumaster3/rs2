@@ -15,6 +15,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 class HoneyBadgerNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_HONEY_BADGER_6845) :
     Familiar(owner, id, 2500, Items.HONEY_BADGER_POUCH_12065, 4, WeaponInterface.STYLE_AGGRESSIVE) {

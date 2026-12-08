@@ -21,6 +21,7 @@ private const val LAUNCH_ANIMATION = 4547
 
 /**
  * Handles interactions with the Grand Seed Pod item.
+ * @author Ceikry (original GrandSeedPodHandler)
  */
 class GrandSeedPodOptionPlugin : InteractionListener {
     override fun defineListeners() {

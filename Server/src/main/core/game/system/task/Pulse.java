@@ -4,6 +4,7 @@ import core.game.node.Node;
 
 /**
  * Represents a scheduled repeating task that runs every {@code delay} ticks.
+ * @author Emperor
  */
 public abstract class Pulse implements Runnable {
 

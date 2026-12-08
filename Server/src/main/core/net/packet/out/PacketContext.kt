@@ -48,8 +48,14 @@ sealed class PacketContext {
 
     class GlobalSpotAnimationContext(override val player: Player, val target: Int, val id: Int, val delay: Int, val height: Int) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class PlayerContext(override val player: Player) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class AccessMaskContext(
         override val player: Player,
         val id: Int,
@@ -61,6 +67,9 @@ sealed class PacketContext {
         fun transform(player: Player, id: Int) = AccessMaskContext(player, id, childId, interfaceId, offset, length)
     }
 
+    /**
+     * @author Emperor
+     */
     class AnimateInterfaceContext(
         override val player: Player,
         val animationId: Int,
@@ -68,8 +77,15 @@ sealed class PacketContext {
         val childId: Int,
     ) : PacketContext()
 
+    /**
+     * @author Emperor
+     * @author 'Vexia
+     */
     class AnimateObjectContext(override val player: Player, val animation: Animation) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class AreaPositionContext(
         override val player: Player,
         val location: Location,
@@ -79,6 +95,9 @@ sealed class PacketContext {
 
     class AudioContext(override val player: Player, val audio: Audio, val location: Location?) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class BuildItemContext @JvmOverloads constructor(
         override val player: Player,
         val item: Item,
@@ -88,8 +107,14 @@ sealed class PacketContext {
         val amount = item.amount
     }
 
+    /**
+     * @author Emperor
+     */
     class BuildSceneryContext(override val player: Player, val scenery: Scenery) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class CameraContext(
         override val player: Player,
         val type: CameraType,
@@ -104,11 +129,17 @@ sealed class PacketContext {
 
         fun transform(heightOffset: Int) = CameraContext(player, type, x, y, height + heightOffset, speed, zoomSpeed)
 
+        /**
+         * @author Emperor
+         */
         enum class CameraType(val opcode: Int) {
             POSITION(ServerProt.CAM_MOVE_TO), ROTATION(ServerProt.CAM_LOOK_AT), SET(ServerProt.CAM_FORCE_ANGLE), SHAKE(ServerProt.CAM_SHAKE), RESET(ServerProt.CAM_RESET), SMOOTH_RESET(ServerProt.CAM_SMOOTH_RESET)
         }
     }
 
+    /**
+     * @author Emperor
+     */
     class ChildPositionContext(
         override val player: Player,
         val interfaceId: Int,
@@ -119,10 +150,19 @@ sealed class PacketContext {
         val position = Point(positionX, positionY)
     }
 
+    /**
+     * @author Emperor
+     */
     class ClanContext(override val player: Player, val clan: ClanRepository, val isLeave: Boolean) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class ClearChunkContext(override val player: Player, val chunk: RegionChunk) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class ConfigContext @JvmOverloads constructor(
         override val player: Player,
         val id: Int,
@@ -130,6 +170,9 @@ sealed class PacketContext {
         val isCs2: Boolean = false,
     ) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class ContactContext private constructor(
         override val player: Player,
         val type: Int,
@@ -148,6 +191,9 @@ sealed class PacketContext {
         }
     }
 
+    /**
+     * @author Emperor
+     */
     class ContainerContext private constructor(
         override val player: Player,
         val interfaceId: Int,
@@ -183,6 +229,9 @@ sealed class PacketContext {
             this(player, interfaceId, childId, containerId, items, items.size, split, slots = slots)
     }
 
+    /**
+     * @author Torchic
+     */
     class CSConfigContext(
         override val player: Player,
         val id: Int,
@@ -191,6 +240,9 @@ sealed class PacketContext {
         val parameters: Array<out Any?>,
     ) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class DisplayModelContext @JvmOverloads constructor(
         override val player: Player,
         val type: ModelType,
@@ -206,13 +258,25 @@ sealed class PacketContext {
         constructor(player: Player, nodeId: Int, interfaceId: Int, childId: Int) :
             this(player, ModelType.NPC, nodeId, 0, interfaceId, childId)
 
+        /**
+         * @author Emperor
+         */
         enum class ModelType { PLAYER, NPC, ITEM, MODEL }
     }
 
+    /**
+     * @author Emperor
+     */
     class DynamicSceneContext(override val player: Player, val isLogin: Boolean) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class GameMessageContext(override val player: Player, val message: String) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class GrandExchangeContext(
         override val player: Player,
         val idx: Byte,
@@ -225,6 +289,9 @@ sealed class PacketContext {
         val totalCoinsExchanged: Int,
     ) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class HintIconContext @JvmOverloads constructor(
         override val player: Player,
         val slot: Int,
@@ -262,6 +329,9 @@ sealed class PacketContext {
         }
     }
 
+    /**
+     * @author Emperor
+     */
     class InteractionOptionContext @JvmOverloads constructor(
         override val player: Player,
         val index: Int,
@@ -269,6 +339,9 @@ sealed class PacketContext {
         val isRemove: Boolean = false,
     ) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class InterfaceConfigContext(
         override val player: Player,
         val interfaceId: Int,
@@ -278,6 +351,9 @@ sealed class PacketContext {
 
     class MoveInterfaceContext(override val player: Player, val source: Int, val destination: Int) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class InterfaceContext(
         override val player: Player,
         val windowId: Int,
@@ -305,12 +381,18 @@ sealed class PacketContext {
         val yaw: Int,
     ) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class LocationContext(
         override val player: Player,
         val location: Location,
         val isTeleport: Boolean,
     ) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class MessageContext(
         override val player: Player,
         val other: String,
@@ -324,14 +406,24 @@ sealed class PacketContext {
         enum class Kind { PRIVATE_ECHO, PRIVATE_RECEIVED, CLAN }
     }
 
+    /**
+     * @author Emperor
+     */
     class MinimapStateContext(override val player: Player, val state: Int) : PacketContext()
 
+    /**
+     * @author Emperor
+     * @author SonicForce41
+     */
     class MusicContext @JvmOverloads constructor(
         override val player: Player,
         val musicId: Int,
         val isSecondary: Boolean = false,
     ) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class PositionedGraphicContext(
         override val player: Player,
         val graphic: Graphics,
@@ -343,6 +435,9 @@ sealed class PacketContext {
         val sceneY: Int = location.getSceneY(player.playerFlags.lastSceneGraph)
     }
 
+    /**
+     * @author Emperor
+     */
     class RunScriptContext(
         override val player: Player,
         val id: Int,
@@ -353,6 +448,9 @@ sealed class PacketContext {
         val objects: Array<out Any?> = objects.copyOf()
     }
 
+    /**
+     * @author Emperor
+     */
     class SceneGraphContext(override val player: Player, val isLogin: Boolean) : PacketContext()
 
     data class SceneryUpdateContext(
@@ -371,8 +469,14 @@ sealed class PacketContext {
         val int6: Int,
     ) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class SkillContext(override val player: Player, val skillId: Int) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class StringContext(
         override val player: Player,
         val string: String,
@@ -380,6 +484,9 @@ sealed class PacketContext {
         val lineId: Int,
     ) : PacketContext()
 
+    /**
+     * @author 'Vexia
+     */
     class SystemUpdateContext(override val player: Player, val time: Int) : PacketContext()
 
     class VarbitContext(override val player: Player, val varbitId: Int, val value: Int) : PacketContext()
@@ -388,7 +495,13 @@ sealed class PacketContext {
 
     class VarcStringUpdateContext(override val player: Player, val varcId: Int, val value: String) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class WalkOptionContext(override val player: Player, val option: String) : PacketContext()
 
+    /**
+     * @author Emperor
+     */
     class WindowsPaneContext(override val player: Player, val windowId: Int, val type: Int) : PacketContext()
 }

@@ -14,6 +14,7 @@ import shared.consts.Vars
 
 /**
  * Represents the All Fired Up quest.
+ * @author Ceikry
  */
 @Initializable
 class AllFiredUp : Quest(Quests.ALL_FIRED_UP) {

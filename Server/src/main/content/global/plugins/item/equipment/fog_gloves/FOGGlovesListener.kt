@@ -10,6 +10,9 @@ import kotlin.math.min
 private val FOG_GLOVES = (Items.IRIT_GLOVES_12856..Items.EARTH_RUNECRAFTING_GLOVES_12865).toIntArray()
 private val MAX_CHARGES = intArrayOf(100, 100, 100, 100, 1000, 1000, 1000, 1000, 1000, 1000)
 
+/**
+ * @author RiL
+ */
 class FOGGlovesListener : InteractionListener {
 
     override fun defineListeners() {

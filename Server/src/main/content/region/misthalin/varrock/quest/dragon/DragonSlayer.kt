@@ -32,6 +32,7 @@ import shared.consts.*
 
 /**
  * Represents the dragon slayer quest.
+ * @author Vexia - Converted to Kotlin with use of event hooks by not-Vexia
  */
 @Initializable
 class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {

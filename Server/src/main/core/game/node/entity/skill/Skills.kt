@@ -32,7 +32,10 @@ import kotlin.math.pow
 import shared.consts.Items
 import shared.consts.Sounds
 
-/** Represents the skills system for an entity. */
+/**
+ * Represents the skills system for an entity. 
+ * @author Emperor
+ */
 class Skills(
     /** The entity associated with this skills object. */
     val entity: Entity

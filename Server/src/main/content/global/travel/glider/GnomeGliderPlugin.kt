@@ -58,6 +58,10 @@ enum class GnomeGlider(val button: Int, val location: Location, val config: Int,
     }
 }
 
+/**
+ * @author 'Vexia (original GliderPlugin)
+ * @author 'Vexia (original Gliders)
+ */
 class GnomeGliderPlugin : InteractionListener, InterfaceListener {
 
     companion object {

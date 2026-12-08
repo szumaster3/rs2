@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Oronwen dialogue.
+ * @author qmqz
  */
 @Initializable
 class OronwenDialogue(player: Player? = null) : Dialogue(player) {

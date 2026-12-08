@@ -10,6 +10,9 @@ import core.game.world.map.RegionManager
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * @author Ceikry
+ */
 @Initializable
 class AlKharidWarriorNPC(id: Int = NPCs.AL_KHARID_WARRIOR_18, location: Location? = null) : AbstractNPC(id, location, true) {
     private var target: Player? = null

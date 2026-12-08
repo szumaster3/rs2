@@ -14,6 +14,9 @@ import core.plugin.ClassScanner.definePlugin
 import core.plugin.Initializable
 import shared.consts.Vars
 
+/**
+ * @author Ovenbread (quest log), oftheshire (quest logic)
+ */
 @Initializable
 class JunglePotion : Quest(Quests.JUNGLE_POTION, Vars.VARP_QUEST_JUNGLE_POTION_PROGRESS_175, 0, 1, 12) {
 

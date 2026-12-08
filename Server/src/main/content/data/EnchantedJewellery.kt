@@ -21,6 +21,7 @@ import shared.consts.Sounds
 
 /**
  * Represents enchanted jewellery items and their corresponding teleport options.
+ * @author Vexia, downthecrop, Player Name
  */
 enum class EnchantedJewellery(
     val options: Array<String>,

@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Coordinator dialogue.
+ * @author qmqz (original CoOrdinatorDialogue)
  */
 @Initializable
 class CoordinatorDialogue(player: Player? = null) : Dialogue(player) {

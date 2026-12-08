@@ -15,6 +15,7 @@ import java.util.List;
 /**
  * Logs messages with optional timestamping and capacity limit.
  * Supports writing logs to a file in a custom binary format.
+ * @author Emperor
  */
 public class MessageLog {
 

@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Asyff dialogue.
+ * @author Ceikry
  */
 @Initializable
 class AsyffDialogue(player: Player? = null) : Dialogue(player) {

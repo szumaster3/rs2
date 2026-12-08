@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Workman (Falador) dialogue.
+ * @author qmqz (original WorkmanDialogue)
  */
 class FaladorWorkmanDialogue : DialogueFile() {
 

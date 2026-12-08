@@ -13,6 +13,9 @@ import core.game.world.map.Location
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author ceik (original PharaohSceptre)
+ */
 class PyramidPlunderPlugin : InteractionListener {
 
     companion object {

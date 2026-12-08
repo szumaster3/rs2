@@ -10,6 +10,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import java.util.*
 
+/**
+ * @author afaroutdude
+ */
 enum class DiaryType(
     val displayName: String,
     private val clientDiaryIndex: Int,

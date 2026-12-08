@@ -20,6 +20,10 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Animations
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 class IbisNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.IBIS_6991) :
     Forager(owner, id, 3800, Items.IBIS_POUCH_12531, 12, Item(Items.TUNA_361), Item(Items.SWORDFISH_373)) {

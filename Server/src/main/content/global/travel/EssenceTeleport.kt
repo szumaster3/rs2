@@ -21,6 +21,7 @@ import shared.consts.*
 
 /**
  * Handles the Rune Essence teleportation mechanics via NPC wizards.
+ * @author 'Vexia
  */
 object EssenceTeleport {
 
@@ -131,6 +132,7 @@ object EssenceTeleport {
 
     /**
      * Represents a wizards available teleports.
+     * @author 'Vexia
      */
     private enum class Wizard(val npc: Int, val mask: Int, val location: Location) {
         BRIMSTAIL(NPCs.GNOME_BRIMSTAIL_171, 0, Location.create(2409, 9815, 0)),

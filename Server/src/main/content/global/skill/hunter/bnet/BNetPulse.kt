@@ -19,6 +19,9 @@ import shared.consts.Sounds
 import kotlin.random.Random
 import shared.consts.Animations
 
+/**
+ * @author Vexia
+ */
 class BNetPulse(player: Player?, node: NPC?, private val type: BNetNode) : SkillPulse<NPC?>(player, node) {
 
     private var success = false

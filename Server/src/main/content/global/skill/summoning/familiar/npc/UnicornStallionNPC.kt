@@ -19,6 +19,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
 
+/**
+ * @author Aero
+ */
 @Initializable
 class UnicornStallionNPC(owner: Player? = null, id: Int = NPCs.LORE_UNICORN_6822) :
     Familiar(owner, id, 5400, Items.UNICORN_STALLION_POUCH_12039, 20, WeaponInterface.STYLE_CONTROLLED) {

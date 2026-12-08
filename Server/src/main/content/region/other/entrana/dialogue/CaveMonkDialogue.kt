@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Cave Monk (Entrana) dialogue.
+ * @author 'Vexia (original CaveMonk)
  */
 @Initializable
 class CaveMonkDialogue(player: Player? = null) : Dialogue(player) {

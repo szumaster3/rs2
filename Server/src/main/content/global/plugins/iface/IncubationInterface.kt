@@ -16,6 +16,9 @@ private const val METER_VARP = 1201
 private const val BUTTON_ADD_COLD = 16
 private const val BUTTON_ADD_HOT = 18
 
+/**
+ * @author Ceikry
+ */
 class IncubationInterface : ComponentPlugin() {
     override fun handle(
         player: Player?,

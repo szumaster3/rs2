@@ -22,6 +22,7 @@ import static core.tools.DialogueHelperKt.START_DIALOGUE;
  * Handles player dialogues.
  * <p>
  * Registered as a {@link Plugin} of type {@link PluginType#DIALOGUE}.
+ * @author Emperor (original DialoguePlugin)
  */
 @PluginManifest(type = PluginType.DIALOGUE)
 public abstract class Dialogue implements Plugin<Player> {

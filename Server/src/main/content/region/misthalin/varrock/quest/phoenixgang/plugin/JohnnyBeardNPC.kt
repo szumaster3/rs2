@@ -14,6 +14,9 @@ import core.game.world.map.Location
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 class JohnnyBeardNPC : AbstractNPC {
     constructor() : super(0, null)
 

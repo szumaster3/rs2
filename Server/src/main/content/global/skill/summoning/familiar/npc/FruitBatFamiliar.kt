@@ -24,6 +24,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero (original FruitBatNPC)
+ * @author afaroutdude (original FruitBatNPC)
+ */
 @Initializable
 class FruitBatFamiliar(owner: Player? = null, id: Int = FRUIT_BAT) :
     Forager(owner, id, 4500, Items.FRUIT_BAT_POUCH_12033, 6, *FRUIT_FORAGE), InteractionListener {

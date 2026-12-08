@@ -25,6 +25,7 @@ import static core.tools.GlobalsKt.colorize;
  * The dialogue plugin used for the rug merchant.
  *
  * @author Vexia
+ * @author Ported to Kotlin by oftheshire
  */
 @Initializable
 public final class RugMerchantDialogue extends Dialogue {

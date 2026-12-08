@@ -12,6 +12,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Woah, with love (original TarBarrelListener)
+ */
 class PiratesCovePlugin : InteractionListener {
 
     override fun defineListeners() {

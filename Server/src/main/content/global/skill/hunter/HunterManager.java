@@ -20,6 +20,7 @@ import static core.api.ContentAPIKt.setAttribute;
 
 /**
  * Manages Hunter traps and related functionality.
+ * @author Vexia
  */
 public final class HunterManager implements LoginListener, LogoutListener, EventHook<TickEvent> {
 

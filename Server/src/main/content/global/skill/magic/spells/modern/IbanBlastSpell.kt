@@ -22,6 +22,7 @@ import shared.consts.Sounds
 
 /**
  * Represents the Iban blast spell.
+ * @author Emperor (original IbanBlast)
  */
 @Initializable
 class IbanBlastSpell : CombatSpell(

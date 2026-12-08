@@ -35,6 +35,7 @@ import shared.consts.*
 
 /**
  * Handles the Warrior's Guild catapult room.
+ * @author Emperor (original CatapultRoom)
  */
 @Initializable
 class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
@@ -46,6 +47,7 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
      * @property objectId the object ID of the catapult projectile.
      * @property success the animation played when the attack is successfully defended.
      * @property fail the animation played when the attack is failed.
+     * @author Emperor
      */
     private enum class CatapultAttack(val graphicId: Int, val objectId: Int, val success: Animation, val fail: Animation) {
         SPIKY_BALL(Graphics.WARGUILD_PROJSPIN_1_679, Scenery.CATAPULT_15617, Animation.create(Animations.WARGUILD_SPIKE_DEF_4169), Animation.create(Animations.WARGUILD_SPIKE_FAIL_4173)),

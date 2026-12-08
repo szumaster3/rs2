@@ -23,6 +23,11 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ * @author Aero
+ * @author Vexia (original CompostMoundNPC.CompostMoundDialogue)
+ */
 @Initializable
 class CompostMoundNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_COMPOST_MOUND_6871) :
     Forager(owner, id, 2400, Items.COMPOST_MOUND_POUCH_12091, 12, WeaponInterface.STYLE_AGGRESSIVE, *ITEMS) {
@@ -65,6 +70,9 @@ class CompostMoundNPC @JvmOverloads constructor(owner: Player? = null, id: Int =
         return intArrayOf(NPCs.LORE_COMPOST_MOUND_6871, NPCs.LORE_COMPOST_MOUND_COMBAT_6872)
     }
 
+    /**
+     * @author Vexia
+     */
     inner class CompostBucketPlugin : UseWithHandler(Items.BUCKET_1925) {
 
         @Throws(Throwable::class)

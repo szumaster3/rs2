@@ -8,6 +8,9 @@ import core.game.interaction.InteractionListener
 import shared.consts.Components
 import shared.consts.Items
 
+/**
+ * @author szu (original KnightsNotes)
+ */
 class KnightsNotesScroll : InteractionListener {
     companion object {
         val CONTENTS =

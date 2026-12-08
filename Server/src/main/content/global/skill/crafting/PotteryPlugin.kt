@@ -15,6 +15,13 @@ import core.tools.StringUtils
 import shared.consts.*
 import java.util.*
 
+/**
+ * @author 'Vexia
+ * @author 'Vexia (original PotteryPlugin.FireOvenPlugin)
+ * @author 'Vexia (original PotteryPlugin.FireUseHandler)
+ * @author 'Vexia (original FirePotteryPulse)
+ * @author 'Vexia (original PotteryPulse)
+ */
 class PotteryPlugin : InteractionListener {
 
     override fun defineListeners() {

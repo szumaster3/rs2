@@ -10,6 +10,9 @@ import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Sounds
 
+/**
+ * @author itsmedoggo (original MillingListener)
+ */
 class MillingOptionPlugin : InteractionListener {
 
     companion object {

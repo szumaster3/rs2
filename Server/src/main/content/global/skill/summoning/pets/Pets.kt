@@ -15,6 +15,8 @@ private val FOOD = intArrayOf(Items.RAW_ANCHOVIES_321, Items.RAW_BASS_363, Items
 
 /**
  * Represents the Pets.
+ * @author Emperor
+ * @author Player Name
  */
 enum class Pets(
     @JvmField val babyItemId: Int,

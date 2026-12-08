@@ -24,6 +24,7 @@ import shared.consts.Sounds
 
 /**
  * Handles the Stronghold gates and Grand Tree entrances.
+ * @author Emperor
  */
 @Initializable
 class GnomeStrongholdPlugin : OptionHandler() {

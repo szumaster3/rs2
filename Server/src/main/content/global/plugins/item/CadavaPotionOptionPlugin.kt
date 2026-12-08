@@ -8,6 +8,7 @@ import shared.consts.Items
 
 /**
  * Handles options for cadava potion.
+ * @author bushtail (original CadavaPotionListener)
  */
 class CadavaPotionOptionPlugin : InteractionListener {
 

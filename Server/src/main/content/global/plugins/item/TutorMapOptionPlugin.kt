@@ -5,6 +5,9 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import shared.consts.Items
 
+/**
+ * @author 'Vexia (original NewComerMapPlugin)
+ */
 class TutorMapOptionPlugin: InteractionListener {
 
     private val newcomerMap = Items.NEWCOMER_MAP_550

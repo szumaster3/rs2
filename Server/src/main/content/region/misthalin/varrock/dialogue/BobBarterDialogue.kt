@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Bob Barter dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class BobBarterDialogue(player: Player? = null) : Dialogue(player) {

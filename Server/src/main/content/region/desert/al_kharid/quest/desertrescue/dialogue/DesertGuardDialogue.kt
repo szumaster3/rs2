@@ -11,6 +11,10 @@ import core.game.node.entity.player.Player
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ * @author 'Vexia (original DesertGuardDialogue.DesertGuardNPC)
+ */
 class DesertGuardDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {

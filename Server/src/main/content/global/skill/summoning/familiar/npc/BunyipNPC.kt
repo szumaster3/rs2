@@ -24,6 +24,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 class BunyipNPC : Familiar {
 

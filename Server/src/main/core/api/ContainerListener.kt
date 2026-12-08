@@ -5,6 +5,7 @@ import core.game.container.ContainerEvent
 
 /**
  * Listener for changes in a [Container].
+ * @author Emperor
  */
 interface ContainerListener {
 

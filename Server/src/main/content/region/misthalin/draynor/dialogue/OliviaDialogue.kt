@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Olivia dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class OliviaDialogue(player: Player? = null) : Dialogue(player) {

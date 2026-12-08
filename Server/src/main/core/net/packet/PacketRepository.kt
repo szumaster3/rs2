@@ -5,6 +5,9 @@ import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext
 import core.tools.Log
 
+/**
+ * @author Emperor
+ */
 object PacketRepository {
     @JvmStatic
     fun send(encoder: Encoders578, context: PacketContext) {

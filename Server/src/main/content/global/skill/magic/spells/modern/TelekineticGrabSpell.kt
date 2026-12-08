@@ -31,6 +31,8 @@ import shared.consts.Animations
 
 /**
  * Represents the Telekinetic grab spell.
+ * @author 'Vexia
+ * @author Emperor
  */
 class TelekineticGrabSpell :
     MagicSpell(

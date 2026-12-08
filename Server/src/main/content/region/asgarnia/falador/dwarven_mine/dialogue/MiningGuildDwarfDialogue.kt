@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Mining Guild Dwarf (Mining guild) dialogue.
+ * @author 'Vexia (original MiningGuildDwarf)
  */
 @Initializable
 class MiningGuildDwarfDialogue(player: Player? = null) : Dialogue(player) {

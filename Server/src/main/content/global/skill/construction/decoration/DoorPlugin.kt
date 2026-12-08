@@ -21,6 +21,9 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
 
+/**
+ * @author Emperor (original ConstructionDoorPlugin)
+ */
 @Initializable
 class DoorPlugin : OptionHandler() {
 

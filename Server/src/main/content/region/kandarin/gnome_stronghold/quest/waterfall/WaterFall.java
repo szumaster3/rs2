@@ -18,6 +18,8 @@ import shared.consts.Items;
 
 /**
  * The type Water fall.
+ * @author Splinter - original (original WaterfallQuest)
+ * @author Bishop - refactor (original WaterfallQuest)
  */
 @Initializable
 public class WaterFall extends Quest {

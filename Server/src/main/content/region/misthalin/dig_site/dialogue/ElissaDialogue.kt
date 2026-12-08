@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents Elissa dialogue.
+ * @author qmqz
  */
 @Initializable
 class ElissaDialogue(player: Player? = null) : Dialogue(player) {

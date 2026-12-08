@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ref dialogue.
+ * @author 'Vexia (original ReffDialogue)
  */
 @Initializable
 class RefDialogue(player: Player? = null) : Dialogue(player) {

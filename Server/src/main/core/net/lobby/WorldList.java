@@ -13,6 +13,9 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.zip.CRC32;
 
+/**
+ * @author Emperor
+ */
 public final class WorldList {
 
     // World list protocol.

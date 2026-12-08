@@ -8,6 +8,9 @@ import shared.consts.Scenery
 import java.text.SimpleDateFormat
 import java.util.*
 
+/**
+ * @author Clayton Williams (hope)
+ */
 class ClockPlugin : InteractionListener {
 
     override fun defineListeners() {

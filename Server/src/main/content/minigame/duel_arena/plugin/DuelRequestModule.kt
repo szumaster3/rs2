@@ -3,6 +3,9 @@ package content.minigame.duel_arena.plugin
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.request.RequestModule
 
+/**
+ * @author Emperor (original DuelReqModule)
+ */
 class DuelRequestModule(
     private val staked: Boolean,
 ) : RequestModule {

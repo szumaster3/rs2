@@ -14,6 +14,10 @@ import core.game.node.entity.player.Player
 import core.tools.colorize
 import shared.consts.Items
 
+/**
+ * @author ovenbreado
+ * @author Bishop
+ */
 class BaxtorianBook : InteractionListener {
 
     // Can be found in the Tourist Information Centre

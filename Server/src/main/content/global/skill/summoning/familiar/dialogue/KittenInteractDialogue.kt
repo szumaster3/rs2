@@ -19,6 +19,7 @@ import kotlin.random.Random
 
 /**
  * Represents the Kitten interaction pet dialogue.
+ * @author Vexia
  */
 @Initializable
 class KittenInteractDialogue(player: Player? = null) : Dialogue(player) {

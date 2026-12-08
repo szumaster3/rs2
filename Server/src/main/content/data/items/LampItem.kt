@@ -5,6 +5,7 @@ import shared.consts.Items
 
 /**
  * Represents an experience lamp.
+ * @author Vexia (original Lamps)
  */
 enum class LampItem(val item: Int, val experience: Int, val requiredLevel: Int = 0) {
 

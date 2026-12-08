@@ -24,6 +24,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Professor Oddenstein dialogue.
+ * @author 'Vexia (original ProfessorOddensteinPlugin)
  */
 @Initializable
 class ProfessorOddensteinDialogue(player: Player? = null) : Dialogue(player) {

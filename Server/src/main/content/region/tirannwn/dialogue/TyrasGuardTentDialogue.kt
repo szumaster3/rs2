@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Tyras Guard at tent dialogue.
+ * @author qmqz (original TyrasGuardTent)
  */
 @Initializable
 class TyrasGuardTentDialogue(player: Player? = null) : Dialogue(player) {

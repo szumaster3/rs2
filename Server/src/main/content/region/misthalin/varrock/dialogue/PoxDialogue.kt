@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Pox (cat) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class PoxDialogue(player: Player? = null) : Dialogue(player) {

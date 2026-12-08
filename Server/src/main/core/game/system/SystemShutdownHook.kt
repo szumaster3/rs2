@@ -7,6 +7,7 @@ import core.tools.Log
 
 /**
  * Invoked on JVM shutdown to cleanly terminate the server.
+ * @author Emperor
  */
 class SystemShutdownHook : Runnable {
     override fun run() {

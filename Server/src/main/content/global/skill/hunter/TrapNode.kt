@@ -12,6 +12,7 @@ import core.game.node.item.Item
  * @property experience experience gained when catching an NPC
  * @property objectIds array of object ids representing this trap in the world (e.g., trap, trap fail)
  * @property rewards array of items given to the player upon successful catch
+ * @author Vexia
  */
 open class TrapNode(
     val npcIds: IntArray,

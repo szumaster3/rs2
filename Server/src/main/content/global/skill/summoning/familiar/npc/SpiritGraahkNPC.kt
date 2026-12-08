@@ -11,6 +11,10 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ * @author Bishop
+ */
 @Initializable
 class SpiritGraahkNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_GRAAHK_7363) :
     Familiar(owner, id, 4900, Items.SPIRIT_GRAAHK_POUCH_12810, 3, WeaponInterface.STYLE_AGGRESSIVE) {

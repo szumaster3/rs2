@@ -33,6 +33,8 @@ import kotlin.math.max
 
 /**
  * Handles the process of Runecrafting at altars.
+ * @author Vexia (original RuneCraftPulse)
+ * @author Player Name (original RuneCraftPulse)
  */
 class RunecraftPulse(
     player: Player?,

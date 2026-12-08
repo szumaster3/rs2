@@ -23,6 +23,7 @@ import shared.consts.Animations;
 
 /**
  * The TzHaar Fight cave NPCs.
+ * @author Emperor
  */
 public final class TzhaarFightCaveNPC extends AbstractNPC {
     private static final int[] NPC_IDS = {
@@ -161,6 +162,7 @@ public final class TzhaarFightCaveNPC extends AbstractNPC {
 
     /**
      * The type Combat action.
+     * @author Emperor
      */
     static class CombatAction extends CombatSwingHandler {
         private final TzhaarFightCaveNPC npc;

@@ -12,6 +12,7 @@ import shared.consts.Vars
 
 /**
  * Represents various charter routes with their data.
+ * @author 'Vexia (original Ships)
  */
 enum class CharterShip(val location: Location, val config: Int, val delay: Int, val destination: String) {
     PORT_SARIM_TO_ENTRANA(Location.create(2834, 3331, 1), 1, 15, "Entrana"),

@@ -13,6 +13,7 @@ import shared.consts.Vars
 
 /**
  * The type Wolf whistle.
+ * @author 'Vexia
  */
 @Initializable
 class WolfWhistle : Quest(Quests.WOLF_WHISTLE) {

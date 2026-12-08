@@ -24,6 +24,9 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Animations
 
+/**
+ * @author Vexia (original FremennikDungeon)
+ */
 @Initializable
 class FremennikDungeonPlugin : MapZone("fremennik", true, ZoneRestriction.CANNON), Plugin<Any?> {
 

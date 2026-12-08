@@ -7,6 +7,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Ali The Guard dialogue.
+ * @author qmqz (original AliTheGuard)
  */
 class AliTheGuardDialogue : DialogueFile() {
 

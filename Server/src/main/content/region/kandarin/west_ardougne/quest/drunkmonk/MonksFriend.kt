@@ -12,6 +12,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author Kya
+ */
 @Initializable
 class MonksFriend : Quest(Quests.MONKS_FRIEND) {
 

@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Bartender (Port Sarim) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class PortSarimBartenderDialogue(player: Player? = null) : Dialogue(player) {

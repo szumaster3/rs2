@@ -20,6 +20,9 @@ import shared.consts.Scenery as Objects
 
 /**
  * Handles the workbench interface and interactions in a poh.
+ * @author Roderik (original FlatpackListener)
+ * @author Bishop (original FlatpackListener)
+ * @author Bishop (original WorkbenchListeners)
  */
 class WorkbenchPlugin : InterfaceListener, InteractionListener {
     companion object {

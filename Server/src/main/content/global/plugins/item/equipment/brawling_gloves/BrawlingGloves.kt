@@ -5,6 +5,7 @@ import shared.consts.Items
 
 /**
  * Represents the brawling gloves.
+ * @author ceik
  */
 enum class BrawlingGloves(val id: Int,val charges: Int,val indicator: Int, val skillSlot: Int)
 {

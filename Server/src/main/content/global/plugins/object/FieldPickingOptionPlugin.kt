@@ -22,6 +22,9 @@ import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Sounds
 
+/**
+ * @author Emperor (original FieldPickingPlugin)
+ */
 @Initializable
 class FieldPickingOptionPlugin : OptionHandler() {
 
@@ -135,6 +138,9 @@ class FieldPickingOptionPlugin : OptionHandler() {
         scenery.charge = charge + 1
     }
 
+    /**
+     * @author Emperor
+     */
     private enum class PickingPlant(val objectId: Int, val reward: Int, val respawn: Int) {
         POTATO(Scenery.POTATO_312, Items.POTATO_1942, 30),
         WHEAT_0(Scenery.WHEAT_313, Items.GRAIN_1947, 30),

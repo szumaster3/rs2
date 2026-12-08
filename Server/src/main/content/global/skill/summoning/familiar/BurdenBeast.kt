@@ -17,6 +17,7 @@ import shared.consts.Items
 
 /**
  * A familiar that can carry items on behalf of the player.
+ * @author Emperor
  */
 abstract class BurdenBeast : Familiar {
 

@@ -4,6 +4,8 @@ import core.game.node.entity.player.Player
 
 /**
  * Represents a module for handling player-to-player requests.
+ * @author 'Vexia
+ * @author dginovker
  */
 interface RequestModule {
     /**

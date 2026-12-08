@@ -13,6 +13,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class WarTortoiseNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_WAR_TURTLE_6815) :
     BurdenBeast(owner, id, 4300, Items.WAR_TORTOISE_POUCH_12031, 20, 18, WeaponInterface.STYLE_DEFENSIVE) {

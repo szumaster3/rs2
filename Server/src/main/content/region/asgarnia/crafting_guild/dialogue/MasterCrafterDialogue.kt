@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * The Master crafter dialogue.
+ * @author bushtail
  */
 @Initializable
 class MasterCrafterDialogue : Dialogue {

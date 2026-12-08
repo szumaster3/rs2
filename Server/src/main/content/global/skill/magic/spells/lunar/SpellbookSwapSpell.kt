@@ -26,6 +26,9 @@ import core.tools.RandomFunction
 import shared.consts.Sounds
 import shared.consts.Animations
 
+/**
+ * @author Vexia (original SpellbookSwapDialogue)
+ */
 @Initializable
 class SpellbookSwapSpell : MagicSpell(SpellBook.LUNAR, 96, 130.0, null, null, null, arrayOf(Item(Runes.LAW_RUNE.id, 1), Item(Runes.COSMIC_RUNE.id, 2), Item(Runes.ASTRAL_RUNE.id, 3))) {
 

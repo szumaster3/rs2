@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Baraek dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class BaraekDialogue(player: Player? = null) : Dialogue(player) {

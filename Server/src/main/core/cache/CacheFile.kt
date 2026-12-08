@@ -6,6 +6,9 @@ import java.io.IOException
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 
+/**
+ * @author Dragonkk
+ */
 class CacheFile(
     val indexFileId: Int,
     private val indexFile: RandomAccessFile,

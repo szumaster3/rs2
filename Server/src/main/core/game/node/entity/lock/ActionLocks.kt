@@ -5,6 +5,8 @@ import core.game.world.GameWorld
 
 /**
  * Manages various action-based locks for a game node.
+ * @author Emperor
+ * @author Aero
  */
 class ActionLocks {
 

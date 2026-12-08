@@ -6,6 +6,7 @@ import shared.consts.NPCs
 
 /**
  * Represents summoning pouches.
+ * @author Emperor
  */
 enum class SummoningPouch(val slot: Int, val pouchId: Int, val requiredLevel: Int, val createExperience: Double, val npcId: Int, val summonExperience: Double, val summonCost: Int, val peaceful: Boolean, vararg items: Item) {
     SPIRIT_WOLF_POUCH(       0,  Items.SPIRIT_WOLF_POUCH_12047,       1,   4.8,   NPCs.LORE_WOLF_6829,            0.1, 1, false, Item(Items.GOLD_CHARM_12158),     Item(Items.POUCH_12155), Item(Items.WOLF_BONES_2859),          Item(Items.SPIRIT_SHARDS_12183, 7)),

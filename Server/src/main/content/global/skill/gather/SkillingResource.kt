@@ -8,6 +8,7 @@ import shared.consts.Scenery
 
 /**
  * Represents the skilling resources.
+ * @author Emperor
  */
 enum class SkillingResource {
     STANDARD_TREE_1(Scenery.TREE_1276, 1, 0.05, 50 or (100 shl 16), 25.0, 1511, 1, "tree", null, 1342, Skills.WOODCUTTING),

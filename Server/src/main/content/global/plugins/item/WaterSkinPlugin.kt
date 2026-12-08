@@ -8,6 +8,9 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class WaterSkinPlugin :
     UseWithHandler(Items.WATERSKIN_3_1825, Items.WATERSKIN_2_1827, Items.WATERSKIN_1_1829, Items.WATERSKIN_0_1831) {

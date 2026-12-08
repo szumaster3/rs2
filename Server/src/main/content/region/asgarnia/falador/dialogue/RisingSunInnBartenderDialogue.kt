@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Dialogue handler for the bartenders in the Rising Sun Inn.
+ * @author vddCore
  */
 @Initializable
 class RisingSunInnBartenderDialogue(player: Player? = null) : Dialogue(player) {

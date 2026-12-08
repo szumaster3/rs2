@@ -15,6 +15,9 @@ import core.game.world.map.Location
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * @author adam
+ */
 @Initializable
 class OutlawNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 

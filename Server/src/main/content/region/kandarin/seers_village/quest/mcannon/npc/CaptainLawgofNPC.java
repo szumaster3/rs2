@@ -6,6 +6,7 @@ import core.tools.RandomFunction;
 
 /**
  * The type Captain lawgof npc.
+ * @author Vexia
  */
 public class CaptainLawgofNPC extends AbstractNPC {
 

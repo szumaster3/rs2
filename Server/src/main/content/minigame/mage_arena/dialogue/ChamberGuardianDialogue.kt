@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Chamber Guardian dialogue.
+ * @author Vexia
  */
 @Initializable
 class ChamberGuardianDialogue(player: Player? = null) : Dialogue(player) {

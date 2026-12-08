@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Tyras guard dialogue.
+ * @author qmqz (original TyrasGuard)
  */
 @Initializable
 class TyrasGuardDialogue(player: Player? = null) : Dialogue(player) {

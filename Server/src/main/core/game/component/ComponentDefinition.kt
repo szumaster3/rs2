@@ -4,6 +4,7 @@ import java.sql.SQLException
 
 /**
  * Represents the definition of a UI component, including its type, behavior, and associated plugin.
+ * @author Emperor
  */
 class ComponentDefinition {
     /**

@@ -10,6 +10,9 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import shared.consts.Items
 
+/**
+ * @author ovenbreado
+ */
 class VarmensNotes : InteractionListener {
     companion object {
         private val TITLE = "The Ruins of Uzer"

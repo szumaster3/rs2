@@ -30,6 +30,7 @@ import kotlin.math.pow
 
 /**
  * Represents the Wilderness zone.
+ * @author Emperor
  */
 class WildernessZone(vararg val borders: ZoneBorders) :
     MapZone("Wilderness", true, ZoneRestriction.RANDOM_EVENTS) {
@@ -43,6 +44,7 @@ class WildernessZone(vararg val borders: ZoneBorders) :
      *
      * @param combatLevel The combat level of the NPC.
      * @return The calculated drop rate.
+     * @author ceik
      */
     private fun getNewDropRate(combatLevel: Int): Int {
         val x = combatLevel.toDouble()
@@ -51,6 +53,9 @@ class WildernessZone(vararg val borders: ZoneBorders) :
         return (A + (B * ln(x))).toInt()
     }
 
+    /**
+     * @author ceik
+     */
     override fun death(e: Entity, killer: Entity): Boolean {
         if (e is NPC) rollWildernessExclusiveLoot(e, killer)
         return false

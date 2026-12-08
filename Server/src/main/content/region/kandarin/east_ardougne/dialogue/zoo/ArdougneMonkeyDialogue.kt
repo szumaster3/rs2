@@ -10,6 +10,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author qmqz (original MonkeyChildThingZooDialogue)
+ */
 @Initializable
 class ArdougneMonkeyDialogue(player: Player? = null) : Dialogue(player) {
 

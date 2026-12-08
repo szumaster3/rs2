@@ -17,6 +17,9 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
 import core.plugin.Plugin
 
+/**
+ * @author 'Vexia
+ */
 class MiningCampZone : MapZone("mining camp", true), Plugin<Any> {
 
         override fun newInstance(arg: Any?): Plugin<Any> {

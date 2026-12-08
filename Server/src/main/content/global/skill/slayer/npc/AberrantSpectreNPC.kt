@@ -14,6 +14,7 @@ import core.plugin.Initializable
 
 /**
  * The type Aberrant spectre npc.
+ * @author Vexia
  */
 @Initializable
 class AberrantSpectreNPC : AbstractNPC {

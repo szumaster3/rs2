@@ -10,6 +10,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Border Guard dialogue.
+ * @author 'Vexia
  */
 class BorderGuardDialogue(private var gateLocation: Location? = null) : DialogueFile() {
 

@@ -7,6 +7,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Hura dialogue.
+ * @author 'Vexia
  */
 class HuraDialogue : DialogueFile() {
 

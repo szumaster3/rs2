@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Tramp dialogue.
+ * @author Bishop
  */
 @Initializable
 class TrampDialogue(player: Player? = null) : Dialogue(player) {

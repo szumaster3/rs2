@@ -11,6 +11,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
 
+/**
+ * @author 'Vexia (original HerblorePulse)
+ */
 class PotionMakingPulse(player: Player?, node: Item?, private var amount: Int, private val potion: GenericPotion) : SkillPulse<Item?>(player, node) {
 
     private val initialAmount = amount

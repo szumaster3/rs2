@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Bonzara dialogue.
+ * @author qmqz
  */
 @Initializable
 class BonzaraDialogue(player: Player? = null) : Dialogue(player) {

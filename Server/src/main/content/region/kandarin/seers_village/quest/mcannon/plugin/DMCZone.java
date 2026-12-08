@@ -8,6 +8,7 @@ import core.plugin.Plugin;
 
 /**
  * The type Dmc zone.
+ * @author Vexia
  */
 public class DMCZone extends MapZone implements Plugin<Object> {
 

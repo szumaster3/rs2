@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Reeso dialogue.
+ * @author qmqz
  */
 @Initializable
 class ReesoDialogue(player: Player? = null) : Dialogue(player) {

@@ -9,6 +9,9 @@ import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.Music
 
+/**
+ * @author Player Name
+ */
 class SaveVersionHooks : LoginListener {
     override fun login(player: Player) {
         if (player.version < ServerConstants.CURRENT_SAVEFILE_VERSION) {

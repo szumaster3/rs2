@@ -41,6 +41,10 @@ import shared.consts.Items
 
 // Adventure Bots v1.1.0 : Expansion Edition (Previously v4.0.0)
 // Super Grand Exchange Update
+/**
+ * @author Sir Kermit
+ * @author Ceikry
+ */
 class Adventurer(val style: CombatStyle): Script() {
 
     var city: Location = lumbridge

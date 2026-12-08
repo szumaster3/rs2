@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Eagle Eye Shultz dialogue.
+ * @author qmqz
  */
 @Initializable
 class EagleEyeShultzDialogue(player: Player? = null) : Dialogue(player) {

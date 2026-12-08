@@ -7,6 +7,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Rokuh dialogue.
+ * @author ceik (original Rokuh)
  */
 class RokuhDialogue : DialogueFile() {
 

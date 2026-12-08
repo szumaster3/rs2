@@ -19,6 +19,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import kotlin.system.exitProcess
 
+/**
+ * @author RiL (original SystemCommandSet)
+ */
 @Initializable
 class SystemCommandSet : CommandSet(Privilege.ADMIN) {
 

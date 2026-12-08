@@ -13,6 +13,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ * @author Aero
+ */
 @Initializable
 class SpiritTzKihNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_TZ_KIH_7361) :
     Familiar(owner, id, 1800, Items.SPIRIT_TZ_KIH_POUCH_12808, 6, WeaponInterface.STYLE_CAST) {

@@ -12,6 +12,9 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import java.util.*
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class ClanWarsChallengeRoom :
     MapZone("clan wars cr", true, ZoneRestriction.RANDOM_EVENTS),

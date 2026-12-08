@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Hofut Hand dialogue.
+ * @author 'Vexia (original HofutThandDialogue)
  */
 @Initializable
 class HofutHandDialogue(player: Player? = null) : Dialogue(player) {

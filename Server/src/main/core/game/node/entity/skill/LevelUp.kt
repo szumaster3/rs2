@@ -22,6 +22,7 @@ import shared.consts.Graphics as Graphic
  *  - Handling skill, combat, and total level milestones
  *  - Flashing skill icons in the stats tab
  *  - Awarding skillcapes and emotes
+ * @author Emperor
  */
 object LevelUp {
 

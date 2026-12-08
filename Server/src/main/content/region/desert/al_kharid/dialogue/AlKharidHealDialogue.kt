@@ -8,6 +8,9 @@ import core.game.node.entity.skill.Skills
 import core.tools.END_DIALOGUE
 import shared.consts.Animations
 
+/**
+ * @author bushtail (original AlKharidHealListener)
+ */
 class AlKharidHealDialogue(val skipFirst: Boolean) : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {

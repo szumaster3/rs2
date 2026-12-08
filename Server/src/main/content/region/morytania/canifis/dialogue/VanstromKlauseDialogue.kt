@@ -13,6 +13,7 @@ import core.plugin.Initializable
 
 /**
  * Represents the Vanstrom Klause dialogue.
+ * @author 'Vexia (original VanstromKlause)
  */
 @Initializable
 class VanstromKlauseDialogue(player: Player? = null) : Dialogue(player) {

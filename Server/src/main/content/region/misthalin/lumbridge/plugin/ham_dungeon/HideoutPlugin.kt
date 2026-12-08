@@ -12,6 +12,9 @@ import shared.consts.Animations
 import shared.consts.Scenery
 import shared.consts.Vars
 
+/**
+ * @author 'Vexia (original HamHideoutPlugin)
+ */
 class HideoutPlugin : InteractionListener {
     override fun defineListeners() {
         on(sceneryIDs, IntType.SCENERY, "pick-lock", "open", "climb-up", "climb-down") { player, node ->

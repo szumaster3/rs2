@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Gnome Trainer dialogue.
+ * @author 'Vexia (original GnomeTrainerPlugin)
  */
 @Initializable
 class GnomeTrainerDialogue(player: Player? = null) : Dialogue(player) {

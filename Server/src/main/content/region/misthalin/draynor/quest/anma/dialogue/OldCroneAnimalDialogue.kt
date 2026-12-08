@@ -9,6 +9,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Vexia (original OldCronDialogue)
+ */
 class OldCroneAnimalDialogue : DialogueFile() {
     override fun handle(
         componentID: Int,

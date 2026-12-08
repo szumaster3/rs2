@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Brother Kojo dialogue.
+ * @author ovenbread
  */
 @Initializable
 class BrotherKojoDialogue(player: Player? = null) : Dialogue(player) {

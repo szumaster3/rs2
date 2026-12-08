@@ -10,6 +10,7 @@ import core.plugin.Initializable
 
 /**
  * Represents the Tunnel entrance dialogue.
+ * @author Emperor
  */
 @Initializable
 class TunnelEntranceDialogue(player: Player? = null) : Dialogue(player) {

@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Jeff dialogue.
+ * @author 'Vexia
  */
 class JeffDialogue : DialogueFile() {
 

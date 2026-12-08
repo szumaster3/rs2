@@ -6,6 +6,7 @@ import shared.consts.Items
 
 /**
  * Represents different types of nails.
+ * @author Emperor
  */
 enum class NailType(
     val itemId: Int,

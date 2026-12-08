@@ -5,6 +5,9 @@ import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import shared.consts.Items
 
+/**
+ * @author Vexia
+ */
 enum class HunterGear(val chanceRate: Double, vararg equipment: Item) {
     GLOVE_OF_SILENCE(3.0, Item(Items.GLOVES_OF_SILENCE_10075)),
     SPOTIER_CAPE(5.0, Item(Items.SPOTTIER_CAPE_10071)),

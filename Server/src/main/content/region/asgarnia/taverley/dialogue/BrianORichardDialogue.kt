@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Brian O'Richard dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class BrianORichardDialogue(player: Player? = null) : Dialogue(player) {

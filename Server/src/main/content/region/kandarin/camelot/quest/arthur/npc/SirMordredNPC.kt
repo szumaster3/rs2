@@ -13,6 +13,10 @@ import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * @author Vexia
+ * @author Splinter
+ */
 @Initializable
 class SirMordredNPC(
     id: Int = 0,

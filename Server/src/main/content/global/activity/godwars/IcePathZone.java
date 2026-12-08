@@ -18,6 +18,7 @@ import static core.api.ContentAPIKt.setAttribute;
 
 /**
  * The type Ice path zone.
+ * @author Emperor
  */
 @Initializable
 public final class IcePathZone extends MapZone implements Plugin<Object> {

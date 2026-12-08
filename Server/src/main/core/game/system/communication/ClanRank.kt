@@ -5,6 +5,7 @@ package core.game.system.communication
  *
  * @property value The numeric value associated with the rank.
  * @property info A user-friendly description of the rank.
+ * @author Emperor
  */
 enum class ClanRank(
     val value: Int,

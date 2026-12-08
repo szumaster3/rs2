@@ -19,6 +19,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Bob dialogue.
+ * @author 'Vexia
+ * @author Damighty - Kotlin conversion
  */
 class BobDialogue(player: Player? = null) : Dialogue(player) {
     /**

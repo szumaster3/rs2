@@ -16,6 +16,7 @@ import core.tools.RED
 
 /**
  * Represents the Mysterious Voice dialogue used in Priest in Peril quest.
+ * @author 'Vexia (original DoorPerilDialogue)
  */
 class MysteriousVoiceDialogue(private val doors: Scenery) : DialogueFile() {
 

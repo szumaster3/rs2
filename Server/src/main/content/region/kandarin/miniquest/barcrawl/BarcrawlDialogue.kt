@@ -10,6 +10,7 @@ import core.plugin.Initializable
 
 /**
  * Represents the Alfred Grimhand's Barcrawl activity dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class BarcrawlDialogue(player: Player? = null) : Dialogue(player) {

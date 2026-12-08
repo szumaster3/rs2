@@ -37,6 +37,7 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * The type Dwarf cannon plugin.
+ * @author Vexia
  */
 public class DwarfCannonPlugin extends OptionHandler {
 
@@ -251,6 +252,7 @@ public class DwarfCannonPlugin extends OptionHandler {
 
     /**
      * The type Tool kit handler.
+     * @author Vexia
      */
     public static final class ToolKitHandler extends ComponentPlugin {
 
@@ -305,6 +307,7 @@ public class DwarfCannonPlugin extends OptionHandler {
 
         /**
          * The enum Tool.
+         * @author Vexia
          */
         public enum Tool {
 
@@ -392,6 +395,7 @@ public class DwarfCannonPlugin extends OptionHandler {
 
         /**
          * The enum Part.
+         * @author Vexia
          */
         public enum Part {
 

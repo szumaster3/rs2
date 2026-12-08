@@ -12,6 +12,9 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class DarkWizardNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
     private val usedSpells = mutableSetOf<Int>()

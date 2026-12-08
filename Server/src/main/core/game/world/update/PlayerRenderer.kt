@@ -6,6 +6,9 @@ import core.game.world.repository.Repository
 import core.ServerConstants
 import java.nio.BufferOverflowException
 
+/**
+ * @author Emperor
+ */
 object PlayerRenderer {
     /**
      * Sends the first local appearance before opening interfaces that read it in CS2.

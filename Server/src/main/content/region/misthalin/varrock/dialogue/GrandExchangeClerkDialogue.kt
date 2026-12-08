@@ -12,6 +12,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Clerk (Grand Exchange) dialogue.
+ * @author 'Vexia (original GrandExchangeClerk)
+ * @author Emperor (original GrandExchangeClerk)
  */
 @Initializable
 class GrandExchangeClerkDialogue(player: Player? = null) : Dialogue(player) {

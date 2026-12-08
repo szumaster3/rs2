@@ -22,6 +22,10 @@ import kotlin.math.floor
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 class ThornySnailNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_SNAIL_6806) :
     BurdenBeast(owner, id, 1600, Items.THORNY_SNAIL_POUCH_12019, 3, 3) {

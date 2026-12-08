@@ -11,6 +11,7 @@ import java.util.concurrent.Executors
 
 /**
  * Handles system update tasks, including backup creation and notifying players.
+ * @author Emperor
  */
 class SystemUpdate : Pulse(DEFAULT_COUNTDOWN) {
     var isCreateBackup = false

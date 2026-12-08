@@ -13,6 +13,8 @@ import shared.consts.NPCs
 
 /**
  * Represents Sir Lucan dialogue.
+ * @author Splinter (original SirLucan)
+ * @author Vexia (original SirLucan)
  */
 @Initializable
 class SirLucanDialogue(player: Player? = null) : Dialogue(player) {

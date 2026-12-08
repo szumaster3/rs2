@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Dakhthoulan Aegis dialogue.
+ * @author Vexia (original DakhThoulanAegisDialogue)
  */
 class DakhthoulanAegisDialogue : DialogueFile() {
 

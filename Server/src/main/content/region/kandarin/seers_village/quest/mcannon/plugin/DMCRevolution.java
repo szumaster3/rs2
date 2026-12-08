@@ -2,6 +2,7 @@ package content.region.kandarin.seers_village.quest.mcannon.plugin;
 
 /**
  * The enum Dmc revolution.
+ * @author Emperor
  */
 public enum DMCRevolution {
 

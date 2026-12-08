@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Horvik dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class HorvikDialogue(player: Player? = null) : Dialogue(player) {

@@ -8,6 +8,9 @@ import core.game.interaction.InteractionListener
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Byte (original HairdresserCheeseListener)
+ */
 class HairdresserCheesePlugin : InteractionListener {
 
     override fun defineListeners() {

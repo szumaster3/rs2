@@ -18,6 +18,10 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia (original MeldarMadNPC)
+ * @author 'Vexia (original MeldarMadNPC.MeldarSwingHandler)
+ */
 class MelzarTheMadNPC : AbstractNPC {
     private val combatHandler = MelzarSwingHandler()
 

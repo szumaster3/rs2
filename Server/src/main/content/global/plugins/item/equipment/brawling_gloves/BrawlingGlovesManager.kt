@@ -14,6 +14,7 @@ import java.util.*
 
 /**
  * The brawling gloves manager.
+ * @author ceik
  */
 class BrawlingGlovesManager : LoginListener, PersistPlayer {
     /**

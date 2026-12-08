@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Falador Women Park dialogue.
+ * @author 'Vexia (original FaladorWomenParkDialogue)
  */
 class FaladorParkWomanDialogue : DialogueFile() {
 

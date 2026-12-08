@@ -2,6 +2,9 @@ package content.minigame.duel_arena.plugin
 
 import core.game.container.impl.EquipmentContainer
 
+/**
+ * @author Emperor
+ */
 enum class DuelRule {
     NO_RANGE(
         configIndex = 4,

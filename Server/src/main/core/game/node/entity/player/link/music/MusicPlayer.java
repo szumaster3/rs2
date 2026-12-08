@@ -17,6 +17,7 @@ import static core.api.ContentAPIKt.setVarp;
 
 /**
  * Handles the music system for a player.
+ * @author Emperor
  */
 public final class MusicPlayer {
 

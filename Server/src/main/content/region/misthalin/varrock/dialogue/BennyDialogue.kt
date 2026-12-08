@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Benny dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class BennyDialogue(player: Player? = null) : Dialogue(player) {

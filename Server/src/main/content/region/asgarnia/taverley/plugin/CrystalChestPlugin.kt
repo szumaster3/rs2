@@ -10,6 +10,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author 'Vexia
+ */
 class CrystalChestPlugin : InteractionListener {
 
     override fun defineListeners() {
@@ -60,6 +63,7 @@ class CrystalChestPlugin : InteractionListener {
      *
      * @property chance The probability (percentage) of this reward being selected.
      * @property items The list of items included in this reward tier.
+     * @author 'Vexia
      */
     enum class Reward(
         val chance: Double,

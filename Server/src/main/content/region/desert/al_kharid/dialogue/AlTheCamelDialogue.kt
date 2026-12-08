@@ -13,6 +13,9 @@ import shared.consts.Sounds
 
 /**
  * Represents the Al The Camel dialogue.
+ * @author 'Vexia
+ * @author 'Vexia (original EllyTheCamelDialogue)
+ * @author 'Vexia (original OllieTheCamelDialogue)
  */
 @Initializable
 class AlTheCamelDialogue(player: Player? = null) : Dialogue(player) {

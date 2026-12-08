@@ -7,6 +7,9 @@ import core.tools.START_DIALOGUE
 
 /**
  * Represents the Servant dialogue.
+ * @author 'Vexia
+ * @author ovenbread
+ * @author Trident101
  */
 class ServantDialogue : DialogueFile() {
 

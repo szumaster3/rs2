@@ -28,6 +28,7 @@ import core.plugin.Plugin
  * @property graphics Optional graphics effect when casting.
  * @property audio Optional audio played globally when casting.
  * @property castRunes Array of runes required to cast the spell.
+ * @author Emperor
  */
 abstract class MagicSpell @JvmOverloads constructor(
     val book: SpellBook = SpellBook.MODERN,

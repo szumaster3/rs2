@@ -24,6 +24,9 @@ import shared.consts.Sounds
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class SpiritWolfNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_WOLF_6829) :
     Familiar(owner, id, 600, Items.SPIRIT_WOLF_POUCH_12047, 3, WeaponInterface.STYLE_ACCURATE) {

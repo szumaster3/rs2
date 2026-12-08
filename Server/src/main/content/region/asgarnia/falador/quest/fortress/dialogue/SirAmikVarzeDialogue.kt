@@ -17,6 +17,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Black Knights Fortress][content.region.asgarnia.falador.quest.fortress.BlackKnightsFortress]
+ * @author Vexia
  */
 class SirAmikVarzeDialogue(player: Player? = null) : Dialogue(player) {
 

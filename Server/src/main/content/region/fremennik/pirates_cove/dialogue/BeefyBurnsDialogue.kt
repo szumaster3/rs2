@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Beefy Burns dialogue.
+ * @author qmqz
  */
 @Initializable
 class BeefyBurnsDialogue(player: Player? = null) : Dialogue(player) {

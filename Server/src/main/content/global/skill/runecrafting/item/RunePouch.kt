@@ -16,6 +16,7 @@ import java.util.*
  * @property capacity Base essence capacity of the pouch.
  * @property totalCap Maximum combined capacity with upgrades.
  * @property uses Number of uses before decay.
+ * @author Vexia
  */
 enum class RunePouch(val pouch: Int, val level: Int, private val capacity: Int, val totalCap: Int, val uses: Int) {
     SMALL(Items.SMALL_POUCH_5509, 1, 3, 3, 0),

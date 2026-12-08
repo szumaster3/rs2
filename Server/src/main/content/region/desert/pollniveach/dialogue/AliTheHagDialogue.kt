@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ali The Hag dialogue.
+ * @author qmqz
  */
 @Initializable
 class AliTheHagDialogue(player: Player? = null) : Dialogue(player) {

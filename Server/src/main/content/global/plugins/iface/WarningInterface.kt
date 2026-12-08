@@ -10,6 +10,8 @@ import shared.consts.Components
 /**
  * Represents the warning interface.
  * @author szu
+ * @author Vexia (original WarningMessages)
+ * @author 'Vexia (original WarningMessages.WarningMessage)
  */
 class WarningInterface : InterfaceListener {
 

@@ -7,6 +7,7 @@ import shared.consts.Scenery
 
 /**
  * Represents the woodcutting node.
+ * @author ceik
  */
 enum class WoodcuttingNode {
     STANDARD_TREE_1(Scenery.TREE_1276, Scenery.TREE_STUMP_1342, 1.toByte()),

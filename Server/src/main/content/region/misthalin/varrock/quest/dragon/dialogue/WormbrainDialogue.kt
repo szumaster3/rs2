@@ -18,6 +18,7 @@ import shared.consts.Items
  *
  * # Relations
  * - [DragonSlayer][content.region.misthalin.varrock.quest.dragon.DragonSlayer]
+ * @author 'Vexia
  */
 class WormbrainDialogue(player: Player? = null) : Dialogue(player) {
 

@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Patchy dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class PatchyDialogue(player: Player? = null) : Dialogue(player) {

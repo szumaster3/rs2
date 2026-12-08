@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Charter dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class TraderCrewmemberDialogue(player: Player? = null) : Dialogue(player) {

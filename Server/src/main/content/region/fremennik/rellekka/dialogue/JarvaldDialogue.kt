@@ -19,6 +19,7 @@ import shared.consts.NPCs
 /**
  * Represents the Jarvald dialogue.
  * (Varbit 814, Wrapper 2345)
+ * @author Player Name
  */
 @Initializable
 class JarvaldDialogue(player: Player? = null) : Dialogue(player) {

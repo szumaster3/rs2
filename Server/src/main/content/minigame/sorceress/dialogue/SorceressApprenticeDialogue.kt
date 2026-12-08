@@ -22,6 +22,7 @@ import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Sorceress Apprentice dialogue.
+ * @author SonicForce41
  */
 @Initializable
 class SorceressApprenticeDialogue(player: Player? = null) : Dialogue(player) {

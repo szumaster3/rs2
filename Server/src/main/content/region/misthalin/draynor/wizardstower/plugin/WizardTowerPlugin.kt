@@ -10,6 +10,15 @@ import core.game.world.map.Location
 import core.plugin.Initializable
 import core.plugin.Plugin
 
+/**
+ * @author 'Vexia
+ * @author 'Vexia (original WizardTowerPlugin.WizardtowerWizardNPC)
+ * @author 'Vexia (original WizardTowerPlugin.WizardTowerDialogue)
+ * @author 'Vexia (original WizardTowerPlugin.WizardMizgogDialogue)
+ * @author 'Vexia (original WizardTowerPlugin.WizardGrayzagDialogue)
+ * @author 'Vexia (original WizardTowerPlugin.SedridorDialogue)
+ * @author 'Vexia (original WizardTowerPlugin.AuburyDialoguePlugin)
+ */
 @Initializable
 class WizardTowerPlugin : OptionHandler() {
     @Throws(Throwable::class)

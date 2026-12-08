@@ -17,6 +17,9 @@ import core.net.packet.out.PacketContext.CameraContext
 import core.tools.RandomFunction
 import shared.consts.Animations
 
+/**
+ * @author Emperor
+ */
 class DartTrap : MovementHook {
 
     override fun handle(e: Entity, l: Location): Boolean {

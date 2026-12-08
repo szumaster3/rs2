@@ -8,6 +8,7 @@ import shared.consts.Components
 /**
  * Represents the Request assist interface.
  * @see AssistSessionPulse
+ * @author 'Vexia
  */
 class RequestAssistInterface : InterfaceListener {
     override fun defineInterfaceListeners() {

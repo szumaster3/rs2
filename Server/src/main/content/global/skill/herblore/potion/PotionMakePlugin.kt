@@ -12,6 +12,11 @@ import core.game.node.item.Item
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author 'Vexia (original BarbarianMixListener)
+ * @author treevar (original BarbarianMixListener)
+ * Converted from Vexia's plugins.
+ */
 class PotionMakePlugin : InteractionListener {
 
     override fun defineListeners() {

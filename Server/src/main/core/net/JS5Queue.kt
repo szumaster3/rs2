@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Handles the JS5 queue for a session.
  *
  * Converted and modernized (original by Techdaan).
+ * @author Techdaan
  */
 class JS5Queue(
     val session: IoSession

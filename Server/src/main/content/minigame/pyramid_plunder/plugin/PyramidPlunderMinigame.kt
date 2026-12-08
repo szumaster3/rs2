@@ -21,6 +21,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author Ceikry
+ */
 class PyramidPlunderMinigame : InteractionListener, TickListener, LogoutListener, MapArea
 {
     override fun tick() {

@@ -10,6 +10,9 @@ import core.plugin.Plugin
 import core.tools.StringUtils
 import shared.consts.Items
 
+/**
+ * @author Emperor (original GodswordHiltAttachPlugin)
+ */
 @Initializable
 class GodswordHiltAttachHandler : UseWithHandler(Items.ARMADYL_HILT_11702, Items.BANDOS_HILT_11704, Items.SARADOMIN_HILT_11706, Items.ZAMORAK_HILT_11708) {
 

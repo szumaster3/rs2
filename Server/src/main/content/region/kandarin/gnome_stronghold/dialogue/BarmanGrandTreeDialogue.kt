@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Barman (Grand Tree) dialogue.
+ * @author Broseki (original GnomeBarmanDialogue)
  */
 @Initializable
 class BarmanGrandTreeDialogue(player: Player? = null) : Dialogue(player) {

@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Jatix dialogue.
+ * @author 'Vexia
  */
 class JatixDialogue : DialogueFile() {
 

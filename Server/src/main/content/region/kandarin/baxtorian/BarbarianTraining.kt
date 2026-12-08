@@ -1,5 +1,8 @@
 package content.region.kandarin.baxtorian
 
+/**
+ * @author Bishop
+ */
 object BarbarianTraining {
     val BARBARIAN_TRAINING = "/save:barbtraining:start"
     val FM_START = "/save:barbtraining:firemaking-start"

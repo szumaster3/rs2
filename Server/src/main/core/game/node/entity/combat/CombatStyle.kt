@@ -4,6 +4,7 @@ import core.game.node.entity.player.link.prayer.PrayerType
 
 /**
  * Represents different combat styles, each with its swing handler and protection prayer.
+ * @author Emperor
  */
 enum class CombatStyle(
     /**

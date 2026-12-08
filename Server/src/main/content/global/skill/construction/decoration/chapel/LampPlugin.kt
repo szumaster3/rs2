@@ -10,6 +10,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Splinter (original BurnerListener)
+ */
 class LampPlugin : InteractionListener {
 
     override fun defineListeners() {

@@ -26,6 +26,9 @@ import shared.consts.Music
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class GnomeCopterActivity : ActivityPlugin("Gnome copters", false, false, true) {
     private val usedLandingPads = BooleanArray(4)

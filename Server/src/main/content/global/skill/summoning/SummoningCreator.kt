@@ -15,6 +15,7 @@ import shared.consts.Sounds
 
 /**
  * Object responsible for summoning creation tasks.
+ * @author Vexia
  */
 object SummoningCreator {
 
@@ -105,6 +106,9 @@ object SummoningCreator {
         (DataMap.get(1186).dataStore[pouch.pouchId] as? String)?.let { sendMessage(player, it) }
     }
 
+    /**
+     * @author 'Vexia
+     */
     class CreatePulse(player: Player?, private val type: SummoningNode, private val amount: Int) : SkillPulse<Item?>(player, null) {
 
         private val regionLocations = mapOf(

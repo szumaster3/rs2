@@ -9,6 +9,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Hooded Monk dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class HoodedMonkDialogue(player: Player? = null) : Dialogue(player) {

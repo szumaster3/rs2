@@ -16,6 +16,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Ceikry (original BrotherBordissDialogue)
+ */
 @Initializable
 class BrotherBordissDialogue(player: Player? = null) : Dialogue(player) {
 

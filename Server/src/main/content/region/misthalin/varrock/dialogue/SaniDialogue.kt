@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Sani dialogue.
+ * @author Vexia
  */
 @Initializable
 class SaniDialogue(player: Player? = null) : Dialogue(player) {

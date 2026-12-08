@@ -15,6 +15,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class GeyserTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_GEYSER_TITAN_7339) :
     Familiar(owner, id, 6900, Items.GEYSER_TITAN_POUCH_12786, 6, WeaponInterface.STYLE_RANGE_ACCURATE) {

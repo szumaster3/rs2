@@ -16,6 +16,8 @@ import shared.consts.NPCs
  *
  * Relations:
  * - [Lost City quest][content.region.other.zanaris.quest.lostcity.plugin.LostCity]
+ * @author lila
+ * @author Vexia
  */
 @Initializable
 class ShamusDialogue(player: Player? = null) : Dialogue(player) {

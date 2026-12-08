@@ -2,6 +2,9 @@ package content.minigame.fistofguthix.plugin
 
 import core.game.node.entity.player.Player
 
+/**
+ * @author Vexia
+ */
 class FOGPlayer(
     val player: Player,
     val target: FOGPlayer,

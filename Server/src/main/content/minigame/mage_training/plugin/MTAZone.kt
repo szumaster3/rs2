@@ -13,6 +13,9 @@ import core.game.world.map.zone.ZoneRestriction
 import core.game.world.map.zone.ZoneType
 import shared.consts.Vars
 
+/**
+ * @author Vexia
+ */
 open class MTAZone(name: String?, val items: Array<Item>) : MapZone(name.toString(), false, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.FOLLOWERS) {
 
     var type: MTARoomType? = null

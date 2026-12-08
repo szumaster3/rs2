@@ -18,6 +18,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Gravingas dialogue.
+ * @author Vexia (original GravingasNPC)
+ * @author Vexia
  */
 @Initializable
 class GravingasDialogue(player: Player? = null) : Dialogue(player) {

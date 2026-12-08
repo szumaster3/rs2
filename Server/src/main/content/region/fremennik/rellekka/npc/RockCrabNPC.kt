@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Handles the Rock Crab NPC.
+ * @author Vexia
  */
 @Initializable
 class RockCrabNPC(id: Int = -1, location: Location? = null) : AbstractNPC(id, location, false) {

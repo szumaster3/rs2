@@ -17,6 +17,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ * @author Aero
+ */
 @Initializable
 class SpiritScorpionNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_SCORPION_6837) :
     Familiar(owner, id, 1700, Items.SPIRIT_SCORPION_POUCH_12055, 6, WeaponInterface.STYLE_CONTROLLED) {

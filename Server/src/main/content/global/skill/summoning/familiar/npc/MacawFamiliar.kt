@@ -21,6 +21,11 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero (original MacawNPC)
+ * @author Vexia (original MacawNPC)
+ * @author Vexia (original MacawNPC.MacawDialogue)
+ */
 @Initializable
 class MacawFamiliar(owner: Player? = null, id: Int = NPCs.LORE_MACAW_6851) : Forager(owner, id, 3100, Items.MACAW_POUCH_12071, 12, *HERBS_IDS) {
     private var specialDelay = 0

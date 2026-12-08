@@ -10,6 +10,10 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import shared.consts.Items
 
+/**
+ * @author ovenbreado
+ * @author Ethan Kyle Millard <skype:pumpklins>
+ */
 class WitchesDiaryBook : InteractionListener {
     /*
      * Witch's diary located in witch's house.

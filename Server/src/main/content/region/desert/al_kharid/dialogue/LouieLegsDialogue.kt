@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Louie Legs dialogue.
+ * @author 'Vexia (original LouiLegsDialogue)
  */
 class LouieLegsDialogue : DialogueFile() {
 

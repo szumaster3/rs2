@@ -14,6 +14,10 @@ import core.game.node.item.Item
 import core.game.world.map.Location
 import shared.consts.*
 
+/**
+ * @author 'Vexia (original WarriorsGuild)
+ * @author 'Vexia (original WarriorsGuild.ClaimTokenDialogue)
+ */
 class WarriorsGuildPlugin : InteractionListener {
 
     override fun defineListeners() {

@@ -18,6 +18,7 @@ import shared.consts.Items;
 
 /**
  * The type Dwarf multi cannon plugin.
+ * @author Emperor
  */
 @Initializable
 public final class DwarfMultiCannonPlugin extends OptionHandler {

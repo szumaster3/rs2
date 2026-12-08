@@ -19,6 +19,8 @@ import shared.consts.Sounds
 
 /**
  * `EquipHandler` manages the logic for equipping and unequipping items for players.
+ * @author Ceikry
+ * @author Woah
  */
 class EquipHandler : InteractionListener {
 

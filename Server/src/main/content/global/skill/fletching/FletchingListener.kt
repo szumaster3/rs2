@@ -22,6 +22,18 @@ import core.tools.StringUtils
 import shared.consts.*
 import kotlin.math.min
 
+/**
+ * @author 'Vexia (original FlightedOgreArrowCraftScript)
+ * @author 'Vexia (original HeadlessArrowCraftScript)
+ * @author 'Vexia (original TippedArrowCraftScript)
+ * @author ceik (original BoltCraftScript)
+ * @author Ceikry (original LimbingScript)
+ * @author ceikry (original DartCraftScript)
+ * @author Ceikry (original AttachGemTipToBoltScript)
+ * @author Ceikry (original CutGemsIntoBoltTipsScript)
+ * @author ceik (original CraftItemWithLogScript)
+ * @author Ceikry (original StringItemScript)
+ */
 class FletchingListener : InteractionListener {
 
     /**

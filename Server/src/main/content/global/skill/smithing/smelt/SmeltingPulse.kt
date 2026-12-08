@@ -21,6 +21,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Sounds
 
+/**
+ * @author 'Vexia
+ */
 class SmeltingPulse : SkillPulse<Item?> {
     private val barItem: BarItem?
     private val superHeat: Boolean

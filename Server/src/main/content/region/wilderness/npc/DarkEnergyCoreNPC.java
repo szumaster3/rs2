@@ -20,6 +20,7 @@ import static core.api.ContentAPIKt.isStunned;
 
 /**
  * The type Dark energy core npc.
+ * @author Emperor, Player Name
  */
 @Initializable
 public final class DarkEnergyCoreNPC extends AbstractNPC {

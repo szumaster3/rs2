@@ -9,6 +9,7 @@ import core.tools.RandomFunction
  * Handles combat swings with switching combat styles.
  *
  * @author Emperor, Ceikry, Kotlin conversion
+ * @author Ceikry, Kotlin conversion
  */
 open class MultiSwingHandler(meleeDistance: Boolean, vararg attacks: SwitchAttack) :
     CombatSwingHandler(CombatStyle.RANGE) {

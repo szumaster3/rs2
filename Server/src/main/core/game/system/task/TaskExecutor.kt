@@ -5,6 +5,7 @@ import kotlinx.coroutines.launch
 
 /**
  * Executes background tasks using coroutines.
+ * @author Emperor
  */
 object TaskExecutor {
 

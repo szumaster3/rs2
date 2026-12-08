@@ -11,6 +11,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class IceTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_ICE_TITAN_7359) :
     ElementalTitanNPC(owner, id, 6400, Items.ICE_TITAN_POUCH_12806, 20, WeaponInterface.STYLE_ACCURATE) {

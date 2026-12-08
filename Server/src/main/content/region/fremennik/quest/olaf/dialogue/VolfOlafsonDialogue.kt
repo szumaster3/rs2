@@ -16,6 +16,7 @@ import shared.consts.Vars
 
 /**
  * Represents the Volf Olafson dialogue.
+ * @author qmqz (original VolfOlasfsonDialogue)
  */
 @Initializable
 class VolfOlafsonDialogue(player: Player? = null) : Dialogue(player) {

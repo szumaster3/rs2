@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Hari dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class HariDialogue(player: Player? = null) : Dialogue(player) {

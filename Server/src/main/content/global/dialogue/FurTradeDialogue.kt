@@ -16,6 +16,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Fur trader dialogue.
+ * @author qmqz (original FurTraderDialogue)
  */
 @Initializable
 class FurTradeDialogue(player: Player? = null) : Dialogue(player) {

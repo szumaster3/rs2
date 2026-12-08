@@ -11,6 +11,7 @@ import kotlin.math.min
 
 /**
  * Handles the wine fermenting.
+ * @author 'Vexia
  */
 class WineFermentingPulse(delay: Int, private val player: Player) : Pulse(delay) {
 

@@ -19,6 +19,7 @@ import shared.consts.Vars
 
 /**
  * Handles the Bert dialogue in The Hand in the Sand quest.
+ * @author Edith
  */
 @Initializable
 class BertDialogue(player: Player? = null) : Dialogue(player) {

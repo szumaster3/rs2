@@ -17,6 +17,7 @@ import shared.consts.Animations
 
 /**
  * Handles the various log balance shortcuts.
+ * @author Vexia
  */
 @Initializable
 class LogBalanceShortcut : AgilityShortcut {

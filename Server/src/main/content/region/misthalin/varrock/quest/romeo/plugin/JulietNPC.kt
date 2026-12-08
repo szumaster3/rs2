@@ -9,6 +9,9 @@ import core.game.world.map.Location
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class JulietNPC : AbstractNPC {
     constructor() : super(0, null)

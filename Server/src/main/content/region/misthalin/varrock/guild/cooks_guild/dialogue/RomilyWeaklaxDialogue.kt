@@ -24,6 +24,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * [Varrock Achievement Diary][content.region.misthalin.varrock.diary.VarrockAchievementDiary]
+ * @author 'Vexia
  */
 @Initializable
 class RomilyWeaklaxDialogue(player: Player? = null) : Dialogue(player) {

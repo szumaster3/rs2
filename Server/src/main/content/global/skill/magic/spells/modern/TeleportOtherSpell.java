@@ -25,6 +25,7 @@ import static core.api.ContentAPIKt.clockReady;
 
 /**
  * Represents the Teleport other spell.
+ * @author Emperor (original TeleotherSpells)
  */
 @Initializable
 public final class TeleportOtherSpell extends MagicSpell {

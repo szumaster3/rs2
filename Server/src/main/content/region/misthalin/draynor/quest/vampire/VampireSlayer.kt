@@ -12,6 +12,9 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER, Vars.VARP_QUEST_VAMPIRE_SLAYER_PROGRESS_178, 0, 1, 3) {
 

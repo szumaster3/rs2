@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Tea Seller dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class TeaSellerDialogue(player: Player? = null) : Dialogue(player) {

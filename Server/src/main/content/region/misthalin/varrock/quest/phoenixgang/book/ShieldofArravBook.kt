@@ -13,6 +13,11 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import shared.consts.Items
 
+/**
+ * @author ovenbreado
+ * @author 'Vexia
+ * @author Empathy
+ */
 class ShieldofArravBook : InteractionListener {
 
     companion object {

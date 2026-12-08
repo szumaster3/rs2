@@ -12,6 +12,9 @@ import core.game.interaction.InteractionListener
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author 'Vexia
+ */
 class TaverleyDungeonPlugin : InteractionListener {
 
     override fun defineListeners() {

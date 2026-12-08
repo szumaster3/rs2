@@ -2,6 +2,9 @@ package content.global.skill.smithing.bar
 
 import shared.consts.Items
 
+/**
+ * @author Emperor
+ */
 enum class BarType(val barType: Int, @JvmField val experience: Double, val barName: String) {
     BRONZE(Items.BRONZE_BAR_2349, 12.5, "Bronze Smithing"),
     BLURITE(Items.BLURITE_BAR_9467, 16.0, "Blurite Smithing"),

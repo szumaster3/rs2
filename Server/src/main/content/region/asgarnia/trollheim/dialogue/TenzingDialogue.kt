@@ -18,6 +18,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Tenzing dialogue.
+ * @author 'Vexia
+ * @author ovenbread
  */
 @Initializable
 class TenzingDialogue(player: Player? = null) : Dialogue(player) {

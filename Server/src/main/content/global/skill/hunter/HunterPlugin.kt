@@ -32,6 +32,7 @@ import java.util.*
 
 /**
  * Main plugin for Hunter skill interactions.
+ * @author Vexia
  */
 @Initializable
 class HunterPlugin : OptionHandler() {
@@ -119,6 +120,7 @@ class HunterPlugin : OptionHandler() {
 
     /**
      * Handles using items on traps (e.g., baiting or smoking).
+     * @author Vexia
      */
     class HuntingItemUseWithHandler : UseWithHandler(*ids) {
 
@@ -172,6 +174,7 @@ class HunterPlugin : OptionHandler() {
 
     /**
      * Handles hunter item interactions such as releasing pets or looting implings.
+     * @author Vexia
      */
     class HunterItemPlugin : OptionHandler() {
 
@@ -198,6 +201,7 @@ class HunterPlugin : OptionHandler() {
 
         /**
          * Enum representing different types of releasable items for Hunter skill.
+         * @author Vexia
          */
         enum class ReleaseType(vararg val ids: Int) {
             TRAPS(Items.CHINCHOMPA_10033, Items.RED_CHINCHOMPA_10034, Items.FERRET_10092, Items.ORANGE_SALAMANDER_10146, Items.RED_SALAMANDER_10147, Items.BLACK_SALAMANDER_10148, Items.SWAMP_LIZARD_10149),
@@ -244,6 +248,7 @@ class HunterPlugin : OptionHandler() {
 
     /**
      * Handles catching hunter NPCs using nets.
+     * @author Vexia
      */
     class HunterNetPlugin : OptionHandler() {
 

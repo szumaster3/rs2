@@ -17,6 +17,9 @@ import shared.consts.Vars
  *  - Avan would also tell you that the previous piece he gave you was a worthless replica, but as the family crest is a symbolic item and given his expertise in jewellery,
  *    it is reasonable to assume he could make a convincing forgery that would still allow the quest to be completed.
  */
+/**
+ * @author Plex
+ */
 @Initializable
 class FamilyCrest : Quest(Quests.FAMILY_CREST) {
     override fun newInstance(`object`: Any?): Quest = this

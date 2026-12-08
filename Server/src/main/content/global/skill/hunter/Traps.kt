@@ -18,6 +18,7 @@ import shared.consts.Items
  * Enum representing all hunter traps in the game.
  *
  * Each trap type holds its configuration [TrapSetting] and associated trap nodes [TrapNode].
+ * @author Vexia
  */
 enum class Traps(@JvmField val settings: TrapSetting, vararg nodes: TrapNode) {
 

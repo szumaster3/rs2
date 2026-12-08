@@ -8,6 +8,9 @@ import core.game.node.entity.npc.NPCBehavior
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 class BarbarianNPC : NPCBehavior(*ID) {
     override fun afterDamageReceived(
         self: NPC,

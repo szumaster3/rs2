@@ -5,6 +5,9 @@ import core.game.world.map.Location
 import core.game.component.Component
 import shared.consts.Components
 
+/**
+ * @author Emperor (original GCInformationSign)
+ */
 interface InformationSign {
     val location: Location
     val info: Array<String>

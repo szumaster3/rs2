@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Zahwa dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class ZahwaDialogue(player: Player? = null) : Dialogue(player) {

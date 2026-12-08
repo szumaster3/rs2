@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Blaec dialogue.
+ * @author qmqz
  */
 @Initializable
 class BlaecDialogue(player: Player? = null) : Dialogue(player) {

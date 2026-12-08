@@ -6,6 +6,7 @@ import core.plugin.Plugin
 
 /**
  * Base class for command plugins that handle specific commands.
+ * @author Vexia
  */
 abstract class CommandPlugin : Plugin<Any?> {
 

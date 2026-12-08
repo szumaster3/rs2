@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Spirit Kyatt familiar dialogue.
+ * @author Splinter
  */
 class SpiritKyattDialogue : DialogueFile() {
 

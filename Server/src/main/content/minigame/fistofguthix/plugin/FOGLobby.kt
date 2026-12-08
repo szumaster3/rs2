@@ -11,6 +11,9 @@ import core.game.world.map.zone.ZoneBuilder
 import core.plugin.Plugin
 import java.util.*
 
+/**
+ * @author Vexia (original FOGLobbyZone)
+ */
 class FOGLobby :
     MapZone("Fog Lobby", true),
     Plugin<Any?> {

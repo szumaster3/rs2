@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Jorzik dialogue.
+ * @author phil lips
  */
 @Initializable
 class JorzikDialogue(player: Player? = null) : Dialogue(player) {

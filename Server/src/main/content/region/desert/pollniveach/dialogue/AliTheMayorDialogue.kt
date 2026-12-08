@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ali The Mayor dialogue.
+ * @author qmqz
  */
 @Initializable
 class AliTheMayorDialogue(player: Player? = null) : Dialogue(player) {

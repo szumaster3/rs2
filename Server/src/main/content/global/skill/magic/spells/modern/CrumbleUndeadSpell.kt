@@ -25,6 +25,7 @@ import java.util.*
 
 /**
  * The Crumble undead spell.
+ * @author Emperor (original CrumbleUndead)
  */
 @Initializable
 class CrumbleUndeadSpell : CombatSpell(

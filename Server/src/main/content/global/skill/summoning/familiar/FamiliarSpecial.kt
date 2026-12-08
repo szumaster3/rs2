@@ -6,6 +6,7 @@ import core.game.node.item.Item
 
 /**
  * The type Familiar special.
+ * @author Aero
  */
 class FamiliarSpecial {
 

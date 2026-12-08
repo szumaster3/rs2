@@ -12,6 +12,9 @@ import core.game.world.map.zone.ZoneRestriction
 import core.game.world.map.zone.ZoneType
 import shared.consts.Items
 
+/**
+ * @author Emperor
+ */
 class HouseZone(private val house: HouseManager) :
     MapZone("poh-zone$house", true, ZoneRestriction.RANDOM_EVENTS) {
     private var previousRegion = -1

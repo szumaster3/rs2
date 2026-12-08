@@ -18,6 +18,10 @@ import kotlin.math.floor
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 class EvilTurnipNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_TURNIP_6833) :
     Forager(owner, id, 3000, Items.EVIL_TURNIP_POUCH_12051, 6, WeaponInterface.STYLE_RANGE_ACCURATE, EVIL_TURNIP) {

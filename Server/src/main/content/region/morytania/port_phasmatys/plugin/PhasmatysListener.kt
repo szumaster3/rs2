@@ -16,6 +16,9 @@ import core.game.world.update.flag.context.Animation
 import core.tools.END_DIALOGUE
 import shared.consts.*
 
+/**
+ * @author Vexia (original EctoplasmFillPlugin)
+ */
 class PhasmatysListener : InteractionListener {
 
     override fun defineListeners() {

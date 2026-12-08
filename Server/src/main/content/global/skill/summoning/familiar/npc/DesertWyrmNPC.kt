@@ -33,6 +33,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ * @author Aero
+ */
 @Initializable
 class DesertWyrmNPC @JvmOverloads constructor(
     owner: Player? = null,

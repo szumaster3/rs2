@@ -6,9 +6,11 @@ import core.game.dialogue.InputType
 import core.game.node.entity.player.Player
 import core.net.packet.ClientProt
 
-/** Responses to the meslayer input scripts (108, 109 and 110).
+/**
+ * Responses to the meslayer input scripts (108, 109 and 110).
  * CS2 meslayer_onkey expands K/M before RESUME_P_COUNTDIALOG is sent.
  * Name and string replies are distinct packets even though both carry a string.
+ * @author vddCore
  */
 object RunScript {
     fun processInput(player: Player, packet: Packet.InputPromptResponse, script: (Any) -> Unit) {

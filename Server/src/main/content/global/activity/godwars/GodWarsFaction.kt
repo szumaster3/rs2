@@ -13,6 +13,7 @@ import shared.consts.NPCs
  * Represents a God Wars faction.
  * @property npcRange The npc id.
  * @property god The god associated with this faction.
+ * @author Emperor
  */
 enum class GodWarsFaction(val npcRange: IntRange, private val god: God) {
     ARMADYL(NPCs.KREEARRA_6222..NPCs.AVIANSIE_6246, God.ARMADYL),

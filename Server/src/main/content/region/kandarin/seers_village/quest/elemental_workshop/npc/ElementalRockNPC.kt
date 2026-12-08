@@ -15,6 +15,9 @@ import core.plugin.Initializable
 import shared.consts.NPCs
 import shared.consts.Animations
 
+/**
+ * @author Woah, with love
+ */
 @Initializable
 class ElementalRockNPC(
     id: Int = 0,

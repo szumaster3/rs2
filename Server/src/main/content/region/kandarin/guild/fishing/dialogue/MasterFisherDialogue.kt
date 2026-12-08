@@ -11,6 +11,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Master Fisher dialogue.
+ * @author 'Vexia (original FishingGuild)
+ * @author 'Vexia
  */
 @Initializable
 class MasterFisherDialogue(player: Player? = null) : Dialogue(player) {

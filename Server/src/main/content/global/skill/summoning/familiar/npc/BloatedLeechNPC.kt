@@ -15,6 +15,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import kotlin.math.ceil
 
+/**
+ * @author Aero
+ */
 @Initializable
 class BloatedLeechNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_LEECH_6843) :
     Familiar(owner, id, 3400, Items.BLOATED_LEECH_POUCH_12061, 6, WeaponInterface.STYLE_ACCURATE) {

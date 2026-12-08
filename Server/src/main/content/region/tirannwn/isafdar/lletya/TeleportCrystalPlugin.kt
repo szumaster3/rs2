@@ -13,6 +13,10 @@ import core.game.world.map.Location
 import core.game.world.map.zone.impl.WildernessZone
 import shared.consts.Items
 
+/**
+ * @author 'Vexia
+ * @author 'Vexia (original TeleportCrystalPlugin.TeleportCrystalDialogue)
+ */
 class TeleportCrystalPlugin : InteractionListener {
 
     override fun defineListeners() {

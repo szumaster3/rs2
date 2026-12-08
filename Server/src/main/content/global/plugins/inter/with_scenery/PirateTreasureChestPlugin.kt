@@ -7,6 +7,9 @@ import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Sounds
 
+/**
+ * @author Byte (original ChestKeyListener)
+ */
 class PirateTreasureChestPlugin : InteractionListener {
     override fun defineListeners() {
 

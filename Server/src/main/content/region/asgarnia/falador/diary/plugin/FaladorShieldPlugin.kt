@@ -12,6 +12,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import java.util.concurrent.TimeUnit
 
+/**
+ * @author afaroutdude
+ */
 class FaladorShieldPlugin : InteractionListener {
 
     override fun defineListeners() {

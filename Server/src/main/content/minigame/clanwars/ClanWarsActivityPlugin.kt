@@ -32,6 +32,9 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import java.util.*
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class ClanWarsActivityPlugin : ActivityPlugin("Clan wars", true, false, true) {
     private var firstClan: ClanRepository? = null

@@ -14,6 +14,7 @@ import shared.consts.Items
 
 /**
  * Represents the ancient pages.
+ * @author Bishop (original MyNotesBook)
  */
 class AncientPagePlugin : InteractionListener {
 

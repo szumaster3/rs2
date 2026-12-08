@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Elf tracker dialogue.
+ * @author qmqz
  */
 @Initializable
 class ElfTrackerDialogue(player: Player? = null) : Dialogue(player) {

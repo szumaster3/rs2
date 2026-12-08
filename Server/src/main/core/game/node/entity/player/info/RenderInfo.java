@@ -13,6 +13,7 @@ import java.util.Map;
 
 /**
  * The Render info.
+ * @author Emperor
  */
 public final class RenderInfo {
     private final Player player;

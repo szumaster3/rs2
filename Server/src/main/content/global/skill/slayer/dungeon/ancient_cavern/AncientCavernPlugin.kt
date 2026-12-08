@@ -30,6 +30,9 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Vexia (original AncientCavern)
+ */
 @Initializable
 class AncientCavernPlugin : MapZone("ancient cavern", true, ZoneRestriction.CANNON), Plugin<Any?> {
 

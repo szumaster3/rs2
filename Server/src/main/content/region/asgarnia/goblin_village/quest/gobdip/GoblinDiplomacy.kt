@@ -13,6 +13,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class GoblinDiplomacy : Quest(Quests.GOBLIN_DIPLOMACY, Vars.VARP_QUEST_GOBLIN_DIPLOMACY_QUEST_PROGRESS_62, 0, 1, 100) {
 

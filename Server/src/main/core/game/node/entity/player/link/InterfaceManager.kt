@@ -33,6 +33,7 @@ import shared.consts.Vars
  * Manages interface components for a player.
  *
  * @property player The player associated with this interface manager.
+ * @author Emperor
  */
 class InterfaceManager(val player: Player) {
     private var packetCount = 0

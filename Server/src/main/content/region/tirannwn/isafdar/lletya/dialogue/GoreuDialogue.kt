@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Goreu dialogue.
+ * @author qmqz
  */
 @Initializable
 class GoreuDialogue(player: Player? = null) : Dialogue(player) {

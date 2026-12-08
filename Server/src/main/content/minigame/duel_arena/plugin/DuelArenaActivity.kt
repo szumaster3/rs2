@@ -20,6 +20,10 @@ import core.tools.RandomFunction
 import java.util.*
 import shared.consts.Vars
 
+/**
+ * @author Emperor
+ * @author Vexia
+ */
 @Initializable
 class DuelArenaActivity : ActivityPlugin("Duel arena", false, false, true) {
     override fun enter(e: Entity): Boolean {

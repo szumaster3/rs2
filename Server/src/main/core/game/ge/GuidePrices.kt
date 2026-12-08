@@ -10,6 +10,7 @@ import shared.consts.Vars
 
 /**
  * Provides functionality for managing and displaying guide prices in the Grand Exchange.
+ * @author 'Vexia (original GEGuidePrice)
  */
 object GuidePrices {
     const val INTERFACE_ID = 885
@@ -41,6 +42,7 @@ object GuidePrices {
      *
      * @param item      the item ID.
      * @param childData the child data for the item's display.
+     * @author 'Vexia
      */
     class GuideItem(
         /**
@@ -59,6 +61,7 @@ object GuidePrices {
      *
      * @param childData the range of child data indices to display for the guide type.
      * @param items     the items associated with the guide type.
+     * @author 'Vexia
      */
     enum class GuideType(
         /**

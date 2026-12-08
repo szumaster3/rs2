@@ -11,6 +11,9 @@ import core.game.world.repository.Repository
 import core.plugin.Initializable
 import core.tools.colorize
 
+/**
+ * @author Ceikry (original RottenPotatoRSHDDialogue)
+ */
 @Initializable
 class RottenPotatoRSHDDialogue(player: Player? = null) : Dialogue(player) {
     val ID = 38575793

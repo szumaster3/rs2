@@ -23,6 +23,7 @@ import shared.consts.Animations
 
 /**
  * Represents the Climbing rocks (Various area) shortcuts.
+ * @author Sir Kermit
  */
 @Initializable
 class RockClimbShortcut :

@@ -20,6 +20,7 @@ import shared.consts.Animations;
 
 /**
  * The type Gwd graardor swing handler.
+ * @author Emperor
  */
 public final class GWDGraardorSwingHandler extends CombatSwingHandler {
 

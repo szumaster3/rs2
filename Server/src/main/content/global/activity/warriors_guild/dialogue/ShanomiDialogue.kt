@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Shanomi dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class ShanomiDialogue(player: Player? = null) : Dialogue(player) {

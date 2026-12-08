@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Falador Gardener dialogue.
+ * @author 'Vexia
  */
 class FaladorGardenerDialogue : DialogueFile() {
 

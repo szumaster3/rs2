@@ -17,6 +17,10 @@ import shared.consts.Vars
 import java.text.DecimalFormat
 import java.util.*
 
+/**
+ * @author Vexia
+ * @author dginovker
+ */
 class TradeModule(
     player: Player?,
     target: Player?,

@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Fernahei dialogue.
+ * @author qmqz
  */
 @Initializable
 class FernaheiDialogue(player: Player? = null) : Dialogue(player) {

@@ -2,6 +2,8 @@ package core.cache.crypto
 
 /**
  * ISAAC generator by Graham Edgecombe, based on Bob Jenkins' implementation.
+ * Based on the one written by Bob Jenkins, which is available at
+ * [http://www.burtleburtle.net/bob/java/rand/Rand.java](http://www.burtleburtle.net/bob/java/rand/Rand.java).
  */
 class ISAACCipher(seed: IntArray?) {
     private var count: Int = 0

@@ -222,6 +222,7 @@ object ServerConfigParser {
      * Parses a location from the format "x,y,z"
      * @param locString The string to parse
      * @return Location
+     * @author Ceikry
      */
     @JvmStatic
     fun parseLocation(locString: String): Location {
@@ -233,6 +234,7 @@ object ServerConfigParser {
      * Parses a location string of the form "x,y,z" into a [Location] object.
      * @param pathString The string to parse
      * @return a String with the proper file separators for the current OS.
+     * @author Ceikry
      */
 
     @JvmStatic

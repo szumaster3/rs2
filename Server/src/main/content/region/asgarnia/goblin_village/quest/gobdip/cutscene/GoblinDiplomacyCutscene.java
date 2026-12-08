@@ -107,6 +107,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
 
     /**
      * The type Goblin general dialogue.
+     * @author 'Vexia
      */
     public static final class GoblinGeneralDialogue extends Dialogue {
 

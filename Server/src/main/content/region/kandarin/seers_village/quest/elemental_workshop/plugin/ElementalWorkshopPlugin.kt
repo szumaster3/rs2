@@ -22,6 +22,9 @@ import core.game.world.update.flag.context.Animation
 import core.tools.Log
 import shared.consts.*
 
+/**
+ * @author Woah, with love (original EWListeners)
+ */
 class ElementalWorkshopPlugin : InteractionListener {
     private val batteredBook = Item(Items.BATTERED_BOOK_2886)
     private val batteredKey = Item(Items.BATTERED_KEY_2887)

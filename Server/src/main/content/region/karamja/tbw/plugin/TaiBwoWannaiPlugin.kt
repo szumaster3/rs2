@@ -5,6 +5,9 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.shops.Shops
 
+/**
+ * @author 'qmqz (original GabootyTrade)
+ */
 class TaiBwoWannaiPlugin : InteractionListener {
 
     override fun defineListeners() {

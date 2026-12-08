@@ -19,6 +19,7 @@ import java.util.*
  *
  * @property questionModels the model IDs for the puzzle questions
  * @property answerModels the model IDs for the puzzle answers, where the correct answer is encoded
+ * @author Emperor
  */
 class BarrowsPuzzle private constructor(
     private val questionModels: IntArray,

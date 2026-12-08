@@ -13,6 +13,9 @@ import core.game.world.map.Location
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+/**
+ * @author Emperor (original BarrowBrother)
+ */
 class BarrowBrotherNPC(
     val player: Player,
     id: Int,

@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Gethin Meilyr dialogue.
+ * @author qmqz (original EudavGethinDialogue)
  */
 @Initializable
 class GethinFoodStoreDialogue(player: Player? = null) : Dialogue(player) {

@@ -7,6 +7,8 @@ import core.tools.START_DIALOGUE
 
 /**
  * Represents the Unferth dialogue.
+ * @author ovenbread
+ * @author Trident101
  */
 class UnferthDialogue : DialogueFile() {
 

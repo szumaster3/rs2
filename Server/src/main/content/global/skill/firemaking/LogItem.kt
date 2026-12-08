@@ -5,6 +5,7 @@ import shared.consts.Scenery
 
 /**
  * Represents logs.
+ * @author 'Vexia (original Log)
  */
 enum class LogItem(val logId: Int, val defaultLevel: Int, val barbarianLevel: Int, val life: Int, val fireId: Int, val xp: Double) {
     NORMAL(Items.LOGS_1511, 1, 21, 180, Scenery.FIRE_2732, 40.0),

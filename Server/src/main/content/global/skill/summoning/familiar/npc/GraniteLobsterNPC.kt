@@ -19,6 +19,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class GraniteLobsterNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_ROCK_LOBSTER_6849) :
     Forager(owner, id, 4700, Items.GRANITE_LOBSTER_POUCH_12069, 6) {

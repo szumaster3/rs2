@@ -10,6 +10,7 @@ import shared.consts.Items
 
 /**
  * Represents the Ali The Leaflet dialogue.
+ * @author bushtail (original AliTheLeafletDropperDialogue)
  */
 class AliTheLeafletDialogue : DialogueFile() {
 

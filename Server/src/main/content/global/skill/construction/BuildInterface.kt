@@ -13,6 +13,9 @@ import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import shared.consts.Components
 
+/**
+ * @author Bishop (original ConstructionInterface)
+ */
 class BuildInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {

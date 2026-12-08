@@ -17,6 +17,7 @@ import shared.consts.Vars
 
 /**
  * Represents a room type in the Magic Training Arena (MTA) minigame.
+ * @author Vexia (original MTAType)
  */
 enum class MTARoomType(val sceneryId: Int, val overlay: Component, val varbit: Int, private val startLocation: Location? = null, private val endLocation: Location, val mtaZone: MTAZone)
 {

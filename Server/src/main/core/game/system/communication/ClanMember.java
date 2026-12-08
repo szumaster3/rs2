@@ -2,6 +2,7 @@ package core.game.system.communication;
 
 /**
  * The type Clan member.
+ * @author Emperor
  */
 public final class ClanMember {
 

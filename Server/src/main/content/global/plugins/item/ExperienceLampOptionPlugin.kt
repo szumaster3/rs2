@@ -12,6 +12,9 @@ import core.tools.BLUE
 import shared.consts.Components
 import shared.consts.Items
 
+/**
+ * @author 'Vexia (original LampPlugin)
+ */
 class ExperienceLampOptionPlugin : InteractionListener {
     private val xpGainItems = LampItem.values().map { it.item }.toIntArray()
 

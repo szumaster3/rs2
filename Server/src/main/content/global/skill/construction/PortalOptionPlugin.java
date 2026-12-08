@@ -15,6 +15,7 @@ import static core.api.ContentAPIKt.sendInputDialogue;
 
 /**
  * Handles the poh portal options.
+ * @author Emperor
  */
 @Initializable
 public final class PortalOptionPlugin extends OptionHandler {
@@ -51,6 +52,9 @@ public final class PortalOptionPlugin extends OptionHandler {
         return true;
     }
 
+    /**
+     * @author Emperor
+     */
     @PluginManifest(type = PluginType.DIALOGUE)
     private class PortalDialogue extends Dialogue {
 

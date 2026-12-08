@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Hickton dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class HicktonDialogue(player: Player? = null) : Dialogue(player) {

@@ -43,6 +43,9 @@ class ApeAtollPlugin : InteractionListener {
         }
     }
 
+    /**
+     * @author qmqz
+     */
     inner class ElderGuardDialogue(val outside: Boolean) : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             val outside = true

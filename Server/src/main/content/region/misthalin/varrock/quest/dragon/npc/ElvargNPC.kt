@@ -31,6 +31,9 @@ import shared.consts.Animations
 import shared.consts.NPCs
 import kotlin.math.ceil
 
+/**
+ * @author 'Vexia
+ */
 class ElvargNPC : AbstractNPC {
     private val combatHandler: CombatSwingHandler = ElvargCombatSwingHandler()
 
@@ -125,6 +128,9 @@ class ElvargNPC : AbstractNPC {
 
     override fun getDragonfireProtection(fire: Boolean): Int = 0x2 or 0x4 or 0x8
 
+    /**
+     * @author Emperor
+     */
     internal class ElvargCombatSwingHandler : CombatSwingHandler(CombatStyle.RANGE) {
         private var style = CombatStyle.RANGE
         private val fireType = FireType.FIERY_BREATH

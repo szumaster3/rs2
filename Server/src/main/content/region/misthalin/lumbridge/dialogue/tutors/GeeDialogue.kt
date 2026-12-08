@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Gee dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class GeeDialogue(player: Player? = null) : Dialogue(player) {

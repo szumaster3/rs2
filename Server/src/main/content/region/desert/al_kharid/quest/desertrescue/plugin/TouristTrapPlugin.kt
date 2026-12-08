@@ -46,6 +46,9 @@ import shared.consts.NPCs
 import shared.consts.Vars
 import shared.consts.Items
 
+/**
+ * @author 'Vexia
+ */
 class TouristTrapPlugin : OptionHandler() {
 
     override fun newInstance(arg: Any?): Plugin<Any> {
@@ -555,6 +558,9 @@ class TouristTrapPlugin : OptionHandler() {
         item: Item,
     ): Boolean = !player.inventory.containsItem(item) && !player.bank.containsItem(item)
 
+    /**
+     * @author 'Vexia
+     */
     class WinchDialogue(
         player: Player? = null,
     ) : Dialogue(player) {
@@ -733,6 +739,9 @@ class TouristTrapPlugin : OptionHandler() {
         override fun getIds(): IntArray = intArrayOf(DialogueInterpreter.getDialogueKey("winch dialogue"))
     }
 
+    /**
+     * @author 'Vexia
+     */
     class AnnaCartHandler : UseWithHandler(TouristTrap.ANNA_BARREL.id) {
         override fun newInstance(arg: Any?): Plugin<Any> {
             addHandler(2684, OBJECT_TYPE, this)
@@ -780,6 +789,9 @@ class TouristTrapPlugin : OptionHandler() {
             return true
         }
 
+        /**
+         * @author 'Vexia
+         */
         class AnnaCartCutscene : CutscenePlugin {
             constructor() : super("ana cart")
 
@@ -871,6 +883,9 @@ class TouristTrapPlugin : OptionHandler() {
         }
     }
 
+    /**
+     * @author 'Vexia
+     */
     class CartDialogue(
         player: Player? = null,
     ) : Dialogue(player) {
@@ -937,6 +952,9 @@ class TouristTrapPlugin : OptionHandler() {
         override fun getIds(): IntArray = intArrayOf(DialogueInterpreter.getDialogueKey("ana cart dialogue"))
     }
 
+    /**
+     * @author 'Vexia
+     */
     class MineCartDialogue(
         player: Player? = null,
     ) : Dialogue(player) {
@@ -1011,6 +1029,9 @@ class TouristTrapPlugin : OptionHandler() {
             }
         }
 
+        /**
+         * @author 'Vexia
+         */
         class MiningCartCutscene : CutscenePlugin {
             private var index = 0
 
@@ -1132,6 +1153,9 @@ class TouristTrapPlugin : OptionHandler() {
         }
     }
 
+    /**
+     * @author 'Vexia
+     */
     class WinchCutscene : CutscenePlugin {
         constructor() : super("winch cutscene")
 
@@ -1169,6 +1193,9 @@ class TouristTrapPlugin : OptionHandler() {
         }
     }
 
+    /**
+     * @author 'Vexia
+     */
     class BedabinKeyHandler : UseWithHandler(TouristTrap.BEDABIN_KEY.id) {
         override fun newInstance(arg: Any?): Plugin<Any> {
             addHandler(shared.consts.Scenery.CHEST_2677, OBJECT_TYPE, this)
@@ -1182,6 +1209,9 @@ class TouristTrapPlugin : OptionHandler() {
         }
     }
 
+    /**
+     * @author 'Vexia
+     */
     class BarrelDialogue(
         player: Player? = null,
     ) : Dialogue(player) {
@@ -1267,6 +1297,9 @@ class TouristTrapPlugin : OptionHandler() {
         override fun getIds(): IntArray = intArrayOf(DialogueInterpreter.getDialogueKey("barrel dialogue"))
     }
 
+    /**
+     * @author 'Vexia
+     */
     class BedabinAnvilHandler : UseWithHandler(2349) {
         override fun newInstance(arg: Any?): Plugin<Any> {
             addHandler(2672, OBJECT_TYPE, this)
@@ -1285,6 +1318,9 @@ class TouristTrapPlugin : OptionHandler() {
             return true
         }
 
+        /**
+         * @author 'Vexia
+         */
         class AnnaWinchHandler : UseWithHandler(TouristTrap.ANNA_BARREL.id) {
             override fun newInstance(arg: Any?): Plugin<Any> {
                 addHandler(18951, OBJECT_TYPE, this)
@@ -1304,6 +1340,9 @@ class TouristTrapPlugin : OptionHandler() {
             }
         }
 
+        /**
+         * @author 'Vexia
+         */
         class PrototypeDartHandler : UseWithHandler(314) {
             override fun newInstance(arg: Any?): Plugin<Any> {
                 addHandler(TouristTrap.PROTOTYPE_DART_TIP.id, ITEM_TYPE, this)
@@ -1316,6 +1355,9 @@ class TouristTrapPlugin : OptionHandler() {
                 return true
             }
 
+            /**
+             * @author 'Vexia
+             */
             class ProtoTypeDialogue(
                 player: Player? = null,
             ) : Dialogue(player) {
@@ -1367,6 +1409,9 @@ class TouristTrapPlugin : OptionHandler() {
             }
         }
 
+        /**
+         * @author 'Vexia
+         */
         class BedabinAnvilDialogue(
             player: Player? = null,
         ) : Dialogue(player) {
@@ -1404,6 +1449,9 @@ class TouristTrapPlugin : OptionHandler() {
                 return true
             }
 
+            /**
+             * @author 'Vexia
+             */
             class ProtoTypePulse(
                 player: Player?,
             ) : SkillPulse<Scenery?>(player, null) {

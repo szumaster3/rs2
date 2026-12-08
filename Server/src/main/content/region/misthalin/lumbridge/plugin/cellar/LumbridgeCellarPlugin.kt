@@ -17,6 +17,9 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Animations
 
+/**
+ * @author Vexia (original LumbridgeBasementPlugin)
+ */
 @Initializable
 class LumbridgeCellarPlugin : OptionHandler() {
     override fun newInstance(arg: Any?): Plugin<Any> {

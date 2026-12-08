@@ -11,6 +11,7 @@ import shared.consts.Items
 
 /**
  * Represents the Manor Fountain dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class ManorFountainDialogue(player: Player? = null) : Dialogue(player) {

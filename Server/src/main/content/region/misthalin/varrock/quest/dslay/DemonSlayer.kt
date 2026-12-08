@@ -23,6 +23,8 @@ import shared.consts.Vars
 
 /**
  * Represents the Demon slayer quest journal.
+ * @author Vexia
+ * @author 'Vexia (original DemonSlayer.CaptainRovinDialogue)
  */
 @Initializable
 class DemonSlayer : Quest(Quests.DEMON_SLAYER, Vars.VARP_QUEST_DEMON_SLAYER_PROGRESS_222, 0, 1, 3) {

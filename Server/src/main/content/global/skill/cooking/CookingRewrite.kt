@@ -12,6 +12,11 @@ import core.game.node.scenery.Scenery
 import shared.consts.Items
 import shared.consts.Scenery as Objects
 
+/**
+ * @author Ceikry
+ * @author bushtail - added bear meat for sinew making
+ * @author Woah     - added single food cooking
+ */
 class CookingRewrite : InteractionListener {
 
     val RAW_FOODS: IntArray

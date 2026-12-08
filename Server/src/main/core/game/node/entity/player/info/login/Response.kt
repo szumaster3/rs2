@@ -1,5 +1,8 @@
 package core.game.node.entity.player.info.login
 
+/**
+ * @author Emperor
+ */
 enum class Response(private val opcode: Int) {
     UNEXPECTED_RESPONSE(0),
     COULD_NOT_DISPLAY_AD(1),

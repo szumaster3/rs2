@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Maze guardian dialogue.
+ * @author Vexia
  */
 @Initializable
 class MazeGuardianDialogue(player: Player? = null) : Dialogue(player) {

@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Gunthor Brave dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class GunthorBraveDialogue(player: Player? = null) : Dialogue(player) {

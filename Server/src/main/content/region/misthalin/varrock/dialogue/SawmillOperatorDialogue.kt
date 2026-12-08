@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Sawmill Operator dialogue.
+ * @author Vexia (original SawmillOperator)
  */
 class SawmillOperatorDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {

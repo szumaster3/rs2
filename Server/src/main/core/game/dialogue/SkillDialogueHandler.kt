@@ -6,6 +6,7 @@ import core.tools.StringUtils
 
 /**
  * Handles production dialogue data and runs the selected recipe.
+ * @author Vexia
  */
 open class SkillDialogueHandler(val player: Player, val type: SkillDialogue?, vararg data: Any) {
     @Suppress("UNCHECKED_CAST")
@@ -28,6 +29,9 @@ open class SkillDialogueHandler(val player: Player, val type: SkillDialogue?, va
         }
     }
 
+    /**
+     * @author 'Vexia
+     */
     enum class SkillDialogue {
         ONE_OPTION,
         MAKE_SET_ONE_OPTION,

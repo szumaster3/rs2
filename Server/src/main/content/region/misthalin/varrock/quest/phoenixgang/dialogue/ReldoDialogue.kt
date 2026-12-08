@@ -20,6 +20,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Reldo dialogue.
+ * @author 'Vexia
  */
 class ReldoDialogue(player: Player? = null) : Dialogue(player) {
 

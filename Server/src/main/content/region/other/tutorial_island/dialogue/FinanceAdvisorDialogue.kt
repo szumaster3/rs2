@@ -12,6 +12,9 @@ import core.game.world.GameWorld.settings
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * @author Ceikry, Player Name (original TutorialFinanceAdvisorDialogue)
+ */
 @Initializable
 class FinanceAdvisorDialogue(player: Player? = null) : Dialogue(player) {
 

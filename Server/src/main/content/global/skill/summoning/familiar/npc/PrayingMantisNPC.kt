@@ -14,6 +14,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ */
 @Initializable
 class PrayingMantisNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_PRAYING_MANTIS_6798) :
     Familiar(owner, id, 6900, Items.PRAYING_MANTIS_POUCH_12011, 6, WeaponInterface.STYLE_ACCURATE) {

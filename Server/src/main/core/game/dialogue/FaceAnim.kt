@@ -2,6 +2,8 @@ package core.game.dialogue
 
 /**
  * Represents the entity face expressions.
+ * @author Emperor (original FacialExpression)
+ * @author Empathy (original FacialExpression)
  */
 enum class FaceAnim(val animationId: Int) {
     OLD_NEUTRAL(570),

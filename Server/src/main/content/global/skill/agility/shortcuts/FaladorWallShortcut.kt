@@ -10,6 +10,7 @@ import shared.consts.Animations
 
 /**
  * Handles the crumbling wall shortcut in Falador.
+ * @author Vexia (original CrumblingWallShortcut)
  */
 @Initializable
 class FaladorWallShortcut : AgilityShortcut(intArrayOf(11844), 5, 0.0, "climb-over") {

@@ -7,6 +7,7 @@ import java.util.Objects;
 
 /**
  * Represents an entry of a player in a clan.
+ * @author Emperor
  */
 public class ClanEntry {
 

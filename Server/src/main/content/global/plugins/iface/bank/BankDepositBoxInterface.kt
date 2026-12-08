@@ -8,6 +8,9 @@ import core.game.node.entity.player.Player
 import shared.consts.Animations
 import shared.consts.Components
 
+/**
+ * @author vddCore
+ */
 class BankDepositBoxInterface : InterfaceListener {
     companion object {
         private const val ITEM_LAYER = 17

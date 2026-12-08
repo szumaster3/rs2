@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Squire dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class SquireDialogue(player: Player? = null) : Dialogue(player) {

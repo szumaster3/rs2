@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Lokar Searunner dialogue.
+ * @author Vexia
  */
 @Initializable
 class LokarSearunnerDialogue(player: Player? = null) : Dialogue(player) {

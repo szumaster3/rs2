@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Iona dialouge.
+ * @author qmqz
  */
 @Initializable
 class IonaDialouge(player: Player? = null) : Dialogue(player) {

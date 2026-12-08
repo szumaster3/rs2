@@ -67,6 +67,9 @@ class BookcaseEastDialogueFile : DialogueFile() {
     }
 }
 
+/**
+ * @author ovenbreado
+ */
 class ChimneySweepingOnABudgetBook {
     companion object {
         private val TITLE = "Chimney Sweeping on a Budget"

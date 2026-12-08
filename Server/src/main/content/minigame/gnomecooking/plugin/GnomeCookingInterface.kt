@@ -11,6 +11,9 @@ import shared.consts.Items
 
 /**
  * Represents gnome cooking interfaces.
+ * @author Ceikry (original GnomeBattaInterface)
+ * @author Ceikry (original GnomeCocktailInterface)
+ * @author Ceikry (original GnomeCrunchyInterface)
  */
 class GnomeCookingInterface : InterfaceListener {
 

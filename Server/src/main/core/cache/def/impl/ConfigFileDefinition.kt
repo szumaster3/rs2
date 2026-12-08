@@ -5,7 +5,10 @@ import core.cache.Cache
 import core.game.node.entity.player.Player
 import java.nio.ByteBuffer
 
-/** Client VarbitType opcode 1: base varp ID, start bit and inclusive end bit. */
+/**
+ * Client VarbitType opcode 1: base varp ID, start bit and inclusive end bit. 
+ * @author Emperor (original VarbitDefinition)
+ */
 class ConfigFileDefinition(val id: Int) {
     var varpId = 0
         private set

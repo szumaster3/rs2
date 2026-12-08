@@ -12,6 +12,9 @@ import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.Items
 
+/**
+ * @author Emperor (original GnomecopterTicket)
+ */
 @Initializable
 class GnomecopterTicketPlugin : OptionHandler() {
 

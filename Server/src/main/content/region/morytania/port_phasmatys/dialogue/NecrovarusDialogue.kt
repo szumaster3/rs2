@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Necrovarus dialogue.
+ * @author Vexia
  */
 @Initializable
 class NecrovarusDialogue(player: Player? = null) : Dialogue(player) {

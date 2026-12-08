@@ -31,6 +31,7 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * The type What lies below cutscene.
+ * @author Vexia (original WLBelowCutscene)
  */
 public class WhatLiesBelowCutscene extends CutscenePlugin {
     private NPC SUROK_NPC;

@@ -17,6 +17,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ * @author Aero
+ */
 @Initializable
 class GraniteCrabNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_ROCK_CRAB_6796) :
     Forager(owner, id, 1800, Items.GRANITE_CRAB_POUCH_12009, 12, WeaponInterface.STYLE_DEFENSIVE) {

@@ -17,6 +17,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ */
 @Initializable
 class SwampTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_SWAMP_TITAN_7329) :
     Familiar(owner, id, 5600, Items.SWAMP_TITAN_POUCH_12776, 6, WeaponInterface.STYLE_ACCURATE) {

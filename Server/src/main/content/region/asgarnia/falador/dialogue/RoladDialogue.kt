@@ -9,6 +9,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Rolad dialogue.
+ * @author 'Vexia
  */
 class RoladDialogue : DialogueFile() {
 

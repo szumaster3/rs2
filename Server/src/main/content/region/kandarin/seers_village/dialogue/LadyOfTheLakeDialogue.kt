@@ -18,6 +18,11 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Vexia (original TheLadyOfTheLake)
+ * @author Splinter (original TheLadyOfTheLake)
+ * @author pain (original TheLadyOfTheLake)
+ */
 @Initializable
 class LadyOfTheLakeDialogue(player: Player? = null) : Dialogue(player) {
 

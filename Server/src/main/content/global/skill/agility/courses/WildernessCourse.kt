@@ -18,6 +18,9 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Animations
 
+/**
+ * @author Woah
+ */
 @Initializable
 class WildernessCourse : AgilityCourse {
 

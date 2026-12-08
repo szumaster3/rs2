@@ -10,6 +10,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Byte (original SapCollectListener)
+ */
 class SapCollectPlugin : InteractionListener {
 
     companion object {

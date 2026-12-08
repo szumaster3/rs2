@@ -16,6 +16,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ */
 @Initializable
 class LavaTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_LAVA_TITAN_7341) :
     Familiar(owner, id, 6100, Items.LAVA_TITAN_POUCH_12788, 4, WeaponInterface.STYLE_AGGRESSIVE) {

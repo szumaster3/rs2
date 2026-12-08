@@ -21,6 +21,8 @@ import shared.consts.Graphics as Gfx
  *
  * # Relations
  * - [Death Plateau][content.region.asgarnia.burthorpe.quest.death.DeathPlateau]
+ * @author bushtail
+ * @author ovenbread
  */
 class HaroldDialogueFile : DialogueFile() {
 

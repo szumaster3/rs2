@@ -9,6 +9,7 @@ import shared.consts.Vars;
 
 /**
  * Represents the Romeo and juliet quest.
+ * @author 'Vexia (original RomeoJuliet)
  */
 @Initializable
 public class RomeoAndJuliet extends Quest {

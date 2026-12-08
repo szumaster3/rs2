@@ -12,6 +12,9 @@ import shared.consts.Animations
 import shared.consts.NPCs
 import shared.consts.Sounds
 
+/**
+ * @author Edith
+ */
 class SandpitCutscene(player: Player) : Cutscene(player) {
     override fun setup() {
         setExit(player.location.transform(0, 0, 0))

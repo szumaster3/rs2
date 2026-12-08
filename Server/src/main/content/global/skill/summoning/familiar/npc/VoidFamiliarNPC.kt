@@ -27,6 +27,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class VoidFamiliarNPC : Plugin<Any?> {
     @Throws(Throwable::class)
@@ -65,6 +68,10 @@ class VoidFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Vexia
+     * @author Aero
+     */
     inner class VoidRavagerNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_RAVAGER_7370) :
         Forager(owner, id, 2700, Items.VOID_RAVAGER_POUCH_12818, 3, WeaponInterface.STYLE_AGGRESSIVE, *ITEMS) {
 
@@ -87,6 +94,9 @@ class VoidFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     */
     inner class VoidShifterNPC
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_SHIFTER_7367) :
         Familiar(owner, id, 9400, Items.VOID_SHIFTER_POUCH_12814, 3, WeaponInterface.STYLE_ACCURATE) {
@@ -112,6 +122,10 @@ class VoidFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     * @author Vexia
+     */
     inner class VoidSpinnerNPC
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_SPINNER_7333) :
         Familiar(owner, id, 2700, Items.VOID_SPINNER_POUCH_12780, 3, WeaponInterface.STYLE_DEFENSIVE) {
@@ -141,6 +155,10 @@ class VoidFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     * @author Vexia
+     */
     inner class VoidTorcherNPC
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_TORCHER_7351) :
         Familiar(owner, id, 9400, Items.VOID_TORCHER_POUCH_12798, 3, WeaponInterface.STYLE_CAST) {

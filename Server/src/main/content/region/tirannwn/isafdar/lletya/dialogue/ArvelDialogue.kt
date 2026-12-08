@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Arvel dialogue.
+ * @author qmqz
  */
 @Initializable
 class ArvelDialogue(player: Player? = null) : Dialogue(player) {

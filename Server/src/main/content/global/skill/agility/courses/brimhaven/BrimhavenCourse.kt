@@ -20,6 +20,9 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Animations
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class BrimhavenCourse : OptionHandler() {
 

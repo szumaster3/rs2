@@ -10,6 +10,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ */
 @Initializable
 class SpiritKyattNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_KYATT_COMBAT_7366) :
     Familiar(owner, id, 4900, Items.SPIRIT_KYATT_POUCH_12812, 3, WeaponInterface.STYLE_ACCURATE) {

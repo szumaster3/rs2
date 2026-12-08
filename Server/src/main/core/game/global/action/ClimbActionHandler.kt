@@ -16,6 +16,9 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author Emperor
+ */
 object ClimbActionHandler {
 
     val CLIMB_UP = Animation(Animations.HUMAN_REACHFORLADDER_828)
@@ -241,6 +244,9 @@ object ClimbActionHandler {
         return scenery.name == "Trapdoor"
     }
 
+    /**
+     * @author 'Vexia
+     */
     internal class ClimbDialogue : Dialogue {
         constructor()
 

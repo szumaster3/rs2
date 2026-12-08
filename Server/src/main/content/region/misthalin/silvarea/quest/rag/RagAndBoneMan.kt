@@ -10,6 +10,9 @@ import core.game.node.entity.skill.Skills
 import core.plugin.Initializable
 import shared.consts.Items
 
+/**
+ * @author ovenbread
+ */
 @Initializable
 class RagAndBoneMan : Quest(Quests.RAG_AND_BONE_MAN, 714, 0, 1, 4) {
     companion object {

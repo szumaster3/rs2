@@ -12,6 +12,7 @@ import shared.consts.Items
 
 /**
  * Represents the Ranged Tutor dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class RangedTutorDialogue(player: Player? = null) : Dialogue(player) {

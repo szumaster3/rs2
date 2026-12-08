@@ -4,6 +4,8 @@ package core.game.node.entity.lock
  * Represents a time-based lock used to restrict actions for a specified duration (in game ticks).
  *
  * @property message (Optional) message shown when the lock is active.
+ * @author Emperor
+ * @author Aero
  */
 class Lock(var message: String? = null) {
 

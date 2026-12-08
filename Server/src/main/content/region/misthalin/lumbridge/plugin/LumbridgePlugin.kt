@@ -31,6 +31,10 @@ import shared.consts.NPCs
 import kotlin.math.floor
 import shared.consts.Scenery as Objects
 
+/**
+ * @author bushtail (original CowFieldSignListener)
+ * @author 'Vexia (original LumbridgeNodePlugin)
+ */
 class LumbridgePlugin : InteractionListener {
 
     companion object {
@@ -290,6 +294,9 @@ class LumbridgePlugin : InteractionListener {
         }
     }
 
+    /**
+     * @author 'Vexia
+     */
     private class ArcheryTargetPulse(
         private val player: Player,
         private val node: Scenery,

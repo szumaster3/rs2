@@ -6,6 +6,7 @@ import core.game.dialogue.DialogueFile
 
 /**
  * Represents the Zahur dialogue.
+ * @author Empathy (original ZahurDialoguePlugin)
  */
 class ZahurDialogue : DialogueFile() {
 

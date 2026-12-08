@@ -35,6 +35,9 @@ import shared.consts.Items
 import shared.consts.Animations
 import shared.consts.Vars
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
 
@@ -243,6 +246,9 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
         )
     }
 
+    /**
+     * @author Emperor
+     */
     private enum class PlankSet(var entrance: Array<Location>, var exit: Array<Location>) {
         FIRST(
             arrayOf(Location.create(2797, 9591, 3), Location.create(2797, 9590, 3), Location.create(2797, 9589, 3)),

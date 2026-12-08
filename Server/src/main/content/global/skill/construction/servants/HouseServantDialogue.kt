@@ -25,6 +25,7 @@ import shared.consts.Vars
 
 /**
  * Represents the house servants dialogue.
+ * @author Splinter
  */
 class HouseServantDialogue(player: Player? = null) : Dialogue(player) {
 

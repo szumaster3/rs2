@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Brian (Port Sarim) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class PortSarimBrianDialogue(player: Player? = null) : Dialogue(player) {

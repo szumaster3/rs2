@@ -16,6 +16,9 @@ import core.tools.DARK_BLUE
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author Ceikry, Player Name (original AFUBeaconListeners)
+ */
 class AFUBeaconPlugin : InteractionListener {
     private val VALID_LOGS = intArrayOf(Items.LOGS_1511, Items.OAK_LOGS_1521, Items.WILLOW_LOGS_1519, Items.MAPLE_LOGS_1517, Items.YEW_LOGS_1515, Items.MAGIC_LOGS_1513)
     private val FILL_ANIM = Animation(Animations.HUMAN_REACHFORLADDER_LOOPED_LAST_FRAME_9136)

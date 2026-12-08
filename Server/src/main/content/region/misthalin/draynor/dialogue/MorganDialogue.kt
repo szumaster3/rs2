@@ -18,6 +18,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Morgan dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class MorganDialogue(player: Player? = null) : Dialogue(player) {

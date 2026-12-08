@@ -18,6 +18,18 @@ import shared.consts.Components
 
 /**
  * Ranging guild plugin.
+ * @author 'Vexia
+ * @author 'Vexia (original RangingGuildPlugin.RangingGuildDoorman)
+ * @author 'Vexia (original RangingGuildPlugin.TribalWeaponSalesman)
+ * @author 'Vexia (original RangingGuildPlugin.GuardDialogue)
+ * @author 'Vexia (original RangingGuildPlugin.LeatherWorkerDialogue)
+ * @author 'Vexia (original RangingGuildPlugin.ArmourSalesman)
+ * @author 'Vexia (original RangingGuildPlugin.BowArrowSalesman)
+ * @author 'Vexia (original RangingGuildPlugin.WarningInterface)
+ * @author afaroutdude (original RangingGuildPlugin.CompetitionJudge)
+ * @author afaroutdude (original RangingGuildPlugin.TowerAdvisor)
+ * @author afaroutdude (original RangingGuildPlugin.TowerArcher)
+ * @author Jamix77 (original RangingGuildPlugin.ArcheryCompetitionPulse)
  */
 @Initializable
 class RangingGuildPlugin : OptionHandler() {

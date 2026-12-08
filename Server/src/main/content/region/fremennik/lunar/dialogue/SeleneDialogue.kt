@@ -12,6 +12,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author qmqz (original SeleneDialog)
+ */
 @Initializable
 class SeleneDialogue(player: Player? = null) : Dialogue(player) {
 

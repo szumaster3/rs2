@@ -11,6 +11,9 @@ import core.game.world.GameWorld
 import java.nio.ByteBuffer
 import java.util.HashMap
 
+/**
+ * @author Emperor
+ */
 class SceneryDefinition : Definition<Scenery>() {
     private var cacheParams: MutableMap<Int, Any>? = null
 

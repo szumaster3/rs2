@@ -10,6 +10,7 @@ import shared.consts.Items
 
 /**
  * Handles skillcape purchasing, trimming and mastery checks.
+ * @author Vexia
  */
 object Skillcape {
     /**

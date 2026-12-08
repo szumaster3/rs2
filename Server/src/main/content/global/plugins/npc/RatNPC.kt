@@ -13,6 +13,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class RatNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 

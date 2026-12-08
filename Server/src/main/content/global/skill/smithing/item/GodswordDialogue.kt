@@ -10,6 +10,9 @@ import core.plugin.Initializable
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class GodswordDialogue(player: Player? = null) : Dialogue(player) {
 

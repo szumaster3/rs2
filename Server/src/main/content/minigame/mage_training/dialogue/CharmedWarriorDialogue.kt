@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Charmed warrior dialogue.
+ * @author Vexia
  */
 @Initializable
 class CharmedWarriorDialogue(player: Player? = null) : Dialogue(player) {

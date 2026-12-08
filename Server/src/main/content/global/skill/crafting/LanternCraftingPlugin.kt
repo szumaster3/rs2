@@ -12,6 +12,7 @@ import shared.consts.Items
 
 /**
  * Handles lantern crafting interactions.
+ * @author Ceikry (original LanternCrafting)
  */
 class LanternCraftingPlugin : InteractionListener {
 

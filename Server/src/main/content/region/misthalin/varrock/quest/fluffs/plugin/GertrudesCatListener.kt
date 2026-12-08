@@ -13,6 +13,9 @@ import core.game.world.map.path.Pathfinder
 import core.tools.RandomFunction
 import shared.consts.*
 
+/**
+ * @author 'Vexia (original GertrudeCatUsePlugin)
+ */
 class GertrudesCatListener : InteractionListener {
     private val CRATE = intArrayOf(Scenery.CRATE_767, Scenery.CRATE_2620)
 

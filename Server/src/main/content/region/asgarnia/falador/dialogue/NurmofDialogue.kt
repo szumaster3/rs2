@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Nurmof dialogue.
+ * @author qmqz
  */
 class NurmofDialogue : DialogueFile() {
 

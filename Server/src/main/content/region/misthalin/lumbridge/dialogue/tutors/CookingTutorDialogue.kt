@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Cooking Tutor dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class CookingTutorDialogue(player: Player? = null) : Dialogue(player) {

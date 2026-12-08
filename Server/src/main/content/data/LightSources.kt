@@ -17,6 +17,8 @@ import shared.consts.Sounds
  * @property sfxId The sound effect id played when lighting the source (optional).
  * @property open Whether this light source can be extinguished (openable).
  * @property interfaceId The overlay interface id shown when this light source is active.
+ * @author Vexia (original LightSource)
+ * @author Emperor (original LightSource)
  */
 enum class LightSources(val level: Int, val emptyId: Int, val fullId: Int = -1, val litId: Int, val sfxId: Int = -1, val open: Boolean = false, val interfaceId: Int = -1) {
     CANDLE(1, 0, Items.CANDLE_36, Items.LIT_CANDLE_33, Sounds.SKILL_LIGHT_CANDLE_3226, true, Components.DARKNESS_MEDIUM_98),

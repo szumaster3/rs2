@@ -9,6 +9,7 @@ import core.plugin.Initializable
 
 /**
  * The type Cave bug npc.
+ * @author Vexia
  */
 @Initializable
 class CaveBugNPC : AbstractNPC {

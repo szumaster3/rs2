@@ -8,6 +8,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Zooknock dialogue.
+ * @author qmqz
  */
 @Initializable
 class ZooknockDialogue(player: Player? = null) : Dialogue(player) {

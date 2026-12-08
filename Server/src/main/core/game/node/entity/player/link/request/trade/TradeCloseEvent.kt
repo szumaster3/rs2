@@ -8,6 +8,7 @@ import shared.consts.Vars
 
 /**
  * Handles the closing of a trade interface and ensures trade state consistency.
+ * @author Vexia
  */
 class TradeCloseEvent : CloseEvent {
     /**

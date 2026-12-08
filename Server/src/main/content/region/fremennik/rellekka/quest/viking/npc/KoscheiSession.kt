@@ -7,6 +7,7 @@ import shared.consts.NPCs
  * Manages the session for the Koschei the Deathless warrior's trial during the Fremennik Trials quest.
  *
  * @property player The player participating in the trial.
+ * @author NixWigton
  */
 class KoscheiSession(
     val player: Player,

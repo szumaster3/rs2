@@ -13,6 +13,9 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager.getObject
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 class BedabinNomadDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {

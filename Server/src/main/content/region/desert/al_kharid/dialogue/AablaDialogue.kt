@@ -7,6 +7,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Aabla dialogue.
+ * @author bushtail
  */
 class AablaDialogue : DialogueFile() {
 

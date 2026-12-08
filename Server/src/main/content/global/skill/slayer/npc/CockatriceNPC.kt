@@ -10,6 +10,7 @@ import core.plugin.Initializable
 
 /**
  * The type Cockatrice npc.
+ * @author Vexia
  */
 @Initializable
 class CockatriceNPC : AbstractNPC {

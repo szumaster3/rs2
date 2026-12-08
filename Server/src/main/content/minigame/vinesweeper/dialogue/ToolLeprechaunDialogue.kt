@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Tool Leprechaun dialogue.
+ * @author ovenbread
  */
 @Initializable
 class ToolLeprechaunDialogue(player: Player? = null) : Dialogue(player) {

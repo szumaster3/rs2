@@ -19,6 +19,8 @@ import shared.consts.Items
 
 /**
  * Handles the read option of the Task List item.
+ * @author Ceikry (original WorkForInteractionListener)
+ * @author vddCore (original WorkForInteractionListener)
  */
 class JobListener : InteractionListener {
     override fun defineListeners() {

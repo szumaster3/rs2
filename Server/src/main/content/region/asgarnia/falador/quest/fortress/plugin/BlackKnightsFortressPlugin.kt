@@ -13,6 +13,9 @@ import core.game.interaction.QueueStrength
 import core.game.world.map.Location
 import shared.consts.*
 
+/**
+ * @author 'Vexia (original BKFortressPlugin)
+ */
 class BlackKnightsFortressPlugin : InteractionListener {
 
     private val LARGE_DOOR_ID = intArrayOf(Scenery.LARGE_DOOR_74, Scenery.LARGE_DOOR_73)

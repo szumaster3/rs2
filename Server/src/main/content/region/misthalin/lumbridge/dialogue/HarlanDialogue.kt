@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Harlan dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class HarlanDialogue(player: Player? = null) : Dialogue(player) {

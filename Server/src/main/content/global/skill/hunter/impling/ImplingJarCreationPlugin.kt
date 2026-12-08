@@ -9,6 +9,9 @@ import shared.consts.Items
 import shared.consts.Scenery
 import shared.consts.Vars
 
+/**
+ * @author Vexia (original ImpJarCreatePlugin)
+ */
 class ImplingJarCreationPlugin : InteractionListener {
 
     companion object {

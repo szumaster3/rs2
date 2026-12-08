@@ -14,6 +14,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Byte (original SwampHoleRopeListener)
+ */
 class SwampHoleRopePlugin : InteractionListener {
 
     override fun defineListeners() {

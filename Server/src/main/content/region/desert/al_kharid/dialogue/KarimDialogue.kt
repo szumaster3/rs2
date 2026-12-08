@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Karim dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class KarimDialogue(player: Player? = null) : Dialogue(player) {

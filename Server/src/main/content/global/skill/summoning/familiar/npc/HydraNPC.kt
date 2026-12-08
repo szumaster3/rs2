@@ -10,6 +10,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ */
 @Initializable
 class HydraNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_HYDRA_6811) :
     Familiar(owner, id, 4900, Items.HYDRA_POUCH_12025, 6, WeaponInterface.STYLE_RANGE_ACCURATE) {

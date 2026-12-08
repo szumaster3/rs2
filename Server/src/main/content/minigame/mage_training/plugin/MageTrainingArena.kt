@@ -22,6 +22,7 @@ import shared.consts.*
 
 /**
  * Handles interactions and initialization related to the Magic Training Arena (MTA).
+ * @author Vexia (original MageTrainingArenaPlugin)
  */
 @Initializable
 class MageTrainingArena : OptionHandler() {

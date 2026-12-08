@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Ambassador Spanfipple dialogue.
+ * @author qmqz
  */
 class AmbassadorSpanfippleDialogue : DialogueFile() {
 

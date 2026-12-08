@@ -4,6 +4,7 @@ import core.game.node.entity.player.Player;
 
 /**
  * The interface Close event.
+ * @author Emperor
  */
 public interface CloseEvent {
 

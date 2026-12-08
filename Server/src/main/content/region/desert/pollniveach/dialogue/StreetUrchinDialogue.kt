@@ -13,6 +13,7 @@ import shared.consts.Vars
 
 /**
  * Represents the Street Urchin dialogue.
+ * @author ceik
  */
 @Initializable
 class StreetUrchinDialogue(player: Player? = null) : Dialogue(player) {

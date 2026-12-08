@@ -8,6 +8,9 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class GoblinVillageNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
     private var delay = 0L

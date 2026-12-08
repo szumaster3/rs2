@@ -4,6 +4,8 @@ import shared.consts.Items
 
 /**
  * Represents gnomish firelighters.
+ * @author 'Vexia (original FirelighterPlugin)
+ * @author 'Vexia (original FirelighterPlugin.FireLighter)
  */
 enum class GnomishFirelighter(val base: Int, val product: Int) {
     RED(Items.RED_FIRELIGHTER_7329, Items.RED_LOGS_7404),

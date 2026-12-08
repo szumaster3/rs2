@@ -1,5 +1,8 @@
 package core.game.node.entity.player.info.login
 
+/**
+ * @author 'Vexia
+ */
 enum class LoginType(type: Int) {
     NORMAL_LOGIN(16),
     RECONNECT_TYPE(18),

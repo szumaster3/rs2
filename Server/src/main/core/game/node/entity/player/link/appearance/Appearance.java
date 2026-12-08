@@ -16,6 +16,8 @@ import shared.consts.Items;
 
 /**
  * The type Appearance.
+ * @author Emperor
+ * @author Vexia
  */
 public final class Appearance {
     private final Player player;
@@ -709,6 +711,7 @@ public final class Appearance {
 
     /**
      * The type Appearance cache.
+     * @author 'Vexia
      */
     public static class AppearanceCache {
 

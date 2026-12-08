@@ -11,6 +11,10 @@ import core.game.world.map.Location
 import core.plugin.Initializable
 import core.plugin.Plugin
 
+/**
+ * @author Vexia (original PickupPlugin)
+ * @author Emperor (original PickupPlugin)
+ */
 @Initializable
 class PickupOptionHandler : OptionHandler() {
 

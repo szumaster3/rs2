@@ -1,3 +1,6 @@
+/**
+ * @author Vexia (original DialogueAction)
+ */
 package core.game.dialogue
 
 import core.game.node.entity.player.Player

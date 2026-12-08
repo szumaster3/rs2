@@ -17,6 +17,12 @@ import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import shared.consts.*
 
+/**
+ * @author Splinter
+ * @author Splinter (original MerlinCrystalPlugin.MerlinCrystalDialogue)
+ * @author Vexia (original MerlinCrystalPlugin.BeggarNPC)
+ * @author Adam Rodrigues (original MerlinCrystalPlugin.MerlinCrystalItemHandler)
+ */
 class MerlinCrystalPlugin : InteractionListener {
 
     override fun defineListeners() {

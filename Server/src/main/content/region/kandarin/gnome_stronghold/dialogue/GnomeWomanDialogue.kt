@@ -8,6 +8,7 @@ import kotlin.random.Random
 
 /**
  * Represents the Gnome Woman dialogue.
+ * @author Broseki
  */
 class GnomeWomanDialogue : DialogueFile() {
 

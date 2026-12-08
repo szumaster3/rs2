@@ -27,6 +27,9 @@ import shared.consts.NPCs
 import shared.consts.Sounds
 import java.util.*
 
+/**
+ * @author Vexia (original PhasmatysZone)
+ */
 @Initializable
 class PhasmatysPlugin : MapZone("Port phasmatys", true), Plugin<Any?> {
 

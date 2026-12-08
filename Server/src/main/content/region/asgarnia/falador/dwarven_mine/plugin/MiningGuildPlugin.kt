@@ -17,6 +17,9 @@ import shared.consts.Animations
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author 'Vexia
+ */
 class MiningGuildPlugin : InteractionListener {
 
     private val REQUIRED_MINING_LEVEL = 60

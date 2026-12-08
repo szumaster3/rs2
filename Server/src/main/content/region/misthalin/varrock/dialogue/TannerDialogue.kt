@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * The Tanner (Varrock) dialogue.
+ * @author bushtail
  */
 @Initializable
 class TannerDialogue : Dialogue {

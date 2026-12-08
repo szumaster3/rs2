@@ -9,6 +9,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Jaraah dialogue.
+ * @author bushtail
  */
 class JaraahDialogue : DialogueFile() {
 

@@ -24,6 +24,9 @@ import kotlin.random.Random
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Emperor
+ */
 open class DragonfireSwingHandler(private val meleeRange: Boolean, private val maximumHit: Int, private val attack: SwitchAttack?, private val fire: Boolean) : CombatSwingHandler(CombatStyle.MAGIC) {
 
     override fun canSwing(entity: Entity, victim: Entity): InteractionType? =

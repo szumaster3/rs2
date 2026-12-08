@@ -22,6 +22,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Emperor
+ */
 @Initializable
 class ChromaticDragonNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 

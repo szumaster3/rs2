@@ -10,6 +10,9 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import shared.consts.NPCs
 
+/**
+ * @author qmqz (original MiscCitizenGoodDayDialogue)
+ */
 class MiscellaniaPlugin : InteractionListener {
 
     companion object {

@@ -8,6 +8,11 @@ import core.game.node.item.ItemPlugin
 import core.plugin.Initializable
 import core.plugin.Plugin
 
+/**
+ * @author Vexia (original GodBookPlugin)
+ * @author Vexia (original GodBookPlugin.GodBookItem)
+ * @author Vexia (original GodBookPlugin.PageHandler)
+ */
 @Initializable
 class GodBookGroundItemPlugin : ItemPlugin() {
 

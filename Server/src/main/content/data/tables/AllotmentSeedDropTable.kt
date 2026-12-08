@@ -11,6 +11,9 @@ import javax.xml.parsers.DocumentBuilder
 import javax.xml.parsers.DocumentBuilderFactory
 import javax.xml.parsers.ParserConfigurationException
 
+/**
+ * @author Von Hresvelg
+ */
 class AllotmentSeedDropTable : StartupListener {
     override fun startup() {
         if (ServerConstants.ASDT_DATA_PATH != null && !File(ServerConstants.ASDT_DATA_PATH!!).exists()) {

@@ -18,6 +18,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Animations
 
+/**
+ * @author Ethan, cleaned up by ceik
+ */
 @Initializable
 class NoraTHaggNPC : AbstractNPC {
 

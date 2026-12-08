@@ -6,6 +6,7 @@ import core.game.node.entity.skill.Skills
 
 /**
  * Represents the house style.
+ * @author Emperor
  */
 enum class HousingStyle(
     val levelRequirement: Int,

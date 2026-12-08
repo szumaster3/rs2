@@ -23,6 +23,7 @@ import shared.consts.Sounds
 
 /**
  * The `PickupHandler` object manages the logic for picking up ground items by players.
+ * @author 'Vexia
  */
 object PickupHandler {
     /**

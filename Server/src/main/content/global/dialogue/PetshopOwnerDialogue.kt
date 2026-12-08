@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Petshop owner dialogue.
+ * @author 'Vexia (original PetshopOwnerTaverly)
  */
 @Initializable
 class PetshopOwnerDialogue(player: Player? = null) : Dialogue(player) {

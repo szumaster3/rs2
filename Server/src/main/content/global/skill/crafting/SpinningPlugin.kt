@@ -11,6 +11,9 @@ import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import shared.consts.*
 
+/**
+ * @author 'Vexia (original SpinningPulse)
+ */
 class SpinningPlugin : InteractionListener, InterfaceListener {
 
     override fun defineListeners() {

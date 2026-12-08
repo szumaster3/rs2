@@ -17,6 +17,9 @@ import shared.consts.Items;
 import shared.consts.NPCs;
 import shared.consts.Animations;
 
+/**
+ * @author Aero
+ */
 @Initializable
 public class IronTitanNPC extends Familiar {
 

@@ -26,6 +26,9 @@ import shared.consts.NPCs
 import shared.consts.Sounds
 import kotlin.math.abs
 
+/**
+ * @author Ceikry-ish (mostly Vexia code still), Player Name
+ */
 @Initializable
 class RevenantNPC @JvmOverloads constructor(id: Int = -1, location: Location? = null, val routes: Array<Array<Location>>? = null) : AbstractNPC(id, location) {
 

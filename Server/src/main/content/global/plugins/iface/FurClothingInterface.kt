@@ -52,6 +52,7 @@ private val ITEMS =
 
 /**
  * Handles custom fur clothing interface.
+ * @author Ceikry
  */
 class FurClothingInterface : InterfaceListener {
     override fun defineInterfaceListeners() {

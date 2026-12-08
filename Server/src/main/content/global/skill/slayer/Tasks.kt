@@ -10,6 +10,8 @@ import shared.consts.NPCs
 
 /**
  * Represents a slayer tasks.
+ * @author ceik
+ * @author gregf
  */
 enum class Tasks {
     ABERRANT_SPECTRES(65, intArrayOf(NPCs.SLAYER_ABBERANT_SPECTRE_1_1604, NPCs.SLAYER_ABBERANT_SPECTRE_2_1605, NPCs.SLAYER_ABBERANT_SPECTRE_3_1606, NPCs.SLAYER_ABBERANT_SPECTRE_4_1607, NPCs.SMKI_ABBERANT_SPECTRE_1_7801, NPCs.SMKI_ABBERANT_SPECTRE_2_7802, NPCs.SMKI_ABBERANT_SPECTRE_3_7803, NPCs.SMKI_ABBERANT_SPECTRE_4_7804), arrayOf("Aberrant spectres are fetid, vile ghosts. The very smell of", "them will paralyse and harm you. A nosepeg will help negate", "their stink and their attacks are most definitely magical in", "nature. You'll be able to make the world more fragrant if you", "kill the ones lurking in the Slayer Tower near Canifis."), 60, true, false),

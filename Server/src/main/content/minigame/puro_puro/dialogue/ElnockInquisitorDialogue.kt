@@ -13,6 +13,9 @@ import shared.consts.NPCs
 
 /**
  * Represents the Elnock Inquisitor dialogue.
+ * @author Vexia
+ * @author Vexia (original ElnockInquisitorDialogue.ElnockExchangeInterfaceHandler)
+ * @author Vexia (original ElnockInquisitorDialogue.ElnockExchange)
  */
 @Initializable
 class ElnockInquisitorDialogue(player: Player? = null) : Dialogue(player) {

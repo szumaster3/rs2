@@ -12,6 +12,7 @@ import shared.consts.Vars
 
 /**
  * The knight's sword quest journal.
+ * @author Vexia
  */
 @Initializable
 class TheKnightsSword : Quest(Quests.THE_KNIGHTS_SWORD) {

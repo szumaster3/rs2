@@ -14,6 +14,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ */
 @Initializable
 class TalonBeastNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_NAIL_BEAST_7347) :
     Familiar(owner, id, 4900, Items.TALON_BEAST_POUCH_12794, 6, WeaponInterface.STYLE_AGGRESSIVE) {

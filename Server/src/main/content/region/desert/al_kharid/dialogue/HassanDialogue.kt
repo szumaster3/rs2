@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Hassan dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class HassanDialogue(player: Player? = null) : Dialogue(player) {

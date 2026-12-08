@@ -14,6 +14,8 @@ import core.tools.END_DIALOGUE
  *
  * # Relations
  * - [Death Plateau][content.region.asgarnia.burthorpe.quest.death.DeathPlateau]
+ * @author bushtail
+ * @author ovenbread
  */
 class EohricDialogueFile : DialogueFile() {
 

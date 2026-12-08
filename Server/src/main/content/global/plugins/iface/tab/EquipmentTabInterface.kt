@@ -17,6 +17,9 @@ import core.game.node.entity.player.link.prayer.PrayerType
 import core.tools.Log
 import shared.consts.Components
 
+/**
+ * Credit Woahscam for figuring out the items kept on death interface (CS2 118). (original EquipmentTabInterface)
+ */
 class EquipmentTabInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
         onOpen(ITEMS_KEPT_ON_DEATH_102) { player, component ->

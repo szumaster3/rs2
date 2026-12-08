@@ -13,6 +13,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Animations
 
+/**
+ * @author Aero
+ */
 @Initializable
 class SpiritJellyNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_JELLY_6992) :
     Familiar(owner, id, 4300, Items.SPIRIT_JELLY_POUCH_12027, 6, WeaponInterface.STYLE_AGGRESSIVE) {

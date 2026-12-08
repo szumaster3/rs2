@@ -8,6 +8,9 @@ import core.plugin.Initializable
 
 /**
  * The type Desert lizard npc.
+ * @author 'Vexia (original DesertLizardPlugin)
+ * @author 'Vexia (original DesertLizardPlugin.IcecoolerPlugin)
+ * @author 'Vexia (original DesertLizardPlugin.DezertLizardNPC)
  */
 @Initializable
 class DesertLizardNPC : AbstractNPC {

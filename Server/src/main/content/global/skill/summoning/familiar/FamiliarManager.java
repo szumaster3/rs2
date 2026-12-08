@@ -35,6 +35,8 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * The type Familiar manager.
+ * @author Emperor
+ * @author Player Name
  */
 public final class FamiliarManager {
 

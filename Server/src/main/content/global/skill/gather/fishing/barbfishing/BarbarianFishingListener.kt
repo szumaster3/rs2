@@ -15,6 +15,10 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Ceikry (original BarbFishingPulse)
+ * @author Bishop (original BarbFishingPulse)
+ */
 class BarbarianFishingListener : InteractionListener {
 
     override fun defineListeners() {

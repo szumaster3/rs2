@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Gamfred dialoue.
+ * @author 'Vexia (original GamFredDialoue)
  */
 @Initializable
 class GamfredDialoue(player: Player? = null) : Dialogue(player) {

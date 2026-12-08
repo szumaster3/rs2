@@ -9,6 +9,9 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import shared.consts.Items
 
+/**
+ * @author crop & szu & ovenbreado
+ */
 class TranslationBook : InteractionListener {
 
     companion object {

@@ -2,6 +2,7 @@ package core.game.node.entity.player.link.prayer;
 
 /**
  * The enum Prayer category.
+ * @author 'Vexia
  */
 public enum PrayerCategory {
     /**

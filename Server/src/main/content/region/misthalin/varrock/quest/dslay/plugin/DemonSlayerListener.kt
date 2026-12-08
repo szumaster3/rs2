@@ -13,6 +13,10 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.*
 import shared.consts.Scenery as Objects
 
+/**
+ * @author 'Vexia (original DSlayerDrainPlugin)
+ * @author 'Vexia (original DemonSlayerPlugin)
+ */
 class DemonSlayerListener : InteractionListener {
 
     override fun defineListeners() {

@@ -8,6 +8,9 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * @author qmqz
+ */
 @Initializable
 class DonalDialogue(player: Player? = null) : Dialogue(player) {
 

@@ -25,6 +25,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author 'Vexia
+ */
 class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
 
     private var quest: Quest? = null

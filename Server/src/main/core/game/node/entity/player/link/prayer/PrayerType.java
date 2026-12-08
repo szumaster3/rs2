@@ -18,6 +18,9 @@ import static core.api.ContentAPIKt.setVarbit;
 
 /**
  * The enum Prayer type.
+ * @author Vexia
+ * @author Emperor
+ * @author jamix77
  */
 public enum PrayerType {
 

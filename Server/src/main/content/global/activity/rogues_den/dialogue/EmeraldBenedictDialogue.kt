@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Emerald benedict dialogue.
+ * @author vddCore
  */
 @Initializable
 class EmeraldBenedictDialogue(player: Player? = null) : Dialogue(player) {

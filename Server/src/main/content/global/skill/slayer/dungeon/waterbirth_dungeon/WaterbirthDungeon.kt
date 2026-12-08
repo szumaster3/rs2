@@ -27,6 +27,10 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author Vexia (original WaterBirthDungeonZone)
+ * @author Vexia (original WaterBirthDungeonZone.DungeonOptionHandler)
+ */
 @Initializable
 class WaterbirthDungeon : MapZone(
     "Waterbirth dungeon",
@@ -159,6 +163,7 @@ class WaterbirthDungeon : MapZone(
 
     /**
      * Handles door support NPC logic.
+     * @author Vexia
      */
     class DoorSupportNPC : AbstractNPC {
 

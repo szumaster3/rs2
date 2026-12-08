@@ -21,6 +21,7 @@ import shared.consts.*
 
 /**
  * Represents the Aggie dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class AggieDialogue(player: Player? = null) : Dialogue(player) {

@@ -14,6 +14,7 @@ import shared.consts.Animations
 
 /**
  * Represents the Ali The Camel dialogue.
+ * @author ceik (original AliTheCamelHandler)
  */
 @Initializable
 class AliTheCamelDialogue(player: Player? = null) : Dialogue(player) {

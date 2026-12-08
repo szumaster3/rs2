@@ -19,6 +19,7 @@ import shared.consts.Graphics as Gfx
 
 /**
  * The type Brutal dragon npc.
+ * @author Vexia
  */
 @Initializable
 class BrutalDragonNPC : AbstractNPC {

@@ -10,6 +10,7 @@ import core.net.packet.out.PacketContext.ContainerContext;
 
 /**
  * The Beast of Burden container listener.
+ * @author Emperor
  */
 public final class BurdenContainerListener implements ContainerListener {
 

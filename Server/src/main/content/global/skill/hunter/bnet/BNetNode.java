@@ -12,6 +12,7 @@ import shared.consts.Items;
 /**
  * Represents a general "Butterfly Net node, used for capturing
  * butterflies and implings using nets.
+ * @author Vexia
  */
 public class BNetNode {
 

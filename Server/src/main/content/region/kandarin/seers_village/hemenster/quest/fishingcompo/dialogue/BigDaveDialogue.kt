@@ -13,6 +13,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Fishing Contest][content.region.kandarin.seers_village.hemenster.quest.fishingcompo.FishingContest]
+ * @author Woah
  */
 @Initializable
 class BigDaveDialogue(player: Player? = null) : Dialogue(player) {

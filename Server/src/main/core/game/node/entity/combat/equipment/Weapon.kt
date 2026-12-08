@@ -37,6 +37,7 @@ constructor(
 
     /**
      * Represents different types of weapons in the game.
+     * @author Emperor
      */
     enum class WeaponType {
         /**

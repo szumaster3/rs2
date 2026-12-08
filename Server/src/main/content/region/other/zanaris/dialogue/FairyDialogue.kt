@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Fairy dialogue.
+ * @author qmqz
  */
 @Initializable
 class FairyDialogue(player: Player? = null) : Dialogue(player) {

@@ -9,6 +9,9 @@ import core.game.world.map.zone.ZoneBuilder
 import core.plugin.Initializable
 import core.plugin.Plugin
 
+/**
+ * @author Kya (original StoneCircleZone)
+ */
 @Initializable
 class StoneCircle : MapZone(STONE_CIRCLE, true), Plugin<Any> {
 

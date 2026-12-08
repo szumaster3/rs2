@@ -19,6 +19,9 @@ import shared.consts.Vars
 
 /**
  * Represents the Ernest the Chicken quest.
+ * @author 'Vexia
+ * @author 'Vexia (original ErnestTheChicken.ErnestChickenNPC)
+ * @author 'Vexia (original ErnestTheChicken.ErnestNPC)
  */
 @Initializable
 class ErnestTheChicken : Quest(Quests.ERNEST_THE_CHICKEN) {

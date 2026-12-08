@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Artimeus dialogue.
+ * @author ceik
  */
 @Initializable
 class ArtimeusDialogue(player: Player? = null) : Dialogue(player) {

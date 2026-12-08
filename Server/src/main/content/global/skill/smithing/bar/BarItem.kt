@@ -5,6 +5,7 @@ import shared.consts.Items
 
 /**
  * Represents a smithing bar definition.
+ * @author 'Vexia (original Bar)
  */
 enum class BarItem(
     val level: Int,

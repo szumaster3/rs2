@@ -12,6 +12,11 @@ import core.game.world.GameWorld.Pulser
 import core.game.world.map.RegionManager.getNpc
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ * @author 'Vexia (original AnaDialogue.AnaBarrelHandler)
+ * @author 'Vexia (original AnaDialogue.AnaNPC)
+ */
 class AnaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {

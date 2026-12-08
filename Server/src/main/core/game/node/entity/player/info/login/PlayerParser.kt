@@ -5,6 +5,9 @@ import core.game.node.entity.player.Player
 import java.io.FileInputStream
 import java.io.FileOutputStream
 
+/**
+ * @author Ceikry
+ */
 object PlayerParser {
     @JvmStatic
     fun parse(player: Player): PlayerSaveParser? = try {

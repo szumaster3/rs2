@@ -16,6 +16,9 @@ import core.game.world.GameWorld
 import java.nio.ByteBuffer
 import java.util.HashMap
 
+/**
+ * @author Emperor
+ */
 class NPCDefinition(id: Int): Definition<NPC>() {
     private var cacheParams: MutableMap<Int, Any>? = null
 

@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Eohric dialogue.
+ * @author ovenbread
  */
 @Initializable
 class EohricDialogue(player: Player? = null) : Dialogue(player) {

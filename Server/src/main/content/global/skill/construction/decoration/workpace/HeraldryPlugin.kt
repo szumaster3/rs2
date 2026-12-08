@@ -13,6 +13,8 @@ import shared.consts.Scenery
 
 /**
  * Handles the crafting of helms, shields, and banners in the player's family crest colors.
+ * @author Bishop (original EaselListener)
+ * @author Bishop (original HeraldicProduct)
  */
 class HeraldryPlugin : InteractionListener {
 

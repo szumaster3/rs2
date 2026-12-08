@@ -12,6 +12,9 @@ import core.game.world.map.RegionManager.getSpawnLocation
 import core.game.world.map.path.Pathfinder
 import core.plugin.Plugin
 
+/**
+ * @author Vexia
+ */
 abstract class PyramidPlunderNPC(
     id: Int,
     location: Location?,

@@ -6,6 +6,10 @@ import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
 import shared.consts.Items
 
+/**
+ * @author 'Vexia (original UnfinishedCrossbowCraftInfo)
+ * @author 'Vexia (original DartCraftInfo)
+ */
 object FletchingDefinition {
     /**
      * Represents types of darts.

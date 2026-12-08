@@ -6,6 +6,9 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import shared.consts.Scenery
 
+/**
+ * @author bushtail (original FredChestListener)
+ */
 class ChestOptionPlugin : InteractionListener {
 
     override fun defineListeners() {

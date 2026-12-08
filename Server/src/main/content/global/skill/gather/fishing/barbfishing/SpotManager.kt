@@ -22,6 +22,7 @@ val locations = listOf(
 
 /**
  * Manages barbarian fishing spots.
+ * @author Ceikry (original SpotManager)
  */
 class BarbarianFishSpotManager : TickListener, StartupListener {
     /**

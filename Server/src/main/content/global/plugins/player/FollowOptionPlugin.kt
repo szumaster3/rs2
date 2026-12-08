@@ -10,6 +10,9 @@ import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.plugin.Plugin
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class FollowOptionPlugin : OptionHandler() {
     @Throws(Throwable::class)

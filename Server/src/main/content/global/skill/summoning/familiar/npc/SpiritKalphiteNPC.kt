@@ -16,6 +16,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ * @author Aero
+ */
 @Initializable
 class SpiritKalphiteNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_KALPHITE_6994) :
     BurdenBeast(owner, id, 2200, Items.SPIRIT_KALPHITE_POUCH_12063, 6, 6, WeaponInterface.STYLE_DEFENSIVE) {

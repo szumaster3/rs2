@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Fishmongers dialogue.
+ * @author qmqz (original FishmongerMiscDialogue)
  */
 @Initializable
 class FishmongerDialogue(player: Player? = null) : Dialogue(player) {

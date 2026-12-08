@@ -16,6 +16,8 @@ import shared.consts.NPCs
 
 /**
  * Represents King Arthur dialogue.
+ * @author 'Vexia
+ * @author Splinter
  */
 @Initializable
 class KingArthurDialogue(player: Player? = null) : Dialogue(player) {

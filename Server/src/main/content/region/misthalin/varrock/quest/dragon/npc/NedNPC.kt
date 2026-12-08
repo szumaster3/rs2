@@ -8,6 +8,9 @@ import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia (original DSNedNPC)
+ */
 class NedNPC : AbstractNPC {
     constructor() : super(0, null)
 

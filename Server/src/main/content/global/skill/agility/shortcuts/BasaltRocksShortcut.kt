@@ -15,6 +15,7 @@ import shared.consts.Animations
 
 /**
  * Handles the basalt rocks shortcut north of outpost.
+ * @author Woah (original BasaltRockShortcut)
  */
 @Initializable
 class BasaltRocksShortcut : AgilityShortcut {

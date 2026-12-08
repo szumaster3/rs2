@@ -15,6 +15,7 @@ import java.util.*
  * Represents an Achievement Diary.
  *
  * @property type The type of the diary.
+ * @author Vexia (original AchievementDiary)
  */
 class Diary(
     /**

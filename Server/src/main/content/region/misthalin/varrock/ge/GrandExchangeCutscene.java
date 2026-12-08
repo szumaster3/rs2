@@ -25,6 +25,7 @@ import static core.api.ContentAPIKt.setAttribute;
 
 /**
  * The type Grand exchange cutscene.
+ * @author 'Vexia (original GECutscenePlugin)
  */
 @Initializable
 public final class GrandExchangeCutscene extends CutscenePlugin {
@@ -96,6 +97,7 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
 
     /**
      * The type Brugsen bursen dialogue.
+     * @author 'Vexia
      */
     public static final class BrugsenBursenDialogue extends Dialogue {
 
@@ -447,6 +449,7 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
 
     /**
      * The type Tutorial interface plugin.
+     * @author 'Vexia
      */
     public final class TutorialInterfacePlugin extends ComponentPlugin {
 

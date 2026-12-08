@@ -13,6 +13,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author Woah, with love (original ElementalWorkshopQuest)
+ */
 @Initializable
 class ElementalWorkshop :
     Quest(Quests.ELEMENTAL_WORKSHOP_I),

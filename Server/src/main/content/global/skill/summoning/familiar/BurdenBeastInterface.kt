@@ -7,6 +7,9 @@ import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import shared.consts.Components
 
+/**
+ * @author Emperor (original BurdenInterfacePlugin)
+ */
 class BurdenBeastInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {

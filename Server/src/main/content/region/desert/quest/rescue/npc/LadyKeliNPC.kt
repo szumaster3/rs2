@@ -6,6 +6,9 @@ import core.game.world.GameWorld.ticks
 import core.game.world.map.Location
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 class LadyKeliNPC(id: Int = 0, location: Location? = null, ) : AbstractNPC(id, location) {
     override fun construct(id: Int, location: Location, vararg objects: Any, ): AbstractNPC = LadyKeliNPC(id, location)
 

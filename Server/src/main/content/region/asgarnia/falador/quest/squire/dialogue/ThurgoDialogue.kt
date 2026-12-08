@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Thurgo dialogue.
+ * @author 'Vexia (original ThuroDialogue)
  */
 @Initializable
 class ThurgoDialogue(player: Player? = null) : Dialogue(player) {

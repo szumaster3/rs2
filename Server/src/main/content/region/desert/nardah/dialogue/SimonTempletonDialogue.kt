@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Simon Templeton dialogue.
+ * @author ceik (original SimonTempleton)
  */
 @Initializable
 class SimonTempletonDialogue(player: Player? = null) : Dialogue(player) {

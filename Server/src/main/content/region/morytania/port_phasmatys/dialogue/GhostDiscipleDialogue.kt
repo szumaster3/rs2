@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ghost Disciple dialogue.
+ * @author Vexia
  */
 @Initializable
 class GhostDiscipleDialogue(player: Player? = null) : Dialogue(player) {

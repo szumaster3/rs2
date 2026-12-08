@@ -23,6 +23,12 @@ import core.game.world.map.Location
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author lila (original LostCityListeners)
+ * @author Player Name (original LostCityListeners)
+ * @author lila (original ShamusTreeListener)
+ * @author Vexia (original ShamusTreeListener)
+ */
 class LostCityPlugin : InteractionListener {
     init {
         SHAMUS.init()

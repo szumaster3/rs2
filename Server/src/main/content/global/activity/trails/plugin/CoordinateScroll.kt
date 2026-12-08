@@ -14,6 +14,7 @@ import shared.consts.Graphics as Gfx
 /**
  * Represents a coordinate clue scroll.
  * @author Vexia
+ * @author Vexia, Kotlin conversion oftheshire (original CoordinateClueScroll)
  */
 abstract class CoordinateScroll(
     name: String?, clueId: Int, level: ClueLevel?, location: Location?,

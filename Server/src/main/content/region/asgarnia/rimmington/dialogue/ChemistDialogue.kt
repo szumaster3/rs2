@@ -18,6 +18,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Biohazard][content.region.kandarin.west_ardougne.east.quest.biohazard.Biohazard]
+ * @author Vexia
  */
 @Initializable
 class ChemistDialogue(player: Player? = null) : Dialogue(player) {

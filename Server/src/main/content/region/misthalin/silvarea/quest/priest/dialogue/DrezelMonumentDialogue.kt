@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Drezel dialogue used in Priest in Peril quest.
+ * @author 'Vexia
  */
 @Initializable
 class DrezelMonumentDialogue(player: Player? = null) : Dialogue(player) {

@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents Sir Gawain dialogue.
+ * @author Vexia (original SirPalomedes)
  */
 @Initializable
 class SirPalomedesDialogue(player: Player? = null) : Dialogue(player) {

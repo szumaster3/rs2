@@ -17,6 +17,7 @@ import shared.consts.Items
 
 /**
  * Handles the logic for combining fish food.
+ * @author afaroutdude, fixed by Ceikry (original FishfoodPlugin)
  */
 @Initializable
 class FishfoodOptionPlugin : UseWithHandler(*FishFood.usables) {

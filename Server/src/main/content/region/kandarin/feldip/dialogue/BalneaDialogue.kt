@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Balnea dialogue.
+ * @author vddCore
  */
 @Initializable
 class BalneaDialogue(player: Player? = null) : Dialogue(player) {

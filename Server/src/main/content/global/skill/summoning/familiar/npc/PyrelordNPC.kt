@@ -31,6 +31,11 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Animations
 
+/**
+ * @author Aero (original PyreLordNPC)
+ * @author Vexia (original PyreLordNPC)
+ * @author Vexia (original PyreLordNPC.PyreLordFiremake)
+ */
 @Initializable
 class PyrelordNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.PYRELORD_7377) :
     Familiar(owner, id, 3200, Items.PYRELORD_POUCH_12816, 6, WeaponInterface.STYLE_AGGRESSIVE) {

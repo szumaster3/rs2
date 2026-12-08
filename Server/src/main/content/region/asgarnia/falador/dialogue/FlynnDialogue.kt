@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Flynn dialogue.
+ * @author 'Vexia
  */
 class FlynnDialogue : DialogueFile() {
 

@@ -10,7 +10,10 @@ import core.game.world.update.flag.faceEntityIndex
 import core.net.packet.IoBuffer
 import core.net.packet.out.ZoneProt
 
-/** A queued projectile must retain its launch data even if the source reuses its template. */
+/**
+ * A queued projectile must retain its launch data even if the source reuses its template. 
+ * @author Emperor
+ */
 class ProjectileUpdateFlag(projectile: Projectile?) : UpdateFlag<Projectile?>(projectile) {
     private val start = projectile?.sourceLocation?.let { Location.create(it) }
     private val target = projectile?.takeUnless { it.isLocationBased }?.victim

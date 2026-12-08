@@ -18,6 +18,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author Ceikry (original TutorialListeners)
+ */
 class TutorialPlugin : InteractionListener {
 
     override fun defineListeners() {

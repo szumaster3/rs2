@@ -15,6 +15,9 @@ import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import shared.consts.Sounds
 
+/**
+ * @author Vexia
+ */
 class RevenantCombatHandler(meleeAnimation: Animation?, magicAnimation: Animation?, rangeAnimation: Animation?) :
     MultiSwingHandler(
         true,

@@ -28,6 +28,10 @@ import java.awt.Toolkit
 import java.awt.datatransfer.StringSelection
 import shared.consts.Items
 
+/**
+ * @author Vexia
+ * @author Emperor
+ */
 @Initializable
 class VisualCommand : CommandPlugin() {
 

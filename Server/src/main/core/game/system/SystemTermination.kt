@@ -15,6 +15,7 @@ import java.io.File
 
 /**
  * Manages server termination and data saving.
+ * @author Emperor
  */
 class SystemTermination {
     /**

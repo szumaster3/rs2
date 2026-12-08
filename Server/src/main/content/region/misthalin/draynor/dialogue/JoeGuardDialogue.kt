@@ -18,6 +18,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Joe guard dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class JoeGuardDialogue(player: Player? = null) : Dialogue(player) {

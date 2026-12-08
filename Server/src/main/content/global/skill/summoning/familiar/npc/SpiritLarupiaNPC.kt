@@ -15,6 +15,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class SpiritLarupiaNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_LARUPIA_7337) :
     Familiar(owner, id, 4900, Items.SPIRIT_LARUPIA_POUCH_12784, 6, WeaponInterface.STYLE_CONTROLLED) {

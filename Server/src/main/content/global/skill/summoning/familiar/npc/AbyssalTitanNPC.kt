@@ -18,6 +18,10 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ * @author Splinter
+ */
 @Initializable
 class AbyssalTitanNPC(owner: Player? = null, id: Int = NPCs.LORE_ABYSSAL_TITAN_7349) :
     BurdenBeast(owner, id, 3200, Items.ABYSSAL_TITAN_POUCH_12796, 6, 7, WeaponInterface.STYLE_ACCURATE) {

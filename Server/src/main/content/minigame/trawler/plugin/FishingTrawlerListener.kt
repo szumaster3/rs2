@@ -17,6 +17,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Ceikry
+ */
 class FishingTrawlerInteractionHandler : InteractionListener {
     private val entrancePlank = Scenery.GANGPLANK_2178
     private val exitPlank = Scenery.GANGPLANK_2179

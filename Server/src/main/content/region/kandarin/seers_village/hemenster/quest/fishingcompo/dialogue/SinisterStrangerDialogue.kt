@@ -21,6 +21,7 @@ import core.tools.END_DIALOGUE
  *
  * # Relations
  * - [Fishing Contest][content.region.kandarin.seers_village.hemenster.quest.fishingcompo.FishingContest]
+ * @author Woah
  */
 @Initializable
 class SinisterStrangerDialogue(player: Player? = null) : Dialogue(player) {

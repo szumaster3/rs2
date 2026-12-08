@@ -13,6 +13,8 @@ import shared.consts.Items
 
 /**
  * Represents the Brother Cedric dialogue.
+ * @author Kya (original BrotherCedricDialogue)
+ * @author Kya (original BrotherCedricDialogue.BrotherCedricListener)
  */
 class BrotherCedricDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {

@@ -12,6 +12,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author ovenbread (original BurthorpeBusySoldierListener)
+ */
 class BurthorpePlugin : InteractionListener {
 
     companion object {

@@ -41,6 +41,8 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * Handles the summoning training room.
+ * @author Emperor
+ * @author 'Vexia
  */
 @Initializable
 public final class SummoningTrainingRoom extends OptionHandler {
@@ -144,6 +146,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
 
     /**
      * The type Fluffy cutscene.
+     * @author 'Vexia
      */
     public static final class FluffyCutscene extends CutscenePlugin {
         /**
@@ -207,6 +210,7 @@ public final class SummoningTrainingRoom extends OptionHandler {
 
         /**
          * The type Fluffy dialogue.
+         * @author 'Vexia
          */
         public static final class FluffyDialogue extends Dialogue {
             private static final Animation SCARED_ANIMATION = new Animation(Animations.TERRIFIED_EMOTE_2836);

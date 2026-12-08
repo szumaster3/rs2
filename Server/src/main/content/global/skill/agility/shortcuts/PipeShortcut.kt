@@ -19,6 +19,7 @@ import shared.consts.Animations
 
 /**
  * Handles dungeon pipes shortcuts include one pipe from barbarian outpost.
+ * @author Woah
  */
 @Initializable
 class PipeShortcut : AgilityShortcut {

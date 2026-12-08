@@ -22,6 +22,7 @@ import shared.consts.Sounds
 
 /**
  * Base handler for Hunter tracking interactions (e.g. kebbit tracking).
+ * @author Ceikry
  */
 abstract class HunterTracking : OptionHandler() {
 
@@ -64,6 +65,7 @@ abstract class HunterTracking : OptionHandler() {
     /**
      * Returns a random starting trail for the given scenery object, or null
      * when none is configured.
+     * @author Ceikry
      */
     private fun getInitialTrail(obj: Scenery): TrailDefinition? =
         initialMap[obj.id]?.randomOrNull()
@@ -72,6 +74,7 @@ abstract class HunterTracking : OptionHandler() {
      * Generates a trail for the given player starting at [startObject]. The
      * generated trail is stored on the player under [attribute]. If generation
      * fails (too many failed attempts), the trail is cleared.
+     * @author Ceikry
      */
     private fun generateTrail(startObject: Scenery, player: Player) {
         val trail = player.getAttribute(attribute, arrayListOf<TrailDefinition>())
@@ -110,6 +113,7 @@ abstract class HunterTracking : OptionHandler() {
     /**
      * Picks a suitable linking trail based on the player current trail
      * progress.
+     * @author Ceikry
      */
     private fun getLinkingTrail(player: Player): TrailDefinition? {
         val trail = player.getAttribute(attribute, arrayListOf<TrailDefinition>())
@@ -135,6 +139,7 @@ abstract class HunterTracking : OptionHandler() {
     /**
      * Creates an inverse of the provided [trail]. When [swapLocations] is true
      * start and end locations are swapped and triggerObjectLocation is preserved.
+     * @author Ceikry
      */
     private fun getTrailInverse(trail: TrailDefinition, swapLocations: Boolean): TrailDefinition {
         return if (swapLocations) {
@@ -160,6 +165,7 @@ abstract class HunterTracking : OptionHandler() {
     /**
      * Adds reverse/inverse connections for linking trails and (for polar kebbits)
      * includes initial trails into the linking list.
+     * @author Ceikry
      */
     fun addExtraTrails() {
         linkingTrails.toList().forEach { trail ->
@@ -176,6 +182,7 @@ abstract class HunterTracking : OptionHandler() {
 
     /**
      * Clears player trail attributes and resets varp.
+     * @author Ceikry
      */
     fun clearTrail(player: Player) {
         player.removeAttribute(attribute)
@@ -186,11 +193,13 @@ abstract class HunterTracking : OptionHandler() {
     /**
      * Whether the player currently has an active trail. Default implementation
      * returns false; can be overridden in subclasses.
+     * @author Ceikry
      */
     open fun hasTrail(player: Player): Boolean = false
 
     /**
      * Gives rewards (or plays fail animation) and schedules post-animation logic.
+     * @author Ceikry
      */
     fun reward(player: Player, success: Boolean) {
         player.lock()
@@ -216,6 +225,7 @@ abstract class HunterTracking : OptionHandler() {
 
     /**
      * Updates varbits for trail progression up to the player.
+     * @author Ceikry
      */
     private fun updateTrail(player: Player) {
         val trail = player.getAttribute(attribute, arrayListOf<TrailDefinition>())
@@ -228,6 +238,7 @@ abstract class HunterTracking : OptionHandler() {
 
     /**
      * Handles interactions (attack / inspect / search) with tracking nodes.
+     * @author Ceikry
      */
     override fun handle(player: Player?, node: Node?, option: String?): Boolean {
         node ?: return true

@@ -10,6 +10,7 @@ import core.plugin.Plugin
 
 /**
  * Handles the combination of talismans and runes.
+ * @author Vexia (original CombinationRunePlugin)
  */
 class CombinationHandler :
     UseWithHandler(

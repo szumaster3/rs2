@@ -12,6 +12,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author lila, Vexia, Aero, Player Name
+ */
 @Initializable
 class LostCity: Quest(Quests.LOST_CITY) {
     class SkillRequirement(

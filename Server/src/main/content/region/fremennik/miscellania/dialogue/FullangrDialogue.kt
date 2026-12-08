@@ -4,6 +4,9 @@ import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.tools.END_DIALOGUE
 
+/**
+ * @author qmqz
+ */
 class FullangrDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {

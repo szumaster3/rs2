@@ -16,6 +16,10 @@ import core.game.world.GameWorld
 import core.game.world.update.flag.context.Animation
 import shared.consts.*
 
+/**
+ * @author Ceikry (original PickaxeOnRubble)
+ * @author Ceikry (original PickpocketSigmund)
+ */
 class LostTribePlugin : InteractionListener {
     override fun defineListeners() {
         on(CHEST, IntType.SCENERY, "open") { player, _ ->

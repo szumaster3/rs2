@@ -11,6 +11,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Monk Of Entrana dialogue.
+ * @author 'Vexia
+ * @author Player Name (original EntranaListeners.sail)
  */
 class MonkOfEntranaDialogue : DialogueFile() {
 

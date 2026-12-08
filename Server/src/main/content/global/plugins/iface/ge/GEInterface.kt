@@ -15,6 +15,7 @@ import shared.consts.Sounds
 
 /**
  * Handles the Grand Exchange interface options.
+ * @author Emperor (original GrandExchangeInterface)
  */
 class GEInterface : InterfaceListener {
 

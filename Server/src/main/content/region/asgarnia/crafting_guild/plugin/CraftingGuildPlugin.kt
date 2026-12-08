@@ -10,6 +10,10 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * @author bushtail (original TheDoorDialogues)
+ * @author bushtail, Player Name (original CraftingGuildListeners)
+ */
 class CraftingGuildPlugin : InteractionListener {
 
     override fun defineListeners() {

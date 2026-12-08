@@ -4,6 +4,9 @@ import core.cache.Cache
 import java.nio.ByteBuffer
 import java.util.HashMap
 
+/**
+ * @author Jagex
+ */
 class GraphicDefinition {
     @JvmField var retextureDestination: ShortArray? = null
     @JvmField var recolourSource: ShortArray? = null

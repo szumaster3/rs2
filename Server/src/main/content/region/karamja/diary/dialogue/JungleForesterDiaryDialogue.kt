@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Jungle forester dialogue.
+ * @author Vexia (original JungleForesterDialogue)
  */
 @Initializable
 class JungleForesterDiaryDialogue(player: Player? = null) : Dialogue(player) {

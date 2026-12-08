@@ -7,6 +7,9 @@ import core.game.interaction.InteractionListener
 import core.game.world.update.flag.context.Animation
 import shared.consts.*
 
+/**
+ * @author Woah (original ToyHorseListener)
+ */
 class DiangoReclaimableOptionPlugin : InteractionListener {
     override fun defineListeners() {
 

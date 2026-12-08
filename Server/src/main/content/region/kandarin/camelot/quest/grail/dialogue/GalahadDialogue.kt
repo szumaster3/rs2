@@ -19,6 +19,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Holy Grail][content.region.kandarin.camelot.quest.grail.HolyGrail]
+ * @author afaroutdude
  */
 class GalahadDialogue : DialogueFile() {
     val STAGE_WHY_LEAVE = 40

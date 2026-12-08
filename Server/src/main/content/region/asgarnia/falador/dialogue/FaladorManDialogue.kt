@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Falador Man house dialogue.
+ * @author 'Vexia (original FaladorManHouseDialogue)
  */
 class FaladorManDialogue : DialogueFile() {
 

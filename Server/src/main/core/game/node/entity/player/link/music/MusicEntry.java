@@ -5,6 +5,7 @@ import java.util.Map;
 
 /**
  * Represents a music track entry that can be unlocked.
+ * @author Emperor
  */
 public final class MusicEntry {
 

@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Rusty dialogue.
+ * @author 'Vexia
  */
 class RustyDialogue : DialogueFile() {
 

@@ -13,6 +13,9 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager.getTeleportLocation
 import shared.consts.NPCs
 
+/**
+ * @author Emperor
+ */
 open class BarrowsCrypt(val index: Int, val npcId: Int, val enterLocation: Location, val exitLocation: Location) {
 
     fun openSarcophagus(player: Player, scenery: Scenery) {

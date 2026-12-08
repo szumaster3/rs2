@@ -24,6 +24,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the God spell.
+ * @author Emperor (original GodSpells)
+ * @author 'Vexia (original GodSpells)
  */
 @Initializable
 class GodSpell private constructor(

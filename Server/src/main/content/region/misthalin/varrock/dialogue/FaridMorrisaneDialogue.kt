@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Farid Morrisane dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class FaridMorrisaneDialogue(player: Player? = null) : Dialogue(player) {

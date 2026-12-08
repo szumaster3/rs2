@@ -18,6 +18,9 @@ import core.game.world.map.Location
 import core.tools.StringUtils
 import core.tools.RandomFunction
 
+/**
+ * @author 'Vexia (original SmithingPulse)
+ */
 class SmithingTask(
     player: Player,
     private val item: Item?,

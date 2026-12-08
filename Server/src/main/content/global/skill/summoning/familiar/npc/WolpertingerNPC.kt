@@ -14,6 +14,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class WolpertingerNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_WOLPERTINGER_6869) :
     Familiar(owner, id, 6200, Items.WOLPERTINGER_POUCH_12089, 1, WeaponInterface.STYLE_CAST) {

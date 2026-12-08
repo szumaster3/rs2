@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Squire Type dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class SquireTypeDialogue(player: Player? = null) : Dialogue(player) {

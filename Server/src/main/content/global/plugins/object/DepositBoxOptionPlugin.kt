@@ -29,6 +29,9 @@ private val BANK_DEPOSIT_BOXES = intArrayOf(
     Scenery.BANK_DEPOSIT_BOX_39830,
 )
 
+/**
+ * @author vddCore (original BankDepositBoxListener)
+ */
 class DepositBoxOptionPlugin : InteractionListener {
 
     companion object {

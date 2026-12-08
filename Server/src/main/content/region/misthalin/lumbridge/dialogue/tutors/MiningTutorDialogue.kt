@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Mining Tutor dialogue.
+ * @author 'Vexia (original MiningtutorDialogue)
  */
 @Initializable
 class MiningTutorDialogue(player: Player? = null) : Dialogue(player) {

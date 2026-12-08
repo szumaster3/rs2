@@ -22,6 +22,7 @@ import shared.consts.*
 
 /**
  * Represents the Enchantment Chamber.
+ * @author Vexia (original EnchantingZone)
  */
 class EnchantmentChamberPlugin :
     MTAZone(
@@ -160,6 +161,7 @@ class EnchantmentChamberPlugin :
      *
      * @property sceneryId The id of the shape.
      * @property item The item associated with the shape.
+     * @author Vexia
      */
     enum class Shapes(val sceneryId: Int, val item: Item) {
         CUBE(shared.consts.Scenery.CUBE_PILE_10799, Item(Items.CUBE_6899)),

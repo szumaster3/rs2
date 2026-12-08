@@ -22,6 +22,7 @@ import kotlin.math.abs
 
 /**
  * Handles the execution of queued walking and running steps.
+ * @author Emperor
  */
 class WalkingQueue(private val entity: Entity) {
     val queue: Deque<Point> = ArrayDeque()

@@ -21,6 +21,10 @@ import shared.consts.NPCs;
 import java.util.List;
 import shared.consts.Animations;
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 public class SmokeDevilNPC extends Familiar {
 

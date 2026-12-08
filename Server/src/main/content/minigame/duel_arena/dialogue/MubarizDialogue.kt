@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Mubariz dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class MubarizDialogue(player: Player? = null) : Dialogue(player) {

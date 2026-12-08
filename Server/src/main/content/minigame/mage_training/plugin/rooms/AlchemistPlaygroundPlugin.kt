@@ -30,6 +30,7 @@ import shared.consts.Animations
 
 /**
  * Represents the Alchemists' Playground.
+ * @author Vexia (original AlchemistZone)
  */
 class AlchemistPlaygroundPlugin :
     MTAZone(
@@ -184,6 +185,7 @@ class AlchemistPlaygroundPlugin :
      * Holds data for a player session.
      *
      * @property player The player associated with the session.
+     * @author Vexia
      */
     class AlchemistSession(val player: Player) {
         private var indexer = 0
@@ -260,6 +262,7 @@ class AlchemistPlaygroundPlugin :
      * Represents an item in the Alchemists playground.
      *
      * @property item The item instance.
+     * @author Vexia
      */
     enum class AlchemistItem(val item: Item) {
         LEATHER_BOOTS(Item(Items.LEATHER_BOOTS_6893)),

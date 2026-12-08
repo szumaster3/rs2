@@ -13,6 +13,9 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Components
 
+/**
+ * @author 'Vexia.
+ */
 @Initializable
 class EnchantCrossbowSpell : MagicSpell(SpellBook.MODERN, 4, 0.0, null, null, null, null) {
     init {

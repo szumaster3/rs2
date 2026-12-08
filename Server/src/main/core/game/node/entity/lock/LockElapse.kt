@@ -1,3 +1,6 @@
+/**
+ * @author Aero (original LockElapse)
+ */
 package core.game.node.entity.lock
 
 import core.game.node.Node

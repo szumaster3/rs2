@@ -13,6 +13,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Components
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class FatherAereckDialogue(player: Player? = null) : Dialogue(player) {
 

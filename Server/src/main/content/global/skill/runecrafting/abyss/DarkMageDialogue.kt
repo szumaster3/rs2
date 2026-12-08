@@ -8,6 +8,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Dark mage dialogue at Abyss.
+ * @author Vexia
  */
 class DarkMageDialogue(player: Player? = null) : Dialogue(player) {
 

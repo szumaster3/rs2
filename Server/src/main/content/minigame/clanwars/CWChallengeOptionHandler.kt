@@ -10,6 +10,9 @@ import core.game.node.entity.player.link.request.RequestType
 import core.game.system.communication.ClanRank
 import core.plugin.Plugin
 
+/**
+ * @author Emperor (original CWChallengeOption)
+ */
 class CWChallengeOptionHandler : OptionHandler() {
     override fun newInstance(arg: Any?): Plugin<Any> {
         OPTION.setHandler(this)

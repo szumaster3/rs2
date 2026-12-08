@@ -33,6 +33,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Vars
 
+/**
+ * @author Emperor (original TzhaarFightPitsPlugin)
+ */
 @Initializable
 class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, ZoneRestriction.CANNON) {
 

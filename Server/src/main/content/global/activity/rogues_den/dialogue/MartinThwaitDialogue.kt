@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Martin Thwait dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class MartinThwaitDialogue(player: Player? = null) : Dialogue(player) {

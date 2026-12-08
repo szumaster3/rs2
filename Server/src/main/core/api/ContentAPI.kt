@@ -833,6 +833,7 @@ fun impact(
  * @param option The option to check for.
  * @return True if the option exists on the node.
  * @throws IllegalArgumentException If the node is not of a valid type.
+ * @author vddCore
  */
 fun hasOption(
     node: Node,
@@ -3307,6 +3308,9 @@ fun getMasteredSkillNames(player: Player): List<String> {
  * @param player The player performing the action.
  * @param container The container whose items are being deposited.
  * @return The number of items successfully dumped into the bank.
+ * @author ceik
+ * @author James Triantafylos
+ * @author vddCore
  */
 fun dumpContainer(
     player: Player,
@@ -3352,6 +3356,7 @@ fun dumpContainer(
  * Dumps the contents of the player's Beast of Burden familiar into the bank.
  *
  * @param player The player performing the action.
+ * @author vddCore
  */
 fun dumpBeastOfBurden(player: Player) {
     val famMan = player.familiarManager
@@ -3397,6 +3402,7 @@ fun dumpBeastOfBurden(player: Player) {
  * @param player The player whose familiar is being checked.
  * @param skill The skill ID to check the boost for.
  * @return The boost provided by the familiar.
+ * @author bushtail
  */
 fun getFamiliarBoost(
     player: Player,
@@ -3408,6 +3414,7 @@ fun getFamiliarBoost(
  *
  * @param item The item to convert.
  * @return The noted version of the item.
+ * @author vddCore
  */
 fun note(item: Item): Item {
     if (!item.definition.isUnnoted) return item
@@ -3422,6 +3429,7 @@ fun note(item: Item): Item {
  *
  * @param item The item to unnote.
  * @return The unnoted version of the item.
+ * @author vddCore
  */
 fun unnote(item: Item): Item {
     if (item.definition.isUnnoted) return item
@@ -4805,6 +4813,7 @@ fun decantContainer(container: core.game.container.Container): Pair<List<Item>, 
  * @param player The player who is opening the shop.
  * @param npc The NPC whose shop should be opened.
  * @return True if the shop was successfully opened, false otherwise.
+ * @author vddCore
  */
 fun openNpcShop(
     player: Player,
@@ -4825,6 +4834,7 @@ fun openNpcShop(
  *
  * @param player The player whose Slayer Master is being retrieved.
  * @return The [NPC] representing the player's Slayer Master.
+ * @author bushtail
  */
 fun getSlayerMaster(player: Player): NPC = findNPC(SlayerManager.getInstance(player).master?.npc as Int) as NPC
 
@@ -4833,6 +4843,7 @@ fun getSlayerMaster(player: Player): NPC = findNPC(SlayerManager.getInstance(pla
  *
  * @param player The player whose Slayer Master location is being retrieved.
  * @return A string representing the location of the Slayer Master.
+ * @author bushtail
  */
 fun getSlayerMasterLocation(player: Player): String =
     when (getSlayerMaster(player).id) {
@@ -4849,6 +4860,7 @@ fun getSlayerMasterLocation(player: Player): String =
  *
  * @param player The player whose Slayer task is being retrieved.
  * @return The active [Tasks] assigned to the player, or null if no task is assigned.
+ * @author bushtail
  */
 fun getSlayerTask(player: Player): Tasks? = SlayerManager.getInstance(player).activeTask
 
@@ -4857,6 +4869,7 @@ fun getSlayerTask(player: Player): Tasks? = SlayerManager.getInstance(player).ac
  *
  * @param player The player whose task status is being checked.
  * @return True if the player has an active Slayer task, otherwise false.
+ * @author bushtail
  */
 fun hasSlayerTask(player: Player): Boolean = SlayerManager.getInstance(player).hasTask()
 
@@ -4865,6 +4878,7 @@ fun hasSlayerTask(player: Player): Boolean = SlayerManager.getInstance(player).h
  *
  * @param player The player whose Slayer task name is being retrieved.
  * @return A string representing the name of the Slayer task.
+ * @author bushtail
  */
 fun getSlayerTaskName(player: Player): String = SlayerManager.getInstance(player).taskName
 
@@ -4873,6 +4887,7 @@ fun getSlayerTaskName(player: Player): String = SlayerManager.getInstance(player
  *
  * @param player The player whose remaining kills are being retrieved.
  * @return An int representing the number of kills left to complete the Slayer task.
+ * @author bushtail
  */
 fun getSlayerTaskKillsRemaining(player: Player): Int = SlayerManager.getInstance(player).amount
 
@@ -4881,6 +4896,7 @@ fun getSlayerTaskKillsRemaining(player: Player): Int = SlayerManager.getInstance
  *
  * @param player The player whose task flags are being retrieved.
  * @return An int representing the task flags.
+ * @author bushtail
  */
 fun getSlayerTaskFlags(player: Player): Int = SlayerManager.getInstance(player).flags.taskFlags
 
@@ -4889,6 +4905,7 @@ fun getSlayerTaskFlags(player: Player): Int = SlayerManager.getInstance(player).
  *
  * @param player The player whose Slayer task tip is being retrieved.
  * @return An array of string containing the Slayer task tip.
+ * @author bushtail
  */
 fun getSlayerTip(player: Player): Array<out String> =
     if (hasSlayerTask(player)) {
@@ -4951,6 +4968,7 @@ fun transformNpc(
  *
  * @param player The player whose Grand Exchange records are being checked.
  * @return true if there is at least one offer with an item awaiting collection, otherwise false.
+ * @author vddCore
  */
 fun hasAwaitingGrandExchangeCollections(player: Player): Boolean {
     val records = ExchangeHistory.getInstance(player)
@@ -4968,6 +4986,7 @@ fun hasAwaitingGrandExchangeCollections(player: Player): Boolean {
  * Opens the Grand Exchange collection box for the player.
  *
  * @param player The player who is attempting to open the Grand Exchange collection box.
+ * @author vddCore
  */
 fun openGrandExchangeCollectionBox(player: Player) {
     ExchangeHistory.getInstance(player).openCollectionBox()
@@ -4977,6 +4996,7 @@ fun openGrandExchangeCollectionBox(player: Player) {
  * Opens the player's bank account interface.
  *
  * @param player The player who is attempting to open the bank account.
+ * @author vddCore
  */
 fun openBankAccount(player: Player) {
     player.bank.open()
@@ -4986,6 +5006,7 @@ fun openBankAccount(player: Player) {
  * Opens the player's deposit box interface.
  *
  * @param player The player who is attempting to open the deposit box.
+ * @author vddCore
  */
 fun openDepositBox(player: Player) {
     player.bank.openDepositBox()
@@ -4995,6 +5016,7 @@ fun openDepositBox(player: Player) {
  * Opens the player's bank pin settings.
  *
  * @param player The player who is attempting to open the bank pin settings.
+ * @author vddCore
  */
 fun openBankPinSettings(player: Player) {
     player.bankPinManager.openSettings()
@@ -5004,6 +5026,7 @@ fun openBankPinSettings(player: Player) {
  * Opens the Grand Exchange interface for the player.
  *
  * @param player The player who is attempting to access the Grand Exchange.
+ * @author vddCore
  */
 fun openGrandExchange(player: Player) {
     StockMarket.openFor(player)
@@ -5463,4 +5486,12 @@ fun updateColor(part: BodyPart, colorId: Int) {
     part.changeColor(colorId)
 }
 
+/**
+ * @author Player Name (original ContentAPI.replaceAllItems)
+ * @author vddCore (original ContentAPI.activateSecondaryBankAccount)
+ * @author vddCore (original ContentAPI.hasActivatedSecondaryBankAccount)
+ * @author vddCore (original ContentAPI.toggleBankAccount)
+ * @author vddCore (original ContentAPI.isUsingSecondaryBankAccount)
+ * @author vddCore (original ContentAPI.getBankAccountName)
+ */
 private class ContentAPI

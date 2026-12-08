@@ -11,6 +11,9 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author 'Vexia
+ */
 @Initializable
 class RuneMysteries : Quest(Quests.RUNE_MYSTERIES) {
     override fun drawJournal(

@@ -11,6 +11,7 @@ import shared.consts.Sounds
 
 /**
  * Renders the native book layouts and handles page and index navigation.
+ * @author ovenbreado
  */
 class BookInterface : InterfaceListener {
     companion object {

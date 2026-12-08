@@ -23,6 +23,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Juliet dialogue.
+ * @author 'Vexia (original RJCutscenePlugin)
+ * @author 'Vexia
  */
 @Initializable
 class RomeoDialogue(player: Player? = null) : Dialogue(player) {

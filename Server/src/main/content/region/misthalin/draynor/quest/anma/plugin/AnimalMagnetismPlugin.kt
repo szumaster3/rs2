@@ -37,6 +37,7 @@ import shared.consts.*
 
 /**
  * The Animal magnetism plugin.
+ * @author Vexia
  */
 @Initializable
 class AnimalMagnetismPlugin : OptionHandler() {
@@ -109,6 +110,7 @@ class AnimalMagnetismPlugin : OptionHandler() {
 
     /**
      * The hammer magnet plugin.
+     * @author Vexia
      */
     class HammerMagnetPlugin : UseWithHandler(Items.HAMMER_2347) {
         override fun newInstance(arg: Any?): Plugin<Any> {
@@ -170,6 +172,7 @@ class AnimalMagnetismPlugin : OptionHandler() {
 
     /**
      * The undead tree plugin.
+     * @author Vexia
      */
     class UndeadTreePlugin : UseWithHandler(Items.MITHRIL_HATCHET_1355, Items.ADAMANT_HATCHET_1357, Items.RUNE_HATCHET_1359, Items.DRAGON_HATCHET_6739) {
 
@@ -264,6 +267,7 @@ class AnimalMagnetismPlugin : OptionHandler() {
 
     /**
      * The research note handler.
+     * @author Vexia
      */
     class ResearchNoteHandler : ComponentPlugin() {
         override fun newInstance(arg: Any?): Plugin<Any> {
@@ -359,6 +363,9 @@ class AnimalMagnetismPlugin : OptionHandler() {
         }
     }
 
+    /**
+     * @author Vexia
+     */
     class ContainerHandler : UseWithHandler(Items.POLISHED_BUTTONS_10496, Items.HARD_LEATHER_1743) {
         override fun newInstance(arg: Any?): Plugin<Any> {
             addHandler(AnimalMagnetism.PATTERN, ITEM_TYPE, this)

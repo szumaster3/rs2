@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Murky Matt dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class MurkyMattDialogue(player: Player? = null) : Dialogue(player) {

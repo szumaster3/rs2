@@ -8,6 +8,7 @@ import shared.consts.Scenery
 
 /**
  * Represents the mining nodes.
+ * @author ceik
  */
 enum class MiningNode(var id: Int, var emptyId: Int, var identifier: Byte) {
     COPPER_ORE_0(Scenery.ROCKS_2091, Scenery.ROCKS_451, 1.toByte()),

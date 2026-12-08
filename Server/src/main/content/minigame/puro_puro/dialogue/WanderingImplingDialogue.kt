@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Wandering Impling dialogue.
+ * @author Vexia
  */
 @Initializable
 class WanderingImplingDialogue(player: Player? = null) : Dialogue(player) {

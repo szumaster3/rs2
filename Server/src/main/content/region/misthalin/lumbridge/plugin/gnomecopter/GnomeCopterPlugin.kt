@@ -8,6 +8,9 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class GnomeCopterPlugin : Plugin<Any> {
 

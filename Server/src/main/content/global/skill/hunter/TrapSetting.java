@@ -22,6 +22,7 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * The trap setting.
+ * @author Vexia
  */
 public class TrapSetting {
     private final int[] nodeIds;

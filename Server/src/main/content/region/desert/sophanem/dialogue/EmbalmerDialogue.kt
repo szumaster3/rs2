@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Embalmer dialogue.
+ * @author qmqz
  */
 @Initializable
 class EmbalmerDialogue(player: Player? = null) : Dialogue(player) {

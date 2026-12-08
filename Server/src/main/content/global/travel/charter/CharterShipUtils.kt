@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Utility for charter ship travel.
+ * @author 'Vexia (original ShipCharter)
  */
 object CharterShipUtils {
     private const val MAX_SAFE_DISTANCE = 30
@@ -92,6 +93,7 @@ object CharterShipUtils {
 
     /**
      * Enum representing all possible charter destinations.
+     * @author 'Vexia
      */
     enum class Destination(
         val destination: Location,

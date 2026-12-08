@@ -10,6 +10,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author ovenbread
+ */
 @Initializable
 class TrollStronghold : Quest(Quests.TROLL_STRONGHOLD) {
 

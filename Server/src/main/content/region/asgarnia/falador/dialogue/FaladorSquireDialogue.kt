@@ -19,6 +19,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Squire (Falador) dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class FaladorSquireDialogue(player: Player? = null) : Dialogue(player) {

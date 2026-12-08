@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Surgeon General Tafani dialogue.
+ * @author bushtail
  */
 @Initializable
 class SurgeonGeneralTafaniDialogue(player: Player? = null) : Dialogue(player) {

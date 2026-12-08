@@ -11,6 +11,8 @@ import shared.consts.Items
 
 /**
  * Represents the cooking dialogue.
+ * @author Ceikry
+ * @author bushtail - fixing it up
  */
 class CookingDialogue(vararg val args: Any) : DialogueFile() {
 

@@ -6,6 +6,9 @@ import core.game.node.entity.player.Player
 import core.tools.StringUtils
 import java.nio.ByteBuffer
 
+/**
+ * @author Emperor
+ */
 class BHScoreBoard {
     private val names = arrayOfNulls<String>(SIZE)
     private val scores = IntArray(SIZE)

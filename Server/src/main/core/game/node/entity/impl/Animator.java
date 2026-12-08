@@ -11,6 +11,7 @@ import core.game.world.update.flag.context.Graphics;
  * This class handles the animation and graphical effects for a given entity.
  * It allows managing animations, graphics, and their priorities.
  * It also handles the timing for when animations or graphics end.
+ * @author Emperor
  */
 public final class Animator {
 
@@ -60,6 +61,7 @@ public final class Animator {
 
     /**
      * Enum representing the priority of an animation or graphic.
+     * @author Emperor
      */
     public enum Priority {
 

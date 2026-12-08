@@ -20,6 +20,8 @@ import shared.consts.NPCs
  * # Relations
  * - [CrypticClue][content.global.activity.trails.plugin.CrypticClue]
  * - [DragonSlayer]
+ * @author Aero
+ * @author 'Vexia
  */
 class OziachDialogue(player: Player? = null) : Dialogue(player) {
 

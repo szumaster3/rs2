@@ -16,6 +16,7 @@ import shared.consts.Vars
 
 /**
  * Represents the Ingrid Hradson dialogue.
+ * @author qmqz
  */
 @Initializable
 class IngridHradsonDialogue(player: Player? = null) : Dialogue(player) {

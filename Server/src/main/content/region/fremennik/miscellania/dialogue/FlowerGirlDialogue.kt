@@ -12,6 +12,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 import shared.consts.Items
 
+/**
+ * @author qmqz
+ */
 @Initializable
 class FlowerGirlDialogue(player: Player? = null) : Dialogue(player) {
 

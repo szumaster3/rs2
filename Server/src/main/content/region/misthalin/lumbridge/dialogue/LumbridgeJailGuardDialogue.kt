@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Jail guard (Lumbridge) dialogue.
+ * @author 'Vexia (original LumbridgeJailGuard)
  */
 @Initializable
 class LumbridgeJailGuardDialogue(player: Player? = null) : Dialogue(player) {

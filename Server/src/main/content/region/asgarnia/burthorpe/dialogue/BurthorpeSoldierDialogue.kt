@@ -7,6 +7,8 @@ import core.tools.START_DIALOGUE
 
 /**
  * Represents the Burthorpe Soldiers dialogue.
+ * @author 'Vexia
+ * @author ovenbread
  */
 class BurthorpeSoldierDialogue : DialogueFile() {
 

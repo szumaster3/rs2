@@ -9,6 +9,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Cassie dialogue.
+ * @author 'Vexia
  */
 class CassieDialogue : DialogueFile() {
 

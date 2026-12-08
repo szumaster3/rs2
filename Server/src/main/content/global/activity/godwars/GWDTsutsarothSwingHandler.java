@@ -18,6 +18,7 @@ import static core.api.ContentAPIKt.applyPoison;
 
 /**
  * The type Gwd tsutsaroth swing handler.
+ * @author Emperor
  */
 public final class GWDTsutsarothSwingHandler extends CombatSwingHandler {
 

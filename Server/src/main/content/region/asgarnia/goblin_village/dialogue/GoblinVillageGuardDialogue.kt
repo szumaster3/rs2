@@ -6,6 +6,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Goblin Village guards dialogue.
+ * @author jamix77
  */
 class GoblinVillageGuardDialogue : DialogueFile() {
 

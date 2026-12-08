@@ -19,6 +19,7 @@ import static core.tools.GlobalsKt.colorize;
 
 /**
  * Represents a player's trade container.
+ * @author 'Vexia
  */
 public final class TradeContainer extends Container {
 
@@ -189,6 +190,7 @@ public final class TradeContainer extends Container {
 
     /**
      * Listener for trade container updates.
+     * @author 'Vexia
      */
     public final class TradeListener implements ContainerListener {
 

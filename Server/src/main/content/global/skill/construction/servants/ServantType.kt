@@ -5,6 +5,7 @@ import shared.consts.NPCs
 
 /**
  * Represents servants NPC that player can hire for various services.
+ * @author Splinter
  */
 enum class ServantType(
     val ids: IntArray,

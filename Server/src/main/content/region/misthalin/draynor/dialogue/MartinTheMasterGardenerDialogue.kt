@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Martin The Master Gardener dialogue.
+ * @author 'Vexia (original MartinTheMasterGardener)
  */
 @Initializable
 class MartinTheMasterGardenerDialogue(player: Player? = null) : Dialogue(player) {

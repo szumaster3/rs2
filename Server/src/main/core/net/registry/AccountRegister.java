@@ -14,6 +14,7 @@ import java.util.regex.Pattern;
 
 /**
  * Handles account registration using the revision 578 protocol.
+ * @author Vexia
  */
 public class AccountRegister {
     private static final Pattern PATTERN = Pattern.compile("[a-z0-9_]{1,12}");

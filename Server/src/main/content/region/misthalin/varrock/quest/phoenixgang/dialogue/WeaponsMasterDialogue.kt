@@ -14,6 +14,7 @@ import shared.consts.NPCs
  *
  * # Relations
  * - [Shield of Arrav][content.region.misthalin.varrock.quest.phoenixgang.ShieldofArrav]
+ * @author 'Vexia
  */
 class WeaponsMasterDialogue(player: Player? = null) : Dialogue(player) {
 

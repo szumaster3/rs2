@@ -8,6 +8,9 @@ import core.game.system.command.Privilege
 import core.plugin.Plugin
 import core.tools.colorize
 
+/**
+ * @author Ceikry
+ */
 abstract class CommandSet(val defaultPrivilege: Privilege) : Plugin<Any?> {
 
     override fun newInstance(arg: Any?): Plugin<Any?> {

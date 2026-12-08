@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Sphinx dialogue.
+ * @author ceik
  */
 @Initializable
 class SphinxDialogue(player: Player? = null) : Dialogue(player) {

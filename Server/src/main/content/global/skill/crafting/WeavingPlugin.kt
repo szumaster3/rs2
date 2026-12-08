@@ -12,6 +12,11 @@ import core.game.world.map.Location
 import shared.consts.Animations
 import shared.consts.Sounds
 
+/**
+ * @author 'Vexia (original WeaveOptionPlugin)
+ * @author 'Vexia (original WeaveOptionPlugin.WeavePulse)
+ * @author 'Vexia (original WeaveOptionPlugin.WeavingItem)
+ */
 class WeavingPlugin : InteractionListener {
 
     override fun defineListeners() {

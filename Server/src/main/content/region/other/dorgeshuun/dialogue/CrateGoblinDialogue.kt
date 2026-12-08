@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Crate Goblin dialogue.
+ * @author qmqz
  */
 @Initializable
 class CrateGoblinDialogue(player: Player? = null) : Dialogue(player) {

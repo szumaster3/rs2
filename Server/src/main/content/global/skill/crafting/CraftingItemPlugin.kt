@@ -18,6 +18,10 @@ import shared.consts.Items
 import shared.consts.Sounds
 import kotlin.math.min
 
+/**
+ * @author Vexia (original SnelmCraftPlugin)
+ * @author Vexia (original SnelmCraftPlugin.SnelmCraftPulse)
+ */
 class CraftingItemPlugin : InteractionListener {
 
     override fun defineListeners() {

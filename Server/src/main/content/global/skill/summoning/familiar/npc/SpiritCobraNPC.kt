@@ -10,6 +10,10 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ * @author Vexia
+ */
 @Initializable
 class SpiritCobraNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_COBRA_6802) :
     Familiar(owner, id, 5600, Items.SPIRIT_COBRA_POUCH_12015, 3, WeaponInterface.STYLE_ACCURATE) {
@@ -37,6 +41,7 @@ class SpiritCobraNPC @JvmOverloads constructor(owner: Player? = null, id: Int = 
      *
      * @property egg The input egg.
      * @property product The resulting item.
+     * @author Vexia
      */
     enum class Egg(val egg: Item, val product: Item) {
         COCKATRICE(Item(Items.EGG_1944), Item(Items.COCKATRICE_EGG_12109)),

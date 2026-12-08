@@ -12,6 +12,7 @@ import core.plugin.Initializable
 
 /**
  * The type Dust devil npc.
+ * @author Vexia
  */
 @Initializable
 class DustDevilNPC : AbstractNPC {

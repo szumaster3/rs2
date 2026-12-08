@@ -20,6 +20,9 @@ import shared.consts.Animations;
 
 import static core.api.ContentAPIKt.playGlobalAudio;
 
+/**
+ * @author Emperor
+ */
 @Initializable
 public final class SteelTitanNPC extends Familiar {
     private static final SwitchAttack[] ATTACKS = {new SwitchAttack(CombatStyle.RANGE.getSwingHandler(), Animation.create(Animations.LORE_STEEL_TITAN_STEEL_GAZE_8190), null, null, Projectile.create(null, null, 1445, 60, 36, 41, 46)), new SwitchAttack(CombatStyle.MAGIC.getSwingHandler(), Animation.create(Animations.LORE_STEEL_TITAN_STEEL_GAZE_8190), null, null, Projectile.create(null, null, 1445, 60, 36, 41, 46)), new SwitchAttack(CombatStyle.MELEE.getSwingHandler(), Animation.create(Animations.LORE_STEEL_TITAN_ATTACK_8183))};

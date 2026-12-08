@@ -36,6 +36,8 @@ import static core.api.ContentAPIKt.*;
 
 /**
  * Represents the Stronghold plugin.
+ * @author Vexia (original StrongHoldSecurityPlugin)
+ * @author 'Vexia (original StrongHoldSecurityPlugin.ExplorerDialogue)
  */
 @Initializable
 public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<Object> {
@@ -312,6 +314,7 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
 
     /**
      * Stronghold dialogue.
+     * @author Vexia
      */
     public static final class StrongholdDialogue extends Dialogue {
         private Scenery door;
@@ -856,6 +859,7 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
 
     /**
      * Stronghold component plugin.
+     * @author 'Vexia
      */
     public final class StrongholdComponentPlugin extends ComponentPlugin {
         private final Location destination;

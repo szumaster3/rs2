@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Fritz The Glassblower dialogue.
+ * @author 'Vexia (original FritzGlassBlowerDialogue)
  */
 @Initializable
 class FritzTheGlassblowerDialogue(player: Player? = null) : Dialogue(player) {

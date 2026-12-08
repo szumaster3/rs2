@@ -18,6 +18,7 @@ import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Enchant spell for MTA.
+ * @author Ceikry
  */
 class EnchantSpell(
     level: Int = 0,

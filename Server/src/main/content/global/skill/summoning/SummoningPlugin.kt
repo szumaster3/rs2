@@ -12,6 +12,9 @@ import core.game.node.entity.skill.Skills
 import core.game.world.map.zone.ZoneBorders
 import shared.consts.*
 
+/**
+ * @author Emperor (original SummonFamiliarPlugin)
+ */
 class SummoningPlugin : InteractionListener {
 
     override fun defineListeners() {

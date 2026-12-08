@@ -21,6 +21,9 @@ import shared.consts.Sounds
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia
+ */
 @Initializable
 class MinotaurFamiliarNPC : Plugin<Any?> {
     @Throws(Throwable::class)
@@ -54,6 +57,9 @@ class MinotaurFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     */
     inner class BronzeMinotaurNPC
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MINOTAUR_6853) :
         Familiar(owner, id, 3000, Items.BRONZE_MINOTAUR_POUCH_12073, 6, WeaponInterface.STYLE_DEFENSIVE) {
@@ -75,6 +81,9 @@ class MinotaurFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     */
     inner class IronMinotaurNPC
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MINOTAUR_2_6855) :
         Familiar(owner, id, 3700, Items.IRON_MINOTAUR_POUCH_12075, 6, WeaponInterface.STYLE_DEFENSIVE) {
@@ -96,6 +105,9 @@ class MinotaurFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     */
     inner class SteelMinotaurNPC
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MINOTAUR_3_6857) :
         Familiar(owner, id, 4600, Items.STEEL_MINOTAUR_POUCH_12077, 6, WeaponInterface.STYLE_DEFENSIVE) {
@@ -121,6 +133,9 @@ class MinotaurFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     */
     inner class MithrilMinotaurNPC
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MINOTAUR_4_6859) :
         Familiar(owner, id, 5500, Items.MITHRIL_MINOTAUR_POUCH_12079, 6, WeaponInterface.STYLE_DEFENSIVE) {
@@ -142,6 +157,9 @@ class MinotaurFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     */
     inner class AdamantMinotaurNPC
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MINOTAUR_5_6861) :
         Familiar(owner, id, 6600, Items.ADAMANT_MINOTAUR_POUCH_12081, 6, WeaponInterface.STYLE_DEFENSIVE) {
@@ -167,6 +185,9 @@ class MinotaurFamiliarNPC : Plugin<Any?> {
     }
 
 
+    /**
+     * @author Aero
+     */
     inner class RuneMinotaurNPC
     @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_MINOTAUR_6_6863) :
         Familiar(owner, id, 15100, Items.RUNE_MINOTAUR_POUCH_12083, 6, WeaponInterface.STYLE_DEFENSIVE) {

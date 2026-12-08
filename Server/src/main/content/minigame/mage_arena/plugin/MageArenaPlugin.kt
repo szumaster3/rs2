@@ -16,6 +16,9 @@ import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Vexia
+ */
 class MageArenaPlugin: InteractionListener {
 
     override fun defineListeners() {

@@ -9,6 +9,9 @@ import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import shared.consts.Sounds
 
+/**
+ * @author Vexia
+ */
 class TrapDismantlePulse(player: Player?, node: Scenery?, wrapper: TrapWrapper) : SkillPulse<Scenery?>(player, node) {
 
     val wrapper: TrapWrapper = wrapper

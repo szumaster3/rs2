@@ -21,6 +21,8 @@ import shared.consts.Items
 
 /**
  * Represents the Desert zone.
+ * @author Emperor
+ * @author 'Vexia
  */
 @Initializable
 class DesertZone : MapZone(DESERT_ZONE, true), Plugin<Any?> {

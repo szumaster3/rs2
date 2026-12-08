@@ -6,6 +6,7 @@ import shared.consts.Items
 
 /**
  * Represents a combination runes.
+ * @author 'Vexia
  */
 enum class CombinationRune(
     val rune: Int,

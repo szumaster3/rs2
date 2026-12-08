@@ -6,6 +6,9 @@ import core.game.node.entity.player.Player
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ */
 class SpiritPengatriceNPC
 @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_PENGATRICE_6883) :
     Familiar(owner, id, 3600, Items.SP_PENGATRICE_POUCH_12103, 3) {

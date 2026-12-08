@@ -16,6 +16,9 @@ import shared.consts.Scenery
 import shared.consts.Sounds
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Vexia (original SlayerPlugin)
+ */
 class SlayerOptionPlugin : InteractionListener {
 
     companion object {

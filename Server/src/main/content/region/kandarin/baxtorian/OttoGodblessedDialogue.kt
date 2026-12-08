@@ -14,6 +14,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Bishop
+ */
 @Initializable
 class OttoGodblessedDialogue(player: Player? = null) : Dialogue(player) {
 

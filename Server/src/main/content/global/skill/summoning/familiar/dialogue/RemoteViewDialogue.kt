@@ -9,6 +9,7 @@ import core.plugin.Initializable
 
 /**
  * The Remote view dialogue.
+ * @author Vexia
  */
 @Initializable
 class RemoteViewDialogue : Dialogue {

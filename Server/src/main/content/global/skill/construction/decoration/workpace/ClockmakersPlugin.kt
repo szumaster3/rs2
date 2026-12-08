@@ -9,6 +9,11 @@ import core.game.node.entity.skill.Skills
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * @author Clayton Williams (hope) (original ClockmakersBenchPlugin)
+ * @author Clayton Williams (original ClockmakersBenchPlugin.Craftable)
+ * @author Clayton Williams (original ClockmakersBenchPlugin.ClockmakerBenchDialogue)
+ */
 class ClockmakersPlugin : InteractionListener {
 
     override fun defineListeners() {

@@ -4,6 +4,9 @@ import core.net.packet.IoBuffer
 import java.text.DecimalFormat
 import java.util.*
 
+/**
+ * @author Emperor
+ */
 object StringUtils {
 
     /**

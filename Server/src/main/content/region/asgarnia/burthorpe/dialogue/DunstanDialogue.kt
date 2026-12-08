@@ -18,6 +18,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Dunstan dialogue.
+ * @author 'ovenbread
  */
 @Initializable
 class DunstanDialogue(player: Player? = null) : Dialogue(player) {

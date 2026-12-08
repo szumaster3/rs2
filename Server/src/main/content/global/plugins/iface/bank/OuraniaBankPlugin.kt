@@ -10,6 +10,10 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author vddCore (original BankChargeInterface)
+ * @author vddCore (original EniolaListener)
+ */
 class OuraniaBankPlugin : InteractionListener, InterfaceListener {
 
     override fun defineListeners() {

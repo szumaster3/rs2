@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Litara dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class LitaraDialogue(player: Player? = null) : Dialogue(player) {

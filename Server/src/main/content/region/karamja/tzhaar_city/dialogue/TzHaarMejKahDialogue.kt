@@ -8,6 +8,9 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * @author 'Vexia (original TzHaarMejKah)
+ */
 @Initializable
 class TzHaarMejKahDialogue(player: Player? = null) : Dialogue(player) {
 

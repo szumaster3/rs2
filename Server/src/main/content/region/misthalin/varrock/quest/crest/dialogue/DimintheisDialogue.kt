@@ -10,6 +10,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Plex (original DimintheisDialogue)
+ */
 @Initializable
 class DimintheisDialogue(player: Player? = null) : Dialogue(player) {
 

@@ -7,6 +7,9 @@ import core.game.node.item.Item
 import shared.consts.Components
 import shared.consts.Items
 
+/**
+ * @author 'Vexia
+ */
 class BarcrawlManager :
     LoginListener,
     PersistPlayer {

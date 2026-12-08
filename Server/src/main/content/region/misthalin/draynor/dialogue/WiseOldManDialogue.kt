@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Wise Old Man dialogue.
+ * @author Vexia, Syndromeramo, Oftheshire
  */
 @Initializable
 class WiseOldManDialogue(player: Player? = null) : Dialogue(player) {

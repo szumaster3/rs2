@@ -12,6 +12,9 @@ import core.plugin.Plugin
 import shared.consts.Components
 import shared.consts.Vars
 
+/**
+ * @author Vexia
+ */
 class DuelComponentPlugin : ComponentPlugin() {
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {

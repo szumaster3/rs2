@@ -22,6 +22,7 @@ import shared.consts.Graphics as Gfx
 
 /**
  * Represents the Charge spell.
+ * @author Emperor
  */
 @Initializable
 class ChargeSpell : MagicSpell(

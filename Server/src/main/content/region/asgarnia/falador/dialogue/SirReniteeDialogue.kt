@@ -26,6 +26,7 @@ import shared.consts.NPCs
  *
  * **Relations**
  * - [Family Crests][content.global.skill.construction.CrestType]
+ * @author Bishop
  */
 @Initializable
 class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {

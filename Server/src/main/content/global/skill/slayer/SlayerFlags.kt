@@ -2,6 +2,7 @@ package content.global.skill.slayer
 
 /**
  * Represents slayer-related progress and unlocks for a player.
+ * @author Ceikry
  */
 class SlayerFlags {
 

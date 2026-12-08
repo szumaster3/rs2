@@ -4,6 +4,7 @@ import shared.consts.Items
 
 /**
  * Represents the barbarian weapons.
+ * @author Bishop (original BarbSpearListener.BarbSpears)
  */
 enum class BarbarianWeapon(
     val requiredWood: Int,

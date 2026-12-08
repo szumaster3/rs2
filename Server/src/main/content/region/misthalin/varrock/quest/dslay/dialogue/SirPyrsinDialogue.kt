@@ -17,6 +17,9 @@ import shared.consts.Sounds
 import shared.consts.Animations
 import shared.consts.Vars
 
+/**
+ * @author Vexia
+ */
 class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
 
     private var quest: Quest? = null

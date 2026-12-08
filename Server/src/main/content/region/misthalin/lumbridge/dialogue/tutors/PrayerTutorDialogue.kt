@@ -12,6 +12,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Prayer Tutor dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class PrayerTutorDialogue(player: Player? = null) : Dialogue(player) {

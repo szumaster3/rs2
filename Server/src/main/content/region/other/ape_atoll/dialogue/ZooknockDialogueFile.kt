@@ -23,6 +23,9 @@ class ZooknockAfterBattleDialogueFile : DialogueFile() {
     }
 }
 
+/**
+ * @author qmqz
+ */
 class ZooknockDialogueFile(val it: Int) : DialogueFile() {
     var i = ItemsOnZooknockPlugin()
     var n = NPC(i.zooknockNPC)

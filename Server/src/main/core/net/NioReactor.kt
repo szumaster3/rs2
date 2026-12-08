@@ -11,6 +11,7 @@ import java.util.concurrent.Executors
  * Handles (NIO-based) networking events using the reactor pattern.
  *
  * Converted to Kotlin (original by Emperor).
+ * @author Emperor
  */
 class NioReactor private constructor(
     private val eventHandler: IoEventHandler

@@ -14,6 +14,8 @@ import shared.consts.Sounds
 
 /**
  * Listener handling cow milking interactions.
+ * @author 'Vexia (original CowMilkingPlugin)
+ * @author Vexia (original CowMilkingPlugin.BucketHandler)
  */
 class MilkingListener : InteractionListener {
 

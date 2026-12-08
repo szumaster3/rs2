@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Recharge dialogue.
+ * @author ceik (original RechargeSceptre)
  */
 @Initializable
 class RechargeDialogue(player: Player? = null) : Dialogue(player) {

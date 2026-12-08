@@ -11,6 +11,9 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
 import core.plugin.Plugin
 
+/**
+ * @author 'Vexia
+ */
 class AgilityPyramidZone : MapZone("agility pyramid", true), Plugin<Any?> {
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any?> {

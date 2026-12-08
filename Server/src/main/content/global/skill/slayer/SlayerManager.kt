@@ -11,6 +11,9 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import shared.consts.Items
 
+/**
+ * @author Ceikry
+ */
 class SlayerManager(val player: Player? = null) : LoginListener, PersistPlayer, EventHook<NPCKillEvent> {
 
     override fun login(player: Player) {

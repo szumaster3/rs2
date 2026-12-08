@@ -20,6 +20,7 @@ import shared.consts.Animations
 
 /**
  * The type Gargoyle npc.
+ * @author Vexia
  */
 @Initializable
 class GargoyleNPC : AbstractNPC {

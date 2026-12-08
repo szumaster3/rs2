@@ -7,6 +7,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * @author Aero
+ */
 @Initializable
 class FireTitanNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_FIRE_TITAN_7355) :
     ElementalTitanNPC(owner, id, 6200, Items.FIRE_TITAN_POUCH_12802, 20, WeaponInterface.STYLE_CAST) {

@@ -19,6 +19,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Denulth dialogue.
+ * @author ovenbread
  */
 @Initializable
 class DenulthDialogue(player: Player? = null) : Dialogue(player) {

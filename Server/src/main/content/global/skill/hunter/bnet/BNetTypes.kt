@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Butterfly net types.
+ * @author Bishop
  */
 enum class BNetTypes(
     val node: BNetNode,

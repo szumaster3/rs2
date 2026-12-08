@@ -2,6 +2,7 @@ package content.global.skill.herblore.potion
 
 /**
  * Represents a generic potion.
+ * @author 'Vexia
  */
 class GenericPotion(
     val base: Int, val ingredient: Int, val level: Int, val experience: Double, val product: Int?

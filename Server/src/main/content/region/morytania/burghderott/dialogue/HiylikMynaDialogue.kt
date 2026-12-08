@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Hiylik Myna dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class HiylikMynaDialogue(player: Player? = null) : Dialogue(player) {

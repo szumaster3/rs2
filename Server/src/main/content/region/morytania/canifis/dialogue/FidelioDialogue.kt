@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Fidelio dialogue.
+ * @author 'Vexia (original FilelioDialogue)
  */
 @Initializable
 class FidelioDialogue(player: Player? = null) : Dialogue(player) {

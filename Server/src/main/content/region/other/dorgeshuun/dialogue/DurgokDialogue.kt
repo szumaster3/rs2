@@ -14,6 +14,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Durgok dialogue.
+ * @author qmqz
  */
 @Initializable
 class DurgokDialogue(player: Player? = null) : Dialogue(player) {

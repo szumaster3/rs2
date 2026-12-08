@@ -9,6 +9,9 @@ import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import shared.consts.Items
 
+/**
+ * @author ovenbreado
+ */
 class StrongholdNotes : InteractionListener {
     companion object {
         private const val DARK_BLUE = core.tools.DARK_BLUE

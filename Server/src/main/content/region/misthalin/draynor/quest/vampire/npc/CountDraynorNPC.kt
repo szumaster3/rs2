@@ -17,6 +17,7 @@ import shared.consts.Items
 
 /**
  * Handles Count Draynor's combat and quest completion during Vampire Slayer.
+ * @author 'Vexia (original VampireSlayerNPC)
  */
 class CountDraynorNPC : NPCBehavior(SPAWN_ID, ALTERNATE_ID) {
 

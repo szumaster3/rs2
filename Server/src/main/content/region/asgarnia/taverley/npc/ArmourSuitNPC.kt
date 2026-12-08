@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Suit of Armour NPC used in Taverley Dungeon.
+ * @author Emperor
  */
 @Initializable
 class ArmourSuitNPC(

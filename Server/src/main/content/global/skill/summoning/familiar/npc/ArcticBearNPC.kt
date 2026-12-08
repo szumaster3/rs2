@@ -16,6 +16,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class ArcticBearNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_POLAR_BEAR_6839) :
     Familiar(owner, id, 2800, Items.ARCTIC_BEAR_POUCH_12057, 6, WeaponInterface.STYLE_CONTROLLED) {

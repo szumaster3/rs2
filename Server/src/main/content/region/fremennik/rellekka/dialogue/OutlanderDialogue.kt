@@ -13,6 +13,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the outerlander dialogue.
+ * @author qmqz (original TalkToChiefDialogue)
  */
 @Initializable
 class OutlanderDialogue(player: Player? = null) : Dialogue(player) {

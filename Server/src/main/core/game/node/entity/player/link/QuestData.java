@@ -10,6 +10,7 @@ import shared.consts.Items;
 
 /**
  * The type Quest data.
+ * @author 'Vexia
  */
 public final class QuestData {
 

@@ -12,6 +12,9 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Vars
 
+/**
+ * @author Ceikry (original LostTribe)
+ */
 @Initializable
 class LostTribe : Quest(Quests.THE_LOST_TRIBE) {
     override fun drawJournal(

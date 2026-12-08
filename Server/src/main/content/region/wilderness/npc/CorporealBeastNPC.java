@@ -26,6 +26,7 @@ import shared.consts.Animations;
 
 /**
  * The type Corporeal beast npc.
+ * @author Emperor
  */
 @Initializable
 public final class CorporealBeastNPC extends NPCBehavior {
@@ -95,6 +96,7 @@ public final class CorporealBeastNPC extends NPCBehavior {
 
     /**
      * The type Combat handler.
+     * @author Emperor
      */
     static class CombatHandler extends MultiSwingHandler {
 

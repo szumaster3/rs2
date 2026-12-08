@@ -10,6 +10,9 @@ import core.game.node.entity.player.Player
 import core.game.world.GameWorld
 import shared.consts.Items
 
+/**
+ * @author ovenbreado (original SecurityBookPlugin)
+ */
 class SecurityBook : InteractionListener {
     companion object {
         private const val BLUE = "<col=08088A>"

@@ -15,6 +15,8 @@ import core.plugin.Plugin
 
 /**
  * Represents the Bind spell.
+ * @author 'Vexia
+ * @author Emperor
  */
 @Initializable
 class BindSpell private constructor(

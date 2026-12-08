@@ -9,6 +9,9 @@ import shared.consts.Items;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * @author Emperor, Player Name
+ */
 public enum Decoration {
     PORTAL(13405, Items.EXIT_PORTAL_8168, 1, 100, new Item[]{new Item(Items.IRON_BAR_2351, 10)}),
     ROCK(13406, Items.DECORATIVE_ROCK_8169, 5, 100, new Item[]{new Item(Items.LIMESTONE_BRICK_3420, 5)}),

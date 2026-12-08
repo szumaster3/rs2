@@ -12,6 +12,7 @@ import shared.consts.Items
 
 /**
  * Handles interaction options for summoning familiar items.
+ * @author 'Vexia
  */
 @Initializable
 class FamiliarItemOptionPlugin : OptionHandler() {

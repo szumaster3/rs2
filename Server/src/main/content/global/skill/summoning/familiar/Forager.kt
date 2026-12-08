@@ -11,6 +11,7 @@ import shared.consts.Items
  * A familiar that forages and adds items to its inventory.
  *
  * @property items the list of possible items this familiar can forage
+ * @author Vexia
  */
 abstract class Forager : BurdenBeast {
 

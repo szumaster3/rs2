@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Ogress Banker dialogue.
+ * @author vddCore
  */
 class OgressBankerDialogue(player: Player? = null) : Dialogue(player) {
 

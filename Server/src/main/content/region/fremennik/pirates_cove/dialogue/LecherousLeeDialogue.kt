@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Lecherous Lee dialogue.
+ * @author qmqz
  */
 @Initializable
 class LecherousLeeDialogue(player: Player? = null) : Dialogue(player) {

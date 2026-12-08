@@ -17,6 +17,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Restless ghost dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class RestlessGhostDialogue(player: Player? = null) : Dialogue(player) {

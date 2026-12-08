@@ -6,6 +6,9 @@ import core.game.dialogue.Dialogue
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 
+/**
+ * @author Ceikry
+ */
 @Initializable
 class PortalChamberDialogue(player: Player? = null) : Dialogue(player) {
     var portal = "nowhere"

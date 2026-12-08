@@ -11,6 +11,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Valaine dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class ValaineDialogue(player: Player? = null) : Dialogue(player) {

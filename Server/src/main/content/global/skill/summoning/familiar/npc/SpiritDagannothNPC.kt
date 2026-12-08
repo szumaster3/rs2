@@ -17,6 +17,9 @@ import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Sounds
 
+/**
+ * @author Aero
+ */
 @Initializable
 class SpiritDagannothNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.SPIRIT_DAGANNOTH_6804) :
     Familiar(owner, id, 5700, Items.SPIRIT_DAGANNOTH_POUCH_12017, 6, WeaponInterface.STYLE_CONTROLLED) {

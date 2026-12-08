@@ -2,6 +2,8 @@ package content.global.skill.summoning.pets;
 
 /**
  * The PetDetails class holds the data for a pet's hunger, growth, and individual state.
+ * @author Emperor
+ * @author Player Name
  */
 public final class PetDetails {
 

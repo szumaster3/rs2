@@ -20,6 +20,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Kolodion dialogue.
+ * @author Vexia
  */
 @Initializable
 class KolodionDialogue(player: Player? = null) : Dialogue(player) {

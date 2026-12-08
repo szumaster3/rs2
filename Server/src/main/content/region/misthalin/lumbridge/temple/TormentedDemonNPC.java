@@ -21,6 +21,7 @@ import shared.consts.Animations;
 
 /**
  * The type Tormented demon npc.
+ * @author Vexia
  */
 @Initializable
 public class TormentedDemonNPC extends AbstractNPC {
@@ -269,6 +270,7 @@ public class TormentedDemonNPC extends AbstractNPC {
 
     /**
      * The type Tormented demon swing handler.
+     * @author Vexia
      */
     public class TormentedDemonSwingHandler extends CombatSwingHandler {
 

@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Eoin dialogue.
+ * @author qmqz
  */
 @Initializable
 class EoinDialogue(player: Player? = null) : Dialogue(player) {

@@ -17,6 +17,8 @@ import shared.consts.NPCs
 
 /**
  * Represents the Pikkupstix dialogue.
+ * @author Vexia
+ * @author Splinter
  */
 @Initializable
 class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {

@@ -8,6 +8,9 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.NPCs
 
+/**
+ * @author Splinter
+ */
 @Initializable
 class SpiritGraahkOptionPlugin : OptionHandler() {
     @Throws(Throwable::class)

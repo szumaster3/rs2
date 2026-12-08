@@ -5,6 +5,7 @@ import java.util.List;
 
 /**
  * Represents a SQL table definition.
+ * @author Emperor
  */
 public final class SQLTable {
 

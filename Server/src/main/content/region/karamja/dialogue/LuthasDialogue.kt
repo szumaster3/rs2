@@ -15,6 +15,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Luthas dialogue.
+ * @author 'Vexia
  */
 @Initializable
 class LuthasDialogue(player: Player? = null) : Dialogue(player) {

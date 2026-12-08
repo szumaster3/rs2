@@ -10,6 +10,9 @@ import core.game.node.entity.player.link.request.trade.TradeModule
  * @property message The message displayed when sending the request.
  * @property requestMessage The request command identifier.
  * @property module The request module handling this type of request.
+ * @author 'Vexia
+ * @author Emperor
+ * @author dginovker
  */
 open class RequestType(
     val message: String,

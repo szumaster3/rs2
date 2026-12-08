@@ -25,6 +25,8 @@ import static core.api.ContentAPIKt.setVarbit;
 
 /**
  * The type Prayer.
+ * @author Vexia
+ * @author Emperor
  */
 public final class Prayer {
 

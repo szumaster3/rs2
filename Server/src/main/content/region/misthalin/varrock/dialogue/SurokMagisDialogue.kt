@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the Surok Magis dialogue.
+ * @author 'Vexia (original SurokMagis)
  */
 @Initializable
 class SurokMagisDialogue(player: Player? = null) : Dialogue(player) {

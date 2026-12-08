@@ -13,6 +13,9 @@ import core.tools.RandomFunction
 import shared.consts.NPCs
 import shared.consts.Animations
 
+/**
+ * @author 'Vexia (original BurthorpeTrainNPC)
+ */
 @Initializable
 class BurthorpeSoldierNPC : AbstractNPC {
     private var delay: Long = 0

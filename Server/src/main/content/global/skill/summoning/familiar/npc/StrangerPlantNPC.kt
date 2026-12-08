@@ -17,6 +17,9 @@ import shared.consts.NPCs
 import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
+/**
+ * @author Aero
+ */
 @Initializable
 class StrangerPlantNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPCs.LORE_STRANGER_PLANT_6827) :
     Forager(owner, id, 4900, Items.STRANGER_PLANT_POUCH_12045, 6, Item(Items.STRANGE_FRUIT_464)) {

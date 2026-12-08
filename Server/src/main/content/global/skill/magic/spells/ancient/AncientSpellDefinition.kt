@@ -16,6 +16,11 @@ import shared.consts.Graphics as Graphic
 
 /**
  * Configuration of ancient spells.
+ * @author Emperor (original BloodSpells)
+ * @author Emperor (original IceSpells)
+ * @author Splinter (original MiasmicSpells)
+ * @author Emperor (original ShadowSpells)
+ * @author Emperor (original SmokeSpells)
  */
 enum class AncientSpellDefinition(val type: SpellType, val button: Int, val level: Int, val xp: Double, val castSound: Int, val impactSound: Int, val anim: Animation, val start: Graphics?, val projectile: Projectile?, val end: Graphics, val runes: Array<Item>) {
     SMOKE_RUSH(SpellType.RUSH, AncientSpells.SMOKE_RUSH, 50, 30.0, Sounds.SMOKE_CAST_183, Sounds.SMOKE_RUSH_IMPACT_185,

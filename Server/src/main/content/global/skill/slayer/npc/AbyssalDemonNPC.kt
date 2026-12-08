@@ -16,6 +16,7 @@ import shared.consts.Graphics as Gfx
 
 /**
  * The type Abyssal demon npc.
+ * @author Vexia
  */
 @Initializable
 class AbyssalDemonNPC : AbstractNPC {

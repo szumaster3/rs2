@@ -7,6 +7,7 @@ import core.tools.END_DIALOGUE
 
 /**
  * Represents the Sabreen dialogue.
+ * @author bushtail
  */
 class SabreenDialogue : DialogueFile() {
 

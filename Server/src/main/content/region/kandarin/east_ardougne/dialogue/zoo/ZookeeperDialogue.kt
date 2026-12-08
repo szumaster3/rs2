@@ -10,6 +10,7 @@ import shared.consts.NPCs
 
 /**
  * Represents the zookeeper dialogue.
+ * @author qmqz
  */
 @Initializable
 class ZookeeperDialogue(player: Player? = null) : Dialogue(player) {

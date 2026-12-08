@@ -5,6 +5,7 @@ package core.plugin
  *
  * @property type The plugin type.
  * @property name The plugin name.
+ * @author Emperor
  */
 @Retention(AnnotationRetention.RUNTIME)
 annotation class PluginManifest(

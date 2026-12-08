@@ -7,6 +7,9 @@ import core.game.interaction.InterfaceListener
 import core.game.node.item.Item
 import shared.consts.Components
 
+/**
+ * @author 'Vexia
+ */
 class SmithingInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
