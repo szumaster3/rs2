@@ -33,6 +33,11 @@ class UpdateMasks(val owner: Entity) {
 
     private data class MaskElement(val encoder: EFlagProvider, val context: Any?)
 
+    private data class PlayerFacingRequest(val provider: EFlagProvider, val target: Location, val sync: Boolean) {
+        var deferredAt: Location? = null
+    }
+    private var playerFacingRequest: PlayerFacingRequest? = null
+
     private data class ActiveForceMove(val request: ForceMoveCtx, val origin: Location, val anchor: Location, val endTick: Int)
     private var activeForceMove: ActiveForceMove? = null
 
@@ -117,16 +122,11 @@ class UpdateMasks(val owner: Entity) {
         }
         // Preserve order: client processes each layered sequence separately with its own replay/priority rules.
         // Do not collapse overlapping slots: that would change those rules.
-        val queuedContext = if (flag == EntityFlag.FaceLocation && owner is Player) {
-            val target = context as Location
-            val origin = Location.create(owner.location)
-            val dx = origin.x - target.x
-            val dy = origin.y - target.y
-            // A target on the same tile has no facing angle.
-            if (dx == 0 && dy == 0) return true
-            val angle = kotlin.math.atan2(dx.toDouble(), dy.toDouble())
-            PlayerFaceAngle((angle * (8192 / Math.PI)).toInt() and 0x3fff, origin)
-        } else if (flag == EntityFlag.AnimSeq) {
+        if (flag == EntityFlag.FaceLocation && owner is Player) {
+            playerFacingRequest = PlayerFacingRequest(provider, Location.create(context as Location), synced)
+            return true
+        }
+        val queuedContext = if (flag == EntityFlag.AnimSeq) {
             fun entries(value: Any?): List<LayeredSequence> = when (value) {
                 is AnimationSequenceUpdate -> value.entries
                 is Animation -> listOf(LayeredSequence(value.id, value.delay, 0xfff))
@@ -153,7 +153,10 @@ class UpdateMasks(val owner: Entity) {
             syncedPresenceFlags = syncedPresenceFlags or provider.presenceFlag
         }
         elements[provider.ordinal] = MaskElement(provider, queuedContext)
-        if (flag == EntityFlag.FaceEntity) lastFaceEntityIndex = faceEntityIndex(context as Entity?)
+        if (flag == EntityFlag.FaceEntity) {
+            if (context != null) cancelDeferredPlayerFacing()
+            lastFaceEntityIndex = faceEntityIndex(context as Entity?)
+        }
         presenceFlags = presenceFlags or provider.presenceFlag
         return true
     }
@@ -179,6 +182,18 @@ class UpdateMasks(val owner: Entity) {
      * Clears a facing location. Player angles are one-shot and may also be pending in this tick.
      */
     fun clearFaceLocation() {
+        playerFacingRequest = null
+        clearEncodedFaceLocation()
+    }
+
+    /**
+     * Cancels an outstanding facing request when its movement is replaced.
+     */
+    internal fun cancelDeferredPlayerFacing() {
+        if (playerFacingRequest?.deferredAt != null) playerFacingRequest = null
+    }
+
+    private fun clearEncodedFaceLocation() {
         val ordinal = EntityFlags.getOrdinal(type, EntityFlag.FaceLocation)
         if (type == EFlagType.Player) {
             val pending = elements.getOrNull(ordinal)
@@ -196,7 +211,39 @@ class UpdateMasks(val owner: Entity) {
     private fun discardMovedPlayerFaceAngle(player: Player) {
         val ordinal = EntityFlags.getOrdinal(type, EntityFlag.FaceLocation)
         val facing = (elements.getOrNull(ordinal) ?: syncedElements.getOrNull(ordinal))?.context as? PlayerFaceAngle
-        if (facing != null && facing.origin != player.location) clearFaceLocation()
+        if (facing != null && facing.origin != player.location) clearEncodedFaceLocation()
+    }
+
+    /**
+     * Resolves the latest tile-facing request after movement.
+     */
+    private fun preparePlayerFacing(player: Player) {
+        if (player.properties.isTeleporting || isForceMoveActive() || hasPendingForceMove()) {
+            clearFaceLocation()
+            return
+        }
+        val request = playerFacingRequest
+        if (player.walkingQueue.isMoving) {
+            clearEncodedFaceLocation()
+            request?.deferredAt = Location.create(player.location)
+            return
+        }
+        discardMovedPlayerFaceAngle(player)
+        if (request == null) return
+        playerFacingRequest = null
+        if (request.deferredAt != null && request.deferredAt != player.location) return
+        val origin = Location.create(player.location)
+        val dx = origin.x - request.target.x
+        val dy = origin.y - request.target.y
+        if (dx == 0 && dy == 0) return
+        val angle = kotlin.math.atan2(dx.toDouble(), dy.toDouble())
+        val element = MaskElement(request.provider, PlayerFaceAngle((angle * (8192 / Math.PI)).toInt() and 0x3fff, origin))
+        elements[request.provider.ordinal] = element
+        presenceFlags = presenceFlags or request.provider.presenceFlag
+        if (request.sync) {
+            syncedElements[request.provider.ordinal] = element
+            syncedPresenceFlags = syncedPresenceFlags or request.provider.presenceFlag
+        }
     }
 
     /**
@@ -260,6 +307,9 @@ class UpdateMasks(val owner: Entity) {
         var bits = presenceFlags
         if (firstSight) bits = bits or syncedPresenceFlags or 1 or 0x20
         if (traversal != null) bits = bits or 0x4000
+        val faceOrdinal = EntityFlags.getOrdinal(type, EntityFlag.FaceLocation)
+        // A GPI movement block must not also publish a tile-facing angle.
+        if (traversal != null) bits = bits and EntityFlags.getPresenceFlag(type, EntityFlag.FaceLocation).inv()
         // Recheck at serialization in case a pulse changed the player's location
         // after prepare(). Omit the bit AND its body for this frame, never just the body.
         val forceOrdinal = EntityFlags.getOrdinal(type, EntityFlag.ForceMove)
@@ -271,7 +321,7 @@ class UpdateMasks(val owner: Entity) {
         val out = IoBuffer(-1, PacketHeader.NORMAL, ByteBuffer.allocate(ServerProt.MAX_PAYLOAD_SIZE))
         if (bits >= 256) out.put(bits or 2).put(bits shr 8) else out.put(bits)
         for (i in elements.indices) {
-            if (skipForce && i == forceOrdinal) continue
+            if ((skipForce && i == forceOrdinal) || (traversal != null && i == faceOrdinal)) continue
             val element = elements[i] ?: if (firstSight) syncedElements[i] else null
             if (element != null) element.encoder.writeToDynamic(out, element.context, owner)
             else if (firstSight && i == 0) PlayerFlags.MovementType().writeTo(out, 1)
@@ -315,6 +365,7 @@ class UpdateMasks(val owner: Entity) {
                     log(this::class.java, Log.WARN, "Unrepresentable force movement mask at ${entity.location}: $movement")
                 }
             }
+            preparePlayerFacing(entity)
             val queue = entity.walkingQueue
             val movement = when {
                 queue.runDir != -1 -> 2

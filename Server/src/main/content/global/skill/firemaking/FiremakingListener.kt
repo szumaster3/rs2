@@ -1,7 +1,5 @@
 package content.global.skill.firemaking
 
-import content.global.skill.firemaking.GnomishFirelighter
-import content.global.skill.firemaking.LogItem
 import content.data.skill.SkillingTool
 import content.region.kandarin.baxtorian.BarbarianTraining
 import core.api.*
@@ -439,17 +437,20 @@ class FiremakingListener : InteractionListener {
             fire: LogItem,
             mode: FiremakingType,
         ): Boolean {
-            val level = 1 + getStatLevel(player, Skills.FIREMAKING) + getFamiliarBoost(player, Skills.FIREMAKING)
+            val level = getStatLevel(player, Skills.FIREMAKING) + getFamiliarBoost(player, Skills.FIREMAKING)
 
-            val requiredLevel =
-                if (mode == FiremakingType.BARBARIAN) {
-                    fire.barbarianLevel
-                } else {
-                    fire.defaultLevel
+            if (mode == FiremakingType.STANDARD) {
+                when (fire) {
+                    LogItem.RED, LogItem.GREEN, LogItem.BLUE, LogItem.PURPLE, LogItem.WHITE, LogItem.JOGRE -> return true
+                    else -> {
+                        val chance = (65 + (level.coerceIn(1, 99) - 1) * 448 / 98).coerceAtMost(256)
+                        return RandomFunction.random(256) < chance
+                    }
                 }
+            }
 
-            val req = requiredLevel.toDouble()
-            val successChance = ceil((level * 50 - req * 15) / req / 3 * 4)
+            val req = fire.barbarianLevel.toDouble()
+            val successChance = ceil(((level + 1) * 50 - req * 15) / req / 3 * 4)
 
             return successChance >= RandomFunction.random(99)
         }

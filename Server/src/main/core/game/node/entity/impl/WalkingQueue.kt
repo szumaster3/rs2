@@ -146,6 +146,7 @@ class WalkingQueue(private val entity: Entity) {
         val mapBlocked = !validation.canTravel(plane, x, y, point, entity.size())
         val entityBlocked = !mapBlocked && EntityCollision.blocksMovement(entity, plane, x, y, point.x, point.y)
         if (!mapBlocked && !entityBlocked) return false
+        entity.updateMasks.cancelDeferredPlayerFacing()
         queue.clear()
         validation.notifyBlocked(entityBlocked)
         return true
@@ -335,6 +336,7 @@ class WalkingQueue(private val entity: Entity) {
      * Resets the walking queue to the entity's current tile.
      */
     fun reset(running: Boolean) {
+        entity.updateMasks.cancelDeferredPlayerFacing()
         queue.clear()
         isRunning = running
         val loc = entity.location
