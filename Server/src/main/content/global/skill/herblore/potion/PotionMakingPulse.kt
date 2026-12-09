@@ -30,9 +30,8 @@ class PotionMakingPulse(player: Player?, node: Item?, private var amount: Int, p
             return false
         }
 
-        val watchtowerPotions = intArrayOf(Items.VIAL_2389, Items.VIAL_2390, Items.POTION_2394)
         potion.product?.let {
-            if (watchtowerPotions.contains(it) && !isQuestComplete(player, Quests.WATCHTOWER.questName)) {
+            if ((it == Items.VIAL_2389 || it == Items.VIAL_2390 || it == Items.POTION_2394) && !isQuestComplete(player, Quests.WATCHTOWER.questName)) {
                 sendMessage(player, "Hmmm...perhaps I shouldn't try to mix these items together.")
                 sendMessage(player, "It might have unpredictable results...")
                 return false

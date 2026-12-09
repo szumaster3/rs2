@@ -29,8 +29,16 @@ enum class BrewProduct(
 
 
     companion object {
-        private val byIngredient = values().reversed().associateBy { it.itemID }
-        private val ingredients = values().map { it.itemID }.toIntArray()
+        private val all = values()
+        private val byIngredient = all.reversed().associateBy { it.itemID }
+        private val ingredients = all.map { it.itemID }.toIntArray()
+
+        /**
+         * Returns a brew product by its persisted ordinal.
+         */
+        internal fun forOrdinal(ordinal: Int): BrewProduct = all[ordinal]
+
+        internal fun forOrdinalOrNull(ordinal: Int): BrewProduct? = all.getOrNull(ordinal)
 
         fun getIngredients(): IntArray {
             return ingredients.copyOf()

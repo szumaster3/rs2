@@ -1,7 +1,6 @@
 package content.global.skill.smithing.bar
 
 import content.global.skill.smithing.SmithingType
-import core.game.node.entity.player.Player
 import shared.consts.Items
 
 /**
@@ -179,8 +178,20 @@ enum class BarItemProduct(
         /**
          * Maps product item ids to their [BarItemProduct].
          */
-        private val barItemProduct = values().reversed().associateBy { it.product }
-        private val barsByType = values().groupBy { it.barType }
+        private val definitions = values()
+        private val barItemProduct = definitions.reversed().associateBy { it.product }
+        private val barsByType = definitions.groupBy { it.barType }
+        private val itemsByButton by lazy {
+            barsByType.mapValues { (_, bars) ->
+                buildMap<Int, Int> {
+                    for (bar in bars) {
+                        for (button in bar.smithingType.button) {
+                            if (button !in this) put(button, bar.product)
+                        }
+                    }
+                }
+            }
+        }
 
         /**
          * @return the [BarItemProduct] for the given product item id, or `null` if not found.
@@ -190,32 +201,11 @@ enum class BarItemProduct(
         /**
          * @return all [BarItemProduct] of the specified [BarType].
          */
-        fun getBars(type: BarType): Array<BarItemProduct?> {
-            return barsByType[type].orEmpty().toTypedArray()
-        }
+        fun getBars(type: BarType): List<BarItemProduct> = barsByType[type].orEmpty()
 
         /**
          * @return the product item ID for a button and bar type, or -1 if none.
          */
-        fun getItemId(buttonId: Int, type: BarType): Int {
-            for (bar in barsByType[type].orEmpty()) {
-                if (buttonId in bar.smithingType.button) return bar.product
-            }
-            return -1
-        }
-
-        /**
-         * @return the index of the button in the bar set, or -1 if none.
-         */
-        fun getIndex(player: Player?, buttonId: Int, type: BarType): Int {
-            var index = 0
-            for (bar in barsByType[type].orEmpty()) {
-                for (btn in bar.smithingType.button) {
-                    if (buttonId == btn) return index
-                    index++
-                }
-            }
-            return -1
-        }
+        fun getItemId(buttonId: Int, type: BarType): Int = itemsByButton[type]?.get(buttonId) ?: -1
     }
 }

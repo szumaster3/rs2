@@ -280,7 +280,7 @@ class FermentingVat(var player: Player, private val brewingVat: BrewingVat, var 
         var servingsLeft = if (baseValue == 3) 1 else (baseValue % 8) + 1
 
         val brewProduct = if (baseValue == 3) BrewProduct.KELDA_STOUT
-        else BrewProduct.values()[(baseValue / 8) - 1]
+        else BrewProduct.forOrdinal((baseValue / 8) - 1)
 
         val product = brewProduct.productID
 

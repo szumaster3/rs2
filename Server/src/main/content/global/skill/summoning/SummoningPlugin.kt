@@ -88,7 +88,7 @@ class SummoningPlugin : InteractionListener {
     }
 
     companion object {
-        val summoningPouchID = SummoningPouch.values().map { it.pouchId }.toIntArray()
+        val summoningPouchID = SummoningPouch.POUCH_IDS
         val obeliskID = intArrayOf(Scenery.OBELISK_28716, Scenery.OBELISK_28719, Scenery.OBELISK_28722, Scenery.OBELISK_28725, Scenery.OBELISK_28731, Scenery.OBELISK_28734)
     }
 }

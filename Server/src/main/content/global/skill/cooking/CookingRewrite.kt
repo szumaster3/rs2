@@ -19,20 +19,6 @@ import shared.consts.Scenery as Objects
  */
 class CookingRewrite : InteractionListener {
 
-    val RAW_FOODS: IntArray
-
-    init {
-        val list = CookableItems.values().map { it.raw }.toMutableList()
-        list.add(Items.COOKED_MEAT_2142)
-        list.add(Items.RAW_BEEF_2132)
-        list.add(Items.RAW_BEAR_MEAT_2136)
-        list.add(Items.BARLEY_6006)
-        list.add(Items.SEAWEED_401)
-        list.add(Items.BOWL_OF_WATER_1921)
-        list.add(Items.CUP_OF_WATER_4458)
-        RAW_FOODS = list.toIntArray()
-    }
-
     override fun defineListeners() {
         onUseWith(IntType.SCENERY, RAW_FOODS, *COOKING_OBJS) { player, used, with ->
             val item = used.asItem()
@@ -86,6 +72,18 @@ class CookingRewrite : InteractionListener {
     }
 
     companion object {
+        private val RAW_FOODS by lazy {
+            CookableItems.values().map { it.raw }.toIntArray() + intArrayOf(
+                Items.COOKED_MEAT_2142,
+                Items.RAW_BEEF_2132,
+                Items.RAW_BEAR_MEAT_2136,
+                Items.BARLEY_6006,
+                Items.SEAWEED_401,
+                Items.BOWL_OF_WATER_1921,
+                Items.CUP_OF_WATER_4458
+            )
+        }
+
         val COOKING_OBJS = intArrayOf(
             // FIRES
             Objects.FIRE_2732,

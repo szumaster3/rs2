@@ -24,6 +24,8 @@ import java.util.*
  */
 class PotteryPlugin : InteractionListener {
 
+    private val wheelItems by lazy { CraftingDefinition.Pottery.values().map { it.unfinished }.toTypedArray() }
+
     override fun defineListeners() {
 
         /*
@@ -70,12 +72,8 @@ class PotteryPlugin : InteractionListener {
     }
 
     private fun handlePotteryWheel(player: Player, wheel: Node) {
-        val items = CraftingDefinition.Pottery.values()
-            .map { it.unfinished }
-            .toTypedArray()
-
         sendSkillDialogue(player) {
-            withItems(*items)
+            withItems(*wheelItems)
 
             create { itemId, amount ->
                 val pottery = CraftingDefinition.Pottery.forId(itemId)
@@ -149,19 +147,11 @@ class PotteryPlugin : InteractionListener {
     }
 
     private fun handleOvenInteraction(player: Player, node: Node) {
-        val potteryMap = mapOf(
-            Items.UNFIRED_POT_1787 to CraftingDefinition.Pottery.POT,
-            Items.UNFIRED_PIE_DISH_1789 to CraftingDefinition.Pottery.DISH,
-            Items.UNFIRED_BOWL_1791 to CraftingDefinition.Pottery.BOWL,
-            Items.UNFIRED_PLANT_POT_5352 to CraftingDefinition.Pottery.PLANT,
-            Items.UNFIRED_POT_LID_4438 to CraftingDefinition.Pottery.LID
-        )
-
         sendSkillDialogue(player) {
-            withItems(*potteryMap.keys.toIntArray())
+            withItems(*CraftingDefinition.UNFIRED_POTTERY_ITEM_IDS)
 
             create { selectedItemId, _ ->
-                potteryMap[selectedItemId]?.let {
+                CraftingDefinition.Pottery.forId(selectedItemId)?.let {
                     firePottery(player, it, node)
                 }
             }

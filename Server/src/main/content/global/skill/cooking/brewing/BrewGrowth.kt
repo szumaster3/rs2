@@ -72,7 +72,7 @@ class BrewGrowth : PersistTimer(brewCycleTime, "cooking:brewing", isSoft = true)
 
             val vatItem = if (v.has("brewing-item") && !v.get("brewing-item").isJsonNull) {
                 val idx = v.get("brewing-item").asInt
-                BrewProduct.values().getOrNull(idx)
+                BrewProduct.forOrdinalOrNull(idx)
             } else null
 
             if (fermentingVatMap[vatOrdinal] == null) {

@@ -4764,6 +4764,8 @@ fun allInInventory(
  */
 fun getNPCName(id: Int): String = NPCDefinition.forId(id).name
 
+private val POTION_DOSE_PATTERN by lazy { Pattern.compile("(\\([0-9]\\))") }
+
 /**
  * Decants items in a container, organizing them by dosage and creating new items with the correct dosage.
  * It removes the original items and adds the newly decanted items to the container.
@@ -4777,19 +4779,14 @@ fun decantContainer(container: core.game.container.Container): Pair<List<Item>, 
     val doseCount = HashMap<Consumable, Int>()
     val toRemove = ArrayList<Item>()
     val toAdd = ArrayList<Item>()
-    val doseRegex = Pattern.compile("(\\([0-9]\\))")
 
     for (item in container.toArray()) {
         if (item == null) continue
         val potionType = Consumables.getConsumableById(item.id)?.consumable as? Potion ?: continue
-        val matcher = doseRegex.matcher(item.name)
+        val name = item.name
+        val matcher = POTION_DOSE_PATTERN.matcher(name)
         if (!matcher.find()) continue
-        val dosage =
-            matcher
-                .group(1)
-                .replace("(", "")
-                .replace(")", "")
-                .toIntOrNull() ?: continue
+        val dosage = name[matcher.start(1) + 1] - '0'
         doseCount[potionType] = (doseCount[potionType] ?: 0) + dosage
         toRemove.add(item)
     }

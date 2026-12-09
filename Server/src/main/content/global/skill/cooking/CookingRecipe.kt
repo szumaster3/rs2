@@ -109,17 +109,4 @@ enum class CookingRecipe(val ingredientID: Int, val secondaryID: Int, val produc
     NETTLE_TEA_CUP_ALT(Items.NETTLE_TEA_4240, Items.EMPTY_CUP_1980, Items.CUP_OF_TEA_4243, returnsContainer = Items.BOWL_1923, message = "You fill the cup with the tea."),
     NETTLE_TEA_PORCELAIN_CUP(Items.NETTLE_TEA_4239,  Items.PORCELAIN_CUP_4244, Items.CUP_OF_TEA_4245, returnsContainer = Items.BOWL_1923, message = "You pour the nettle tea into the porcelain cup."),
     NETTLE_TEA_MILKY_PORCELAIN_CUP(Items.NETTLE_TEA_4240, Items.PORCELAIN_CUP_4244, Items.CUP_OF_TEA_4246, returnsContainer = Items.BOWL_1923, message = "You pour the tea into the porcelain cup.");
-
-    companion object {
-        private val recipeMap: MutableMap<Int, CookingRecipe> = HashMap()
-
-        init {
-            for (recipe in values()) {
-                recipeMap[recipe.ingredientID] = recipe
-            }
-        }
-
-        @JvmStatic
-        fun forId(id: Int): CookingRecipe? = recipeMap[id]
-    }
 }

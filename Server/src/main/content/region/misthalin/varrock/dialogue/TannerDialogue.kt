@@ -31,7 +31,7 @@ class TannerDialogue : Dialogue {
         when (stage) {
             0 -> {
                 var hasHides = false
-                for (tanningProduct in CraftingDefinition.Tan.values()) {
+                for (tanningProduct in CraftingDefinition.Tan.entries) {
                     if (inInventory(player, tanningProduct.item, 1)) {
                         hasHides = true
                         break

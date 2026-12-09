@@ -65,8 +65,8 @@ class DiangoReclaimableInterface : InterfaceListener {
          * @return List of eligible reclaimable items.
          */
         private fun getEligibleItemsList(type: StorableType): List<Item> {
-            return Storable.values()
-                .filter { it.type == type && it.takeIds.isNotEmpty() }
+            return Storable.getItems(type)
+                .filter { it.takeIds.isNotEmpty() }
                 .map { Item(it.takeIds.first()) }
         }
 

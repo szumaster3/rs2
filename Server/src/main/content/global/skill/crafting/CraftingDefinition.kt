@@ -1,6 +1,7 @@
 package content.global.skill.crafting
 
 import core.api.*
+import core.cache.def.impl.DataMap
 import core.game.component.Component
 import core.game.interaction.Clocks
 import core.game.interaction.QueueStrength
@@ -9,7 +10,6 @@ import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import shared.consts.*
-import kotlin.math.min
 
 /**
  * @author 'Vexia (original LeatherCrafting)
@@ -99,17 +99,35 @@ object CraftingDefinition {
          * Converts the integer experience to a double.
          */
         val experience: Double = experience.toDouble()
+        val buttonId: Int get() = componentId + 1
+
+        val mould: Int = when {
+            name.contains("RING") -> RING_MOULD
+            name.contains("NECKLACE") -> NECKLACE_MOULD
+            name.contains("AMULET") -> AMULET_MOULD
+            name.contains("BRACELET") -> BRACELET_MOULD
+            else -> -1
+        }
+
+        val placeholder: Int = when (mould) {
+            RING_MOULD -> Items.RING_PICTURE_1647
+            NECKLACE_MOULD -> Items.NECKLACE_PICTURE_1666
+            AMULET_MOULD -> Items.AMULET_PICTURE_1685
+            BRACELET_MOULD -> Items.BRACELET_PICTURE_11067
+            else -> -1
+        }
 
         companion object {
-            /**
-             * The product map.
-             */
-            var productMap = HashMap<Int, Jewellery>()
+            internal val definitions = values()
+            private val productMap = definitions.associateBy { it.productId }
+            private val byButton = definitions.groupBy { it.buttonId }
 
-            init {
-                val jewelleryArray = values()
-                for (jewelleryItem in jewelleryArray) {
-                    productMap.putIfAbsent(jewelleryItem.productId, jewelleryItem)
+            fun forButton(player: Player, button: Int): Jewellery? {
+                val products = byButton[button] ?: return null
+                return if (products.size > 1 && inInventory(player, PERFECT_GOLD_BAR)) {
+                    products.last()
+                } else {
+                    products.first()
                 }
             }
 
@@ -125,12 +143,11 @@ object CraftingDefinition {
         }
     }
 
-    private val mouldComponentMap = mapOf(
-        RING_MOULD     to intArrayOf(20, 22, 24, 26, 28, 30, 32, 35),
-        NECKLACE_MOULD to intArrayOf(42, 44, 46, 48, 50, 52, 54),
-        AMULET_MOULD   to intArrayOf(61, 63, 65, 67, 69, 71, 73),
-        BRACELET_MOULD to intArrayOf(80, 82, 84, 86, 88, 90, 92)
-    )
+    private val mouldComponentMap by lazy {
+        Jewellery.definitions.groupBy { it.mould }.mapValues { (_, products) ->
+            products.map { it.buttonId }.distinct().toIntArray()
+        }
+    }
 
     private val mouldButtons = listOf(
         RING_MOULD to 14,
@@ -138,8 +155,6 @@ object CraftingDefinition {
         AMULET_MOULD to 55,
         BRACELET_MOULD to 74
     )
-
-    private val jewellery by lazy { Jewellery.values() }
 
     /**
      * Opens the gold jewellery crafting interface.
@@ -163,14 +178,14 @@ object CraftingDefinition {
             )
         }
 
-        for (item in jewellery) {
+        for (item in Jewellery.definitions) {
             val hasAllItems = item.items.all { inInventory(player, it) }
-            val hasMould = inInventory(player, mouldFor(item.name))
+            val hasMould = inInventory(player, item.mould)
             val meetsRequirements = getStatLevel(player, Skills.CRAFTING) >= item.level
 
             val itemToSend = when {
                 hasAllItems && hasMould && meetsRequirements -> item.productId
-                hasMould -> getPlaceholder(item.name)
+                hasMould -> item.placeholder
                 else -> -1
             }
 
@@ -178,17 +193,6 @@ object CraftingDefinition {
                 sendItemZoomOnInterface(player, Components.CRAFTING_GOLD_446, item.componentId, itemToSend)
                 sendInterfaceConfig(player, Components.CRAFTING_GOLD_446, item.componentId + 1, false)
             }
-        }
-    }
-
-    private fun getPlaceholder(name: String): Int {
-        val lower = name.lowercase()
-        return when {
-            "ring" in lower                      -> Items.RING_PICTURE_1647
-            "necklace" in lower                  -> Items.NECKLACE_PICTURE_1666
-            "amulet" in lower || "ammy" in lower -> Items.AMULET_PICTURE_1685
-            "bracelet" in lower                  -> Items.BRACELET_PICTURE_11067
-            else -> -1
         }
     }
 
@@ -231,26 +235,9 @@ object CraftingDefinition {
             sendMessage(player, "You need a crafting level of " + data.level + " to craft this.")
             return
         }
-        val items = arrayOfNulls<Item>(data.items.size)
-        for ((index, i) in data.items.indices.withIndex()) {
-            items[index] = Item(data.items[i], 1 * amount)
-        }
-
         closeInterface(player)
         handleJewelleryCrafting(player, data, amount)
     }
-
-    private val mouldMap = mapOf(
-        "ring"     to CraftingDefinition.RING_MOULD,
-        "necklace" to CraftingDefinition.NECKLACE_MOULD,
-        "amulet"   to CraftingDefinition.AMULET_MOULD,
-        "bracelet" to CraftingDefinition.BRACELET_MOULD
-    )
-
-    /**
-     * Gets the correct mould id based on the item name.
-     */
-    fun mouldFor(name: String) = mouldMap.entries.firstOrNull { name.lowercase().contains(it.key) }?.value ?: -1
 
     /**
      * Handles crafting the jewellery.
@@ -452,11 +439,20 @@ object CraftingDefinition {
         data class DiaryTask(val type: DiaryType, val stage: Int, val step: Int)
 
         companion object {
-            private val byInput = values().groupBy { it.input }
-            private val byProduct = values().reversed().associateBy { it.product }
+            private val definitions = values()
+            private val byInput = definitions.groupBy { it.input }
+            private val byProduct = definitions.reversed().associateBy { it.product }
+            private val productsByTypeAndInput by lazy {
+                definitions.groupBy { it.type }.mapValues { (_, crafts) ->
+                    crafts.groupBy { it.input }.mapValues { (_, products) ->
+                        products.map { it.product }.toIntArray()
+                    }
+                }
+            }
 
-            fun forInput(input: Int): List<Leather> = ArrayList(byInput[input].orEmpty())
+            fun firstForInput(input: Int): Leather? = byInput[input]?.firstOrNull()
             fun forProduct(product: Int): Leather? = byProduct[product]
+            internal fun productsFor(type: Type, input: Int): IntArray? = productsByTypeAndInput[type]?.get(input)
         }
     }
 
@@ -494,20 +490,30 @@ object CraftingDefinition {
      * @property button The button id.
      * @property costPerItem Coins required per item tanned.
      */
-    enum class Tan(val item: Int, val product: Int, val button: Int, val costPerItem: Int) {
-        SOFT_LEATHER(Items.COWHIDE_1739, Items.LEATHER_1741, 1, 1),
-        HARD_LEATHER(Items.COWHIDE_1739, Items.HARD_LEATHER_1743, 2, 3),
-        SNAKESKIN(Items.SNAKE_HIDE_6287, Items.SNAKESKIN_6289, 3, 20),
-        SNAKESKIN2(Items.SNAKE_HIDE_7801, Items.SNAKESKIN_6289, 4, 15),
-        GREEN_DRAGONHIDE(Items.GREEN_DRAGONHIDE_1753, Items.GREEN_D_LEATHER_1745, 5, 20),
-        BLUE_DRAGONHIDE(Items.BLUE_DRAGONHIDE_1751, Items.BLUE_D_LEATHER_2505, 6, 20),
-        RED_DRAGONHIDE(Items.RED_DRAGONHIDE_1749, Items.RED_DRAGON_LEATHER_2507, 7, 20),
-        BLACK_DRAGONHIDE(Items.BLACK_DRAGONHIDE_1747, Items.BLACK_D_LEATHER_2509, 8, 20);
-
+    class Tan private constructor(val item: Int, val product: Int, val button: Int, val costPerItem: Int) {
         companion object {
-            private val buttonMap = values().associateBy { it.button }
+            private const val PRODUCT_ENUM = 2018
+            private const val HIDE_ENUM = 2019
+            private const val COST_ENUM = 2021
 
-            fun forId(id: Int): Tan? = buttonMap[id]
+            val entries: List<Tan> by lazy {
+                val hides = DataMap.get(HIDE_ENUM)
+                val products = DataMap.get(PRODUCT_ENUM)
+                val costs = DataMap.get(COST_ENUM)
+                (1..8).map { button ->
+                    val item = hides.getInt(button)
+                    val product = products.getInt(button)
+                    val cost = when (button) {
+                        3 -> 20
+                        4 -> 15
+                        else -> costs.getInt(button)
+                    }
+                    check(item > 0 && product > 0 && cost > 0) { "Missing tanning definition for button $button" }
+                    Tan(item, product, button, cost)
+                }
+            }
+
+            fun forId(id: Int): Tan? = if (id in 1..8) entries[id - 1] else null
 
             fun open(player: Player, npc: Int) {
                 player.interfaceManager.open(Component(Components.TANNER_324))
@@ -541,7 +547,7 @@ object CraftingDefinition {
                     "The tanner tans ${if (availableAmount > 1) "$availableAmount ${itemName}s" else itemName} for you."
                 )
 
-                if (def == SOFT_LEATHER) {
+                if (def.button == 1) {
                     finishDiaryTask(player, DiaryType.LUMBRIDGE, 1, 2)
                 }
             }
@@ -699,13 +705,7 @@ object CraftingDefinition {
         Items.TRIBAL_MASK_6339 to Items.BROODOO_SHIELD_10_6259
     )
 
-    val UNFIRED_POTTERY_ITEM_IDS = intArrayOf(
-        Items.UNFIRED_POT_1787,
-        Items.UNFIRED_PIE_DISH_1789,
-        Items.UNFIRED_BOWL_1791,
-        Items.UNFIRED_PLANT_POT_5352,
-        Items.UNFIRED_POT_LID_4438
-    )
+    val UNFIRED_POTTERY_ITEM_IDS by lazy { Pottery.values().map { it.unfinished.id }.toIntArray() }
 
     val LIGHTABLE_ITEM_IDS = intArrayOf(
         // Brightness 1

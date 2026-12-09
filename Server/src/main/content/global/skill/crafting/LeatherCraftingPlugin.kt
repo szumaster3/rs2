@@ -23,7 +23,7 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
     override fun defineListeners() {
         onUseWith(IntType.ITEM, TOOLS, *LEATHER) { player, used, with ->
             if (!clockReady(player, Clocks.SKILLING)) return@onUseWith true
-            val craft = CraftingDefinition.Leather.forInput(with.id).firstOrNull() ?: return@onUseWith true
+            val craft = CraftingDefinition.Leather.firstForInput(with.id) ?: return@onUseWith true
             val requiredTool =
                 if (craft.type == CraftingDefinition.Leather.Type.STUDDED)
                     Items.STEEL_STUDS_2370
@@ -80,11 +80,10 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
             return
         }
 
-        val crafts = LOOKUP_TABLE[type]?.get(inputId) ?: return
-        if (crafts.isEmpty()) return
+        val items = CraftingDefinition.Leather.productsFor(type, inputId) ?: return
+        if (items.isEmpty()) return
 
         sendSkillDialogue(player) {
-            val items = crafts.map { it.product }.toIntArray()
             withItems(*items)
 
             create { id, amount ->
@@ -94,7 +93,7 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
                 }
             }
 
-            calculateMaxAmount { crafts.firstOrNull()?.let { max(0, amountInInventory(player, it.input)) } ?: 0 }
+            calculateMaxAmount { max(0, amountInInventory(player, inputId)) }
         }
         closeInterface(player)
     }
@@ -218,10 +217,6 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
                 34 to Items.LEATHER_COWL_1167
             )
 
-        /**
-         * Represents lookup table for leather crafting.
-         */
-        private val LOOKUP_TABLE: Map<CraftingDefinition.Leather.Type, Map<Int, List<CraftingDefinition.Leather>>> =
-            CraftingDefinition.Leather.values().groupBy { it.type }.mapValues { (_, crafts) -> crafts.groupBy { it.input } }
+
     }
 }

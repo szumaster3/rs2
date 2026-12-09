@@ -184,21 +184,22 @@ open class CookingPulse(
         if (player.inventory.remove(initialItem)) {
             if (!burned) {
                 val produced = player.inventory.add(productItem)
-                if (produced && product == Items.SINEW_9436 && initial in intArrayOf(Items.RAW_BEEF_2132, Items.RAW_BEAR_MEAT_2136)) {
+                if (produced && product == Items.SINEW_9436 && (initial == Items.RAW_BEEF_2132 || initial == Items.RAW_BEAR_MEAT_2136)) {
                     ArdougneAchievementDiary.makeRuneCrossbowFromScratch(player, product, scenery.location, initial)
                 }
                 player.dispatch(ResourceProducedEvent(productItem.id, 1, sceneryId!!, initialItem.id))
                 player.getSkills().addExperience(Skills.COOKING, experience, true)
             } else {
+                val burntItem = CookableItems.getBurnt(initial)
                 player.dispatch(
                     ResourceProducedEvent(
-                        itemId = CookableItems.getBurnt(initial).id,
+                        itemId = burntItem.id,
                         amount = 1,
                         source = sceneryId!!,
                         original = initialItem.id,
                     ),
                 )
-                player.inventory.add(CookableItems.getBurnt(initial))
+                player.inventory.add(burntItem)
             }
             getMessage(initialItem, productItem, burned)?.let { sendMessage(player, it) }
             playAudio(player, Sounds.FRY_2577)

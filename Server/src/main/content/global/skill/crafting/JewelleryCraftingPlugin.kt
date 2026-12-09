@@ -91,59 +91,7 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
         on(Components.CRAFTING_GOLD_446) { player, _, opcode, buttonID, _, itemID ->
             if (!clockReady(player, Clocks.SKILLING)) return@on true
             var amount = 0
-            var data: CraftingDefinition.Jewellery? = null
-            when (buttonID) {
-                20 -> data = CraftingDefinition.Jewellery.GOLD_RING
-                22 -> data = CraftingDefinition.Jewellery.SAPPHIRE_RING
-                24 -> data = CraftingDefinition.Jewellery.EMERALD_RING
-                26 ->
-                    data =
-                        if (inInventory(player, CraftingDefinition.PERFECT_GOLD_BAR)) {
-                            CraftingDefinition.Jewellery.PERFECT_RING
-                        } else {
-                            CraftingDefinition.Jewellery.RUBY_RING
-                        }
-
-                28 -> data = CraftingDefinition.Jewellery.DIAMOND_RING
-                30 -> data = CraftingDefinition.Jewellery.DRAGONSTONE_RING
-                32 -> data = CraftingDefinition.Jewellery.ONYX_RING
-                35 -> data = CraftingDefinition.Jewellery.SLAYER_RING
-            }
-
-            when (buttonID - 3) {
-                39 -> data = CraftingDefinition.Jewellery.GOLD_NECKLACE
-                41 -> data = CraftingDefinition.Jewellery.SAPPHIRE_NECKLACE
-                43 -> data = CraftingDefinition.Jewellery.EMERALD_NECKLACE
-                45 ->
-                    data =
-                        if (inInventory(player, CraftingDefinition.PERFECT_GOLD_BAR)) {
-                            CraftingDefinition.Jewellery.PERFECT_NECKLACE
-                        } else {
-                            CraftingDefinition.Jewellery.RUBY_NECKLACE
-                        }
-
-                47 -> data = CraftingDefinition.Jewellery.DIAMOND_NECKLACE
-                49 -> data = CraftingDefinition.Jewellery.DRAGONSTONE_NECKLACE
-                51 -> data = CraftingDefinition.Jewellery.ONYX_NECKLACE
-                58 -> data = CraftingDefinition.Jewellery.GOLD_AMULET
-                60 -> data = CraftingDefinition.Jewellery.SAPPHIRE_AMULET
-                62 -> data = CraftingDefinition.Jewellery.EMERALD_AMULET
-                64 -> data = CraftingDefinition.Jewellery.RUBY_AMULET
-                66 -> data = CraftingDefinition.Jewellery.DIAMOND_AMULET
-                68 -> data = CraftingDefinition.Jewellery.DRAGONSTONE_AMULET
-                70 -> data = CraftingDefinition.Jewellery.ONYX_AMULET
-                77 -> data = CraftingDefinition.Jewellery.GOLD_BRACELET
-                79 -> data = CraftingDefinition.Jewellery.SAPPHIRE_BRACELET
-                81 -> data = CraftingDefinition.Jewellery.EMERALD_BRACELET
-                83 -> data = CraftingDefinition.Jewellery.RUBY_BRACELET
-                85 -> data = CraftingDefinition.Jewellery.DIAMOND_BRACELET
-                87 -> data = CraftingDefinition.Jewellery.DRAGONSTONE_BRACELET
-                89 -> data = CraftingDefinition.Jewellery.ONYX_BRACELET
-            }
-
-            if (data == null) {
-                return@on true
-            }
+            val data = CraftingDefinition.Jewellery.forButton(player, buttonID) ?: return@on true
 
             val name = getItemName(data.productId).lowercase()
 

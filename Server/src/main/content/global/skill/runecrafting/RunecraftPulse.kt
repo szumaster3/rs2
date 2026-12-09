@@ -4,7 +4,7 @@ import content.data.Quests
 import content.minigame.greatorbproject.GOPSession
 
 import content.global.plugins.item.equipment.fog_gloves.FOGGlovesManager
-import content.global.skill.runecrafting.item.CombinationRune
+import core.game.node.entity.combat.spell.CombinationRune
 import content.global.skill.runecrafting.item.Rune
 import content.global.skill.runecrafting.item.Talisman
 import content.global.skill.runecrafting.item.Talisman.Companion.forName
@@ -124,7 +124,7 @@ class RunecraftPulse(
             } else {
                 sendMessage(
                     player,
-                    "You bind the temple's power into " + (if (combination) getItemName(combo!!.rune) else rune.rune.name.lowercase() + "s."),
+                    "You bind the temple's power into " + (if (combination) getItemName(combo!!.id) else rune.rune.name.lowercase() + "s."),
                 )
             }
         }
@@ -163,7 +163,7 @@ class RunecraftPulse(
                 addItem(player, craftedRunes.id, craftedRunes.amount)
                 sendMessage(
                     player,
-                    "You bind the temple's power into " + (if (combination) getItemName(combo!!.rune) else rune.rune.name.lowercase()) + "s."
+                    "You bind the temple's power into " + (if (combination) getItemName(combo!!.id) else rune.rune.name.lowercase()) + "s."
                 )
 
                 var xp = rune.experience * amount
@@ -246,7 +246,7 @@ class RunecraftPulse(
             if (player.inventory.remove(Item(PURE_ESSENCE, amount)) && player.inventory.remove(Item(rune.id, amount))) {
                 for (i in 0 until amount) {
                     if (RandomFunction.random(1, 3) == 1 || hasBindingNecklace()) {
-                        player.inventory.add(Item(combo!!.rune, 1))
+                        player.inventory.add(Item(combo!!.id, 1))
                         player.getSkills().addExperience(Skills.RUNECRAFTING, combo.experience, true)
                     }
                 }

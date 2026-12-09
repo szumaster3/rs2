@@ -27,7 +27,7 @@ class SbottDialogue(player: Player? = null) : Dialogue(player) {
             0 -> npc(FaceAnim.HAPPY, "Soft leather - 1 gp per hide", "Hard leather - 3 gp per hide", "Snakeskins - 20 gp per hide", "Dragon leather - 20 gp per hide.").also { stage++ }
             1 -> {
                 var hasHides = false
-                for (tanningProduct in CraftingDefinition.Tan.values()) {
+                for (tanningProduct in CraftingDefinition.Tan.entries) {
                     if (inInventory(player, tanningProduct.item)) {
                         hasHides = true
                         break

@@ -19,6 +19,8 @@ import shared.consts.Sounds
  */
 class WeavingPlugin : InteractionListener {
 
+    private val weaving = CraftingDefinition.Weaving.values()
+
     override fun defineListeners() {
 
         /*
@@ -28,7 +30,7 @@ class WeavingPlugin : InteractionListener {
         on(IntType.SCENERY, "weave") { player, node ->
             object : SkillDialogueHandler(player, SkillDialogue.THREE_OPTION, CraftingDefinition.Weaving.SACK.product, CraftingDefinition.Weaving.BASKET.product, CraftingDefinition.Weaving.CLOTH.product) {
                 override fun create(amount: Int, index: Int) {
-                    val type = CraftingDefinition.Weaving.values()[index]
+                    val type = weaving[index]
                     val required = type.required
                     val product = type.product
 

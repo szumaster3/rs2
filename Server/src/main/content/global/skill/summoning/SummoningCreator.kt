@@ -111,20 +111,15 @@ object SummoningCreator {
      */
     class CreatePulse(player: Player?, private val type: SummoningNode, private val amount: Int) : SkillPulse<Item?>(player, null) {
 
-        private val regionLocations = mapOf(
-            9366  to Location(2323, 9629, 0),
-            9372  to Location(2332, 10009, 0),
-            10031 to Location(2521, 3055, 0),
-            10802 to Location(2716, 3211, 0),
-            13201 to Location(3295, 9311, 0),
-            13720 to null
-        )
-
         private val objectIDs = run {
-            val regionId = player?.location?.regionId
-            val loc = when (regionId) {
+            val loc = when (player?.location?.regionId) {
+                9366 -> Location(2323, 9629, 0)
+                9372 -> Location(2332, 10009, 0)
+                10031 -> Location(2521, 3055, 0)
+                10802 -> Location(2716, 3211, 0)
+                13201 -> Location(3295, 9311, 0)
                 13720 -> Location(3441, 9749, if (player?.location?.z == 1) 1 else 0)
-                else  -> regionLocations[regionId] ?: Location(2209, 5344, 0)
+                else -> Location(2209, 5344, 0)
             }
             getObject(loc)
         }

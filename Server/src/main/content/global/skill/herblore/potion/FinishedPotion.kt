@@ -39,6 +39,11 @@ enum class FinishedPotion(val base: UnfinishedPotion, val ingredient: Int, val p
     SUPER_STRONG_ANTIDOTE(UnfinishedPotion.SUPER_STRONG_ANTIPOISON, Items.MAGIC_ROOTS_6051, Items.ANTIPOISON_PLUS_PLUS_3_5954, 79, 177.5),
     BLAMISH_OIL(UnfinishedPotion.HARRALANDER, Items.BLAMISH_SNAIL_SLIME_1581, Items.BLAMISH_OIL_1582, 25, 80.0);
 
+    /**
+     * Recipe used by the potion-making pulse.
+     */
+    internal val recipe: GenericPotion by lazy { GenericPotion(base.product, ingredient, level, xp, product) }
+
     companion object {
         private val byIngredients = values().groupBy { it.base.product }
             .mapValues { (_, potions) -> potions.asReversed().associateBy { it.ingredient } }

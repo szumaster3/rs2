@@ -46,12 +46,7 @@ class GuthixRestMakePlugin : InteractionListener {
             mix = from
         }
 
-        val existingIngredients = GuthixRest.byTeaId[mix.id]?.ingredients
-            ?: emptyList()
-
-        val newIngredients = (existingIngredients + herb.id).sorted()
-
-        val upgradedTea = GuthixRest.byIngredients[newIngredients]
+        val upgradedTea = GuthixRest.nextMix(mix.id, herb.id)
         if (upgradedTea == null) {
             sendMessage(player, "Nothing interesting happens.")
             return false
@@ -73,7 +68,7 @@ class GuthixRestMakePlugin : InteractionListener {
                     }
         )
 
-        rewardXP(player, Skills.HERBLORE, 13.5 + newIngredients.size * 0.5)
+        rewardXP(player, Skills.HERBLORE, 13.5 + upgradedTea.ingredients.size * 0.5)
         return true
     }
 

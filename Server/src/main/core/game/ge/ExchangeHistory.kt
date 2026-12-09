@@ -303,6 +303,6 @@ class ExchangeHistory(private val player: Player? = null) : PersistPlayer, Login
          */
         @JvmStatic
         fun getInstance(player: Player? = null): ExchangeHistory =
-            player?.getAttribute("ge-records", ExchangeHistory()) ?: ExchangeHistory()
+            player?.getAttribute<ExchangeHistory>("ge-records") ?: ExchangeHistory()
     }
 }

@@ -254,11 +254,20 @@ enum class Storable(
     EliteBlackArmour(Items.ELITE_BLACK_PLATEBODY_14492, intArrayOf(Items.ELITE_BLACK_FULL_HELM_14494, Items.ELITE_BLACK_PLATEBODY_14492, Items.ELITE_BLACK_PLATELEGS_14490), type = StorableType.ARMOUR_CASE);
 
     companion object {
-        fun getItems(type: StorableType): List<Storable> =
-            values().filter { it.type == type }
+        private val byType by lazy { values().groupBy { it.type } }
+        private val byTier by lazy {
+            byType.mapValues { (_, items) ->
+                val maxTier = items.maxOf { it.tier }
+                List(maxTier) { tier -> items.filter { it.tier <= tier } }
+            }
+        }
 
-        fun getItems(type: StorableType, tier: Int): List<Storable> =
-            values().filter { it.type == type && it.tier <= tier }
+        fun getItems(type: StorableType): List<Storable> = byType[type].orEmpty()
+
+        fun getItems(type: StorableType, tier: Int): List<Storable> {
+            if (tier < 0) return emptyList()
+            return byTier[type]?.getOrNull(tier) ?: getItems(type)
+        }
 
         fun hasStorableEquipped(player: Player, storable: Storable): Boolean {
             val equipment = player.equipment.toArray()

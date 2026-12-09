@@ -26,7 +26,7 @@ class EllisDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> {
                 var hasHides = false
-                for (tanningProduct in CraftingDefinition.Tan.values()) {
+                for (tanningProduct in CraftingDefinition.Tan.entries) {
                     if (inInventory(player, tanningProduct.item)) {
                         hasHides = true
                         break

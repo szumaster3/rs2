@@ -42,19 +42,14 @@ enum class Runes(val id: Int) {
     fun getItem(amount: Int): Item = Item(id, amount)
 
     companion object {
+        private val byId = values().associateBy { it.id }
+
         /**
          * Gets the rune by the id.
          * @param id the id.
          * @return the id.
          */
-        fun forId(id: Int): Runes? {
-            for (rune in values()) {
-                if (rune.id == id) {
-                    return rune
-                }
-            }
-            return null
-        }
+        fun forId(id: Int): Runes? = byId[id]
 
         /**
          * Checks if the player has an infinite amt of runes.

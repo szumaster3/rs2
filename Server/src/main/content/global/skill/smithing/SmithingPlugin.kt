@@ -98,9 +98,9 @@ class SmithingPlugin : InteractionListener {
 
             val bars = BarItemProduct.getBars(type)
 
-            bars.forEachIndexed { index, bar ->
+            bars.forEach { bar ->
 
-                val smithingType = bar?.smithingType ?: return@forEachIndexed
+                val smithingType = bar.smithingType
 
                 when (smithingType) {
                     SmithingType.TYPE_GRAPPLE_TIP -> sendInterfaceConfig(player, Components.SMITHING_NEW_300, 169, false)

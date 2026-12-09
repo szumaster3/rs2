@@ -35,11 +35,17 @@ class StorageBoxHandler : InteractionListener {
      * Represents every storage box object id.
      * except treasure chests (those use a level dialogue).
      */
-    private val storageIds: IntArray = storageBoxes.flatMap { it.objectIds.toList() }.toIntArray()
+    private val boxesById = buildMap {
+        for (box in storageBoxes) {
+            for (id in box.objectIds) put(id, box)
+        }
+    }
+
+    private val storageIds: IntArray = boxesById.keys.toIntArray()
 
     override fun defineListeners() {
         on(storageIds, SCENERY, "search") { player, node ->
-            val box = storageBoxes.firstOrNull { node.id in it.objectIds } ?: return@on true
+            val box = boxesById[node.id] ?: return@on true
             val container = player.getCostumeRoomState().getContainer(box.storableType)
             container.setTier(box.storableType, box.tier)
             StorageBoxInterface.openStorage(player, box.storableType)
@@ -83,7 +89,7 @@ class StorageBoxHandler : InteractionListener {
     }
 
     private fun isMagicWardrobe(obj: Scenery): Boolean =
-        storageBoxes.any { it.storableType == StorableType.ARMOUR && obj.id in it.objectIds }
+        boxesById[obj.id]?.storableType == StorableType.ARMOUR
 
     private fun openBox(player: Player, obj: Scenery) {
         playAudio(player, Sounds.CHEST_OPEN_52)

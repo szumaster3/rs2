@@ -1,6 +1,5 @@
 package core.game.ge
 
-import core.game.node.item.Item
 import shared.consts.Items
 
 /**
@@ -134,8 +133,6 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.DRAGON_PLATESKIRT_4585,
     ),
 
-    PLACEHOLDER_2(-1, -1, -1, -1), PLACEHOLDER_3(-1, -1, -1, -1),
-
     /*
      * Barrows armour sets.
      */
@@ -183,10 +180,6 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.VERACS_FLAIL_4755,
     ),
 
-    PLACEHOLDER_4(-1, -1, -1, -1), PLACEHOLDER_5(-1, -1, -1, -1), PLACEHOLDER_6(-1, -1, -1, -1), PLACEHOLDER_7(
-        -1, -1, -1, -1
-    ),
-
     /*
      * Third-Age armour sets.
      */
@@ -213,10 +206,7 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.OBJ_3RD_AGE_AMULET_10344,
     ),
 
-    PLACEHOLDER_8(-1, -1, -1, -1), PLACEHOLDER_9(-1, -1, -1, -1), PLACEHOLDER_10(-1, -1, -1, -1), PLACEHOLDER_11(
-        -1, -1, -1, -1
-    ),
-    PLACEHOLDER_12(-1, -1, -1, -1), PLACEHOLDER_13(-1, -1, -1, -1), PLACEHOLDER_14(-1, -1, -1, -1),
+      
 
     /*
      * Dragonhide armour sets.
@@ -247,10 +237,7 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.BLACK_DHIDE_VAMBRACES_2491,
     ),
 
-    PLACEHOLDER_15(-1, -1, -1, -1), PLACEHOLDER_16(-1, -1, -1, -1), PLACEHOLDER_17(-1, -1, -1, -1), PLACEHOLDER_18(
-        -1, -1, -1, -1
-    ),
-    PLACEHOLDER_19(-1, -1, -1, -1), PLACEHOLDER_20(-1, -1, -1, -1),
+     
 
     /*
      * Magical armour sets.
@@ -297,10 +284,7 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.SPLITBARK_BOOTS_3393,
     ),
 
-    PLACEHOLDER_21(-1, -1, -1, -1), PLACEHOLDER_22(-1, -1, -1, -1), PLACEHOLDER_23(-1, -1, -1, -1), PLACEHOLDER_24(
-        -1, -1, -1, -1
-    ),
-    PLACEHOLDER_25(-1, -1, -1, -1),
+    
 
     /*
      * Trimmed armour sets.
@@ -394,12 +378,7 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.RUNE_KITESHIELD_G_2621,
     ),
 
-    PLACEHOLDER_26(-1, -1, -1, -1), PLACEHOLDER_27(-1, -1, -1, -1), PLACEHOLDER_28(-1, -1, -1, -1), PLACEHOLDER_29(
-        -1, -1, -1, -1
-    ),
-    PLACEHOLDER_30(-1, -1, -1, -1), PLACEHOLDER_31(-1, -1, -1, -1), PLACEHOLDER_32(-1, -1, -1, -1), PLACEHOLDER_33(
-        -1, -1, -1, -1
-    ),
+       
 
     /*
      * Magical armour sets.
@@ -424,10 +403,7 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.BLUE_SKIRT_G_7386,
     ),
 
-    PLACEHOLDER_34(-1, -1, -1, -1), PLACEHOLDER_35(-1, -1, -1, -1), PLACEHOLDER_36(-1, -1, -1, -1), PLACEHOLDER_37(
-        -1, -1, -1, -1
-    ),
-    PLACEHOLDER_38(-1, -1, -1, -1), PLACEHOLDER_39(-1, -1, -1, -1), PLACEHOLDER_40(-1, -1, -1, -1),
+      
 
     /*
      * Blessed ranged armour sets.
@@ -484,8 +460,6 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.ZAMORAK_CHAPS_10372,
         Items.ZAMORAK_VAMBRACES_10368,
     ),
-
-    PLACEHOLDER_41(-1, -1, -1, -1),
 
     /*
      * God armour sets.
@@ -548,8 +522,6 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.GILDED_KITESHIELD_3488,
     ),
 
-    PLACEHOLDER_42(-1, -1, -1, -1), PLACEHOLDER_43(-1, -1, -1, -1),
-
     /*
      * Fremennik armour sets.
      */
@@ -579,10 +551,7 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.SKELETAL_BOOTS_6147,
     ),
 
-    PLACEHOLDER_44(-1, -1, -1, -1), PLACEHOLDER_45(-1, -1, -1, -1), PLACEHOLDER_46(-1, -1, -1, -1), PLACEHOLDER_47(
-        -1, -1, -1, -1
-    ),
-    PLACEHOLDER_48(-1, -1, -1, -1), PLACEHOLDER_49(-1, -1, -1, -1), PLACEHOLDER_50(-1, -1, -1, -1),
+      
 
     /*
      * Dwarf cannon set.
@@ -596,13 +565,7 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
         Items.CANNON_FURNACE_12,
     ),
 
-    PLACEHOLDER_51(-1, -1, -1, -1), PLACEHOLDER_52(-1, -1, -1, -1), PLACEHOLDER_53(-1, -1, -1, -1), PLACEHOLDER_54(
-        -1, -1, -1, -1
-    ),
-    PLACEHOLDER_55(-1, -1, -1, -1), PLACEHOLDER_56(-1, -1, -1, -1), PLACEHOLDER_57(-1, -1, -1, -1), PLACEHOLDER_58(
-        -1, -1, -1, -1
-    ),
-    PLACEHOLDER_59(-1, -1, -1, -1),
+       
 
     /*
      * Elite armour set.
@@ -622,23 +585,9 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
     ), ;
 
     companion object {
-        private val itemSets = values()
-
-        private val itemSetsById = itemSets
-            .filter { it.itemId != -1 }
-            .associateBy(ItemSet::itemId)
-
-        private val itemList = itemSets.map { set ->
-            if (set.itemId == -1) Item() else Item(set.itemId)
-        }
+        private val itemSetsById = values().associateBy(ItemSet::itemId)
 
         @JvmStatic
         fun forId(setId: Int): ItemSet? = itemSetsById[setId]
-
-        @JvmStatic
-        fun forIndex(index: Int): ItemSet? = itemSets.getOrNull(index)
-
-        @JvmStatic
-        fun getItemList(): List<Item> = itemList
     }
 }

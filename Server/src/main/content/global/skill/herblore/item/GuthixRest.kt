@@ -18,11 +18,24 @@ enum class GuthixRest(val ingredients: List<Int>, val product: Int) {
 
     companion object {
         private val all = values()
+        private val transitions by lazy {
+            val byIngredients = all.associateBy { it.ingredients.sorted() }
+            val herbs = all.flatMap { it.ingredients }.distinct()
+            val mixes = HashMap<Int, Map<Int, GuthixRest>>()
+            fun next(ingredients: List<Int>): Map<Int, GuthixRest> = HashMap<Int, GuthixRest>().apply {
+                for (herb in herbs) {
+                    byIngredients[(ingredients + herb).sorted()]?.let { put(herb, it) }
+                }
+            }
+            mixes[Items.CUP_OF_HOT_WATER_4460] = next(emptyList())
+            for (mix in all) mixes[mix.product] = next(mix.ingredients)
+            mixes
+        }
 
-        val byIngredients: Map<List<Int>, GuthixRest> =
-            all.associateBy { it.ingredients.sorted() }
-
-        val byTeaId: Map<Int, GuthixRest> =
-            all.associateBy { it.product }
+        /**
+         * Returns the recipe obtained by adding a herb to an existing tea mix.
+         */
+        fun nextMix(teaId: Int, herbId: Int): GuthixRest? =
+            (transitions[teaId] ?: transitions[Items.CUP_OF_HOT_WATER_4460])?.get(herbId)
     }
 }

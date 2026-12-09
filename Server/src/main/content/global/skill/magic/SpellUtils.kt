@@ -22,7 +22,7 @@ object SpellUtils {
 
     @JvmStatic
     fun hasRune(player: Player, rune: Item): Boolean {
-        val removeItems = player.getAttribute("spell:runes", ArrayList<Item>())
+        val removeItems = player.getAttribute<ArrayList<Item>>("spell:runes") ?: ArrayList()
 
         if (usingStaff(player, rune.id)) return true
 

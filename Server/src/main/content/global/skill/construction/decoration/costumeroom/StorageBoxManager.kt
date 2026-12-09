@@ -70,7 +70,7 @@ class StorageBoxInterface : InterfaceListener {
 
     private fun handleInteraction(player: Player, slotIndex: Int, type: StorableType) {
         val container = getContainer(player, type)
-        val allItems = StorableRepository.getItems(type, container.getTier(type))
+        val allItems = Storable.getItems(type, container.getTier(type))
         val slots = getPageSlots(allItems, container.getPageIndex(type))
         when (val clicked = slots.getOrNull(slotIndex)) {
             "MORE" -> {
@@ -137,7 +137,7 @@ class StorageBoxInterface : InterfaceListener {
 
     private fun updateInterface(player: Player, type: StorableType, populateIcons: Boolean = false) {
         val container = getContainer(player, type)
-        val allItems = StorableRepository.getItems(type, container.getTier(type))
+        val allItems = Storable.getItems(type, container.getTier(type))
         val stored = container.getItems(type).toSet()
         val slots = getPageSlots(allItems, container.getPageIndex(type))
 
@@ -276,21 +276,6 @@ class StorageContainer {
                 tiers[type] = value.asInt
             }
         }
-    }
-}
-
-object StorableRepository {
-    private val byType = Storable.values().groupBy { it.type }
-    private val byTier = byType.mapValues { (_, items) ->
-        val maxTier = items.maxOf { it.tier }
-        List(maxTier) { tier -> items.filter { it.tier <= tier } }
-    }
-
-    fun getItems(type: StorableType): List<Storable> = byType[type].orEmpty()
-
-    fun getItems(type: StorableType, tier: Int): List<Storable> {
-        if (tier < 0) return emptyList()
-        return byTier[type]?.getOrNull(tier) ?: getItems(type)
     }
 }
 
