@@ -30,9 +30,9 @@ class FatherUhrneyDialogue(player: Player? = null) : Dialogue(player) {
                 if (getQuestStage(player, Quests.THE_RESTLESS_GHOST.questName) == 0) {
                     options("Well, that's friendly.", "I've come to repossess your house.").also { stage++ }
                 } else if (getQuestStage(player, Quests.THE_RESTLESS_GHOST.questName) == 10) {
-                    options("Well, that's friendly.", "I've come to repossess your house.", "Father Aereck sent me to talk to you.").also { stage = 13 }
-                } else if (getAttribute(player, "restless-ghost:urhney", false) || isQuestComplete(player, Quests.THE_RESTLESS_GHOST.questName)) {
-                    options("Well, that's friendly.", "I've come to repossess your house.", "I've lost the Amulet of Ghostspeak.").also { stage = 26 }
+                    options("Well, that's friendly.", "Father Aereck sent me to talk to you.", "I've come to repossess your house.").also { stage = 13 }
+                } else {
+                    options("Well, that's friendly.", "I've come to repossess your house.", "I've lost that ghostspeak amulet you gave me.").also { stage = 26 }
                 }
             }
             1 -> when (buttonId) {
@@ -55,38 +55,43 @@ class FatherUhrneyDialogue(player: Player? = null) : Dialogue(player) {
             12 -> npc("Oh... go away and stop wasting my time!").also { stage = END_DIALOGUE }
             13 -> when (buttonId) {
                 1 -> player("Well, that's friendly.").also { stage = 2 }
-                2 -> player("I've come to repossess your house.").also { stage = 4 }
-                3 -> player("Father Aereck sent me to talk to you.").also { stage++ }
+                2 -> player("Father Aereck sent me to talk to you.").also { stage++ }
+                3 -> player("I've come to repossess your house.").also { stage = 4 }
             }
-            14 -> npc("I suppose I'd better talk to you then. What problems", "has he got himself into this time?").also { stage++ }
-            15 -> player("He's got a ghost haunting his graveyard.").also { stage++ }
+            14 -> npc("I suppose I'd better talk to you then. What has he", "got himself into this time?").also { stage++ }
+            15 -> options("A ghost is haunting his graveyard.", "You mean he gets into lots of problems?").also { stage = 32 }
+            32 -> when (buttonId) {
+                1 -> player("A ghost is haunting his graveyard.").also { stage = 16 }
+                2 -> player("You mean he gets into lots of problems?").also { stage = 33 }
+            }
+            33 -> npc("Yeah. Even when we were trainee priests he kept", "getting stuck up bell ropes.").also { stage++ }
+            34 -> npc("Anyway, I don't have time for chit-chat. What's his", "problem this time?").also { stage++ }
+            35 -> player("A ghost is haunting his graveyard.").also { stage = 16 }
             16 -> npc("Oh, the silly fool.").also { stage++ }
-            17 -> npc("I leave town for just five months, and ALREADY he", "can't manage.").also { stage++ }
-            18 -> npc("(sigh)").also { stage++ }
-            19 ->
-                npc("Well, I can't go back and exorcise it. I vowed not to", "leave this place. Until I had done a full two years of", "prayer and meditation.").also { stage++ }
-            20 -> npc("Tell you what I can do though; take this amulet.").also { stage++ }
+            17 -> npc("I leave town for five months and he's already having", "problems.").also { stage++ }
+            18 -> npc("*sigh*").also { stage++ }
+            19 -> npc("Well, I can't go back and exorcise it - I vowed not to", "leave this place until I've spent a full two years", "praying and meditating.").also { stage++ }
+            20 -> npc("I'll tell you what I can do, though - take this amulet.").also { stage++ }
             21 -> {
                 if (freeSlots(player) == 0) {
-                    sendMessage(player, "You don't have enough inventory space to accept this amulet.")
-                    return true
+                    player("Sorry, that's not really possible. I don't have space", "to carry anything. I'll be right back!")
+                    stage = END_DIALOGUE
+                } else if (addItem(player, Items.GHOSTSPEAK_AMULET_552, 1)) {
+                    sendItemDialogue(player, Items.GHOSTSPEAK_AMULET_552, "Father Urhney gives you an amulet.")
+                    setQuestStage(player, Quests.THE_RESTLESS_GHOST.questName, 20)
+                    stage++
+                } else {
+                    end()
                 }
-
-                sendItemDialogue(player, Items.GHOSTSPEAK_AMULET_552, "Father Urhney hands you an amulet.")
-                addItem(player, Items.GHOSTSPEAK_AMULET_552, 1)
-                setQuestStage(player, Quests.THE_RESTLESS_GHOST.questName, 20)
-                setAttribute(player, "/save:restless-ghost:urhney", true)
-
-                stage++
             }
-            22 -> npc("It is an Amulet of Ghostspeak.").also { stage++ }
-            23 -> npc("So called, because when you wear it you can speak to", "ghosts. A lot of ghosts are doomed to be ghosts because", "they have left some important task uncompleted.").also { stage++ }
-            24 -> npc("Maybe if you know what this task is, you can get rid of", "the ghost. I'm not making any guarantees mind you,", "but it is the best I can do right now.").also { stage++ }
-            25 -> player("Thank you. I'll give it a try!").also { stage = END_DIALOGUE }
+            22 -> npc("It is a ghostspeak amulet.").also { stage++ }
+            23 -> npc("It's called that because, when you wear it, you can speak", "to ghosts. Many ghosts are doomed to remain in this", "world because they have some important task left", "uncompleted.").also { stage++ }
+            24 -> npc("If you know what this task is, you can get rid of the", "ghost. I'm not making any guarantees, mind you, but it's", "the best I can do right now.").also { stage++ }
+            25 -> player("Thank you. I'll give it a try.").also { stage = END_DIALOGUE }
             26 -> when (buttonId) {
                 1 -> player("Well, that's friendly.").also { stage = 2 }
                 2 -> player("I've come to repossess your house.").also { stage = 4 }
-                3 -> player("I've lost the Amulet of Ghostpeak.").also { stage++ }
+                3 -> player("I've lost that ghostspeak amulet you gave me.").also { stage++ }
             }
 
             27 -> sendDialogue(player, "Father Urhney sighs.").also { stage++ }
@@ -96,27 +101,32 @@ class FatherUhrneyDialogue(player: Player? = null) : Dialogue(player) {
                 val hasAmuletInBank = inBank(player, amulet, 1)
                 when {
                     check -> {
-                        npc("What are you talking about? I can see you've got it", "with you!")
+                        npc("What are you talking about? I can see you've got it", "with you.")
                         stage = END_DIALOGUE
                     }
 
                     hasAmuletInBank -> {
-                        npc("What are you talking about? I can see you've got it", "in your bank!")
+                        npc("Why do you insist on wasting my time? Has it even", "occurred to you to look in your bank? Now go away!")
                         stage = END_DIALOGUE
                     }
 
                     else -> {
-                        npc("How careless can you get? Those things aren't easy to", "come by you know! It's a good job I've got a spare.")
+                        npc("How careless can you get? Those things aren't easy to", "come by, you know! It's a good job I've got a spare.")
                         stage++
                     }
                 }
             }
             29 -> {
-                addItem(player, Items.GHOSTSPEAK_AMULET_552, 1)
-                sendItemDialogue(player, Items.GHOSTSPEAK_AMULET_552, "Father Urhney hands you an amulet.").also { stage++ }
+                if (freeSlots(player) == 0 || !addItem(player, Items.GHOSTSPEAK_AMULET_552, 1)) {
+                    player("Sorry, I don't have space to carry anything. I'll be right back!")
+                    stage = END_DIALOGUE
+                } else {
+                    sendItemDialogue(player, Items.GHOSTSPEAK_AMULET_552, "Father Urhney hands you an amulet.")
+                    stage++
+                }
             }
             30 -> npc("Be more careful this time.").also { stage++ }
-            31 -> player("Ok, I'll try to be.").also { stage = END_DIALOGUE }
+            31 -> player("Okay, I'll try to be.").also { stage = END_DIALOGUE }
         }
         return true
     }

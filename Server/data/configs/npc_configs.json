@@ -7853,9 +7853,22 @@
     "attack_level": "1"
   },
   {
-    "examine": "",
+    "examine": "It rattles when it moves.",
+    "melee_animation": "0",
+    "range_animation": "0",
+    "magic_level": "5",
+    "defence_animation": "0",
+    "magic_animation": "0",
+    "death_animation": "0",
     "name": "Skeleton warlock",
-    "id": "459"
+    "defence_level": "5",
+    "safespot": null,
+    "lifepoints": "18",
+    "strength_level": "1",
+    "id": "459",
+    "aggressive": "true",
+    "range_level": "1",
+    "attack_level": "3"
   },
   {
     "examine": "A Wizard of the Magic Guild.",

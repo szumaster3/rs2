@@ -35,6 +35,11 @@ enum class Bones(val itemId: Int, val experience: Double, val bonemealId: Int? =
 
     companion object {
         /**
+         * The Restless Ghost quest item.
+         */
+        const val ANCIENT_BONES_ID = Items.ANCIENT_BONES_15410
+
+        /**
          * Maps bone item ids to [Bones].
          */
         private val bones: MutableMap<Int, Bones> = mutableMapOf()

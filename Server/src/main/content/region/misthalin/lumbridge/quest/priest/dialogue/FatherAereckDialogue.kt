@@ -1,16 +1,18 @@
 package content.region.misthalin.lumbridge.quest.priest.dialogue
 
 import content.data.Quests
+import content.global.skill.prayer.Bones
 
+import content.region.misthalin.lumbridge.quest.priest.RestlessGhost
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Components
+import shared.consts.Items
 import shared.consts.NPCs
 
 /**
@@ -21,40 +23,37 @@ class FatherAereckDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
+        if (args.getOrNull(1) == "skull") {
+            npc("I don't want it! Put it in the coffin and see what happens.")
+            stage = END_DIALOGUE
+            return true
+        }
         val questStage = getQuestStage(player, Quests.THE_RESTLESS_GHOST.questName)
-        if (questStage == 10) {
-            npc("Have you got rid of the ghost yet?")
-            stage = 520
-            return true
-        }
-        if (questStage == 20) {
-            player("I had a talk with Father Urhney. He has given me this", "funny amulet to talk to the ghost with.")
-            stage = 530
-            return true
-        }
-        if (questStage == 30) {
-            player(
-                "I've found out that the ghost's corpse has lost its skull.",
-                "If I can find the skull, the ghost should leave.",
-            )
-            stage = 540
-            return true
-        }
-        if (questStage == 40) {
-            player("I've finally found the ghost's skull!")
-            stage = 550
-            return true
-        }
         if (isQuestComplete(player, Quests.THE_RESTLESS_GHOST.questName)) {
-            npc(
-                FaceAnim.HAPPY,
-                "Thank you for getting rid of that awful ghost for me!",
-                "May Saradomin always smile upon you!",
-            )
-            stage = 0
+            if (!getAttribute(player, RestlessGhost.BONES_CLAIMED, true)) {
+                player("Hello again.")
+                stage = 560
+            } else if (!getAttribute(player, RestlessGhost.GRAVESTONE_EXPLAINED, false)) {
+                npc("You've got rid of that ghost, haven't you?")
+                stage = 570
+            } else {
+                npc("Welcome to the church of holy Saradomin.")
+                stage = 0
+            }
             return true
         }
-        npc("Welcome to the church of holy Saradomin, my", "friend! What can I do for you today?")
+        if (questStage in 10..40) {
+            npc("Have you got rid of the ghost yet?")
+            stage = when (questStage) {
+                10 -> 520
+                20 -> 529
+                30 -> 539
+                40 -> 549
+                else -> END_DIALOGUE
+            }
+            return true
+        }
+        npc("Welcome to the church of holy Saradomin.")
         stage = 0
         return true
     }
@@ -67,10 +66,10 @@ class FatherAereckDialogue(player: Player? = null) : Dialogue(player) {
                     sendOptions(
                         player,
                         "What would you like to say?",
-                        "Can you change my gravestone now?",
+                        "Can you change my gravestone?",
                         "Who's Saradomin?",
                         "Nice place you've got here.",
-                        "I'm looking for a quest.",
+                        "I'm looking for a quest!",
                     )
                     stage = 1
                 } else {
@@ -80,7 +79,7 @@ class FatherAereckDialogue(player: Player? = null) : Dialogue(player) {
                         "What would you like to say?",
                         "Who's Saradomin?",
                         "Nice place you've got here.",
-                        "I'm looking for a quest.",
+                        "I'm looking for a quest!",
                     )
                     stage = 500
                 }
@@ -164,99 +163,79 @@ class FatherAereckDialogue(player: Player? = null) : Dialogue(player) {
                 when (buttonId) {
                     1 -> npc("Surely you have heard of our god, Saradomin?").also { stage = 20 }
                     2 -> npc("It is, isn't it? It was built over two centuries ago.").also { stage = END_DIALOGUE }
-                    3 -> player("I'm looking for a quest.").also { stage = 505 }
+                    3 -> player("I'm looking for a quest!").also { stage = 505 }
                 }
 
             505 -> npc("That's lucky, I need someone to do a quest for me.").also { stage++ }
-            506 -> options("Ok, let me help then.", "Sorry, I don't have time right now.").also { stage++ }
-            507 ->
-                when (buttonId) {
-                    1 -> player("Ok, let me help then.").also { stage = 509 }
-                    2 -> player("Sorry, I don't have time right now.").also { stage++ }
-                }
-
-            508 ->
-                npc("Oh well. If you do have some spare time on your", "hands, come back and talk to me.").also {
-                    stage =
-                        END_DIALOGUE
-                }
-
-            509 ->
-                npc(
-                    "Thank you. The problem is, there is a ghost in the",
-                    "church graveyard. I would like you to get rid of it.",
-                ).also {
+            506 -> options("Accept Quest", "Not Right Now").also { stage++ }
+            507 -> when (buttonId) {
+                1 -> {
                     setQuestStage(player, Quests.THE_RESTLESS_GHOST.questName, 10)
-                    updateQuestTab(player)
-                    stage++
+                    npc("Thank you. The problem is there's a ghost in the", "graveyard just south of this church. I would like you", "to get rid of it.")
+                    stage = 510
                 }
-
-            510 -> npc("If you need any help, my friend Father Urhney is an", "expert on ghosts.").also { stage++ }
-            511 ->
-                npc(
-                    "I believe he is currently living as a hermit in Lumbridge",
-                    "swamp. He has a little shack in the south-west of the",
-                    "swamps.",
-                ).also {
-                    stage++
-                }
-
-            512 ->
-                npc(
-                    "Exit the graveyard through the south gate to reach the",
-                    "swamp. I'm sure if you told him that I sent you he'd",
-                    "be willing to help.",
-                ).also {
-                    stage++
-                }
-
-            513 -> npc("My name is Father Aereck by the way. Pleased to", "meet you.").also { stage++ }
+                2 -> npc("Oh, well. If you do have some spare time on your", "hands, come back and talk to me.").also { stage = END_DIALOGUE }
+            }
+            510 -> npc("You'll need the help of my friend, Father Urhney,", "who is a bit of a ghost expert.").also { stage++ }
+            511 -> npc("He's currently living in a little shack in the south", "of Lumbridge Swamps, near the coast.").also { stage = 513 }
+            513 -> npc("My name is Father Aereck, by the way. Pleased to", "meet you.").also { stage++ }
             514 -> player("Likewise.").also { stage++ }
-            515 ->
-                npc(
-                    "Take care travelling through the swamps, I have heard",
-                    "they can be quite dangerous.",
-                ).also { stage++ }
-
+            515 -> npc("Take care travelling through the swamps. To get there", "just follow the path south, through the graveyard.").also { stage++ }
             516 -> player("I will, thanks.").also { stage = END_DIALOGUE }
 
-            520 ->
-                if (!player.gameAttributes.attributes.containsKey("restless-ghost:urhney")) {
-                    player("I can't find Father Urhney at the moment.").also { stage++ }
+            520 -> player("How was I supposed to do that?").also { stage++ }
+            521 -> npc("Well, you should go find Father Uhrney as he knows", "all about ghosts.").also { stage++ }
+            522 -> npc("You can get to the swamp he lives in by going south", "through the cemetery.").also { stage++ }
+            523 -> npc("You'll have to head south through the swamp - stick", "to the coastline and you'll find his house in no time.").also { stage = END_DIALOGUE }
+            529 -> player("I had a talk with Father Urhney. He has given me a", "funny amulet for talking to ghosts.").also { stage++ }
+            530 -> npc("I always wondered what that amulet was. Well, I hope", "it's useful. Tell me when you get rid of the ghost.").also { stage = END_DIALOGUE }
+            539 -> player("I've found out that the ghost's corpse has lost its skull.", "If I can find the skull, the ghost should depart.").also { stage++ }
+            540 -> npc("That would explain it. Hmm. Well, I haven't seen any", "skulls.").also { stage = 542 }
+            542 -> player("I think a warlock has stolen it.").also { stage++ }
+            543 -> npc("I hate warlocks. Ah, well, good luck.").also { stage = END_DIALOGUE }
+            549 -> {
+                if (inInventory(player, Items.MUDDY_SKULL_553, 1)) {
+                    player("I've finally found the ghost's skull.")
+                    stage = 550
+                } else {
+                    player("Well, I found the ghost's skull, but then lost it.")
+                    stage = 551
+                }
+            }
+            550 -> npc("Great! Put it in the ghost's coffin and see what happens.").also { stage = END_DIALOGUE }
+            551 -> npc("Don't worry, I'm sure you'll find it again.").also { stage = END_DIALOGUE }
+
+            560 -> npc("Hi there. Hey, you're the one that got rid of that ghost.", "I wanted to reward you to say thanks for helping out.").also { stage++ }
+            561 -> {
+                if (getAttribute(player, RestlessGhost.BONES_CLAIMED, true)) {
+                    end()
+                } else if (freeSlots(player) < 5) {
+                    player("That sounds good, but I need to free up some inventory", "space first. I'll be right back.")
+                    stage = END_DIALOGUE
+                } else if (addItem(player, Bones.ANCIENT_BONES_ID, 5)) {
+                    setAttribute(player, "/save:${RestlessGhost.BONES_CLAIMED}", true)
+                    sendItemDialogue(player, Bones.ANCIENT_BONES_ID, "The priest hands over five ancient bones.")
+                    stage++
                 } else {
                     end()
                 }
+            }
+            562 -> player("Thanks!").also { stage = END_DIALOGUE }
+            570 -> player("Yes, I have.").also { stage++ }
+            571 -> npc("Thank you so much. I don't have much money, so I can't", "pay you, but I could improve your gravestone.").also { stage++ }
+            572 -> player("My gravestone?").also { stage++ }
+            573 -> npc("Yes, the gravestone that appears when you die. If you", "go somewhere dangerous, you'll often find that people", "have died there and you'll see their gravestones.").also { stage++ }
+            574 -> npc("Most people have very plain ones, but I can upgrade", "you to a better design.").also { stage++ }
+            575 -> {
+                setAttribute(player, "/save:${RestlessGhost.GRAVESTONE_EXPLAINED}", true)
+                options("Can you change my gravestone?", "Thanks, I'll come back another day.")
+                stage++
+            }
+            576 -> when (buttonId) {
+                1 -> npc("Certainly. All proceeds are donated to the", "Varrockian Guards' Widows & Orphans Fund.").also { stage = 10 }
+                2 -> end()
+            }
 
-            521 ->
-                npc(
-                    "Well, you can get to the swamp he lives in by going",
-                    "south through the cemetery.",
-                ).also { stage++ }
-
-            522 ->
-                npc(
-                    "You'll have to go right into the western depths of the",
-                    "swamp, near the coastline. That is where his house is.",
-                ).also {
-                    stage =
-                        END_DIALOGUE
-                }
-
-            530 ->
-                npc(
-                    "I always wondered what that amulet was... Well, I hope",
-                    "it's useful. Tell me when you get rid of the ghost!",
-                ).also {
-                    stage =
-                        END_DIALOGUE
-                }
-
-            540 -> npc("That WOULD explain it.").also { stage++ }
-            541 -> npc("Hmmmmm. Well, I haven't seen any skulls.").also { stage++ }
-            542 -> player("Yes, I think a warlock has stolen it.").also { stage++ }
-            543 -> npc("I hate warlocks.").also { stage++ }
-            544 -> npc("Ah well, good luck!").also { stage = END_DIALOGUE }
-            550 -> npc("Great! Put it in the ghost's coffin and see what", "happens!").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -1,7 +1,6 @@
 package content.region.misthalin.lumbridge.quest.priest.npc
 
 import content.data.Quests
-
 import core.api.isQuestComplete
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
@@ -25,45 +24,18 @@ class RestlessGhostNPC(
 
     override fun init() {
         super.init()
-        if (this.asNpc().id == NPCs.GHOSTX_457) {
-            this.isWalks = false
-            this.isNeverWalks = true
-        }
-        properties.combatPulse.style = CombatStyle.MELEE
-    }
-
-    override fun tick() {
-        super.tick()
-        val pl = getAttribute<Player>("player", null)
-        if (pl != null) {
-            if (getAttribute("dead", false) || !getLocation().withinDistance(pl.location, 16)) {
-                clear()
-            }
-        }
+        isWalks = false
+        isNeverWalks = true
     }
 
     override fun isAttackable(
         entity: Entity,
         style: CombatStyle,
         message: Boolean,
-    ): Boolean {
-        val player = (entity as Player)
-        val pl = getAttribute<Player>("player", null)
-        return pl != null && pl == player
-    }
+    ): Boolean = false
 
-    override fun finalizeDeath(killer: Entity) {
-        super.finalizeDeath(killer)
-        removeAttribute("player")
-    }
-
-    override fun isHidden(player: Player): Boolean {
-        val pl = getAttribute<Player>("player", null)
-        if (this.respawnTick > ticks) {
-            return true
-        }
-        return isQuestComplete(player, Quests.THE_RESTLESS_GHOST.questName) || (pl != null && player !== pl)
-    }
+    override fun isHidden(player: Player): Boolean =
+        respawnTick > ticks || isQuestComplete(player, Quests.THE_RESTLESS_GHOST.questName)
 
     override fun getIds(): IntArray = intArrayOf(NPCs.GHOSTX_457)
 }

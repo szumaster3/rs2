@@ -13,11 +13,11 @@ import shared.consts.Animations
 import shared.consts.Sounds
 
 class BonesBuryPlugin : InteractionListener {
-    private val bones = Bones.values().map { it.itemId }.toIntArray()
+    private val bones = Bones.array + Bones.ANCIENT_BONES_ID
 
     override fun defineListeners() {
         on(bones, IntType.ITEM, "bury") { player, node ->
-            val boneType = Bones.forId(node.id) ?: return@on true
+            val experience = if (node.id == Bones.ANCIENT_BONES_ID) 200.0 else Bones.forId(node.id)?.experience ?: return@on true
 
             if (!clockReady(player, Clocks.SKILLING)) return@on true
             if (!inInventory(player, node.id)) return@on true
@@ -32,8 +32,8 @@ class BonesBuryPlugin : InteractionListener {
             queueScript(player, 1, QueueStrength.STRONG) {
                 if (removeBones(player, node.asItem())) {
                     sendMessage(player, "You bury the bones.")
-                    rewardXP(player, Skills.PRAYER, boneType.experience)
-                    player.dispatch(BoneBuryEvent(boneType.itemId))
+                    rewardXP(player, Skills.PRAYER, experience)
+                    player.dispatch(BoneBuryEvent(node.id))
                 }
                 return@queueScript stopExecuting(player)
             }
