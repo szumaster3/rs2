@@ -70,7 +70,7 @@ internal object WelcomeScreen {
         val message = text.replace("@name", name).replace("\r\n", "\n").replace('\r', '\n')
             .replace("\n", "<br>").replace("\u0000", "").ifBlank { "Welcome to $name!" }
 
-        PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, ROOT, BANNER_LAYER, group, false))
+        PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, ROOT, BANNER_LAYER, group, true))
         sendString(player, message, group, child)
     }
 
