@@ -16,6 +16,17 @@ import shared.consts.Vars
  */
 @Initializable
 class RestlessGhost : Quest(Quests.THE_RESTLESS_GHOST) {
+    /**
+     * Native quest progress used by the quest list and objective map elements.
+     */
+    override fun getConfig(player: Player, stage: Int): IntArray = intArrayOf(
+        107, when {
+            stage <= 0 -> 0
+            stage >= 100 -> 5
+            else -> (stage / 10).coerceIn(1, 4)
+        }
+    )
+
     override fun drawJournal(
         player: Player,
         stage: Int,

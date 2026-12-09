@@ -1,0 +1,129 @@
+package content.global.plugins.iface.tab
+
+import core.api.*
+import core.cache.def.impl.QuestDefinition
+import core.game.dialogue.Dialogue
+import core.game.dialogue.DialogueFile
+import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
+
+/**
+ * Represents the quest overview and NPC quest offers.
+ */
+class QuestOverviewInterface : InterfaceListener {
+    override fun defineInterfaceListeners() {
+        onNative(ID) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            val view = getAttribute<View?>(player, VIEW, null) ?: return@onNative false
+            val definition = QuestDefinition.forSlot(view.slot) ?: return@onNative false
+            when (button) {
+                17 -> player.interfaceManager.close()
+                64, 65 -> {
+                    ObjectiveInterface.toggleQuest(player, view.slot)
+                    ObjectiveInterface.syncOverview(player, view.slot)
+                }
+                62, 63 -> {
+                    val offer = view.offer ?: return@onNative false
+                    val owner = player.dialogueInterpreter.dialogue
+                    if (owner !== offer.dialogue || owner.file !== offer.file || (owner.file?.stage ?: owner.stage) != offer.stage ||
+                        player.questRepository.getStage(definition.id) != 0) return@onNative false
+                    if (button == 62 && (!ObjectiveInterface.questAvailableInWorld(view.slot, definition) ||
+                            player.questRepository.forIndex(definition.id)?.hasRequirements(player) != true)) {
+                        sendMessage(player, "You do not meet the requirements to start this quest.")
+                        return@onNative true
+                    }
+                    if (!player.interfaceManager.close()) return@onNative true
+                    if (player.dialogueInterpreter.dialogue === owner && owner.file === offer.file && (owner.file?.stage ?: owner.stage) == offer.stage) {
+                        if (button == 62) offer.accept() else offer.decline()
+                    }
+                }
+                else -> return@onNative false
+            }
+            true
+        }
+        onClose(ID) { player, _ ->
+            removeAttribute(player, VIEW)
+            true
+        }
+    }
+
+    private data class Offer(val dialogue: Dialogue, val file: DialogueFile?, val stage: Int, val accept: () -> Unit, val decline: () -> Unit)
+    private data class View(val slot: Int, val offer: Offer?)
+
+    companion object {
+        const val ID = 178
+        private const val VIEW = "quest-overview:view"
+
+        /**
+         * Opens an informational overview from the quest tab or journal.
+         */
+        fun open(player: Player, slot: Int): Boolean = open(player, slot, null)
+
+        /**
+         * Offers a quest from its existing NPC dialogue without allowing remote quest starts.
+         */
+        fun offer(player: Player, questId: Int, accept: () -> Unit, decline: () -> Unit): Boolean {
+            val slot = ObjectiveInterface.slotForQuest(questId) ?: return false
+            val dialogue = player.dialogueInterpreter.dialogue ?: return false
+            if (player.questRepository.getStage(questId) != 0) return false
+            return open(player, slot, Offer(dialogue, dialogue.file, dialogue.file?.stage ?: dialogue.stage, accept, decline))
+        }
+
+        private fun open(player: Player, slot: Int, offer: Offer?): Boolean {
+            val definition = QuestDefinition.forSlot(slot) ?: return false
+            val struct = ObjectiveInterface.questStruct(slot) ?: return false
+            if (!ObjectiveInterface.questHasOverview(slot)) return false
+            if (player.interfaceManager.openComponent(ID) == null) return false
+            player.setAttribute(VIEW, View(slot, offer))
+            val stage = player.questRepository.getStage(definition.id)
+            val requirements = buildList {
+                if (!ObjectiveInterface.questAvailableInWorld(slot, definition)) add("Members only")
+                for (requirement in definition.skills) {
+                    val name = Skills.SKILL_NAME.getOrNull(requirement.skill) ?: continue
+                    val colour = if (player.skills.getStaticLevel(requirement.skill) >= requirement.level) "00ff00" else "ff0000"
+                    add("<col=$colour>Level ${requirement.level} $name</col>")
+                }
+                for (required in definition.prerequisiteQuests) {
+                    val name = QuestDefinition.forId(required)?.name ?: continue
+                    val colour = if (player.questRepository.getStage(required) >= 100) "00ff00" else "ff0000"
+                    add("<col=$colour>$name</col>")
+                }
+                if (definition.requiredQuestPoints > 0) add("${definition.requiredQuestPoints} Quest Points")
+            }.ifEmpty { listOf("None") }.joinToString("<br>")
+            val items = struct.getParam(949, "None") ?: "None"
+            sendString(player, definition.name.orEmpty(), ID, 24)
+            sendString(player, struct.getParam(948, "").orEmpty(), ID, 39)
+            sendString(player, requirements, ID, 42)
+            sendString(player, items, ID, 45)
+            sendString(player, struct.getParam(950, "None").orEmpty(), ID, 48)
+            sendString(player, struct.getParam(951, "").orEmpty(), ID, 51)
+            player.packetDispatch.sendRunScript(2827, "s", requirements)
+            player.packetDispatch.sendRunScript(2828, "s", items)
+            val icon = struct.getParam(952, definition.icon)
+            setComponentVisibility(player, ID, 68, icon !in 0..65534)
+            if (icon in 0..65534) player.packetDispatch.sendComponentSprite(ID, 68, icon)
+            val canOffer = offer != null
+            setComponentVisibility(player, ID, 53, stage >= 100)
+            setComponentVisibility(player, ID, 54, stage < 100)
+            setComponentVisibility(player, ID, 62, !canOffer)
+            setComponentVisibility(player, ID, 63, !canOffer)
+            if (!canOffer) {
+                val status = when { stage >= 100 -> "Completed"; stage > 0 -> "Started"; else -> "Not Started" }
+                if (stage >= 100) sendString(player, status, ID, 58)
+                else sendString(player, "Quest progress: $status", ID, 61)
+            }
+            val canTrack = stage < 100 && player.questRepository.forIndex(definition.id) != null &&
+                ObjectiveInterface.questAvailableInWorld(slot, definition)
+            for (child in intArrayOf(64, 65)) {
+                setComponentVisibility(player, ID, child, !canTrack)
+                sendIfaceSettings(player, if (canTrack) 2 else 0, child, ID, -1, -1)
+            }
+            for (child in intArrayOf(62, 63)) sendIfaceSettings(player, if (canOffer) 2 else 0, child, ID, -1, -1)
+            sendIfaceSettings(player, 2, 17, ID, -1, -1)
+            ObjectiveInterface.syncOverview(player, slot)
+            return true
+        }
+    }
+}

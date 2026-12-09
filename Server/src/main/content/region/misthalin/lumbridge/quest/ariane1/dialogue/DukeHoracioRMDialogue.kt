@@ -1,6 +1,7 @@
 package content.region.misthalin.lumbridge.quest.ariane1.dialogue
 
 import content.data.Quests
+import content.global.plugins.iface.tab.QuestOverviewInterface
 
 import core.api.sendItemDialogue
 import core.game.dialogue.DialogueFile
@@ -37,7 +38,13 @@ class DukeHoracioRMDialogue(
                     "awfully grateful."
                 ).also { stage++ }
 
-                3 -> options("Sure, no problem.", "Not right now.").also { stage++ }
+                3 -> {
+                    if (!QuestOverviewInterface.offer(player!!, Quests.RUNE_MYSTERIES.id,
+                            { stage = 4; handle(componentID, 1) }, { stage = 4; handle(componentID, 2) })) {
+                        options("Sure, no problem.", "Not right now.")
+                        stage = 4
+                    }
+                }
                 4 -> when (buttonID) {
                     1 -> player("Sure, no problem.").also { stage = 10 }
                     2 -> player("Not right now.").also { stage = 20 }

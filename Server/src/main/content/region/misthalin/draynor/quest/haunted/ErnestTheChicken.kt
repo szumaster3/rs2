@@ -25,6 +25,17 @@ import shared.consts.Vars
  */
 @Initializable
 class ErnestTheChicken : Quest(Quests.ERNEST_THE_CHICKEN) {
+    /**
+     * Native quest progress used by the quest list and objective map elements.
+     */
+    override fun getConfig(player: Player, stage: Int): IntArray = intArrayOf(
+        32, when {
+            stage <= 0 -> 0
+            stage >= 100 -> 3
+            else -> (stage / 10).coerceIn(1, 2)
+        }
+    )
+
     override fun drawJournal(
         player: Player,
         stage: Int,

@@ -1,6 +1,7 @@
 package content.region.misthalin.lumbridge.quest.priest.dialogue
 
 import content.data.Quests
+import content.global.plugins.iface.tab.QuestOverviewInterface
 import content.global.skill.prayer.Bones
 
 import content.region.misthalin.lumbridge.quest.priest.RestlessGhost
@@ -167,7 +168,13 @@ class FatherAereckDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
             505 -> npc("That's lucky, I need someone to do a quest for me.").also { stage++ }
-            506 -> options("Accept Quest", "Not Right Now").also { stage++ }
+            506 -> {
+                if (!QuestOverviewInterface.offer(player, Quests.THE_RESTLESS_GHOST.id,
+                        { stage = 507; handle(interfaceId, 1) }, { stage = 507; handle(interfaceId, 2) })) {
+                    options("Accept Quest", "Not Right Now")
+                    stage = 507
+                }
+            }
             507 -> when (buttonId) {
                 1 -> {
                     setQuestStage(player, Quests.THE_RESTLESS_GHOST.questName, 10)

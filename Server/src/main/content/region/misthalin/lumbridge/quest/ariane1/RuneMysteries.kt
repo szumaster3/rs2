@@ -16,6 +16,17 @@ import shared.consts.Vars
  */
 @Initializable
 class RuneMysteries : Quest(Quests.RUNE_MYSTERIES) {
+    /**
+     * Native quest progress used by the quest list and objective map elements.
+     */
+    override fun getConfig(player: Player, stage: Int): IntArray = intArrayOf(
+        63, when {
+            stage <= 0 -> 0
+            stage >= 100 -> 6
+            else -> (stage / 10).coerceIn(1, 5)
+        }
+    )
+
     override fun drawJournal(
         player: Player,
         stage: Int,

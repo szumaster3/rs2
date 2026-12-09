@@ -1,7 +1,8 @@
 package content.global.plugins.iface.tab
 
 import core.cache.def.impl.QuestDefinition
-import core.api.openInterface
+import core.api.*
+import core.game.node.entity.player.Player
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.link.diary.DiaryType
@@ -24,13 +25,54 @@ class QuestTabInterface : InterfaceListener {
                 ObjectiveInterface.selectQuest(player, slot)
                 return@onNative true
             }
-            if (operation != InterfaceOperation.OP1) return@onNative false
+            if (hasOverview) {
+                val notStarted = player.questRepository.getStage(definition.id) == 0
+                val overviewOperation = if (notStarted) InterfaceOperation.OP1 else InterfaceOperation.OP2
+                val journalOperation = if (notStarted) InterfaceOperation.OP2 else InterfaceOperation.OP1
+                if (operation == overviewOperation) return@onNative QuestOverviewInterface.open(player, slot)
+                if (operation != journalOperation) return@onNative false
+            } else if (operation != InterfaceOperation.OP1) return@onNative false
+            openJournal(player, slot, definition)
+        }
+
+        onNative(Components.QUESTJOURNAL_SCROLL_275, 317) { player, _, operation, _, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            val questSlot = getAttribute(player, JOURNAL_SLOT, -1)
+            if (!ObjectiveInterface.questHasOverview(questSlot)) return@onNative false
+            QuestOverviewInterface.open(player, questSlot)
+        }
+        onClose(Components.QUESTJOURNAL_SCROLL_275) { player, _ ->
+            removeAttribute(player, JOURNAL_SLOT)
+            true
+        }
+
+        onNative(Components.AREA_TASK_259) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            val type = DiaryType.forChild(buttonID) ?: return@onNative false
+            val diary = player.achievementDiaryManager.getDiary(type) ?: return@onNative false
+            val level = type.childIds.indexOf(buttonID) - 1
+            diary.open(player, level.takeIf { it >= 0 })
+            true
+        }
+    }
+
+    private companion object {
+        const val JOURNAL_SLOT = "quest-journal:slot"
+
+        fun configureJournalOverview(player: Player, slot: Int) {
+            player.setAttribute(JOURNAL_SLOT, slot)
+            val overview = ObjectiveInterface.questHasOverview(slot)
+            setComponentVisibility(player, Components.QUESTJOURNAL_SCROLL_275, 316, !overview)
+            sendIfaceSettings(player, if (overview) 2 else 0, 317, Components.QUESTJOURNAL_SCROLL_275, -1, -1)
+        }
+
+        fun openJournal(player: Player, slot: Int, definition: QuestDefinition): Boolean {
             val id = definition.id
             player.debug("Quest: ${definition.name}, Slot: $slot, Cache ID: $id (::setqueststage $slot <stage>)")
             val quest = player.questRepository.forIndex(id)
             if (quest == null) {
-                val name = definition.name ?: return@onNative false
-                openInterface(player, Components.QUESTJOURNAL_SCROLL_275)
+                val name = definition.name ?: return false
+                if (player.interfaceManager.openComponent(Components.QUESTJOURNAL_SCROLL_275) == null) return false
                 QuestJournal.clear(player, name)
                 var row = 0
                 for (requirement in definition.skills) {
@@ -50,21 +92,15 @@ class QuestTabInterface : InterfaceListener {
                 QuestJournal.writeRow(player, row++, "Status: $status")
                 QuestJournal.writeRow(player, row, "This quest is not implemented.")
                 QuestJournal.finish(player)
-                return@onNative true
+                configureJournalOverview(player, slot)
+                return true
             }
-            openInterface(player, Components.QUESTJOURNAL_SCROLL_275)
+            if (player.interfaceManager.openComponent(Components.QUESTJOURNAL_SCROLL_275) == null) return false
             quest.drawJournal(player, quest.getStage(player))
             QuestJournal.finish(player)
-            true
-        }
-
-        onNative(Components.AREA_TASK_259) { player, _, operation, buttonID, slot, _ ->
-            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
-            val type = DiaryType.forChild(buttonID) ?: return@onNative false
-            val diary = player.achievementDiaryManager.getDiary(type) ?: return@onNative false
-            val level = type.childIds.indexOf(buttonID) - 1
-            diary.open(player, level.takeIf { it >= 0 })
-            true
+            configureJournalOverview(player, slot)
+            return true
         }
     }
+
 }

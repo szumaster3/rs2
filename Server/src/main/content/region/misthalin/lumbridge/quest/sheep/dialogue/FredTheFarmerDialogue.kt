@@ -1,6 +1,7 @@
 package content.region.misthalin.lumbridge.quest.sheep.dialogue
 
 import content.data.Quests
+import content.global.plugins.iface.tab.QuestOverviewInterface
 
 import content.region.misthalin.lumbridge.quest.sheep.SheepShearer
 import core.api.*
@@ -129,12 +130,15 @@ class FredTheFarmerDialogue(
                 }
             1301 -> player(FaceAnim.HALF_GUILTY, "I'm not convinced.").also { stage = END_DIALOGUE }
             2000 -> {
-                startQuest(player!!, Quests.SHEEP_SHEARER.questName)
-                npc(
-                    FaceAnim.NEUTRAL,
-                    "Good! Now one more thing, do you actually know how",
-                    "to shear a sheep?",
-                ).also { stage++ }
+                val accept = {
+                    startQuest(player!!, Quests.SHEEP_SHEARER.questName)
+                    npc(FaceAnim.NEUTRAL, "Good! Now one more thing, do you actually know how", "to shear a sheep?")
+                    stage = 2001
+                }
+                if (!QuestOverviewInterface.offer(player!!, Quests.SHEEP_SHEARER.id, accept, {
+                        npc(FaceAnim.NEUTRAL, "Come back if you change your mind.")
+                        stage = END_DIALOGUE
+                    })) accept()
             }
             2001 -> options("Of course!", "Err. No, I don't know actually.").also { stage++ }
             2002 ->

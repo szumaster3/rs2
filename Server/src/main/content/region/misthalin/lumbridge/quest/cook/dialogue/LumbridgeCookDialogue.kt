@@ -1,6 +1,7 @@
 package content.region.misthalin.lumbridge.quest.cook.dialogue
 
 import content.data.Quests
+import content.global.plugins.iface.tab.QuestOverviewInterface
 
 import content.data.GameAttributes
 import core.api.*
@@ -74,7 +75,13 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
 
             10 -> npc(FaceAnim.SCARED, "Oh dear, oh dear, oh dear, I'm in a terrible terrible", "mess! It's the Duke's birthday today, and I should be", "making him a lovely big birthday cake.").also { stage++ }
             11 -> npc(FaceAnim.SAD, "I've forgotten to buy the ingredients. I'll never get", "them in time now. He'll sack me! What will I do? I have", "four children and a goat to look after. Would you help", "me? Please?").also { stage++ }
-            12 -> options("I'm always happy to help a cook in distress.", "I can't right now, Maybe later.").also { stage++ }
+            12 -> {
+                if (!QuestOverviewInterface.offer(player, Quests.COOKS_ASSISTANT.id,
+                        { stage = 13; handle(interfaceId, 1) }, { stage = 13; handle(interfaceId, 2) })) {
+                    options("I'm always happy to help a cook in distress.", "I can't right now, Maybe later.")
+                    stage = 13
+                }
+            }
             13 -> when (buttonId) {
                 1 -> player(FaceAnim.HAPPY, "Yes, I'll help you.").also { stage = 50 }
                 2 -> player(FaceAnim.ANNOYED, "No, I don't feel like it. Maybe later.").also { stage++ }

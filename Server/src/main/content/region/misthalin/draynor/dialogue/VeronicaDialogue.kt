@@ -1,6 +1,7 @@
 package content.region.misthalin.draynor.dialogue
 
 import content.data.Quests
+import content.global.plugins.iface.tab.QuestOverviewInterface
 
 import core.api.getQuestStage
 import core.api.setQuestStage
@@ -99,8 +100,14 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 7 -> {
-                    player(FaceAnim.HALF_GUILTY, "Ok, I'll see what I can do.")
-                    stage = 8
+                    val accept = {
+                        player(FaceAnim.HALF_GUILTY, "Ok, I'll see what I can do.")
+                        stage = 8
+                    }
+                    if (!QuestOverviewInterface.offer(player, Quests.ERNEST_THE_CHICKEN.id, accept) {
+                            player(FaceAnim.NEUTRAL, "Not right now.")
+                            stage = 3
+                        }) accept()
                 }
 
                 8 -> {
