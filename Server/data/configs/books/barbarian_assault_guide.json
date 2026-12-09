@@ -1,0 +1,30 @@
+{
+  "id": 10562,
+  "title": "Queen Help",
+  "type": "short",
+  "pages": [
+    [
+      "<col=8A0808>1)<col=08088A> Collector:</col> Pick up",
+      "yellow egg. Pass to",
+      "healer.",
+      "Take omega egg from",
+      "Defender. Load into",
+      "turret.",
+      "",
+      "<col=8A0808>2)<col=08088A> Healer:</col> Take yellow",
+      "egg from Collector.",
+      "Poison egg in pool. Pass",
+      "to attacker.",
+      "<col=8A0808>3)<col=08088A> Attacker:</col> Take",
+      "poisoned, yellow egg from",
+      "healer. Add spikes from",
+      "mushroom. Pass to",
+      "defender.",
+      "",
+      "<col=8A0808>4)<col=08088A> Defender:</col> Take",
+      "poisoned, spiked, yellow",
+      "egg from Attacker. Dunk",
+      "in lava. Pass to Collector."
+    ]
+  ]
+}

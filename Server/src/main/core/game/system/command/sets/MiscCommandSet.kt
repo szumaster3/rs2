@@ -1,9 +1,9 @@
 package core.game.system.command.sets
 
-import content.global.plugins.item.books_and_scrolls.BookInterface
-import content.global.plugins.item.books_and_scrolls.BookLine
-import content.global.plugins.item.books_and_scrolls.Page
-import content.global.plugins.item.books_and_scrolls.PageSet
+import content.global.plugins.iface.BookInterface
+import content.global.plugins.iface.BookLine
+import content.global.plugins.iface.Page
+import content.global.plugins.iface.PageSet
 import content.global.skill.farming.timers.Compost
 import content.global.skill.farming.timers.CropGrowth
 import content.minigame.trawler.plugin.FishingTrawlerContainer
@@ -1172,7 +1172,6 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
             sendMessage(player, "No results.")
             return
         }
-        val lineIds = BookInterface.FANCY_BOOK_26_LINE_IDS
         val contents = ArrayList<PageSet>()
         val leftChunks = leftLines.chunked(15)
         val rightChunks = rightLines.chunked(15)
@@ -1181,10 +1180,8 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
             val leftPageLines = ArrayList<BookLine>(size)
             val rightPageLines = ArrayList<BookLine>(size)
             for (j in leftChunks[i].indices) {
-                leftPageLines.add(BookLine(leftChunks[i][j], lineIds[j + 3]))
-                // +3 to skip title and buttons
-                rightPageLines.add(BookLine(rightChunks[i][j], lineIds[j + 3 + 15]))
-                // +15 because right pages have different ids
+                leftPageLines.add(BookLine(leftChunks[i][j], BookInterface.textLineId(BookInterface.Type.LONG, j)))
+                rightPageLines.add(BookLine(rightChunks[i][j], BookInterface.textLineId(BookInterface.Type.LONG, j + 15)))
             }
             val leftPage = Page(*leftPageLines.toTypedArray())
             val rightPage = Page(*rightPageLines.toTypedArray())

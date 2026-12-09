@@ -1,0 +1,59 @@
+{
+  "id": 5,
+  "title": "Dwarf multicannon manual",
+  "type": "short",
+  "pages": [
+    [
+      "<col=FF0000>Constructing the cannon</col>",
+      "",
+      "To construct the cannon, firstly",
+      "set down the base of the cannon",
+      "firmly onto the ground, next add",
+      "the Dwarf stand to the cannon",
+      "base then add the Barrels. Lastly",
+      "add the Furnace, which powers",
+      "the cannon. You should now have",
+      "a fully set up Multi Cannon to",
+      "splat nasty creatures!",
+      "<col=FF0000>Making ammo</col>",
+      "",
+      "The ammo for the cannon",
+      "is made from steel bars.",
+      "Firstly you must heat up a",
+      "steel bar in a furnace.",
+      "Now pour the molten steel",
+      "into a cannon ammo mould.",
+      "You should now have a ready",
+      "to fire Multi cannon ball."
+    ],
+    [
+      "<col=FF0000>Firing the Cannon</col>",
+      "",
+      "The cannon will only fire",
+      "when monsters are available",
+      "to target. If you are carrying",
+      "enough ammo the cannon will",
+      "fire up to 30 rounds before it",
+      "runs out and stops. The",
+      "cannon will automatically target",
+      "non friendly creatures.",
+      "",
+      "<col=FF0000>Dwarf Cannon Warranty</col>",
+      "",
+      "If your cannon is stolen or",
+      "has been lost, after or during",
+      "being being set up, the Dwarf",
+      "engineer will replace the parts,",
+      "however cannon parts that",
+      "were given away or dropped",
+      "will not be replaced for free.",
+      "It is only possible to operate",
+      "one cannon at a time."
+    ],
+    [
+      "By order",
+      "of the members of the noble",
+      "Dwarven Black Guard."
+    ]
+  ]
+}

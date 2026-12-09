@@ -15,6 +15,7 @@ class ConfigParser : Commands {
         SceneryConfigParser().load()
         XteaParser().load()
         InterfaceConfigParser().load()
+        BookConfigParser().load()
     }
 
     fun postPlugin() {

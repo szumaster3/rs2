@@ -1,7 +1,7 @@
 package core.net.packet
 
 import content.global.plugins.iface.tab.NotesInterface
-import content.global.plugins.item.books_and_scrolls.BookInterface
+import content.global.plugins.iface.BookInterface
 import content.minigame.trawler.plugin.FishingTrawlerContainer
 import content.global.plugins.iface.tab.SummoningTabInterface
 import core.game.node.entity.Entity

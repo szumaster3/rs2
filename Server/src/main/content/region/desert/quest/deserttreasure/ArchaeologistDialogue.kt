@@ -1,6 +1,6 @@
 package content.region.desert.quest.deserttreasure
 
-import content.global.plugins.item.books_and_scrolls.BookInterface
+import content.global.plugins.iface.BookInterface
 import core.api.*
 import core.game.dialogue.*
 import core.game.node.entity.player.Player
@@ -338,11 +338,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
             204 -> {
                 when (buttonID) {
                     1 -> {
-                        BookInterface.openBook(
-                            player!!,
-                            BookInterface.FANCY_BOOK_3_49,
-                            TranslationBook.Companion::display
-                        )
+                        BookInterface.openBook(player!!, "translation_book")
                         endFile()
                     }
 

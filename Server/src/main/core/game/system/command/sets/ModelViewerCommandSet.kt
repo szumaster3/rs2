@@ -1,9 +1,9 @@
 package core.game.system.command.sets
 
-import content.global.plugins.item.books_and_scrolls.BookInterface
-import content.global.plugins.item.books_and_scrolls.BookLine
-import content.global.plugins.item.books_and_scrolls.Page
-import content.global.plugins.item.books_and_scrolls.PageSet
+import content.global.plugins.iface.BookInterface
+import content.global.plugins.iface.BookLine
+import content.global.plugins.iface.Page
+import content.global.plugins.iface.PageSet
 import core.api.getAttribute
 import core.api.setAttribute
 import core.game.dialogue.FaceAnim
@@ -48,9 +48,9 @@ class ModelViewerCommandSet : CommandSet(Privilege.ADMIN) {
 
         @Suppress("UNUSED_PARAMETER")
         private fun display(player: Player, pageNum: Int, buttonID: Int): Boolean {
-            BookInterface.clearBookLines(player, BookInterface.FANCY_BOOK_2_27, BookInterface.FANCY_BOOK_2_27_LINE_IDS)
-            BookInterface.clearButtons(player, BookInterface.FANCY_BOOK_2_27, BookInterface.FANCY_BOOK_2_27_BUTTON_IDS)
-            BookInterface.setTitle(player, BookInterface.FANCY_BOOK_2_27, BookInterface.FANCY_BOOK_2_27_LINE_IDS, "Model Viewer")
+            BookInterface.clearBookLines(player, BookInterface.FANCY_BOOK_2_27)
+            BookInterface.clearButtons(player, BookInterface.FANCY_BOOK_2_27)
+            BookInterface.setTitle(player, BookInterface.FANCY_BOOK_2_27, "Model Viewer")
 
             val buttonIds = buttonAdjustments.keys
             buttonIds.forEach { id ->
@@ -78,18 +78,8 @@ class ModelViewerCommandSet : CommandSet(Privilege.ADMIN) {
             player.packetDispatch.sendString("No: $modelNo   $zoom $pitch $yaw", BookInterface.FANCY_BOOK_2_27, 38)
             player.packetDispatch.sendString("No: ${modelNo + 1}", BookInterface.FANCY_BOOK_2_27, 53)
 
-            BookInterface.setModelOnPage(player, 0, modelNo,
-                BookInterface.FANCY_BOOK_2_27,
-                BookInterface.FANCY_BOOK_2_27_IMAGE_ENABLE_DRAW_IDS[7],
-                BookInterface.FANCY_BOOK_2_27_IMAGE_DRAW_IDS[7],
-                zoom, pitch, yaw
-            )
-            BookInterface.setModelOnPage(player, 0, modelNo + 1,
-                BookInterface.FANCY_BOOK_2_27,
-                BookInterface.FANCY_BOOK_2_27_IMAGE_ENABLE_DRAW_IDS[22],
-                BookInterface.FANCY_BOOK_2_27_IMAGE_DRAW_IDS[22],
-                zoom, pitch, yaw
-            )
+            BookInterface.setModelOnPage(player, modelNo, 0, zoom, pitch, yaw, slot = 7)
+            BookInterface.setModelOnPage(player, modelNo + 1, 0, zoom, pitch, yaw, slot = 22)
 
             return true
         }
@@ -98,12 +88,6 @@ class ModelViewerCommandSet : CommandSet(Privilege.ADMIN) {
         private const val FEMALE_NPC_ID = 5
 
         var NPC_ID: Int? = null
-
-        private val MALE_IMAGE_ENABLE_ID = BookInterface.FANCY_BOOK_3_49_IMAGE_ENABLE_DRAW_IDS[4]
-        private val MALE_IMAGE_DRAW_ID = BookInterface.FANCY_BOOK_3_49_IMAGE_DRAW_IDS[4]
-
-        private val FEMALE_IMAGE_ENABLE_ID = BookInterface.FANCY_BOOK_3_49_IMAGE_ENABLE_DRAW_IDS[15]
-        private val FEMALE_IMAGE_DRAW_ID = BookInterface.FANCY_BOOK_3_49_IMAGE_DRAW_IDS[15]
 
         private val EXPRESSIONS = enumValues<FaceAnim>()
             .filterNot { it.name.startsWith("OLD_") }
@@ -127,21 +111,17 @@ class ModelViewerCommandSet : CommandSet(Privilege.ADMIN) {
                     player,
                     pageNum,
                     NPC_ID ?: MALE_NPC_ID,
-                    BookInterface.FANCY_BOOK_3_49,
-                    MALE_IMAGE_ENABLE_ID,
-                    MALE_IMAGE_DRAW_ID,
                     anim.animationId,
-                    1200
+                    zoom = 1200,
+                    slot = 4,
                 )
                 BookInterface.setNpcOnPage(
                     player,
                     pageNum,
                     FEMALE_NPC_ID,
-                    BookInterface.FANCY_BOOK_3_49,
-                    FEMALE_IMAGE_ENABLE_ID,
-                    FEMALE_IMAGE_DRAW_ID,
                     anim.animationId,
-                    1200
+                    zoom = 1200,
+                    slot = 15,
                 )
             }
 
