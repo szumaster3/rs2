@@ -1,7 +1,7 @@
 package content.global.dialogue
 
+import content.global.plugins.item.GeneralRuleBook
 import content.region.kandarin.west_ardougne.diary.dialogue.TownCrierDiaryDialogue
-import content.global.plugins.item.GeneralRuleBookPlugin
 import core.api.*
 import core.game.dialogue.*
 import core.game.node.entity.player.Player
@@ -72,7 +72,7 @@ class TownCrierDialogue(player: Player? = null) : Dialogue(player) {
                 end()
                 visualize(npc, 6866, 1178)
                 runTask(player!!, 3) {
-                    GeneralRuleBookPlugin.openBook(player)
+                    GeneralRuleBook.openBook(player)
                 }
             }
             100 -> {
