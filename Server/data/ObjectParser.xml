@@ -53,8 +53,4 @@
     <!-- Wooden Cart - Tree Gnome Stronghold bank. -->
     <ObjectAction mode="add" id="308" x="2458" y="3410" z="0" direction="e"/>
 
-    <!-- Rock - Enchanted Valley. -->
-    <ObjectAction mode="add" id="31059" x="3024" y="4491" z="0"/>
-    <ObjectAction mode="add" id="31060" x="3025" y="4491" z="0"/>
-
 </parsing>
