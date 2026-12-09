@@ -66,8 +66,8 @@ class GameSettings internal constructor(
             val ge_announcement_limit = data.get("ge_announcement_limit")?.asInt ?: 0
             val enable_castle_wars = data.get("enable_castle_wars")?.asBoolean ?: false
             val allow_token_purchase = data.get("allow_token_purchase")?.asBoolean ?: false
-            val message_of_the_week_identifier = data.get("message_of_the_week_identifier")?.asInt ?: 0
-            val message_of_the_week_text = data.get("message_of_the_week_text")?.asString ?: ""
+            val message_of_the_week_identifier = data.get("message_of_the_week_identifier")?.takeUnless { it.isJsonNull }?.asString?.toIntOrNull() ?: 0
+            val message_of_the_week_text = data.get("message_of_the_week_text")?.takeUnless { it.isJsonNull }?.asString?.replace("@name", name) ?: ""
 
             return GameSettings(
                 name,

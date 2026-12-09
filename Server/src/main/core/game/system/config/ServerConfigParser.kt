@@ -115,8 +115,9 @@ object ServerConfigParser {
                 jad_practice_enabled = data.getBoolean("world.jad_practice_enabled"),
                 ge_announcement_limit = data.getLong("world.ge_announcement_limit", 500L).toInt(),
                 enable_castle_wars = data.getBoolean("world.enable_castle_wars", false),
-                message_model = data.getString("world.motw_identifier").toInt(),
-                message_string = data.getString("world.motw_text").replace("@name", ServerConstants.SERVER_NAME),
+                message_model = runCatching { data.getString("world.motw_identifier", "0").toIntOrNull() ?: 0 }
+                    .getOrElse { runCatching { data.getLong("world.motw_identifier", 0L).toString().toIntOrNull() ?: 0 }.getOrDefault(0) },
+                message_string = data.getString("world.motw_text", "").replace("@name", ServerConstants.SERVER_NAME),
                 max_adv_bots = data.getLong("world.max_adv_bots", 50L).coerceIn(0L, 200L).toInt(),
                 enable_doubling_money_scammers = data.getBoolean("world.enable_doubling_money_scammers", false),
             )

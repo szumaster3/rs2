@@ -25,6 +25,7 @@ import core.net.packet.out.PacketContext.InterfaceSetAngleContext;
 import core.net.packet.out.PacketContext.InterfaceSetModelRotationContext;
 import core.net.packet.out.PacketContext.MusicContext;
 import core.net.packet.out.PacketContext.PlayerContext;
+import core.net.packet.out.PacketContext.LastLoginInfoContext;
 import core.net.packet.out.PacketContext.PositionedGraphicContext;
 import core.net.packet.out.PacketContext.RunScriptContext;
 import core.net.packet.out.PacketContext.StringContext;
@@ -670,7 +671,8 @@ public final class PacketDispatch {
     }
 
     public void sendLastLoginInfo() {
-        PacketRepository.send(Encoders578.LAST_LOGIN_INFO, new PlayerContext(player));
+        PacketRepository.send(Encoders578.LAST_LOGIN_INFO,
+                new LastLoginInfoContext(player, player.getDetails().accountInfo.getLastUsedIp()));
     }
 
 }

@@ -54,6 +54,17 @@ sealed class PacketContext {
     class PlayerContext(override val player: Player) : PacketContext()
 
     /**
+     * Captures the previous IPv4 address before the account login data is updated.
+     */
+    class LastLoginInfoContext(override val player: Player, ip: String) : PacketContext() {
+        val address: Int? = ip.split('.').map { it.toIntOrNull() }.let { octets ->
+            if (octets.size == 4 && octets.all { it != null && it in 0..255 })
+                octets.fold(0) { acc, value -> (acc shl 8) or value!! }
+            else null
+        }
+    }
+
+    /**
      * @author Emperor
      */
     class AccessMaskContext(

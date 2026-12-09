@@ -130,13 +130,9 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         // Never enqueue the old unframed login response into an ISAAC gameplay stream.
         System.err.println("[Protocol] Rejected legacy LOGIN_PACKET")
     }),
-    LAST_LOGIN_INFO(encode<PlayerContext> { context ->
-        val buffer = IoBuffer(ServerProt.LAST_LOGIN_INFO)
-        val ip = context.player.details.accountInfo.lastUsedIp.ifEmpty { context.player.details.ipAddress }
-        val octets = ip.split('.').map { it.toIntOrNull() }
-        buffer.putInt(if (octets.size == 4 && octets.all { it != null && it in 0..255 })
-            octets.fold(0) { acc, value -> (acc shl 8) or value!! } else 0)
-        context.player.session.write(buffer)
+    LAST_LOGIN_INFO(encode<PacketContext.LastLoginInfoContext> { context ->
+        val address = context.address ?: return@encode
+        context.player.session.write(IoBuffer(ServerProt.LAST_LOGIN_INFO).putInt(address))
     }),
     LOGOUT(encode<PlayerContext> { context ->
         val buffer = logout()

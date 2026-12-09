@@ -16,17 +16,11 @@ import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
 import core.game.world.update.PlayerRenderer
 import core.game.world.update.UpdateSequence
-import core.net.packet.PacketRepository
-import core.net.packet.out.Encoders578
-import core.net.packet.out.PacketContext.InterfaceContext
 import core.plugin.Plugin
 import core.tools.Log
 import core.tools.colorize
 import shared.consts.Components
 import shared.consts.Vars
-import java.util.*
-import java.util.concurrent.TimeUnit
-import java.util.stream.IntStream
 
 /**
  * Handles login configuration, including lobby setup and game world initialization.
@@ -50,11 +44,7 @@ object LoginConfiguration {
         player.setAttribute("logging_in", true)
         Repository.lobbyPlayers.removeIf { it.name == player.name }
         Repository.lobbyPlayers.add(player)
-        player.interfaceManager.openWindowsPane(Component(378))
-        player.packetDispatch.sendLastLoginInfo()
-        sendString(player, "Welcome to ${GameWorld.settings?.name}", 378, 4)
-        player.bankPinManager.drawLoginMessage()
-        sendIfaceSettings(player, 2, 18, 378, -1, -1)
+        WelcomeScreen.open(player)
     }
 
     /**
@@ -63,6 +53,7 @@ object LoginConfiguration {
      */
     @JvmStatic
     fun configureGameWorld(player: Player) {
+        if (player.getAttribute("logging_in", false)) WelcomeScreen.close(player)
         player.removeAttribute("logging_in")
         if (!player.isArtificial) {
             player.details.accountInfo.lastUsedIp = player.details.ipAddress
@@ -162,31 +153,7 @@ object LoginConfiguration {
      * Gets the last login message for a player.
      */
     @JvmStatic
-    fun getLastLogin(player: Player): String {
-        var lastIp =
-            player.details.accountInfo.lastUsedIp
-                .ifEmpty { player.details.ipAddress }
-        player.details.accountInfo.lastUsedIp = player.details.ipAddress
-        val timeAgo = calculateTimeAgo(player.details.lastLogin)
-        return "You last logged in $timeAgo from: $lastIp"
-    }
-
-    /**
-     * Calculates the time difference from the last login to the current time.
-     * @param lastLoginTime The timestamp of the last login.
-     * @return A formatted string representing how long ago the login occurred.
-     */
-    private fun calculateTimeAgo(lastLoginTime: Long): String {
-        val lastLogin = Date(lastLoginTime)
-        val current = Date()
-        val diff = current.time - lastLogin.time
-        val days = TimeUnit.DAYS.convert(diff, TimeUnit.MILLISECONDS).toInt()
-        return when {
-            days < 1 -> "earlier today"
-            days == 1 -> "yesterday"
-            else -> "$days days ago"
-        }
-    }
+    fun getLastLogin(player: Player): String = WelcomeScreen.lastLoginMessage(player)
 
     /**
      * Determines if the player has completed the tutorial.
