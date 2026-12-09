@@ -1,9 +1,7 @@
 package core.cache.misc
 
 import core.cache.bzip2.BZip2Decompressor
-import java.io.ByteArrayInputStream
-import java.io.IOException
-import java.util.zip.GZIPInputStream
+import core.cache.gzip.GZipDecompressor
 import java.nio.ByteBuffer
 import java.util.zip.CRC32
 
@@ -78,13 +76,7 @@ class ContainersInformation(packedData: ByteArray) {
             if (unpackedSize !in 0..20000000) return null
             return ByteArray(unpackedSize).also {
                 if (compression == 1) BZip2Decompressor.decompress(it, packedData, size, 9)
-                else try {
-                    GZIPInputStream(ByteArrayInputStream(packedData, 9, size)).use { gzip ->
-                        if (gzip.readNBytes(it, 0, it.size) != it.size || gzip.read() != -1) return null
-                    }
-                } catch (error: IOException) {
-                    return null
-                }
+                else if (size < 18 || !GZipDecompressor.decompress(it, packedData, 9, 9 + size)) return null
             }
         }
     }
