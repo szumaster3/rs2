@@ -48,6 +48,19 @@ cd Server
 java -jar target/Server-1.0.0-jar-with-dependencies.jar
 ```
 
+## Prebuilt distro
+
+A precompiled build is available in [rs2-game](https://github.com/szumaster3/rs2-game) for windows.
+It ships with a bundled Java Runtime Environment (JRE), so no local Java installation or build step is required.
+
+1. [Download the archive](https://github.com/szumaster3/rs2-game/archive/refs/heads/main.zip) or clone the repository:
+
+       git clone https://github.com/szumaster3/rs2-game.git
+
+2. Run `launch.bat` from the root directory.
+
+The upstream changes included in the distribution are listed in [rs2_history.md](https://github.com/szumaster3/rs2-game/blob/main/rs2_history.md).
+
 ## License
 
 Licensed under [AGPL-3.0](LICENSE), inherited from upstream.
