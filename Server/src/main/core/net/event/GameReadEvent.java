@@ -2,6 +2,8 @@ package core.net.event;
 
 import core.net.packet.in.Decoders578;
 import core.net.packet.ClientProt;
+import core.net.packet.IoBuffer;
+import core.net.packet.PacketHeader;
 
 import core.game.node.entity.player.Player;
 import core.net.IoReadEvent;
@@ -55,6 +57,8 @@ public final class GameReadEvent extends IoReadEvent {
     }
 
     static Packet decode(Player player, int opcode, ByteBuffer payload) {
-        return Decoders578.decode(player, opcode, payload);
+        int length = ClientProt.length(opcode);
+        PacketHeader header = length == -1 ? PacketHeader.BYTE : length == -2 ? PacketHeader.SHORT : PacketHeader.NORMAL;
+        return Decoders578.decode(player, opcode, new IoBuffer(opcode, header, payload));
     }
 }

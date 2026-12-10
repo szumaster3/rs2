@@ -4,6 +4,8 @@ import core.cache.misc.buffer.ByteBufferUtils;
 import core.tools.CP1252;
 
 import java.nio.ByteBuffer;
+import java.nio.BufferUnderflowException;
+import java.util.zip.CRC32;
 
 /**
  * Represents the buffer used for reading/writing packets.
@@ -763,11 +765,8 @@ public class IoBuffer {
      * @return
      */
     public int getSmart() {
-        int peek = buf.get(buf.position());
-        if (peek <= (0xFF & peek)) {
-            return buf.get() & 0xFF;
-        }
-        return (buf.getShort() & 0xFFFF) - 32768;
+        int first = g1();
+        return first < 128 ? first : ((first << 8) | g1()) - 32768;
     }
 
     /**
@@ -806,6 +805,51 @@ public class IoBuffer {
             is[i] = (byte) (buf.get() - 128);
         }
         return this;
+    }
+
+    /**
+     * Returns the number of unread bytes.
+     */
+    public int remaining() {
+        return buf.remaining();
+    }
+
+    /**
+     * Returns whether unread bytes remain.
+     */
+    public boolean hasRemaining() {
+        return buf.hasRemaining();
+    }
+
+    /**
+     * Skips exactly the specified number of bytes.
+     */
+    public void skip(int length) {
+        if (length < 0) throw new IllegalArgumentException("Negative skip length");
+        if (length > buf.remaining()) throw new BufferUnderflowException();
+        buf.position(buf.position() + length);
+    }
+
+    /**
+     * Reads all remaining bytes in wire order.
+     */
+    public byte[] readRemainingBytes() {
+        byte[] bytes = new byte[buf.remaining()];
+        buf.get(bytes);
+        return bytes;
+    }
+
+    /**
+     * Checks the CRC32 at the end of the unread data without advancing the cursor.
+     */
+    public boolean hasValidTrailingCrc32() {
+        if (buf.remaining() < Integer.BYTES) return false;
+        int end = buf.limit() - Integer.BYTES;
+        CRC32 crc = new CRC32();
+        ByteBuffer data = buf.duplicate();
+        data.limit(end);
+        crc.update(data);
+        return (int) crc.getValue() == buf.getInt(end);
     }
 
     /**
