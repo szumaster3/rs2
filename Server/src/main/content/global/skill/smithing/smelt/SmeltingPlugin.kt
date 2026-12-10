@@ -1,8 +1,8 @@
 package content.global.skill.smithing.smelt
 
+import content.global.skill.crafting.FURNACES
 import content.data.Quests
 
-import content.global.skill.crafting.CraftingDefinition
 import content.global.skill.smithing.bar.BarItem
 import core.api.*
 import core.game.dialogue.FaceAnim
@@ -26,7 +26,7 @@ class SmeltingPlugin : InteractionListener {
          * Handles perfect gold smelting (Family crest quest special interaction).
          */
 
-        onUseWith(IntType.SCENERY, Items.PERFECT_GOLD_ORE_446, *CraftingDefinition.FURNACES) { player, used, _ ->
+        onUseWith(IntType.SCENERY, Items.PERFECT_GOLD_ORE_446, *FURNACES) { player, used, _ ->
             queueScript(player, 1, QueueStrength.NORMAL) { stage: Int ->
                 when (stage) {
                     0 -> {
@@ -54,7 +54,7 @@ class SmeltingPlugin : InteractionListener {
          * Handles creating cannonballs.
          */
 
-        onUseWith(IntType.SCENERY, Items.STEEL_BAR_2353, *CraftingDefinition.FURNACES) { player, _, _ ->
+        onUseWith(IntType.SCENERY, Items.STEEL_BAR_2353, *FURNACES) { player, _, _ ->
             if (!clockReady(player, Clocks.SKILLING)) return@onUseWith true
 
             if (!isQuestComplete(player, Quests.DWARF_CANNON.questName)) {
@@ -194,7 +194,7 @@ class SmeltingPlugin : InteractionListener {
          * Handles use the ores on furnaces.
          */
 
-        onUseWith(IntType.SCENERY, getOreIds(), *CraftingDefinition.FURNACES) { player, _, with ->
+        onUseWith(IntType.SCENERY, getOreIds(), *FURNACES) { player, _, with ->
             if (with.asScenery().id == Scenery.FURNACE_26814 && !isDiaryComplete(player, DiaryType.VARROCK, 0)) {
                 if (!GameWorld.settings!!.isMembers) {
                     sendNPCDialogue(player, NPCs.JEFFERY_6298, "Keep away from that! It's dangerous!")

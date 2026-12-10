@@ -1,5 +1,6 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.glass
 
+import content.global.skill.crafting.FURNACES
 import core.api.*
 import core.game.event.ResourceProducedEvent
 import core.game.interaction.Clocks
@@ -25,7 +26,7 @@ class MoltenGlassMakePlugin : InteractionListener {
     }
 
     override fun defineListeners() {
-        onUseWith(IntType.SCENERY, INPUTS, *CraftingDefinition.FURNACES) { player, _, _ ->
+        onUseWith(IntType.SCENERY, INPUTS, *FURNACES) { player, _, _ ->
             if (!clockReady(player, Clocks.SKILLING)) return@onUseWith true
 
             val sodaAmount = amountInInventory(player, SODA_ASH)

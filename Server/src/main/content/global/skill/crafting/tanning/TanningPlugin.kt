@@ -1,4 +1,4 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.tanning
 
 import core.api.sendInputDialogue
 import core.game.dialogue.InputType
@@ -11,7 +11,7 @@ class TanningPlugin : InterfaceListener {
     override fun defineInterfaceListeners() {
         onNative(Components.TANNER_324) { player, component, operation, button, slot, _ ->
             if (slot != -1) return@onNative false
-            val type = CraftingDefinition.Tan.forId(button) ?: return@onNative false
+            val type = Tan.forId(button) ?: return@onNative false
 
             if (operation == InterfaceOperation.OP4) {
                 val session = player.session
@@ -19,7 +19,7 @@ class TanningPlugin : InterfaceListener {
                     val amount = value as? Int ?: return@sendInputDialogue
                     if (amount <= 0 || player.session !== session || component.isHidden ||
                         player.interfaceManager.getComponent(Components.TANNER_324) !== component) return@sendInputDialogue
-                    CraftingDefinition.Tan.tan(player, amount, type)
+                    Tan.tan(player, amount, type)
                 }
                 return@onNative true
             }
@@ -31,7 +31,7 @@ class TanningPlugin : InterfaceListener {
                 InterfaceOperation.OP5 -> player.inventory.getAmount(type.item)
                 else -> return@onNative false
             }
-            if (amount > 0) CraftingDefinition.Tan.tan(player, amount, type)
+            if (amount > 0) Tan.tan(player, amount, type)
             true
         }
     }

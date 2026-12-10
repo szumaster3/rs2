@@ -1,18 +1,23 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.pottery
 
 import content.data.Quests
-
 import content.region.misthalin.lumbridge.diary.LumbridgeAchievementDiary
 import content.region.misthalin.varrock.diary.VarrockAchievementDiary
 import core.api.*
-import core.game.interaction.*
+import core.game.interaction.Clocks
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListener
+import core.game.interaction.QueueStrength
 import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
 import core.tools.StringUtils
-import shared.consts.*
+import shared.consts.Animations
+import shared.consts.Items
+import shared.consts.Scenery
+import shared.consts.Sounds
 import java.util.*
 
 /**
@@ -24,7 +29,7 @@ import java.util.*
  */
 class PotteryPlugin : InteractionListener {
 
-    private val wheelItems by lazy { CraftingDefinition.Pottery.values().map { it.unfinished }.toTypedArray() }
+    private val wheelItems by lazy { Pottery.values().map { it.unfinished }.toTypedArray() }
 
     override fun defineListeners() {
 
@@ -32,7 +37,7 @@ class PotteryPlugin : InteractionListener {
          * Handles use soft clay on pottery wheels.
          */
 
-        onUseWith(IntType.ITEM, Items.SOFT_CLAY_1761, *CraftingDefinition.POTTERY_WHEELS) { player, _, wheel ->
+        onUseWith(IntType.ITEM, Items.SOFT_CLAY_1761, *POTTERY_WHEELS) { player, _, wheel ->
             handlePotteryWheel(player, wheel)
             return@onUseWith true
         }
@@ -41,8 +46,8 @@ class PotteryPlugin : InteractionListener {
          * Handles unfired pottery in oven.
          */
 
-        onUseWith(IntType.ITEM, CraftingDefinition.UNFIRED_POTTERY_ITEM_IDS, *CraftingDefinition.POTTERY_OVENS) { player, used, oven ->
-            val pottery = CraftingDefinition.Pottery.forId(used.id)
+        onUseWith(IntType.ITEM, UNFIRED_POTTERY_ITEM_IDS, *POTTERY_OVENS) { player, used, oven ->
+            val pottery = Pottery.forId(used.id)
                 ?: return@onUseWith false
 
             firePottery(player, pottery, oven)
@@ -53,7 +58,7 @@ class PotteryPlugin : InteractionListener {
          * Handles use of oven.
          */
 
-        on(CraftingDefinition.POTTERY_OVENS, IntType.SCENERY, "fire") { player, node ->
+        on(POTTERY_OVENS, IntType.SCENERY, "fire") { player, node ->
             handleOvenInteraction(player, node)
             return@on true
         }
@@ -62,7 +67,7 @@ class PotteryPlugin : InteractionListener {
          * Handles cooking range interaction.
          */
 
-        on(CraftingDefinition.RANGE, IntType.SCENERY, "fire") { player, node ->
+        on(RANGE, IntType.SCENERY, "fire") { player, node ->
             if (inInventory(player, Items.UNCOOKED_STEW_2001, 1)) {
                 faceLocation(player, node.location)
                 openDialogue(player, 43989, Items.UNCOOKED_STEW_2001, "stew")
@@ -76,7 +81,7 @@ class PotteryPlugin : InteractionListener {
             withItems(*wheelItems)
 
             create { itemId, amount ->
-                val pottery = CraftingDefinition.Pottery.forId(itemId)
+                val pottery = Pottery.forId(itemId)
                     ?: return@create
 
                 if (!checkRequirements(player, pottery.level, Items.SOFT_CLAY_1761)) {
@@ -109,7 +114,7 @@ class PotteryPlugin : InteractionListener {
         }
     }
 
-    private fun firePottery(player: Player, pottery: CraftingDefinition.Pottery, oven: Node): Boolean {
+    private fun firePottery(player: Player, pottery: Pottery, oven: Node): Boolean {
         if (oven.id == Scenery.POTTERY_OVEN_4308 && !isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
             sendMessage(player, "Only Fremenniks may use this ${oven.name.lowercase(Locale.getDefault())}.")
             return false
@@ -148,10 +153,10 @@ class PotteryPlugin : InteractionListener {
 
     private fun handleOvenInteraction(player: Player, node: Node) {
         sendSkillDialogue(player) {
-            withItems(*CraftingDefinition.UNFIRED_POTTERY_ITEM_IDS)
+            withItems(*UNFIRED_POTTERY_ITEM_IDS)
 
             create { selectedItemId, _ ->
-                CraftingDefinition.Pottery.forId(selectedItemId)?.let {
+                Pottery.forId(selectedItemId)?.let {
                     firePottery(player, it, node)
                 }
             }
@@ -226,11 +231,11 @@ class PotteryPlugin : InteractionListener {
 
     private fun handleDiaryWheel(
         player: Player,
-        pottery: CraftingDefinition.Pottery,
+        pottery: Pottery,
         wheel: Node
     ) {
         when (pottery) {
-            CraftingDefinition.Pottery.BOWL ->
+            Pottery.BOWL ->
                 if (withinDistance(player, Location(3086, 3410, 0))) {
                     setAttribute(
                         player,
@@ -239,7 +244,7 @@ class PotteryPlugin : InteractionListener {
                     )
                 }
 
-            CraftingDefinition.Pottery.POT ->
+            Pottery.POT ->
                 if (wheel.id == Scenery.POTTERS_WHEEL_2642 && LumbridgeAchievementDiary.DRAYNOR_POTTERY_HOUSE.insideBorder(wheel) && inBorders(player, LumbridgeAchievementDiary.DRAYNOR_POTTERY_HOUSE)) {
                     finishDiaryTask(
                         player,
@@ -255,11 +260,11 @@ class PotteryPlugin : InteractionListener {
 
     private fun handleDiaryOven(
         player: Player,
-        pottery: CraftingDefinition.Pottery,
+        pottery: Pottery,
         oven: Node
     ) {
         when (pottery) {
-            CraftingDefinition.Pottery.BOWL ->
+            Pottery.BOWL ->
                 if (
                     withinDistance(player, Location(3085, 3408, 0)) &&
                     getAttribute(player, "diary:varrock:spun-bowl", false)
@@ -273,7 +278,7 @@ class PotteryPlugin : InteractionListener {
 
                 }
 
-            CraftingDefinition.Pottery.POT ->
+            Pottery.POT ->
                 if (oven.id == Scenery.POTTERY_OVEN_11601 && LumbridgeAchievementDiary.DRAYNOR_POTTERY_HOUSE.insideBorder(oven) && inBorders(player, LumbridgeAchievementDiary.DRAYNOR_POTTERY_HOUSE)) {
                     finishDiaryTask(
                         player,

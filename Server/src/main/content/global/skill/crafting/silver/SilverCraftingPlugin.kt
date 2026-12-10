@@ -1,7 +1,7 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.silver
 
 import content.data.Quests
-
+import content.global.skill.crafting.FURNACES
 import core.api.*
 import core.game.dialogue.InputType
 import core.game.event.ResourceProducedEvent
@@ -9,7 +9,10 @@ import core.game.interaction.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
-import shared.consts.*
+import shared.consts.Animations
+import shared.consts.Components
+import shared.consts.Items
+import shared.consts.Sounds
 
 /**
  * Handles crafting silver products.
@@ -42,7 +45,7 @@ class SilverCraftingPlugin : InteractionListener, InterfaceListener {
          * Handles use of silver bar on furnace.
          */
 
-        onUseWith(IntType.SCENERY, REQUIRED_ITEM_IDS, *CraftingDefinition.FURNACES) { player, _, with ->
+        onUseWith(IntType.SCENERY, REQUIRED_ITEM_IDS, *FURNACES) { player, _, with ->
 
             if (getStatLevel(player, Skills.CRAFTING) < 16) {
                 sendDialogue(player, "You need a Crafting level of at least 16 to do this.")
@@ -106,15 +109,15 @@ class SilverCraftingPlugin : InteractionListener, InterfaceListener {
             val craftingLevel = getStatLevel(player, Skills.CRAFTING)
 
             val slots = listOf(
-                17 to CraftingDefinition.Silver.HOLY,
-                24 to CraftingDefinition.Silver.UNHOLY,
-                31 to CraftingDefinition.Silver.SICKLE,
-                38 to CraftingDefinition.Silver.LIGHTNING_ROD,
-                45 to CraftingDefinition.Silver.TIARA,
-                53 to CraftingDefinition.Silver.SILVTHRILL_ROD,
-                60 to CraftingDefinition.Silver.DEMONIC_SIGIL,
-                67 to CraftingDefinition.Silver.CROSSBOW_BOLTS,
-                74 to CraftingDefinition.Silver.SILVTHRIL_CHAIN
+                17 to Silver.HOLY,
+                24 to Silver.UNHOLY,
+                31 to Silver.SICKLE,
+                38 to Silver.LIGHTNING_ROD,
+                45 to Silver.TIARA,
+                53 to Silver.SILVTHRILL_ROD,
+                60 to Silver.DEMONIC_SIGIL,
+                67 to Silver.CROSSBOW_BOLTS,
+                74 to Silver.SILVTHRIL_CHAIN
             )
 
             slots.forEach { (slot, silver) ->
@@ -167,7 +170,7 @@ class SilverCraftingPlugin : InteractionListener, InterfaceListener {
             if (!clockReady(player, Clocks.SKILLING)) return@on true
 
             val product =
-                CraftingDefinition.Silver.forButton(buttonID)
+                Silver.forButton(buttonID)
                     ?: return@on true
 
             val productName =
@@ -215,12 +218,12 @@ class SilverCraftingPlugin : InteractionListener, InterfaceListener {
         }
     }
 
-    private fun make(player: Player, product: CraftingDefinition.Silver, amount: Int) {
+    private fun make(player: Player, product: Silver, amount: Int) {
         closeInterface(player)
         handleSilverCrafting(player, product, amount)
     }
 
-    private fun handleSilverCrafting(player: Player, product: CraftingDefinition.Silver, amount: Int) {
+    private fun handleSilverCrafting(player: Player, product: Silver, amount: Int) {
         if (amount <= 0) return
 
         if (!clockReady(player, Clocks.SKILLING)) return

@@ -1,4 +1,4 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.jewellery
 
 import shared.consts.Items
 

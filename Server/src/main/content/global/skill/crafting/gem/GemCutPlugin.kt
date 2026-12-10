@@ -1,4 +1,4 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.gem
 
 import core.api.*
 import core.game.interaction.Clocks
@@ -29,7 +29,7 @@ class GemCutPlugin : InteractionListener {
             if (!clockReady(player, Clocks.SKILLING)) return@onUseWith true
 
             val gemId = if (used.id == Items.CHISEL_1755) with.id else used.id
-            val gem = CraftingDefinition.Gem.forId(gemId) ?: return@onUseWith true
+            val gem = Gem.forId(gemId) ?: return@onUseWith true
 
             fun handleCut(amount: Int) {
                 runTask(
@@ -180,24 +180,24 @@ class GemCutPlugin : InteractionListener {
          * Represents the uncut gems.
          */
         private val UNCUT_GEMS = intArrayOf(
-            CraftingDefinition.Gem.OPAL.uncut,
-            CraftingDefinition.Gem.JADE.uncut,
-            CraftingDefinition.Gem.RED_TOPAZ.uncut,
-            CraftingDefinition.Gem.SAPPHIRE.uncut,
-            CraftingDefinition.Gem.EMERALD.uncut,
-            CraftingDefinition.Gem.RUBY.uncut,
-            CraftingDefinition.Gem.DIAMOND.uncut,
-            CraftingDefinition.Gem.DRAGONSTONE.uncut,
-            CraftingDefinition.Gem.ONYX.uncut,
+            Gem.OPAL.uncut,
+            Gem.JADE.uncut,
+            Gem.RED_TOPAZ.uncut,
+            Gem.SAPPHIRE.uncut,
+            Gem.EMERALD.uncut,
+            Gem.RUBY.uncut,
+            Gem.DIAMOND.uncut,
+            Gem.DRAGONSTONE.uncut,
+            Gem.ONYX.uncut,
         )
 
         /**
          * Low-tier gems that can be crushed with a hammer instead of cut.
          */
         private val SEMIPRECIOUS_GEMS = intArrayOf(
-            CraftingDefinition.Gem.OPAL.uncut,
-            CraftingDefinition.Gem.JADE.uncut,
-            CraftingDefinition.Gem.RED_TOPAZ.uncut
+            Gem.OPAL.uncut,
+            Gem.JADE.uncut,
+            Gem.RED_TOPAZ.uncut
         )
 
         /**

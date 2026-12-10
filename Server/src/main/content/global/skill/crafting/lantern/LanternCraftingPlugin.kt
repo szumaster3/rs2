@@ -1,4 +1,4 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.lantern
 
 import core.api.addItem
 import core.api.addItemOrDrop

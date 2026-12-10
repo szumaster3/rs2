@@ -1,4 +1,4 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.lantern
 
 import content.data.LightSources
 import core.api.*
@@ -22,7 +22,7 @@ class LightSourceLighter : InteractionListener {
          * Handles using a tinderbox on any lightable light-source.
          */
 
-        onUseWith(IntType.ITEM, Items.TINDERBOX_590, *CraftingDefinition.LIGHTABLE_ITEM_IDS) { player, _, with ->
+        onUseWith(IntType.ITEM, Items.TINDERBOX_590, *LIGHTABLE_ITEM_IDS) { player, _, with ->
             val item = with.asItem()
             val light = LightSources.forId(item.id) ?: return@onUseWith true
 

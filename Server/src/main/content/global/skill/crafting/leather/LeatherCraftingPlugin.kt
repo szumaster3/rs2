@@ -1,4 +1,4 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.leather
 
 import core.api.*
 import core.game.interaction.*
@@ -23,9 +23,9 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
     override fun defineListeners() {
         onUseWith(IntType.ITEM, TOOLS, *LEATHER) { player, used, with ->
             if (!clockReady(player, Clocks.SKILLING)) return@onUseWith true
-            val craft = CraftingDefinition.Leather.firstForInput(with.id) ?: return@onUseWith true
+            val craft = Leather.firstForInput(with.id) ?: return@onUseWith true
             val requiredTool =
-                if (craft.type == CraftingDefinition.Leather.Type.STUDDED)
+                if (craft.type == Leather.Type.STUDDED)
                     Items.STEEL_STUDS_2370
                 else
                     Items.NEEDLE_1733
@@ -49,7 +49,7 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
     override fun defineInterfaceListeners() {
         on(Components.LEATHER_CRAFTING_154) { player, _, opcode, buttonID, _, _ ->
             val productId = SOFT_LEATHER_BUTTONS[buttonID] ?: return@on true
-            val craft = CraftingDefinition.Leather.forProduct(productId) ?: return@on true
+            val craft = Leather.forProduct(productId) ?: return@on true
             var amount = 0
 
             when (opcode) {
@@ -74,20 +74,20 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
     /**
      * Opens the leather crafting interface.
      */
-    private fun openLeatherInterface(player: Player, type: CraftingDefinition.Leather.Type, inputId: Int) {
-        if (type == CraftingDefinition.Leather.Type.SOFT) {
+    private fun openLeatherInterface(player: Player, type: Leather.Type, inputId: Int) {
+        if (type == Leather.Type.SOFT) {
             openInterface(player, Components.LEATHER_CRAFTING_154)
             return
         }
 
-        val items = CraftingDefinition.Leather.productsFor(type, inputId) ?: return
+        val items = Leather.productsFor(type, inputId) ?: return
         if (items.isEmpty()) return
 
         sendSkillDialogue(player) {
             withItems(*items)
 
             create { id, amount ->
-                val craft = CraftingDefinition.Leather.forProduct(id)
+                val craft = Leather.forProduct(id)
                 if (craft != null) {
                     handleLeatherCrafting(player, craft, amount)
                 }
@@ -100,7 +100,7 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
 
     private fun handleLeatherCrafting(
         player: Player,
-        craft: CraftingDefinition.Leather,
+        craft: Leather,
         amount: Int
     ) {
         if (!clockReady(player, Clocks.SKILLING)) return
@@ -163,10 +163,10 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
             rewardXP(player, Skills.CRAFTING, craft.xp)
 
             if (!craft.studded) {
-                CraftingDefinition.decayThread(player)
+                decayThread(player)
 
-                if (CraftingDefinition.isLastThread(player)) {
-                    CraftingDefinition.removeThread(player)
+                if (isLastThread(player)) {
+                    removeThread(player)
                 }
             }
 
@@ -201,7 +201,7 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
         /**
          * The leather type.
          */
-        val LEATHER = CraftingDefinition.Leather.values().map { it.input }.toIntArray()
+        val LEATHER = Leather.values().map { it.input }.toIntArray()
 
         /**
          * Represents buttons map for soft leather crafting.

@@ -1,4 +1,4 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.spinning
 
 import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
 import core.api.*
@@ -9,7 +9,9 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
-import shared.consts.*
+import shared.consts.Components
+import shared.consts.Items
+import shared.consts.Sounds
 
 /**
  * @author 'Vexia (original SpinningPulse)
@@ -22,7 +24,7 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
          * Handles interaction with spinning wheel.
          */
 
-        on(CraftingDefinition.SPINNING_WHEEL, IntType.SCENERY, "spin") { player, obj ->
+        on(SPINNING_WHEEL, IntType.SCENERY, "spin") { player, obj ->
             setAttribute(player, "current_spinning_wheel", obj)
             openInterface(player, Components.CRAFTING_SPINNING_459)
             return@on true
@@ -32,7 +34,7 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
          * Handles creating golden wool.
          */
 
-        onUseWith(IntType.SCENERY, Items.GOLDEN_FLEECE_3693, *CraftingDefinition.SPINNING_WHEEL) { player, _, with ->
+        onUseWith(IntType.SCENERY, Items.GOLDEN_FLEECE_3693, *SPINNING_WHEEL) { player, _, with ->
             if (removeItem(player, Items.GOLDEN_FLEECE_3693)) {
                 lock(player, 3)
                 playAudio(player, Sounds.SPINNING_2590)
@@ -49,7 +51,7 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
 
         onNative(Components.CRAFTING_SPINNING_459) { player, _, operation, buttonID, _, _ ->
             if (operation !in InterfaceOperation.OP1..InterfaceOperation.OP4) return@onNative false
-            val spin = CraftingDefinition.Spinning.forId(buttonID) ?: return@onNative false
+            val spin = Spinning.forId(buttonID) ?: return@onNative false
 
             if (!inInventory(player, spin.need, 1)) {
                 sendMessage(player, "You need ${getItemName(spin.need).lowercase()} to make this.")
@@ -90,7 +92,7 @@ class SpinningPlugin : InteractionListener, InterfaceListener {
         }
     }
 
-    fun handleSpinning(player: Player, spin: CraftingDefinition.Spinning, wheel: Scenery, amount: Int) {
+    fun handleSpinning(player: Player, spin: Spinning, wheel: Scenery, amount: Int) {
         if (amount <= 0) return
         if (!clockReady(player, Clocks.SKILLING)) return
 

@@ -1,7 +1,7 @@
 package content.global.bots
 
-import content.global.skill.crafting.CraftingDefinition
-import content.global.skill.crafting.SpinningPlugin
+import content.global.skill.crafting.spinning.Spinning
+import content.global.skill.crafting.spinning.SpinningPlugin
 import core.api.walkTo
 import core.game.bots.*
 import core.game.interaction.DestinationFlag
@@ -68,7 +68,7 @@ class SeersFlax : Script(){
                 val amount = bot.inventory.getAmount(Items.FLAX_1779)
                 if (amount > 0) {
                     val wheel = scriptAPI.getNearestNode("Spinning wheel", true) as? Scenery ?: return
-                    SpinningPlugin().handleSpinning(bot, CraftingDefinition.Spinning.FLAX, wheel, amount)
+                    SpinningPlugin().handleSpinning(bot, Spinning.FLAX, wheel, amount)
                     return
                 }
                 state = State.FIND_BANK

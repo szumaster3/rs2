@@ -1,7 +1,7 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.jewellery
 
 import content.data.Quests
-
+import content.global.skill.crafting.FURNACES
 import content.global.skill.slayer.SlayerManager
 import core.api.*
 import core.game.interaction.Clocks
@@ -28,12 +28,12 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
          * Handles crafting interface.
          */
 
-        onUseWith(IntType.SCENERY, goldBarIds, *CraftingDefinition.FURNACES) { player, used, _ ->
+        onUseWith(IntType.SCENERY, goldBarIds, *FURNACES) { player, used, _ ->
             if (used.id == Items.PERFECT_GOLD_BAR_2365 && isQuestComplete(player, Quests.FAMILY_CREST.questName)) {
                 sendMessage(player, "You can no longer smelt this.")
                 return@onUseWith false
             }
-            CraftingDefinition.openGoldJewelleryInterface(player)
+            GoldJewelleryCrafting.openGoldJewelleryInterface(player)
             if (used.id == Items.PERFECT_GOLD_BAR_2365 && inInventory(player, Items.RUBY_1603)) {
                 if (inInventory(player, Items.RING_MOULD_1592)) sendItemOnInterface(player, Components.CRAFTING_GOLD_446, 25, Items.PERFECT_RING_773, 1)
                 if (inInventory(player, Items.NECKLACE_MOULD_1597)) sendItemOnInterface(player, Components.CRAFTING_GOLD_446, 47, Items.PERFECT_NECKLACE_774, 1)
@@ -47,7 +47,7 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
 
         onUseWith(IntType.ITEM, Items.BALL_OF_WOOL_1759, *amuletId) { player, used, with ->
             val amuletItem = with.asItem()
-            val data = CraftingDefinition.Jewellery.forProduct(amuletItem.id) ?: return@onUseWith false
+            val data = Jewellery.forProduct(amuletItem.id) ?: return@onUseWith false
             val resultId = JewelleryStringing.productFor(amuletItem.id) ?: return@onUseWith false
 
             if (getStatLevel(player, Skills.CRAFTING) < data.level) {
@@ -91,7 +91,7 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
         on(Components.CRAFTING_GOLD_446) { player, _, opcode, buttonID, _, itemID ->
             if (!clockReady(player, Clocks.SKILLING)) return@on true
             var amount = 0
-            val data = CraftingDefinition.Jewellery.forButton(player, buttonID) ?: return@on true
+            val data = Jewellery.forButton(player, buttonID) ?: return@on true
 
             val name = getItemName(data.productId).lowercase()
 
@@ -103,16 +103,16 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
 
             var flag = false
 
-            if (name.contains("ring") && !player.inventory.contains(CraftingDefinition.RING_MOULD, 1)) {
+            if (name.contains("ring") && !player.inventory.contains(RING_MOULD, 1)) {
                 flag = true
             }
-            if (name.contains("necklace") && !player.inventory.contains(CraftingDefinition.NECKLACE_MOULD, 1)) {
+            if (name.contains("necklace") && !player.inventory.contains(NECKLACE_MOULD, 1)) {
                 flag = true
             }
-            if (name.contains("amulet") && !player.inventory.contains(CraftingDefinition.AMULET_MOULD, 1)) {
+            if (name.contains("amulet") && !player.inventory.contains(AMULET_MOULD, 1)) {
                 flag = true
             }
-            if (name.contains("bracelet") && !player.inventory.contains(CraftingDefinition.BRACELET_MOULD, 1)) {
+            if (name.contains("bracelet") && !player.inventory.contains(BRACELET_MOULD, 1)) {
                 flag = true
             }
 
@@ -129,11 +129,11 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
                 }
 
                 199 -> {
-                    val d: CraftingDefinition.Jewellery = data
+                    val d: Jewellery = data
                     sendInputDialogue(player, true, "Enter the amount:") { value: Any ->
                         val inputAmount = (value.toString().toIntOrNull() ?: 0).coerceAtLeast(0)
                         if (inputAmount > 0) {
-                            CraftingDefinition.make(player, d, inputAmount)
+                            GoldJewelleryCrafting.make(player, d, inputAmount)
                         } else {
                             sendMessage(player, "Invalid amount entered.")
                         }
@@ -143,7 +143,7 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
             }
 
             if (!SlayerManager.getInstance(player).flags.isRingUnlocked() &&
-                data == CraftingDefinition.Jewellery.SLAYER_RING
+                data == Jewellery.SLAYER_RING
             ) {
                 sendMessages(
                     player,
@@ -153,7 +153,7 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
                 return@on true
             }
 
-            CraftingDefinition.make(player, data, amount)
+            GoldJewelleryCrafting.make(player, data, amount)
             return@on true
         }
     }

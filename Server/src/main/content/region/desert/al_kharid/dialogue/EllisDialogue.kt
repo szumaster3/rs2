@@ -1,6 +1,6 @@
 package content.region.desert.al_kharid.dialogue
 
-import content.global.skill.crafting.CraftingDefinition
+import content.global.skill.crafting.tanning.Tan
 import core.api.inInventory
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -26,7 +26,7 @@ class EllisDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> {
                 var hasHides = false
-                for (tanningProduct in CraftingDefinition.Tan.entries) {
+                for (tanningProduct in Tan.entries) {
                     if (inInventory(player, tanningProduct.item)) {
                         hasHides = true
                         break
@@ -43,7 +43,7 @@ class EllisDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> playerl(FaceAnim.HAPPY, "Yes please.").also { stage = 12 }
                 2 -> playerl(FaceAnim.NEUTRAL, "No thanks.").also { stage = 13 }
             }
-            12 -> end().also { CraftingDefinition.Tan.open(player, NPCs.ELLIS_TANNER_2824) }
+            12 -> end().also { Tan.open(player, NPCs.ELLIS_TANNER_2824) }
             13 -> npcl(FaceAnim.FRIENDLY, "Very well, @g[sir,madam], as you wish.").also { stage = END_DIALOGUE }
             20 -> when (buttonId) {
                 1 -> playerl(FaceAnim.ASKING, "Can I buy some leather?").also { stage = 21 }

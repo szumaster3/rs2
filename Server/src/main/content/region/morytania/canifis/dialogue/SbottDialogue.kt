@@ -1,6 +1,6 @@
 package content.region.morytania.canifis.dialogue
 
-import content.global.skill.crafting.CraftingDefinition
+import content.global.skill.crafting.tanning.Tan
 import core.api.inInventory
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -27,7 +27,7 @@ class SbottDialogue(player: Player? = null) : Dialogue(player) {
             0 -> npc(FaceAnim.HAPPY, "Soft leather - 1 gp per hide", "Hard leather - 3 gp per hide", "Snakeskins - 20 gp per hide", "Dragon leather - 20 gp per hide.").also { stage++ }
             1 -> {
                 var hasHides = false
-                for (tanningProduct in CraftingDefinition.Tan.entries) {
+                for (tanningProduct in Tan.entries) {
                     if (inInventory(player, tanningProduct.item)) {
                         hasHides = true
                         break
@@ -44,7 +44,7 @@ class SbottDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> playerl(FaceAnim.HAPPY, "Yes please.").also { stage++ }
                 2 -> playerl(FaceAnim.NEUTRAL, "No thanks.").also { stage = 13 }
             }
-            12 -> end().also { CraftingDefinition.Tan.open(player, NPCs.SBOTT_1041) }
+            12 -> end().also { Tan.open(player, NPCs.SBOTT_1041) }
             13 -> npcl(FaceAnim.FRIENDLY, "Very well, @g[sir,madam], as you wish.").also { stage = END_DIALOGUE }
         }
 

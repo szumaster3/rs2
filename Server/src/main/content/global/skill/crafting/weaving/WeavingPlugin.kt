@@ -1,4 +1,4 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.weaving
 
 import core.api.*
 import core.game.dialogue.SkillDialogueHandler
@@ -19,7 +19,7 @@ import shared.consts.Sounds
  */
 class WeavingPlugin : InteractionListener {
 
-    private val weaving = CraftingDefinition.Weaving.values()
+    private val weaving = Weaving.values()
 
     override fun defineListeners() {
 
@@ -28,7 +28,7 @@ class WeavingPlugin : InteractionListener {
          */
 
         on(IntType.SCENERY, "weave") { player, node ->
-            object : SkillDialogueHandler(player, SkillDialogue.THREE_OPTION, CraftingDefinition.Weaving.SACK.product, CraftingDefinition.Weaving.BASKET.product, CraftingDefinition.Weaving.CLOTH.product) {
+            object : SkillDialogueHandler(player, SkillDialogue.THREE_OPTION, Weaving.SACK.product, Weaving.BASKET.product, Weaving.CLOTH.product) {
                 override fun create(amount: Int, index: Int) {
                     val type = weaving[index]
                     val required = type.required
@@ -58,8 +58,8 @@ class WeavingPlugin : InteractionListener {
 
                             val suffix =
                                 when (type) {
-                                    CraftingDefinition.Weaving.SACK -> "s"
-                                    CraftingDefinition.Weaving.CLOTH -> ""
+                                    Weaving.SACK -> "s"
+                                    Weaving.CLOTH -> ""
                                     else -> "es"
                                 }
 
@@ -96,8 +96,8 @@ class WeavingPlugin : InteractionListener {
 
                         val suffix =
                             when (type) {
-                                CraftingDefinition.Weaving.SACK -> "s"
-                                CraftingDefinition.Weaving.CLOTH -> ""
+                                Weaving.SACK -> "s"
+                                Weaving.CLOTH -> ""
                                 else -> "es"
                             }
 
@@ -110,7 +110,7 @@ class WeavingPlugin : InteractionListener {
                          * Falador diary.
                          */
                         if (
-                            type == CraftingDefinition.Weaving.BASKET &&
+                            type == Weaving.BASKET &&
                             node.id == 8717 &&
                             withinDistance(player, Location(3039, 3287, 0)) &&
                             !hasDiaryTaskComplete(player, DiaryType.FALADOR, 1, 0)

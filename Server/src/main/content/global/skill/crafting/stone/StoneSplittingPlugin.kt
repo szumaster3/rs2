@@ -1,4 +1,4 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.stone
 
 import core.api.*
 import core.game.interaction.Clocks

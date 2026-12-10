@@ -1,4 +1,4 @@
-package content.global.skill.crafting
+package content.global.skill.crafting.glass
 
 import core.api.*
 import core.game.dialogue.InputType
@@ -22,7 +22,7 @@ class GlassblowingPlugin : InteractionListener, InterfaceListener {
 
     override fun defineInterfaceListeners() {
         on(GLASS_BLOWING_INTERFACE) { player, _, opcode, buttonID, _, _ ->
-            val product = CraftingDefinition.Glass.getById(buttonID) ?: return@on true
+            val product = Glass.getById(buttonID) ?: return@on true
 
             if (!inInventory(player, GLASS_BLOWING_PIPE)) {
                 sendMessage(player, "You need a glassblowing pipe to do this.")
@@ -56,7 +56,7 @@ class GlassblowingPlugin : InteractionListener, InterfaceListener {
         }
     }
 
-    private fun make(player: Player, product: CraftingDefinition.Glass, amount: Int) {
+    private fun make(player: Player, product: Glass, amount: Int) {
         closeInterface(player)
         handleGlassblowing(player, product, amount)
     }
@@ -73,7 +73,7 @@ class GlassblowingPlugin : InteractionListener, InterfaceListener {
 
         private val ARTICLE_AN_ITEMS = intArrayOf(Items.UNPOWERED_ORB_567, Items.OIL_LAMP_4525)
 
-        fun handleGlassblowing(player: Player, product: CraftingDefinition.Glass, amount: Int) {
+        fun handleGlassblowing(player: Player, product: Glass, amount: Int) {
             if (!clockReady(player, Clocks.SKILLING)) return
             var remaining = amount
 

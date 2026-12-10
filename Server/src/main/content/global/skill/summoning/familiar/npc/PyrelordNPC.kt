@@ -1,6 +1,6 @@
 package content.global.skill.summoning.familiar.npc
 
-import content.global.skill.crafting.CraftingDefinition
+import content.global.skill.crafting.jewellery.GoldJewelleryCrafting
 import content.global.skill.firemaking.FiremakingListener
 import content.global.skill.firemaking.LogItem
 import content.global.skill.summoning.familiar.Familiar
@@ -66,7 +66,7 @@ class PyrelordNPC @JvmOverloads constructor(owner: Player? = null, id: Int = NPC
             Animation.create(Animations.LORE_PYREFIEND_SUMMON_8081),
             Graphics.create(shared.consts.Graphics.LORE_PLAYER_SUPERHEAT_SPOT_1463)
         )
-        CraftingDefinition.openGoldJewelleryInterface(owner)
+        GoldJewelleryCrafting.openGoldJewelleryInterface(owner)
         return true
     }
 
