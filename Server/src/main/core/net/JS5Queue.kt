@@ -1,6 +1,6 @@
 package core.net
 
-import java.util.concurrent.LinkedBlockingDeque
+import java.util.concurrent.PriorityBlockingQueue
 import java.util.concurrent.atomic.AtomicBoolean
 
 /**
@@ -14,8 +14,7 @@ class JS5Queue(
 ) {
 
     fun queue(container: Int, archive: Int, highPriority: Boolean) {
-        val request = Js5Request(this, container, archive, highPriority)
-        handler.requests.put(request)
+        handler.queue(this, container, archive, highPriority)
     }
 
     companion object {
@@ -32,7 +31,16 @@ class JS5Queue(
     }
 
     private class Js5QueueHandler : Thread("JS5QueueHandler") {
-        val requests = LinkedBlockingDeque<Js5Request>()
+        private var sequence = 0L
+        private val requests = PriorityBlockingQueue(
+            20,
+            compareByDescending<Js5Request> { it.priority }.thenBy { it.sequence }
+        )
+
+        @Synchronized
+        fun queue(queue: JS5Queue, index: Int, archive: Int, priority: Boolean) {
+            requests.put(Js5Request(queue, index, archive, priority, sequence++))
+        }
 
         override fun run() {
             while (RUNNING.get()) {
@@ -46,7 +54,8 @@ class JS5Queue(
                                 request.index,
                                 request.archive,
                                 if (request.priority) 1 else 0
-                            )
+                            ),
+                            true
                         )
                     }
                 } catch (e: InterruptedException) {
@@ -62,6 +71,7 @@ class JS5Queue(
         val queue: JS5Queue,
         val index: Int,
         val archive: Int,
-        val priority: Boolean
+        val priority: Boolean,
+        val sequence: Long
     )
 }
