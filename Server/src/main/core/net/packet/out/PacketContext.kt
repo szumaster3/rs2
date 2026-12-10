@@ -190,9 +190,12 @@ sealed class PacketContext {
         val type: Int,
         val name: String?,
         val worldId: Int,
+        internal val friends: List<FriendListUpdate.Entry> = emptyList(),
     ) : PacketContext() {
         constructor(player: Player, type: Int) : this(player, type, null, 0)
         constructor(player: Player, name: String?, worldId: Int) : this(player, UPDATE_FRIEND_TYPE, name, worldId)
+        internal constructor(player: Player, friends: List<FriendListUpdate.Entry>) :
+            this(player, FRIEND_LIST_TYPE, null, 0, friends.toList())
 
         val isOnline: Boolean get() = worldId > 0
 
@@ -201,6 +204,7 @@ sealed class PacketContext {
             const val UPDATE_FRIEND_TYPE = 1
             const val IGNORE_LIST_TYPE = 2
             const val FRIEND_LIST_READY_TYPE = 3
+            const val FRIEND_LIST_TYPE = 4
         }
     }
 

@@ -12,6 +12,7 @@ import core.game.world.GameWorld
 import core.game.world.repository.Repository
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
+import core.net.packet.out.FriendListUpdate
 import core.net.packet.out.PacketContext.ContactContext
 import core.net.packet.out.PacketContext.MessageContext
 import core.tools.SystemLogger
@@ -144,22 +145,17 @@ object ManagementEvents {
                 p.communication.contacts.clear()
                 p.communication.blocked.clear()
 
+                val friends = ArrayList<FriendListUpdate.Entry>(minOf(event.contactsCount, 200))
                 for (contact in event.contactsList) {
                     val c = core.game.system.communication.Contact(contact.username)
                     p.communication.contacts[contact.username] = c
                     c.worldId = contact.world
                     c.rank = ClanRank.values()[contact.rank]
-                    PacketRepository.send(
-                        Encoders578.CONTACT_PACKETS,
-                        ContactContext(p, contact.username, contact.world),
-                    )
+                    if (friends.size < 200) {
+                        friends.add(FriendListUpdate.Entry(c.username, c.worldId, c.rank.value))
+                    }
                 }
-
-                if (event.contactsCount == 0) {
-                    PacketRepository.send(
-                        Encoders578.CONTACT_PACKETS, ContactContext(p, ContactContext.FRIEND_LIST_READY_TYPE)
-                    )
-                }
+                PacketRepository.send(Encoders578.CONTACT_PACKETS, ContactContext(p, friends))
 
                 for (blocked in event.blockedList) {
                     p.communication.blocked.add(blocked)

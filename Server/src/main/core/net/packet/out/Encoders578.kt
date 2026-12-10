@@ -871,6 +871,10 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         val buffer = when (context.type) {
             ContactContext.UPDATE_STATE_TYPE -> IoBuffer(ServerProt.FRIENDLIST_LOADING)
             ContactContext.FRIEND_LIST_READY_TYPE -> IoBuffer(ServerProt.UPDATE_FRIENDLIST, PacketHeader.SHORT)
+            ContactContext.FRIEND_LIST_TYPE -> {
+                for (payload in FriendListUpdate.encode(context.friends)) player.session.write(payload)
+                return@encode
+            }
             ContactContext.IGNORE_LIST_TYPE -> {
                 val blocked = player.communication.blocked.filter { it.isNotEmpty() }.take(100)
                 if (blocked.any { it.contains('\u0000') }) return@encode
@@ -895,20 +899,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             ContactContext.UPDATE_FRIEND_TYPE -> {
                 val name = context.name ?: return@encode
                 val rank = player.communication.contacts[name]?.rank?.value ?: 0
-                if (name.contains('\u0000') || context.worldId !in 0..65535 || rank !in -1..255) return@encode
-                val worldLength = if (context.worldId > 0) ("World " + context.worldId).length + 2 else 0
-                if (!checkPayloadLength(player, ServerProt.UPDATE_FRIENDLIST, 2L * name.length + 6 + worldLength)) return@encode
-                val payload = IoBuffer(ServerProt.UPDATE_FRIENDLIST, PacketHeader.SHORT)
-                payload.put(0)
-                payload.putString(name)
-                payload.putString(name)
-                payload.putShort(context.worldId)
-                payload.put(rank)
-                if (context.worldId > 0) {
-                    payload.putString("World " + context.worldId)
-                    payload.put(1)
-                }
-                payload
+                FriendListUpdate.encodeEntry(FriendListUpdate.Entry(name, context.worldId, rank)) ?: return@encode
             }
             else -> return@encode
         }

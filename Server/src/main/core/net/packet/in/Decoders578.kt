@@ -516,7 +516,7 @@ enum class Decoders578(val opcode: Int) {
             val pub = buffer.g1()
             val priv = buffer.g1()
             val trade = buffer.g1()
-            if (priv > 2) return null
+            if (pub !in 0..3 || priv !in 0..2 || trade !in 0..2) return null
             return Packet.ChatSetting(player, pub, priv, trade)
         }
     },
