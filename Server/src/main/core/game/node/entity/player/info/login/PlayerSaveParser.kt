@@ -80,7 +80,6 @@ class PlayerSaveParser(val player: Player) {
         parseHeadgear()
         parseBoltPouch()
         parseCostumeRoom()
-        parseVersion()
         parseObjective()
     }
 
@@ -343,11 +342,6 @@ class PlayerSaveParser(val player: Player) {
         val costumeRaw = saveFile?.get("costumeRoom") ?: return
         val costumeJson = costumeRaw.asJsonObject ?: return
         player.getCostumeRoomState().readJson(costumeJson)
-    }
-
-    fun parseVersion() {
-        player.version = 0
-        player.version = saveFile?.get("version")?.asString?.toIntOrNull() ?: 0
     }
 
     fun parseCore() {

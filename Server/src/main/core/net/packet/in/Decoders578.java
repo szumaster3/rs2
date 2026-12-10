@@ -150,7 +150,7 @@ public final class Decoders578 {
                 return new Packet.NativeQuickChat(player, channel, null, phrase, parameters);
             }
             case ClientProt.MESSAGE_QUICKCHAT_PRIVATE: {
-                String recipient = ByteBufferUtils.getString(payload);
+                String recipient = readSocialName(payload);
                 if (recipient.isEmpty() || payload.remaining() < 2) return null;
                 int phrase = Short.toUnsignedInt(payload.getShort());
                 byte[] parameters = new byte[payload.remaining()];
@@ -168,7 +168,7 @@ public final class Decoders578 {
                 return new Packet.ChatMessage(player, colour << 8 | effect, message, channel == 1);
             }
             case ClientProt.MESSAGE_PRIVATE: { // ScriptRunner 5009: recipient string, WordPack.
-                String recipient = ByteBufferUtils.getString(payload);
+                String recipient = readSocialName(payload);
                 String message = readChat(payload);
                 return recipient.isEmpty() || message.isEmpty() ? null : new Packet.PrivateMessage(player, recipient, message);
             }
@@ -196,20 +196,20 @@ public final class Decoders578 {
                 String command = readText(payload);
                 return command.isEmpty() ? null : new Packet.Command(player, command.toLowerCase(Locale.ROOT));
             // Revision 578 social packets: FriendsList, IgnoreList and ClanChat.
-            case ClientProt.FRIEND_ADD: return new Packet.AddFriend(player, readText(payload));
-            case ClientProt.FRIEND_REMOVE: return new Packet.RemoveFriend(player, readText(payload));
-            case ClientProt.IGNORE_REMOVE: return new Packet.RemoveIgnore(player, readText(payload));
+            case ClientProt.FRIEND_ADD: return new Packet.AddFriend(player, readSocialName(payload));
+            case ClientProt.FRIEND_REMOVE: return new Packet.RemoveFriend(player, readSocialName(payload));
+            case ClientProt.IGNORE_REMOVE: return new Packet.RemoveIgnore(player, readSocialName(payload));
             case ClientProt.IGNORE_ADD: {
-                String name = ByteBufferUtils.getString(payload);
+                String name = readSocialName(payload);
                 if (payload.remaining() != 1) return null;
                 boolean temporary = readModifier(payload, 0);
                 return new Packet.AddIgnore(player, name, temporary);
             }
-            case ClientProt.CLAN_KICK: return new Packet.KickFromClan(player, readText(payload));
+            case ClientProt.CLAN_KICK: return new Packet.KickFromClan(player, readSocialName(payload));
             case ClientProt.CLAN_JOIN_LEAVE: {
                 // ClanChat.leave sends a zero-length frame; ClanChat.join never sends an empty name.
                 if (!payload.hasRemaining()) return new Packet.JoinClan(player, "");
-                String name = readText(payload);
+                String name = readSocialName(payload);
                 return name.isEmpty() ? null : new Packet.JoinClan(player, name);
             }
             case ClientProt.TRANSMITVAR_VERIFYID: // Protocol.method2432: acknowledgement of the last transmit verify ID.
@@ -280,7 +280,7 @@ public final class Decoders578 {
             }
             case ClientProt.FRIEND_SETRANK: { // FriendsList.setRank: signed rank + 128, CP1252 name.
                 int rank = (byte) (payload.get() - 128);
-                String name = readText(payload);
+                String name = readSocialName(payload);
                 if (name.isEmpty() || rank < 0 || rank > 6) return null;
                 return new Packet.SetClanRank(player, name, rank);
             }
@@ -329,9 +329,9 @@ public final class Decoders578 {
 
     private static String readChat(ByteBuffer payload) {
         if (!payload.hasRemaining()) return "";
-        IoBuffer input = new IoBuffer(-1, PacketHeader.NORMAL, payload);
-        int count = input.getSmart();
+        int count = ByteBufferUtils.getSmart(payload);
         if (count < 1 || count > 255) return "";
+        IoBuffer input = new IoBuffer(-1, PacketHeader.NORMAL, payload);
         String raw = StringUtils.decryptPlayerChat(input, count);
         if (raw.length() != count || payload.hasRemaining()) return "";
         StringBuilder text = new StringBuilder(count);
@@ -390,6 +390,10 @@ public final class Decoders578 {
     private static int le(ByteBuffer b) { return Short.toUnsignedInt(Short.reverseBytes(b.getShort())); }
     private static int beA(ByteBuffer b) { return (Byte.toUnsignedInt(b.get()) << 8) | ((b.get() - 128) & 255); }
     private static int leA(ByteBuffer b) { int low = (b.get() - 128) & 255; return low | (Byte.toUnsignedInt(b.get()) << 8); }
+
+    private static String readSocialName(ByteBuffer payload) {
+        return StringUtils.longToString(StringUtils.stringToLong(ByteBufferUtils.getString(payload)));
+    }
 
     private static String readText(ByteBuffer payload) {
         String value = ByteBufferUtils.getString(payload);

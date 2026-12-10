@@ -42,9 +42,6 @@ class ServerConstants {
         var PLAYER_SAVE_PATH: String? = null
 
         @JvmField
-        var CURRENT_SAVEFILE_VERSION = 1
-
-        @JvmField
         var PLAYER_ATTRIBUTE_PATH = "ish"
 
         @JvmField

@@ -1,16 +1,11 @@
 package core.api.utils
 
-import com.google.gson.JsonElement
-import com.google.gson.JsonParser
 import core.ServerConstants
 import core.api.StartupListener
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.game.world.GameWorld
 import core.integration.mysql.SQLiteProvider
 import core.tools.SystemLogger.logStartup
-import java.io.File
-import java.io.FileReader
 import kotlin.io.path.Path
 
 class PlayerStatsCounter(
@@ -21,68 +16,10 @@ class PlayerStatsCounter(
 
         db = SQLiteProvider(dbPath, expectedTables)
         db.initTables()
-
-        if (!tableHasData()) { // TODO: Remove check, porter and raw inserts once SQLite tracking is proven and the live server has been updated
-            portLegacyKillCounterJsonToSQLite()
-        }
     }
 
     companion object {
         lateinit var db: SQLiteProvider
-
-        private fun resolveUIDFromPlayerUsername(playerUsername: String): Int = GameWorld.accountStorage.getAccountInfo(playerUsername).uid
-
-        private fun portLegacyKillCounterJsonToSQLite() {
-            val file = File(Path(ServerConstants.DATA_PATH ?: "", "global_kill_stats.json").toString())
-            if (!file.exists()) return
-
-            FileReader(file).use { reader ->
-                try {
-                    val dataElement: JsonElement = JsonParser.parseReader(reader)
-                    if (!dataElement.isJsonObject) return
-                    val data = dataElement.asJsonObject
-
-                    val jsonKills = data.getAsJsonObject("kills")
-                    jsonKills?.entrySet()?.let { entries ->
-                        var progress = 1
-                        val totalPlayers = entries.size
-                        for ((player, killStatsElement) in entries) {
-                            System.out.println("Porting kill counters for player $progress/$totalPlayers")
-                            val playerUid = resolveUIDFromPlayerUsername(player.replace(" ", "_"))
-                            System.out.println("Player $player ($playerUid)")
-                            val killStats = killStatsElement.asJsonObject
-                            for ((npcId, countElement) in killStats.entrySet()) {
-                                val count = countElement.asLong
-                                System.out.println("Inserting kill for $player ($playerUid, $npcId, $count)")
-                                incrementKills(playerUid, npcId.toInt(), count)
-                            }
-                            progress++
-                        }
-                    }
-
-                    val jsonRareDrops = data.getAsJsonObject("rare_drops")
-                    jsonRareDrops?.entrySet()?.let { entries ->
-                        var progress = 1
-                        val totalPlayers = entries.size
-                        for ((player, rareDropsElement) in entries) {
-                            System.out.println("Porting rare drops for player $progress/$totalPlayers")
-                            val playerUid = resolveUIDFromPlayerUsername(player.replace(" ", "_"))
-                            System.out.println("Player $player ($playerUid)")
-                            val rareDrops = rareDropsElement.asJsonObject
-                            for ((itemId, countElement) in rareDrops.entrySet()) {
-                                val count = countElement.asLong
-                                System.out.println("Inserting rare drop for $player ($playerUid, $itemId, $count)")
-                                incrementRareDrop(playerUid, itemId.toInt(), count)
-                            }
-                            progress++
-                        }
-                    }
-
-                } catch (e: Exception) {
-                    e.printStackTrace()
-                }
-            }
-        }
 
         private val killsTableDefinition =
             """
@@ -100,11 +37,6 @@ class PlayerStatsCounter(
                     item_id INTEGER,
                     amount INTEGER,
                     PRIMARY KEY (player_uid, item_id))
-            """.trimIndent()
-
-        private val getKillsRowCountSql =
-            """
-            SELECT COUNT(1) FROM kills;
             """.trimIndent()
 
         private val insertOrIncrementKillSql =
@@ -141,19 +73,6 @@ class PlayerStatsCounter(
                 "kills" to killsTableDefinition,
                 "rare_drops" to rareDropsTableDefinition,
             )
-
-        private fun tableHasData(): Boolean {
-            var hasData = false
-            db.run { conn ->
-                val statement = conn.prepareStatement(getKillsRowCountSql)
-                val result = statement.executeQuery()
-                if (result.next()) {
-                    val rowCount = result.getInt(1)
-                    hasData = rowCount > 0
-                }
-            }
-            return hasData
-        }
 
         @JvmStatic
         private fun incrementKills(

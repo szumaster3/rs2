@@ -155,6 +155,12 @@ object ManagementEvents {
                     )
                 }
 
+                if (event.contactsCount == 0) {
+                    PacketRepository.send(
+                        Encoders578.CONTACT_PACKETS, ContactContext(p, ContactContext.FRIEND_LIST_READY_TYPE)
+                    )
+                }
+
                 for (blocked in event.blockedList) {
                     p.communication.blocked.add(blocked)
                 }

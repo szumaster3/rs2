@@ -785,6 +785,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         val player = context.player
         val buffer = when (context.type) {
             ContactContext.UPDATE_STATE_TYPE -> IoBuffer(ServerProt.FRIENDLIST_LOADING)
+            ContactContext.FRIEND_LIST_READY_TYPE -> IoBuffer(ServerProt.UPDATE_FRIENDLIST, PacketHeader.SHORT)
             ContactContext.IGNORE_LIST_TYPE -> {
                 val blocked = player.communication.blocked.filter { it.isNotEmpty() }.take(100)
                 if (blocked.any { it.contains('\u0000') }) return@encode

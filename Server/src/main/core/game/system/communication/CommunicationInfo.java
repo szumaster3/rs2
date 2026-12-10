@@ -279,10 +279,9 @@ public final class CommunicationInfo {
         }
         info.contacts.put(contact, new Contact(contact));
         Player target = Repository.getPlayerByName(contact);
+        int worldId = target != null && showActive(player, target) ? GameWorld.getSettings().getWorldId() : 0;
+        PacketRepository.send(Encoders578.CONTACT_PACKETS, new ContactContext(player, contact, worldId));
         if (target != null) {
-            if (showActive(player, target)) {
-                PacketRepository.send(Encoders578.CONTACT_PACKETS, new ContactContext(player, contact, GameWorld.getSettings().getWorldId()));
-            }
             if (player.getSettings().getPrivateChatSetting() == 1 && showActive(target, player)) {
                 PacketRepository.send(Encoders578.CONTACT_PACKETS, new ContactContext(target, player.getName(), GameWorld.getSettings().getWorldId()));
             }

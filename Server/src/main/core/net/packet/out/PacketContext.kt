@@ -199,6 +199,7 @@ sealed class PacketContext {
             const val UPDATE_STATE_TYPE = 0
             const val UPDATE_FRIEND_TYPE = 1
             const val IGNORE_LIST_TYPE = 2
+            const val FRIEND_LIST_READY_TYPE = 3
         }
     }
 

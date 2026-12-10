@@ -54,7 +54,6 @@ class PlayerSaver(val player: Player) {
         saveHeadgear(saveFile)
         saveBoltPouch(saveFile)
         saveCostumeRoom(saveFile)
-        saveVersion(saveFile)
         saveObjective(saveFile)
         contentHooks.forEach { it.savePlayer(player, saveFile) }
         return saveFile
@@ -667,9 +666,5 @@ class PlayerSaver(val player: Player) {
         coreData.add("timers", timerData)
 
         root.add("core_data", coreData)
-    }
-
-    fun saveVersion(root: JsonObject) {
-        root.addProperty("version", player.version)
     }
 }

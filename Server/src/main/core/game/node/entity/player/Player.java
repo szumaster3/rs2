@@ -347,11 +347,6 @@ public class Player extends Entity {
     private int archeryTotal = 0;
 
     /**
-     * The player's save file version.
-     */
-    public int version = ServerConstants.CURRENT_SAVEFILE_VERSION;
-
-    /**
      * Operation counts for player actions.
      */
     public byte[] opCounts = new byte[255];
