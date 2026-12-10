@@ -34,6 +34,7 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
     MITHRIL_PICKAXE(Items.MITHRIL_PICKAXE_1273, 21, 0.30, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_SWEEP_ATTACK_LEFT_SPOTANIM_629),
     ADAMANT_PICKAXE(Items.ADAMANT_PICKAXE_1271, 31, 0.45, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_SWEEP_ATTACK_RIGHT_SPOTANIM_628),
     RUNE_PICKAXE(Items.RUNE_PICKAXE_1275, 41, 0.65, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_SWEEP_ATTACK_RIGHT_624),
+    DRAGON_PICKAXE(Items.DRAGON_PICKAXE_15259, 61, 0.90, Animations.DRAGON_PICKAXE_ANIM_2661),
     INFERNO_ADZE2(Items.INFERNO_ADZE_13661, 61, 1.0, Animations.HUMAN_MINING_FIREDUP_ADZE_10222),
     PICKAXE_CLASS1(Items.PICKAXE_CLASS_1_14122, 1, 0.1, Animations.SC_COLLECT_CLAY_PICKAXE_1_10608),
     PICKAXE_CLASS2(Items.PICKAXE_CLASS_2_14124, 20, 0.3, Animations.SC_COLLECT_CLAY_PICKAXE_2_10609),
@@ -75,28 +76,12 @@ enum class SkillingTool(val id: Int, val level: Int, val ratio: Double, val anim
     RED_TOPAZ_MACHETE(Items.RED_TOPAZ_MACHETE_6317, 1, 0.38, Animations.TBW_CLEANUP_PLAYER_HACK_REDTOPAZ_6087),
     ;
 
-    /**
-     * Returns mining delay for pickaxes.
-     */
-    fun getMiningDelay(): Int {
-        return when (this) {
-            BRONZE_PICKAXE -> 6
-            IRON_PICKAXE -> 6
-            STEEL_PICKAXE -> 5
-            MITHRIL_PICKAXE -> 4
-            ADAMANT_PICKAXE -> 3
-            RUNE_PICKAXE -> 2
-            INFERNO_ADZE2 -> (1..2).random()
-            else -> 6
-        }
-    }
-
     companion object {
         private val byId = values().reversed().associateBy { it.id }
         private val hatchetPriority =
             arrayOf(AXE_CLASS5, AXE_CLASS4, DRAGON_AXE, AXE_CLASS3, RUNE_AXE, ADAMANT_AXE, AXE_CLASS2, MITHRIL_AXE, BLACK_AXE, STEEL_AXE, AXE_CLASS1, IRON_AXE, BRONZE_AXE)
         private val pickaxePriority =
-            arrayOf(PICKAXE_CLASS5, PICKAXE_CLASS4, RUNE_PICKAXE, PICKAXE_CLASS3, ADAMANT_PICKAXE, PICKAXE_CLASS2, MITHRIL_PICKAXE, STEEL_PICKAXE, PICKAXE_CLASS1, IRON_PICKAXE, BRONZE_PICKAXE)
+            arrayOf(PICKAXE_CLASS5, DRAGON_PICKAXE, PICKAXE_CLASS4, RUNE_PICKAXE, PICKAXE_CLASS3, ADAMANT_PICKAXE, PICKAXE_CLASS2, MITHRIL_PICKAXE, STEEL_PICKAXE, PICKAXE_CLASS1, IRON_PICKAXE, BRONZE_PICKAXE)
         private val harpoonPriority =
             arrayOf(HARPOON_CLASS5, HARPOON_CLASS4, HARPOON_CLASS3, HARPOON_CLASS2, HARPOON_CLASS1)
         private val butterflyNetPriority =

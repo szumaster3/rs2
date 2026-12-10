@@ -160,7 +160,7 @@ class MiningPlugin : InteractionListener {
             }
 
             anim(player, resource, tool)
-            return delayScript(player, getDelay(resource, tool))
+            return delayScript(player, getInitialDelay(resource, tool))
         }
 
         anim(player, resource, tool)
@@ -364,6 +364,19 @@ class MiningPlugin : InteractionListener {
 
         return hostRatio < clientRatio
     }
+
+    /**
+     * Schedules the first mining attempt independently of the animation.
+     * Interaction scripts execute after their scheduled tick, so zero permits
+     * the first ore roll on the following tick.
+     */
+    private fun getInitialDelay(resource: MiningNode, tool: SkillingTool): Int =
+        when (resource.identifier) {
+            MiningNode.RUNE_ESSENCE_0.identifier,
+            MiningNode.MAGIC_STONE_0.identifier,
+            MiningNode.OBSIDIAN_0.identifier -> getDelay(resource, tool)
+            else -> 0
+        }
 
     fun getDelay(resource: MiningNode, tool: SkillingTool) : Int {
         if (resource == MiningNode.RUNE_ESSENCE_0 || resource == MiningNode.RUNE_ESSENCE_1) {
