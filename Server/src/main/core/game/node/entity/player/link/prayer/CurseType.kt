@@ -7,17 +7,22 @@ import shared.consts.Graphics
 /**
  * Represents the Ancient Curses.
  */
-enum class CurseType(val level: Int, val drainTicks: Int) {
+enum class CurseType(
+    val level: Int,
+    val drainTicks: Int,
+    val headIcon: Int = -1,
+    val summoningHeadIcon: Int = -1,
+) {
     PROTECT_ITEM(50, 30),
     SAP_WARRIOR(50, 4),
     SAP_RANGER(52, 4),
     SAP_MAGE(54, 4),
     SAP_SPIRIT(56, 4),
     BERSERKER(59, 30),
-    DEFLECT_SUMMONING(62, 7),
-    DEFLECT_MAGIC(65, 5),
-    DEFLECT_MISSILES(68, 5),
-    DEFLECT_MELEE(71, 5),
+    DEFLECT_SUMMONING(62, 7, 15),
+    DEFLECT_MAGIC(65, 5, 13, 18),
+    DEFLECT_MISSILES(68, 5, 14, 17),
+    DEFLECT_MELEE(71, 5, 12, 16),
     LEECH_ATTACK(74, 6),
     LEECH_RANGED(76, 6),
     LEECH_MAGIC(78, 6),
@@ -25,15 +30,15 @@ enum class CurseType(val level: Int, val drainTicks: Int) {
     LEECH_STRENGTH(82, 6),
     LEECH_ENERGY(84, 6),
     LEECH_SPECIAL_ATTACK(86, 6),
-    WRATH(89, 20),
-    SOUL_SPLIT(92, 3),
+    WRATH(89, 20, 19),
+    SOUL_SPLIT(92, 3, 20),
     TURMOIL(95, 3);
 
     val varbit: Int get() = 6820 + ordinal
     val presetVarbit: Int get() = 6862 + ordinal
     val isSap: Boolean get() = this in SAP_WARRIOR..SAP_SPIRIT
     val isLeech: Boolean get() = this in LEECH_ATTACK..LEECH_SPECIAL_ATTACK
-    val isOverhead: Boolean get() = this in DEFLECT_SUMMONING..DEFLECT_MELEE || this == WRATH || this == SOUL_SPLIT
+    val isOverhead: Boolean get() = headIcon != -1
 
     /**
      * Returns the combat skills affected by a stat-draining curse.
@@ -92,6 +97,16 @@ enum class CurseType(val level: Int, val drainTicks: Int) {
         const val BOOK_VARBIT = 6840
 
         fun fromSlot(slot: Int): CurseType? = values().getOrNull(slot)
+
+        /**
+         * Resolves the active overhead icon, including combined summoning protection.
+         */
+        internal fun resolveHeadIcon(active: Set<CurseType>): Int {
+            val summoning = DEFLECT_SUMMONING in active
+            val curse = active.firstOrNull { it.isOverhead && it != DEFLECT_SUMMONING }
+                ?: return if (summoning) DEFLECT_SUMMONING.headIcon else -1
+            return if (summoning && curse.summoningHeadIcon != -1) curse.summoningHeadIcon else curse.headIcon
+        }
 
         fun protection(style: CombatStyle): CurseType = when (style) {
             CombatStyle.MAGIC -> DEFLECT_MAGIC

@@ -4,10 +4,12 @@ import content.data.GameAttributes
 import content.global.skill.summoning.familiar.Familiar
 import core.api.animate
 import core.api.getVarbit
+import core.api.log
 import core.api.playAudio
 import core.api.setVarbit
 import core.api.setVarc
 import core.api.spawnProjectile
+import core.cache.Cache
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
@@ -18,6 +20,7 @@ import core.game.node.entity.skill.Skills
 import core.game.world.GameWorld
 import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Graphics
+import core.tools.Log
 import shared.consts.Animations
 import shared.consts.Graphics as SpotAnimations
 import shared.consts.Sounds
@@ -282,15 +285,8 @@ class AncientCurses(private val player: Player) {
     }
 
     private fun sync() {
-        // The extracted references do not contain the curse headicon sprite frame order.
-        val summoning = CurseType.DEFLECT_SUMMONING in active
-        val icon = when {
-            CurseType.DEFLECT_MELEE in active -> if (summoning) 8 else 0
-            CurseType.DEFLECT_MISSILES in active -> if (summoning) 9 else 1
-            CurseType.DEFLECT_MAGIC in active -> if (summoning) 10 else 2
-            summoning -> 7
-            else -> -1
-        }
+        val requestedIcon = CurseType.resolveHeadIcon(active)
+        val icon = if (requestedIcon == -1 || requestedIcon < headIconCount) requestedIcon else -1
         if (player.appearance.headIcon != icon) {
             player.appearance.headIcon = icon
             player.appearance.sync()
@@ -321,5 +317,24 @@ class AncientCurses(private val player: Player) {
 
     private fun updateVarbit(id: Int, value: Int) {
         if (!initialized || getVarbit(player, id) != value) setVarbit(player, id, value)
+    }
+
+    companion object {
+        /**
+         * Reads the sprite frame count from the active cache to avoid invalid client indices.
+         */
+        private val headIconCount: Int by lazy {
+            val manager = Cache.getIndexes().getOrNull(8)
+            val data = manager?.getFileData(manager.getArchiveId("headicons_prayer"), 0)
+            val count = if (data != null && data.size >= 7) {
+                val frames = ((data[data.size - 2].toInt() and 0xFF) shl 8) or
+                    (data.last().toInt() and 0xFF)
+                if (frames <= (data.size - 7) / 8) frames else 0
+            } else 0
+            if (count <= CurseType.SOUL_SPLIT.headIcon) {
+                log(AncientCurses::class.java, Log.WARN, "Incomplete prayer head icons in cache: $count frames.")
+            }
+            count
+        }
     }
 }

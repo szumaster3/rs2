@@ -2023,6 +2023,20 @@ fun forceMove(
 ) = forceMoveInternal(player, start, dest, startArrive, destArrive, dir, anim, callback)
 
 /**
+ * Forces movement with an animation applied immediately in the same update mask.
+ */
+fun forceMove(
+    player: Player,
+    start: Location,
+    dest: Location,
+    startArrive: Int,
+    destArrive: Int,
+    dir: Direction?,
+    animation: Animation,
+    callback: (() -> Unit)? = null,
+) = forceMoveInternal(player, start, dest, startArrive, destArrive, dir, animation.id, callback, animation)
+
+/**
  * Forces movement from the player's current tile at a speed in tenths of a tile per tick.
  */
 fun forceMove(
@@ -2093,6 +2107,7 @@ private fun forceMoveInternal(
     dir: Direction?,
     anim: Int,
     callback: (() -> Unit)?,
+    immediateAnimation: Animation? = null,
 ) {
     val startLoc = Location.create(start)
     val destLoc = Location.create(dest)
@@ -2126,7 +2141,8 @@ private fun forceMoveInternal(
             return false
         }
         val preserveApproach = startArrive > 0 && player.animator.isAnimating
-        val animationAtReceipt = if (preserveApproach || startArrive > 255) player.animator.animation?.id ?: -1 else anim
+        val animationAtReceipt = immediateAnimation?.id
+            ?: if (preserveApproach || startArrive > 255) player.animator.animation?.id ?: -1 else anim
         val request = context.copy(allowProjectedLanding = ForceMoveCtx.supportsDeferredLanding(animationAtReceipt))
         if (!player.updateMasks.register(EntityFlag.ForceMove, request)) return false
         activeContext = request
@@ -2139,7 +2155,9 @@ private fun forceMoveInternal(
         player.lock(context.durationTicks + 1)
         // Both delays are client cycles. Send the animation with its native delay in
         // the same frame as the movement instead of waiting for a later server tick.
-        if (!preserveApproach && startArrive <= 255) {
+        if (immediateAnimation != null) {
+            animate(player, immediateAnimation, true)
+        } else if (!preserveApproach && startArrive <= 255) {
             animate(player, Animation(anim, startArrive), true)
             animationStarted = true
             nextAnimationTick = animationTick + animationLength
@@ -2185,7 +2203,7 @@ private fun forceMoveInternal(
             }
             return@queueScript true
         }
-        if (now >= animationTick && (!animationStarted ||
+        if (immediateAnimation == null && now >= animationTick && (!animationStarted ||
                 (anim > 0 && now >= nextAnimationTick && animationFinished(player)))) {
             animate(player, anim, true)
             animationStarted = true
