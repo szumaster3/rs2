@@ -157,9 +157,7 @@ sealed class PlayerFlags(
                 buffer.p2(npcId)
                 buffer.p1(255)
             }
-            arrayOf(appearance.hair, appearance.torso, appearance.legs, appearance.feet, appearance.skin).forEach { part ->
-                buffer.p1(part.color)
-            }
+            appearance.getAppearanceColors().forEach { buffer.p1(it) }
             buffer.p2(appearance.renderAnimation)
             buffer.putString(context.name)
             if (nonPvp) {

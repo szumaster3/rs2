@@ -655,7 +655,7 @@ class AppearanceInterface : InterfaceListener {
             if (oldGender == newGender) return
 
             val oldCache = appearance.appearanceCache.map { it.look to it.color }
-            appearance.setGender(newGender)
+            appearance.gender = newGender
 
             val src = if (oldGender == Gender.MALE) MALE_LOOK_IDS else FEMALE_LOOK_IDS
             val dst = if (newGender == Gender.MALE) MALE_LOOK_IDS else FEMALE_LOOK_IDS

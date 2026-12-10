@@ -93,11 +93,7 @@ class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
                 GameWorld.Pulser.submit(object : Pulse(3, player) {
                     override fun pulse(): Boolean {
                         player.equipment.replace(Item(barrelId), EquipmentContainer.SLOT_HAT)
-                        player.appearance.setAnimations(Animation(Animations.BALANCE_WALK_4178))
-                        player.appearance.standAnimation = 4179
-                        player.appearance.walkAnimation = 4178
-                        player.appearance.runAnimation = 4178
-                        player.appearance.sync()
+                        player.appearance.setRenderAnimation(442)
 
                         player.setAttribute("barrel_count", barrelId)
                         (node as Scenery).setChildIndex(player, 1)
@@ -195,10 +191,7 @@ class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
             player.walkingQueue.isRunDisabled = false
             player.equipment.replace(null, EquipmentContainer.SLOT_HAT)
 
-            val def = player.appearance
-            player.appearance.standAnimation = def.standAnimation
             player.appearance.setAnimations(null)
-            player.appearance.sync()
             setVarp(player, Vars.VARP_WARRIORS_GUILD_BARREL_ROOM_STATE_793, 0)
         }
     }
