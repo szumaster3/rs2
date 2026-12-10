@@ -1,6 +1,6 @@
 package content.global.bots
 
-import content.global.skill.fletching.FletchingDefinition
+import content.global.skill.fletching.log.LogFletchingDefinition
 import core.api.*
 import core.game.bots.Script
 import core.game.bots.SkillingBotAssembler
@@ -19,7 +19,7 @@ class FletchingBankstander : Script(){
             State.FLETCHING -> {
                 bot.inventory.add(Item(Items.KNIFE_946))
                 bot.inventory.add(Item(Items.LOGS_1511,27))
-                val entry = FletchingDefinition.getEntries(Items.LOGS_1511)?.firstOrNull { it.id == Items.ARROW_SHAFT_52 }
+                val entry = LogFletchingDefinition.getEntries(Items.LOGS_1511)?.firstOrNull { it.id == Items.ARROW_SHAFT_52 }
                 if (entry != null) {
                     var remaining = 27
                     queueScript(bot, 0, QueueStrength.WEAK) {
