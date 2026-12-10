@@ -28,7 +28,7 @@ class ISAACCipher(seed: IntArray?) {
         init(true)
     }
 
-    fun isaac() {
+    private fun isaac() {
         var i: Int
         var j: Int
         var x: Int
@@ -99,7 +99,7 @@ class ISAACCipher(seed: IntArray?) {
         }
     }
 
-    fun init(flag: Boolean) {
+    private fun init(flag: Boolean) {
         var i: Int
         var a: Int
         var b: Int
@@ -242,9 +242,9 @@ class ISAACCipher(seed: IntArray?) {
     }
 
     companion object {
-        const val RATIO: Int = -0x61c88647
-        const val SIZE_LOG: Int = 8
-        const val SIZE: Int = 1 shl SIZE_LOG
-        const val MASK: Int = (SIZE - 1) shl 2
+        private const val RATIO: Int = -0x61c88647
+        private const val SIZE_LOG: Int = 8
+        private const val SIZE: Int = 1 shl SIZE_LOG
+        private const val MASK: Int = (SIZE - 1) shl 2
     }
 }

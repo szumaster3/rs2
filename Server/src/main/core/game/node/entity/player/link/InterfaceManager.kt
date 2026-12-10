@@ -156,9 +156,9 @@ class InterfaceManager(val player: Player) {
     }
 
     /**
-     * Opens a component using its ID.
+     * Opens a component using its id.
      *
-     * @param componentId The ID of the component to open.
+     * @param componentId The id of the component to open.
      * @return The opened component or null if the open failed.
      */
     fun openComponent(componentId: Int): Component? {
@@ -668,7 +668,7 @@ class InterfaceManager(val player: Player) {
     /**
      * Opens a chatbox interface by id.
      *
-     * @param componentId The ID of the component to open.
+     * @param componentId The id of the component to open.
      */
     fun openChatbox(componentId: Int) {
         openChatbox(Component(componentId))
@@ -991,10 +991,10 @@ class InterfaceManager(val player: Player) {
     }
 
     /**
-     * Checks if the main (opened) component matches the given ID.
+     * Checks if the main (opened) component matches the given id.
      *
-     * @param id The component ID to check.
-     * @return True if the currently opened component matches the given ID.
+     * @param id The component id to check.
+     * @return True if the currently opened component matches the given id.
      */
     fun hasMainComponent(id: Int): Boolean {
         return opened != null && opened!!.id == id

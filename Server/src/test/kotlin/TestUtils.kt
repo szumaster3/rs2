@@ -97,7 +97,7 @@ object TestUtils {
             }
             require(File(cacheDirectory, "main_file_cache.idx255").isFile &&
                 File(cacheDirectory, "main_file_cache.dat2").isFile) {
-                "Missing revision 578 cache in ${cacheDirectory.absolutePath}"
+                "Missing cache in ${cacheDirectory.absolutePath}"
             }
             Cache.init(cacheDirectory.path)
             ConfigParser().prePlugin()

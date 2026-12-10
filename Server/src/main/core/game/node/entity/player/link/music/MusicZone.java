@@ -22,9 +22,9 @@ public final class MusicZone implements Zone {
     private final ZoneBorders borders;
 
     /**
-     * Constructs a new {@code MusicZone} with the specified music ID and borders.
+     * Constructs a new {@code MusicZone} with the specified music id and borders.
      *
-     * @param musicId the ID of the music track associated with this zone.
+     * @param musicId the id of the music track associated with this zone.
      * @param borders the zone borders that define the area.
      */
     public MusicZone(int musicId, ZoneBorders borders) {

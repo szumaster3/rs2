@@ -27,9 +27,6 @@ object XTEACryption {
     }
 
     @JvmStatic
-    fun encrypt(keys: IntArray, buffer: ByteBuffer) = encrypt(keys, buffer, buffer.position(), buffer.limit())
-
-    @JvmStatic
     fun encrypt(keys: IntArray, buffer: ByteBuffer, offset: Int, length: Int) {
         for (index in offset until offset + (length - offset) / 8 * 8 step 8) {
             var first = buffer.getInt(index)

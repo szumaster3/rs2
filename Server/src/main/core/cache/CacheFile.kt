@@ -9,12 +9,13 @@ import java.nio.ByteBuffer
 /**
  * @author Dragonkk
  */
-class CacheFile(
-    val indexFileId: Int,
+class CacheFile @JvmOverloads constructor(
+    private val indexFileId: Int,
     private val indexFile: RandomAccessFile,
     private val dataFile: RandomAccessFile,
     private val maxContainerSize: Int,
     private val cacheFileBuffer: ByteArray,
+    private val information: ContainersInformation? = null,
 ) {
     @JvmOverloads
     fun getContainerUnpackedData(containerId: Int, xteaKeys: IntArray? = null): ByteArray? {
@@ -33,7 +34,13 @@ class CacheFile(
         return ContainersInformation.unpackCacheContainer(packed)
     }
 
-    fun getContainerData(containerId: Int): ByteArray? = synchronized(dataFile) {
+    fun getContainerData(containerId: Int): ByteArray? {
+        val data = readContainer(containerId) ?: return null
+        if (information != null && !information.matchesGroup(containerId, data)) return null
+        return data
+    }
+
+    private fun readContainer(containerId: Int): ByteArray? = synchronized(dataFile) {
         try {
             if (containerId !in 0..0xFFFF || indexFile.length() < 6L * (containerId + 1)) return@synchronized null
             indexFile.seek(6L * containerId)

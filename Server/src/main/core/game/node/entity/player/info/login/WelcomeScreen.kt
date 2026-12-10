@@ -27,7 +27,7 @@ internal object WelcomeScreen {
     private const val PLAY_BUTTON = 18
 
     /**
-     * Maps the native banner interfaces to their message text components in revision 578.
+     * Maps the native banner interfaces to their message text components.
      */
     private val banners = mapOf(
         16 to 7, 17 to 5, 18 to 6, 19 to 6, 20 to 8,

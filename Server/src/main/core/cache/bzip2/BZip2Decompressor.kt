@@ -4,16 +4,11 @@ class BZip2Decompressor {
 
     companion object {
         private var transform: IntArray = IntArray(0)
-        private var state: BZip2BlockEntry = BZip2BlockEntry()
+        private val state: BZip2BlockEntry = BZip2BlockEntry()
         private val crcTable = IntArray(256) { value ->
             var crc = value shl 24
             repeat(8) { crc = (crc shl 1) xor if (crc < 0) 0x04C11DB7 else 0 }
             crc
-        }
-
-        @JvmStatic
-        fun decompress(decompressedData: ByteArray, packedData: ByteArray, containerSize: Int, blockSize: Int) {
-            require(decompressChecked(decompressedData, packedData, containerSize, blockSize)) { "Invalid BZIP2 container" }
         }
 
         internal fun decompressChecked(output: ByteArray, input: ByteArray, size: Int, offset: Int): Boolean {
@@ -27,8 +22,6 @@ class BZip2Decompressor {
                 state.outputRemaining = output.size
                 state.bitsAvailable = 0
                 state.bitBuffer = 0
-                state.totalInput = 0
-                state.totalOutput = 0
                 try {
                     decodeBlock(state) && state.outputRemaining == 0
                 } catch (_: RuntimeException) {
@@ -90,7 +83,6 @@ class BZip2Decompressor {
             var abyte0 = entry.output
             var i1 = entry.outputOffset
             var j1 = entry.outputRemaining
-            var k1 = j1
             var l1 = entry.anInt2225 + 1
             label0@ do {
                 if (i > 0) {
@@ -179,12 +171,10 @@ class BZip2Decompressor {
                 }
             }
             while (true)
-                entry.totalOutput += k1 - j1
             entry.aByte2201 = byte4
             entry.anInt2222 = i
             entry.anInt2227 = j
             entry.anInt2221 = k
-            transform = ai
             entry.anInt2208 = l
             entry.output = abyte0
             entry.outputOffset = i1
@@ -205,7 +195,6 @@ class BZip2Decompressor {
                 entry.bitBuffer = (entry.bitBuffer shl 8) or (entry.input[entry.inputOffset].toInt() and 0xff)
                 entry.bitsAvailable += 8
                 entry.inputOffset++
-                entry.totalInput++
             }
             while (true)
                 return j
@@ -215,9 +204,8 @@ class BZip2Decompressor {
             var ai: IntArray = IntArray(0)
             var ai1: IntArray = IntArray(0)
             var ai2: IntArray = IntArray(0)
-            state.blockSize = 1
             if (transform.isEmpty()) {
-                transform = IntArray(state.blockSize * 0x186a0)
+                transform = IntArray(0x186a0)
             }
             var combinedCrc = 0
             var flag18 = true

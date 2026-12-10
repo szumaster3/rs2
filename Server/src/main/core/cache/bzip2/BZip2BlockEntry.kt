@@ -1,6 +1,6 @@
 package core.cache.bzip2
 
-class BZip2BlockEntry {
+internal class BZip2BlockEntry {
     var inUseGroups: BooleanArray = BooleanArray(16)
     var inUse: BooleanArray = BooleanArray(256)
     var aByte2201: Byte = 0
@@ -11,7 +11,6 @@ class BZip2BlockEntry {
     var selectorMtf: ByteArray = ByteArray(18002)
     var input: ByteArray = ByteArray(0)
     var codeLengths: Array<ByteArray> = emptyArray()
-    var blockSize: Int = 0
     var outputOffset: Int = 0
     var outputRemaining: Int = 0
     var bitBuffer: Int = 0
@@ -19,8 +18,6 @@ class BZip2BlockEntry {
     var inputOffset: Int = 0
     var inputLimit: Int = 0
     var inUseCount: Int = 0
-    var totalOutput: Int = 0
-    var totalInput: Int = 0
     var anInt2221: Int = 0
     var anInt2222: Int = 0
     var originalPointer: Int = 0

@@ -7,42 +7,34 @@ import java.nio.ByteBuffer
 /**
  * @author Dragonkk
  */
-class CacheFileManager @JvmOverloads constructor(
-    var cacheFile: CacheFile,
-    var isDiscardFilesData: Boolean,
-    var information: ContainersInformation? = Cache.getReferenceFile().getContainerData(cacheFile.indexFileId)?.let(::ContainersInformation),
+class CacheFileManager(
+    val cacheFile: CacheFile,
+    val information: ContainersInformation,
 ) {
-    var filesData: Array<Array<ByteArray?>?> = arrayOfNulls(information?.containers?.size ?: 0)
-    val containersSize: Int get() = information!!.containers.size
+    private val filesData: Array<Array<ByteArray?>?> = arrayOfNulls(information.containers.size)
+    val containersSize: Int get() = information.containers.size
 
-    fun getFilesSize(containerId: Int): Int = information?.containers?.getOrNull(containerId)?.files?.size ?: -1
+    fun getFilesSize(containerId: Int): Int = information.containers.getOrNull(containerId)?.fileCapacity ?: -1
 
-    @Synchronized
-    fun resetFilesData() {
-        filesData = arrayOfNulls(containersSize)
-    }
-
-    fun validContainer(containerId: Int): Boolean = information?.containers?.getOrNull(containerId) != null
+    fun validContainer(containerId: Int): Boolean = information.containers.getOrNull(containerId) != null
 
     fun validFile(containerId: Int, fileId: Int): Boolean =
-        information?.containers?.getOrNull(containerId)?.files?.getOrNull(fileId) != null
+        (information.containers.getOrNull(containerId)?.filesIndexes?.binarySearch(fileId) ?: -1) >= 0
 
-    fun getFileIds(containerId: Int): IntArray? = information?.containers?.getOrNull(containerId)?.filesIndexes
+    fun getFileIds(containerId: Int): IntArray? = information.containers.getOrNull(containerId)?.filesIndexes
 
     fun getArchiveId(name: String?): Int {
         if (name == null) return -1
-        val info = information ?: return -1
         val hash = StringUtils.getNameHash(name)
-        return info.containersIndexes.firstOrNull { info.containers[it]?.nameHash == hash } ?: -1
+        return information.containersIndexes.firstOrNull { information.containers[it]?.nameHash == hash } ?: -1
     }
 
-    @Synchronized
-    fun loadFilesData(archiveId: Int, keys: IntArray?): Boolean {
-        val container = information?.containers?.getOrNull(archiveId) ?: return false
+    private fun loadFilesData(archiveId: Int, keys: IntArray?): Boolean {
+        val container = information.containers.getOrNull(archiveId) ?: return false
         val data = cacheFile.getContainerUnpackedData(archiveId, keys) ?: return false
         val ids = container.filesIndexes
         if (ids.isEmpty()) return false
-        val files = arrayOfNulls<ByteArray>(container.files.size)
+        val files = arrayOfNulls<ByteArray>(container.fileCapacity)
         if (ids.size == 1) {
             files[ids[0]] = data
         } else {
@@ -89,8 +81,10 @@ class CacheFileManager @JvmOverloads constructor(
         if (filesData[containerId]?.get(fileId) == null && !loadFilesData(containerId, xteaKeys)) return null
         val files = filesData[containerId]!!
         val data = files[fileId]
-        if (isDiscardFilesData) {
-            if (information?.containers?.get(containerId)?.filesIndexes?.size == 1) filesData[containerId] = null else files[fileId] = null
+        if (information.containers[containerId]!!.filesIndexes.size == 1) {
+            filesData[containerId] = null
+        } else {
+            files[fileId] = null
         }
         return data
     }

@@ -1,21 +1,21 @@
 package core.cache
 
 import core.cache.def.impl.*
+import core.cache.misc.ContainersInformation
 import core.cache.misc.buffer.ByteBufferUtils
 import core.game.system.config.XteaParser
 import core.tools.StringUtils
 import java.io.File
+import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 
-/**
- * Run from Server with the test and application classes on the classpath.
- */
 object CacheValidation {
     @JvmStatic
     fun main(args: Array<String>) {
         val data = File(args.firstOrNull() ?: "data")
-        Cache.openIndexes(File(data, "cache").path)
-        var failures = 0
+        val cacheDirectory = File(data, "cache")
+        Cache.openIndexes(cacheDirectory.path)
+        var failures = validateGroups(cacheDirectory)
         val configs = requireNotNull(Cache.getIndexes()[2])
         fun verifyQuests(ids: IntArray?) {
             ids?.forEach { check(configs.validFile(35, it)) { "missing quest definition $it" } }
@@ -23,7 +23,7 @@ object CacheValidation {
 
         fun scan(name: String, index: Int, onlyGroup: Int? = null, decode: (Int, Int, ByteBuffer) -> Unit) {
             val manager = requireNotNull(Cache.getIndexes()[index])
-            val groups = onlyGroup?.let { intArrayOf(it) } ?: manager.information!!.containersIndexes
+            val groups = onlyGroup?.let { intArrayOf(it) } ?: manager.information.containersIndexes
             var expected = 0
             var loaded = 0
             for (group in groups) {
@@ -72,9 +72,10 @@ object CacheValidation {
             check(child.id == (g shl 16 or f) && child.parent == g && child.type != null)
         }
 
+        XteaParser.REGION_XTEA.clear()
         XteaParser().load(File(data, "configs/xteas.json").path)
         val maps = requireNotNull(Cache.getIndexes()[5])
-        val info = maps.information!!
+        val info = maps.information
         val byHash = info.containersIndexes.associateBy { info.containers[it]!!.nameHash }
         var landscapes = 0
         var decoded = 0
@@ -114,5 +115,36 @@ object CacheValidation {
         println("Terrain $decodedTerrain/$terrainGroups")
         println("Landscape $decoded/$landscapes (without key=$withoutKey, keys without group=$unusedKeys)")
         check(failures == 0) { "$failures records failed validation" }
+    }
+
+    private fun validateGroups(directory: File): Int {
+        val master = ByteBuffer.wrap(Cache.generateReferenceData())
+        val managers = Cache.getIndexes()
+        check(master.remaining() == managers.size * 8) { "Invalid master index size" }
+        var references = 0
+        var groups = 0
+        var validGroups = 0
+        RandomAccessFile(File(directory, "main_file_cache.idx255"), "r").use { index ->
+            RandomAccessFile(File(directory, "main_file_cache.dat2"), "r").use { data ->
+                val reference = CacheFile(255, index, data, 500000, ByteArray(520))
+                for ((id, manager) in managers.withIndex()) {
+                    val table = ContainersInformation(requireNotNull(reference.getContainerData(id)) {
+                        "Cannot read reference table 255/$id"
+                    })
+                    val crc = master.int
+                    val revision = master.int
+                    if (crc == table.informationContainer.crc && revision == table.revision) references++
+                    else System.err.println("Master index $id: CRC or revision mismatch")
+                    for (group in table.containersIndexes) {
+                        groups++
+                        if (manager?.cacheFile?.getContainerData(group) != null) validGroups++
+                        else System.err.println("Group $id/$group: invalid sector chain, CRC, revision or missing data")
+                    }
+                }
+            }
+        }
+        println("Reference tables $references/${managers.size}")
+        println("Group integrity $validGroups/$groups")
+        return managers.size - references + groups - validGroups
     }
 }

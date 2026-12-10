@@ -43,10 +43,10 @@ public final class MusicEntry {
     }
 
     /**
-     * Retrieves a music entry by its unique ID.
+     * Retrieves a music entry by its unique id.
      *
      * @param id the id of the music track to retrieve
-     * @return the {@code MusicEntry} with the given ID, or {@code null} if not found
+     * @return the {@code MusicEntry} with the given id, or {@code null} if not found
      */
     public static MusicEntry forId(int id) {
         return SONGS.get(id);

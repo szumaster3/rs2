@@ -11,7 +11,7 @@ import core.game.node.entity.player.link.request.trade.TradeModule.Companion.get
 import shared.consts.Components
 
 /**
- * Revision 578 trade widgets and their native operation indices. 
+ * Represents the trade widgets and their native operation indices.
  * @author 'Vexia (original TradeInterfacePlugin)
  */
 class TradeInterface : InterfaceListener {

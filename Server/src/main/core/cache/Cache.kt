@@ -1,6 +1,5 @@
 package core.cache
 
-import core.ServerConstants
 import core.api.log
 import core.cache.def.impl.ItemDefinition
 import core.cache.def.impl.SceneryDefinition
@@ -16,7 +15,6 @@ import java.nio.ByteBuffer
  */
 object Cache {
     private lateinit var cacheFileManagers: Array<CacheFileManager?>
-    private lateinit var reference: CacheFile
     private lateinit var referenceTables: Array<ContainersInformation>
 
     @JvmStatic
@@ -29,18 +27,19 @@ object Cache {
     internal fun openIndexes(path: String) {
         log(Cache::class.java, Log.FINE, "Initializing cache...")
         val scratch = ByteArray(520)
-        val referenceIndex = RandomAccessFile(File(path, "main_file_cache.idx255"), "r")
         val data = RandomAccessFile(File(path, "main_file_cache.dat2"), "r")
-        reference = CacheFile(255, referenceIndex, data, 500000, scratch)
-        val indexCount = referenceIndex.length() / 6
-        require(referenceIndex.length() % 6 == 0L && indexCount in 29L..255L) {
-            "Invalid revision 578 reference index length: ${referenceIndex.length()}"
-        }
-        referenceTables = Array(indexCount.toInt()) { index ->
-            val packed = requireNotNull(reference.getContainerData(index)) {
-                "Missing or unreadable cache reference table 255/$index"
+        referenceTables = RandomAccessFile(File(path, "main_file_cache.idx255"), "r").use { referenceIndex ->
+            val reference = CacheFile(255, referenceIndex, data, 500000, scratch)
+            val indexCount = referenceIndex.length() / 6
+            require(referenceIndex.length() % 6 == 0L && indexCount in 29L..255L) {
+                "Invalid reference index length: ${referenceIndex.length()}"
             }
-            ContainersInformation(packed)
+            Array(indexCount.toInt()) { index ->
+                val packed = requireNotNull(reference.getContainerData(index)) {
+                    "Missing or unreadable cache reference table 255/$index"
+                }
+                ContainersInformation(packed)
+            }
         }
         cacheFileManagers = arrayOfNulls(referenceTables.size)
         for (index in cacheFileManagers.indices) {
@@ -51,26 +50,15 @@ object Cache {
                 }
                 continue
             }
+            val information = referenceTables[index]
             cacheFileManagers[index] = CacheFileManager(
-                CacheFile(index, RandomAccessFile(file, "r"), data, 1000000, scratch), true, referenceTables[index],
+                CacheFile(index, RandomAccessFile(file, "r"), data, 1000000, scratch, information), information,
             )
         }
     }
 
     @JvmStatic
-    fun init() {
-        try {
-            init(requireNotNull(ServerConstants.CACHE_PATH))
-        } catch (error: Throwable) {
-            error.printStackTrace()
-        }
-    }
-
-    @JvmStatic
     fun getIndexes(): Array<CacheFileManager?> = cacheFileManagers
-
-    @JvmStatic
-    fun getReferenceFile(): CacheFile = reference
 
     @JvmStatic
     fun getArchiveData(index: Int, archive: Int, priority: Boolean, encryptionValue: Int): ByteBuffer? {
@@ -127,14 +115,9 @@ object Cache {
         return buffer.array()
     }
 
-    @JvmStatic fun getInterfaceDefinitionsComponentsSize(interfaceId: Int): Int = cacheFileManagers[3]!!.getFilesSize(interfaceId)
     @JvmStatic fun getInterfaceDefinitionsSize(): Int = cacheFileManagers[3]!!.containersSize
-    @JvmStatic fun getNPCDefinitionsSize(): Int = definitionCount(18, 128)
-    @JvmStatic fun getGraphicDefinitionsSize(): Int = definitionCount(21, 256)
-    @JvmStatic fun getAnimationDefinitionsSize(): Int = definitionCount(20, 128)
     @JvmStatic fun getObjectDefinitionsSize(): Int = definitionCount(16, 256)
     @JvmStatic fun getItemDefinitionsSize(): Int = definitionCount(19, 256)
-    @JvmStatic fun getRenderAnimationDefinitionsSize(): Int = cacheFileManagers[2]?.getFilesSize(32) ?: 0
     private fun definitionCount(index: Int, filesPerContainer: Int): Int {
         val manager = cacheFileManagers[index]!!
         val lastContainer = manager.containersSize - 1

@@ -28,22 +28,19 @@ class ContainersInformation(packedData: ByteArray) {
         private set
     var containers: Array<FilesContainer?> = emptyArray()
         private set
-    var isWhirpool = false
-        private set
 
     init {
         decodeContainersInformation(requireNotNull(unpackCacheContainer(packedData)))
     }
 
-    fun decodeContainersInformation(data: ByteArray) {
+    private fun decodeContainersInformation(data: ByteArray) {
         val buffer = ByteBuffer.wrap(data)
         val protocol = buffer.get().toInt() and 0xFF
         require(protocol == 5 || protocol == 6) { "Unsupported cache reference protocol $protocol" }
         revision = if (protocol == 6) buffer.int else 0
         val flags = buffer.get().toInt() and 0xFF
-        require(flags in 0..1) { "Unsupported revision 578 reference flags $flags" }
+        require(flags in 0..1) { "Unsupported reference flags $flags" }
         val named = flags == 1
-        isWhirpool = false
         var id = 0
         val count = buffer.short.toInt() and 0xFFFF
         require(count.toLong() * (if (named) 16 else 12) <= buffer.remaining()) { "Truncated group metadata" }
@@ -51,7 +48,7 @@ class ContainersInformation(packedData: ByteArray) {
             val delta = buffer.short.toInt() and 0xFFFF
             require(index == 0 || delta > 0) { "Duplicate group ID" }
             id += delta
-            require(id <= 0xFFFF) { "Group ID outside revision 578 sector range" }
+            require(id <= 0xFFFF) { "Group ID outside sector range" }
             id
         }
         containers = arrayOfNulls((containersIndexes.maxOrNull() ?: -1) + 1)
@@ -74,10 +71,27 @@ class ContainersInformation(packedData: ByteArray) {
             val capacity = (entry.filesIndexes.lastOrNull() ?: -1).toLong() + 1
             totalCapacity += capacity
             require(totalCapacity <= 20_000_000) { "Reference file capacity exceeds server limit" }
-            entry.files = arrayOfNulls(capacity.toInt())
-            for (index in entry.filesIndexes) entry.files[index] = Container()
         }
-        if (named) entries.forEach { entry -> entry.filesIndexes.forEach { entry.files[it]!!.nameHash = buffer.int } }
+        // File name hashes are not needed for numeric file lookup; the packed table retains them.
+        if (named) buffer.position(buffer.limit())
+    }
+
+    internal fun matchesGroup(groupId: Int, packed: ByteArray): Boolean {
+        val group = containers.getOrNull(groupId) ?: return false
+        if (packed.size < 5) return false
+        val compression = packed[0].toInt() and 0xFF
+        if (compression !in 0..2) return false
+        val header = if (compression == 0) 5 else 9
+        val length = ByteBuffer.wrap(packed, 1, 4).int
+        if (length !in 0..(packed.size - header)) return false
+        val end = header + length
+        val trailer = packed.size - end
+        if (trailer != 0 && trailer != 2) return false
+        if (trailer == 2) {
+            val version = ByteBuffer.wrap(packed, end, 2).short.toInt() and 0xFFFF
+            if (version != (group.version and 0xFFFF)) return false
+        }
+        return CRC32().apply { update(packed, 0, end) }.value.toInt() == group.crc
     }
 
     companion object {

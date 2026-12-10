@@ -1,9 +1,5 @@
 package core.net.packet;
 
-/** Revision 578 gameplay wire IDs and frame sizes. Client symbols are recorded next to
- * descriptive names; these names are not claims about original Jagex identifiers.
- * Login, JS5 and management-server protocols are separate namespaces.
- */
 public final class ServerProt {
     private ServerProt() {}
     public static final int COUNT = 106;

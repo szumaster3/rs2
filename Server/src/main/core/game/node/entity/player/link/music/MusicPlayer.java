@@ -22,12 +22,12 @@ import static core.api.ContentAPIKt.setVarp;
 public final class MusicPlayer {
 
     /**
-     * The ID of the tutorial music track, automatically unlocked on start.
+     * The id of the tutorial music track, automatically unlocked on start.
      */
     public static final int TUTORIAL_MUSIC = 62;
 
     /**
-     * The ID of the default music track played if no other is selected.
+     * The id of the default music track played if no other is selected.
      */
     public static final int DEFAULT_MUSIC_ID = 76;
 
@@ -47,7 +47,7 @@ public final class MusicPlayer {
     private final HashMap<Integer, MusicEntry> unlocked;
 
     /**
-     * The ID of the currently playing music track.
+     * The id of the currently playing music track.
      */
     private int currentMusicId;
     private int temporaryTrack = -1;
@@ -116,7 +116,7 @@ public final class MusicPlayer {
     /**
      * Checks if the given music id has been unlocked by the player.
      *
-     * @param musicId the ID of the track.
+     * @param musicId the id of the track.
      * @return true if unlocked, false otherwise.
      */
     public boolean hasUnlocked(int musicId) {
@@ -168,7 +168,7 @@ public final class MusicPlayer {
     public void replay() {
         MusicEntry entry = MusicEntry.forId(currentMusicId);
         if (entry != null) {
-            // A completed track must be sent again even when looping the same ID.
+            // A completed track must be sent again even when looping the same id.
             playing = false;
             play(entry);
         }
@@ -321,9 +321,9 @@ public final class MusicPlayer {
     }
 
     /**
-     * Sets the currently playing music track ID.
+     * Sets the currently playing music track id.
      *
-     * @param currentMusicId the new music ID
+     * @param currentMusicId the new music id
      */
     public void setCurrentMusicId(int currentMusicId) {
         this.currentMusicId = currentMusicId;

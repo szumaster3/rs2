@@ -2,17 +2,9 @@ package core.cache.gzip
 
 import java.io.ByteArrayInputStream
 import java.io.IOException
-import java.nio.ByteBuffer
 import java.util.zip.GZIPInputStream
 
 object GZipDecompressor {
-    @JvmStatic
-    fun decompress(buffer: ByteBuffer, data: ByteArray) {
-        val packed = ByteArray(buffer.remaining())
-        buffer.duplicate().get(packed)
-        decompress(data, packed, 0, packed.size)
-    }
-
     @JvmStatic
     fun decompress(compressed: ByteArray, data: ByteArray, offset: Int, length: Int): Boolean {
         if (offset < 0 || length > data.size || length < offset || length - offset < 18) return false

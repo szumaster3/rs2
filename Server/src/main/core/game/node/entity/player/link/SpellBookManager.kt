@@ -43,7 +43,7 @@ class SpellBookManager {
 
     /**
      * Represents different spellbooks available to a player.
-     * @property interfaceId The interface ID associated with the spellbook.
+     * @property interfaceId The interface id associated with the spellbook.
      * @author 'Vexia
      * @author Emperor
      */
@@ -56,13 +56,13 @@ class SpellBookManager {
         ;
 
         /**
-         * Stores registered spells for this spellbook, mapped by button ID.
+         * Stores registered spells for this spellbook, mapped by button id.
          */
         private val spells: HashMap<Int, MagicSpell> = HashMap()
 
         /**
          * Registers a spell in this spellbook.
-         * @param buttonId The button ID associated with the spell.
+         * @param buttonId The button id associated with the spell.
          * @param spell The spell to register.
          */
         fun register(
@@ -74,9 +74,9 @@ class SpellBookManager {
         }
 
         /**
-         * Retrieves a spell by its button ID.
-         * @param buttonId The button ID of the spell.
-         * @return The spell associated with the button ID, or null if not found.
+         * Retrieves a spell by its button id.
+         * @param buttonId The button id of the spell.
+         * @return The spell associated with the button id, or null if not found.
          */
         fun getSpell(buttonId: Int): MagicSpell? = spells[buttonId]
 
@@ -94,7 +94,7 @@ class SpellBookManager {
         }
 
         /**
-         * Returns the compatible combat spell ID used in character saves.
+         * Returns the compatible combat spell id used in character saves.
          */
         fun getSavedCombatId(button: Int): Int? = when (this) {
             MODERN -> savedModernCombatIds.entries.firstOrNull { it.value == button }?.key
@@ -143,8 +143,8 @@ class SpellBookManager {
             )
 
             /**
-             * Finds a spellbook based on its interface ID.
-             * @param id The interface ID to look for.
+             * Finds a spellbook based on its interface id.
+             * @param id The interface id to look for.
              * @return The corresponding spellbook, or null if not found.
              */
             @JvmStatic

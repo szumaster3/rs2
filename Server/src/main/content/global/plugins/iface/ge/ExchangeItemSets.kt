@@ -7,7 +7,6 @@ import core.game.interaction.InterfaceListener
 import core.game.node.entity.player.Player
 import shared.consts.Components
 
-/** Revision 578 exchange_interface_sets_setup (676), enum 1087 and inventory 93. */
 class ExchangeItemSets : InterfaceListener {
     override fun defineInterfaceListeners() {
         onClose(Components.EXCHANGE_ITEMSETS_645) { player, _ ->

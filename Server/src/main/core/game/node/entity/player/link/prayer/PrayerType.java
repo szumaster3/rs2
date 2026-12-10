@@ -457,7 +457,7 @@ public enum PrayerType {
      * Returns the varbit controlling the prayer's activation state.
      * Varbit mappings are based on cs 2296.
      *
-     * @return the prayer varbit ID
+     * @return the prayer varbit id
      */
     public int getVarbit() {
         switch (this) {

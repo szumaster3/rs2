@@ -6,21 +6,9 @@ import shared.consts.Animations;
  * Represents the animations and base animation set for each player rest option.
  */
 enum RestDefinition {
-    STRAIGHT(
-            Animations.REST_PLAYER_SIT_STRAIGHT_BEGIN_2716,
-            1551,
-            Animations.REST_PLAYER_SIT_STRAIGHT_END_2921
-    ),
-    RELAXED(
-            Animations.REST_PLAYER_SIT_RELAXED_BEGIN_5713,
-            1549,
-            Animations.REST_PLAYER_SIT_RELAXED_END_5748
-    ),
-    ALTERNATE(
-            Animations.REST_PLAYER_SIT_RELAXED_BEGIN_ALT_11786,
-            1550,
-            Animations.REST_PLAYER_SIT_RELAXED_END_ALT_11788
-    );
+    STRAIGHT(Animations.REST_PLAYER_SIT_STRAIGHT_BEGIN_2716, 1551, Animations.REST_PLAYER_SIT_STRAIGHT_END_2921),
+    RELAXED(Animations.REST_PLAYER_SIT_RELAXED_BEGIN_5713, 1549, Animations.REST_PLAYER_SIT_RELAXED_END_5748),
+    ALTERNATE(Animations.REST_PLAYER_SIT_RELAXED_BEGIN_ALT_11786, 1550, Animations.REST_PLAYER_SIT_RELAXED_END_ALT_11788);
 
     /**
      * Animation played when the player starts resting.

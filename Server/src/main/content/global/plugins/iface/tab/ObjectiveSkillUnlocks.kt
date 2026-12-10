@@ -1,7 +1,7 @@
 package content.global.plugins.iface.tab
 
 /**
- * Representative level unlocks from the revision 578 Skill Guide.
+ * Representative level unlocks from the Skill Guide.
  * Sources: CS2 12–14, 977–1022, 2–3, 1567 and 2787–2788.
  * Each skill-guide level retains one representative entry per membership category.
  */

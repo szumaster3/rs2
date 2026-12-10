@@ -4,7 +4,7 @@ import core.game.node.entity.player.Player
 import core.api.*
 
 /**
- * Displays the match state using the native revision 578 Runecrafting Guild overlay.
+ * Displays the match state using the Runecrafting Guild overlay.
  * The client scripts render the activity bar from varbit 6457.
  */
 object GOPOverlay {

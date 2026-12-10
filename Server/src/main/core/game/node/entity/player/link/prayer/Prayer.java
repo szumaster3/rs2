@@ -24,7 +24,7 @@ import static core.api.ContentAPIKt.playAudio;
 import static core.api.ContentAPIKt.setVarbit;
 
 /**
- * The type Prayer.
+ * Represents a managing class of a players prayers.
  * @author Vexia
  * @author Emperor
  */
@@ -36,21 +36,10 @@ public final class Prayer {
 
     private int prayerActiveTicks = 0;
 
-    /**
-     * Instantiates a new Prayer.
-     *
-     * @param player the player
-     */
     public Prayer(Player player) {
         this.player = player;
     }
 
-    /**
-     * Toggle boolean.
-     *
-     * @param type the type
-     * @return the boolean
-     */
     public final boolean toggle(final PrayerType type) {
         if (!permitted(type)) {
             return false;
@@ -58,9 +47,6 @@ public final class Prayer {
         return type.toggle(player, !active.contains(type));
     }
 
-    /**
-     * Reset.
-     */
     public void reset() {
         // Immediately clear the lights on the client interface and terminate any bonuses
         for (PrayerType type : getActive()) {
@@ -79,9 +65,6 @@ public final class Prayer {
         });
     }
 
-    /**
-     * Start redemption.
-     */
     public void startRedemption() {
         playAudio(player, Sounds.REDEMPTION_HEAL_2681);
         player.graphics(Graphics.create(shared.consts.Graphics.REDEMPTION_SPOTANIM_436));
@@ -90,11 +73,6 @@ public final class Prayer {
         reset();
     }
 
-    /**
-     * Start retribution.
-     *
-     * @param killer the killer
-     */
     public void startRetribution(Entity killer) {
         Location l = player.getLocation();
         for (int x = -1; x < 2; x++) {
@@ -127,9 +105,6 @@ public final class Prayer {
         }
     }
 
-    /**
-     * Tick.
-     */
     public void tick() {
         if (!getActive().isEmpty()) prayerActiveTicks++;
         else prayerActiveTicks = 0;
@@ -154,12 +129,6 @@ public final class Prayer {
         }
     }
 
-    /**
-     * Gets skill bonus.
-     *
-     * @param skillId the skill id
-     * @return the skill bonus
-     */
     public double getSkillBonus(int skillId) {
         double bonus = 0.0;
         for (PrayerType type : active) {
@@ -176,30 +145,14 @@ public final class Prayer {
         return player.getSkills().getPrayerPoints() > 0 && type.permitted(player);
     }
 
-    /**
-     * Get boolean.
-     *
-     * @param type the type
-     * @return the boolean
-     */
     public boolean get(PrayerType type) {
         return active.contains(type);
     }
 
-    /**
-     * Gets player.
-     *
-     * @return the player
-     */
     public Player getPlayer() {
         return player;
     }
 
-    /**
-     * Gets active.
-     *
-     * @return the active
-     */
     public List<PrayerType> getActive() {
         return active;
     }

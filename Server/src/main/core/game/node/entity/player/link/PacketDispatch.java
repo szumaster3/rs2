@@ -38,7 +38,7 @@ import static core.api.ContentAPIKt.log;
 import static core.api.ContentAPIKt.setVarp;
 
 /**
- * Represents the class used to dispatching packets.
+ * Dispatches gameplay packets and registers entity updates for a player.
  *
  * @author Emperor
  * @author Vexia
@@ -46,31 +46,42 @@ import static core.api.ContentAPIKt.setVarp;
 public final class PacketDispatch {
 
     /**
-     * The instance of the {@code Player}.
+     * The player associated with this dispatcher.
      */
     private final Player player;
 
     /**
-     * The player context.
+     * The reusable context for player-only packets.
      */
     private final PlayerContext context;
 
     /**
-     * Constructs a new {@code PacketDispatch} {@code Object}.
+     * Creates a packet dispatcher for a player.
      *
-     * @param player the player.
+     * @param player the packet recipient
      */
     public PacketDispatch(Player player) {
         this.player = player;
         this.context = new PlayerContext(player);
     }
 
-    /** Sends the client's signed run weight without changing the inventory calculation. */
+    /**
+     * Synchronizes the client's carried weight with the player's current weight.
+     */
     public void sendRunWeight() {
         PacketRepository.send(Encoders578.UPDATE_RUNWEIGHT, getContext());
     }
 
-    /** Client-only spot animation; does not modify server-side entity masks. */
+    /**
+     * Sends a spot animation targeting an indexed player or NPC.
+     *
+     * @param npc whether the target is an NPC
+     * @param index the target entity index
+     * @param id the spot animation id
+     * @param delay the start delay
+     * @param height the vertical offset
+     * @throws IllegalArgumentException if the index exceeds the target type's range
+     */
     public void sendEntitySpotAnimation(boolean npc, int index, int id, int delay, int height) {
         if (index < 0 || index >= (npc ? 32768 : 2048)) {
             throw new IllegalArgumentException("Invalid spot animation entity index");
@@ -78,7 +89,14 @@ public final class PacketDispatch {
         sendGlobalSpotAnimation((npc ? 0x20000000 : 0x10000000) | index, id, delay, height);
     }
 
-    /** Tile spot animations are immediate in the revision 578 client. */
+    /**
+     * Sends an immediate spot animation at an absolute world tile.
+     *
+     * @param location the target tile
+     * @param id the spot animation id
+     * @param height the vertical offset
+     * @throws IllegalArgumentException if the tile is outside the protocol coordinate range
+     */
     public void sendTileSpotAnimation(Location location, int id, int height) {
         if (location.getX() < 0 || location.getX() > 16383 || location.getY() < 0
                 || location.getY() > 16383 || location.getZ() < 0 || location.getZ() > 3) {
@@ -88,143 +106,264 @@ public final class PacketDispatch {
                 | (location.getX() << 14) | location.getY(), id, 0, height);
     }
 
+    /**
+     * Dispatches a global spot animation to an encoded target.
+     *
+     * @param target the packed entity or tile reference
+     * @param id the spot animation id
+     * @param delay the start delay
+     * @param height the vertical offset
+     */
     private void sendGlobalSpotAnimation(int target, int id, int delay, int height) {
         PacketRepository.send(Encoders578.GLOBAL_SPOT_ANIMATION,
                 new core.net.packet.out.PacketContext.GlobalSpotAnimationContext(player, target, id, delay, height));
     }
 
-    /** Explicit client-only reset; does not change server animator state. */
+    /**
+     * Resets entity animations on the receiving client.
+     */
     public void resetClientEntityAnimations() {
         PacketRepository.send(Encoders578.RESET_ENTITY_ANIMATIONS, getContext());
     }
 
-    /** Caller must resend authoritative varps after resetting client values. */
+    /**
+     * Resets the receiving client's varp state.
+     */
     public void resetClientVarps() {
         PacketRepository.send(Encoders578.RESET_CLIENT_VARPS, getContext());
     }
 
-    /** Runs the active root interface's dialog-abort hooks, without closing it. */
+    /**
+     * Invokes the client's dialog-abort hooks.
+     */
     public void runDialogAbortHooks() {
         PacketRepository.send(Encoders578.RUN_DIALOG_ABORT_HOOKS, getContext());
     }
 
-    /** Sets a component colour using the client's packed 5-bit RGB format. */
+    /**
+     * Sets the colour of an interface component.
+     *
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     * @param rgb555 the packed 15-bit RGB colour
+     */
     public void sendComponentColour(int interfaceId, int childId, int rgb555) {
         PacketRepository.send(Encoders578.IF_SETCOLOUR,
                 new core.net.packet.out.PacketContext.ComponentValueContext(player, interfaceId, childId, rgb555));
     }
 
-    /** Sets the unsigned 16-bit sprite ID used by revision 578. */
+    /**
+     * Sets the sprite of an interface component.
+     *
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     * @param spriteId the sprite id
+     */
     public void sendComponentSprite(int interfaceId, int childId, int spriteId) {
         PacketRepository.send(Encoders578.IF_SETSPRITE,
                 new core.net.packet.out.PacketContext.ComponentValueContext(player, interfaceId, childId, spriteId));
     }
 
-    /** Displays the local player's full appearance (model type 5), not the chat head. */
+    /**
+     * Sets a component model to the local player's body appearance.
+     *
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     */
     public void sendSelfBodyModel(int interfaceId, int childId) {
         PacketRepository.send(Encoders578.IF_SET_SELF_BODY_MODEL,
                 new core.net.packet.out.PacketContext.ComponentValueContext(player, interfaceId, childId, 0));
     }
 
-    /** Displays a client-visible player using its client index and exact client username hash. */
+    /**
+     * Sets a component model to another player's body appearance.
+     *
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     * @param playerIndex the target player index
+     * @param nameHash the target player's name hash
+     */
     public void sendPlayerBodyModel(int interfaceId, int childId, int playerIndex, int nameHash) {
         PacketRepository.send(Encoders578.IF_SET_PLAYER_BODY_MODEL,
                 new core.net.packet.out.PacketContext.InterfacePlayerModelContext(player, interfaceId, childId, playerIndex, nameHash));
     }
 
-    /** Displays three cache-backed identity kits, tinted by the local appearance. */
+    /**
+     * Sets a component model using three identity kit values.
+     *
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     * @param kit1 the first kit id
+     * @param kit2 the second kit id
+     * @param kit3 the third kit id
+     */
     public void sendIdentityKitModel(int interfaceId, int childId, int kit1, int kit2, int kit3) {
         PacketRepository.send(Encoders578.IF_SET_IDENTITY_KIT_MODEL,
                 new core.net.packet.out.PacketContext.InterfaceKitModelContext(player, interfaceId, childId, kit1, kit2, kit3));
     }
 
-    /** Animates a client-visible NPC; caller must establish visibility and a valid sequence. */
+    /**
+     * Sends an animation directly to an indexed NPC on this client.
+     *
+     * @param npcIndex the NPC index
+     * @param sequenceId the animation sequence id
+     * @param delay the start delay
+     */
     public void sendDirectNpcAnimation(int npcIndex, int sequenceId, int delay) {
         PacketRepository.send(Encoders578.NPC_ANIMATION_DIRECT,
                 new core.net.packet.out.PacketContext.DirectNpcAnimationContext(player, npcIndex, sequenceId, delay));
     }
 
-    /** Updates one client clan member; rank -128 removes it and requires a null worldName. */
+    /**
+     * Sends an incremental clan member update.
+     *
+     * @param name the member name
+     * @param alternateName the alternate name
+     * @param world the world id
+     * @param rank the clan rank
+     * @param worldName the world display name
+     */
     public void sendClanMemberUpdate(String name, String alternateName, int world, int rank, String worldName) {
         PacketRepository.send(Encoders578.CLAN_MEMBER_INCREMENTAL,
                 new core.net.packet.out.PacketContext.ClanMemberUpdateContext(player, name, alternateName, world, rank, worldName));
     }
 
-    /** Sets the raw 24-bit component field exposed by client CS2 opcode 6705.
-     * The caller must establish the content meaning; values are copied for the write queue. */
+    /**
+     * Updates unsigned 24-bit values for consecutive interface components. Null arrays and counts outside 1–82 are ignored.
+     *
+     * @param interfaceId the interface group id
+     * @param firstChild the first component id
+     * @param values the values in component order
+     */
     public void sendComponent24BitValues(int interfaceId, int firstChild, int[] values) {
         if (values == null || values.length < 1 || values.length > 82) return;
         PacketRepository.send(Encoders578.IF_COMPONENT_24BIT_VALUES,
                 new core.net.packet.out.PacketContext.Component24BitValuesContext(player, interfaceId, firstChild, values.clone()));
     }
 
-    /** Sets the client entity rendering priority mode (0 or 1). */
+    /**
+     * Sets the client's entity rendering priority mode.
+     *
+     * @param mode the rendering mode (0 or 1)
+     */
     public void sendEntityRenderPriority(int mode) {
         PacketRepository.send(Encoders578.ENTITY_RENDER_PRIORITY,
                 new core.net.packet.out.PacketContext.EntityRenderPriorityContext(player, mode));
     }
 
-    /** Explicitly writes 24 caller-supplied bytes to the client's persistent random data file.
-     * Not a login requirement; never called automatically by the local server. */
+    /**
+     * Sends a 24-byte client random-data seed. Other lengths and null data are ignored.
+     *
+     * @param data the 24-byte seed
+     */
     public void sendClientRandomData(byte[] data) {
         if (data == null || data.length != 24) return;
         PacketRepository.send(Encoders578.CLIENT_RANDOM_DATA,
                 new core.net.packet.out.PacketContext.ClientRandomDataContext(player, data));
     }
 
-    /** Sets an opaque client settings cookie; an empty token clears it. No automatic caller. */
+    /**
+     * Sends a client settings cookie value. Null values are ignored.
+     *
+     * @param settings the settings token
+     */
     public void sendClientSettingsCookie(String settings) {
         if (settings == null) return;
         PacketRepository.send(Encoders578.CLIENT_SETTINGS_COOKIE,
                 new core.net.packet.out.PacketContext.ClientSettingsCookieContext(player, settings));
     }
 
-    /** Opens an explicitly selected, trusted server URL. Never forward URL_REQUEST input here. */
+    /**
+     * Requests that the client open a URL. Null values are ignored.
+     *
+     * @param url the target URL
+     */
     public void sendOpenUrl(String url) {
         if (url == null) return;
         PacketRepository.send(Encoders578.OPEN_URL,
                 new core.net.packet.out.PacketContext.OpenUrlContext(player, url));
     }
 
-    /** Sets a component font; -1 clears the font ID. */
+    /**
+     * Sets the font of an interface component.
+     *
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     * @param fontId the font id
+     */
     public void sendComponentFont(int interfaceId, int childId, int fontId) {
         PacketRepository.send(Encoders578.IF_SET_FONT,
                 new core.net.packet.out.PacketContext.ComponentValueContext(player, interfaceId, childId, fontId));
     }
 
-    /** Sets vertical scroll position; the client clamps it to the container bounds. */
+    /**
+     * Sets the vertical scroll position of an interface component.
+     *
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     * @param scrollY the vertical scroll offset
+     */
     public void sendComponentScrollY(int interfaceId, int childId, int scrollY) {
         PacketRepository.send(Encoders578.IF_SET_SCROLL_Y,
                 new core.net.packet.out.PacketContext.ComponentValueContext(player, interfaceId, childId, scrollY));
     }
 
-    /** Removes a client-side item container, not the authoritative server inventory. */
+    /**
+     * Removes a client-side item container.
+     *
+     * @param containerId the container id
+     * @param split whether to use the alternate container namespace
+     */
     public void deleteClientContainer(int containerId, boolean split) {
         PacketRepository.send(Encoders578.DELETE_CLIENT_CONTAINER,
                 new core.net.packet.out.PacketContext.DeleteClientContainerContext(player, containerId, split));
     }
 
+    /**
+     * Sends a player variable update without modifying server-side state.
+     *
+     * @param index the varp id
+     * @param value the variable value
+     */
     public void sendVarp(int index, int value) {
         PacketRepository.send(Encoders578.CONFIG, new ConfigContext(player, index, value));
     }
 
+    /**
+     * Sends an integer client variable update using a short index.
+     *
+     * @param index the varc id
+     * @param value the variable value
+     */
     public void sendVarcUpdate(short index, int value) {
         sendVarcUpdate((int) index, value);
     }
 
+    /**
+     * Sends an integer client variable update.
+     *
+     * @param index the varc id
+     * @param value the variable value
+     */
     public void sendVarcUpdate(int index, int value) {
         PacketRepository.send(Encoders578.VARC_UPDATE, new VarcUpdateContext(player, index, value));
     }
 
+    /**
+     * Sends a string client variable update.
+     *
+     * @param index the string varc id
+     * @param value the variable value
+     */
     public void sendVarcString(int index, String value) {
         PacketRepository.send(Encoders578.VARC_STRING_UPDATE,
                 new core.net.packet.out.PacketContext.VarcStringUpdateContext(player, index, value));
     }
 
     /**
-     * Send a game message.
+     * Sends a game message subject to the player's chat filter and a 255-character limit.
      *
-     * @param message The game message.
+     * @param message the message text; null is ignored
      */
     public void sendMessage(String message) {
         if (message == null) {
@@ -241,9 +380,9 @@ public final class PacketDispatch {
     }
 
     /**
-     * Sends game messages.
+     * Sends game messages in the supplied order.
      *
-     * @param messages the messages.
+     * @param messages the message texts
      */
     public void sendMessages(final String... messages) {
         for (String message : messages) {
@@ -252,10 +391,10 @@ public final class PacketDispatch {
     }
 
     /**
-     * Send messages.
+     * Schedules a one-shot delivery of game messages.
      *
-     * @param messages the messages
-     * @param ticks    the ticks
+     * @param ticks the delay in game ticks
+     * @param messages the message texts
      */
     public void sendMessages(int ticks, final String... messages) {
         GameWorld.getPulser().submit(new Pulse(ticks, player) {
@@ -270,10 +409,10 @@ public final class PacketDispatch {
     }
 
     /**
-     * Method used to send a game message on a tick.
+     * Schedules a one-shot delivery of a game message.
      *
-     * @param message the message.
-     * @param ticks   the ticks.
+     * @param message the message text
+     * @param ticks the delay in game ticks
      */
     public void sendMessage(final String message, int ticks) {
         GameWorld.getPulser().submit(new Pulse(ticks, player) {
@@ -285,61 +424,65 @@ public final class PacketDispatch {
         });
     }
 
+
     /**
-     * Send a access mask.
+     * Sets the event mask for an inclusive range of component slots.
      *
-     * @param settingsHash The access mask settingsHash.
-     * @param childId      The access mask child id.
-     * @param interfaceId  The access mask interface Id.
-     * @param offset       The access mask off set.
-     * @param length       The access mask length.
+     * @param settingsHash the event mask
+     * @param childId the component id
+     * @param interfaceId the interface group id
+     * @param offset the first slot index
+     * @param length the last slot index (inclusive)
      */
     public void sendIfaceSettings(int settingsHash, int childId, int interfaceId, int offset, int length) {
         PacketRepository.send(Encoders578.SET_INTERFACE_SETTINGS, new AccessMaskContext(player, settingsHash, childId, interfaceId, offset, length));
     }
 
     /**
-     * Send a windowns pane.
+     * Opens a top-level client interface.
      *
-     * @param windowId The windows pane id.
-     * @param type     The windowns pane type.
+     * @param windowId the interface group id
+     * @param type the opening mode
      */
     public void sendWindowsPane(int windowId, int type) {
         PacketRepository.send(Encoders578.IF_OPENTOP, new WindowsPaneContext(player, windowId, type));
     }
 
     /**
-     * sends the system update packet.
+     * Synchronizes the client's system update countdown.
      *
-     * @param time the amount of time.
+     * @param time the remaining time in game ticks
      */
     public void sendSystemUpdate(int time) {
         PacketRepository.send(Encoders578.UPDATE_REBOOT_TIMER, new SystemUpdateContext(player, time));
     }
 
     /**
-     * Sends music packet.
+     * Requests playback of a music track.
      *
-     * @param musicId The music id.
+     * @param musicId the music track id
      */
     public void sendMusic(int musicId) {
         PacketRepository.send(Encoders578.MUSIC_PACKET, new MusicContext(player, musicId));
     }
 
     /**
-     * Sends the temporary music packet.
+     * Requests temporary music playback.
      *
-     * @param musicId The music id.
+     * @param musicId the temporary music id
      */
     public void sendTempMusic(int musicId) {
         PacketRepository.send(Encoders578.MUSIC_PACKET, new MusicContext(player, musicId, true));
     }
 
     /**
-     * Sends a client script config to the player.
+     * Updates an integer varc through the legacy script-config API.
      *
-     * @param id    The id to set.
-     * @param value The value of the config.
+     * @param id the varc id
+     * @param value the variable value
+     * @param types the legacy argument descriptor, which must be empty
+     * @param parameters the legacy arguments, which must be empty
+     * @deprecated Use {@link #sendVarcUpdate(int, int)} instead.
      */
     @Deprecated
     public void sendScriptConfig(int id, int value, String types, Object... parameters) {
@@ -352,57 +495,57 @@ public final class PacketDispatch {
     }
 
     /**
-     * Send a run script.
+     * Requests execution of a client script with an explicit argument descriptor.
      *
-     * @param id      The run script id.
-     * @param string  The run script string.
-     * @param objects The run scripts objects.
+     * @param id the client script id
+     * @param string the argument type descriptor
+     * @param objects the script arguments in packet serialization order
      */
     public void sendRunScript(int id, String string, Object... objects) {
         PacketRepository.send(Encoders578.RUNCLIENTSCRIPT, new RunScriptContext(player, id, string, objects));
     }
 
     /**
-     * Send a StringPacket.
+     * Updates the text of an interface component.
      *
-     * @param string      The string.
-     * @param interfaceId The interface id.
-     * @param lineId      The line id.
+     * @param string the new text
+     * @param interfaceId the interface group id
+     * @param lineId the component id
      */
     public void sendString(String string, int interfaceId, int lineId) {
         PacketRepository.send(Encoders578.IF_SETTEXT, new StringContext(player, string, interfaceId, lineId));
     }
 
     /**
-     * Send a update packet for the amount of run energy.
+     * Synchronizes the client's run energy with the player's current energy.
      */
     public void sendRunEnergy() {
         PacketRepository.send(Encoders578.UPDATE_RUNENERGY, getContext());
     }
 
     /**
-     * Send the logout packet.
+     * Sends the client logout packet.
      */
     public void sendLogout() {
         PacketRepository.send(Encoders578.LOGOUT, getContext());
     }
 
     /**
-     * Send the interface animation packet.
+     * Sets the animation sequence of an interface component.
      *
-     * @param animationId The animation id.
-     * @param interfaceId The interface id.
-     * @param childId     The child id.
+     * @param animationId the animation sequence id
+     * @param interfaceId the interface group id
+     * @param childId the component id
      */
     public void sendAnimationInterface(int animationId, int interfaceId, int childId) {
         PacketRepository.send(Encoders578.IF_SETANIM, new AnimateInterfaceContext(player, animationId, interfaceId, childId));
     }
 
     /**
-     * Send the player on interface packet.
+     * Displays the local player model in an interface component.
      *
-     * @param interfaceId The interface id.
-     * @param childId     The child id.
+     * @param interfaceId the interface group id
+     * @param childId the component id
      */
     public void sendPlayerOnInterface(int interfaceId, int childId) {
         // fixme right now for iface 68-71 the player is massive
@@ -412,56 +555,102 @@ public final class PacketDispatch {
     }
 
     /**
-     * Send the non-player character on interface packet.
+     * Displays an NPC definition model in an interface component.
      *
-     * @param npcId       The non-player character's id.
-     * @param interfaceId The interface id.
-     * @param childId     The child id.
+     * @param npcId the NPC definition id
+     * @param interfaceId the interface group id
+     * @param childId the component id
      */
     public void sendNpcOnInterface(int npcId, int interfaceId, int childId) {
         PacketRepository.send(Encoders578.DISPLAY_MODEL, new DisplayModelContext(player, npcId, interfaceId, childId));
     }
 
+    /**
+     * Displays a raw model in an interface component.
+     *
+     * @param modelID the model id
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     * @param zoom the requested zoom, retained in the context but not encoded by IF_SETMODEL
+     */
     public void sendModelOnInterface(int modelID, int interfaceId, int childId, int zoom) {
         PacketRepository.send(Encoders578.DISPLAY_MODEL, new DisplayModelContext(player, ModelType.MODEL, modelID, 0, interfaceId, childId, zoom));
     }
 
+    /**
+     * Sets an interface component's position.
+     *
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     * @param positionX the horizontal offset
+     * @param positionY the vertical offset
+     */
     public void sendRepositionOnInterface(int interfaceId, int childId, int positionX, int positionY) {
         PacketRepository.send(Encoders578.IF_SETPOSITION, new ChildPositionContext(player, interfaceId, childId, positionX, positionY));
     }
 
+    /**
+     * Sets an interface component's model zoom and orientation.
+     *
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     * @param zoom the model zoom
+     * @param pitch the pitch angle
+     * @param yaw the yaw angle
+     */
     public void sendAngleOnInterface(int interfaceId, int childId, int zoom, int pitch, int yaw) {
         PacketRepository.send(Encoders578.IF_SETANGLE, new InterfaceSetAngleContext(player, pitch, zoom, yaw, interfaceId, childId));
     }
 
     /**
-     * Send the item on interface packet.
+     * Displays an item model in an interface component.
      *
-     * @param itemId      The item id.
-     * @param amount      The item amount.
-     * @param interfaceId The interface id.
-     * @param childId     The child id.
+     * @param itemId the item definition id
+     * @param amount the item quantity
+     * @param interfaceId the interface group id
+     * @param childId the component id
      */
     public void sendItemOnInterface(int itemId, int amount, int interfaceId, int childId) {
         PacketRepository.send(Encoders578.DISPLAY_MODEL, new DisplayModelContext(player, ModelType.ITEM, itemId, amount, interfaceId, childId));
     }
 
     /**
-     * Send the item on interface packet.
+     * Displays an item model using the supplied display value.
      *
-     * @param itemId      The item id.
-     * @param zoom        the zoom.
-     * @param interfaceId The interface id.
-     * @param childId     The child id.
+     * @param itemId the item definition id
+     * @param zoom the value passed through the model context's zoom field
+     * @param interfaceId the interface group id
+     * @param childId the component id
      */
     public void sendItemZoomOnInterface(int itemId, int zoom, int interfaceId, int childId) {
         PacketRepository.send(Encoders578.DISPLAY_MODEL, new DisplayModelContext(player, ModelType.ITEM, itemId, 0, interfaceId, childId, zoom));
     }
 
+    /**
+     * Configures interface item options using client script 150.
+     *
+     * @param interfaceId the interface group id
+     * @param componentId the component id
+     * @param key the item container key
+     * @param width the grid width
+     * @param height the grid height
+     * @param options the item option labels
+     */
     public void sendInterSetItemsOptionsScript(int interfaceId, int componentId, int key, int width, int height, String... options) {
         sendInterSetItemsOptionsScript(interfaceId, componentId, key, false, width, height, options);
     }
 
+    /**
+     * Configures interface item options using client script 150 or 695.
+     *
+     * @param interfaceId the interface group id
+     * @param componentId the component id
+     * @param key the item container key
+     * @param negativeKey whether to select script 695
+     * @param width the grid width
+     * @param height the grid height
+     * @param options the item option labels
+     */
     public void sendInterSetItemsOptionsScript(int interfaceId, int componentId, int key, boolean negativeKey, int width, int height, String... options) {
         Object[] parameters = new Object[6 + options.length];
         int index = 0;
@@ -477,6 +666,12 @@ public final class PacketDispatch {
         // name says*/
     }
 
+    /**
+     * Requests execution of a client script with an inferred argument descriptor.
+     *
+     * @param scriptId the client script id
+     * @param params the script arguments in packet serialization order
+     */
     public void sendRunScript(int scriptId, Object... params) {
         String parameterTypes = "";
         if (params != null) {
@@ -492,74 +687,74 @@ public final class PacketDispatch {
 
 
     /**
-     * Send the item on interface packet.
+     * Displays an item model through the legacy quantity and zoom overload.
      *
-     * @param itemId      The item id.
-     * @param amount      The amount.
-     * @param zoom        the zoom.
-     * @param interfaceId The interface id.
-     * @param childId     The child id.
+     * @param itemId the item definition id
+     * @param amount the value forwarded as the model context's zoom
+     * @param zoom the requested zoom, currently unused
+     * @param interfaceId the interface group id
+     * @param childId the component id
      */
     public void sendItemZoomOnInterface(int itemId, int amount, int zoom, int interfaceId, int childId) {
         PacketRepository.send(Encoders578.DISPLAY_MODEL, new DisplayModelContext(player, ModelType.ITEM, itemId, 0, interfaceId, childId, amount));
     }
 
     /**
-     * Send the interface config packet.
+     * Sets the visibility of an interface component.
      *
-     * @param interfaceId The interface id.
-     * @param childId     The child id.
-     * @param hide        If the component should be hidden.
+     * @param interfaceId the interface group id
+     * @param childId the component id
+     * @param hide whether to hide the component
      */
     public void sendInterfaceConfig(int interfaceId, int childId, boolean hide) {
         PacketRepository.send(Encoders578.IF_SETHIDE, new InterfaceConfigContext(player, interfaceId, childId, hide));
     }
 
     /**
-     * Send a animation update flag mask.
+     * Registers an animation in the player's entity update masks.
      *
-     * @param id The animation id.
+     * @param id the animation sequence id
      */
     public void sendAnimation(int id) {
         player.getUpdateMasks().register(EntityFlag.Animate, new Animation(id));
     }
 
     /**
-     * Send a animation update flag mask.
+     * Registers a delayed animation in the player's entity update masks.
      *
-     * @param id    The animation id.
-     * @param delay The animation delay.
+     * @param id the animation sequence id
+     * @param delay the start delay
      */
     public void sendAnimation(int id, int delay) {
         player.getUpdateMasks().register(EntityFlag.Animate, new Animation(id, delay));
     }
 
     /**
-     * Send a graphic update flag mask.
+     * Registers a spot animation in the player's entity update masks.
      *
-     * @param id The graphic id.
+     * @param id the spot animation id
      */
     public void sendGraphic(int id) {
         player.getUpdateMasks().register(EntityFlag.SpotAnim, new Graphics(id));
     }
 
     /**
-     * Sends the positioned graphic.
+     * Sends a positioned graphic to this player.
      *
-     * @param id       the id.
-     * @param height   the height.
-     * @param delay    the delay.
-     * @param location the location.
+     * @param id the spot animation id
+     * @param height the vertical offset
+     * @param delay the start delay
+     * @param location the target tile
      */
     public void sendPositionedGraphic(int id, int height, int delay, Location location) {
         PacketRepository.send(Encoders578.POSITIONED_GRAPHIC, new PositionedGraphicContext(player, new Graphics(id, height, delay), location, 0, 0));
     }
 
     /**
-     * Sends a global graphic.
+     * Sends an immediate positioned graphic to players local to a tile.
      *
-     * @param id       the id.
-     * @param location the location.
+     * @param id the spot animation id
+     * @param location the target tile
      */
     public void sendGlobalPositionGraphic(int id, Location location) {
         for (Player player : RegionManager.getLocalPlayers(location)) {
@@ -568,32 +763,32 @@ public final class PacketDispatch {
     }
 
     /**
-     * Sends the positioned graphic.
+     * Sends a positioned graphic using an existing graphics context.
      *
-     * @param graphics the graphics.
-     * @param location the location.
+     * @param graphics the graphic parameters
+     * @param location the target tile
      */
     public void sendPositionedGraphics(Graphics graphics, Location location) {
         PacketRepository.send(Encoders578.POSITIONED_GRAPHIC, new PositionedGraphicContext(player, graphics, location, 0, 0));
     }
 
     /**
-     * Method used to send animate model rotation.
+     * Sets the per-tick model rotation increments of an interface component.
      *
-     * @param id          the interface id.
-     * @param componentId the child component.
-     * @param pitch       the signed pitch increment per client tick.
-     * @param yaw         the signed yaw increment per client tick.
+     * @param id the interface group id
+     * @param componentId the component id
+     * @param pitch the signed pitch increment per client tick
+     * @param yaw the signed yaw increment per client tick
      */
     public void sendInterfaceAnimateRotation(int id, int componentId, int pitch, int yaw) {
         PacketRepository.send(Encoders578.INTERFACE_SET_MODEL_ROTATION, new InterfaceSetModelRotationContext(player, id, componentId, pitch, yaw));
     }
 
     /**
-     * Method used to send an object animation.
+     * Registers a scenery animation in the region chunk's update flags.
      *
-     * @param object    the object.
-     * @param animation the animation.
+     * @param object the target scenery
+     * @param animation the animation to register
      */
     public void sendSceneryAnimation(Scenery object, Animation animation) {
         animation = new Animation(animation.getId(), animation.getDelay(), animation.getPriority());
@@ -602,11 +797,11 @@ public final class PacketDispatch {
     }
 
     /**
-     * Method used to send an object animation.
+     * Dispatches a scenery animation locally or through the region chunk.
      *
-     * @param object    the object.
-     * @param animation the animation.
-     * @param global    if the animation is global or not.
+     * @param object the target scenery
+     * @param animation the animation parameters
+     * @param global whether to register a chunk-wide update instead of a direct packet
      */
     public void sendSceneryAnimation(Scenery object, Animation animation, boolean global) {
         if (global) {
@@ -618,58 +813,95 @@ public final class PacketDispatch {
     }
 
     /**
-     * Send a graphic update flag mask.
+     * Registers a spot animation with a vertical offset in the player's update masks.
      *
-     * @param id     The graphic id.
-     * @param height The graphic height.
+     * @param id the spot animation id
+     * @param height the vertical offset
      */
     public void sendGraphic(int id, int height) {
         player.getUpdateMasks().register(EntityFlag.SpotAnim, new Graphics(id, height));
     }
 
+    /**
+     * Sends a varp update through the legacy configuration API.
+     *
+     * @param id the varp id
+     * @param value the variable value
+     * @param cs2 the legacy CS2 flag carried in the context
+     */
     public void sendVarClient(int id, int value, boolean cs2) {
         PacketRepository.send(Encoders578.CONFIG, new ConfigContext(player, id, value, cs2));
     }
 
+    /**
+     * Sets the entire varp to the supplied value shifted left; existing bits are not preserved.
+     *
+     * @param varpIndex the backing varp id
+     * @param offset the left shift distance
+     * @param value the value to shift
+     */
     public void sendLeftShiftedVarbit(int varpIndex, int offset, int value) {
         setVarp(player, varpIndex, (value << offset));
     }
 
+    /**
+     * Sets the entire varp to the supplied value shifted right; existing bits are not preserved.
+     *
+     * @param varpIndex the backing varp id
+     * @param offset the arithmetic right shift distance
+     * @param value the value to shift
+     */
     public void sendRightShiftedVarbit(int varpIndex, int offset, int value) {
         setVarp(player, varpIndex, (value >> offset));
     }
 
 
     /**
-     * Gets the player.
+     * Returns the player associated with this dispatcher.
      *
-     * @return the player
+     * @return the packet recipient
      */
     public Player getPlayer() {
         return player;
     }
 
     /**
-     * Gets the context.
+     * Returns the reusable player packet context.
      *
-     * @return The context.
+     * @return the player context
      */
     public PlayerContext getContext() {
         return context;
     }
 
+    /**
+     * Updates an integer varc through the legacy script-config alias.
+     *
+     * @param id the varc id
+     * @param value the variable value
+     * @param type the legacy argument descriptor, which must be empty
+     * @param params the legacy arguments, which must be empty
+     * @deprecated Use {@link #sendVarcUpdate(int, int)} instead.
+     */
     @Deprecated
     public void sendScriptConfigs(int id, int value, String type, Object... params) {
         sendScriptConfig(id, value, type, params);
     }
 
-    /** Restarts the animations of an active interface through the 578 open packets. */
+    /**
+     * Restarts animations of an active interface by reopening it through the interface manager.
+     *
+     * @param id the interface group id
+     */
     public void resetInterface(int id) {
         if (!player.getInterfaceManager().resetInterfaceAnimations(id)) {
             log(getClass(), Log.WARN, "Cannot reopen interface " + id + " to reset its animations");
         }
     }
 
+    /**
+     * Sends the account's last recorded login IP address.
+     */
     public void sendLastLoginInfo() {
         PacketRepository.send(Encoders578.LAST_LOGIN_INFO,
                 new LastLoginInfoContext(player, player.getDetails().accountInfo.getLastUsedIp()));
