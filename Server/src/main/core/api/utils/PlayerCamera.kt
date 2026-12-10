@@ -79,11 +79,11 @@ class PlayerCamera(val player: Player) {
      * @param jitter The jitter value
      * @param amplitude The amplitude value
      * @param frequency The frequency value
-     * @param speed The shake speed
+     * @param speed The initial shake phase (unsigned 16-bit)
      */
     fun shake(cameraType: Int, jitter: Int, amplitude: Int, frequency: Int, speed: Int) {
         player ?: return
-        ctx = CameraContext(player, CameraContext.CameraType.SHAKE, cameraType, jitter, amplitude, frequency, speed)
+        ctx = CameraContext.shake(player, cameraType, jitter, amplitude, frequency, speed)
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, ctx!!)
     }
 
@@ -94,10 +94,10 @@ class PlayerCamera(val player: Player) {
      * @param jitter The jitter value
      * @param amplitude The amplitude value
      * @param frequency The frequency value
-     * @param speed The shake speed
+     * @param speed The initial shake phase (unsigned 16-bit)
      */
     fun shake(cameraType: CameraShakeType, jitter: Int, amplitude: Int, frequency: Int, speed: Int) {
-        val ctx = CameraContext(player, CameraContext.CameraType.SHAKE, cameraType.ordinal, jitter, amplitude, frequency, speed)
+        val ctx = CameraContext.shake(player, cameraType.ordinal, jitter, amplitude, frequency, speed)
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, ctx)
     }
 

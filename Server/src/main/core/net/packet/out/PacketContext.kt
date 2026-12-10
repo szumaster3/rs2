@@ -125,6 +125,11 @@ sealed class PacketContext {
     class BuildSceneryContext(override val player: Player, val scenery: Scenery) : PacketContext()
 
     /**
+     * Camera movement, rotation, angle and shake parameters.
+     * For SHAKE, the legacy constructor uses x = channel, y = jitter,
+     * height = initial phase, speed = amplitude and zoomSpeed = frequency.
+     * Use [shake] for named shake parameters.
+     *
      * @author Emperor
      */
     class CameraContext(
@@ -140,6 +145,17 @@ sealed class PacketContext {
             CameraContext(player, type, this.x + x, this.y + y, height, speed, zoomSpeed)
 
         fun transform(heightOffset: Int) = CameraContext(player, type, x, y, height + heightOffset, speed, zoomSpeed)
+
+        internal fun isValidShake(): Boolean = type == CameraType.SHAKE &&
+            x in 0..4 && y in 0..255 && speed in 0..255 && zoomSpeed in 0..255 && height in 0..65535
+
+        companion object {
+            /**
+             * Creates a shake with the client's channel, jitter, amplitude, frequency and initial phase.
+             */
+            fun shake(player: Player, channel: Int, jitter: Int, amplitude: Int, frequency: Int, phase: Int): CameraContext =
+                CameraContext(player, CameraType.SHAKE, channel, jitter, phase, amplitude, frequency)
+        }
 
         /**
          * @author Emperor
