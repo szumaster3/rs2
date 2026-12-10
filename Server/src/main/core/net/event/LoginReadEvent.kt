@@ -1,6 +1,8 @@
 package core.net.event
 
+import core.api.log
 import core.auth.AuthResponse
+import core.cache.Cache
 import core.game.system.communication.ProfanityFilter
 import core.game.node.entity.player.info.ClientInfo
 import core.game.node.entity.player.info.PlayerDetails
@@ -8,6 +10,7 @@ import core.game.world.GameWorld
 import core.net.IoReadEvent
 import core.net.IoSession
 import core.net.packet.`in`.Login
+import core.tools.Log
 import java.nio.ByteBuffer
 
 /**
@@ -25,6 +28,14 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
             val (response, info) = Login.decodeFromBuffer(buffer, session.serverKey)
             if (response != AuthResponse.Success || info == null) {
                 session.write(response)
+                return
+            }
+            val masterIndex = ByteBuffer.wrap(Cache.generateReferenceData())
+            check(masterIndex.remaining() >= Login.CACHE_INDEX_COUNT * 8) { "Incomplete JS5 master index" }
+            val mismatches = info.crcSums.indices.filter { masterIndex.getInt(it * 8) != info.crcSums[it] }
+            if (mismatches.isNotEmpty()) {
+                log(javaClass, Log.WARN, "Login cache checksum mismatch for archives: ${mismatches.joinToString()}")
+                session.write(AuthResponse.Updated)
                 return
             }
             val reconnect = info.opcode == 18
