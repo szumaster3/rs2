@@ -2177,7 +2177,7 @@ private fun forceMoveInternal(
             player.updateMasks.finishForceMove(request, destLoc)
             player.properties.teleportLocation = destLoc
             // Apply the landing before callbacks or subsequent scripted segments.
-            player.walkingQueue.updateTeleport()
+            player.walkingQueue.updateTeleport(true)
             try {
                 callback?.invoke()
             } catch (e: Exception) {

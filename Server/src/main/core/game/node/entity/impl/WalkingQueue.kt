@@ -195,8 +195,10 @@ class WalkingQueue(private val entity: Entity) {
     /**
      * Applies a pending teleport and resets the queue to the destination tile.
      */
-    fun updateTeleport(): Boolean {
+    @JvmOverloads
+    fun updateTeleport(forceMoveLanding: Boolean = false): Boolean {
         val destination = entity.properties.teleportLocation ?: return false
+        if (entity is Player && !forceMoveLanding) entity.updateMasks.cancelForceMove()
         entity.location = destination
         entity.properties.teleportLocation = null
         reset(false)

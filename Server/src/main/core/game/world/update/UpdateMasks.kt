@@ -4,6 +4,7 @@ import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.player.Player
+import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.ChatMessage
 import core.game.world.update.flag.context.ForceMoveCtx
@@ -41,11 +42,13 @@ class UpdateMasks(val owner: Entity) {
     private data class ActiveForceMove(val request: ForceMoveCtx, val origin: Location, val anchor: Location, val endTick: Int)
     private var activeForceMove: ActiveForceMove? = null
     private var forceMoveLanding: Location? = null
+    private var forceMoveCancellation: Direction? = null
 
     private fun currentForceMove(player: Player): ActiveForceMove? {
         val movement = activeForceMove ?: return null
         if (player.location != movement.origin || getWorldTicks() > movement.endTick) {
-            activeForceMove = null
+            if (player.location != movement.origin) cancelForceMove()
+            else activeForceMove = null
             return null
         }
         return movement
@@ -66,12 +69,41 @@ class UpdateMasks(val owner: Entity) {
         val movement = activeForceMove ?: return
         if (movement.request !== request) return
         val player = owner as? Player
-        if (player != null && landing != null && landing == request.dest &&
-            player.location == movement.origin && canDeferForceMove(player, request)) {
+        if (player != null && (landing == null || landing != request.dest)) {
+            cancelForceMove()
+            return
+        }
+        if (player != null && landing != null && player.location == movement.origin &&
+            canDeferForceMove(player, request)) {
             forceMoveLanding = Location.create(landing)
         }
         activeForceMove = null
     }
+
+    /**
+     * Clears a superseded forced movement and retargets any client interpolation to the teleport tile.
+     */
+    fun cancelForceMove() {
+        val movement = activeForceMove
+        val ordinal = EntityFlags.getOrdinal(type, EntityFlag.ForceMove)
+        val pending = elements.getOrNull(ordinal)
+        val direction = forceMoveCancellation ?: movement?.request?.direction
+        // A mask still pending in this frame has not started client interpolation.
+        if (forceMoveCancellation != null || (movement != null && pending == null)) {
+            forceMoveCancellation = checkNotNull(direction)
+        }
+        if (pending != null) {
+            presenceFlags = presenceFlags and pending.encoder.presenceFlag.inv()
+            elements[ordinal] = null
+        }
+        activeForceMove = null
+        forceMoveLanding = null
+    }
+
+    /**
+     * Whether a previous forced movement requires an immediate position reset.
+     */
+    fun requiresForceMoveReset(): Boolean = forceMoveCancellation != null
 
     /**
      * Whether this frame completes a forced movement within the current scene.
@@ -93,6 +125,8 @@ class UpdateMasks(val owner: Entity) {
     }
 
     private fun forceMoveAnchor(player: Player, movement: ForceMoveCtx): Location {
+        if (player.properties.isTeleporting && !isForceMoveLanding(player)) return player.location
+        if (requiresForceMoveReset()) return player.location
         return if (movement.allowProjectedLanding && canDeferForceMove(player, movement) &&
             movement.isEncodableFrom(movement.dest)) movement.dest else player.location
     }
@@ -330,6 +364,11 @@ class UpdateMasks(val owner: Entity) {
         // after prepare(). Omit the bit AND its body for this frame, never just the body.
         val forceOrdinal = EntityFlags.getOrdinal(type, EntityFlag.ForceMove)
         val force = elements.getOrNull(forceOrdinal)
+        val cancellation = forceMoveCancellation?.takeIf { force == null }?.let {
+            // Use the final tile in this frame, including any subsequent movement.
+            ForceMoveCtx(player.location, player.location, 0, 1, it, false)
+        }
+        if (cancellation != null) bits = bits or EntityFlags.getPresenceFlag(type, EntityFlag.ForceMove)
         val skipForce = force != null && (currentForceMove(player) == null ||
             (force.context as? ForceMoveCtx)?.isEncodableFrom(forceMoveBase(player)) != true)
         if (skipForce) bits = bits and EntityFlags.getPresenceFlag(type, EntityFlag.ForceMove).inv()
@@ -339,7 +378,8 @@ class UpdateMasks(val owner: Entity) {
         for (i in elements.indices) {
             if ((skipForce && i == forceOrdinal) || (traversal != null && i == faceOrdinal)) continue
             val element = elements[i] ?: if (firstSight) syncedElements[i] else null
-            if (element != null) element.encoder.writeToDynamic(out, element.context, owner)
+            if (i == forceOrdinal && cancellation != null) PlayerFlags.ForceMove().writeToDynamic(out, cancellation, player)
+            else if (element != null) element.encoder.writeToDynamic(out, element.context, owner)
             else if (firstSight && i == 0) PlayerFlags.MovementType().writeTo(out, 1)
             else if (firstSight && i == 3) PlayerFlags.Appearance().writeTo(out, player)
         }
@@ -424,6 +464,7 @@ class UpdateMasks(val owner: Entity) {
         }
         presenceFlags = 0
         forceMoveLanding = null
+        forceMoveCancellation = null
         updating.set(false)
     }
 

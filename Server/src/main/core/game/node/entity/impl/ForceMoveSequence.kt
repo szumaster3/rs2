@@ -118,7 +118,7 @@ class ForceMoveSequence internal constructor(
         request?.let { entity.updateMasks.finishForceMove(it, if (completed) landing else null) }
         if (completed) {
             entity.properties.teleportLocation = landing
-            if (entity is Player) entity.walkingQueue.updateTeleport()
+            if (entity is Player) entity.walkingQueue.updateTeleport(true)
             play(endAnimation)
         }
         if (started && !entity.updateMasks.isForceMoveActive()) entity.unlock()

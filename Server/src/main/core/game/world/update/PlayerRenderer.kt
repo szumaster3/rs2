@@ -91,15 +91,17 @@ object PlayerRenderer {
 
     private fun track(view: PlayerInfo, player: Player) {
         val location = player.updateMasks.forceMoveBase(player)
+        val hardTeleport = player.updateMasks.requiresForceMoveReset() ||
+            (player.properties.isTeleporting && !player.updateMasks.isForceMoveLanding(player))
         val traversal = when {
-            // A deferred, non-teleport GPI step supplies the native force-mask anchor.
+            hardTeleport -> 127
             player.updateMasks.hasPendingForceMove() && location != player.location -> 1
-            player.properties.isTeleporting -> if (player.updateMasks.isForceMoveLanding(player)) 1 else 127
+            player.properties.isTeleporting -> 1
             player.walkingQueue.runDir != -1 -> 2
             player.walkingQueue.walkDir != -1 -> 1
             else -> null
         }
         val block = player.updateMasks.playerBlock(player, view.needsAppearance(player.index), traversal)
-        view.track(player.index, location.x, location.y, location.z, block)
+        view.track(player.index, location.x, location.y, location.z, block, hardTeleport)
     }
 }
