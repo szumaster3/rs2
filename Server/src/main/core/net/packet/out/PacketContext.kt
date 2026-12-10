@@ -1,6 +1,7 @@
 package core.net.packet.out
 
 import core.net.packet.ServerProt
+import core.net.packet.IoBuffer
 
 import core.game.container.Container
 import core.game.node.Node
@@ -461,9 +462,16 @@ sealed class PacketContext {
     }
 
     /**
+     * Normal scene rebuild, optionally appended to the initial login payload.
+     *
      * @author Emperor
      */
-    class SceneGraphContext(override val player: Player, val isLogin: Boolean) : PacketContext()
+    class SceneGraphContext @JvmOverloads constructor(
+        override val player: Player,
+        val isLogin: Boolean,
+        val location: Location? = null,
+        val initialPayload: IoBuffer? = null,
+    ) : PacketContext()
 
     data class SceneryUpdateContext(
         override val player: Player,

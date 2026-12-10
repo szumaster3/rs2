@@ -14,7 +14,13 @@ import java.util.zip.CRC32
 class IoBuffer(private val opcode: Int, val header: PacketHeader, private val buf: ByteBuffer) {
     constructor() : this(-1)
     constructor(opcode: Int) : this(opcode, PacketHeader.NORMAL, ByteBuffer.allocate(2048))
-    constructor(opcode: Int, header: PacketHeader) : this(opcode, header, ByteBuffer.allocate((1 shl 16) + 1))
+    constructor(opcode: Int, header: PacketHeader) : this(opcode, header, (1 shl 16) + 1)
+    constructor(opcode: Int, header: PacketHeader, capacity: Int) : this(opcode, header, ByteBuffer.allocate(capacity))
+
+    /**
+     * Current byte cursor.
+     */
+    val position: Int get() = buf.position()
 
     /**
      * Current bit cursor.

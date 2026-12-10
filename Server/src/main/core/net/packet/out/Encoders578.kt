@@ -10,6 +10,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.audio.Audio
 import core.game.node.entity.skill.Skills
 import core.game.system.communication.ProfanityFilter
+import core.game.system.config.XteaParser
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
@@ -125,7 +126,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         context.player.session.write(runDialogAbortHooks())
     }),
     // Session and status
-    @Deprecated("Historical login response; use LoginWorldEncoder during the login phase.")
+    @Deprecated("Historical login response; use LoginWriteEvent during the login phase.")
     LOGIN_PACKET(encode<PlayerContext> {
         // Never enqueue the old unframed login response into an ISAAC gameplay stream.
         System.err.println("[Protocol] Rejected legacy LOGIN_PACKET")
@@ -530,16 +531,43 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     // Scene and world updates
     UPDATE_SCENE_GRAPH(encode<SceneGraphContext> { context ->
         val player = context.player
-        val session = player.session ?: return@encode
-        val location = Location.create(player.location)
-        val buffer = IoBuffer(ServerProt.REBUILD_NORMAL, PacketHeader.SHORT)
-        try {
-            LoginWorldEncoder.appendRegion(buffer.toByteBuffer(), location)
+        val session = player.session
+        val initialPayload = context.initialPayload
+        if (initialPayload == null && session == null) return@encode
+        val location = context.location ?: Location.create(player.location)
+        val buffer = try {
+            require(location.x in 0..16383 && location.y in 0..16383 && location.z in 0..3) {
+                "Invalid scene location: $location"
+            }
+            val mapKeys = ArrayList<IntArray>(9)
+            // Match the client's map square traversal, including division at world edges.
+            for (x in (location.regionX - SCENE_RADIUS) / 8..(location.regionX + SCENE_RADIUS) / 8) {
+                for (y in (location.regionY - SCENE_RADIUS) / 8..(location.regionY + SCENE_RADIUS) / 8) {
+                    require(x in 0..255 && y in 0..255) { "Map square outside packed region range: $x,$y" }
+                    val id = (x shl 8) or y
+                    val key = XteaParser.getRegionXTEA(id)
+                    require(key.size == 4) { "Invalid XTEA key count for map square $id" }
+                    mapKeys.add(key)
+                }
+            }
+            val out = initialPayload ?: IoBuffer(ServerProt.REBUILD_NORMAL, PacketHeader.SHORT, ServerProt.MAX_PAYLOAD_SIZE)
+            val regionLength = REGION_HEADER_SIZE + XTEA_SIZE * mapKeys.size
+            val length = out.position + regionLength
+            require(length in 0..ServerProt.MAX_PAYLOAD_SIZE) {
+                "Scene payload requires $length bytes; client capacity is ${ServerProt.MAX_PAYLOAD_SIZE}"
+            }
+            require(out.remaining() >= regionLength) { "Insufficient normal scene buffer capacity" }
+            out.putLEShort(location.regionX).p2(location.regionY).put(0).putC(1)
+            for (key in mapKeys) key.forEach(out::p4)
+            out
         } catch (e: IllegalArgumentException) {
+            if (initialPayload != null) throw e
             System.err.println("[Protocol] Invalid normal scene: ${e.message}")
-            session.disconnect()
+            session?.disconnect()
             return@encode
         }
+        // Login owns the enclosing response and ISAAC framing.
+        if (initialPayload != null || session == null) return@encode
         session.write(buffer)
         if (session.isActive && player.session === session) {
             player.playerFlags.lastSceneGraph = location
@@ -550,12 +578,12 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         val player = context.player
         val session = player.session ?: return@encode
         val location = Location.create(player.location)
-        val chunks = Array(4) { Array(13) { arrayOfNulls<RegionChunk>(13) } }
-        val baseX = location.regionX - 6
-        val baseY = location.regionY - 6
+        val chunks = Array(4) { Array(SCENE_CHUNKS) { arrayOfNulls<RegionChunk>(SCENE_CHUNKS) } }
+        val baseX = location.regionX - SCENE_RADIUS
+        val baseY = location.regionY - SCENE_RADIUS
         for (z in 0..3) {
-            for (x in baseX..location.regionX + 6) {
-                for (y in baseY..location.regionY + 6) {
+            for (x in baseX..location.regionX + SCENE_RADIUS) {
+                for (y in baseY..location.regionY + SCENE_RADIUS) {
                     if (x !in 0..2047 || y !in 0..2047) continue
                     val dr = forId((x shr 3) shl 8 or (y shr 3))
                     if (dr is DynamicRegion) {
@@ -565,7 +593,47 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             }
         }
         val buffer = try {
-            LoginWorldEncoder.dynamicRegion(location, chunks)
+            require(location.x in 0..16383 && location.y in 0..16383 && location.z in 0..3) {
+                "Invalid scene location: $location"
+            }
+            // Each present chunk has a 26-bit template; map square keys follow in encounter order.
+            val templates = IntArray(4 * SCENE_CHUNKS * SCENE_CHUNKS) { -1 }
+            val mapSquares = linkedSetOf<Int>()
+            var index = 0
+            var present = 0
+            for (plane in chunks) for (column in plane) for (chunk in column) {
+                val slot = index++
+                if (chunk == null) continue
+                val base = Location.create(chunk.base)
+                if (base.x < 0 || base.y < 0) continue
+                val x = base.regionX
+                val z = base.regionY
+                val rotation = chunk.rotation
+                require(x in 0..1023 && z in 0..2047 && base.z in 0..3 && rotation in 0..3) {
+                    "Dynamic chunk cannot be represented by revision 578: $x,$z"
+                }
+                templates[slot] = (base.z shl 24) or (x shl 14) or (z shl 3) or (rotation shl 1)
+                mapSquares.add(((x shr 3) shl 8) or (z shr 3))
+                present++
+            }
+            val length = REGION_HEADER_SIZE + (templates.size + 26 * present + 7) / 8 + XTEA_SIZE * mapSquares.size
+            require(length in 0..ServerProt.MAX_PAYLOAD_SIZE) {
+                "Scene payload requires $length bytes; client capacity is ${ServerProt.MAX_PAYLOAD_SIZE}"
+            }
+            val mapKeys = mapSquares.map { id ->
+                XteaParser.getRegionXTEA(id).also { require(it.size == 4) { "Invalid XTEA key count for map square $id" } }
+            }
+            val out = IoBuffer(ServerProt.REBUILD_REGION, PacketHeader.SHORT, length)
+            out.putShort(location.regionX).putLEShort(location.regionY).putC(0).putC(1)
+            out.setBitAccess()
+            for (template in templates) {
+                if (template == -1) out.putBits(1, 0)
+                else out.putBits(1, 1).putBits(26, template)
+            }
+            out.setByteAccess()
+            for (key in mapKeys) key.forEach(out::putInt)
+            check(out.position == length) { "Dynamic scene length mismatch" }
+            out
         } catch (e: IllegalArgumentException) {
             // The client has no continuation packet for a dynamic scene template.
             // Keep the old scene state and fail the connection instead of sending a partial map.
@@ -877,6 +945,12 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     internal fun write(context: PacketContext) = writer(context)
 
     companion object {
+        // Client build area 0: 104 tiles (13 x 13 chunks), independent of pathfinding.
+        private const val SCENE_CHUNKS = 13
+        private const val SCENE_RADIUS = SCENE_CHUNKS / 2
+        private const val REGION_HEADER_SIZE = 6
+        private const val XTEA_SIZE = 16
+
         private fun tileHash(l: Location): Int = (l.chunkOffsetX shl 4) or l.chunkOffsetY
 
         private fun checkedZone(player: Player, location: Location): IoBuffer? {
