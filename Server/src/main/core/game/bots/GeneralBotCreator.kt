@@ -54,7 +54,7 @@ class GeneralBotCreator {
         var botPulsesTriggeredThisTick = 0
     }
 
-    inner class BotScriptPulse(public val botScript: Script, val isPlayer: Boolean = false) : Pulse(1) {
+    class BotScriptPulse(val botScript: Script, val isPlayer: Boolean = false) : Pulse(1) {
         init {
             botScript.init(isPlayer)
         }
@@ -64,29 +64,40 @@ class GeneralBotCreator {
         private var trackedMovement: MovementPulse? = null
 
         override fun pulse(): Boolean {
-            if (!botScript.running || !botScript.bot.isActive || (isPlayer && !botScript.bot.isPlaying)) {
+            val bot = botScript.bot
+            if (!botScript.running || !bot.isActive || (isPlayer && !bot.isPlaying)) {
                 stop()
                 return true
             }
             // if the bot is a priority bot that shouldn't be delayed
-            val isPriority = (botScript.bot as? AIPlayer)?.isHighPriority == true
+            val isPriority = (bot as? AIPlayer)?.isHighPriority == true
 
             if(randomDelay > 0){
                 randomDelay -= 1
                 return false
             }
-            val movement = if (botScript.bot.pulseManager.hasPulseRunning()) {
-                botScript.bot.pulseManager.current as? MovementPulse
-            } else null
+            val pulseManager = bot.pulseManager
+            val current = pulseManager.current
+            val movement = (current as? MovementPulse)?.takeIf { it.isRunning }
             if (movement == null) {
                 trackedMovement = null
-            } else if (movement !== trackedMovement || botScript.bot.location != lastBotLocation) {
-                trackedMovement = movement
-                lastBotLocation = botScript.bot.location.transform(0, 0, 0)
-                lastBotMoveTicks = getWorldTicks()
-            } else if (getWorldTicks() - lastBotMoveTicks > 5) {
-                movement.stop()
-                trackedMovement = null
+            } else {
+                val location = bot.location
+                val now = getWorldTicks()
+                if (movement !== trackedMovement || location != lastBotLocation) {
+                    trackedMovement = movement
+                    lastBotLocation.x = location.x
+                    lastBotLocation.y = location.y
+                    lastBotLocation.z = location.z
+                    // Location equality also distinguishes non-normalized planes.
+                    if (lastBotLocation != location) {
+                        lastBotLocation = location.transform(0, 0, 0)
+                    }
+                    lastBotMoveTicks = now
+                } else if (now - lastBotMoveTicks > 5) {
+                    movement.stop()
+                    trackedMovement = null
+                }
             }
 
             /*
@@ -103,15 +114,17 @@ class GeneralBotCreator {
              * Set endDialogue to FALSE if you want
              * to avoid automatic dialogue termination (useful for, for example, boat travel)
              */
-            if (botScript.bot.scripts.getActiveScript() != null && botScript.bot.hasModalOpen() && botScript.endDialogue) {
-                botScript.bot.interfaceManager.closeChatbox()
-                botScript.bot.interfaceManager.openChatbox(core.game.node.entity.player.link.InterfaceManager.DEFAULT_CHATBOX)
-                botScript.bot.interfaceManager.close()
-                botScript.bot.dialogueInterpreter.close()
+            val scripts = bot.scripts
+            if (scripts.getActiveScript() != null && bot.hasModalOpen() && botScript.endDialogue) {
+                val interfaces = bot.interfaceManager
+                interfaces.closeChatbox()
+                interfaces.openChatbox(core.game.node.entity.player.link.InterfaceManager.DEFAULT_CHATBOX)
+                interfaces.close()
+                bot.dialogueInterpreter.close()
             }
 
-            if (!botScript.bot.pulseManager.hasPulseRunning() && botScript.bot.scripts.getActiveScript() == null &&
-                !botScript.bot.scripts.hasTypeInQueue(QueueStrength.WEAK)) {
+            if (pulseManager.current?.isRunning != true && scripts.getActiveScript() == null &&
+                !scripts.hasTypeInQueue(QueueStrength.WEAK)) {
 
                 // only 75 bots are allowed to trigger each tick.
                 if (botPulsesTriggeredThisTick++ >= 75) {

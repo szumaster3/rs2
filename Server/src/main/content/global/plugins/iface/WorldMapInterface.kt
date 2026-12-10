@@ -22,11 +22,11 @@ class WorldMapInterface : InterfaceListener {
         private const val KEY_SORT_BUTTON = 57
         private const val EXPANDED_KEY_SORT_BUTTON = 67
         private const val KEY_LIST = 62
-        private const val KEY_OPTIONS_VARP = 463
-        private const val HIDE_POSITION_VARBIT = 6174
-        private const val HIDE_LINKS_VARBIT = 6175
-        private const val HIDE_LABELS_VARBIT = 6176
-        private const val HIDE_TOOLTIPS_VARBIT = 6177
+        private const val KEY_OPTIONS_VARP = Vars.VARP_WORLDMAP_KEY_OP_463
+        private const val HIDE_POSITION_VARBIT = Vars.VARBIT_WORLDMAP_HIDE_POSITION_6174
+        private const val HIDE_LINKS_VARBIT = Vars.VARBIT_WORLDMAP_HIDE_LINKS_VARBIT
+        private const val HIDE_LABELS_VARBIT = Vars.VARBIT_WORLDMAP_HIDE_LABELS_VARBIT
+        private const val HIDE_TOOLTIPS_VARBIT = Vars.VARBIT_WORLDMAP_HIDE_TOOLTIPS_VARBIT
 
         // script285 creates an icon and text operation for each key option.
         private val keyOptions = mapOf(
