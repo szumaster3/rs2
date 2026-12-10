@@ -1,6 +1,5 @@
 package core.net.packet.out
 
-import core.api.log
 import core.net.packet.ServerProt
 
 import core.cache.Cache
@@ -65,7 +64,6 @@ import core.net.packet.out.PacketContext.VarcStringUpdateContext
 import core.net.packet.out.PacketContext.WalkOptionContext
 import core.net.packet.out.PacketContext.WindowsPaneContext
 import core.tools.CP1252
-import core.tools.Log
 import core.tools.StringUtils.encryptPlayerChat
 import core.tools.StringUtils.stringToLong
 import kotlin.math.ceil
@@ -132,7 +130,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     @Deprecated("Historical login response; use LoginWriteEvent during the login phase.")
     LOGIN_PACKET(encode<PlayerContext> {
         // Never enqueue the old unframed login response into an ISAAC gameplay stream.
-        log(this::class.java, Log.ERR, "Rejected legacy LOGIN_PACKET")
+        System.err.println("Rejected legacy LOGIN_PACKET")
     }),
     LAST_LOGIN_INFO(encode<PacketContext.LastLoginInfoContext> { context ->
         val address = context.address ?: return@encode
@@ -226,7 +224,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     IF_SETHIDE(encode<InterfaceConfigContext> { context ->
         if (context.interfaceId !in 0..65535 || context.childId !in 0..65535 ||
             Cache.getIndexes()[3]?.getFileData(context.interfaceId, context.childId) == null) {
-            log(this::class.java, Log.ERR, "Rejected IF_SETHIDE for missing component ${context.interfaceId}:${context.childId}")
+            System.err.println("Rejected IF_SETHIDE for missing component ${context.interfaceId}:${context.childId}")
             return@encode
         }
         val buffer = IoBuffer(ServerProt.IF_SETHIDE)
@@ -257,7 +255,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     IF_SETTEXT(encode<StringContext> { context ->
         if (context.interfaceId !in 0..65535 || context.lineId !in 0..65535 ||
             Cache.getIndexes()[3]?.getFileData(context.interfaceId, context.lineId) == null) {
-            log(this::class.java, Log.ERR, "Rejected IF_SETTEXT for missing component ${context.interfaceId}:${context.lineId}")
+            System.err.println("Rejected IF_SETTEXT for missing component ${context.interfaceId}:${context.lineId}")
             return@encode
         }
         if ('\u0000' in context.string) return@encode
@@ -393,7 +391,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         val objects = context.objects
         // Client reads the signature backwards; keep the existing wire-order API.
         if (types.length != objects.size || '\u0000' in types) {
-            log(this::class.java, Log.ERR, "Rejected invalid CS2 signature for ${context.id}")
+            System.err.println("Rejected invalid CS2 signature for ${context.id}")
             return@encode
         }
         var payloadLength = 7L + types.length
@@ -412,7 +410,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         val strings = types.count { it == 's' }
         val ints = types.length - strings
         if (signature == null || !signature.fits(ints, strings)) {
-            log(this::class.java, core.tools.Log.ERR, "Rejected missing CS2 script or local argument overflow for ${context.id}")
+            System.err.println("Rejected missing CS2 script or local argument overflow for ${context.id}")
             return@encode
         }
         if (!signature.matches(ints, strings)) {
@@ -437,7 +435,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     // Variables and containers
     CONFIG(encode<ConfigContext> { context ->
         if (context.id !in 0..65535 || !VarpDefinition.exists(context.id)) {
-            log(this::class.java, Log.ERR, "Rejected unknown varp ${context.id}, value=${context.value}")
+            System.err.println("Rejected unknown varp ${context.id}, value=${context.value}")
             return@encode
         }
         val buffer: IoBuffer
@@ -457,11 +455,11 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     @Deprecated("Use VARC_UPDATE for numeric variables or RUNCLIENTSCRIPT for script arguments.")
     CS_CONFIG_PACKET(encode<CSConfigContext> { context ->
         if (context.types.isNotEmpty() || context.parameters.isNotEmpty()) {
-            log(this::class.java, Log.ERR, "Rejected legacy script config arguments for varc ${context.id}")
+            System.err.println("Rejected legacy script config arguments for varc ${context.id}")
             return@encode
         }
         if (!VarcDefinition.exists(context.id)) {
-            log(this::class.java, Log.ERR, "Rejected unknown varc ${context.id}")
+            System.err.println("Rejected unknown varc ${context.id}")
             return@encode
         }
         val buffer = varc(context.id, context.value, context.player.interfaceManager.getPacketCount(1))
@@ -469,7 +467,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     }),
     VARBIT(encode<VarbitContext> { context ->
         if (context.varbitId !in 0..65535 || !ConfigFileDefinition.exists(context.varbitId)) {
-            log(this::class.java, Log.ERR, "Rejected unknown varbit ${context.varbitId}, value=${context.value}")
+            System.err.println("Rejected unknown varbit ${context.varbitId}, value=${context.value}")
             return@encode
         }
         val buffer: IoBuffer
@@ -486,14 +484,14 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     VARC_UPDATE(encode<VarcUpdateContext> { context ->
         val player = context.player
         if (!VarcDefinition.exists(context.varcId)) {
-            log(this::class.java, Log.ERR, "Rejected unknown varc ${context.varcId}")
+            System.err.println("Rejected unknown varc ${context.varcId}")
             return@encode
         }
         player.session.write(varc(context.varcId, context.value, player.interfaceManager.getPacketCount(1)))
     }),
     VARC_STRING_UPDATE(encode<VarcStringUpdateContext> { context ->
         if (!VarcDefinition.stringExists(context.varcId) || '\u0000' in context.value) {
-            log(this::class.java, Log.ERR, "Rejected varc string ${context.varcId}")
+            System.err.println("Rejected varc string ${context.varcId}")
             return@encode
         }
         val opcode = if (context.value.length <= 250) ServerProt.VARCSTR_SMALL else ServerProt.VARCSTR_LARGE
@@ -504,11 +502,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     CONTAINER_PACKET(encode<ContainerContext> { context ->
         // Containers in 578 are addressed by container key, not widget hash.
         if (context.isClear) {
-            core.api.log(
-                this::class.java,
-                core.tools.Log.ERR,
-                "Unmapped widget-only container clear: ${context.interfaceId}:${context.childId}"
-            )
+            System.err.println("[578] Unmapped widget-only container clear: ${context.interfaceId}:${context.childId}")
             return@encode
         }
         val buffer = try {
@@ -516,7 +510,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
                 context.entries, context.length, context.slots, context.ids) ?: return@encode
         } catch (_: java.nio.BufferOverflowException) {
             // A full snapshot or slot delta must not be silently truncated or dropped.
-            log(this::class.java, Log.ERR, "Container ${context.containerId} exceeds client payload capacity")
+            System.err.println("Container ${context.containerId} exceeds client payload capacity")
             context.player.session.disconnect()
             return@encode
         }
@@ -579,7 +573,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             out
         } catch (e: IllegalArgumentException) {
             if (initialPayload != null) throw e
-            log(this::class.java, Log.ERR, "Invalid normal scene: ${e.message}")
+            System.err.println("Invalid normal scene: ${e.message}")
             session?.disconnect()
             return@encode
         }
@@ -654,7 +648,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         } catch (e: IllegalArgumentException) {
             // The client has no continuation packet for a dynamic scene template.
             // Keep the old scene state and fail the connection instead of sending a partial map.
-            log(this::class.java, Log.ERR, "Invalid dynamic scene: ${e.message}")
+            System.err.println("Invalid dynamic scene: ${e.message}")
             session.disconnect()
             return@encode
         }
@@ -772,13 +766,14 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
     CAMERA_VIEW_PACKET(encode<CameraContext> { context ->
         val type = context.type
         val buffer = IoBuffer(type.opcode)
-        val l = Location.create(context.x, context.y, 0)
         val p = context.player
         when (type) {
             CameraType.ROTATION,
             CameraType.POSITION -> {
-                val x = l.getSceneX(p.playerFlags.lastSceneGraph)
-                val y = l.getSceneY(p.playerFlags.lastSceneGraph)
+                val scene = p.playerFlags.lastSceneGraph ?: return@encode
+                val l = Location.create(context.x, context.y, 0)
+                val x = l.getSceneX(scene)
+                val y = l.getSceneY(scene)
                 if (x !in 0..255 || y !in 0..255 || context.height !in 0..65535 ||
                     context.speed !in 0..255 || context.zoomSpeed !in 0..255) return@encode
                 buffer.putShort(context.player.interfaceManager.getPacketCount(1))
@@ -793,9 +788,9 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
             }
 
             CameraType.SHAKE -> {
-                if (context.x !in 0..4) return@encode
+                if (!context.isValidShake()) return@encode
                 buffer.putShort(context.player.interfaceManager.getPacketCount(1))
-                buffer.put(context.x).put(context.y).put(context.height).put(context.speed).putShort(context.zoomSpeed)
+                buffer.put(context.x).put(context.y).put(context.speed).put(context.zoomSpeed).putShort(context.height)
             }
 
             CameraType.RESET, CameraType.SMOOTH_RESET -> buffer.putShort(context.player.interfaceManager.getPacketCount(1))
@@ -1018,7 +1013,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
 
         private fun validSceneryShape(scenery: Scenery): Boolean {
             val valid = scenery.type in 0..22 && scenery.rotation in 0..3
-            if (!valid) log(this::class.java, Log.ERR, "Rejected scenery shape ${scenery.type}, rotation ${scenery.rotation}")
+            if (!valid) System.err.println("Rejected scenery shape ${scenery.type}, rotation ${scenery.rotation}")
             return valid
         }
 
@@ -1064,7 +1059,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
 private fun validComponent578(interfaceId: Int, childId: Int): Boolean {
     val valid = interfaceId in 0..65535 && childId in 0..65535 &&
         Cache.getIndexes()[3]?.getFileData(interfaceId, childId) != null
-    if (!valid) log(Encoders578::class.java, Log.ERR, "Rejected interface update for missing component $interfaceId:$childId")
+    if (!valid) System.err.println("Rejected interface update for missing component $interfaceId:$childId")
     return valid
 }
 
@@ -1107,7 +1102,7 @@ private fun minimapState(state: Int): IoBuffer {
 /** Preflight stateful variable-length frames before consuming verify IDs or allocating payloads. */
 private fun checkPayloadLength(player: Player, opcode: Int, length: Long): Boolean {
     if (length in 0L..ServerProt.MAX_PAYLOAD_SIZE.toLong()) return true
-    log(Encoders578::class.java, Log.ERR, "Oversized ${ServerProt.name(opcode)} payload: $length bytes; closing session")
+    System.err.println("Oversized ${ServerProt.name(opcode)} payload: $length bytes; closing session")
     player.session?.disconnect()
     return false
 }

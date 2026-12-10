@@ -8,6 +8,7 @@ import java.nio.ByteBuffer
 import java.util.zip.CRC32
 
 /**
+ * Handles the world list.
  * @author Emperor
  */
 object WorldList {
