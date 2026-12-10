@@ -32,6 +32,15 @@ class NativeMask578Tests {
     }
 
     @Test
+    fun healthBarUsesNonzeroRatioForLivingEntities() {
+        assertEquals(0, healthBarRatio(0, 2000))
+        assertEquals(0, healthBarRatio(1, 0))
+        assertEquals(1, healthBarRatio(1, 2000))
+        assertEquals(127, healthBarRatio(1000, 2000))
+        assertEquals(255, healthBarRatio(2100, 2000))
+    }
+
+    @Test
     fun layeredSequencesPreserveMultipleEntriesAndClearSentinel() {
         val update = AnimationSequenceUpdate(listOf(LayeredSequence(0x1234, 3, 1), LayeredSequence(-1, 0, 0xfff)))
         assertArrayEquals(byteArrayOf(126, 0x34, 0x12, -3, 1, 0, -1, -1, 0, -1, 15),

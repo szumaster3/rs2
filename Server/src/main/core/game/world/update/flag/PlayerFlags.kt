@@ -92,10 +92,8 @@ sealed class PlayerFlags(
             buffer.psmarts(context.damage)
             buffer.p1sub(context.type)
 
-            val e = context.entity
-            val max = e.skills.maximumLifepoints
-            val ratio = if (max <= 0) 0 else (e.skills.lifepoints.coerceIn(0, max).toLong() * 255 / max).toInt()
-            buffer.p1neg(ratio)
+            val skills = context.entity.skills
+            buffer.p1neg(healthBarRatio(skills.lifepoints, skills.maximumLifepoints))
         }
     }
 

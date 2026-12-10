@@ -702,7 +702,9 @@ enum class Decoders578(val opcode: Int) {
             // Cheat.java:428-431
             readModifier(buffer.g1()) // console flag
             val command = readText(buffer)
-            return if (command.isEmpty()) null else Packet.Command(player, command.lowercase())
+            if (command.isEmpty()) return null
+            val name = command.substringBefore(' ')
+            return Packet.Command(player, name.lowercase() + command.substring(name.length))
         }
     },
     TRANSMITVAR_VERIFYID(ClientProt.TRANSMITVAR_VERIFYID) {

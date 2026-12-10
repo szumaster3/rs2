@@ -38,6 +38,12 @@ internal fun faceEntityIndex(entity: Entity?): Int {
     }
 }
 
+// The 578 client draws its minimum health bar width only for a nonzero ratio.
+internal fun healthBarRatio(lifepoints: Int, maximum: Int): Int {
+    if (lifepoints <= 0 || maximum <= 0) return 0
+    return (lifepoints.coerceAtMost(maximum).toLong() * 255 / maximum).toInt().coerceAtLeast(1)
+}
+
 /** Base provider for entity update flags. */
 open class EFlagProvider(
     val revision: Int,
