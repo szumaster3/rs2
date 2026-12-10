@@ -5,6 +5,7 @@ import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
+import core.game.world.map.Location
 import core.game.world.map.RegionManager.forId
 import core.game.world.map.RegionManager.removeRegion
 import core.game.world.map.zone.MapZone
@@ -47,7 +48,10 @@ class HouseZone(private val house: HouseManager) :
                 previousDungeon = house.dungeonRegion?.id ?: -1
             }
             registerLogoutListener(e, "houselogout") { p ->
-                p.location = house.location.exitLocation
+                if (contains(p.location) || isViewingPortal(p)) {
+                    house.location.exitLocation?.let { p.location = it }
+                }
+                clearHouseAttributes(p)
             }
         }
         return super.enter(e)
@@ -69,29 +73,13 @@ class HouseZone(private val house: HouseManager) :
 
         val player = e
 
-        if(getAttribute(player, GameAttributes.CON_GAZE_INTO, false)) return false
-
         if (!logout) {
-            val dest = player.properties.teleportLocation
-
-            val currentRegion = player.location.regionId
-            val houseRegion = house.houseRegion.id
-            val dungeonRegion = house.dungeonRegion?.id ?: -1
-
-            val currentlyInHouse =
-                currentRegion == houseRegion || currentRegion == dungeonRegion
-
-            val destinationRegion =
-                dest?.regionId ?: -1
-
-            val movingToHouse =
-                destinationRegion == houseRegion || destinationRegion == dungeonRegion
-
-            if (currentlyInHouse || movingToHouse) {
-                return true
-            }
+            if (isViewingPortal(player)) return false
+            if (contains(player.location) || contains(player.properties.teleportLocation)) return true
         }
 
+        clearLogoutListener(player, "houselogout")
+        clearHouseAttributes(player)
         removeItems(player)
 
         if (house == player.houseManager) {
@@ -124,8 +112,26 @@ class HouseZone(private val house: HouseManager) :
             })
         }
 
-        clearLogoutListener(player, "houselogout")
         return true
+    }
+
+    private fun contains(location: Location?): Boolean {
+        val region = location?.regionId ?: return false
+        return region == house.houseRegion?.id || region == house.dungeonRegion?.id
+    }
+
+    private fun isViewingPortal(player: Player): Boolean =
+        getAttribute<HouseManager?>(player, GameAttributes.POH_PORTAL, null) === house &&
+            getAttribute(player, GameAttributes.CON_GAZE_INTO, false)
+
+    private fun clearHouseAttributes(player: Player) {
+        if (getAttribute<HouseManager?>(player, GameAttributes.POH_PORTAL, null) !== house) return
+
+        val originalLocation = getAttribute<Location?>(player, GameAttributes.ORIGINAL_LOCATION, null)
+        if (originalLocation == house.location.exitLocation || contains(originalLocation)) {
+            removeAttribute(player, GameAttributes.ORIGINAL_LOCATION)
+        }
+        removeAttributes(player, GameAttributes.POH_PORTAL, GameAttributes.CON_GAZE_INTO)
     }
 
     private fun removeItems(player: Player) {

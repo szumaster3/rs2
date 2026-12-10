@@ -267,11 +267,6 @@ class PortalChamberPlugin : OptionHandler() {
             }
 
             val originalLocation = player.location
-            setAttribute(player, GameAttributes.ORIGINAL_LOCATION, originalLocation)
-            registerLogoutListener(player, GameAttributes.LOGOUT) { p ->
-                p.location = getAttribute(p, GameAttributes.ORIGINAL_LOCATION, Location.create(2953, 3224, 0))
-            }
-
             player.lock(30)
             player.isInvisible = true
             setMinimapState(player, 2)
@@ -294,12 +289,13 @@ class PortalChamberPlugin : OptionHandler() {
 
                 override fun stop() {
                     super.stop()
+                    if (!player.isPlaying || !getAttribute(player, GameAttributes.CON_GAZE_INTO, false)) return
+
                     player.unlock()
                     teleport(player, originalLocation, TeleportManager.TeleportType.INSTANT)
                     setMinimapState(player, 0)
                     player.isInvisible = false
                     player.dialogueInterpreter.close()
-                    clearLogoutListener(player, GameAttributes.ORIGINAL_LOCATION)
                     player.viewport.updateViewport(player)
                     removeAttribute(player, GameAttributes.CON_GAZE_INTO)
                     closeOverlay(player)
