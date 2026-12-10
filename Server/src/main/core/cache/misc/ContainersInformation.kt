@@ -8,11 +8,19 @@ import java.util.zip.CRC32
 class ContainersInformation(packedData: ByteArray) {
     val data = packedData.copyOf()
     val informationContainer = Container().apply {
-        version = ((packedData[packedData.size - 2].toInt() and 0xFF) shl 8) or (packedData.last().toInt() and 0xFF)
-        val header = if (packedData[0].toInt() == 0) 5 else 9
+        require(packedData.size >= 5) { "Truncated reference table" }
+        val compression = packedData[0].toInt() and 0xFF
+        require(compression in 0..2) { "Invalid reference table compression $compression" }
+        val header = if (compression == 0) 5 else 9
         val length = ByteBuffer.wrap(packedData, 1, 4).int
         require(length in 0..(packedData.size - header)) { "Invalid reference table length $length" }
-        crc = CRC32().apply { update(packedData, 0, header + length) }.value.toInt()
+        val end = header + length
+        val trailerLength = packedData.size - end
+        require(trailerLength == 0 || trailerLength == 2) { "Invalid reference table trailer length $trailerLength" }
+        if (trailerLength == 2) {
+            version = ByteBuffer.wrap(packedData, end, 2).short.toInt() and 0xFFFF
+        }
+        crc = CRC32().apply { update(packedData, 0, end) }.value.toInt()
     }
     var revision = 0
         private set

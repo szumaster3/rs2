@@ -7,8 +7,11 @@ import java.nio.ByteBuffer
 /**
  * @author Dragonkk
  */
-class CacheFileManager(var cacheFile: CacheFile, var isDiscardFilesData: Boolean) {
-    var information: ContainersInformation? = Cache.getReferenceFile().getContainerData(cacheFile.indexFileId)?.let(::ContainersInformation)
+class CacheFileManager @JvmOverloads constructor(
+    var cacheFile: CacheFile,
+    var isDiscardFilesData: Boolean,
+    var information: ContainersInformation? = Cache.getReferenceFile().getContainerData(cacheFile.indexFileId)?.let(::ContainersInformation),
+) {
     var filesData: Array<Array<ByteArray?>?> = arrayOfNulls(information?.containers?.size ?: 0)
     val containersSize: Int get() = information!!.containers.size
 

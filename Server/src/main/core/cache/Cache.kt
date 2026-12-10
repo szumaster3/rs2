@@ -4,6 +4,7 @@ import core.ServerConstants
 import core.api.log
 import core.cache.def.impl.ItemDefinition
 import core.cache.def.impl.SceneryDefinition
+import core.cache.misc.ContainersInformation
 import core.tools.Log
 import java.io.File
 import java.io.RandomAccessFile
@@ -16,6 +17,7 @@ import java.nio.ByteBuffer
 object Cache {
     private lateinit var cacheFileManagers: Array<CacheFileManager?>
     private lateinit var reference: CacheFile
+    private lateinit var referenceTables: Array<ContainersInformation>
 
     @JvmStatic
     fun init(path: String) {
@@ -30,16 +32,28 @@ object Cache {
         val referenceIndex = RandomAccessFile(File(path, "main_file_cache.idx255"), "r")
         val data = RandomAccessFile(File(path, "main_file_cache.dat2"), "r")
         reference = CacheFile(255, referenceIndex, data, 500000, scratch)
-        cacheFileManagers = arrayOfNulls((referenceIndex.length() / 6).toInt())
+        val indexCount = referenceIndex.length() / 6
+        require(referenceIndex.length() % 6 == 0L && indexCount in 29L..255L) {
+            "Invalid revision 578 reference index length: ${referenceIndex.length()}"
+        }
+        referenceTables = Array(indexCount.toInt()) { index ->
+            val packed = requireNotNull(reference.getContainerData(index)) {
+                "Missing or unreadable cache reference table 255/$index"
+            }
+            ContainersInformation(packed)
+        }
+        cacheFileManagers = arrayOfNulls(referenceTables.size)
         for (index in cacheFileManagers.indices) {
             val file = File(path, "main_file_cache.idx$index")
-            if (!file.exists() || file.length() == 0L) continue
-            val manager = CacheFileManager(CacheFile(index, RandomAccessFile(file, "r"), data, 1000000, scratch), true)
-            if (manager.information == null) {
-                log(Cache::class.java, Log.ERR, "Error loading cache index $index: no information.")
-            } else {
-                cacheFileManagers[index] = manager
+            if (!file.exists() || file.length() == 0L) {
+                if (referenceTables[index].containersIndexes.isNotEmpty()) {
+                    log(Cache::class.java, Log.ERR, "Missing group data for cache index $index")
+                }
+                continue
             }
+            cacheFileManagers[index] = CacheFileManager(
+                CacheFile(index, RandomAccessFile(file, "r"), data, 1000000, scratch), true, referenceTables[index],
+            )
         }
     }
 
@@ -65,7 +79,7 @@ object Cache {
                 val master = generateReferenceData()
                 ByteBuffer.allocate(5 + master.size).put(0).putInt(master.size).put(master).array()
             }
-            index == 255 -> reference.getContainerData(archive)
+            index == 255 -> referenceTables.getOrNull(archive)?.data
             else -> cacheFileManagers.getOrNull(index)?.cacheFile?.getContainerData(archive)
         }
         if (data == null || data.size < 5) {
@@ -102,10 +116,10 @@ object Cache {
 
     @JvmStatic
     fun generateReferenceData(): ByteArray {
-        val buffer = ByteBuffer.allocate(cacheFileManagers.size * 8)
-        for ((index, manager) in cacheFileManagers.withIndex()) {
-            buffer.putInt(manager?.information?.informationContainer?.crc ?: if (index == 24) 609698396 else 0)
-            buffer.putInt(manager?.information?.revision ?: 0)
+        val buffer = ByteBuffer.allocate(referenceTables.size * 8)
+        for (table in referenceTables) {
+            buffer.putInt(table.informationContainer.crc)
+            buffer.putInt(table.revision)
         }
         return buffer.array()
     }

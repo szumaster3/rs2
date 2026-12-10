@@ -26,6 +26,11 @@ object PacketRepository {
                     log(PacketRepository::class.java, Log.WARN, "Rejected ${encoder.name} for missing parent component ${context.windowId}:${context.componentId}")
                     return
                 }
+                if (encoder == Encoders578.IF_OPENSUB &&
+                    (context.interfaceId !in 0..65535 || core.cache.Cache.getIndexes()[3]?.validContainer(context.interfaceId) != true)) {
+                    log(PacketRepository::class.java, Log.WARN, "Rejected IF_OPENSUB for missing interface ${context.interfaceId}")
+                    return
+                }
                 if (encoder == Encoders578.IF_OPENSUB)
                     player.interfaceManager.recordInterfaceAttachment(context.windowId, context.componentId, context.interfaceId, context.isWalkable)
                 else

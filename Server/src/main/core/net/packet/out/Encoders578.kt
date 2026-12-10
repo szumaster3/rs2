@@ -185,11 +185,12 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
 
     // Interfaces
     IF_OPENTOP(encode<WindowsPaneContext> { context ->
+        if (context.type !in 0..255 || !validInterface578(context.windowId)) return@encode
         val buffer = openTop(context.type, context.windowId, context.player.interfaceManager.getPacketCount(1))
         context.player.details.session.write(buffer)
     }),
     IF_OPENSUB(encode<InterfaceContext> { context ->
-        if (!validComponent578(context.windowId, context.componentId)) return@encode
+        if (!validComponent578(context.windowId, context.componentId) || !validInterface578(context.interfaceId)) return@encode
         val buffer = openSub(context.windowId shl 16 or context.componentId,
             if (context.isWalkable) 3 else 0, context.interfaceId, context.player.interfaceManager.getPacketCount(1))
         context.player.details.session.write(buffer)
@@ -1055,6 +1056,9 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
         }
     }
 }
+
+private fun validInterface578(interfaceId: Int): Boolean =
+    interfaceId in 0..65535 && Cache.getIndexes()[3]?.validContainer(interfaceId) == true
 
 private fun validComponent578(interfaceId: Int, childId: Int): Boolean {
     val valid = interfaceId in 0..65535 && childId in 0..65535 &&
