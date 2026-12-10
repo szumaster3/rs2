@@ -7,7 +7,7 @@ import shared.consts.NPCs
 
 class CandlelightPlugin : InteractionListener {
     override fun defineListeners() {
-        on(NPCs.NPC_6564, IntType.NPC, "talk-to") { player, node ->
+        on(6564, IntType.NPC, "talk-to") { player, node ->
             openDialogue(player, PiousPeteDialogue(), node.asNpc())
             return@on true
         }
