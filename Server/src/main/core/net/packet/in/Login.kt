@@ -17,6 +17,7 @@ import core.game.world.GameWorld
 import core.game.world.repository.Repository
 import core.integration.discord.Discord
 import core.net.IoSession
+import core.net.lobby.WorldList
 import core.tools.Log
 import core.tools.StringUtils
 import core.worker.ManagementEvents.publish
@@ -120,6 +121,54 @@ object Login {
             return Pair(AuthResponse.UnexpectedError, null)
         }
     }
+
+    /**
+     * Handles automatic world selection before the client opens its game login connection.
+     */
+    @JvmStatic
+    fun readAutoWorld(session: IoSession, buffer: ByteBuffer) {
+        val response = try {
+            autoWorldResponse(buffer)
+        } catch (_: Exception) {
+            autoWorldError(AuthResponse.BadSessionID)
+        }
+        session.queue(response)
+    }
+
+    private fun autoWorldResponse(buffer: ByteBuffer): ByteBuffer {
+        if (buffer.remaining() < 3) return autoWorldError(AuthResponse.BadSessionID)
+        if ((buffer.short.toInt() and 0xffff) != ServerConstants.REVISION) {
+            return autoWorldError(AuthResponse.Updated)
+        }
+        val encryptedLength = buffer.get(buffer.position()).toInt() and 0xff
+        if (encryptedLength == 0 || encryptedLength != buffer.remaining() - 1) {
+            return autoWorldError(AuthResponse.BadSessionID)
+        }
+        val decrypted = decryptRegistrationRSA(buffer)
+        if (decrypted.get().toInt() != ENCRYPTION_VERIFICATION_BYTE) {
+            return autoWorldError(AuthResponse.BadSessionID)
+        }
+        decrypted.int
+        val username = StringUtils.longToString(decrypted.long)
+        decrypted.int
+        val password = ByteBufferUtils.getString(decrypted)
+        decrypted.int
+        if (decrypted.hasRemaining()) return autoWorldError(AuthResponse.BadSessionID)
+        if (username.isEmpty() || password.isEmpty()) return autoWorldError(AuthResponse.InvalidCredentials)
+
+        // The development authenticator creates accounts during login; world selection must not do so.
+        if (ServerConstants.USE_AUTH) {
+            val (response, account) = GameWorld.authenticator.checkLogin(username, password)
+            if (response != AuthResponse.Success) return autoWorldError(response)
+            if (account == null) return autoWorldError(AuthResponse.CouldNotLogin)
+        }
+        val worldId = WorldList.selectWorldId(GameWorld.settings?.worldId ?: -1)
+        if (worldId == -1) return autoWorldError(AuthResponse.LoginServerOffline)
+        return ByteBuffer.allocate(3).put(101.toByte()).putShort(worldId.toShort()).flip()
+    }
+
+    private fun autoWorldError(response: AuthResponse): ByteBuffer =
+        ByteBuffer.wrap(byteArrayOf(response.ordinal.toByte()))
 
     private fun produceISAACPairFrom(incomingSeed: IntArray): ISAACPair {
         val inCipher = ISAACCipher(incomingSeed)

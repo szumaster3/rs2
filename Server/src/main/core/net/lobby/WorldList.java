@@ -176,6 +176,21 @@ public final class WorldList {
     }
 
     /**
+     * Selects an advertised world, preferring the local server's configured world.
+     *
+     * @param preferredId The configured world ID.
+     * @return An advertised world ID, or -1 if no worlds are available.
+     */
+    public static synchronized int selectWorldId(int preferredId) {
+        for (WorldDefinition world : WORLD_LIST) {
+            if (world.getWorldId() == preferredId) {
+                return preferredId;
+            }
+        }
+        return WORLD_LIST.isEmpty() ? -1 : WORLD_LIST.get(0).getWorldId();
+    }
+
+    /**
      * Sends the world list response to the client.
      *
      * @param session        The client session.

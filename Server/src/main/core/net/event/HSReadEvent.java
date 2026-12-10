@@ -4,6 +4,7 @@ import core.ServerConstants;
 import core.net.IoReadEvent;
 import core.net.IoSession;
 import core.net.lobby.WorldList;
+import core.net.packet.in.Login;
 import core.net.registry.AccountRegister;
 import core.tools.Log;
 import core.tools.RandomFunction;
@@ -89,6 +90,22 @@ public final class HSReadEvent extends IoReadEvent {
 
                 int checksum = buffer.getInt();
                 WorldList.sendUpdate(session, checksum);
+                break;
+
+            case 24: // AUTO_WORLD_SELECT
+                if (!buffer.hasRemaining()) {
+                    queueBuffer(opcode);
+                    return;
+                }
+                int autoWorldLength = buffer.get(buffer.position()) & 0xFF;
+                if (buffer.remaining() < autoWorldLength + 1) {
+                    queueBuffer(opcode);
+                    return;
+                }
+                buffer.get();
+                ByteBuffer autoWorldPayload = buffer.slice();
+                autoWorldPayload.limit(autoWorldLength);
+                Login.readAutoWorld(session, autoWorldPayload);
                 break;
 
             default:
