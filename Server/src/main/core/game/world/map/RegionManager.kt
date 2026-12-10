@@ -826,13 +826,13 @@ object RegionManager {
      */
     @JvmStatic
     fun getLocalScenery(location: Location, distance: Int): List<Scenery> {
-        val sceneries = LinkedList<Scenery>()
-
-
+        val sceneries = ArrayList<Scenery>()
+        val x = location.x
+        val y = location.y
+        val z = location.z.let { if (it < 0) it + 4 else it }
         for (dx in -distance..distance) {
             for (dy in -distance..distance) {
-                val checkLoc = location.transform(dx, dy, 0)
-                val scenery = RegionManager.getObject(checkLoc)
+                val scenery = getObject(z, x + dx, y + dy)
                 if (scenery != null && scenery.location.withinDistance(location, distance)) {
                     sceneries.add(scenery)
                 }
@@ -964,7 +964,7 @@ object RegionManager {
      */
     @JvmStatic
     fun getLocalPlayers(l: Location, distance: Int): MutableList<Player> {
-        val players: MutableList<Player> = LinkedList()
+        val players: MutableList<Player> = ArrayList()
         for (regionX in ((l.regionX - 6) shr 3)..((l.regionX + 6) shr 3)) {
             for (regionY in ((l.regionY - 6) shr 3)..((l.regionY + 6) shr 3)) {
                 for (player in forId((regionX shl 8) or regionY).planes[l.z].players) {
@@ -1081,7 +1081,7 @@ object RegionManager {
      */
     @JvmStatic
     fun getLocalNpcs(l: Location, distance: Int): MutableList<NPC> {
-        val npcs: MutableList<NPC> = LinkedList()
+        val npcs: MutableList<NPC> = ArrayList()
         for (regionX in ((l.regionX - 6) shr 3)..((l.regionX + 6) shr 3)) {
             for (regionY in ((l.regionY - 6) shr 3)..((l.regionY + 6) shr 3)) {
                 for (n in forId(regionX shl 8 or regionY).planes[l.z].npcs) {

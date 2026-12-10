@@ -62,9 +62,19 @@ class ScriptAPI(private val bot: Player) {
     private fun localScenery(location: Location): List<Scenery> =
         RegionManager.getLocalScenery(location, ServerConstants.MAX_PATHFIND_DISTANCE)
 
-    private fun localNodes(): List<Node> = localScenery(bot.location) +
-        RegionManager.getLocalNpcs(bot.location, ServerConstants.MAX_PATHFIND_DISTANCE) +
-        RegionManager.getLocalPlayers(bot.location, ServerConstants.MAX_PATHFIND_DISTANCE).filter { it !== bot }
+    private fun localNodes(): List<Node> {
+        val location = bot.location
+        val scenery = localScenery(location)
+        val npcs = RegionManager.getLocalNpcs(location, ServerConstants.MAX_PATHFIND_DISTANCE)
+        val players = RegionManager.getLocalPlayers(location, ServerConstants.MAX_PATHFIND_DISTANCE)
+        val nodes = ArrayList<Node>(scenery.size + npcs.size + players.size)
+        for (node in scenery) nodes.add(node)
+        for (npc in npcs) nodes.add(npc)
+        for (player in players) {
+            if (player !== bot) nodes.add(player)
+        }
+        return nodes
+    }
 
     val GRAPHICSUP = Graphics(Gfx.DEFAULT_TELEPORT_REWORK_SPOTANIM_1_1576)
     val ANIMATIONUP = Animation(Animations.DEFAULT_TELEPORT_REWORK_8939)
@@ -205,22 +215,23 @@ class ScriptAPI(private val bot: Player) {
         return processEvaluationList(list, acceptedPredicate = predicate)
     }
 
-    fun evaluateViability (e: Node?, minDistance: Double, maxDistance: Double, acceptedNames: List<String>? = null, acceptedId: Int = -1, acceptedPredicate: ((Node?) -> Boolean)? = null): Boolean {
-        if (e == null || !e.isActive) 
-            return false
-        if (acceptedId != -1 && e.id != acceptedId)
-            return false
+    fun evaluateViability (e: Node?, minDistance: Double, maxDistance: Double, acceptedNames: List<String>? = null, acceptedId: Int = -1, acceptedPredicate: ((Node?) -> Boolean)? = null): Boolean =
+        viableDistance(e, minDistance, maxDistance, acceptedNames, acceptedId, acceptedPredicate) != Double.POSITIVE_INFINITY
+
+    private fun viableDistance(e: Node?, minDistance: Double, maxDistance: Double, acceptedNames: List<String>?, acceptedId: Int, acceptedPredicate: ((Node?) -> Boolean)?): Double {
+        if (e == null || !e.isActive || (acceptedId != -1 && e.id != acceptedId)) {
+            return Double.POSITIVE_INFINITY
+        }
 
         val dist = distance(bot, e)
-        if (dist > maxDistance || dist > minDistance)
-            return false
+        if (dist > maxDistance || dist > minDistance) return Double.POSITIVE_INFINITY
 
-        if (acceptedPredicate != null) {
-            return acceptedPredicate(e) && canReach(bot, e)
+        val matches = if (acceptedPredicate != null) {
+            acceptedPredicate(e)
         } else {
-            val matchesName = acceptedNames?.any { it.equals(e.name, true) } ?: true
-            return matchesName && canReach(bot, e)
+            acceptedNames?.any { it.equals(e.name, true) } ?: true
         }
+        return if (matches && canReach(bot, e)) dist else Double.POSITIVE_INFINITY
     }
 
     fun processEvaluationList (list: List<Node>, acceptedName: List<String>? = null, acceptedId: Int = -1, acceptedPredicate: ((Node?) -> Boolean)? = null): Node? {
@@ -228,9 +239,10 @@ class ScriptAPI(private val bot: Player) {
         var minDistance = Double.MAX_VALUE
         val maxDistance = ServerConstants.MAX_PATHFIND_DISTANCE.toDouble()
         for (e in list) {
-            if (evaluateViability(e, minDistance, maxDistance, acceptedName, acceptedId, acceptedPredicate)) {
+            val dist = viableDistance(e, minDistance, maxDistance, acceptedName, acceptedId, acceptedPredicate)
+            if (dist != Double.POSITIVE_INFINITY) {
                 entity = e
-                minDistance = distance(bot, e)
+                minDistance = dist
             }
         }
         return entity
@@ -243,24 +255,27 @@ class ScriptAPI(private val bot: Player) {
      * @author Ceikry
      */
     private fun getNearestGroundItem(id: Int): GroundItem? {
-        var distance = 11.0
         var closest: GroundItem? = null
-        if(AIRepository.getItems(bot) != null) {
-            for (item in AIRepository.getItems(bot)!!.filter { it: GroundItem -> it.distance(bot.location) < 10 }) {
-                if (item.id == id) {
-                    //distance = item.distance(bot.location)
+        val trackedItems = AIRepository.getItems(bot)
+        if (trackedItems != null) {
+            for (item in trackedItems) {
+                if (item.id == id && item.distance(bot.location) < 10) {
                     closest = item
                 }
             }
-            if (!GroundItemManager.getItems().contains(closest)){
-                AIRepository.getItems(bot)?.remove(closest)
+            if (!GroundItemManager.getItems().contains(closest)) {
+                trackedItems.remove(closest)
                 return null
             }
         } else {
-            val items: ArrayList<GroundItem>? = bot.getAttribute("botting:drops",null)
-            if(items != null){
-                for(item in items.filter { it.distance(bot.location) < 10 }){
-                    if(item.id == id) return item.also { items.remove(item); bot.setAttribute("botting:drops",items) }
+            val items: ArrayList<GroundItem>? = bot.getAttribute("botting:drops", null)
+            if (items != null) {
+                for (item in items) {
+                    if (item.id == id && item.distance(bot.location) < 10) {
+                        items.remove(item)
+                        bot.setAttribute("botting:drops", items)
+                        return item
+                    }
                 }
             }
         }
@@ -292,11 +307,11 @@ class ScriptAPI(private val bot: Player) {
         var nearestObject: Scenery? = null
         var minDistance = Double.MAX_VALUE
         for (obj in localScenery(loc)) {
-            if (obj != null) {
-                if (distance(loc, obj) < minDistance && obj.id == objectId) {
-                    nearestObject = obj
-                    minDistance = distance(loc, obj)
-                }
+            if (obj.id != objectId) continue
+            val dist = distance(loc, obj)
+            if (dist < minDistance) {
+                nearestObject = obj
+                minDistance = dist
             }
         }
         return nearestObject
@@ -311,17 +326,15 @@ class ScriptAPI(private val bot: Player) {
      * @author Ceikry
      */
     private fun findTargets(entity: Entity, radius: Int, name: String? = null): List<Entity>? {
-        val targets: MutableList<Entity> = ArrayList()
-        val localNPCs: Array<Any> = RegionManager.getLocalNpcs(entity.location, radius).toTypedArray()
-        var length = localNPCs.size
-        if (length > 5) {
-            length = 5
+        val localNPCs = RegionManager.getLocalNpcs(entity.location, radius)
+        val limit = minOf(localNPCs.size, 5)
+        if (limit == 0) return null
+        val targets = ArrayList<Entity>(limit)
+        for (i in 0 until limit) {
+            val npc = localNPCs[i]
+            if (checkValidTargets(npc, name)) targets.add(npc)
         }
-        for (i in 0 until length) {
-            val npc = localNPCs[i] as NPC
-            run { if (checkValidTargets(npc, name)) targets.add(npc) }
-        }
-        return if (targets.size == 0) null else targets
+        return if (targets.isEmpty()) null else targets
     }
 
     /**
