@@ -61,7 +61,7 @@ public class AccountRegister {
         int length = buffer.getShort() & 0xFFFF;
         if (length != buffer.remaining()) return RegistryResponse.CANNOT_CREATE;
         if ((buffer.getShort() & 0xFFFF) != ServerConstants.REVISION)
-            return RegistryResponse.CANNOT_CREATE;
+            return RegistryResponse.CLIENT_OUT_OF_DATE;
 
         ByteBuffer rsa = Login.decryptRegistrationRSA(buffer);
         if ((rsa.get() & 0xFF) != 10) return RegistryResponse.CANNOT_CREATE;

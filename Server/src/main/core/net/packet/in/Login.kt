@@ -168,7 +168,7 @@ object Login {
     }
 
     private fun autoWorldError(response: AuthResponse): ByteBuffer =
-        ByteBuffer.wrap(byteArrayOf(response.ordinal.toByte()))
+        ByteBuffer.wrap(byteArrayOf(response.id.toByte()))
 
     private fun produceISAACPairFrom(incomingSeed: IntArray): ISAACPair {
         val inCipher = ISAACCipher(incomingSeed)

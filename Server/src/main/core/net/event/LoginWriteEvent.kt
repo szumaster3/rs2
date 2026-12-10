@@ -46,12 +46,9 @@ class LoginWriteEvent(
         }
         val buffer = ByteBuffer.allocate(500)
 
-        buffer.put(response.ordinal.toByte())
-
-        when (response.ordinal) {
-            21 -> { // Moving world
-                buffer.put(session.serverKey.toByte())
-            }
+        buffer.put(response.id.toByte())
+        if (response == AuthResponse.MovingWorld) {
+            buffer.put(0)
         }
 
         buffer.flip()
@@ -86,7 +83,7 @@ class LoginWriteEvent(
         if (reconnect) {
             frame.put(15)
         } else {
-            frame.put(2).put(rights).put(0)
+            frame.put(AuthResponse.Success.id).put(rights).put(0)
             frame.put(0).put(0).put(1).put(0)
             frame.putShort(index).put(1).put(1)
             val isaac = cipher.nextValue

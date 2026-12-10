@@ -20,7 +20,8 @@ public enum RegistryResponse {
     INVALID_PASS_LENGTH(30),
     INVALID_PASS(31),
     WEAK_PASS(32),
-    PASS_SIMILAR_TO_USER(33);
+    PASS_SIMILAR_TO_USER(34),
+    CLIENT_OUT_OF_DATE(37);
 
     /**
      * The response id.
