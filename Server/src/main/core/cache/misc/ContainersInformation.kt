@@ -41,30 +41,41 @@ class ContainersInformation(packedData: ByteArray) {
         require(protocol == 5 || protocol == 6) { "Unsupported cache reference protocol $protocol" }
         revision = if (protocol == 6) buffer.int else 0
         val flags = buffer.get().toInt() and 0xFF
-        val named = flags and 1 != 0
-        isWhirpool = flags and 2 != 0
+        require(flags in 0..1) { "Unsupported revision 578 reference flags $flags" }
+        val named = flags == 1
+        isWhirpool = false
         var id = 0
-        containersIndexes = IntArray(buffer.short.toInt() and 0xFFFF) { id += buffer.short.toInt() and 0xFFFF; id }
+        val count = buffer.short.toInt() and 0xFFFF
+        require(count.toLong() * (if (named) 16 else 12) <= buffer.remaining()) { "Truncated group metadata" }
+        containersIndexes = IntArray(count) { index ->
+            val delta = buffer.short.toInt() and 0xFFFF
+            require(index == 0 || delta > 0) { "Duplicate group ID" }
+            id += delta
+            require(id <= 0xFFFF) { "Group ID outside revision 578 sector range" }
+            id
+        }
         containers = arrayOfNulls((containersIndexes.maxOrNull() ?: -1) + 1)
         val entries = containersIndexes.map { index -> FilesContainer().also { containers[index] = it } }
         if (named) entries.forEach { it.nameHash = buffer.int }
-        val hashes = if (isWhirpool) Array(entries.size) { ByteArray(64).also { buffer.get(it) } } else null
         entries.forEach { it.crc = buffer.int }
         entries.forEach { it.version = buffer.int }
-        entries.forEach { it.filesIndexes = IntArray(buffer.short.toInt() and 0xFFFF) }
-        for (entry in entries) {
+        val counts = IntArray(entries.size) { buffer.short.toInt() and 0xFFFF }
+        require(counts.sumOf { it.toLong() } * (if (named) 6 else 2) == buffer.remaining().toLong()) { "Invalid file metadata length" }
+        var totalCapacity = 0L
+        for ((group, entry) in entries.withIndex()) {
+            entry.filesIndexes = IntArray(counts[group])
             var fileId = 0
             for (index in entry.filesIndexes.indices) {
-                fileId += buffer.short.toInt() and 0xFFFF
+                val delta = buffer.short.toInt() and 0xFFFF
+                require(index == 0 || delta > 0) { "Duplicate file ID" }
+                fileId = Math.addExact(fileId, delta)
                 entry.filesIndexes[index] = fileId
             }
-            entry.files = arrayOfNulls((entry.filesIndexes.maxOrNull() ?: -1) + 1)
+            val capacity = (entry.filesIndexes.lastOrNull() ?: -1).toLong() + 1
+            totalCapacity += capacity
+            require(totalCapacity <= 20_000_000) { "Reference file capacity exceeds server limit" }
+            entry.files = arrayOfNulls(capacity.toInt())
             for (index in entry.filesIndexes) entry.files[index] = Container()
-        }
-        if (hashes != null) {
-            for ((index, entry) in entries.withIndex()) {
-                for (fileId in entry.filesIndexes) entry.files[fileId]!!.version = hashes[index][fileId].toInt()
-            }
         }
         if (named) entries.forEach { entry -> entry.filesIndexes.forEach { entry.files[it]!!.nameHash = buffer.int } }
     }
@@ -77,14 +88,17 @@ class ContainersInformation(packedData: ByteArray) {
             val buffer = ByteBuffer.wrap(packedData)
             val compression = buffer.get().toInt() and 0xFF
             val size = buffer.int
-            if (size !in 0..5000000 || size > buffer.remaining()) return null
+            if (compression !in 0..2 || size !in 0..5000000) return null
+            val header = if (compression == 0) 5 else 9
+            val trailer = packedData.size.toLong() - header - size
+            if (trailer != 0L && trailer != 2L) return null
             if (compression == 0) return ByteArray(size).also { buffer.get(it) }
-            if (buffer.remaining() - size < 4) return null
             val unpackedSize = buffer.int
             if (unpackedSize !in 0..20000000) return null
             return ByteArray(unpackedSize).also {
-                if (compression == 1) BZip2Decompressor.decompress(it, packedData, size, 9)
-                else if (size < 18 || !GZipDecompressor.decompress(it, packedData, 9, 9 + size)) return null
+                val success = if (compression == 1) BZip2Decompressor.decompressChecked(it, packedData, size, 9)
+                else GZipDecompressor.decompress(it, packedData, 9, 9 + size)
+                if (!success) return null
             }
         }
     }

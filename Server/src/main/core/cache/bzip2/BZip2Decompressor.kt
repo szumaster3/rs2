@@ -5,22 +5,38 @@ class BZip2Decompressor {
     companion object {
         private var transform: IntArray = IntArray(0)
         private var state: BZip2BlockEntry = BZip2BlockEntry()
+        private val crcTable = IntArray(256) { value ->
+            var crc = value shl 24
+            repeat(8) { crc = (crc shl 1) xor if (crc < 0) 0x04C11DB7 else 0 }
+            crc
+        }
 
         @JvmStatic
         fun decompress(decompressedData: ByteArray, packedData: ByteArray, containerSize: Int, blockSize: Int) {
-            synchronized (state) {
-                state.input = packedData
-                state.inputOffset = blockSize
-                state.output = decompressedData
+            require(decompressChecked(decompressedData, packedData, containerSize, blockSize)) { "Invalid BZIP2 container" }
+        }
+
+        internal fun decompressChecked(output: ByteArray, input: ByteArray, size: Int, offset: Int): Boolean {
+            if (offset !in 0..input.size || size !in 0..(input.size - offset)) return false
+            return synchronized(state) {
+                state.input = input
+                state.inputOffset = offset
+                state.inputLimit = offset + size
+                state.output = output
                 state.outputOffset = 0
-                state.outputRemaining = decompressedData.size
+                state.outputRemaining = output.size
                 state.bitsAvailable = 0
                 state.bitBuffer = 0
                 state.totalInput = 0
                 state.totalOutput = 0
-                decodeBlock(state)
-                state.input = ByteArray(0)
-                state.output = ByteArray(0)
+                try {
+                    decodeBlock(state) && state.outputRemaining == 0
+                } catch (_: RuntimeException) {
+                    false
+                } finally {
+                    state.input = ByteArray(0)
+                    state.output = ByteArray(0)
+                }
             }
         }
         private fun buildSymbolMap(entry: BZip2BlockEntry) {
@@ -185,6 +201,7 @@ class BZip2Decompressor {
                     j = k
                     break
                 }
+                require(entry.inputOffset < entry.inputLimit) { "Truncated BZIP2 stream" }
                 entry.bitBuffer = (entry.bitBuffer shl 8) or (entry.input[entry.inputOffset].toInt() and 0xff)
                 entry.bitsAvailable += 8
                 entry.inputOffset++
@@ -193,7 +210,7 @@ class BZip2Decompressor {
             while (true)
                 return j
         }
-        private fun decodeBlock(state: BZip2BlockEntry) {
+        private fun decodeBlock(state: BZip2BlockEntry): Boolean {
             var j8 = 0
             var ai: IntArray = IntArray(0)
             var ai1: IntArray = IntArray(0)
@@ -202,14 +219,21 @@ class BZip2Decompressor {
             if (transform.isEmpty()) {
                 transform = IntArray(state.blockSize * 0x186a0)
             }
+            var combinedCrc = 0
             var flag18 = true
             while (flag18) {
                 var byte0 = readByte(state)
                 if (byte0.toInt() == 23) {
-                    return
+                    val endMagic = intArrayOf(0x72, 0x45, 0x38, 0x50, 0x90)
+                    for (value in endMagic) if (readBits(8, state) != value) return false
+                    val expected = readBits(16, state) shl 16 or readBits(16, state)
+                    return expected == combinedCrc && state.inputOffset == state.inputLimit
                 }
-                repeat(9) { readByte(state) }
-                readBit(state)
+                if (byte0.toInt() != 0x31) return false
+                val blockMagic = intArrayOf(0x41, 0x59, 0x26, 0x53, 0x59)
+                for (value in blockMagic) if (readBits(8, state) != value) return false
+                val expectedCrc = readBits(16, state) shl 16 or readBits(16, state)
+                if (readBit(state).toInt() != 0) return false
                 state.originalPointer = 0
                 byte0 = readByte(state)
                 state.originalPointer = (state.originalPointer shl 8) or (byte0.toInt() and 0xff)
@@ -242,6 +266,7 @@ class BZip2Decompressor {
                 var i4 = state.inUseCount + 2
                 var j4 = readBits(3, state)
                 var k4 = readBits(15, state)
+                if (j4 !in 2..6 || k4 !in 1..state.selectors.size) return false
                 for (i1 in 0 until k4) {
                     var j3 = 0
                     do {
@@ -250,6 +275,7 @@ class BZip2Decompressor {
                             break
                         }
                         j3++
+                        if (j3 >= j4) return false
                     }
                     while (true)
                         state.selectors[i1] = j3.toByte()
@@ -463,6 +489,7 @@ class BZip2Decompressor {
                     transform[state.cumulativeFrequencies[byte7.toInt() and 0xff]] = transform[state.cumulativeFrequencies[byte7.toInt() and 0xff]] or (l2 shl 8)
                     state.cumulativeFrequencies[byte7.toInt() and 0xff]++
                 }
+                if (state.originalPointer !in 0 until l5) return false
                 state.anInt2208 = transform[state.originalPointer].toInt() shr 8
                 state.anInt2227 = 0
                 state.anInt2208 = transform[state.anInt2208]
@@ -470,13 +497,22 @@ class BZip2Decompressor {
                 state.anInt2208 = state.anInt2208 shr 8
                 state.anInt2227++
                 state.anInt2225 = l5
+                val outputStart = state.outputOffset
                 writeBlock(state)
                 if (state.anInt2227 == state.anInt2225 + 1 && state.anInt2222 == 0) {
+                    var crc = -1
+                    for (index in outputStart until state.outputOffset) {
+                        crc = (crc shl 8) xor crcTable[((crc ushr 24) xor (state.output[index].toInt() and 0xFF)) and 0xFF]
+                    }
+                    crc = crc.inv()
+                    if (crc != expectedCrc) return false
+                    combinedCrc = Integer.rotateLeft(combinedCrc, 1) xor crc
                     flag18 = true
                 } else {
                     flag18 = false
                 }
             }
+            return false
         }
     }
 }

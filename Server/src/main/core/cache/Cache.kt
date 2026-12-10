@@ -92,9 +92,12 @@ object Cache {
     internal fun encodeJs5Group(index: Int, archive: Int, priority: Boolean, encryptionValue: Int, data: ByteArray): ByteBuffer? {
         if (data.size < 5) return null
         val compression = data[0].toInt() and 0xFF
+        if (compression !in 0..2) return null
         val length = ByteBuffer.wrap(data, 1, 4).int
         val header = if (compression == 0) 5 else 9
         if (length !in 0..(data.size - header)) return null
+        val trailer = data.size - header - length
+        if (trailer != 0 && trailer != 2) return null
         val settings = compression or if (priority) 0 else 0x80
         val payloadLength = length + header - 5
         // The first block carries 504 payload bytes, subsequent blocks carry 511.

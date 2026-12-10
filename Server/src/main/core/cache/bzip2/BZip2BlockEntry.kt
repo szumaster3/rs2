@@ -17,6 +17,7 @@ class BZip2BlockEntry {
     var bitBuffer: Int = 0
     var anInt2208: Int = 0
     var inputOffset: Int = 0
+    var inputLimit: Int = 0
     var inUseCount: Int = 0
     var totalOutput: Int = 0
     var totalInput: Int = 0

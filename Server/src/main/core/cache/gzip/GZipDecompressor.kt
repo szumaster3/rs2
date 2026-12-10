@@ -1,38 +1,34 @@
 package core.cache.gzip
 
+import java.io.ByteArrayInputStream
+import java.io.IOException
 import java.nio.ByteBuffer
-import java.util.zip.Inflater
+import java.util.zip.GZIPInputStream
 
 object GZipDecompressor {
-    private val inflater = Inflater(true)
-
     @JvmStatic
     fun decompress(buffer: ByteBuffer, data: ByteArray) {
-        synchronized(inflater) {
-            try {
-                if (buffer.get(buffer.position()) != 31.toByte() || buffer.get(buffer.position() + 1) != 139.toByte()) return
-                inflater.setInput(buffer.array(), buffer.position() + 10, buffer.limit() - buffer.position() - 18)
-                inflater.inflate(data)
-            } catch (_: Exception) {
-            } finally {
-                inflater.reset()
-            }
-        }
+        val packed = ByteArray(buffer.remaining())
+        buffer.duplicate().get(packed)
+        decompress(data, packed, 0, packed.size)
     }
 
     @JvmStatic
-    fun decompress(compressed: ByteArray, data: ByteArray, offset: Int, length: Int): Boolean =
-        synchronized(inflater) {
-            if (data[offset] != 31.toByte() || data[offset + 1] != 139.toByte()) return@synchronized false
-            try {
-                inflater.setInput(data, offset + 10, length - offset - 18)
-                inflater.inflate(compressed)
-                true
-            } catch (error: Exception) {
-                error.printStackTrace()
-                false
-            } finally {
-                inflater.reset()
+    fun decompress(compressed: ByteArray, data: ByteArray, offset: Int, length: Int): Boolean {
+        if (offset < 0 || length > data.size || length < offset || length - offset < 18) return false
+        return try {
+            GZIPInputStream(ByteArrayInputStream(data, offset, length - offset)).use { input ->
+                var position = 0
+                while (position < compressed.size) {
+                    val count = input.read(compressed, position, compressed.size - position)
+                    if (count < 0) return false
+                    position += count
+                }
+                // Reading to EOF also verifies the GZIP CRC and ISIZE trailer.
+                input.read() == -1
             }
+        } catch (_: IOException) {
+            false
         }
+    }
 }

@@ -19,10 +19,13 @@ class CacheFile(
     @JvmOverloads
     fun getContainerUnpackedData(containerId: Int, xteaKeys: IntArray? = null): ByteArray? {
         var packed = getContainerData(containerId) ?: return null
+        if (xteaKeys != null && xteaKeys.size != 4) return null
         if (xteaKeys != null && xteaKeys.any { it != 0 }) {
             if (packed.size < 5) return null
             val buffer = ByteBuffer.wrap(packed)
-            val header = if (packed[0].toInt() == 0) 5 else 9
+            val compression = packed[0].toInt() and 0xFF
+            if (compression !in 0..2) return null
+            val header = if (compression == 0) 5 else 9
             val length = buffer.getInt(1)
             if (length !in 0..(packed.size - header)) return null
             packed = XTEACryption.decrypt(xteaKeys, buffer, 5, header + length).array()
@@ -32,19 +35,20 @@ class CacheFile(
 
     fun getContainerData(containerId: Int): ByteArray? = synchronized(dataFile) {
         try {
-            if (containerId < 0 || indexFile.length() < 6L * (containerId + 1)) return@synchronized null
+            if (containerId !in 0..0xFFFF || indexFile.length() < 6L * (containerId + 1)) return@synchronized null
             indexFile.seek(6L * containerId)
             indexFile.readFully(cacheFileBuffer, 0, 6)
             val size = medium(0)
             var sector = medium(3)
-            if (size > maxContainerSize || sector <= 0 || sector > dataFile.length() / 520) return@synchronized null
+            if (size !in 1..maxContainerSize || sector <= 0 || sector > dataFile.length() / 520) return@synchronized null
             val data = ByteArray(size)
             var position = 0
             var part = 0
             while (position < size) {
-                if (sector == 0) return@synchronized null
+                if (sector <= 0 || sector > dataFile.length() / 520) return@synchronized null
                 dataFile.seek(520L * sector)
                 val count = minOf(size - position, 512)
+                if (dataFile.filePointer + 8 + count > dataFile.length()) return@synchronized null
                 dataFile.readFully(cacheFileBuffer, 0, 8 + count)
                 val storedId = ((cacheFileBuffer[0].toInt() and 0xFF) shl 8) or (cacheFileBuffer[1].toInt() and 0xFF)
                 val storedPart = ((cacheFileBuffer[2].toInt() and 0xFF) shl 8) or (cacheFileBuffer[3].toInt() and 0xFF)
@@ -53,12 +57,12 @@ class CacheFile(
                     nextSector > dataFile.length() / 520) return@synchronized null
                 cacheFileBuffer.copyInto(data, position, 8, 8 + count)
                 position += count
+                if ((position == size) != (nextSector == 0)) return@synchronized null
                 part++
                 sector = nextSector
             }
             data
-        } catch (error: IOException) {
-            error.printStackTrace()
+        } catch (_: IOException) {
             null
         }
     }
