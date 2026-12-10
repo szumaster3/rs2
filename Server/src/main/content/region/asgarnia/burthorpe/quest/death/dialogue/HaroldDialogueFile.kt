@@ -167,7 +167,6 @@ class HaroldDialogueFile : DialogueFile() {
                         }
                         setAttribute(player!!, "deathplateau:dicegameclose", advanceStage)
                         openInterface(player!!, Components.DEATH_DICE_99)
-                        sendString(player!!, player!!.name, Components.DEATH_DICE_99, 6)
                     }
 
                     34 -> {
@@ -260,7 +259,6 @@ class HaroldDialogueFile : DialogueFile() {
                         }
                         setAttribute(player!!, "deathplateau:dicegameclose", advanceStage)
                         openInterface(player!!, Components.DEATH_DICE_99)
-                        sendString(player!!, player!!.name, Components.DEATH_DICE_99, 6)
                     }
 
                     25 -> npc(FaceAnim.DRUNK, "Shixteen! How am I shupposhed to beat that!").also { stage = 30 }

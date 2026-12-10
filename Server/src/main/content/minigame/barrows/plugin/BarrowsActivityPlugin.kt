@@ -343,6 +343,7 @@ class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {
          * Component overlay used in Barrows
          */
         private val OVERLAY = Component(Components.BARROWS_OVERLAY_24)
+        private val HEAD_COMPONENTS = intArrayOf(10, 8, 9, 11, 12, 13)
 
         private val PULSE: Pulse =
             object : Pulse(0) {
@@ -350,10 +351,11 @@ class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {
                     var end = true
                     for (p in getRegionPlayers(14231)) {
                         end = false
-                        var index = p.getAttribute("barrow:drain-index", -1)
-                        if (index > -1) {
-                            p.removeAttribute("barrow:drain-index")
-                            p.packetDispatch.sendItemOnInterface(-1, 1, 24, index)
+                        val headComponent = p.getAttribute("barrow:drain-head-component", -1)
+                        if (headComponent > -1) {
+                            p.removeAttribute("barrow:drain-head-component")
+                            setVarc(p, 1043, -1)
+                            sendItemOnInterface(p, OVERLAY.id, headComponent, -1)
                             continue
                         }
                         if (p.location.z == 0 && p.getAttribute("barrow:looted", false) && getWorldTicks() % 3 == 0) {
@@ -376,10 +378,9 @@ class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {
                         if (getWorldTicks() % 30 == 0) {
                             p.getSkills().decrementPrayerPoints(drain.toDouble())
                             p.locks.lock("barrow:drain", (3 + RandomFunction.random(15)) * 3)
-                            index = 1 + RandomFunction.random(6)
-                            p.setAttribute("barrow:drain-index", index)
-                            p.packetDispatch.sendItemZoomOnInterface(4761 + RandomFunction.random(12), 100, 24, index)
-                            p.packetDispatch.sendAnimationInterface(9810, 24, index)
+                            val head = RandomFunction.random(12)
+                            p.setAttribute("barrow:drain-head-component", HEAD_COMPONENTS[head / 2])
+                            setVarc(p, 1043, 4761 + head)
                         }
                     }
                     return end

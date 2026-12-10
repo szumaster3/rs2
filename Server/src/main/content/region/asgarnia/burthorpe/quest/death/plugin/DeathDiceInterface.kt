@@ -1,7 +1,9 @@
 package content.region.asgarnia.burthorpe.quest.death.plugin
 
 import core.api.*
+import core.game.component.Component
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import shared.consts.Components
@@ -21,10 +23,11 @@ class DeathDiceInterface : InterfaceListener {
         const val ATTRIBUTE_PLAYER_DICE_1 = "deathplateau:player1"
         const val ATTRIBUTE_PLAYER_DICE_2 = "deathplateau:player2"
         const val ATTRIBUTE_WIN_STATE = "deathplateau:winstate"
+        private const val ATTRIBUTE_READY_BUTTON = "deathplateau:dice-ready-button"
     }
 
     override fun defineInterfaceListeners() {
-        onOpen(Components.DEATH_DICE_99) { player, _ ->
+        onOpen(Components.DEATH_DICE_99) { player, component ->
             var goldID = 0
             var wager = player.getAttribute("deathplateau:wager", 50)
             player.setAttribute(ATTRIBUTE_HAROLD_DICE_1, 0)
@@ -45,31 +48,38 @@ class DeathDiceInterface : InterfaceListener {
                     in 1000..9999 -> GOLDSTACKS[8]
                     else -> GOLDSTACKS[9]
                 }
-            sendItemOnInterface(player, Components.DEATH_DICE_99, 7, goldID, wager)
-            sendItemOnInterface(player, Components.DEATH_DICE_99, 8, goldID, wager)
-            setComponentVisibility(player, Components.DEATH_DICE_99, 9, true)
-            sendString(player, "Harold rolls...", Components.DEATH_DICE_99, 13)
-            preRoll(player)
-            sendString(player, player.username, Components.DEATH_DICE_99, 6)
-            (1..4).forEach { sendAnimationOnInterface(player, 1149, Components.DEATH_DICE_99, it) }
-            submitRollPulse(player, true)
+            component.afterOpen = {
+                sendItemOnInterface(player, Components.DEATH_DICE_99, 7, goldID, wager)
+                sendItemOnInterface(player, Components.DEATH_DICE_99, 8, goldID, wager)
+                setComponentVisibility(player, Components.DEATH_DICE_99, 9, true)
+                sendString(player, "Harold rolls...", Components.DEATH_DICE_99, 13)
+                preRoll(player)
+                player.packetDispatch.sendVarcString(209, player.name)
+                (1..4).forEach { sendAnimationOnInterface(player, 1149, Components.DEATH_DICE_99, it) }
+                submitRollPulse(player, component, true)
+            }
             return@onOpen true
         }
 
-        on(Components.DEATH_DICE_99) { player, _, _, buttonID, _, _ ->
-            when (buttonID) {
-                10 -> submitRollPulse(player, false)
-                12 -> {
-                    closeInterface(player)
-                    val callback: (() -> Unit)? =
-                        getAttribute(player, "deathplateau:dicegameclose", null)
-                    callback?.invoke()
+        onNative(Components.DEATH_DICE_99) { player, component, operation, buttonID, slot, _ ->
+            if (slot != -1 || buttonID != getAttribute(player, ATTRIBUTE_READY_BUTTON, -1)) return@onNative false
+            when {
+                buttonID == 10 && operation == InterfaceOperation.OP1 -> {
+                    removeAttribute(player, ATTRIBUTE_READY_BUTTON)
+                    submitRollPulse(player, component, false)
                 }
+                buttonID == 12 && operation == InterfaceOperation.CONTINUE_INDEX -> {
+                    val callback = getAttribute<(() -> Unit)?>(player, "deathplateau:dicegameclose", null)
+                    closeInterface(player)
+                    if (player.interfaceManager.opened !== component) callback?.invoke()
+                }
+                else -> return@onNative false
             }
-            return@on true
+            return@onNative true
         }
 
         onClose(Components.DEATH_DICE_99) { player, _ ->
+            removeAttributes(player, ATTRIBUTE_READY_BUTTON, "deathplateau:dicegameclose")
             setComponentVisibility(player, Components.DEATH_DICE_99, 9, true)
             setComponentVisibility(player, Components.DEATH_DICE_99, 11, true)
             return@onClose true
@@ -97,6 +107,7 @@ class DeathDiceInterface : InterfaceListener {
 
     private fun submitRollPulse(
         player: Player,
+        component: Component,
         isNPCTurn: Boolean,
     ) {
         val roll1: Int
@@ -132,6 +143,7 @@ class DeathDiceInterface : InterfaceListener {
         submitWorldPulse(
             InterfaceUpdatePulse(
                 player,
+                component,
                 isNPCTurn,
                 component1,
                 component2,
@@ -143,6 +155,7 @@ class DeathDiceInterface : InterfaceListener {
 
     private class InterfaceUpdatePulse(
         val player: Player,
+        val component: Component,
         val isNPCTurn: Boolean,
         val component1: Int,
         val component2: Int,
@@ -153,6 +166,7 @@ class DeathDiceInterface : InterfaceListener {
         var counter = 0
 
         override fun pulse(): Boolean {
+            if (player.interfaceManager.opened !== component) return true
             when (counter++) {
                 1 -> {
                     setComponentVisibility(player, Components.DEATH_DICE_99, 9, true)
@@ -169,6 +183,7 @@ class DeathDiceInterface : InterfaceListener {
                 7 -> {
                     if (isNPCTurn) {
                         setComponentVisibility(player, Components.DEATH_DICE_99, 9, false)
+                        setAttribute(player, ATTRIBUTE_READY_BUTTON, 10)
                     } else {
                         if (player.getAttribute("deathplateau:winstate")) {
                             playJingle(player, 94)
@@ -179,6 +194,7 @@ class DeathDiceInterface : InterfaceListener {
                         }
                         setComponentVisibility(player, Components.DEATH_DICE_99, 11, false)
                         setComponentVisibility(player, Components.DEATH_DICE_99, 9, true)
+                        setAttribute(player, ATTRIBUTE_READY_BUTTON, 12)
                     }
                     return true
                 }

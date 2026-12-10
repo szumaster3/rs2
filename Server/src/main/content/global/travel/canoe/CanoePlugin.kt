@@ -289,15 +289,17 @@ class CanoePlugin : InteractionListener, InterfaceListener {
          * Handles canoe shaping buttons.
          */
 
-        on(IFACE_CANOE_SHAPING) { player, _, _, buttonID, _, _ ->
+        onNative(IFACE_CANOE_SHAPING) { player, _, operation, buttonID, _, _ ->
+            if (operation != 0) return@onNative false
+            val canoe = CanoeType.map[SHAPING_BUTTONS.indexOf(buttonID)] ?: return@onNative false
+            if (getStatLevel(player, Skills.WOODCUTTING) < canoe.level) return@onNative true
             closeInterface(player)
-            val canoe = CanoeType.map[SHAPING_BUTTONS.indexOf(buttonID)]!!
             val varbit = getAttribute(player, CANOE_STATION_VARBIT, 1839)
             val axe =
                 SkillingTool.getAxe(player)
                     ?: run {
                         sendMessage(player, "You do not have a usable axe.")
-                        return@on true
+                        return@onNative true
                     }
 
             lock(player, 4)
@@ -307,7 +309,7 @@ class CanoePlugin : InteractionListener, InterfaceListener {
                 object : Pulse(3) {
                     override fun pulse(): Boolean {
                         if (checkSuccess(player, canoe, axe)) {
-                            setAttribute(player, CANOE_SELECTED, SHAPING_BUTTONS.indexOf(buttonID))
+                            setAttribute(player, CANOE_SELECTED, canoe.ordinal)
                             setVarbit(player, varbit, canoe.treeShaped.varbit)
                             rewardXP(player, Skills.WOODCUTTING, canoe.xp)
                             unlock(player)
@@ -318,7 +320,7 @@ class CanoePlugin : InteractionListener, InterfaceListener {
                     }
                 }
             )
-            return@on true
+            return@onNative true
         }
 
         /*
@@ -330,14 +332,7 @@ class CanoePlugin : InteractionListener, InterfaceListener {
             val canoe = CanoeType.map[getAttribute(player, CANOE_SELECTED, 0)]!!
             val origin = CanoeStation.get(player.location)
             CanoeStation.values().forEach { station ->
-                val hide =
-                    when {
-                        station == CanoeStation.WILDERNESS && canoe != CanoeType.WAKA -> true
-                        station == origin -> false
-                        abs(station.ordinal - origin.ordinal) <= canoe.maxDist -> false
-                        else -> true
-                    }
-                setComponentVisibility(player, component.id, DEST_HIDE_ROW[station.ordinal], hide)
+                setComponentVisibility(player, component.id, DEST_HIDE_ROW[station.ordinal], !canReachDestination(canoe, origin, station))
             }
             return@onOpen true
         }
@@ -347,28 +342,21 @@ class CanoePlugin : InteractionListener, InterfaceListener {
          * including animations, locking, and teleportation.
          */
 
-        on(IFACE_CANOE_DEST) { player, _, _, buttonID, _, _ ->
-            for (i in intArrayOf(31,32,33,34,41)) {
-                sendAnimationOnInterface(player, 3308, IFACE_CANOE_DEST, i)
-            }
+        onNative(IFACE_CANOE_DEST) { player, _, operation, buttonID, _, _ ->
+            if (operation != 0) return@onNative false
+            val destination = CanoeStation.values().getOrNull(DEST_BUTTONS.indexOf(buttonID)) ?: return@onNative false
             val origin = CanoeStation.get(player.location)
-            val destination =
-                DEST_BUTTONS.indexOf(buttonID).let { index ->
-                    when (index) {
-                        0 -> CanoeStation.LUMBRIDGE
-                        1 -> CanoeStation.CHAMPIONS
-                        2 -> CanoeStation.BARBARIAN
-                        3 -> CanoeStation.EDGEVILLE
-                        4 -> CanoeStation.WILDERNESS
-                        else -> origin
-                    }
-                }
+            val canoe = CanoeType.map[getAttribute(player, CANOE_SELECTED, 0)] ?: return@onNative false
+            if (destination == origin || !canReachDestination(canoe, origin, destination)) return@onNative true
 
             if (player.familiarManager.hasFamiliar() || player.familiarManager.hasPet()) {
                 sendMessage(player, "You cannot take a canoe with a pet or familiar with you. It is not safe!")
-                return@on true
+                return@onNative true
             }
 
+            for (i in intArrayOf(31, 32, 33, 34, 41)) {
+                sendAnimationOnInterface(player, 3308, IFACE_CANOE_DEST, i)
+            }
             val animId = TRAVEL_ANIMATIONS[origin.ordinal][destination.ordinal]
             val travelAnim = Animation(animId)
             val fadeAnim = Animation(Components.FADE_FROM_BLACK_170)
@@ -440,7 +428,11 @@ class CanoePlugin : InteractionListener, InterfaceListener {
                 }
             )
 
-            return@on true
+            return@onNative true
         }
     }
+
+    private fun canReachDestination(canoe: CanoeType, origin: CanoeStation, destination: CanoeStation): Boolean =
+        (destination != CanoeStation.WILDERNESS || canoe == CanoeType.WAKA) &&
+            abs(destination.ordinal - origin.ordinal) <= canoe.maxDist
 }

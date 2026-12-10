@@ -2,6 +2,7 @@ package content.minigame.castlewars.plugin.areas
 
 import content.data.GameAttributes
 import content.minigame.castlewars.plugin.CastleWars
+import content.minigame.castlewars.plugin.CastleWarsOverlay
 import core.api.TickListener
 import core.api.registerTimer
 import core.api.spawnTimer
@@ -90,9 +91,11 @@ class CastleWarsGameArea :
         registerTimer(player, spawnTimer(GameAttributes.TELEBLOCK_TIMER, (CastleWars.gameTimeMinutes) * 60 * 2))
 
         if (saradominPlayers.contains(player)) {
+            CastleWarsOverlay.sendGameUpdate(player, (ticksLeftInGame + ticksPerMinute - 1) / ticksPerMinute)
             player.interfaceManager.openOverlay(Component(Components.CASTLEWARS_STATUS_OVERLAY_SARADOMIN_58))
             player.equipment.replace(Item(CastleWars.saradominTeamHoodedCloak), 1)
         } else if (zamorakPlayers.contains(player)) {
+            CastleWarsOverlay.sendGameUpdate(player, (ticksLeftInGame + ticksPerMinute - 1) / ticksPerMinute)
             player.interfaceManager.openOverlay(Component(Components.CASTLEWARS_STATUS_OVERLAY_ZAMORAK_59))
             player.equipment.replace(Item(CastleWars.zamorakTeamHoodedCloak), 1)
         }
@@ -108,6 +111,10 @@ class CastleWarsGameArea :
         ticksLeftInGame--
         if (ticksLeftInGame == 0) {
             endGame()
+        } else if (ticksLeftInGame > 0 && ticksLeftInGame % ticksPerMinute == 0) {
+            val minutesRemaining = ticksLeftInGame / ticksPerMinute
+            saradominPlayers.forEach { CastleWarsOverlay.sendGameUpdate(it, minutesRemaining) }
+            zamorakPlayers.forEach { CastleWarsOverlay.sendGameUpdate(it, minutesRemaining) }
         }
     }
 }

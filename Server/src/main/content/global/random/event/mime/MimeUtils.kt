@@ -133,31 +133,23 @@ object MimeUtils {
                 if (tick++ != 4) return false
 
                 val correct = getAttribute(player, GameAttributes.RE_MIME_CORRECT, -1)
-                if (correct == 2) {
+                if (correct >= 2) {
                     cleanup(player)
                     openChatbox(player, Components.CHATDEFAULT_137)
                     queueScript(player, 2, QueueStrength.STRONG) {
                         reward(player)
                         stopExecuting(player)
                     }
-                    return false
+                    return true
                 }
 
-                val wrong = getAttribute(player, GameAttributes.RE_MIME_WRONG, -1)
-                if (wrong == 1) {
-                    setAttribute(player, GameAttributes.RE_MIME_EMOTE, (2..9).random())
-                    removeAttribute(player, GameAttributes.RE_MIME_WRONG)
-
-                    closeInterface(player)
-                    openChatbox(player, Components.CHATDEFAULT_137)
-                    replaceScenery(Scenery(SPOTLIGHT_ON, PLAYER_LOCATION), SPOTLIGHT_OFF, -1)
-                    replaceScenery(Scenery(SPOTLIGHT_OFF, SCENERY_LOCATION), SPOTLIGHT_ON, -1)
-
-                    sendUnclosablePlainDialogue(player, true, "", "Watch the Mime.", "See what emote he performs.")
-                    getEmote(player)
-                }
-
-                return false
+                setAttribute(player, GameAttributes.RE_MIME_EMOTE, (2..9).random())
+                closeInterface(player)
+                openChatbox(player, Components.CHATDEFAULT_137)
+                replaceScenery(Scenery(SPOTLIGHT_ON, PLAYER_LOCATION), SPOTLIGHT_OFF, -1)
+                replaceScenery(Scenery(SPOTLIGHT_OFF, SCENERY_LOCATION), SPOTLIGHT_ON, -1)
+                getEmote(player)
+                return true
             }
         })
     }

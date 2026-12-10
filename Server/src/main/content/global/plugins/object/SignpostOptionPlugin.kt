@@ -188,11 +188,11 @@ class SignpostOptionPlugin : InteractionListener {
         player: Player,
         directions: List<String>,
     ) {
+        openInterface(player, Components.AIDE_COMPASS_135)
         sendString(player, directions[0], Components.AIDE_COMPASS_135, 3)
         sendString(player, directions[1], Components.AIDE_COMPASS_135, 9)
         sendString(player, directions[2], Components.AIDE_COMPASS_135, 8)
         sendString(player, directions[3], Components.AIDE_COMPASS_135, 12)
-        openInterface(player, Components.AIDE_COMPASS_135)
     }
 
     private fun sendUnknownDirections(player: Player) {

@@ -112,7 +112,12 @@ class LeatherCraftingPlugin : InteractionListener, InterfaceListener {
                 return@queueScript stopExecuting(player)
             }
 
-            if (getStatLevel(player, Skills.CRAFTING) < craft.level) {
+            val craftingLevel = if (craft.type == Leather.Type.SOFT) {
+                getDynLevel(player, Skills.CRAFTING)
+            } else {
+                getStatLevel(player, Skills.CRAFTING)
+            }
+            if (craftingLevel < craft.level) {
                 val name = getItemName(craft.product).lowercase()
                 sendDialogue(
                     player,

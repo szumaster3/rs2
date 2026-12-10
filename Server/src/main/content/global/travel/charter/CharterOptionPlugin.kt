@@ -129,9 +129,10 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
     }
 
     override fun defineInterfaceListeners() {
-        on(Components.SAILING_TRANSPORT_WORLD_MAP_95) { player, _, _, buttonID, _, _ ->
+        onNative(Components.SAILING_TRANSPORT_WORLD_MAP_95) { player, _, operation, buttonID, slot, _ ->
+            if (operation != 0 || slot != -1 || buttonID !in 23..33) return@onNative false
             CharterShipUtils.handle(player, buttonID)
-            return@on true
+            return@onNative true
         }
     }
 }

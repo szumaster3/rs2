@@ -346,7 +346,7 @@ object PacketProcessor {
 
             is Packet.ContinueOption -> {
                 val player = pkt.player
-                if (BookInterface.supports(pkt.iface)) {
+                if (BookInterface.supports(pkt.iface) || pkt.iface == Components.DEATH_DICE_99) {
                     val book = player.interfaceManager.opened ?: return
                     if (book.id != pkt.iface || book.isHidden || pkt.slot != -1 || player.locks.isComponentLocked()) return
                     if (!allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, 0)) return
@@ -606,51 +606,6 @@ object PacketProcessor {
         if (tab < 0) return
         // View all moves to the ungrouped bank section.
         player.bank.moveToTab(pkt.sourceSlot, if (tab == 0) BankContainer.TAB_SIZE - 1 else tab, -1)
-    }
-
-    // Historical implementation kept for reference until deletion is authorized.
-    @Deprecated("Inactive 530 slot switch; use processNativeDrag for IF_DRAG.")
-    @Suppress("unused")
-    private fun processSlotSwitch(pkt: Packet) {
-        //TODO refactor this to function as callbacks to InterfaceListeners, e.g. onSlotSwitch
-        //TODO See above TODO, I hate Arios. This was hardcoded in the packet decoder.
-        if (pkt is Packet.SlotSwitchMultiComponent) {
-            if (pkt.destIface == Components.BANK_V2_MAIN_762) {
-                if (pkt.destChild == 73) {
-                    val container = pkt.player.bank
-                    switchItem(pkt.sourceSlot, pkt.destSlot, container, pkt.player.bank.isInsertItems, pkt.player)
-                } else {
-                    val tabIndex = BankContainer.getArrayIndex(pkt.destChild)
-                    if (tabIndex > -1) {
-                        val secondSlot =
-                            if (tabIndex == 10) pkt.player.bank.freeSlot() else pkt.player.bank.tabStartSlot[tabIndex] + pkt.player.bank.getItemsInTab(
-                                tabIndex
-                            )
-                        val inSlot: Item = pkt.player.bank.get(pkt.sourceSlot)
-                        if (secondSlot == -1 && pkt.player.bank.remove(inSlot)) {
-                            pkt.player.bank.add(inSlot)
-                            return
-                        }
-                        val childId = pkt.player.bank.getTabByItemSlot(pkt.sourceSlot)
-                        if (secondSlot > pkt.sourceSlot) {
-                            pkt.player.bank.insert(pkt.sourceSlot, secondSlot - 1)
-                        } else if (pkt.sourceSlot > secondSlot) {
-                            pkt.player.bank.insert(pkt.sourceSlot, secondSlot)
-                        }
-                        pkt.player.bank.increaseTabStartSlots(tabIndex)
-                        pkt.player.bank.decreaseTabStartSlots(childId)
-                        pkt.player.bank.setTabConfigurations()
-                        return
-                    }
-                }
-                return
-            } else {
-                switchItem(pkt.sourceSlot, pkt.destSlot, pkt.player.inventory, false, pkt.player)
-            }
-        } else if (pkt is Packet.SlotSwitchSingleComponent) {
-            val container = if (pkt.iface == Components.BANK_V2_MAIN_762) pkt.player.bank else pkt.player.inventory
-            switchItem(pkt.sourceSlot, pkt.destSlot, container, pkt.isInsert, pkt.player)
-        }
     }
 
     private fun processComponentUseWith(pkt: Packet) {

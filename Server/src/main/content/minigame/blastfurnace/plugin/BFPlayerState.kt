@@ -88,7 +88,9 @@ class BFPlayerState(
             totalCoalNeeded += BlastFurnace.getNeededCoal(barType!!) * amount
         }
 
-        setVarbit(player, COAL_NEEDED, (totalCoalNeeded - container.coalAmount()).coerceAtLeast(0))
+        val coal = container.coalAmount()
+        if (getVarbit(player, COAL_TOTAL) != coal) setVarbit(player, COAL_TOTAL, coal)
+        setVarbit(player, COAL_NEEDED, (totalCoalNeeded - coal).coerceAtLeast(0))
     }
 
     private fun getVarbitForBar(barItem: BarItem): Int =

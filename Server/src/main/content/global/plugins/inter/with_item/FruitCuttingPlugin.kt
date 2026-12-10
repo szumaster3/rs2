@@ -22,19 +22,20 @@ class FruitCuttingPlugin : InteractionListener {
             val sliceID = if (with.id == Items.TENTI_PINEAPPLE_1851) Items.PINEAPPLE_RING_2118 else with.id + 4
             val chunkID = if (with.id == Items.TENTI_PINEAPPLE_1851) Items.PINEAPPLE_CHUNKS_2116 else with.id + 2
 
+            if (player.dialogueInterpreter.dialogue != null) closeDialogue(player)
+            openChatbox(player, Components.SELECT_AN_OPTION_140)
             sendString(player, "Would you like to...", Components.SELECT_AN_OPTION_140, 4)
             sendItemOnInterface(player, Components.SELECT_AN_OPTION_140, 6, chunkID, 1)
             sendItemOnInterface(player, Components.SELECT_AN_OPTION_140, 5, sliceID, 1)
             sendString(player, "Slice the $fruitName", Components.SELECT_AN_OPTION_140, 2)
             sendString(player, "Dice the $fruitName", Components.SELECT_AN_OPTION_140, 3)
-            openInterface(player, Components.SELECT_AN_OPTION_140)
 
             addDialogueAction(player) { _, button ->
+                if (button !in 2..3) return@addDialogueAction
                 val productID = if (button == 2) sliceID else chunkID
                 val productAmount = if (button == 2 && with.id in intArrayOf(Items.PINEAPPLE_2114, Items.TENTI_PINEAPPLE_1851)) 4 else 1
                 val productName = if (button == 2) "slices" else "chunks"
                 val product = Item(productID, productAmount)
-                closeDialogue(player)
                 sendSkillDialogue(player) {
                     withItems(productID)
                     create { _, amount ->

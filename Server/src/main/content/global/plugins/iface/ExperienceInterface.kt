@@ -7,7 +7,6 @@ import core.game.interaction.InterfaceListener
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.plugin.Plugin
-import core.tools.Log
 import shared.consts.Components
 import shared.consts.Sounds
 
@@ -19,7 +18,13 @@ class ExperienceInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
 
-        on(COMPONENT_ID) { player, _, _, buttonID, _, _ ->
+        onOpen(COMPONENT_ID) { player, _ ->
+            removeAttribute(player, "exp_interface:skill")
+            return@onOpen true
+        }
+
+        onNative(COMPONENT_ID) { player, _, operation, buttonID, slot, _ ->
+            if (operation != 0 || slot != -1) return@onNative false
 
             if (buttonID == 2) {
                 val confirmedSkill = getAttribute(
@@ -37,27 +42,27 @@ class ExperienceInterface : InterfaceListener {
                         Skills.HERBLORE -> {
                             if (!isQuestComplete(player, Quests.DRUIDIC_RITUAL.questName)) {
                                 sendMessage(player, "You need to have completed ${Quests.DRUIDIC_RITUAL.questName} for this.")
-                                return@on true
+                                return@onNative true
                             }
                         }
 
                         Skills.RUNECRAFTING -> {
                             if (!isQuestComplete(player, Quests.RUNE_MYSTERIES.questName)) {
                                 sendMessage(player, "You need to have completed Rune Mysteries for this.")
-                                return@on true
+                                return@onNative true
                             }
                         }
 
                         Skills.SUMMONING -> {
                             if (!isQuestComplete(player, Quests.WOLF_WHISTLE.questName)) {
                                 sendMessage(player, "You need to have completed ${Quests.WOLF_WHISTLE.questName} for this.")
-                                return@on true
+                                return@onNative true
                             }
                         }
                     }
 
                     val caller = player.attributes["caller"]
-                        ?: return@on true
+                        ?: return@onNative true
 
                     if (caller is Plugin<*>) {
                         caller.handleSelectionCallback(confirmedSkill, player)
@@ -95,20 +100,13 @@ class ExperienceInterface : InterfaceListener {
                     40 -> Skills.FLETCHING
                     51 -> Skills.CONSTRUCTION
 
-                    else -> {
-                        log(
-                            this::class.java,
-                            Log.WARN,
-                            "EXP_INTERFACE: Invalid SKILL CHOICE BUTTON: $buttonID"
-                        )
-                        Skills.SLAYER
-                    }
+                    else -> return@onNative false
                 }
 
                 setAttribute(player, "exp_interface:skill", skill)
             }
 
-            return@on true
+            return@onNative true
         }
     }
 

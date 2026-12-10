@@ -24,9 +24,5 @@ class SlayerMasterPlugin : InteractionListener {
     private fun handleRewardOption(player: Player, node: Node) {
         if (!hasRequirement(player, Quests.SMOKING_KILLS.questName)) return
         player.interfaceManager.open(Component(Components.SMKI_BUY_164))
-        val opened = player.interfaceManager.opened
-        if (opened != null) {
-            player.interfaceManager.open(opened)
-        }
     }
 }

@@ -5,6 +5,7 @@ import core.api.sendMessage
 import core.api.sendString
 import core.game.component.Component
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import shared.consts.Components
@@ -25,21 +26,22 @@ class SlayerRewardInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
         onOpen(ASSIGNMENT) { player, component ->
-            updateInterface(player, component)
+            component.afterOpen = { updateInterface(player, component) }
             return@onOpen true
         }
 
         onOpen(LEARN) { player, component ->
-            updateInterface(player, component)
+            component.afterOpen = { updateInterface(player, component) }
             return@onOpen true
         }
 
         onOpen(BUY) { player, component ->
-            updateInterface(player, component)
+            component.afterOpen = { updateInterface(player, component) }
             return@onOpen true
         }
 
-        on(ASSIGNMENT) { player, _, _, button, _, _ ->
+        onNative(ASSIGNMENT) { player, component, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             val mgr = SlayerManager.getInstance(player)
             when (button) {
                 // Cancel task (30 points).
@@ -47,7 +49,7 @@ class SlayerRewardInterface : InterfaceListener {
                 26 -> {
                     if (!mgr.hasTask()) {
                         sendMessage(player, "You don't have an active task right now.")
-                        return@on true
+                        return@onNative true
                     }
                     if (purchase(player, 30)) {
                         mgr.clear()
@@ -59,12 +61,12 @@ class SlayerRewardInterface : InterfaceListener {
                 27 -> {
                     if (mgr.task == null) {
                         sendMessage(player, "You don't have a slayer task.")
-                        return@on true
+                        return@onNative true
                     }
 
                     if (mgr.removed.size >= 4) {
                         sendMessage(player, "You can't remove anymore tasks.")
-                        return@on true
+                        return@onNative true
                     }
                     // Quest requirement logic.
                     val qp = player.questRepository.getAvailablePoints()
@@ -76,13 +78,13 @@ class SlayerRewardInterface : InterfaceListener {
                             player,
                             "You need $requiredQP quest points as a requirement in order to block this task."
                         )
-                        return@on true
+                        return@onNative true
                     }
 
                     if (purchase(player, 100)) {
                         mgr.task?.let { mgr.removed.add(it) }
                         mgr.clear()
-                        updateInterface(player, Component(ASSIGNMENT))
+                        updateInterface(player, component)
                     }
                 }
                 // Unblock task.
@@ -90,19 +92,21 @@ class SlayerRewardInterface : InterfaceListener {
                 37,
                 38,
                 39 -> {
-                    val index = 3 - (39 - button)
+                    val index = button - 36
                     if (index in mgr.removed.indices) {
                         mgr.removed.removeAt(index)
-                        updateInterface(player, Component(ASSIGNMENT))
+                        updateInterface(player, component)
                     }
                 }
                 15 -> openTab(player, BUY)
                 14 -> openTab(player, LEARN)
+                else -> return@onNative false
             }
-            return@on true
+            return@onNative true
         }
 
-        on(LEARN) { player, _, _, button, _, _ ->
+        onNative(LEARN) { player, component, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             val flags = SlayerManager.getInstance(player).flags
             when (button) {
                 // Tab switching.
@@ -110,52 +114,58 @@ class SlayerRewardInterface : InterfaceListener {
                 15 -> openTab(player, BUY)
                 // Unlock Broads (300).
                 22,
-                29 -> {
+                29,
+                33 -> {
                     if (flags.isBroadsUnlocked()) {
                         sendMessage(player, "You don't need to learn this ability again.")
-                        return@on true
+                        return@onNative true
                     }
                     if (purchase(player, 300)) {
                         flags.unlockBroads()
-                        updateInterface(player, Component(LEARN))
+                        updateInterface(player, component)
                     }
                 }
                 // Unlock Ring (300).
                 23,
-                30 -> {
+                30,
+                35 -> {
                     if (flags.isRingUnlocked()) {
                         sendMessage(player, "You don't need to learn this ability again.")
-                        return@on true
+                        return@onNative true
                     }
                     if (purchase(player, 300)) {
                         flags.unlockRing()
-                        updateInterface(player, Component(LEARN))
+                        updateInterface(player, component)
                     }
                 }
                 // Unlock Helm (400).
                 24,
-                31 -> {
+                31,
+                32 -> {
                     if (flags.isHelmUnlocked()) {
                         sendMessage(player, "You don't need to learn this ability again.")
-                        return@on true
+                        return@onNative true
                     }
                     if (purchase(player, 400)) {
                         flags.unlockHelm()
-                        updateInterface(player, Component(LEARN))
+                        updateInterface(player, component)
                     }
                 }
+                else -> return@onNative false
             }
 
-            return@on true
+            return@onNative true
         }
 
-        on(BUY) { player, _, _, button, _, _ ->
+        onNative(BUY) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             when (button) {
                 // Tab switching.
                 16 -> openTab(player, LEARN)
                 17 -> openTab(player, ASSIGNMENT)
                 // 10k XP (400).
                 24,
+                25,
                 32 ->
                     if (purchase(player, 400)) {
                         player.skills.addExperience(
@@ -166,10 +176,11 @@ class SlayerRewardInterface : InterfaceListener {
                     }
                 // Ring of slaying (75).
                 26,
+                27,
                 33 -> {
                     if (player.inventory.freeSlots() < 1) {
                         sendMessage(player, "You don't have enough inventory space.")
-                        return@on true
+                        return@onNative true
                     }
                     if (purchase(player, 75)) {
                         player.inventory.add(Item(Items.RING_OF_SLAYING_8_13281))
@@ -177,6 +188,8 @@ class SlayerRewardInterface : InterfaceListener {
                 }
                 // Runes pack (35).
                 28,
+                29,
+                30,
                 36 ->
                     if (purchase(player, 35)) {
                         player.inventory.add(Item(Items.MIND_RUNE_558, 1000))
@@ -184,18 +197,21 @@ class SlayerRewardInterface : InterfaceListener {
                     }
                 // Broad bolts (35).
                 34,
-                37 ->
+                37,
+                38 ->
                     if (purchase(player, 35)) {
                         player.inventory.add(Item(Items.BROAD_TIPPED_BOLTS_13280, 250))
                     }
                 // Broad arrows (35).
                 35,
-                39 ->
+                39,
+                40 ->
                     if (purchase(player, 35)) {
                         player.inventory.add(Item(Items.BROAD_ARROWS_4172, 250))
                     }
+                else -> return@onNative false
             }
-            return@on true
+            return@onNative true
         }
     }
 
@@ -214,7 +230,6 @@ class SlayerRewardInterface : InterfaceListener {
 
     private fun openTab(player: Player, tab: Int) {
         player.interfaceManager.open(Component(tab))
-        updateInterface(player, Component(tab))
     }
 
     private fun updateInterface(player: Player, comp: Component?) {

@@ -43,10 +43,10 @@ object CharterShipUtils {
      */
     fun open(player: Player) {
         findNearestBase(player.location)?.let { base ->
+            openInterface(player, component.id)
             getHiddenComponents(base).forEach { child ->
                 sendInterfaceConfig(player, Components.SAILING_TRANSPORT_WORLD_MAP_95, child, true)
             }
-            openInterface(player, component.id)
         }
     }
 
@@ -55,6 +55,8 @@ object CharterShipUtils {
      */
     fun handle(player: Player, button: Int) {
         val destination = forButton(button) ?: return
+        val base = findNearestBase(player.location) ?: return
+        if (button in getHiddenComponents(base)) return
         if (!destination.checkTravel(player)) return
 
         val cost = getCost(player, destination)
@@ -78,12 +80,12 @@ object CharterShipUtils {
      */
     private fun getHiddenComponents(base: Destination): IntArray {
         val hidden = mutableListOf(
-            Destination.CRANDOR.xChild, Destination.CRANDOR.nameChild,
-            base.xChild, base.nameChild
+            Destination.CRANDOR.xChild, Destination.CRANDOR.nameChild, Destination.CRANDOR.button,
+            base.xChild, base.nameChild, base.button
         )
         when (base) {
-            Destination.KARAMJA -> hidden += listOf(Destination.PORT_SARIM.xChild, Destination.PORT_SARIM.nameChild)
-            Destination.PORT_SARIM -> hidden += listOf(Destination.KARAMJA.xChild, Destination.KARAMJA.nameChild)
+            Destination.KARAMJA -> hidden += listOf(Destination.PORT_SARIM.xChild, Destination.PORT_SARIM.nameChild, Destination.PORT_SARIM.button)
+            Destination.PORT_SARIM -> hidden += listOf(Destination.KARAMJA.xChild, Destination.KARAMJA.nameChild, Destination.KARAMJA.button)
             else -> {}
         }
         return hidden.toIntArray()

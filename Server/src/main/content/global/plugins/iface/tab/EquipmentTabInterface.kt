@@ -12,6 +12,7 @@ import core.game.interaction.InteractionListeners
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.combat.DeathTask
+import core.game.node.entity.combat.graves.GraveController
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.tools.Log
@@ -24,7 +25,7 @@ class EquipmentTabInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
         onOpen(ITEMS_KEPT_ON_DEATH_102) { player, component ->
             val zoneType = player.zoneMonitor.type
-            val itemsKeptOnDeath = DeathTask.getContainers(player).getOrNull(0)
+            val (itemsKeptOnDeath, itemsLostOnDeath) = DeathTask.getContainers(player)
 
             val amountKeptOnDeath = if (!player.skullManager.isSkulled && (itemsKeptOnDeath?.itemCount() ?: 0) < 3) {
                 if (player.prayer[PrayerType.PROTECT_ITEMS]) 4 else 3
@@ -32,10 +33,10 @@ class EquipmentTabInterface : InterfaceListener {
                 itemsKeptOnDeath?.itemCount() ?: 0
             }
 
-            val slot0 = itemsKeptOnDeath?.getId(0) ?: 0
-            val slot1 = itemsKeptOnDeath?.getId(1) ?: 0
-            val slot2 = itemsKeptOnDeath?.getId(2) ?: 0
-            val slot3 = itemsKeptOnDeath?.getId(3) ?: 0
+            val slot0 = itemsKeptOnDeath?.getId(0) ?: -1
+            val slot1 = itemsKeptOnDeath?.getId(1) ?: -1
+            val slot2 = itemsKeptOnDeath?.getId(2) ?: -1
+            val slot3 = itemsKeptOnDeath?.getId(3) ?: -1
 
             val hasSkull = if (player.skullManager.isSkulled) 1 else 0
 
@@ -45,7 +46,17 @@ class EquipmentTabInterface : InterfaceListener {
             val hasBob = if (beast != null && !beast.container.isEmpty) 1 else 0
             val message = "You are skulled."
 
+            val carriedWealth = (player.inventory.toArray().filterNotNull() + player.equipment.toArray().filterNotNull())
+                .sumOf { it.value }.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+            val riskedWealth = itemsLostOnDeath?.toArray()?.filterNotNull()?.sumOf { it.value }
+                ?.coerceAtMost(Int.MAX_VALUE.toLong())?.toInt() ?: 0
+            val hasGravestone = if (GraveController.allowGenerate(player)) 1 else 0
+
+            // RUNCLIENTSCRIPT arguments are serialized in reverse of the CS2 signature.
             val cs2Args = arrayOf<Any>(
+                hasGravestone,
+                riskedWealth,
+                carriedWealth,
                 hasBob,
                 hasSkull,
                 slot3,
@@ -61,11 +72,12 @@ class EquipmentTabInterface : InterfaceListener {
                 log(this::class.java, Log.ERR, "Items kept on death interface should not contain more than 4 items when not in a safe zone!")
             }
 
-            player.packetDispatch.sendRunScript(118, "siiooooii", *cs2Args)
-
-            val settings = IfaceSettingsBuilder().enableAllOptions().build()
-            player.packetDispatch.sendIfaceSettings(settings, 18, component.id, 0, itemsKeptOnDeath?.itemCount() ?: 0)
-            player.packetDispatch.sendIfaceSettings(settings, 21, component.id, 0, DeathTask.getContainers(player).getOrNull(1)?.itemCount() ?: 0)
+            component.afterOpen = {
+                player.packetDispatch.sendRunScript(118, "siiiiiooooii", *cs2Args)
+                val settings = IfaceSettingsBuilder().enableAllOptions().build()
+                player.packetDispatch.sendIfaceSettings(settings, 18, component.id, 0, itemsKeptOnDeath?.itemCount() ?: 0)
+                player.packetDispatch.sendIfaceSettings(settings, 21, component.id, 0, itemsLostOnDeath?.itemCount() ?: 0)
+            }
 
             return@onOpen true
         }

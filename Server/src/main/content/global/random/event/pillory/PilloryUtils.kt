@@ -71,11 +71,12 @@ object PilloryUtils {
         }
 
         val numberToGetCorrect = getAttribute(player, GameAttributes.RE_PILLORY_CORRECT, 3)
-        val correctCount = getAttribute(player, GameAttributes.RE_PILLORY_CORRECT, 0)
+        val correctCount = getAttribute(player, GameAttributes.RE_PILLORY_SCORE, 0)
 
         (1..6).forEach { i ->
             sendModelOnInterface(player, INTERFACE, 10 + i, if (i <= correctCount) 9758 else 9757)
             sendInterfaceConfig(player, INTERFACE, 10 + i, i > numberToGetCorrect)
+            sendInterfaceConfig(player, INTERFACE, 16 + i, i > correctCount)
         }
     }
 
@@ -83,12 +84,13 @@ object PilloryUtils {
      * Handles the key selection in the interface.
      */
     fun selectedKey(player: Player, buttonID: Int) {
-        val keys = getAttribute(player, GameAttributes.RE_PILLORY_KEYS, intArrayOf(0, 0, 0))
+        val keys = getAttribute(player, GameAttributes.RE_PILLORY_KEYS, intArrayOf())
+        val key = keys.getOrNull(buttonID) ?: return
         val lock = getAttribute(player, GameAttributes.RE_PILLORY_PADLOCK, -1)
         val score = getAttribute(player, GameAttributes.RE_PILLORY_SCORE, 0)
         val correctTarget = getAttribute(player, GameAttributes.RE_PILLORY_CORRECT, 3)
 
-        if (keys[buttonID] == lock) {
+        if (key == lock) {
             val newScore = score + 1
             setAttribute(player, GameAttributes.RE_PILLORY_SCORE, newScore)
 
@@ -105,9 +107,10 @@ object PilloryUtils {
                 "Correct!",
                 "$newScore down, ${correctTarget - newScore} to go!"
             )
-            sendInterfaceConfig(player, INTERFACE, 16 + newScore, false)
         } else {
-            setAttribute(player, GameAttributes.RE_PILLORY_CORRECT, 0)
+            setAttribute(player, GameAttributes.RE_PILLORY_SCORE, 0)
+            removeAttributes(player, GameAttributes.RE_PILLORY_KEYS, GameAttributes.RE_PILLORY_PADLOCK)
+            closeInterface(player)
             closeDialogue(player)
             playAudio(player, Sounds.INTERFACE_WRONG_2268)
             sendNPCDialogueLines(

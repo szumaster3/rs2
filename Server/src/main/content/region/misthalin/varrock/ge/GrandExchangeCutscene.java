@@ -9,6 +9,7 @@ import core.game.component.ComponentPlugin;
 import core.game.dialogue.Dialogue;
 import core.game.ge.GuidePrices;
 import core.game.ge.GuidePrices.GuideType;
+import core.game.interaction.InterfaceOperation;
 import core.game.node.entity.player.Player;
 import core.game.system.task.Pulse;
 import core.game.world.GameWorld;
@@ -22,6 +23,7 @@ import shared.consts.Components;
 import shared.consts.NPCs;
 
 import static core.api.ContentAPIKt.setAttribute;
+import static core.api.ContentAPIKt.setVarp;
 
 /**
  * The type Grand exchange cutscene.
@@ -30,10 +32,10 @@ import static core.api.ContentAPIKt.setAttribute;
 @Initializable
 public final class GrandExchangeCutscene extends CutscenePlugin {
 
-    private static final Component MAIN_INTERFACE = new Component(106);
-    private static final Component CONFIRM_INTERFACE = new Component(Components.GE_EXCHANGE_108);
-    private static final Component CHOOSE_ITEM = new Component(Components.GE_EXCHANGE_GERMAN_110);
-    private static final Component HOUR_GLASS = new Component(Components.EXCHANGE_SAND_TIMER_646);
+    private static final int MAIN_INTERFACE = 106;
+    private static final int CONFIRM_INTERFACE = Components.GE_EXCHANGE_108;
+    private static final int CHOOSE_ITEM = Components.GE_EXCHANGE_GERMAN_110;
+    private static final int GE_TUTORIAL_LAYOUT_VARP = 1108;
 
     /**
      * Instantiates a new Grand exchange cutscene.
@@ -218,8 +220,10 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
                     break;
                 case 104:
                     close();
+                    setAttribute(player, "ge-stage", 0);
+                    setVarp(player, GE_TUTORIAL_LAYOUT_VARP, 0);
+                    player.getInterfaceManager().open(new Component(MAIN_INTERFACE));
                     player.getPacketDispatch().sendString("First! you all see a selection of boxes, each of which represent a possible offer you can place.", 106, 124);
-                    player.getInterfaceManager().open(MAIN_INTERFACE);
                     for (int i = 0; i < 130; i++) {
                         player.getPacketDispatch().sendInterfaceConfig(106, i, false);
                     }
@@ -239,7 +243,7 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
                     break;
                 case 107:
                     close();
-                    player.getInterfaceManager().open(HOUR_GLASS);
+                    player.getInterfaceManager().open(new Component(Components.EXCHANGE_SAND_TIMER_646));
                     stage = 108;
                     break;
                 case 108:
@@ -464,9 +468,14 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
 
         @Override
         public boolean handle(Player player, Component component, int opcode, int button, int slot, int itemId) {
+            if (component.id != Components.EXCHANGE_SAND_TIMER_646 &&
+                (InterfaceOperation.operationIndex(opcode) != InterfaceOperation.OP1 || slot != -1)) {
+                return false;
+            }
             switch (component.id) {
                 case 106:
                     switch (button) {
+                        case 125:
                         case 145:
                             if (player.getAttribute("ge-stage", 0) == 0) {
                                 player.getPacketDispatch().sendInterfaceConfig(106, 131, false);
@@ -474,19 +483,24 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
                                 setAttribute(player, "ge-stage", 1);
                             } else if (player.getAttribute("ge-stage", 0) == 4) {
                                 setAttribute(player, "ge-stage", 5);
+                                setVarp(player, GE_TUTORIAL_LAYOUT_VARP, 0);
                                 player.getInterfaceManager().close();
                                 player.getDialogueInterpreter().sendDialogues(NPCs.EXCHANGE_BRUGSEN_6522, null, "Selling items is a very much similar process, just that", "you are picking an item you already have.");
                             } else {
-                                player.getPacketDispatch().sendString("If you selected the buy option you would the see this screen. Here you define what you buy by clicking on the box with the magnifying glass and choosing an item.", 110, 89);
                                 setAttribute(player, "ge-stage", 2);
-                                player.getInterfaceManager().open(CHOOSE_ITEM);
+                                player.getInterfaceManager().open(new Component(CHOOSE_ITEM));
+                                player.getPacketDispatch().sendString("If you selected the buy option you would see this screen. Here you define what you buy by clicking on the box with the magnifying glass and choosing an item.", 110, 89);
                             }
                             break;
                     }
                     break;
                 case 108:
+                    if ((button != 95 && button != 97) || player.getAttribute("ge-stage", 0) != 3) {
+                        return false;
+                    }
                     setAttribute(player, "ge-stage", 4);
-                    player.getInterfaceManager().open(MAIN_INTERFACE);
+                    setVarp(player, GE_TUTORIAL_LAYOUT_VARP, 5);
+                    player.getInterfaceManager().open(new Component(MAIN_INTERFACE));
                     for (int i = 0; i < 130; i++) {
                         player.getPacketDispatch().sendInterfaceConfig(106, i, false);
                     }
@@ -494,13 +508,17 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
                     for (int i : childs) {
                         player.getPacketDispatch().sendInterfaceConfig(106, i, true);
                     }
-                    player.getPacketDispatch().sendString("Now the offer is placed! You can click on this anytime you want to see the details of your offer. The progress is shown with a progress bar underndeath", 106, 124);
+                    player.getPacketDispatch().sendString("Now the offer is placed! You can click on this anytime you want to see the details of your offer. The progress is shown with a progress bar underneath.", 106, 124);
                     break;
                 case 110:
                     switch (button) {
+                        case 90:
                         case 92:
+                            if (player.getAttribute("ge-stage", 0) != 2) {
+                                return false;
+                            }
                             setAttribute(player, "ge-stage", 3);
-                            player.getInterfaceManager().open(CONFIRM_INTERFACE);
+                            player.getInterfaceManager().open(new Component(CONFIRM_INTERFACE));
                             player.getPacketDispatch().sendString("In this example we have selected a staff of air. You can then define the quantity and cost before selecting the Confirm Offer button", 108, 94);
                             break;
                     }

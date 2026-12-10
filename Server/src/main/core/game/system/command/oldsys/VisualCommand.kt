@@ -282,7 +282,7 @@ class VisualCommand : CommandPlugin() {
             }
 
             "ti" -> {
-                player!!.packetDispatch.sendInterfaceConfig(90, 87, false)
+                player!!.packetDispatch.sendInterfaceConfig(884, 3, false)
                 return true
             }
 

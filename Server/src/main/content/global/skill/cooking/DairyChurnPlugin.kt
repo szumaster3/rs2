@@ -1,16 +1,16 @@
 package content.global.skill.cooking
 
 import core.api.*
-import core.game.dialogue.Dialogue
+import core.game.dialogue.InputType
 import core.game.event.ResourceProducedEvent
 import core.game.interaction.IntType
+import core.game.interaction.InterfaceListener
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.SkillPulse
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.update.flag.context.Animation
-import core.plugin.ClassScanner
 import shared.consts.*
 
 /**
@@ -47,14 +47,12 @@ private enum class Churnable(val product: Item, val xp: Double, val animation: A
     }
 }
 
-private data class ChurnOption(val churnable: Churnable, val amount: Int)
-
 /**
  * Handles interactions with dairy churns.
  * @author 'Vexia (original DairyChurnOptionPlugin)
  * @author 'Vexia (original DairyProduct)
  */
-class DairyChurnPlugin : InteractionListener {
+class DairyChurnPlugin : InteractionListener, InterfaceListener {
 
     private val ingredients = intArrayOf(
         Items.BUCKET_OF_MILK_1927,
@@ -70,94 +68,60 @@ class DairyChurnPlugin : InteractionListener {
         Scenery.DAIRY_CHURN_35931
     )
 
-    companion object {
-        const val DIALOGUE_ID = 984374
-    }
-
     override fun defineListeners() {
-        ClassScanner.definePlugin(DairyChurnDialogue())
-
         on(churns, IntType.SCENERY, "churn") { player, _ ->
-            player.dialogueInterpreter.open(DIALOGUE_ID)
+            openChurn(player)
             return@on true
         }
 
         onUseWith(IntType.SCENERY, ingredients, *churns) { player, _, _ ->
-            player.dialogueInterpreter.open(DIALOGUE_ID)
+            openChurn(player)
             return@onUseWith true
         }
     }
 
-    /**
-     * @author 'Vexia
-     */
-    inner
-    /**
-     * Dialogue shown when interacting with a dairy churn.
-     */
-    class DairyChurnDialogue(player: Player? = null) : Dialogue(player) {
+    override fun defineInterfaceListeners() {
+        registerChurnProduct(Components.COOKING_CHURN_OP1_72, 3, Churnable.CHEESE)
+        registerChurnProduct(Components.COOKING_CHURN_OP2_73, 4, Churnable.BUTTER)
+        registerChurnProduct(Components.COOKING_CHURN_OP2_73, 5, Churnable.CHEESE)
+        registerChurnProduct(Components.COOKING_CHURN_OP3_74, 5, Churnable.CREAM)
+        registerChurnProduct(Components.COOKING_CHURN_OP3_74, 6, Churnable.BUTTER)
+        registerChurnProduct(Components.COOKING_CHURN_OP3_74, 7, Churnable.CHEESE)
+    }
 
-        private val churnOptionsOp1 = mapOf(
-            4 to ChurnOption(Churnable.CHEESE, 1),
-            3 to ChurnOption(Churnable.CHEESE, 5),
-            2 to ChurnOption(Churnable.CHEESE, 10)
-        )
+    private fun openChurn(player: Player) {
+        val level = getStatLevel(player, Skills.COOKING)
+        val interfaceId = when {
+            level >= 48 -> Components.COOKING_CHURN_OP3_74
+            level >= 38 -> Components.COOKING_CHURN_OP2_73
+            level >= 21 -> Components.COOKING_CHURN_OP1_72
+            else -> {
+                sendMessage(player, "You must have a Cooking level of at least 21 to use this.")
+                return
+            }
+        }
+        if (player.dialogueInterpreter.dialogue != null) player.dialogueInterpreter.close()
+        openChatbox(player, interfaceId)
+    }
 
-        private val churnOptionsOp2 = mapOf(
-            8 to ChurnOption(Churnable.CHEESE, 1),
-            7 to ChurnOption(Churnable.CHEESE, 5),
-            6 to ChurnOption(Churnable.CHEESE, 10),
-            5 to ChurnOption(Churnable.BUTTER, 1),
-            4 to ChurnOption(Churnable.BUTTER, 5),
-            3 to ChurnOption(Churnable.BUTTER, 10)
-        )
-
-        private val churnOptionsOp3 = mapOf(
-            12 to ChurnOption(Churnable.CHEESE, 1),
-            11 to ChurnOption(Churnable.CHEESE, 5),
-            10 to ChurnOption(Churnable.CHEESE, 10),
-            9 to ChurnOption(Churnable.BUTTER, 1),
-            8 to ChurnOption(Churnable.BUTTER, 5),
-            7 to ChurnOption(Churnable.BUTTER, 10),
-            6 to ChurnOption(Churnable.CREAM, 1),
-            5 to ChurnOption(Churnable.CREAM, 5),
-            4 to ChurnOption(Churnable.CREAM, 10)
-        )
-
-        override fun open(vararg args: Any?): Boolean {
-            val interfaceId = when {
-                getStatLevel(player, Skills.COOKING) >= 48 -> Components.COOKING_CHURN_OP3_74
-                getStatLevel(player, Skills.COOKING) >= 38 -> Components.COOKING_CHURN_OP2_73
-                getStatLevel(player, Skills.COOKING) >= 21 -> Components.COOKING_CHURN_OP1_72
-                else -> {
-                    sendMessage(player, "You must have a Cooking level of at least 21 to use this.")
-                    return false
+    private fun registerChurnProduct(interfaceId: Int, componentId: Int, product: Churnable) {
+        onNative(interfaceId, componentId) { player, _, operation, _, slot, _ ->
+            if (slot != -1) return@onNative false
+            when (operation) {
+                0 -> player.pulseManager.run(DairyChurnPulse(player, product, 1))
+                1 -> player.pulseManager.run(DairyChurnPulse(player, product, 5))
+                2 -> player.pulseManager.run(DairyChurnPulse(player, product, 10))
+                3 -> {
+                    closeChatBox(player)
+                    sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { input ->
+                        val amount = input as? Int ?: return@sendInputDialogue
+                        if (amount > 0) player.pulseManager.run(DairyChurnPulse(player, product, amount))
+                    }
                 }
+                else -> return@onNative false
             }
-
-            openChatbox(player, interfaceId)
-            return true
+            return@onNative true
         }
-
-        override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-            val map = when (interfaceId) {
-                Components.COOKING_CHURN_OP3_74 -> churnOptionsOp3
-                Components.COOKING_CHURN_OP2_73 -> churnOptionsOp2
-                Components.COOKING_CHURN_OP1_72 -> churnOptionsOp1
-                else -> return false
-            }
-
-            val option = map[buttonId] ?: run {
-                println("No option found for button=$buttonId.")
-                return false
-            }
-            player.dialogueInterpreter.close()
-            player.pulseManager.run(DairyChurnPulse(player, option.churnable, option.amount))
-            return true
-        }
-
-        override fun newInstance(player: Player?) = DairyChurnDialogue(player)
-        override fun getIds() = intArrayOf(DIALOGUE_ID)
     }
 }
 

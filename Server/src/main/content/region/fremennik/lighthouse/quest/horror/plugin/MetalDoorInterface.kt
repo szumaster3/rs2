@@ -24,19 +24,24 @@ class MetalDoorInterface : InterfaceListener {
     }
 
     override fun defineInterfaceListeners() {
-        onOpen(Components.HORROR_METALDOOR_142) { player, _ ->
-            if (isQuestComplete(player, Quests.HORROR_FROM_THE_DEEP.questName)) return@onOpen true
+        onOpen(Components.HORROR_METALDOOR_142) { player, component ->
+            val quest = Quests.HORROR_FROM_THE_DEEP.questName
+            if (isQuestComplete(player, quest)) return@onOpen true
 
-            runeComponents.forEach { (attribute, componentIndex) ->
-                val used = getAttribute(player, attribute, 0) == 1
-                setComponentVisibility(player, Components.HORROR_METALDOOR_142, componentIndex, !used)
-            }
-
-            if (getAttribute(player, GameAttributes.QUEST_HFTD_UNLOCK_DOOR, 0) > UNLOCK_DOOR_THRESHOLD) {
-                closeInterface(player)
-                sendMessage(player, "You hear the sound of something moving within the wall.")
-                playAudio(player, Sounds.STRANGEDOOR_SOUND_1627, 1)
-                setQuestStage(player, Quests.HORROR_FROM_THE_DEEP.questName, QUEST_STAGE_OPEN_DOOR)
+            component.afterOpen = {
+                if (getQuestStage(player, quest) < QUEST_STAGE_OPEN_DOOR &&
+                    getAttribute(player, GameAttributes.QUEST_HFTD_UNLOCK_DOOR, 0) > UNLOCK_DOOR_THRESHOLD
+                ) {
+                    closeInterface(player)
+                    sendMessage(player, "You hear the sound of something moving within the wall.")
+                    playAudio(player, Sounds.STRANGEDOOR_SOUND_1627, 1)
+                    setQuestStage(player, quest, QUEST_STAGE_OPEN_DOOR)
+                } else {
+                    runeComponents.forEach { (attribute, componentIndex) ->
+                        val used = getAttribute(player, attribute, 0) == 1
+                        setComponentVisibility(player, component.id, componentIndex, !used)
+                    }
+                }
             }
             return@onOpen true
         }

@@ -190,7 +190,7 @@ class GravediggerPlugin : InteractionListener, MapArea {
             COFFIN_SETS.firstOrNull { it.coffinId == item.id }?.let { set ->
                 openInterface(player, COFFIN_INTERFACE)
                 set.content.forEachIndexed { index, itemId ->
-                    sendItemZoomOnInterface(player, COFFIN_INTERFACE, index + 3, itemId)
+                    sendItemOnInterface(player, COFFIN_INTERFACE, index + 3, itemId)
                 }
             }
             return@on true
@@ -205,7 +205,7 @@ class GravediggerPlugin : InteractionListener, MapArea {
             queueScript(player, 1, QueueStrength.SOFT) {
                 COFFIN_SETS.firstOrNull { it.gravestoneId == node.id }?.let { set ->
                     openInterface(player, GRAVESTONE_INTERFACE)
-                    sendItemZoomOnInterface(player, GRAVESTONE_INTERFACE, 2, set.item)
+                    sendItemOnInterface(player, GRAVESTONE_INTERFACE, 2, set.item)
                 }
                 return@queueScript stopExecuting(player)
             }
