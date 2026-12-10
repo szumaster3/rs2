@@ -50,13 +50,61 @@ internal class BfsSearch(private val useRouteBlockerFlags: Boolean = false) {
         reachStrategy: ReachStrategy = DefaultReachStrategy
     ): Route {
         require(maxTurns > 0)
+        if (srcSize !in 1..SEARCH_MAP_CENTER) return FAILED_ROUTE
+        val localSrcX = SEARCH_MAP_CENTER
+        val localSrcY = SEARCH_MAP_CENTER
+        val baseX = srcX - localSrcX
+        val baseY = srcY - localSrcY
+        val pathFound = search(srcX, srcY, z, destX, destY, srcSize, destWidth, destHeight,
+            rotation, shape, accessBitMask, flags, collisionStrategy, reachStrategy)
+        if (!pathFound && (!moveNear ||
+                !findClosestApproachPoint(destX - baseX, destY - baseY, destWidth, destHeight))) {
+            return FAILED_ROUTE
+        }
+        val coordinates = ArrayDeque<Point>()
+        var previousDirection = -1
+        while (currLocalX != localSrcX || currLocalY != localSrcY) {
+            val direction = getDirection(currLocalX, currLocalY)
+            if (previousDirection != direction) {
+                if (coordinates.size >= maxTurns) coordinates.removeLast()
+                coordinates.addFirst(Point(currLocalX + baseX, currLocalY + baseY))
+                previousDirection = direction
+            }
+            if (direction and DirectionFlag.EAST != 0) currLocalX++
+            if (direction and DirectionFlag.WEST != 0) currLocalX--
+            if (direction and DirectionFlag.NORTH != 0) currLocalY++
+            if (direction and DirectionFlag.SOUTH != 0) currLocalY--
+        }
+        return Route(coordinates, alternative = !pathFound, success = true)
+    }
+
+    /**
+     * Checks exact reachability without reconstructing the route.
+     */
+    fun canReach(
+        srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int,
+        srcSize: Int, destWidth: Int, destHeight: Int, rotation: Int, shape: Int,
+        accessBitMask: Int, flags: ClipMaskSupplier,
+        collisionStrategy: CollisionStrategy = CollisionStrategies.Normal,
+        reachStrategy: ReachStrategy = DefaultReachStrategy
+    ): Boolean {
+        if (srcSize !in 1..SEARCH_MAP_CENTER) return false
+        return search(srcX, srcY, z, destX, destY, srcSize, destWidth, destHeight,
+            rotation, shape, accessBitMask, flags, collisionStrategy, reachStrategy)
+    }
+
+    private fun search(
+        srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int,
+        srcSize: Int, destWidth: Int, destHeight: Int, rotation: Int, shape: Int,
+        accessBitMask: Int, flags: ClipMaskSupplier, collisionStrategy: CollisionStrategy,
+        reachStrategy: ReachStrategy
+    ): Boolean {
         val movementStrategy = if (useRouteBlockerFlags) CollisionStrategies.withRouteBlockers(collisionStrategy) else collisionStrategy
         val localSrcX = SEARCH_MAP_CENTER
         val localSrcY = SEARCH_MAP_CENTER
         val baseX = srcX - localSrcX
         val baseY = srcY - localSrcY
         val limit = searchMapSize - srcSize
-        if (srcSize < 1 || localSrcX !in 0..limit || localSrcY !in 0..limit) return FAILED_ROUTE
         // Every tile reachable in d steps lies in this square. If this pass succeeds,
         // it has visited the same nodes in the same order as an unrestricted BFS.
         val directDistance = maxOf(kotlin.math.abs(destX - srcX), kotlin.math.abs(destY - srcY))
@@ -91,25 +139,7 @@ internal class BfsSearch(private val useRouteBlockerFlags: Boolean = false) {
                 )
             pathFound = search(graphInfo.size, resume = resume)
         }
-        if (!pathFound && (!moveNear ||
-                !findClosestApproachPoint(destX - baseX, destY - baseY, destWidth, destHeight))) {
-            return FAILED_ROUTE
-        }
-        val coordinates = ArrayDeque<Point>()
-        var previousDirection = -1
-        while (currLocalX != localSrcX || currLocalY != localSrcY) {
-            val direction = getDirection(currLocalX, currLocalY)
-            if (previousDirection != direction) {
-                if (coordinates.size >= maxTurns) coordinates.removeLast()
-                coordinates.addFirst(Point(currLocalX + baseX, currLocalY + baseY))
-                previousDirection = direction
-            }
-            if (direction and DirectionFlag.EAST != 0) currLocalX++
-            if (direction and DirectionFlag.WEST != 0) currLocalX--
-            if (direction and DirectionFlag.NORTH != 0) currLocalY++
-            if (direction and DirectionFlag.SOUTH != 0) currLocalY--
-        }
-        return Route(coordinates, alternative = !pathFound, success = true)
+        return pathFound
     }
 
     private val collision = SearchCollision()

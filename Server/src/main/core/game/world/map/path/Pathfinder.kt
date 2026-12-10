@@ -82,6 +82,23 @@ abstract class Pathfinder {
          */
         @JvmStatic
         fun find(start: Location, moverSize: Int, destination: Node, near: Boolean, finder: Pathfinder, clipMaskSupplier: ClipMaskSupplier): Path {
+            return resolveTarget(destination, finder is BfsPathfinder) { end, sizeX, sizeY, rotation, type, walkingFlag ->
+                finder.find(start, moverSize, end, sizeX, sizeY, rotation, type, walkingFlag, near, clipMaskSupplier)
+            }
+        }
+
+        /**
+         * Checks exact BFS reachability using the same target geometry as route construction.
+         */
+        internal fun canReach(start: Location, moverSize: Int, destination: Node, clipMaskSupplier: ClipMaskSupplier): Boolean =
+            resolveTarget(destination, true) { end, sizeX, sizeY, rotation, type, walkingFlag ->
+                SMART.canReach(start, moverSize, end, sizeX, sizeY, rotation, type, walkingFlag, clipMaskSupplier)
+            }
+
+        private inline fun <T> resolveTarget(
+            destination: Node, bfs: Boolean,
+            action: (Location, Int, Int, Int, Int, Int) -> T
+        ): T {
             if (destination is Scenery) {
                 val type = destination.type
                 val rotation = destination.rotation
@@ -90,17 +107,17 @@ abstract class Pathfinder {
                     val sizeX = if (rotation % 2 == 0) definition.sizeX else definition.sizeY
                     val sizeY = if (rotation % 2 == 0) definition.sizeY else definition.sizeX
                     val walkingFlag = AccessBitFlag.rotate(definition.walkingFlag, rotation)
-                    return finder.find(start, moverSize, destination.location, sizeX, sizeY, 0, 0, walkingFlag, near, clipMaskSupplier)
+                    return action(destination.location, sizeX, sizeY, 0, 0, walkingFlag)
                 }
-                return finder.find(start, moverSize, destination.location, 0, 0, rotation, 1 + type, 0, near, clipMaskSupplier)
+                return action(destination.location, 0, 0, rotation, 1 + type, 0)
             }
             val size = when {
                 destination is Entity -> destination.size()
                 destination is GroundItem && !RegionManager.isTeleportPermitted(destination.location) -> 1
                 else -> 0
             }
-            val type = if (destination is Entity && finder is BfsPathfinder) ENTITY_TARGET_TYPE else 0
-            return finder.find(start, moverSize, destination.location, size, size, 0, type, 0, near, clipMaskSupplier)
+            val type = if (destination is Entity && bfs) ENTITY_TARGET_TYPE else 0
+            return action(destination.location, size, size, 0, type, 0)
         }
     }
 }
