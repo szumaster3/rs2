@@ -478,7 +478,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 474 | interface_474.if                      | not implemented
  [ ] - 475 | interface_475.if                      | not implemented
  [ ] - 476 | interface_476.if                      | not implemented
- [ ] - 477 | hunting_customfurs                    | TODO AsyffDialogue FurClothingInterface
+ [X] - 477 | hunting_customfurs                    | FurClothingInterface
  [ ] - 478 | bank_deposit_imp                      | TODO ImpBoxPlugin
  [ ] - 479 | qip_watchtower_skavid_map             | TODO WatchTowerPlugin
  [ ] - 480 | anma_rgb                              | TODO AnimalMagnetismPlugin
