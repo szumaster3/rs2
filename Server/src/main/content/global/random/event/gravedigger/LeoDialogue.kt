@@ -23,7 +23,10 @@ class LeoDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.LEO_3508)
         when (stage) {
-            0 -> if (getAttribute(player!!, GameAttributes.GRAVEDIGGER_SCORE, 0) >= 1) {
+            0 -> if (getAttribute(player!!, "random:talk-to", false) &&
+                (GravediggerPlugin.hasAllCoffinsPlaced(player!!) ||
+                    getAttribute(player!!, GameAttributes.GRAVEDIGGER_SCORE, 0) >= 1)
+            ) {
                 options("There, finished!", "I want to leave.").also { stage = 9 }
             } else if(getAttribute(player!!, "random:talk-to", false)) {
                 player("Remind me what I'm supposed to do.").also { stage = 4 }
@@ -41,7 +44,7 @@ class LeoDialogue : DialogueFile() {
                 end()
                 setAttribute(player!!, "random:talk-to", true)
                 openInterface(player!!, Components.MESSAGESCROLL_220).also {
-                    sendString(player!!, arrayOf("You need to:", "Pick up the coffins.", "Check the body inside.", "Find out where they need to be buried.", "Put all give coffins in the correct graves.", "Then talk to Leo to get a reward.", "You can store items in the mausoleum if you need more", "inventory space.").joinToString("<br>"), Components.MESSAGESCROLL_220, 6)
+                    sendString(player!!, arrayOf("You need to:", "Pick up the coffins.", "Check the body inside.", "Find out where they need to be buried.", "Put all five coffins in the correct graves.", "Then talk to Leo to get a reward.", "You can store items in the mausoleum if you need more", "inventory space.").joinToString("<br>"), Components.MESSAGESCROLL_220, 6)
                 }
             }
             9 -> when (buttonID) {
