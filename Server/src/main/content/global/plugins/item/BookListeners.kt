@@ -29,7 +29,7 @@ class BookListeners : InteractionListener {
         private const val ANIMAL_BONES_MODEL_0 = 10569
         private const val ANIMAL_BONES_MODEL_1 = 10570
         private const val ANIMAL_BONES_MODEL_2 = 10571
-        private const val ANIMAL_BONES_MODEL_3 = 1057
+        private const val ANIMAL_BONES_MODEL_3 = 10572
         private const val BOWL_OF_WATER_MODEL = 2367
         private const val BUCKET_OF_WATER_MODEL = 2504
         private const val BITTERNUTS_MODEL = 15726
