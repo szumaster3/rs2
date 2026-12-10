@@ -1,6 +1,5 @@
 package content.global.random
 
-import content.global.random.event.candlelight.PiousPeteNPC
 import content.global.random.event.certers.CertersBrothersNPC
 import content.global.random.event.drill_demon.SergeantDamienNPC
 import content.global.random.event.drunkdwarf.DrunkenDwarfNPC
@@ -48,10 +47,12 @@ enum class RandomEvents(
     DRILL_DEMON(npc = SergeantDamienNPC()),
     EVIL_CHICKEN(npc = EvilChickenNPC()),
     KISS_THE_FROG(npc = FrogHeraldNPC()),
+    // TODO: Not implemented yet.
     // LOST_AND_FOUND(npc = LostAndFoundNPC(), skillIds = intArrayOf(Skills.MAGIC)),
     EVIL_BOB(npc = EvilBobNPC(), skillIds = intArrayOf(Skills.FISHING, Skills.MAGIC)),
     EVIL_TWIN(npc = MollyNPC(), skillIds = intArrayOf(Skills.MINING, Skills.MAGIC)),
     SURPRISE_EXAM(npc = PatternRecognitionNPC(), type = "sexam"),
+    // TODO: Not implemented yet.
     // PILLORY(npc = PilloryNPC(), loot = CERTER.loot),
     PRISON_PETE(PrisonPeteNPC(), loot = WeightBasedTable.create(WeightedItem(Items.GRIMY_SNAPDRAGON_3052, 4, 4, 0.6), WeightedItem(Items.GRIMY_TOADFLAX_3050, 6, 6, 1.2), WeightedItem(Items.SAPPHIRE_1608, 5, 5, 2.5), WeightedItem(Items.UNCUT_RUBY_1620, 4, 4, 1.8), WeightedItem(Items.UNCUT_DIAMOND_1618, 3, 3, 0.9), WeightedItem(Items.COINS_995, 527, 527, 2.0), WeightedItem(Items.COINS_995, 100, 500, 1.5), WeightedItem(Items.LAW_RUNE_563, 10, 10, 2.2), WeightedItem(Items.CHAOS_RUNE_562, 1, 1, 2.0), WeightedItem(Items.UGTHANKI_KEBAB_1885, 2, 2, 1.3), WeightedItem(Items.MITHRIL_ARROWTIPS_42, 47, 50, 1.6))),
     MAZE(npc = MazeNPC()),
@@ -70,7 +71,9 @@ enum class RandomEvents(
     ROCK_GOLEM(RockGolemNPC(), skillIds = intArrayOf(Skills.MINING)),
     SHADE(ShadeNPC(), skillIds = intArrayOf(Skills.PRAYER)),
     ZOMBIE(ZombieNPC(), skillIds = intArrayOf(Skills.PRAYER)),
-    CANDLELIGHT(npc = PiousPeteNPC(), skillIds = intArrayOf(Skills.PRAYER)),
+
+    // REMOVED (25 February 2009)
+    // CANDLELIGHT(npc = PiousPeteNPC(), skillIds = intArrayOf(Skills.PRAYER)),
     ;
 
     companion object {
