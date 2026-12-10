@@ -51,7 +51,7 @@ class SeersFlax : Script(){
                             ladder?.interaction?.handle(bot,ladder.interaction[0])                        }
                     }
                     Location.create(2714, 3470, 1) -> {
-                        val spinner = scriptAPI.getNearestNode(25824,true)
+                        val spinner = scriptAPI.getNearestNode(25824,true) ?: return
                         bot.faceLocation(spinner?.location)
                         bot.pulseManager.run(object: MovementPulse(bot,spinner, DestinationFlag.OBJECT){
                             override fun pulse(): Boolean {
@@ -65,8 +65,12 @@ class SeersFlax : Script(){
             }
 
             State.SPINNING -> {
-                val wheel = scriptAPI.getNearestNode("Spinning wheel", true) as? Scenery
-                if (wheel != null) SpinningPlugin().handleSpinning(bot, CraftingDefinition.Spinning.FLAX, wheel, bot.inventory.getAmount(Items.FLAX_1779))
+                val amount = bot.inventory.getAmount(Items.FLAX_1779)
+                if (amount > 0) {
+                    val wheel = scriptAPI.getNearestNode("Spinning wheel", true) as? Scenery ?: return
+                    SpinningPlugin().handleSpinning(bot, CraftingDefinition.Spinning.FLAX, wheel, amount)
+                    return
+                }
                 state = State.FIND_BANK
             }
 

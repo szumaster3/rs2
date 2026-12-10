@@ -6,6 +6,10 @@ import content.global.skill.smithing.bar.BarItem
 import content.global.skill.smithing.smelt.SmeltingPulse
 import core.api.amountInBank
 import core.api.amountInInventory
+import core.api.clockReady
+import core.game.dialogue.SkillDialoguePlugin
+import core.game.interaction.Clocks
+import core.game.interaction.QueueStrength
 import core.game.bots.*
 import core.game.ge.GrandExchange
 import core.game.interaction.DestinationFlag
@@ -15,7 +19,9 @@ import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
+import shared.consts.Components
 import shared.consts.Items
+import shared.consts.Scenery
 
 @PlayerCompatible
 @ScriptName("Falador Cannonball Smelter")
@@ -149,28 +155,49 @@ class CannonballSmelter : Script() {
             }
 
             State.TO_FURNACE -> {
-                if(bot.location.x > 2978) {
+                if (bot.location.x > 2978) {
                     scriptAPI.walkTo(Location.create(2974, 3369, 0))
-                } else if(amountInInventory(bot, Items.STEEL_BAR_2353) < 9) {
-                    val furnace = scriptAPI.getNearestNode(11666, true)
-                    scriptAPI.interact(bot, furnace, "smelt")
-                    // TODO: should bots use real interfaces?
-                    bot.pulseManager.run(SmeltingPulse(bot, null, BarItem.STEEL, 9))
                 } else {
-                    state = State.SMELTING_CBALLS
+                    val furnace = scriptAPI.getNearestNode(Scenery.FURNACE_11666, true) ?: return
+                    bot.pulseManager.run(object : MovementPulse(bot, furnace, DestinationFlag.OBJECT) {
+                        override fun pulse(): Boolean {
+                            bot.faceLocation(furnace.location)
+                            state = State.SMELT_BARS
+                            return true
+                        }
+                    })
+                }
+            }
+
+            State.SMELT_BARS -> {
+                val amount = minOf(
+                    amountInInventory(bot, Items.IRON_ORE_440),
+                    amountInInventory(bot, Items.COAL_453) / 2,
+                )
+                if (amount > 0) {
+                    bot.pulseManager.run(SmeltingPulse(bot, null, BarItem.STEEL, amount))
+                    if (!bot.pulseManager.hasPulseRunning()) {
+                        state = State.TO_BANK
+                    }
+                } else {
+                    state = if (amountInInventory(bot, Items.STEEL_BAR_2353) > 0) State.SMELTING_CBALLS else State.TO_BANK
                 }
             }
 
             State.SMELTING_CBALLS -> {
-                if(amountInInventory(bot, Items.STEEL_BAR_2353) > 0) {
-                    val furnace = scriptAPI.getNearestNode(11666, true)
-                    scriptAPI.useWith(bot, Items.STEEL_BAR_2353, furnace)
-                    if(bot.dialogueInterpreter.dialogue != null) {
-                        bot.dialogueInterpreter.handle(309, 32)
-                    }
-                } else {
+                if (bot.scripts.hasTypeInQueue(QueueStrength.NORMAL) || !clockReady(bot, Clocks.SKILLING)) return
+                if (amountInInventory(bot, Items.STEEL_BAR_2353) == 0) {
                     state = State.TO_BANK
+                    return
                 }
+                if (bot.dialogueInterpreter.dialogue is SkillDialoguePlugin &&
+                    bot.interfaceManager.chatbox?.id == Components.SKILL_DIALOGUE_513
+                ) {
+                    bot.dialogueInterpreter.handle(Components.SKILL_DIALOGUE_513, 27)
+                    return
+                }
+                val furnace = scriptAPI.getNearestNode(Scenery.FURNACE_11666, true) ?: return
+                scriptAPI.useWith(bot, Items.STEEL_BAR_2353, furnace)
             }
 
             State.TO_MINE -> {
@@ -249,6 +276,7 @@ class CannonballSmelter : Script() {
         TO_MINE,
         TO_BANK,
         TO_FURNACE,
+        SMELT_BARS,
         SMELTING_CBALLS,
         BANKING,
         TO_GE,

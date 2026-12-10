@@ -43,15 +43,18 @@ class GnomeBowstring : Script() {
 
             State.PICKING -> {
                 bot.interfaceManager.close()
+                if (freeSlots(bot) == 0) {
+                    if (bot.inventory.getAmount(Items.FLAX_1779) > 0) {
+                        sLadderSwitch = true
+                        state = State.TO_SPINNER
+                    }
+                    return
+                }
                 if(!flaxzone.insideBorder(bot)){
                     scriptAPI.walkTo(flaxzone.randomLoc)
                 } else if(flaxzone.insideBorder(bot)) {
                     var flax = scriptAPI.getNearestNode(2646, true)
                     scriptAPI.interact(bot,flax,"pick")
-                }
-                if(bot.inventory.getAmount(Items.FLAX_1779) > 27){
-                    sLadderSwitch = true
-                    state = State.TO_SPINNER
                 }
             }
 
@@ -77,7 +80,7 @@ class GnomeBowstring : Script() {
                     Location.create(2477,3399, 1) -> walkTo(bot, Location.create(2477,3398, 1), near = true)
                     Location.create(2477,3398, 1) -> walkTo(bot, Location.create(2476,3398, 1), near = true)
                     Location.create(2476,3398, 1) -> {
-                        val spinner = scriptAPI.getNearestNode(2644, true)
+                        val spinner = scriptAPI.getNearestNode(2644, true) ?: return
                         bot.faceLocation(spinner?.location)
                         bot.pulseManager.run(object: MovementPulse(bot,spinner, DestinationFlag.OBJECT){
                             override fun pulse(): Boolean {
@@ -91,9 +94,14 @@ class GnomeBowstring : Script() {
             }
 
             State.SPINNING -> {
-                val wheel = scriptAPI.getNearestNode("Spinning wheel", true) as? Scenery
-                if (wheel != null) SpinningPlugin().handleSpinning(bot, CraftingDefinition.Spinning.FLAX, wheel, bot.inventory.getAmount(Items.FLAX_1779))
+                val amount = bot.inventory.getAmount(Items.FLAX_1779)
+                if (amount > 0) {
+                    val wheel = scriptAPI.getNearestNode("Spinning wheel", true) as? Scenery ?: return
+                    SpinningPlugin().handleSpinning(bot, CraftingDefinition.Spinning.FLAX, wheel, amount)
+                    return
+                }
                 sLadderSwitch = true
+                stage = 0
                 state = State.FIND_BANK
             }
 
@@ -123,20 +131,19 @@ class GnomeBowstring : Script() {
             }
 
             State.BANKING -> {
-                val bank = scriptAPI.getNearestNode(2213, true)
-                if(bank != null) {
-                    bot.pulseManager.run(object : MovementPulse(bot, bank, DestinationFlag.OBJECT) {
-                        override fun pulse(): Boolean {
-                            bot.faceLocation(bank.location)
-                            scriptAPI.bankItem(Items.BOW_STRING_1777)
-                            return true
-                        }
-                    })
-                }
-                if(freeSlots(bot) > 27){
+                if (bot.inventory.getAmount(Items.BOW_STRING_1777) == 0) {
                     bLadderSwitch = true
                     state = State.RETURN_TO_FLAX
+                    return
                 }
+                val bank = scriptAPI.getNearestNode(2213, true) ?: return
+                bot.pulseManager.run(object : MovementPulse(bot, bank, DestinationFlag.OBJECT) {
+                    override fun pulse(): Boolean {
+                        bot.faceLocation(bank.location)
+                        scriptAPI.bankItem(Items.BOW_STRING_1777)
+                        return true
+                    }
+                })
             }
 
             State.RETURN_TO_FLAX -> {

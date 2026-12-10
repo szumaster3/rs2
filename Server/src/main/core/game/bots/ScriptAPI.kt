@@ -737,18 +737,16 @@ class ScriptAPI(private val bot: Player) {
      * @param foodId the ID of the food item to eat
      */
     fun eat(foodId: Int) {
-        val foodItem = Item(foodId)
-        if (bot.skills.getStaticLevel(Skills.HITPOINTS) * RandomFunction.random(0.5, 0.75) >= bot.skills.lifepoints && bot.inventory.containsItem(foodItem)) {
-            bot.lock(3)
-            //this.animate(new Animation(829));
-            val food = bot.inventory.getItem(foodItem)
-            var consumable: Consumable? = Consumables.getConsumableById(foodId)?.consumable
-            if (consumable == null) {
-                consumable = Food(intArrayOf(food.id), HealingEffect(1))
-            }
-            consumable.consume(food, bot)
-            bot.properties.combatPulse.delayNextAttack(3)
+        if (bot.skills.getStaticLevel(Skills.HITPOINTS) * RandomFunction.random(0.5, 0.75) < bot.skills.lifepoints) return
+        val food = bot.inventory.findBotFood(foodId) ?: return
+        bot.lock(3)
+        bot.animate(Animation(Animations.HUMAN_EAT_829))
+        var consumable: Consumable? = Consumables.getConsumableById(foodId)?.consumable
+        if (consumable == null) {
+            consumable = Food(intArrayOf(food.id), HealingEffect(1))
         }
+        consumable.consume(food, bot)
+        bot.properties.combatPulse.delayNextAttack(3)
     }
 
     /**
@@ -757,18 +755,14 @@ class ScriptAPI(private val bot: Player) {
      * @param foodId the ID of the food item to eat.
      */
     fun forceEat(foodId: Int) {
-        val foodItem = Item(foodId)
-        if (bot.inventory.containsItem(foodItem)) {
-            bot.lock(3)
-            //this.animate(new Animation(829));
-            val food = bot.inventory.getItem(foodItem)
-            var consumable: Consumable? = Consumables.getConsumableById(foodId)?.consumable
-            if (consumable == null) {
-                consumable = Food(intArrayOf(foodId), HealingEffect(1))
-            }
-            consumable.consume(food, bot)
-            bot.properties.combatPulse.delayNextAttack(3)
+        val food = bot.inventory.findBotFood(foodId) ?: return
+        bot.lock(3)
+        var consumable: Consumable? = Consumables.getConsumableById(foodId)?.consumable
+        if (consumable == null) {
+            consumable = Food(intArrayOf(foodId), HealingEffect(1))
         }
+        consumable.consume(food, bot)
+        bot.properties.combatPulse.delayNextAttack(3)
     }
 
     /**

@@ -4,6 +4,7 @@ import content.data.consumables.Consumables
 import content.data.consumables.effects.HealingEffect
 import core.game.consumable.Consumable
 import core.game.consumable.Food
+import core.game.container.Container
 import core.game.node.entity.player.link.appearance.Gender
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
@@ -26,7 +27,7 @@ class CombatBot(location: Location) : AIPlayer(location) {
      */
     override fun updateRandomValues() {
         appearance.gender = if (RandomFunction.random(5) == 1) Gender.FEMALE else Gender.MALE
-        setDirection(Direction.values()[Random.nextInt(Direction.values().size)])
+        setDirection(directions[Random.nextInt(directions.size)])
         skills.updateCombatLevel()
         appearance.sync()
     }
@@ -48,10 +49,11 @@ class CombatBot(location: Location) : AIPlayer(location) {
      * its health is low enough.
      */
     fun eat(foodId: Int) {
-        val foodItem = Item(foodId)
-        if (skills.getStaticLevel(Skills.HITPOINTS) >= skills.lifepoints * 3 && inventory.containsItem(foodItem)) {
+        val food = if (skills.getStaticLevel(Skills.HITPOINTS) >= skills.lifepoints * 3) {
+            inventory.findBotFood(foodId)
+        } else null
+        if (food != null) {
             this.lock(3)
-            val food = inventory.getItem(foodItem)
             var consumable: Consumable? = Consumables.getConsumableById(food.id)?.consumable
             if (consumable == null) {
                 consumable = Food(IntArray(food.id), HealingEffect(1))
@@ -65,4 +67,24 @@ class CombatBot(location: Location) : AIPlayer(location) {
             }
         }
     }
+
+    companion object {
+        private val directions = Direction.values()
+    }
+}
+
+/**
+ * Returns the first matching inventory item when at least one unit is available.
+ */
+internal fun Container.findBotFood(foodId: Int): Item? {
+    val id = foodId and 0xFFFF
+    var first: Item? = null
+    var amount = 0
+    for (item in toArray()) {
+        if (item == null || item.id != id) continue
+        if (first == null) first = item
+        amount += item.amount
+        if (amount >= 1) return first
+    }
+    return null
 }

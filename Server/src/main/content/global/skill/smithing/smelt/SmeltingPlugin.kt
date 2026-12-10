@@ -89,7 +89,7 @@ class SmeltingPlugin : InteractionListener {
                             return@queueScript stopExecuting(player)
                         }
 
-                        when (stage) {
+                        when (stage % 4) {
                             0 -> {
                                 sendMessage(player, "You heat the steel bar into a liquid state.")
                                 playAudio(player, Sounds.FURNACE_2725)

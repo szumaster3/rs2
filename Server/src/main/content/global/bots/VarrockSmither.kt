@@ -2,8 +2,12 @@ package content.global.bots
 
 import content.global.skill.smithing.SmithingTask
 import content.global.skill.smithing.bar.BarItemProduct
+import core.api.amountInInventory
+import core.api.clockReady
 import core.game.bots.Script
 import core.game.bots.SkillingBotAssembler
+import core.game.interaction.Clocks
+import core.game.interaction.QueueStrength
 import core.game.interaction.DestinationFlag
 import core.game.interaction.MovementPulse
 import core.game.node.entity.skill.Skills
@@ -15,35 +19,43 @@ import shared.consts.Items
 class VarrockSmither : Script() {
     var state = State.SMITHING
     override fun tick() {
-        when(state) {
+        if (bot.scripts.hasTypeInQueue(QueueStrength.NORMAL) || !clockReady(bot, Clocks.SKILLING)) return
+
+        when (state) {
             State.SMITHING -> {
-                for (i in inventory) {
-                    bot.inventory.add(i)
+                val amount = amountInInventory(bot, Items.STEEL_BAR_2353)
+                if (amount == 0) {
+                    state = State.BANKING
+                    return
                 }
-                val anvil = scriptAPI.getNearestNode("anvil", true)
-                if (anvil != null) {
-                    bot.pulseManager.run(object : MovementPulse(bot, anvil, DestinationFlag.OBJECT) {
-                        override fun pulse(): Boolean {
-                            bot.faceLocation(anvil.location)
-                            SmithingTask(bot, Item(Items.STEEL_ARROWTIPS_41), BarItemProduct.STEEL_ARROW_TIPS, 27).start()
-                            state = State.BANKING
-                            return true
-                        }
-                    })
-                }
+                val anvil = scriptAPI.getNearestNode("anvil", true) ?: return
+                bot.pulseManager.run(object : MovementPulse(bot, anvil, DestinationFlag.OBJECT) {
+                    override fun pulse(): Boolean {
+                        bot.faceLocation(anvil.location)
+                        SmithingTask(bot, Item(Items.STEEL_ARROWTIPS_41), BarItemProduct.STEEL_ARROW_TIPS, amount).start()
+                        state = State.WAITING
+                        return true
+                    }
+                })
+            }
+
+            State.WAITING -> {
+                state = if (amountInInventory(bot, Items.STEEL_BAR_2353) > 0) State.SMITHING else State.BANKING
             }
 
             State.BANKING -> {
-                val bank = scriptAPI.getNearestNode("Bank booth")
-                if(bank != null)
-                    bot.pulseManager.run(object: MovementPulse(bot,bank, DestinationFlag.OBJECT){
-                        override fun pulse(): Boolean {
-                            bot.faceLocation(bank.location)
-                            bot.inventory.clear()
-                            state = State.SMITHING
-                            return true
+                val bank = scriptAPI.getNearestNode("Bank booth", true) ?: return
+                bot.pulseManager.run(object : MovementPulse(bot, bank, DestinationFlag.OBJECT) {
+                    override fun pulse(): Boolean {
+                        bot.faceLocation(bank.location)
+                        bot.inventory.clear()
+                        for (item in inventory) {
+                            bot.inventory.add(item)
                         }
-                    })
+                        state = State.SMITHING
+                        return true
+                    }
+                })
             }
         }
     }
@@ -62,6 +74,7 @@ class VarrockSmither : Script() {
 
     enum class State {
         SMITHING,
+        WAITING,
         BANKING
     }
 }
