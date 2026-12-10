@@ -1,18 +1,20 @@
 package core.net.event
 
+import core.api.log
 import core.auth.AuthResponse
-import core.net.EventProducer
-import core.net.IoSession
-import core.net.IoWriteEvent
-import core.net.producer.GameEventProducer
 import core.cache.crypto.ISAACCipher
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
+import core.net.EventProducer
+import core.net.IoSession
+import core.net.IoWriteEvent
 import core.net.packet.IoBuffer
 import core.net.packet.PacketHeader
 import core.net.packet.ServerProt
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.SceneGraphContext
+import core.net.producer.GameEventProducer
+import core.tools.Log
 import java.nio.ByteBuffer
 
 /**
@@ -34,7 +36,7 @@ class LoginWriteEvent(
                 encodeResponse(player, location, session.reconnecting, session.isaacPair.output)
             } catch (e: IllegalArgumentException) {
                 // Reject an invalid initial scene before publishing login success or consuming ISAAC.
-                System.err.println("[Protocol] Invalid initial scene: ${e.message}")
+                log(this.javaClass, Log.ERR,"Invalid initial scene: ${e.message}")
                 session.disconnect()
                 return
             }

@@ -4,6 +4,8 @@ import core.game.node.entity.player.Player
 import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
 import core.ServerConstants
+import core.api.log
+import core.tools.Log
 import java.nio.BufferOverflowException
 
 /**
@@ -76,7 +78,7 @@ object PlayerRenderer {
             view.encode()
         } catch (_: BufferOverflowException) {
             // The local player must be present; no legal frame can omit its update.
-            System.err.println("[Protocol] Local player update exceeds client payload capacity")
+            log(this::class.java, Log.ERR, "Local player update exceeds client payload capacity")
             session.disconnect()
             return
         }

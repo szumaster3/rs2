@@ -19,6 +19,7 @@ import core.game.world.map.Location;
 import core.net.IoSession;
 import core.plugin.PluginManifest;
 import core.plugin.PluginType;
+import core.tools.Log;
 import shared.consts.Components;
 
 import java.util.ArrayList;
@@ -28,6 +29,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import static core.api.ContentAPIKt.log;
 import static core.api.ContentAPIKt.setTitle;
 import static core.tools.DialogueHelperKt.END_DIALOGUE;
 
@@ -339,7 +341,7 @@ public final class DialogueInterpreter {
 
     public Component sendDialogues(int npcId, int expression, boolean hide, String... messages) {
         if (messages.length < 1 || messages.length > 4) {
-            System.err.println("Invalid amount of messages: " + messages.length);
+            log(this.getClass(), Log.ERR, "Invalid amount of messages: " + messages.length);
             return null;
         }
 

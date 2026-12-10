@@ -4,8 +4,11 @@ import core.net.IoSession;
 import core.net.IoWriteEvent;
 import core.net.packet.IoBuffer;
 import core.net.packet.ServerProt;
+import core.tools.Log;
 
 import java.nio.ByteBuffer;
+
+import static core.api.ContentAPIKt.log;
 
 /**
  * Handles game packet writing events.
@@ -29,24 +32,24 @@ public final class GameWriteEvent extends IoWriteEvent {
         // Login, JS5 and management responses have separate producers. A gameplay
         // write must carry a ServerProt opcode and go through the ISAAC frame queue.
         if (!(context instanceof IoBuffer)) {
-            System.err.println("[Protocol] Rejected unframed gameplay write");
+            log(this.getClass(), Log.ERR, "Rejected unframed gameplay write");
             return;
         }
         IoBuffer buffer = (IoBuffer) context;
         if (buffer.opcode() < 0) {
-            System.err.println("[Protocol] Rejected gameplay buffer without an opcode");
+            log(this.getClass(), Log.ERR, "Rejected gameplay buffer without an opcode");
             return;
         }
         ByteBuffer buf = (ByteBuffer) buffer.toByteBuffer().flip();
         if (buf.remaining() > ServerProt.MAX_PAYLOAD_SIZE) {
             // Never consume ISAAC or silently omit a stateful oversized update.
-            System.err.println("[Protocol] Oversized gameplay payload " + ServerProt.name(buffer.opcode())
+            log(this.getClass(), Log.ERR, "Oversized gameplay payload " + ServerProt.name(buffer.opcode())
                     + ": " + buf.remaining() + " bytes; closing session");
             session.disconnect();
             return;
         }
         if (!ServerProt.validate(buffer.opcode(), buffer.getHeader(), buf.remaining())) {
-            System.err.println("[Protocol578] Rejected outgoing opcode " + buffer.opcode()
+            log(this.getClass(), Log.ERR, "Rejected outgoing opcode " + buffer.opcode()
                     + ": expected " + ServerProt.expected(buffer.opcode())
                     + ", actual " + buffer.getHeader() + "/" + buf.remaining());
             return;

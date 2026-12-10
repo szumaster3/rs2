@@ -1,500 +1,264 @@
-package core.net.lobby;
+package core.net.lobby
 
-import core.net.IoSession;
-import core.tools.CP1252;
-
-import java.io.ByteArrayOutputStream;
-import java.nio.ByteBuffer;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.zip.CRC32;
+import core.game.world.GameWorld
+import core.net.IoSession
+import core.tools.CP1252
+import java.io.ByteArrayOutputStream
+import java.nio.ByteBuffer
+import java.util.zip.CRC32
 
 /**
  * @author Emperor
  */
-public final class WorldList {
+object WorldList {
+    const val SUCCESS = 0
+    const val REJECT = 1
+    private const val PROTOCOL_VERSION = 1
+    const val CONTINENT_OCEANIA = "Oceania"
+    const val CONTINENT_EUROPE = "Europe"
+    const val CONTINENT_AMERICAS = "Americas"
+    const val COUNTRY_USA = "United States"
+    const val COUNTRY_AUSTRIA = "Austria"
+    const val COUNTRY_AUSTRALIA = "Australia"
+    const val COUNTRY_GERMANY = "Germany"
+    const val COUNTRY_BRAZIL = "Brazil"
+    const val COUNTRY_CANADA = "Canada"
+    const val COUNTRY_SWITZERLAND = "Switzerland"
+    const val COUNTRY_CHINA = "China"
+    const val COUNTRY_DENMARK = "Denmark"
+    const val COUNTRY_FINLAND = "Finland"
+    const val COUNTRY_FRANCE = "France"
+    const val COUNTRY_UK = "United Kingdom"
+    const val COUNTRY_IRELAND = "Ireland"
+    const val COUNTRY_INDIA = "India"
+    const val COUNTRY_MEXICO = "Mexico"
+    const val COUNTRY_NETHERLANDS = "Netherlands"
+    const val COUNTRY_NORWAY = "Norway"
+    const val COUNTRY_NEW_ZEALAND = "New Zealand"
+    const val COUNTRY_PORTUGAL = "Portugal"
+    const val COUNTRY_SWEDEN = "Sweden"
+    const val COUNTRY_BELGIUM = "Belgium"
+    const val COUNTRY_FLAG_USA = 225
+    const val COUNTRY_FLAG_AUSTRIA = 15
+    const val COUNTRY_FLAG_AUSTRALIA = 16
+    const val COUNTRY_FLAG_GERMANY = 22
+    const val COUNTRY_FLAG_BRAZIL = 31
+    const val COUNTRY_FLAG_CANADA = 38
+    const val COUNTRY_FLAG_SWITZERLAND = 43
+    const val COUNTRY_FLAG_CHINA = 48
+    const val COUNTRY_FLAG_DENMARK = 58
+    const val COUNTRY_FLAG_FINLAND = 69
+    const val COUNTRY_FLAG_FRANCE = 74
+    const val COUNTRY_FLAG_UK = 77
+    const val COUNTRY_FLAG_IRELAND = 101
+    const val COUNTRY_FLAG_INDIA = 103
+    const val COUNTRY_FLAG_MEXICO = 152
+    const val COUNTRY_FLAG_NETHERLANDS = 161
+    const val COUNTRY_FLAG_NORWAY = 162
+    const val COUNTRY_FLAG_NEW_ZEALAND = 166
+    const val COUNTRY_FLAG_PORTUGAL = 179
+    const val COUNTRY_FLAG_SWEDEN = 191
+    const val COUNTRY_FLAG_BELGIUM = 0
+    const val FLAG_NON_MEMBERS = 0
+    const val FLAG_MEMBERS = 0x1
+    const val FLAG_QUICK_CHAT = 0x2
+    const val FLAG_PVP = 0x4
+    const val FLAG_LOOTSHARE = 0x8
+    const val FLAG_DEDICATED_ACTIVITY = 0x10
+    const val FLAG_HIGHLIGHT = FLAG_DEDICATED_ACTIVITY
 
-    // World list protocol.
-    public static final int SUCCESS = 0;
-    public static final int REJECT = 1;
+    @JvmField
+    val THEMED_WORLDS = arrayOf(
+        "Trade - F2P",
+        "Trade - Members",
+        "Barbarian Assault",
+        "Castle Wars",
+        "Running - Air Runes",
+        "Bounty Hunter",
+        "Fist of Guthix",
+        "House Parties",
+        "Running - Nature Runes",
+        "Role-Playing Server",
+        "Burthorpe Games Room",
+        "Vinesweeper",
+        "High Lvl Duel - Tournaments",
+        "Blast Furnace",
+        "Great Orb Project",
+        "Running - Law Runes",
+        "Pest Control",
+        "Runecrafting - ZMI Altar",
+        "Shades of Mort'ton",
+        "Tzhaar Fight Pits",
+        "Duel - Tournaments",
+        "Group Questing",
+        "Falador Party Room",
+        "Trouble Brewing",
+        "Fishing Trawler",
+        "Duel - Staked/Friendly",
+        "Rat Pits"
+    )
 
-    private static final int PROTOCOL_VERSION = 1;
+    private val worlds = ArrayList<WorldDefinition>()
 
-    // Continent names.
-    public static final String CONTINENT_OCEANIA = "Oceania";
-    public static final String CONTINENT_EUROPE = "Europe";
-    public static final String CONTINENT_AMERICAS = "Americas";
-
-    // Country names.
-    public static final String COUNTRY_USA = "United States";
-    public static final String COUNTRY_AUSTRIA = "Austria";
-    public static final String COUNTRY_AUSTRALIA = "Australia";
-    public static final String COUNTRY_GERMANY = "Germany";
-    public static final String COUNTRY_BRAZIL = "Brazil";
-    public static final String COUNTRY_CANADA = "Canada";
-    public static final String COUNTRY_SWITZERLAND = "Switzerland";
-    public static final String COUNTRY_CHINA = "China";
-    public static final String COUNTRY_DENMARK = "Denmark";
-    public static final String COUNTRY_FINLAND = "Finland";
-    public static final String COUNTRY_FRANCE = "France";
-    public static final String COUNTRY_UK = "United Kingdom";
-    public static final String COUNTRY_IRELAND = "Ireland";
-    public static final String COUNTRY_INDIA = "India";
-    public static final String COUNTRY_MEXICO = "Mexico";
-    public static final String COUNTRY_NETHERLANDS = "Netherlands";
-    public static final String COUNTRY_NORWAY = "Norway";
-    public static final String COUNTRY_NEW_ZEALAND = "New Zealand";
-    public static final String COUNTRY_PORTUGAL = "Portugal";
-    public static final String COUNTRY_SWEDEN = "Sweden";
-    public static final String COUNTRY_BELGIUM = "Belgium";
-
-    // Country flags.
-    public static final int COUNTRY_FLAG_USA = 0;
-    public static final int COUNTRY_FLAG_AUSTRIA = 15;
-    public static final int COUNTRY_FLAG_AUSTRALIA = 16;
-    public static final int COUNTRY_FLAG_GERMANY = 22;
-    public static final int COUNTRY_FLAG_BRAZIL = 31;
-    public static final int COUNTRY_FLAG_CANADA = 38;
-    public static final int COUNTRY_FLAG_SWITZERLAND = 43;
-    public static final int COUNTRY_FLAG_CHINA = 48;
-    public static final int COUNTRY_FLAG_DENMARK = 58;
-    public static final int COUNTRY_FLAG_FINLAND = 69;
-    public static final int COUNTRY_FLAG_FRANCE = 74;
-    public static final int COUNTRY_FLAG_UK = 77;
-    public static final int COUNTRY_FLAG_IRELAND = 101;
-    public static final int COUNTRY_FLAG_INDIA = 103;
-    public static final int COUNTRY_FLAG_MEXICO = 152;
-    public static final int COUNTRY_FLAG_NETHERLANDS = 161;
-    public static final int COUNTRY_FLAG_NORWAY = 162;
-    public static final int COUNTRY_FLAG_NEW_ZEALAND = 166;
-    public static final int COUNTRY_FLAG_PORTUGAL = 179;
-    public static final int COUNTRY_FLAG_SWEDEN = 191;
-
-    // Unknown flag ID; use the fallback.
-    public static final int COUNTRY_FLAG_BELGIUM = 0;
-
-    // World flags.
-    public static final int FLAG_NON_MEMBERS = 0;
-    public static final int FLAG_MEMBERS = 0x1;
-    public static final int FLAG_QUICK_CHAT = 0x2;
-    public static final int FLAG_PVP = 0x4;
-    public static final int FLAG_LOOTSHARE = 0x8;
-    public static final int FLAG_HIGHLIGHT = 0x10;
-
-    private static final List<WorldDefinition> WORLD_LIST =
-            new ArrayList<>();
-
-    public static final String[] THEMED_WORLDS = {
-            "Trade - F2P",
-            "Trade - Members",
-            "Barbarian Assault",
-            "Castle Wars",
-            "Running - Air Runes",
-            "Bounty Hunter",
-            "Fist of Guthix",
-            "House Parties",
-            "Running - Nature Runes",
-            "Role-Playing Server",
-            "Burthorpe Games Room",
-            "Vinesweeper",
-            "High Lvl Duel - Tournaments",
-            "Blast Furnace",
-            "Great Orb Project",
-            "Running - Law Runes",
-            "Pest Control",
-            "Runecrafting - ZMI Altar",
-            "Shades of Mort'ton",
-            "Tzhaar Fight Pits",
-            "Duel - Tournaments",
-            "Group Questing",
-            "Falador Party Room",
-            "Trouble Brewing",
-            "Fishing Trawler",
-            "Duel - Staked/Friendly",
-            "Rat Pits"
-    };
-
-    static {
-        addWorld(new WorldDefinition(
-                1,
-                0,
-                FLAG_MEMBERS | FLAG_LOOTSHARE,
-                "",
-                "127.0.0.1",
-                COUNTRY_SWEDEN,
-                COUNTRY_FLAG_SWEDEN
-        ));
+    init {
+        val settings = GameWorld.settings
+        val id = settings?.worldId?.takeIf { it in 1..32767 } ?: 1
+        val country = settings?.countryIndex?.takeIf { it in 0..32767 } ?: COUNTRY_FLAG_SWEDEN
+        val flags = if (settings == null) FLAG_MEMBERS or FLAG_LOOTSHARE else {
+            (if (settings.isMembers) FLAG_MEMBERS else 0) or
+                (if (settings.isQuickChat) FLAG_QUICK_CHAT else 0) or
+                (if (settings.isPvp) FLAG_PVP else 0) or
+                (if (settings.isLootshare) FLAG_LOOTSHARE else 0)
+        }
+        addWorld(WorldDefinition(id, 0, flags, settings?.activity.orEmpty(), "127.0.0.1", countryName(country), country))
     }
 
-    private WorldList() {
+    private fun countryName(flag: Int): String = when (flag) {
+        COUNTRY_FLAG_USA -> COUNTRY_USA
+        COUNTRY_FLAG_AUSTRIA -> COUNTRY_AUSTRIA
+        COUNTRY_FLAG_AUSTRALIA -> COUNTRY_AUSTRALIA
+        COUNTRY_FLAG_GERMANY -> COUNTRY_GERMANY
+        COUNTRY_FLAG_BRAZIL -> COUNTRY_BRAZIL
+        COUNTRY_FLAG_CANADA -> COUNTRY_CANADA
+        COUNTRY_FLAG_SWITZERLAND -> COUNTRY_SWITZERLAND
+        COUNTRY_FLAG_CHINA -> COUNTRY_CHINA
+        COUNTRY_FLAG_DENMARK -> COUNTRY_DENMARK
+        COUNTRY_FLAG_FINLAND -> COUNTRY_FINLAND
+        COUNTRY_FLAG_FRANCE -> COUNTRY_FRANCE
+        COUNTRY_FLAG_UK -> COUNTRY_UK
+        COUNTRY_FLAG_IRELAND -> COUNTRY_IRELAND
+        COUNTRY_FLAG_INDIA -> COUNTRY_INDIA
+        COUNTRY_FLAG_MEXICO -> COUNTRY_MEXICO
+        COUNTRY_FLAG_NETHERLANDS -> COUNTRY_NETHERLANDS
+        COUNTRY_FLAG_NORWAY -> COUNTRY_NORWAY
+        COUNTRY_FLAG_NEW_ZEALAND -> COUNTRY_NEW_ZEALAND
+        COUNTRY_FLAG_PORTUGAL -> COUNTRY_PORTUGAL
+        COUNTRY_FLAG_SWEDEN -> COUNTRY_SWEDEN
+        else -> ""
     }
 
     /**
      * Adds a world to the world list.
-     *
-     * @param def The world definition.
      */
-    public static synchronized void addWorld(WorldDefinition def) {
-        Objects.requireNonNull(def, "World definition");
-
-        int id = def.getWorldId();
-
-        if (id < 1 || id > 32767) {
-            throw new IllegalArgumentException(
-                    "Invalid world ID: " + id
-            );
-        }
-
-        for (WorldDefinition world : WORLD_LIST) {
-            if (world.getWorldId() == id) {
-                throw new IllegalArgumentException(
-                        "Duplicate world ID: " + id
-                );
-            }
-        }
-
-        WORLD_LIST.add(def);
-        WORLD_LIST.sort(
-                Comparator.comparingInt(WorldDefinition::getWorldId)
-        );
+    @JvmStatic
+    @Synchronized
+    fun addWorld(def: WorldDefinition) {
+        require(def.worldId in 1..32767) { "Invalid world ID: ${def.worldId}" }
+        require(worlds.none { it.worldId == def.worldId }) { "Duplicate world ID: ${def.worldId}" }
+        worlds.add(def)
+        worlds.sortBy { it.worldId }
     }
 
     /**
      * Removes a world from the world list.
-     *
-     * @param worldId The world ID.
-     * @return Whether the world was removed.
      */
-    public static synchronized boolean removeWorld(int worldId) {
-        return WORLD_LIST.removeIf(
-                world -> world.getWorldId() == worldId
-        );
-    }
+    @JvmStatic
+    @Synchronized
+    fun removeWorld(worldId: Int): Boolean = worlds.removeIf { it.worldId == worldId }
 
     /**
-     * Selects an advertised world, preferring the local server's configured world.
-     *
-     * @param preferredId The configured world ID.
-     * @return An advertised world ID, or -1 if no worlds are available.
+     * Selects an online advertised world, preferring the configured world.
      */
-    public static synchronized int selectWorldId(int preferredId) {
-        for (WorldDefinition world : WORLD_LIST) {
-            if (world.getWorldId() == preferredId) {
-                return preferredId;
-            }
-        }
-        return WORLD_LIST.isEmpty() ? -1 : WORLD_LIST.get(0).getWorldId();
+    @JvmStatic
+    @Synchronized
+    fun selectWorldId(preferredId: Int): Int {
+        fun WorldDefinition.isOnline(): Boolean = countPlayers(this).let { it != -1 && it != 0xFFFF }
+        return worlds.firstOrNull { it.worldId == preferredId && it.isOnline() }?.worldId
+            ?: worlds.firstOrNull { it.isOnline() }?.worldId ?: -1
     }
 
     /**
      * Sends the world list response to the client.
-     *
-     * @param session        The client session.
-     * @param clientChecksum The client's world list checksum.
      */
-    public static void sendUpdate(
-            IoSession session,
-            int clientChecksum
-    ) {
-        final List<WorldDefinition> worlds;
-
-        synchronized (WorldList.class) {
-            worlds = new ArrayList<>(WORLD_LIST);
-        }
-
-        int minId = worlds.isEmpty()
-                ? 0
-                : worlds.get(0).getWorldId();
-
-        int maxId = worlds.isEmpty()
-                ? 0
-                : worlds.get(worlds.size() - 1).getWorldId();
-
-        byte[] worldListData = encodeWorldList(
-                worlds,
-                minId,
-                maxId
-        );
-
-        int checksum = calculateChecksum(worldListData);
-        boolean updated = clientChecksum != checksum;
-
-        ByteArrayOutputStream payload =
-                new ByteArrayOutputStream();
-
-        putByte(payload, PROTOCOL_VERSION);
-        putByte(payload, updated ? 1 : 0);
-
+    @JvmStatic
+    fun sendUpdate(session: IoSession, clientChecksum: Int) {
+        val snapshot = synchronized(WorldList::class.java) { worlds.toList() }
+        val minId = snapshot.firstOrNull()?.worldId ?: 0
+        val maxId = snapshot.lastOrNull()?.worldId ?: 0
+        val worldListData = encodeWorldList(snapshot, minId, maxId)
+        val checksum = CRC32().apply { update(worldListData) }.value.toInt()
+        val updated = clientChecksum == 0 || clientChecksum != checksum
+        val payload = ByteArrayOutputStream()
+        payload.putByte(PROTOCOL_VERSION)
+        payload.putByte(if (updated) 1 else 0)
         if (updated) {
-            payload.write(
-                    worldListData,
-                    0,
-                    worldListData.length
-            );
-
-            putInt(payload, checksum);
+            payload.write(worldListData)
+            payload.putInt(checksum)
         }
-
-        putPlayerInfo(payload, worlds, minId);
-
-        byte[] data = payload.toByteArray();
-
-        if (data.length > 0xFFFF) {
-            throw new IllegalStateException(
-                    "World list response exceeds maximum packet size."
-            );
+        for (world in snapshot) {
+            payload.putSmart(world.worldId - minId)
+            val players = countPlayers(world)
+            payload.putShort(if (players == -1 || players == 0xFFFF) 0xFFFF else players.coerceIn(0, 2000))
         }
+        val data = payload.toByteArray()
+        check(data.size <= 0xFFFF) { "World list response exceeds maximum packet size." }
+        val response = ByteBuffer.allocate(data.size + 3)
+        response.put(SUCCESS.toByte()).putShort(data.size.toShort()).put(data)
+        response.flip()
+        session.queue(response)
+    }
 
-        ByteBuffer response =
-                ByteBuffer.allocate(data.length + 3);
+    private fun countPlayers(world: WorldDefinition): Int =
+        if (GameWorld.settings == null) world.players else world.playerCount
 
-        response.put((byte) SUCCESS);
-        response.putShort((short) data.length);
-        response.put(data);
-        response.flip();
-
-        session.queue(response);
+    private fun encodeWorldList(worlds: List<WorldDefinition>, minId: Int, maxId: Int): ByteArray {
+        val buffer = ByteArrayOutputStream()
+        val countries = LinkedHashMap<Country, Int>()
+        for (world in worlds) {
+            val country = Country(world.country, world.region)
+            countries.getOrPut(country) { countries.size }
+        }
+        check(countries.size <= 256) { "Too many countries in the world list." }
+        buffer.putSmart(countries.size)
+        for (country in countries.keys) {
+            buffer.putSmart(country.flag)
+            buffer.putJagString(country.name)
+        }
+        buffer.putSmart(minId)
+        buffer.putSmart(maxId)
+        buffer.putSmart(worlds.size)
+        for (world in worlds) {
+            val activity = world.activity.orEmpty()
+            val flags = if (activity.isEmpty()) world.flag and FLAG_DEDICATED_ACTIVITY.inv() else world.flag
+            buffer.putSmart(world.worldId - minId)
+            buffer.putByte(countries.getValue(Country(world.country, world.region)))
+            buffer.putInt(flags)
+            buffer.putJagString(activity)
+            buffer.putJagString(world.ip)
+        }
+        return buffer.toByteArray()
     }
 
     /**
-     * Encodes the static world list configuration.
+     * Retained for compatibility; the checksum is calculated from the current configuration.
      */
-    private static byte[] encodeWorldList(
-            List<WorldDefinition> worlds,
-            int minId,
-            int maxId
-    ) {
-        ByteArrayOutputStream buffer =
-                new ByteArrayOutputStream();
+    @JvmStatic
+    fun flagUpdate() = Unit
 
-        Map<Country, Integer> countries =
-                new LinkedHashMap<>();
+    private fun ByteArrayOutputStream.putByte(value: Int) = write(value and 0xFF)
 
-        for (WorldDefinition world : worlds) {
-            Country country = new Country(
-                    world.getCountry(),
-                    world.getRegion()
-            );
-
-            countries.computeIfAbsent(
-                    country,
-                    key -> countries.size()
-            );
-        }
-
-        if (countries.size() > 256) {
-            throw new IllegalStateException(
-                    "Too many countries in the world list."
-            );
-        }
-
-        // Country table.
-        putSmart(buffer, countries.size());
-
-        for (Country country : countries.keySet()) {
-            putSmart(buffer, country.flag);
-            putJagString(buffer, country.name);
-        }
-
-        // World ID range and world count.
-        putSmart(buffer, minId);
-        putSmart(buffer, maxId);
-        putSmart(buffer, worlds.size());
-
-        // World definitions.
-        for (WorldDefinition world : worlds) {
-            Country country = new Country(
-                    world.getCountry(),
-                    world.getRegion()
-            );
-
-            int countryIndex = countries.get(country);
-            int flags = world.getFlag();
-
-            String activity = world.getActivity() == null
-                    ? ""
-                    : world.getActivity();
-
-            // Highlight requires an activity name.
-            if (activity.isEmpty()) {
-                flags &= ~FLAG_HIGHLIGHT;
-            }
-
-            putSmart(
-                    buffer,
-                    world.getWorldId() - minId
-            );
-
-            putByte(buffer, countryIndex);
-            putInt(buffer, flags);
-            putJagString(buffer, activity);
-            putJagString(buffer, world.getIp());
-        }
-
-        return buffer.toByteArray();
+    private fun ByteArrayOutputStream.putShort(value: Int) {
+        putByte(value ushr 8)
+        putByte(value)
     }
 
-    /**
-     * Encodes the current player count for each world.
-     */
-    private static void putPlayerInfo(
-            ByteArrayOutputStream buffer,
-            List<WorldDefinition> worlds,
-            int minId
-    ) {
-        for (WorldDefinition world : worlds) {
-            putSmart(
-                    buffer,
-                    world.getWorldId() - minId
-            );
-
-            int players = world.getPlayerCount();
-
-            if (players == -1 || players == 0xFFFF) {
-                putShort(buffer, 0xFFFF);
-            } else {
-                putShort(
-                        buffer,
-                        Math.max(0, Math.min(players, 2000))
-                );
-            }
-        }
+    private fun ByteArrayOutputStream.putInt(value: Int) {
+        putShort(value ushr 16)
+        putShort(value)
     }
 
-    /**
-     * Calculates the CRC32 checksum of the static world list.
-     */
-    private static int calculateChecksum(byte[] data) {
-        CRC32 crc = new CRC32();
-        crc.update(data);
-        return (int) crc.getValue();
+    private fun ByteArrayOutputStream.putSmart(value: Int) {
+        require(value in 0..32767) { "Invalid smart value: $value" }
+        if (value < 128) putByte(value) else putShort(value + 32768)
     }
 
-    /**
-     * Retained for compatibility with existing callers.
-     *
-     * The checksum is calculated automatically from the
-     * current world list configuration.
-     */
-    public static void flagUpdate() {
-        // No explicit invalidation is required.
+    private fun ByteArrayOutputStream.putJagString(value: String?) {
+        val text = value.orEmpty()
+        require('\u0000' !in text) { "String contains a null character." }
+        putByte(0)
+        write(CP1252.toBytes(text))
+        putByte(0)
     }
 
-    /**
-     * Writes an unsigned byte.
-     */
-    private static void putByte(
-            ByteArrayOutputStream buffer,
-            int value
-    ) {
-        buffer.write(value & 0xFF);
-    }
-
-    /**
-     * Writes a big-endian short.
-     */
-    private static void putShort(
-            ByteArrayOutputStream buffer,
-            int value
-    ) {
-        putByte(buffer, value >>> 8);
-        putByte(buffer, value);
-    }
-
-    /**
-     * Writes a big-endian integer.
-     */
-    private static void putInt(
-            ByteArrayOutputStream buffer,
-            int value
-    ) {
-        putByte(buffer, value >>> 24);
-        putByte(buffer, value >>> 16);
-        putByte(buffer, value >>> 8);
-        putByte(buffer, value);
-    }
-
-    /**
-     * Writes an unsigned smart value.
-     */
-    private static void putSmart(
-            ByteArrayOutputStream buffer,
-            int value
-    ) {
-        if (value < 0 || value > 32767) {
-            throw new IllegalArgumentException(
-                    "Invalid smart value: " + value
-            );
-        }
-
-        if (value < 128) {
-            putByte(buffer, value);
-        } else {
-            putShort(buffer, value + 32768);
-        }
-    }
-
-    /**
-     * Writes a CP1252 string surrounded by null bytes.
-     * Equivalent to pjstr2.
-     */
-    private static void putJagString(
-            ByteArrayOutputStream buffer,
-            String value
-    ) {
-        if (value == null) {
-            value = "";
-        }
-
-        if (value.indexOf('\0') != -1) {
-            throw new IllegalArgumentException(
-                    "String contains a null character."
-            );
-        }
-
-        byte[] bytes = CP1252.toBytes(value);
-
-        putByte(buffer, 0);
-        buffer.write(bytes, 0, bytes.length);
-        putByte(buffer, 0);
-    }
-
-    /**
-     * Represents a unique country table entry.
-     */
-    private static final class Country {
-
-        private final int flag;
-        private final String name;
-
-        private Country(int flag, String name) {
-            this.flag = flag;
-            this.name = Objects.requireNonNull(name);
-        }
-
-        @Override
-        public boolean equals(Object obj) {
-            if (this == obj) {
-                return true;
-            }
-
-            if (!(obj instanceof Country)) {
-                return false;
-            }
-
-            Country other = (Country) obj;
-
-            return flag == other.flag
-                    && name.equals(other.name);
-        }
-
-        @Override
-        public int hashCode() {
-            return 31 * flag + name.hashCode();
-        }
-    }
+    private data class Country(val flag: Int, val name: String)
 }
