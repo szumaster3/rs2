@@ -2126,7 +2126,7 @@ private fun forceMoveInternal(
             return false
         }
         val preserveApproach = startArrive > 0 && player.animator.isAnimating
-        val animationAtReceipt = if (preserveApproach) player.animator.animation?.id ?: -1 else anim
+        val animationAtReceipt = if (preserveApproach || startArrive > 255) player.animator.animation?.id ?: -1 else anim
         val request = context.copy(allowProjectedLanding = ForceMoveCtx.supportsDeferredLanding(animationAtReceipt))
         if (!player.updateMasks.register(EntityFlag.ForceMove, request)) return false
         activeContext = request
@@ -2174,8 +2174,8 @@ private fun forceMoveInternal(
         }
         val now = getWorldTicks()
         if (now >= endTick) {
+            player.updateMasks.finishForceMove(request, destLoc)
             player.properties.teleportLocation = destLoc
-            player.updateMasks.finishForceMove(request)
             // Apply the landing before callbacks or subsequent scripted segments.
             player.walkingQueue.updateTeleport()
             try {

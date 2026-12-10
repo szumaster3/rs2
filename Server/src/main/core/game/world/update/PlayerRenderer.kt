@@ -94,7 +94,7 @@ object PlayerRenderer {
         val traversal = when {
             // A deferred, non-teleport GPI step supplies the native force-mask anchor.
             player.updateMasks.hasPendingForceMove() && location != player.location -> 1
-            player.properties.isTeleporting -> 127
+            player.properties.isTeleporting -> if (player.updateMasks.isForceMoveLanding(player)) 1 else 127
             player.walkingQueue.runDir != -1 -> 2
             player.walkingQueue.walkDir != -1 -> 1
             else -> null

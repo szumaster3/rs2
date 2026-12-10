@@ -40,6 +40,7 @@ class UpdateMasks(val owner: Entity) {
 
     private data class ActiveForceMove(val request: ForceMoveCtx, val origin: Location, val anchor: Location, val endTick: Int)
     private var activeForceMove: ActiveForceMove? = null
+    private var forceMoveLanding: Location? = null
 
     private fun currentForceMove(player: Player): ActiveForceMove? {
         val movement = activeForceMove ?: return null
@@ -60,25 +61,40 @@ class UpdateMasks(val owner: Entity) {
     fun ownsForceMove(request: ForceMoveCtx): Boolean =
         owner is Player && currentForceMove(owner)?.request === request
 
-    fun finishForceMove(request: ForceMoveCtx) {
-        if (activeForceMove?.request === request) activeForceMove = null
+    @JvmOverloads
+    fun finishForceMove(request: ForceMoveCtx, landing: Location? = null) {
+        val movement = activeForceMove ?: return
+        if (movement.request !== request) return
+        val player = owner as? Player
+        if (player != null && landing != null && landing == request.dest &&
+            player.location == movement.origin && canDeferForceMove(player, request)) {
+            forceMoveLanding = Location.create(landing)
+        }
+        activeForceMove = null
+    }
+
+    /**
+     * Whether this frame completes a forced movement within the current scene.
+     */
+    fun isForceMoveLanding(player: Player): Boolean =
+        forceMoveLanding == player.location && !player.playerFlags.isUpdateSceneGraph
+
+    private fun canDeferForceMove(player: Player, movement: ForceMoveCtx): Boolean {
+        val origin = player.location
+        val scene = player.playerFlags.lastSceneGraph ?: return false
+        if (origin.z != movement.start.z || origin.z != movement.dest.z) return false
+        if (player.playerFlags.isDynamicScene && origin.regionId != movement.dest.regionId) return false
+        if (player.playerFlags.isUpdateSceneGraph) return false
+        if (listOf(origin, movement.start, movement.dest).any {
+                it.getSceneX(scene) !in 12..91 || it.getSceneY(scene) !in 12..91
+            }) return false
+        return kotlin.math.abs(movement.dest.regionX - scene.regionX) < 4 &&
+            kotlin.math.abs(movement.dest.regionY - scene.regionY) < 4
     }
 
     private fun forceMoveAnchor(player: Player, movement: ForceMoveCtx): Location {
-        val origin = player.location
-        val scene = player.playerFlags.lastSceneGraph ?: return origin
-        // Plane changes and movements outside the current scene retain their normal
-        // server-side teleport on arrival. The client cannot interpolate between planes.
-        if (!movement.allowProjectedLanding || origin.z != movement.start.z || origin.z != movement.dest.z) return origin
-        if (player.playerFlags.isDynamicScene && origin.regionId != movement.dest.regionId) return origin
-        if (player.playerFlags.isUpdateSceneGraph) return origin
-        if (listOf(origin, movement.start, movement.dest).any {
-                it.getSceneX(scene) !in 12..91 || it.getSceneY(scene) !in 12..91
-            }) return origin
-        // Arrival must not require a scene rebuild before the animation completes.
-        if (kotlin.math.abs(movement.dest.regionX - scene.regionX) >= 4 ||
-            kotlin.math.abs(movement.dest.regionY - scene.regionY) >= 4) return origin
-        return if (movement.isEncodableFrom(movement.dest)) movement.dest else origin
+        return if (movement.allowProjectedLanding && canDeferForceMove(player, movement) &&
+            movement.isEncodableFrom(movement.dest)) movement.dest else player.location
     }
 
     @JvmOverloads
@@ -407,6 +423,7 @@ class UpdateMasks(val owner: Entity) {
             elements[i] = null
         }
         presenceFlags = 0
+        forceMoveLanding = null
         updating.set(false)
     }
 

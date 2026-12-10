@@ -63,7 +63,7 @@ class ForceMoveSequence internal constructor(
         val initialAnimation = if (travelling) travelAnimation else approachAnimation
         if (entity is Player) {
             val movement = ForceMoveCtx(start, dest, approach, travel, direction,
-                ForceMoveCtx.supportsDeferredLanding(initialAnimation?.id ?: -1))
+                ForceMoveCtx.supportsDeferredLanding(initialAnimation?.id ?: entity.animator.animation?.id ?: -1))
             if (!entity.updateMasks.register(EntityFlag.ForceMove, movement)) {
                 log(ForceMoveSequence::class.java, Log.WARN, "Rejected force movement from ${entity.location} to $dest")
                 return false
@@ -115,7 +115,7 @@ class ForceMoveSequence internal constructor(
         super.stop()
         if (finished) return
         finished = true
-        request?.let { entity.updateMasks.finishForceMove(it) }
+        request?.let { entity.updateMasks.finishForceMove(it, if (completed) landing else null) }
         if (completed) {
             entity.properties.teleportLocation = landing
             if (entity is Player) entity.walkingQueue.updateTeleport()
