@@ -6,7 +6,6 @@ import core.game.world.map.Location
 import core.tools.LogLevel
 import core.tools.mysql.Database
 import core.tools.secondsToTicks
-import java.math.BigInteger
 import java.util.*
 
 /**
@@ -237,18 +236,6 @@ class ServerConstants {
 
         @JvmField
         var SERVER_GE_NAME: String = ""
-
-        @JvmField
-        var EXPONENT =
-            BigInteger(
-                "7162900525229798032761816791230527296329313291232324290237849263501208207972894053929065636522363163621000728841182238772712427862772219676577293600221789",
-            )
-
-        @JvmField
-        var MODULUS =
-            BigInteger(
-                "58778699976184461502525193738213253649000149147835990136706041084440742975821",
-            )
 
         @JvmField
         var REVISION: Int = 578
