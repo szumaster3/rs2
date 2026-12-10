@@ -1,5 +1,7 @@
 package core.game.node.entity.combat
 
+import core.game.node.entity.player.link.prayer.CurseEffects
+
 import core.api.applyPoison
 import core.api.log
 import core.game.container.impl.EquipmentContainer
@@ -228,7 +230,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         val styleAttackBonus = entity.properties.bonuses[entity.properties.attackStyle!!.bonusType] + 64
         when (entity) {
             is Player -> {
-                var effectiveRangedLevel = entity.skills.getLevel(Skills.RANGE).toDouble()
+                var effectiveRangedLevel = CurseEffects.level(entity, Skills.RANGE).toDouble()
                 if (!flags.contains(SwingHandlerFlag.IGNORE_PRAYER_BOOSTS_ACCURACY))
                     effectiveRangedLevel =
                         floor(effectiveRangedLevel + (entity.prayer.getSkillBonus(Skills.RANGE) * effectiveRangedLevel))
@@ -244,7 +246,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             }
 
             is NPC -> {
-                val rangedLevel = entity.skills.getLevel(Skills.RANGE) + 9
+                val rangedLevel = CurseEffects.level(entity, Skills.RANGE) + 9
                 return rangedLevel * styleAttackBonus
             }
         }
@@ -261,7 +263,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
                 if (entity.equipment[EquipmentContainer.SLOT_WEAPON] != null && RangeWeapon.get(entity.equipment[EquipmentContainer.SLOT_WEAPON].id)!!.ammunitionSlot != EquipmentContainer.SLOT_ARROWS && entity.equipment[EquipmentContainer.SLOT_ARROWS] != null)
                     styleStrengthBonus -= entity.equipment[EquipmentContainer.SLOT_ARROWS].definition
                         .getConfiguration<IntArray>(ItemConfigParser.BONUS)?.get(14) ?: 0
-                var effectiveStrengthLevel = entity.skills.getLevel(Skills.RANGE).toDouble()
+                var effectiveStrengthLevel = CurseEffects.level(entity, Skills.RANGE).toDouble()
                 if (flags.contains(SwingHandlerFlag.IGNORE_STAT_REDUCTION)) {
                     val staticLevel = entity.skills.getStaticLevel(Skills.RANGE).toDouble()
                     if (staticLevel > effectiveStrengthLevel) {
@@ -283,7 +285,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             }
 
             is NPC -> {
-                val rangedLevel = entity.skills.getLevel(Skills.RANGE) + 9
+                val rangedLevel = CurseEffects.level(entity, Skills.RANGE) + 9
                 return (floor((0.5 + (rangedLevel * styleStrengthBonus / 640.0))) * modifier).toInt()
             }
         }
@@ -298,7 +300,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         val styleDefenceBonus = victim.properties.bonuses[attacker.properties.attackStyle!!.bonusType + 5] + 64
         when (victim) {
             is Player -> {
-                var effectiveDefLevel = victim.skills.getLevel(Skills.DEFENCE).toDouble()
+                var effectiveDefLevel = CurseEffects.level(victim, Skills.DEFENCE).toDouble()
                 effectiveDefLevel =
                     floor(effectiveDefLevel + (victim.prayer.getSkillBonus(Skills.DEFENCE) * effectiveDefLevel))
                 if (victim.properties.attackStyle!!.style == WeaponInterface.STYLE_DEFENSIVE || victim.properties.attackStyle!!.style == WeaponInterface.STYLE_LONG_RANGE) effectiveDefLevel += 3
@@ -309,7 +311,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             }
 
             is NPC -> {
-                val defLevel = victim.skills.getLevel(Skills.DEFENCE) + 9
+                val defLevel = CurseEffects.level(victim, Skills.DEFENCE) + 9
                 return defLevel * styleDefenceBonus
             }
         }

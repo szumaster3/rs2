@@ -4071,7 +4071,7 @@ fun finishDiaryTask(
 fun isPrayerActive(
     player: Player,
     type: PrayerType,
-): Boolean = player.prayer.active.contains(type)
+): Boolean = player.prayer[type]
 
 /**
  * Temporarily removes the specified logical gameframe tabs.

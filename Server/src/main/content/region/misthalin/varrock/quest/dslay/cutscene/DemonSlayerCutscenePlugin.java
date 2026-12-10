@@ -494,7 +494,7 @@ public final class DemonSlayerCutscenePlugin extends CutscenePlugin {
                         public boolean pulse() {
                             switch (counter++) {
                                 case 5:
-                                    playJingle(player, Music.MIDI_195);
+                                    playJingle(player, 195);
                                     cutscene.delrith = NPC.create(DemonSlayerCutscenePlugin.DELRITH, cutscene.getBase().transform(27, 40, 0));
                                     cutscene.delrith.init();
                                     cutscene.delrith.animate(ANIMATION);

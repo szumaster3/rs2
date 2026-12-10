@@ -1,15 +1,11 @@
 package content.global.plugins.iface.tab
 
 import content.data.GameAttributes
-import core.api.getVarbit
-import core.api.getAttribute
-import core.api.sendDialogue
-import core.api.sendMessage
-import core.api.setVarbit
-import core.api.setVarc
+import core.api.*
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.prayer.CurseType
 import core.game.node.entity.player.link.prayer.PrayerType
 import core.tools.DARK_BLUE
 import shared.consts.Components
@@ -24,7 +20,7 @@ class PrayerTabInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
         onNative(Components.TOPSTAT_PRAYER_749, 1) { player, _, operation, _, slot, _ ->
-            if (slot != -1 || getVarbit(player, 6840) != 0) return@onNative false
+            if (slot != -1) return@onNative false
             when (operation) {
                 InterfaceOperation.OP2 -> {
                     val editing = !player.getAttribute("quick-prayer-edit", false)
@@ -32,18 +28,26 @@ class PrayerTabInterface : InterfaceListener {
                     if (editing) player.interfaceManager.setViewedTab(5)
                     setVarc(player, Vars.VARC_PRAYER_QUICK_EDIT_MODE_181, if (editing) 1 else 0)
                 }
+
                 InterfaceOperation.OP1 -> {
-                    if (player.prayer.active.isNotEmpty()) {
+                    if (player.prayer.hasActivePrayers) {
                         player.prayer.reset()
                     } else if (!isPrayerLocked(player)) {
-                        for (index in presetBits.indices) {
-                            if (getVarbit(player, presetBits[index]) == 0) continue
-                            val prayer = PrayerType.fromSlot(index) ?: continue
-                            if (additionalPrayers(player, prayer)) player.prayer.toggle(prayer)
+                        if (player.prayer.curses.isSelected) {
+                            for (curse in CurseType.values()) {
+                                if (getVarbit(player, curse.presetVarbit) != 0) player.prayer.curses.toggle(curse)
+                            }
+                        } else {
+                            for (index in presetBits.indices) {
+                                if (getVarbit(player, presetBits[index]) == 0) continue
+                                val prayer = PrayerType.fromSlot(index) ?: continue
+                                if (additionalPrayers(player, prayer)) player.prayer.toggle(prayer)
+                            }
                         }
                     }
-                    setVarc(player, Vars.VARC_PRAYER_ACTIVE_182, if (player.prayer.active.isEmpty()) 0 else 1)
+                    setVarc(player, Vars.VARC_PRAYER_ACTIVE_182, if (player.prayer.hasActivePrayers) 1 else 0)
                 }
+
                 else -> return@onNative false
             }
             true
@@ -55,22 +59,48 @@ class PrayerTabInterface : InterfaceListener {
             true
         }
         onNative(Components.PRAYER_271, 42) { player, _, operation, _, slot, _ ->
-            if (operation != InterfaceOperation.OP1 || slot !in presetBits.indices ||
-                !player.getAttribute("quick-prayer-edit", false) || getVarbit(player, 6840) != 0) return@onNative false
+            if (operation != InterfaceOperation.OP1 || !player.getAttribute(
+                    "quick-prayer-edit", false
+                )
+            ) return@onNative false
+            if (player.prayer.curses.isSelected) {
+                val curse = CurseType.fromSlot(slot) ?: return@onNative false
+                val selecting = getVarbit(player, curse.presetVarbit) == 0
+                if (selecting && !player.prayer.curses.permitted(curse)) return@onNative true
+                if (selecting) for (other in CurseType.values()) {
+                    if (curse.conflicts(other) && getVarbit(player, other.presetVarbit) != 0) setVarbit(
+                        player, other.presetVarbit, 0, true
+                    )
+                }
+                setVarbit(player, curse.presetVarbit, if (selecting) 1 else 0, true)
+                return@onNative true
+            }
+            if (slot !in presetBits.indices) return@onNative false
             val prayer = PrayerType.fromSlot(slot) ?: return@onNative false
             val selecting = getVarbit(player, presetBits[slot]) == 0
             if (selecting && !prayer.permitted(player)) return@onNative true
             if (selecting) for (index in presetBits.indices) {
                 val other = PrayerType.fromSlot(index) ?: continue
-                if (index != slot && getVarbit(player, presetBits[index]) != 0 &&
-                    (other.restriction == prayer.restriction || prayer.secondRestriction != null && other.secondRestriction == prayer.secondRestriction))
-                    setVarbit(player, presetBits[index], 0, true)
+                if (index != slot && getVarbit(
+                        player,
+                        presetBits[index]
+                    ) != 0 && (other.restriction == prayer.restriction || prayer.secondRestriction != null && other.secondRestriction == prayer.secondRestriction)
+                ) setVarbit(player, presetBits[index], 0, true)
             }
             setVarbit(player, presetBits[slot], if (selecting) 1 else 0, true)
             true
         }
         onNative(Components.PRAYER_271, 8) { player, _, operation, _, slot, _ ->
-            if (operation != InterfaceOperation.OP1 || getVarbit(player, 6840) != 0) return@onNative true
+            if (operation != InterfaceOperation.OP1) return@onNative true
+            if (player.prayer.curses.isSelected) {
+                val curse = CurseType.fromSlot(slot) ?: return@onNative true
+                if (isPrayerLocked(player)) {
+                    player.prayer.reset()
+                    return@onNative true
+                }
+                player.prayer.curses.toggle(curse)
+                return@onNative true
+            }
             val type = PrayerType.fromSlot(slot) ?: return@onNative true
 
             if (!additionalPrayers(player, type)) {
@@ -83,6 +113,7 @@ class PrayerTabInterface : InterfaceListener {
             }
 
             player.prayer.toggle(type)
+            setVarc(player, Vars.VARC_PRAYER_ACTIVE_182, if (player.prayer.hasActivePrayers) 1 else 0)
             true
         }
     }

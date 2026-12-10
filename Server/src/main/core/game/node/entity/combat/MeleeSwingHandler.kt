@@ -1,5 +1,7 @@
 package core.game.node.entity.combat
 
+import core.game.node.entity.player.link.prayer.CurseEffects
+
 import content.data.items.ChargedItem
 import content.global.skill.slayer.SlayerEquipmentFlags
 import content.global.skill.slayer.Tasks
@@ -180,7 +182,7 @@ open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         val styleAttackBonus = entity.properties.bonuses[entity.properties.attackStyle!!.bonusType] + 64
         when (entity) {
             is Player -> {
-                var effectiveAttackLevel = entity.skills.getLevel(Skills.ATTACK).toDouble()
+                var effectiveAttackLevel = CurseEffects.level(entity, Skills.ATTACK).toDouble()
                 if (!flags.contains(SwingHandlerFlag.IGNORE_PRAYER_BOOSTS_ACCURACY))
                     effectiveAttackLevel = floor(effectiveAttackLevel + (entity.prayer.getSkillBonus(Skills.ATTACK) * effectiveAttackLevel))
                 if (entity.properties.attackStyle!!.style == WeaponInterface.STYLE_ACCURATE) effectiveAttackLevel += 3
@@ -211,7 +213,7 @@ open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
                 return effectiveAttackLevel.toInt()
             }
             is NPC -> {
-                val attackLevel = entity.skills.getLevel(Skills.ATTACK) + 9
+                val attackLevel = CurseEffects.level(entity, Skills.ATTACK) + 9
                 return attackLevel * styleAttackBonus
             }
         }
@@ -225,7 +227,7 @@ open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         var styleStrengthBonus = entity.properties.bonuses[11] + 64
         when (entity) {
             is Player -> {
-                var effectiveStrengthLevel = entity.skills.getLevel(Skills.STRENGTH).toDouble()
+                var effectiveStrengthLevel = CurseEffects.level(entity, Skills.STRENGTH).toDouble()
                 if (!flags.contains(SwingHandlerFlag.IGNORE_PRAYER_BOOSTS_DAMAGE))
                     effectiveStrengthLevel =
                         floor(effectiveStrengthLevel + (entity.prayer.getSkillBonus(Skills.STRENGTH) * effectiveStrengthLevel))
@@ -248,7 +250,7 @@ open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
                 return (floor((0.5 + (effectiveStrengthLevel / 640.0))) * modifier).toInt()
             }
             is NPC -> {
-                val strengthLevel = entity.skills.getLevel(Skills.STRENGTH) + 9
+                val strengthLevel = CurseEffects.level(entity, Skills.STRENGTH) + 9
                 return (floor((0.5 + (strengthLevel * styleStrengthBonus / 640.0))) * modifier).toInt()
             }
         }
@@ -264,7 +266,7 @@ open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         val styleDefenceBonus = victim.properties.bonuses[attacker.properties.attackStyle!!.bonusType + 5] + 64
         when (victim) {
             is Player -> {
-                var effectiveDefenceLevel = victim.skills.getLevel(Skills.DEFENCE).toDouble()
+                var effectiveDefenceLevel = CurseEffects.level(victim, Skills.DEFENCE).toDouble()
                 effectiveDefenceLevel = floor(effectiveDefenceLevel + (victim.prayer.getSkillBonus(Skills.DEFENCE) * effectiveDefenceLevel))
                 if (
                     victim.properties.attackStyle!!.style == WeaponInterface.STYLE_DEFENSIVE ||
@@ -277,7 +279,7 @@ open class MeleeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
                 return effectiveDefenceLevel.toInt() * styleDefenceBonus
             }
             is NPC -> {
-                val defLevel = victim.skills.getLevel(Skills.DEFENCE) + 9
+                val defLevel = CurseEffects.level(victim, Skills.DEFENCE) + 9
                 return defLevel * styleDefenceBonus
             }
         }

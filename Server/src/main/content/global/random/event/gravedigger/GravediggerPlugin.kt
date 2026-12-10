@@ -41,28 +41,28 @@ class GravediggerPlugin : InteractionListener, MapArea {
     enum class CoffinSet(val coffinId: Int, val gravestoneId: Int, val graveId: Int, val emptyGraveId: Int, val item: Int, val content: List<Int>) {
         LUMBERJACK(
             Items.COFFIN_7587, Scenery.GRAVESTONE_12716,
-            Scenery.GRAVE_12721, Scenery.GRAVE_12726, Items.ITEM_7614,
-            listOf(Items.ITEM_7611, Items.ITEM_7598, Items.ITEM_7598, Items.ITEM_7598, Items.ITEM_7598, Items.ITEM_7603, Items.ITEM_7598, Items.ITEM_7605, Items.ITEM_7612)
+            Scenery.GRAVE_12721, Scenery.GRAVE_12726,  7614,
+            listOf( 7611,  7598,  7598,  7598,  7598,  7603,  7598,  7605,  7612)
         ),
         COOKS(
             Items.COFFIN_7588, Scenery.GRAVESTONE_12717,
-            Scenery.GRAVE_12722, Scenery.GRAVE_12727, Items.ITEM_7615,
-            listOf(Items.ITEM_7604, Items.ITEM_7601, Items.ITEM_7598, Items.ITEM_7600, Items.ITEM_7598, Items.ITEM_7611, Items.ITEM_7598, Items.ITEM_7598, Items.ITEM_7598)
+            Scenery.GRAVE_12722, Scenery.GRAVE_12727,  7615,
+            listOf( 7604,  7601,  7598,  7600,  7598,  7611,  7598,  7598,  7598)
         ),
         MINER(
             Items.COFFIN_7589, Scenery.GRAVESTONE_12718,
-            Scenery.GRAVE_12723, Scenery.GRAVE_12728, Items.ITEM_7616,
-            listOf(Items.ITEM_7598, Items.ITEM_7598, Items.ITEM_7606, Items.ITEM_7598, Items.ITEM_7597, Items.ITEM_7598, Items.ITEM_7607, Items.ITEM_7598, Items.ITEM_7611)
+            Scenery.GRAVE_12723, Scenery.GRAVE_12728,  7616,
+            listOf( 7598,  7598,  7606,  7598,  7597,  7598,  7607,  7598,  7611)
         ),
         FARMER(
             Items.COFFIN_7590, Scenery.GRAVESTONE_12719,
-            Scenery.GRAVE_12724, Scenery.GRAVE_12729, Items.ITEM_7617,
-            listOf(Items.ITEM_7598, Items.ITEM_7598, Items.ITEM_7610, Items.ITEM_7611, Items.ITEM_7609, Items.ITEM_7598, Items.ITEM_7602, Items.ITEM_7598, Items.ITEM_7598)
+            Scenery.GRAVE_12724, Scenery.GRAVE_12729,  7617,
+            listOf( 7598,  7598,  7610,  7611,  7609,  7598,  7602,  7598,  7598)
         ),
         POTTER(
             Items.COFFIN_7591, Scenery.GRAVESTONE_12720,
-            Scenery.GRAVE_12725, Scenery.GRAVE_12730, Items.ITEM_7618,
-            listOf(Items.ITEM_7598, Items.ITEM_7599, Items.ITEM_7608, Items.ITEM_7613, Items.ITEM_7598, Items.ITEM_7598, Items.ITEM_7598, Items.ITEM_7611, Items.ITEM_7598)
+            Scenery.GRAVE_12725, Scenery.GRAVE_12730,  7618,
+            listOf( 7598,  7599,  7608,  7613,  7598,  7598,  7598,  7611,  7598)
         )
     }
 

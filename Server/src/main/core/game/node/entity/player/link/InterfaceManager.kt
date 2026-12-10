@@ -613,6 +613,7 @@ class InterfaceManager(val player: Player) {
             component.definition.type = InterfaceType.TAB
         }
         if (component.id == Components.PRAYER_271) {
+            player.prayer.curses.restoreBook()
             // The client defaults varcs to -1. prayer_load_buttons installs Activate only in mode 0.
             core.api.setVarc(player, Vars.VARC_PRAYER_QUICK_EDIT_MODE_181, 0)
             player.removeAttribute("quick-prayer-edit")

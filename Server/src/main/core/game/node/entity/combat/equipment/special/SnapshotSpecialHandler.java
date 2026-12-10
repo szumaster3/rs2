@@ -39,7 +39,7 @@ public final class SnapshotSpecialHandler extends RangeSwingHandler implements P
 
     private static final Animation ANIMATION = new Animation(Animations.SNAPSHOT_1074, Priority.HIGH);
 
-    private static final Graphics GRAPHICS = new Graphics(shared.consts.Graphics.SPOTANIM_249, 96);
+    private static final Graphics GRAPHICS = new Graphics(249, 96);
 
     @Override
     public Object fireEvent(String identifier, Object... args) {

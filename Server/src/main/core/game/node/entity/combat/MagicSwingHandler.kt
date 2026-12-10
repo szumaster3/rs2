@@ -1,5 +1,7 @@
 package core.game.node.entity.combat
 
+import core.game.node.entity.player.link.prayer.CurseEffects
+
 import core.game.event.SpellCastEvent
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.equipment.ArmourSet
@@ -192,7 +194,7 @@ open class MagicSwingHandler(
         if (baseLevel > spellRequirement) {
             spellBonus = (baseLevel - spellRequirement) * .3
         }
-        val level = entity.skills.getLevel(Skills.MAGIC, true)
+        val level = CurseEffects.level(entity, Skills.MAGIC, true)
         var prayer = 1.0
         if (entity is Player && !flags.contains(SwingHandlerFlag.IGNORE_PRAYER_BOOSTS_ACCURACY)) {
             prayer += entity.prayer.getSkillBonus(Skills.MAGIC)
@@ -220,7 +222,7 @@ open class MagicSwingHandler(
             if (baseDamage > 2.0) {
                 baseDamage = 1.0
             }
-            val level = entity!!.skills.getLevel(Skills.MAGIC, true)
+            val level = CurseEffects.level(entity!!, Skills.MAGIC, true)
             val bonus = entity.properties.bonuses[if (entity is Player) 14 else 13]
             val cumulativeStr = level.toDouble()
             return 1 + ((14 + cumulativeStr + bonus.toDouble() / 8 + cumulativeStr * bonus * 0.016865) * baseDamage).toInt() / 10
@@ -237,12 +239,15 @@ open class MagicSwingHandler(
         victim: Entity?,
         attacker: Entity?,
     ): Int {
-        val level = victim!!.skills.getLevel(Skills.DEFENCE, true)
+        val level = CurseEffects.level(victim!!, Skills.DEFENCE, true)
         var prayer = 1.0
         if (victim is Player) {
             prayer += victim.prayer.getSkillBonus(Skills.MAGIC)
         }
-        val effective = floor(level * prayer * 0.3) + victim.skills.getLevel(Skills.MAGIC, true) * 0.7
+        val effective = if (victim is Player && victim.prayer.curses.isSelected) {
+            floor(level * (1.0 + victim.prayer.getSkillBonus(Skills.DEFENCE)) * 0.3) +
+                CurseEffects.level(victim, Skills.MAGIC, true) * prayer * 0.7
+        } else floor(level * prayer * 0.3) + CurseEffects.level(victim, Skills.MAGIC, true) * 0.7
         val equipment = victim.properties.bonuses[WeaponInterface.BONUS_MAGIC + 5]
         return floor((effective + 8) * (equipment + 64) / 10).toInt()
     }

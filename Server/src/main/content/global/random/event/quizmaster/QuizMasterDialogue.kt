@@ -38,11 +38,11 @@ class QuizMasterDialogue : DialogueFile() {
          */
         val sets =
             arrayOf(
-                intArrayOf(Items.OBJ_6192, Items.OBJ_6189, Items.OBJ_6189),
-                intArrayOf(Items.OBJ_6198, Items.OBJ_6196, Items.OBJ_6195),
-                intArrayOf(Items.OBJ_6190, Items.OBJ_6194, Items.OBJ_6193),
-                intArrayOf(Items.OBJ_6195, Items.OBJ_6197, Items.OBJ_6198),
-                intArrayOf(Items.OBJ_6196, Items.OBJ_6191, Items.OBJ_6192),
+                intArrayOf(6192, 6189, 6189),
+                intArrayOf(6198, 6196, 6195),
+                intArrayOf(6190, 6194, 6193),
+                intArrayOf(6195, 6197, 6198),
+                intArrayOf(6196, 6191, 6192),
             )
 
         fun randomQuestion(player: Player): Int {

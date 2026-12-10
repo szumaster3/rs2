@@ -86,8 +86,8 @@ class TimerManager(
      * Removes timers flagged to be cleared on entity death.
      */
     fun onEntityDeath() {
-        for (timer in activeTimers) {
-            if (timer.flags.contains(TimerFlag.ClearOnDeath)) {
+        for (timer in activeTimers + newTimers) {
+            if (timer.flags.contains(TimerFlag.ClearOnDeath) && timer !in toRemoveTimers) {
                 removeTimer(timer)
             }
         }

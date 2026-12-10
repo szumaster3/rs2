@@ -16,13 +16,36 @@ import shared.consts.*
 
 class PrayerAltarPlugin : InteractionListener {
     override fun defineListeners() {
+        on(Items.ANCIENT_HYMNAL_15391, IntType.ITEM, "read") { player, _ ->
+            if (hasRequirement(player, Quests.THE_TEMPLE_AT_SENNTISTEN.questName, true)) {
+                player.setAttribute("/save:ancient-hymnal-read", true)
+                sendDialogue(player, "The hymnal describes the Ancient Curses of Zaros. You can change your prayer book at the Altar of Zaros.")
+            } else {
+                sendMessage(player, "You have not yet unlocked the Ancient Curses.")
+            }
+            return@on true
+        }
+
+        on(Scenery.ALTAR_OF_ZAROS_47120, IntType.SCENERY, "pray") { player, node ->
+            if (!hasRequirement(player, Quests.THE_TEMPLE_AT_SENNTISTEN.questName, true) || !player.getAttribute("ancient-hymnal-read", false)) {
+                return@on true
+            }
+            pray(player, node)
+            offerBookSwitch(player, !player.prayer.curses.isSelected)
+            return@on true
+        }
+
         on(ALTAR, IntType.SCENERY, "pray", "pray-at") { player, node ->
             if (node.id == Scenery.TRIBAL_STATUE_3863 && !hasRequirement(player, Quests.TAI_BWO_WANNAI_TRIO.questName)) {
                 return@on true
             }
 
+            val restoreStandard = player.prayer.curses.isSelected && node.id != Scenery.CHAOS_ALTAR_412
             if (!pray(player, node)) {
-                if (node.id != Scenery.ELIDINIS_STATUETTE_10439) return@on true
+                if (node.id != Scenery.ELIDINIS_STATUETTE_10439) {
+                    if (restoreStandard) offerBookSwitch(player, false)
+                    return@on true
+                }
             }
 
             if (node.id == Scenery.ELIDINIS_STATUETTE_10439) {
@@ -38,14 +61,28 @@ class PrayerAltarPlugin : InteractionListener {
                     return@queueScript stopExecuting(player)
                 }
             }
+            if (restoreStandard) offerBookSwitch(player, false)
             return@on true
+        }
+    }
+
+    private fun offerBookSwitch(player: Player, curses: Boolean) {
+        sendOptions(player, if (curses) "Switch to Ancient Curses?" else "Switch to standard prayers?", "Yes", "No")
+        addDialogueAction(player) { p, button ->
+            closeDialogue(p)
+            if (button == 2) p.prayer.curses.select(curses)
         }
     }
 
     private fun pray(player: Player, node: Node): Boolean {
         val hasPrayerBoost = node.id in BOOSTED_ALTAR || (inEquipment(player, Items.SEERS_HEADBAND_3_14663) && node.id == Scenery.ALTAR_409)
 
-        val prayerLevel = getStatLevel(player, Skills.PRAYER) + if (hasPrayerBoost) 2 else 0
+        val baseLevel = getStatLevel(player, Skills.PRAYER)
+        val prayerLevel = baseLevel + when {
+            node.id == Scenery.ALTAR_OF_ZAROS_47120 -> baseLevel * 15 / 100
+            hasPrayerBoost -> 2
+            else -> 0
+        }
 
         if (player.skills.prayerPoints >= prayerLevel.toDouble()) {
             sendMessage(player, "You already have full Prayer points.")

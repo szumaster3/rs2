@@ -10,6 +10,8 @@ import core.game.node.entity.npc.NPC
 import core.game.system.config.NPCConfigParser
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.PrayerType
+import core.game.node.entity.player.link.prayer.CurseType
+import core.game.node.entity.player.link.prayer.CurseEffects
 import core.game.node.entity.skill.Skills
 import core.game.system.timer.RSTimer
 import shared.consts.Items
@@ -26,6 +28,7 @@ class SkillRestore :
 
     override fun run(entity: Entity): Boolean {
         var skills = entity.skills
+        if (DeathTask.isDead(entity)) CurseEffects.clear(entity)
 
         for (i in 0 until 24) {
             if (i == Skills.PRAYER || i == Skills.SUMMONING) continue
@@ -42,7 +45,12 @@ class SkillRestore :
                 }
             } else 1
             ticksSinceLastRestore[i] += restoreRate
-            if (ticksSinceLastRestore[i] > restoreTicks[i]) {
+            val boostedCombatStat = i == Skills.ATTACK || i == Skills.STRENGTH || i == Skills.DEFENCE || i == Skills.RANGE || i == Skills.MAGIC
+            val interval = if (entity is Player && boostedCombatStat && entity.prayer.curses[CurseType.BERSERKER] &&
+                getDynLevel(entity, i) > getStatLevel(entity, i)) {
+                ((restoreTicks[i] + 1) * 1.15).toInt() - 1
+            } else restoreTicks[i]
+            if (ticksSinceLastRestore[i] > interval) {
                 if (i == Skills.HITPOINTS && entity.skills.lifepoints < entity.skills.maximumLifepoints) {
                     skills.heal(getHealAmount(entity))
                 } else {
@@ -52,7 +60,7 @@ class SkillRestore :
                     if (current != max)
                         skills.updateLevel(i, if (current < max) 1 else -1, max)
                 }
-                ticksSinceLastRestore[i] -= restoreTicks[i] + 1
+                ticksSinceLastRestore[i] -= interval + 1
             }
         }
 

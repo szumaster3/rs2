@@ -740,6 +740,10 @@ object PacketProcessor {
                 when (component.targetVerb) {
                     "Cast" -> {
                         if (!SummoningTabInterface.matchesSpecialMove(player, iface, child)) return
+                        if (target is Player && target !== player && target.prayer.curses[core.game.node.entity.player.link.prayer.CurseType.DEFLECT_SUMMONING]) {
+                            player.sendMessage("Your target is protected against familiar special attacks.")
+                            return
+                        }
                         player.settings.interruptRest()
                         familiar.executeSpecialMove(FamiliarSpecial(target, iface, child, target as? Item))
                     }

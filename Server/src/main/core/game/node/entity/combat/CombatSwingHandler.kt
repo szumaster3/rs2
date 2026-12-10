@@ -8,6 +8,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.audio.Audio
 import core.game.node.entity.player.link.prayer.PrayerType
+import core.game.node.entity.player.link.prayer.CurseType
 import core.game.node.entity.skill.Skills
 import content.global.skill.summoning.familiar.Familiar
 import core.api.log
@@ -386,7 +387,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
             if (!(state.targets.size == 1 && state.targets[0] == state)) {
                 for (s in state.targets) {
                     if (s != null && s != state) {
-                        adjustBattleState(entity, victim, s)
+                        adjustBattleState(entity, s.victim ?: victim, s)
                     }
                 }
             }
@@ -510,6 +511,16 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
         var hit = rawHit
         hit = attacker.getFormattedHit(state, hit).toInt()
         if (victim is Player) {
+            val style = state.style
+            if (style != null && state.armourEffect != ArmourSet.VERAC && !attacker.isIgnoreProtection(style)) {
+                val curses = victim.prayer.curses
+                val deflectSummoning = attacker is Familiar && curses[CurseType.DEFLECT_SUMMONING]
+                val deflectStyle = curses[CurseType.protection(style)]
+                if (deflectSummoning || deflectStyle) {
+                    curses.prepareDeflection(state, rawHit)
+                    hit = if (attacker is Player) (rawHit * 0.4).toInt() else 0
+                }
+            }
             val player = victim.asPlayer()
             val shield = player.equipment[EquipmentContainer.SLOT_SHIELD]
             if (shield != null && shield.id == Items.ELYSIAN_SPIRIT_SHIELD_13742) {

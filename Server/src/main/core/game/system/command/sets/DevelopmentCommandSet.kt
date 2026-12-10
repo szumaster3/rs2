@@ -44,6 +44,21 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
     override fun defineCommands() {
 
         /*
+         * Command for changing the prayer book.
+         */
+
+        define(
+            "prayerbook",
+            privilege = Privilege.ADMIN,
+            usage = "::prayerbook",
+            description = "Switches between standard prayers and Ancient Curses."
+        ) { player, _ ->
+            val curses = !player.prayer.curses.isSelected
+            player.prayer.curses.select(curses)
+            sendMessage(player, if (curses) "Ancient Curses selected." else "Standard prayers selected.")
+        }
+
+        /*
          * Command for adding all bookcase books to the bank.
          */
 
