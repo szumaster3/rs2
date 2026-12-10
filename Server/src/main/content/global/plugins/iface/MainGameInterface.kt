@@ -16,7 +16,7 @@ class MainGameInterface : InterfaceListener {
     val TOPLEVEL_FS = Components.TOPLEVEL_FULLSCREEN_746
     val RUN_BUTTON = Components.TOPSTAT_RUN_750
     val FILTER_BUTTONS = Components.FILTERBUTTONS_751
-    val REPORT_ABUSE = 594 // snapshot_main_v2 (verified cache name hash; report UI in group 594)
+    val REPORT_ABUSE = Components.SNAPSHOT_MAIN_V2_594 // snapshot_main_v2 (verified cache name hash; report UI in group 594)
 
     override fun defineInterfaceListeners() {
         onNative(FILTER_BUTTONS, 25) { player, _, operation, _, slot, _ ->

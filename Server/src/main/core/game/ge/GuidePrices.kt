@@ -5,6 +5,7 @@ import core.cache.def.impl.DataMap
 import core.game.component.Component
 import core.game.ge.GrandExchange.Companion.getRecommendedPrice
 import core.game.node.entity.player.Player
+import shared.consts.Components
 import shared.consts.Vars
 
 /**
@@ -12,7 +13,7 @@ import shared.consts.Vars
  * @author 'Vexia (original GEGuidePrice)
  */
 object GuidePrices {
-    const val INTERFACE_ID = 885
+    const val INTERFACE_ID = Components.EXCHANGE_INTERFACE_EXPERTS_885
 
     /**
      * Opens the guide price interface for the specified player and type.

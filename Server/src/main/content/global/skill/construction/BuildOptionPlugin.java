@@ -12,6 +12,7 @@ import core.plugin.ClassScanner;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 import core.tools.Log;
+import shared.consts.Components;
 
 import static core.api.ContentAPIKt.log;
 import static core.api.ContentAPIKt.setTitle;
@@ -54,7 +55,7 @@ public final class BuildOptionPlugin extends OptionHandler {
                 return true;
             }
             if (player.getHouseManager().getRoomAmount() < player.getHouseManager().getMaximumRooms(player)) {
-                player.getInterfaceManager().open(new Component(402));
+                player.getInterfaceManager().open(new Component(Components.POH_ROOM_CREATION_MENU_402));
 
             } else {
                 player.getPacketDispatch().sendMessage("You currently have the maximum amount of rooms available.");

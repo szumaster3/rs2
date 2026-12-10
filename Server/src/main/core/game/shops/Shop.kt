@@ -689,7 +689,7 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
         private val SAMPLE_MASK = IfaceSettingsBuilder()
             .enableOptions(InterfaceOperation.OP1..InterfaceOperation.OP5)
             .enableOption(InterfaceOperation.OP10).build()
-        internal const val ITEM_INFO_INTERFACE = 449
+        internal const val ITEM_INFO_INTERFACE = Components.OBJ_INFO_449
         // Cache InvTypes with 40 and 100 slots for regular and combined stock views.
         private const val MAIN_STOCK_VIEW_INV = 228
         private const val GENERAL_STOCK_VIEW_INV = 510

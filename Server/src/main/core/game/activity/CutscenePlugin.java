@@ -13,6 +13,7 @@ import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.MinimapStateContext;
 import core.plugin.PluginManifest;
 import core.plugin.PluginType;
+import shared.consts.Components;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -175,7 +176,7 @@ public abstract class CutscenePlugin extends ActivityPlugin {
             switch (counter++) {
                 case 1:
                     player.lock();
-                    player.getInterfaceManager().openOverlay(new Component(115));
+                    player.getInterfaceManager().openOverlay(new Component(Components.EADGAR_FADE_TO_BLACK_115));
                     break;
                 case 3:
                     PacketRepository.send(Encoders578.MINIMAP_STATE, new MinimapStateContext(player, getMapState()));
@@ -224,7 +225,7 @@ public abstract class CutscenePlugin extends ActivityPlugin {
             switch (counter++) {
                 case 1:
                     player.lock();
-                    player.getInterfaceManager().openOverlay(new Component(115));
+                    player.getInterfaceManager().openOverlay(new Component(Components.EADGAR_FADE_TO_BLACK_115));
                     break;
                 case 3:
                     PacketRepository.send(Encoders578.MINIMAP_STATE, new MinimapStateContext(player, getMapState()));

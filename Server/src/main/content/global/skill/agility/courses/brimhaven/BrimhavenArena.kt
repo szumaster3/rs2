@@ -33,6 +33,7 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.Animations
+import shared.consts.Components
 import shared.consts.Vars
 
 /**
@@ -271,7 +272,7 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
 
     companion object {
         private val LOCATION_TRAPS: MutableMap<Location, MovementHook> = HashMap()
-        private val OVERLAY = Component(5)
+        private val OVERLAY = Component(Components.AGILITYARENA_OVERLAY_5)
         private val DISPENSERS = arrayOfNulls<Location>(24)
         private val TICKET = Item(Items.AGILITY_ARENA_TICKET_2996)
 

@@ -5,6 +5,7 @@ import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 import core.plugin.ClassScanner.definePlugin
+import shared.consts.Components
 
 /**
  * @author Vexia
@@ -25,6 +26,6 @@ class FOGActivityPlugin : ActivityPlugin("Fist of Guthix", false, true, true) {
 
     companion object {
         const val MAX_PLAYERS = 250
-        const val WAITING_INTERFACE = 731
+        const val WAITING_INTERFACE = Components.HVH_WAITING_ENTRANCE_731
     }
 }

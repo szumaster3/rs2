@@ -193,7 +193,7 @@ class ExchangeHistory(private val player: Player? = null) : PersistPlayer, Login
      * @param p The player to open it for.
      */
     fun openHistoryLog(p: Player) {
-        p.interfaceManager.open(Component(643))
+        p.interfaceManager.open(Component(Components.EXCHANGE_HISTORY_643))
         for (i in history.indices) {
             val o: GrandExchangeOffer? = history[i]
             if (o == null) {

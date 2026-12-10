@@ -5,11 +5,11 @@ import core.game.component.CloseEvent
 import core.game.component.Component
 import core.game.node.entity.player.Player
 import core.net.IoSession
+import shared.consts.Components
 
-/** Native interface 389 / CS2 objdialog_reset, objdialog_select and objdialog_close. */
 object ItemDialogue {
     private const val ATTRIBUTE = "objdialog:pending"
-    private const val INTERFACE = 389
+    private const val INTERFACE = Components.OBJDIALOG_389
 
     private class Pending(val session: IoSession, val component: Component, val handler: (Int) -> Unit)
 

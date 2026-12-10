@@ -5,6 +5,7 @@ import core.api.sendString
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.world.map.Location
+import shared.consts.Components
 import shared.consts.NPCs
 import shared.consts.Scenery
 
@@ -15,7 +16,7 @@ class WaterfallListeners : InteractionListener {
     companion object {
         const val HUDON = NPCs.HUDON_WATERFALL_QUEST_305
         const val TOMBSTONE = Scenery.GLARIALS_TOMBSTONE_1992
-        const val TOMBSTONE_INTERFACE = 221
+        const val TOMBSTONE_INTERFACE = Components.MESSAGESCROLL2_221
         val TOMBSTONE_INTERFACE_CONTENT =
             arrayOf(
                 "Here lies Glarial, wife of Baxtorian,",

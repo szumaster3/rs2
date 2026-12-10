@@ -364,11 +364,11 @@ class TradeModule(
         const val OTHER_OFFER_CHILD = 34
         const val OTHER_FLASH_CHILD = 35
         const val OFFER_KEY = 90
-        val OVERLAY_INTERFACE = Component(336)
+        val OVERLAY_INTERFACE = Component(Components.TRADESIDE_336)
 
-        val MAIN_INTERFACE: Component = Component(335).setUncloseEvent(TradeCloseEvent())
+        val MAIN_INTERFACE: Component = Component(Components.TRADEMAIN_335).setUncloseEvent(TradeCloseEvent())
 
-        val ACCEPT_INTERFACE: Component = Component(334).setUncloseEvent(TradeCloseEvent())
+        val ACCEPT_INTERFACE: Component = Component(Components.TRADECONFIRM_334).setUncloseEvent(TradeCloseEvent())
 
         val INVENTORY_PARAMS =
             arrayOf<Any>(
