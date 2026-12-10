@@ -16,12 +16,14 @@ public enum RegistryResponse {
     BIRTH_LAST_YEAR(13),
     INVALID_COUNTRY(14),
     NOT_AVAILBLE_USER(20),
+    NAME_SUGGESTIONS(21),
     INVALID_USERNAME(22),
     INVALID_PASS_LENGTH(30),
     INVALID_PASS(31),
     WEAK_PASS(32),
     PASS_SIMILAR_TO_USER(34),
-    CLIENT_OUT_OF_DATE(37);
+    CLIENT_OUT_OF_DATE(37),
+    INVALID_EMAIL(41);
 
     /**
      * The response id.
