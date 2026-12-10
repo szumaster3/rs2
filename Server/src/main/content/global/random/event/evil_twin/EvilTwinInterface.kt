@@ -42,10 +42,15 @@ class EvilTwinInterface : InterfaceListener {
          * Listener for button interactions within the crane control interface
          */
 
-        on(Components.CRANE_CONTROL_240) { player, _, _, buttonID, _, _ ->
-            if (getAttribute(player,EvilTwinUtils.SUCCESS,false)) return@on false
+        onNative(Components.CRANE_CONTROL_240) { player, _, operation, buttonID, slot, _ ->
+            if (operation != 0 || slot != -1 || buttonID !in 28..33) return@onNative false
+            if (buttonID == 33) {
+                closeTabInterface(player)
+                return@onNative true
+            }
+            if (getAttribute(player,EvilTwinUtils.SUCCESS,false)) return@onNative false
             val region = EvilTwinUtils.getRegion(player)
-            val crane = EvilTwinUtils.cranes[player] ?: return@on false
+            val crane = EvilTwinUtils.cranes[player] ?: return@onNative false
             when (buttonID) {
                 28 -> {
                     var evilTwinCaught = false
@@ -188,7 +193,7 @@ class EvilTwinInterface : InterfaceListener {
                                 crane, Animation.create(Animations.GRAB_EVIL_CLAW_GRABBING_4000)
                             )
 
-                            return@on true
+                            return@onNative true
                         }
                     }
 
@@ -198,7 +203,7 @@ class EvilTwinInterface : InterfaceListener {
                         crane, Animation.create(Animations.GRAB_EVIL_CLAW_GRABBING_4000)
                     )
 
-                    return@on true
+                    return@onNative true
                 }
 
 
@@ -206,11 +211,10 @@ class EvilTwinInterface : InterfaceListener {
                 30 -> EvilTwinUtils.moveCrane(player, Direction.NORTH)
                 31 -> EvilTwinUtils.moveCrane(player, Direction.EAST)
                 32 -> EvilTwinUtils.moveCrane(player, Direction.WEST)
-                33 -> closeTabInterface(player)
             }
 
             playAudio(player, Sounds.TWIN_MOVE_CRANE_2273)
-            return@on true
+            return@onNative true
         }
     }
 }

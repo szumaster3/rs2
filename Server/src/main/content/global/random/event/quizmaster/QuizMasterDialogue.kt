@@ -68,12 +68,13 @@ class QuizMasterDialogue : DialogueFile() {
             1 -> player(FaceAnim.THINKING, "I'm sure I didn't ask to take part in a quiz show...").also { stage++ }
             2 -> npc(FaceAnim.FRIENDLY, "Please welcome our newest contestant:", "<col=FF0000>${player?.username}</col>!", "Just pick the O D D  O N E  O U T.", "Four questions right, and then you win!").also { stage++ }
             3 -> {
-                setAttribute(player!!, QUIZMASTER_ATTRIBUTE_RANDOM_ANSWER, randomQuestion(player!!))
                 player!!.interfaceManager.openChatbox(QUIZMASTER_INTERFACE)
+                setAttribute(player!!, QUIZMASTER_ATTRIBUTE_RANDOM_ANSWER, randomQuestion(player!!))
                 stage++
             }
 
             4 -> {
+                if (componentID != QUIZMASTER_INTERFACE || buttonID !in 2..4) return
                 if (buttonID == getAttribute(player!!, QUIZMASTER_ATTRIBUTE_RANDOM_ANSWER, 0)) {
                     /*
                      * Correct Answer.

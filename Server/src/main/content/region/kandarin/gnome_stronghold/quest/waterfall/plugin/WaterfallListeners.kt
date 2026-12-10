@@ -34,8 +34,9 @@ class WaterfallListeners : InteractionListener {
         }
 
         on(TOMBSTONE, IntType.SCENERY, "read") { player, node ->
-            openInterface(player, TOMBSTONE_INTERFACE).also {
-                sendString(player, TOMBSTONE_INTERFACE_CONTENT.joinToString(" <br> "), TOMBSTONE_INTERFACE, 2)
+            openInterface(player, TOMBSTONE_INTERFACE)
+            TOMBSTONE_INTERFACE_CONTENT.forEachIndexed { index, text ->
+                sendString(player, text, TOMBSTONE_INTERFACE, index + 2)
             }
             return@on true
         }

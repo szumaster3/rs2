@@ -66,11 +66,15 @@ class OlafsQuestPlugin : InteractionListener {
          * Handles search the picture wall.
          */
 
-        on(Scenery.PICTURE_WALL_23156, IntType.SCENERY, "search") { player, _ ->
-            if(inInventory(player, Items.KEY_11043)) {
-                sendDialogueLines(player, "this 'wall' has some disks set into it showing a picture and some", "levers. I should try pulling the levers to see what happens.")
+        on(Scenery.PICTURE_WALL_23156, IntType.SCENERY, "search") { player, node ->
+            if (getQuestStage(player, Quests.OLAFS_QUEST.questName) < 4) return@on false
+            val wall = node.asScenery()
+            if (SkullPuzzleInterface.isSolved(player)) {
+                SkullPuzzleInterface.open(player, wall)
+            } else {
+                sendDialogueLines(player, "This 'wall' has some disks set into it showing a picture and some", "levers. I should try pulling the levers to see what happens.")
                 addDialogueAction(player) { _, _ ->
-                    openInterface(player, Components.OLAF2_SKULL_PUZZLE_253)
+                    SkullPuzzleInterface.open(player, wall)
                 }
             }
             return@on true

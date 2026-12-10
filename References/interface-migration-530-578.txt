@@ -192,7 +192,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 188 | macro_mime_emotes                     | complete MimeInterface MimeUtils
  [ ] - 189 | interface_189                         | TODO PilloryInterface PilloryUtils
  [X] - 190 | questlist_v4                          | QuestTabInterface
- [ ] - 191 | macro_quizshow                        | TODO QuizMasterDialogue
+ [X] - 191 | macro_quizshow                        | complete QuizMasterDialogue
  [X] - 192 | magic                                 | MagicTabInterface SpellbookInterface
  [X] - 193 | interface_193                         | MagicTabInterface SpellbookInterface
  [X] - 194 | interface_194                         | complete AlchemistPlaygroundPlugin MTARoomType
@@ -210,7 +210,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 206 | trade_pricechecker                    | PriceCheckerInterface
  [X] - 207 | trade_pricechecker_side               | PriceCheckerInterface
  [ ] - 208 | interface_208                         | not implemented
- [ ] - 209 | mazetimer                             | TODO MazeNPC
+ [X] - 209 | mazetimer                             | complete MazeNPC Maze
  [X] - 210 | message1                              | DialogueInterpreter
  [X] - 211 | message2                              | DialogueInterpreter
  [X] - 212 | message3                              | DialogueInterpreter
@@ -222,10 +222,10 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 218 | interface_218                         | complete
  [X] - 219 | interface_219                         | complete
  [ ] - 220 | messagescroll                         | TODO BarcrawlManager KnightsNotesScroll LeoDialogue LumbridgePlugin ScrollInterface ScrumpledPaperRecipeScroll TatteredScroll TheGolemListener TheGrandTreePlugin TodoScroll WomDeliveryPlugin
- [ ] - 221 | messagescroll2                        | TODO WaterfallListeners
+ [X] - 221 | messagescroll2                        | complete WaterfallListeners
  [ ] - 222 | messagescroll_handwriting             | TODO AccessScroll CrumpledScroll DeathPlateauPlugin EW2Plugin EW2Utils FaladorPlugin FibonacciNote GnomecopterTicketPlugin HazeelCultPlugin MakingHistoryPlugin PiratesTreasureListener PlagueCityPlugin ScrawledNote ScrumpledNote TheFeudNote TheGrandTreePlugin TheHandintheSandPlugin
  [ ] - 223 | peng_emote                            | not implemented
- [ ] - 224 | misc_shipjourney                      | TODO RellekkaUtils
+ [X] - 224 | misc_shipjourney                      | complete RellekkaUtils
  [ ] - 225 | mm_message                            | not implemented
  [X] - 226 | interface_226                         | complete
  [ ] - 227 | mourning_deathalter_list              | not implemented
@@ -241,7 +241,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 237 | interface_237                         | not implemented
  [ ] - 238 | interface_238                         | not implemented
  [ ] - 239 | catcon_engineer_letter                | not implemented
- [ ] - 240 | interface_240                         | TODO EvilTwinInterface EvilTwinPlugin EvilTwinUtils
+ [X] - 240 | interface_240                         | complete EvilTwinInterface EvilTwinPlugin EvilTwinUtils
  [X] - 241 | interface_241                         | DialogueInterpreter SeerMirrorDialogue ThormacRequestDialogue
  [X] - 242 | interface_242                         | DialogueInterpreter
  [X] - 243 | interface_243                         | DialogueInterpreter
@@ -250,11 +250,11 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 246 | interface_246                         | DialogueInterpreter
  [X] - 247 | interface_247                         | DialogueInterpreter
  [X] - 248 | interface_248                         | DialogueInterpreter
- [ ] - 249 | surok_letter1                         | TODO WhatLiesBelowListener
- [ ] - 250 | surok_letter2                         | TODO WhatLiesBelowListener
- [ ] - 251 | surok_zaffinstructions                | TODO WhatLiesBelowListener
- [ ] - 252 | olaf2_lock_gate                       | TODO LockGateInterface OlafsQuestPlugin
- [ ] - 253 | olaf2_skull_puzzle                    | TODO OlafsQuestPlugin SkullPuzzleInterface
+ [X] - 249 | surok_letter1                         | complete WhatLiesBelowListener
+ [X] - 250 | surok_letter2                         | complete WhatLiesBelowListener
+ [X] - 251 | surok_zaffinstructions                | complete WhatLiesBelowListener
+ [ ] - 252 | olaf2_lock_gate                       | TODO LockGateInterface OlafsQuestPlugin (BLOCKED: missing lock model initialization, key-shape matching and handling for all five locks)
+ [ ] - 253 | olaf2_skull_puzzle                    | TODO OlafsQuestPlugin SkullPuzzleInterface (BLOCKED: missing disc rotation state, lever handling and solution validation)
  [ ] - 254 | olaf2_treasuremap                     | TODO OlafsQuestPlugin
  [ ] - 255 | olaf2_ulric_parchment                 | TODO OlafsQuestPlugin
  [ ] - 256 | barbassault_over_recruit_player_names | not implemented
