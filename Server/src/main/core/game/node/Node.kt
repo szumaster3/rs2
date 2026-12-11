@@ -59,8 +59,6 @@ abstract class Node(name: String?, location: Location?) : NodeFields(), NodeFiel
         return Location.create(end.x.toInt(), end.y.toInt(), fromLoc.z)
     }
 
-    override fun getName(): String = super.name
-
     override fun getUsername(): String = StringUtils.formatDisplayName(super.name)
 
     override fun getIndex(): Int = super.index
@@ -69,13 +67,9 @@ abstract class Node(name: String?, location: Location?) : NodeFields(), NodeFiel
         super.index = index
     }
 
-    override fun getLocation(): Location = super.location
-
     override fun setLocation(location: Location?) {
         super.location = location
     }
-
-    override fun getDirection(): Direction = super.direction
 
     override fun setDirection(direction: Direction?) {
         if (direction != null) super.direction = direction
@@ -93,18 +87,9 @@ abstract class Node(name: String?, location: Location?) : NodeFields(), NodeFiel
         super.active = active
     }
 
-    override fun getInteraction(): InteractPlugin = run {
-        if (super.interactPlugin != null && !super.interactPlugin.isInitialized) {
-            super.interactPlugin.setDefault()
-        }
-        super.interactPlugin
-    }
-
     override fun setInteraction(interactPlugin: InteractPlugin?) {
         super.interactPlugin = interactPlugin
     }
-
-    override fun getDestinationFlag(): DestinationFlag = super.destinationFlag
 
     override fun setDestinationFlag(destinationFlag: DestinationFlag?) {
         super.destinationFlag = destinationFlag
@@ -118,27 +103,4 @@ abstract class Node(name: String?, location: Location?) : NodeFields(), NodeFiel
         super.renderable = renderable
     }
 
-    /**
-     * A repository for managing Node instances.
-     */
-    open class NodeRepository {
-        companion object {
-            private val nodeMap = HashMap<Int, Node>()
-
-            @JvmStatic
-            fun registerNode(node: Node?) {
-                val index = node!!.getIndex()
-                nodeMap[index] = node
-            }
-
-            @JvmStatic
-            fun getAllNodes(): MutableCollection<Node> = nodeMap.values
-
-            @JvmStatic
-            fun forId(id: Int): Node? = nodeMap[id]
-
-            @JvmStatic
-            fun isEmpty(id: Int): Boolean = !nodeMap.containsKey(id)
-        }
-    }
 }

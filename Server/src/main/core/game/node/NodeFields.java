@@ -20,6 +20,29 @@ public abstract class NodeFields {
     protected DestinationFlag destinationFlag;
     protected boolean renderable = true;
 
+    public String getName() {
+        return name;
+    }
+
+    public Location getLocation() {
+        return location;
+    }
+
+    public Direction getDirection() {
+        return direction;
+    }
+
+    public InteractPlugin getInteraction() {
+        if (interactPlugin != null && !interactPlugin.isInitialized()) {
+            interactPlugin.setDefault();
+        }
+        return interactPlugin;
+    }
+
+    public DestinationFlag getDestinationFlag() {
+        return destinationFlag;
+    }
+
     public interface Accessors {
         int getId();
         int getIdHash();
