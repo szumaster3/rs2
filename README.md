@@ -1,66 +1,59 @@
-<h1>rs2</h1>
+# rs2
 
-<p>
-A private single-player project RuneScape server based on the
-<a href="https://gitlab.com/2009scape/2009scape">2009scape server</a>
-(RuneScape build 578, dated 2009-12-21).
-</p>
+Single-player RuneScape server, revision 578 (2009-12-21), forked from [2009scape](https://gitlab.com/2009scape/2009scape).
 
-___
-
-> Not affiliated with Jagex or the upstream 2009scape team. Upstream offers no support for self-hosted servers; neither does this fork beyond its issue tracker.
+> Not affiliated with Jagex or the 2009scape team. Upstream does not support self-hosted servers. Support for this fork is limited to its issue tracker.
 
 ## Requirements
 
-| Component | Version / note                                        |
-|-----------|-------------------------------------------------------|
-| JDK       | **11** (Adoptium).                                    |
-| Maven     | Not required, the Maven Wrapper (`mvnw`) is included. |
-| Git LFS   | Required: run `git lfs pull` once after cloning.      |
+| Component | Notes                                   |
+|-----------|-----------------------------------------|
+| JDK       | 11 (Adoptium)                           |
+| Git LFS   | Required for large files                |
+| Maven     | Not required, wrapper (`mvnw`) included |
 
-Windows users should enable Developer Mode before cloning to support symbolic links.
+**Windows:** enable Developer Mode before cloning (symlink support).
 
 ## Setup
 
 ```bash
 git clone https://gitlab.com/single-player/rs2.git
 cd rs2
-git lfs pull # once
+git lfs pull
 ```
 
 ## Build
 
 ```bash
 cd Server
-../mvnw clean package -DskipTests # Windows: ..\mvnw.cmd
+../mvnw clean package -DskipTests    # Windows: ..\mvnw.cmd
 ```
 
-Output: `Server/target/Server-1.0.0-jar-with-dependencies.jar`.
+Output: `Server/target/Server-1.0.0-jar-with-dependencies.jar`
 
 ## Run
 
-Run from the `Server/` directory, since `worldprops/default.conf` and `data/` are resolved relative to the working directory:
-
-The server uses `data/private.pem` for RSA login authentication.
+From `Server/`:
 
 ```bash
-cd Server
 java -jar target/Server-1.0.0-jar-with-dependencies.jar
 ```
 
-## Prebuilt distro
+- `worldprops/default.conf` and `data/` are resolved relative to the working directory.
+- RSA login uses `data/private.pem`.
 
-A precompiled build is available in [rs2-game](https://github.com/szumaster3/rs2-game) for windows.
-It ships with a bundled Java Runtime Environment (JRE), so no local Java installation or build step is required.
+## Prebuilt distribution
 
-1. [Download the archive](https://github.com/szumaster3/rs2-game/archive/refs/heads/main.zip) or clone the repository:
+Windows build with a bundled JRE: [rs2-game](https://github.com/szumaster3/rs2-game).
 
-       git clone https://github.com/szumaster3/rs2-game.git
+1. [Download the ZIP](https://github.com/szumaster3/rs2-game/archive/refs/heads/main.zip) or clone:
 
-2. Run `launch.bat` from the root directory.
+   `git clone https://github.com/szumaster3/rs2-game.git`
 
-The upstream changes included in the distribution are listed in [rs2_history.md](https://github.com/szumaster3/rs2-game/blob/main/rs2_history.md).
+2. Run `launch.bat`.
+
+Included upstream changes: [rs2_history.md](https://github.com/szumaster3/rs2-game/blob/main/rs2_history.md).
 
 ## License
 
-Licensed under [AGPL-3.0](LICENSE), inherited from upstream.
+[AGPL-3.0](LICENSE), inherited from upstream.
