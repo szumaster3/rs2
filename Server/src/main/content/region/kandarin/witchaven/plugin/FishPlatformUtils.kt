@@ -13,10 +13,10 @@ import shared.consts.Music
  * Represents a travel routes.
  */
 enum class Travel(val destName: String, val destinationLoc: Location, val component: Int, val ticks: Int) {
-    WITCHAVEN_TO_FISHING_PLATFORM("at the fishing platform", Location.create(2782, 3273, 0), 10, 10),
-    FISHING_PLATFORM_TO_WITCHAVEN("at Witchaven", Location.create(2719, 3301, 0), 11, 12),
-    FISHING_PLATFORM_TO_SMALL_ISLAND("on a small island", Location.create(2800, 3320, 0), 12, 12),
-    SMALL_ISLAND_TO_FISHING_PLATFORM("at the fishing platform", Location.create(2782, 3273, 0), 13, 10),
+    WITCHAVEN_TO_FISHING_PLATFORM("at the fishing platform", Location.create(2782, 3273, 0), 5, 10),
+    FISHING_PLATFORM_TO_WITCHAVEN("at Witchaven", Location.create(2719, 3301, 0), 6, 12),
+    FISHING_PLATFORM_TO_SMALL_ISLAND("on a small island", Location.create(2800, 3320, 0), 7, 12),
+    SMALL_ISLAND_TO_FISHING_PLATFORM("at the fishing platform", Location.create(2782, 3273, 0), 8, 10),
 }
 
 /**
@@ -28,10 +28,6 @@ object FishingPlatformBoat {
     fun sail(player: Player, travel: Travel) {
         openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
 
-        Travel.values().forEach {
-            setComponentVisibility(player, Components.SEASLUG_BOAT_TRAVEL_461, it.component, true)
-        }
-
         if (!player.musicPlayer.hasUnlocked(Music.THE_MOLLUSC_MENACE_200)) {
             player.musicPlayer.unlock(Music.THE_MOLLUSC_MENACE_200)
         }
@@ -41,7 +37,9 @@ object FishingPlatformBoat {
                 0 -> {
                     setMinimapState(player, 2)
                     openInterface(player, Components.SEASLUG_BOAT_TRAVEL_461)
-                    setComponentVisibility(player, Components.SEASLUG_BOAT_TRAVEL_461, travel.component, false)
+                    for (route in Travel.values()) {
+                        setComponentVisibility(player, Components.SEASLUG_BOAT_TRAVEL_461, route.component, route != travel)
+                    }
                     return@queueScript delayScript(player, 1)
                 }
                 1 -> {

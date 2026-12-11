@@ -462,12 +462,12 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 458 | interface_458                         | not implemented
  [X] - 459 | crafting_spinning                     | SpinningPlugin
  [ ] - 460 | slug2_ressembling_torn_paper          | not implemented
- [ ] - 461 | seaslug_boat_travel                   | TODO FishPlatformUtils
+ [X] - 461 | seaslug_boat_travel                   | complete FishPlatformUtils
  [ ] - 462 | slug2_ressembling_torn_paper_controll | not implemented
  [ ] - 463 | kings_letter_v2                       | TODO IorwerthsMessageScroll KingsMessageScroll
  [X] - 464 | emotes                                | EmoteTabInterface
  [ ] - 465 | afr_newspaper_interface               | not implemented
- [ ] - 466 | elem2_maintenance_scroll              | TODO EW2Plugin EW2Utils
+ [X] - 466 | elem2_maintenance_scroll              | complete EW2Plugin EW2Utils
  [X] - 467 | poh_costume_room_menu                 | StorageBoxManager
  [ ] - 468 | interface_468                         | TODO DiangoReclaimableInterface
  [ ] - 469 | zep_balloon_map                       | TODO AssistantDialogue AugusteDialogue BalloonFlightHandler BalloonUtils
@@ -481,7 +481,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 477 | hunting_customfurs                    | FurClothingInterface
  [ ] - 478 | bank_deposit_imp                      | TODO ImpBoxPlugin
  [ ] - 479 | qip_watchtower_skavid_map             | TODO WatchTowerPlugin
- [ ] - 480 | anma_rgb                              | TODO AnimalMagnetismPlugin
+ [X] - 480 | anma_rgb                              | complete AnimalMagnetismPlugin
  [X] - 481 | interface_481                         | complete SnowZone
  [X] - 482 | interface_482                         | complete SnowZone
  [X] - 483 | interface_483                         | complete SnowZone
@@ -499,7 +499,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 495 | barbassault_turret                    | not implemented
  [ ] - 496 | barbassault_tutorial                  | TODO BarbarianAssaultPlugin CaptainCainDialogue
  [ ] - 497 | barbassault_wavecomplete              | not implemented
- [ ] - 498 | contact_scroll_blood                  | TODO AncientPagePlugin ContactPlugin
+ [X] - 498 | contact_scroll_blood                  | complete AncientPagePlugin ContactPlugin
  [X] - 499 | skill_guide_v2                        | StatsTabInterface
  [ ] - 500 | interface_500                         | not implemented
  [ ] - 501 | quest_fever_gun_locker                | not implemented
@@ -795,7 +795,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 791 | clanwars_setup                        | not implemented
  [X] - 792 | interface_792                         | complete
  [ ] - 793 | clanwars_ffa_warning                  | not implemented
- [ ] - 794 | zemo_varrok_census                    | TODO MusemInterfaceListener VarrockPlugin
+ [X] - 794 | zemo_varrok_census                    | complete MusemInterfaceListener VarrockPlugin
  [X] - 795 | interface_795                         | complete BackToMyRootsPlugin
  [X] - 796 | interface_796                         | complete
  [ ] - 797 | interface_797                         | not implemented

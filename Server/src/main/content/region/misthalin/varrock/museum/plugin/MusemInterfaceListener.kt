@@ -58,28 +58,29 @@ class MusemInterfaceListener : InterfaceListener {
          * Handles actions related to the lectern interface in the museum.
          */
 
-        on(Components.ZEMO_VARROK_CENSUS_794) { player, _, _, buttonID, _, _ ->
-            when (buttonID) {
-                2 -> updateVarbit(player, 1)
-                3 -> updateVarbit(player, -1)
-                else -> return@on true
-            }
-            return@on true
+        onOpen(Components.ZEMO_VARROK_CENSUS_794) { player, component ->
+            component.afterOpen = { resetVarbit(player) }
+            return@onOpen true
         }
 
-        /*
-         * Handles closing the lectern interface in the museum.
-         */
+        onNative(Components.ZEMO_VARROK_CENSUS_794) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
+            val currentPage = getVarbit(player, Vars.VARBIT_VARROCK_MUSEUM_CENSUS_5390)
+            val nextPage = when (buttonID) {
+                2 -> currentPage + 1
+                3 -> currentPage - 1
+                else -> return@onNative false
+            }
+            if (nextPage in 0..3) {
+                setVarbit(player, Vars.VARBIT_VARROCK_MUSEUM_CENSUS_5390, nextPage)
+            }
+            return@onNative true
+        }
 
         onClose(Components.ZEMO_VARROK_CENSUS_794) { player, _ ->
             resetVarbit(player)
             return@onClose true
         }
-    }
-
-    private fun updateVarbit(player: Player, value: Int) {
-        val currentVarbitValue = getVarbit(player, Vars.VARBIT_VARROCK_MUSEUM_CENSUS_5390)
-        setVarbit(player, Vars.VARBIT_VARROCK_MUSEUM_CENSUS_5390, currentVarbitValue + value)
     }
 
     private fun resetVarbit(player: Player) {

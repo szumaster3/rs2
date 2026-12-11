@@ -279,13 +279,17 @@ class AnimalMagnetismPlugin : OptionHandler() {
             if (player.getAttribute("note-disabled", false)) {
                 return true
             }
-            val data = getIndex(button)
-            val toggled = data[1] as Boolean
-            val configs = getConfigs(data[0] as Int)
-            player.packetDispatch.sendInterfaceConfig(Components.ANMA_RGB_480, configs[0], !toggled)
-            player.packetDispatch.sendInterfaceConfig(Components.ANMA_RGB_480, data[2] as Int, toggled)
+            if (button !in 39..56 || slot != -1) return false
+            val index = (button - 39) / 2
+            val selected = button % 2 == 1
+            val cache = getNoteCache(player)
+            if (cache[index] == selected) return true
+            val interfaceId = Components.ANMA_RGB_480
+            setComponentVisibility(player, interfaceId, 21 + index, selected)
+            setComponentVisibility(player, interfaceId, 12 + index, !selected)
+            setComponentVisibility(player, interfaceId, NOTE_LAYERS[index], !selected)
+            setNoteCache(player, index, selected)
             if (getQuestStage(player, Quests.ANIMAL_MAGNETISM.questName) == 33) {
-                setNoteCache(player, data[0] as Int, !toggled)
                 if (isTranslated(player)) {
                     if (removeItem(player, AnimalMagnetism.RESEARCH_NOTES)) {
                         player.setAttribute("note-disabled", true)
@@ -325,41 +329,15 @@ class AnimalMagnetismPlugin : OptionHandler() {
             var cache = player.getAttribute<MutableMap<Int, Boolean>>("note-cache", null)
             if (cache == null) {
                 cache = HashMap()
-                for (i in BUTTONS.indices) {
+                for (i in NOTE_LAYERS.indices) {
                     cache[i] = true
                 }
             }
             return cache
         }
 
-        private fun getConfigs(index: Int): IntArray {
-            return intArrayOf(21 + index, 0)
-        }
-
-        private fun getIndex(buttonId: Int): Array<Any> {
-            for (i in BUTTONS.indices) {
-                for (k in 0 until BUTTONS[i].size - 1) {
-                    if (buttonId == BUTTONS[i][k]) {
-                        return arrayOf(i, k == 0, BUTTONS[i][2])
-                    }
-                }
-            }
-            return arrayOf(0, true)
-        }
-
         companion object {
-            private val BUTTONS =
-                arrayOf(
-                    intArrayOf(40, 39, 6),
-                    intArrayOf(42, 41, 3),
-                    intArrayOf(44, 43, 7),
-                    intArrayOf(46, 45, 8),
-                    intArrayOf(48, 47, 4),
-                    intArrayOf(50, 49, 9),
-                    intArrayOf(52, 51, 10),
-                    intArrayOf(54, 53, 11),
-                    intArrayOf(56, 55, 5)
-                )
+            private val NOTE_LAYERS = intArrayOf(6, 3, 7, 8, 4, 9, 10, 11, 5)
         }
     }
 
