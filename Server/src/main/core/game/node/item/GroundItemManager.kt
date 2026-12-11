@@ -26,7 +26,7 @@ class GroundItemManager {
             create(GroundItem(item, location, playerUid, ticks))
 
         @JvmStatic
-        fun create(item: Item, player: Player): GroundItem = create(GroundItem(item, player.location, player))
+        fun create(item: Item, player: Player?): GroundItem = create(GroundItem(item, player?.location, player))
 
         @JvmStatic
         fun create(item: Item, location: Location?, player: Player?): GroundItem =
