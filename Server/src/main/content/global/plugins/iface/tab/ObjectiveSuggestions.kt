@@ -4,7 +4,6 @@ import content.data.Quests
 import content.global.plugins.iface.tab.ObjectiveInterface.Objective
 import core.api.getVarbit
 import core.api.getVarp
-import core.cache.def.impl.DataMap
 import core.cache.def.impl.QuestDefinition
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -127,11 +126,11 @@ internal object ObjectiveSuggestions {
     }
 
     private fun questGoals(player: Player): List<QuestGoal> =
-        DataMap.get(2252).dataStore.keys.sorted().mapNotNull { slot ->
+        QuestDefinition.journalSlots().sorted().mapNotNull { slot ->
             val definition = QuestDefinition.forSlot(slot) ?: return@mapNotNull null
-            val struct = ObjectiveInterface.questStruct(slot) ?: return@mapNotNull null
+            val journal = definition.journal ?: return@mapNotNull null
             // Seasonal events and the tutorial are not normal quest objectives.
-            if (struct.getParam(856, 0) !in 0..1 || !ObjectiveInterface.questAvailableInWorld(slot, definition) ||
+            if (journal.category !in 0..1 || !ObjectiveInterface.questAvailableInWorld(slot, definition) ||
                 player.questRepository.forIndex(definition.id) == null) return@mapNotNull null
             val stage = player.questRepository.getStage(definition.id)
             if (stage >= 100) return@mapNotNull null
@@ -139,24 +138,20 @@ internal object ObjectiveSuggestions {
             fun requireSkill(stat: Int, level: Int) {
                 if (stat in byStat && level in 1..99) required[stat] = maxOf(required[stat] ?: 0, level)
             }
-            definition.skills.forEach { requireSkill(it.skill, it.level) }
-            for (param in 871..893 step 2) requireSkill(struct.getParam(param, -1), struct.getParam(param + 1, 0))
+            definition.requiredSkills.forEach { requireSkill(it.skill, it.level) }
             val missing = required.filter { (stat, level) -> player.skills.getStaticLevel(stat) < level }
-            val prereqsMet = definition.prerequisiteQuests.all { player.questRepository.getStage(it) >= 100 } &&
-                (859..870).all { param ->
-                    val requiredSlot = struct.getParam(param, -1)
-                    requiredSlot == -1 || QuestDefinition.forSlot(requiredSlot)?.let { player.questRepository.getStage(it.id) >= 100 } == true
-                }
-            val pointsMet = player.questRepository.points >= maxOf(definition.requiredQuestPoints, struct.getParam(895, 0))
+            val prereqsMet = definition.requiredQuests.all { player.questRepository.getStage(it) >= 100 } &&
+                journal.prerequisiteSlots.all { QuestDefinition.forSlot(it) != null }
+            val pointsMet = player.questRepository.points >= definition.minimumQuestPoints
             val levels = player.skills
-            val attackStrengthMet = struct.getParam(897, 0) != 1 ||
+            val attackStrengthMet = !journal.requiresAttackAndStrength ||
                 levels.getStaticLevel(Skills.ATTACK) + levels.getStaticLevel(Skills.STRENGTH) >= 130
-            val combatMet = combatLevel(player) >= struct.getParam(896, 0)
+            val combatMet = combatLevel(player) >= journal.combatLevel
             val rangesMet = definition.varpRequirements.all { getVarp(player, it.variable) in it.minimum..it.maximum } &&
                 definition.varbitRequirements.all { getVarbit(player, it.variable) in it.minimum..it.maximum }
-            val specialMet = struct.getParam(898, 0) != 1 || specialRequirements(player, struct.getParam(847, slot))
+            val specialMet = !journal.hasSpecialRequirements || specialRequirements(player, journal.requirementSlot)
             QuestGoal(slot, definition, stage, missing, prereqsMet && pointsMet && attackStrengthMet && combatMet && rangesMet && specialMet,
-                struct.getParam(848, definition.difficulty))
+                journal.difficulty.takeIf { it >= 0 } ?: definition.difficulty)
         }
 
     private fun combatLevel(player: Player): Int {

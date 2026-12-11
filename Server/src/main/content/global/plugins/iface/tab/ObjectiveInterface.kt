@@ -1,9 +1,7 @@
 package content.global.plugins.iface.tab
 
 import core.api.*
-import core.cache.def.impl.DataMap
 import core.cache.def.impl.QuestDefinition
-import core.cache.def.impl.Struct
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
@@ -74,7 +72,6 @@ class ObjectiveInterface : InterfaceListener {
         private const val COMPLETION = "objective-completed"
         private const val GOAL_XP_VARC = 1021
         private const val PROGRESS_VARC = 1023
-        private const val QUEST_STRUCTS = 2252
         private val CARDS = listOf(Card(8, 12, 13, 14), Card(15, 51, 52, 53),
             Card(19, 48, 49, 50), Card(23, 27, 28, 29), Card(30, 34, 35, 36), Card(37, 45, 46, 47))
 
@@ -88,7 +85,6 @@ class ObjectiveInterface : InterfaceListener {
         internal fun current(player: Player): Objective? = getAttribute<Objective?>(player, ATTRIBUTE, null)
         private fun skill(objective: Objective) = SKILLS.getValue(objective.id).skillID
         private fun quest(objective: Objective) = QuestDefinition.forSlot(objective.id)
-        internal fun questStruct(slot: Int): Struct? = (DataMap.get(QUEST_STRUCTS).dataStore[slot] as? Int)?.let { Struct.get(it) }
         private fun valid(objective: Objective): Boolean = when (objective.type) {
             SKILL -> objective.id in SKILLS && objective.level in 2..99 && objective.startXp in 0..200000000
             QUEST -> quest(objective)?.name != null
@@ -102,15 +98,14 @@ class ObjectiveInterface : InterfaceListener {
             }
         }
 
-        internal fun slotForQuest(id: Int): Int? = DataMap.get(QUEST_STRUCTS).dataStore.keys
-            .firstOrNull { QuestDefinition.forSlot(it)?.id == id }
+        internal fun slotForQuest(id: Int): Int? = QuestDefinition.forId(id)?.journal?.slot
 
-        fun questHasOverview(slot: Int): Boolean = questStruct(slot)?.getParam(694, 0) == 1
+        fun questHasOverview(slot: Int): Boolean = QuestDefinition.journalForSlot(slot)?.hasOverview == true
 
         fun enableQuestOptions(player: Player) {
             // ql4_init_general assigns Set Objective as OP2 or OP3 depending on param_694.
             sendIfaceSettings(player, 6, 18, 190, 0, 166)
-            for (slot in DataMap.get(QUEST_STRUCTS).dataStore.keys) {
+            for (slot in QuestDefinition.journalSlots()) {
                 if (questHasOverview(slot)) sendIfaceSettings(player, 14, 18, 190, slot, slot)
             }
         }
@@ -172,7 +167,7 @@ class ObjectiveInterface : InterfaceListener {
         }
 
         internal fun questAvailableInWorld(slot: Int, definition: QuestDefinition): Boolean =
-            GameWorld.settings?.isMembers == true || (!definition.members && questStruct(slot)?.getParam(856, 0) == 0)
+            GameWorld.settings?.isMembers == true || (!definition.members && QuestDefinition.journalForSlot(slot)?.category == 0)
 
         private fun completed(player: Player, objective: Objective): Boolean = when (objective.type) {
             SKILL -> player.skills.getStaticLevel(skill(objective)) >= objective.level
@@ -207,7 +202,7 @@ class ObjectiveInterface : InterfaceListener {
                 val definition = quest(objective) ?: return ""
                 if (completed(player, objective)) return "You have completed this quest."
                 if (player.questRepository.getStage(definition.id) == 0) {
-                    questStruct(objective.id)?.getParam(948, null as String?)?.let { return it }
+                    definition.journal?.overviewStart?.let { return it }
                 }
                 return "Follow the quest journal to complete this quest."
             }
@@ -217,7 +212,7 @@ class ObjectiveInterface : InterfaceListener {
 
         private fun icon(objective: Objective): Int = when (objective.type) {
             SKILL -> SKILL_ICONS[objective.id]
-            else -> questStruct(objective.id)?.getParam(952, -1)?.takeIf { it >= 0 } ?: quest(objective)?.icon ?: -1
+            else -> quest(objective)?.journal?.overviewIcon?.takeIf { it >= 0 } ?: quest(objective)?.icon ?: -1
         }
 
         private fun showChoices(player: Player) {

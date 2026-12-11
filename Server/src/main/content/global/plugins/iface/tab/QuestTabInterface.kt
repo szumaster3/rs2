@@ -3,6 +3,7 @@ package content.global.plugins.iface.tab
 import core.cache.def.impl.QuestDefinition
 import core.api.*
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.link.diary.DiaryType
@@ -75,14 +76,15 @@ class QuestTabInterface : InterfaceListener {
                 if (player.interfaceManager.openComponent(Components.QUESTJOURNAL_SCROLL_275) == null) return false
                 QuestJournal.clear(player, name)
                 var row = 0
-                for (requirement in definition.skills) {
-                    QuestJournal.writeRow(player, row++, "Level ${requirement.level} ${requirement.skill}")
+                for (requirement in definition.requiredSkills) {
+                    val skill = Skills.SKILL_NAME.getOrNull(requirement.skill) ?: continue
+                    QuestJournal.writeRow(player, row++, "Level ${requirement.level} $skill")
                 }
-                for (required in definition.prerequisiteQuests) {
+                for (required in definition.requiredQuests) {
                     val name = QuestDefinition.forId(required)?.name ?: continue
                     QuestJournal.writeRow(player, row++, name)
                 }
-                if (definition.requiredQuestPoints > 0) QuestJournal.writeRow(player, row++, "${definition.requiredQuestPoints} Quest Points")
+                if (definition.minimumQuestPoints > 0) QuestJournal.writeRow(player, row++, "${definition.minimumQuestPoints} Quest Points")
                 val stage = if (player.questRepository.isAdminStage(id)) player.questRepository.getStage(id) else 0
                 val status = when {
                     stage >= 100 -> "Complete"

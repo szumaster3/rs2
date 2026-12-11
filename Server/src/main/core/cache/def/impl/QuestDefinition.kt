@@ -45,6 +45,60 @@ class QuestDefinition private constructor(val id: Int) {
     private val parameters = mutableMapOf<Int, Any>()
     val params: Map<Int, Any> get() = parameters.toMap()
 
+    /**
+     * Quest-list metadata from enum 2252 and its referenced structs.
+     * The journal slot is independent of the quest definition ID.
+     */
+    val journal: Journal? get() = journalsByQuestId[id]
+
+    /**
+     * Skill requirements from both config groups, using the highest level per skill.
+     */
+    val requiredSkills: List<SkillRequirement> by lazy {
+        (skills + journal?.skills.orEmpty()).groupBy { it.skill }
+            .map { (skill, requirements) -> SkillRequirement(skill, requirements.maxOf { it.level }) }
+    }
+
+    /**
+     * Prerequisite quest IDs, resolving the struct's quest-list slots through enum 2252.
+     */
+    val requiredQuests: List<Int> by lazy {
+        (prerequisiteQuests + journal?.prerequisiteSlots.orEmpty().mapNotNull { forSlot(it)?.id }).distinct()
+    }
+
+    val minimumQuestPoints: Int get() = maxOf(requiredQuestPoints, journal?.questPoints ?: 0)
+
+    /**
+     * Metadata used by the native quest list, overview and objective interfaces.
+     * Seasonal entries may exist without a corresponding quest definition.
+     */
+    class Journal internal constructor(val slot: Int, struct: Struct) {
+        val structId = struct.id
+        val name = struct.getParam(845, null as String?)
+        val sortName = struct.getParam(846, name)
+        val category = struct.getParam(856, 0)
+        val difficulty = struct.getParam(848, -1)
+        val startLocation = struct.getParam(850, -1)
+        val locations = (850..854).mapNotNull { param -> struct.getParam(param, -1).takeIf { it != -1 } }
+        val hasOverview = struct.getParam(694, 0) == 1
+        val overviewStart = struct.getParam(948, null as String?)
+        val overviewItems = struct.getParam(949, null as String?)
+        val overviewCombat = struct.getParam(950, null as String?)
+        val overviewRewards = struct.getParam(951, null as String?)
+        val overviewIcon = struct.getParam(952, -1)
+        val questPoints = struct.getParam(895, 0)
+        val combatLevel = struct.getParam(896, 0)
+        val requiresAttackAndStrength = struct.getParam(897, 0) == 1
+        val hasSpecialRequirements = struct.getParam(898, 0) == 1
+        val requirementSlot = struct.getParam(847, slot)
+        val prerequisiteSlots = (859..870).map { struct.getParam(it, -1) }.filter { it != -1 }
+        val skills = (871..893 step 2).mapNotNull { param ->
+            val skill = struct.getParam(param, -1)
+            val level = struct.getParam(param + 1, 0)
+            if (skill < 0 || level <= 0) null else SkillRequirement(skill, level)
+        }
+    }
+
     internal fun singleProgress(): Progress? {
         if (varps.size + varbits.size != 1) return null
         return varps.singleOrNull() ?: varbits.single()
@@ -140,22 +194,33 @@ class QuestDefinition private constructor(val id: Int) {
         }]?.singleOrNull()
 
         /**
-         * The dynamic child slot in the native quest tab (190:18).
+         * Native quest-list slots, including entries without a matching quest config.
          */
-        private val journalDefinitions by lazy {
+        private val journals by lazy {
             DataMap.get(2252).dataStore.mapNotNull { (slot, value) ->
                 val structId = value as? Int ?: return@mapNotNull null
-                val name = Struct.get(structId).getParam(845, null as String?) ?: return@mapNotNull null
-                val definition = forName(name) ?: return@mapNotNull null
+                slot to Journal(slot, Struct.get(structId))
+            }.toMap()
+        }
+
+        private val journalDefinitions by lazy {
+            journals.mapNotNull { (slot, journal) ->
+                val definition = journal.name?.let { forName(it) } ?: return@mapNotNull null
                 slot to definition
             }.toMap()
         }
 
+        private val journalsByQuestId by lazy {
+            journalDefinitions.map { (slot, definition) -> definition.id to journals.getValue(slot) }.toMap()
+        }
+
+        @JvmStatic fun journalForSlot(slot: Int): Journal? = journals[slot]
+
+        @JvmStatic fun journalSlots(): Set<Int> = journals.keys
+
         @JvmStatic fun forSlot(slot: Int): QuestDefinition? = journalDefinitions[slot]
 
-        private val journalQuestIds by lazy { journalDefinitions.values.mapTo(HashSet()) { it.id } }
-
-        @JvmStatic fun hasJournalEntry(id: Int): Boolean = id in journalQuestIds
+        @JvmStatic fun hasJournalEntry(id: Int): Boolean = id in journalsByQuestId
 
         @JvmStatic fun nameOf(id: Int): String = requireNotNull(forId(id)?.name) { "Missing quest name for cache ID $id" }
 

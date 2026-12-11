@@ -73,35 +73,35 @@ class QuestOverviewInterface : InterfaceListener {
 
         private fun open(player: Player, slot: Int, offer: Offer?): Boolean {
             val definition = QuestDefinition.forSlot(slot) ?: return false
-            val struct = ObjectiveInterface.questStruct(slot) ?: return false
-            if (!ObjectiveInterface.questHasOverview(slot)) return false
+            val journal = definition.journal ?: return false
+            if (!journal.hasOverview) return false
             if (player.interfaceManager.openComponent(ID) == null) return false
             player.setAttribute(VIEW, View(slot, offer))
             val stage = player.questRepository.getStage(definition.id)
             val requirements = buildList {
                 if (!ObjectiveInterface.questAvailableInWorld(slot, definition)) add("Members only")
-                for (requirement in definition.skills) {
+                for (requirement in definition.requiredSkills) {
                     val name = Skills.SKILL_NAME.getOrNull(requirement.skill) ?: continue
                     val colour = if (player.skills.getStaticLevel(requirement.skill) >= requirement.level) "00ff00" else "ff0000"
                     add("<col=$colour>Level ${requirement.level} $name</col>")
                 }
-                for (required in definition.prerequisiteQuests) {
+                for (required in definition.requiredQuests) {
                     val name = QuestDefinition.forId(required)?.name ?: continue
                     val colour = if (player.questRepository.getStage(required) >= 100) "00ff00" else "ff0000"
                     add("<col=$colour>$name</col>")
                 }
-                if (definition.requiredQuestPoints > 0) add("${definition.requiredQuestPoints} Quest Points")
+                if (definition.minimumQuestPoints > 0) add("${definition.minimumQuestPoints} Quest Points")
             }.ifEmpty { listOf("None") }.joinToString("<br>")
-            val items = struct.getParam(949, "None") ?: "None"
+            val items = journal.overviewItems ?: "None"
             sendString(player, definition.name.orEmpty(), ID, 24)
-            sendString(player, struct.getParam(948, "").orEmpty(), ID, 39)
+            sendString(player, journal.overviewStart.orEmpty(), ID, 39)
             sendString(player, requirements, ID, 42)
             sendString(player, items, ID, 45)
-            sendString(player, struct.getParam(950, "None").orEmpty(), ID, 48)
-            sendString(player, struct.getParam(951, "").orEmpty(), ID, 51)
+            sendString(player, journal.overviewCombat ?: "None", ID, 48)
+            sendString(player, journal.overviewRewards.orEmpty(), ID, 51)
             player.packetDispatch.sendRunScript(2827, "s", requirements)
             player.packetDispatch.sendRunScript(2828, "s", items)
-            val icon = struct.getParam(952, definition.icon)
+            val icon = journal.overviewIcon.takeIf { it >= 0 } ?: definition.icon
             setComponentVisibility(player, ID, 68, icon !in 0..65534)
             if (icon in 0..65534) player.packetDispatch.sendComponentSprite(ID, 68, icon)
             val canOffer = offer != null
