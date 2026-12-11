@@ -141,7 +141,7 @@ class PuzzleBoxPlugin : InteractionListener, InterfaceListener {
                         slot in session.board.indices && session.board[slot] != -1 && session.board[slot] == itemID &&
                         clickTile(session.board, slot)
                     ) {
-                        saveBoard(player, session)
+                        saveSession(player, session.box.type, session.board)
                         playAudio(player, Sounds.SLIDE_PUZZLE_1859)
                         completeIfSolved(player, session)
                     }
@@ -167,7 +167,7 @@ class PuzzleBoxPlugin : InteractionListener, InterfaceListener {
                 getQuestStage(player, Quests.MONKEY_MADNESS.questName) != 22
             ) return@onNative true
             if (buttonID in 5..29 && clickTile(session.board, buttonID - 5)) {
-                saveBoard(player, session)
+                saveSession(player, session.box.type, session.board)
                 playAudio(player, Sounds.SLIDE_PUZZLE_1859)
                 completeIfSolved(player, session)
                 sendGliderPuzzle(player, session)
@@ -187,9 +187,9 @@ class PuzzleBoxPlugin : InteractionListener, InterfaceListener {
         if (!inInventory(player, box.id)) return
         openInterface(player, Components.TRAIL_PUZZLE_363)
         if (player.interfaceManager.opened?.id != Components.TRAIL_PUZZLE_363) return
-        val session = PuzzleSession(box, loadBoard(player, box))
+        val session = PuzzleSession(box, loadSession(player, box.type))
         setAttribute(player, SESSION, session)
-        saveBoard(player, session)
+        saveSession(player, session.box.type, session.board)
         sendTrailPuzzle(player, session)
     }
 
@@ -200,10 +200,10 @@ class PuzzleBoxPlugin : InteractionListener, InterfaceListener {
         setVarc(player, Vars.VARC_MONKEY_MADNESS_REINITIALISATION_BOARD_1032, if (previewOnly) 0 else 1)
         openInterface(player, GLIDER_INTERFACE)
         if (player.interfaceManager.opened?.id != GLIDER_INTERFACE) return
-        val board = if (previewOnly) box.fullSolution.toMutableList() else loadBoard(player, box)
+        val board = if (previewOnly) box.fullSolution.toMutableList() else loadSession(player, box.type)
         val session = PuzzleSession(box, board, previewOnly)
         setAttribute(player, SESSION, session)
-        if (!previewOnly) saveBoard(player, session)
+        if (!previewOnly) saveSession(player, session.box.type, session.board)
         sendGliderPuzzle(player, session)
     }
 
@@ -273,8 +273,14 @@ class PuzzleBoxPlugin : InteractionListener, InterfaceListener {
 
     /**
      * Restores a saved board if it is a valid, solvable permutation.
+     * Generates a new board if the saved layout is missing or invalid.
+     *
+     * @param player The player whose puzzle is being restored.
+     * @param type The puzzle box type.
+     * @return The restored or newly generated board.
      */
-    private fun loadBoard(player: Player, box: PuzzleBox): MutableList<Int> {
+    fun loadSession(player: Player, type: String): MutableList<Int> {
+        val box = requireNotNull(forType(type)) { "Unknown puzzle type: $type" }
         val saved = getAttribute(player, "${box.type}:puzzle:board", "")
         val values = saved.split(',')
         val board = values.mapNotNull { it.toIntOrNull() }
@@ -287,8 +293,15 @@ class PuzzleBoxPlugin : InteractionListener, InterfaceListener {
         return generatePuzzle(box.fullSolution)
     }
 
-    private fun saveBoard(player: Player, session: PuzzleSession) {
-        setAttribute(player, "/save:${session.box.type}:puzzle:board", session.board.joinToString(","))
+    /**
+     * Persists the current puzzle layout for the given player and type.
+     *
+     * @param player The player whose puzzle is being saved.
+     * @param type The puzzle box type.
+     * @param board The current puzzle layout.
+     */
+    fun saveSession(player: Player, type: String, board: List<Int>) {
+        setAttribute(player, "/save:$type:puzzle:board", board.joinToString(","))
     }
 
     /**
