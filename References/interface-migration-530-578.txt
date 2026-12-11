@@ -89,7 +89,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] -  85 | mah4_cutscene_overlay                 | not implemented
  [ ] -  86 | mah4_fort_letter                      | not implemented
  [X] -  87 | poh_bookcase                          | BookcaseInterface
- [ ] -  88 | quest_lunar_contact_npc_spell_v2      | not implemented
+ [X] -  88 | quest_lunar_contact_npc_spell_v2      | NPCContactInterface LunarSpell
  [ ] -  89 | fade2                                 | not implemented
  [X] -  90 | interface_90                          | complete VisualCommand
  [ ] -  91 | interface_91                          | not implemented

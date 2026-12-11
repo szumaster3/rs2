@@ -10,6 +10,7 @@ import content.global.skill.farming.CompostBins
 import content.global.skill.farming.CompostType
 import content.global.skill.farming.FarmingPatch
 import content.global.skill.magic.SpellListener
+import content.global.skill.magic.iface.NPCContactInterface
 import content.global.skill.magic.spells.LunarSpells
 import core.api.*
 import core.game.component.CloseEvent
@@ -524,13 +525,23 @@ class LunarSpell : SpellListener("lunar") {
          */
 
         onCast(LunarSpells.NPC_CONTACT, NONE) { player, _ ->
-            requires(player, 67, arrayOf(Item(Items.ASTRAL_RUNE_9075), Item(Items.COSMIC_RUNE_564), Item(Items.AIR_RUNE_556, 2)))
-            openInterface(player, Components.NPC_CONTACT_429)
-            player.setAttribute("contact-caller") {
-                removeRunes(player)
-                addXP(player, 63.0)
-                setDelay(player, false)
-                visualizeSpell(player, Animations.LUNAR_HUMAN_MAGIC_SUMMON2_4413, 728, 130, 3618)
+            val runes = arrayOf(Item(Items.ASTRAL_RUNE_9075), Item(Items.COSMIC_RUNE_564), Item(Items.AIR_RUNE_556, 2))
+            removeAttribute(player,"spell:runes")
+            requires(player, 67, runes)
+            removeAttribute(player,"spell:runes")
+            NPCContactInterface.open(player) {
+                removeAttribute(player,"spell:runes")
+                try {
+                    requires(player, 67, runes)
+                    removeRunes(player)
+                    addXP(player, 63.0)
+                    setDelay(player, false)
+                    visualizeSpell(player, Animations.LUNAR_HUMAN_MAGIC_SUMMON2_4413, 728, 130, 3618)
+                    true
+                } catch (_: IllegalStateException) {
+                    removeAttribute(player,"spell:runes")
+                    false
+                }
             }
         }
 
