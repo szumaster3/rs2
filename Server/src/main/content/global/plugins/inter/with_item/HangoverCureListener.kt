@@ -12,18 +12,7 @@ import shared.consts.Items
 class HangoverCureListener : InteractionListener {
 
     override fun defineListeners() {
-        onUseWith(IntType.ITEM, CHOCOLATE_DUST, BUCKET_OF_MILK) { player, _, _ ->
-            if(hasLevelDyn(player, Skills.COOKING, 4)){
-                if(removeItem(player, CHOCOLATE_DUST) and removeItem(player, BUCKET_OF_MILK)){
-                    addItem(player, CHOCOLATE_MILK)
-                    sendItemDialogue(player, CHOCOLATE_MILK, "You mix the chocolate into the bucket.")
-                }
-            }
-            else {
-                sendDialogue(player, "You need a Cooking level of at least 4 to make chocolate milk.")
-            }
-            return@onUseWith true
-        }
+
         /*
          * Handles creating hangover cure.
          */
