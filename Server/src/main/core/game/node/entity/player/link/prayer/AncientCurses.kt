@@ -10,6 +10,8 @@ import core.api.setVarbit
 import core.api.setVarc
 import core.api.spawnProjectile
 import core.cache.Cache
+import core.cache.def.impl.DataMap
+import core.cache.def.impl.Struct
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
@@ -76,7 +78,9 @@ class AncientCurses(private val player: Player) {
         if (!isSelected) return false
         if (player.skills.getStaticLevel(Skills.PRAYER) < curse.level) {
             playAudio(player, Sounds.PRAYER_OFF_2673)
-            player.sendMessage("You need a Prayer level of at least ${curse.level} to use this curse.")
+            val structId = DataMap.get(863).dataStore[curse.ordinal] as? Int
+            val message = structId?.let { Struct.get(it).getParam(738, null as String?) }
+            player.sendMessage(message?.takeIf { it.isNotBlank() } ?: "You do not meet the requirements to use this curse.")
             return false
         }
         return true

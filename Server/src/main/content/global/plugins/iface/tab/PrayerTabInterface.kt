@@ -7,7 +7,6 @@ import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.CurseType
 import core.game.node.entity.player.link.prayer.PrayerType
-import core.tools.DARK_BLUE
 import shared.consts.Components
 import shared.consts.Vars
 
@@ -41,7 +40,7 @@ class PrayerTabInterface : InterfaceListener {
                             for (index in presetBits.indices) {
                                 if (getVarbit(player, presetBits[index]) == 0) continue
                                 val prayer = PrayerType.fromSlot(index) ?: continue
-                                if (additionalPrayers(player, prayer)) player.prayer.toggle(prayer)
+                                if (player.skills.prayerPoints >= 1) player.prayer.toggle(prayer)
                             }
                         }
                     }
@@ -103,7 +102,7 @@ class PrayerTabInterface : InterfaceListener {
             }
             val type = PrayerType.fromSlot(slot) ?: return@onNative true
 
-            if (!additionalPrayers(player, type)) {
+            if (player.skills.prayerPoints < 1) {
                 return@onNative true
             }
 
@@ -124,43 +123,5 @@ class PrayerTabInterface : InterfaceListener {
             return true
         }
         return false
-    }
-
-    private fun additionalPrayers(
-        player: Player,
-        type: PrayerType,
-    ): Boolean {
-        val hasRequirements = getAttribute(player, GameAttributes.KW_COMPLETE, false)
-        val hasPrayerPoints = player.skills.prayerPoints >= 1
-
-        if (!hasPrayerPoints) return false
-
-        return when (type) {
-            PrayerType.CHIVALRY -> {
-                if (!hasRequirements) {
-                    sendDialogue(
-                        player,
-                        "You need a$DARK_BLUE Prayer level of 60</col>, a$DARK_BLUE Defence level of ${PrayerType.CHIVALRY.defenceReq}</col> and have completed the$DARK_BLUE King's Ransom quest's Knight Wave</col> reward$DARK_BLUE to use Chivalry</col>.",
-                    )
-                    false
-                } else {
-                    true
-                }
-            }
-
-            PrayerType.PIETY -> {
-                if (!hasRequirements) {
-                    sendDialogue(
-                        player,
-                        "You need a$DARK_BLUE Prayer level of 70</col>, a$DARK_BLUE Defence level of ${PrayerType.PIETY.defenceReq}</col> and to have completed the$DARK_BLUE King's Ransom quest's Knight Wave</col> reward$DARK_BLUE to use Piety</col>.",
-                    )
-                    false
-                } else {
-                    true
-                }
-            }
-
-            else -> true
-        }
     }
 }
