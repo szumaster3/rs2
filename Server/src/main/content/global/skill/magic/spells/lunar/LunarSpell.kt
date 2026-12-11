@@ -834,7 +834,8 @@ class LunarSpell : SpellListener("lunar") {
             val endTick = getAttribute(player, "vengeance_delay", 0)
 
             if (endTick > ticks) {
-                sendMessage(player, "You can only cast vengeance spells once every 30 seconds.")
+                // https://youtu.be/GY56xTxmBh8?si=NfM298uF3T46S8pW&t=286
+                sendMessage(player, "You can only cast vengeance spells every 30 seconds.")
                 return@onCast
             }
 
@@ -851,6 +852,7 @@ class LunarSpell : SpellListener("lunar") {
             visualizeSpell(player, Animation.create(Animations.QUEST_LUNAR_PUSHING_MAGIC_ANIMATION_4411), core.game.world.update.flag.context.Graphics(Gfx.QUEST_LUNAR_SPELL_SKULL_SWOOP_1_725, 96), 100, Sounds.LUNAR_VENGENCE_OTHER_2908)
             addXP(player, 108.0)
             sendMessage(player, "You cast vengeance on ${target.username}!")
+            sendMessage(target, "You have the power of vengeance!")
         }
 
         /*
@@ -864,7 +866,7 @@ class LunarSpell : SpellListener("lunar") {
             val endTick = getAttribute(player, "vengeance_delay", 0)
 
             if (endTick > ticks) {
-                sendMessage(player, "You can only cast vengeance spells once every 30 seconds.")
+                sendMessage(player, "You can only cast vengeance spells every 30 seconds.")
                 return@onCast
             }
 

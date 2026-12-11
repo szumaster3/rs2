@@ -15,6 +15,7 @@ import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
+import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.world.GameWorld
@@ -188,9 +189,7 @@ class AncientCurses(private val player: Player) {
             if (heal > 0 || drain > 0) {
                 if (heal > 0) player.skills.heal(heal)
                 if (drain > 0) victim.skills.decrementPrayerPoints(drain.toDouble())
-                spawnProjectile(player, victim, SpotAnimations.MAH4_REWARD_SPOT_SOULSPLIT_PROJ_2263)
-                victim.graphics(Graphics.create(SpotAnimations.MAH4_REWARD_SPOT_SOULSPLIT_IMPACT_2264))
-                if (heal > 0) spawnProjectile(victim, player, SpotAnimations.MAH4_REWARD_SPOT_SOULSPLIT_PROJ_2263)
+                sendSoulSplit(victim, heal > 0)
             }
         }
         if (!DeathTask.isDead(victim)) {
@@ -200,8 +199,25 @@ class AncientCurses(private val player: Player) {
         syncStats()
     }
 
+    /**
+     * Sends the Soul Split projectile to the target, followed by its impact and return flight.
+     * Projectile delays and end cycles are relative to the same client cycle.
+     */
+    private fun sendSoulSplit(victim: Entity, returns: Boolean) {
+        val projectile = SpotAnimations.MAH4_REWARD_SPOT_SOULSPLIT_PROJ_2263
+        val height = 11
+        val flight = 20 + (player.location.getDistance(victim.location) * 5).toInt()
+        Projectile.create(player, victim, projectile, height, height, 0, flight, 0, 0).send()
+        victim.graphics(Graphics(SpotAnimations.MAH4_REWARD_SPOT_SOULSPLIT_IMPACT_2264, 0, flight))
+        if (returns) {
+            val returnDelay = flight + 5
+            Projectile.create(victim, player, projectile, height, height, returnDelay, returnDelay + flight, 0, 0).send()
+        }
+    }
+
     private fun applyDrain(curse: CurseType, victim: Entity) {
         val affected = curse.affectedSkills()
+        val boostsSkill = curse.isLeech && progress[curse.ordinal] < 5
         if (affected.isNotEmpty()) {
             val maximum = if (curse.isSap) 20 else 25
             val amount = (10 + progress[curse.ordinal]).coerceAtMost(maximum)
@@ -223,6 +239,19 @@ class AncientCurses(private val player: Player) {
                 }
                 else -> return
             }
+        }
+        if (curse.isLeech) {
+            val message = when (curse) {
+                CurseType.LEECH_SPECIAL_ATTACK -> "You leech some special attack energy from your enemy."
+                CurseType.LEECH_ENERGY -> "You leech some run energy from your enemy."
+                else -> if (boostsSkill && affected.isNotEmpty()) {
+                    val skill = Skills.SKILL_NAME[affected[0]]
+                    "Your curse drains $skill from the enemy, boosting your $skill."
+                } else {
+                    "Your leech curse drains your enemy."
+                }
+            }
+            player.sendMessage(message)
         }
         curse.drainGraphics()?.let { gfx ->
             effect(if (curse.isSap) Animations.MAH4_REWARD_PLAYER_SAP_12569 else Animations.MAH4_REWARD_PLAYER_LEECH_12575, gfx[0])
