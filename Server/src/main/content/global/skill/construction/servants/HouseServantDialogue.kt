@@ -2,7 +2,7 @@ package content.global.skill.construction.servants
 
 import content.global.skill.construction.BuildHotspot
 import content.global.skill.construction.Room
-import content.global.skill.construction.items.PlankType
+import content.global.skill.construction.item.PlankType
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim

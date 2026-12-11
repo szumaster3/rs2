@@ -1,6 +1,6 @@
 package content.global.skill.crafting.broodoo
 
-import content.global.skill.construction.items.NailType
+import content.global.skill.construction.item.NailType
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.Topic

@@ -1,6 +1,6 @@
 package content.global.plugins.iface
 
-import content.global.skill.construction.items.PlankType
+import content.global.skill.construction.item.PlankType
 import content.region.misthalin.varrock.diary.VarrockAchievementDiary
 import core.api.*
 import core.game.interaction.InterfaceListener

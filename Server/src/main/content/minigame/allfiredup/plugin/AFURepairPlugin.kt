@@ -2,7 +2,7 @@ package content.minigame.allfiredup.plugin
 
 import content.data.Quests
 
-import content.global.skill.construction.items.NailType
+import content.global.skill.construction.item.NailType
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
