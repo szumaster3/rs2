@@ -54,7 +54,7 @@ class GuardDialogue(player: Player? = null) : Dialogue(player) {
             15 -> {
                 // 530 group 700 is now peng_rak_telegram; 578 report UI is snapshot_main_v2 (594).
                 val report = Component(594)
-                if (buttonId == 27 || player.interfaceManager.openTemporaryRoot(report) == null) {
+                if (buttonId == 27 || player.interfaceManager.openModalPane(report) == null) {
                     sendMessage(player, "Please close the interface you have open before using 'Report Abuse'")
                     return false
                 }

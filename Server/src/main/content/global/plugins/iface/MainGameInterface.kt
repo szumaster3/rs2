@@ -57,7 +57,7 @@ class MainGameInterface : InterfaceListener {
 
     fun openReport(player: Player) {
         // snapshot_main_load is the revision 578 on-load script on component 32.
-        player.interfaceManager.openTemporaryRoot(Component(REPORT_ABUSE))
+        player.interfaceManager.openModalPane(Component(REPORT_ABUSE))
     }
 
     private fun configureWorldMap(player: Player) {
@@ -72,7 +72,7 @@ class MainGameInterface : InterfaceListener {
         val posHash = player.location.z shl 28 or (player.location.x shl 14) or player.location.y
         player.packetDispatch.sendVarcUpdate(622.toShort(), posHash)
         player.packetDispatch.sendVarcUpdate(674, posHash)
-        if (player.interfaceManager.openTemporaryRoot(Component(Components.WORLDMAP_755)) != null) {
+        if (player.interfaceManager.openModalPane(Component(Components.WORLDMAP_755)) != null) {
             WorldMapInterface.enableKeyOptions(player)
         }
     }

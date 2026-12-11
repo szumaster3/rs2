@@ -484,6 +484,40 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
         }
 
         /*
+         * Command for exporting scenery definitions to a CSV file.
+         */
+
+        define(
+            name = "dumpscenery",
+            privilege = Privilege.ADMIN,
+            usage = "::dumpscenery",
+            description = "Exports scenery IDs and names to CSV."
+        ) { player, _ ->
+            val exportDir = File("dumps")
+            exportDir.mkdirs()
+
+            val definitions = SceneryDefinition.getDefinitions()
+                .map { (id, def) -> id to def.name }
+                .filter { (_, name) ->
+                    name.isNotBlank() && !name.equals("null", ignoreCase = true)
+                }
+                .sortedBy { it.first }
+
+            val dump = File(exportDir, "scenery_definitions.csv")
+
+            dump.bufferedWriter(Charsets.UTF_8).use { writer ->
+                writer.write("id,name\n")
+
+                for ((id, name) in definitions) {
+                    val escapedName = name.replace("\"", "\"\"")
+                    writer.write("$id,\"$escapedName\"\n")
+                }
+            }
+
+            player.debug("Exported ${definitions.size} scenery definitions -> ${dump.path}")
+        }
+
+        /*
          * Command for listing all object options in-game.
          */
 

@@ -260,35 +260,6 @@ class FunCommandSet : CommandSet(Privilege.ADMIN) {
         ) { player, _ ->
             CharacterDesign.open(player)
         }
-
-        /*
-         * Command for casting a weak barrage spell
-         * on nearby players without killing them.
-         */
-
-        define(
-            name = "barrage",
-            privilege = Privilege.ADMIN,
-            usage = "::barrage radius ",
-            description = "Cast a weak barrage on all nearby players. Will never kill players",
-        ) { player, args ->
-            if (args.size != 2) reject(player, "Usage: ::barrage radius[max = 50]")
-            val radius = if (args[1].toInt() > 50) 50 else args[1].toInt()
-            val nearbyPlayers =
-                RegionManager
-                    .getLocalPlayers(player, radius)
-                    .stream()
-                    .filter { p: Player -> p.username != player.username }
-                    .collect(Collectors.toList())
-            animate(player, 1978)
-            playGlobalAudio(player.location, Sounds.ICE_CAST_171)
-            for (p in nearbyPlayers) {
-                playGlobalAudio(p.location, Sounds.ICE_BARRAGE_IMPACT_168, 20)
-                val impactAmount = if (p.skills.lifepoints < 10) 0 else RandomFunction.getRandom(3)
-                impact(p, impactAmount, ImpactHandler.HitsplatType.NORMAL)
-                p.graphics(Graphics(Gfx.ICE_BARRAGE_IMPACT_1_369, 0))
-            }
-        }
     }
 
     fun bury(player: Player) {

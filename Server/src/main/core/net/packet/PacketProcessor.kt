@@ -1,6 +1,7 @@
 package core.net.packet
 
 import content.global.plugins.iface.tab.NotesInterface
+import content.global.plugins.iface.tab.QuestOverviewInterface
 import content.global.plugins.iface.BookInterface
 import content.minigame.trawler.plugin.FishingTrawlerContainer
 import content.global.plugins.iface.tab.SummoningTabInterface
@@ -813,7 +814,10 @@ object PacketProcessor {
         val initial = player.interfaceManager.getComponent(pkt.iface) ?: return
         if (initial.isHidden || !allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, pkt.optIndex + 1) ||
             !validButtonItem(pkt)) return
-        if (pkt.iface != 900 && player.dialogueInterpreter.dialogue != null && pkt.iface != Components.CHAT1_64 && pkt.iface != Components.TOPLEVEL_FULLSCREEN_746 && pkt.iface != Components.TOPLEVEL_548)
+        val preservesQuestOffer = pkt.iface == QuestOverviewInterface.ID &&
+            QuestOverviewInterface.preservesDialogue(player, pkt.child, pkt.optIndex, pkt.slot)
+        if (pkt.iface != 900 && !preservesQuestOffer && player.dialogueInterpreter.dialogue != null &&
+            pkt.iface != Components.CHAT1_64 && pkt.iface != Components.TOPLEVEL_FULLSCREEN_746 && pkt.iface != Components.TOPLEVEL_548)
             player.dialogueInterpreter.close()
         // Closing a dialogue may replace the active interface or its access masks.
         val c = player.interfaceManager.getComponent(pkt.iface) ?: return

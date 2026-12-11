@@ -37,7 +37,7 @@ import shared.consts.Vars
  */
 class InterfaceManager(val player: Player) {
     private var packetCount = 0
-    private var temporaryRoot: Int? = null
+    private var modalPane: Int? = null
     private var attachmentSession: IoSession? = null
     private var logoutButtonHidden = false
     private val removedTabSlots = BooleanArray(DEFAULT_TABS.size)
@@ -46,10 +46,10 @@ class InterfaceManager(val player: Player) {
     /**
      * Display a full-canvas modal without discarding the underlying gameframe.
      */
-    fun openTemporaryRoot(component: Component): Component? {
+    fun openModalPane(component: Component): Component? {
         prepareAttachmentSession()
         if (!close()) return null
-        temporaryRoot = component.id
+        modalPane = component.id
         opened = component
         PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, component.id, 0))
         player.dispatch(InterfaceOpenEvent(component))
@@ -220,8 +220,8 @@ class InterfaceManager(val player: Player) {
         }
 
         if (opened != null && opened!!.close(player)) {
-            if (temporaryRoot == opened!!.id) {
-                temporaryRoot = null
+            if (modalPane == opened!!.id) {
+                modalPane = null
                 val oldRoot = windowPaneId
                 val newRoot = Gameframe.root(player.session?.clientInfo?.isResizable == true)
                 // WorldMap switches the client renderer. IF_OPENTOP type 2 invokes
@@ -769,7 +769,7 @@ class InterfaceManager(val player: Player) {
             eventOverrides.clear()
             paramOverrides.clear()
             attachmentSession = session
-            temporaryRoot = null
+            modalPane = null
             logoutButtonHidden = false
             removedTabSlots.fill(false)
             followerTabRemoved = false
@@ -782,7 +782,7 @@ class InterfaceManager(val player: Player) {
     fun resetInterfaceAnimations(id: Int): Boolean {
         if (id !in 0..65535 || player.session?.isActive != true || player.isArtificial) return false
         prepareAttachmentSession()
-        if (id == (temporaryRoot ?: windowsPane?.id)) {
+        if (id == (modalPane ?: windowsPane?.id)) {
             PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, id, 0))
             return true
         }
@@ -871,7 +871,7 @@ class InterfaceManager(val player: Player) {
         if (windowMode !in 1..3) return
         val info = player.session.clientInfo ?: return
         info.windowMode = windowMode
-        if (player.getAttribute("logging_in", false) || !player.isPlaying || temporaryRoot != null) return
+        if (player.getAttribute("logging_in", false) || !player.isPlaying || modalPane != null) return
         val oldRoot = windowPaneId
         val newRoot = Gameframe.root(info.isResizable)
         // Resizable and fullscreen use the same root; changes in canvas size are
@@ -949,7 +949,7 @@ class InterfaceManager(val player: Player) {
         if (overlay != null && overlay!!.id == componentId) {
             return overlay
         }
-        if ((temporaryRoot ?: windowsPane?.id) == componentId && windowsPane?.id == componentId) {
+        if ((modalPane ?: windowsPane?.id) == componentId && windowsPane?.id == componentId) {
             return windowsPane
         }
         for (c in tabs) {
@@ -1008,7 +1008,7 @@ class InterfaceManager(val player: Player) {
      */
     fun openOverlay(component: Component) {
         if (component.id == Components.TUTORIAL_PROGRESS_371 &&
-            (temporaryRoot == 900 || (!player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false) &&
+            (modalPane == 900 || (!player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false) &&
                 player.getAttribute(GameAttributes.TUTORIAL_STAGE, 0) == 0))) return
         if (overlay != null && !overlay!!.close(player)) {
             return

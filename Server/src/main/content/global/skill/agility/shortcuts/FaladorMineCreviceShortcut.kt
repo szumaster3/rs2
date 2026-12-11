@@ -34,18 +34,7 @@ class FaladorMineCreviceShortcut : AgilityShortcut(intArrayOf(30868), 42, 0.0, "
     private fun mergeCrevice(player: Player, scenery: Scenery, start: Int, end: Int) {
         PacketRepository.send(
             Encoders578.LOC_MERGE,
-            PacketContext.LocMerge(
-                player,
-                scenery.location,
-                scenery.id,
-                scenery.type,
-                scenery.rotation,
-                -(player.index + 1),    // negative = player, positive = NPC
-                start,
-                end,
-                -1, 1,          // x bounds, tiles relative to the crevice
-                -1, 1,          // y bounds
-            ),
+            PacketContext.LocMerge(player, scenery.location, scenery.id, scenery.type, scenery.rotation, -(player.index + 1), start, end, -1, 1, -1, 1),
         )
     }
 

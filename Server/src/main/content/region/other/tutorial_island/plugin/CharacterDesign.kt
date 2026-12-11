@@ -5,9 +5,8 @@ import core.cache.def.impl.DataMap
 import core.cache.def.impl.Struct
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.appearance.Gender
-import core.tools.RandomFunction
-import kotlin.math.abs
 import shared.consts.Vars
+import kotlin.random.Random
 
 /**
  * Handles the Character Design interface and customization logic.
@@ -16,58 +15,13 @@ import shared.consts.Vars
  */
 object CharacterDesign {
 
-    val MALE_LOOK_IDS = arrayOf(
-        // Male head component ids.
-        intArrayOf(0, 1, 2, 3, 4, 5, 6, 7, 8, 91, 92, 93, 94, 95, 96, 97, 261, 262, 263, 264, 265, 266, 267, 268),
-        // Male jaw component ids.
-        intArrayOf(10, 11, 12, 13, 14, 15, 16, 17, 98, 99, 100, 101, 102, 103, 104, 305, 306, 307, 308),
-        // Male torso component ids.
-        intArrayOf(18, 19, 20, 21, 22, 23, 24, 25, 111, 112, 113, 114, 115, 116),
-        // Male arms component ids.
-        intArrayOf(26, 27, 28, 29, 30, 31, 105, 106, 107, 108, 109, 110),
-        // Male hand component ids.
-        intArrayOf(33, 34, 84, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126),
-        // Male legs component ids.
-        intArrayOf(36, 37, 38, 39, 40, 85, 86, 87, 88, 89, 90),
-        // Male feet component ids.
-        intArrayOf(42, 43)
-    )
-
-    val FEMALE_LOOK_IDS = arrayOf(
-        // Female head component ids.
-        intArrayOf(45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 269, 270, 271, 272, 273, 274, 275, 276, 277, 278, 279, 280),
-        // Female jaw component ids.
-        intArrayOf(1000),
-        // Female torso component ids.
-        intArrayOf(56, 57, 58, 59, 60, 153, 154, 155, 156, 157, 158),
-        // Female arms component ids.
-        intArrayOf(61, 62, 63, 64, 65, 147, 148, 149, 150, 151, 152),
-        // Female hand component ids.
-        intArrayOf(67, 68, 127, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168),
-        // Female legs component ids.
-        intArrayOf(70, 71, 72, 73, 74, 75, 76, 77, 128, 129, 130, 131, 132, 133, 134),
-        // Female feet component ids.
-        intArrayOf(79, 80)
-    )
-
-    // Global appearance components.
-    private val HAIR_COLORS = intArrayOf(20, 19, 10, 18, 4, 5, 15, 7, 0, 6, 21, 9, 22, 17, 8, 16, 11, 24, 23, 3, 2, 1, 14, 13, 12)
-    private val TORSO_COLORS = intArrayOf(24, 23, 2, 22, 12, 11, 6, 19, 4, 0, 9, 13, 25, 8, 15, 26, 21, 7, 20, 14, 10, 28, 27, 3, 5, 18, 17, 1, 16)
-    private val LEG_COLORS = intArrayOf(26, 24, 23, 3, 22, 13, 12, 7, 19, 5, 1, 10, 14, 25, 9, 0, 21, 8, 20, 15, 11, 28, 27, 4, 6, 18, 17, 2, 16)
-    private val FEET_COLORS = intArrayOf(0, 1, 2, 3, 4, 5)
-    private val SKIN_COLORS = intArrayOf(7, 6, 5, 4, 3, 2, 1, 0)
-
-    // Color map.
-    private val COLOR_MAPPINGS = listOf(
-        Triple(0, HAIR_COLORS, 100..124),
-        Triple(2, TORSO_COLORS, 189..217),
-        Triple(5, LEG_COLORS, 248..276),
-        Triple(6, FEET_COLORS, 307..312),
-        Triple(4, SKIN_COLORS, 151..158)
-    )
-
     const val INTERFACE_ID = 900
     const val CONFIRM = 81
+    private const val PRESET = 27
+    private const val SYNC_CATEGORY_SCRIPT = 2732
+    private const val LOOK_VARC_BASE = 1008
+    private const val COLOUR_VARC_BASE = 1015
+    private val FEET_COLORS = intArrayOf(0, 1, 2, 3, 4, 5)
     private val categories = intArrayOf(33, 37, 41, 45, 49, 53, 57, 61)
     private const val UNCOVERED_HAIR_PARAM = 788
     internal const val TORSO_PALETTE_ENUM = 2349
@@ -76,14 +30,16 @@ object CharacterDesign {
     // CS2 2739 selects the identity-kit enums by appearance category and gender.
     private val maleKits by lazy {
         arrayOf(
-            hairKits(2338), enumValues(703), enumValues(690), enumValues(711),
+            hairKits(2338),
+            enumValues(703), enumValues(690), enumValues(711),
             enumValues(749), enumValues(1586), enumValues(1136)
         )
     }
     private val femaleKits by lazy {
         arrayOf(
-            hairKits(2341), intArrayOf(), enumValues(1591), enumValues(693),
-            enumValues(751), enumValues(1607), enumValues(1137)
+            hairKits(2341), intArrayOf(),
+            enumValues(1591), enumValues(693), enumValues(751),
+            enumValues(1607), enumValues(1137)
         )
     }
     private val palette by lazy {
@@ -100,6 +56,7 @@ object CharacterDesign {
         Struct.get(structId).getInt(UNCOVERED_HAIR_PARAM)
     }.toIntArray()
     private val colorParts = intArrayOf(4, 0, -1, 2, -1, -1, 5, 6)
+    private val varcColorParts = intArrayOf(0, 2, 5, 6, 4)
 
     @JvmStatic
     fun open(player: Player) {
@@ -109,26 +66,38 @@ object CharacterDesign {
         val design = core.game.component.Component(INTERFACE_ID)
         design.definition!!.type = core.game.component.InterfaceType.DEFAULT
         design.definition.isWalkable = false
-        val component = player.interfaceManager.openTemporaryRoot(design) ?: return
+        val component = player.interfaceManager.openModalPane(design) ?: return
         component.setUncloseEvent { p, _ -> p.getAttribute("char-design:accepted", false) }
         setAttribute(player, "char-design:category", 0)
         setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_CATEGORY_6501, 0)
-        for (button in categories + intArrayOf(15, 20, CONFIRM)) {
+        for (button in categories + intArrayOf(15, 20, PRESET, CONFIRM)) {
             sendIfaceSettings(player, 2, button, INTERFACE_ID, -1, -1)
-        }
-        syncDesign(player)
-    }
-
-    private fun syncDesign(player: Player) {
-        val parts = player.appearance.appearanceCache
-        for (i in parts.indices) setVarc(player, 1008 + i, parts[i].look)
-        for ((i, part) in intArrayOf(0, 2, 5, 6, 4).withIndex()) {
-            setVarc(player, 1015 + i, parts[part].color)
         }
         val maxKits = maxOf(maleKits.maxOf { it.size }, femaleKits.maxOf { it.size })
         sendIfaceSettings(player, 2, 66, INTERFACE_ID, 0, maxKits * 3 - 1)
         sendIfaceSettings(player, 2, 73, INTERFACE_ID, 0, palette.maxOf { it.size } * 2 - 1)
+        syncDesign(player)
         refreshAppearance(player)
+    }
+
+    /**
+     * Synchronizes the selected identity kits and colours with the client.
+     */
+    private fun syncDesign(player: Player) {
+        val parts = player.appearance.appearanceCache
+        for (i in parts.indices) setVarc(player, LOOK_VARC_BASE + i, parts[i].look)
+        for ((i, part) in varcColorParts.withIndex()) {
+            setVarc(player, COLOUR_VARC_BASE + i, parts[part].color)
+        }
+    }
+
+    /**
+     * Selects the skin category after replacing the current appearance.
+     */
+    private fun resetCategory(player: Player) {
+        setAttribute(player, "char-design:category", 0)
+        setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_CATEGORY_6501, 0)
+        runcs2(player, SYNC_CATEGORY_SCRIPT)
     }
 
     @JvmStatic
@@ -138,27 +107,44 @@ object CharacterDesign {
         when (buttonId) {
             15, 20 -> {
                 val gender = if (buttonId == 15) Gender.MALE else Gender.FEMALE
-                if (player.appearance.gender != gender) player.appearance.changeGender(gender)
-                setAttribute(player, "char-design:category", 0)
-                setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_CATEGORY_6501, 0)
+                if (player.appearance.gender == gender) return true
+                player.appearance.changeGender(gender)
+                syncDesign(player)
+                resetCategory(player)
+            }
+            PRESET -> {
+                if (slot != -1) return false
+                randomizeParts(player, head = true, body = true)
+                syncDesign(player)
+                resetCategory(player)
+                refreshAppearance(player)
             }
             in categories -> {
                 val next = categories.indexOf(buttonId)
-                setAttribute(player, "char-design:category", next)
-                setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_CATEGORY_6501, next)
+                if (next != category) {
+                    setAttribute(player, "char-design:category", next)
+                    setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_CATEGORY_6501, next)
+                }
             }
             66 -> {
                 if (category !in 1..7 || slot < 0 || slot % 3 != 2) return false
                 val kits = if (player.appearance.isMale) maleKits else femaleKits
-                val look = kits[category - 1].getOrNull(slot / 3) ?: return false
-                parts[category - 1].changeLook(look)
+                val index = category - 1
+                val look = kits[index].getOrNull(slot / 3) ?: return false
+                if (parts[index].look != look) {
+                    parts[index].changeLook(look)
+                    setVarc(player, LOOK_VARC_BASE + index, look)
+                }
             }
             73 -> {
-                if (slot < 0 || slot % 2 != 1) return false
+                if (category !in colorParts.indices || slot < 0 || slot % 2 != 1) return false
                 val part = colorParts[category]
                 if (part < 0) return false
                 val color = palette[category].getOrNull(slot / 2) ?: return false
-                parts[part].changeColor(color)
+                if (parts[part].color != color) {
+                    parts[part].changeColor(color)
+                    setVarc(player, COLOUR_VARC_BASE + varcColorParts.indexOf(part), color)
+                }
             }
             CONFIRM -> {
                 setAttribute(player, "char-design:accepted", true)
@@ -167,85 +153,40 @@ object CharacterDesign {
                     return false
                 }
                 refreshAppearance(player)
-                return true
             }
             else -> return false
         }
-        syncDesign(player)
         return true
-    }
-
-    private fun changeGender(player: Player, male: Boolean) {
-        player.setAttribute("male", male)
-        setVarp(player, Vars.VARP_CHARACTER_DESIGN_GENDER_1262, if (male) 1 else 0)
-        setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_MALE_SELECTED_5008, if (male) 1 else 0)
-        setVarbit(player, Vars.VARBIT_CHARACTER_DESIGN_FEMALE_SELECTED_5009, if (male) 0 else 1)
-        reset(player)
-    }
-
-    private fun changeLook(player: Player, index: Int, increment: Boolean) {
-        if (index < 2 && !player.getAttribute("first-click:$index", false)) {
-            setAttribute(player, "first-click:$index", true)
-            return
-        }
-        val currentIndex = getAttribute(player, "look:$index", 0)
-        val appearanceIds = if (getAttribute(player,"male", player.appearance.isMale)) MALE_LOOK_IDS else FEMALE_LOOK_IDS
-        val values = appearanceIds[index]
-        val nextIndex = when {
-            increment && currentIndex + 1 >= values.size -> 0
-            !increment && currentIndex - 1 < 0 -> values.size - 1
-            increment -> currentIndex + 1
-            else -> currentIndex - 1
-        }
-        setAttribute(player, "look:$index", nextIndex)
-        setAttribute(player, "look-val:$index", values[nextIndex])
-    }
-
-    private fun changeColor(player: Player, index: Int, array: IntArray, startId: Int, buttonId: Int) {
-        val color = array[abs(buttonId - startId)]
-        setAttribute(player, "color-val:$index", color)
-    }
-
-    private fun reset(player: Player) {
-        for (i in player.appearance.appearanceCache.indices) {
-            removeAttribute(player, "look:$i")
-            removeAttribute(player, "look-val:$i")
-            removeAttribute(player, "color-val:$i")
-        }
-        removeAttribute(player, "first-click:0")
-        removeAttribute(player, "first-click:1")
     }
 
     @JvmStatic
     fun randomize(player: Player, head: Boolean) {
-        if (head) {
-            changeLook(player, 0, RandomFunction.random(2) == 1)
-            changeLook(player, 1, RandomFunction.random(2) == 1)
-            changeColor(player, 0, HAIR_COLORS, 100, RandomFunction.random(100, 124))
-            changeColor(player, 4, SKIN_COLORS, 158, RandomFunction.random(151, 158))
-        } else {
-            for (i in player.appearance.appearanceCache.indices) {
-                changeLook(player, i, RandomFunction.random(2) == 1)
-            }
-            listOf(1, 2, 3).forEach {
-                val (index, colors, range) = COLOR_MAPPINGS[it]
-                changeColor(player, index, colors, range.first, RandomFunction.random(range.first, range.last))
-            }
-        }
-        confirm(player, false)
+        randomizeParts(player, head = head, body = !head)
+        refreshAppearance(player)
     }
 
-    private fun confirm(player: Player, close: Boolean) {
-        if (close) {
-            setAttribute(player, "char-design:accepted", true)
-            closeInterface(player)
+    private fun randomizeParts(player: Player, head: Boolean, body: Boolean) {
+        val appearance = player.appearance
+        val parts = appearance.appearanceCache
+        val kits = if (appearance.isMale) maleKits else femaleKits
+
+        for (index in kits.indices) {
+            if (index < 2 && !head || index >= 2 && !body) continue
+            val choices = kits[index]
+            if (choices.isNotEmpty()) {
+                parts[index].changeLook(choices[Random.nextInt(choices.size)])
+            }
         }
-        player.appearance.gender = if (getAttribute(player, "male", player.appearance.isMale)) Gender.MALE else Gender.FEMALE
-        for (i in player.appearance.appearanceCache.indices) {
-            val cache = player.appearance.appearanceCache[i]
-            cache.changeLook(getAttribute(player,"look-val:$i", cache.look))
-            cache.changeColor(getAttribute(player,"color-val:$i", cache.color))
+
+        for (category in colorParts.indices) {
+            val part = colorParts[category]
+            if (part < 0) continue
+            val isHeadColour = category == 0 || category == 1
+            if (isHeadColour && !head || !isHeadColour && !body) continue
+            val colours = palette[category]
+            if (colours.isNotEmpty()) {
+                parts[part].changeColor(colours[Random.nextInt(colours.size)])
+            }
         }
-        refreshAppearance(player)
     }
 }

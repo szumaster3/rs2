@@ -29,11 +29,7 @@ class QuestOverviewInterface : InterfaceListener {
                 62, 63 -> {
                     if (player.questRepository.getStage(definition.id) != 0) return@onNative false
                     val offer = view.offer
-                    if (offer != null) {
-                        val owner = player.dialogueInterpreter.dialogue
-                        if (owner !== offer.dialogue || owner.file !== offer.file ||
-                            (owner.file?.stage ?: owner.stage) != offer.stage) return@onNative false
-                    }
+                    if (offer != null && !offer.isCurrent(player)) return@onNative false
                     if (button == 62 && (!ObjectiveInterface.questAvailableInWorld(view.slot, definition) ||
                             player.questRepository.forIndex(definition.id)?.hasRequirements(player) != true)) {
                         sendMessage(player, "You do not meet the requirements to start this quest.")
@@ -41,9 +37,7 @@ class QuestOverviewInterface : InterfaceListener {
                     }
                     if (!player.interfaceManager.close()) return@onNative true
                     if (offer != null) {
-                        val owner = player.dialogueInterpreter.dialogue
-                        if (owner === offer.dialogue && owner.file === offer.file &&
-                            (owner.file?.stage ?: owner.stage) == offer.stage) {
+                        if (offer.isCurrent(player)) {
                             if (button == 62) offer.accept() else offer.decline()
                         }
                     } else if (button == 62) {
@@ -63,12 +57,26 @@ class QuestOverviewInterface : InterfaceListener {
         }
     }
 
-    private data class Offer(val dialogue: Dialogue, val file: DialogueFile?, val stage: Int, val accept: () -> Unit, val decline: () -> Unit)
+    private data class Offer(val dialogue: Dialogue, val file: DialogueFile?, val stage: Int, val accept: () -> Unit, val decline: () -> Unit) {
+        fun isCurrent(player: Player): Boolean {
+            val owner = player.dialogueInterpreter.dialogue ?: return false
+            return owner === dialogue && owner.file === file && (owner.file?.stage ?: owner.stage) == stage
+        }
+    }
     private data class View(val slot: Int, val offer: Offer?)
 
     companion object {
         const val ID = 178
         private const val VIEW = "quest-overview:view"
+
+        /**
+         * Keeps the owning NPC dialogue active while answering or tracking its quest offer.
+         */
+        internal fun preservesDialogue(player: Player, button: Int, operation: Int, slot: Int): Boolean {
+            if (operation != InterfaceOperation.OP1 || slot != -1 || button !in 62..65) return false
+            val view = getAttribute<View?>(player, VIEW, null) ?: return false
+            return view.offer?.isCurrent(player) == true
+        }
 
         /**
          * Opens the overview from the quest tab or journal, including the start prompt for unstarted quests.
