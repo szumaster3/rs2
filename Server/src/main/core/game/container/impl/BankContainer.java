@@ -16,6 +16,7 @@ import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.ContainerContext;
 import shared.consts.Components;
+import shared.consts.Items;
 import shared.consts.Vars;
 import java.util.List;
 
@@ -281,6 +282,22 @@ public final class BankContainer extends Container {
 
 		if (!item.getDefinition().getConfiguration(ItemConfigParser.BANKABLE, true)) {
 			player.sendMessage("A magical force prevents you from banking this item.");
+			return;
+		}
+
+		// Each spicy stew has its own seasoning stored in the item charge.
+		if (item.getId() == Items.SPICY_STEW_7479 && amount > 1) {
+			int remaining = amount;
+			addItem(slot, 1);
+			if (player.getInventory().get(slot) == item) return;
+			remaining--;
+			for (int i = 0; i < player.getInventory().capacity() && remaining > 0; i++) {
+				Item stew = player.getInventory().get(i);
+				if (stew == null || stew.getId() != Items.SPICY_STEW_7479) continue;
+				addItem(i, 1);
+				if (player.getInventory().get(i) == stew) break;
+				remaining--;
+			}
 			return;
 		}
 

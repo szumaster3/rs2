@@ -5,7 +5,7 @@ import content.global.skill.construction.items.PlankType
 import content.global.skill.crafting.jewellery.JewelleryStringing
 import content.global.plugins.inter.with_scenery.WaterSourcePlugin.WaterVessel
 import content.global.skill.construction.items.PlankType.Companion.spellPrice
-import content.global.skill.cooking.CookableItems
+import content.global.skill.cooking.Cookable
 import content.global.skill.farming.compost.CompostBins
 import content.global.skill.farming.compost.CompostType
 import content.global.skill.farming.patch.FarmingPatch
@@ -49,7 +49,7 @@ class LunarSpell : SpellListener("lunar") {
 
             for(item in player.inventory.toArray()){
                 if(item == null) continue
-                val pie = CookableItems.forId(item.id) ?: continue
+                val pie = Cookable.forId(item.id) ?: continue
                 if(!pie.name.lowercase().contains("pie")) continue
                 if(player.skills.getLevel(Skills.COOKING) < pie.level) continue
                 playerPies.add(item)
@@ -69,7 +69,7 @@ class LunarSpell : SpellListener("lunar") {
                         counter++
                     }
                     val item = playerPies[0]
-                    val pie = CookableItems.forId(item.id) ?: return true
+                    val pie = Cookable.forId(item.id) ?: return true
                     visualizeSpell(player, 4413, 746, 75, Sounds.LUNAR_BAKE_PIE_2879)
                     addXP(player, 60.0)
                     rewardXP(player, Skills.COOKING, pie.experience)

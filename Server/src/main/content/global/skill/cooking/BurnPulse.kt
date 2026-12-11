@@ -1,6 +1,7 @@
 package content.global.skill.cooking
 
 import core.api.addItem
+import core.api.inInventory
 import core.api.playAudio
 import core.api.removeItem
 import core.api.sendMessage
@@ -18,11 +19,11 @@ internal constructor(
     override var amount: Int
 ) : CookingPulse(player, scenery, initial, product, amount) {
 
-    override fun checkRequirements(): Boolean = scenery.isActive
+    override fun checkRequirements(): Boolean = amount > 0 && scenery.isActive && inInventory(player, initial)
 
     override fun reward(): Boolean {
         if (delay == 1) {
-            delay = if (scenery.name.equals("range", ignoreCase = true)) 5 else 4
+            delay = if (CookingRecipeListener.isBakingRange(scenery)) 5 else 4
             return false
         }
         if (cook(player, null, false, initial, product)) {
@@ -31,15 +32,15 @@ internal constructor(
             return true
         }
 
-        return amount <= 1
+        return amount < 1
     }
 
     override fun cook(player: Player, sceneryId: Scenery?, burned: Boolean, initial: Int, product: Int): Boolean {
-        super.animate()
         val initialItem = Item(initial)
         val productItem = Item(product)
 
         if (removeItem(player, initialItem)) {
+            super.animate()
             addItem(player, productItem.id)
             getMessage(initialItem, productItem, burned)?.let { sendMessage(player, it) }
             playAudio(player, Sounds.FRY_2577)

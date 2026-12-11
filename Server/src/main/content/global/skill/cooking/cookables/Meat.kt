@@ -1,0 +1,51 @@
+package content.global.skill.cooking.cookables
+
+import shared.consts.Items
+
+/**
+ * Meat and roasting recipes.
+ */
+internal object Meat {
+    val CHICKEN = CookableDefinition(Items.COOKED_CHICKEN_2140, Items.RAW_CHICKEN_2138, Items.BURNT_CHICKEN_2144, 1, 30.0, 128, 512, 128, 512, stopBurning = 34, lumbridgeStopBurning = 31)
+    val UGTHANKI = CookableDefinition(Items.UGTHANKI_MEAT_1861, Items.RAW_UGTHANKI_MEAT_1859, Items.BURNT_MEAT_2146, 1, 40.0, 40, 252, 30, 253)
+    val TURKEY_DRUMSTICK = CookableDefinition(Items.COOKED_TURKEY_DRUMSTICK_14543, Items.RAW_TURKEY_DRUMSTICK_14542, Items.BURNT_TURKEY_DRUMSTICK_14544, 1, 30.0, 128, 512, 128, 512)
+    val TURKEY = CookableDefinition(Items.COOKED_TURKEY_14540, Items.RAW_TURKEY_14539, Items.BURNT_TURKEY_14541, 1, 30.0, 128, 512, 128, 512)
+    val RABBIT = CookableDefinition(Items.COOKED_RABBIT_3228, Items.RAW_RABBIT_3226, Items.BURNT_RABBIT_7222, 1, 30.0, 128, 512, 128, 512, stopBurning = 34)
+    val CRAB = CookableDefinition(Items.COOKED_CRAB_MEAT_7521, Items.CRAB_MEAT_7518, Items.BURNT_CRAB_MEAT_7520, 21, 100.0, 57, 377, 57, 377, stopBurning = 62)
+    val CHOMPY = CookableDefinition(Items.COOKED_CHOMPY_2878, Items.RAW_CHOMPY_2876, Items.RUINED_CHOMPY_2880, 30, 140.0, 200, 255, 200, 255, stopBurning = 99)
+    val JUBBLY = CookableDefinition(Items.COOKED_JUBBLY_7568, Items.RAW_JUBBLY_7566, Items.BURNT_JUBBLY_7570, 41, 160.0, 195, 250, 195, 250)
+    val BEEF = CookableDefinition(Items.COOKED_MEAT_2142, Items.RAW_BEEF_2132, Items.BURNT_MEAT_2146, 1, 30.0, 128, 512, 128, 512, stopBurning = 34, lumbridgeStopBurning = 31)
+    val RAT_MEAT = CookableDefinition(Items.COOKED_MEAT_2142, Items.RAW_RAT_MEAT_2134, Items.BURNT_MEAT_2146, 1, 30.0, 128, 512, 128, 512, stopBurning = 34, lumbridgeStopBurning = 31)
+    val BEAR_MEAT = CookableDefinition(Items.COOKED_MEAT_2142, Items.RAW_BEAR_MEAT_2136, Items.BURNT_MEAT_2146, 1, 30.0, 128, 512, 128, 512, stopBurning = 34, lumbridgeStopBurning = 31)
+    val YAK_MEAT = CookableDefinition(Items.COOKED_MEAT_2142, Items.RAW_YAK_MEAT_10816, Items.BURNT_MEAT_2146, 1, 30.0, 128, 512, 128, 512, stopBurning = 34, lumbridgeStopBurning = 31)
+    val SKEWER_CHOMPY = CookableDefinition(Items.COOKED_CHOMPY_2878, Items.SKEWERED_CHOMPY_7230, Items.RUINED_CHOMPY_2880, 30, 140.0, 200, 255, 200, 255, stopBurning = 99)
+    val SKEWER_ROAST_RABBIT = CookableDefinition(Items.ROAST_RABBIT_7223, Items.SKEWERED_RABBIT_7224, Items.BURNT_RABBIT_7222, 16, 72.0, 160, 255, 160, 255, stopBurning = 99)
+    val SKEWER_ROAST_BIRD = CookableDefinition(Items.ROAST_BIRD_MEAT_9980, Items.SKEWERED_BIRD_MEAT_9984, Items.BURNT_BIRD_MEAT_9982, 11, 62.0, 155, 255, 155, 255, stopBurning = 99)
+    val SKEWER_ROAST_BEAST = CookableDefinition(Items.ROAST_BEAST_MEAT_9988, Items.SKEWERED_BEAST_9992, Items.BURNT_BEAST_MEAT_9990, 21, 82.0, 180, 255, 180, 255, stopBurning = 99)
+    val SPIDER_STICK = CookableDefinition(Items.SPIDER_ON_STICK_6297, Items.SPIDER_ON_STICK_6293, Items.BURNT_SPIDER_6301, 16, 80.0, 88, 432, 88, 432, stopBurning = 48)
+    val SPIDER_SHAFT = CookableDefinition(Items.SPIDER_ON_SHAFT_6299, Items.SPIDER_ON_SHAFT_6295, Items.SPIDER_ON_SHAFT_6303, 16, 80.0, 88, 432, 88, 432, stopBurning = 48)
+    val RAW_OOMLIE = CookableDefinition(Items.BURNT_OOMLIE_2426, Items.RAW_OOMLIE_2337, Items.BURNT_OOMLIE_2426, 0, 0.0, 0, 0, 0, 0)
+    val OOMLIE_WRAP = CookableDefinition(Items.COOKED_OOMLIE_WRAP_2343, Items.WRAPPED_OOMLIE_2341, Items.BURNT_OOMLIE_WRAP_2345, 50, 110.0, 106, 450, 112, 476)
+    val SINEW = CookableDefinition(Items.SINEW_9436, Items.RAW_BEEF_2132, Items.SINEW_9436, 1, 10.0, 0, 0, 0, 0)
+    val CHOPPED_UGTHANKI = RecipeDefinition(Items.UGTHANKI_MEAT_1861, Items.BOWL_1923, Items.CHOPPED_UGTHANKI_1873, requiresKnife = true,  message = "You chop the meat into the bowl.")
+    val SPICY_MINCED_MEAT = RecipeDefinition(Items.COOKED_MEAT_2142, Items.SPICE_2007, Items.SPICY_MINCED_MEAT_9996, requiresKnife = true,  message = "You chop the meat into the bowl.")
+    val SPICY_MINCED_MEAT_ALT = RecipeDefinition(Items.COOKED_MEAT_2142, Items.GNOME_SPICE_2169, Items.SPICY_MINCED_MEAT_9996, requiresKnife = true,  message = "You chop the meat into the bowl.")
+    val SPICY_TOMATO = RecipeDefinition(Items.CHOPPED_TOMATO_1869, Items.SPICE_2007, Items.SPICY_TOMATO_9994, message = "You mix the ingredients to make spicy tomatoes.")
+    val SPICY_TOMATO_ALT = RecipeDefinition(Items.CHOPPED_TOMATO_1869, Items.GNOME_SPICE_2169, Items.SPICY_TOMATO_9994, message = "You mix the ingredients to make spicy tomatoes.")
+    val ONION_AND_TOMATO = RecipeDefinition(Items.CHOPPED_ONION_1871, Items.TOMATO_1982, Items.ONION_TOMATO_1875, requiresKnife = true, message = "You cut the onion into the bowl.")
+    val ONION_AND_TOMATO_ALT = RecipeDefinition(Items.CHOPPED_TOMATO_1869, Items.ONION_1957, Items.ONION_TOMATO_1875, requiresKnife = true, message = "You cut the tomato into the bowl.")
+    val KEBAB_MIX = RecipeDefinition(Items.ONION_TOMATO_1875, Items.UGTHANKI_MEAT_1861, Items.KEBAB_MIX_1881, requiresKnife = true, message = "You mix the ugthanki meat with the onion and tomato.")
+    val KEBAB_MIX_ALT = RecipeDefinition(Items.UGTHANKI_ONION_1877, Items.TOMATO_1982, Items.KEBAB_MIX_1881, requiresKnife = true, message = "You mix the onion and tomato with the tomato.")
+    val UGTHANKI_AND_ONION = RecipeDefinition(Items.CHOPPED_ONION_1871, Items.UGTHANKI_MEAT_1861, Items.UGTHANKI_ONION_1877, requiresKnife = true, message = "You mix the chopped onion with the ugthanki meat.")
+    val UGTHANKI_AND_TOMATO = RecipeDefinition(Items.CHOPPED_TOMATO_1869, Items.UGTHANKI_MEAT_1861, Items.UGTHANKI_TOMATO_1879, requiresKnife = true, message = "You mix the chopped tomato with the ugthanki meat.")
+    val SUPER_KEBAB = RecipeDefinition(Items.KEBAB_1971, Items.RED_HOT_SAUCE_4610, Items.SUPER_KEBAB_4608, message = "You add red hot sauce to make a super kebab.")
+    val SUPER_KEBAB_ALT = RecipeDefinition(Items.UGTHANKI_KEBAB_1883, Items.RED_HOT_SAUCE_4610, Items.SUPER_KEBAB_4608, message = "You add red hot sauce to make a super kebab.")
+    val SUPER_KEBAB_ALT_ALT = RecipeDefinition(Items.UGTHANKI_KEBAB_1885, Items.RED_HOT_SAUCE_4610, Items.SUPER_KEBAB_4608, message = "You add red hot sauce to make a super kebab.")
+    val WRAPPED_OOMLIE = RecipeDefinition(Items.RAW_OOMLIE_2337, Items.PALM_LEAF_2339, Items.WRAPPED_OOMLIE_2341, 50, message = "You wrap the raw oomlie in the palm leaf.")
+    val SKEWERED_BIRD_MEAT = RecipeDefinition(Items.IRON_SPIT_7225, Items.RAW_BIRD_MEAT_9978, Items.SKEWERED_BIRD_MEAT_9984, 11, message = "You skewer the bird meat.")
+    val SKEWERED_RABBIT = RecipeDefinition(Items.IRON_SPIT_7225, Items.RAW_RABBIT_3226, Items.SKEWERED_RABBIT_7224, 16, message = "You skewer the rabbit meat.")
+    val SKEWERED_BEAST = RecipeDefinition(Items.IRON_SPIT_7225, Items.RAW_BEAST_MEAT_9986, Items.SKEWERED_BEAST_9992, 21, message = "You skewer the beast meat.")
+    val SKEWERED_CHOMPY = RecipeDefinition(Items.IRON_SPIT_7225, Items.RAW_CHOMPY_2876, Items.SKEWERED_CHOMPY_7230, 30, message = "You skewer the chompy bird meat.")
+    val SPIDER_ON_STICK = RecipeDefinition(Items.SPIDER_CARCASS_6291, Items.SKEWER_STICK_6305, Items.SPIDER_ON_STICK_6293)
+    val SPIDER_ON_SHAFT = RecipeDefinition(Items.SPIDER_CARCASS_6291, Items.ARROW_SHAFT_52, Items.SPIDER_ON_SHAFT_6295)
+}

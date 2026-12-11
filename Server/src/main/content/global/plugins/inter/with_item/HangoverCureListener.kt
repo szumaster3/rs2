@@ -12,25 +12,23 @@ import shared.consts.Items
 class HangoverCureListener : InteractionListener {
 
     override fun defineListeners() {
-
-        /*
-         * Handles creating chocolate milk.
-         */
-
-        onUseWith(IntType.ITEM, Items.BUCKET_OF_MILK_1927,  Items.CHOCOLATE_DUST_1975) { player, _, _ ->
-            if (removeItem(player, Items.CHOCOLATE_DUST_1975) && removeItem(player, Items.BUCKET_OF_MILK_1927)) {
-                sendItemDialogue(player, Items.CHOCOLATEY_MILK_1977, "You mix the chocolate into the bucket.")
-                addItem(player, Items.CHOCOLATEY_MILK_1977)
-                return@onUseWith true
+        onUseWith(IntType.ITEM, CHOCOLATE_DUST, BUCKET_OF_MILK) { player, _, _ ->
+            if(hasLevelDyn(player, Skills.COOKING, 4)){
+                if(removeItem(player, CHOCOLATE_DUST) and removeItem(player, BUCKET_OF_MILK)){
+                    addItem(player, CHOCOLATE_MILK)
+                    sendItemDialogue(player, CHOCOLATE_MILK, "You mix the chocolate into the bucket.")
+                }
             }
-            return@onUseWith false
+            else {
+                sendDialogue(player, "You need a Cooking level of at least 4 to make chocolate milk.")
+            }
+            return@onUseWith true
         }
-
         /*
          * Handles creating hangover cure.
          */
 
-        onUseWith(IntType.ITEM, Items.CHOCOLATEY_MILK_1977, Items.SNAPE_GRASS_231) { player, used, with ->
+        onUseWith(IntType.ITEM, Items.SNAPE_GRASS_231, Items.CHOCOLATEY_MILK_1977) { player, used, with ->
             if (removeItem(player, used.asItem()) && removeItem(player, with.asItem())) {
                 sendItemDialogue(player, Items.HANGOVER_CURE_1504, "You mix the snape grass into the bucket.")
                 replaceSlot(player, with.asItem().slot, Item(Items.HANGOVER_CURE_1504, 1))

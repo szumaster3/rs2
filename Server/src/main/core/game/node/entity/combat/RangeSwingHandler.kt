@@ -20,10 +20,11 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
-import core.game.world.map.path.clip.LineOfSight
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.update.flag.context.Graphics
 import core.tools.Log
 import core.tools.RandomFunction
+import shared.consts.Items
 import kotlin.math.ceil
 import kotlin.math.floor
 
@@ -37,7 +38,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
      * Constructs a new `RangeSwingHandler` {@Code Object}.
      */
     override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
-        if (!LineOfSight.hasLineOfSight(entity, victim, false)) {
+        if (!LineValidator.hasLineOfSight(entity, victim, false)) {
             return InteractionType.NO_INTERACT
         }
         var distance = 7
@@ -85,7 +86,9 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             state.ammunition != null && state.ammunition.effect != null && state.ammunition.effect == BoltEffect.DIAMOND && state.ammunition.effect!!.canFire(
                 state
             )
-        if (armourPierce || isAccurateImpact(entity, victim, CombatStyle.RANGE)) {
+        val accurate = armourPierce || isAccurateImpact(entity, victim, CombatStyle.RANGE)
+        state.isAccurateMudPie = accurate && state.weapon.id == Items.MUD_PIE_7170
+        if (accurate) {
             val max: Int
             if (armourPierce) {
                 state.ammunition.effect?.impact(state)
@@ -208,6 +211,9 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
             state.ammunition.effect!!.impact(state)
         }
         val hit = state.estimatedHit
+        if (state.isAccurateMudPie && entity is Player && victim is Player) {
+            victim.settings.updateRunEnergy(victim.settings.runEnergy / 2.0)
+        }
         victim!!.impactHandler.handleImpact(entity, hit, CombatStyle.RANGE, state)
         if (state.secondaryHit > -1) {
             val hitt = state.secondaryHit

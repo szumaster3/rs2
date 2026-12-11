@@ -37,27 +37,21 @@ class CookingDialogue(vararg val args: Any) : DialogueFile() {
     private var isSinew = false
 
     /**
-     * Optional item ID, used when sinew cooking is triggered.
+     * Optional item id, used when sinew cooking is triggered.
      */
     var itemId = 0
 
-    /**
-     * Handles interaction logic for the dialogue interface.
-     *
-     * @param componentID The id of the component.
-     * @param buttonID The id of the button clicked by the player.
-     */
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
             START_DIALOGUE -> {
                 when (args.size) {
                     2 -> {
                         initial = args[0] as Int
-                        if (CookableItems.intentionalBurn(initial)) {
+                        if (Cookable.intentionalBurn(initial)) {
                             // Intentional burning case
-                            product = CookableItems.getIntentionalBurn(initial).id
+                            product = Cookable.getIntentionalBurn(initial).id
                         } else {
-                            product = CookableItems.forId(initial)!!.cooked
+                            product = CookingRecipeListener.recipeFor(player ?: return, initial)?.cooked ?: return
                         }
                         scenery = args[1] as Scenery
                     }
@@ -86,7 +80,7 @@ class CookingDialogue(vararg val args: Any) : DialogueFile() {
                     }
 
                     2 -> {
-                        product = CookableItems.forId(initial)!!.cooked
+                        product = Cookable.forId(initial)!!.cooked
                         display()
                     }
                 }
@@ -96,12 +90,12 @@ class CookingDialogue(vararg val args: Any) : DialogueFile() {
                 when (buttonID) {
                     1 -> {
                         end()
-                        CookingRewrite.cook(player!!, scenery, initial, Items.SINEW_9436, 1)
+                        CookingRecipeListener.cook(player!!, scenery, initial, Items.SINEW_9436, 1)
                     }
 
                     2 -> {
                         end()
-                        CookingRewrite.cook(player!!, scenery, initial, CookableItems.forId(initial)!!.cooked, 1)
+                        CookingRecipeListener.cook(player!!, scenery, initial, Cookable.forId(initial)!!.cooked, 1)
                     }
                 }
             }
@@ -121,7 +115,8 @@ class CookingDialogue(vararg val args: Any) : DialogueFile() {
 
         val roast = when (raw) {
             Items.BARLEY_6006, Items.SKEWERED_CHOMPY_7230, Items.SKEWERED_RABBIT_7224,
-            Items.SKEWERED_BIRD_MEAT_9984, Items.SKEWERED_BEAST_9992 -> true
+            Items.SKEWERED_BIRD_MEAT_9984, Items.SKEWERED_BEAST_9992,
+            Items.SPIDER_ON_STICK_6293, Items.SPIDER_ON_SHAFT_6295 -> true
             else -> false
         }
         val type = if (roast) SkillDialogue.ROAST_ONE_OPTION else SkillDialogue.COOK_ONE_OPTION
@@ -132,7 +127,7 @@ class CookingDialogue(vararg val args: Any) : DialogueFile() {
 
             override fun create(amount: Int, index: Int) {
                 val count = amount.coerceAtMost(amountInInventory(p, raw))
-                if (count > 0) CookingRewrite.cook(p, source, raw, result, count)
+                if (count > 0) CookingRecipeListener.cook(p, source, raw, result, count)
             }
         }.open()
     }

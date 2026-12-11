@@ -19,9 +19,9 @@ class WizardsMindBombEffect : ConsumableEffect() {
             MultiEffect(
                 SkillEffect(Skills.MAGIC, magicLevelBoost.toDouble(), 0.0),
                 HealingEffect(HEALING),
-                SkillEffect(Skills.ATTACK, -3.0, 0.0),
-                SkillEffect(Skills.STRENGTH, -4.0, 0.0),
-                SkillEffect(Skills.DEFENCE, -4.0, 0.0),
+                SkillEffect(Skills.ATTACK, -4.0, 0.0),
+                SkillEffect(Skills.STRENGTH, -3.0, 0.0),
+                SkillEffect(Skills.DEFENCE, -3.0, 0.0),
             )
         effect.activate(player)
     }

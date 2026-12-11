@@ -2,11 +2,8 @@ package content.global.skill.cooking.brewing
 
 import core.api.*
 import core.game.interaction.InteractionListener
-import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.game.world.update.flag.context.Animation
-import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
 
@@ -35,6 +32,16 @@ class BrewingListener : InteractionListener {
         Scenery.FERMENTING_VAT_7484,
         Scenery.FERMENTING_VAT_7489,
         Scenery.FERMENTING_VAT_8871
+    )
+
+    private val vatStates = intArrayOf(
+        Scenery.FERMENTING_VAT_7437,
+        Scenery.FERMENTING_VAT_7438,
+        Scenery.FERMENTING_VAT_7441,
+        *(Scenery.FERMENTING_VAT_7444..Scenery.FERMENTING_VAT_7493).toList().toIntArray(),
+        Scenery.FERMENTING_VAT_7439,
+        Scenery.FERMENTING_VAT_7440,
+        *(Scenery.FERMENTING_VAT_8871..Scenery.FERMENTING_VAT_8874).toList().toIntArray()
     )
 
     private val drainBarrels = intArrayOf(
@@ -74,22 +81,7 @@ class BrewingListener : InteractionListener {
          */
 
         onUseWith(SCENERY, Items.BUCKET_OF_WATER_1929, Scenery.FERMENTING_VAT_7437) { player, _, _ ->
-            if (removeItem(player, Item(Items.BUCKET_OF_WATER_1929, 2))) {
-                queueScript(player, 0) {
-                    addItem(player, Items.BUCKET_1925, 2)
-
-                    lock(player, Animation(Animations.FARMING_POUR_WATER_2283).duration)
-                    animate(player, Animation(Animations.FARMING_POUR_WATER_2283))
-
-                    sendMessage(player, "You add some water to the vat.")
-
-                    val vatVarbit = regionToVarbitMap.getValue(player.location.regionId).varbit
-                    setVarbit(player, vatVarbit, 1, true)
-                    return@queueScript stopExecuting(player)
-                }
-            } else {
-                sendDialogue(player, "You need 2 buckets of water.")
-            }
+            getVat(player).addWater()
             return@onUseWith true
         }
 
@@ -107,46 +99,7 @@ class BrewingListener : InteractionListener {
          */
 
         onUseWith(SCENERY, Items.BARLEY_MALT_6008, Scenery.FERMENTING_VAT_7438) { player, _, _ ->
-            if (inInventory(player, Items.BARLEY_MALT_6008, 2)) {
-                queueScript(player, 0, QueueStrength.SOFT) { counter ->
-                    when (counter) {
-                        0 -> {
-                            if (!removeItem(player, Item(Items.BARLEY_MALT_6008, 1))) {
-                                return@queueScript stopExecuting(player)
-                            }
-
-                            lock(player, Animation(Animations.FARMING_INGREDIENT_SPRINKLE_2295).duration * 2 + 2)
-                            animate(player, Animation(Animations.FARMING_INGREDIENT_SPRINKLE_2295))
-
-                            sendMessage(player, "You add some barley malt to the vat.")
-                            return@queueScript delayScript(player, Animation(Animations.FARMING_INGREDIENT_SPRINKLE_2295).duration + 1)
-                        }
-
-                        1 -> {
-                            if (!removeItem(player, Item(Items.BARLEY_MALT_6008, 1))) {
-                                return@queueScript stopExecuting(player)
-                            }
-
-                            stopWalk(player)
-                            animate(player, Animation(Animations.FARMING_INGREDIENT_SPRINKLE_2295))
-
-                            val vatVarbit = regionToVarbitMap.getValue(player.location.regionId).varbit
-                            setVarbit(player, vatVarbit, 2, true)
-
-                            return@queueScript delayScript(player, Animation(Animations.FARMING_INGREDIENT_SPRINKLE_2295).duration + 1)
-                        }
-
-                        2 -> {
-                            stopWalk(player)
-                            return@queueScript stopExecuting(player)
-                        }
-
-                        else -> return@queueScript stopExecuting(player)
-                    }
-                }
-            } else {
-                sendDialogue(player, "You need 2 barley malt.")
-            }
+            getVat(player).addMalt()
             return@onUseWith true
         }
 
@@ -154,7 +107,7 @@ class BrewingListener : InteractionListener {
          * Handles adding "The Stuff" to a partially prepared fermenting vat.
          */
 
-        onUseWith(SCENERY, Items.THE_STUFF_8988, Scenery.FERMENTING_VAT_7441) { player, _, _ ->
+        onUseWith(SCENERY, Items.THE_STUFF_8988, *vatStates) { player, _, _ ->
             if (inInventory(player, Items.THE_STUFF_8988, 1)) {
                 getVat(player).addTheStuff()
             }

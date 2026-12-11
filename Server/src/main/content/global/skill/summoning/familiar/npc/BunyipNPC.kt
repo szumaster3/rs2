@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.npc
 
 import content.data.consumables.Consumables
-import content.global.skill.cooking.CookableItems
+import content.global.skill.cooking.Cookable
 import content.global.skill.gather.fishing.Fish
 import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.familiar.FamiliarSpecial
@@ -65,7 +65,7 @@ class BunyipNPC : Familiar {
     override fun specialMove(special: FamiliarSpecial): Boolean {
         val player = owner ?: return false
         val item = special.item ?: return false
-        val cooking = CookableItems.forId(item.id)
+        val cooking = Cookable.forId(item.id)
         val consumable = cooking?.let { Consumables.getConsumableById(it.cooked)?.consumable }
         if (Fish.forItem(item) == null || item.id !in FISH || cooking == null || consumable == null) {
             player.sendMessage("You can't use this special on an object like that.")
@@ -96,7 +96,7 @@ class BunyipNPC : Familiar {
                 val familiar = event.usedWith as? BunyipNPC ?: return false
                 if (!player.familiarManager.isOwner(familiar) || !familiar.isActive || familiar.isInvisible) return true
                 val item = event.usedItem ?: return false
-                val cooking = CookableItems.forId(item.id) ?: return false
+                val cooking = Cookable.forId(item.id) ?: return false
                 val consumable = Consumables.getConsumableById(cooking.cooked)?.consumable ?: return false
                 val healing = consumable.getHealthEffectValue(player)
                 if (healing <= 0) return false

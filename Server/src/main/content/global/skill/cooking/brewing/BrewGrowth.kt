@@ -1,28 +1,28 @@
 package content.global.skill.cooking.brewing
 
+import content.global.skill.cooking.cookables.Brewing
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.system.timer.PersistTimer
-import core.tools.secondsToTicks
 
 /**
  * The timer for regular brewing operations.
  * @author Bishop
  */
-const val brewCycleTime = 6 /*hours*/ * 60 /*minutes per hour*/ * 100 /*ticks per minute*/
+const val brewCycleTime = Brewing.CYCLE_TICKS
 
-class BrewGrowth : PersistTimer(brewCycleTime, "cooking:brewing", isSoft = true) {
+class BrewGrowth : PersistTimer(100, "cooking:brewing", isSoft = true) {
     private val fermentingVatMap = HashMap<Int, FermentingVat>()
+    private var restorePending = false
     lateinit var player: Player
 
     override fun onRegister(entity: Entity) {
         player = (entity as? Player)!!
-        for (vat in fermentingVatMap.values.toList()){
-            catchUp(vat.nextBrew)
-        }
     }
+
+    override fun getInitialRunDelay(): Int = 1
 
     override fun save(root: JsonObject, entity: Entity) {
         player = (entity as? Player)!!
@@ -31,13 +31,8 @@ class BrewGrowth : PersistTimer(brewCycleTime, "cooking:brewing", isSoft = true)
 
         for ((key, vat) in fermentingVatMap.entries.toList()) {
 
-            val isBrewingStage = when (vat.stage) {
-                BrewingStage.MIXED, BrewingStage.BREWING1, BrewingStage.BREWING2,
-                BrewingStage.DONE, BrewingStage.MATURE, BrewingStage.BAD -> true
-                else -> false
-            }
-
-            if (isBrewingStage) {
+            if (!restorePending) vat.syncPreparation()
+            if (!vat.isVatEmpty()) {
                 val v = JsonObject()
 
                 v.addProperty("brew-ordinal", key)
@@ -61,6 +56,7 @@ class BrewGrowth : PersistTimer(brewCycleTime, "cooking:brewing", isSoft = true)
         player = (entity as? Player)!!
 
         val data = root.getAsJsonArray("brewing") ?: return
+        restorePending = true
 
         for (element in data) {
             val v = element.asJsonObject
@@ -79,51 +75,54 @@ class BrewGrowth : PersistTimer(brewCycleTime, "cooking:brewing", isSoft = true)
                 val brewingVat = BrewingVat.values()[vatOrdinal]
                 val fermentingVat = FermentingVat(player, brewingVat, vatStuff, vatNextBrew, vatStage, vatItem)
                 fermentingVatMap[vatOrdinal] = fermentingVat
-                fermentingVat.updateVat()
             }
         }
     }
 
-    fun getVat(brewingVat: BrewingVat, addVat: Boolean = true) : FermentingVat {
-        return fermentingVatMap[brewingVat.ordinal] ?: (FermentingVat(player, brewingVat).also { if (addVat) fermentingVatMap[brewingVat.ordinal] = it })
+    fun getVat(brewingVat: BrewingVat, addVat: Boolean = true): FermentingVat {
+        val now = System.currentTimeMillis()
+        restoreSavedVats(now)
+        val vat = fermentingVatMap[brewingVat.ordinal] ?: FermentingVat(player, brewingVat).also {
+            if (addVat) fermentingVatMap[brewingVat.ordinal] = it
+        }
+        vat.syncPreparation()
+        vat.advanceDue(now)
+        return vat
     }
 
-    private fun catchUp(timeTillGrow: Long){
-        if (timeTillGrow < System.currentTimeMillis()){
-            val seconds = (System.currentTimeMillis() - timeTillGrow)/1000
-            if (seconds > Int.MAX_VALUE){
-                execute(1024)
-            }
-            else{
-                val cyclesToGrow = secondsToTicks(seconds.toInt()) / brewCycleTime
-                execute(cyclesToGrow)
-            }
+    /**
+     * Restores saved vat displays and advances elapsed fermentation after player data is loaded.
+     * Returns true when the pending restoration has been performed.
+     */
+    private fun restoreSavedVats(now: Long): Boolean {
+        if (!restorePending) return false
+        for (vat in fermentingVatMap.values) {
+            if (!vat.isVatEmpty()) vat.updateVat()
         }
+        restorePending = false
+        advanceDueVats(now)
+        return true
+    }
 
+    private fun advanceDueVats(now: Long) {
+        val iterator = fermentingVatMap.values.iterator()
+        while (iterator.hasNext()) {
+            val vat = iterator.next()
+            vat.syncPreparation()
+            vat.advanceDue(now)
+            if (vat.isVatEmpty() && vat.isBarrelEmpty()) iterator.remove()
+        }
     }
 
     override fun run(entity: Entity): Boolean {
-        player = (entity as? Player)!!
-        return execute(0)
-    }
-
-    private fun execute(count: Int) : Boolean {
-        for (vat in fermentingVatMap.entries.toList()){
-            if (vat.value.canBrew())
-                for (i in 0..count){
-                    val resp = vat.value.brew()
-                    if (!resp){
-                        break
-                    }
-                }
-            else {
-                fermentingVatMap.entries.removeIf { it.value.isVatEmpty() && it.value.isBarrelEmpty()}
-            }
-        }
+        player = entity as Player
+        val now = System.currentTimeMillis()
+        if (!restoreSavedVats(now)) advanceDueVats(now)
         return fermentingVatMap.isNotEmpty()
     }
 
-    fun getVats(): MutableCollection<FermentingVat>{
+    fun getVats(): MutableCollection<FermentingVat> {
+        restoreSavedVats(System.currentTimeMillis())
         return fermentingVatMap.values
     }
 }

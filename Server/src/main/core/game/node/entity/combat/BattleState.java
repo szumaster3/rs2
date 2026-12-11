@@ -35,6 +35,19 @@ public final class BattleState {
     private int maximumHit;
 
     /**
+     * Whether a mud pie throw passed its accuracy roll.
+     */
+    private boolean accurateMudPie;
+
+    public boolean isAccurateMudPie() {
+        return accurateMudPie;
+    }
+
+    public void setAccurateMudPie(boolean accurateMudPie) {
+        this.accurateMudPie = accurateMudPie;
+    }
+
+    /**
      * The second estimated hit.
      */
     private int secondaryHit = -1;

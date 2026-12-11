@@ -29,6 +29,10 @@ class DoughMakingPlugin : InteractionListener {
                 val bucket = used.asItem().id
                 val pot = with.asItem().id
 
+                if (freeSlots(player) < 1) {
+                    sendMessage(player, "Not enough space in your inventory.")
+                    return@onUseWith true
+                }
                 if (player.inventory.containsItems(Item(bucket), Item(pot))) {
                     removeItem(player, Item(bucket))
                     removeItem(player, Item(pot))
@@ -93,7 +97,8 @@ class DoughMakingPlugin : InteractionListener {
                         return@runTask
                     }
 
-                    if (removeItem(player!!, waterContainer) && removeItem(player!!, flourContainer)) {
+                    if (player!!.inventory.containsItems(waterContainer, flourContainer) &&
+                        player!!.inventory.remove(waterContainer, flourContainer)) {
                         addItem(player!!, itemId)
                         player!!.dispatch(ResourceProducedEvent(itemId, 1, player!!))
 

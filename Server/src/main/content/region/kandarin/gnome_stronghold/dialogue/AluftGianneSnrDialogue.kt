@@ -108,7 +108,7 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
 
             14 -> {
                 end()
-                val items = arrayOf(Item(Items.CRUNCHY_TRAY_2165), Item(Items.EQUA_LEAVES_2128), Item(Items.GIANNE_DOUGH_2171), Item(Items.TOADS_LEGS_2152, 2))
+                val items = arrayOf(Item(Items.CRUNCHY_TRAY_2165), Item(Items.EQUA_LEAVES_2128), Item(Items.GIANNE_DOUGH_2171), Item(Items.TOADS_LEGS_2152, 2), Item(Items.GNOME_SPICE_2169))
                 if (!player.inventory.hasSpaceFor(*items)) {
                     sendDialogue(player, "You don't have enough space for the items.")
                 } else {

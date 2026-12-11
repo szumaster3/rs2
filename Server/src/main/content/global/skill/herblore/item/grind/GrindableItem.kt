@@ -7,6 +7,10 @@ import shared.consts.Items
  * @author Vexia (original GrindingItem)
  */
 enum class GrindableItem(val items: Set<Int>, val product: Int, val message: String) {
+    BREAD(setOf(Items.BREAD_2309), Items.BREADCRUMBS_7515, "You grind the bread into breadcrumbs."),
+    KELP(setOf(Items.KELP_7516), Items.GROUND_KELP_7517, "You grind the kelp."),
+    CRAB_MEAT(setOf(Items.CRAB_MEAT_7518), Items.GROUND_CRAB_MEAT_7527, "You grind the crab meat."),
+    RAW_COD(setOf(Items.RAW_COD_341), Items.GROUND_COD_7528, "You grind the cod."),
     UNICORN_HORN(setOf(Items.UNICORN_HORN_237), Items.UNICORN_HORN_DUST_235, "You grind the Unicorn horn to dust."),
     KEBBIT_TEETH(setOf(Items.KEBBIT_TEETH_10109), Items.KEBBIT_TEETH_DUST_10111, "You grind the Kebbit teeth to dust."),
     BIRDS_NEST(setOf(Items.BIRDS_NEST_5070, Items.BIRDS_NEST_5071, Items.BIRDS_NEST_5072, Items.BIRDS_NEST_5073, Items.BIRDS_NEST_5074, Items.BIRDS_NEST_5075), Items.CRUSHED_NEST_6693, "You grind the Bird's nest down."),

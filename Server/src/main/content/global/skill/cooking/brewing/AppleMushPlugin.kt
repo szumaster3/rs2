@@ -15,7 +15,10 @@ import shared.consts.Graphics
 import shared.consts.Items
 import shared.consts.Scenery as Objects
 
-class AppleMushListener : InteractionListener {
+/**
+ * Handles apple barrel interactions and the production of apple mush.
+ */
+class AppleMushPlugin : InteractionListener {
 
     private data class BarrelLocations(val start: Location, val jump: Location, val tap: Location, val stand: Location)
 

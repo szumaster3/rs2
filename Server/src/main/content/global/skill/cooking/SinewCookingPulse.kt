@@ -7,27 +7,11 @@ import core.game.node.scenery.Scenery
 /**
  * @author Woah
  */
-class SinewCookingPulse(
-    player: Player?,
-    scenery: Scenery?,
-    initial: Int,
-    product: Int,
-    amount: Int,
-) : CookingPulse(player!!, scenery!!, initial, product, amount) {
+class SinewCookingPulse(player: Player?, scenery: Scenery?, initial: Int, product: Int, amount: Int) : CookingPulse(player!!, scenery!!, initial, product, amount) {
     override fun checkRequirements(): Boolean {
-        properties = CookableItems.SINEW
+        properties = Cookable.SINEW
         return super.checkRequirements()
     }
-
-    override fun isBurned(
-        player: Player,
-        scenery: Scenery,
-        food: Int,
-    ): Boolean = false
-
-    override fun getMessage(
-        food: Item,
-        product: Item,
-        burned: Boolean,
-    ): String = "You dry a piece of beef and extract the sinew."
+    override fun isBurned(player: Player, scenery: Scenery, food: Int, ): Boolean = false
+    override fun getMessage(food: Item, product: Item, burned: Boolean, ): String = "You dry a piece of beef and extract the sinew."
 }

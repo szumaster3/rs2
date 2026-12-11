@@ -19,7 +19,7 @@ import shared.consts.Vars
  * Varbit progression: 68 (mixed) -> 69 (brewing1) -> 70 (brewing2) -> 71 (done)
  * @author GregF, Makar, Bishop
  */
-class KeldaStoutGrowth : PersistTimer( 5 /*minutes*/ * 100 /*ticks per minute*/, "cooking:brewing-kelda", isSoft = true) {
+class KeldaStoutGrowthTimer : PersistTimer( 5 /*minutes*/ * 100 /*ticks per minute*/, "cooking:brewing-kelda", isSoft = true) {
     lateinit var player: Player
 
     override fun run(entity: Entity): Boolean {
@@ -41,7 +41,7 @@ class KeldaStoutGrowth : PersistTimer( 5 /*minutes*/ * 100 /*ticks per minute*/,
     }
 
     override fun getTimer(vararg args: Any): RSTimer {
-        return KeldaStoutGrowth()
+        return KeldaStoutGrowthTimer()
     }
 }
 
@@ -74,7 +74,7 @@ object KeldaBypasses {
             sendMessage(player, "The contents of the vat have begun to ferment.")
 
             setVarbit(player, 736, getVarbit(player, 736) + 1)
-            registerTimer(player, KeldaStoutGrowth())
+            registerTimer(player, KeldaStoutGrowthTimer())
             return@queueScript true
         }
     }

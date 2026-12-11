@@ -14,18 +14,14 @@ class PieCookingPulse(
     amount: Int,
 ) : CookingPulse(player, scenery, initial, product, amount) {
     override fun checkRequirements(): Boolean {
-        if (!scenery.name.lowercase().contains("range")) {
+        if (!CookingRecipeListener.isBakingRange(scenery)) {
             sendMessage(player, "This can only be cooked on a range.")
             return false
         }
         return super.checkRequirements()
     }
 
-    override fun getMessage(
-        food: Item,
-        product: Item,
-        burned: Boolean,
-    ): String =
+    override fun getMessage(food: Item, product: Item, burned: Boolean): String =
         if (burned) {
             "You accidentally burn the pie."
         } else {
