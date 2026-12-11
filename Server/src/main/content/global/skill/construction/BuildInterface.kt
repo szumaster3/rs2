@@ -11,6 +11,9 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
+import core.net.packet.PacketRepository
+import core.net.packet.out.Encoders578
+import core.net.packet.out.PacketContext
 import shared.consts.Components
 
 /**
@@ -127,6 +130,7 @@ class BuildInterface : InterfaceListener {
             }
             if (player.interfaceManager.open(Component(id)) == null) return
             setAttribute(player, FURNITURE_CHOICES, choices)
+            if (catalogue != BuildHotspot.FLATPACK) prefetchFurniture(player, catalogue, rows.filterNotNull())
             for ((row, decoration) in rows.withIndex()) {
                 val nameChild = 14 + row * 5
                 sendString(player, decoration?.let { getItemName(it.interfaceItem) }.orEmpty(), id, nameChild)
@@ -140,6 +144,17 @@ class BuildInterface : InterfaceListener {
             // Script 150 creates a 2×4 item grid aligned with the IF3 materials and level fields.
             val items = choices.map { it?.let { decoration -> Item(decoration.interfaceItem) } }
             generateItems(player, items, listOf("Build"), id, FURNITURE_GRID, 2, 4, 8)
+        }
+
+        /**
+         * Lets the client load furniture models while the player is still choosing.
+         */
+        private fun prefetchFurniture(player: Player, catalogue: BuildHotspot, decorations: List<Decoration>) {
+            val shape = player.getAttribute<Scenery>("con:hsobject")?.type ?: return
+            for (decoration in decorations) {
+                val objectId = decoration.getObjectId(player.houseManager, catalogue)
+                PacketRepository.send(Encoders578.LOC_PREFETCH, PacketContext.LocPrefetch(player, objectId, shape))
+            }
         }
 
         // IF3 402:87–108. Menagerie has a client entry with no RoomProperties implementation.
