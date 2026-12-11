@@ -1,9 +1,11 @@
 package core.game.world.map.path
 
 import core.game.world.map.Location
-import core.game.world.map.path.bfs.DEFAULT_SEARCH_MAP_SIZE
-import core.game.world.map.path.bfs.BfsSearch
-import core.game.world.map.path.bfs.StepValidator
+import core.game.world.map.path.search.DEFAULT_SEARCH_MAP_SIZE
+import core.game.world.map.path.search.BfsSearch
+import core.game.world.map.path.clip.MovementClipping
+import core.game.world.map.path.clip.routeCollisionStrategy
+import core.game.world.map.path.clip.routeMovementStrategy
 import kotlin.math.hypot
 
 class BfsPathfinder : Pathfinder() {
@@ -14,7 +16,7 @@ class BfsPathfinder : Pathfinder() {
         rotation: Int, type: Int, walkingFlag: Int, near: Boolean, clipMaskSupplier: ClipMaskSupplier
     ): Path {
         if (start.z != dest.z || moverSize !in 1..(DEFAULT_SEARCH_MAP_SIZE / 2)) return Path()
-        val truncated = PathRange.truncate(start, dest, PathRange.limit(moverSize))
+        val truncated = PathfindDistance.truncate(start, dest, PathfindDistance.limit(moverSize))
         if (truncated != null && !near) return Path().apply { isMoveNear = true }
         val end = truncated ?: dest
         val partial = truncated != null
@@ -30,7 +32,7 @@ class BfsPathfinder : Pathfinder() {
         }
         val path = if (route.success) {
             Path.fromWaypoints(start.x, start.y, route.coords).apply {
-                setStepValidation(start.z, StepValidator(clipMaskSupplier), clipMaskSupplier.routeMovementStrategy())
+                setStepValidation(start.z, MovementClipping(clipMaskSupplier), clipMaskSupplier.routeMovementStrategy())
             }
         } else Path()
         path.isSuccessful = route.success
@@ -47,7 +49,7 @@ class BfsPathfinder : Pathfinder() {
     ): Boolean {
         if (start.z != dest.z || moverSize !in 1..(DEFAULT_SEARCH_MAP_SIZE / 2)) return false
         val distance = hypot(dest.x.toDouble() - start.x, dest.y.toDouble() - start.y)
-        if (distance > PathRange.limit(moverSize)) return false
+        if (distance > PathfindDistance.limit(moverSize)) return false
         return withSearch { search ->
             search.canReach(
                 start.x, start.y, start.z, dest.x, dest.y, moverSize, sizeX, sizeY,

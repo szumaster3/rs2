@@ -12,7 +12,7 @@ import core.game.world.map.Location
 import core.game.world.map.Point
 import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
-import core.game.world.map.path.EntityCollision
+import core.game.world.map.path.clip.EntityClipping
 import core.game.world.map.path.Path
 import core.tools.Log
 import shared.consts.Items
@@ -145,7 +145,7 @@ class WalkingQueue(private val entity: Entity) {
     private fun discardIfBlocked(plane: Int, x: Int, y: Int, point: Point): Boolean {
         val validation = point.stepValidation ?: return false
         val mapBlocked = !validation.canTravel(plane, x, y, point, entity.size())
-        val entityBlocked = !mapBlocked && EntityCollision.blocksMovement(entity, plane, x, y, point.x, point.y)
+        val entityBlocked = !mapBlocked && EntityClipping.blocksMovement(entity, plane, x, y, point.x, point.y)
         if (!mapBlocked && !entityBlocked) return false
         entity.updateMasks.cancelDeferredPlayerFacing()
         queue.clear()
@@ -158,7 +158,7 @@ class WalkingQueue(private val entity: Entity) {
      */
     private fun notifyStackingBlocked(point: Point, destination: Location) {
         val validation = point.stepValidation ?: return
-        if (EntityCollision.hasStackingRestrictions(entity) && EntityCollision.blocksStacking(entity, destination)) {
+        if (EntityClipping.hasStackingRestrictions(entity) && EntityClipping.blocksStacking(entity, destination)) {
             validation.notifyBlocked(true)
         }
     }

@@ -576,7 +576,7 @@ public abstract class Familiar extends NPC implements Plugin<Object> {
      * Start following.
      */
     public void startFollowing() {
-        getPulseManager().run(new MovementPulse(this, owner, Pathfinder.DIRECT) {
+        getPulseManager().run(new MovementPulse(this, owner, Pathfinder.DUMB) {
             @Override
             public boolean pulse() {
                 return false;

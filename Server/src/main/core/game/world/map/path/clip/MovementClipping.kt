@@ -4,28 +4,26 @@
  * with or without fee is hereby granted, provided that the above copyright notice
  * and this permission notice appear in all copies.
  */
-package core.game.world.map.path.bfs
+package core.game.world.map.path.clip
 
 import core.game.world.map.path.ClipMaskSupplier
-import core.game.world.map.path.bfs.collision.CollisionStrategies
-import core.game.world.map.path.bfs.collision.CollisionStrategy
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_EAST
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_NORTH
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_NORTH_AND_SOUTH_EAST
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_NORTH_AND_SOUTH_WEST
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_NORTH_EAST
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_NORTH_EAST_AND_WEST
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_NORTH_WEST
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_SOUTH
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_SOUTH_EAST
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_SOUTH_EAST_AND_WEST
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_SOUTH_WEST
-import core.game.world.map.path.bfs.flag.CollisionFlag.BLOCK_WEST
+import core.game.world.map.path.clip.ClipFlag.BLOCK_EAST
+import core.game.world.map.path.clip.ClipFlag.BLOCK_NORTH
+import core.game.world.map.path.clip.ClipFlag.BLOCK_NORTH_AND_SOUTH_EAST
+import core.game.world.map.path.clip.ClipFlag.BLOCK_NORTH_AND_SOUTH_WEST
+import core.game.world.map.path.clip.ClipFlag.BLOCK_NORTH_EAST
+import core.game.world.map.path.clip.ClipFlag.BLOCK_NORTH_EAST_AND_WEST
+import core.game.world.map.path.clip.ClipFlag.BLOCK_NORTH_WEST
+import core.game.world.map.path.clip.ClipFlag.BLOCK_SOUTH
+import core.game.world.map.path.clip.ClipFlag.BLOCK_SOUTH_EAST
+import core.game.world.map.path.clip.ClipFlag.BLOCK_SOUTH_EAST_AND_WEST
+import core.game.world.map.path.clip.ClipFlag.BLOCK_SOUTH_WEST
+import core.game.world.map.path.clip.ClipFlag.BLOCK_WEST
 
 /**
  * @author Kris | 16/03/2022
  */
-public class StepValidator(private val flags: ClipMaskSupplier) {
+public class MovementClipping(private val flags: ClipMaskSupplier) {
 
     public fun canTravel(
         level: Int,
@@ -35,7 +33,7 @@ public class StepValidator(private val flags: ClipMaskSupplier) {
         offsetY: Int,
         size: Int = 1,
         extraFlag: Int,
-        collision: CollisionStrategy = CollisionStrategies.Normal,
+        collision: CollisionStrategy = ClipStrategies.Normal,
     ): Boolean {
         require(offsetX in -1..1 && offsetY in -1..1 && (offsetX != 0 || offsetY != 0))
         val direction = directions[(offsetX + 1) or ((offsetY + 1) shl 2)]

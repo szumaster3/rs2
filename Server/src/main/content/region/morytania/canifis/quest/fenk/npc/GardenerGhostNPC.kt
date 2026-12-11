@@ -67,7 +67,7 @@ class GardenerGhostNPC : AbstractNPC {
 
         pulseManager.run(
             (
-                object : MovementPulse(this, player, Pathfinder.DIRECT) {
+                object : MovementPulse(this, player, Pathfinder.DUMB) {
                     override fun pulse(): Boolean {
                         face(player)
                         return false
@@ -81,7 +81,7 @@ class GardenerGhostNPC : AbstractNPC {
     fun continueFollowing(player: Player) {
         pulseManager.run(
             (
-                object : MovementPulse(this, player, Pathfinder.DIRECT) {
+                object : MovementPulse(this, player, Pathfinder.DUMB) {
                     override fun pulse(): Boolean {
                         face(player)
                         return false

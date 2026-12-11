@@ -125,7 +125,7 @@ public final class Location extends Node {
         if (!reachable) {
             return location;
         }
-        Path path = Pathfinder.find(main, location, false, Pathfinder.DIRECT);
+        Path path = Pathfinder.find(main, location, false, Pathfinder.DUMB);
         if (!path.isSuccessful()) {
             location = main;
             if (!path.getPoints().isEmpty()) {

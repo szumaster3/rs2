@@ -45,7 +45,7 @@ abstract class HolidayRandomEventNPC(
     open fun follow() {
         pulseManager.run(
             (
-                object : MovementPulse(this, player, Pathfinder.DIRECT) {
+                object : MovementPulse(this, player, Pathfinder.DUMB) {
                     override fun pulse(): Boolean {
                         face(player)
                         return false

@@ -15,7 +15,7 @@ class ExchangeTests {
 
         init {
             TestUtils.preTestSetup()
-            GEDatabase.init(TEST_DB_PATH)
+            GEDB.init(TEST_DB_PATH)
         }
 
         fun generateOffer(
@@ -74,7 +74,7 @@ class ExchangeTests {
         val offer = generateOffer(4151, 1, 100000, true)
         val uid = offer.playerUID
 
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val stmt = conn.createStatement()
             val result = stmt.executeQuery("select * from player_offers where player_uid = $uid")
             val thisOffer = if (result.next()) GrandExchangeOffer.fromQuery(result) else fail("Offer did not exist!")

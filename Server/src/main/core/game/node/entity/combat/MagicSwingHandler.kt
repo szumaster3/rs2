@@ -10,7 +10,7 @@ import core.game.node.entity.combat.spell.SpellType
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
-import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.clip.LineOfSight
 import core.tools.RandomFunction
 import kotlin.math.floor
 
@@ -27,7 +27,7 @@ open class MagicSwingHandler(
         entity: Entity,
         victim: Entity,
     ): InteractionType? {
-        if (!LineValidator.hasLineOfSight(entity, victim, false)) {
+        if (!LineOfSight.hasLineOfSight(entity, victim, false)) {
             return InteractionType.NO_INTERACT
         }
         var distance = 10

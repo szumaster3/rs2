@@ -14,9 +14,8 @@ import content.global.skill.summoning.familiar.Familiar
 import core.api.log
 import core.api.playGlobalAudio
 import core.game.world.map.Direction
-import core.game.world.map.Location
-import core.game.world.map.path.WorldClipMaskSupplier
-import core.game.world.map.path.bfs.StepValidator
+import core.game.world.map.path.clip.WorldClipMaskSupplier
+import core.game.world.map.path.clip.MovementClipping
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import core.game.system.config.ItemConfigParser
@@ -612,7 +611,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
         /**
          * Validates individual steps between the closest occupied tiles during melee reach checks.
          */
-        private val meleeSteps = StepValidator(WorldClipMaskSupplier)
+        private val meleeSteps = MovementClipping(WorldClipMaskSupplier)
 
         /**
          * The amount of experience to get per hit.

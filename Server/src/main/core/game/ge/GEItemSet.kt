@@ -5,7 +5,7 @@ import shared.consts.Items
 /**
  * @author Emperor (original GEItemSet)
  */
-enum class ItemSet(val itemId: Int, vararg val components: Int) {
+enum class GEItemSet(val itemId: Int, vararg val components: Int) {
     /*
      * Standard armour sets.
      */
@@ -585,9 +585,9 @@ enum class ItemSet(val itemId: Int, vararg val components: Int) {
     ), ;
 
     companion object {
-        private val itemSetsById = values().associateBy(ItemSet::itemId)
+        private val itemSetsById = values().associateBy(GEItemSet::itemId)
 
         @JvmStatic
-        fun forId(setId: Int): ItemSet? = itemSetsById[setId]
+        fun forId(setId: Int): GEItemSet? = itemSetsById[setId]
     }
 }

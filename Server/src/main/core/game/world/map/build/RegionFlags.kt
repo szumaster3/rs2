@@ -1,7 +1,7 @@
 package core.game.world.map.build
 
 import core.game.world.map.RegionManager
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import core.game.world.map.path.clip.ClipFlag
 import kotlin.math.max
 
 /**
@@ -45,11 +45,11 @@ class RegionFlags(
     )
 
     companion object {
-        const val TILE_OBJECT = CollisionFlag.FLOOR_DECORATION
+        const val TILE_OBJECT = ClipFlag.FLOOR_DECORATION
         const val EMPTY_TILE = 0
-        const val SOLID_TILE = CollisionFlag.FLOOR
-        const val OBJ_10_PROJECTILE = CollisionFlag.OBJECT_PROJECTILE_BLOCKER
-        const val OBJ_10 = CollisionFlag.OBJECT
+        const val SOLID_TILE = ClipFlag.FLOOR
+        const val OBJ_10_PROJECTILE = ClipFlag.OBJECT_PROJECTILE_BLOCKER
+        const val OBJ_10 = ClipFlag.OBJECT
         private const val PROJECTILE_WALL_SHIFT = 9
         private const val ROUTE_WALL_SHIFT = 22
     }
@@ -208,60 +208,60 @@ class RegionFlags(
         when (type) {
             0 -> when (rotation) {
                 0 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_WEST, projectileClipped, add, source)
-                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x - 1, y, ClipFlag.WALL_EAST, projectileClipped, add, source)
                 }
                 1 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH, projectileClipped, add, source)
-                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_NORTH, projectileClipped, add, source)
+                    updateDoorFlag(x, y + 1, ClipFlag.WALL_SOUTH, projectileClipped, add, source)
                 }
                 2 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_EAST, projectileClipped, add, source)
-                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x + 1, y, ClipFlag.WALL_WEST, projectileClipped, add, source)
                 }
                 3 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH, projectileClipped, add, source)
-                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_SOUTH, projectileClipped, add, source)
+                    updateDoorFlag(x, y - 1, ClipFlag.WALL_NORTH, projectileClipped, add, source)
                 }
             }
             1, 3 -> when (rotation) {
                 0 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_WEST, projectileClipped, add, source)
-                    updateDoorFlag(x - 1, y + 1, CollisionFlag.WALL_SOUTH_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_NORTH_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x - 1, y + 1, ClipFlag.WALL_SOUTH_EAST, projectileClipped, add, source)
                 }
                 1 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH_EAST, projectileClipped, add, source)
-                    updateDoorFlag(x + 1, y + 1, CollisionFlag.WALL_SOUTH_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_NORTH_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x + 1, y + 1, ClipFlag.WALL_SOUTH_WEST, projectileClipped, add, source)
                 }
                 2 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_EAST, projectileClipped, add, source)
-                    updateDoorFlag(x + 1, y - 1, CollisionFlag.WALL_NORTH_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_SOUTH_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x + 1, y - 1, ClipFlag.WALL_NORTH_WEST, projectileClipped, add, source)
                 }
                 3 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH_WEST, projectileClipped, add, source)
-                    updateDoorFlag(x - 1, y - 1, CollisionFlag.WALL_NORTH_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_SOUTH_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x - 1, y - 1, ClipFlag.WALL_NORTH_EAST, projectileClipped, add, source)
                 }
             }
             2 -> when (rotation) {
                 0 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH or CollisionFlag.WALL_WEST, projectileClipped, add, source)
-                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, projectileClipped, add, source)
-                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_NORTH or ClipFlag.WALL_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x - 1, y, ClipFlag.WALL_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x, y + 1, ClipFlag.WALL_SOUTH, projectileClipped, add, source)
                 }
                 1 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_NORTH or CollisionFlag.WALL_EAST, projectileClipped, add, source)
-                    updateDoorFlag(x, y + 1, CollisionFlag.WALL_SOUTH, projectileClipped, add, source)
-                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_NORTH or ClipFlag.WALL_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x, y + 1, ClipFlag.WALL_SOUTH, projectileClipped, add, source)
+                    updateDoorFlag(x + 1, y, ClipFlag.WALL_WEST, projectileClipped, add, source)
                 }
                 2 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_EAST or CollisionFlag.WALL_SOUTH, projectileClipped, add, source)
-                    updateDoorFlag(x + 1, y, CollisionFlag.WALL_WEST, projectileClipped, add, source)
-                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_EAST or ClipFlag.WALL_SOUTH, projectileClipped, add, source)
+                    updateDoorFlag(x + 1, y, ClipFlag.WALL_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x, y - 1, ClipFlag.WALL_NORTH, projectileClipped, add, source)
                 }
                 3 -> {
-                    updateDoorFlag(x, y, CollisionFlag.WALL_SOUTH or CollisionFlag.WALL_WEST, projectileClipped, add, source)
-                    updateDoorFlag(x, y - 1, CollisionFlag.WALL_NORTH, projectileClipped, add, source)
-                    updateDoorFlag(x - 1, y, CollisionFlag.WALL_EAST, projectileClipped, add, source)
+                    updateDoorFlag(x, y, ClipFlag.WALL_SOUTH or ClipFlag.WALL_WEST, projectileClipped, add, source)
+                    updateDoorFlag(x, y - 1, ClipFlag.WALL_NORTH, projectileClipped, add, source)
+                    updateDoorFlag(x - 1, y, ClipFlag.WALL_EAST, projectileClipped, add, source)
                 }
             }
         }
@@ -271,7 +271,7 @@ class RegionFlags(
     private fun solidObjectMask(projectileClipped: Boolean): Int {
         var mask = OBJ_10
         if (projectileClipped) mask = mask or OBJ_10_PROJECTILE
-        if (!projectile) mask = mask or CollisionFlag.OBJECT_ROUTE_BLOCKER
+        if (!projectile) mask = mask or ClipFlag.OBJECT_ROUTE_BLOCKER
         return mask
     }
 

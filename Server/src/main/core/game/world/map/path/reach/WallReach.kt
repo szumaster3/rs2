@@ -6,10 +6,10 @@
  */
 @file:Suppress("DuplicatedCode")
 
-package core.game.world.map.path.bfs.bound
+package core.game.world.map.path.reach
 
 import core.game.world.map.path.ClipMaskSupplier
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import core.game.world.map.path.clip.ClipFlag
 
 fun reachWall(
     flags: ClipMaskSupplier,
@@ -68,10 +68,10 @@ private fun reachWall1(
                         return true
                     }
                     if (x == destX && y == destY + 1 &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_NORTH) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_NORTH) == 0
                     ) return true
                     if (x == destX && y == destY - 1 &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_SOUTH) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_SOUTH) == 0
                     ) return true
                 }
 
@@ -80,10 +80,10 @@ private fun reachWall1(
                         return true
                     }
                     if (x == destX - 1 && y == destY &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_WEST) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_WEST) == 0
                     ) return true
                     if (x == destX + 1 && y == destY &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_EAST) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_EAST) == 0
                     ) return true
                 }
 
@@ -92,10 +92,10 @@ private fun reachWall1(
                         return true
                     }
                     if (x == destX && y == destY + 1 &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_NORTH) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_NORTH) == 0
                     ) return true
                     if (x == destX && y == destY - 1 &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_SOUTH) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_SOUTH) == 0
                     ) return true
                 }
 
@@ -104,10 +104,10 @@ private fun reachWall1(
                         return true
                     }
                     if (x == destX - 1 && y == destY &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_WEST) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_WEST) == 0
                     ) return true
                     if (x == destX + 1 && y == destY &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_EAST) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_EAST) == 0
                     ) return true
                 }
             }
@@ -123,16 +123,16 @@ private fun reachWall1(
                         return true
                     }
                     if (x == destX + 1 && y == destY &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_EAST) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_EAST) == 0
                     ) return true
                     if (x == destX && y == destY - 1 &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_SOUTH) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_SOUTH) == 0
                     ) return true
                 }
 
                 1 -> {
                     if (x == destX - 1 && y == destY &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_WEST) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_WEST) == 0
                     ) return true
                     if (x == destX && y == destY + 1) {
                         return true
@@ -141,16 +141,16 @@ private fun reachWall1(
                         return true
                     }
                     if (x == destX && y == destY - 1 &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_SOUTH) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_SOUTH) == 0
                     ) return true
                 }
 
                 2 -> {
                     if (x == destX - 1 && y == destY &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_WEST) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_WEST) == 0
                     ) return true
                     if (x == destX && y == destY + 1 &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_NORTH) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_NORTH) == 0
                     ) return true
                     if (x == destX + 1 && y == destY) {
                         return true
@@ -165,10 +165,10 @@ private fun reachWall1(
                         return true
                     }
                     if (x == destX && y == destY + 1 &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_NORTH) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_NORTH) == 0
                     ) return true
                     if (x == destX + 1 && y == destY &&
-                        (flags[x, y, z] and CollisionFlag.REACH_BLOCK_EAST) == 0
+                        (flags[x, y, z] and ClipFlag.REACH_BLOCK_EAST) == 0
                     ) return true
                     if (x == destX && y == destY - 1) {
                         return true
@@ -179,17 +179,17 @@ private fun reachWall1(
 
         9 -> {
             if (x == destX && y == destY + 1 &&
-                (flags[x, y, z] and CollisionFlag.WALL_SOUTH) == 0
+                (flags[x, y, z] and ClipFlag.WALL_SOUTH) == 0
             ) return true
             if (x == destX && y == destY - 1 &&
-                (flags[x, y, z] and CollisionFlag.WALL_NORTH) == 0
+                (flags[x, y, z] and ClipFlag.WALL_NORTH) == 0
             ) return true
             if (x == destX - 1 && y == destY &&
-                (flags[x, y, z] and CollisionFlag.WALL_EAST) == 0
+                (flags[x, y, z] and ClipFlag.WALL_EAST) == 0
             ) return true
 
             return x == destX + 1 && y == destY &&
-                    (flags[x, y, z] and CollisionFlag.WALL_WEST) == 0
+                    (flags[x, y, z] and ClipFlag.WALL_WEST) == 0
         }
     }
     return false
@@ -216,10 +216,10 @@ private fun reachWallN(
                         return true
                     }
                     if (destX in x..east && y == destY + 1 &&
-                        (flags[destX, y, z] and CollisionFlag.REACH_BLOCK_NORTH) == 0
+                        (flags[destX, y, z] and ClipFlag.REACH_BLOCK_NORTH) == 0
                     ) return true
                     if (destX in x..east && y == destY - srcSize &&
-                        (flags[destX, north, z] and CollisionFlag.REACH_BLOCK_SOUTH) == 0
+                        (flags[destX, north, z] and ClipFlag.REACH_BLOCK_SOUTH) == 0
                     ) return true
                 }
 
@@ -228,10 +228,10 @@ private fun reachWallN(
                         return true
                     }
                     if (x == destX - srcSize && y <= destY && north >= destY &&
-                        (flags[east, destY, z] and CollisionFlag.REACH_BLOCK_WEST) == 0
+                        (flags[east, destY, z] and ClipFlag.REACH_BLOCK_WEST) == 0
                     ) return true
                     if (x == destX + 1 && y <= destY && north >= destY &&
-                        (flags[x, destY, z] and CollisionFlag.REACH_BLOCK_EAST) == 0
+                        (flags[x, destY, z] and ClipFlag.REACH_BLOCK_EAST) == 0
                     ) return true
                 }
 
@@ -240,10 +240,10 @@ private fun reachWallN(
                         return true
                     }
                     if (destX in x..east && y == destY + 1 &&
-                        (flags[destX, y, z] and CollisionFlag.REACH_BLOCK_NORTH) == 0
+                        (flags[destX, y, z] and ClipFlag.REACH_BLOCK_NORTH) == 0
                     ) return true
                     if (destX in x..east && y == destY - srcSize &&
-                        (flags[destX, north, z] and CollisionFlag.REACH_BLOCK_SOUTH) == 0
+                        (flags[destX, north, z] and ClipFlag.REACH_BLOCK_SOUTH) == 0
                     ) return true
                 }
 
@@ -252,10 +252,10 @@ private fun reachWallN(
                         return true
                     }
                     if (x == destX - srcSize && y <= destY && north >= destY &&
-                        (flags[east, destY, z] and CollisionFlag.REACH_BLOCK_WEST) == 0
+                        (flags[east, destY, z] and ClipFlag.REACH_BLOCK_WEST) == 0
                     ) return true
                     if (x == destX + 1 && y <= destY && north >= destY &&
-                        (flags[x, destY, z] and CollisionFlag.REACH_BLOCK_EAST) == 0
+                        (flags[x, destY, z] and ClipFlag.REACH_BLOCK_EAST) == 0
                     ) return true
                 }
             }
@@ -271,16 +271,16 @@ private fun reachWallN(
                         return true
                     }
                     if (x == destX + 1 && y <= destY && north >= destY &&
-                        (flags[x, destY, z] and CollisionFlag.REACH_BLOCK_EAST) == 0
+                        (flags[x, destY, z] and ClipFlag.REACH_BLOCK_EAST) == 0
                     ) return true
                     if (destX in x..east && y == destY - srcSize &&
-                        (flags[destX, north, z] and CollisionFlag.REACH_BLOCK_SOUTH) == 0
+                        (flags[destX, north, z] and ClipFlag.REACH_BLOCK_SOUTH) == 0
                     ) return true
                 }
 
                 1 -> {
                     if (x == destX - srcSize && y <= destY && north >= destY &&
-                        (flags[east, destY, z] and CollisionFlag.REACH_BLOCK_WEST) == 0
+                        (flags[east, destY, z] and ClipFlag.REACH_BLOCK_WEST) == 0
                     ) return true
                     if (destX in x..east && y == destY + 1) {
                         return true
@@ -289,16 +289,16 @@ private fun reachWallN(
                         return true
                     }
                     if (destX in x..east && y == destY - srcSize &&
-                        (flags[destX, north, z] and CollisionFlag.REACH_BLOCK_SOUTH) == 0
+                        (flags[destX, north, z] and ClipFlag.REACH_BLOCK_SOUTH) == 0
                     ) return true
                 }
 
                 2 -> {
                     if (x == destX - srcSize && y <= destY && north >= destY &&
-                        (flags[east, destY, z] and CollisionFlag.REACH_BLOCK_WEST) == 0
+                        (flags[east, destY, z] and ClipFlag.REACH_BLOCK_WEST) == 0
                     ) return true
                     if (destX in x..east && y == destY + 1 &&
-                        (flags[destX, y, z] and CollisionFlag.REACH_BLOCK_NORTH) == 0
+                        (flags[destX, y, z] and ClipFlag.REACH_BLOCK_NORTH) == 0
                     ) return true
                     if (x == destX + 1 && y <= destY && north >= destY) {
                         return true
@@ -313,10 +313,10 @@ private fun reachWallN(
                         return true
                     }
                     if (destX in x..east && y == destY + 1 &&
-                        (flags[destX, y, z] and CollisionFlag.REACH_BLOCK_NORTH) == 0
+                        (flags[destX, y, z] and ClipFlag.REACH_BLOCK_NORTH) == 0
                     ) return true
                     if (x == destX + 1 && y <= destY && north >= destY &&
-                        (flags[x, destY, z] and CollisionFlag.REACH_BLOCK_EAST) == 0
+                        (flags[x, destY, z] and ClipFlag.REACH_BLOCK_EAST) == 0
                     ) return true
                     if (destX in x..east && y == destY - srcSize) {
                         return true
@@ -327,17 +327,17 @@ private fun reachWallN(
 
         9 -> {
             if (destX in x..east && y == destY + 1 &&
-                (flags[destX, y, z] and CollisionFlag.REACH_BLOCK_NORTH) == 0
+                (flags[destX, y, z] and ClipFlag.REACH_BLOCK_NORTH) == 0
             ) return true
             if (destX in x..east && y == destY - srcSize &&
-                (flags[destX, north, z] and CollisionFlag.REACH_BLOCK_SOUTH) == 0
+                (flags[destX, north, z] and ClipFlag.REACH_BLOCK_SOUTH) == 0
             ) return true
             if (x == destX - srcSize && y <= destY && north >= destY &&
-                (flags[east, destY, z] and CollisionFlag.REACH_BLOCK_WEST) == 0
+                (flags[east, destY, z] and ClipFlag.REACH_BLOCK_WEST) == 0
             ) return true
 
             return x == destX + 1 && y <= destY && north >= destY &&
-                    (flags[x, destY, z] and CollisionFlag.REACH_BLOCK_EAST) == 0
+                    (flags[x, destY, z] and ClipFlag.REACH_BLOCK_EAST) == 0
         }
     }
     return false

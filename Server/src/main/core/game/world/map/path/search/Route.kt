@@ -4,7 +4,7 @@
  * with or without fee is hereby granted, provided that the above copyright notice
  * and this permission notice appear in all copies.
  */
-package core.game.world.map.path.bfs
+package core.game.world.map.path.search
 
 import core.game.world.map.Point
 import java.util.ArrayDeque

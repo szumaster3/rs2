@@ -1,4 +1,4 @@
-package core.game.node.entity.npc
+package core.game.world.map.path.clip
 
 /**
  * Defines an NPC movement and projectile collision rules.
@@ -6,7 +6,7 @@ package core.game.node.entity.npc
  *
  * Reference [osrs-docs.com](https://osrs-docs.com/docs/mechanics/entity-collision/).
  */
-enum class NpcCollision(
+enum class NpcClipping(
     val blockPlayers: Boolean,
     val blockNpcs: Boolean,
     val blockLineOfSight: Boolean,

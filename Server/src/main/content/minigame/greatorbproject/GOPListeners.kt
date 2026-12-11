@@ -14,7 +14,7 @@ import core.game.node.entity.player.Player
 import core.game.node.scenery.Constructed
 import core.game.node.scenery.SceneryBuilder
 import core.game.world.map.RegionManager
-import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.clip.LineOfSight
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBuilder
@@ -333,7 +333,7 @@ class GOPListeners : InteractionListener, TickListener, LogoutListener, StartupL
         // change orb from attract to repel, and change wand
         on(orbs, IntType.NPC, "change-wand") { player, npc ->
             val session = GOPSession.active ?: return@on false
-            if (!session.canPlay(player) || session.currentRound?.isReady(npc.asNpc()) != true || player.location.getDistance(npc.location) > 10 || !LineValidator.hasLineOfSight(player, npc, false)) return@on false
+            if (!session.canPlay(player) || session.currentRound?.isReady(npc.asNpc()) != true || player.location.getDistance(npc.location) > 10 || !LineOfSight.hasLineOfSight(player, npc, false)) return@on false
 
             // change wand
             val currentWand = getItemFromEquipment(player, EquipmentSlot.WEAPON) ?: return@on true
@@ -357,7 +357,7 @@ class GOPListeners : InteractionListener, TickListener, LogoutListener, StartupL
         // override destination for orbs (you can interact up to 10 tiles away just like it is ranged or magic combat)
         setDest(IntType.NPC, orbs, "attract", "repel", "change-wand") { entity, node ->
             val dist = entity.location.getDistance(node.location)
-            val hasLos = LineValidator.hasLineOfSight(entity, node.asNpc(), false)
+            val hasLos = LineOfSight.hasLineOfSight(entity, node.asNpc(), false)
 
             // check that player is within 10 tiles and has line of sight
             if (dist <= 10 && hasLos) {

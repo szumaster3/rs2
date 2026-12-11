@@ -89,7 +89,7 @@ public final class ShoveSpecialHandler extends MeleeSwingHandler implements Plug
         if (dir != null) {
             Point p = Direction.getWalkPoint(dir);
             Location dest = victim.getLocation().transform(p.getX(), p.getY(), 0);
-            if (Pathfinder.find(victim, dest, false, Pathfinder.DIRECT).isSuccessful()) {
+            if (Pathfinder.find(victim, dest, false, Pathfinder.DUMB).isSuccessful()) {
                 victim.getWalkingQueue().addPath(dest.getX(), dest.getY());
             }
         }

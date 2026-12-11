@@ -32,7 +32,8 @@ import core.game.world.map.Direction;
 import core.game.world.map.Location;
 import core.game.world.map.RegionManager;
 import core.game.world.map.path.Pathfinder;
-import core.game.world.map.path.EntityCollision;
+import core.game.world.map.path.clip.EntityClipping;
+import core.game.world.map.path.clip.NpcClipping;
 import core.game.world.repository.Repository;
 import core.game.world.update.flag.EFlagType;
 import core.game.world.update.flag.EntityFlag;
@@ -108,7 +109,7 @@ public class NPC extends Entity {
     /**
      * Optional per-NPC collision profile overriding its behavior.
      */
-    private NpcCollision collisionOverride;
+    private NpcClipping collisionOverride;
     /**
      * The Is respawning.
      */
@@ -211,7 +212,7 @@ public class NPC extends Entity {
         if (returnPulse != null) returnPulse.stop();
         nextSpawnReturn = 0;
         super.clear();
-        EntityCollision.unregister(this);
+        EntityClipping.unregister(this);
         collisionBehavior = null;
         Repository.removeRenderableNPC(this);
         Repository.getNpcs().remove(this);
@@ -231,7 +232,7 @@ public class NPC extends Entity {
      * Whether this NPC blocks players.
      */
     public boolean blocksPlayers() {
-        NpcCollision mode = getCollisionMode();
+        NpcClipping mode = getCollisionMode();
         return mode != null ? mode.getBlockPlayers() : behavior.getBlockPlayers();
     }
 
@@ -239,7 +240,7 @@ public class NPC extends Entity {
      * Whether this NPC blocks other NPCs.
      */
     public boolean blocksNpcs() {
-        NpcCollision mode = getCollisionMode();
+        NpcClipping mode = getCollisionMode();
         return mode != null ? mode.getBlockNpcs() : behavior.getBlockNpcs();
     }
 
@@ -258,21 +259,21 @@ public class NPC extends Entity {
      * Whether this NPC blocks projectiles crossing its occupied tiles.
      */
     public boolean blocksLineOfSight() {
-        NpcCollision mode = getCollisionMode();
+        NpcClipping mode = getCollisionMode();
         return mode != null ? mode.getBlockLineOfSight() : behavior.getBlockLineOfSight();
     }
 
     /**
      * Gets the effective collision profile, or null for individual behavior rules.
      */
-    public NpcCollision getCollisionMode() {
+    public NpcClipping getCollisionMode() {
         return collisionOverride != null ? collisionOverride : behavior.getCollisionMode();
     }
 
     /**
      * Overrides collision rules for this NPC. A null value restores behavior defaults.
      */
-    public void setCollisionMode(NpcCollision mode) {
+    public void setCollisionMode(NpcClipping mode) {
         collisionOverride = mode;
         refreshCollision();
     }
@@ -281,7 +282,7 @@ public class NPC extends Entity {
      * Whether player occupancy blocks this NPC's normal movement.
      */
     public boolean isBlockedByPlayers() {
-        NpcCollision mode = getCollisionMode();
+        NpcClipping mode = getCollisionMode();
         return mode != null ? mode.getBlockedByPlayers() : behavior.getBlockedByPlayers();
     }
 
@@ -289,7 +290,7 @@ public class NPC extends Entity {
      * Whether blocking NPCs prevent this NPC's normal movement.
      */
     public boolean isBlockedByNpcs() {
-        NpcCollision mode = getCollisionMode();
+        NpcClipping mode = getCollisionMode();
         return mode != null ? mode.getBlockedByNpcs() : behavior.getBlockedByNpcs();
     }
 
@@ -297,7 +298,7 @@ public class NPC extends Entity {
      * Refreshes collision registration after changing the NPC's collision options at runtime.
      */
     public void refreshCollision() {
-        EntityCollision.refresh(this);
+        EntityClipping.refresh(this);
         collisionBehavior = behavior;
     }
 
@@ -683,9 +684,9 @@ public class NPC extends Entity {
         Location l = getMovementDestination();
         if (canMove(l)) {
             if ((Boolean) definition.getHandlers().getOrDefault("water_npc", false)) {
-                Pathfinder.findWater(this, l, true, Pathfinder.DIRECT).walkValidated(this);
+                Pathfinder.findWater(this, l, true, Pathfinder.DUMB).walkValidated(this);
             } else {
-                Pathfinder.find(this, l, true, Pathfinder.DIRECT).walkValidated(this);
+                Pathfinder.find(this, l, true, Pathfinder.DUMB).walkValidated(this);
             }
         }
         return false;

@@ -6,7 +6,6 @@ import core.cache.def.impl.ItemDefinition
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.PlayerDetails
 import core.game.system.command.Privilege
-import core.game.system.config.ItemConfigParser
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.repository.Repository
@@ -55,7 +54,7 @@ class GrandExchange : StartupListener, Commands {
     }
 
     private fun tryExchangeWithBots(offer: GrandExchangeOffer) {
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val query = conn.prepareStatement(GET_MATCH_FROM_BOT_OFFERS)
             query.setInt(1, offer.itemID)
             val res = query.executeQuery()
@@ -68,7 +67,7 @@ class GrandExchange : StartupListener, Commands {
 
     private fun selectPotentialMatches(offer: GrandExchangeOffer): List<GrandExchangeOffer> {
         val matches = ArrayList<GrandExchangeOffer>()
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val query = conn.prepareStatement(GET_MATCHES_FROM_PLAYER_OFFERS)
             query.setInt(1, offer.itemID)
             query.setBoolean(2, !offer.sell)
@@ -137,7 +136,7 @@ class GrandExchange : StartupListener, Commands {
          */
         private fun getOfferByUid(uid: Long): GrandExchangeOffer? {
             var offer: GrandExchangeOffer? = null
-            GEDatabase.run { conn ->
+            GEDB.run { conn ->
                 val query = conn.prepareStatement(GET_SPECIFIC_OFFER_BY_UID)
                 query.setLong(1, uid)
                 val res = query.executeQuery()
@@ -172,7 +171,7 @@ class GrandExchange : StartupListener, Commands {
         fun getOfferStats(itemID: Int, sale: Boolean): String {
             val sb = StringBuilder()
 
-            GEDatabase.run { conn ->
+            GEDB.run { conn ->
                 var foundOffers = 0
                 var totalAmount = 0
                 var bestPrice = 0
@@ -391,7 +390,7 @@ class GrandExchange : StartupListener, Commands {
         fun getValidOffers(): List<GrandExchangeOffer> {
             val offers = ArrayList<GrandExchangeOffer>()
 
-            GEDatabase.run { conn ->
+            GEDB.run { conn ->
                 val stmt = conn.createStatement()
 
                 val results =
@@ -412,7 +411,7 @@ class GrandExchange : StartupListener, Commands {
         fun getBotOffers(): List<GrandExchangeOffer> {
             val offers = ArrayList<GrandExchangeOffer>()
 
-            GEDatabase.run { conn ->
+            GEDB.run { conn ->
                 val stmt = conn.createStatement()
                 val results = stmt.executeQuery("SELECT item_id,amount FROM bot_offers WHERE amount > 0")
                 while (results.next()) {
@@ -431,7 +430,7 @@ class GrandExchange : StartupListener, Commands {
          */
         fun getBotstockForId(itemId: Int): Int {
             var total = 0
-            GEDatabase.run { conn ->
+            GEDB.run { conn ->
                 val stmt = conn.prepareStatement("SELECT sum(amount) FROM bot_offers WHERE amount > 0 AND item_id = ?")
                 stmt.setInt(1, itemId)
 
@@ -445,8 +444,8 @@ class GrandExchange : StartupListener, Commands {
     }
 
     override fun startup() {
-        GEDatabase.init()
+        GEDB.init()
         boot()
-        AutoStock.autostock()
+        GEAutoStock.autostock()
     }
 }

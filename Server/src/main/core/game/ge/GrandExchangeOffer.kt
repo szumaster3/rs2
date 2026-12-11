@@ -14,9 +14,8 @@ import java.sql.ResultSet
 import kotlin.math.min
 
 /**
- * The outgoing packet used for updating a player's grand exchange data.
+ * A struct holding all the data for grand exchange offers.
  *
- * @author Emperor, Vexia, Angle
  * @author Ceikry
  */
 class GrandExchangeOffer {
@@ -172,7 +171,7 @@ class GrandExchangeOffer {
      * Updates the Grand Exchange offer in the database.
      */
     fun update() {
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             if (isBot) {
                 val stmt = conn.prepareStatement("UPDATE bot_offers SET amount = ? WHERE item_id = ?")
                 stmt.setInt(1, amountLeft)
@@ -199,7 +198,7 @@ class GrandExchangeOffer {
      * Writes a new Grand Exchange offer to the database.
      */
     fun writeNew() {
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             if (isBot) {
                 val stmt = conn.createStatement()
                 val result = stmt.executeQuery("SELECT * from bot_offers where item_id = $itemID")

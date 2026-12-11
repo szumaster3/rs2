@@ -7,8 +7,11 @@ import core.game.node.item.GroundItem
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
-import core.game.world.map.path.bfs.StepValidator
-import core.game.world.map.path.bfs.flag.AccessBitFlag
+import core.game.world.map.path.clip.MovementClipping
+import core.game.world.map.path.reach.ObjectAccessFlag
+import core.game.world.map.path.clip.EntityClipping
+import core.game.world.map.path.clip.WorldClipMaskSupplier
+import core.game.world.map.path.clip.routeMovementStrategy
 
 /**
  * Selects routing and clipping rules for movement towards a tile, entity or scenery.
@@ -26,8 +29,8 @@ abstract class Pathfinder {
         internal const val ENTITY_TARGET_TYPE = -1
 
         @JvmField val SMART = BfsPathfinder()
-        @JvmField val DIRECT: Pathfinder = DirectPathfinder(false)
-        @JvmField val PROJECTILE_MOVEMENT: Pathfinder = DirectPathfinder(true)
+        @JvmField val DUMB: Pathfinder = DumbPathfinder(false)
+        @JvmField val PROJECTILE_MOVEMENT: Pathfinder = DumbPathfinder(true)
 
         @JvmStatic
         fun find(mover: Entity, destination: Node): Path = find(mover, destination, true, SMART)
@@ -50,10 +53,10 @@ abstract class Pathfinder {
             val supplier = clippingSupplier(mover)
             if (finder !is BfsPathfinder) return find(mover, destination, near, finder, supplier)
             val start = mover.location
-            val detour = EntityCollision.movementDetourSupplier(mover, supplier)
+            val detour = EntityClipping.movementDetourSupplier(mover, supplier)
             val path = find(start, mover.size(), destination, near, finder, detour)
             if (detour !== supplier && path.getStepValidation() != null) {
-                path.setStepValidation(start.z, StepValidator(supplier), supplier.routeMovementStrategy())
+                path.setStepValidation(start.z, MovementClipping(supplier), supplier.routeMovementStrategy())
             }
             return path
         }
@@ -106,7 +109,7 @@ abstract class Pathfinder {
                     val definition = destination.definition
                     val sizeX = if (rotation % 2 == 0) definition.sizeX else definition.sizeY
                     val sizeY = if (rotation % 2 == 0) definition.sizeY else definition.sizeX
-                    val walkingFlag = AccessBitFlag.rotate(definition.walkingFlag, rotation)
+                    val walkingFlag = ObjectAccessFlag.rotate(definition.walkingFlag, rotation)
                     return action(destination.location, sizeX, sizeY, 0, 0, walkingFlag)
                 }
                 return action(destination.location, 0, 0, rotation, 1 + type, 0)

@@ -6,9 +6,9 @@
  */
 @file:Suppress("MemberVisibilityCanBePrivate", "unused")
 
-package core.game.world.map.path.bfs.flag
+package core.game.world.map.path.clip
 
-public object CollisionFlag {
+public object ClipFlag {
 
     public const val WALL_NORTH_WEST: Int = 0x1
     public const val WALL_NORTH: Int = 0x2

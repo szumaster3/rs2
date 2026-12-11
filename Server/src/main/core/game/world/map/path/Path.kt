@@ -4,9 +4,9 @@ import core.game.interaction.MovementPulse
 import core.game.node.entity.Entity
 import core.game.node.entity.impl.WalkingQueue
 import core.game.world.map.Point
-import core.game.world.map.path.bfs.StepValidator
-import core.game.world.map.path.bfs.collision.CollisionStrategies
-import core.game.world.map.path.bfs.collision.CollisionStrategy
+import core.game.world.map.path.clip.MovementClipping
+import core.game.world.map.path.clip.ClipStrategies
+import core.game.world.map.path.clip.CollisionStrategy
 import java.util.ArrayDeque
 import java.util.Deque
 import kotlin.math.abs
@@ -81,7 +81,7 @@ class Path @JvmOverloads constructor(points: Deque<Point> = ArrayDeque()) {
         }
 
     @JvmOverloads
-    fun setStepValidation(plane: Int, validator: StepValidator, collision: CollisionStrategy = CollisionStrategies.Normal) {
+    fun setStepValidation(plane: Int, validator: MovementClipping, collision: CollisionStrategy = ClipStrategies.Normal) {
         stepValidation = StepValidation(plane, validator, collision)
     }
 
@@ -92,7 +92,7 @@ class Path @JvmOverloads constructor(points: Deque<Point> = ArrayDeque()) {
      */
     class StepValidation internal constructor(
         private val plane: Int,
-        private val validator: StepValidator,
+        private val validator: MovementClipping,
         private val collision: CollisionStrategy
     ) {
         private var movement: MovementPulse? = null

@@ -5,7 +5,7 @@ import core.cache.def.impl.DataMap
 import core.game.component.Component
 import core.game.ge.ExchangeHistory
 import core.game.ge.GuidePrices
-import core.game.ge.ItemSet
+import core.game.ge.GEItemSet
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
@@ -107,7 +107,7 @@ class GEInterface : InterfaceListener {
             return
         }
         if (opcode != InterfaceOperation.OP1 && opcode != InterfaceOperation.OP2) return
-        val set = ItemSet.forId(item.id) ?: run {
+        val set = GEItemSet.forId(item.id) ?: run {
             sendMessage(player, "This isn't a supported set item.")
             return
         }

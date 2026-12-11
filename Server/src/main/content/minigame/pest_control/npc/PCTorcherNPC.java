@@ -8,12 +8,11 @@ import core.game.node.entity.combat.spell.SpellType;
 import core.game.node.entity.impl.Animator.Priority;
 import core.game.node.entity.impl.Projectile;
 import core.game.node.entity.npc.AbstractNPC;
-import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.player.link.SpellBookManager.SpellBook;
 import core.game.world.map.Location;
 import core.game.world.map.MapDistance;
-import core.game.world.map.path.bfs.LineValidator;
+import core.game.world.map.path.clip.LineOfSight;
 import core.game.world.update.flag.context.Animation;
 import core.game.world.update.flag.context.Graphics;
 import core.plugin.Plugin;
@@ -37,7 +36,7 @@ public final class PCTorcherNPC extends AbstractNPC {
 
 		@Override
 		public InteractionType canSwing(Entity entity, Entity victim) {
-			if (!LineValidator.hasLineOfSight(entity, victim, false)) {
+			if (!LineOfSight.hasLineOfSight(entity, victim, false)) {
 				return InteractionType.NO_INTERACT;
 			}
 			if (victim.getCenterLocation().withinDistance(entity.getCenterLocation(), 8) && isAttackable(entity, victim) != InteractionType.NO_INTERACT) {

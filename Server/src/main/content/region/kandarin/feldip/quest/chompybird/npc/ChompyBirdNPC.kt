@@ -127,7 +127,7 @@ class ChompyBirdNPC :
                 )
             submitIndividualPulse(
                 this,
-                object : MovementPulse(this, newLoc, Pathfinder.DIRECT) {
+                object : MovementPulse(this, newLoc, Pathfinder.DUMB) {
                     override fun pulse(): Boolean = true
                 },
             )

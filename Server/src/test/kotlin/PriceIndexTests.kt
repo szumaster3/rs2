@@ -1,4 +1,4 @@
-import core.game.ge.GEDatabase
+import core.game.ge.GEDB
 import core.game.ge.PriceIndex
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
@@ -7,7 +7,7 @@ class PriceIndexTests {
     companion object {
         init {
             TestUtils.preTestSetup()
-            GEDatabase.init("ge_test.db")
+            GEDB.init("ge_test.db")
         }
     }
 

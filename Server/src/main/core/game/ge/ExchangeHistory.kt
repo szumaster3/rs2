@@ -59,7 +59,7 @@ class ExchangeHistory(private val player: Player? = null) : PersistPlayer, Login
         val needsIndex = ArrayDeque<GrandExchangeOffer>()
         val instance = getInstance(player)
 
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val stmt = conn.createStatement()
             val offerRecords = stmt.executeQuery("SELECT * from player_offers where player_uid = ${player.details.uid} AND offer_state < 6")
 
@@ -135,7 +135,7 @@ class ExchangeHistory(private val player: Player? = null) : PersistPlayer, Login
      * Visualizes the player's Grand Exchange offer records by sending them to the client interface.
      */
     fun visualizeRecords() {
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val stmt = conn.createStatement()
 
             for (record in offerRecords) {
@@ -173,7 +173,7 @@ class ExchangeHistory(private val player: Player? = null) : PersistPlayer, Login
     fun getOffer(record: OfferRecord?): GrandExchangeOffer? {
         record ?: return null
         var offerToReturn: GrandExchangeOffer? = null
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val stmt = conn.createStatement()
             val offer_raw = stmt.executeQuery("SELECT * FROM player_offers WHERE uid = ${record.uid}")
             if (offer_raw.next()) {

@@ -6,10 +6,10 @@
  */
 @file:Suppress("DuplicatedCode")
 
-package core.game.world.map.path.bfs.bound
+package core.game.world.map.path.reach
 
 import core.game.world.map.path.ClipMaskSupplier
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import core.game.world.map.path.clip.ClipFlag
 
 fun reachWallDeco(
     flags: ClipMaskSupplier,
@@ -64,53 +64,53 @@ private fun reachWallDeco1(
         when (rot.alteredRotation(shape)) {
             0 -> {
                 if (x == destX + 1 && y == destY &&
-                    (flags[x, y, z] and CollisionFlag.WALL_WEST) == 0
+                    (flags[x, y, z] and ClipFlag.WALL_WEST) == 0
                 ) return true
                 if (x == destX && y == destY - 1 &&
-                    (flags[x, y, z] and CollisionFlag.WALL_NORTH) == 0
+                    (flags[x, y, z] and ClipFlag.WALL_NORTH) == 0
                 ) return true
             }
 
             1 -> {
                 if (x == destX - 1 && y == destY &&
-                    (flags[x, y, z] and CollisionFlag.WALL_EAST) == 0
+                    (flags[x, y, z] and ClipFlag.WALL_EAST) == 0
                 ) return true
                 if (x == destX && y == destY - 1 &&
-                    (flags[x, y, z] and CollisionFlag.WALL_NORTH) == 0
+                    (flags[x, y, z] and ClipFlag.WALL_NORTH) == 0
                 ) return true
             }
 
             2 -> {
                 if (x == destX - 1 && y == destY &&
-                    (flags[x, y, z] and CollisionFlag.WALL_EAST) == 0
+                    (flags[x, y, z] and ClipFlag.WALL_EAST) == 0
                 ) return true
                 if (x == destX && y == destY + 1 &&
-                    (flags[x, y, z] and CollisionFlag.WALL_SOUTH) == 0
+                    (flags[x, y, z] and ClipFlag.WALL_SOUTH) == 0
                 ) return true
             }
 
             3 -> {
                 if (x == destX + 1 && y == destY &&
-                    (flags[x, y, z] and CollisionFlag.WALL_WEST) == 0
+                    (flags[x, y, z] and ClipFlag.WALL_WEST) == 0
                 ) return true
                 if (x == destX && y == destY + 1 &&
-                    (flags[x, y, z] and CollisionFlag.WALL_SOUTH) == 0
+                    (flags[x, y, z] and ClipFlag.WALL_SOUTH) == 0
                 ) return true
             }
         }
     } else if (shape == 8) {
         if (x == destX && y == destY + 1 &&
-            (flags[x, y, z] and CollisionFlag.WALL_SOUTH) == 0
+            (flags[x, y, z] and ClipFlag.WALL_SOUTH) == 0
         ) return true
         if (x == destX && y == destY - 1 &&
-            (flags[x, y, z] and CollisionFlag.WALL_NORTH) == 0
+            (flags[x, y, z] and ClipFlag.WALL_NORTH) == 0
         ) return true
         if (x == destX - 1 && y == destY &&
-            (flags[x, y, z] and CollisionFlag.WALL_EAST) == 0
+            (flags[x, y, z] and ClipFlag.WALL_EAST) == 0
         ) return true
 
         return x == destX + 1 && y == destY &&
-                (flags[x, y, z] and CollisionFlag.WALL_WEST) == 0
+                (flags[x, y, z] and ClipFlag.WALL_WEST) == 0
     }
     return false
 }
@@ -132,53 +132,53 @@ private fun reachWallDecoN(
         when (rot.alteredRotation(shape)) {
             0 -> {
                 if (x == destX + 1 && y <= destY && north >= destY &&
-                    (flags[x, destY, z] and CollisionFlag.WALL_WEST) == 0
+                    (flags[x, destY, z] and ClipFlag.WALL_WEST) == 0
                 ) return true
                 if (x <= destX && y == destY - srcSize && east >= destX &&
-                    (flags[destX, north, z] and CollisionFlag.WALL_NORTH) == 0
+                    (flags[destX, north, z] and ClipFlag.WALL_NORTH) == 0
                 ) return true
             }
 
             1 -> {
                 if (x == destX - srcSize && y <= destY && north >= destY &&
-                    (flags[east, destY, z] and CollisionFlag.WALL_EAST) == 0
+                    (flags[east, destY, z] and ClipFlag.WALL_EAST) == 0
                 ) return true
                 if (x <= destX && y == destY - srcSize && east >= destX &&
-                    (flags[destX, north, z] and CollisionFlag.WALL_NORTH) == 0
+                    (flags[destX, north, z] and ClipFlag.WALL_NORTH) == 0
                 ) return true
             }
 
             2 -> {
                 if (x == destX - srcSize && y <= destY && north >= destY &&
-                    (flags[east, destY, z] and CollisionFlag.WALL_EAST) == 0
+                    (flags[east, destY, z] and ClipFlag.WALL_EAST) == 0
                 ) return true
                 if (x <= destX && y == destY + 1 && east >= destX &&
-                    (flags[destX, y, z] and CollisionFlag.WALL_SOUTH) == 0
+                    (flags[destX, y, z] and ClipFlag.WALL_SOUTH) == 0
                 ) return true
             }
 
             3 -> {
                 if (x == destX + 1 && y <= destY && north >= destY &&
-                    (flags[x, destY, z] and CollisionFlag.WALL_WEST) == 0
+                    (flags[x, destY, z] and ClipFlag.WALL_WEST) == 0
                 ) return true
                 if (x <= destX && y == destY + 1 && east >= destX &&
-                    (flags[destX, y, z] and CollisionFlag.WALL_SOUTH) == 0
+                    (flags[destX, y, z] and ClipFlag.WALL_SOUTH) == 0
                 ) return true
             }
         }
     } else if (shape == 8) {
         if (x <= destX && y == destY + 1 && east >= destX &&
-            (flags[destX, y, z] and CollisionFlag.WALL_SOUTH) == 0
+            (flags[destX, y, z] and ClipFlag.WALL_SOUTH) == 0
         ) return true
         if (x <= destX && y == destY - srcSize && east >= destX &&
-            (flags[destX, north, z] and CollisionFlag.WALL_NORTH) == 0
+            (flags[destX, north, z] and ClipFlag.WALL_NORTH) == 0
         ) return true
         if (x == destX - srcSize && y <= destY && north >= destY &&
-            (flags[east, destY, z] and CollisionFlag.WALL_EAST) == 0
+            (flags[east, destY, z] and ClipFlag.WALL_EAST) == 0
         ) return true
 
         return x == destX + 1 && y <= destY && north >= destY &&
-                (flags[x, destY, z] and CollisionFlag.WALL_WEST) == 0
+                (flags[x, destY, z] and ClipFlag.WALL_WEST) == 0
     }
     return false
 }

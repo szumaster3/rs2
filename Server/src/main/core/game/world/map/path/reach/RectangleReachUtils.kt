@@ -4,18 +4,17 @@
  * with or without fee is hereby granted, provided that the above copyright notice
  * and this permission notice appear in all copies.
  */
-package core.game.world.map.path.bfs.bound
+package core.game.world.map.path.reach
 
 import core.game.world.map.path.ClipMaskSupplier
-import core.game.world.map.path.bfs.flag.AccessBitFlag
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import core.game.world.map.path.clip.ClipFlag
 import kotlin.math.max
 import kotlin.math.min
 
 /**
  * @author Kris | 12/09/2021
  */
-public object RectangleBoundaryUtils {
+public object RectangleReachUtils {
     public fun collides(
         srcX: Int,
         srcY: Int,
@@ -46,24 +45,24 @@ public object RectangleBoundaryUtils {
         val north = destY + destHeight - 1
 
         if (x == destX - 1 && y >= destY && y <= north &&
-            (flags[x, y, z] and CollisionFlag.WALL_EAST) == 0 &&
-            (accessBitMask and AccessBitFlag.BLOCK_WEST) == 0
+            (flags[x, y, z] and ClipFlag.WALL_EAST) == 0 &&
+            (accessBitMask and ObjectAccessFlag.BLOCK_WEST) == 0
         ) return true
 
         if (x == east + 1 && y >= destY && y <= north &&
-            (flags[x, y, z] and CollisionFlag.WALL_WEST) == 0 &&
-            (accessBitMask and AccessBitFlag.BLOCK_EAST) == 0
+            (flags[x, y, z] and ClipFlag.WALL_WEST) == 0 &&
+            (accessBitMask and ObjectAccessFlag.BLOCK_EAST) == 0
         ) return true
 
         if (y + 1 == destY && x >= destX && x <= east &&
-            (flags[x, y, z] and CollisionFlag.WALL_NORTH) == 0 &&
-            (accessBitMask and AccessBitFlag.BLOCK_SOUTH) == 0
+            (flags[x, y, z] and ClipFlag.WALL_NORTH) == 0 &&
+            (accessBitMask and ObjectAccessFlag.BLOCK_SOUTH) == 0
 
         ) return true
 
         return y == north + 1 && x >= destX && x <= east &&
-                (flags[x, y, z] and CollisionFlag.WALL_SOUTH) == 0 &&
-                (accessBitMask and AccessBitFlag.BLOCK_NORTH) == 0
+                (flags[x, y, z] and ClipFlag.WALL_SOUTH) == 0 &&
+                (accessBitMask and ObjectAccessFlag.BLOCK_NORTH) == 0
     }
 
     fun reachRectangleN(
@@ -83,35 +82,35 @@ public object RectangleBoundaryUtils {
         val srcNorth = srcHeight + y
         val destEast = destWidth + destX
         val destNorth = destHeight + destY
-        if (destEast == x && (accessBitMask and AccessBitFlag.BLOCK_EAST) == 0) {
+        if (destEast == x && (accessBitMask and ObjectAccessFlag.BLOCK_EAST) == 0) {
             val fromY = max(y, destY)
             val toY = min(srcNorth, destNorth)
             for (sideY in fromY until toY) {
-                if (flags[destEast - 1, sideY, z] and CollisionFlag.WALL_EAST == 0) {
+                if (flags[destEast - 1, sideY, z] and ClipFlag.WALL_EAST == 0) {
                     return true
                 }
             }
-        } else if (srcEast == destX && (accessBitMask and AccessBitFlag.BLOCK_WEST) == 0) {
+        } else if (srcEast == destX && (accessBitMask and ObjectAccessFlag.BLOCK_WEST) == 0) {
             val fromY = max(y, destY)
             val toY = min(srcNorth, destNorth)
             for (sideY in fromY until toY) {
-                if (flags[destX, sideY, z] and CollisionFlag.WALL_WEST == 0) {
+                if (flags[destX, sideY, z] and ClipFlag.WALL_WEST == 0) {
                     return true
                 }
             }
-        } else if (y == destNorth && (accessBitMask and AccessBitFlag.BLOCK_NORTH) == 0) {
+        } else if (y == destNorth && (accessBitMask and ObjectAccessFlag.BLOCK_NORTH) == 0) {
             val fromX = max(x, destX)
             val toX = min(srcEast, destEast)
             for (sideX in fromX until toX) {
-                if (flags[sideX, destNorth - 1, z] and CollisionFlag.WALL_NORTH == 0) {
+                if (flags[sideX, destNorth - 1, z] and ClipFlag.WALL_NORTH == 0) {
                     return true
                 }
             }
-        } else if (destY == srcNorth && (accessBitMask and AccessBitFlag.BLOCK_SOUTH) == 0) {
+        } else if (destY == srcNorth && (accessBitMask and ObjectAccessFlag.BLOCK_SOUTH) == 0) {
             val fromX = max(x, destX)
             val toX = min(srcEast, destEast)
             for (sideX in fromX until toX) {
-                if (flags[sideX, destY, z] and CollisionFlag.WALL_SOUTH == 0) {
+                if (flags[sideX, destY, z] and ClipFlag.WALL_SOUTH == 0) {
                     return true
                 }
             }

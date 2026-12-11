@@ -7,9 +7,10 @@ import core.integration.mysql.SQLiteProvider
 import java.sql.Connection
 
 /**
- * @author Ceikry (original GEDB)
+ * Collection of methods for interacting with the grand exchange databases
+ * @author Ceikry
  */
-object GEDatabase {
+object GEDB {
     lateinit var db: SQLiteProvider
 
     fun init() {

@@ -37,10 +37,10 @@ class ChanceItem @JvmOverloads constructor(
     constructor(id: Int, amount: Int, frequency: DropFrequency?) : this(id, amount, amount, frequency)
 
     val randomItem: Item
-        get() = Item(getId(), RandomFunction.randomInclusive(minimumAmount, maximumAmount))
+        get() = Item(id, RandomFunction.randomInclusive(minimumAmount, maximumAmount))
 
     val copy: ChanceItem
-        get() = ChanceItem(getId(), minimumAmount, maximumAmount, charge, chanceRate, dropFrequency)
+        get() = ChanceItem(id, minimumAmount, maximumAmount, charge, chanceRate, dropFrequency)
 
     override fun toString(): String =
         "ChanceItem ${super.toString()} [chanceRate=$chanceRate, minimumAmount=$minimumAmount, " +

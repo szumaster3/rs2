@@ -14,7 +14,7 @@ object PriceIndex {
     @JvmStatic
     fun canTrade(id: Int): Boolean {
         var canTrade = false
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val stmt = conn.prepareStatement(EXISTS_QUERY)
             stmt.setInt(1, id)
             val res = stmt.executeQuery()
@@ -30,7 +30,7 @@ object PriceIndex {
      */
     @JvmStatic
     fun banItem(id: Int) {
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val stmt = conn.prepareStatement(REMOVE_QUERY)
             stmt.setInt(1, id)
             stmt.execute()
@@ -43,7 +43,7 @@ object PriceIndex {
     @JvmStatic
     fun allowItem(id: Int) {
         if (canTrade(id)) return
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val stmt = conn.prepareStatement(INSERT_QUERY)
             stmt.setInt(1, id)
             val alch = itemDefinition(id).getAlchemyValue(true)
@@ -61,7 +61,7 @@ object PriceIndex {
     @JvmStatic
     fun getValue(id: Int): Int {
         var value = itemDefinition(id).getAlchemyValue(true)
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val stmt = conn.prepareStatement(GET_VALUE_QUERY)
             stmt.setInt(1, id)
             val res = stmt.executeQuery()
@@ -102,7 +102,7 @@ object PriceIndex {
      */
     @JvmStatic
     private fun updateInfo(newInfo: PriceInfo) {
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val stmt = conn.prepareStatement(UPDATE_QUERY)
             stmt.setInt(1, newInfo.currentValue)
             stmt.setLong(2, newInfo.totalValue)
@@ -119,7 +119,7 @@ object PriceIndex {
     @JvmStatic
     private fun getInfo(id: Int): PriceInfo? {
         var priceInfo: PriceInfo? = null
-        GEDatabase.run { conn ->
+        GEDB.run { conn ->
             val stmt = conn.prepareStatement(SELECT_QUERY)
             stmt.setInt(1, id)
             val res = stmt.executeQuery()

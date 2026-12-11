@@ -13,7 +13,6 @@ import core.game.consumable.Food
 import content.data.consumables.effects.HealingEffect
 import core.game.interaction.DestinationFlag
 import core.game.interaction.MovementPulse
-import core.game.interaction.Option
 import core.game.node.Node
 import core.game.node.scenery.Scenery
 import core.game.node.entity.Entity
@@ -26,7 +25,7 @@ import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
-import core.game.world.map.path.PathRange
+import core.game.world.map.path.PathfindDistance
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.ChatMessage
 import core.game.world.update.flag.context.Graphics
@@ -456,7 +455,7 @@ class ScriptAPI(private val bot: Player) {
         val origin = bot.location
         val requested = Location.create(loc.x, loc.y, origin.z)
         if (origin == requested) return
-        val destination = PathRange.truncate(origin, requested, PathRange.limit(bot.size())) ?: requested
+        val destination = PathfindDistance.truncate(origin, requested, PathfindDistance.limit(bot.size())) ?: requested
         bot.pulseManager.run(object : MovementPulse(bot, destination) {
             override fun pulse(): Boolean = true
         })

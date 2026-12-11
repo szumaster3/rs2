@@ -7,10 +7,11 @@ import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.game.world.map.path.WorldClipMaskSupplier
+import core.game.world.map.path.clip.WorldClipMaskSupplier
 import core.game.world.map.path.ClipMaskSupplier
-import core.game.world.map.path.RouteClipMaskSupplier
+import core.game.world.map.path.clip.RouteClipMaskSupplier
 import core.game.world.map.path.Pathfinder
+import core.game.world.map.path.clip.NpcClipping
 
 /**
  * Defines NPC behavior, allowing custom interactions, combat,
@@ -71,7 +72,7 @@ open class NPCBehavior(vararg val ids: Int = intArrayOf()) : ContentInterface {
      * Optional collision profile for NPCs using this behavior.
      * A null profile preserves the individual collision rules below.
      */
-    open val collisionMode: NpcCollision? = null
+    open val collisionMode: NpcClipping? = null
 
     /**
      * Prevents this NPC from entering tiles occupied by players.

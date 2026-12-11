@@ -4,12 +4,12 @@
  * with or without fee is hereby granted, provided that the above copyright notice
  * and this permission notice appear in all copies.
  */
-package core.game.world.map.path.bfs.flag
+package core.game.world.map.path.reach
 
 /**
  * @author Kris | 15/01/2022
  */
-public object AccessBitFlag {
+public object ObjectAccessFlag {
     public const val BLOCK_NORTH: Int = 0x1
     public const val BLOCK_EAST: Int = 0x2
     public const val BLOCK_SOUTH: Int = 0x4

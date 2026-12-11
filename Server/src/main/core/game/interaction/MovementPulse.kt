@@ -15,10 +15,10 @@ import core.game.world.map.RegionManager
 import core.game.world.map.path.BfsPathfinder
 import core.game.world.map.path.Path
 import core.game.world.map.path.Pathfinder
-import core.game.world.map.path.routeMovementStrategy
-import core.game.world.map.path.bfs.StepValidator
-import core.game.world.map.path.bfs.collision.CollisionStrategies
-import core.game.world.map.path.bfs.bound.RectangleBoundaryUtils
+import core.game.world.map.path.clip.routeMovementStrategy
+import core.game.world.map.path.clip.MovementClipping
+import core.game.world.map.path.clip.ClipStrategies
+import core.game.world.map.path.reach.RectangleReachUtils
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.PlayerContext
@@ -45,8 +45,8 @@ abstract class MovementPulse(
 
     private val pathfinder = pathfinder ?: when (val entity = this.mover) {
         is Player -> Pathfinder.SMART
-        is NPC -> entity.behavior?.getPathfinderOverride(entity) ?: Pathfinder.DIRECT
-        else -> Pathfinder.DIRECT
+        is NPC -> entity.behavior?.getPathfinderOverride(entity) ?: Pathfinder.DUMB
+        else -> Pathfinder.DUMB
     }
     private var interactionRun = false
     private var optionHandler: OptionHandler? = null
@@ -415,8 +415,8 @@ abstract class MovementPulse(
         var direction = Direction.getLogicalDirection(centerDest, center)
         val delta = Location.getDelta(target.location, current)
         val supplier = Pathfinder.clippingSupplier(mover)
-        val validator = StepValidator(supplier)
-        val collision = if (pathfinder is BfsPathfinder) supplier.routeMovementStrategy() else CollisionStrategies.Normal
+        val validator = MovementClipping(supplier)
+        val collision = if (pathfinder is BfsPathfinder) supplier.routeMovementStrategy() else ClipStrategies.Normal
         val moverSize = mover.size()
         repeat(4) {
             val amount = when (direction) {
@@ -439,7 +439,7 @@ abstract class MovementPulse(
         if (target !is Entity || target.walkingQueue.isMoving) return false
         val loc = target.location
         val size = target.size()
-        return RectangleBoundaryUtils.collides(location.x, location.y, loc.x, loc.y, mover.size(), mover.size(), size, size)
+        return RectangleReachUtils.collides(location.x, location.y, loc.x, loc.y, mover.size(), mover.size(), size, size)
     }
 
     fun isForceRun(): Boolean = forceRun

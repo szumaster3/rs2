@@ -1,4 +1,4 @@
-package core.game.world.map.path
+package core.game.world.map.path.clip
 
 import core.game.node.Node
 import core.game.node.entity.Entity
@@ -8,8 +8,8 @@ import core.game.world.repository.Repository
 import core.game.world.map.Location
 import core.game.world.map.MapDistance
 import core.game.world.map.RegionManager
-import core.game.world.map.path.bfs.bound.RectangleBoundaryUtils
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import core.game.world.map.path.ClipMaskSupplier
+import core.game.world.map.path.reach.RectangleReachUtils
 import java.util.concurrent.CopyOnWriteArrayList
 
 /**
@@ -22,7 +22,7 @@ import java.util.concurrent.CopyOnWriteArrayList
  *
  * Source: [osrs-docs.com](https://osrs-docs.com/docs/mechanics/entity-collision/)
  */
-object EntityCollision {
+object EntityClipping {
     private val blockers = CopyOnWriteArrayList<NPC>()
 
     /**
@@ -75,7 +75,7 @@ object EntityCollision {
             val loc = npc.location ?: return@forEachStackingBlocker
             if (loc.z != destination.z) return@forEachStackingBlocker
             val npcSize = npc.size()
-            if (RectangleBoundaryUtils.collides(destination.x, destination.y, loc.x, loc.y,
+            if (RectangleReachUtils.collides(destination.x, destination.y, loc.x, loc.y,
                     size, size, npcSize, npcSize)) return true
         }
         return false
@@ -142,8 +142,8 @@ object EntityCollision {
         val occupancy = DetourOccupancy(occupied)
         return object : RouteClipMaskSupplier {
             override val usesRouteBlockers = delegate.usesRouteBlockers()
-            private val detourBlocker = CollisionFlag.OBJECT or
-                (if (usesRouteBlockers) CollisionFlag.OBJECT_ROUTE_BLOCKER else 0)
+            private val detourBlocker = ClipFlag.OBJECT or
+                (if (usesRouteBlockers) ClipFlag.OBJECT_ROUTE_BLOCKER else 0)
             private fun alreadyOccupied(x: Int, y: Int): Boolean =
                 x >= startX && x < startX + moverSize && y >= startY && y < startY + moverSize
 

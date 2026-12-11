@@ -147,10 +147,10 @@ public abstract class Entity extends Node {
             return;
         }
         Path path;
-        if (!(path = Pathfinder.find(this, getLocation().transform(-1, 0, 0), false, Pathfinder.DIRECT)).isSuccessful()) {
-            if (!(path = Pathfinder.find(this, getLocation().transform(0, -1, 0), false, Pathfinder.DIRECT)).isSuccessful()) {
-                if (!(path = Pathfinder.find(this, getLocation().transform(1, 0, 0), false, Pathfinder.DIRECT)).isSuccessful()) {
-                    if (!(path = Pathfinder.find(this, getLocation().transform(0, 1, 0), false, Pathfinder.DIRECT)).isSuccessful()) {
+        if (!(path = Pathfinder.find(this, getLocation().transform(-1, 0, 0), false, Pathfinder.DUMB)).isSuccessful()) {
+            if (!(path = Pathfinder.find(this, getLocation().transform(0, -1, 0), false, Pathfinder.DUMB)).isSuccessful()) {
+                if (!(path = Pathfinder.find(this, getLocation().transform(1, 0, 0), false, Pathfinder.DUMB)).isSuccessful()) {
+                    if (!(path = Pathfinder.find(this, getLocation().transform(0, 1, 0), false, Pathfinder.DUMB)).isSuccessful()) {
                         path = null;
                     }
                 }

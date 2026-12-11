@@ -1,15 +1,14 @@
 package core
 
 import TestUtils
-import core.ServerConstants
 import core.game.interaction.MovementPulse
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import core.game.world.map.Location
 import core.game.world.map.path.ClipMaskSupplier
-import core.game.world.map.path.EntityCollision
+import core.game.world.map.path.clip.EntityClipping
 import core.game.world.map.path.Pathfinder
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import core.game.world.map.path.clip.ClipFlag
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -38,7 +37,7 @@ class MovementReplanTests {
     @Test
     fun blockedEntityRouteUsesOneDetourThenStopsUntilTargetChanges() {
         var closed = false
-        val flags = ClipMaskSupplier { _, _, _ -> if (closed) CollisionFlag.OBJECT else 0 }
+        val flags = ClipMaskSupplier { _, _, _ -> if (closed) ClipFlag.OBJECT else 0 }
         val mover = mover(start, flags)
         val blocker = NPC(0, start.transform(1, 0, 0)).apply {
             setSize(1)
@@ -75,15 +74,15 @@ class MovementReplanTests {
             assertTrue(queue.queue.any { it.direction != null })
         } finally {
             pulse.stop()
-            EntityCollision.unregister(blocker)
-            EntityCollision.unregister(mover)
+            EntityClipping.unregister(blocker)
+            EntityClipping.unregister(mover)
         }
     }
 
     @Test
     fun failedReplacementRouteDoesNotKeepReplanning() {
         var closed = false
-        val flags = ClipMaskSupplier { _, _, _ -> if (closed) CollisionFlag.OBJECT else 0 }
+        val flags = ClipMaskSupplier { _, _, _ -> if (closed) ClipFlag.OBJECT else 0 }
         val mover = mover(start, flags)
         val pulse = movement(mover, start.transform(4, 0, 0))
         try {
@@ -101,7 +100,7 @@ class MovementReplanTests {
             }
         } finally {
             pulse.stop()
-            EntityCollision.unregister(mover)
+            EntityClipping.unregister(mover)
         }
     }
 
@@ -110,7 +109,7 @@ class MovementReplanTests {
         val home = requireNotNull(ServerConstants.HOME_LOCATION)
         var blocked = false
         val flags = ClipMaskSupplier { _, x, y ->
-            if (blocked && x == home.x + 2 && y == home.y) CollisionFlag.OBJECT else 0
+            if (blocked && x == home.x + 2 && y == home.y) ClipFlag.OBJECT else 0
         }
         val mover = mover(home, flags)
         try {

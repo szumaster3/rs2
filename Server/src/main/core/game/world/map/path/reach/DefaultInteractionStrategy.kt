@@ -4,13 +4,9 @@
  * with or without fee is hereby granted, provided that the above copyright notice
  * and this permission notice appear in all copies.
  */
-package core.game.world.map.path.bfs.reach
+package core.game.world.map.path.reach
 
 import core.game.world.map.path.ClipMaskSupplier
-import core.game.world.map.path.bfs.bound.reachExclusiveRectangle
-import core.game.world.map.path.bfs.bound.reachRectangle
-import core.game.world.map.path.bfs.bound.reachWall
-import core.game.world.map.path.bfs.bound.reachWallDeco
 
 private const val WALL_STRATEGY = 0
 private const val WALL_DECO_STRATEGY = 1
@@ -18,7 +14,7 @@ private const val RECTANGLE_STRATEGY = 2
 private const val NO_STRATEGY = 3
 private const val RECTANGLE_EXCLUSIVE_STRATEGY = 4
 
-public object DefaultReachStrategy : ReachStrategy {
+public object DefaultInteractionStrategy : InteractionStrategy {
 
     override fun reached(
         flags: ClipMaskSupplier,

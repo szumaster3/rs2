@@ -1,7 +1,7 @@
 package core.game.world.map
 
-import core.game.world.map.path.bfs.flag.AccessBitFlag
-import core.game.world.map.path.bfs.flag.CollisionFlag
+import core.game.world.map.path.reach.ObjectAccessFlag
+import core.game.world.map.path.clip.ClipFlag
 import kotlin.math.abs
 
 /**
@@ -10,14 +10,14 @@ import kotlin.math.abs
  * @author Emperor
  */
 enum class Direction(val stepX: Int, val stepY: Int, private val value: Int, private val traversalMask: Int) {
-    NORTH_WEST(-1, 1, 7, CollisionFlag.BLOCK_NORTH_WEST),
-    NORTH(0, 1, 0, CollisionFlag.BLOCK_NORTH),
-    NORTH_EAST(1, 1, 4, CollisionFlag.BLOCK_NORTH_EAST),
-    WEST(-1, 0, 3, CollisionFlag.BLOCK_WEST),
-    EAST(1, 0, 1, CollisionFlag.BLOCK_EAST),
-    SOUTH_WEST(-1, -1, 6, CollisionFlag.BLOCK_SOUTH_WEST),
-    SOUTH(0, -1, 2, CollisionFlag.BLOCK_SOUTH),
-    SOUTH_EAST(1, -1, 5, CollisionFlag.BLOCK_SOUTH_EAST);
+    NORTH_WEST(-1, 1, 7, ClipFlag.BLOCK_NORTH_WEST),
+    NORTH(0, 1, 0, ClipFlag.BLOCK_NORTH),
+    NORTH_EAST(1, 1, 4, ClipFlag.BLOCK_NORTH_EAST),
+    WEST(-1, 0, 3, ClipFlag.BLOCK_WEST),
+    EAST(1, 0, 1, ClipFlag.BLOCK_EAST),
+    SOUTH_WEST(-1, -1, 6, ClipFlag.BLOCK_SOUTH_WEST),
+    SOUTH(0, -1, 2, ClipFlag.BLOCK_SOUTH),
+    SOUTH_EAST(1, -1, 5, ClipFlag.BLOCK_SOUTH_EAST);
 
     val opposite: Direction get() = getDirection(-stepX, -stepY)
 
@@ -74,13 +74,13 @@ enum class Direction(val stepX: Int, val stepY: Int, private val value: Int, pri
          */
         @JvmStatic
         fun forWalkFlag(walkingFlag: Int, rotation: Int): Direction? {
-            val flag = AccessBitFlag.rotate(walkingFlag, rotation)
+            val flag = ObjectAccessFlag.rotate(walkingFlag, rotation)
             if (flag <= 0) return null
             return when {
-                flag and AccessBitFlag.BLOCK_WEST == 0 -> WEST
-                flag and AccessBitFlag.BLOCK_EAST == 0 -> EAST
-                flag and AccessBitFlag.BLOCK_SOUTH == 0 -> SOUTH
-                flag and AccessBitFlag.BLOCK_NORTH == 0 -> NORTH
+                flag and ObjectAccessFlag.BLOCK_WEST == 0 -> WEST
+                flag and ObjectAccessFlag.BLOCK_EAST == 0 -> EAST
+                flag and ObjectAccessFlag.BLOCK_SOUTH == 0 -> SOUTH
+                flag and ObjectAccessFlag.BLOCK_NORTH == 0 -> NORTH
                 else -> null
             }
         }

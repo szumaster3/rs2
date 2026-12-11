@@ -24,7 +24,7 @@ import core.game.world.GameWorld.Pulser
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager.getObject
-import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.clip.LineOfSight
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import shared.consts.Animations
@@ -177,7 +177,7 @@ class ElvargNPC : AbstractNPC {
         }
 
         override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
-            if (!LineValidator.hasLineOfSight(entity, victim, false)) {
+            if (!LineOfSight.hasLineOfSight(entity, victim, false)) {
                 return InteractionType.NO_INTERACT
             }
             if (victim.centerLocation.withinDistance(entity.centerLocation, getCombatDistance(entity, victim, 9)) &&

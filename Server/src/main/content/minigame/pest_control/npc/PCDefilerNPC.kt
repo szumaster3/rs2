@@ -7,7 +7,7 @@ import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.map.MapDistance
-import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.clip.LineOfSight
 import shared.consts.NPCs
 
 /**
@@ -52,7 +52,7 @@ class PCDefilerNPC @JvmOverloads constructor(id: Int = 3762, location: Location?
     companion object {
         private val SWING_HANDLER = object : RangeSwingHandler() {
             override fun canSwing(entity: Entity, victim: Entity): InteractionType {
-                if (!LineValidator.hasLineOfSight(entity, victim, false)) return InteractionType.NO_INTERACT
+                if (!LineOfSight.hasLineOfSight(entity, victim, false)) return InteractionType.NO_INTERACT
                 if (victim.centerLocation.withinDistance(entity.centerLocation, 8) &&
                     isAttackable(entity, victim) != InteractionType.NO_INTERACT) {
                     if (victim.location.withinDistance(entity.location, MapDistance.RENDERING.distance / 2)) {

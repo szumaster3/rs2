@@ -262,7 +262,7 @@ public final class DBRCutscenePlugin extends CutscenePlugin {
     }
 
     private void walk(NPC npc, final Location location) {
-        Pathfinder.find(npc, location, true, Pathfinder.DIRECT).walk(npc);
+        Pathfinder.find(npc, location, true, Pathfinder.DUMB).walk(npc);
     }
 
     private void die(NPC npc) {
