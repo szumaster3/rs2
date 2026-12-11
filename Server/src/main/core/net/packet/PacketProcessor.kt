@@ -181,7 +181,7 @@ object PacketProcessor {
                 if (pkt.player.interfaceManager.getComponent(Components.WORLDMAP_755)?.isHidden != false) return
                 val coordinate = pkt.coordinate
                 val location = Location.create((coordinate ushr 14) and 0x3fff, coordinate and 0x3fff, coordinate ushr 28)
-                pkt.player.session.clientInfo.reports.lastMapSelection = location
+                pkt.player.session.clientInfo!!.reports.lastMapSelection = location
                 pkt.player.dispatch(WorldMapClickEvent(location))
             }
 
@@ -191,18 +191,18 @@ object PacketProcessor {
             is Packet.TrackingDisplayUpdate -> processTrackingPacket(pkt)
 
             is Packet.Ping -> pkt.player.session.lastPing = System.currentTimeMillis()
-            is Packet.HostPing -> pkt.player.session.clientInfo.reports.hostPingMillis = pkt.millis
-            is Packet.ClientPreferences -> with(pkt.player.session.clientInfo.reports) {
+            is Packet.HostPing -> pkt.player.session.clientInfo!!.reports.hostPingMillis = pkt.millis
+            is Packet.ClientPreferences -> with(pkt.player.session.clientInfo!!.reports) {
                 brightness = pkt.brightness
                 effectsVolume = pkt.effectsVolume
                 musicVolume = pkt.musicVolume
                 areaVolume = pkt.areaVolume
             }
-            is Packet.InputCounts -> with(pkt.player.session.clientInfo.reports) {
+            is Packet.InputCounts -> with(pkt.player.session.clientInfo!!.reports) {
                 keyPresses += pkt.keyPresses
                 mouseMoves += pkt.mouseMoves
             }
-            is Packet.MapLoadReport -> with(pkt.player.session.clientInfo.reports) {
+            is Packet.MapLoadReport -> with(pkt.player.session.clientInfo!!.reports) {
                 if (pkt.desktopFrame) desktopMapLoads++ else completedMapBuilds++
             }
             is Packet.JoinClan -> {
@@ -424,11 +424,11 @@ object PacketProcessor {
 
     private fun processTrackingPacket(pkt: Packet) {
         when (pkt) {
-            is Packet.TrackingFocus -> pkt.player.session.clientInfo.reports.focused = pkt.isFocused
+            is Packet.TrackingFocus -> pkt.player.session.clientInfo!!.reports.focused = pkt.isFocused
             is Packet.TrackingDisplayUpdate -> {
-                pkt.player.session.clientInfo.screenWidth = pkt.screenWidth
-                pkt.player.session.clientInfo.screenHeight = pkt.screenHeight
-                pkt.player.session.clientInfo.displayMode = pkt.displayMode
+                pkt.player.session.clientInfo!!.screenWidth = pkt.screenWidth
+                pkt.player.session.clientInfo!!.screenHeight = pkt.screenHeight
+                pkt.player.session.clientInfo!!.displayMode = pkt.displayMode
                 pkt.player.interfaceManager.switchWindowMode(pkt.windowMode)
             }
 
@@ -436,12 +436,12 @@ object PacketProcessor {
                // pkt.player.packetDispatch.sendLogout()
             }
 
-            is Packet.TrackingCameraPos -> with(pkt.player.session.clientInfo.reports) {
+            is Packet.TrackingCameraPos -> with(pkt.player.session.clientInfo!!.reports) {
                 cameraYaw = pkt.x
                 cameraPitch = pkt.y
             }
 
-            is Packet.TrackingMouseClick -> with(pkt.player.session.clientInfo.reports) {
+            is Packet.TrackingMouseClick -> with(pkt.player.session.clientInfo!!.reports) {
                 val button = if (pkt.isRightClick) "right" else "left"
                 lastClick = "$button (${pkt.x}, ${pkt.y}), ${pkt.delay * 50} ms"
             }

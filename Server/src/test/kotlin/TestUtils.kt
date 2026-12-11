@@ -274,7 +274,7 @@ class MockSession : IoSession(null, null) {
     override fun getRemoteAddress(): String = "127.0.0.1"
 
     override fun write(
-        context: Any,
+        context: Any?,
         instant: Boolean,
     ) {
         if (context is IoBuffer) {
@@ -299,7 +299,7 @@ class MockSession : IoSession(null, null) {
 
     override fun write() {}
 
-    override fun isActive(): Boolean = !disconnected
+    override val isActive: Boolean get() = !disconnected
 
     override fun disconnect() {
         disconnected = true

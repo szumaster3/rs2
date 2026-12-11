@@ -17,7 +17,7 @@ import java.nio.ByteBuffer
  * Handles login reading events.
  * @author Ceikry
  */
-class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(session, buffer) {
+class LoginReadEvent(session: IoSession, buffer: ByteBuffer) : IoReadEvent(session, buffer) {
     override fun read(session: IoSession, buffer: ByteBuffer) {
         try {
             if (buffer.remaining() < 3 || buffer.remaining() - 3 < (buffer.getShort(buffer.position() + 1).toInt() and 0xffff)) {
@@ -52,7 +52,7 @@ class LoginReadEvent(session: IoSession?, buffer: ByteBuffer?) : IoReadEvent(ses
             details.accountInfo = accountInfo
             details.communication.parse(accountInfo)
             session.clientInfo = ClientInfo(info.displayMode, info.windowMode, info.screenWidth, info.screenHeight)
-            session.isaacPair = info.isaacPair
+            session.setIsaacPair(info.isaacPair)
             session.reconnecting = reconnect
             session.associatedUsername = info.username
             Login.proceedWith(session, details, info.opcode)

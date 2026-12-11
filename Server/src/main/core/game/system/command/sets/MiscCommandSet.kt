@@ -63,7 +63,7 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
             description = "Toggles debug mode or shows this client's session reports.",
         ) { player, args ->
             if (args.getOrNull(1) == "client") {
-                val reports = player.session.clientInfo.reports
+                val reports = player.session.clientInfo!!.reports
                 notify(player, "Host ping (ms): ${reports.hostPingMillis ?: "-"}, focus: ${reports.focused ?: "-"}, camera yaw/pitch: ${reports.cameraYaw ?: "-"}/${reports.cameraPitch ?: "-"}")
                 notify(player, "Keys: ${reports.keyPresses}, mouse moves: ${reports.mouseMoves}, last click: ${reports.lastClick ?: "-"}")
                 notify(player, "Completed map builds: ${reports.completedMapBuilds}, desktop load reports: ${reports.desktopMapLoads}")
@@ -112,7 +112,7 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
             description = "Shows your current location or the coordinates last selected on the world map."
         ){ player, args ->
             if (args.getOrNull(1) == "map") {
-                val location = player.session.clientInfo.reports.lastMapSelection
+                val location = player.session.clientInfo!!.reports.lastMapSelection
                 notify(player, if (location == null) "No world map location selected." else "World map: ${location.x}, ${location.y}, level ${location.z}")
                 return@define
             }

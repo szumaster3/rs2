@@ -30,10 +30,10 @@ class LoginWriteEvent(
     override fun write(session: IoSession, context: Any) {
         val response = context as AuthResponse
         if (response == AuthResponse.Success) {
-            val player = session.player
+            val player = session.player!!
             val location = Location.create(player.location)
             val firstWorld = try {
-                encodeResponse(player, location, session.reconnecting, session.isaacPair.output)
+                encodeResponse(player, location, session.reconnecting, session.getIsaacPair()!!.output)
             } catch (e: IllegalArgumentException) {
                 // Reject an invalid initial scene before publishing login success or consuming ISAAC.
                 log(this.javaClass, Log.ERR,"Invalid initial scene: ${e.message}")
