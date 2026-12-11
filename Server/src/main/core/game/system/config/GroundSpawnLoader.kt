@@ -77,9 +77,9 @@ class GroundSpawnLoader {
 
         override fun isActive(): Boolean = true
 
-        override fun isPrivate(): Boolean = false
+        override val isPrivate: Boolean get() = false
 
-        override fun isAutoSpawn(): Boolean = true
+        override val isAutoSpawn: Boolean get() = true
 
         override fun respawn() {
             GameWorld.Pulser.submit(

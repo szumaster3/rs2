@@ -1,6 +1,9 @@
 package content.global.skill.farming
 
 import TestUtils
+import content.global.skill.farming.crop.Plantable
+import content.global.skill.farming.patch.FarmingPatch
+import content.global.skill.farming.patch.PatchRaker
 import core.game.node.entity.skill.Skills
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test

@@ -1,7 +1,7 @@
 package content.global.skill.magic.spells.modern
 
 import content.global.skill.magic.spells.ModernSpells
-import content.global.skill.magic.items.Enchantments
+import content.global.skill.magic.item.Enchantments
 import core.game.node.entity.combat.spell.Runes
 import core.game.node.item.Item
 import shared.consts.Items

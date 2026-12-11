@@ -83,11 +83,15 @@ class EnchantmentChamberPlugin :
             STONES.forEach { location ->
                 val item =
                     object : GroundItem(Item(Items.DRAGONSTONE_6903), location, player) {
-                        override fun isAutoSpawn() = true
+                        override val isAutoSpawn: Boolean get() = true
 
                         override fun isActive() = true
 
-                        override fun isRemainPrivate() = true
+                        override var isRemainPrivate: Boolean
+                            get() = true
+                            set(value) {
+                                super.isRemainPrivate = value
+                            }
 
                         override fun respawn() = Pulser.submit(getRespawnPulse(this))
                     }

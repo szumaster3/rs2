@@ -2,7 +2,7 @@ package content.global.skill.gather.woodcutting
 
 import content.data.skill.SkillingTool
 import content.data.skill.SkillingTool.Companion.getAxe
-import content.global.skill.farming.FarmingPatch.Companion.forObject
+import content.global.skill.farming.patch.FarmingPatch.Companion.forObject
 import core.api.*
 import core.cache.def.impl.ItemDefinition.Companion.forId
 import core.game.dialogue.FaceAnim

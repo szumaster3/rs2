@@ -1,5 +1,7 @@
 package content.global.skill.agility.courses.pyramid
 
+import content.global.skill.agility.forceMoveShortcut
+import content.global.skill.agility.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import core.api.*
@@ -132,24 +134,24 @@ class AgilityPyramidCourse : AgilityCourse {
         }
         playAudio(player, Sounds.CLIMBING_LOOP_2454, 0, 6)
         if (!scale) {
-            forceMove(
+            forceMoveShortcut(
                 player,
                 player.location,
                 end,
-                Animation.create(Animations.HUMAN_CLIMBING_DOWN_740),
-                Animation.create(Animations.HUMAN_CLIMBING_DOWN_740),
-                Direction.WEST,
-                13,
+                approachAnimation = Animation.create(Animations.HUMAN_CLIMBING_DOWN_740),
+                animation = Animation.create(Animations.HUMAN_CLIMBING_DOWN_740),
+                direction = Direction.WEST,
+                speed = 13,
             ).endAnimation = Animation.RESET
         } else {
-            forceMove(
+            forceMoveShortcut(
                 player,
                 player.location,
                 end,
-                Animation.create(Animations.DEATH_HUMAN_CLIMBING_DOWN_1148),
-                Animation.create(Animations.DEATH_HUMAN_CLIMBING_DOWN_1148),
-                Direction.WEST,
-                13,
+                approachAnimation = Animation.create(Animations.DEATH_HUMAN_CLIMBING_DOWN_1148),
+                animation = Animation.create(Animations.DEATH_HUMAN_CLIMBING_DOWN_1148),
+                direction = Direction.WEST,
+                speed = 13,
             ).endAnimation = Animation.RESET
         }
     }
@@ -201,7 +203,7 @@ class AgilityPyramidCourse : AgilityCourse {
                 getHitAmount(player),
                 "You lost your balance!",
             )
-            AgilityHandler.forceWalk(
+            crossCourseObstacle(
                 player,
                 -1,
                 end,
@@ -215,7 +217,7 @@ class AgilityPyramidCourse : AgilityCourse {
             return
         }
         playAudio(player, Sounds.CLIMB_WALL_2453, 10, 40)
-        AgilityHandler.forceWalk(
+        crossCourseObstacle(
             player,
             0,
             player.location,
@@ -377,7 +379,7 @@ class AgilityPyramidCourse : AgilityCourse {
             player.lock(8)
             playAudio(player, Sounds.JUMP_NO_LAND_2467, 30)
             playAudio(player, Sounds.FALL_LAND_2455, 200)
-            AgilityHandler.forceWalk(
+            crossCourseObstacle(
                 player,
                 -1,
                 player.location,
@@ -392,7 +394,7 @@ class AgilityPyramidCourse : AgilityCourse {
         }
         playAudio(player, Sounds.JUMP2_2462, 30)
         player.lock(4)
-        AgilityHandler.forceWalk(
+        crossCourseObstacle(
             player,
             2,
             player.location,

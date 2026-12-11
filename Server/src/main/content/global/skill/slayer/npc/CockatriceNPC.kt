@@ -1,7 +1,7 @@
 package content.global.skill.slayer.npc
 
 import content.global.skill.slayer.Tasks
-import content.global.skill.slayer.items.MirrorShieldHandler
+import content.global.skill.slayer.item.MirrorShieldHandler
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.npc.AbstractNPC

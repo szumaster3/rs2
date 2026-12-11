@@ -1,8 +1,8 @@
 package content.region.kandarin.east_ardougne.dialogue.market
 
+import content.global.skill.thieving.stall.Stall
 import content.data.Quests
 
-import content.global.skill.thieving.ThievingDefinition
 import content.region.kandarin.gnome_stronghold.quest.makinghistory.MHUtils
 import content.region.kandarin.gnome_stronghold.quest.makinghistory.dialogue.SilverMerchantDialogueFile
 import content.region.kandarin.gnome_stronghold.quest.makinghistory.plugin.EnchantedKeyTreasures
@@ -23,7 +23,7 @@ class SilverMerchantDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         val baker = args[0] as NPC
         npc = baker
-        val canTrade = ThievingDefinition.Stall.handleStallCooldown(
+        val canTrade = Stall.handleStallCooldown(
             player = player,
             stallName = "SILVER_STALL",
             shopNpc = npc,

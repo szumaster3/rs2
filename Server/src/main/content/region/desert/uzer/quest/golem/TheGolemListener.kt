@@ -2,7 +2,6 @@ package content.region.desert.uzer.quest.golem
 
 import content.data.Quests
 
-import content.global.skill.thieving.ThievingDefinition
 import content.global.skill.thieving.pickpocket.PickpocketListener
 import core.api.*
 import core.api.utils.WeightBasedTable

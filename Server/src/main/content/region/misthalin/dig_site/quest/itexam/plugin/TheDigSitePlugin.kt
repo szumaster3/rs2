@@ -2,7 +2,6 @@ package content.region.misthalin.dig_site.quest.itexam.plugin
 
 import content.data.Quests
 
-import content.global.skill.thieving.ThievingDefinition
 import content.global.skill.thieving.pickpocket.PickpocketListener
 import content.region.misthalin.dig_site.quest.itexam.TheDigSite
 import content.region.misthalin.dig_site.quest.itexam.dialogue.DigsiteWorkmanDialogueFile
@@ -17,6 +16,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
 import core.game.node.entity.combat.ImpactHandler
+import core.game.node.entity.impl.Animator
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.world.map.Location
@@ -69,14 +69,14 @@ class TheDigSitePlugin : InteractionListener {
             }
 
             sendMessage(player, "You attempt to pick the workman's pocket...")
-            player.animator.animate(ThievingDefinition.PICKPOCKET_ANIM)
+            player.animator.animate(PICKPOCKET_ANIM)
 
             val roll = PickpocketListener.pickpocketRoll(player, 84.0, 240.0, table)
 
             fun handleFail() {
                 val npc = node.asNpc()
                 npc.face(player)
-                npc.animator.animate(ThievingDefinition.NPC_ANIM)
+                npc.animator.animate(NPC_ANIM)
                 sendMessage(player, "You fail to pick the workman's pocket.")
                 sendChat(npc, "What do you think you're doing???")
                 sendMessage(player, "You have been stunned.")
@@ -87,7 +87,7 @@ class TheDigSitePlugin : InteractionListener {
             }
 
             fun handleSuccess() {
-                queueScript(player, ThievingDefinition.PICKPOCKET_ANIM.duration, QueueStrength.NORMAL) { stage ->
+                queueScript(player, PICKPOCKET_ANIM.duration, QueueStrength.NORMAL) { stage ->
                     if (stage == 0) {
                         val loot = roll!!
                         if (loot.isNotEmpty()) {
@@ -786,6 +786,9 @@ class TheDigSitePlugin : InteractionListener {
     }
 
     companion object {
+        private val PICKPOCKET_ANIM = Animation(Animations.HUMAN_PICKPOCKET_881, Animator.Priority.HIGH)
+        private val NPC_ANIM = Animation(Animations.HUMAN_UNARMEDPUNCH_422)
+
         val BENDING_DOWN_ANIMATION = Animation(Animations.HUMAN_PICKUPFLOOR_827)
         val TROWEL_ANIMATION = Animation(Animations.FARMING_TROWEL_DIGGING_2272)
         val PANNING_ANIMATION = Animation(Animations.QIP_DIGSITE_PANNING_01_4593)

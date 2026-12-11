@@ -12,7 +12,7 @@ import content.global.bots.*
  */
 class AIRepository {
     companion object {
-        val groundItems = HashMap<Player,ArrayList<GroundItem>>()
+        val groundItems = HashMap<Player?,ArrayList<GroundItem>>()
         val GEOffers = HashMap<Player, GrandExchangeOffer>()
 
         @JvmStatic

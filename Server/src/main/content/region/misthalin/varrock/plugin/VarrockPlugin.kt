@@ -1,10 +1,10 @@
 package content.region.misthalin.varrock.plugin
 
+import content.global.skill.thieving.stall.Stall
 
 import content.data.Quests
 import content.global.plugins.iface.ClaimRewardInterface
 
-import content.global.skill.thieving.ThievingDefinition
 import content.region.kandarin.east_ardougne.quest.biohazard.dialogue.GuidorsWifeQuestDialogue
 import content.region.misthalin.varrock.dialogue.KnockatDoorDialogue
 import content.region.misthalin.varrock.dialogue.SawmillOperatorDialogue
@@ -541,7 +541,7 @@ class VarrockPlugin : InteractionListener {
          */
 
         on(NPCs.TEA_SELLER_595, IntType.NPC, "trade") { player, node ->
-            val canTrade = ThievingDefinition.Stall.handleStallCooldown(
+            val canTrade = Stall.handleStallCooldown(
                 player = player,
                 stallName = "TEA_STALL",
                 shopNpc = node.asNpc(),

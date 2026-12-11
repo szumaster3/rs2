@@ -6,9 +6,9 @@ import content.global.skill.crafting.jewellery.JewelleryStringing
 import content.global.plugins.inter.with_scenery.WaterSourcePlugin.WaterVessel
 import content.global.skill.construction.items.PlankType.Companion.spellPrice
 import content.global.skill.cooking.CookableItems
-import content.global.skill.farming.CompostBins
-import content.global.skill.farming.CompostType
-import content.global.skill.farming.FarmingPatch
+import content.global.skill.farming.compost.CompostBins
+import content.global.skill.farming.compost.CompostType
+import content.global.skill.farming.patch.FarmingPatch
 import content.global.skill.magic.SpellListener
 import content.global.skill.magic.iface.NPCContactInterface
 import content.global.skill.magic.spells.LunarSpells

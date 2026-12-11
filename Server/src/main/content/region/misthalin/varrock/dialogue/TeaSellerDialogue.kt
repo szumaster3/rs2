@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.dialogue
 
-import content.global.skill.thieving.ThievingDefinition
+import content.global.skill.thieving.stall.Stall
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -19,7 +19,7 @@ class TeaSellerDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        val canTrade = ThievingDefinition.Stall.handleStallCooldown(
+        val canTrade = Stall.handleStallCooldown(
             player = player,
             stallName = "TEA_STALL",
             shopNpc = npc,

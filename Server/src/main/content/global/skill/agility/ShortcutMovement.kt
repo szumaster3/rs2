@@ -1,8 +1,15 @@
 package content.global.skill.agility
 
 import core.api.animate
+import core.api.clearLogoutListener
 import core.api.forceMove
+import core.api.lock
+import core.api.registerLogoutListener
+import core.api.rewardXP
+import core.api.sendMessage
+import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -37,12 +44,7 @@ internal fun forceMoveShortcut(
     val entrance = Location.create(start)
     val end = Location.create(destination)
     fun traverse() {
-        if (cycles > animCycles(animation)) {
-            // Reapply non-looping travel sequences when the route takes multiple passes.
-            forceMove(player, entrance, end, 0, cycles, direction, animation.id, onArrival)
-        } else {
-            forceMove(player, entrance, end, 0, cycles, direction, animation, onArrival)
-        }
+        forceMoveShortcut(player, entrance, end, 0, cycles, direction, animation, onArrival)
     }
     if (origin == entrance) {
         traverse()
@@ -97,4 +99,78 @@ internal fun animCycles(animation: Animation): Int =
 internal fun finishShortcut(player: Player, animation: Animation) {
     animate(player, animation, true)
     player.locks.lockStationaryAnimation((animation.definition?.fullDurationTicks ?: animation.duration) + 1)
+}
+
+/**
+ * Plays a single movement mask with separate approach and travel times in client cycles.
+ */
+internal fun forceMoveShortcut(
+    player: Player,
+    start: Location,
+    destination: Location,
+    approachCycles: Int,
+    travelCycles: Int,
+    direction: Direction?,
+    animation: Animation,
+    onArrival: (() -> Unit)? = null,
+) {
+    if (approachCycles > 0 || travelCycles > animCycles(animation)) {
+        // Delay the travel animation until the approach ends, or repeat it on long crossings.
+        forceMove(player, start, destination, approachCycles, travelCycles, direction, animation.id, onArrival)
+    } else {
+        forceMove(player, start, destination, 0, travelCycles, direction, animation, onArrival)
+    }
+}
+
+/**
+ * Runs a speed-based course segment, including delayed starts and off-route landings.
+ */
+internal fun forceMoveShortcut(
+    player: Player,
+    start: Location,
+    destination: Location,
+    animation: Animation,
+    speed: Int,
+    direction: Direction? = null,
+    approachAnimation: Animation = ForceMoveSequence.WALK_ANIMATION,
+    landing: Location = destination,
+    delay: Int = 0,
+    lockOnStart: Boolean = true,
+    onFinished: ((Boolean) -> Unit)? = null,
+): ForceMoveSequence = forceMove(
+    player, start, destination, approachAnimation, animation, direction, speed,
+    landing = landing, delay = delay, lockOnStart = lockOnStart, onFinished = onFinished,
+)
+
+/**
+ * Awards course progress on arrival and releases the logout handler on cancellation.
+ */
+internal fun crossCourseObstacle(
+    player: Player,
+    courseIndex: Int,
+    start: Location,
+    end: Location,
+    anim: Animation,
+    speed: Int,
+    experience: Double,
+    message: String?,
+    delay: Int = 0,
+    direction: Direction? = null,
+): ForceMoveSequence {
+    registerLogoutListener(player, "forcewalk") { p -> p.location = player.location.transform(0, 0, 0) }
+    lock(player, start.getDistance(end).toInt() * 3)
+    return forceMoveShortcut(player, start, end, anim, speed, direction, delay = delay, lockOnStart = false) { completed ->
+        try {
+            if (completed) {
+                message?.let { sendMessage(player, it) }
+                if (experience > 0.0) {
+                    if (delay < 1) player.skills.addExperience(Skills.AGILITY, experience, true)
+                    else rewardXP(player, Skills.AGILITY, experience)
+                }
+                AgilityHandler.setObstacleFlag(player, courseIndex)
+            }
+        } finally {
+            clearLogoutListener(player, "forcewalk")
+        }
+    }
 }

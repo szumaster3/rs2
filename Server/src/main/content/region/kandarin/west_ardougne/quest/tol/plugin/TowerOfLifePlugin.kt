@@ -2,7 +2,6 @@ package content.region.kandarin.west_ardougne.quest.tol.plugin
 
 import content.data.Quests
 
-import content.global.skill.thieving.ThievingDefinition
 import content.global.skill.thieving.pickpocket.PickpocketListener
 import core.api.*
 import core.api.utils.WeightBasedTable

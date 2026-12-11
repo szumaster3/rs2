@@ -1,6 +1,6 @@
 package content.region.kandarin.east_ardougne.dialogue.market
 
-import content.global.skill.thieving.ThievingDefinition
+import content.global.skill.thieving.stall.Stall
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -20,7 +20,7 @@ class SilkMerchantDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        val canTrade = ThievingDefinition.Stall.handleStallCooldown(
+        val canTrade = Stall.handleStallCooldown(
             player = player,
             stallName = "SILK_STALL",
             shopNpc = npc,

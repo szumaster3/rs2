@@ -2,10 +2,10 @@ package content.region.asgarnia.falador.dialogue
 
 import content.data.Quests
 
-import content.global.skill.farming.FarmerPayOptionDialogue
-import content.global.skill.farming.Farmers
-import content.global.skill.farming.FarmingPatch
-import content.global.skill.farming.PatchType
+import content.global.skill.farming.farmer.FarmerPayOptionDialogue
+import content.global.skill.farming.farmer.Farmers
+import content.global.skill.farming.patch.FarmingPatch
+import content.global.skill.farming.patch.PatchType
 import content.region.karamja.quest.roots.dialogue.GarthDialogue
 import core.api.*
 import core.game.dialogue.Dialogue

@@ -258,8 +258,9 @@ class RegionPlane(
         }
         val g = item
         if (g.isPrivate) {
-            if (g.dropper != null) {
-                send(Encoders578.CONSTRUCT_GROUND_ITEM, BuildItemContext(g.dropper, item))
+            val dropper = g.dropper
+            if (dropper != null) {
+                send(Encoders578.CONSTRUCT_GROUND_ITEM, BuildItemContext(dropper, item))
             }
             return
         }
@@ -297,8 +298,9 @@ class RegionPlane(
         }
         if (item.isPrivate) {
             // https://runescape.wiki/w/Drops
-            if (item.dropper != null && item.dropper.isPlaying && item.dropper.location.withinDistance(l)) {
-                send(Encoders578.CLEAR_GROUND_ITEM, BuildItemContext(item.dropper, item))
+            val dropper = item.dropper
+            if (dropper != null && dropper.isPlaying && dropper.location.withinDistance(l)) {
+                send(Encoders578.CLEAR_GROUND_ITEM, BuildItemContext(dropper, item))
             }
             return
         }

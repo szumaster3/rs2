@@ -1,5 +1,6 @@
 package content.global.skill.agility.courses.barbarian
 
+import content.global.skill.agility.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import content.region.kandarin.miniquest.barcrawl.BarcrawlManager
@@ -104,7 +105,7 @@ class BarbarianOutpostCourse(player: Player? = null) : AgilityCourse(player, 6, 
             else -> 6
         }
         sendMessage(player, "You climb the low wall...")
-        AgilityHandler.forceWalk(player, flag, wall.location.transform(-2, 0, 0), wall.location.transform(2, 0, 0), Animation.create(Animations.HUMAN_WALK_STYLE_839), 10, 13.5, null)
+        crossCourseObstacle(player, flag, wall.location.transform(-2, 0, 0), wall.location.transform(2, 0, 0), Animation.create(Animations.HUMAN_WALK_STYLE_839), 10, 13.5, null)
     }
 
     private fun impactScorpion(player: Player) {
@@ -121,7 +122,7 @@ class BarbarianOutpostCourse(player: Player? = null) : AgilityCourse(player, 6, 
             failAnimation?.let { player.animate(Animation.create(it)) }
             extraFailAction?.invoke(player)
         } else {
-            AgilityHandler.forceWalk(player, 1, start, endSuccess, Animation.create(animation), walkSpeed.toInt(), 0.0, successMessage)
+            crossCourseObstacle(player, 1, start, endSuccess, Animation.create(animation), walkSpeed.toInt(), 0.0, successMessage)
         }
     }
 

@@ -52,7 +52,7 @@ object WarningManager {
             18 -> {
                 player.pendingWarning = null
                 closeInterface(player)
-                pending.action.execute(player)
+                pending.action!!.execute(player)
             }
             13, 19 -> closeInterface(player)
             28 -> {

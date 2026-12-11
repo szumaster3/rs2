@@ -1,7 +1,7 @@
 package content.global.skill.agility.courses.brimhaven
 
-import core.api.forceMove
-
+import content.global.skill.agility.forceMoveShortcut
+import content.global.skill.agility.crossCourseObstacle
 import content.global.skill.agility.AgilityHandler
 import core.api.refreshAppearance
 import core.cache.def.impl.SceneryDefinition
@@ -38,7 +38,7 @@ class BrimhavenCourse : OptionHandler() {
                     AgilityHandler.failWalk(player, 2, start, start.transform(-dir.stepX, -dir.stepY, 0), player.location.transform(0, 0, -3), Animation.create(Animations.HUMAN_ROPESWING_LONG_MISS_1105), 26, getHitAmount(player), "You missed the rope!").endAnimation = Animation.RESET
                     return true
                 }
-                AgilityHandler.forceWalk(player, -1, start, end, Animation.create(Animations.HUMAN_ROPESWING_LONG_751), 25, getExp(player, 20.0), null)
+                crossCourseObstacle(player, -1, start, end, Animation.create(Animations.HUMAN_ROPESWING_LONG_751), 25, getExp(player, 20.0), null)
                 Pulser.submit(
                     object : Pulse(1, player) {
                         var finish: Boolean = false
@@ -68,10 +68,10 @@ class BrimhavenCourse : OptionHandler() {
                 if (AgilityHandler.hasFailed(player, 1, 0.05)) {
                     val end = start.transform(dir)
                     AgilityHandler.failWalk(player, 2, start, end, end, Animation.create(Animations.HUMAN_LOWWALL_FAIL_1106), 15, getHitAmount(player), "You lost your balance!")
-                    AgilityHandler.forceWalk(player, -1, end, player.location, ForceMoveSequence.WALK_ANIMATION, 10, 0.0, null, 4)
+                    crossCourseObstacle(player, -1, end, player.location, ForceMoveSequence.WALK_ANIMATION, 10, 0.0, null, 4)
                     return true
                 }
-                AgilityHandler.forceWalk(player, -1, start, start.transform(dir.stepX * 3, dir.stepY * 3, 0), Animation.create(Animations.HUMAN_LOWWALL_1252), 6, getExp(player, 8.0), null)
+                crossCourseObstacle(player, -1, start, start.transform(dir.stepX * 3, dir.stepY * 3, 0), Animation.create(Animations.HUMAN_LOWWALL_1252), 6, getExp(player, 8.0), null)
                 return true
             }
 
@@ -199,12 +199,12 @@ class BrimhavenCourse : OptionHandler() {
                         } else if (count == 6) {
                             player.appearance.setAnimations()
                             refreshAppearance(player)
-                            AgilityHandler.forceWalk(player, -1, last, last.transform(dir), Animation.create(1120 + m), 5, getExp(player, 22.0), null, direction = faceDirection)
+                            crossCourseObstacle(player, -1, last, last.transform(dir), Animation.create(1120 + m), 5, getExp(player, 22.0), null, direction = faceDirection)
                             player.logoutListeners.remove("brimcourse")
                             return true
                         }
                         player.logoutListeners.remove("brimcourse")
-                        AgilityHandler.forceWalk(player, -1, last, last.transform(dir).also { last = it }, Animation.create(1118 + m), 5, 0.0, null, direction = faceDirection)
+                        crossCourseObstacle(player, -1, last, last.transform(dir).also { last = it }, Animation.create(1118 + m), 5, 0.0, null, direction = faceDirection)
                         return false
                     }
                 },
@@ -216,7 +216,7 @@ class BrimhavenCourse : OptionHandler() {
             val failed = AgilityHandler.hasFailed(player, 1, 0.1)
             if (failed) {
                 val end = player.location.transform(dir)
-                AgilityHandler.forceWalk(player, -1, player.location, end, Animation.create(Animations.HUMAN_WALK_LOGBALANCE_762), 10, 0.0, null)
+                crossCourseObstacle(player, -1, player.location, end, Animation.create(Animations.HUMAN_WALK_LOGBALANCE_762), 10, 0.0, null)
                 Pulser.submit(object : Pulse(2, player) {
                         override fun pulse(): Boolean {
                             val d = Direction.get((dir.toInteger() + 3) % 4)
@@ -233,7 +233,12 @@ class BrimhavenCourse : OptionHandler() {
             player.lock(5)
             val dir = Direction.get((scenery.direction.toInteger() + 2) % 4)
             val start = player.location
-            forceMove(player, start.transform(dir), start.transform(dir.stepX shl 1, dir.stepY shl 1, 0), Animation.create(Animations.HUMAN_MONKEYBARS_ON_742), Animation.create(Animations.HUMAN_MONKEYBARS_WALK_744))
+            forceMoveShortcut(
+                player, start.transform(dir), start.transform(dir.stepX shl 1, dir.stepY shl 1, 0),
+                approachAnimation = Animation.create(Animations.HUMAN_MONKEYBARS_ON_742),
+                animation = Animation.create(Animations.HUMAN_MONKEYBARS_WALK_744),
+                speed = ForceMoveSequence.WALKING_SPEED,
+            )
             player.logoutListeners["brimcourse"] = { p: Player ->
                 p.location = start
             }
@@ -259,7 +264,7 @@ class BrimhavenCourse : OptionHandler() {
                             return true
                         } else {
                             player.logoutListeners.remove("brimcourse")
-                            AgilityHandler.forceWalk(player, -1, player.location, player.location.transform(dir), Animation.create(Animations.HUMAN_MONKEYBARS_OFF_743), 10, getExp(player, 14.0), null)
+                            crossCourseObstacle(player, -1, player.location, player.location.transform(dir), Animation.create(Animations.HUMAN_MONKEYBARS_OFF_743), 10, getExp(player, 14.0), null)
                             return true
                         }
                         return false
@@ -323,7 +328,7 @@ class BrimhavenCourse : OptionHandler() {
 
         private fun handlePillarObstacle(player: Player, scenery: Scenery) {
             val dir = Direction.getLogicalDirection(player.location, scenery.location)
-            AgilityHandler.forceWalk(player, -1, player.location, scenery.location, Animation.create(Animations.HUMAN_SPOT_JUMP_741), 10, 0.0, null)
+            crossCourseObstacle(player, -1, player.location, scenery.location, Animation.create(Animations.HUMAN_SPOT_JUMP_741), 10, 0.0, null)
             val start = player.location
             player.logoutListeners["brimcourse"] = { p: Player ->
                 p.location = start
@@ -342,7 +347,7 @@ class BrimhavenCourse : OptionHandler() {
                             player.logoutListeners.remove("brimcourse")
                             return true
                         }
-                        AgilityHandler.forceWalk(
+                        crossCourseObstacle(
                             player,
                             -1,
                             player.location,
@@ -364,7 +369,7 @@ class BrimhavenCourse : OptionHandler() {
             val failed = AgilityHandler.hasFailed(player, 1, 0.1)
             if (failed) {
                 val end = player.location.transform(dir)
-                AgilityHandler.forceWalk(player, -1, player.location, end, Animation.create(Animations.HUMAN_WALK_LOGBALANCE_762), 10, 0.0, null)
+                crossCourseObstacle(player, -1, player.location, end, Animation.create(Animations.HUMAN_WALK_LOGBALANCE_762), 10, 0.0, null)
                 Pulser.submit(
                     object : Pulse(2, player) {
                         override fun pulse(): Boolean {

@@ -60,7 +60,7 @@ object AgilityHandler {
         hit: Int,
         message: String?,
         direction: Direction? = null
-    ): ForceMoveSequence = forceMove(player, start, end, anim, speed, direction = direction,
+    ): ForceMoveSequence = forceMoveShortcut(player, start, end, anim, speed, direction = direction,
         landing = destination, lockOnStart = false, onFinished = { completed ->
             if (completed) {
                 if (hit > 0) {
@@ -118,31 +118,11 @@ object AgilityHandler {
     @JvmStatic
     @JvmOverloads
     fun forceWalk(player: Player, courseIndex: Int, start: Location, end: Location, anim: Animation, speed: Int, experience: Double, message: String?, direction: Direction? = null): ForceMoveSequence =
-        forceWalkInternal(player, courseIndex, start, end, anim, speed, experience, message, 0, direction)
+        crossCourseObstacle(player, courseIndex, start, end, anim, speed, experience, message, 0, direction)
 
     @JvmStatic
     fun forceWalk(player: Player, courseIndex: Int, start: Location, end: Location, anim: Animation, speed: Int, experience: Double, message: String?, delay: Int): ForceMoveSequence =
-        forceWalkInternal(player, courseIndex, start, end, anim, speed, experience, message, delay, null)
-
-    private fun forceWalkInternal(player: Player, courseIndex: Int, start: Location, end: Location, anim: Animation, speed: Int, experience: Double, message: String?, delay: Int, direction: Direction?): ForceMoveSequence {
-        registerLogoutListener(player, "forcewalk") { p -> p.location = player.location.transform(0, 0, 0) }
-        lock(player, start.getDistance(end).toInt() * 3)
-        return forceMove(player, start, end, anim, speed, direction = direction, delay = delay,
-            lockOnStart = false, onFinished = { completed ->
-                try {
-                    if (completed) {
-                        message?.let { sendMessage(player, it) }
-                        if (experience > 0.0) {
-                            if (delay < 1) player.skills.addExperience(Skills.AGILITY, experience, true)
-                            else rewardXP(player, Skills.AGILITY, experience)
-                        }
-                        setObstacleFlag(player, courseIndex)
-                    }
-                } finally {
-                    clearLogoutListener(player, "forcewalk")
-                }
-            })
-    }
+        crossCourseObstacle(player, courseIndex, start, end, anim, speed, experience, message, delay, null)
 
     /**
      * Performs climbing movement.

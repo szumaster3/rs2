@@ -3,7 +3,7 @@ package content.global.skill.gather.woodcutting
 import content.data.GameAttributes
 import content.data.skill.SkillingTool
 import content.data.tables.BirdNestDropTable
-import content.global.skill.farming.FarmingPatch
+import content.global.skill.farming.patch.FarmingPatch
 import content.global.skill.firemaking.LogItem
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.*

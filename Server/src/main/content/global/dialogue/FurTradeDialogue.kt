@@ -1,8 +1,8 @@
 package content.global.dialogue
 
+import content.global.skill.thieving.stall.Stall
 import content.data.Quests
 
-import content.global.skill.thieving.ThievingDefinition
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.isQuestComplete
 import core.api.openNpcShop
@@ -23,7 +23,7 @@ class FurTradeDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        val canTrade = ThievingDefinition.Stall.handleStallCooldown(
+        val canTrade = Stall.handleStallCooldown(
             player = player,
             stallName = "FUR_STALL",
             shopNpc = npc,

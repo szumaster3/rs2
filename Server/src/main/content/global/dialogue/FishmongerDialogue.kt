@@ -1,8 +1,8 @@
 package content.global.dialogue
 
+import content.global.skill.thieving.stall.Stall
 import content.data.Quests
 
-import content.global.skill.thieving.ThievingDefinition
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
 import core.game.dialogue.Dialogue
@@ -20,7 +20,7 @@ import shared.consts.NPCs
 class FishmongerDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        val canTrade = ThievingDefinition.Stall.handleStallCooldown(
+        val canTrade = Stall.handleStallCooldown(
             player = player,
             stallName = "FISH_STALL",
             shopNpc = npc,

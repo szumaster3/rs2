@@ -1,5 +1,6 @@
 package content.global.skill.agility.courses
 
+import content.global.skill.agility.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import core.api.*
@@ -146,7 +147,7 @@ class WildernessCourse : AgilityCourse {
                     val x = 3004
                     when (counter++) {
                         0 -> {
-                            AgilityHandler.forceWalk(
+                            crossCourseObstacle(
                                 player,
                                 -1,
                                 Location.create(x, 3937, 0),
@@ -162,7 +163,7 @@ class WildernessCourse : AgilityCourse {
                                 TeleportManager.TeleportType.INSTANT,
                                 TeleportManager.WILDERNESS_TELEPORT,
                             )
-                            AgilityHandler.forceWalk(
+                            crossCourseObstacle(
                                 player,
                                 0,
                                 Location.create(x, 3948, 0),
@@ -182,7 +183,7 @@ class WildernessCourse : AgilityCourse {
                                 TeleportManager.TeleportType.INSTANT,
                                 TeleportManager.WILDERNESS_TELEPORT,
                             )
-                            AgilityHandler.forceWalk(
+                            crossCourseObstacle(
                                 player,
                                 0,
                                 Location.create(x, 3948, 0),
@@ -197,7 +198,7 @@ class WildernessCourse : AgilityCourse {
                         }
 
                         3 -> {
-                            AgilityHandler.forceWalk(
+                            crossCourseObstacle(
                                 player,
                                 0,
                                 Location.create(x, 3948, 0),
@@ -239,7 +240,7 @@ class WildernessCourse : AgilityCourse {
         }
         AgilityHandler.delay = GameWorld.ticks + 2
         player.packetDispatch.sendSceneryAnimation(scenery, Animation.create(Animations.ROPESWING_LONG_497), true)
-        AgilityHandler.forceWalk(
+        crossCourseObstacle(
             player,
             1,
             player.location,
@@ -275,7 +276,7 @@ class WildernessCourse : AgilityCourse {
                         )
                         return true
                     }
-                    AgilityHandler.forceWalk(
+                    crossCourseObstacle(
                         player,
                         if (counter == 5) 2 else -1,
                         player.location,
@@ -330,7 +331,7 @@ class WildernessCourse : AgilityCourse {
     }
 
     private fun handleRockClimb(player: Player, scenery: Scenery) {
-        AgilityHandler.forceWalk(
+        crossCourseObstacle(
             player,
             4,
             Location.create(2994, 3937, 0),
