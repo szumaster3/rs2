@@ -9,7 +9,7 @@ import core.game.container.impl.EquipmentContainer
 import core.game.event.ResourceProducedEvent
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
-import core.game.node.entity.skill.SkillPulse
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.map.Location
@@ -24,28 +24,26 @@ import shared.consts.Sounds
 /**
  * @author 'Vexia
  */
-class SmeltingPulse : SkillPulse<Item?> {
-    private val barItem: BarItem?
-    private val superHeat: Boolean
-    private var ticks = 0
-    private var amount: Int
+class SmeltingTask(
+    player: Player,
+    node: Item?,
+    private val barItem: BarItem?,
+    private var amount: Int,
+    private val castSuperheat: (() -> Boolean)? = null,
+) : SkillingTask<Item>(
+    player, node,
+    cycleTicks = if (castSuperheat != null) 1 else 5,
+    processDelay = if (castSuperheat != null) 0 else 4,
+    resetAnimation = castSuperheat == null,
+) {
+    private val superHeat = castSuperheat != null
+    private var ringDepleted = false
 
-    constructor(player: Player?, node: Item?, barItem: BarItem?, amount: Int) : super(player, node) {
-        this.barItem = barItem
-        this.amount = amount
-        this.superHeat = false
-    }
+    override fun canStart(): Boolean = amount > 0
 
-    constructor(player: Player?, node: Item?, barItem: BarItem?, amount: Int, heat: Boolean) : super(player, node) {
-        this.barItem = barItem
-        this.amount = amount
-        this.superHeat = heat
-        this.resetAnimation = false
-    }
-
-    override fun checkRequirements(): Boolean {
+    override fun canContinue(): Boolean {
         closeChatBox(player)
-        if (barItem == null || player == null) {
+        if (barItem == null || amount <= 0) {
             return false
         }
         if (getStatLevel(player, Skills.SMITHING) < barItem.level) {
@@ -74,26 +72,22 @@ class SmeltingPulse : SkillPulse<Item?> {
     }
 
 
-    override fun animate() {
-        if (ticks == 0 || ticks % 5 == 0) {
-            if (superHeat) {
-                visualize(
-                    player,
-                    Animations.HUMAN_CASTSUPERHEATITEM_725,
-                    Graphics(shared.consts.Graphics.SUPERHEAT_REWORK_SPOTANIM_1_148, 96),
-                )
-            } else {
-                animate(player, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_BITE_ATTACK_LEFT_3243)
-                playAudio(player, Sounds.FURNACE_2725)
-            }
+    override fun playAnimation() {
+        if (!superHeat) {
+            animate(player, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_BITE_ATTACK_LEFT_3243)
+            playAudio(player, Sounds.FURNACE_2725)
         }
     }
 
-    override fun reward(): Boolean {
-        if (!superHeat && ++ticks % 5 != 0) {
-            return false
-        }
-        if (!superHeat) {
+    override fun process(): Boolean {
+        if (castSuperheat != null) {
+            if (!castSuperheat.invoke()) return true
+            visualize(
+                player,
+                Animations.HUMAN_CASTSUPERHEATITEM_725,
+                Graphics(shared.consts.Graphics.SUPERHEAT_REWORK_SPOTANIM_1_148, 96),
+            )
+        } else {
             sendMessage(
                 player,
                 "You place a lump of " + StringUtils.formatDisplayName(barItem.toString()).lowercase() + " in the furnace.",
@@ -119,7 +113,7 @@ class SmeltingPulse : SkillPulse<Item?> {
                     1
                 }
             if (amt != 1) {
-                if (!removeItem(player, barItem.ores)) {
+                if (!player.inventory.remove(*barItem.ores)) {
                     amt = 1
                 } else {
                     sendMessage(player, "The magic of the Varrock armour enables you to smelt 2 bars at the same time.")
@@ -146,7 +140,7 @@ class SmeltingPulse : SkillPulse<Item?> {
             sendMessage(player, "The ore is too impure and you fail to refine it.")
         }
         amount--
-        return amount < 1
+        return amount < 1 || ringDepleted
     }
 
     private fun hasForgingRing(player: Player): Boolean = inEquipment(player, RING_OF_FORGING,1)
@@ -162,7 +156,7 @@ class SmeltingPulse : SkillPulse<Item?> {
                             player,
                             "Your Ring of forging uses up its last charge and disintegrates."
                         )
-                        stop()
+                        ringDepleted = true
                     } else {
                         log(this.javaClass, Log.ERR, "Failed to delete empty ring of forging for player " + player.name)
                         return false

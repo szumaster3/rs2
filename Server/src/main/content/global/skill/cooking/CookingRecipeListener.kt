@@ -8,7 +8,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.impl.PulseType
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.SkillPulse
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
@@ -145,11 +145,12 @@ class CookingRecipeListener : InteractionListener {
                         override fun create(amount: Int, index: Int) {
                             val count = amount.coerceAtMost(getAll(index))
                             if (count < 1) return
-                            player.pulseManager.run(object : SkillPulse<Item?>(player, Item(recipe.productID)) {
+                            object : SkillingTask<Item>(player, cycleTicks = 3, processDelay = 2) {
                                 private var remaining = count
-                                private var tick = 0
 
-                                override fun checkRequirements(): Boolean {
+                                override fun canStart(): Boolean = remaining > 0
+
+                                override fun canContinue(): Boolean {
                                     val hasIngredient = inInventory(player, recipe.ingredientID)
                                     val hasSecondary = inInventory(player, recipe.secondaryID)
                                     val hasKnife = !recipe.requiresKnife || inInventory(player, Items.KNIFE_946)
@@ -157,14 +158,7 @@ class CookingRecipeListener : InteractionListener {
                                         hasLevelDyn(player, Skills.COOKING, recipe.requiredLevel)
                                 }
 
-                                override fun animate() {}
-
-                                override fun reward(): Boolean {
-                                    if (tick < 2) {
-                                        tick++
-                                        return false
-                                    }
-
+                                override fun process(): Boolean {
                                     if (!player.inventory.remove(Item(recipe.ingredientID), Item(recipe.secondaryID))) return true
                                     addItemOrDrop(player, recipe.productID)
                                     recipe.returnsContainer?.let { addItemOrDrop(player, it) }
@@ -172,11 +166,10 @@ class CookingRecipeListener : InteractionListener {
                                     recipe.message?.let { sendMessage(player, it) }
 
                                     remaining--
-                                    tick = 0
-                                    delayClock(player, Clocks.SKILLING, 2)
+                                    if (remaining == 0) delayClock(player, Clocks.SKILLING, 2)
                                     return remaining <= 0
                                 }
-                            })
+                            }.start()
                         }
 
                         override fun getAll(index: Int): Int {

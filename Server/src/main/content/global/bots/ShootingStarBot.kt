@@ -1,10 +1,12 @@
 package content.global.bots
 
 import content.global.activity.star.ShootingStarPlugin
+import content.global.activity.star.ShootingStarMiningTask
 import core.game.bots.GeneralBotCreator
 import core.game.bots.Script
-import core.game.interaction.IntType
-import core.game.interaction.InteractionListeners
+import core.api.clockReady
+import core.game.interaction.Clocks
+import core.game.interaction.QueueStrength
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.map.Location
@@ -14,6 +16,7 @@ import shared.consts.Items
 class ShootingStarBot : Script() {
     private var state = State.FULL_IDLE
     private var timerCountdown = 0
+    private var miningTask: ShootingStarMiningTask? = null
     val star = ShootingStarPlugin.getStar()
 
     override fun tick() {
@@ -34,10 +37,14 @@ class ShootingStarBot : Script() {
             }
 
             State.MINING -> {
-                InteractionListeners.run(star.starScenery.id, IntType.SCENERY, "mine", bot, star.starScenery)
+                if (!star.isSpawned || bot.scripts.hasTypeInQueue(QueueStrength.NORMAL) ||
+                    !clockReady(bot, Clocks.SKILLING)) return
+                miningTask = star.mine(bot)
             }
 
             State.TELEPORT_BACK -> {
+                miningTask?.stopTask()
+                miningTask = null
                 if (scriptAPI.teleport(spawnLoc)) {
                     state = State.FULL_IDLE
                     timerCountdown = 15

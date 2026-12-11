@@ -13,7 +13,8 @@ import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.HintIconManager
-import core.game.node.entity.skill.SkillPulse
+import core.game.node.entity.skill.SkillingTask
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.system.task.Pulse
@@ -112,7 +113,7 @@ class FalconryPlugin : ActivityPlugin(FALCONRY_ZONE, false, false, false), MapAr
 
                 "catch" -> {
                     player.face(node.asNpc())
-                    player.pulseManager.run(FalconryCatchPulse(player, node, FalconCatch.forNPC(node)!!))
+                    FalconryCatchTask(player, node, FalconCatch.forNPC(node)!!).start()
                 }
 
                 "retrieve" -> {
@@ -197,64 +198,75 @@ private enum class FalconCatch(val npc: Int, val level: Int, val experience: Dou
 /**
  * @author Vexia
  */
-private class FalconryCatchPulse(player: Player?, node: NPC, private val falconCatch: FalconCatch) :
-    SkillPulse<NPC?>(player, node) {
+private class FalconryCatchTask(player: Player, node: NPC, private val falconCatch: FalconCatch) :
+    SkillingTask<NPC>(
+        player, node,
+        cycleTicks = 1,
+        resetAnimation = true,
+        interactionRange = null,
+    ) {
     private val originalLocation: Location = node.location
-    private var checked = false
-    private var ticks = 0
+    private var launched = false
+    private var resolved = false
+    private var launchTick = 0
+    private var flightTicks = 0
 
-    override fun start() {
-        player.faceTemporary(node!!.asNpc(), 1)
-        node!!.asNpc().walkingQueue.reset()
-        player.walkingQueue.reset()
-        super.start()
-    }
-
-    override fun checkRequirements(): Boolean {
-        if (!checked) {
-            checked = true
-            if (node!!.asNpc().location.getDistance(player.location) > 15) {
-                sendMessage(player, "You can't catch a kebbit that far away.")
-                return false
-            }
-            if (getStatLevel(player, Skills.HUNTER) < falconCatch.level) {
-                sendMessage(
-                    player,
-                    "You need a Hunter level of at least " + falconCatch.level + " to catch this kebbit.",
-                )
-                return false
-            }
-            if (player.equipment[EquipmentContainer.SLOT_HANDS] != null ||
-                player.equipment[EquipmentContainer.SLOT_SHIELD] != null
-            ) {
-                sendDialogue(player, "Sorry, free your hands, weapon, and shield slot first.")
-                return false
-            }
-            if (player.equipment[EquipmentContainer.SLOT_WEAPON] == null || !player.equipment.containsItem(FALCON)) {
-                sendMessage(player, "You need a falcon to catch a kebbit.")
-                return false
-            }
-            if (player.equipment.remove(FALCON)) {
-                player.equipment.add(GLOVE, true, false)
-                sendProjectile()
-            }
-            lock(node!!.asNpc(), distance + 1)
-            lock(player, distance + 1)
+    override fun canStart(): Boolean {
+        if (node!!.location.getDistance(player.location) > 15) {
+            sendMessage(player, "You can't catch a kebbit that far away.")
+            return false
+        }
+        if (getStatLevel(player, Skills.HUNTER) < falconCatch.level) {
+            sendMessage(player, "You need a Hunter level of at least ${falconCatch.level} to catch this kebbit.")
+            return false
+        }
+        if (player.equipment[EquipmentContainer.SLOT_HANDS] != null ||
+            player.equipment[EquipmentContainer.SLOT_SHIELD] != null
+        ) {
+            sendDialogue(player, "Sorry, free your hands, weapon, and shield slot first.")
+            return false
+        }
+        if (!player.equipment.containsItem(FALCON)) {
+            sendMessage(player, "You need a falcon to catch a kebbit.")
+            return false
         }
         return true
     }
 
-    override fun stop() {
-        super.stop()
-        unlock(player)
+    override fun onStart() {
+        player.faceTemporary(node!!.asNpc(), 1)
+        node!!.asNpc().walkingQueue.reset()
+        player.walkingQueue.reset()
+        flightTicks = distance.coerceAtLeast(1)
+        if (!player.equipment.remove(FALCON)) {
+            stopTask()
+            return
+        }
+        player.equipment.add(GLOVE, true, false)
+        launched = true
+        launchTick = getWorldTicks()
+        sendProjectile()
+        lock(node!!.asNpc(), flightTicks + 1)
+        lock(player, flightTicks + 1)
     }
 
-    override fun animate() {}
+    override fun canContinue(): Boolean {
+        val target = node ?: return false
+        return !target.isInvisible && !DeathTask.isDead(target) &&
+            (!launched || player.equipment.containsItem(GLOVE))
+    }
 
-    override fun reward(): Boolean {
-        if (++ticks % distance != 0) {
-            return false
+    override fun onStop(cancelled: Boolean) {
+        if (launched && !resolved) {
+            if (removeItem(player, GLOVE, Container.EQUIPMENT)) {
+                player.equipment.add(FALCON, true, false)
+            }
         }
+        if (launched && !cancelled) unlock(player)
+    }
+
+    override fun process(): Boolean {
+        if (getWorldTicks() - launchTick < flightTicks) return false
         val success = success()
         sendMessage(
             player,
@@ -292,6 +304,7 @@ private class FalconryCatchPulse(player: Player?, node: NPC, private val falconC
                 player.equipment.add(FALCON, true, false)
             }
         }
+        resolved = true
         player.face(null)
         return true
     }

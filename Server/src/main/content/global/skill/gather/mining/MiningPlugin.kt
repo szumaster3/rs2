@@ -4,7 +4,7 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import content.data.skill.SkillingTool
-import content.global.activity.star.ShootingStarBonus
+import content.global.activity.star.timer.ShootingStarBonusTimer
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.*
 import core.game.event.ResourceProducedEvent
@@ -331,7 +331,7 @@ class MiningPlugin : InteractionListener {
             }
         }
 
-        if (hasTimerActive<ShootingStarBonus>(player)) {
+        if (hasTimerActive<ShootingStarBonusTimer>(player)) {
             if (RandomFunction.getRandom(5) == 3) {
                 sendMessage(player, "...you manage to mine a second ore thanks to the Star Sprite.")
                 amount += 1

@@ -4,52 +4,69 @@ import core.api.lock
 import core.api.playAudio
 import core.api.sendMessage
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.SkillPulse
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import shared.consts.Sounds
+import core.game.world.GameWorld
 
 /**
  * @author Vexia
  */
-class TrapDismantlePulse(player: Player?, node: Scenery?, wrapper: TrapWrapper) : SkillPulse<Scenery?>(player, node) {
+class TrapDismantleTask(player: Player, node: Scenery, wrapper: TrapWrapper) : SkillingTask<Scenery>(
+    player, node,
+    cycleTicks = (wrapper.type.settings.dismantleAnimation.definition.durationTicks + 1).coerceAtLeast(1),
+    processDelay = wrapper.type.settings.dismantleAnimation.definition.durationTicks.coerceAtLeast(0),
+    resetAnimation = true,
+    interactionRange = null,
+) {
 
     val wrapper: TrapWrapper = wrapper
     val trap: Traps = wrapper.type
 
-    private var ticks = 0
+    private var reserved = false
+    private var busyUntil = 0
+    private var previousExpiry = 0
+    private var previousBusyUntil = 0
+    private var reservedExpiry = 0
     private val instance: HunterManager = HunterManager.getInstance(player)
 
-    init {
-        if (checkRequirements()) {
-            when (trap) {
+    override fun onStart() {
+        val duration = trap.settings.dismantleAnimation.definition.durationTicks + 1
+        previousExpiry = wrapper.ticks
+        previousBusyUntil = wrapper.busyTicks
+        reservedExpiry = maxOf(previousExpiry + duration, GameWorld.ticks + duration + 1)
+        wrapper.ticks = reservedExpiry
+        wrapper.busyTicks = duration + 1
+        busyUntil = wrapper.busyTicks
+        reserved = true
+        when (trap) {
                 Traps.BIRD_SNARE -> {
-                    lock(player!!, 5)
+                    lock(player, 5)
                     playAudio(player, Sounds.HUNTING_DISMANTLE_2632, 50)
                 }
 
                 Traps.BOX_TRAP -> {
-                    lock(player!!, 4)
+                    lock(player, 4)
                     playAudio(player, Sounds.HUNTING_DISMANTLE_2632, 50)
                 }
 
                 Traps.NET_TRAP -> {
-                    lock(player!!, 5)
+                    lock(player, 5)
                     playAudio(player, Sounds.HUNTING_DISMANTLE_2632, 20)
                 }
 
                 Traps.RABBIT_SNARE, Traps.DEAD_FALL -> {
-                    lock(player!!, 4)
+                    lock(player, 4)
                     playAudio(player, Sounds.HUNTING_DISMANTLE_2632, 80)
                 }
 
                 Traps.IMP_BOX -> {}
-            }
         }
     }
 
-    override fun checkRequirements(): Boolean {
-        if (!instance.isOwner(node)) {
+    override fun canContinue(): Boolean {
+        if (!instance.isOwner(node) || instance.getWrapper(node) !== wrapper) {
             sendMessage(player, "This isn't your trap!")
             return false
         }
@@ -66,20 +83,13 @@ class TrapDismantlePulse(player: Player?, node: Scenery?, wrapper: TrapWrapper) 
         return true
     }
 
-    override fun animate() {
-        if (ticks < 1) {
-            player.animator.forceAnimation(trap.settings.dismantleAnimation)
-        }
+    override fun canStart(): Boolean = true
+
+    override fun playAnimation() {
+        player.animator.forceAnimation(trap.settings.dismantleAnimation)
     }
 
-    override fun reward(): Boolean {
-        if (++ticks % (
-                    trap.settings.dismantleAnimation.definition
-                        .durationTicks + 1
-                    ) != 0
-        ) {
-            return false
-        }
+    override fun process(): Boolean {
         if (wrapper.type.settings.clear(wrapper, 1)) {
             instance.deregister(wrapper)
             if (wrapper.isCaught) {
@@ -90,13 +100,10 @@ class TrapDismantlePulse(player: Player?, node: Scenery?, wrapper: TrapWrapper) 
         return true
     }
 
-    override fun message(type: Int) {
-        when (type) {
-            0 -> {
-                val ticks = wrapper.ticks + (wrapper.type.settings.dismantleAnimation.definition.durationTicks) + 1
-                wrapper.ticks = ticks
-                wrapper.busyTicks = ticks
-            }
+    override fun onStop(cancelled: Boolean) {
+        if (reserved && wrapper.busyTicks == busyUntil) {
+            wrapper.busyTicks = if (cancelled) (previousBusyUntil - GameWorld.ticks).coerceAtLeast(0) else 0
+            if (cancelled && wrapper.ticks == reservedExpiry) wrapper.ticks = previousExpiry
         }
     }
 }

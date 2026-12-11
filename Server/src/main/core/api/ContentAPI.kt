@@ -3851,12 +3851,13 @@ fun hasLineOfSight(
 fun animationFinished(entity: Entity): Boolean = entity.clocks[Clocks.ANIMATION_END] < GameWorld.ticks
 
 /**
- * Clears all scripts associated with an entity.
+ * Clears the active interaction and stops the currently executing queued script, if any.
  *
  * @param entity The entity to clear scripts for.
  * @return True after clearing the scripts.
  */
 fun clearScripts(entity: Entity): Boolean {
+    entity.scripts.cancelActiveQueuedScript()
     entity.scripts.reset()
     return true
 }
@@ -3870,7 +3871,7 @@ fun clearScripts(entity: Entity): Boolean {
 fun restartScript(entity: Entity): Boolean {
     if (entity.scripts.getActiveScript()?.persist != true) {
         log(
-            entity.scripts.getActiveScript()!!::class.java,
+            entity.scripts.getActiveScript()?.javaClass ?: entity.javaClass,
             Log.ERR,
             "Tried to call restartScript on a non-persistent script! Either use stopExecuting() or make the script persistent.",
         )
@@ -3924,9 +3925,21 @@ fun queueScript(
     persist: Boolean = false,
     script: (stage: Int) -> Boolean,
 ) {
-    val s = QueuedScript(script, strength, persist)
-    s.nextExecution = getWorldTicks() + delay
-    entity.scripts.addToQueue(s, strength)
+    queueScript(entity, delay, strength, persist, null, script)
+}
+
+internal fun queueScript(
+    entity: Entity,
+    delay: Int,
+    strength: QueueStrength,
+    persist: Boolean,
+    onEnd: (() -> Unit)?,
+    script: (stage: Int) -> Boolean,
+): QueuedScript? {
+    val entry = QueuedScript(script, strength, persist)
+    entry.nextExecution = getWorldTicks() + delay
+    entry.onEnd = onEnd
+    return if (entity.scripts.tryAddToQueue(entry, strength)) entry else null
 }
 
 /**

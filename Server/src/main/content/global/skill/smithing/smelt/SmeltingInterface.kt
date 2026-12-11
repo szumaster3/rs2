@@ -6,7 +6,6 @@ import core.api.*
 import core.game.dialogue.InputType
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
-import core.game.node.entity.impl.PulseType
 import shared.consts.Components
 
 /**
@@ -38,11 +37,11 @@ class SmeltingInterface : InterfaceListener {
                 sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { value ->
                     val requested = value as? Int ?: return@sendInputDialogue
                     if (requested > 0) {
-                        submitIndividualPulse(player, SmeltingPulse(player, null, bar, requested), type = PulseType.STANDARD)
+                        SmeltingTask(player, null, bar, requested).start()
                     }
                 }
             } else {
-                player.pulseManager.run(SmeltingPulse(player, null, bar, amount))
+                SmeltingTask(player, null, bar, amount).start()
             }
             true
         }

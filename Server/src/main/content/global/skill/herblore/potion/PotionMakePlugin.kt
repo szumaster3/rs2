@@ -36,7 +36,7 @@ class PotionMakePlugin : InteractionListener {
 
             val handler = object : SkillDialogueHandler(player, SkillDialogue.ONE_OPTION, Item(product)) {
                 override fun create(amount: Int, index: Int) {
-                    player.pulseManager.run(PotionMakingPulse(player, base.asItem(), amount, potion))
+                    PotionMakingTask(player, base.asItem(), amount, potion).start()
                 }
 
                 override fun getAll(index: Int): Int = amountInInventory(player, base)
@@ -68,7 +68,7 @@ class PotionMakePlugin : InteractionListener {
 
             val handler = object : SkillDialogueHandler(player, SkillDialogue.ONE_OPTION, Item(product)) {
                 override fun create(amount: Int, index: Int) {
-                    player.pulseManager.run(PotionMakingPulse(player, base.asItem(), amount, potion))
+                    PotionMakingTask(player, base.asItem(), amount, potion).start()
                 }
 
                 override fun getAll(index: Int): Int = amountInInventory(player, base)

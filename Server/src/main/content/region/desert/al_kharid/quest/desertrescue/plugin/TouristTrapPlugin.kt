@@ -26,7 +26,7 @@ import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
-import core.game.node.entity.skill.SkillPulse
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
@@ -1440,7 +1440,7 @@ class TouristTrapPlugin : OptionHandler() {
                     1 -> when (buttonId) {
                         1 -> {
                             end()
-                            player.pulseManager.run(ProtoTypePulse(player))
+                            PrototypeTask(player).start()
                         }
 
                         2 -> end()
@@ -1452,12 +1452,14 @@ class TouristTrapPlugin : OptionHandler() {
             /**
              * @author 'Vexia
              */
-            class ProtoTypePulse(
-                player: Player?,
-            ) : SkillPulse<Scenery?>(player, null) {
-                private var ticks = 0
+            class PrototypeTask(
+                player: Player,
+            ) : SkillingTask<Scenery>(player, cycleTicks = 4, processDelay = 3, resetAnimation = true) {
+                private var phase = 0
 
-                override fun checkRequirements(): Boolean {
+                override fun canStart(): Boolean = true
+
+                override fun canContinue(): Boolean {
                     if (!player.inventory.hasSpaceFor(TouristTrap.PROTOTYPE_DART_TIP)) {
                         player.packetDispatch.sendMessage("Not enough inventory space.")
                         return false
@@ -1469,22 +1471,17 @@ class TouristTrapPlugin : OptionHandler() {
                     return player.inventory.containsItem(BarItem.BRONZE.product)
                 }
 
-                override fun animate() {
-                    if (ticks % 4 == 0) {
-                        player.animate(Animation.create(Animations.HUMAN_SMITHING_898))
-                    }
+                override fun playAnimation() {
+                    player.animate(Animation.create(Animations.HUMAN_SMITHING_898))
                 }
 
-                override fun reward(): Boolean {
-                    if (++ticks % 4 != 0) {
-                        return false
-                    }
-                    if (ticks == 4) {
+                override fun process(): Boolean {
+                    if (++phase == 1) {
                         player.dialogueInterpreter.sendPlainMessage(
                             true,
                             "You begin experimenting in forging the weapon...",
                         )
-                    } else if (ticks == 8) {
+                    } else if (phase == 2) {
                         player.inventory.remove(BarItem.BRONZE.product)
                         player.inventory.add(TouristTrap.PROTOTYPE_DART_TIP)
                         player.dialogueInterpreter.sendItemMessage(
@@ -1496,10 +1493,6 @@ class TouristTrapPlugin : OptionHandler() {
                         return true
                     }
                     return false
-                }
-
-                override fun stop() {
-                    super.stop()
                 }
 
                 companion object {

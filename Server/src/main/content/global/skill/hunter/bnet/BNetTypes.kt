@@ -388,7 +388,7 @@ enum class BNetTypes(
     ), ;
 
     fun handle(player: Player, npc: NPC) {
-        player.pulseManager.run(BNetPulse(player, npc, node))
+        BNetTask(player, npc, node).start()
     }
 
     companion object {

@@ -7,7 +7,7 @@ import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.SkillPulse
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
 import core.game.world.GameWorld
 import core.game.world.update.flag.context.Animation
@@ -22,24 +22,21 @@ import shared.consts.Animations
 /**
  * @author Vexia
  */
-class BNetPulse(player: Player?, node: NPC?, private val type: BNetNode) : SkillPulse<NPC?>(player, node) {
+class BNetTask(player: Player, node: NPC, private val type: BNetNode) : SkillingTask<NPC>(player, node, cycleTicks = 2, processDelay = 1, interactionRange = null) {
 
     private var success = false
-    private var ticks = 0
+    private var attempted = false
+    private var began = false
 
     fun updateLumbridgeImplingTask(player: Player): Boolean = player.zoneMonitor.isInZone("puro puro")
 
-    init {
-        this.resetAnimation = false
-    }
-
-    override fun checkRequirements(): Boolean {
+    override fun canContinue(): Boolean {
         if (getStatLevel(player, Skills.HUNTER) < type.level) {
             sendMessage(player, "You need a Hunter level of at least " + type.level + " in order to do that.")
             return false
         }
         if (!hasRequirement(player, Quests.ROCKING_OUT.questName, false) &&
-            (node!!.asNpc().id == NPCs.II_IMPLING_TYPE_11_7845 || node!!.asNpc().id == NPCs.II_IMPLING_TYPE_11_MAZE_7846)
+            (node!!.asNpc().id == NPCs.II_IMPLING_TYPE_11_7845 || node.asNpc().id == NPCs.II_IMPLING_TYPE_11_MAZE_7846)
         ) {
             sendMessage(player, "You can't catch pirate implings until you have completed Rocking Out.")
             return false
@@ -54,46 +51,47 @@ class BNetPulse(player: Player?, node: NPC?, private val type: BNetNode) : Skill
             sendMessage(player, "You need to have a" + (if (StringUtils.isPlusN(type.jar!!.name)) "n" else "") + " " + type.jar!!.name.lowercase() + ".",)
             return false
         }
-        return !node!!.isInvisible && !DeathTask.isDead(node!!)
+        return !node!!.isInvisible && !DeathTask.isDead(node)
     }
 
-    override fun animate() {
-        if (ticks < 1) {
-            animate(player, ANIMATION)
-            playAudio(player, Sounds.HUNTING_BUTTERFLYNET_2623)
-        }
+    override fun canStart(): Boolean = true
+
+    override fun playAnimation() {
+        animate(player, ANIMATION)
+        playAudio(player, Sounds.HUNTING_BUTTERFLYNET_2623)
     }
 
-    override fun reward(): Boolean {
-        if (node!!.isInvisible || DeathTask.isDead(node!!)) {
+    override fun process(): Boolean {
+        attempted = true
+        if (node!!.isInvisible || DeathTask.isDead(node)) {
             return true
         }
-        if (++ticks % 2 != 0) {
-            return false
-        }
-        if (node!!.getAttribute("dead", 0) > GameWorld.ticks) {
+        if (node.getAttribute("dead", 0) > GameWorld.ticks) {
             sendMessage(player, "Ooops! It's gone.")
             return true
         }
         if ((isSuccessful.also { success = it })) {
-            node!!.finalizeDeath(player)
+            node.finalizeDeath(player)
             type.reward(player, node)
-            node!!.setAttribute("dead", GameWorld.ticks + 10)
+            node.setAttribute("dead", GameWorld.ticks + 10)
             if (type == BNetTypes.ECLECTIC_IMPLING.node || type == BNetTypes.ESSENCE_IMPLING.node) {
                 updateLumbridgeImplingTask(player)
             }
         } else {
-            node!!.moveStep()
+            node.moveStep()
         }
         return true
     }
 
-    override fun message(type: Int) {
-        if (type == 0) {
-            node!!.setAttribute("looting", GameWorld.ticks + (ANIMATION.duration + 1))
-            player.lock(ANIMATION.duration)
-        }
-        this.type.message(player, type, success)
+    override fun onStart() {
+        began = true
+        node!!.setAttribute("looting", GameWorld.ticks + (ANIMATION.duration + 1))
+        player.lock(ANIMATION.duration)
+        type.message(player, 0, false)
+    }
+
+    override fun onStop(cancelled: Boolean) {
+        if (began && attempted && !cancelled) type.message(player, 1, success)
     }
 
     private val isSuccessful: Boolean

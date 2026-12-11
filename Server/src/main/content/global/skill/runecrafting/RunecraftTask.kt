@@ -7,7 +7,6 @@ import content.global.plugins.item.equipment.fog_gloves.FOGGlovesManager
 import core.game.node.entity.combat.spell.CombinationRune
 import content.global.skill.runecrafting.item.Rune
 import content.global.skill.runecrafting.item.Talisman
-import content.global.skill.runecrafting.item.Talisman.Companion.forName
 import content.region.asgarnia.falador.diary.FaladorAchievementDiary
 import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary
 import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
@@ -19,7 +18,7 @@ import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.impl.Animator.Priority
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
-import core.game.node.entity.skill.SkillPulse
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.GameWorld.ticks
@@ -36,22 +35,17 @@ import kotlin.math.max
  * @author Vexia (original RuneCraftPulse)
  * @author Player Name (original RuneCraftPulse)
  */
-class RunecraftPulse(
-    player: Player?,
+class RunecraftTask(
+    player: Player,
     node: Item?,
     val altar: Altar,
     private val combination: Boolean,
     private val combo: CombinationRune?,
-) : SkillPulse<Item?>(player, node) {
-    private val rune: Rune
-        get() = requireNotNull(altar.rune)
-    private var talisman: Talisman? = null
+) : SkillingTask<Item>(player, node, cycleTicks = 1) {
 
-    init {
-        this.resetAnimation = false
-    }
+    private val rune: Rune get() = requireNotNull(altar.rune)
 
-    override fun checkRequirements(): Boolean {
+    override fun canContinue(): Boolean {
         if (altar == Altar.ASTRAL) {
             if (!hasRequirement(player, Quests.LUNAR_DIPLOMACY.questName)) return false
         }
@@ -73,10 +67,7 @@ class RunecraftPulse(
             sendMessage(player, "You need a Runecrafting level of at least " + rune.level + " to craft this rune.")
             return false
         }
-        if (!altar.isOurania() && rune.isNormal && !inInventory(player, PURE_ESSENCE) && !inInventory(
-                player, RUNE_ESSENCE
-            )
-        ) {
+        if (!altar.isOurania() && rune.isNormal && !inInventory(player, PURE_ESSENCE) && !inInventory(player, RUNE_ESSENCE)) {
             sendMessage(player, "You need rune essence or pure essence in order to craft this rune.")
             return false
         }
@@ -89,45 +80,33 @@ class RunecraftPulse(
             return false
         }
         if (node != null) {
-            if (node!!.name.contains("rune") && !hasSpellImbue()) {
-                val r = Rune.forItem(node!!)
+            if (node.name.contains("rune") && !hasSpellImbue()) {
+                val r = Rune.forItem(node)
                 val t = Talisman.forName(r!!.name)
                 if (!inInventory(player, t!!.item)) {
                     sendMessage(player, "You don't have the correct talisman to combine this rune.")
                     return false
                 }
-                talisman = t
             }
         }
-        lock(player, 4)
         return true
     }
 
-    override fun animate() {
+    override fun canStart(): Boolean = true
+
+    override fun playAnimation() {
+        lock(player, 4)
         visualize(player, ANIMATION, Graphics)
         playAudio(player, Sounds.BIND_RUNES_2710)
     }
 
-    override fun reward(): Boolean {
+    override fun process(): Boolean {
         if (!combination) {
             craft()
         } else {
             combine()
         }
         return true
-    }
-
-    override fun message(type: Int) {
-        when (type) {
-            1 -> if (altar == Altar.OURANIA) {
-                sendMessage(player, "You bind the temple's power into runes.")
-            } else {
-                sendMessage(
-                    player,
-                    "You bind the temple's power into " + (if (combination) getItemName(combo!!.id) else rune.rune.name.lowercase() + "s."),
-                )
-            }
-        }
     }
 
     /**
@@ -161,10 +140,7 @@ class RunecraftPulse(
             val craftedRunes = Item(rune.rune.id, total)
             if (removeItem(player, item) && hasSpaceFor(player, craftedRunes)) {
                 addItem(player, craftedRunes.id, craftedRunes.amount)
-                sendMessage(
-                    player,
-                    "You bind the temple's power into " + (if (combination) getItemName(combo!!.id) else rune.rune.name.lowercase()) + "s."
-                )
+                sendMessage(player, "You bind the temple's power into " + rune.rune.name.lowercase() + "s.")
 
                 var xp = rune.experience * amount
                 if ((altar == Altar.AIR && inEquipment(player, Items.AIR_RUNECRAFTING_GLOVES_12863, 1)) ||
@@ -178,7 +154,10 @@ class RunecraftPulse(
                 }
                 rewardXP(player, Skills.RUNECRAFTING, xp)
 
-                // Diary checks
+                /*
+                 * Diary checks.
+                 */
+
                 if (altar == Altar.NATURE) {
                     finishDiaryTask(player, DiaryType.KARAMJA, 2, 3)
                 }
@@ -205,6 +184,7 @@ class RunecraftPulse(
                     val extraRune = cloakBonus && RandomFunction.random(10) == 0
                     addItemOrDrop(player, rune.rune.id, if (extraRune) 2 else 1)
                 }
+
                 if (amount > 0) {
                     finishDiaryTask(player, DiaryType.ARDOUGNE, 1, 3)
                     val titan = if (player.familiarManager.hasFamiliar()) player.familiarManager.familiar as? AbyssalTitanNPC else null
@@ -221,42 +201,36 @@ class RunecraftPulse(
      * Handles craft the combination runes.
      */
     private fun combine() {
-        val remove = if (node!!.name.contains("talisman")) {
-            node!!
-        } else if (talisman != null) {
-            talisman!!.item
-        } else {
-            forName(Rune.forItem(node!!)!!.name)!!.item
+        val source = node ?: return
+        val product = combo ?: return
+        val element = Rune.forItem(source) ?: Talisman.forItem(source)?.let { Rune.forName(it.name) } ?: return
+        val amount = minOf(player.inventory.getAmount(PURE_ESSENCE), player.inventory.getAmount(element.rune))
+        if (amount <= 0) {
+            sendMessage(player, "You need both pure essence and elemental runes to combine runes.")
+            return
         }
-        val imbued = hasSpellImbue()
-        if (if (!imbued) removeItem(player, remove) else imbued) {
-            var amount = 0
-            val essenceAmt = player.inventory.getAmount(PURE_ESSENCE)
-            val rune = if (node!!.name.contains("rune")) {
-                Rune.forItem(node!!)!!.rune
-            } else {
-                Rune.forName(Talisman.forItem(node!!)!!.name)!!.rune
+        if (!hasSpellImbue()) {
+            val talisman = Talisman.forName(element.name) ?: return
+            if (!removeItem(player, talisman.item)) return
+        }
+        if (!player.inventory.remove(Item(PURE_ESSENCE, amount), Item(element.rune.id, amount))) return
+
+        val bound = hasBindingNecklace()
+        var produced = 0
+        repeat(amount) {
+            if (RandomFunction.random(1, 3) == 1 || bound) {
+                addItemOrDrop(player, product.id, 1)
+                player.skills.addExperience(Skills.RUNECRAFTING, product.experience, true)
+                produced++
             }
-            val runeAmt = player.inventory.getAmount(rune)
-            amount = if (essenceAmt > runeAmt) {
-                runeAmt
-            } else {
-                essenceAmt
-            }
-            if (player.inventory.remove(Item(PURE_ESSENCE, amount)) && player.inventory.remove(Item(rune.id, amount))) {
-                for (i in 0 until amount) {
-                    if (RandomFunction.random(1, 3) == 1 || hasBindingNecklace()) {
-                        player.inventory.add(Item(combo!!.id, 1))
-                        player.getSkills().addExperience(Skills.RUNECRAFTING, combo.experience, true)
-                    }
-                }
-                if (hasBindingNecklace()) {
-                    player.equipment[EquipmentContainer.SLOT_AMULET].charge -= 1
-                    if (1000 - player.equipment[EquipmentContainer.SLOT_AMULET].charge > 14) {
-                        player.equipment.remove(Item(Items.BINDING_NECKLACE_5521), true)
-                        player.packetDispatch.sendMessage("Your binding necklace crumbles into dust.")
-                    }
-                }
+        }
+        if (produced > 0) sendMessage(player, "You bind the temple's power into " + getItemName(product.id) + ".")
+        if (bound) {
+            val necklace = player.equipment[EquipmentContainer.SLOT_AMULET]
+            necklace.charge -= 1
+            if (1000 - necklace.charge > 14) {
+                player.equipment.remove(Item(Items.BINDING_NECKLACE_5521), true)
+                player.packetDispatch.sendMessage("Your binding necklace crumbles into dust.")
             }
         }
     }

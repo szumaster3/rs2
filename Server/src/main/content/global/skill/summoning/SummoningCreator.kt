@@ -4,7 +4,7 @@ import core.api.*
 import core.cache.def.impl.DataMap
 import core.game.component.Component
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.SkillPulse
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.map.Location
@@ -93,7 +93,7 @@ object SummoningCreator {
         if (amount <= 0) return
         node?.let {
             lock(player, 3)
-            player.pulseManager.run(CreatePulse(player, SummoningNode.parse(node), amount))
+            CreateTask(player, SummoningNode.parse(node), amount).start()
         }
     }
 
@@ -109,7 +109,7 @@ object SummoningCreator {
     /**
      * @author 'Vexia
      */
-    class CreatePulse(player: Player?, private val type: SummoningNode, private val amount: Int) : SkillPulse<Item?>(player, null) {
+    class CreateTask(player: Player, private val type: SummoningNode, private val amount: Int) : SkillingTask<Item>(player, cycleTicks = 6, processDelay = 6, resetAnimation = true) {
 
         private val objectIDs = run {
             val loc = when (player?.location?.regionId) {
@@ -139,8 +139,7 @@ object SummoningCreator {
             return required.any { !it.definition.isStackable || inventory.getAmount(it.id) == it.amount }
         }
 
-        override fun checkRequirements(): Boolean {
-            player.interfaceManager.close()
+        override fun canContinue(): Boolean {
             return when {
                 getStatLevel(player, Skills.SUMMONING) < type.level -> {
                     sendMessage(player, "You need a Summoning level of at least ${type.level} to do this.")
@@ -161,26 +160,29 @@ object SummoningCreator {
             }
         }
 
-        override fun animate() {
+        override fun canStart(): Boolean = amount > 0 && objectIDs != null
+
+        override fun onStart() {
+            player.interfaceManager.close()
+        }
+
+        private var startedAnimation = false
+
+        override fun playAnimation() {
+            startedAnimation = true
+            objectIDs?.let { animateScenery(player, it, 8509, true) }
             playAudio(player, Sounds.CRAFT_POUCH_4164)
             animate(player, Animations.WOLF_PLAYER_OBELISK_POUCH_CHARGE_8500)
+            playAudio(player, Sounds.CRAFT_POUCH_4164)
         }
 
-        override fun stop() {
-            super.stop()
-            animateScenery(player, objectIDs!!, 8510, true)
+        override fun onStop(cancelled: Boolean) {
+            if (startedAnimation) objectIDs?.let { animateScenery(player, it, 8510, true) }
         }
 
-        override fun reward(): Boolean {
-            if (delay == 1) {
-                delay = 6
-                animateScenery(player, objectIDs!!, 8509, true)
-                playAudio(player, Sounds.CRAFT_POUCH_4164)
-                return false
-            }
-
-            animateScenery(player, objectIDs!!, 8510, true)
-
+        override fun process(): Boolean {
+            playAudio(player, Sounds.CRAFT_POUCH_4164)
+            animate(player, Animations.WOLF_PLAYER_OBELISK_POUCH_CHARGE_8500)
             var crafted = 0
             while (crafted < amount)
             {

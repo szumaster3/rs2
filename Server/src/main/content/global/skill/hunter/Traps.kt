@@ -91,7 +91,7 @@ enum class Traps(@JvmField val settings: TrapSetting, vararg nodes: TrapNode) {
      * @param node the node object representing the trap location
      */
     fun create(player: Player, node: Node) {
-        player.pulseManager.run(TrapCreatePulse(player, node, this))
+        TrapCreateTask(player, node, this).start()
     }
 
     /**
@@ -111,7 +111,7 @@ enum class Traps(@JvmField val settings: TrapSetting, vararg nodes: TrapNode) {
             return
         }
         player.faceLocation(scenery.location)
-        player.pulseManager.run(TrapDismantlePulse(player, scenery, instance.getWrapper(scenery)!!))
+        TrapDismantleTask(player, scenery, instance.getWrapper(scenery)!!).start()
     }
 
     /**

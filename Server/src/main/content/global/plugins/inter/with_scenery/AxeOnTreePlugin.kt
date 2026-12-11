@@ -1,8 +1,7 @@
 package content.global.plugins.inter.with_scenery
 
 import content.global.skill.gather.woodcutting.WoodcuttingNode
-import content.global.skill.gather.woodcutting.WoodcuttingPulse
-import core.api.submitIndividualPulse
+import content.global.skill.gather.woodcutting.WoodcuttingTask
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import shared.consts.Items
@@ -19,7 +18,7 @@ class AxeOnTreePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, AXE_IDS, *TREE_IDS) { player, _, with ->
-            submitIndividualPulse(player, WoodcuttingPulse(player, with.asScenery()))
+            WoodcuttingTask(player, with.asScenery()).start()
             return@onUseWith true
         }
     }

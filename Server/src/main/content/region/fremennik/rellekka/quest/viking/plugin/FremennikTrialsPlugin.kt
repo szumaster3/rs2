@@ -3,7 +3,7 @@ package content.region.fremennik.rellekka.quest.viking.plugin
 import content.data.Quests
 
 import content.data.GameAttributes
-import content.global.skill.gather.woodcutting.WoodcuttingPulse
+import content.global.skill.gather.woodcutting.WoodcuttingTask
 import content.region.fremennik.plugin.LyreTeleport
 import content.region.fremennik.rellekka.dialogue.CouncilWorkerDialogue
 import content.region.fremennik.rellekka.quest.viking.dialogue.FremennikFishermanDialogue
@@ -423,7 +423,7 @@ class FremennikTrialsPlugin : InteractionListener {
          */
 
         on(SWAYING_TREE, IntType.SCENERY, "cut-branch") { player, node ->
-            player.pulseManager.run(WoodcuttingPulse(player, node as Scenery))
+            WoodcuttingTask(player, node as Scenery).start()
             return@on true
         }
 

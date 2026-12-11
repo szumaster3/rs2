@@ -20,7 +20,9 @@ class TarMakingTask(
     private var amount: Int
 ) : SkillingTask<Player>(player, cycleTicks = 4) {
 
-    override fun canStart(): Boolean {
+    override fun canStart(): Boolean = amount > 0
+
+    override fun canContinue(): Boolean {
         if (!isQuestComplete(player, Quests.DRUIDIC_RITUAL.questName)) {
             sendMessage(player, "You must complete the ${Quests.DRUIDIC_RITUAL.questName} quest before you can use Herblore.")
             return false
@@ -46,18 +48,12 @@ class TarMakingTask(
             return false
         }
 
-        return true
+        return amount > 0 && inInventory(player, tar.ingredient)
     }
 
     override fun playAnimation() {
         playAudio(player, Sounds.GRIND_2608)
         animate(player, Animations.HUMAN_HERBING_GRIND_364)
-    }
-
-    override fun canContinue(): Boolean {
-        return amount > 0 &&
-            inInventory(player, Items.SWAMP_TAR_1939, SWAMP_TAR_BATCH) &&
-            inInventory(player, tar.ingredient)
     }
 
     override fun process(): Boolean {

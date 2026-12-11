@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.SkillPulse
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import shared.consts.Animations
@@ -14,12 +14,18 @@ import shared.consts.Sounds
 /**
  * @author 'Vexia (original HerblorePulse)
  */
-class PotionMakingPulse(player: Player?, node: Item?, private var amount: Int, private val potion: GenericPotion) : SkillPulse<Item?>(player, node) {
+class PotionMakingTask(player: Player, node: Item?, private var amount: Int, private val potion: GenericPotion) : SkillingTask<Item>(
+    player, node,
+    cycleTicks = if (amount == 1 || potion.base != VIAL_OF_WATER) 3 else 1,
+    processDelay = if (amount == 1 || potion.base != VIAL_OF_WATER) 3 else 0,
+    resetAnimation = true,
+) {
 
-    private val initialAmount = amount
+    private val delayed = amount == 1 || potion.base != VIAL_OF_WATER
     private var cycles = 0
 
-    override fun checkRequirements(): Boolean {
+    override fun canContinue(): Boolean {
+        if (amount <= 0) return false
         if (!isQuestComplete(player, Quests.DRUIDIC_RITUAL.questName)) {
             sendMessage(player, "You must complete the ${Quests.DRUIDIC_RITUAL.questName} quest before you can use Herblore.")
             return false
@@ -41,23 +47,14 @@ class PotionMakingPulse(player: Player?, node: Item?, private var amount: Int, p
         return inInventory(player, potion.base ?: return false) && inInventory(player, potion.ingredient ?: return false)
     }
 
-    override fun animate() {}
+    override fun canStart(): Boolean = amount > 0
 
-    override fun reward(): Boolean {
+    override fun onStart() {
+        if (delayed) animate(player, ANIMATION)
+    }
+
+    override fun process(): Boolean {
         val isUnfinished = potion.base == VIAL_OF_WATER
-
-        if (initialAmount == 1 && delay == 1) {
-            animate(player, ANIMATION)
-            delay = 3
-            return false
-        }
-
-        if (!isUnfinished && delay == 1) {
-            animate(player, ANIMATION)
-            delay = 3
-            return false
-        }
-
         if (isUnfinished) handleUnfinished() else handleFinished()
         return --amount == 0
     }

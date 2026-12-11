@@ -3,7 +3,7 @@ package content.region.other.zanaris.quest.lostcity.plugin
 import content.data.Quests
 
 import content.data.skill.SkillingTool
-import content.global.skill.gather.woodcutting.WoodcuttingPulse
+import content.global.skill.gather.woodcutting.WoodcuttingTask
 import content.region.other.zanaris.quest.lostcity.npc.TreeSpiritNPC
 import core.api.*
 import core.game.dialogue.FaceAnim
@@ -150,7 +150,7 @@ class LostCityPlugin : InteractionListener {
                 return@on true
             }
 
-            player.pulseManager.run(WoodcuttingPulse(player, node as Scenery))
+            WoodcuttingTask(player, node as Scenery).start()
             return@on true
         }
 

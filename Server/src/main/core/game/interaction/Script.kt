@@ -63,5 +63,7 @@ class QueuedScript(
     executor: VoidExecutor,
     val strength: QueueStrength,
     persist: Boolean,
-) : Script<VoidExecutor>(executor, persist)
+) : Script<VoidExecutor>(executor, persist) {
+    internal var onEnd: (() -> Unit)? = null
+}
 class QueuedUseWith(executor: UseWithExecutor, val strength: QueueStrength, persist: Boolean, val used: Node, val with: Node) : Script<UseWithExecutor>(executor, persist)

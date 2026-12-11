@@ -2,115 +2,82 @@ package content.global.skill.fletching.bolt
 
 import core.api.*
 import core.game.dialogue.SkillDialogueHandler
-import core.game.dialogue.SkillDialogueHandler.SkillDialogue
 import core.game.interaction.Clocks
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
+import core.game.node.entity.player.Player
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
-import kotlin.math.min
-import shared.consts.*
+import shared.consts.Items
+
+private const val BATCH_SIZE = 10
 
 class BarbedBoltListener : InteractionListener {
     override fun defineListeners() {
-        /*
-         * Handles attaching the barb bolt tips with bronze bolts to create barbed bolts.
-         */
-
-        onUseWith(IntType.ITEM, Items.BARB_BOLTTIPS_47, Items.BRONZE_BOLTS_877) { player, used, with ->
+        onUseWith(IntType.ITEM, Items.BARB_BOLTTIPS_47, Items.BRONZE_BOLTS_877) { player, _, _ ->
             if (!clockReady(player, Clocks.SKILLING)) return@onUseWith true
 
             val handler =
-                object : SkillDialogueHandler(
-                    player,
-                    SkillDialogue.MAKE_SET_ONE_OPTION,
-                    Item(Items.BARBED_BOLTS_881)
-                ) {
-
-                    fun getMaxAmount() =
-                        min(
-                            amountInInventory(player, used.id),
-                            amountInInventory(player, with.id)
-                        )
-
+                object : SkillDialogueHandler(player, SkillDialogue.MAKE_SET_ONE_OPTION, Item(Items.BARBED_BOLTS_881)) {
                     override fun create(amount: Int, index: Int) {
-                        var remaining = if (amount >= getAll(0)) getMaxAmount() else amount * 10
-
-                        queueScript(player, 0, QueueStrength.WEAK) {
-                            if (remaining <= 0) {
-                                return@queueScript stopExecuting(player)
-                            }
-
-                            if (!clockReady(player, Clocks.SKILLING)) {
-                                return@queueScript stopExecuting(player)
-                            }
-
-                            if (getStatLevel(player, Skills.FLETCHING) < 51) {
-                                sendMessage(player, "You need a Fletching level of 51 to do this.")
-                                return@queueScript stopExecuting(player)
-                            }
-
-                            val tips = amountInInventory(player, used.id)
-                            val bolts = amountInInventory(player, with.id)
-
-                            if (tips <= 0) {
-                                sendMessage(player, "You have run out of barbed bolt tips.")
-                                return@queueScript stopExecuting(player)
-                            }
-
-                            if (bolts <= 0) {
-                                sendMessage(player, "You have run out of bronze bolts.")
-                                return@queueScript stopExecuting(player)
-                            }
-
-                            val batch = min(
-                                10,
-                                min(
-                                    min(tips, bolts),
-                                    remaining
-                                )
-                            )
-
-                            if (batch <= 0) {
-                                return@queueScript stopExecuting(player)
-                            }
-
-                            if (!hasSpaceFor(player, Item(Items.BARBED_BOLTS_881, batch))) {
-                                sendDialogue(player, "You do not have enough inventory space.")
-                                return@queueScript stopExecuting(player)
-                            }
-
-                            val removedTips = removeItem(player, Item(used.id, batch))
-                            val removedBolts = removeItem(player, Item(with.id, batch))
-
-                            if (!removedTips || !removedBolts) {
-                                return@queueScript stopExecuting(player)
-                            }
-
-                            addItem(player, Items.BARBED_BOLTS_881, batch)
-                            rewardXP(player, Skills.FLETCHING, 9.5 * batch)
-                            sendMessage(player, "You attach $batch barbed tips to the bronze bolts.")
-
-                            remaining -= batch
-
-                            return@queueScript delayClock(player, Clocks.SKILLING, 2, true)
-                        }
+                        val bolts = minOf(amount.toLong() * BATCH_SIZE, availablePairs(player).toLong()).toInt()
+                        if (bolts > 0) BarbedBoltTask(player, bolts).start()
                     }
 
-                    override fun getAll(index: Int) =
-                        getMaxAmount() / 10
+                    override fun getAll(index: Int): Int {
+                        val pairs = availablePairs(player)
+                        return pairs / BATCH_SIZE + if (pairs % BATCH_SIZE == 0) 0 else 1
+                    }
                 }
 
-            val maxAmount = handler.getMaxAmount()
-
-            if (maxAmount < 10) {
-                handler.create(1, 0)
-            } else {
-                handler.open()
-            }
-
+            if (availablePairs(player) < BATCH_SIZE) handler.create(1, 0) else handler.open()
             return@onUseWith true
         }
+    }
+}
+
+private fun availablePairs(player: Player): Int = minOf(
+    amountInInventory(player, Items.BARB_BOLTTIPS_47),
+    amountInInventory(player, Items.BRONZE_BOLTS_877),
+)
+
+private class BarbedBoltTask(player: Player, private var remaining: Int) : SkillingTask<Item>(
+    player, cycleTicks = 2, strength = QueueStrength.WEAK, waitForSkillingClock = false,
+) {
+    private var batch = 0
+
+    override fun canContinue(): Boolean {
+        if (getStatLevel(player, Skills.FLETCHING) < 51) {
+            sendMessage(player, "You need a Fletching level of 51 to do this.")
+            return false
+        }
+        val tips = amountInInventory(player, Items.BARB_BOLTTIPS_47)
+        val bolts = amountInInventory(player, Items.BRONZE_BOLTS_877)
+        if (tips <= 0 || bolts <= 0) {
+            sendMessage(
+                player, if (tips <= 0) "You have run out of barbed bolt tips." else "You have run out of bronze bolts."
+            )
+            return false
+        }
+        batch = minOf(BATCH_SIZE, remaining, minOf(tips, bolts))
+        if (!hasSpaceFor(player, Item(Items.BARBED_BOLTS_881, batch))) {
+            sendDialogue(player, "You do not have enough inventory space.")
+            return false
+        }
+        return true
+    }
+
+    override fun process(): Boolean {
+        if (!player.inventory.remove(
+                Item(Items.BARB_BOLTTIPS_47, batch), Item(Items.BRONZE_BOLTS_877, batch)
+            )
+        ) return true
+        if (!addItem(player, Items.BARBED_BOLTS_881, batch)) return true
+        rewardXP(player, Skills.FLETCHING, 9.5 * batch)
+        sendMessage(player, "You attach $batch barbed tips to the bronze bolts.")
+        remaining -= batch
+        return remaining == 0
     }
 }

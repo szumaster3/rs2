@@ -1,11 +1,11 @@
 package content.global.skill.magic.spells.modern
 
 import content.global.skill.magic.SpellListener
+import content.global.skill.magic.SpellUtils
 import content.global.skill.magic.spells.ModernSpells
 import content.global.skill.smithing.bar.BarItem
-import content.global.skill.smithing.smelt.SmeltingPulse
+import content.global.skill.smithing.smelt.SmeltingTask
 import core.api.*
-import core.game.node.entity.impl.PulseType
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
@@ -24,11 +24,8 @@ class SuperHeatSpell : SpellListener("modern") {
     override fun defineListeners() {
         onCast(ModernSpells.SUPERHEAT, ITEM) { player, node ->
             val item = node?.asItem() ?: return@onCast
-            requires(
-                player = player,
-                magicLevel = 43,
-                runes = arrayOf(Item(Items.FIRE_RUNE_554, 4), Item(Items.NATURE_RUNE_561, 1)),
-            )
+            requires(player, magicLevel = 43, runes = requiredRunes)
+            player.removeAttribute("spell:runes")
             if (!item.name.contains("ore") && !item.name.equals("coal", true)) {
                 playAudio(player, SOUND_EFFECT)
                 sendGraphics(player, GRAPHICS)
@@ -61,17 +58,33 @@ class SuperHeatSpell : SpellListener("modern") {
                 return@onCast
             }
 
-            lock(player, 3)
-            removeRunes(player)
-            addXP(player, 53.0)
-            playAudio(player, Sounds.SUPERHEAT_ALL_190)
+            val fromTablet = player.getAttribute("tablet-spell", false)
+            player.removeAttribute("tablet-spell")
             showMagicTab(player)
-            submitIndividualPulse(player, SmeltingPulse(player, item, bar, 1, true), type = PulseType.STANDARD)
-            setDelay(player, false)
+            SmeltingTask(player, item, bar, 1) { completeCast(player, fromTablet) }.start()
         }
     }
 
+    private fun completeCast(player: Player, fromTablet: Boolean): Boolean {
+        if (player.getAttribute("magic-delay", 0) > getWorldTicks()) return false
+        if (!fromTablet) {
+            if (player.skills.getLevel(Skills.MAGIC) < 43) {
+                sendMessage(player, "You need a Magic level of 43 to cast this spell.")
+                return false
+            }
+            val cost = mutableListOf<Item?>()
+            if (!requiredRunes.all { SpellUtils.hasRune(player, it, cost, true) }) return false
+            if (!player.inventory.remove(*cost.filterNotNull().toTypedArray())) return false
+            player.skills.addExperience(Skills.MAGIC, 53.0)
+        }
+        lock(player, 3)
+        playAudio(player, Sounds.SUPERHEAT_ALL_190)
+        setDelay(player)
+        return true
+    }
+
     companion object {
+        private val requiredRunes = arrayOf(Item(Items.FIRE_RUNE_554, 4), Item(Items.NATURE_RUNE_561))
         private val barsByPriority by lazy { BarItem.values().reversed() }
     }
 }

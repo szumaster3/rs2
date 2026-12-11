@@ -13,7 +13,9 @@ class FremennikShieldTask(
     private var amount: Int
 ) : SkillingTask<Item>(player, cycleTicks = 3) {
 
-    override fun canStart(): Boolean {
+    override fun canStart(): Boolean = amount > 0
+
+    override fun canContinue(): Boolean {
         val hasHammer = inInventory(player, Items.HAMMER_2347)
         val hasNails = inInventory(player, Items.BRONZE_NAILS_4819)
         val hasRope = inInventory(player, Items.ROPE_954)
@@ -35,12 +37,7 @@ class FremennikShieldTask(
             sendMessage(player, "You need at least 2 arctic pine logs to do this.")
             return false
         }
-        return true
-    }
-
-    override fun canContinue(): Boolean {
-        return amount > 0 &&
-                amountInInventory(player, Items.ARCTIC_PINE_LOGS_10810) >= 2
+        return amount > 0
     }
 
     override fun playAnimation() {

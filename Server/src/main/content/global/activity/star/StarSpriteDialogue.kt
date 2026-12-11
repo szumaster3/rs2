@@ -1,6 +1,7 @@
 package content.global.activity.star
 
 import com.google.gson.JsonObject
+import content.global.activity.star.timer.ShootingStarBonusTimer
 import core.ServerStore
 import core.ServerStore.Companion.getBoolean
 import core.api.*
@@ -91,7 +92,7 @@ class StarSpriteDialogue(player: Player? = null) : Dialogue(player) {
                         "coins.",
                     )
                     getStoreFile().addProperty(player.username.lowercase(), true)
-                    val timer = getOrStartTimer<ShootingStarBonus>(player)
+                    val timer = getOrStartTimer<ShootingStarBonusTimer>(player)
                     timer.ticksLeft = 1500
                 }
                 stage = 52

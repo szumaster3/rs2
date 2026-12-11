@@ -3,7 +3,7 @@ package content.global.bots
 import content.data.Quests
 import content.global.skill.gather.mining.MiningNode
 import content.global.skill.smithing.bar.BarItem
-import content.global.skill.smithing.smelt.SmeltingPulse
+import content.global.skill.smithing.smelt.SmeltingTask
 import core.api.amountInBank
 import core.api.amountInInventory
 import core.api.clockReady
@@ -170,15 +170,13 @@ class CannonballSmelter : Script() {
             }
 
             State.SMELT_BARS -> {
+                if (bot.scripts.hasTypeInQueue(QueueStrength.NORMAL) || !clockReady(bot, Clocks.SKILLING)) return
                 val amount = minOf(
                     amountInInventory(bot, Items.IRON_ORE_440),
                     amountInInventory(bot, Items.COAL_453) / 2,
                 )
                 if (amount > 0) {
-                    bot.pulseManager.run(SmeltingPulse(bot, null, BarItem.STEEL, amount))
-                    if (!bot.pulseManager.hasPulseRunning()) {
-                        state = State.TO_BANK
-                    }
+                    SmeltingTask(bot, null, BarItem.STEEL, amount).start()
                 } else {
                     state = if (amountInInventory(bot, Items.STEEL_BAR_2353) > 0) State.SMELTING_CBALLS else State.TO_BANK
                 }

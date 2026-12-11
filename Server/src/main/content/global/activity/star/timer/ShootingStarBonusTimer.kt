@@ -1,4 +1,4 @@
-package content.global.activity.star
+package content.global.activity.star.timer
 
 import com.google.gson.JsonObject
 import core.api.sendMessage
@@ -10,7 +10,7 @@ import core.game.system.timer.PersistTimer
  * Star bonus timer.
  * @author Ceikry.
  */
-class ShootingStarBonus : PersistTimer(1, "shootingstar:bonus") {
+class ShootingStarBonusTimer : PersistTimer(1, "shootingstar:bonus") {
     var ticksLeft = 1500
 
     override fun save(

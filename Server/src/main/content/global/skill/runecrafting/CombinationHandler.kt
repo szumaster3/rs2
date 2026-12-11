@@ -44,7 +44,7 @@ class CombinationHandler :
         val first = altar.rune?.let { Runes.forId(it.rune.id) } ?: return false
         val second = Runes.forId(otherRune.rune.id) ?: return false
         val combo = CombinationRune.forCrafting(first, second) ?: return false
-        player.pulseManager.run(RunecraftPulse(player, event.usedItem, altar, true, combo))
+        RunecraftTask(player, event.usedItem, altar, true, combo).start()
         return true
     }
 }

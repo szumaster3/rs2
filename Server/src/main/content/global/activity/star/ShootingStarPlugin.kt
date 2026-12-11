@@ -10,6 +10,7 @@ import core.game.system.command.Privilege
 import core.game.world.GameWorld
 import core.tools.Log
 import core.tools.ticksToMinutes
+import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Scenery
 
@@ -51,8 +52,8 @@ class ShootingStarPlugin :
             return@on true
         }
 
-        on(SHOOTING_STARS, IntType.SCENERY, "mine") { player, _ ->
-            star.mine(player)
+        on(SHOOTING_STARS, IntType.SCENERY, "mine") { player, node ->
+            star.mine(player, node.asScenery())
             return@on true
         }
 
@@ -89,7 +90,7 @@ class ShootingStarPlugin :
         private val star = ShootingStar()
         private val tickDelay = if (GameWorld.settings?.isDevMode == true) core.tools.minutesToTicks(5) else core.tools.minutesToTicks(120)
         private val scoreboardEntries = ArrayList<ScoreboardEntry>()
-        private val scoreboardIface = 787
+        private val scoreboardIface = Components.COMPONENT_787
         val SHOOTING_STARS = ShootingStarType.values().map(ShootingStarType::objectId).toIntArray()
         val STAR_DUST = Items.STARDUST_13727
 

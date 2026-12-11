@@ -155,7 +155,7 @@ class ScriptProcessor(val entity: Entity) {
             val strength = queueStrength(script) ?: continue
             if (entity.delayed() && strength != QueueStrength.SOFT) continue
             if (script is QueuedUseWith && entity !is Player) {
-                queue.remove(script)
+                cancelQueuedScript(script)
                 log(this::class.java, Log.ERR, "Tried to queue an item UseWith interaction for a non-player!")
                 continue
             }
@@ -169,10 +169,11 @@ class ScriptProcessor(val entity: Entity) {
             }
             script.nextExecution = GameWorld.ticks + 1
             val finished = executeScript(script)
-            script.state++
-            if (finished && !script.persist) queue.remove(script)
-            else if (finished) script.state = 0
             anyExecuted = true
+            if (script !in queue) continue
+            script.state++
+            if (finished && !script.persist) cancelQueuedScript(script)
+            else if (finished) script.state = 0
         }
         return !anyExecuted
     }
@@ -247,7 +248,11 @@ class ScriptProcessor(val entity: Entity) {
                 Log.ERR,
                 "Error processing ${script::class.java.simpleName} - stopping the script. Exception follows: $sw"
             )
-            reset()
+            if (queueStrength(script) != null) {
+                cancelQueuedScript(script)
+            } else if (isActiveInteraction(script)) {
+                reset()
+            }
         } finally {
             if (currentScript === script) currentScript = previousScript
         }
@@ -258,23 +263,79 @@ class ScriptProcessor(val entity: Entity) {
      * Removes weak scripts from the queue.
      */
     fun removeWeakScripts() {
-        queue.removeAll { queueStrength(it) == QueueStrength.WEAK }
+        removeQueuedScripts { queueStrength(it) == QueueStrength.WEAK }
     }
 
     /**
      * Removes normal priority scripts from the queue.
      */
     fun removeNormalScripts() {
-        queue.removeAll { queueStrength(it) == QueueStrength.NORMAL }
+        removeQueuedScripts { queueStrength(it) == QueueStrength.NORMAL }
     }
 
     /**
      * Cancels scripts interrupted by a new action without affecting STRONG or SOFT.
      */
     fun interruptQueuedActions() {
-        queue.removeAll {
+        removeQueuedScripts {
             val strength = queueStrength(it)
             strength == QueueStrength.WEAK || strength == QueueStrength.NORMAL
+        }
+    }
+
+    /**
+     * Removes a specific queued script regardless of its persistence.
+     */
+    internal fun cancelQueuedScript(script: Script<*>): Boolean {
+        val index = queue.indexOfFirst { it === script }
+        if (index < 0) return false
+        queue.removeAt(index)
+        takeEndHandler(script)?.let { notifyQueuedScriptEnd(it) }
+        return true
+    }
+
+    /**
+     * Cancels only the currently executing queued script.
+     */
+    internal fun cancelActiveQueuedScript(): Boolean {
+        val script = currentScript ?: return false
+        return cancelQueuedScript(script)
+    }
+
+    /**
+     * Removes pending scripts when the entity is permanently removed.
+     */
+    fun clearQueuedScripts() {
+        removeQueuedScripts { true }
+    }
+
+    private fun removeQueuedScripts(predicate: (Script<*>) -> Boolean) {
+        var callbacks: ArrayList<() -> Unit>? = null
+        queue.removeAll { script ->
+            if (!predicate(script)) return@removeAll false
+            val callback = takeEndHandler(script)
+            if (callback != null) {
+                val pending = callbacks ?: ArrayList<() -> Unit>().also { callbacks = it }
+                pending.add(callback)
+            }
+            true
+        }
+        // A callback may change the queue. Finish removing all matching entries first.
+        callbacks?.forEach { notifyQueuedScriptEnd(it) }
+    }
+
+    private fun takeEndHandler(script: Script<*>): (() -> Unit)? {
+        if (script !is QueuedScript) return null
+        val callback = script.onEnd
+        script.onEnd = null
+        return callback
+    }
+
+    private fun notifyQueuedScriptEnd(callback: () -> Unit) {
+        try {
+            callback()
+        } catch (e: Exception) {
+            log(this::class.java, Log.ERR, "Error ending queued script: $e")
         }
     }
 
@@ -394,22 +455,27 @@ class ScriptProcessor(val entity: Entity) {
      * Adds a script to the queue with the specified strength.
      */
     fun addToQueue(script: Script<*>, strength: QueueStrength) {
+        tryAddToQueue(script, strength)
+    }
+
+    internal fun tryAddToQueue(script: Script<*>, strength: QueueStrength): Boolean {
         if (script !is QueuedScript && script !is QueuedUseWith) {
             log(
                 this::class.java,
                 Log.ERR,
                 "Tried to queue ${script::class.java.simpleName} as a queueable script but it's not!"
             )
-            return
+            return false
         }
         if (queueStrength(script) != strength) {
             log(this::class.java, Log.ERR, "Queue strength does not match the script strength!")
-            return
+            return false
         }
-        if (strength == QueueStrength.WEAK && hasTypeInQueue(QueueStrength.STRONG)) return
+        if (strength == QueueStrength.WEAK && hasTypeInQueue(QueueStrength.STRONG)) return false
         if (strength == QueueStrength.STRONG) removeWeakScripts()
         script.nextExecution = max(GameWorld.ticks + 1, script.nextExecution)
         queue.add(script)
+        return true
     }
 
     /**

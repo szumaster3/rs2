@@ -102,7 +102,7 @@ class RunecraftingPlugin : OptionHandler() {
                 if (a == Altar.ASTRAL) {
                     if (!hasRequirement(player, Quests.LUNAR_DIPLOMACY.questName)) return false
                 }
-                player.pulseManager.run(RunecraftPulse(player, null, a!!, false, null))
+                RunecraftTask(player, null, a!!, false, null).start()
             }
 
             "locate" -> {

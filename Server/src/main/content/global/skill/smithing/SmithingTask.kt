@@ -36,9 +36,7 @@ class SmithingTask(
     }
 
     override fun canStart(): Boolean {
-        if (!player.inventory.contains(bar.barType.barType, bar.smithingType.required * amount)) {
-            amount = amountInInventory(player, bar.barType.barType)
-        }
+        amount = amount.coerceAtMost(amountInInventory(player, bar.barType.barType) / bar.smithingType.required)
 
         player.interfaceManager.close()
 
@@ -82,7 +80,7 @@ class SmithingTask(
             return false
         }
 
-        if (!anyInInventory(player, bar.barType.barType, bar.smithingType.required)) {
+        if (!inInventory(player, bar.barType.barType, bar.smithingType.required)) {
             sendMessage(
                 player,
                 "You don't have enough ${
@@ -97,7 +95,7 @@ class SmithingTask(
             return false
         }
 
-        return true
+        return amount > 0
     }
 
     override fun playAnimation() {
@@ -106,7 +104,9 @@ class SmithingTask(
 
     override fun canContinue(): Boolean {
         return amount > 0 &&
-                anyInInventory(player, bar.barType.barType, bar.smithingType.required)
+                inInventory(player, Items.HAMMER_2347, 1) &&
+                getDynLevel(player, Skills.SMITHING) >= bar.level &&
+                inInventory(player, bar.barType.barType, bar.smithingType.required)
     }
 
     override fun process(): Boolean {

@@ -1,5 +1,5 @@
 import content.global.skill.runecrafting.item.Rune
-import content.global.skill.runecrafting.RunecraftPulse
+import content.global.skill.runecrafting.RunecraftTask
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 
@@ -13,7 +13,7 @@ class RunecraftTests {
     ) {
         var total = 0.0
         for (i in 0 until 3000) {
-            total += RunecraftPulse.getMultiplier(rcLevel, rune, revision)
+            total += RunecraftTask.getMultiplier(rcLevel, rune, revision)
         }
         val average = total / 3000.0
         Assertions.assertTrue(lo <= average && average <= hi, "rollRc: $rcLevel ${rune.name} $revision: $average")

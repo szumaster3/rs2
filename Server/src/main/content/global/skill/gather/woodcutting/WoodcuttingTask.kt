@@ -7,13 +7,12 @@ import core.api.*
 import core.cache.def.impl.ItemDefinition.Companion.forId
 import core.game.dialogue.FaceAnim
 import core.game.event.ResourceProducedEvent
-import core.game.node.entity.impl.Animator
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
-import core.game.system.task.Pulse
+import core.game.node.entity.skill.SkillingTask
 import core.game.world.map.Location
 import core.game.world.map.RegionManager.getLocalPlayers
 import core.game.world.update.flag.context.Animation
@@ -25,12 +24,18 @@ import java.util.*
 import java.util.stream.Collectors
 
 /**
- * Woodcutting skill pulse.
+ * Handles woodcutting actions started by quest and item interactions.
  *
  * @author Ceikry
  * @author ceik (original WoodcuttingSkillPulse)
  */
-class WoodcuttingPulse(private val player: Player, private val node: Scenery) : Pulse(1, player, node) {
+class WoodcuttingTask(player: Player, private val tree: Scenery) : SkillingTask<Scenery>(
+    player, tree,
+    cycleTicks = 4,
+    processDelay = 3,
+    resetAnimation = true,
+    interactionRange = 1,
+) {
 
     private val woodcuttingSounds = intArrayOf(
         Sounds.WOODCUTTING_HIT_3038,
@@ -41,47 +46,16 @@ class WoodcuttingPulse(private val player: Player, private val node: Scenery) : 
     )
 
     private var resource: WoodcuttingNode? = null
-    private var ticks = 0
-    private var resetAnimation: Boolean = true
-
-    init {
-        super.stop()
+    override fun canStart(): Boolean {
+        resource = WoodcuttingNode.forId(tree.id)
+        return resource != null
     }
 
-    fun message(type: Int) {
-        if (type == 0) {
-            sendMessage(player, "You swing your axe at the tree.")
-        }
+    override fun onStart() {
+        sendMessage(player, "You swing your axe at the tree.")
     }
 
-    override fun pulse(): Boolean {
-        if (!checkRequirements()) {
-            return true
-        }
-        animate()
-        return reward()
-    }
-
-    override fun stop() {
-        if (resetAnimation) {
-            player.animate(Animation(-1, Animator.Priority.HIGH))
-        }
-        super.stop()
-        message(1)
-    }
-
-    override fun start() {
-        resource = WoodcuttingNode.forId(node.id)
-        if (resource == null) {
-            return
-        }
-        if (checkRequirements()) {
-            super.start()
-            message(0)
-        }
-    }
-
-    fun checkRequirements(): Boolean {
+    override fun canContinue(): Boolean {
         if (getStatLevel(player, Skills.WOODCUTTING) < resource!!.level) {
             sendMessage(player, "You need a Woodcutting level of " + resource!!.level + " to chop this tree.")
             return false
@@ -97,7 +71,7 @@ class WoodcuttingPulse(private val player: Player, private val node: Scenery) : 
         return true
     }
 
-    fun animate() {
+    override fun playAnimation() {
         if (!player.animator.isAnimating) {
             player.animate(SkillingTool.getAxe(player)?.let { Animation(it.animation) })
 
@@ -115,11 +89,9 @@ class WoodcuttingPulse(private val player: Player, private val node: Scenery) : 
     }
 
 
-    fun reward(): Boolean {
-        if (++ticks % 4 != 0) {
-            return false
-        }
-        if (node.id == shared.consts.Scenery.TREE_10041) {
+    override fun process(): Boolean {
+        playAnimation()
+        if (tree.id == shared.consts.Scenery.TREE_10041) {
             sendNPCDialogue(
                 player,
                 NPCs.WOM_BANKGUARD_2574,
@@ -157,22 +129,21 @@ class WoodcuttingPulse(private val player: Player, private val node: Scenery) : 
             // Send the message for the resource reward, and in the case of the dramen tree, authentically abort the chopping action
             if (resource == WoodcuttingNode.DRAMEN_TREE) {
                 sendMessage(player, "You cut a branch from the Dramen tree.")
-                stop()
             } else {
                 sendMessage(player, "You get some " + forId(reward).name.lowercase(Locale.getDefault()) + ".")
             }
 
             if(resource == WoodcuttingNode.SWAYING_TREE) {
                 sendMessage(player, "You cut a branch from the strangely musical tree.")
-                stop()
             }
 
             // Reward
             addItem(player, reward, rewardAmount)
-            player.dispatch(ResourceProducedEvent(reward, rewardAmount, node, -1))
+            player.dispatch(ResourceProducedEvent(reward, rewardAmount, tree, -1))
         }
 
-        return rollDepletion()
+        val depleted = rollDepletion()
+        return depleted || resource == WoodcuttingNode.DRAMEN_TREE || resource == WoodcuttingNode.SWAYING_TREE
     }
 
     private fun rollDepletion(): Boolean {
@@ -183,7 +154,7 @@ class WoodcuttingPulse(private val player: Player, private val node: Scenery) : 
         if (resource!!.respawnRate > 0) {
             if (RandomFunction.roll(8) || resource!!.identifier.toInt() == 1 || resource!!.identifier.toInt() == 2 || resource!!.identifier.toInt() == 3 || resource!!.identifier.toInt() == 6) {
                 if (resource!!.isFarming) {
-                    val fPatch = forObject(node.asScenery())
+                    val fPatch = forObject(tree.asScenery())
                     if (fPatch != null) {
                         val patch = fPatch.getPatchFor(player, true)
                         patch.setCurrentState(patch.getCurrentState() + 1)
@@ -191,11 +162,11 @@ class WoodcuttingPulse(private val player: Player, private val node: Scenery) : 
                     return true
                 }
                 if (resource!!.emptyId > -1) {
-                    SceneryBuilder.replace(node, node.transform(resource!!.emptyId), resource!!.respawnDuration)
+                    SceneryBuilder.replace(tree, tree.transform(resource!!.emptyId), resource!!.respawnDuration)
                 } else {
-                    SceneryBuilder.replace(node, node.transform(0), resource!!.respawnDuration)
+                    SceneryBuilder.replace(tree, tree.transform(0), resource!!.respawnDuration)
                 }
-                node.isActive = false
+                tree.isActive = false
 
                 playAudio(player, Sounds.TREE_FALLING_2734)
                 return true

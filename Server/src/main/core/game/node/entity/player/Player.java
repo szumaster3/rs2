@@ -402,6 +402,7 @@ public class Player extends Entity {
      * Final cleanup when the player logs out or is removed.
      */
     public void finishClear() {
+        scripts.clearQueuedScripts();
         core.game.bots.GeneralBotCreator.BotScriptPulse script = getAttribute("botting:script", null);
         if (script != null) script.stop();
         if (!isArtificial()) GameWorld.getLogoutListeners().forEach((it) -> it.logout(this));

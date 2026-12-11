@@ -99,7 +99,7 @@ class ShootingStar(var level: ShootingStarType = starTypes.random()) {
         store.addProperty("dustLeft", dustLeft)
         store.addProperty("isDiscovered", isDiscovered)
 
-        val newStar = Scenery(level.objectId, starScenery.location)
+        val newStar = Scenery(level.objectId, starScenery.location).asConstructed()
         SceneryBuilder.replace(starScenery, newStar)
         starScenery = newStar
     }
@@ -110,7 +110,7 @@ class ShootingStar(var level: ShootingStarType = starTypes.random()) {
         SceneryBuilder.remove(starScenery)
         rebuildVars()
         clearSprite()
-        SceneryBuilder.add(starScenery)
+        starScenery = SceneryBuilder.add(starScenery)
         isSpawned = true
         sendNews("A shooting star level ${level.ordinal + 1} just crashed near $location!")
     }
@@ -154,8 +154,9 @@ class ShootingStar(var level: ShootingStarType = starTypes.random()) {
         }
     }
 
-    fun mine(player: Player) {
-        player.pulseManager.run(ShootingStarMiningPulse(player, starScenery, this))
+    fun mine(player: Player, node: Scenery = starScenery): ShootingStarMiningTask? {
+        if (!isSpawned || node.wrapper !== starScenery.wrapper) return null
+        return ShootingStarMiningTask(player, starScenery, this).also { it.start() }
     }
 
     fun prospect(player: Player) {

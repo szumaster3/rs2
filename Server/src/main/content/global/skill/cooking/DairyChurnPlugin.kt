@@ -8,7 +8,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.SkillPulse
+import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.update.flag.context.Animation
@@ -82,14 +82,14 @@ class DairyChurnPlugin : InteractionListener, InterfaceListener {
                 return@onNative true
             }
             when (operation) {
-                0 -> player.pulseManager.run(DairyChurnPulse(player, product, 1))
-                1 -> player.pulseManager.run(DairyChurnPulse(player, product, 5))
-                2 -> player.pulseManager.run(DairyChurnPulse(player, product, 10))
+                0 -> DairyChurnTask(player, product, 1).start()
+                1 -> DairyChurnTask(player, product, 5).start()
+                2 -> DairyChurnTask(player, product, 10).start()
                 3 -> {
                     closeChatBox(player)
                     sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { input ->
                         val amount = input as? Int ?: return@sendInputDialogue
-                        if (amount > 0) player.pulseManager.run(DairyChurnPulse(player, product, amount))
+                        if (amount > 0) DairyChurnTask(player, product, amount).start()
                     }
                 }
                 else -> return@onNative false
@@ -103,11 +103,11 @@ class DairyChurnPlugin : InteractionListener, InterfaceListener {
  * Handles the churning process for dairy products.
  * @author 'Vexia
  */
-private class DairyChurnPulse(
+private class DairyChurnTask(
     player: Player,
     private val churnable: Churnable,
     private var amount: Int
-) : SkillPulse<Item?>(player, churnable.product) {
+) : SkillingTask<Item>(player, cycleTicks = 1, resetAnimation = true) {
 
     companion object {
         private val CHURN_ANIMATION = Animation(Animations.PLAYER_CHURNS_MILK_SHORT_2793)
@@ -118,7 +118,7 @@ private class DairyChurnPulse(
     private var cycle: Int = 0
     private var ticks = 0
 
-    override fun checkRequirements(): Boolean {
+    override fun canContinue(): Boolean {
         if (!hasLevelDyn(player, Skills.COOKING, churnable.level)) {
             sendMessage(player, "You need a Cooking level of at least ${churnable.level} to make $churnable.")
             return false
@@ -130,21 +130,22 @@ private class DairyChurnPulse(
             return false
         }
         ingredient = next
-        node = next.product
         cycle = Churnable.getChurnDelay(next, churnable)
         ticks = 0
         closeChatBox(player)
         return true
     }
 
-    override fun animate() {
+    override fun canStart(): Boolean = amount > 0
+
+    override fun playAnimation() {
         if (ticks % ANIMATION_REFRESH_TICKS == 0) {
             player.animate(CHURN_ANIMATION)
         }
         if (ticks == 0) playAudio(player, Sounds.CHURN_2574, 1)
     }
 
-    override fun reward(): Boolean {
+    override fun process(): Boolean {
         ticks++
         if (ticks < cycle) return false
 
