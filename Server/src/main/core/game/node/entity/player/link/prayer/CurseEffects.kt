@@ -15,9 +15,9 @@ object CurseEffects {
         val timer = entity.timers.getTimer<CurseDrain>()
         if (timer == null) {
             val drain = CurseDrain()
-            drain.apply(skill, percentage, leech)
+            drain.apply(entity, skill, percentage, leech)
             entity.timers.registerTimer(drain)
-        } else if (!timer.apply(skill, percentage, leech)) {
+        } else if (!timer.apply(entity, skill, percentage, leech)) {
             return
         }
         if (entity is Player) entity.prayer.curses.syncStats()

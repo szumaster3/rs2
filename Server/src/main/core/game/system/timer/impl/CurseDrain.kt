@@ -3,6 +3,7 @@ package core.game.system.timer.impl
 import core.api.getWorldTicks
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.game.system.timer.RSTimer
 import core.game.system.timer.TimerFlag
 
@@ -24,11 +25,11 @@ class CurseDrain : RSTimer(
      *
      * @return True if the modifier was applied.
      */
-    fun apply(skill: Int, percentage: Int, leech: Boolean): Boolean {
+    fun apply(entity: Entity, skill: Int, percentage: Int, leech: Boolean): Boolean {
         val now = getWorldTicks()
         val previous = drains[skill]
         if (previous != null && previous.expires > now && previous.percentage > percentage) return false
-        drains.entries.removeIf { it.value.expires <= now }
+        expire(entity, now)
         drains[skill] = Drain(percentage, leech, now + DURATION)
         nextExecution = drains.values.minOf { it.expires }
         return true
@@ -51,11 +52,24 @@ class CurseDrain : RSTimer(
 
     override fun run(entity: Entity): Boolean {
         val now = getWorldTicks()
-        drains.entries.removeIf { it.value.expires <= now }
+        expire(entity, now)
         if (drains.isEmpty()) return false
         runInterval = (drains.values.minOf { it.expires } - now).coerceAtLeast(1)
         if (entity is Player) entity.prayer.curses.syncStats()
         return true
+    }
+
+    private fun expire(entity: Entity, now: Int) {
+        val iterator = drains.entries.iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (entry.value.expires > now) continue
+            val skill = entry.key
+            iterator.remove()
+            if (entity is Player) {
+                entity.sendMessage("Your ${Skills.SKILL_NAME[skill]} is now unaffected by sap and leech curses.")
+            }
+        }
     }
 
     override fun onRemoval(entity: Entity) {
