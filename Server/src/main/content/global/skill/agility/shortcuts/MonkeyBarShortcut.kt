@@ -1,18 +1,16 @@
 package content.global.skill.agility.shortcuts
 
-import core.api.forceMove
-
 import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityShortcut
-import core.api.finishDiaryTask
-import core.api.hasDiaryTaskComplete
-import core.api.refreshAppearance
+import content.global.skill.agility.finishShortcut
+import content.global.skill.agility.forceMoveShortcut
+import core.api.*
+import core.game.interaction.QueueStrength
 import core.game.node.Node
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.scenery.Scenery
-import core.game.system.task.Pulse
-import core.game.world.GameWorld.Pulser
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -54,72 +52,29 @@ class MonkeyBarShortcut : AgilityShortcut {
 
         val start = player.location
         val dir = direct
-        var failed: Boolean = false
-        forceMove(
-            player,
-            start.transform(dir),
-            start.transform(dir.stepX shl 1, dir.stepY shl 1, 0),
-            Animation.create(Animations.HUMAN_MONKEYBARS_ON_742),
-            Animation.create(Animations.HUMAN_MONKEYBARS_WALK_744),
-        )
-        player.logoutListeners["monkey-bar"] = { p: Player ->
-            p.location = start
-        }
-
-        Pulser.submit(
-            object : Pulse(2, player) {
-                var count: Int = 0
-
-                override fun pulse(): Boolean {
-                    if (++count == 1) {
-                        if (scenery.id == 2321 && (AgilityHandler.hasFailed(player, 57, 0.01).also { failed = it })) {
-                            delay = 1
-                            player.animate(Animation.create(Animations.HUMAN_MONKEYBARS_OFF_743))
-                            return false
-                        }
-                        delay = 4
-                        AgilityHandler.walk(
-                            player,
-                            -1,
-                            player.location.transform(dir),
-                            player.location.transform(dir.stepX * 4, dir.stepY * 4, 0),
-                            Animation.create(Animations.BOLT_IMPACT_662),
-                            0.0,
-                            null,
-                        )
-                    } else if (count == 2) {
-                        if (failed) {
-                            player.appearance.setAnimations()
-                            refreshAppearance(player)
-                            AgilityHandler.fail(
-                                player,
-                                2,
-                                Location(2599, 9564, 0),
-                                Animation.create(Animations.HUMAN_FALLING_4_768),
-                                RandomFunction.random(1, 3),
-                                null,
-                            )
-                            player.logoutListeners.remove("monkey-bar")
-                            return true
-                        }
-                        AgilityHandler.forceWalk(
-                            player,
-                            -1,
-                            player.location,
-                            player.location.transform(dir),
-                            Animation.create(Animations.HUMAN_MONKEYBARS_OFF_743),
-                            10,
-                            experience,
-                            null,
-                        )
+        val mounted = start.transform(dir.stepX * 2, dir.stepY * 2, 0)
+        val farBar = mounted.transform(dir.stepX * 4, dir.stepY * 4, 0)
+        val end = farBar.transform(dir)
+        player.logoutListeners["monkey-bar"] = { p: Player -> p.location = start }
+        forceMoveShortcut(player, start, mounted, Animation(Animations.HUMAN_MONKEYBARS_ON_742), dir) {
+            if (scenery.id == 2321 && AgilityHandler.hasFailed(player, 57, 0.01)) {
+                finishShortcut(player, Animation(Animations.HUMAN_MONKEYBARS_OFF_743))
+                queueScript(player, 2, QueueStrength.SOFT) {
+                    AgilityHandler.fail(player, 2, Location(2599, 9564, 0),
+                        Animation(Animations.HUMAN_FALLING_4_768), RandomFunction.random(1, 3), null)
+                    player.logoutListeners.remove("monkey-bar")
+                    stopExecuting(player)
+                }
+            } else {
+                forceMoveShortcut(player, mounted, farBar, Animation(Animations.HUMAN_MONKEYBARS_WALK_744), dir, 120) {
+                    forceMoveShortcut(player, farBar, end, Animation(Animations.HUMAN_MONKEYBARS_OFF_743), dir) {
+                        player.skills.addExperience(Skills.AGILITY, experience, true)
                         player.logoutListeners.remove("monkey-bar")
                         finishDiaryTask(player, DiaryType.ARDOUGNE, 2, 12)
-                        return true
                     }
-                    return false
                 }
-            },
-        )
+            }
+        }
     }
 
     override fun getDestination(n: Node, node: Node): Location? {

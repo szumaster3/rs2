@@ -1,14 +1,16 @@
 package content.global.skill.agility.shortcuts
 
+import content.global.skill.agility.finishShortcut
+import content.global.skill.agility.forceMoveHidden
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
+import core.game.interaction.QueueStrength
 import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
-import core.game.node.scenery.Scenery
-import core.game.system.task.Pulse
 import core.game.world.map.Location
+import core.game.world.map.Direction
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
@@ -32,39 +34,17 @@ class DesertWallShortcut : OptionHandler() {
             return true
         }
 
-        player.lock(4)
-        val scenery = node as Scenery
-
-        if (scenery.id == SCENERY_ID) {
-            forceMove(
-                player,
-                START_LOCATION,
-                scenery.location,
-                CLIMB_DOWN,
-                Animation(Animations.AGILTY_SHORTCUT_TUNNEL_WALK_2590),
-                node.direction
-            )
-            submitIndividualPulse(
-                player,
-                object : Pulse(1, player) {
-                    var counter = 0
-                    override fun pulse(): Boolean =
-                        when (++counter) {
-                            2 -> {
-                                animate(player, CRAWL_THROUGH)
-                                teleport(player, END_LOCATION)
-                                false
-                            }
-
-                            3 -> {
-                                forceMove(player, END_LOCATION, END_LOCATION, CLIMB_UP)
-                                true
-                            }
-
-                            else -> false
-                        }
-                },
-            )
+        if (node.id == SCENERY_ID) {
+            val direction = Direction.getLogicalDirection(START_LOCATION, END_LOCATION)
+            queueScript(player, 0, QueueStrength.STRONG) {
+                if (!finishedMoving(player)) return@queueScript keepRunning(player)
+                forceMoveHidden(player, node.location, CLIMB_DOWN, 60, direction) {
+                    forceMoveHidden(player, END_LOCATION, CRAWL_THROUGH, 120, direction) {
+                        finishShortcut(player, CLIMB_UP)
+                    }
+                }
+                stopExecuting(player)
+            }
         }
         return true
     }

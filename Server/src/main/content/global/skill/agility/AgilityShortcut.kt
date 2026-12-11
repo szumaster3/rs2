@@ -108,23 +108,6 @@ abstract class AgilityShortcut(
     }
 
     /**
-     * Returns the mirrored direction for object orientation.
-     *
-     * @param direction The original direction.
-     * @return The mirrored direction.
-     */
-    protected fun getObjectDirection(direction: Direction): Direction = when (direction) {
-        Direction.NORTH -> Direction.EAST
-        Direction.SOUTH -> Direction.WEST
-        Direction.EAST -> Direction.NORTH
-        Direction.WEST -> Direction.SOUTH
-        Direction.NORTH_WEST -> Direction.NORTH_EAST
-        Direction.NORTH_EAST -> Direction.SOUTH_EAST
-        Direction.SOUTH_WEST -> Direction.NORTH_WEST
-        Direction.SOUTH_EAST -> Direction.SOUTH_WEST
-    }
-
-    /**
      * Calculates destination location after moving through a pipe obstacle.
      *
      * @param player The player.

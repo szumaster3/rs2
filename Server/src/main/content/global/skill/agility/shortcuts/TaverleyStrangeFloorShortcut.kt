@@ -2,14 +2,16 @@ package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityShortcut
-import core.api.animate
+import content.global.skill.agility.forceMoveShortcut
 import core.api.animateScenery
+import core.api.impact
+import core.api.sendMessage
+import core.game.node.entity.combat.ImpactHandler
 import core.api.playAudio
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
-import core.game.system.task.Pulse
-import core.game.world.GameWorld
 import core.game.world.map.Location
+import core.game.world.map.Direction
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Animations
@@ -28,35 +30,23 @@ class TaverleyStrangeFloorShortcut : AgilityShortcut(intArrayOf(9294), 80, 12.5,
         val start = Location.create(if (fromLeft) 2877 else 2881, 9813, 0)
         val end = Location.create(if (fromLeft) 2881 else 2877, 9813, 0)
 
-        AgilityHandler.forceWalk(player, -1, start, end, Animation(Animations.IC_RUNNING_1995), 13, 0.0, null)
-
-        GameWorld.Pulser.submit(object : Pulse(1, player) {
-            var counter = 0
-            var fail = AgilityHandler.hasFailed(player, 1, 0.1)
-            override fun pulse(): Boolean {
-                when (counter++) {
-                    0 -> animate(player, Animations.IC_RUNNING_1995)
-                    1 -> {
-                        playAudio(player, Sounds.JUMP_2461)
-                        animate(player, Animations.HUMAN_JUMP_HURDLE_1603, true)
-                        if (fail) {
-                            playAudio(player, Sounds.FLOOR_SPIKES_1383)
-                            playAudio(player, Sounds.JUMP_BLADES_2464)
-                            animateScenery(scenery, 1111)
-                            AgilityHandler.fail(
-                                player,
-                                0,
-                                end,
-                                Animation(Animations.HUMAN_JUMP_HURDLE_1603),
-                                Random.nextInt(1, 7),
-                                "You trigger the trap as you jump over it."
-                            )
-                            return true
-                        }
-                    }
-                }
-                return false
+        val direction = if (fromLeft) Direction.EAST else Direction.WEST
+        val takeoff = start.transform(direction, 2)
+        val fail = AgilityHandler.hasFailed(player, 1, 0.1)
+        forceMoveShortcut(player, start, takeoff, Animation(Animations.IC_RUNNING_1995), direction, 30) {
+            playAudio(player, Sounds.JUMP_2461)
+            if (fail) {
+                playAudio(player, Sounds.FLOOR_SPIKES_1383)
+                playAudio(player, Sounds.JUMP_BLADES_2464)
+                animateScenery(scenery, 1111)
             }
-        })
+            forceMoveShortcut(player, takeoff, end, Animation(Animations.HUMAN_JUMP_HURDLE_1603), direction) {
+                if (fail) {
+                    player.impactHandler.disabledTicks = 0
+                    impact(player, Random.nextInt(1, 7), ImpactHandler.HitsplatType.NORMAL)
+                    sendMessage(player, "You trigger the trap as you jump over it.")
+                }
+            }
+        }
     }
 }

@@ -1,14 +1,14 @@
 package content.global.skill.agility.shortcuts
 
-import core.api.animationCycles
+import content.global.skill.agility.forceMoveShortcut
 import core.api.anyInEquipment
-import core.api.forceMove
 import core.api.sendMessage
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
+import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Animations
@@ -38,8 +38,8 @@ class MiscellaniaShortcut : OptionHandler() {
         }
 
         val landing = Location.create(2573, 3862, 0)
-        forceMove(player, player.location, landing, 0, 60, null, Animations.HUMAN_STEPPINGSTONEJUMP_769) {
-            forceMove(player, landing, Location.create(2576, 3862, 0), 90, animationCycles(Animations.WILD_DITCH_JUMP_6132), null, Animations.WILD_DITCH_JUMP_6132)
+        forceMoveShortcut(player, player.location, landing, Animation(Animations.HUMAN_STEPPINGSTONEJUMP_769)) {
+            forceMoveShortcut(player, landing, Location.create(2576, 3862, 0), Animation(Animations.WILD_DITCH_JUMP_6132))
         }
         return true
     }

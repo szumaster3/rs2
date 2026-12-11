@@ -1,16 +1,16 @@
 package content.global.skill.agility.shortcuts
 
-import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityHandler.extinguishLightOnWater
 import content.global.skill.agility.AgilityShortcut
+import content.global.skill.agility.finishShortcut
+import content.global.skill.agility.forceMoveShortcut
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
-import core.game.system.task.Pulse
-import core.game.world.GameWorld.Pulser
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
+import core.game.world.update.flag.context.ForceMoveCtx
 import core.plugin.Initializable
 import shared.consts.Animations
 import shared.consts.Scenery
@@ -43,38 +43,27 @@ class SinclairMansionLogShortcut :
         if (failed) {
             handleFailure(player, start, failLocation, failLand)
         } else {
-            AgilityHandler.forceWalk(player, -1, start, end, logBalanceAnimation, 10, 0.0, null, 1).endAnimation =
-                Animation.RESET
-            if (!player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.isComplete(1, 0)) {
-                player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.updateTask(player, 1, 0, true)
+            forceMoveShortcut(player, start, end, logBalanceAnimation, cycles = 120) {
+                animate(player, Animation.RESET, true)
+                if (!player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.isComplete(1, 0)) {
+                    player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.updateTask(player, 1, 0, true)
+                }
             }
         }
     }
 
     private fun handleFailure(player: Player, start: Location, failLocation: Location, failLand: Location) {
-        AgilityHandler.forceWalk(player, -1, start, failLocation, failAnimation, 10, 0.0, null, 0)
-        AgilityHandler.forceWalk(player, -1, failLocation, failLand, swimmingLoopAnimation, 15, 0.0, null, 3)
-
-        Pulser.submit(object : Pulse(1, player) {
-            private var tick = 0
-            override fun pulse(): Boolean {
-                when (tick++) {
-                    0 -> {
-                        visualize(player, failAnimation, splashGraphics)
-                        playAudio(player, Sounds.WATERSPLASH_2496)
-                        extinguishLightOnWater(player)
-                        teleport(player, failLocation)
-                        animate(player, swimmingLoopAnimation)
-                    }
-
-                    1 -> {
-                        AgilityHandler.fail(player, 1, failLand, swimmingAnimation, Random.nextInt(1, 7), null)
-                        return true
-                    }
-                }
-                return false
+        forceMoveShortcut(player, start, failLocation, failAnimation) {
+            visualize(player, -1, splashGraphics)
+            playAudio(player, Sounds.WATERSPLASH_2496)
+            extinguishLightOnWater(player)
+            val cycles = ForceMoveCtx.cyclesForDistance(failLocation.getDistance(failLand), 15)
+            forceMoveShortcut(player, failLocation, failLand, swimmingLoopAnimation, cycles = cycles) {
+                finishShortcut(player, swimmingAnimation)
+                player.impactHandler.disabledTicks = 0
+                impact(player, Random.nextInt(1, 7))
             }
-        })
+        }
     }
 
     companion object {

@@ -1,6 +1,7 @@
 package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityHandler
+import content.global.skill.agility.forceMoveShortcut
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.NodeUsageEvent
@@ -10,7 +11,6 @@ import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.SceneryBuilder
-import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -92,23 +92,11 @@ class TreeSwingShortcut : OptionHandler() {
         playGlobalAudio(player.location, Sounds.SWING_ACROSS_2494, 1)
         animateScenery(player, node.asScenery(), 497, true)
         AgilityHandler.delay = GameWorld.ticks + 2
-        player.lock(3)
-
-        GameWorld.Pulser.submit(object : Pulse(1, player) {
-            override fun pulse(): Boolean {
-                AgilityHandler.forceWalk(
-                    player,
-                    0,
-                    player.location,
-                    end,
-                    Animation.create(Animations.FEVER_PLAYER_ROPE_SWING_LAND_SUCCESS_3130),
-                    50,
-                    experience,
-                    "You skillfully swing across."
-                )
-                return true
-            }
-        })
+        forceMoveShortcut(player, player.location, end, Animation(Animations.FEVER_PLAYER_ROPE_SWING_LAND_SUCCESS_3130)) {
+            if (experience > 0.0) player.skills.addExperience(Skills.AGILITY, experience, true)
+            sendMessage(player, "You skillfully swing across.")
+            AgilityHandler.setObstacleFlag(player, 0)
+        }
 
         return true
     }

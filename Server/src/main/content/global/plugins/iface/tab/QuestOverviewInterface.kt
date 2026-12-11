@@ -11,6 +11,7 @@ import core.game.node.entity.skill.Skills
 
 /**
  * Represents the quest overview and NPC quest offers.
+ * [Source](https://runescape.wiki/w/Quest_Overview?oldid=2053153) (20 December 2009)
  */
 class QuestOverviewInterface : InterfaceListener {
     override fun defineInterfaceListeners() {

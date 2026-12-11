@@ -1,13 +1,13 @@
 package content.global.skill.agility.shortcuts
 
+import content.global.skill.agility.animCycles
+import content.global.skill.agility.forceMoveShortcut
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
-import core.game.interaction.QueueStrength
 import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
-import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
@@ -38,21 +38,22 @@ class SteppingStoneShortcut : OptionHandler() {
             stone.pointB -> stone.pointA
             else -> player.location
         }
-        val offset = getOffset(player,finalDest)
         closeAllInterfaces(player)
-        lock(player, 3)
-        player.locks.lockTeleport(3)
-        queueScript(player, 2, QueueStrength.SOFT) {
-            val there = player.location == finalDest
-            if (!there) {
-                lock(player, 3)
-                player.locks.lockTeleport(3)
-                forceMove(player, player.location.transform(offset.first, offset.second, 0), 10, ANIMATION.id)
-                return@queueScript delayScript(player, 2)
-            }
-            return@queueScript stopExecuting(player)
-        }
+        jumpNext(player, finalDest)
         return true
+    }
+
+    /**
+     * Starts the next jump only after the previous stone has been reached.
+     */
+    private fun jumpNext(player: Player, destination: Location) {
+        if (player.location == destination) return
+        val offset = getOffset(player, destination)
+        val next = player.location.transform(offset.first, offset.second, 0)
+        player.locks.lockTeleport((animCycles(ANIMATION) + 29) / 30 + 1)
+        forceMoveShortcut(player, player.location, next, ANIMATION) {
+            jumpNext(player, destination)
+        }
     }
 
     fun getOffset(player: Player, location: Location): Pair<Int,Int>{

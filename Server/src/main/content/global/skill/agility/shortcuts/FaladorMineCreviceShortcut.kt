@@ -1,12 +1,15 @@
 package content.global.skill.agility.shortcuts
 
 import content.global.skill.agility.AgilityShortcut
-import core.api.forceMove
+import content.global.skill.agility.animCycles
+import content.global.skill.agility.finishShortcut
+import content.global.skill.agility.forceMoveHidden
 import core.api.playAudio
 import core.api.sendMessage
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.map.Direction
 import core.game.world.update.flag.context.Animation
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
@@ -52,14 +55,15 @@ class FaladorMineCreviceShortcut : AgilityShortcut(intArrayOf(30868), 42, 0.0, "
         val enter = Animation(Animations.AGILITY_SHORTCUT_CRACK_ENTER_2594)
         val leave = Animation(Animations.AGILITY_SHORTCUT_CRACK_LEAVE_2595)
         playAudio(player, Sounds.SQUEEZE_THROUGH_ROCKS_1310)
-        player.animate(enter)
-        val entryCycles = enter.definition?.cycles ?: 60
+        val direction = Direction.getLogicalDirection(player.location, destination)
+        val entryCycles = animCycles(enter)
         mergeCrevice(player, scenery, 0, MOVE_END_CYCLES)
-        forceMove(player, player.location, destination, entryCycles, MOVE_END_CYCLES, null, Animations.AGILTY_SHORTCUT_TUNNEL_WALK_2590) {
-            if (player.animate(leave)) {
-                player.locks.lockStationaryAnimation(leave.definition?.fullDurationTicks ?: leave.duration)
+        forceMoveHidden(player, player.location, enter, entryCycles, direction) {
+            forceMoveHidden(player, destination, Animation(Animations.AGILTY_SHORTCUT_TUNNEL_WALK_2590),
+                (MOVE_END_CYCLES - entryCycles).coerceAtLeast(1), direction) {
+                finishShortcut(player, leave)
+                sendMessage(player, "You climb your way through the narrow crevice.")
             }
-            sendMessage(player, "You climb your way through the narrow crevice.")
         }
     }
 

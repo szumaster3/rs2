@@ -1,7 +1,7 @@
 package content.global.skill.agility.shortcuts
 
-import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityShortcut
+import content.global.skill.agility.forceMoveShortcut
 import core.api.*
 import core.game.interaction.QueueStrength
 import core.game.node.Node
@@ -57,7 +57,6 @@ class BasaltRocksShortcut : AgilityShortcut {
     override fun run(player: Player, obj: Scenery, option: String, failed: Boolean) {
         val path = pathMap[obj.id] ?: return
         queueScript(player, 1, QueueStrength.SOFT) { _ ->
-            val id = path.id
             val pointA = path.from
             val pointB = path.to
             val (start, end) = when (player.location) {
@@ -69,8 +68,7 @@ class BasaltRocksShortcut : AgilityShortcut {
                 }
             }
             faceLocation(player, end)
-            val delay = if (id in listOf(4550, 4551, 4554, 4555, 4559)) 1 else 0
-            AgilityHandler.forceWalk(player, -1, start, end, Animation.create(Animations.HUMAN_STEPPINGSTONEJUMP_769), 20, 0.0, null, delay)
+            forceMoveShortcut(player, start, end, Animation(Animations.HUMAN_STEPPINGSTONEJUMP_769))
             return@queueScript stopExecuting(player)
         }
     }

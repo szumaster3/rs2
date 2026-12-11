@@ -1,11 +1,10 @@
 package content.global.skill.agility.shortcuts
 
-import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityShortcut
+import content.global.skill.agility.forceMoveShortcut
 import core.game.node.entity.player.Player
+import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
-import core.game.system.task.Pulse
-import core.game.world.GameWorld
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Animations
@@ -20,13 +19,8 @@ class TrainingCampShortcut : AgilityShortcut(intArrayOf(LOOSE_RAILING_19171), 1,
     override fun run(player: Player, scenery: Scenery, option: String, failed: Boolean) {
         val start = if (player.location.x <= 2522) scenery.location else scenery.location.transform(1, 0, 0)
         val end = start.transform(if (player.location.x <= 2522) 1 else -1, 0, 0)
-
-        player.lock(3)
-        GameWorld.Pulser.submit(object : Pulse(1, player) {
-            override fun pulse(): Boolean {
-                AgilityHandler.forceWalk(player, -1, start, end, Animation.create(Animations.ROGUESDEN_CONTORTION_2240), 5, experience, null)
-                return true
-            }
-        })
+        forceMoveShortcut(player, start, end, Animation(Animations.ROGUESDEN_CONTORTION_2240)) {
+            player.skills.addExperience(Skills.AGILITY, experience, true)
+        }
     }
 }

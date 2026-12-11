@@ -2,14 +2,12 @@ package content.global.skill.agility.shortcuts
 
 import content.data.Quests
 
-import content.global.skill.agility.AgilityHandler
 import content.global.skill.agility.AgilityShortcut
+import content.global.skill.agility.forceMoveShortcut
 import core.api.isQuestComplete
 import core.api.sendDialogue
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
-import core.game.system.task.Pulse
-import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -33,17 +31,8 @@ class BarSqueezeShortcut : AgilityShortcut(intArrayOf(9334, 9337, 2186), 66, 1.0
             2186 -> if (player.location.y >= 3161) Direction.SOUTH else Direction.getLogicalDirection(player.location, obj.location)
             else -> Direction.getLogicalDirection(player.location, obj.location)
         }
-
         val start = if (obj.id == 9334) Location(3424, 3476, 0) else player.location
-        val end = start.transform(direction, 1)
-
-        player.lock(3)
-        GameWorld.Pulser.submit(object : Pulse(1, player) {
-            override fun pulse(): Boolean {
-                AgilityHandler.forceWalk(player, -1, start, end, Animation(Animations.ROGUESDEN_CONTORTION_2240), 10, 0.0, null)
-                return true
-            }
-        })
+        forceMoveShortcut(player, start, start.transform(direction, 1), Animation(Animations.ROGUESDEN_CONTORTION_2240), direction)
     }
 
     override fun checkRequirements(player: Player): Boolean {
