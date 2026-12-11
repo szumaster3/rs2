@@ -42,18 +42,6 @@ java -jar target/Server-1.0.0-jar-with-dependencies.jar
 - `worldprops/default.conf` and `data/` are resolved relative to the working directory.
 - RSA login uses `data/private.pem`.
 
-## Prebuilt distribution
-
-Windows build with a bundled JRE: [rs2-game](https://github.com/szumaster3/rs2-game).
-
-1. [Download the ZIP](https://github.com/szumaster3/rs2-game/archive/refs/heads/main.zip) or clone:
-
-   `git clone https://github.com/szumaster3/rs2-game.git`
-
-2. Run `launch.bat`.
-
-Included upstream changes: [rs2_history.md](https://github.com/szumaster3/rs2-game/blob/main/rs2_history.md).
-
 ## License
 
 [AGPL-3.0](LICENSE), inherited from upstream.
