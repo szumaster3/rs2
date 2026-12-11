@@ -181,7 +181,7 @@ abstract class MovementPulse(
         }
         if (routeExhausted) {
             if (mover is Player) {
-                mover.packetDispatch.sendMessage("I can't reach that.")
+                mover.packetDispatch.sendMessage("You can't reach that.")
                 clearMinimapFlag(mover)
             }
             stop()
@@ -204,7 +204,7 @@ abstract class MovementPulse(
             try {
                 if (near || pulse()) {
                     if (mover is Player) {
-                        if (near) mover.packetDispatch.sendMessage("I can't reach that.")
+                        if (near) mover.packetDispatch.sendMessage("You can't reach that.")
                         clearMinimapFlag(mover)
                     }
                     stop()

@@ -68,7 +68,7 @@ class ScriptProcessor(val entity: Entity) {
         if (getActiveInteraction() == null) return
         if (!interacted && !didMove && !entity.walkingQueue.hasSteps() &&
             interactionMovement?.isRunning != true && !isInteractionReady()) {
-            if (entity is Player) sendMessage(entity, "I can't reach that!")
+            if (entity is Player) sendMessage(entity, "You can't reach that.")
             reset()
         } else if (interacted && !apRangeCalled && !persistent) {
             reset()

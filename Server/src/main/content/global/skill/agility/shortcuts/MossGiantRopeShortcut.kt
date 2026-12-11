@@ -27,7 +27,7 @@ class MossGiantRopeShortcut : AgilityShortcut(intArrayOf(2322, 2323), 10, 0.0, "
 
         if (!checkRequirements(player)) return false
         if (!player.location.withinDistance(scenery.location, 4)) {
-            sendMessage(player, "I can't reach that.")
+            sendMessage(player, "You can't reach that.")
             return false
         }
         if (AgilityHandler.delay > GameWorld.ticks) {

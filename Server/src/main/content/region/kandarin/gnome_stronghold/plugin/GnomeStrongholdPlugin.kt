@@ -51,7 +51,7 @@ class GnomeStrongholdPlugin : OptionHandler() {
                 val animation = Animation.create(if (scale) Animations.DEATH_HUMAN_CLIMBING_DOWN_1148 else Animations.HUMAN_CLIMBING_DOWN_740)
                 forceMove(player, player.location, end, animation, animation, Direction.SOUTH, 13).endAnimation = Animation.RESET
             }
-            1967, 1968 -> if (GRAND_TREE.insideBorder(player)) openTreeDoor(player, scenery) else sendMessage(player, "I can't reach that.")
+            1967, 1968 -> if (GRAND_TREE.insideBorder(player)) openTreeDoor(player, scenery) else sendMessage(player, "You can't reach that.")
             190 -> openGates(player, scenery)
         }
         return true
