@@ -7,6 +7,7 @@ import core.ServerConstants
 import core.api.*
 import core.cache.Cache
 import core.cache.def.impl.*
+import core.game.node.scenery.Scenery
 import core.game.system.command.Privilege
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
@@ -15,17 +16,11 @@ import core.game.world.map.RegionPlane
 import core.plugin.Initializable
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import java.io.BufferedWriter
 import java.io.File
 import java.io.FileReader
 import java.io.FileWriter
-import java.lang.reflect.Modifier
-import java.nio.file.Files
-import java.nio.file.Paths
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
-import kotlin.reflect.full.memberProperties
-import kotlin.reflect.jvm.isAccessible
 
 @Initializable
 class CacheCommandSet : CommandSet(Privilege.ADMIN) {
@@ -216,6 +211,58 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
             }
 
             sendString(player, text, iface, component)
+        }
+
+        /*
+         * Command for dumping region objects.
+         */
+
+        define(
+            name = "dumpregionobjects",
+            privilege = Privilege.ADMIN,
+            usage = "::dumpregionobjects",
+            description = "Dump all scenery objects and their locations within the current region."
+        ) { player, _ ->
+
+            val regionId = player.location.regionId
+            val region = RegionManager.regionCache.values.firstOrNull { it.id == regionId }
+
+            if (region == null) {
+                reject(player, "Region $regionId is not loaded.")
+                return@define
+            }
+
+            val exportDir = File("dumps")
+            if (!exportDir.exists()) exportDir.mkdirs()
+
+            val timestamp = LocalDateTime.now()
+                .format(DateTimeFormatter.ofPattern("dd-MM_HH-mm"))
+
+            val dump = File(exportDir, "objects_region=${regionId}_$timestamp.txt")
+
+            GlobalScope.launch {
+                var found = 0
+
+                dump.bufferedWriter().use { writer ->
+                    for (z in 0..3) {
+                        val plane = region.planes[z] ?: continue
+                        val grid = plane.objects ?: continue
+
+                        for (x in 0 until RegionPlane.REGION_SIZE) {
+                            for (y in 0 until RegionPlane.REGION_SIZE) {
+                                val scenery = grid[x][y] ?: continue
+                                val loc = Scenery(scenery)
+
+                                writer.write("[region=$regionId] | Scenery.${loc.name.uppercase()}_${scenery.id} | Location.create(${loc.location.x},${loc.location.y},${loc.location.z})")
+                                writer.newLine()
+                                found++
+                            }
+                        }
+                    }
+                }
+
+                player.debug("Saved $found objects from region $regionId -> ${dump.path}")
+            }
         }
 
         /*

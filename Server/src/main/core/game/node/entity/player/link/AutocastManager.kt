@@ -113,6 +113,7 @@ object AutocastManager {
         )
         setVarp(player, Vars.VARP_MAGIC_AUTOCAST_SPELL_108, (entry.id shl 1) or 1)
         player.properties.combatPulse.updateStyle()
+        player.sendMessage("Autocast spell selected.")
     }
 
     fun clear(player: Player) {

@@ -3511,7 +3511,9 @@ fun canReach(entity: Entity, target: Node): Boolean {
 
 private fun canReachFrom(entity: Entity, origin: Location, target: Node): Boolean {
     if (!target.isActive || target.location == null) return false
-    return Pathfinder.canReach(origin, entity.size(), target, Pathfinder.clippingSupplier(entity))
+    val path = Pathfinder.find(origin, entity.size(), target, false, Pathfinder.SMART,
+        Pathfinder.clippingSupplier(entity))
+    return path.isSuccessful && !path.isMoveNear
 }
 
 /**
