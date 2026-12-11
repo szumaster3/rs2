@@ -21,19 +21,20 @@ import core.game.world.GameWorld.settings
 import core.game.world.GameWorld.ticks
 import core.game.world.repository.Repository.sendNews
 import core.net.packet.PacketRepository
+import core.net.packet.QuickChat
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.SkillContext
 import core.plugin.type.ExperiencePlugins.run
-import shared.consts.Items
-import shared.consts.Sounds
 import java.nio.ByteBuffer
 import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.pow
+import shared.consts.Items
+import shared.consts.Sounds
 
 /**
- * Represents the skills system for an entity.
+ * Represents the skills system for an entity. 
  * @author Emperor
  */
 class Skills(
@@ -56,8 +57,7 @@ class Skills(
     val staticLevels: IntArray = IntArray(24)
 
     /** Current levels of each skill, affected by boosts or debuffs. */
-    @JvmField
-    val dynamicLevels: IntArray = IntArray(24)
+    @JvmField val dynamicLevels: IntArray = IntArray(24)
 
     /** Current prayer points. */
     var prayerPoints = 1.0
@@ -161,7 +161,8 @@ class Skills(
         if (assist != null && player != null && assist.translateExperience(player, slot, experience, mod)) {
             return
         }
-        val already200m = this.experience[slot] == 200000000.0
+        val previousExperience = this.experience[slot]
+        val already200m = previousExperience == 200000000.0
         var experienceAdd = experience * mod
         // Check if a player has brawling gloves and, if equipped, modify xp.
         if (player != null) {
@@ -178,9 +179,9 @@ class Skills(
             }
         }
         // Check for Flame gloves and ring of Fire.
-        if (player != null && (player.equipment.containsItem(Item(Items.FLAME_GLOVES_13660)) || player.equipment.containsItem(
-                Item(Items.RING_OF_FIRE_13659)
-            ))
+        if (
+            player != null && (player.equipment.containsItem(Item(Items.FLAME_GLOVES_13660)) ||
+                    player.equipment.containsItem(Item(Items.RING_OF_FIRE_13659)))
         ) {
             if (slot == FIREMAKING) {
                 var count = 0
@@ -197,13 +198,17 @@ class Skills(
         if (this.experience[slot] >= 200000000) {
             if (!already200m && player != null && !player.isArtificial) {
                 sendNews(
-                    entity.asPlayer().username + " has just reached 200m experience in " + SKILL_NAME[slot] + "!"
+                    entity.asPlayer().username +
+                            " has just reached 200m experience in " +
+                            SKILL_NAME[slot] +
+                            "!"
                 )
             }
             this.experience[slot] = 200000000.0
         }
         if (entity is Player && this.experience[slot] > 175) {
-            if (!player!!.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false) && slot != HITPOINTS) {
+            if (
+                !player!!.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false) && slot != HITPOINTS) {
                 this.experience[slot] = 175.0
             }
         }
@@ -231,6 +236,7 @@ class Skills(
             PacketRepository.send(Encoders578.UPDATE_STAT, SkillContext(entity, slot))
             entity.dispatch(XPGainEvent(slot, experienceAdd))
             ObjectiveInterface.skillChanged(entity, slot)
+            if (this.experience[slot] > previousExperience) QuickChat.skillTrained(entity, slot)
         }
         if (ticks - lastUpdate >= 200) {
             val diffs = ArrayList<Pair<Int, Double>>()
@@ -249,7 +255,10 @@ class Skills(
     }
 
     private fun getExperienceMod(
-        slot: Int, experience: Double, playerMod: Boolean, multiplyer: Boolean
+        slot: Int,
+        experience: Double,
+        playerMod: Boolean,
+        multiplyer: Boolean
     ): Double {
         return experienceMultiplier
     }
@@ -470,7 +479,8 @@ class Skills(
         val ranged = staticLevels[RANGE] * 3 / 2
         val magic = staticLevels[MAGIC] * 3 / 2
 
-        var maxCombatStat = max(attackStrength.toDouble(), max(ranged.toDouble(), magic.toDouble())).toInt()
+        var maxCombatStat =
+            max(attackStrength.toDouble(), max(ranged.toDouble(), magic.toDouble())).toInt()
         maxCombatStat = (maxCombatStat * 13) / 10
 
         var baseStats = staticLevels[DEFENCE] + staticLevels[HITPOINTS] + staticLevels[PRAYER] / 2
@@ -689,7 +699,8 @@ class Skills(
     fun updateLevel(
         skill: Int,
         amount: Int,
-        maximum: Int = if (amount >= 0) getStaticLevel(skill) + amount else getStaticLevel(skill) - amount
+        maximum: Int =
+            if (amount >= 0) getStaticLevel(skill) + amount else getStaticLevel(skill) - amount
     ): Int {
         if (amount > 0 && dynamicLevels[skill] > maximum) {
             return -amount
@@ -731,7 +742,10 @@ class Skills(
      */
     fun setStaticLevel(skill: Int, level: Int) {
         experience[skill] =
-            getExperienceByLevel(level.also { dynamicLevels[skill] = it }.also { staticLevels[skill] = it }).toDouble()
+            getExperienceByLevel(
+                level.also { dynamicLevels[skill] = it }.also { staticLevels[skill] = it }
+            )
+                .toDouble()
         if (entity is Player) {
             PacketRepository.send(Encoders578.UPDATE_STAT, SkillContext(entity, skill))
             ObjectiveInterface.skillChanged(entity, skill)
@@ -796,32 +810,33 @@ class Skills(
     companion object {
         /** Array of skill names. */
         @JvmField
-        val SKILL_NAME: Array<String> = arrayOf(
-            "Attack",
-            "Defence",
-            "Strength",
-            "Hitpoints",
-            "Ranged",
-            "Prayer",
-            "Magic",
-            "Cooking",
-            "Woodcutting",
-            "Fletching",
-            "Fishing",
-            "Firemaking",
-            "Crafting",
-            "Smithing",
-            "Mining",
-            "Herblore",
-            "Agility",
-            "Thieving",
-            "Slayer",
-            "Farming",
-            "Runecrafting",
-            "Hunter",
-            "Construction",
-            "Summoning"
-        )
+        val SKILL_NAME: Array<String> =
+            arrayOf(
+                "Attack",
+                "Defence",
+                "Strength",
+                "Hitpoints",
+                "Ranged",
+                "Prayer",
+                "Magic",
+                "Cooking",
+                "Woodcutting",
+                "Fletching",
+                "Fishing",
+                "Firemaking",
+                "Crafting",
+                "Smithing",
+                "Mining",
+                "Herblore",
+                "Agility",
+                "Thieving",
+                "Slayer",
+                "Farming",
+                "Runecrafting",
+                "Hunter",
+                "Construction",
+                "Summoning"
+            )
 
         /** Skill index constants. */
         const val ATTACK: Int = 0

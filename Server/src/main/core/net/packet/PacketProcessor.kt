@@ -234,23 +234,7 @@ object PacketProcessor {
                 clan.kick(pkt.player, target)
             }
 
-            is Packet.NativeQuickChat -> {
-                if (pkt.player.details.isMuted) return
-                val payload = QuickChat.encode(pkt.player, pkt.phrase, pkt.parameters)
-                if (payload == null || payload.size > 255) {
-                    pkt.player.sendMessage("This Quick Chat phrase is not yet supported.")
-                    return
-                }
-                when (pkt.channel) {
-                    0 -> {
-                        val context = ChatMessage(pkt.player, "", 0, 0)
-                        context.nativeQuickChat = payload
-                        pkt.player.updateMasks.register(EntityFlag.Chat, context)
-                    }
-                    1 -> QuickChatDelivery.clan(pkt.player, payload)
-                    2 -> QuickChatDelivery.privateMessage(pkt.player, pkt.recipient, payload)
-                }
-            }
+            is Packet.NativeQuickChat -> QuickChatDelivery.send(pkt.player, pkt.channel, pkt.recipient, pkt.phrase, pkt.parameters)
 
             is Packet.InputPromptResponse -> {
                 val script = pkt.player.getAttribute<((Any) -> Unit)?>("runscript", null) ?: return

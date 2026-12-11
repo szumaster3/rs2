@@ -77,6 +77,6 @@ class AgilityTicketInterface : InterfaceListener {
         private const val PIRATE_HOOK = Items.PIRATES_HOOK_2997
         private const val CLEAN_TOADFLAX = Items.CLEAN_TOADFLAX_2998
         private const val SNAPDRAGON = Items.CLEAN_SNAPDRAGON_3000
-        private const val CLEAN_WERGALI = 14854 // agilityarena_set_model, 578 dump.obj
+        private const val CLEAN_WERGALI = Items.CLEAN_WERGALI_14854
     }
 }

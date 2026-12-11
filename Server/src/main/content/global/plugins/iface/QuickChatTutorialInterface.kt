@@ -13,8 +13,11 @@ import shared.consts.Vars
  */
 class QuickChatTutorialInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        onOpen(Components.QUICKCHAT_TUTORIAL_157) { player, _ ->
-            setVarbit(player, Vars.VARBIT_IFACE_QUICKCHAT_TUTORIAL_4762, 1)
+        onOpen(Components.QUICKCHAT_TUTORIAL_157) { player, component ->
+            // Component 23 initializes its client variable on load before handling varp 1231.
+            component.afterOpen = {
+                setVarbit(player, Vars.VARBIT_IFACE_QUICKCHAT_TUTORIAL_4762, 1)
+            }
             return@onOpen true
         }
         onClose(Components.QUICKCHAT_TUTORIAL_157) { player, _ ->

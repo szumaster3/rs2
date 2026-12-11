@@ -9,7 +9,6 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
 import core.game.interaction.QueueStrength
-import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.repository.Repository.findNPC
@@ -34,9 +33,14 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
          * Handles interaction with gangplank.
          */
 
-        on(Gangplank.values().map { it.objectId }.toIntArray(), IntType.SCENERY, "cross") { player, node ->
-            handleCrossGangplank(player, node)
-            return@on true
+        Gangplank.values().forEach { plank ->
+            on(plank.objectId, IntType.SCENERY, "cross") { player, node ->
+                lock(player, 1)
+                forceMove(player, player.location, node.location, 0, 30, null)
+                plank.message?.let { sendMessage(player, it) }
+                cross(player, plank.destination)
+                return@on true
+            }
         }
 
         /*
@@ -53,24 +57,13 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
          */
 
         on(Scenery.GANGPLANK_2593, IntType.SCENERY, "cross") { player, _ ->
-            when {
-                isQuestComplete(player, Quests.DRAGON_SLAYER.questName) -> player.dialogueInterpreter.open(
-                    NPCs.KLARENSE_744,
-                    findNPC(NPCs.KLARENSE_744),
-                    true
-                )
-
-                !getAttribute(player, DragonSlayer.SHIP_BOUGHT, false) -> openDialogue(
-                    player,
-                    NPCs.KLARENSE_744,
-                    findNPC(NPCs.KLARENSE_744)!!,
-                    true
-                )
-
-                else -> {
-                    sendMessage(player, "You board the ship.")
-                    cross(player, Location(3047, 3207, 1))
-                }
+            if (isQuestComplete(player, Quests.DRAGON_SLAYER.questName) ||
+                !getAttribute(player, DragonSlayer.SHIP_BOUGHT, false)
+            ) {
+                player.dialogueInterpreter.open(NPCs.KLARENSE_744, findNPC(NPCs.KLARENSE_744), true)
+            } else {
+                sendMessage(player, "You board the ship.")
+                cross(player, Location(3047, 3207, 1))
             }
             return@on true
         }
@@ -84,6 +77,14 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
                 player, "I don't think that whoever owns this ship will be happy", "with me wandering all over it."
             )
             return@on true
+        }
+    }
+
+    override fun defineInterfaceListeners() {
+        onNative(Components.SAILING_TRANSPORT_WORLD_MAP_95) { player, _, operation, buttonID, slot, _ ->
+            if (operation != 0 || slot != -1 || buttonID !in 23..33) return@onNative false
+            CharterShipUtils.handle(player, buttonID)
+            return@onNative true
         }
     }
 
@@ -104,37 +105,15 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
         /**
          * Handles crossing the gangplank between boat and pier.
          */
-        private fun handleCrossGangplank(player: Player, node: Node) {
-            lock(player, 1)
-            forceMove(player, player.location, node.location, 0, 30, null)
-
-            val data = Gangplank.forId(node.id)
-            if (data != null) {
-                data.message?.let { sendMessage(player, it) }
-                cross(player, data.destination)
-            } else {
-                sendDialogueLines(
-                    player, "I don't think that whoever owns this ship will be happy", "with me wandering all over it."
-                )
-            }
-        }
-
         private fun cross(player: Player, location: Location) {
             registerLogoutListener(player, "cross-gangplank") {
                 player.properties.teleportLocation = location
             }
             queueScript(player, 2, QueueStrength.STRONG) {
                 player.properties.teleportLocation = location
+                clearLogoutListener(player, "cross-gangplank")
                 return@queueScript stopExecuting(player)
             }
-        }
-    }
-
-    override fun defineInterfaceListeners() {
-        onNative(Components.SAILING_TRANSPORT_WORLD_MAP_95) { player, _, operation, buttonID, slot, _ ->
-            if (operation != 0 || slot != -1 || buttonID !in 23..33) return@onNative false
-            CharterShipUtils.handle(player, buttonID)
-            return@onNative true
         }
     }
 }
@@ -182,10 +161,5 @@ private enum class Gangplank(val objectId: Int, val destination: Location, val m
     SHY_0(Scenery.GANGPLANK_17396, Location(2998, 3032, 1)),
     SHY_1(Scenery.GANGPLANK_17397, Location(3000, 3032, 0)),
     TYR_0(Scenery.GANGPLANK_17408, Location(2142, 3125, 1)),
-    TYR_1(Scenery.GANGPLANK_17409, Location(2142, 3122, 0));
-
-    companion object {
-        private val map = values().associateBy { it.objectId }
-        fun forId(id: Int): Gangplank? = map[id]
-    }
+    TYR_1(Scenery.GANGPLANK_17409, Location(2142, 3122, 0))
 }
