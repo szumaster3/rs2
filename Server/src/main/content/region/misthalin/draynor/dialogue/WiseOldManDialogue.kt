@@ -70,39 +70,27 @@ class WiseOldManDialogue(player: Player? = null) : Dialogue(player) {
 
             1 -> when (buttonId) {
                 1 -> openDialogue(player, WomDeliveryDialogue())
-                2 -> npc("Certainly, but I should warn you that I don't know about", "all items.").also { stage = 2 }
+                2 -> player("Could you check my bank for junk, please?").also { stage = 2 }
                 3 -> player("I've got something I'd like you to look at.").also { stage = 4 }
                 4 -> player("I'd just like to ask you something.").also { stage = 40 }
             }
 
-            2 -> {
-                options("Remove unnecessary quest items from my bank.", "Leave my bank as it is.")
-                stage = 3
-            }
-
-            3 -> when (buttonId) {
+            2 -> npc("Certainly, but I should warn you that I don't know about", "all items.").also { stage = 3 }
+            3 -> npc("Shall I get rid of anything I find that you don't", "need any more?").also { stage = 5 }
+            4 -> npc("Jolly good. Give it to me, and I'll tell you anything I know", "about it.").also { stage = END_DIALOGUE }
+            5 -> options("Yes please.", "No thanks.").also { stage = 6 }
+            6 -> when (buttonId) {
                 1 -> {
                     if (cleanupBank()) {
-                        npc("I've removed the unnecessary quest items from your bank.")
+                        npc("There you go! That should free up a bit of space", "in your bank.")
                     } else {
-                        npc("I couldn't find any unnecessary quest items in your bank.")
+                        npc("There doesn't seem to be any junk in your bank at all.")
                     }
                     stage = END_DIALOGUE
                 }
-                2 -> end()
+                2 -> npc("As you wish.").also { stage = END_DIALOGUE }
             }
 
-            /*
-            if (player.inventory.containsAtLeastOneItem(*UNIQUE_BOOKS) &&
-                       player.inventory.remove(*UNIQUE_BOOKS)
-                   ) {
-                       npc(FaceAnim.DISGUSTED, "That's my book! What's it doing in your inventory?").also {
-                           stage =
-                               END_DIALOGUE
-                       }
-
-            */
-            4 -> npc("Jolly good. Give it to me, and I'll tell you anything I know", "about it.").also { stage = END_DIALOGUE }
             40 -> npc("Please, do!").also { stage++ }
             41 -> {
                 setTitle(player, 5)
@@ -349,7 +337,6 @@ class WiseOldManDialogue(player: Player? = null) : Dialogue(player) {
             if (item.amount <= 0 || !bank.remove(item, slot, false)) continue
             bank.decreaseTabStartSlots(bank.getTabByItemSlot(slot))
             bank.shift()
-            sendMessage(player, "The Wise Old Man removes ${item.amount} x ${definition.name} from your bank.")
             removed = true
         }
         return removed
