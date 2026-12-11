@@ -4,6 +4,7 @@ import core.ServerConstants
 import core.game.node.entity.player.Player
 import core.net.packet.ClientProt
 import core.net.packet.IoBuffer
+import core.net.packet.ReflectionCheck
 import core.tools.CP1252
 import core.tools.StringUtils
 
@@ -741,8 +742,7 @@ enum class Decoders578(val opcode: Int) {
     REFLECTION_CHECK(ClientProt.REFLECTION_CHECK) {
         override fun decode(player: Player, buffer: IoBuffer): Packet? {
             // ReflectionCheck.mainLogic: challenge ID, typed results, CRC32.
-            // No challenge producer is implemented, never accept an unsolicited result as verified.
-            validateReflectionEnvelope(buffer)
+            validateReflectionEnvelope(player, buffer)
             return null
         }
     },
@@ -797,9 +797,10 @@ enum class Decoders578(val opcode: Int) {
 
         private fun deHash(hash: Int): Pair<Int, Int> = Pair(hash ushr 16, hash and 0xFFFF)
 
-        private fun validateReflectionEnvelope(buffer: IoBuffer) {
+        private fun validateReflectionEnvelope(player: Player, buffer: IoBuffer) {
             require(buffer.remaining() >= 8) { "Truncated reflection response" }
             require(buffer.hasValidTrailingCrc32()) { "Invalid reflection response CRC" }
+            ReflectionCheck.receive(player, buffer)
             buffer.skip(buffer.remaining())
         }
 
