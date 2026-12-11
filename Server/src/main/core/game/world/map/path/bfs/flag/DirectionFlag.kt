@@ -4,9 +4,9 @@
  * with or without fee is hereby granted, provided that the above copyright notice
  * and this permission notice appear in all copies.
  */
-package core.game.world.map.path.search
+package core.game.world.map.path.bfs.flag
 
-public object DirectionMask {
+public object DirectionFlag {
 
     public const val NORTH: Int = 0x1
     public const val EAST: Int = 0x2

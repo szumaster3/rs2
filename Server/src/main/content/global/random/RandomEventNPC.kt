@@ -16,9 +16,12 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
 import core.game.world.update.flag.context.Graphics
+import core.tools.colorize
 import core.tools.secondsToTicks
 import core.tools.ticksToCycles
 import shared.consts.Sounds
+import kotlin.math.ceil
+import kotlin.math.min
 import kotlin.random.Random
 import kotlin.reflect.full.createInstance
 
@@ -89,7 +92,7 @@ abstract class RandomEventNPC(
 
     open fun follow() {
         pulseManager.run(
-            (object : MovementPulse(this, player, Pathfinder.DUMB) {
+            (object : MovementPulse(this, player, Pathfinder.DIRECT) {
                 override fun pulse(): Boolean {
                     face(player)
                     return false

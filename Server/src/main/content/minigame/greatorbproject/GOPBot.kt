@@ -13,7 +13,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.map.Location
-import core.game.world.map.path.clip.LineOfSight
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.tools.RandomFunction
@@ -264,7 +264,7 @@ class GOPBot : Script() {
 
         val orbLoc = orb.location
         val dist   = api.distance(bot, orb)
-        val hasLOS = LineOfSight.hasLineOfSight(bot, orb, false)
+        val hasLOS = LineValidator.hasLineOfSight(bot, orb, false)
 
         // if bot has no LOS or too far, strafe tangentially to find LOS
         if (!hasLOS || dist > 10) {
@@ -339,7 +339,7 @@ class GOPBot : Script() {
         }
 
         // repel
-        if (bot.location.getDistance(orb.location) > 10 || !LineOfSight.hasLineOfSight(bot, orb, false)) return
+        if (bot.location.getDistance(orb.location) > 10 || !LineValidator.hasLineOfSight(bot, orb, false)) return
         interactWithOrb(orb, "repel")
     }
 

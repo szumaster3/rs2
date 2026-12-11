@@ -26,7 +26,7 @@
  */
 @file:Suppress("MemberVisibilityCanBePrivate", "DuplicatedCode")
 
-package core.game.world.map.path.clip
+package core.game.world.map.path.bfs
 
 import core.game.node.Node
 import core.game.world.map.Direction
@@ -34,14 +34,16 @@ import core.game.world.map.Point
 import core.game.world.map.RegionManager
 import core.game.world.map.path.ClipMaskSupplier
 import core.game.world.map.path.Path
+import core.game.world.map.path.EntityCollision
+import core.game.world.map.path.bfs.flag.CollisionFlag
 import kotlin.math.abs
 
-internal object LineOfSight {
+internal object LineValidator {
     private val projectileFlags = ClipMaskSupplier { z, x, y ->
         val clipping = RegionManager.getClippingFlag(z, x, y)
         RegionManager.getProjectileFlag(z, x, y) or (clipping and PROJECTILE_MASK)
     }
-    private val projectileSteps = MovementClipping(ClipMaskSupplier { z, x, y ->
+    private val projectileSteps = StepValidator(ClipMaskSupplier { z, x, y ->
         val flags = projectileFlags.getClippingFlag(z, x, y)
         flags or ((flags and PROJECTILE_MASK) ushr 9)
     })
@@ -99,11 +101,11 @@ internal object LineOfSight {
     }
 
     private fun sightFlags(source: Node?, target: Node?): ClipMaskSupplier =
-        if (EntityClipping.hasProjectileBlockers()) {
+        if (EntityCollision.hasProjectileBlockers()) {
             ClipMaskSupplier { level, x, y ->
                 val tile = projectileFlags.getClippingFlag(level, x, y)
-                if (EntityClipping.blocksProjectile(level, x, y, source, target)) {
-                    tile or ClipFlag.OBJECT_PROJECTILE_BLOCKER
+                if (EntityCollision.blocksProjectile(level, x, y, source, target)) {
+                    tile or CollisionFlag.OBJECT_PROJECTILE_BLOCKER
                 } else tile
             }
         } else projectileFlags
@@ -132,13 +134,13 @@ internal object LineOfSight {
      * Traces a projectile-style movement route using map clipping only.
      */
     fun traceProjectilePath(srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int, size: Int, path: Path): Boolean =
-        traceMovement(srcX, srcY, z, destX, destY, projectileSteps, size, ClipFlag.PROJECTILE_TRAVERSAL_EXTRA, path)
+        traceMovement(srcX, srcY, z, destX, destY, projectileSteps, size, CollisionFlag.PROJECTILE_TRAVERSAL_EXTRA, path)
 
     /**
      * Builds adjacent, validated movement steps along the ray.
      */
     fun traceWalkingPath(
-        srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int, steps: MovementClipping, size: Int, path: Path
+        srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int, steps: StepValidator, size: Int, path: Path
     ): Boolean = traceMovement(srcX, srcY, z, destX, destY, steps, size, 0, path)
 
     private fun rayCast(
@@ -151,7 +153,7 @@ internal object LineOfSight {
         val endX = coordinate(destX, srcX, destWidth)
         val endY = coordinate(destY, srcY, destHeight)
         if (startX == endX && startY == endY) return true
-        if (los && flags.getClippingFlag(z, startX, startY) and ClipFlag.OBJECT_PROJECTILE_BLOCKER != 0) return false
+        if (los && flags.getClippingFlag(z, startX, startY) and CollisionFlag.OBJECT_PROJECTILE_BLOCKER != 0) return false
         val xFlags = if (endX >= startX) flagWest else flagEast
         val yFlags = if (endY >= startY) flagSouth else flagNorth
         return traverseRay(startX, startY, endX, endY, { x, y, horizontal ->
@@ -163,7 +165,7 @@ internal object LineOfSight {
 
     private fun traceMovement(
         srcX: Int, srcY: Int, z: Int, destX: Int, destY: Int,
-        steps: MovementClipping, size: Int, extraFlag: Int, path: Path
+        steps: StepValidator, size: Int, extraFlag: Int, path: Path
     ): Boolean = traverseRay(srcX, srcY, destX, destY, { _, _, _ -> true }, { x, y, nextX, nextY ->
         val dx = nextX - x
         val dy = nextY - y
@@ -227,14 +229,14 @@ internal object LineOfSight {
     private const val SCALE = 16
     private const val HALF_TILE = 1 shl (SCALE - 1)
     private const val PROJECTILE_MASK = 0x3FE00
-    private const val LAST_TILE_EXCLUDED_FLAGS = ClipFlag.OBJECT_PROJECTILE_BLOCKER or ClipFlag.BLOCK_PLAYERS
-    private const val SIGHT_WEST = LAST_TILE_EXCLUDED_FLAGS or ClipFlag.WALL_WEST_PROJECTILE_BLOCKER
-    private const val SIGHT_EAST = LAST_TILE_EXCLUDED_FLAGS or ClipFlag.WALL_EAST_PROJECTILE_BLOCKER
-    private const val SIGHT_SOUTH = LAST_TILE_EXCLUDED_FLAGS or ClipFlag.WALL_SOUTH_PROJECTILE_BLOCKER
-    private const val SIGHT_NORTH = LAST_TILE_EXCLUDED_FLAGS or ClipFlag.WALL_NORTH_PROJECTILE_BLOCKER
-    private const val WALK_COMMON = ClipFlag.OBJECT or ClipFlag.FLOOR_DECORATION or ClipFlag.FLOOR or ClipFlag.BLOCK_PLAYERS
-    private const val WALK_WEST = WALK_COMMON or ClipFlag.WALL_WEST
-    private const val WALK_EAST = WALK_COMMON or ClipFlag.WALL_EAST
-    private const val WALK_SOUTH = WALK_COMMON or ClipFlag.WALL_SOUTH
-    private const val WALK_NORTH = WALK_COMMON or ClipFlag.WALL_NORTH
+    private const val LAST_TILE_EXCLUDED_FLAGS = CollisionFlag.OBJECT_PROJECTILE_BLOCKER or CollisionFlag.BLOCK_PLAYERS
+    private const val SIGHT_WEST = LAST_TILE_EXCLUDED_FLAGS or CollisionFlag.WALL_WEST_PROJECTILE_BLOCKER
+    private const val SIGHT_EAST = LAST_TILE_EXCLUDED_FLAGS or CollisionFlag.WALL_EAST_PROJECTILE_BLOCKER
+    private const val SIGHT_SOUTH = LAST_TILE_EXCLUDED_FLAGS or CollisionFlag.WALL_SOUTH_PROJECTILE_BLOCKER
+    private const val SIGHT_NORTH = LAST_TILE_EXCLUDED_FLAGS or CollisionFlag.WALL_NORTH_PROJECTILE_BLOCKER
+    private const val WALK_COMMON = CollisionFlag.OBJECT or CollisionFlag.FLOOR_DECORATION or CollisionFlag.FLOOR or CollisionFlag.BLOCK_PLAYERS
+    private const val WALK_WEST = WALK_COMMON or CollisionFlag.WALL_WEST
+    private const val WALK_EAST = WALK_COMMON or CollisionFlag.WALL_EAST
+    private const val WALK_SOUTH = WALK_COMMON or CollisionFlag.WALL_SOUTH
+    private const val WALK_NORTH = WALK_COMMON or CollisionFlag.WALL_NORTH
 }

@@ -3,14 +3,14 @@ package core.game.world.map.path
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.Point
-import core.game.world.map.path.clip.LineOfSight
-import core.game.world.map.path.clip.MovementClipping
-import core.game.world.map.path.reach.DefaultInteractionStrategy
+import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.bfs.StepValidator
+import core.game.world.map.path.bfs.reach.DefaultReachStrategy
 
 /**
  * Direct pursuit and projectile movement without a BFS detour.
  */
-class DumbPathfinder(private val projectile: Boolean) : Pathfinder() {
+class DirectPathfinder(private val projectile: Boolean) : Pathfinder() {
     override fun find(
         start: Location, size: Int, end: Location, sizeX: Int, sizeY: Int,
         rotation: Int, type: Int, walkingFlag: Int, near: Boolean, clipMaskSupplier: ClipMaskSupplier
@@ -18,18 +18,18 @@ class DumbPathfinder(private val projectile: Boolean) : Pathfinder() {
         val path = Path()
         if (start.z != end.z || size < 1) return path
         if (projectile) {
-            path.isSuccessful = LineOfSight.traceProjectilePath(start.x, start.y, start.z, end.x, end.y, size, path)
+            path.isSuccessful = LineValidator.traceProjectilePath(start.x, start.y, start.z, end.x, end.y, size, path)
             path.isMoveNear = !path.isSuccessful && path.points.isNotEmpty()
             return path
         }
 
-        val validator = MovementClipping(clipMaskSupplier)
+        val validator = StepValidator(clipMaskSupplier)
         path.setStepValidation(start.z, validator)
         val shape = routeShape(type, sizeX, sizeY)
         var x = start.x
         var y = start.y
         if (type == 0 && sizeX == 0 && sizeY == 0) {
-            if (LineOfSight.traceWalkingPath(x, y, start.z, end.x, end.y, validator, size, path)) {
+            if (LineValidator.traceWalkingPath(x, y, start.z, end.x, end.y, validator, size, path)) {
                 path.isSuccessful = true
                 return path
             }
@@ -39,7 +39,7 @@ class DumbPathfinder(private val projectile: Boolean) : Pathfinder() {
                 y = last.y
             }
         }
-        while (!DefaultInteractionStrategy.reached(
+        while (!DefaultReachStrategy.reached(
                 clipMaskSupplier, x, y, start.z, end.x, end.y,
                 sizeX, sizeY, size, rotation, shape, walkingFlag
             )

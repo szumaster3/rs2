@@ -11,7 +11,7 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.world.GameWorld
 import core.game.world.map.RegionManager
-import core.game.world.map.path.clip.LineOfSight
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import shared.consts.Animations
@@ -33,7 +33,7 @@ class PhoenixSwingHandler : CombatSwingHandler(CombatStyle.MAGIC) {
     }
 
     override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
-        if (!LineOfSight.hasLineOfSight(entity, victim, false)) {
+        if (!LineValidator.hasLineOfSight(entity, victim, false)) {
             return InteractionType.NO_INTERACT
         }
 

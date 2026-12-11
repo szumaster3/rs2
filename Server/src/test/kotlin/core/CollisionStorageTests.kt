@@ -2,8 +2,8 @@ package core
 
 import core.game.world.map.RegionManager
 import core.game.world.map.build.RegionFlags
-import core.game.world.map.path.clip.WorldClipMaskSupplier
-import core.game.world.map.path.clip.ClipFlag
+import core.game.world.map.path.WorldClipMaskSupplier
+import core.game.world.map.path.bfs.flag.CollisionFlag
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -21,17 +21,17 @@ class CollisionStorageTests {
             val saved = backing[index]
             val first = RegionFlags.ClipSource(regionId, 0, 4, 5, 13609, 10, 0)
             val second = RegionFlags.ClipSource(regionId, 0, 4, 5, 36782, 10, 0)
-            val mask = if (projectile) ClipFlag.OBJECT_PROJECTILE_BLOCKER else ClipFlag.OBJECT
+            val mask = if (projectile) CollisionFlag.OBJECT_PROJECTILE_BLOCKER else CollisionFlag.OBJECT
             try {
-                backing[index] = ClipFlag.FLOOR
+                backing[index] = CollisionFlag.FLOOR
                 flags.addFlag(4, 5, mask, first)
                 flags.addFlag(4, 5, mask, first)
                 flags.addFlag(4, 5, mask, second)
-                assertEquals(ClipFlag.FLOOR or mask, flags.getFlag(4, 5))
+                assertEquals(CollisionFlag.FLOOR or mask, flags.getFlag(4, 5))
                 flags.removeFlag(4, 5, mask, first)
-                assertEquals(ClipFlag.FLOOR or mask, flags.getFlag(4, 5))
+                assertEquals(CollisionFlag.FLOOR or mask, flags.getFlag(4, 5))
                 flags.removeFlag(4, 5, mask, second)
-                assertEquals(ClipFlag.FLOOR, flags.getFlag(4, 5))
+                assertEquals(CollisionFlag.FLOOR, flags.getFlag(4, 5))
             } finally {
                 flags.removeFlag(4, 5, mask, first)
                 flags.removeFlag(4, 5, mask, second)
@@ -49,12 +49,12 @@ class CollisionStorageTests {
         val anchor = RegionFlags.ClipSource(regionId, 0, 6, 5, 36782, 10, 0)
         val neighbour = RegionFlags.ClipSource(regionId, 0, 5, 5, 13609, 10, 0)
         try {
-            flags.addFlag(6, 5, ClipFlag.OBJECT, anchor)
-            flags.addFlag(6, 5, ClipFlag.OBJECT, neighbour)
+            flags.addFlag(6, 5, CollisionFlag.OBJECT, anchor)
+            flags.addFlag(6, 5, CollisionFlag.OBJECT, neighbour)
             assertEquals(listOf(anchor), RegionManager.getSceneryClippingSources(regionId, 0, 6, 5))
         } finally {
-            flags.removeFlag(6, 5, ClipFlag.OBJECT, anchor)
-            flags.removeFlag(6, 5, ClipFlag.OBJECT, neighbour)
+            flags.removeFlag(6, 5, CollisionFlag.OBJECT, anchor)
+            flags.removeFlag(6, 5, CollisionFlag.OBJECT, neighbour)
             backing[index] = saved
         }
     }
@@ -68,13 +68,13 @@ class CollisionStorageTests {
         val indices = intArrayOf(8 * 64 + 62, 8 * 64 + 63, 8 * 64, 8 * 64 + 1)
         val saved = intArrayOf(south[indices[0]], south[indices[1]], north[indices[2]], north[indices[3]])
         try {
-            south[indices[0]] = ClipFlag.OBJECT
-            south[indices[1]] = ClipFlag.WALL_NORTH
-            north[indices[2]] = ClipFlag.WALL_SOUTH
+            south[indices[0]] = CollisionFlag.OBJECT
+            south[indices[1]] = CollisionFlag.WALL_NORTH
+            north[indices[2]] = CollisionFlag.WALL_SOUTH
             north[indices[3]] = 0
             val result = IntArray(6) { -7 }
             WorldClipMaskSupplier.readColumn(0, x, y, 4, result, 1)
-            assertArrayEquals(intArrayOf(-7, ClipFlag.OBJECT, ClipFlag.WALL_NORTH, ClipFlag.WALL_SOUTH, 0, -7), result)
+            assertArrayEquals(intArrayOf(-7, CollisionFlag.OBJECT, CollisionFlag.WALL_NORTH, CollisionFlag.WALL_SOUTH, 0, -7), result)
         } finally {
             south[indices[0]] = saved[0]
             south[indices[1]] = saved[1]

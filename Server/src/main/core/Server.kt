@@ -81,7 +81,7 @@ object Server {
         }
 
         // Ammunition.main()
-        // AutoStockParser.autostock()
+        // GEAutoStock.autostock()
         // WorldCommunicator.connect()
 
         log(this::class.java, Log.INFO, "${GameWorld.settings?.name} flags ${GameWorld.settings?.toString()}")

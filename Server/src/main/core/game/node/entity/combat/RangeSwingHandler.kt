@@ -20,7 +20,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
-import core.game.world.map.path.clip.LineOfSight
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.update.flag.context.Graphics
 import core.tools.Log
 import core.tools.RandomFunction
@@ -38,7 +38,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
      * Constructs a new `RangeSwingHandler` {@Code Object}.
      */
     override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
-        if (!LineOfSight.hasLineOfSight(entity, victim, false)) {
+        if (!LineValidator.hasLineOfSight(entity, victim, false)) {
             return InteractionType.NO_INTERACT
         }
         var distance = 7

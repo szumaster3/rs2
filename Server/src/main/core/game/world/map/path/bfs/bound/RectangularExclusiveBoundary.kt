@@ -4,7 +4,7 @@
  * with or without fee is hereby granted, provided that the above copyright notice
  * and this permission notice appear in all copies.
  */
-package core.game.world.map.path.reach
+package core.game.world.map.path.bfs.bound
 
 import core.game.world.map.path.ClipMaskSupplier
 
@@ -23,9 +23,9 @@ internal fun reachExclusiveRectangle(
     destWidth: Int,
     destHeight: Int
 ): Boolean {
-    if (RectangleReachUtils.collides(x, y, destX, destY, srcSize, srcSize, destWidth, destHeight)) return false
+    if (RectangleBoundaryUtils.collides(x, y, destX, destY, srcSize, srcSize, destWidth, destHeight)) return false
     // Revision 578 checks the destination edge for exclusive reach at every mover size.
-    return RectangleReachUtils.reachRectangleN(
+    return RectangleBoundaryUtils.reachRectangleN(
         flags, x, y, z, accessBitMask, destX, destY, srcSize, srcSize, destWidth, destHeight
     )
 }

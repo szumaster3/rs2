@@ -6,9 +6,9 @@
  */
 @file:Suppress("unused")
 
-package core.game.world.map.path.clip
+package core.game.world.map.path.bfs.collision
 
-public object ClipStrategies {
+public object CollisionStrategies {
     public val Normal: CollisionStrategy = NormalBlockFlagCollision()
     internal val RouteBlocker: CollisionStrategy = RouteBlockFlagCollision(Normal)
     internal val RouteMovement: CollisionStrategy = RouteMovementFlagCollision

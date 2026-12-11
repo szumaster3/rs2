@@ -13,7 +13,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.Direction
 import core.game.world.map.RegionManager
-import core.game.world.map.path.clip.LineOfSight
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.map.zone.ZoneRestriction
 import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
@@ -89,7 +89,7 @@ class DMCHandler : LogoutListener {
         for (npc in RegionManager.getLocalNpcs(base, 10)) {
             if (!direction.isInSight(npc.location.x - base.x, npc.location.y - base.y)) continue
             if (!npc.isAttackable(player, CombatStyle.RANGE, false)) continue
-            if (!LineOfSight.hasLineOfSight(npc, base, false)) continue
+            if (!LineValidator.hasLineOfSight(npc, base, false)) continue
 
             val speed = (25 + base.getDistance(npc.location) * 10).toInt()
             Projectile.create(base, npc.location, 53, 40, 36, 20, speed, 0, 128).send()

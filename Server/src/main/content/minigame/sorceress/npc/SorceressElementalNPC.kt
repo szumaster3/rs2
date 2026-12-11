@@ -9,7 +9,7 @@ import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.map.path.clip.LineOfSight
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
@@ -188,7 +188,7 @@ class SorceressElementalNPC : AbstractNPC {
                 player.locks.isInteractionLocked() ||
                 DeathTask.isDead(player) ||
                 !canTeleport(player) ||
-                !LineOfSight.hasLineOfSight(this, player, false)
+                !LineValidator.hasLineOfSight(this, player, false)
             ) {
                 continue
             }

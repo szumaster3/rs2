@@ -6,9 +6,9 @@ import core.game.node.item.GroundItem
 import core.game.node.scenery.Scenery
 import core.game.world.map.RegionManager
 import core.game.world.map.path.Pathfinder
-import core.game.world.map.path.reach.ObjectAccessFlag
-import core.game.world.map.path.clip.LineOfSight
-import core.game.world.map.path.reach.DefaultInteractionStrategy
+import core.game.world.map.path.bfs.flag.AccessBitFlag
+import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.bfs.reach.DefaultReachStrategy
 
 /**
  * Resolves approach visibility and operable reach against live collision and target geometry.
@@ -21,7 +21,7 @@ internal object InteractionReach {
         if (range !in 0..10 || !target.isActive) return false
         val width = if (target is Scenery) target.sizeX else target.size()
         val height = if (target is Scenery) target.sizeY else target.size()
-        return LineOfSight.hasLineOfSightWithin(source, target, width.coerceAtLeast(1), height.coerceAtLeast(1), range)
+        return LineValidator.hasLineOfSightWithin(source, target, width.coerceAtLeast(1), height.coerceAtLeast(1), range)
     }
 
     fun operable(source: Entity, target: Node): Boolean {
@@ -48,7 +48,7 @@ internal object InteractionReach {
                 if (shape == 10 || shape == 11 || shape == 22) {
                     width = target.sizeX
                     height = target.sizeY
-                    access = ObjectAccessFlag.rotate(target.definition.walkingFlag, target.rotation)
+                    access = AccessBitFlag.rotate(target.definition.walkingFlag, target.rotation)
                     shape = 10
                 } else rotation = target.rotation
             }
@@ -58,7 +58,7 @@ internal object InteractionReach {
                 shape = 10
             }
         }
-        return DefaultInteractionStrategy.reached(flags, from.x, from.y, from.z, to.x, to.y,
+        return DefaultReachStrategy.reached(flags, from.x, from.y, from.z, to.x, to.y,
             width, height, source.size(), rotation, shape, access)
     }
 }

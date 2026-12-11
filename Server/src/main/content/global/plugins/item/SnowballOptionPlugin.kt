@@ -10,7 +10,7 @@ import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.system.task.Pulse
-import core.game.world.map.path.clip.LineOfSight
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.update.flag.context.Graphics
 import shared.consts.Items
 
@@ -48,7 +48,7 @@ class SnowballOptionPlugin : InteractionListener {
             return true
         }
 
-        if (!LineOfSight.hasLineOfSight(player, other)) {
+        if (!LineValidator.hasLineOfSight(player, other)) {
             sendDialogue(player, "You can't reach them!")
             return true
         }

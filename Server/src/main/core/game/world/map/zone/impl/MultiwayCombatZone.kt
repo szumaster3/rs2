@@ -3,7 +3,7 @@ package core.game.world.map.zone.impl
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
-import core.game.world.map.path.clip.EntityClipping
+import core.game.world.map.path.EntityCollision
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
 
@@ -98,7 +98,7 @@ private constructor() : MapZone("Multicombat", true) {
     }
 
     override fun move(e: Entity, loc: Location, destination: Location): Boolean =
-        !EntityClipping.blocksStacking(e, destination)
+        !EntityCollision.blocksStacking(e, destination)
 
     companion object {
         @JvmStatic

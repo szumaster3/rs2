@@ -6,8 +6,8 @@ import core.game.world.map.Point
 import core.game.world.map.path.ClipMaskSupplier
 import core.game.world.map.path.Path
 import core.game.world.map.path.Pathfinder
-import core.game.world.map.path.clip.MovementClipping
-import core.game.world.map.path.clip.ClipFlag
+import core.game.world.map.path.bfs.StepValidator
+import core.game.world.map.path.bfs.flag.CollisionFlag
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
@@ -20,10 +20,10 @@ class PathfindingRegressionTests {
     fun bfsDetoursButDirectMovementStopsAtAnObstruction() {
         val blockedX = start.x + 2
         val flags = ClipMaskSupplier { _, x, y ->
-            if (x == blockedX && y == start.y) ClipFlag.OBJECT else 0
+            if (x == blockedX && y == start.y) CollisionFlag.OBJECT else 0
         }
         val smart = Pathfinder.SMART.find(start, 1, destination, 0, 0, 0, 0, 0, false, flags)
-        val direct = Pathfinder.DUMB.find(start, 1, destination, 0, 0, 0, 0, 0, false, flags)
+        val direct = Pathfinder.DIRECT.find(start, 1, destination, 0, 0, 0, 0, 0, false, flags)
 
         assertTrue(smart.isSuccessful)
         assertFalse(smart.isMoveNear)
@@ -40,7 +40,7 @@ class PathfindingRegressionTests {
     fun bfsSnapshotIsRefreshedBetweenSearches() {
         var blocked = false
         val flags = ClipMaskSupplier { _, x, _ ->
-            if (blocked && x == destination.x) ClipFlag.OBJECT else 0
+            if (blocked && x == destination.x) CollisionFlag.OBJECT else 0
         }
         assertTrue(Pathfinder.SMART.find(start, 1, destination, 0, 0, 0, 0, 0, false, flags).isSuccessful)
         blocked = true
@@ -52,21 +52,21 @@ class PathfindingRegressionTests {
     @Test
     fun diagonalStepChecksBothAdjacentTiles() {
         val sideTiles = listOf(start.transform(1, 0, 0), start.transform(0, 1, 0))
-        assertTrue(MovementClipping(clearFlags).canTravel(0, start.x, start.y, 1, 1, 1, 0))
+        assertTrue(StepValidator(clearFlags).canTravel(0, start.x, start.y, 1, 1, 1, 0))
         for (blocked in sideTiles) {
             val flags = ClipMaskSupplier { _, x, y ->
-                if (x == blocked.x && y == blocked.y) ClipFlag.OBJECT else 0
+                if (x == blocked.x && y == blocked.y) CollisionFlag.OBJECT else 0
             }
-            assertFalse(MovementClipping(flags).canTravel(0, start.x, start.y, 1, 1, 1, 0))
+            assertFalse(StepValidator(flags).canTravel(0, start.x, start.y, 1, 1, 1, 0))
         }
     }
 
     @Test
     fun movementChecksEntireLeadingEdgeForLargeEntities() {
         val flags = ClipMaskSupplier { _, x, y ->
-            if (x == start.x + 3 && y == start.y + 1) ClipFlag.OBJECT else 0
+            if (x == start.x + 3 && y == start.y + 1) CollisionFlag.OBJECT else 0
         }
-        val validator = MovementClipping(flags)
+        val validator = StepValidator(flags)
         assertTrue(validator.canTravel(0, start.x, start.y, 1, 0, 1, 0))
         assertFalse(validator.canTravel(0, start.x, start.y, 1, 0, 3, 0))
     }
@@ -75,7 +75,7 @@ class PathfindingRegressionTests {
     fun plannedStepsUseOriginalLiveSupplierAndRejectStaleCoordinates() {
         var blocked = false
         val flags = ClipMaskSupplier { _, x, y ->
-            if (blocked && x == start.x + 1 && y == start.y) ClipFlag.OBJECT else 0
+            if (blocked && x == start.x + 1 && y == start.y) CollisionFlag.OBJECT else 0
         }
         val path: Path = Pathfinder.SMART.find(start, 1, destination, 0, 0, 0, 0, 0, false, flags)
         assertTrue(path.isSuccessful)
@@ -92,7 +92,7 @@ class PathfindingRegressionTests {
 
     @Test
     fun pathfindersRejectCrossPlaneRoutes() {
-        for (finder in listOf(Pathfinder.SMART, Pathfinder.DUMB, Pathfinder.PROJECTILE_MOVEMENT)) {
+        for (finder in listOf(Pathfinder.SMART, Pathfinder.DIRECT, Pathfinder.PROJECTILE_MOVEMENT)) {
             val path: Path = finder.find(start, 1, destination.transform(0, 0, 1), 0, 0, 0, 0, 0, false, clearFlags)
             assertFalse(path.isSuccessful)
             assertTrue(path.points.isEmpty())

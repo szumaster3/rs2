@@ -8,6 +8,7 @@ import content.global.plugins.iface.ge.StockMarket
 import content.global.skill.slayer.SlayerManager
 import content.global.skill.slayer.Tasks
 import content.global.skill.summoning.familiar.BurdenBeast
+import core.ServerConstants
 import core.api.utils.PlayerCamera
 import core.api.utils.PlayerStatsCounter
 import core.cache.def.impl.*
@@ -35,7 +36,7 @@ import core.game.node.entity.impl.ForceMoveSequence
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.impl.PulseType
 import core.game.node.entity.npc.NPC
-import core.game.world.map.path.clip.NpcClipping
+import core.game.node.entity.npc.NpcCollision
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.LogType
 import core.game.node.entity.player.info.PlayerMonitor
@@ -70,12 +71,12 @@ import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.game.world.map.RegionManager.getRegionChunk
-import core.game.world.map.path.clip.EntityClipping
+import core.game.world.map.path.EntityCollision
 import core.game.world.map.path.Pathfinder
-import core.game.world.map.path.PathfindDistance
-import core.game.world.map.path.clip.LineOfSight
-import core.game.world.map.path.clip.MovementClipping
-import core.game.world.map.path.clip.routeMovementStrategy
+import core.game.world.map.path.PathRange
+import core.game.world.map.path.bfs.LineValidator
+import core.game.world.map.path.bfs.StepValidator
+import core.game.world.map.path.routeMovementStrategy
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
@@ -1972,7 +1973,7 @@ fun forceWalk(
     val pathfinder =
         when (type) {
             "smart" -> Pathfinder.SMART
-            else -> Pathfinder.DUMB
+            else -> Pathfinder.DIRECT
         }
     val path = Pathfinder.find(entity, dest, true, pathfinder)
     path.walk(entity)
@@ -3537,13 +3538,13 @@ fun canStep(entity: Entity, direction: Direction): Boolean {
     val size = entity.size()
     if (size < 1) return false
     val flags = Pathfinder.clippingSupplier(entity)
-    if (!MovementClipping(flags).canTravel(origin.z, origin.x, origin.y,
+    if (!StepValidator(flags).canTravel(origin.z, origin.x, origin.y,
             direction.stepX, direction.stepY, size, 0, flags.routeMovementStrategy())) return false
     val destX = origin.x + direction.stepX
     val destY = origin.y + direction.stepY
-    if (EntityClipping.blocksMovement(entity, origin.z, origin.x, origin.y, destX, destY)) return false
-    return !EntityClipping.hasStackingRestrictions(entity) ||
-        !EntityClipping.blocksStacking(entity, Location.create(destX, destY, origin.z))
+    if (EntityCollision.blocksMovement(entity, origin.z, origin.x, origin.y, destX, destY)) return false
+    return !EntityCollision.hasStackingRestrictions(entity) ||
+        !EntityCollision.blocksStacking(entity, Location.create(destX, destY, origin.z))
 }
 
 /**
@@ -3561,7 +3562,7 @@ fun getPathableRandomLocalCoordinate(
     center: Location,
     maxAttempts: Int = 3,
 ): Location {
-    val effectiveRadius = min(radius.coerceAtLeast(0), PathfindDistance.squareRadius(target.size()))
+    val effectiveRadius = min(radius.coerceAtLeast(0), PathRange.squareRadius(target.size()))
     val borders = ZoneBorders(center.x - effectiveRadius, center.y - effectiveRadius,
         center.x + effectiveRadius, center.y + effectiveRadius, center.z)
 
@@ -3840,7 +3841,7 @@ fun interactWith(
 fun hasLineOfSight(
     entity: Entity,
     target: Node,
-): Boolean = LineOfSight.hasLineOfSight(entity, target, false)
+): Boolean = LineValidator.hasLineOfSight(entity, target, false)
 
 /**
  * Checks if the animation for an entity has finished.
@@ -4713,7 +4714,7 @@ fun truncateLoc(
  * @return The truncated location, or null when no truncation is needed.
  */
 fun truncatedLocationOrNull(mover: Entity, destination: Location): Location? =
-    PathfindDistance.truncate(mover.location, destination, PathfindDistance.limit(mover.size(), mover is NPC))
+    PathRange.truncate(mover.location, destination, PathRange.limit(mover.size(), mover is NPC))
 
 /**
  * Produces a ground item at the player's location.
@@ -4950,7 +4951,7 @@ fun getSlayerTip(player: Player): Array<out String> =
  *
  * Example: `setNpcCollision(npc, NpcCollision.FULL)`.
  */
-fun setNpcCollision(npc: NPC, mode: NpcClipping) {
+fun setNpcCollision(npc: NPC, mode: NpcCollision) {
     npc.setCollisionMode(mode)
 }
 

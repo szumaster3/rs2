@@ -4,11 +4,11 @@
  * with or without fee is hereby granted, provided that the above copyright notice
  * and this permission notice appear in all copies.
  */
-package core.game.world.map.path.reach
+package core.game.world.map.path.bfs.reach
 
 import core.game.world.map.path.ClipMaskSupplier
 
-public interface InteractionStrategy {
+public interface ReachStrategy {
 
     public fun reached(
         flags: ClipMaskSupplier,

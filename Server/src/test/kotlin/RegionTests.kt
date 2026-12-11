@@ -1,7 +1,7 @@
 import core.game.world.map.Region
 import core.game.world.map.RegionManager
 import core.game.world.map.build.DynamicRegion
-import core.game.world.map.path.clip.LineOfSight
+import core.game.world.map.path.bfs.LineValidator
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
 
@@ -151,13 +151,13 @@ class RegionTests {
         val chunkX = x shr 3
         val chunkY = y shr 3
         val replacement = source.getRegionChunk(chunkX, chunkY)
-        Assertions.assertTrue(LineOfSight.hasLineOfSight(from.x, from.y, 0, to.x, to.y))
+        Assertions.assertTrue(LineValidator.hasLineOfSight(from.x, from.y, 0, to.x, to.y))
         dynamic.replaceChunk(0, chunkX, chunkY, null, base)
         Assertions.assertEquals(-1, dest.projectileFlags.getFlag(x + 1, y))
         dynamic.replaceChunk(0, chunkX, chunkY, replacement.copy(dest), base)
         Assertions.assertEquals(0, dest.flags.getFlag(x + 1, y))
         Assertions.assertEquals(0, dest.projectileFlags.getFlag(x + 1, y))
-        Assertions.assertTrue(LineOfSight.hasLineOfSight(from.x, from.y, 0, to.x, to.y))
+        Assertions.assertTrue(LineValidator.hasLineOfSight(from.x, from.y, 0, to.x, to.y))
     }
 
     @Test fun testObjectExistsInCopiedChunkUsingBuildFlag() {

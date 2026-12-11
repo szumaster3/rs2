@@ -4,7 +4,7 @@
  * with or without fee is hereby granted, provided that the above copyright notice
  * and this permission notice appear in all copies.
  */
-package core.game.world.map.path.reach
+package core.game.world.map.path.bfs.bound
 
 import core.game.world.map.path.ClipMaskSupplier
 
@@ -21,8 +21,9 @@ fun reachRectangle(
     destHeight: Int
 ): Boolean = when {
     srcSize > 1 -> {
-        RectangleReachUtils.collides(x, y, destX, destY, srcSize, srcSize, destWidth, destHeight) ||
-                RectangleReachUtils.reachRectangleN(
+        RectangleBoundaryUtils
+            .collides(x, y, destX, destY, srcSize, srcSize, destWidth, destHeight) ||
+                RectangleBoundaryUtils.reachRectangleN(
                     flags,
                     x,
                     y,
@@ -38,8 +39,9 @@ fun reachRectangle(
     }
 
     else ->
-        RectangleReachUtils.collides(x, y, destX, destY, srcSize, srcSize, destWidth, destHeight) ||
-                RectangleReachUtils.reachRectangle1(
+        RectangleBoundaryUtils
+            .collides(x, y, destX, destY, srcSize, srcSize, destWidth, destHeight) ||
+                RectangleBoundaryUtils.reachRectangle1(
                     flags,
                     x,
                     y,

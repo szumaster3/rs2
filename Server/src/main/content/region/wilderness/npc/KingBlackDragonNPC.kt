@@ -14,7 +14,7 @@ import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.npc.NPC
 import core.game.world.map.Location
-import core.game.world.map.path.clip.LineOfSight
+import core.game.world.map.path.bfs.LineValidator
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
@@ -101,7 +101,7 @@ class KingBlackDragonNPC : AbstractNPC {
         }
 
         override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
-            if (!LineOfSight.hasLineOfSight(entity, victim, false)) {
+            if (!LineValidator.hasLineOfSight(entity, victim, false)) {
                 return InteractionType.NO_INTERACT
             }
             if (victim.centerLocation.withinMaxnormDistance(

@@ -7,7 +7,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.zone.ZoneBorders
-import core.game.world.map.path.clip.ClipFlag
+import core.game.world.map.path.bfs.flag.CollisionFlag
 import core.game.world.map.build.RegionFlags.ClipSource
 import core.game.world.repository.Repository
 import core.tools.Log
@@ -388,7 +388,7 @@ object RegionManager {
             return false
         }
         val flag = getClippingFlag(z, x, y)
-        return flag and ClipFlag.BLOCK_SOUTH == 0 || flag and ClipFlag.BLOCK_WEST == 0 || flag and ClipFlag.BLOCK_NORTH == 0 || flag and ClipFlag.BLOCK_EAST == 0
+        return flag and CollisionFlag.BLOCK_SOUTH == 0 || flag and CollisionFlag.BLOCK_WEST == 0 || flag and CollisionFlag.BLOCK_NORTH == 0 || flag and CollisionFlag.BLOCK_EAST == 0
     }
 
     /**
@@ -414,7 +414,7 @@ object RegionManager {
             return true
         }
         val flag = getClippingFlag(z, x, y)
-        return flag and ClipFlag.BLOCK_SOUTH != 0 || flag and ClipFlag.BLOCK_WEST != 0 || flag and ClipFlag.BLOCK_NORTH != 0 || flag and ClipFlag.BLOCK_EAST != 0
+        return flag and CollisionFlag.BLOCK_SOUTH != 0 || flag and CollisionFlag.BLOCK_WEST != 0 || flag and CollisionFlag.BLOCK_NORTH != 0 || flag and CollisionFlag.BLOCK_EAST != 0
     }
 
     /**
