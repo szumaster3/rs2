@@ -8,6 +8,7 @@ import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.net.packet.PacketProcessor
 
 /**
  * Represents the quest overview and NPC quest offers.
@@ -26,18 +27,30 @@ class QuestOverviewInterface : InterfaceListener {
                     ObjectiveInterface.syncOverview(player, view.slot)
                 }
                 62, 63 -> {
-                    val offer = view.offer ?: return@onNative false
-                    val owner = player.dialogueInterpreter.dialogue
-                    if (owner !== offer.dialogue || owner.file !== offer.file || (owner.file?.stage ?: owner.stage) != offer.stage ||
-                        player.questRepository.getStage(definition.id) != 0) return@onNative false
+                    if (player.questRepository.getStage(definition.id) != 0) return@onNative false
+                    val offer = view.offer
+                    if (offer != null) {
+                        val owner = player.dialogueInterpreter.dialogue
+                        if (owner !== offer.dialogue || owner.file !== offer.file ||
+                            (owner.file?.stage ?: owner.stage) != offer.stage) return@onNative false
+                    }
                     if (button == 62 && (!ObjectiveInterface.questAvailableInWorld(view.slot, definition) ||
                             player.questRepository.forIndex(definition.id)?.hasRequirements(player) != true)) {
                         sendMessage(player, "You do not meet the requirements to start this quest.")
                         return@onNative true
                     }
                     if (!player.interfaceManager.close()) return@onNative true
-                    if (player.dialogueInterpreter.dialogue === owner && owner.file === offer.file && (owner.file?.stage ?: owner.stage) == offer.stage) {
-                        if (button == 62) offer.accept() else offer.decline()
+                    if (offer != null) {
+                        val owner = player.dialogueInterpreter.dialogue
+                        if (owner === offer.dialogue && owner.file === offer.file &&
+                            (owner.file?.stage ?: owner.stage) == offer.stage) {
+                            if (button == 62) offer.accept() else offer.decline()
+                        }
+                    } else if (button == 62) {
+                        val journal = definition.journal ?: return@onNative true
+                        if (journal.overviewStartNpc < 0 || !PacketProcessor.talkToVisibleNpc(player, journal.overviewStartNpc)) {
+                            journal.overviewStart?.takeIf { it.isNotBlank() }?.let { sendMessage(player, it) }
+                        }
                     }
                 }
                 else -> return@onNative false
@@ -58,7 +71,7 @@ class QuestOverviewInterface : InterfaceListener {
         private const val VIEW = "quest-overview:view"
 
         /**
-         * Opens an informational overview from the quest tab or journal.
+         * Opens the overview from the quest tab or journal, including the start prompt for unstarted quests.
          */
         fun open(player: Player, slot: Int): Boolean = open(player, slot, null)
 
@@ -105,15 +118,19 @@ class QuestOverviewInterface : InterfaceListener {
             val icon = journal.overviewIcon.takeIf { it >= 0 } ?: definition.icon
             setComponentVisibility(player, ID, 68, icon !in 0..65534)
             if (icon in 0..65534) player.packetDispatch.sendComponentSprite(ID, 68, icon)
-            val canOffer = offer != null
+            val notStarted = stage == 0
+            val canOffer = notStarted && player.questRepository.forIndex(definition.id) != null &&
+                ObjectiveInterface.questAvailableInWorld(slot, definition)
+            // Interface 178 has separate start (53) and status (54) containers.
+            // The objective checkbox belongs to 53; keep it visible for started quests.
             setComponentVisibility(player, ID, 53, stage >= 100)
             setComponentVisibility(player, ID, 54, stage < 100)
             setComponentVisibility(player, ID, 62, !canOffer)
             setComponentVisibility(player, ID, 63, !canOffer)
-            if (!canOffer) {
-                val status = when { stage >= 100 -> "Completed"; stage > 0 -> "Started"; else -> "Not Started" }
-                if (stage >= 100) sendString(player, status, ID, 58)
-                else sendString(player, "Quest progress: $status", ID, 61)
+            when {
+                stage >= 100 -> sendString(player, "Completed", ID, 58)
+                canOffer -> sendString(player, "Start this quest?", ID, 61)
+                else -> sendString(player, "Quest progress: ${if (notStarted) "Not Started" else "Started"}", ID, 61)
             }
             val canTrack = stage < 100 && player.questRepository.forIndex(definition.id) != null &&
                 ObjectiveInterface.questAvailableInWorld(slot, definition)

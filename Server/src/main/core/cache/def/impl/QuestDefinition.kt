@@ -86,6 +86,7 @@ class QuestDefinition private constructor(val id: Int) {
         val overviewCombat = struct.getParam(950, null as String?)
         val overviewRewards = struct.getParam(951, null as String?)
         val overviewIcon = struct.getParam(952, -1)
+        val overviewStartNpc = struct.getParam(691, -1)
         val questPoints = struct.getParam(895, 0)
         val combatLevel = struct.getParam(896, 0)
         val requiresAttackAndStrength = struct.getParam(897, 0) == 1

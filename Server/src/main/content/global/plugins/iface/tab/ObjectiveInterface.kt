@@ -210,9 +210,17 @@ class ObjectiveInterface : InterfaceListener {
                 ?: "Train this skill to reach your target level."
         }
 
+        // The quest-list button uses sprite 1836 in both gameframes (548:83, 746:126).
+        private const val QUEST_LIST_ICON = 1836
+
         private fun icon(objective: Objective): Int = when (objective.type) {
-            SKILL -> SKILL_ICONS[objective.id]
-            else -> quest(objective)?.journal?.overviewIcon?.takeIf { it >= 0 } ?: quest(objective)?.icon ?: -1
+            SKILL -> SKILL_ICONS.getOrElse(objective.id) { -1 }
+            else -> {
+                val definition = quest(objective)
+                definition?.journal?.overviewIcon?.takeIf { it in 0..65534 }
+                    ?: definition?.icon?.takeIf { it in 0..65534 }
+                    ?: QUEST_LIST_ICON
+            }
         }
 
         private fun showChoices(player: Player) {

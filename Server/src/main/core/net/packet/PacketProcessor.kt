@@ -1082,6 +1082,23 @@ object PacketProcessor {
         wrapperChild.interaction.handle(player, option)
     }
 
+    /**
+     * Requests the normal Talk-to interaction with a visible NPC of the given type.
+     * Uses the same observer, morph, lock and interaction checks as a client NPC action.
+     */
+    internal fun talkToVisibleNpc(player: Player, npcId: Int): Boolean {
+        if (player.locks.isInteractionLocked() || player.locks.isMovementLocked()) return false
+        for (index in player.renderInfo.localNpcIndices.keys) {
+            val npc = resolveNpc(player, index) ?: continue
+            val shown = npc.getShownNPC(player)
+            if (shown.id != npcId && npc.id != npcId) continue
+            val option = (0..4).firstOrNull { shown.interaction[it]?.name.equals("Talk-to", true) } ?: continue
+            processNpcAction(Packet.NpcAction(player, option, index))
+            return true
+        }
+        return false
+    }
+
     private fun processNpcAction(pkt: Packet.NpcAction) {
         if (pkt.player.locks.isInteractionLocked()) return sendClearMinimap(pkt.player)
         val npc = resolveNpc(pkt.player, pkt.npcIndex) ?: return sendClearMinimap(pkt.player)
