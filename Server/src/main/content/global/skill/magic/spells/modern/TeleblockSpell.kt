@@ -75,7 +75,7 @@ class TeleblockSpell : CombatSpell {
             return false
         }
         if (hasTimerActive(target.asPlayer(), GameAttributes.TELEBLOCK_TIMER)) {
-            entity.asPlayer().sendMessage("That player is already affected by this spell.")
+            entity.asPlayer().sendMessage("This player has been teleblocked recently, so your spell has had no effect.")
             return false
         }
         if (!meetsRequirements(entity, true, false)) {
