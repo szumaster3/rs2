@@ -26,10 +26,7 @@ class StatsTabInterface : InterfaceListener {
             setAttribute(player, "skillMenu", config.configID)
 
             if (getAttribute(player, "levelup:${config.skillID}", false)) {
-                removeAttributes(player, "levelup:${config.skillID}")
-                LevelUp.sendFlashingIcons(player, -1)
-                setVarp(player, Vars.VARP_STATS_TAB_1230, ADVANCE_CONFIGS[config.skillID])
-                openInterface(player, Components.STATS_TAB_741)
+                LevelUp.openAdvancement(player, config.skillID)
             } else {
                 openSkillGuide(player, config.configID)
             }
@@ -58,8 +55,6 @@ class StatsTabInterface : InterfaceListener {
 
     companion object {
         val skillMap = HashMap<Int, SkillConfig>()
-        val ADVANCE_CONFIGS =
-            intArrayOf(9, 40, 17, 49, 25, 57, 33, 641, 659, 664, 121, 649, 89, 114, 107, 72, 64, 80, 673, 680, 99, 698, 689, 705)
 
         init {
             for (skill in SkillConfig.values()) {

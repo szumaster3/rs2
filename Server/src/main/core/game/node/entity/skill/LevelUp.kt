@@ -2,6 +2,7 @@ package core.game.node.entity.skill
 
 import content.data.GameAttributes
 import core.api.*
+import core.cache.def.impl.DataMap
 import core.game.global.Skillcape
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.emote.Emotes
@@ -27,16 +28,6 @@ import shared.consts.Graphics as Graphic
 object LevelUp {
 
     /**
-     * Bitmask for flashing individual skill icons in the stats tab.
-     */
-    private val SKILL_ICON = intArrayOf(
-        67108864, 335544320, 134217728, 402653184, 201326592, 469762048,
-        268435456, 1073741824, 1207959552, 1275068416, 1006632960, 1140850688,
-        738197504, 939524096, 872415232, 603979776, 536870912, 671088640,
-        1342177280, 1409286144, 805306368, 1543503872, 1476395008, 1610612736, 1677721600
-    )
-
-    /**
      * Bitmask used for flashing icons per skill level-up.
      */
     private val FLASH_ICONS = intArrayOf(
@@ -46,32 +37,27 @@ object LevelUp {
     )
 
     /**
-     * Config values used when updating skill advance visuals.
+     * Native skill-guide identifiers keyed by server skill index (enum 681).
      */
-    private val ADVANCE_CONFIGS = intArrayOf(
-        9, 40, 17, 49, 25, 57, 33, 641, 659, 664,
-        121, 649, 89, 114, 107, 72, 64, 80, 673, 680,
-        99, 698, 689, 705
-    )
+    private val skillGuideIds: Map<Int, Int> by lazy {
+        DataMap.get(681).dataStore.entries.associate { (guideId, stat) -> (stat as Int) to guideId }
+    }
 
     /**
-     * Skill level milestones used for milestone visuals and notifications.
+     * Combat and total level milestone thresholds in native enum order.
      */
-    private val SKILL_MILESTONES = intArrayOf(1, 50, 75, 100)
+    private val combatMilestones by lazy { DataMap.get(1473).indexedIntValues() }
+    private val totalMilestones by lazy { DataMap.get(1475).indexedIntValues() }
 
-    /**
-     * Combat level milestones used for milestone notifications.
-     */
-    private val COMBAT_MILESTONES = intArrayOf(3, 5, 10, 15, 25, 75, 90, 100, 110, 120, 126, 130, 138)
-
-    /**
-     * Total level milestones for milestone notifications.
-     */
-    private val TOTAL_LEVEL_MILESTONES = intArrayOf(
-        50, 75, 100, 150, 200, 300, 400, 500, 600, 700,
-        800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600,
-        1700, 1800, 1900, 2000, 2100, 2200, 2300
-    )
+    // Varp 1230 layout, as decoded by varbits 4727–4731 and 5395.
+    private const val COMBAT_UNLOCK = 1
+    private const val COMBAT_MILESTONE = 1 shl 1
+    private const val TOTAL_MILESTONE = 1 shl 2
+    private const val GUIDE_SHIFT = 3
+    private const val COMBAT_SHIFT = 23
+    private const val TOTAL_SHIFT = 27
+    private const val COMBAT_INDEX_MASK = 0xF shl COMBAT_SHIFT
+    private const val TOTAL_INDEX_MASK = 0x1F shl TOTAL_SHIFT
 
     /**
      * Range of fireworks graphics used for milestone celebration visuals.
@@ -84,9 +70,11 @@ object LevelUp {
      * @param player The player who leveled up.
      * @param slot The skill id that leveled up.
      * @param amount The number of levels gained.
+     * @param previousCombatLevel The combat level before the skill advancement.
      */
     @JvmStatic
-    fun levelup(player: Player, slot: Int, amount: Int) {
+    @JvmOverloads
+    fun levelup(player: Player, slot: Int, amount: Int, previousCombatLevel: Int = player.properties.combatLevel) {
         val tutorialComplete = getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)
         if (!tutorialComplete && player.getSkills().getStaticLevel(slot) >= 3 && !player.isArtificial) {
 
@@ -104,12 +92,17 @@ object LevelUp {
         Graphics.send(Graphics(shared.consts.Graphics.LEVELUP_ANIM_199, 100), player.location)
         playJingle(player, getSkillJingle(player, slot))
 
-        handleMilestones(player, slot, amount)
+        val guideId = skillGuideIds[slot] ?: return
+        val level = player.skills.getStaticLevel(slot)
+        val advancement = handleMilestones(player, slot, amount, previousCombatLevel, guideId)
+        setAttribute(player, "/save:levelup:advance:$slot", advancement)
+        setVarp(player, Vars.VARP_STATS_TAB_1230, advancement)
 
         val skillName = Skills.SKILL_NAME[slot]
-        sendString(player, "<col=00008B>Congratulations, you've just advanced a $skillName level!", Components.GAME_INTERFACE_740, 0)
-        sendString(player, "Your $skillName level is now ${player.getSkills().getStaticLevel(slot)}.", Components.GAME_INTERFACE_740, 1)
-        sendMessage(player, "You've just advanced an $skillName level! You have reached level ${player.getSkills().getStaticLevel(slot)}.")
+        val title = advancementTitle(guideId, level)
+        sendString(player, "<col=00008B>Congratulations, ${title.replaceFirstChar { it.lowercase() }}", Components.GAME_INTERFACE_740, 0)
+        sendString(player, "Your $skillName level is now $level.", Components.GAME_INTERFACE_740, 1)
+        sendMessage(player, "$title You have reached level $level.")
 
         if (slot == Skills.PRAYER) {
             player.getSkills().incrementPrayerPoints(1.0)
@@ -124,12 +117,6 @@ object LevelUp {
             Graphics.send(Graphics(GRAPHIC.random(), 100, 50), player.location)
         }
 
-        if (TOTAL_LEVEL_MILESTONES.contains(player.skills.totalLevel)) {
-            playAudio(player, Sounds.FIREWORK_2396, 1)
-            Graphics.send(Graphics(GRAPHIC.random(), 100, 50), player.location)
-            sendMessage(player, DARK_RED + "Well done! You've reached the total level ${player.skills.totalLevel} milestone!")
-        }
-
         if (player.skills.totalLevel == 2376) {
             Graphics.send(Graphics(GRAPHIC.random(), 100, 50), player.location)
             sendMessage(player, DARK_RED + "Congratulations! You've reached the maximum Total level possible!")
@@ -140,51 +127,73 @@ object LevelUp {
     }
 
     /**
-     * Handles combat, total level, and skill-level milestones.
-     *
-     * @param player The player who leveled up.
-     * @param slot The skill that was leveled.
-     * @param amount The number of levels gained.
+     * Returns the native advancement heading (enum 1477 and script 973).
      */
-    private fun handleMilestones(player: Player, slot: Int, amount: Int) {
-        var value = ADVANCE_CONFIGS[slot]
+    private fun advancementTitle(guideId: Int, level: Int): String = when {
+        guideId == 9 && level == 3 -> "You've just advanced 2 Herblore levels!"
+        guideId == 24 && level == 4 -> "You've just advanced 3 Summoning levels!"
+        else -> DataMap.get(1477).getString(guideId).orEmpty()
+    }
 
-        for (i in COMBAT_MILESTONES.indices) {
-            if (player.properties.currentCombatLevel < COMBAT_MILESTONES[i]) {
-                if (i > player.getSkills().combatMilestone) {
-                    value = value or 0x2
-                    player.getSkills().combatMilestone = i
+    /**
+     * Encodes milestone notifications for the native advancement interface.
+     *
+     * The client builds the unlock list from its skill definitions and current
+     * base levels. The server supplies only the skill and milestone flags.
+     * Pending milestones are retained independently for each flashing skill.
+     */
+    private fun handleMilestones(player: Player, slot: Int, amount: Int, previousCombatLevel: Int, guideId: Int): Int {
+        var value = getAttribute(player, "levelup:advance:$slot", guideId shl GUIDE_SHIFT)
+        val combatLevel = player.properties.combatLevel
+        val combatSkill = slot == Skills.ATTACK || slot == Skills.STRENGTH || slot == Skills.DEFENCE ||
+            slot == Skills.RANGE || slot == Skills.MAGIC || slot == Skills.HITPOINTS ||
+            slot == Skills.PRAYER || slot == Skills.SUMMONING
+
+        if (combatSkill && combatLevel > previousCombatLevel) {
+            value = value or COMBAT_UNLOCK
+            val index = combatMilestones.indexOfLast { it > previousCombatLevel && it <= combatLevel }
+            if (index >= 0) {
+                value = (value and COMBAT_INDEX_MASK.inv()) or COMBAT_MILESTONE or (index shl COMBAT_SHIFT)
+                player.skills.combatMilestone = index
+                val maximum = if (GameWorld.settings!!.isMembers) 138 else 126
+                if (previousCombatLevel < maximum && combatLevel >= maximum) {
+                    Graphics.send(Graphics(GRAPHIC.random(), 100, 50), player.location)
+                    val message = if (maximum == 126) {
+                        "Congratulations! Your Combat level is now 126 - the highest possible Combat level on free worlds!"
+                    } else {
+                        "Congratulations! Your Combat level is now 138! You've achieved the highest Combat level possible!"
+                    }
+                    sendMessage(player, message)
                 }
-                break
-            }
-
-            if (i == 126 && !GameWorld.settings!!.isMembers) {
-                Graphics.send(Graphics(GRAPHIC.random(), 100, 50), player.location)
-                sendMessage(player, "Congratulations! Your Combat level is now 126 - the highest possible Combat level on free worlds!")
-                break
-            }
-
-            if (i == 138) {
-                Graphics.send(Graphics(GRAPHIC.random(), 100, 50), player.location)
-                sendMessage(player, "Congratulations! Your Combat level is now 138! You've achieved the highest Combat level possible!")
-                break
             }
         }
 
-        val totalLevel = player.getSkills().totalLevel
-        for (i in SKILL_MILESTONES.indices) {
-            if (totalLevel < SKILL_MILESTONES[i]) {
-                if (i > player.getSkills().skillMilestone) {
-                    value = value or 0x4
-                    player.getSkills().skillMilestone = i
-                }
-                break
-            }
+        val totalLevel = player.skills.totalLevel
+        val index = totalMilestones.indexOfLast { it > totalLevel - amount && it <= totalLevel }
+        if (index >= 0) {
+            value = (value and TOTAL_INDEX_MASK.inv()) or TOTAL_MILESTONE or (index shl TOTAL_SHIFT)
+            player.skills.skillMilestone = index
+            playAudio(player, Sounds.FIREWORK_2396, 1)
+            Graphics.send(Graphics(GRAPHIC.random(), 100, 50), player.location)
+            sendMessage(player, DARK_RED + "Well done! You've reached the total level ${totalMilestones[index]} milestone!")
         }
+        return value
+    }
 
-        value = value or (player.getSkills().combatMilestone shl 23)
-        value = value or (player.getSkills().skillMilestone shl 27)
+    /**
+     * Opens interface 741 using the saved advancement state for the selected skill.
+     *
+     * Script 973 populates the heading, icon, milestones and skill unlocks from
+     * varp 1230 and the client's native cache data. Legacy flashing icons without
+     * a saved advancement state still open the current skill's unlock list.
+     */
+    fun openAdvancement(player: Player, slot: Int) {
+        val guideId = skillGuideIds[slot] ?: return
+        val value = getAttribute(player, "levelup:advance:$slot", guideId shl GUIDE_SHIFT)
+        removeAttributes(player, "levelup:$slot", "levelup:advance:$slot")
+        sendFlashingIcons(player, -1)
         setVarp(player, Vars.VARP_STATS_TAB_1230, value)
+        openInterface(player, Components.STATS_TAB_741)
     }
 
     /**
@@ -202,7 +211,8 @@ object LevelUp {
             }
         }
         if (slot > -1) {
-            value = value or SKILL_ICON[slot]
+            val guideId = skillGuideIds[slot] ?: return
+            value = value or (guideId shl 26)
             openChatbox(player, Components.GAME_INTERFACE_740)
         }
         setVarp(player, Vars.VARP_IFACE_SKILL_FLASH_ICONS_1179, value)
