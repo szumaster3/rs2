@@ -13,9 +13,11 @@ import core.game.consumable.Potion
 import core.game.dialogue.DialogueFile
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Items
+import shared.consts.NPCs
 import shared.consts.Sounds
 
 class DecantPlugin : InteractionListener {
@@ -23,23 +25,32 @@ class DecantPlugin : InteractionListener {
     companion object {
         val potions = Consumables.potions.toIntArray()
         val decantableItems = potions + CalquatKegDecant.allKegIds
+
+        /**
+         * Combines inventory potions and calquat kegs into full containers where possible.
+         * Returns whether at least one container could be consolidated.
+         */
+        fun decantInventory(player: Player): Boolean {
+            val (potionRemove, potionAdd) = decantContainer(player.inventory)
+            val (kegRemove, kegAdd) = CalquatKegDecant.decantCalquat(player.inventory)
+            val remove = potionRemove + kegRemove
+            val add = potionAdd + kegAdd
+            val before = remove.groupingBy { it.id }.fold(0) { count, item -> count + item.amount }
+            val after = add.groupingBy { it.id }.fold(0) { count, item -> count + item.amount }
+            if (before == after) return false
+            for (item in remove) if (!removeItem(player, item)) return false
+            for (item in add) addItem(player, item.id, item.amount)
+            return true
+        }
+
     }
 
     override fun defineListeners() {
         on(IntType.NPC, "decant") { player, node ->
-            // Decant potions
-            val (potionRemove, potionAdd) = decantContainer(player.inventory)
-            for (item in potionRemove) if (!removeItem(player, item)) {
-                return@on false
+            if (node.id == NPCs.EXCHANGE_BOB_BARTER_6524) {
+                return@on player.dialogueInterpreter.open(node.id, node.asNpc(), "decant")
             }
-            for (item in potionAdd) addItem(player, item.id, item.amount)
-
-            // Decant kegs
-            val (kegRemove, kegAdd) = CalquatKegDecant.decantCalquat(player.inventory)
-            for (item in kegRemove) if (!removeItem(player, item)) {
-                return@on false
-            }
-            for (item in kegAdd) addItem(player, item.id, item.amount)
+            decantInventory(player)
 
             player.dialogueInterpreter.open(DecantingDialogue(), node.asNpc())
             return@on true

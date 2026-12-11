@@ -4,7 +4,6 @@ import core.net.packet.ServerProt
 
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.world.GameWorld
 import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
 import core.ServerConstants
@@ -98,7 +97,6 @@ object NPCRenderer {
                 buffer.putBits(1, 1).putBits(2, 3)
                 removed[slot] = npc
                 if (eligible) budgetRemoved.add(slot)
-                npc.aggressiveHandler?.removeTolerance(player.index)
                 continue
             }
             next[slot] = npc
@@ -147,9 +145,6 @@ object NPCRenderer {
             buffer.putBits(1, if (maskBytes > 0) 1 else 0)
             buffer.putBits(14, npc.id).putBits(3, dir).putBits(2, npc.location.z)
                 .putBits(1, if (npc.properties.isTeleporting) 1 else 0)
-            if (npc.aggressiveHandler != null) {
-                npc.aggressiveHandler.playerTolerance[player.index] = GameWorld.ticks
-            }
             next[npc.index] = npc
             appendMask()
         }

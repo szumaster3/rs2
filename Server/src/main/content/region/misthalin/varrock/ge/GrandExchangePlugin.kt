@@ -64,8 +64,12 @@ class GrandExchangePlugin : InteractionListener {
             return@on true
         }
 
-        on(NPCs.EXCHANGE_BOB_BARTER_6524, IntType.NPC, "info-herbs") { player, _ ->
-            GuidePrices.open(player, GuidePrices.GuideType.HERBS)
+        on(NPCs.EXCHANGE_BOB_BARTER_6524, IntType.NPC, "info-herbs") { player, node ->
+            if (player.savedData.globalData.isGeTutorial()) {
+                GuidePrices.open(player, GuidePrices.GuideType.HERBS)
+            } else {
+                player.dialogueInterpreter.open(node.id, node.asNpc(), "info-herbs")
+            }
             return@on true
         }
 

@@ -44,7 +44,10 @@ class GrandExchangeTutorDialogue(player: Player? = null) : Dialogue(player) {
             8 -> npc(FaceAnim.HALF_GUILTY, DARK_RED + "Step 3</col>: The clerks will take the items or money off you", "and look for someone to complete the trade. This may be", "very fast, or it could take several days.").also { stage++ }
             9 -> npc(FaceAnim.HALF_GUILTY, DARK_RED + "Step 4</col>: When the trade is complete, we will send you a", "message. You can collect your stuff by talking to the", "clerks or by visiting any banker in " + GameWorld.settings!!.name + ".").also { stage++ }
             10 -> npc(FaceAnim.HALF_GUILTY, "There's plenty more information about the Grand", "Exchange, all of which can be found out from Brugsen", "Bursen, the guy with the megaphone. I would suggest", "you speak with him to fully get to grips with the Grand").also { stage++ }
-            11 -> npc(FaceAnim.HALF_GUILTY, "Exchange. Good luck!").also { stage = END_DIALOGUE }
+            11 -> npc(FaceAnim.HALF_GUILTY, "Exchange. Good luck!").also {
+                player.savedData.globalData.setGeTutorial(true)
+                stage = END_DIALOGUE
+            }
             12 -> npc(FaceAnim.HALF_GUILTY, "Go and speak to Brugsen who's standing over", "there, closer to the building. He'll help you out.").also { stage = END_DIALOGUE }
             13 -> npc(FaceAnim.HALF_GUILTY, "Fair enough.").also { stage = END_DIALOGUE }
         }

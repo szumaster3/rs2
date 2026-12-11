@@ -49,7 +49,7 @@
   },
   {
     "examine": "Intended to keep the goblins away from the mines.",
-    "ids": "14,15,16,17,18,19,20"
+    "ids": "14,15,16,17,18,19,20,15601,15602,15603"
   },
   {
     "examine": "Its eyes stare off into the distance...",
@@ -81,7 +81,7 @@
   },
   {
     "examine": "Looks like an outlet pipe to the lake.",
-    "ids": "41"
+    "ids": "41,48844"
   },
   {
     "examine": "I can see fish swimming in the water.",
@@ -169,7 +169,7 @@
   },
   {
     "examine": "It's open.",
-    "ids": "2033,2035,2037,2057,2063,2272,2525,2588,2604,2633,2636,2637,2710,2851,2857,3041,4483,10562,10563,12309"
+    "ids": "2033,2035,2037,2057,2063,2272,2525,2588,2604,2633,2636,2637,2710,2851,2857,3041,4483,10562,10563,12309,37915,54572,54583,54594,55451,55466"
   },
   {
     "examine": "Looks secure.",
@@ -297,7 +297,7 @@
   },
   {
     "examine": "It's amazing what bees produce!",
-    "ids": "202,211"
+    "ids": "202,211,17323,33230"
   },
   {
     "examine": "Posh candlesticks.",
@@ -305,7 +305,7 @@
   },
   {
     "examine": "Scary lighting apparatus.",
-    "ids": "208"
+    "ids": "208,24666,30753"
   },
   {
     "examine": "An ornamental lighting fixture.",
@@ -413,7 +413,7 @@
   },
   {
     "examine": "Baby bread.",
-    "ids": "313,5583,5584,5585,5586,5587,5588,15506,15507"
+    "ids": "313,5583,5584,5585,5586,5587,5588,15506,15507,22300"
   },
   {
     "examine": "The remains of a bad driver.",
@@ -513,7 +513,7 @@
   },
   {
     "examine": "I see dead people.",
-    "ids": "399,26941,32291,36737"
+    "ids": "399,26941,32291,36737,26944,30544,30545,36736,36738,36739"
   },
   {
     "examine": "A small simple gravestone.",
@@ -917,19 +917,19 @@
   },
   {
     "examine": "Now that's what I call slimline!",
-    "ids": "660,664,3797,3971,5122,7206,29340,32072"
+    "ids": "660,664,3797,3971,5122,7206,29340,32072,20297,21802,33216,38810,16967"
   },
   {
     "examine": "He looks very relaxed.",
-    "ids": "661,665,3798,3972,5123,7207,29341"
+    "ids": "661,665,3798,3972,5123,7207,29341,20298,21803,30278,32073,33217,37296,39474,16990,25903"
   },
   {
     "examine": "Now he's just too thin.",
-    "ids": "662,666,3799,3973,5124,7208,7209,7210,7211,7212,7213,7214,7215,7216,7217,7218,29342"
+    "ids": "662,666,3799,3973,5124,7208,7209,7210,7211,7212,7213,7214,7215,7216,7217,7218,29342,20299,30566,32074,33218,16994,25900"
   },
   {
     "examine": "He hasn't eaten in a long time.",
-    "ids": "663,667,3974,5125,29343"
+    "ids": "663,667,3974,5125,29343,20300,32075,33219,16983"
   },
   {
     "examine": "No cats were harmed in the making of this device.",
@@ -1205,7 +1205,7 @@
   },
   {
     "examine": "Ideal for washing things in.",
-    "ids": "873,874,4063,36971"
+    "ids": "873,874,4063,36971,25729,25929,33458,37154,37155"
   },
   {
     "examine": "Wash here.",
@@ -1237,7 +1237,7 @@
   },
   {
     "examine": "Best used with a bucket.",
-    "ids": "884,8927,8928,11793"
+    "ids": "884,8927,8928,11793,24166,26945,34576"
   },
   {
     "examine": "If only I had one of those at home...",
@@ -1325,7 +1325,7 @@
   },
   {
     "examine": "Trinkets and stuff.",
-    "ids": "907,5559,40075"
+    "ids": "907,5559,40075,14362,24677,25654"
   },
   {
     "examine": "Not everyone's idea of a nice wall decoration.",
@@ -2249,7 +2249,7 @@
   },
   {
     "examine": "I'll need an empty pot so I can collect my flour.",
-    "ids": "1782,1783,1784,1785,1786,1787,1788,1789,1790,1791,1792,1793,1794,1795,1796"
+    "ids": "1782,1783,1784,1785,1786,1787,1788,1789,1790,1791,1792,1793,1794,1795,1796,36878"
   },
   {
     "examine": "Some very hard rocks, I wouldn't want to fall on those.",
@@ -2353,7 +2353,7 @@
   },
   {
     "examine": "The pillar has a rune shaped dent in it.",
-    "ids": "2004"
+    "ids": "2004,32003"
   },
   {
     "examine": "A statue of Baxtorian chiselled in stone.",
@@ -2693,7 +2693,7 @@
   },
   {
     "examine": "An odd-looking rock with a rope tied to it.",
-    "ids": "2273,2274"
+    "ids": "2273,2274,36746"
   },
   {
     "examine": "An odd-looking rock formation.",
@@ -2957,7 +2957,7 @@
   },
   {
     "examine": "An old crumbled pillar.",
-    "ids": "2503,2504,2505,2506,2507,9738,9739,9740"
+    "ids": "2503,2504,2505,2506,2507,9738,9739,9740,36698,36744"
   },
   {
     "examine": "Broken parts of an old temple.",
@@ -3385,7 +3385,7 @@
   },
   {
     "examine": "Grain goes in here.",
-    "ids": "2713,2714,2715,2716,2717"
+    "ids": "2713,2714,2715,2716,2717,36881"
   },
   {
     "examine": "These control the flow of grain from the hopper to the millstones.",
@@ -6065,7 +6065,7 @@
   },
   {
     "examine": "Someone's been chopping logs.",
-    "ids": "5581,5582"
+    "ids": "5581,5582,36975"
   },
   {
     "examine": "The river makes it spin.",
@@ -6137,7 +6137,7 @@
   },
   {
     "examine": "When I've ground some flour, I'll be able to collect it here.",
-    "ids": "5792"
+    "ids": "5792,36879,36880"
   },
   {
     "examine": "It's a large crack in the wall.",
@@ -6337,7 +6337,7 @@
   },
   {
     "examine": "A stand for hats.",
-    "ids": "6064"
+    "ids": "6064,15165,36906"
   },
   {
     "examine": "Some dwarf clothes that are obviously too small for me!",
@@ -9013,7 +9013,7 @@
   },
   {
     "examine": "After working with livestock, why not wash your hands?",
-    "ids": "8699,12974,12975"
+    "ids": "8699,12974,12975,34082"
   },
   {
     "examine": "Someone's been preparing meat.",
@@ -9481,7 +9481,7 @@
   },
   {
     "examine": "Lit to remember the souls of the departed.",
-    "ids": "9159,9160,9161,9162,9163,9164,9165,19127,30752"
+    "ids": "9159,9160,9161,9162,9163,9164,9165,19127,30752,24348,34615,39841"
   },
   {
     "examine": "You can grow delphiniums in this Farming patch.",
@@ -9917,7 +9917,7 @@
   },
   {
     "examine": "Wash your hands!",
-    "ids": "9684,12279"
+    "ids": "9684,12279,16705"
   },
   {
     "examine": "Some fabric ready for clothing.",
@@ -9997,7 +9997,7 @@
   },
   {
     "examine": "A broken pillar.",
-    "ids": "9988,9989,9990,9991,9992,9993,9994,9995,9996,9997,9998,9999,10000,10001"
+    "ids": "9988,9989,9990,9991,9992,9993,9994,9995,9996,9997,9998,9999,10000,10001,52007,52008,52009"
   },
   {
     "examine": "An ancient elvish light doorway.",
@@ -11521,7 +11521,7 @@
   },
   {
     "examine": "A handy source of water.",
-    "ids": "11661"
+    "ids": "11661,49937,49938,49939,51059,51607,52152,54883,54949,55811,55841"
   },
   {
     "examine": "Fine gems for sale!",
@@ -11825,7 +11825,7 @@
   },
   {
     "examine": "Spooky.",
-    "ids": "12131,12132"
+    "ids": "12131,12132,32252"
   },
   {
     "examine": "Probably not dead. Although Romeo is none the wiser.",
@@ -13081,7 +13081,7 @@
   },
   {
     "examine": "A plant.",
-    "ids": "13425,13426,13427,13428,13429,13430,13431,13432,13433,13434,13435,13436"
+    "ids": "13425,13426,13427,13428,13429,13430,13431,13432,13433,13434,13435,13436,52787,52794,52795"
   },
   {
     "examine": "A little orange flower.",
@@ -13157,7 +13157,7 @@
   },
   {
     "examine": "Two little fishes forever spew water into the pond.",
-    "ids": "13480"
+    "ids": "13480,52800"
   },
   {
     "examine": "A trophy of a mighty dragon-slayer!",
@@ -13305,7 +13305,7 @@
   },
   {
     "examine": "Running water in your own home! Luxury!",
-    "ids": "13559,13560,13561,13562,13563,13564"
+    "ids": "13559,13560,13561,13562,13563,13564,52815"
   },
   {
     "examine": "A wooden larder to keep food cool.",
@@ -15157,7 +15157,7 @@
   },
   {
     "examine": "Stops bits of building falling on me.",
-    "ids": "37451"
+    "ids": "37451,18220,47977"
   },
   {
     "examine": "The mine has collapsed.",
@@ -15522,5 +15522,261 @@
   {
     "examine": "Definitely blue.",
     "ids": "33220,33221"
+  },
+  {
+    "examine": "There must be a source of fresh water somewhere nearby.",
+    "ids": "14917"
+  },
+  {
+    "examine": "A cracked wall.",
+    "ids": "15731"
+  },
+  {
+    "examine": "Wash your dirty dirty hands.",
+    "ids": "16704"
+  },
+  {
+    "examine": "A ruined old pillar.",
+    "ids": "18257,18258"
+  },
+  {
+    "examine": "The almost fractal style of these plants is fascinating.",
+    "ids": "19839"
+  },
+  {
+    "examine": "Some kind of low-lying jungle fern.",
+    "ids": "19840"
+  },
+  {
+    "examine": "A crystal needs to be placed here to charge the machine.",
+    "ids": "20022,20026,20030,21546"
+  },
+  {
+    "examine": "A crystal is placed here to charge the machine.",
+    "ids": "20023,20024,20027,20028,20031,20032,21547,21548"
+  },
+  {
+    "examine": "Looks like it controls the doors.",
+    "ids": "21055"
+  },
+  {
+    "examine": "A crack in the wall.",
+    "ids": "21800"
+  },
+  {
+    "examine": "A busy goblin has left the sink running.",
+    "ids": "22715"
+  },
+  {
+    "examine": "An albino fern.",
+    "ids": "22804"
+  },
+  {
+    "examine": "A subterranean fern.",
+    "ids": "22805"
+  },
+  {
+    "examine": "How does this plant photosynthesise?",
+    "ids": "22806,22807"
+  },
+  {
+    "examine": "This plant is flowering.",
+    "ids": "22808"
+  },
+  {
+    "examine": "It has a seed pod.",
+    "ids": "22809,25180"
+  },
+  {
+    "examine": "A pretty water feature.",
+    "ids": "22973,24161,28662,30820,34579,41448"
+  },
+  {
+    "examine": "Wild redberries are growing here.",
+    "ids": "23628,23629"
+  },
+  {
+    "examine": "Wild redberries grow here.",
+    "ids": "23630"
+  },
+  {
+    "examine": "A plaque with some engraved lettering.",
+    "ids": "23636"
+  },
+  {
+    "examine": "A kitchen sink.",
+    "ids": "23920"
+  },
+  {
+    "examine": "A pretty fountain.",
+    "ids": "24214"
+  },
+  {
+    "examine": "A grand fountain.",
+    "ids": "24265"
+  },
+  {
+    "examine": "It's huge.",
+    "ids": "24733,24734,24735,24736"
+  },
+  {
+    "examine": "A tall pillar.",
+    "ids": "25152,25153,35140"
+  },
+  {
+    "examine": "A fern.",
+    "ids": "25175,25176,25177"
+  },
+  {
+    "examine": "How does the plant photosynthesise?",
+    "ids": "25178"
+  },
+  {
+    "examine": "The plant is flowering.",
+    "ids": "25179"
+  },
+  {
+    "examine": "handy place for filling in forms and paperwork.",
+    "ids": "26807"
+  },
+  {
+    "examine": "I hope no one's home.",
+    "ids": "26943"
+  },
+  {
+    "examine": "This could use a clean.",
+    "ids": "26966"
+  },
+  {
+    "examine": "Adds an air of mystery to the old goblin.",
+    "ids": "27527"
+  },
+  {
+    "examine": "Holds up the roof.",
+    "ids": "28654,28655"
+  },
+  {
+    "examine": "Kringk's sink.",
+    "ids": "29105"
+  },
+  {
+    "examine": "It's no common house spider that spun that.",
+    "ids": "29354"
+  },
+  {
+    "examine": "An old coffin - spooky!",
+    "ids": "30543,30546,30547"
+  },
+  {
+    "examine": "A candle knocked on the floor.",
+    "ids": "30727"
+  },
+  {
+    "examine": "Much like other pillars, I suppose.",
+    "ids": "31250"
+  },
+  {
+    "examine": "An open tomb.",
+    "ids": "31323"
+  },
+  {
+    "examine": "A sealed tomb.",
+    "ids": "31324"
+  },
+  {
+    "examine": "A sealed tomb with subtle signs of tampering.",
+    "ids": "31325,31326"
+  },
+  {
+    "examine": "A brick pillar.",
+    "ids": "32253,33398,33399"
+  },
+  {
+    "examine": "A candle.",
+    "ids": "32288,54435,54436,54437,54438,54959,54960,54961,54962,54963,54964"
+  },
+  {
+    "examine": "It's on fire.",
+    "ids": "34299"
+  },
+  {
+    "examine": "Running water - a nice feature.",
+    "ids": "34496,34547,35762,40063"
+  },
+  {
+    "examine": "Conspicuous consumption of water.",
+    "ids": "35469"
+  },
+  {
+    "examine": "A well with a cover to protect against sand.",
+    "ids": "35671"
+  },
+  {
+    "examine": "An odd-looking rock with a rope tied to it",
+    "ids": "35967"
+  },
+  {
+    "examine": "A burning candle.",
+    "ids": "37007,44268,44269,44270"
+  },
+  {
+    "examine": "A strengthened pillar.",
+    "ids": "37315,37317,37338,37339,37340,37341,38352,38353,38354,38355,38356,38357,38358,38359,38360,38361,38362,38363,44498,44499"
+  },
+  {
+    "examine": "It's sealed shut.",
+    "ids": "37914,40181,54571,54582,54593,55465"
+  },
+  {
+    "examine": "A pillar with a bird nest.",
+    "ids": "38420"
+  },
+  {
+    "examine": "Home is where you hang your hat!",
+    "ids": "39245"
+  },
+  {
+    "examine": "Books on every subject imaginable.",
+    "ids": "41217,41218,41219"
+  },
+  {
+    "examine": "A mystical portal leading to Soul Wars.",
+    "ids": "42219"
+  },
+  {
+    "examine": "Some burning candles.",
+    "ids": "45270"
+  },
+  {
+    "examine": "Some lit candles to guide the way.",
+    "ids": "45271"
+  },
+  {
+    "examine": "A wall-mounted candle.",
+    "ids": "45272,45273,45275,45276"
+  },
+  {
+    "examine": "A pair of wall-mounted candles.",
+    "ids": "45274,45277"
+  },
+  {
+    "examine": "A source of water.",
+    "ids": "45299"
+  },
+  {
+    "examine": "The door of a small cupboard.",
+    "ids": "45789,45790"
+  },
+  {
+    "examine": "A large stone pillar.",
+    "ids": "47169,47170,47171,47172"
+  },
+  {
+    "examine": "It wouldn't take much to collapse this pillar.",
+    "ids": "47285,47286"
+  },
+  {
+    "examine": "An ornately carved well.",
+    "ids": "47336"
   }
 ]

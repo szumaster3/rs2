@@ -64,15 +64,37 @@ class ShootingStarPlugin :
     }
 
     override fun defineCommands() {
-        define("tostar", Privilege.ADMIN) { player, _ ->
+        /*
+         * Command to teleport to the current shooting star.
+         */
+
+        define("tostar", Privilege.ADMIN, "::tostar", "Teleports to the current shooting star.") { player, _ ->
             teleport(player, star.starScenery.location.transform(1, 1, 0))
         }
 
-        define("submit", Privilege.ADMIN) { _, _ ->
+        /*
+         * Command to trigger the shooting star event.
+         */
+
+        define(
+            name = "submit",
+            privilege = Privilege.ADMIN,
+            usage = "::submit",
+            description = "Triggers the shooting star event."
+        ) { _, _ ->
             star.fire()
         }
 
-        define("resetsprite", Privilege.ADMIN) { player, _ ->
+        /*
+         * Command to reset the Star Sprite reward cooldown.
+         */
+
+        define(
+            name = "resetsprite",
+            privilege = Privilege.ADMIN,
+            usage = "::resetsprite",
+            description = "Resets the Star Sprite reward cooldown."
+        ) { player, _ ->
             player.savedData.globalData.starSpriteDelay = 0L
         }
     }
