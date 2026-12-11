@@ -90,7 +90,7 @@ class ShootingStarPlugin :
         private val star = ShootingStar()
         private val tickDelay = if (GameWorld.settings?.isDevMode == true) core.tools.minutesToTicks(5) else core.tools.minutesToTicks(120)
         private val scoreboardEntries = ArrayList<ScoreboardEntry>()
-        private val scoreboardIface = Components.COMPONENT_787
+        private val scoreboardIface = Components.STAR_NOTICEBOARD_787
         val SHOOTING_STARS = ShootingStarType.values().map(ShootingStarType::objectId).toIntArray()
         val STAR_DUST = Items.STARDUST_13727
 
