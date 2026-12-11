@@ -65,7 +65,6 @@ class DemonSlayerListener : InteractionListener {
             if (questStage == 20) {
                 if (player.inventory.add(DemonSlayerUtils.FIRST_KEY)) {
                     setVarbit(player, Vars.VARBIT_QUEST_DEMON_SLAYER_DRAIN_2568, 0, true)
-                    removeAttributes(player, "demon-slayer:poured", "demon-slayer:just-poured")
                     sendItemDialogue(
                         player,
                         DemonSlayerUtils.FIRST_KEY.id,
@@ -107,7 +106,6 @@ class DemonSlayerListener : InteractionListener {
             Objects.DRAIN_17424
         ) { player, _, _ ->
             val quest = getQuestStage(player, Quests.DEMON_SLAYER.questName)
-            val hasAnKey = hasAnItem(player, DemonSlayerUtils.FIRST_KEY.id).container != null
 
             if (player.inventory.remove(BUCKET_OF_WATER)) {
                 player.inventory.add(BUCKET)
@@ -116,24 +114,15 @@ class DemonSlayerListener : InteractionListener {
                 sendMessage(player, "You pour the liquid down the drain.")
 
                 if (quest < 20) return@onUseWith true
-                if (player.getAttribute("demon-slayer:just-poured", false)) return@onUseWith true
-
-                if (!hasAnKey) {
-                    player.getSavedData().questData.demonSlayer[0] = false
-                }
-                if (
-                    !player.hasItem(DemonSlayerUtils.FIRST_KEY) &&
-                    !player.getSavedData().questData.demonSlayer[0]
-                ) {
+                if (getVarbit(player, Vars.VARBIT_QUEST_DEMON_SLAYER_DRAIN_2568) == 1) return@onUseWith true
+                if (!player.hasItem(DemonSlayerUtils.FIRST_KEY)) {
                     playAudio(player, Sounds.KEY_DROPPING_DOWN_DRAIN_2983)
                     sendPlayerDialogue(
                         player,
                         "OK, I think I've washed the key down into the sewer. I'd better go down and get it!",
                         FaceAnim.HAPPY
                     )
-                    player.getSavedData().questData.demonSlayer[0] = true
                     setVarbit(player, Vars.VARBIT_QUEST_DEMON_SLAYER_DRAIN_2568, 1, true)
-                    setAttribute(player, "/save:demon-slayer:just-poured", true)
                 }
             }
             return@onUseWith true

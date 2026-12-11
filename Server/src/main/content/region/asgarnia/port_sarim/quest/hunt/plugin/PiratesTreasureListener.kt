@@ -79,7 +79,7 @@ class PiratesTreasureListener : InteractionListener {
                     return@onDig
                 }
 
-                if (player.savedData.questData.isGardenerAttack) {
+                if (player.getAttribute(PiratesTreasure.GARDENER_ATTACK, false)) {
                     sendMessage(player, "You dig a hole in the ground...")
                     sendMessage(player, "and find a little chest of treasure.")
                     quest.finish(player)

@@ -1,5 +1,7 @@
 package content.region.misthalin.varrock.quest.dragon.cutscene;
 
+import content.region.misthalin.varrock.quest.dragon.DragonSlayer;
+
 import content.data.Quests;
 
 import content.global.travel.charter.CharterShip;
@@ -100,10 +102,9 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
         player.getDialogueInterpreter().close();
         player.getDialogueInterpreter().sendDialogue("You are knocked unconscious and later awake on an ash-strewn", "beach.");
         player.getQuestRepository().getQuest(Quests.DRAGON_SLAYER.getQuestName()).setStage(player, 40);
-        player.getSavedData().questData.setDragonSlayerAttribute("repaired", false);
         setVarp(player, Vars.VARP_QUEST_DRAGON_SLAYER_SHIP_STATE_177, 8257540);
         setVarp(player, Vars.VARP_QUEST_DRAGON_SLAYER_PROGRESS_176, 8);
-        player.getSavedData().questData.setDragonSlayerPlanks(0);
+        player.setAttribute(DragonSlayer.SHIP_PLANKS, 0);
         PacketRepository.send(Encoders578.MINIMAP_STATE, new MinimapStateContext(player, 0));
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.RESET, player.getLocation().getX() + 13, player.getLocation().getY() - 3, 250, 1, 100));
         player.lock(3);
@@ -271,7 +272,7 @@ public final class DragonSlayerCutscene extends CutscenePlugin {
             }
             switch (quest.getStage(player)) {
                 case 40:
-                    if (!player.getSavedData().questData.getDragonSlayerAttribute("repaired")) {
+                    if (!DragonSlayer.isShipRepaired(player)) {
                         npc("The ship's in a sorry state. You'd better fix up the hole", "in the hull before we can go anywhere.");
                         stage = 100;
                     } else {

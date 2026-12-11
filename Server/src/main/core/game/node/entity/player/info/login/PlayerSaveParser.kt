@@ -199,10 +199,6 @@ class PlayerSaveParser(val player: Player) {
             player.savedData.activityData.parse(it)
         }
 
-        saveFile?.getAsJsonObject("questData")?.let {
-            player.savedData.questData.parse(it)
-        }
-
         saveFile?.getAsJsonObject("globalData")?.let {
             val data = player.savedData.globalData
             data.parse(it)

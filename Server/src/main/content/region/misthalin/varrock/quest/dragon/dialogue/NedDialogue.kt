@@ -24,14 +24,14 @@ class NedDialogue(val questStage: Int) : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         if (stage >= SHIP_DIALOGUE) {
             when (stage) {
-                SHIP_DIALOGUE -> if (player!!.getSavedData().questData.getDragonSlayerAttribute("ship")) {
+                SHIP_DIALOGUE -> if (player!!.getAttribute(DragonSlayer.SHIP_BOUGHT, false)) {
                     player("It's the Lady Lumbridge, in Port Sarim.").also { stage++ }
                 } else {
                     player("I'm still looking...").also { stage = END_DIALOGUE }
                 }
 
                 2001 -> npc("That old pile of junk? Last I heard, she wasn't", "seaworthy.").also { stage++ }
-                2002 -> if (player!!.savedData.questData.getDragonSlayerAttribute("repaired")) {
+                2002 -> if (DragonSlayer.isShipRepaired(player!!)) {
                     player("I fixed her up!").also { stage++ }
                 } else {
                     player("Oh, I better go inspect her.").also { stage = END_DIALOGUE }
@@ -56,7 +56,7 @@ class NedDialogue(val questStage: Int) : DialogueFile() {
 
                 2007 -> npc("Excellent! I'll meet you at the ship, then.").also { stage = END_DIALOGUE }
             }
-        } else if (questStage == 20 && player!!.savedData.questData.getDragonSlayerAttribute("ned")) {
+        } else if (questStage == 20 && player!!.getAttribute(DragonSlayer.NED_RECRUITED, false)) {
             when (stage) {
                 START_DIALOGUE -> player("Will you take me to Crandor now, then?").also { stage++ }
                 1 -> npc("I Said I would and old Ned is a man of his word!").also { stage++ }
@@ -84,7 +84,7 @@ class NedDialogue(val questStage: Int) : DialogueFile() {
 
                 6 -> npc("Then again, no captain in his right mind would sail to", "that island...").also { stage++ }
                 7 -> npc("Ah, you only live once! I'll do it!").also {
-                    player!!.savedData.questData.setDragonSlayerAttribute("ned", true)
+                    player!!.setAttribute(DragonSlayer.NED_RECRUITED, true)
                     stage++
                 }
 

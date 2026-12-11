@@ -164,7 +164,7 @@ class DragonSlayerListener : InteractionListener {
 
         on(Scenery.HOLE_2589, IntType.SCENERY, "repair", "fix", "use") { player, _ ->
 
-            val memorized = player.getSavedData().questData.getDragonSlayerAttribute("memorized")
+            val memorized = getAttribute(player, DragonSlayer.SECRET_DOOR, false)
             if (memorized) {
                 sendDialogueLines(player,
                     "You don't need to mess about with broken ships now that you have",
@@ -193,16 +193,16 @@ class DragonSlayerListener : InteractionListener {
                     player.inventory.remove(DragonSlayer.NAILS)
                     player.inventory.remove(DragonSlayer.PLANK)
                     player.animate(Animation(Animations.HUMAN_POH_BUILD_3676))
-                    player.getSavedData().questData.dragonSlayerPlanks++
+                    val planks = getAttribute(player, DragonSlayer.SHIP_PLANKS, 0) + 1
+                    player.setAttribute(DragonSlayer.SHIP_PLANKS, planks)
 
-                    if (player.getSavedData().questData.dragonSlayerPlanks < 3) {
+                    if (planks < 3) {
                         player.dialogueInterpreter.sendDialogue(
                             "You nail a plank over the hole, but you still need more planks to",
                             "close the hole completely."
                         )
                     } else {
-                        player.getSavedData().questData.setDragonSlayerAttribute("repaired", true)
-                        setVarbit(player, Vars.VARBIT_QUEST_DRAGON_SLAYER_SHIP_REPAIRED_1837, 1)
+                        setVarbit(player, Vars.VARBIT_QUEST_DRAGON_SLAYER_SHIP_REPAIRED_1837, 1, true)
                         player.dialogueInterpreter.sendDialogue(
                             "You nail a final plank over the hole. You have successfully patched",
                             "the hole in the ship."
@@ -217,7 +217,7 @@ class DragonSlayerListener : InteractionListener {
          * Handles opening the sealed entrance door.
          */
 
-        onUseWith(IntType.SCENERY, magicDoorRequiredItemIds, Scenery.MAGIC_DOOR_25115) { player, used, _ ->
+        onUseWith(IntType.SCENERY, DragonSlayer.magicDoorRequiredItemIds, Scenery.MAGIC_DOOR_25115) { player, used, _ ->
             if (getQuestStage(player, Quests.DRAGON_SLAYER.questName) < 20) {
                 return@onUseWith true
             }
@@ -225,8 +225,7 @@ class DragonSlayerListener : InteractionListener {
                 return@onUseWith true
             }
             sendMessage(player, "You put ${used.name.lowercase()} into the opening in the door.")
-            val index = magicDoorRequiredItemIds.indexOf(used.id).takeIf { it >= 0 } ?: 0
-            player.savedData.questData.dragonSlayerItems[index] = true
+            player.setAttribute(DragonSlayer.doorItemKey(used.id), true)
             DragonSlayer.handleMagicDoor(player, false)
             return@onUseWith true
         }
@@ -301,7 +300,6 @@ class DragonSlayerListener : InteractionListener {
 
     companion object {
         val mapPieces = intArrayOf(Items.MAP_PART_1537, Items.MAP_PART_1536, Items.MAP_PART_1535)
-        private val magicDoorRequiredItemIds = intArrayOf(Items.LOBSTER_POT_301, Items.UNFIRED_BOWL_1791, Items.SILK_950, Items.WIZARDS_MIND_BOMB_1907)
         val keyDoors = mapOf(
             2601 to Items.KEY_1548,
             2600 to Items.KEY_1547,

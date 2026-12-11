@@ -15,9 +15,6 @@ class SavedData(
     @JvmField
     val activityData: ActivityData = ActivityData()
 
-    @JvmField
-    val questData: QuestData = QuestData()
-
     companion object {
         fun save(
             buffer: ByteBuffer,

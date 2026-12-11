@@ -1,6 +1,9 @@
 package content.region.asgarnia.port_sarim.dialogue
 
+import content.region.misthalin.varrock.quest.dragon.DragonSlayer
+
 import content.data.Quests
+import core.api.getAttribute
 
 import core.api.removeItem
 import core.game.dialogue.Dialogue
@@ -37,7 +40,7 @@ class KlarenseDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             else -> {
-                if (player.getSavedData().questData.getDragonSlayerAttribute("ship")) {
+                if (getAttribute(player, DragonSlayer.SHIP_BOUGHT, false)) {
                     npc(FaceAnim.NEUTRAL, "Hello, captain! Here to inspect your new ship? Just a", "little work and she'll be seaworthy again.")
                     stage = 400
                     return true
@@ -81,7 +84,7 @@ class KlarenseDialogue(player: Player? = null) : Dialogue(player) {
                         player(FaceAnim.HALF_GUILTY, "...except I don't have that kind of money on me...")
                     } else {
                         npc(FaceAnim.HAPPY, "Okey dokey, she's all yours!")
-                        player.getSavedData().questData.setDragonSlayerAttribute("ship", true)
+                        player.setAttribute(DragonSlayer.SHIP_BOUGHT, true)
                     }
                 }
 

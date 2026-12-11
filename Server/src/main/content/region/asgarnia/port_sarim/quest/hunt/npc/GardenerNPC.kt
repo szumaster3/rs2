@@ -1,5 +1,7 @@
 package content.region.asgarnia.port_sarim.quest.hunt.npc
 
+import content.region.asgarnia.port_sarim.quest.hunt.PiratesTreasure
+
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.npc.AbstractNPC
@@ -33,7 +35,7 @@ class GardenerNPC : AbstractNPC {
                 properties.combatPulse.attack(target)
             }
             if (!target.isActive || target.location.getDistance(getLocation()) > 16) {
-                target.getSavedData().questData.isGardenerAttack = true
+                target.setAttribute(PiratesTreasure.GARDENER_ATTACK, true)
                 Pulser.submit(
                     object : Pulse(2) {
                         override fun pulse(): Boolean {
@@ -61,7 +63,7 @@ class GardenerNPC : AbstractNPC {
     override fun finalizeDeath(killer: Entity) {
         val target = getAttribute<Player>("target", null)
         if (target != null && target == killer) {
-            target.getSavedData().questData.isGardenerAttack = true
+            target.setAttribute(PiratesTreasure.GARDENER_ATTACK, true)
         }
         clear()
         super.finalizeDeath(killer)

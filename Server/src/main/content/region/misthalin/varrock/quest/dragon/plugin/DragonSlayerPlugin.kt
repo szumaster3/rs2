@@ -1,14 +1,9 @@
 package content.region.misthalin.varrock.quest.dragon.plugin
 
-import core.api.forceMove
-
 import content.data.Quests
 
 import content.region.misthalin.varrock.quest.dragon.DragonSlayer
-import core.api.getQuest
-import core.api.getQuestStage
-import core.api.removeItem
-import core.api.sendMessage
+import core.api.*
 import core.cache.def.impl.NPCDefinition
 import core.cache.def.impl.SceneryDefinition
 import core.game.global.action.ClimbActionHandler.climb
@@ -155,17 +150,17 @@ class DragonSlayerPlugin : OptionHandler() {
             2606 ->
                 if (
                     player.location.y < 9600 &&
-                    !player.getSavedData().questData.getDragonSlayerAttribute("memorized") &&
+                    !getAttribute(player, DragonSlayer.SECRET_DOOR, false) &&
                     getQuestStage(player, Quests.DRAGON_SLAYER.questName) != 100
                 ) {
                     sendMessage(player, "The door is securely locked.")
                 } else {
-                    if (!player.getSavedData().questData.getDragonSlayerAttribute("memorized")) {
+                    if (!getAttribute(player, DragonSlayer.SECRET_DOOR, false)) {
                         sendMessage(player, "You found a secret door.")
                         sendMessage(player, "You remember where the secret door is for future reference.")
                     }
                     player.achievementDiaryManager.finishTask(player, DiaryType.KARAMJA, 1, 1)
-                    player.getSavedData().questData.setDragonSlayerAttribute("memorized", true)
+                    player.setAttribute(DragonSlayer.SECRET_DOOR, true)
                     handleAutowalkDoor(player, (node as Scenery))
                 }
             25154 -> climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(2833, 9658, 0))

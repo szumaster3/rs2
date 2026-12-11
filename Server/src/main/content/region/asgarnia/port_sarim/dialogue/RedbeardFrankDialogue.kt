@@ -1,8 +1,8 @@
 package content.region.asgarnia.port_sarim.dialogue
 
 import content.data.Quests
+import core.api.*
 
-import core.api.setAttribute
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
@@ -10,8 +10,6 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.player.link.quest.Quest
-import core.game.node.item.GroundItemManager
-import core.game.node.item.Item
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -40,8 +38,8 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                if (quest!!.getStage(player) == 20 && !player.inventory.containsItem(KEY) && !player.bank.containsItem(
-                        KEY
+                if (quest!!.getStage(player) == 20 && !inInventory(player, Items.CHEST_KEY_432) && !inBank(player,
+                        Items.CHEST_KEY_432
                     )
                 ) {
                     player("I seem to have lost my chest key...")
@@ -114,7 +112,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 999
             }
 
-            20 -> if (!player.inventory.containsItem(KARAMJAN_RUM)) {
+            20 -> if (!inInventory(player, Items.KARAMJAN_RUM_431)) {
                 player("No, not yet.")
                 stage = 21
             } else {
@@ -174,12 +172,12 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 34
             }
 
-            34 -> if (player.inventory.remove(KARAMJAN_RUM)) {
-                if (!player.inventory.add(KEY)) {
-                    GroundItemManager.create(KEY, player)
+            34 -> if (removeItem(player, Items.KARAMJAN_RUM_431)) {
+                if (!addItem(player, Items.CHEST_KEY_432)) {
+                    produceGroundItem(player, Items.CHEST_KEY_432)
                 }
                 quest!!.setStage(player, 20)
-                interpreter.sendItemMessage(KEY.id, "Frank happily takes the rum... ... and hands you a key")
+                interpreter.sendItemMessage(Items.CHEST_KEY_432, "Frank happily takes the rum... ... and hands you a key")
                 stage = 35
             }
 
@@ -283,14 +281,14 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             701 -> {
-                interpreter.sendItemMessage(KEY.id, "Frank hands you a chest key.")
+                interpreter.sendItemMessage(Items.CHEST_KEY_432, "Frank hands you a chest key.")
                 stage = 702
             }
 
             702 -> {
                 end()
-                if (!player.inventory.add(KEY)) {
-                    GroundItemManager.create(KEY, player)
+                if (!addItem(player, Items.CHEST_KEY_432)) {
+                    produceGroundItem(player, Items.CHEST_KEY_432)
                 }
             }
 
@@ -623,9 +621,4 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun getIds(): IntArray = intArrayOf(NPCs.REDBEARD_FRANK_375)
-
-    companion object {
-        private val KARAMJAN_RUM = Item(Items.KARAMJAN_RUM_431)
-        private val KEY = Item(Items.CHEST_KEY_432)
-    }
 }

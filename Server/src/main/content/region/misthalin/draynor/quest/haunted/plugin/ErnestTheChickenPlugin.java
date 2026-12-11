@@ -24,6 +24,7 @@ import java.awt.*;
 import java.util.Arrays;
 
 import static core.api.ContentAPIKt.playAudio;
+import static core.api.ContentAPIKt.getVarp;
 import static core.api.ContentAPIKt.setVarp;
 
 /**
@@ -193,32 +194,24 @@ public final class ErnestTheChickenPlugin extends OptionHandler {
          * Method used to update the players config states.
          */
         public final void updateConfigs() {
-            setVarp(player, LEVER_CONFIG, calculateLeverConfig());
-            setVarp(player, DOOR_CONFIG, calculateDoorConfig());
             save();
+            setVarp(player, DOOR_CONFIG, calculateDoorConfig());
         }
 
         /**
          * Method used to save the lever states.
          */
         public final void save() {
-            boolean value = false;
-            for (int index = 0; index < levers.length; index++) {
-                value = levers[index];
-                if (!value) {// down.
-                    player.getSavedData().questData.getDraynorLevers()[index] = false;
-                }
-            }
+            setVarp(player, LEVER_CONFIG, calculateLeverConfig(), true);
         }
 
         /**
          * Method used to read the lever states.
          */
         public final void read() {
-            boolean value = false;
-            for (int i = 0; i < Lever.values().length; i++) {
-                value = player.getSavedData().questData.getDraynorLevers()[i];
-                levers[i] = value;
+            final int config = getVarp(player, LEVER_CONFIG);
+            for (int i = 0; i < levers.length; i++) {
+                levers[i] = (config & (1 << (i + 1))) == 0;
             }
             updateConfigs();
         }
@@ -232,7 +225,7 @@ public final class ErnestTheChickenPlugin extends OptionHandler {
             int value = 0;
             for (int i = 0; i < levers.length; i++) {
                 if (!levers[i]) {
-                    value += Math.pow(2, (i + 1));
+                    value |= 1 << (i + 1);
                 }
             }
             return value;
@@ -400,7 +393,6 @@ public final class ErnestTheChickenPlugin extends OptionHandler {
          */
         public void reset() {
             Arrays.fill(levers, true);
-            Arrays.fill(player.getSavedData().questData.getDraynorLevers(), true);
             updateConfigs();
         }
 
@@ -485,12 +477,13 @@ public final class ErnestTheChickenPlugin extends OptionHandler {
      * @author Vexia
      */
     public enum Lever {
-        LEVER_A(shared.consts.Scenery.LEVER_A_11451, shared.consts.Scenery.LEVER_A_11452),
-        LEVER_B(shared.consts.Scenery.LEVER_B_11453, shared.consts.Scenery.LEVER_B_11454),
-        LEVER_C(shared.consts.Scenery.LEVER_C_11455, shared.consts.Scenery.LEVER_C_11456),
-        LEVER_D(shared.consts.Scenery.LEVER_D_11457, shared.consts.Scenery.DOOR_11458),
-        LEVER_E(shared.consts.Scenery.LEVER_E_11459, shared.consts.Scenery.LEVER_E_11460),
-        LEVER_F(shared.consts.Scenery.CRACKED_WALL_11461, shared.consts.Scenery.LEVER_F_11462);
+        // Revision 578 base locations and both variants selected by varbits 1788–1793.
+        LEVER_A(146, 47366, 47365),
+        LEVER_B(147, 47368, 47367),
+        LEVER_C(148, 47370, 47369),
+        LEVER_D(149, 47372, 47371),
+        LEVER_E(150, 47374, 47373),
+        LEVER_F(151, 47376, 47375);
 
         /**
          * Represents the object id.

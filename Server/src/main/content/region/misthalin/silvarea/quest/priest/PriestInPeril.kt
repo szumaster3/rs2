@@ -19,6 +19,9 @@ import shared.consts.Vars
  */
 @Initializable
 class PriestInPeril : Quest(Quests.PRIEST_IN_PERIL, Vars.VARP_QUEST_PRIEST_IN_PERIL_PROGRESS_302, 0, 1, 100) {
+    companion object {
+        const val TALKED_DREZEL = "/save:priest-in-peril:talked-drezel"
+    }
 
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)

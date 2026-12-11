@@ -325,7 +325,6 @@ class PlayerSaver(val player: Player) {
 
     fun saveSavedData(root: JsonObject) {
         saveActivityData(root)
-        saveQuestData(root)
         saveGlobalData(root)
     }
 
@@ -427,44 +426,6 @@ class PlayerSaver(val player: Player) {
         globalData.addProperty("macroDisabled", player.savedData.globalData.getMacroDisabled())
 
         root.add("globalData", globalData)
-    }
-
-    fun saveQuestData(root: JsonObject) {
-        val questData = JsonObject()
-        val draynorLever = JsonArray()
-        player.savedData.questData.draynorLever.forEach { draynorLever.add(it) }
-        questData.add("draynorLever", draynorLever)
-
-        val dslayer = JsonArray()
-        player.savedData.questData.dragonSlayer.forEach { dslayer.add(it) }
-        questData.add("dragonSlayer", dslayer)
-
-        questData.addProperty("dragonSlayerPlanks", player.savedData.questData.dragonSlayerPlanks.toString())
-
-        val demonSlayer = JsonArray()
-        player.savedData.questData.demonSlayer.forEach { demonSlayer.add(it) }
-        questData.add("demonSlayer", demonSlayer)
-
-        val cooksAssistant = JsonArray()
-        player.savedData.questData.cooksAssistant.forEach { cooksAssistant.add(it) }
-        questData.add("cooksAssistant", cooksAssistant)
-
-        questData.addProperty("gardenerAttack", player.savedData.questData.isGardenerAttack)
-        questData.addProperty("talkedDrezel", player.savedData.questData.isTalkedDrezel)
-
-        val desertTreasureNode = JsonArray()
-        player.savedData.questData.desertTreasure.forEach {
-            val item = JsonObject()
-            item.addProperty("id", it.id.toString())
-            item.addProperty("amount", it.amount.toString())
-            desertTreasureNode.add(item)
-        }
-        questData.add("desertTreasureNode", desertTreasureNode)
-
-        questData.addProperty("witchsExperimentStage", player.savedData.questData.witchsExperimentStage.toString())
-        questData.addProperty("witchsExperimentKilled", player.savedData.questData.isWitchsExperimentKilled)
-
-        root.add("questData", questData)
     }
 
     fun saveActivityData(root: JsonObject) {

@@ -1,5 +1,7 @@
 package content.region.misthalin.silvarea.quest.priest.dialogue
 
+import content.region.misthalin.silvarea.quest.priest.PriestInPeril
+
 import content.data.Quests
 
 import content.data.GameAttributes
@@ -40,7 +42,7 @@ class DrezelMonumentDialogue(player: Player? = null) : Dialogue(player) {
                 }
             return true
         }
-        if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) == 100 && !player.getSavedData().questData.isTalkedDrezel) {
+        if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) == 100 && !player.getAttribute(PriestInPeril.TALKED_DREZEL, false)) {
             player(FaceAnim.HALF_GUILTY, "So can I pass through that barrier now?")
             stage = 400
             return true
@@ -98,7 +100,7 @@ class DrezelMonumentDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             407 -> {
-                player.getSavedData().questData.isTalkedDrezel = true
+                player.setAttribute(PriestInPeril.TALKED_DREZEL, true)
                 end()
             }
 

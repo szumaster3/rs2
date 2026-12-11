@@ -1,5 +1,7 @@
 package content.global.travel.charter
 
+import content.region.misthalin.varrock.quest.dragon.DragonSlayer
+
 import content.data.Quests
 
 import core.api.*
@@ -58,7 +60,7 @@ class CharterOptionPlugin : InteractionListener, InterfaceListener {
                     true
                 )
 
-                !player.getSavedData().questData.getDragonSlayerAttribute("ship") -> openDialogue(
+                !getAttribute(player, DragonSlayer.SHIP_BOUGHT, false) -> openDialogue(
                     player,
                     NPCs.KLARENSE_744,
                     findNPC(NPCs.KLARENSE_744)!!,

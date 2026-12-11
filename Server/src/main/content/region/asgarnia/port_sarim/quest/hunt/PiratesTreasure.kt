@@ -17,6 +17,7 @@ import shared.consts.Vars
 class PiratesTreasure : Quest(Quests.PIRATES_TREASURE) {
 
     companion object {
+        const val GARDENER_ATTACK = "/save:pirates-treasure:gardener-attack"
         private const val KARAMJAN_RUM = Items.KARAMJAN_RUM_431
         private const val KEY = Items.CHEST_KEY_432
         private const val PIRATE_MESSAGE = Items.PIRATE_MESSAGE_433

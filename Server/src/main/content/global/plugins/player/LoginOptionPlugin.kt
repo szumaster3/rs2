@@ -1,5 +1,7 @@
 package content.global.plugins.player
 
+import content.region.misthalin.varrock.quest.dragon.DragonSlayer
+
 import core.api.*
 import core.game.activity.ActivityManager
 import core.game.node.entity.player.Player
@@ -44,8 +46,8 @@ class LoginOptionPlugin : Plugin<Player> {
         if (player.getAttribute("falconry", false)) {
             ActivityManager.start(player, "falconry", true)
         }
-        if (player.getSavedData().questData.getDragonSlayerAttribute("repaired")) {
-            setVarp(player, Vars.VARP_QUEST_DRAGON_SLAYER_SHIP_STATE_177, 1967876)
+        if (DragonSlayer.isShipRepaired(player)) {
+            setVarp(player, Vars.VARP_QUEST_DRAGON_SLAYER_SHIP_STATE_177, 1967876, true)
         }
         if (player.getSavedData().globalData.getLootShareDelay() < System.currentTimeMillis() && player.getSavedData().globalData.getLootShareDelay() != 0L) {
             player.globalData.setLootSharePoints(

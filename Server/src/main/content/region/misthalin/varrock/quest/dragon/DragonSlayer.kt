@@ -120,11 +120,11 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
             }
 
             // Buy, repair ship.
-            if (!player.savedData.questData.getDragonSlayerAttribute("ship")) {
+            if (!player.getAttribute(SHIP_BOUGHT, false)) {
                 line(player, "I should see if there is a !!ship?? for sale in !!Port Sarim??.", line++)
             } else {
                 line(player, "I bought a ship in !!Port Sarim?? called the !!Lady Lumbridge??.", line++, true)
-                if (!player.savedData.questData.getDragonSlayerAttribute("repaired")) {
+                if (!isShipRepaired(player)) {
                     line(player, "I need to repair the hole in the bottom of the ship.", line++, true)
                 } else {
                     line(player, "I have repaired my ship using !!wooden planks?? and !!steel nails??.", line++, true)
@@ -263,6 +263,21 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
     }
 
     companion object {
+        const val SHIP_BOUGHT = "/save:dragon-slayer:ship-bought"
+        const val SECRET_DOOR = "/save:dragon-slayer:secret-door"
+        const val NED_RECRUITED = "/save:dragon-slayer:ned-recruited"
+        const val SHIP_PLANKS = "/save:dragon-slayer:ship-planks"
+
+        val magicDoorRequiredItemIds = intArrayOf(
+            Items.LOBSTER_POT_301, Items.UNFIRED_BOWL_1791, Items.SILK_950, Items.WIZARDS_MIND_BOMB_1907
+        )
+
+        fun doorItemKey(itemId: Int) = "/save:dragon-slayer:magic-door:$itemId"
+
+        @JvmStatic
+        fun isShipRepaired(player: Player): Boolean =
+            getVarbit(player, Vars.VARBIT_QUEST_DRAGON_SLAYER_SHIP_REPAIRED_1837) == 1
+
         val MAZE_KEY = Item(Items.MAZE_KEY_1542)
         val MAZE_PIECE = Item(Items.MAP_PART_1535)
         val MAGIC_PIECE = Item(Items.MAP_PART_1537)
@@ -276,11 +291,7 @@ class DragonSlayer : Quest(Quests.DRAGON_SLAYER), LoginListener {
 
         @JvmStatic
         fun handleMagicDoor(player: Player, interaction: Boolean): Boolean {
-            if (!player.savedData.questData.getDragonSlayerItem("lobster") ||
-                !player.savedData.questData.getDragonSlayerItem("bowl") ||
-                !player.savedData.questData.getDragonSlayerItem("silk") ||
-                !player.savedData.questData.getDragonSlayerItem("wizard"))
-            {
+            if (!magicDoorRequiredItemIds.all { player.getAttribute(doorItemKey(it), false) }) {
                 if (interaction) {
                     sendMessage(player, "You can't see any way to open the door.")
                 }
