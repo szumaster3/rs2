@@ -16,8 +16,14 @@ object WarningManager {
         } else {
             log(this::class.java, Log.INFO, "${player.name}: Trigger warning: $warning")
             player.debug("Trigger warning: $warning")
-            player.pendingWarning = PendingWarning(warning) { action() }
-            openWarningInterface(player, warning)
+            if (warning == WarningType.WILDERNESS_DITCH) {
+                if (player.interfaceManager.open(Component(warning.component)) == null) return
+                player.pendingWarning = PendingWarning(warning) { action() }
+                incrementWarning(player, warning)
+            } else {
+                player.pendingWarning = PendingWarning(warning) { action() }
+                openWarningInterface(player, warning)
+            }
         }
     }
 
@@ -35,6 +41,35 @@ object WarningManager {
                 toggleWarning(player, warning)
                 sendToggleMessage(player, warning)
             }
+        }
+    }
+
+    fun handleWildernessButton(player: Player, buttonId: Int): Boolean {
+        val warning = WarningType.WILDERNESS_DITCH
+        val pending = player.pendingWarning ?: return false
+        if (pending.warning != warning) return false
+        when (buttonId) {
+            18 -> {
+                player.pendingWarning = null
+                closeInterface(player)
+                pending.action.execute(player)
+            }
+            13, 19 -> closeInterface(player)
+            28 -> {
+                if (getVarbit(player, warning.varbit) < 6) return false
+                toggleWarning(player, warning)
+                sendToggleMessage(player, warning)
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    fun cancelWildernessWarning(player: Player) {
+        if (player.pendingWarning?.warning == WarningType.WILDERNESS_DITCH) {
+            player.pendingWarning = null
+            removeAttribute(player, "wildy_ditch")
+            removeAttribute(player, "wild-metal-gate")
         }
     }
 

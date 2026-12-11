@@ -17,7 +17,7 @@ import shared.consts.*
  * @author Ceikry (March 18, 2021)
  */
 object DrillDemonUtils {
-    val DD_SIGN_VARP = 531
+    val DD_SIGN_VARP = Vars.VARP_RE_DRILL_DEMON_SIGN_531
     val DD_SIGN_RUN = 0
     val DD_SIGN_SITUP = 1
     val DD_SIGN_PUSHUP = 2
@@ -52,9 +52,9 @@ object DrillDemonUtils {
         tempList.remove(task)
         tempOffsetList.remove(taskOffset)
 
-        setVarbit(player, taskOffset, task)
+        setVarbit(player, taskOffset, task + 1, true)
         for (i in 0 until tempList.size) {
-            setVarbit(player, tempOffsetList[i], tempList[i], true)
+            setVarbit(player, tempOffsetList[i], tempList[i] + 1, true)
         }
     }
 
@@ -72,7 +72,30 @@ object DrillDemonUtils {
     fun getMatTask(
         id: Int,
         player: Player,
-    ): Int = getVarbit(player, getVarbitForId(id))
+    ): Int {
+        val varbit = getVarbitForId(id)
+        return if (varbit == 0) -1 else getVarbit(player, varbit) - 1
+    }
+
+    /**
+     * Restores a valid sign layout when resuming an event with an outdated configuration.
+     */
+    fun restoreSigns(player: Player) {
+        val task = getAttribute(player, GameAttributes.DRILL_TASK, -1)
+        if (task !in DD_SIGN_RUN..DD_SIGN_JUMP) return
+        val offset = getAttribute(player, GameAttributes.DRILL_OFFSET, -1)
+        val signs = intArrayOf(
+            Vars.VARBIT_RE_DRILL_DEMON_SIGN_RUN_1335,
+            Vars.VARBIT_RE_DRILL_DEMON_SIGN_SITUP_1336,
+            Vars.VARBIT_RE_DRILL_DEMON_SIGN_PUSHUP_1337,
+            Vars.VARBIT_RE_DRILL_DEMON_SIGN_JUMP_1338,
+        )
+        if (offset !in signs || signs.map { getVarbit(player, it) }.toSet() != setOf(1, 2, 3, 4) ||
+            getVarbit(player, offset) != task + 1
+        ) {
+            changeSignsAndAssignTask(player)
+        }
+    }
 
     @JvmStatic
     fun cleanup(player: Player) {

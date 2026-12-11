@@ -113,6 +113,9 @@ object PlunderUtils {
 
         teleport(player, next.entrance)
         PlunderData.playerLocations[player] = next
+        if (player.interfaceManager.overlay?.id == Components.NTK_OVERLAY_428) {
+            updateOverlay(player)
+        }
     }
 
     /**
@@ -198,7 +201,9 @@ object PlunderUtils {
      * @param player The player whose varbits to reset.
      */
     fun resetObjectVarbits(player: Player) {
-        setVarp(player, Vars.VARP_PYRAMID_PLUNDER_OBJECT_STATE_2_821, 0)
+        // The timer occupies bits 22–31 of varp 821.
+        val timer = getVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_TIMER_2375)
+        setVarp(player, Vars.VARP_PYRAMID_PLUNDER_OBJECT_STATE_2_821, timer shl 22)
         setVarp(player, Vars.VARP_PYRAMID_PLUNDER_OBJECT_STATE_1_820, 0)
         PlunderData.doorVarbits.forEach { setVarbit(player, it, 0) }
     }
@@ -209,8 +214,8 @@ object PlunderUtils {
      * @param player The player to open the overlay for.
      */
     fun openOverlay(player: Player) {
-        player.interfaceManager.openOverlay(Component(Components.NTK_OVERLAY_428))
         updateOverlay(player)
+        player.interfaceManager.openOverlay(Component(Components.NTK_OVERLAY_428))
     }
 
     /**
@@ -219,9 +224,11 @@ object PlunderUtils {
      * @param player The player whose overlay to update.
      */
     fun updateOverlay(player: Player) {
-        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_TIMER_2375, 500 - (PlunderData.timeLeft[player] ?: 0))
-        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_ROOM_TEXT_2376, 11 + (getRoom(player)!!.room * 10))
-        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_ROOM_2377, getRoom(player)!!.room)
+        val room = getRoom(player) ?: return
+        val remaining = PlunderData.timeLeft[player] ?: return
+        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_TIMER_2375, 500 - remaining.coerceIn(0, 500))
+        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_ROOM_TEXT_2376, 11 + room.room * 10)
+        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_ROOM_2377, room.room)
     }
 
     /**
@@ -231,6 +238,8 @@ object PlunderUtils {
      */
     fun resetOverlay(player: Player) {
         setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_TIMER_2375, 0)
+        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_ROOM_TEXT_2376, 0)
+        setVarbit(player, Vars.VARBIT_PYRAMID_PLUNDER_ROOM_2377, 0)
         // ntk_timer (428:6 onvartransmit) updates from varbit 2375;
         // close the actual overlay through IF_CLOSESUB, not a legacy reset packet.
         if (player.interfaceManager.overlay?.id == Components.NTK_OVERLAY_428) {

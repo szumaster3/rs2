@@ -103,8 +103,8 @@ class ChampionChallengeNPC(id: Int = 0, location: Location? = null) : AbstractNP
 
             val rewardXp = config.xp.toInt()
             // Client script 1617 reads these varps when refreshing the reward labels.
-            setVarp(killer, HITPOINT_REWARD_XP_VARP, rewardXp)
-            setVarp(killer, SLAYER_REWARD_XP_VARP, rewardXp)
+            setVarp(killer, Vars.VARP_CHAMPIONS_CHALLENGE_HITPOINT_XP_REWARD_620, rewardXp)
+            setVarp(killer, Vars.VARP_CHAMPIONS_CHALLENGE_SLAYER_XP_REWARD_621, rewardXp)
             // Populate the labels on every open, even when the varp values are unchanged.
             sendString(killer, "$rewardXp Slayer XP", interfaceId, 7)
             sendString(killer, "$rewardXp Hitpoint XP", interfaceId, 8)
@@ -141,8 +141,6 @@ class ChampionChallengeNPC(id: Int = 0, location: Location? = null) : AbstractNP
         private val champions = ChampionDefinition.values()
         private val equipmentOptions = setOf("equip", "wield", "wear", "hold")
         private const val ACTIVE_CHAMPION_KEY = "active_champion_npc"
-        private const val HITPOINT_REWARD_XP_VARP = 620
-        private const val SLAYER_REWARD_XP_VARP = 621
 
         /**
          * The list of banned items for earth warrior champion.

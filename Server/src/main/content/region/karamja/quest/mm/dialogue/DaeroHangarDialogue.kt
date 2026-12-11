@@ -1,8 +1,8 @@
 package content.region.karamja.quest.mm.dialogue
 
 import content.data.Quests
+import content.global.activity.trails.plugin.PuzzleBoxPlugin
 
-import core.api.getAttribute
 import core.api.getQuestStage
 import core.api.sendNPCDialogue
 import core.api.setQuestStage
@@ -15,7 +15,7 @@ class DaeroHangarDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            0 -> if (getAttribute(player!!, "mm:puzzle:done", false)) {
+            0 -> if (getQuestStage(player!!, Quests.MONKEY_MADNESS.questName) == 22 && PuzzleBoxPlugin.isGliderComplete(player!!)) {
                 npcl(FaceAnim.OLD_DEFAULT, "Well done adventurer. You have managed to break Glough's code. Now the process of reinitialisation is complete, you can truly begin your journey into the unknown.").also { stage = 21 }
             } else if (getQuestStage(player!!, Quests.MONKEY_MADNESS.questName) == 21) {
                 npcl(FaceAnim.OLD_DEFAULT, "Welcome adventurer, to the Underground Military Glider Hangar.").also { stage++ }

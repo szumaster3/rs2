@@ -294,7 +294,7 @@ class CanoePlugin : InteractionListener, InterfaceListener {
             val canoe = CanoeType.map[SHAPING_BUTTONS.indexOf(buttonID)] ?: return@onNative false
             if (getStatLevel(player, Skills.WOODCUTTING) < canoe.level) return@onNative true
             closeInterface(player)
-            val varbit = getAttribute(player, CANOE_STATION_VARBIT, 1839)
+            val varbit = getAttribute(player, CANOE_STATION_VARBIT, Vars.VARBIT_CANOE_STATE_LUMBRIDGE_1839)
             val axe =
                 SkillingTool.getAxe(player)
                     ?: run {

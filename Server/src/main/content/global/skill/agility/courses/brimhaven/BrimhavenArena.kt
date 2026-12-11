@@ -34,6 +34,7 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.Animations
 import shared.consts.Components
+import shared.consts.Vars
 
 /**
  * @author Emperor
@@ -46,7 +47,7 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
             setAttribute(player, "brim-tagcount", 0)
         }
         setAttribute(player, "brim-tagged", false)
-        setVarbit(player, VARBIT_DISPENSER_TAGGED, 0)
+        setVarbit(player, Vars.VARBIT_BRIMHAVEN_AGILITY_ARENA_DISPENSER_TAGGED_4456, 0)
         var index = RandomFunction.randomize(DISPENSERS.size)
         if (index == player.getAttribute("brim-tag", -1)) {
             index = (index + 1) % DISPENSERS.size
@@ -113,7 +114,7 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
                 setAttribute(player, "brim-tagged", true)
                 val tags = player.getAttribute("brim-tagcount", 0) + 1
                 setAttribute(player, "brim-tagcount", tags)
-                setVarbit(player, VARBIT_DISPENSER_TAGGED, 1)
+                setVarbit(player, Vars.VARBIT_BRIMHAVEN_AGILITY_ARENA_DISPENSER_TAGGED_4456, 1)
                 if (tags > 1) {
                     val amount = 1
                     if (!player.inventory.add(Item(TICKET.id, amount))) {
@@ -270,8 +271,7 @@ class BrimhavenArena : MapZone("Brimhaven agility arena", true), Plugin<Any?> {
     override fun fireEvent(identifier: String, vararg args: Any): Any? = null
 
     companion object {
-        private const val VARBIT_DISPENSER_TAGGED = 4456
-        private val LOCATION_TRAPS: MutableMap<Location, MovementHook> = HashMap()
+            private val LOCATION_TRAPS: MutableMap<Location, MovementHook> = HashMap()
         private val OVERLAY = Component(Components.AGILITYARENA_OVERLAY_5)
         private val DISPENSERS = arrayOfNulls<Location>(24)
         private val TICKET = Item(Items.AGILITY_ARENA_TICKET_2996)

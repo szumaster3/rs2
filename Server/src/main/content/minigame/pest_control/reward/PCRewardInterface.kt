@@ -3,6 +3,7 @@ package content.minigame.pest_control.reward
 import content.global.skill.herblore.herb.HerbItem
 import core.api.*
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
@@ -10,6 +11,7 @@ import core.game.node.item.Item
 import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.Items
+import shared.consts.Vars
 
 /**
  * Represents the pest control reward interface.
@@ -63,13 +65,20 @@ class PCRewardInterface : InterfaceListener {
         private val CHARM_AMOUNTS = intArrayOf(1, 14, 28)
 
         /**
+         * Native selection values for the reward option components (34–86).
+         */
+        private val SELECTION_IDS = intArrayOf(
+            1, 4, 7, 10, 13, 16, 19, 22, 23, 24, 25, 30, 31, 0, 32,
+            2, 5, 8, 11, 14, 17, 20, 3, 6, 9, 12, 15, 18, 21,
+            0, 0, 0, 0, 26, 28, 27, 29, 0, 0, 0, 0,
+            34, 38, 42, 36, 40, 44, 33, 37, 41, 35, 39, 43
+        )
+
+        /**
          * Method used to open the pest control reward interface.
          */
         @JvmStatic
         fun open(player: Player) {
-            removeAttribute(player,"pc-reward")
-            sendString(player, "Points: " + player.savedData.activityData.pestControlPoints, 105)
-            clear(player)
             openInterface(player, Components.PEST_REWARDS_267)
         }
 
@@ -86,7 +95,7 @@ class PCRewardInterface : InterfaceListener {
          * Method used to send a string onto this interface.
          */
         private fun sendString(player: Player, string: String, child: Int) {
-            sendString(player, string, 267, child)
+            sendString(player, string, Components.PEST_REWARDS_267, child)
         }
 
         /**
@@ -114,7 +123,6 @@ class PCRewardInterface : InterfaceListener {
         private fun cacheReward(player: Player, reward: Reward, option: Int) {
             deselect(player) // deselect any previous ones.
             reward.select(player, option)
-            sendString(player, "<col=F7DF22>Confirm:", 106)
             sendString(player, reward.getName(), 104)
             setAttribute(player,"pc-reward", reward)
             setAttribute(player,"pc-reward:option", option)
@@ -219,12 +227,15 @@ class PCRewardInterface : InterfaceListener {
          * Method used to select a reward.
          */
         fun select(player: Player, button: Int) {
+            val selection = SELECTION_IDS.getOrNull(button - 34) ?: return
+            if (selection == 0) return
             val reward = Reward.forButton(button) ?: return
             val option = reward.getOption(button)
             if (!reward.checkRequirements(player, option)) {
                 return
             }
             cacheReward(player, reward, option)
+            setVarp(player, Vars.VARP_PEST_CONTROL_REWARD_SELECTION_261, selection)
         }
 
         /**
@@ -290,20 +301,38 @@ class PCRewardInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
 
-        on(Components.PEST_REWARDS_267) { player, _, _, button, _, _ ->
+        onOpen(Components.PEST_REWARDS_267) { player, component ->
+            component.afterOpen = {
+                removeAttributes(player, "pc-reward", "pc-reward:option")
+                setVarp(player, Vars.VARP_PEST_CONTROL_REWARD_SELECTION_261, 0)
+                sendString(player, "", 104)
+                sendString(player, "Points: " + player.savedData.activityData.pestControlPoints, 105)
+                clear(player)
+            }
+            return@onOpen true
+        }
+
+        onClose(Components.PEST_REWARDS_267) { player, _ ->
+            removeAttributes(player, "pc-reward", "pc-reward:option")
+            setVarp(player, Vars.VARP_PEST_CONTROL_REWARD_SELECTION_261, 0)
+            return@onClose true
+        }
+
+        onNative(Components.PEST_REWARDS_267) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
             when (button) {
+                94 -> closeInterface(player)
                 96 -> confirm(player)
                 else -> {
-                    if (button in 34..86) {
-                        if (player.savedData.activityData.pestControlPoints == 0) {
-                            sendMessage(player, "You don't have enough points.")
-                            return@on true
-                        }
-                        select(player, button)
+                    if ((SELECTION_IDS.getOrNull(button - 34) ?: 0) == 0) return@onNative false
+                    if (player.savedData.activityData.pestControlPoints == 0) {
+                        sendMessage(player, "You don't have enough points.")
+                        return@onNative true
                     }
+                    select(player, button)
                 }
             }
-            return@on true
+            return@onNative true
         }
     }
 

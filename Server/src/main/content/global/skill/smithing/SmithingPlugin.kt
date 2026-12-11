@@ -6,13 +6,11 @@ import content.global.skill.smithing.bar.BarItem
 import content.global.skill.smithing.bar.BarType
 import content.global.skill.smithing.bar.BarItemProduct
 import core.api.*
-import core.game.container.access.InterfaceContainer.generateItems
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
-import core.tools.StringUtils.formatDisplayName
 import shared.consts.*
 
 /**
@@ -69,12 +67,6 @@ class SmithingPlugin : InteractionListener {
             Items.SARADOMIN_HILT_11706
         )
 
-        private val BLURITE_VALUES = intArrayOf(
-            17, 25, 33, 41, 57, 65, 73,
-            105, 113, 129, 137, 145, 153,
-            177, 185, 193, 201, 217, 225, 233, 241
-        )
-
         /**
          * Build smithing interface components.
          */
@@ -83,84 +75,37 @@ class SmithingPlugin : InteractionListener {
             val type = BarType.getBarTypeForId(item.id)
                 ?: return
 
-            player.removeAttribute("smith-type")
-            player.setAttribute("smith-type", type)
+            val interfaceId = Components.SMITHING_NEW_300
+            openInterface(player, interfaceId)
+            if (player.interfaceManager.opened?.id != interfaceId) return
+            setAttribute(player, "smith-type", type)
 
-            val isBlurite = type.name == "BLURITE"
-
-            if (isBlurite) {
-                BLURITE_VALUES.forEach {
-                    sendInterfaceConfig(player, Components.SMITHING_NEW_300, it, true)
-                }
-            } else {
-                sendInterfaceConfig(player, Components.SMITHING_NEW_300, 267, false)
-            }
-
+            val isBlurite = type == BarType.BLURITE
             val bars = BarItemProduct.getBars(type)
+            val visibleRows = bars.map { it.smithingType.child - 1 }.toSet()
 
-            bars.forEach { bar ->
-
-                val smithingType = bar.smithingType
-
-                when (smithingType) {
-                    SmithingType.TYPE_GRAPPLE_TIP -> sendInterfaceConfig(player, Components.SMITHING_NEW_300, 169, false)
-                    SmithingType.TYPE_DART_TIP -> sendInterfaceConfig(player, Components.SMITHING_NEW_300, 65, false)
-                    SmithingType.TYPE_WIRE -> sendInterfaceConfig(player, Components.SMITHING_NEW_300, 81, false)
-                    SmithingType.TYPE_SPIT_IRON -> sendInterfaceConfig(player, Components.SMITHING_NEW_300, 89, false)
-                    SmithingType.TYPE_BULLSEYE -> sendInterfaceConfig(player, Components.SMITHING_NEW_300, 161, false)
-                    SmithingType.TYPE_CLAWS -> sendInterfaceConfig(player, Components.SMITHING_NEW_300, 209, false)
-                    SmithingType.TYPE_OIL_LANTERN -> sendInterfaceConfig(player, Components.SMITHING_NEW_300, 161, false)
-                    SmithingType.TYPE_STUDS -> sendInterfaceConfig(player, Components.SMITHING_NEW_300, 97, false)
-
-                    else -> {
-                        if (isBlurite &&
-                            (smithingType == SmithingType.TYPE_Crossbow_Bolt ||
-                                    smithingType == SmithingType.TYPE_Crossbow_Limb)
-                        ) {
-                            sendInterfaceConfig(player, Components.SMITHING_NEW_300, 249, false)
-                            sendInterfaceConfig(player, Components.SMITHING_NEW_300, 15, true)
-                        }
-                    }
-                }
-
-                val level = bar.level
-                val hasLevel = player.getSkills().getLevel(Skills.SMITHING) >= level
-
-                val color = if (hasLevel) "<col=FFFFFF>" else ""
-
-                sendString(
-                    player,
-                    color + formatDisplayName(smithingType.name.replace("TYPE_", "")),
-                    Components.SMITHING_NEW_300,
-                    smithingType.displayName
-                )
-
-                val hasItems = player.inventory.contains(
-                    bar.barType.barType,
-                    smithingType.required
-                )
-
-                val reqColor = if (hasItems) "<col=2DE120>" else null
-
-                if (reqColor != null) {
-                    val suffix = if (smithingType.required > 1) "s" else ""
-                    sendString(
-                        player,
-                        reqColor + smithingType.required + " Bar" + suffix,
-                        Components.SMITHING_NEW_300,
-                        smithingType.displayName + 1
-                    )
-                }
-
-                player.generateItems(
-                    listOf(Item(bar.product, smithingType.productAmount)),
-                    Components.SMITHING_NEW_300,
-                    smithingType.child - 1
-                )
+            sendInterfaceConfig(player, interfaceId, 15, isBlurite)
+            sendInterfaceConfig(player, interfaceId, 16, isBlurite)
+            sendInterfaceConfig(player, interfaceId, 249, !isBlurite)
+            SmithingType.values().map { it.child - 1 }.distinct().forEach { row ->
+                sendInterfaceConfig(player, interfaceId, row, row !in visibleRows)
             }
 
-            sendString(player, type.barName, Components.SMITHING_NEW_300, 14)
-            openInterface(player, Components.SMITHING_NEW_300)
+            for (bar in bars) {
+                val smithingType = bar.smithingType
+                val hasLevel = player.getSkills().getLevel(Skills.SMITHING) >= bar.level
+                val hasItems = player.inventory.contains(bar.barType.barType, smithingType.required)
+                val name = smithingType.displayText
+                val color = if (hasLevel) "<col=FFFFFF>" else ""
+                val reqColor = if (hasItems) "<col=2DE120>" else ""
+                val suffix = if (smithingType.required > 1) "s" else ""
+
+                sendString(player, color + name, interfaceId, smithingType.displayName)
+                sendString(player, reqColor + smithingType.required + " Bar" + suffix, interfaceId, smithingType.displayName + 1)
+                sendItemOnInterface(player, interfaceId, smithingType.child, bar.product, smithingType.productAmount)
+            }
+
+            sendString(player, type.barName, interfaceId, 14)
         }
     }
 

@@ -8,6 +8,7 @@ import core.game.interaction.Clocks
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.tools.StringUtils
@@ -34,10 +35,6 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
                 return@onUseWith false
             }
             GoldJewelleryCrafting.openGoldJewelleryInterface(player)
-            if (used.id == Items.PERFECT_GOLD_BAR_2365 && inInventory(player, Items.RUBY_1603)) {
-                if (inInventory(player, Items.RING_MOULD_1592)) sendItemOnInterface(player, Components.CRAFTING_GOLD_446, 25, Items.PERFECT_RING_773, 1)
-                if (inInventory(player, Items.NECKLACE_MOULD_1597)) sendItemOnInterface(player, Components.CRAFTING_GOLD_446, 47, Items.PERFECT_NECKLACE_774, 1)
-            }
             return@onUseWith true
         }
 
@@ -88,17 +85,18 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
     }
 
     override fun defineInterfaceListeners() {
-        on(Components.CRAFTING_GOLD_446) { player, _, opcode, buttonID, _, itemID ->
-            if (!clockReady(player, Clocks.SKILLING)) return@on true
+        onNative(Components.CRAFTING_GOLD_446) { player, _, opcode, buttonID, slot, _ ->
+            if (opcode !in InterfaceOperation.OP1..InterfaceOperation.OP4 || slot != -1) return@onNative false
+            if (!clockReady(player, Clocks.SKILLING)) return@onNative true
             var amount = 0
-            val data = Jewellery.forButton(player, buttonID) ?: return@on true
+            val data = Jewellery.forButton(player, buttonID) ?: return@onNative true
 
             val name = getItemName(data.productId).lowercase()
 
             if (getStatLevel(player, Skills.CRAFTING) < data.level) {
                 val an = if (StringUtils.isPlusN(name)) "an" else "a"
                 sendMessage(player, "You need a crafting level of " + data.level + " to craft " + an + " " + name + ".")
-                return@on true
+                return@onNative true
             }
 
             var flag = false
@@ -118,28 +116,7 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
 
             if (flag) {
                 sendMessage(player, "You don't have the required mould to make this.")
-                return@on flag
-            }
-
-            when (opcode) {
-                155 -> amount = 1
-                196 -> amount = 5
-                124 -> {
-                    amount = data.items.minOfOrNull { player.inventory.getAmount(Item(it)) } ?: 0
-                }
-
-                199 -> {
-                    val d: Jewellery = data
-                    sendInputDialogue(player, true, "Enter the amount:") { value: Any ->
-                        val inputAmount = (value.toString().toIntOrNull() ?: 0).coerceAtLeast(0)
-                        if (inputAmount > 0) {
-                            GoldJewelleryCrafting.make(player, d, inputAmount)
-                        } else {
-                            sendMessage(player, "Invalid amount entered.")
-                        }
-                    }
-                    return@on true
-                }
+                return@onNative flag
             }
 
             if (!SlayerManager.getInstance(player).flags.isRingUnlocked() &&
@@ -150,11 +127,32 @@ class JewelleryCraftingPlugin : InteractionListener, InterfaceListener {
                     "You don't know how to make this. Talk to any Slayer master in order to learn the",
                     "ability that creates Slayer rings.",
                 )
-                return@on true
+                return@onNative true
+            }
+
+            when (opcode) {
+                InterfaceOperation.OP1 -> amount = 1
+                InterfaceOperation.OP2 -> amount = 5
+                InterfaceOperation.OP3 -> {
+                    amount = data.items.minOfOrNull { player.inventory.getAmount(Item(it)) } ?: 0
+                }
+
+                InterfaceOperation.OP4 -> {
+                    val d: Jewellery = data
+                    sendInputDialogue(player, true, "Enter the amount:") { value: Any ->
+                        val inputAmount = (value.toString().toIntOrNull() ?: 0).coerceAtLeast(0)
+                        if (inputAmount > 0) {
+                            GoldJewelleryCrafting.make(player, d, inputAmount)
+                        } else {
+                            sendMessage(player, "Invalid amount entered.")
+                        }
+                    }
+                    return@onNative true
+                }
             }
 
             GoldJewelleryCrafting.make(player, data, amount)
-            return@on true
+            return@onNative true
         }
     }
 }

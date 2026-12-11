@@ -1,6 +1,7 @@
 package content.minigame.clanwars
 
-import core.api.setVarp
+import core.api.setVarbit
+import core.api.setVarc
 import core.game.activity.ActivityPlugin
 import core.game.component.Component
 import core.game.interaction.Option
@@ -31,6 +32,7 @@ import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
 import java.util.*
+import shared.consts.Vars
 
 /**
  * @author Emperor
@@ -161,22 +163,13 @@ class ClanWarsActivityPlugin : ActivityPlugin("Clan wars", true, false, true) {
     }
 
     fun sendGameData(p: Player) {
-        var value = 0
+        val countdown = (200 - (pulse?.ticksPassed ?: return)).coerceAtLeast(0)
         val first = p.communication.clan == firstClan
-        var name = firstClan!!.name
-        if (first) {
-            value = value or (firstClanPlayers.size shl 5)
-            value = value or (secondClanPlayers.size shl 14)
-        } else {
-            name = secondClan!!.name
-            value = value or (secondClanPlayers.size shl 5)
-            value = value or (firstClanPlayers.size shl 14)
-        }
-        if (pulse!!.ticksPassed < 200) {
-            value = value or (200 - pulse!!.ticksPassed shl 23)
-        }
-        setVarp(p, 1147, value)
-        p.packetDispatch.sendString(name, 265, 2)
+        setVarc(p, Vars.VARC_CLAN_WARS_OWN_PLAYERS_261, if (first) firstClanPlayers.size else secondClanPlayers.size)
+        setVarc(p, Vars.VARC_CLAN_WARS_OPPONENT_PLAYERS_262, if (first) secondClanPlayers.size else firstClanPlayers.size)
+        setVarc(p, Vars.VARC_CLAN_WARS_SHOW_OWN_CLAN_NAME_271, if (first || p.communication.clan == secondClan) 1 else 0)
+        setVarc(p, Vars.VARC_CLAN_WARS_BATTLE_STARTED_260, if (countdown > 0) 0 else 1)
+        setVarc(p, Vars.VARC_CLAN_WARS_TIME_REMAINING_270, countdown)
     }
 
     override fun teleport(e: Entity, type: Int, node: Node?): Boolean {
@@ -195,6 +188,11 @@ class ClanWarsActivityPlugin : ActivityPlugin("Clan wars", true, false, true) {
             player.skullManager.isSkullCheckDisabled = true
             player.skullManager.isWilderness = true
             player.interfaceManager.openOverlay(Component(265))
+            setVarbit(player, Vars.VARBIT_CLAN_WARS_KILL_TARGET_5280, 0)
+            setVarbit(player, Vars.VARBIT_CLAN_WARS_TIME_LIMIT_5281, 0)
+            setVarbit(player, Vars.VARBIT_CLAN_WARS_DROP_ITEMS_5283, 0)
+            setVarc(player, Vars.VARC_CLAN_WARS_COUNTDOWN_DISPLAY_265, -1)
+            sendGameData(player)
         } else if (e is content.global.skill.summoning.familiar.Familiar &&
             e !is content.global.skill.summoning.pets.Pet
         ) {

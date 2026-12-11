@@ -92,8 +92,8 @@ class LunarGroupTeleport : SpellListener("lunar") {
             if (it.isTeleBlocked) return@forEach
             if (!it.isActive) return@forEach
             if (!it.settings.isAcceptAid) return@forEach
+            if (it.interfaceManager.open(Component(Components.TELEPORT_OTHER_326)) == null) return@forEach
             it.setAttribute("t-o_location", loc)
-            it.interfaceManager.open(Component(Components.TELEPORT_OTHER_326))
             it.packetDispatch.sendString(player.username, Components.TELEPORT_OTHER_326, 1)
             it.packetDispatch.sendString(destName, Components.TELEPORT_OTHER_326, 3)
         }

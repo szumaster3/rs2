@@ -2,6 +2,7 @@ package content.global.plugins.iface
 
 import core.api.*
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.item.Item
 import core.tools.StringUtils
 import shared.consts.Components
@@ -14,31 +15,34 @@ import shared.consts.NPCs
  */
 class StaffEnchantInterface : InterfaceListener {
     override fun defineInterfaceListeners() {
-        onOpen(Components.THORMAC_332) { player, _ ->
-            for (staff in EnchantedStaff.values()) {
-                sendItemZoomOnInterface(player, Components.THORMAC_332, staff.child, staff.basic)
+        onOpen(Components.THORMAC_332) { player, component ->
+            component.afterOpen = {
+                for (staff in EnchantedStaff.values()) {
+                    sendItemOnInterface(player, Components.THORMAC_332, staff.child, staff.basic)
+                }
             }
             return@onOpen true
         }
 
-        on(Components.THORMAC_332) { player, _, _, buttonID, _, _ ->
+        onNative(Components.THORMAC_332) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative true
             val price = if (player.achievementDiaryManager.headband == 2) 27000 else 40000
 
-            val basicStaffId = EnchantedStaff.childToBasic[buttonID] ?: return@on true
+            val basicStaffId = EnchantedStaff.childToBasic[buttonID] ?: return@onNative true
             val basicStaff = Item(basicStaffId)
-            val enchantedStaffId = EnchantedStaff.basicToEnchanted[basicStaffId] ?: return@on true
+            val enchantedStaffId = EnchantedStaff.basicToEnchanted[basicStaffId] ?: return@onNative true
             val enchantedStaff = Item(enchantedStaffId)
 
             if (!inInventory(player, basicStaff.id)) {
                 val article = if (StringUtils.isPlusN(basicStaff.name)) "n" else ""
                 sendMessage(player, "You don't have a $article ${basicStaff.name} to enchant.")
-                return@on true
+                return@onNative true
             }
 
             if (!inInventory(player, Items.COINS_995, price)) {
                 closeInterface(player)
                 sendNPCDialogue(player, NPCs.THORMAC_389, "I need $price coins for materials. Come back when you have the money!")
-                return@on true
+                return@onNative true
             }
 
             if (player.inventory.remove(basicStaff, Item(Items.COINS_995, price))) {
@@ -46,7 +50,7 @@ class StaffEnchantInterface : InterfaceListener {
                 sendNPCDialogue(player, NPCs.THORMAC_389, "Just a moment... hang on... hocus pocus abra- cadabra... there you go! Enjoy your enchanted staff!")
                 addItem(player, enchantedStaff.id, 1)
             }
-            return@on true
+            return@onNative true
         }
 
     }

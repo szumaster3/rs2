@@ -354,7 +354,7 @@ class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {
                         val headComponent = p.getAttribute("barrow:drain-head-component", -1)
                         if (headComponent > -1) {
                             p.removeAttribute("barrow:drain-head-component")
-                            setVarc(p, 1043, -1)
+                            setVarc(p, Vars.VARC_BARROWS_BROTHER_HEAD_1043, -1)
                             sendItemOnInterface(p, OVERLAY.id, headComponent, -1)
                             continue
                         }
@@ -380,7 +380,7 @@ class BarrowsActivityPlugin : ActivityPlugin("Barrows", false, false, false) {
                             p.locks.lock("barrow:drain", (3 + RandomFunction.random(15)) * 3)
                             val head = RandomFunction.random(12)
                             p.setAttribute("barrow:drain-head-component", HEAD_COMPONENTS[head / 2])
-                            setVarc(p, 1043, 4761 + head)
+                            setVarc(p, Vars.VARC_BARROWS_BROTHER_HEAD_1043, 4761 + head)
                         }
                     }
                     return end

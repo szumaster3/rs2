@@ -1,11 +1,14 @@
 package core.game.node.entity.player.link.warning
 
+import shared.consts.Components
+import shared.consts.Vars
+
 
 /**
  * Represents all configurable warnings.
  *///https://runescape.wiki/w/Doomsayer?oldid=714289
 enum class WarningType(val varbit: Int, val component: Int, val buttonId: Int) {
-    WILDERNESS_DITCH(3857, 382, 68),
+    WILDERNESS_DITCH(Vars.VARBIT_WILDERNESS_WARNING_382_3857, Components.WILDERNESS_WARNING_382, 68),
     CORPOREAL_BEAST_DANGEROUS(5366, 650, 79),
     BOUNTY_AREA(4199, 561, 75),
     GOD_WARS_WILDERNESS_AGILITY_ROUTE(3946, 600, 73),

@@ -11,17 +11,11 @@ import shared.consts.Components
 import shared.consts.Sounds
 
 object GoldJewelleryCrafting {
-    private val mouldComponentMap by lazy {
-        Jewellery.definitions.groupBy { it.mould }.mapValues { (_, products) ->
-            products.map { it.buttonId }.distinct().toIntArray()
-        }
-    }
-
-    private val mouldButtons = listOf(
-        RING_MOULD to 14,
-        NECKLACE_MOULD to 36,
-        AMULET_MOULD to 55,
-        BRACELET_MOULD to 74
+    private val mouldPanels = listOf(
+        Triple(RING_MOULD, 14, 18),
+        Triple(NECKLACE_MOULD, 36, 40),
+        Triple(AMULET_MOULD, 55, 59),
+        Triple(BRACELET_MOULD, 74, 78)
     )
 
     /**
@@ -30,37 +24,22 @@ object GoldJewelleryCrafting {
     @JvmStatic
     fun openGoldJewelleryInterface(player: Player) {
         openInterface(player, Components.CRAFTING_GOLD_446)
-        for ((mould, components) in mouldComponentMap) {
-            val hide = !inInventory(player, mould)
-            for (component in components) {
-                sendInterfaceConfig(player, Components.CRAFTING_GOLD_446, component, hide)
-            }
+        val interfaceId = Components.CRAFTING_GOLD_446
+        for ((mould, missingMouldPanel, productPanel) in mouldPanels) {
+            val hasMould = inInventory(player, mould)
+            sendInterfaceConfig(player, interfaceId, missingMouldPanel, hasMould)
+            sendInterfaceConfig(player, interfaceId, productPanel, !hasMould)
         }
 
-        for ((mould, component) in mouldButtons) {
-            sendInterfaceConfig(
-                player,
-                Components.CRAFTING_GOLD_446,
-                component,
-                inInventory(player, mould)
-            )
-        }
-
-        for (item in Jewellery.definitions) {
-            val hasAllItems = item.items.all { inInventory(player, it) }
+        for (button in Jewellery.definitions.map { it.buttonId }.distinct()) {
+            val item = Jewellery.forButton(player, button) ?: continue
             val hasMould = inInventory(player, item.mould)
+            if (!hasMould) continue
+
+            val hasAllItems = item.items.all { inInventory(player, it) }
             val meetsRequirements = getStatLevel(player, Skills.CRAFTING) >= item.level
-
-            val itemToSend = when {
-                hasAllItems && hasMould && meetsRequirements -> item.productId
-                hasMould -> item.placeholder
-                else -> -1
-            }
-
-            if (itemToSend != -1) {
-                sendItemZoomOnInterface(player, Components.CRAFTING_GOLD_446, item.componentId, itemToSend)
-                sendInterfaceConfig(player, Components.CRAFTING_GOLD_446, item.componentId + 1, false)
-            }
+            val itemToSend = if (hasAllItems && meetsRequirements) item.productId else item.placeholder
+            sendItemOnInterface(player, interfaceId, item.componentId, itemToSend, 1)
         }
     }
 

@@ -52,14 +52,10 @@ abstract class AnagramScroll(
                 ?.let { return it }
 
             val clueId = getAttribute(player, "anagram_clue_active", -1)
-            val activeClue = getClueScrolls()[clueId] as? AnagramScroll
-
-            return if (activeClue != null && activeClue.npcId == npc.id && inInventory(player, activeClue.clueId)) {
-                activeClue
-            } else {
-                removeAttribute(player, "anagram_clue_active")
-                null
-            }
+            val activeClue = getClueScrolls()[clueId] as? AnagramScroll ?: return null
+            if (activeClue.npcId != npc.id) return null
+            val puzzle = PuzzleBoxPlugin.forId(getAttribute(player, "anagram_puzzle_id", -1))
+            return activeClue.takeIf { (puzzle != null && puzzle.type != "glider") || inInventory(player, it.clueId) }
         }
 
         /**
@@ -69,15 +65,18 @@ abstract class AnagramScroll(
             val clue = getClueForNpc(player, npc) ?: return false
             val facial = faceAnim(npc.id)
 
-            if (freeSlots(player) == 0) {
-                sendNPCDialogue(player, npc.id, "Your inventory is full, make some room first.", facial)
-                return true
-            }
-
-            val puzzle = clue.challenge?.let { PuzzleBoxPlugin.forId(it) }
+            val activePuzzleId = if (getAttribute(player, "anagram_clue_active", -1) == clue.clueId) {
+                getAttribute(player, "anagram_puzzle_id", -1)
+            } else -1
+            val puzzle = (PuzzleBoxPlugin.forId(activePuzzleId) ?: clue.challenge?.let { PuzzleBoxPlugin.forId(it) })
+                ?.takeUnless { it.type == "glider" }
             return if (puzzle != null) {
                 handlePuzzleBox(player, npc, clue, puzzle, facial)
             } else {
+                if (freeSlots(player) == 0) {
+                    sendNPCDialogue(player, npc.id, "Your inventory is full, make some room first.", facial)
+                    return true
+                }
                 handleChallengeScroll(player, npc, clue, facial)
             }
         }
@@ -91,18 +90,27 @@ abstract class AnagramScroll(
          * Handles puzzle box logic.
          */
         private fun handlePuzzleBox(player: Player, npc: NPC, clue: AnagramScroll, puzzle: PuzzleBoxPlugin.PuzzleBox, chatAnim: FaceAnim): Boolean {
-            val hasPuzzle = inInventory(player, puzzle.id)
-            val isComplete = PuzzleBoxPlugin.isComplete(player, puzzle.type)
-
-            if (hasPuzzle && !isComplete) {
-                sendNPCDialogue(player, npc.id, "You haven't completed the puzzle yet!", chatAnim)
-                return true
-            }
-
-            if (!hasPuzzle) {
-                if (!removeItem(player, clue.clueId)) return false
-                setAttribute(player, "anagram_clue_active", clue.clueId)
-                addItem(player, puzzle.id)
+            val active = getAttribute(player, "anagram_clue_active", -1) == clue.clueId &&
+                getAttribute(player, "anagram_puzzle_id", -1) == puzzle.id
+            val puzzleItem = player.inventory.getItem(Item(puzzle.id))
+            if (!active || puzzleItem == null) {
+                if (active && inBank(player, puzzle.id)) {
+                    sendNPCDialogue(player, npc.id, "Bring me your puzzle box.", chatAnim)
+                    return true
+                }
+                val clueItem = player.inventory.getItem(Item(clue.clueId))
+                if (clueItem != null) {
+                    player.inventory.replace(Item(puzzle.id), clueItem.slot)
+                } else {
+                    if (!active) return false
+                    if (!addItem(player, puzzle.id)) {
+                        sendNPCDialogue(player, npc.id, "Your inventory is full, make some room first.", chatAnim)
+                        return true
+                    }
+                }
+                PuzzleBoxPlugin.resetPuzzle(player, puzzle.type)
+                setAttribute(player, "/save:anagram_clue_active", clue.clueId)
+                setAttribute(player, "/save:anagram_puzzle_id", puzzle.id)
                 sendNPCDialogue(player, npc.id, getPuzzleDialogue(npc.id), chatAnim)
                 addDialogueAction(player) { p, _ ->
                     sendItemDialogue(p, puzzle.id, "${npc.name} has given you a puzzle box!")
@@ -110,21 +118,28 @@ abstract class AnagramScroll(
                 return true
             }
 
-            if (!removeItem(player, puzzle.id)) return false
-            removeAttributes(player, "${puzzle.type}:puzzle:done", "anagram_clue_active")
+            if (!PuzzleBoxPlugin.isComplete(player, puzzle.type)) {
+                sendNPCDialogue(player, npc.id, "You haven't completed the puzzle yet!", chatAnim)
+                return true
+            }
+
+            val level = clue.level ?: return false
+            val manager = TreasureTrailManager.getInstance(player)
+            if (manager.clueId != clue.clueId || manager.trailLength <= 0 || manager.isCompleted) {
+                manager.startTrail(clue)
+            } else {
+                manager.setClue(clue)
+            }
+            manager.incrementStage()
+            val nextClue = if (manager.isCompleted) null else getClue(level)
+            val reward = nextClue ?: Item(level.casketId)
+            player.inventory.replace(reward, puzzleItem.slot)
+            if (nextClue != null) getClueScrolls()[nextClue.id]?.let { manager.setClue(it) }
+            PuzzleBoxPlugin.resetPuzzle(player, puzzle.type)
+            removeAttributes(player, "anagram_clue_active", "anagram_puzzle_id")
             sendNPCDialogue(player, npc.id, getPuzzleCompleteDialogue(npc.id), chatAnim)
             addDialogueAction(player) { p, _ ->
-                val manager = TreasureTrailManager.getInstance(p)
-                getClueScrolls()[clue.clueId]?.reward(p)
-                if (manager.isCompleted) {
-                    sendItemDialogue(p, Items.CASKET_405, "You've found a casket!")
-                    manager.clearTrail()
-                } else {
-                    clue.level?.let { getClue(it) }?.let { newClue ->
-                        sendItemDialogue(p, newClue, "You receive another clue scroll.")
-                        addItem(p, newClue.id, 1)
-                    }
-                }
+                sendItemDialogue(p, reward.id, if (nextClue == null) "You've found a casket!" else "You receive another clue scroll.")
             }
             return true
         }

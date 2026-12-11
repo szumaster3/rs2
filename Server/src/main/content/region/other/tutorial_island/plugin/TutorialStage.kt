@@ -73,9 +73,11 @@ object TutorialStage {
         } else if (stage in 1..72 && !player.interfaceManager.hasMainComponent(CharacterDesign.INTERFACE_ID)) {
             if (player.interfaceManager.overlay?.id != Components.TUTORIAL_PROGRESS_371) {
                 openOverlay(player, Components.TUTORIAL_PROGRESS_371)
-                sendInterfaceConfig(player, Components.TUTORIAL_PROGRESS_371, 4, true)
+                if (player.interfaceManager.overlay?.id == Components.TUTORIAL_PROGRESS_371) {
+                    sendInterfaceConfig(player, Components.TUTORIAL_PROGRESS_371, 4, true)
+                }
             }
-            updateProgressBar(player)
+            if (player.interfaceManager.overlay?.id == Components.TUTORIAL_PROGRESS_371) updateProgressBar(player, stage)
         }
 
         when (stage) {
@@ -260,7 +262,6 @@ object TutorialStage {
             12 -> {
                 hideTabs(player, login)
                 removeHintIcon(player)
-                setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_BAR_406, 2)
                 registerHintIcon(player, Repository.findNPC(NPCs.NPC_0_48_48_NEWBIEFISHING_952)!!)
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
@@ -1182,10 +1183,9 @@ object TutorialStage {
         if (stage >= 68) manager.openTab(6, Component(player.spellBookManager.spellBook))
     }
 
-    private fun updateProgressBar(player: Player) {
-        val stage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
-        val percent = if (stage == 0 || stage == 39) 0 else ((stage.toDouble() / 74.0) * 100.0).toInt()
-        val barPercent = if (stage == 0 || stage == 39) 0 else (((percent.toDouble() / 100.0) * 20.0).toInt() + 1)
+    private fun updateProgressBar(player: Player, stage: Int) {
+        val percent = if (stage == 0 || stage == 39) 0 else (stage * 100 / 74).coerceIn(0, 100)
+        val barPercent = percent * 20 / 100 + 1
         setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_BAR_406, barPercent)
         sendString(player, "$percent% Done", Components.TUTORIAL_PROGRESS_371, 1)
     }

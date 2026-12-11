@@ -11,6 +11,8 @@ import core.game.node.entity.player.Player
 import core.game.world.GameWorld
 import core.plugin.Initializable
 import core.tools.START_DIALOGUE
+import shared.consts.Components
+import shared.consts.Vars
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -444,8 +446,8 @@ class ExaminerDialogueFile : DialogueFile() {
                 if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 5) {
                     setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 6)
                 }
-                openInterface(player!!, 444)
-                sendString(player!!, player!!.username, 444, 5)
+                openInterface(player!!, Components.QIP_DIGSITE_CERT_LV3_444)
+                player!!.packetDispatch.sendVarcString(Vars.VARC_DIGSITE_CERTIFICATE_PLAYER_NAME_210, player!!.username)
                 endFile()
             }
 
@@ -770,8 +772,8 @@ class ExaminerDialogueFile : DialogueFile() {
                 if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 4) {
                     setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 5)
                 }
-                openInterface(player!!, 441)
-                sendString(player!!, player!!.username, 441, 5)
+                openInterface(player!!, Components.QIP_DIGSITE_CERT_LV2_441)
+                player!!.packetDispatch.sendVarcString(Vars.VARC_DIGSITE_CERTIFICATE_PLAYER_NAME_210, player!!.username)
                 endFile()
             }
 
@@ -1175,8 +1177,8 @@ class ExaminerDialogueFile : DialogueFile() {
                 if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 3) {
                     setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 4)
                 }
-                openInterface(player!!, 440)
-                sendString(player!!, player!!.username, 440, 5)
+                openInterface(player!!, Components.QIP_DIGSITE_CERT_LV1_440)
+                player!!.packetDispatch.sendVarcString(Vars.VARC_DIGSITE_CERTIFICATE_PLAYER_NAME_210, player!!.username)
                 endFile()
             }
 

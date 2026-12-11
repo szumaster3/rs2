@@ -8,6 +8,7 @@ import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import shared.consts.Components
 import shared.consts.Sounds
+import shared.consts.Vars
 
 /**
  * @author bushtail (original DiceGameInterfaceListener)
@@ -54,7 +55,7 @@ class DeathDiceInterface : InterfaceListener {
                 setComponentVisibility(player, Components.DEATH_DICE_99, 9, true)
                 sendString(player, "Harold rolls...", Components.DEATH_DICE_99, 13)
                 preRoll(player)
-                player.packetDispatch.sendVarcString(209, player.name)
+                player.packetDispatch.sendVarcString(Vars.VARC_DEATH_DICE_PLAYER_NAME_209, player.name)
                 (1..4).forEach { sendAnimationOnInterface(player, 1149, Components.DEATH_DICE_99, it) }
                 submitRollPulse(player, component, true)
             }

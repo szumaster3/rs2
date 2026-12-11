@@ -291,10 +291,6 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
             if (lastVictor != null) {
                 victor = "Current Champion: $championName"
             }
-            val size = (LOBBY_PLAYERS.size + WAR_PLAYERS.size) - 1
-            if (!WAR_PLAYERS.isEmpty()) {
-                setVarp(WAR_PLAYERS[0], Vars.VARP_FIGHT_PIT_FOES_REMAINING_560, size)
-            }
             val it = LOBBY_PLAYERS.iterator()
             while (it.hasNext()) {
                 val p = it.next()
@@ -306,13 +302,13 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
                     }
                     p.skullManager.isSkullCheckDisabled = true
                     p.skullManager.isWilderness = true
-                    setVarp(p, Vars.VARP_FIGHT_PIT_FOES_REMAINING_560, size)
                     p.properties.teleportLocation = zoneDestination
                     p.interaction.set(Option._P_ATTACK)
                     tokkulAmount += p.properties.currentCombatLevel
                 }
                 it.remove()
             }
+            sendPlayersRemaining(WAR_PLAYERS.size - 1)
             sendDialogue("Wait for my signal before fighting.")
         }
 
@@ -367,7 +363,7 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
 
         fun sendPlayersRemaining(value: Int) {
             for (p in WAR_PLAYERS) {
-                setVarp(p, Vars.VARP_FIGHT_PIT_FOES_REMAINING_560, value)
+                setVarp(p, Vars.VARP_FIGHT_PIT_FOES_REMAINING_560, value.coerceAtLeast(0))
             }
         }
     }

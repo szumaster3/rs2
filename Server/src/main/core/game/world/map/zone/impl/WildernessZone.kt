@@ -2,7 +2,6 @@ package core.game.world.map.zone.impl
 
 import content.global.plugins.item.equipment.brawling_gloves.BrawlingGloves
 import core.api.*
-import core.game.component.Component
 import core.game.interaction.Option
 import core.game.node.Node
 import core.game.node.entity.Entity
@@ -154,8 +153,7 @@ class WildernessZone(vararg val borders: ZoneBorders) :
     }
 
     fun leave(p: Player) {
-        val overlay = Component(Components.WILDERNESS_OVERLAY_381)
-        if (overlay.id == Components.WILDERNESS_OVERLAY_381) {
+        if (p.interfaceManager.overlay?.id == Components.WILDERNESS_OVERLAY_381) {
             closeOverlay(p)
         }
         p.interaction.remove(Option._P_ATTACK)
@@ -236,7 +234,6 @@ class WildernessZone(vararg val borders: ZoneBorders) :
             if (p.skullManager.isWildernessDisabled) return
             openOverlay(p, Components.WILDERNESS_OVERLAY_381)
             p.skullManager.level = getWilderness(p)
-            sendString(p, "Level: ${p.skullManager.level}", Components.WILDERNESS_OVERLAY_381, 1)
             if (settings!!.wild_pvp_enabled) p.interaction.set(Option._P_ATTACK)
             p.skullManager.isWilderness = true
         }

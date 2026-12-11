@@ -13,6 +13,7 @@ import core.game.system.timer.impl.AntiMacro
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneRestriction
+import shared.consts.Vars
 
 /**
  * Hook implementation for handling the Maze random event.
@@ -71,7 +72,7 @@ class Maze : EventHook<TickEvent>, MapArea {
     }
 
     companion object {
-        const val MAZE_TIMER_VARP = 531
+        const val MAZE_TIMER_VARP = Vars.VARP_RE_MAZE_REWARD_PERCENTAGE_531
 
         val STARTING_POINTS = arrayOf(
             Location(2928, 4553, 0),

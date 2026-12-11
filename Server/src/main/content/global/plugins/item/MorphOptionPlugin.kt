@@ -5,6 +5,7 @@ import core.cache.def.impl.ItemDefinition
 import core.game.component.Component
 import core.game.component.ComponentDefinition
 import core.game.component.ComponentPlugin
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.world.GameWorld
@@ -120,9 +121,10 @@ class MorphOptionPlugin : Plugin<Any> {
         /**
          * Handles the unmorph button click.
          *
-         * @return Always returns `true` after closing the interface.
+         * @return `true` when the Unmorph option is handled.
          */
         override fun handle(player: Player, component: Component, opcode: Int, button: Int, slot: Int, itemId: Int): Boolean {
+            if (button != 3 || slot != -1 || opcode != InterfaceOperation.listenerId(InterfaceOperation.OP1)) return false
             player.interfaceManager.closeSingleTab()
             return true
         }

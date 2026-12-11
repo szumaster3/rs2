@@ -20,11 +20,9 @@ import core.game.world.update.flag.context.Animation
 import core.tools.Log
 import core.tools.RandomFunction
 import core.tools.secondsToTicks
-import core.tools.ticksToSeconds
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Music
-import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 import kotlin.random.Random
 import shared.consts.Animations
@@ -337,12 +335,13 @@ class FishingTrawlerSession(
     }
 
     fun updateOverlay(player: Player) {
+        if (player.interfaceManager.overlay?.id != OVERLAY_ID) return
         FishingTrawlerOverlay.sendUpdate(
             player,
             ((waterAmount / 500.0) * 100).toInt(),
             netRipped,
             fishAmount,
-            TimeUnit.SECONDS.toMinutes(ticksToSeconds(timeLeft).toLong()).toInt() + 1,
+            ceil(timeLeft.coerceAtLeast(0) / secondsToTicks(60).toDouble()).toInt(),
         )
     }
 

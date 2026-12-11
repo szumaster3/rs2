@@ -21,11 +21,6 @@ import shared.consts.Sounds
  */
 class SilverCraftingPlugin : InteractionListener, InterfaceListener {
 
-    private val OP_MAKE_ONE = 155
-    private val OP_MAKE_FIVE = 196
-    private val OP_MAKE_ALL = 124
-    private val OP_MAKE_X = 199
-
     private val REQUIRED_ITEM_IDS = intArrayOf(
         Items.SILVER_BAR_2355,
         Items.HOLY_MOULD_1599,
@@ -47,7 +42,7 @@ class SilverCraftingPlugin : InteractionListener, InterfaceListener {
 
         onUseWith(IntType.SCENERY, REQUIRED_ITEM_IDS, *FURNACES) { player, _, with ->
 
-            if (getStatLevel(player, Skills.CRAFTING) < 16) {
+            if (getDynLevel(player, Skills.CRAFTING) < 16) {
                 sendDialogue(player, "You need a Crafting level of at least 16 to do this.")
                 return@onUseWith true
             }
@@ -101,108 +96,49 @@ class SilverCraftingPlugin : InteractionListener, InterfaceListener {
     }
 
     override fun defineInterfaceListeners() {
-
         onOpen(Components.CRAFTING_SILVER_CASTING_438) { player, component ->
-            val hasSilverBar = inInventory(player, Items.SILVER_BAR_2355)
-            val hasMithrilBar = inInventory(player, Items.MITHRIL_BAR_2359)
-            val hasQuestReq = hasRequirement(player, Quests.LEGACY_OF_SEERGAZE.questName, false)
-            val craftingLevel = getStatLevel(player, Skills.CRAFTING)
-
-            val slots = listOf(
-                17 to Silver.HOLY,
-                24 to Silver.UNHOLY,
-                31 to Silver.SICKLE,
-                38 to Silver.LIGHTNING_ROD,
-                45 to Silver.TIARA,
-                53 to Silver.SILVTHRILL_ROD,
-                60 to Silver.DEMONIC_SIGIL,
-                67 to Silver.CROSSBOW_BOLTS,
-                74 to Silver.SILVTHRIL_CHAIN
-            )
-
-            slots.forEach { (slot, silver) ->
-
-                val hasMould = inInventory(
-                    player,
-                    silver.required
-                )
-
-                val hasLevel = craftingLevel >= silver.level
-
-                val requiresMithril =
-                    silver.product == Items.SILVTHRIL_CHAIN_13154
-
-                val hasMaterials =
-                    hasSilverBar &&
-                            hasMould &&
-                            (!requiresMithril || hasMithrilBar)
-
-                val itemToShow =
-                    if (hasMould) {
-                        silver.product
-                    } else {
-                        silver.required
-                    }
-
-                sendItemOnInterface(player, component.id, slot, itemToShow, 1)
-
-                if (!hasLevel) {
-                    sendInterfaceConfig(player, component.id, slot - 1, true)
-                }
-
-                if (!hasMaterials) {
-                    if (!hasMithrilBar && !hasQuestReq) {
-                        sendInterfaceConfig(player, component.id, 72, true)
-                    }
-
-                    if (slot != 74) {
-                        sendInterfaceConfig(player, component.id, slot + 1, true)
-                    }
-
-                    sendInterfaceConfig(player, component.id, slot + 2, false)
-                }
-            }
-
+            component.afterOpen = { initializeSilverInterface(player, component.id) }
             return@onOpen true
         }
 
-        on(Components.CRAFTING_SILVER_CASTING_438) { player, _, opcode, buttonID, _, _ ->
-            if (!clockReady(player, Clocks.SKILLING)) return@on true
+        onNative(Components.CRAFTING_SILVER_CASTING_438) { player, _, opcode, buttonID, slot, _ ->
+            if (opcode !in InterfaceOperation.OP1..InterfaceOperation.OP4 || slot != -1) return@onNative false
+            if (!clockReady(player, Clocks.SKILLING)) return@onNative true
 
             val product =
                 Silver.forButton(buttonID)
-                    ?: return@on true
+                    ?: return@onNative true
 
             val productName =
                 getItemName(product.product).lowercase()
 
             if (!inInventory(player, Items.SILVER_BAR_2355)) {
                 sendDialogue(player, "You need silver bar to make $productName.")
-                return@on true
+                return@onNative true
             }
 
             if (product.product == Items.CONDUCTOR_4201 && getQuestStage(player, Quests.CREATURE_OF_FENKENSTRAIN.questName) < 4) {
                 sendMessage(player, "You need partial completion of Creature of Fenkenstrain to do that.")
-                return@on true
+                return@onNative true
             }
 
             if (product.product == Items.SILVTHRIL_CHAIN_13154 && !inInventory(player, Items.MITHRIL_BAR_2359)) {
                 sendMessage(player, "You need mithril bar to make chain.")
-                return@on true
+                return@onNative true
             }
 
             when (opcode) {
-                OP_MAKE_ONE ->
+                InterfaceOperation.OP1 ->
                     make(player, product, 1)
-                OP_MAKE_FIVE ->
+                InterfaceOperation.OP2 ->
                     make(player, product, 5)
-                OP_MAKE_ALL ->
+                InterfaceOperation.OP3 ->
                     make(player, product, amountInInventory(player, Items.SILVER_BAR_2355))
-                OP_MAKE_X -> {
+                InterfaceOperation.OP4 -> {
                     sendInputDialogue(player, InputType.AMOUNT, "Enter the amount:") { value ->
 
                         val amount =
-                            Integer.parseInt(value.toString())
+                            value.toString().toIntOrNull() ?: return@sendInputDialogue
 
                         if (amount > 0) {
                             make(player, product, amount)
@@ -211,11 +147,31 @@ class SilverCraftingPlugin : InteractionListener, InterfaceListener {
                 }
 
                 else ->
-                    return@on true
+                    return@onNative true
             }
 
-            return@on true
+            return@onNative true
         }
+    }
+
+    /**
+     * Initializes the product and mould panels.
+     */
+    private fun initializeSilverInterface(player: Player, interfaceId: Int) {
+        for (product in Silver.values()) {
+            val button = product.buttonId
+            val productPanel = if (product == Silver.SILVTHRILL_ROD) 50 else button - 1
+            val productModel = if (product == Silver.SILVTHRIL_CHAIN) 76 else button + 1
+            val mouldPanel = if (product == Silver.SILVTHRIL_CHAIN) 77 else button + 3
+            val hasMould = inInventory(player, product.required)
+
+            sendItemOnInterface(player, interfaceId, productModel, product.product, product.amount)
+            sendItemOnInterface(player, interfaceId, mouldPanel + 1, product.required)
+            sendInterfaceConfig(player, interfaceId, productPanel, !hasMould)
+            sendInterfaceConfig(player, interfaceId, mouldPanel, hasMould)
+        }
+        sendInterfaceConfig(player, interfaceId, 51, true)
+        sendInterfaceConfig(player, interfaceId, 74, true)
     }
 
     private fun make(player: Player, product: Silver, amount: Int) {
@@ -250,7 +206,7 @@ class SilverCraftingPlugin : InteractionListener, InterfaceListener {
                 return@queueScript stopExecuting(player)
             }
 
-            if (getStatLevel(player, Skills.CRAFTING) < product.level) {
+            if (getDynLevel(player, Skills.CRAFTING) < product.level) {
                 sendMessage(
                     player,
                     "You need a Crafting level of ${product.level} to make this."

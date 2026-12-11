@@ -346,7 +346,8 @@ object PacketProcessor {
 
             is Packet.ContinueOption -> {
                 val player = pkt.player
-                if (BookInterface.supports(pkt.iface) || pkt.iface == Components.DEATH_DICE_99) {
+                if (BookInterface.supports(pkt.iface) || pkt.iface == Components.DEATH_DICE_99 ||
+                    pkt.iface == Components.TELEPORT_OTHER_326) {
                     val book = player.interfaceManager.opened ?: return
                     if (book.id != pkt.iface || book.isHidden || pkt.slot != -1 || player.locks.isComponentLocked()) return
                     if (!allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, 0)) return

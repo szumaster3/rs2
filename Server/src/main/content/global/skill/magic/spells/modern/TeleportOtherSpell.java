@@ -101,10 +101,12 @@ public final class TeleportOtherSpell extends MagicSpell {
         visualize(entity, target);
         Graphics.send(new Graphics(shared.consts.Graphics.TELEPORT_OTHER_IMPACT_342), o.getLocation());
         p.faceLocation(o.getLocation());
+        if (o.getInterfaceManager().open(new Component(Components.TELEPORT_OTHER_326)) == null) {
+            return true;
+        }
         o.setAttribute("t-o_location", location);
         o.getPacketDispatch().sendString(p.getUsername(), Components.TELEPORT_OTHER_326, 1);
         o.getPacketDispatch().sendString(destination, Components.TELEPORT_OTHER_326, 3);
-        o.getInterfaceManager().open(new Component(Components.TELEPORT_OTHER_326));
         return true;
     }
 

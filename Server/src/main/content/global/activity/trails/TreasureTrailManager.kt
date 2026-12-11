@@ -1,6 +1,7 @@
 package content.global.activity.trails
 
 import com.google.gson.JsonObject
+import content.global.activity.trails.plugin.PuzzleBoxPlugin
 import core.api.LoginListener
 import core.api.PersistPlayer
 import core.game.node.entity.player.Player
@@ -68,6 +69,7 @@ class TreasureTrailManager :
         if (ttData.has("trail")) {
             val trail = ttData.getAsJsonObject("trail")
             instance.clueId = trail.get("clueId").asInt
+            instance.level = ClueScroll.getClueScrolls()[instance.clueId]?.level
             instance.trailLength = trail.get("length").asInt
             instance.trailStage = trail.get("stage").asInt
         }
@@ -104,6 +106,7 @@ class TreasureTrailManager :
         if (data.has("trail")) {
             val trail = data.getAsJsonObject("trail")
             clueId = trail.get("clueId").asInt
+            level = ClueScroll.getClueScrolls()[clueId]?.level
             trailLength = trail.get("length").asInt
             trailStage = trail.get("stage").asInt
         }
@@ -149,6 +152,12 @@ class TreasureTrailManager :
      */
     fun hasClue(): Boolean {
         if (player == null) {
+            return true
+        }
+        val puzzleId = player.getAttribute("anagram_puzzle_id", -1)
+        val puzzle = PuzzleBoxPlugin.forId(puzzleId)
+        if (puzzle != null && puzzle.type != "glider" &&
+            (player.inventory.contains(puzzle.id, 1) || player.bank.contains(puzzle.id, 1))) {
             return true
         }
         if (player.hasItem(ClueLevel.EASY.getCasket()) ||

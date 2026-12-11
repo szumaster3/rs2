@@ -42,7 +42,7 @@ class TheDigSitePlugin : InteractionListener {
         certificates.forEach { (item, interfaceId) ->
             on(item, ITEM, "look-at") { player, _ ->
                 openInterface(player, interfaceId)
-                sendString(player, player.username, interfaceId, 5)
+                player.packetDispatch.sendVarcString(Vars.VARC_DIGSITE_CERTIFICATE_PLAYER_NAME_210, player.username)
                 return@on true
             }
         }

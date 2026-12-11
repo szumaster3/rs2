@@ -2,7 +2,6 @@ package content.global.activity.warriors_guild
 
 import core.api.playAudio
 import core.api.setAttribute
-import core.api.setVarp
 import core.cache.def.impl.ItemDefinition
 import core.cache.def.impl.SceneryDefinition
 import core.game.component.Component
@@ -10,6 +9,7 @@ import core.game.component.ComponentDefinition
 import core.game.component.ComponentPlugin
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.FaceAnim
+import core.game.interaction.InterfaceOperation
 import core.game.interaction.OptionHandler
 import core.game.node.Node
 import core.game.node.entity.Entity
@@ -100,13 +100,14 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
                 }
 
                 override fun handle(player: Player, component: Component, opcode: Int, button: Int, slot: Int, itemId: Int): Boolean {
-                    if (button in 9..12) {
-                        val attack = attacks[button - 9]
-                        setAttribute(player, "catapult_def", attack)
-                        setVarp(player, Vars.VARP_WARRIORS_GUILD_CATAPULT_DEFENCE_788, (button - 8) % 4)
-                        return true
+                    if (opcode != InterfaceOperation.listenerId(InterfaceOperation.OP1) || slot != -1 || button !in 0..3) {
+                        return false
                     }
-                    return false
+                    if (player.location != TARGET || player.equipment.getAsId(EquipmentContainer.SLOT_SHIELD) != SHIELD_ID) {
+                        return false
+                    }
+                    setAttribute(player, "catapult_def", attacks[button])
+                    return true
                 }
             },
         )

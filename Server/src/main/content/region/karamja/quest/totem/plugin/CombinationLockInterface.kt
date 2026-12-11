@@ -28,8 +28,11 @@ class CombinationLockInterface : InterfaceListener {
          * Handles init the letter values when interface is opened.
          */
 
-        onOpen(DOORLOCKINTERFACE) { player, _ ->
+        onOpen(DOORLOCKINTERFACE) { player, component ->
             for (i in 1..4) setAttribute(player, "tt-letter-$i", 0)
+            component.afterOpen = {
+                LETTERS_POSITIONS.forEach { sendString(player, LETTERS[0], DOORLOCKINTERFACE, it) }
+            }
             return@onOpen true
         }
 
@@ -46,7 +49,14 @@ class CombinationLockInterface : InterfaceListener {
          * Handle button presses.
          */
 
-        on(DOORLOCKINTERFACE) { player, _, _, buttonID, _, _ ->
+        onNative(DOORLOCKINTERFACE) { player, component, operation, buttonID, slot, _ ->
+            if (operation != 0 || slot != -1 || player.interfaceManager.opened !== component) return@onNative false
+            if (buttonID == 28) {
+                closeInterface(player)
+                return@onNative true
+            }
+            if (buttonID !in 17..24 && buttonID != 27) return@onNative false
+
             val letterIndex = when (buttonID) {
                 in LETTERS_BACK -> LETTERS_BACK.indexOf(buttonID)
                 in LETTERS_FORWARD -> LETTERS_FORWARD.indexOf(buttonID)
@@ -80,7 +90,7 @@ class CombinationLockInterface : InterfaceListener {
                 }
             }
 
-            return@on true
+            return@onNative true
         }
     }
 }

@@ -13,7 +13,6 @@ import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneRestriction
 import core.tools.BLUE
 import shared.consts.Animations
-import shared.consts.Components
 import shared.consts.NPCs
 import shared.consts.Scenery
 
@@ -34,9 +33,6 @@ class PinballPlugin : InteractionListener, MapArea {
 
             lock(player, 2)
             animate(player, Animations.HUMAN_PICKUPTABLE_832)
-
-
-            sendString(player, "Score: $points", Components.PINBALL_INTERFACE_263, 1)
 
             val targetIndex = getAttribute(player, GameAttributes.RE_PINBALL_OBJ, -1)
             val targetPillar = PinballUtils.PINBALL_PILLARS.getOrNull(targetIndex)

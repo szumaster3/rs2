@@ -21,6 +21,7 @@ import core.plugin.Initializable;
 import core.plugin.Plugin;
 import shared.consts.Components;
 import shared.consts.NPCs;
+import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.setAttribute;
 import static core.api.ContentAPIKt.setVarp;
@@ -35,7 +36,6 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
     private static final int MAIN_INTERFACE = 106;
     private static final int CONFIRM_INTERFACE = Components.GE_EXCHANGE_108;
     private static final int CHOOSE_ITEM = Components.GE_EXCHANGE_GERMAN_110;
-    private static final int GE_TUTORIAL_LAYOUT_VARP = 1108;
 
     /**
      * Instantiates a new Grand exchange cutscene.
@@ -221,7 +221,7 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
                 case 104:
                     close();
                     setAttribute(player, "ge-stage", 0);
-                    setVarp(player, GE_TUTORIAL_LAYOUT_VARP, 0);
+                    setVarp(player, Vars.VARP_GRAND_EXCHANGE_TUTORIAL_LAYOUT_1108, 0);
                     player.getInterfaceManager().open(new Component(MAIN_INTERFACE));
                     player.getPacketDispatch().sendString("First! you all see a selection of boxes, each of which represent a possible offer you can place.", 106, 124);
                     for (int i = 0; i < 130; i++) {
@@ -483,7 +483,7 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
                                 setAttribute(player, "ge-stage", 1);
                             } else if (player.getAttribute("ge-stage", 0) == 4) {
                                 setAttribute(player, "ge-stage", 5);
-                                setVarp(player, GE_TUTORIAL_LAYOUT_VARP, 0);
+                                setVarp(player, Vars.VARP_GRAND_EXCHANGE_TUTORIAL_LAYOUT_1108, 0);
                                 player.getInterfaceManager().close();
                                 player.getDialogueInterpreter().sendDialogues(NPCs.EXCHANGE_BRUGSEN_6522, null, "Selling items is a very much similar process, just that", "you are picking an item you already have.");
                             } else {
@@ -499,7 +499,7 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
                         return false;
                     }
                     setAttribute(player, "ge-stage", 4);
-                    setVarp(player, GE_TUTORIAL_LAYOUT_VARP, 5);
+                    setVarp(player, Vars.VARP_GRAND_EXCHANGE_TUTORIAL_LAYOUT_1108, 5);
                     player.getInterfaceManager().open(new Component(MAIN_INTERFACE));
                     for (int i = 0; i < 130; i++) {
                         player.getPacketDispatch().sendInterfaceConfig(106, i, false);

@@ -1,14 +1,12 @@
 package content.global.activity.trails
 
 import core.api.*
-import core.game.component.Component
-import core.game.container.access.InterfaceContainer.generateItems
+import content.global.activity.trails.plugin.TrailRewardInterface
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.system.config.ClueRewardParser
 import core.game.world.GameWorld
 import core.tools.RandomFunction
-import shared.consts.Components
 import shared.consts.Items
 
 /**
@@ -64,8 +62,6 @@ enum class ClueLevel(
             if (trailCompleted || isDevMode) {
                 val rewards = rollLoot(player, clueLevel)
 
-                player.interfaceManager.open(Component(Components.TRAIL_REWARD_364))
-
                 if (removeItem(player, casket)) {
                     var rewardValue = 0L
 
@@ -80,17 +76,7 @@ enum class ClueLevel(
                     sendMessage(player,"Well done, you've completed the Treasure Trail!")
                     sendMessage(player, getChatColor(clueLevel) + "You have completed " + playerTrails.getCompletedClues(clueLevel) + " " + clueLevel.name.lowercase() + " clues.")
                     sendMessage(player,"<col=990000>Your clue is worth approximately $rewardValue gold coins!</col>")
-                    val clueIfaceSettings = IfaceSettingsBuilder().enableAllOptions().build()
-                    player.packetDispatch.sendIfaceSettings(clueIfaceSettings, 4, Components.TRAIL_REWARD_364, 0, 6)
-                    player.generateItems(
-                        rewards,
-                        Components.TRAIL_REWARD_364,
-                        4,
-                        emptyList(),
-                        3,
-                        3
-
-                    )
+                    TrailRewardInterface.show(player, rewards)
                 }
                 return
             }

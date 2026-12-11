@@ -1,6 +1,7 @@
 package content.region.karamja.quest.mm.plugin
 
 import content.data.Quests
+import content.global.activity.trails.plugin.PuzzleBoxPlugin
 
 import content.region.karamja.quest.mm.dialogue.*
 import content.region.other.ape_atoll.dialogue.ZooknockAfterBattleDialogueFile
@@ -27,7 +28,7 @@ import shared.consts.Graphics as Gfx
 class MonkeyMadnessPlugin : InteractionListener {
     companion object {
         val mspeakAmuletUnstrung = Items.MSPEAK_AMULET_4022
-        val monkeyMadnessPuzzleComponent = Components.TRAIL_PUZZLE_363
+        val monkeyMadnessPuzzleComponent = PuzzleBoxPlugin.GLIDER_INTERFACE
         val itemIds = IntArray(4031 - 4024 + 1) { it + 4024 }
     }
 

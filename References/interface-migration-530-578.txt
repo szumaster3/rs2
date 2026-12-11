@@ -254,27 +254,27 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 250 | surok_letter2                         | complete WhatLiesBelowListener
  [X] - 251 | surok_zaffinstructions                | complete WhatLiesBelowListener
  [ ] - 252 | olaf2_lock_gate                       | TODO LockGateInterface OlafsQuestPlugin (BLOCKED: missing lock model initialization, key-shape matching and handling for all five locks)
- [ ] - 253 | olaf2_skull_puzzle                    | TODO OlafsQuestPlugin SkullPuzzleInterface (BLOCKED: missing disc rotation state, lever handling and solution validation)
- [ ] - 254 | olaf2_treasuremap                     | TODO OlafsQuestPlugin
- [ ] - 255 | olaf2_ulric_parchment                 | TODO OlafsQuestPlugin
+ [ ] - 253 | olaf2_skull_puzzle                    | TODO OlafsQuestPlugin SkullPuzzleInterface (BLOCKED: implemented provisional disc rotation and solution validation; native model orientation, rotation step and failure trap remain unverified)
+ [X] - 254 | olaf2_treasuremap                     | complete OlafsQuestPlugin
+ [X] - 255 | olaf2_ulric_parchment                 | complete OlafsQuestPlugin
  [ ] - 256 | barbassault_over_recruit_player_names | not implemented
  [X] - 257 | interface_257                         | complete
  [X] - 258 | interface_258                         | complete
  [X] - 259 | area_task                             | QuestTabInterface
  [ ] - 260 | dream_armour                          | not implemented
  [X] - 261 | options                               | SettingsTabInterface
- [ ] - 262 | elem_magicpress_pipes                 | TODO EW2Plugin JunctionBoxInterface
- [ ] - 263 | pinball_interface                     | TODO PinballNPC PinballPlugin
+ [ ] - 262 | elem_magicpress_pipes                 | TODO EW2Plugin JunctionBoxInterface (BLOCKED: native selection varbit 4834 is not synchronized; existing pair-to-model mapping and completion order are unverified)
+ [X] - 263 | pinball_interface                     | complete PinballNPC PinballPlugin PinballUtils
  [ ] - 264 | paint_cannon                          | not implemented
- [ ] - 265 | clanwars_overlay                      | TODO ClanWarsActivityPlugin
- [ ] - 266 | gravestone_plaque                     | TODO GraveController
- [ ] - 267 | interface_267                         | TODO PCRewardInterface
+ [X] - 265 | clanwars_overlay                      | complete ClanWarsActivityPlugin
+ [X] - 266 | gravestone_plaque                     | complete GraveController
+ [X] - 267 | interface_267                         | complete PCRewardInterface
  [X] - 268 | interface_268                         | complete
  [ ] - 269 | scab_rune_game                        | not implemented
- [ ] - 270 | playermap_east                        | TODO LumbridgePlugin TutorMapOptionPlugin
+ [ ] - 270 | playermap_east                        | TODO LumbridgePlugin TutorMapOptionPlugin (BLOCKED: native marker selection uses varp 106, but no server-side location-to-marker mapping is available; static map is compatible)
  [X] - 271 | prayer                                | PrayerTabInterface
- [ ] - 272 | priestperil_gravemonument             | TODO PriestInPerilPlugin
- [ ] - 273 | prisonpete                            | TODO PrisonPeteInterface PrisonPetePlugin VisualCommand
+ [X] - 272 | priestperil_gravemonument             | complete PriestInPerilPlugin
+ [X] - 273 | prisonpete                            | complete PrisonPeteInterface PrisonPetePlugin VisualCommand
  [ ] - 274 | interface_274                         | not implemented
  [ ] - 275 | interface_275                         | TODO Diary ImplingController MiscCommandSet Quest QuestCommandSet QuestJournal QuestTabInterface TowerOfLife
  [ ] - 276 | interface_276                         | not implemented
@@ -285,10 +285,10 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 281 | ratcatcher_cat_scores                 | not implemented
  [ ] - 282 | ratcatcher_flute                      | not implemented
  [ ] - 283 | ratcatcher_flute_music                | not implemented
- [ ] - 284 | interface_284                         | TODO Ratpit
- [ ] - 285 | rd_combolock                          | TODO CombinationLockInterface RecruitmentDrivePlugin
+ [X] - 284 | interface_284                         | complete Ratpit
+ [X] - 285 | rd_combolock                          | complete CombinationLockInterface RecruitmentDrivePlugin
  [ ] - 286 | regicide_still                        | not implemented
- [ ] - 287 | reinitialisation_puzzle               | not implemented
+ [X] - 287 | reinitialisation_puzzle               | complete MonkeyMadnessPlugin PuzzleBoxPlugin DaeroHangarDialogue
  [ ] - 288 | rogue_trader_casket_big               | not implemented
  [ ] - 289 | rogue_trader_casket_small             | not implemented
  [ ] - 290 | roguesden_dials                       | not implemented
@@ -300,8 +300,8 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 296 | sandstorm                             | not implemented
  [X] - 297 | sandwich_tray                         | SandwichLadyInterface
  [X] - 298 | seer_combolock                        | SeerLockInterface
- [ ] - 299 | ship_journey                          | TODO CharterShip
- [ ] - 300 | interface_300                         | TODO SmithingInterface SmithingPlugin
+ [ ] - 299 | ship_journey                          | TODO CharterShip (BLOCKED: route configuration 4 is absent from CS2 1442 in both revisions; active routes are compatible)
+ [X] - 300 | interface_300                         | complete SmithingInterface SmithingPlugin SmithingType
  [X] - 301 | assister_interface                    | RequestAssistInterface
  [ ] - 302 | interface_302                         | not implemented
  [ ] - 303 | glomem_black_overlay                  | not implemented
@@ -326,14 +326,14 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 322 | interface_322                         | complete MorytaniaPlugin
  [ ] - 323 | tai_bwo_wannai_post                   | not implemented
  [X] - 324 | tanner                                | TanningPlugin
- [ ] - 325 | target                                | TODO ArcheryCompetitionPulse
- [ ] - 326 | teleport_other                        | TODO AncientSpellbookTeleport LunarGroupTeleport TeleotherInterface TeleportOtherSpell
+ [X] - 325 | target                                | complete ArcheryCompetitionPulse
+ [X] - 326 | teleport_other                        | complete AncientSpellbookTeleport LunarGroupTeleport TeleotherInterface TeleportOtherSpell PacketProcessor
  [ ] - 327 | cws_warning_11                        | not implemented
  [X] - 328 | interface_328                         | complete
- [ ] - 329 | templetrek_map                        | TODO DalcianFangDialogue FyionaFrayDialogue JayeneKliynDialogue
+ [ ] - 329 | templetrek_map                        | TODO DalcianFangDialogue FyionaFrayDialogue JayeneKliynDialogue (BLOCKED: route selection and trekking state are not implemented)
  [ ] - 330 | the_feud_safe                         | not implemented
  [ ] - 331 | the_feud_scrap_paper                  | not implemented
- [ ] - 332 | thormac                               | TODO SeersAchievementDiary StaffEnchantInterface ThormacDialogue
+ [X] - 332 | thormac                               | complete SeersAchievementDiary StaffEnchantInterface ThormacDialogue
  [X] - 333 | interface_333                         | complete AppearanceInterface BalloonUtils CanoePlugin InterfaceManager SeerLockInterface
  [X] - 334 | tradeconfirm                          | TradeInterface
  [X] - 335 | trademain                             | TradeInterface
@@ -364,26 +364,26 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 360 | trail_map15                           | not implemented
  [ ] - 361 | trail_map16                           | not implemented
  [ ] - 362 | trail_map17                           | not implemented
- [ ] - 363 | trail_puzzle                          | TODO MonkeyMadnessPlugin PuzzleBoxPlugin
- [ ] - 364 | trail_reward                          | TODO ClueLevel RewardChest
+ [X] - 363 | trail_puzzle                          | complete PuzzleBoxPlugin AnagramScroll
+ [X] - 364 | trail_reward                          | complete ClueLevel RewardChest TrailRewardInterface
  [X] - 365 | trail_sextant                         | SextantPlugin
- [ ] - 366 | trawler_overlay                       | TODO FishingTrawlerOverlay FishingTrawlerSession
+ [X] - 366 | trawler_overlay                       | complete FishingTrawlerOverlay FishingTrawlerSession
  [X] - 367 | trawler_reward                        | FishingTrawlerRewardInterface FishingTrawlerContainer
- [ ] - 368 | trawler_start                         | TODO FishingTrawlerSession
- [ ] - 369 | tribal_door                           | TODO CombinationLockInterface TribalTotemPlugin
+ [ ] - 368 | trawler_start                         | TODO FishingTrawlerSession (BLOCKED: revision 578 instructions describe the new activity bar on interface 15, which the server does not implement)
+ [X] - 369 | tribal_door                           | complete CombinationLockInterface TribalTotemPlugin
  [X] - 370 | interface_370                         | complete GodWarsBoulderShortcut IcePathZone WaterbirthIsland
- [ ] - 371 | tutorial_progress                     | TODO InterfaceManager TutorialStage
+ [X] - 371 | tutorial_progress                     | complete InterfaceManager TutorialStage
  [X] - 372 | tutorial_text                         | DialogueInterpreter InterfaceManager Player
- [ ] - 373 | tzhaar_fightpit                       | TODO TzhaarFightPitPlugin
- [ ] - 374 | tzhaar_fightpit_orb                   | TODO OrbViewingInterface
- [ ] - 375 | tzhaar_unmorph                        | TODO MorphOptionPlugin UnmorphInterface
+ [X] - 373 | tzhaar_fightpit                       | complete TzhaarFightPitPlugin
+ [X] - 374 | tzhaar_fightpit_orb                   | complete OrbViewingInterface
+ [X] - 375 | tzhaar_unmorph                        | complete MorphOptionPlugin UnmorphInterface
  [ ] - 376 | viking_mural                          | not implemented
  [ ] - 377 | village_community_score               | not implemented
  [X] - 378 | welcome_screen                        | LoginInterface
  [ ] - 379 | werewolf_goal                         | not implemented
  [ ] - 380 | questscroll_ver3_big                  | not implemented
- [ ] - 381 | wilderness_overlay                    | TODO WildernessZone
- [ ] - 382 | wilderness_warning                    | TODO WarningManager
+ [X] - 381 | wilderness_overlay                    | complete WildernessZone
+ [X] - 382 | wilderness_warning                    | complete WarningManager WarningListener WarningType
  [ ] - 383 | win05_paintingb                       | not implemented
  [ ] - 384 | interface_384.if                      | not implemented
  [X] - 385 | interface_385                         | complete DBRCutscenePlugin
@@ -400,7 +400,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 396 | interface_396                         | BuildInterface
  [X] - 397 | poh_furniture_creation_menu           | WorkbenchPlugin
  [X] - 398 | interface_398                         | HouseOptionInterface
- [ ] - 399 | poh_loading_screen_test               | TODO HouseManager
+ [X] - 399 | poh_loading_screen_test               | complete HouseManager
  [X] - 400 | interface_400                         | LecternPlugin
  [ ] - 401 | poh_ranging                           | not implemented
  [X] - 402 | poh_room_creation_menu                | BuildInterface
@@ -410,10 +410,10 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 406 | interface_406                         | not implemented
  [X] - 407 | interface_407                         | complete PCLanderZone PestControlActivityPlugin
  [X] - 408 | interface_408                         | complete PestControlSession
- [ ] - 409 | mcannon_interface                     | TODO DwarfCannonPlugin
- [ ] - 410 | warguild_defence                      | TODO CatapultRoomPlugin WarriorsGuildPlugin
- [ ] - 411 | warguild_defence_mini                 | TODO CatapultRoomPlugin WarriorsGuildPlugin
- [ ] - 412 | warguild_dummy                        | TODO DummyRoomPlugin
+ [ ] - 409 | mcannon_interface                     | TODO DwarfCannonPlugin (BLOCKED: toolkit bypasses interface; part models and repair interactions are missing)
+ [X] - 410 | warguild_defence                      | complete CatapultRoomPlugin WarriorsGuildPlugin
+ [X] - 411 | warguild_defence_mini                 | complete CatapultRoomPlugin WarriorsGuildPlugin
+ [X] - 412 | warguild_dummy                        | complete DummyRoomPlugin
  [ ] - 413 | interface_413.if                      | not implemented
  [ ] - 414 | brew_game_over                        | not implemented
  [ ] - 415 | brew_overlay                          | not implemented
@@ -429,25 +429,25 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 425 | fairy2_runetemple_sign                | not implemented
  [X] - 426 | interface_426                         | complete
  [ ] - 427 | scroll_godfather                      | not implemented
- [ ] - 428 | ntk_overlay                           | TODO PlunderUtils
+ [X] - 428 | ntk_overlay                           | complete PlunderUtils
  [X] - 429 | interface_429                         | NPCContactInterface
  [X] - 430 | magic_lunar                           | MagicTabInterface SpellbookInterface
- [ ] - 431 | quest_lunar_galleon                   | TODO RellekkaUtils
+ [ ] - 431 | quest_lunar_galleon                   | TODO RellekkaUtils (BLOCKED: travel animates background component 1; ship component 13 uses sequence 4403, but the reverse journey animation is not verified)
  [X] - 432 | interface_432                         | BoltEnchantInterface
  [X] - 433 | xbows_pouch                           | BoltPouchPlugin
- [ ] - 434 | interface_434                         | TODO GnomeCookingInterface GnomeCookingListener
- [ ] - 435 | interface_435                         | TODO GnomeCookingInterface GnomeCookingListener
- [ ] - 436 | interface_436                         | TODO GnomeCookingInterface GnomeCookingListener
- [ ] - 437 | interface_437                         | TODO GnomeCookingInterface GnomeCookingListener
- [ ] - 438 | interface_438                         | TODO SilverCraftingPlugin
+ [X] - 434 | interface_434                         | complete GnomeCookingInterface GnomeCookingListener
+ [X] - 435 | interface_435                         | complete GnomeCookingInterface GnomeCookingListener
+ [X] - 436 | interface_436                         | complete GnomeCookingInterface GnomeCookingListener
+ [X] - 437 | interface_437                         | complete GnomeCookingInterface GnomeCookingListener
+ [ ] - 438 | interface_438                         | TODO SilverCraftingPlugin (BLOCKED: product and mould panels migrated; alternate overlapping rod and chain model assignments are not verified)
  [X] - 439 | interface_439                         | complete
- [ ] - 440 | qip_digsite_cert_lv1                  | TODO ExaminerDialogue TheDigSitePlugin
- [ ] - 441 | qip_digsite_cert_lv2                  | TODO ExaminerDialogue TheDigSitePlugin
+ [X] - 440 | qip_digsite_cert_lv1                  | complete ExaminerDialogue TheDigSitePlugin
+ [X] - 441 | qip_digsite_cert_lv2                  | complete ExaminerDialogue TheDigSitePlugin
  [ ] - 442 | eyeglo_change_machine_v4              | not implemented
  [ ] - 443 | eyeglo_clue_panel                     | not implemented
- [ ] - 444 | qip_digsite_cert_lv3                  | TODO ExaminerDialogue TheDigSitePlugin
+ [X] - 444 | qip_digsite_cert_lv3                  | complete ExaminerDialogue TheDigSitePlugin
  [ ] - 445 | openurl                               | not implemented
- [ ] - 446 | crafting_gold                         | TODO CraftingDefinition JewelleryCraftingPlugin
+ [X] - 446 | crafting_gold                         | complete GoldJewelleryCrafting JewelleryCraftingPlugin Jewellery PyrelordNPC
  [ ] - 447 | interface_447                         | not implemented
  [ ] - 448 | brain_water_overlay                   | not implemented
  [X] - 449 | obj_info                              | Shops

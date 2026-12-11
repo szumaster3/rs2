@@ -13,11 +13,12 @@ import shared.consts.Components
 class SmithingInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
-        on(Components.SMITHING_NEW_300) { player, _, _, buttonID, _, _ ->
-            val barType = player.getAttribute<Any>("smith-type") as BarType
+        onNative(Components.SMITHING_NEW_300) { player, component, operation, buttonID, slot, _ ->
+            if (operation != 0 || slot != -1 || player.interfaceManager.opened !== component) return@onNative false
+            val barType = getAttribute<BarType?>(player, "smith-type", null) ?: return@onNative false
 
             val item = BarItemProduct.getItemId(buttonID, barType)
-            val bar = BarItemProduct.forId(item) ?: return@on true
+            val bar = BarItemProduct.forId(item) ?: return@onNative true
 
             val amount = SmithingType.forButton(player, bar, buttonID, bar.barType.barType)
 
@@ -28,11 +29,11 @@ class SmithingInterface : InterfaceListener {
                 sendInputDialogue(player, true, "Enter the amount:") { value: Any ->
                     SmithingTask(player, Item(item, value as Int), bar, value).start()
                 }
-                return@on true
+                return@onNative true
             }
 
             SmithingTask(player, Item(item, amount), bar, amount).start()
-            return@on true
+            return@onNative true
         }
     }
 

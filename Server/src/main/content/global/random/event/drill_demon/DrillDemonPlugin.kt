@@ -98,6 +98,7 @@ class DrillDemonPlugin : InteractionListener, MapArea {
 
     override fun areaEnter(entity: Entity) {
         if (entity is Player) {
+            DrillDemonUtils.restoreSigns(entity)
             removeAllTabs(entity)
             entity.locks.lockTeleport(1000000)
             entity.asPlayer().interfaceManager.setLogoutButtonHidden(true)

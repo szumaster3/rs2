@@ -14,12 +14,13 @@ class PrisonPeteInterface : InterfaceListener {
          * Handles send random balloon NPC model.
          */
 
-        onOpen(Components.PRISONPETE_273) { player, _ ->
-            val model = PrisonPeteUtils.modelList.random()
-            val npcId = PrisonPeteUtils.MODEL_TO_NPC[model] ?: -1
-            // Interface 273:3 starts the spinner in its revision 578 on-load script (2113).
-            sendModelOnInterface(player, Components.PRISONPETE_273, 3, model)
-            setAttribute(player, PrisonPeteUtils.EXPECTED_NPC, npcId)
+        onOpen(Components.PRISONPETE_273) { player, component ->
+            component.afterOpen = {
+                val model = PrisonPeteUtils.modelList.random()
+                val npcId = PrisonPeteUtils.MODEL_TO_NPC.getValue(model)
+                sendModelOnInterface(player, Components.PRISONPETE_273, 3, model)
+                setAttribute(player, PrisonPeteUtils.EXPECTED_NPC, npcId)
+            }
             return@onOpen true
         }
     }

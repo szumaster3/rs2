@@ -3,13 +3,11 @@ package content.minigame.barrows.plugin
 import core.api.announceIfRare
 import core.api.utils.WeightBasedTable
 import core.api.utils.WeightedItem
-import core.game.component.Component
-import core.game.container.access.InterfaceContainer.generateItems
+import content.global.activity.trails.plugin.TrailRewardInterface
 import core.game.node.entity.player.Player
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.tools.RandomFunction
-import shared.consts.Components
 import shared.consts.Items
 
 /**
@@ -65,15 +63,7 @@ object RewardChest {
                 rewards.add(drop)
             }
         }
-        player.generateItems(
-            rewards,
-            Components.TRAIL_REWARD_364,
-            4,
-            emptyList(),
-            3,
-            4
-        )
-        player.interfaceManager.open(Component(Components.TRAIL_REWARD_364))
+        TrailRewardInterface.show(player, rewards)
         for (item in rewards) {
             announceIfRare(player, item)
             if (!player.inventory.add(item)) {

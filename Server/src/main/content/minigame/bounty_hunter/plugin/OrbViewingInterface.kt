@@ -6,6 +6,7 @@ import core.game.component.CloseEvent
 import core.game.component.Component
 import core.game.component.ComponentDefinition
 import core.game.component.ComponentPlugin
+import core.game.interaction.InterfaceOperation
 import core.game.interaction.OptionHandler
 import core.game.node.Node
 import core.game.node.entity.player.Player
@@ -36,21 +37,22 @@ class OrbViewingInterface : ComponentPlugin() {
                     node: Node,
                     option: String,
                 ): Boolean {
+                    if (player.getAttribute<Location>("view-location") != null) return false
                     var interfaceId = Components.CLANWARS_VIEWING_ORB_649
                     when (node.id) {
                         Scenery.VIEWING_ORB_9391 -> {
                             interfaceId = Components.TZHAAR_FIGHTPIT_ORB_374
-                            setAttribute(player, "viewing_orb", FIGHT_PITS)
+                            setAttribute(player, "viewing-orb", FIGHT_PITS)
                         }
 
-                        Scenery.VIEWING_ORB_28194 -> setAttribute(player, "viewing_orb", CLAN_WARS)
+                        Scenery.VIEWING_ORB_28194 -> setAttribute(player, "viewing-orb", CLAN_WARS)
                         Scenery.LOW_LEVEL_ORB_28209,
                         Scenery.MID_LEVEL_ORB_28210,
                         Scenery.HIGH_LEVEL_ORB_28211,
                         ->
                             setAttribute(
                                 player,
-                                "viewing_orb",
+                                "viewing-orb",
                                 BOUNTY_HUNTER[
                                     node.id -
                                         28209,
@@ -83,12 +85,27 @@ class OrbViewingInterface : ComponentPlugin() {
         slot: Int,
         itemId: Int,
     ): Boolean {
+        if (opcode != InterfaceOperation.listenerId(InterfaceOperation.OP1) || slot != -1) return false
         val locations = player.getAttribute<Array<Location>>("viewing-orb") ?: return false
-        if (button != 5) {
-            move(player, locations[15 - button])
-        } else {
-            stopViewing(player, true)
+        val index = when (component.id) {
+            Components.TZHAAR_FIGHTPIT_ORB_374 -> when (button) {
+                5 -> -1
+                in 11..15 -> 15 - button
+                else -> return false
+            }
+            Components.CLANWARS_VIEWING_ORB_649 -> when (button) {
+                9 -> -1
+                13 -> if (locations === CLAN_WARS) 3 else 2
+                16 -> if (locations === CLAN_WARS) 2 else 3
+                19 -> 0
+                22 -> 1
+                25 -> 4
+                else -> return false
+            }
+            else -> return false
         }
+        if (index == -1) stopViewing(player, true)
+        else move(player, locations.getOrNull(index) ?: return false)
         return true
     }
 
@@ -113,11 +130,11 @@ class OrbViewingInterface : ComponentPlugin() {
         player.interfaceManager.openSingleTab(component)
         player.pulseManager.run(
             object : Pulse(1, player) {
-                override fun pulse(): Boolean = false
+                override fun pulse(): Boolean = player.interfaceManager.singleTab !== component
 
                 override fun stop() {
                     super.stop()
-                    stopViewing(player, true)
+                    if (player.interfaceManager.singleTab === component) stopViewing(player, true)
                 }
             },
         )
@@ -181,15 +198,17 @@ class OrbViewingInterface : ComponentPlugin() {
             player: Player,
             close: Boolean,
         ) {
+            val returnLocation = player.getAttribute<Location>("view-location") ?: return
             if (close) {
                 closeTabInterface(player)
+                return
             }
+            removeAttribute(player, "view-location")
             removeAttribute(player, "viewing-orb")
             player.unlock()
             player.appearance.transformNPC(-1)
             refreshAppearance(player)
-            player.pulseManager.clear()
-            player.properties.teleportLocation = getAttribute(player, "view-location", player.getRespawnLocation())
+            player.properties.teleportLocation = returnLocation
         }
     }
 }

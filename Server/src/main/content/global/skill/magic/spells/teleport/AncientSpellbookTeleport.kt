@@ -94,8 +94,8 @@ class AncientSpellbookTeleport : SpellListener("ancient") {
 
         RegionManager.getLocalPlayers(player, 1).forEach {
             if (it == player || it.isTeleBlocked || !it.isActive || !it.settings.isAcceptAid) return@forEach
+            if (it.interfaceManager.open(Component(Components.TELEPORT_OTHER_326)) == null) return@forEach
             it.setAttribute("t-o_location", dest)
-            it.interfaceManager.open(Component(Components.TELEPORT_OTHER_326))
             it.packetDispatch.sendString(player.username, Components.TELEPORT_OTHER_326, 1)
             it.packetDispatch.sendString(destName, Components.TELEPORT_OTHER_326, 3)
         }

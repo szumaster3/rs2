@@ -21,8 +21,13 @@ class CombinationLockInterface : InterfaceListener {
      * Defines listeners for the combination lock interface.
      */
     override fun defineInterfaceListeners() {
-        onOpen(Components.RD_COMBOLOCK_285) { player, _ ->
+        onOpen(Components.RD_COMBOLOCK_285) { player, component ->
             initializeLocks(player)
+            component.afterOpen = {
+                lockArray.indices.forEach { position ->
+                    sendString(player, INITIAL_VALUE.toChar().toString(), Components.RD_COMBOLOCK_285, position + 6)
+                }
+            }
             return@onOpen true
         }
 
@@ -31,9 +36,10 @@ class CombinationLockInterface : InterfaceListener {
             return@onClose true
         }
 
-        on(Components.RD_COMBOLOCK_285) { player, _, _, buttonID, _, _ ->
+        onNative(Components.RD_COMBOLOCK_285) { player, component, operation, buttonID, slot, _ ->
+            if (operation != 0 || slot != -1 || player.interfaceManager.opened !== component || buttonID !in 10..18) return@onNative false
             handleButtonPress(player, buttonID)
-            return@on true
+            return@onNative true
         }
     }
 
