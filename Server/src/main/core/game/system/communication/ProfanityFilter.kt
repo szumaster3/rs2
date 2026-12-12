@@ -67,16 +67,16 @@ object ProfanityFilter {
         private fun createMac(): Mac = Mac.getInstance("HmacSHA256").apply { init(key) }
 
         /**
-         * Checks the exact spelling anywhere in the message before it is sent or logged.
+         * Checks for a matching fingerprint within the message.
          */
         fun matches(text: String): Boolean {
-            if (text.length < length) return false
+            val normalized = text.lowercase()
             val mac = createMac()
-            for (start in 0..text.length - length) {
-                val candidate = text.substring(start, start + length).toByteArray(Charsets.UTF_8)
-                if (MessageDigest.isEqual(fingerprint, mac.doFinal(candidate))) return true
+
+            return (0..normalized.length - length).any { start ->
+                val candidate = normalized.substring(start, start + length)
+                MessageDigest.isEqual(fingerprint, mac.doFinal(candidate.toByteArray(Charsets.UTF_8)))
             }
-            return false
         }
     }
 }

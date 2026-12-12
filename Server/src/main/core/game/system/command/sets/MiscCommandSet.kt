@@ -518,18 +518,14 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
         define(
             name = "diarylevel",
             privilege = Privilege.ADMIN,
-            usage = "::diarylevel <0-2>",
-            description = "Sets all diaries to a specific level (0=Easy, 1=Medium, 2=Hard)."
+            usage = "::diarylevel <0-3>",
+            description = "Sets all diaries to a specific level (0=Easy, 1=Medium, 2=Hard, 3=Elite)."
         ) { player, args ->
 
-            val level = if (args.size < 2) {
-                null
-            } else {
-                args[1].toIntOrNull()
-            }
+            val level = args.getOrNull(1)?.toIntOrNull()
 
-            if (level == null || level !in 0..2) {
-                player.debug("Usage: ::diarylevel <0=Easy, 1=Medium, 2=Hard>")
+            if (level == null || level !in 0..3) {
+                player.debug("Usage: ::diarylevel <0=Easy, 1=Medium, 2=Hard, 3=Elite>")
                 return@define
             }
 
@@ -539,19 +535,28 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
                         diary.resetTask(player, lvl, taskIndex)
                     }
                 }
-                for (lvl in 0..level) {
+
+                for (lvl in 0..minOf(level, diary.taskCompleted.lastIndex)) {
+                    if (lvl == 3 && diary.canUnlockArdougneElite()) {
+                        diary.unlockArdougneElite(player)
+                    }
+
                     diary.taskCompleted[lvl].indices.forEach { taskIndex ->
                         diary.finishTask(player, lvl, taskIndex)
                     }
                 }
+
+                diary.drawStatus(player)
             }
 
-            val name = when(level) {
+            val name = when (level) {
                 0 -> "Easy"
                 1 -> "Medium"
                 2 -> "Hard"
+                3 -> "Elite"
                 else -> "Unknown"
             }
+
             player.debug("All diaries set to $name tier.")
         }
 
@@ -567,10 +572,12 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
         ) { player, _ ->
             player.achievementDiaryManager.diaries.forEach { diary ->
                 diary.taskCompleted.forEachIndexed { levelIndex, tasks ->
+                    if (diary.canUnlockArdougneElite()) diary.unlockArdougneElite(player)
                     tasks.indices.reversed().forEach { taskIndex ->
                         diary.finishTask(player, levelIndex, taskIndex)
                     }
                 }
+                diary.drawStatus(player)
             }
         }
 

@@ -6,6 +6,7 @@ import core.game.node.item.Item
 import core.game.dialogue.SkillDialogueHandler.SkillDialogue
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import shared.consts.Components
 import shared.consts.Vars
 
 /**
@@ -83,7 +84,7 @@ class SkillDialoguePlugin(player: Player? = null) : Dialogue(player) {
     }
 
     private companion object {
-        const val PRODUCTION = 513
+        const val PRODUCTION = Components.SKILL_DIALOGUE_513
     }
 
     override fun getIds(): IntArray = intArrayOf(SkillDialogueHandler.SKILL_DIALOGUE)

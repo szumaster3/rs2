@@ -107,81 +107,61 @@ public final class DialogueInterpreter {
     }
 
     public void handle(int componentId, int buttonId) {
-        Dialogue current = dialogue;
-        if (current == null) return;
-        // Option interfaces 228/230/232/234 use child IDs 2..(topic count + 1).
-        // Reject a stale/out-of-range topic selection before changing dialogue state.
-        if (!activeTopics.isEmpty() && (componentId != 224 + 2 * activeTopics.size()
-                || buttonId < 2 || buttonId - 2 >= activeTopics.size())) return;
-        player.setAttribute("chatbox-buttonid", buttonId);
-
-        DialogueFile file = current.file;
-        if ((file != null && file.getCurrentStage() == END_DIALOGUE) || current.stage == END_DIALOGUE) {
+        player.setAttribute("chatbox-buttonid",buttonId);
+        if((player.getDialogueInterpreter().getDialogue().file != null && player.getDialogueInterpreter().getDialogue().file.getCurrentStage() == END_DIALOGUE) || player.getDialogueInterpreter().getDialogue().stage == END_DIALOGUE){
             player.getInterfaceManager().closeChatbox();
-            if (dialogue != current || player.getInterfaceManager().hasChatbox()) return;
-            current.finished = true;
+            player.getInterfaceManager().openChatbox(Components.CHATDEFAULT_137);
+            player.getDialogueInterpreter().dialogue.finished = true;
             close();
             return;
         }
 
+        DialogueFile file = dialogue.file;
         if (!activeTopics.isEmpty() && buttonId >= 2) {
             Topic<?> topic = activeTopics.get(buttonId - 2);
-            activeTopics.clear();
-            if (!topic.getSkipPlayer()) sendDialogues(player, topic.getExpr(), topic.getText());
 
-            Object destination = topic.getToStage();
-            if (destination instanceof DialogueFile) {
-                current.loadFile((DialogueFile) destination);
-            } else if (destination instanceof Integer) {
-                int stage = (Integer) destination;
-                if (file == null) current.stage = stage;
+            if (!topic.getSkipPlayer())
+                sendDialogues(player, topic.getExpr(), topic.getText());
+
+            if(topic.getToStage() instanceof DialogueFile) {
+                DialogueFile topicFile = (DialogueFile) topic.getToStage();
+                dialogue.loadFile(topicFile);
+            } else if(topic.getToStage() instanceof Integer) {
+                int stage = (Integer) topic.getToStage();
+                if (file == null) dialogue.stage = stage;
                 else file.setStage(stage);
             }
-            if (topic.getSkipPlayer()) handle(componentId, buttonId);
+            activeTopics.clear();
+
+            if (topic.getSkipPlayer())
+                handle(componentId, buttonId);
             return;
         }
 
-        int option = buttonId - 1;
-        if (file != null) {
-            player.dispatch(new DialogueOptionSelectionEvent(file, file.getStage(), option));
-            if (dialogue == current && current.file == file) file.handle(componentId, option);
+        if(file != null){
+            player.dispatch(new DialogueOptionSelectionEvent(file, file.getStage(), buttonId - 1));
+            file.handle(componentId,buttonId - 1);
         } else {
-            player.dispatch(new DialogueOptionSelectionEvent(current, current.stage, option));
-            if (dialogue == current && current.file == null) current.handle(componentId, option);
+            player.dispatch(new DialogueOptionSelectionEvent(dialogue, dialogue.stage, buttonId - 1));
+            dialogue.handle(componentId, buttonId - 1);
         }
     }
 
     public boolean close() {
-        Component chatbox = player.getInterfaceManager().chatbox;
-        if (dialogue != null && chatbox != null && chatbox.getCloseEvent() != null) return true;
-        if (dialogue == null && !actions.isEmpty()) {
-            player.getInterfaceManager().closeChatbox();
-            if (dialogue != null || player.getInterfaceManager().hasChatbox()) return false;
-        }
-        actions.clear();
-        activeTopics.clear();
         if (dialogue != null) {
-            Dialogue closing = dialogue;
-            dialogue = null;
-            closing.close();
-            player.dispatch(new DialogueCloseEvent(closing));
-            // A close hook may open a new dialogue or a standalone chatbox.
-            if (dialogue != null || player.getInterfaceManager().hasChatbox()) return false;
-        }
+            actions.clear();
 
-        boolean tutorialComplete = player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false);
-        int tutorialStage = player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1);
-        if (tutorialComplete || tutorialStage >= 72) {
-            if (player.getAttribute("runscript", null) != null) {
-                player.removeAttribute("runscript");
-                player.removeAttribute("input-type");
-                player.removeAttribute("parseamount");
-                player.getPacketDispatch().sendRunScript(101, "");
+            if (player.getInterfaceManager().chatbox != null && player.getInterfaceManager().chatbox.getCloseEvent() != null) {
+                return true;
             }
-        } else if (!player.isArtificial()) {
-            TutorialStage.load(player, tutorialStage, false);
+            if (dialogue != null) {
+                Dialogue d = dialogue;
+                dialogue = null;
+                d.close();
+                player.dispatch(new DialogueCloseEvent(d));
+            }
         }
-
+        activeTopics.clear();
         return dialogue == null;
     }
 

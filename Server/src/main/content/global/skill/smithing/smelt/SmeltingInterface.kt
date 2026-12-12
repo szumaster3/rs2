@@ -6,6 +6,7 @@ import core.api.*
 import core.game.dialogue.InputType
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
+import core.game.node.entity.skill.Skills
 import shared.consts.Components
 
 /**
@@ -19,9 +20,12 @@ class SmeltingInterface : InterfaceListener {
             bars.forEachIndexed { index, bar ->
                 sendItemZoomOnInterface(player, component.id, FIRST_MODEL + index, bar.product.id, 160)
             }
-            if (isQuestComplete(player, Quests.THE_KNIGHTS_SWORD.questName)) {
-                sendString(player, "<br><br><br><br><col=000000>Blurite", component.id, BLURITE_LABEL)
-            }
+            val blurite = BarItem.BLURITE
+            val canSmeltBlurite = isQuestComplete(player, Quests.THE_KNIGHTS_SWORD.questName) &&
+                getStatLevel(player, Skills.SMITHING) >= blurite.level &&
+                blurite.ores.all { player.inventory.contains(it.id, it.amount) }
+            val color = if (canSmeltBlurite) "000000" else "a00000"
+            sendString(player, "<br><br><br><br><col=$color>Blurite", component.id, BLURITE_LABEL)
             true
         }
 
