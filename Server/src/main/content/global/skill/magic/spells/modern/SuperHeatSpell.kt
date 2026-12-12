@@ -5,6 +5,7 @@ import content.global.skill.magic.SpellUtils
 import content.global.skill.magic.spells.ModernSpells
 import content.global.skill.smithing.bar.BarItem
 import content.global.skill.smithing.smelt.SmeltingTask
+import content.minigame.barrows.BarrowsSession
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -37,6 +38,11 @@ class SuperHeatSpell : SpellListener("modern") {
                 playAudio(player, SOUND_EFFECT)
                 sendGraphics(player, GRAPHICS)
                 sendMessage(player, "Even this spell is not hot enough to heat this item.")
+                return@onCast
+            }
+
+            if(inBorders(player, BarrowsSession.BORDERS)) {
+                sendMessage(player, "The flames of your magic are snuffed out by the darkness of the barrow!")
                 return@onCast
             }
 

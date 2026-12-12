@@ -391,7 +391,7 @@ public final class DialogueInterpreter {
         if (header.equalsIgnoreCase("Select an Option")) header = DEFAULT_OPTION_TITLE;
         player.getPacketDispatch().sendString(header, interfaceId, 1);
         // The wider sword layers are already in the 578 cache, initially hidden.
-        setTitle(player, options.length);
+        // setTitle(player, options.length);
         for (int i = 0; i < options.length; i++) {
             player.getPacketDispatch().sendString(options[i].toString(), interfaceId, i + 2);
         }
