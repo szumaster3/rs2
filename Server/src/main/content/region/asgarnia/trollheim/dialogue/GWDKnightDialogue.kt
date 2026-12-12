@@ -13,10 +13,10 @@ import shared.consts.Vars
 
 /**
  * Represents the Knight at god wars entrance dialogue.
- * @author Emperor (original GWDKnightDialogue)
+ * @author Emperor
  */
 @Initializable
-class KnightGWDDialogue(player: Player? = null) : Dialogue(player) {
+class GWDKnightDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
