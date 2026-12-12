@@ -1,6 +1,5 @@
 package content.minigame.barrows
 
-import core.api.sendMessage
 import core.api.sendModelOnInterface
 import core.game.component.Component
 import core.game.interaction.InterfaceListener
@@ -28,9 +27,7 @@ class BarrowsPuzzleInterface : InterfaceListener {
             }
             if (!player.interfaceManager.close()) return@onNative true
             if (puzzle.options[index] == puzzle.type.answer) {
-                if (BarrowsDoors.solve(player, puzzle.door)) {
-                    sendMessage(player, "You hear the doors' locking mechanism grind open.")
-                }
+                BarrowsDoors.solve(player, puzzle.door)
             } else {
                 BarrowsDoors.fail(player, puzzle.door)
             }

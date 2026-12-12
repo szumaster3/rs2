@@ -6,7 +6,6 @@ import core.game.component.Component
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
-import core.game.world.map.RegionManager.getTeleportLocation
 import core.game.world.map.zone.ZoneBorders
 import shared.consts.Components
 import shared.consts.Vars
@@ -105,8 +104,8 @@ internal object BarrowsSession {
         val data = player.savedData.activityData
         val crypt = tunnelCrypt(player)
         if (!data.barrowsBrothers[crypt.index]) {
-            BarrowsEncounters.spawnBrother(player, crypt, getTeleportLocation(chest.centerLocation, 4))
-            sendMessage(player, "You must defeat the brother before opening the chest.")
+            BarrowsEncounters.spawnBrother(player, crypt, chest.centerLocation.transform(-2, -2, 0), 6, 6)
+            // sendMessage(player, "You must defeat the brother before opening the chest.")
             return
         }
         setAttribute(player, OPENED_CHEST, true)
@@ -124,7 +123,7 @@ internal object BarrowsSession {
         val data = player.savedData.activityData
         if (!data.barrowsBrothers[data.barrowsTunnelIndex]) {
             closeChest(player)
-            sendMessage(player, "You must defeat the brother before searching the chest.")
+            // sendMessage(player, "You must defeat the brother before searching the chest.")
             return
         }
         if (!player.getAttribute(OPENED_CHEST, false)) return
@@ -146,7 +145,8 @@ internal object BarrowsSession {
         val brothers = data.barrowsBrothers.count { it }
         val count = data.barrowsBrothersKillCount.coerceIn(brothers, TOO_MANY_KILLS + brothers)
         data.barrowsBrothersKillCount = count
-        var config = count shl 17
+        // Varp 453: brothers (0-5), reward potential (6-15), chest (16), kill count (17-31).
+        var config = (count shl 17) or (rewardPotential(player) shl 6)
         for (i in data.barrowsBrothers.indices) {
             if (data.barrowsBrothers[i]) config = config or (1 shl i)
         }

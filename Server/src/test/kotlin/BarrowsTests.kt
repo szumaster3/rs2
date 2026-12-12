@@ -6,6 +6,7 @@ import core.api.getVarp
 import core.api.setVarp
 import core.api.log
 import core.game.component.Component
+import core.game.node.entity.skill.Skills
 import core.tools.Log
 import shared.consts.Components
 import core.game.world.map.Location
@@ -30,14 +31,22 @@ class BarrowsTests {
         val dharok = core.game.node.entity.npc.NPC.create(shared.consts.NPCs.BARROWS_DHAROK_2026, Location.create(3554, 9713, 3))
         dharok.init()
         try {
-            val maximum = dharok.skills.maximumLifepoints
-            dharok.skills.lifepoints = maximum
-            assertEquals(29, BarrowsCombat.melee.calculateHit(dharok, null, 1.0))
-            dharok.skills.lifepoints = maximum / 2
-            assertEquals(43, BarrowsCombat.melee.calculateHit(dharok, null, 1.0))
-            dharok.skills.lifepoints = 1
-            assertEquals(57, BarrowsCombat.melee.calculateHit(dharok, null, 1.0))
-            log(javaClass, Log.INFO, "Dharok max hit was 29 at full health, 43 at half health and 57 at one HP.")
+            val cases = listOf(
+                Triple(80, 80, 29),
+                Triple(80, 40, 38),
+                Triple(80, 1, 47),
+                Triple(100, 100, 29),
+                Triple(100, 50, 43),
+                Triple(100, 1, 57),
+                Triple(120, 60, 49),
+                Triple(120, 1, 64),
+            )
+            dharok.skills.lifepointsIncrease = 0
+            for ((maximum, remaining, expected) in cases) {
+                dharok.skills.setStaticLevel(Skills.HITPOINTS, maximum)
+                dharok.skills.lifepoints = remaining
+                assertEquals(expected, BarrowsCombat.melee.calculateHit(dharok, null, 1.0), "$remaining/$maximum HP")
+            }
         } finally {
             dharok.clear()
         }

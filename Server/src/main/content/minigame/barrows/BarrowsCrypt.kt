@@ -7,7 +7,6 @@ import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
 import core.game.world.map.Location
-import core.game.world.map.RegionManager.getTeleportLocation
 import shared.consts.NPCs
 import shared.consts.Scenery as Objects
 
@@ -26,8 +25,8 @@ enum class BarrowsCrypt(val npcId: Int, val sarcophagusId: Int, val enterLocatio
 
     fun openSarcophagus(player: Player, scenery: Scenery) {
         sendMessage(player, "You don't find anything.")
-        val location = getTeleportLocation(scenery.location.transform(Direction.SOUTH_WEST), scenery.sizeX + 1, scenery.sizeY + 1)
-        BarrowsEncounters.spawnBrother(player, this, location)
+        BarrowsEncounters.spawnBrother(player, this, scenery.location.transform(Direction.SOUTH_WEST),
+            scenery.sizeX + 1, scenery.sizeY + 1)
     }
 
     private fun enter(player: Player) {

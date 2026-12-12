@@ -58,11 +58,15 @@ internal object BarrowsEncounters {
             !DeathTask.isDead(player) && !player.isInvisible && !player.getAttribute("ignore_aggression", false) &&
             !(player.rights == Rights.ADMINISTRATOR && !player.getAttribute("allow_admin_aggression", false))
 
-    fun spawnBrother(player: Player, crypt: BarrowsCrypt, location: Location): Boolean {
+    fun spawnBrother(player: Player, crypt: BarrowsCrypt, origin: Location, areaX: Int, areaY: Int): Boolean {
         if (BarrowsSession.isLooted(player) || DeathTask.isDead(player) ||
             player.savedData.activityData.barrowsBrothers[crypt.index] || player.getAttribute<NPC>(BROTHER) != null ||
-            location.z != player.location.z || location == player.location || !BarrowsSession.isInside(location) ||
-            !isTeleportPermitted(location)) return false
+            origin.z != player.location.z) return false
+        val location = (0..areaX).flatMap { x ->
+            (0..areaY).map { y -> origin.transform(x, y, 0) }
+        }.shuffled().firstOrNull {
+            it != player.location && BarrowsSession.isInside(it) && isTeleportPermitted(it)
+        } ?: return false
         spawnOwned(player, crypt.npcId, location)
         return true
     }
@@ -75,6 +79,8 @@ internal object BarrowsEncounters {
     }
 
     fun clear(player: Player) {
+        consumeAlert(player)
+        player.removeAttribute(ALERT_COOLDOWN)
         val npc = player.getAttribute<NPC>(BROTHER) ?: return
         if (npc.isActive && !DeathTask.isDead(npc)) npc.clear()
         player.removeAttribute(BROTHER)

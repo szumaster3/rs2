@@ -36,9 +36,7 @@ internal object BarrowsDoors {
     fun solve(player: Player, door: Scenery): Boolean {
         val doorway = CryptDoorway.forId(door.id) ?: return false
         if (!doorway.central || isLocked(player, doorway) || !canReach(player, door)) return false
-        if (findPairedDoor(door, doorway) == null) return false
-        player.setAttribute("barrow:solved-doorway", doorway.varbitId)
-        return crossDoor(player, door, doorway)
+        return crossDoor(player, door, doorway, solved = true)
     }
 
     fun fail(player: Player, door: Scenery) {
@@ -74,18 +72,22 @@ internal object BarrowsDoors {
             .firstOrNull { it.id == secondId }
     }
 
-    private fun crossDoor(player: Player, door: Scenery, doorway: CryptDoorway): Boolean {
+    private fun crossDoor(player: Player, door: Scenery, doorway: CryptDoorway, solved: Boolean = false): Boolean {
         if (isLocked(player, doorway) || !canReach(player, door)) return false
         val second = findPairedDoor(door, doorway) ?: return false
         val firstLeaf = door.getChild(player)
         val secondLeaf = second.getChild(player)
         if (firstLeaf.id !in OPENABLE_DOORS || secondLeaf.id !in OPENABLE_DOORS) return false
-        val crossed = DoorActionHandler.handleAutowalkDoor(
+        return DoorActionHandler.handleAutowalkDoor(
             player, firstLeaf, DoorActionHandler.getEndLocation(player, firstLeaf),
             secondLeaf, firstLeaf.id, secondLeaf.id,
-        ) { BarrowsEncounters.alert(player) }
-        // Fallback in case the callback is not invoked; alert() has a cooldown, so only one creature reacts.
-        if (crossed) BarrowsEncounters.alert(player)
-        return crossed
+        ) {
+            if (solved) {
+                player.impactHandler.disabledTicks = 1
+                player.setAttribute("barrow:solved-doorway", doorway.varbitId)
+                sendMessage(player, "You hear the doors' locking mechanism grind open.")
+            }
+            BarrowsEncounters.alert(player)
+        }
     }
 }
