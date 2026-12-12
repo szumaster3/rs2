@@ -1,16 +1,14 @@
 package content.region.kandarin.dialogue
 
+import content.global.plugins.iface.bank.OuraniaBankPlugin.Companion.openPayment
 import core.api.hasAwaitingGrandExchangeCollections
 import core.api.openBankPinSettings
-import core.api.openInterface
-import core.api.setAttribute
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
-import shared.consts.Components
 import shared.consts.NPCs
 
 /**
@@ -57,18 +55,16 @@ class EniolaDialogue(player: Player? = null) : Dialogue(player) {
             22 -> npcl(FaceAnim.NEUTRAL, "I'm sorry to hear that, dear ${if (player.isMale) "sir" else "madam"}. ").also { stage++ }
             23 -> npcl(FaceAnim.NEUTRAL, "Should you reconsider, because I believe this service offers excellent " + "value for the price, do not hesitate to contact me.").also { stage = END_DIALOGUE }
             30 -> {
-                setAttribute(player, "zmi:bankaction", "open")
-                openInterface(player, Components.RC_ZMI_RUNE_619)
                 end()
+                openPayment(player, collect = false)
             }
             31 -> {
                 openBankPinSettings(player)
                 end()
             }
             32 -> {
-                setAttribute(player, "zmi:bankaction", "collect")
-                openInterface(player, Components.RC_ZMI_RUNE_619)
                 end()
+                openPayment(player, collect = true)
             }
         }
 

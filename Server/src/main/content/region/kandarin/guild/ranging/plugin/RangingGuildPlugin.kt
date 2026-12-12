@@ -1,20 +1,21 @@
 package content.region.kandarin.guild.ranging.plugin
 
-import core.api.setAttribute
 import core.cache.def.impl.SceneryDefinition
-import core.game.component.Component
 import core.game.global.action.ClimbActionHandler.climb
 import core.game.global.action.DoorActionHandler
 import core.game.global.action.DoorActionHandler.handleAutowalkDoor
 import core.game.interaction.OptionHandler
 import core.game.node.Node
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.warning.WarningManager
+import core.game.node.entity.player.link.warning.WarningType
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
+import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
-import shared.consts.Components
+import shared.consts.Animations
 
 /**
  * Ranging guild plugin.
@@ -64,8 +65,9 @@ class RangingGuildPlugin : OptionHandler() {
             "climb-up" ->
                 when (id) {
                     2511 -> {
-                        setAttribute(player, "ladder", node)
-                        player.interfaceManager.open(Component(Components.CWS_WARNING_23_564))
+                        WarningManager.trigger(player, WarningType.RANGING_GUILD) {
+                            climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2668, 3427, 2))
+                        }
                     }
                 }
 

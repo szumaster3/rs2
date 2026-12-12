@@ -1,9 +1,8 @@
 package content.region.misthalin.lumbridge.plugin.gnomecopter.sign
 
+import content.global.plugins.iface.BookInterface
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
-import core.game.component.Component
-import shared.consts.Components
 
 /**
  * @author Emperor (original GCInformationSign)
@@ -16,10 +15,11 @@ interface InformationSign {
         get() = "~ Gnomecopter Tours ~"
 
     fun read(player: Player) {
-        val text = info.joinToString("<br>")
-        val component = Components.CARPET_INFO_723
-        player.interfaceManager.openSingleTab(Component(component))
-        player.packetDispatch.sendString(button, component, 9)
-        player.packetDispatch.sendString(text, component, 10)
+        val layout = BookInterface.Type.LONG
+        val pages = BookInterface.decodePages("gnomecopter_sign", layout, info.asList().chunked(30))
+        BookInterface.openBook(player, layout.interfaceId) { reader, _, _ ->
+            BookInterface.pageSetup(reader, layout.interfaceId, button, pages, hasPagination = pages.size > 1)
+            true
+        }
     }
 }

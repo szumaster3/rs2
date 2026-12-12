@@ -7,6 +7,7 @@ import core.game.component.ComponentPlugin;
 import core.game.container.Container;
 import core.game.container.ContainerEvent;
 import core.game.dialogue.DialogueAction;
+import core.game.interaction.InterfaceOperation;
 import core.game.interaction.OptionHandler;
 import core.game.node.Node;
 import core.game.node.entity.npc.NPC;
@@ -142,7 +143,10 @@ public final class PartyRoomPlugin extends OptionHandler {
      */
     private void deposit(Player player) {
         if (!viewers.containsKey(player.getName())) {
-            viewers.put(player.getName(), new ChestViewer(player).view());
+            ChestViewer viewer = new ChestViewer(player).view();
+            if (viewer != null) {
+                viewers.put(player.getName(), viewer);
+            }
         } else {
             player.sendMessage("You are already viewing the chest!.");
         }
@@ -349,63 +353,75 @@ public final class PartyRoomPlugin extends OptionHandler {
                 player.getInterfaceManager().close();
                 return true;
             }
+            int operation = InterfaceOperation.operationIndex(opcode);
+            if (operation < InterfaceOperation.OP1 || operation > InterfaceOperation.OP5) {
+                return false;
+            }
             switch (component.id) {
                 case Components.PARTYDROP_SIDE_RWT_648:
-                    if (itemId == -1) {
-                        if (player.getInventory().get(slot) != null) {
-                            itemId = player.getInventory().get(slot).getId();
-                        } else {
-                            return true;
-                        }
+                    if (button != 0 || slot < 0 || slot >= player.getInventory().capacity()) {
+                        return false;
                     }
-                    switch (opcode) {
-                        case 155:
+                    Item inventoryItem = player.getInventory().get(slot);
+                    if (inventoryItem == null || itemId != -1 && inventoryItem.getId() != itemId) {
+                        return false;
+                    }
+                    switch (operation) {
+                        case InterfaceOperation.OP1:
                             viewer.getContainer().addItem(slot, 1);
                             break;
-                        case 196:
+                        case InterfaceOperation.OP2:
                             viewer.getContainer().addItem(slot, 5);
                             break;
-                        case 124:
+                        case InterfaceOperation.OP3:
                             viewer.getContainer().addItem(slot, 10);
                             break;
-                        case 199:
-                            int amount = player.getInventory().getAmount(new Item(itemId));
+                        case InterfaceOperation.OP4:
+                            int amount = player.getInventory().getAmount(inventoryItem);
                             viewer.getContainer().addItem(slot, amount);
                             break;
-                        case 234:
+                        case InterfaceOperation.OP5:
                             sendInputDialogue(player, true, "Enter the amount:", (value) -> {
-                                viewer.getContainer().addItem(slot, (int) value);
+                                Item current = player.getInventory().get(slot);
+                                if (player.getExtension(ChestViewer.class) == viewer && current != null && current.getId() == inventoryItem.getId()) {
+                                    viewer.getContainer().addItem(slot, (int) value);
+                                }
                                 return Unit.INSTANCE;
                             });
                             break;
                     }
                     break;
                 case Components.PARTYDROP_MAIN_RWT_647:
-                    switch (button) {
-                        case 25:
-                            viewer.accept();
-                            return true;
+                    if (button == 25 && slot == -1 && operation == InterfaceOperation.OP1) {
+                        viewer.accept();
+                        return true;
                     }
-                    if (itemId == -1 && viewer.getContainer().freeSlot() != 0) {
-                        itemId = viewer.getContainer().get(slot).getId();
+                    if (button != ChestViewer.DEPOSIT_ITEMS_COMPONENT || slot < 0 || slot >= viewer.getContainer().capacity()) {
+                        return false;
                     }
-                    switch (opcode) {
-                        case 155:
+                    Item stagedItem = viewer.getContainer().get(slot);
+                    if (stagedItem == null || itemId != -1 && stagedItem.getId() != itemId) {
+                        return false;
+                    }
+                    switch (operation) {
+                        case InterfaceOperation.OP1:
                             viewer.getContainer().takeItem(slot, 1);
                             break;
-                        case 196:
+                        case InterfaceOperation.OP2:
                             viewer.getContainer().takeItem(slot, 5);
                             break;
-                        case 124:
+                        case InterfaceOperation.OP3:
                             viewer.getContainer().takeItem(slot, 10);
                             break;
-                        case 199:
-                            int ammount = viewer.getContainer().getAmount(new Item(itemId));
-                            viewer.getContainer().takeItem(slot, ammount);
+                        case InterfaceOperation.OP4:
+                            viewer.getContainer().takeItem(slot, viewer.getContainer().getAmount(stagedItem));
                             break;
-                        case 234:
+                        case InterfaceOperation.OP5:
                             sendInputDialogue(player, true, "Enter the amount:", (value) -> {
-                                viewer.getContainer().takeItem(slot, (int) value);
+                                Item current = viewer.getContainer().get(slot);
+                                if (player.getExtension(ChestViewer.class) == viewer && current != null && current.getId() == stagedItem.getId()) {
+                                    viewer.getContainer().takeItem(slot, (int) value);
+                                }
                                 return Unit.INSTANCE;
                             });
                             break;

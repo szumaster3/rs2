@@ -126,6 +126,10 @@ class OrbViewingInterface : ComponentPlugin() {
         interfaceId: Int,
     ) {
         val component = Component(interfaceId).setUncloseEvent(ViewCloseEvent())
+        if (interfaceId == Components.CLANWARS_VIEWING_ORB_649) {
+            val locations = player.getAttribute<Array<Location>>("viewing-orb")
+            setVarc(player, VIEWING_ORB_STRUCT_VARC, if (locations === CLAN_WARS) CLAN_WARS_ORB_STRUCT else DEFAULT_ORB_STRUCT)
+        }
         setAttribute(player, "view-location", player.location)
         player.interfaceManager.openSingleTab(component)
         player.pulseManager.run(
@@ -151,6 +155,10 @@ class OrbViewingInterface : ComponentPlugin() {
     }
 
     companion object {
+        private const val VIEWING_ORB_STRUCT_VARC = 269
+        private const val DEFAULT_ORB_STRUCT = 343
+        private const val CLAN_WARS_ORB_STRUCT = 344
+
         private val FIGHT_PITS =
             arrayOf(
                 Location.create(2388, 5138, 0),

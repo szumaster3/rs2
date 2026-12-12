@@ -2,6 +2,7 @@ package content.global.skill.construction.decoration.study
 
 import content.global.activity.star.ShootingStarPlugin
 import core.api.*
+import core.game.component.Component
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.system.task.Pulse
@@ -31,24 +32,31 @@ class TelescopePlugin : InteractionListener {
             val time = RandomFunction.random(-window, window + 1) + TimeUnit.MILLISECONDS.toMinutes(timeLeft * 600L)
             lock(player, 3)
             animate(player, Animations.HUMAN_USE_TELESCOPE_3649)
-            openInterface(player, Components.STAR_TELESCOPE_METEOR_782).also {
-                unlock(player)
-                Pulser.submit(
-                    object : Pulse(2, player) {
-                        override fun pulse(): Boolean {
-                            if (obj.isActive) {
-                                sendDialogueLines(
-                                    player,
-                                    "You see a shooting star! The star looks like it will land",
-                                    "in about $time minutes!",
-                                )
-                                return true
-                            }
+            val view = Component(Components.STAR_TELESCOPE_METEOR_782)
+            val opened = player.interfaceManager.open(view)
+            unlock(player)
+            if (opened !== view) return@on true
+
+            Pulser.submit(
+                object : Pulse(2, player) {
+                    override fun pulse(): Boolean {
+                        if (player.interfaceManager.opened !== view) return true
+                        if (!obj.isActive || player.interfaceManager.hasChatbox() || player.dialogueInterpreter.dialogue != null) {
+                            closeInterface(player)
                             return true
                         }
-                    },
-                )
-            }
+                        sendDialogueLines(
+                            player,
+                            "You see a shooting star! The star looks like it will land",
+                            "in about $time minutes!",
+                        )
+                        addDialogueAction(player) { reader, _ ->
+                            if (reader.interfaceManager.opened === view) closeInterface(reader)
+                        }
+                        return true
+                    }
+                },
+            )
             return@on true
         }
     }

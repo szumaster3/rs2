@@ -1,6 +1,7 @@
 package content.region.asgarnia.falador.plugin.party_room;
 
 import core.api.ContainerListener;
+import core.api.IfaceSettingsBuilder;
 import core.game.component.CloseEvent;
 import core.game.component.Component;
 import core.game.container.Container;
@@ -12,7 +13,7 @@ import core.game.node.item.Item;
 import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.ContainerContext;
-import shared.consts.Items;
+import shared.consts.Components;
 import shared.consts.Vars;
 
 import static core.api.ContentAPIKt.setVarp;
@@ -24,15 +25,17 @@ import static core.api.ContentAPIKt.setVarp;
  */
 public final class ChestViewer {
 
+    static final int DEPOSIT_ITEMS_COMPONENT = 29;
+
     /**
      * The objects for the chest queue interface.
      */
-    private static final Object[] BEING_DROPPED = new Object[]{"", "", "", "", "", "", "", "", "", -1, 0, 39, 6, 92, 647 << 16 | 27};
+    private static final Object[] BEING_DROPPED = new Object[]{"", "", "", "", "", "", "", "", "", -1, 0, 39, 6, 92, 647 << 16 | 28};
 
     /**
      * The objects for the dropping interface.
      */
-    private static final Object[] READY_TO_DROP = new Object[]{"", "", "", "", "", "", "", "", "", -1, 0, 39, 6, 91, 647 << 16 | 28};
+    private static final Object[] READY_TO_DROP = new Object[]{"", "", "", "", "", "", "", "", "", -1, 0, 39, 6, 91, 647 << 16 | 27};
 
     /**
      * The objects for the accept interface.
@@ -68,13 +71,19 @@ public final class ChestViewer {
      * Views the chest.
      */
     public ChestViewer view() {
-        container.open();
-        player.getInventory().refresh();
+        Component main = player.getInterfaceManager().open(new Component(Components.PARTYDROP_MAIN_RWT_647));
+        if (main == null) {
+            return null;
+        }
+        main.setCloseEvent(new ChestCloseEvent());
         player.addExtension(ChestViewer.class, this);
+        player.getInterfaceManager().openSingleTab(new Component(Components.PARTYDROP_SIDE_RWT_648));
         player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", ACCEPT);
         player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", INV_OPTIONS);
-        player.getInterfaceManager().openSingleTab(new Component(648));
-        player.getInterfaceManager().open(new Component(647)).setCloseEvent(new ChestCloseEvent());
+        int settings = new IfaceSettingsBuilder().enableOptions(0, 1, 2, 3, 4).build();
+        player.getPacketDispatch().sendIfaceSettings(settings, DEPOSIT_ITEMS_COMPONENT, main.id, 0, container.capacity() - 1);
+        player.getPacketDispatch().sendIfaceSettings(settings, 0, Components.PARTYDROP_SIDE_RWT_648, 0, player.getInventory().capacity() - 1);
+        container.open();
         setVarp(player, Vars.VARP_PARTY_ROOM_BALLOON_COUNT_1135, 0);
         update(0, null);
         update(1, null);
@@ -89,21 +98,17 @@ public final class ChestViewer {
      */
     public void update(int type, ContainerEvent event) {
         if (event == null) {
-            player.getPacketDispatch().sendIfaceSettings(1278, 27, 647, 0, 10);
-            player.getPacketDispatch().sendIfaceSettings(1278, 28, 647, 0, 10);
-            player.getPacketDispatch().sendIfaceSettings(1278, 29, 647, 0, 10);
             switch (type) {
                 case 0:
                     player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", BEING_DROPPED);
-                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 92, PartyRoomPlugin.getChestQueue().toArray(), 10, false));
+                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 92, PartyRoomPlugin.getPartyChest(), false));
                     break;
                 case 1:
                     player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", READY_TO_DROP);
-                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 91, PartyRoomPlugin.getPartyChest().toArray(), 10, false));
+                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 91, PartyRoomPlugin.getChestQueue(), false));
                     break;
                 case 2:
-                    player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", ACCEPT);
-                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 90, new Item[]{new Item(Items.ABYSSAL_WHIP_4151, 2), new Item(Items.ARMADYL_GODSWORD_11694, 2), new Item(Items.MONKEY_NUTS_4012, 2000)}, 10, false));
+                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 90, container, false));
                     break;
             }
         }
@@ -119,7 +124,7 @@ public final class ChestViewer {
         }
         PartyRoomPlugin.getChestQueue().addAll(getContainer());
         getContainer().clear();
-        PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 90, new Item[]{}, 10, false));
+        update(2, null);
         PartyRoomPlugin.update(0, null);
         PartyRoomPlugin.update(1, null);
     }
@@ -158,6 +163,7 @@ public final class ChestViewer {
         public boolean close(Player player, Component c) {
             if (!given) {
                 given = true;
+                player.getInventory().getListeners().remove(container.listener);
                 player.getInventory().add(container.toArray());
                 container.clear();
                 player.removeExtension(ChestViewer.class);
@@ -202,11 +208,8 @@ public final class ChestViewer {
          * Opens the container.
          */
         public DepositContainer open() {
-            super.refresh();
             player.getInventory().getListeners().add(listener);
-            player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", ACCEPT);
-            player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", INV_OPTIONS);
-            PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 90, new Item[]{}, 10, false));
+            listener.refresh(this);
             return this;
         }
 
@@ -321,24 +324,15 @@ public final class ChestViewer {
 
             @Override
             public void update(Container c, ContainerEvent event) {
-                if (c instanceof DepositContainer) {
-                    player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", ACCEPT);
-                    player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", INV_OPTIONS);
-                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 90, c.toArray(), 10, false));
-                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 94, player.getInventory(), false));
-                    player.getPacketDispatch().sendIfaceSettings(1278, 0, 648, 0, 28);
+                if (c == DepositContainer.this) {
+                    ChestViewer.this.update(2, null);
                 }
+                PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 94, player.getInventory(), false));
             }
 
             @Override
             public void refresh(Container c) {
-                if (c instanceof DepositContainer) {
-                    player.getPacketDispatch().sendIfaceSettings(1278, 0, 648, 0, 28);
-                    player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", ACCEPT);
-                    player.getPacketDispatch().sendRunScript(150, "IviiiIsssssssss", INV_OPTIONS);
-                    PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 94, player.getInventory(), false));
-                }
-
+                update(c, null);
             }
         }
     }

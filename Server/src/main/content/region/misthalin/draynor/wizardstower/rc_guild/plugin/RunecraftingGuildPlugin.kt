@@ -228,9 +228,9 @@ class RunecraftingGuildPlugin : InteractionListener, InterfaceListener, MapArea 
 
     override fun defineInterfaceListeners() {
         // Omni talisman staff / omni tiara equipped -> all altars are shown.
-        onOpen(Components.RCGUILD_MAP_780) { player, _ ->
+        onOpen(Components.RCGUILD_MAP_780) { player, component ->
             if (inEquipment(player, Items.OMNI_TALISMAN_STAFF_13642) || inEquipment(player, Items.OMNI_TIARA_13655)) {
-                revealAllAltars(player)
+                component.afterOpen = { revealAllAltars(player) }
             }
             return@onOpen true
         }

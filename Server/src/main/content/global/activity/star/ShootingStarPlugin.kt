@@ -41,14 +41,14 @@ class ShootingStarPlugin :
 
     override fun defineListeners() {
         on(Scenery.SHOOTING_STAR_NOTICEBOARD_38669, IntType.SCENERY, "read") { player, _ ->
-            var index = 0
-            scoreboardEntries.forEach { entry ->
-                val timeElapsed = ticksToMinutes(GameWorld.ticks - entry.time)
-                sendString(player, "$timeElapsed minutes ago", scoreboardIface, index + 6)
-                sendString(player, entry.player, scoreboardIface, index + 11)
-                ++index
-            }
             openInterface(player, scoreboardIface)
+            if (!player.interfaceManager.hasMainComponent(scoreboardIface)) return@on true
+            for (index in 0 until 5) {
+                val entry = scoreboardEntries.getOrNull(index)
+                val landingTime = entry?.let { "${ticksToMinutes(GameWorld.ticks - it.time)} minutes ago" }.orEmpty()
+                sendString(player, landingTime, scoreboardIface, index + 6)
+                sendString(player, entry?.player.orEmpty(), scoreboardIface, index + 11)
+            }
             return@on true
         }
 

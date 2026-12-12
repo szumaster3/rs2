@@ -140,6 +140,7 @@ class DuelSession(
             } else if (type == 2) {
                 o.sendMessage("Well done! You have defeated " + p.username + "!")
             }
+            DuelArenaActivity.insertEntry(o, p)
             victory(o)
         } else if (type == 1) {
             getContainer(p)?.release()
@@ -147,16 +148,20 @@ class DuelSession(
             o.removeExtension(DuelSession::class.java)
             o.dialogueInterpreter.sendDialogue("Your opponent timed out, there was no winner!")
         }
-        DuelArenaActivity.insertEntry(o, p)
     }
 
     fun victory(player: Player) {
         val component: Component =
             if (staked) STAKE_VICTORY else FRIENDLY_VICTORY
         if (player.interfaceManager.open(component) == null) return
-        player.packetDispatch.sendString(getOpposite(player).username, component.id, if (staked) 33 else 31)
+        val opponent = getOpposite(player)
+        if (staked) {
+            player.packetDispatch.sendString(opponent.username, component.id, 33)
+        } else {
+            player.packetDispatch.sendVarcString(274, opponent.username)
+        }
         player.packetDispatch.sendString(
-            Integer.toString(getOpposite(player).properties.currentCombatLevel),
+            opponent.properties.currentCombatLevel.toString(),
             component.id,
             if (staked) 32 else 30,
         )

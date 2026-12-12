@@ -468,8 +468,7 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
 
         @Override
         public boolean handle(Player player, Component component, int opcode, int button, int slot, int itemId) {
-            if (component.id != Components.EXCHANGE_SAND_TIMER_646 &&
-                (InterfaceOperation.operationIndex(opcode) != InterfaceOperation.OP1 || slot != -1)) {
+            if (InterfaceOperation.operationIndex(opcode) != InterfaceOperation.OP1 || slot != -1) {
                 return false;
             }
             switch (component.id) {
@@ -523,8 +522,9 @@ public final class GrandExchangeCutscene extends CutscenePlugin {
                             break;
                     }
                     break;
-                case 646:
+                case Components.EXCHANGE_SAND_TIMER_646:
                     switch (button) {
+                        case 12:
                         case 13:
                             player.getInterfaceManager().close();
                             setAttribute(player, "ge-stage", 5);

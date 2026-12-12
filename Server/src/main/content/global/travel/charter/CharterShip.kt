@@ -92,8 +92,8 @@ private class CharterPulse(private val player: Player, private val charter: Char
         closeInterface(player)
         setMinimapState(player, 0)
 
-        val destination = StringUtils.formatDisplayName(charter.destination)
-        if (destination != "crandor") {
+        if (charter != CharterShip.PORT_SARIM_TO_CRANDOR) {
+            val destination = StringUtils.formatDisplayName(charter.destination)
             sendDialogue(player, "The ship arrives at $destination.")
         } else {
             openInterface(player, Components.SOULBANE_DARKNESS_317)

@@ -1,6 +1,5 @@
 package content.global.activity.godwars
 
-import core.api.getAttribute
 import core.api.log
 import core.api.sendMessage
 import core.game.global.action.DoorActionHandler
@@ -47,7 +46,7 @@ class GodWarsChamberEntranceListener : InteractionListener {
             val name = faction.name.lowercase()
             val required = 40
 
-            val killCount = getAttribute(player, "gwd_kc_${faction.name.lowercase()}", -1)
+            val killCount = faction.getKillCount(player)
             if (killCount < required) {
                 sendMessage(player, "You need $required ${StringUtils.formatDisplayName(name)} kills to enter this.")
                 return@on true

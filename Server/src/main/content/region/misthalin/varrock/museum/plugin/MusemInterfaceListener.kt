@@ -4,7 +4,6 @@ import core.api.*
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
-import core.tools.colorize
 import shared.consts.Components
 import shared.consts.NPCs
 import shared.consts.Sounds
@@ -13,25 +12,6 @@ import shared.consts.Vars
 class MusemInterfaceListener : InterfaceListener {
 
     override fun defineInterfaceListeners() {
-
-        /*
-         * Handles opening kudos overlay.
-         */
-
-        onOpen(Components.VM_KUDOS_532) { player, _ ->
-            val kudosAmount = getVarbit(player, Vars.VARBIT_KUDOS_VALUE_3637)
-            sendString(
-                player,
-                if (kudosAmount == 163) {
-                    colorize("%G$kudosAmount/163")
-                } else {
-                    "$kudosAmount/163"
-                },
-                Components.VM_KUDOS_532,
-                1,
-            )
-            return@onOpen true
-        }
 
         // Each 578 floor has its own IF3, with both a staircase and a level-navigation button.
         mapStairs(MuseumMapFloor.NATURAL_HISTORY, MuseumMapFloor.DIG_SITE, 38, 39)

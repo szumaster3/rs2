@@ -113,11 +113,10 @@ class DiangoReclaimableOptionPlugin : InteractionListener {
          */
 
         on(Items.SNOW_GLOBE_11949, IntType.ITEM, "shake") { player, _ ->
-            lockInteractions(player, 2)
+            lockInteractions(player, SNOWGLOBE_SHAKE.duration)
             animate(player, SNOWGLOBE_SHAKE)
-            runTask(player, 3) {
-                animate(player, SNOWGLOBE_HOLDFACE)
-                runTask(player) {
+            runTask(player, SNOWGLOBE_SHAKE.duration) {
+                if (inInventory(player, Items.SNOW_GLOBE_11949)) {
                     openInterface(player, SNOWGLOBE_INTERFACE)
                 }
             }
@@ -168,8 +167,7 @@ class DiangoReclaimableOptionPlugin : InteractionListener {
                 Items.TOY_HORSEY_2526 to Animations.HUMAN_PLAYHORSEY_GREY_921,
             )
 
-        private val SNOWGLOBE_SHAKE = Animation(Animations.MAH4_DIGSITE_PORTAL_7535)
-        private val SNOWGLOBE_HOLDFACE = Animation(Animations.MAH4_ORB_ALTAR_BROKEN_7536)
+        private val SNOWGLOBE_SHAKE = Animation(Animations.XMAS07_SNOWGLOBE_SHAKE_AND_EXAMINE_2926)
         private val SNOWGLOBE_INTERFACE = Components.XMAS07_SNOWGLOBE_659
 
         private val SPINNING_PLATE_SPIN = Animation(Animations.START_SPINNING_PLATE_1902)

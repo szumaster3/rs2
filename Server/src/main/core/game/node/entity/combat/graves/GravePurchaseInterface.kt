@@ -2,6 +2,7 @@ package core.game.node.entity.combat.graves
 
 import core.api.*
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.item.Item
 import shared.consts.Components
 import shared.consts.Items
@@ -14,28 +15,31 @@ class GravePurchaseInterface : InterfaceListener {
     private val currentGraveVarbit = Vars.VARBIT_CURRENT_GRAVE_4190
 
     override fun defineInterfaceListeners() {
-        onOpen(Components.GRAVESTONE_SHOP_652) { player, _ ->
+        onOpen(Components.GRAVESTONE_SHOP_652) { player, component ->
             val userType = GraveController.getGraveType(player).ordinal
             setVarbit(player, availableGraveVarbit, AVAILABLE_GRAVES_BITFIELD)
             setVarbit(player, currentGraveVarbit, userType)
-            val settings = IfaceSettingsBuilder().enableAllOptions().build()
-            player.packetDispatch.sendIfaceSettings(settings, 34, Components.GRAVESTONE_SHOP_652, 0, 13)
+            component.afterOpen = {
+                val settings = IfaceSettingsBuilder().enableOption(InterfaceOperation.OP1).build()
+                player.packetDispatch.sendIfaceSettings(settings, BUTTON_CONFIRM, Components.GRAVESTONE_SHOP_652, 0, GraveType.values().lastIndex)
+            }
             return@onOpen true
         }
 
-        on(Components.GRAVESTONE_SHOP_652, BUTTON_CONFIRM) { player, _, _, _, slot, _ ->
-            val selectedType = GraveType.values()[slot]
+        onNative(Components.GRAVESTONE_SHOP_652, BUTTON_CONFIRM) { player, _, operation, _, slot, _ ->
+            if (operation != InterfaceOperation.OP1) return@onNative false
+            val selectedType = GraveType.values().getOrNull(slot) ?: return@onNative false
             val userType = GraveController.getGraveType(player)
             val activeGrave = GraveController.activeGraves[player.details.uid]
 
             if (activeGrave != null) {
                 sendDialogue(player, "You cannot change graves while you have a grave active.")
-                return@on true
+                return@onNative true
             }
 
             if (selectedType == userType) {
                 sendDialogue(player, "You already have that gravestone!")
-                return@on true
+                return@onNative true
             }
 
             val cost = selectedType.cost
@@ -43,12 +47,12 @@ class GravePurchaseInterface : InterfaceListener {
 
             if (!requirement.isNullOrEmpty() && !isQuestComplete(player, requirement)) {
                 sendDialogue(player, "That gravestone requires completion of $requirement.")
-                return@on true
+                return@onNative true
             }
 
             if (selectedType != GraveType.MemorialPlaque && amountInInventory(player, Items.COINS_995) < cost) {
                 sendDialogue(player, "You do not have enough coins to afford that gravestone.")
-                return@on true
+                return@onNative true
             }
 
             if (selectedType == GraveType.MemorialPlaque || removeItem(player, Item(Items.COINS_995, cost))) {
@@ -57,7 +61,7 @@ class GravePurchaseInterface : InterfaceListener {
             }
 
             closeInterface(player)
-            return@on true
+            return@onNative true
         }
     }
 }

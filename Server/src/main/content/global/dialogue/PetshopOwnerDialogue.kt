@@ -1,15 +1,14 @@
 package content.global.dialogue
 
+import content.global.plugins.iface.PuppyInterface
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
-import core.game.world.map.RegionManager
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
-import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -24,16 +23,14 @@ class PetshopOwnerDialogue(player: Player? = null) : Dialogue(player) {
     private var puppy: Item? = null
 
     override fun open(vararg args: Any?): Boolean {
-        if (args.size > 1) {
-            val npcs: List<NPC> = RegionManager.getLocalNpcs(player)
-            for (n in npcs) if (n.id == NPCs.LORE_PETSHOP_OWNER_TAVERLY_6893) npc = n
-            dogName = args[0].toString()
-            puppy = Item(args[1] as Int)
+        npc = args[0] as NPC
+        if (args.size == 3) {
+            dogName = args[1].toString()
+            puppy = Item(args[2] as Int)
             player("No, the $dogName.")
             stage = 699
             return true
         }
-        npc = args[0] as NPC
         options(
             "Can I see your shop, please?",
             "How much is that puppy in the window?",
@@ -59,7 +56,7 @@ class PetshopOwnerDialogue(player: Player? = null) : Dialogue(player) {
             200 -> npc(FaceAnim.HALF_ASKING, "The one with the waggly tail?").also { stage++ }
             201 -> {
                 end()
-                openInterface(player, Components.LORE_BUYDOG_668)
+                PuppyInterface.open(player, npc)
             }
 
             300 -> npc(FaceAnim.FRIENDLY, "Well, here we sell dogs, but we also have supplies for any", "other creatures you might want to raise.").also { stage++ }

@@ -8,14 +8,13 @@ import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.interaction.InterfaceListener
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.emote.Emotes
 import core.tools.END_DIALOGUE
 import core.tools.RandomFunction
 import shared.consts.*
 
-class SweptAwayPlugin : InteractionListener, InterfaceListener {
+class SweptAwayPlugin : InteractionListener {
 
     init {
         SweptUtils.spawnAllLines()
@@ -299,13 +298,6 @@ class SweptAwayPlugin : InteractionListener, InterfaceListener {
                 openDialogue(player, with.id, with.id)
             }
             return@onUseWith true
-        }
-    }
-
-    override fun defineInterfaceListeners() {
-        on(SweptUtils.PEN_TABLE_INTERFACE) { player, _, _, buttonID, _, _ ->
-            if (buttonID == 4) closeInterface(player)
-            return@on true
         }
     }
 

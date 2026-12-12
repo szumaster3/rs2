@@ -25,6 +25,7 @@ import core.game.world.update.flag.context.Graphics;
 import core.plugin.Initializable;
 import core.plugin.Plugin;
 import shared.consts.Animations;
+import shared.consts.Components;
 import shared.consts.Items;
 
 import static core.api.ContentAPIKt.*;
@@ -59,11 +60,7 @@ public final class GodwarsZone extends MapZone implements Plugin<Object> {
     public boolean enter(Entity e) {
         if (e instanceof Player) {
             Player player = (Player) e;
-            int componentId = player.getInterfaceManager().isResizable() ? 597 : 601;
-            if (ZAMORAK_FORTRESS.insideBorder(player.getLocation().getX(), player.getLocation().getY())) {
-                componentId = player.getInterfaceManager().isResizable() ? 598 : 599;
-            }
-            openOverlay(player, componentId);
+            openKillCountOverlay(player, killCountOverlay(player));
             if (player.getDetails().getRights() == Rights.ADMINISTRATOR) {
                 for (GodWarsFaction faction : GodWarsFaction.values()) {
                     GodWarsFaction.increaseKillCount(player, faction, 40);
@@ -81,27 +78,29 @@ public final class GodwarsZone extends MapZone implements Plugin<Object> {
      */
     public void setRopeSetting(Player player, int setting) {
         setVarbit(player, setting == 1 ? 3933 : 3934, 1, true);
+        GodWarsFaction.refreshKillCounts(player);
     }
 
-    private void openOverlay(Player player, int componentId) {
-        setAttribute(player, "gwd:overlay", componentId);
-        player.getInterfaceManager().openOverlay(new Component(componentId));
-        int child = (componentId == 601 || componentId == 599) ? 6 : 7;
-        for (GodWarsFaction faction : GodWarsFaction.values()) {
-            int amount = player.getAttribute("gwd:" + faction.name().toLowerCase() + "kc", 0);
-            player.getPacketDispatch().sendString(Integer.toString(amount), componentId, child + faction.ordinal());
+    private int killCountOverlay(Player player) {
+        boolean resizable = player.getInterfaceManager().isResizable();
+        if (ZAMORAK_FORTRESS.insideBorder(player.getLocation().getX(), player.getLocation().getY())) {
+            return resizable ? 598 : 599;
         }
+        return resizable ? 597 : Components.GODWARS_OVERLAY_601;
+    }
+
+    private void openKillCountOverlay(Player player, int componentId) {
+        GodWarsFaction.refreshKillCounts(player);
+        openOverlay(player, componentId);
     }
 
     @Override
     public boolean leave(Entity e, boolean logout) {
         if (!logout && e instanceof Player) {
-            for (GodWarsFaction faction : GodWarsFaction.values()) {
-                e.removeAttribute("gwd:" + faction.name().toLowerCase() + "kc");
-            }
-            e.removeAttribute("gwd:overlay");
+            Player player = (Player) e;
+            player.getInterfaceManager().closeOverlay();
+            GodWarsFaction.clearKillCounts(player);
             e.removeAttribute("gwd:altar-recharge");
-            ((Player) e).getInterfaceManager().closeOverlay();
         } else if (logout) {
             e.setLocation(e.getAttribute("cross_bridge_loc", e.getLocation()));
         }
@@ -122,11 +121,9 @@ public final class GodwarsZone extends MapZone implements Plugin<Object> {
         if (e instanceof Player) {
             Player player = (Player) e;
             Component c = player.getInterfaceManager().overlay;
-            boolean inZamorakFortress = ZAMORAK_FORTRESS.insideBorder(player.getLocation().getX(), player.getLocation().getY());
-            if ((c == null || c.id != 598) && inZamorakFortress) {
-                openOverlay(player, 598);
-            } else if ((c == null || c.id != 597 && c.id != 601) && !inZamorakFortress) {
-                openOverlay(player, player.getInterfaceManager().isResizable() ? 597 : 601);
+            int componentId = killCountOverlay(player);
+            if (c == null || c.id != componentId) {
+                openKillCountOverlay(player, componentId);
             }
         }
     }

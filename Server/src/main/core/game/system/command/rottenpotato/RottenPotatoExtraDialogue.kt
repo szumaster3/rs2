@@ -37,14 +37,10 @@ class RottenPotatoExtraDialogue(player: Player? = null) : Dialogue(player) {
                     1 -> {
                         end()
                         sendInputDialogue(player, InputType.STRING_LONG, "Enter the notification message:") { value ->
-                            val message = value as String
+                            val message = colorize("%Y${(value as String).replace("_", " ").capitalize()}")
                             for (p in Repository.players) {
                                 p ?: continue
-                                p.packetDispatch.sendString(
-                                    colorize("%Y${message.replace("_", " ").capitalize()}"),
-                                    754,
-                                    5,
-                                )
+                                sendMessage(p, message)
                             }
                         }
                     }

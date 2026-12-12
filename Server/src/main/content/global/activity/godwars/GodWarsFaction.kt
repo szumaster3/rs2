@@ -2,11 +2,12 @@ package content.global.activity.godwars
 
 import content.data.God
 import core.api.getAttribute
+import core.api.getVarp
 import core.api.hasGodItem
-import core.api.sendString
+import core.api.removeAttribute
 import core.api.setAttribute
+import core.cache.def.impl.ConfigFileDefinition
 import core.game.node.entity.player.Player
-import shared.consts.Components
 import shared.consts.NPCs
 
 /**
@@ -15,11 +16,11 @@ import shared.consts.NPCs
  * @property god The god associated with this faction.
  * @author Emperor
  */
-enum class GodWarsFaction(val npcRange: IntRange, private val god: God) {
-    ARMADYL(NPCs.KREEARRA_6222..NPCs.AVIANSIE_6246, God.ARMADYL),
-    BANDOS(NPCs.GENERAL_GRAARDOR_6260..NPCs.GODWARS_GOBLIN5_6283, God.BANDOS),
-    SARADOMIN(NPCs.COMMANDER_ZILYANA_6247..NPCs.GODWARS_SARADOMIN_KNIGHT_2_6259, God.SARADOMIN),
-    ZAMORAK(NPCs.KRIL_TSUTSAROTH_6203..NPCs.GODWARS_SPIRITUAL_ZAMORAK_MAGE_6221, God.ZAMORAK);
+enum class GodWarsFaction(val npcRange: IntRange, private val god: God, private val killCountVarbit: Int) {
+    ARMADYL(NPCs.KREEARRA_6222..NPCs.AVIANSIE_6246, God.ARMADYL, 3939),
+    BANDOS(NPCs.GENERAL_GRAARDOR_6260..NPCs.GODWARS_GOBLIN5_6283, God.BANDOS, 3941),
+    SARADOMIN(NPCs.COMMANDER_ZILYANA_6247..NPCs.GODWARS_SARADOMIN_KNIGHT_2_6259, God.SARADOMIN, 3938),
+    ZAMORAK(NPCs.KRIL_TSUTSAROTH_6203..NPCs.GODWARS_SPIRITUAL_ZAMORAK_MAGE_6221, God.ZAMORAK, 3942);
 
     companion object {
         private val factions = values()
@@ -43,15 +44,29 @@ enum class GodWarsFaction(val npcRange: IntRange, private val god: God) {
         fun increaseKillCount(player: Player, faction: GodWarsFaction?, increase: Int) {
             if (faction == null) return
 
-            val attribute = "gwd_kc_${faction.name.lowercase()}"
-            val current = getAttribute(player, attribute, 0)
-            val newAmount = (current + increase).coerceAtMost(4000)
-            setAttribute(player, attribute, newAmount)
+            val amount = (faction.getKillCount(player) + increase).coerceIn(0, 4000)
+            setAttribute(player, faction.killCountAttribute, amount)
+            refreshKillCounts(player)
+        }
 
-            val componentId = getAttribute(player, "gwd:overlay", Components.GODWARS_OVERLAY_601)
-            val childBase = if (componentId == Components.GODWARS_OVERLAY_601 || componentId == 599) 6 else 7
-            val displayValue = if (newAmount >= 4000) "Max" else newAmount.toString()
-            sendString(player, displayValue, componentId, childBase + faction.ordinal)
+        @JvmStatic
+        fun refreshKillCounts(player: Player) {
+            // Varp 1048 also carries persistent dungeon settings such as the tied ropes.
+            val values = mutableMapOf<Int, Int>()
+            for (faction in factions) {
+                val definition = ConfigFileDefinition.forId(faction.killCountVarbit)
+                val value = values.getOrPut(definition.varpId) { getVarp(player, definition.varpId) }
+                val mask = definition.mask shl definition.startBit
+                val kills = faction.getKillCount(player) and definition.mask
+                values[definition.varpId] = (value and mask.inv()) or (kills shl definition.startBit)
+            }
+            for ((varp, value) in values) player.packetDispatch.sendVarp(varp, value)
+        }
+
+        @JvmStatic
+        fun clearKillCounts(player: Player) {
+            for (faction in factions) removeAttribute(player, faction.killCountAttribute)
+            refreshKillCounts(player)
         }
 
         /**
@@ -70,6 +85,10 @@ enum class GodWarsFaction(val npcRange: IntRange, private val god: God) {
             return count
         }
     }
+
+    private val killCountAttribute = "gwd_kc_${name.lowercase()}"
+
+    fun getKillCount(player: Player): Int = getAttribute(player, killCountAttribute, 0)
 
     /**
      * Checks if the player has god item.

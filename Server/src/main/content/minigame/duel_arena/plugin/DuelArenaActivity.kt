@@ -108,7 +108,6 @@ class DuelArenaActivity : ActivityPlugin("Duel arena", false, false, true) {
         for (area in DUEL_AREAS) {
             ZoneBuilder.configure(area)
         }
-        parseScoreboard()
         register(ZoneBorders(3325, 3201, 3396, 3280))
         definePlugin(DuelArea.ForfeitTrapdoorPlugin())
         definePlugins(DuelSession(null, null, false), DuelComponentPlugin(), ChallengeOptionPlugin())
@@ -129,35 +128,28 @@ class DuelArenaActivity : ActivityPlugin("Duel arena", false, false, true) {
         val CHALLENGE_OPTION = Option("Challenge", 0)
         val DUEL_TYPE_SELECT = Component(640)
         private val OVERLAY = Component(638)
-        private val SCOREBOARD = arrayOfNulls<String>(50)
+        private const val SCOREBOARD_SIZE = 50
+        private const val FIRST_SCOREBOARD_ROW_VARC = 224
+        private val scoreboard = ArrayDeque<String>(SCOREBOARD_SIZE)
 
         fun openScoreboard(player: Player) {
             player.lock(2)
-            parseScoreboard()
-            player.interfaceManager.open(Component(632))
-            var index = 0
-            for (i in 16..64) {
-                player.packetDispatch.sendString(
-                    if (SCOREBOARD.get(index) == null) {
-                        ""
-                    } else {
-                        SCOREBOARD.get(
-                            index,
-                        )
-                    },
-                    632,
-                    i - 1,
-                )
-                index++
+            if (player.interfaceManager.open(Component(632)) == null) return
+            val entries = synchronized(scoreboard) { scoreboard.toList() }
+            val rows = entries.ifEmpty { listOf("No duels have been recorded yet.") }
+            for ((index, row) in rows.withIndex()) {
+                player.packetDispatch.sendVarcString(FIRST_SCOREBOARD_ROW_VARC + index, row)
             }
         }
 
-        fun parseScoreboard() {}
-
-        fun insertEntry(
-            winner: Player?,
-            looser: Player?,
-        ) {}
+        fun insertEntry(winner: Player, loser: Player) {
+            val entry = "${winner.username} (${winner.properties.currentCombatLevel}) beat " +
+                "${loser.username} (${loser.properties.currentCombatLevel})"
+            synchronized(scoreboard) {
+                if (scoreboard.size == SCOREBOARD_SIZE) scoreboard.removeLast()
+                scoreboard.addFirst(entry)
+            }
+        }
 
         fun getDuelArea(obstacles: Boolean): DuelArea {
             val options: MutableList<DuelArea> = ArrayList(20)

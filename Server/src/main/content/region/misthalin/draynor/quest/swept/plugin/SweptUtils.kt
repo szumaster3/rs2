@@ -17,6 +17,7 @@ import shared.consts.Scenery as Objects
 internal object SweptUtils {
 
     const val PEN_TABLE_INTERFACE = Components.SWEPT_CHALKBOARD_799
+    private const val SLATE_VARP = 1328
     const val BROOM_MODEL = 42783
     const val SWEEP_ANIMATION = Animations.SWEPT_PLAYER_SWEEP_10532
     const val BROOM_ENCHANTMENT_GFX = 1865
@@ -46,14 +47,14 @@ internal object SweptUtils {
 
     val CREATURES = mutableMapOf<Pen, Pair<NPC, Int>>()
 
-    enum class Pen(val penId: Int, val npcId: Int, val itemId: Int, val location: Location, val modelId: Int) {
-        BAT(Objects.BAT_PEN_39287, NPCs.SWEPT_BAT_8208, Items.BAT_14072, Location(3222, 4513, 0), 42750),
-        RAT(Objects.RAT_PEN_39309, NPCs.SWEPT_RAT_8209, Items.RAT_14074, Location(3240, 4513, 0), 42747),
-        REPTILE(Objects.REPTILE_PEN_39303, NPCs.SWEPT_LIZARD_8210, Items.REPTILE_14070, Location(3240, 4504, 0), 42748),
-        BLACKBIRD(Objects.BLACKBIRD_PEN_39281, NPCs.SWEPT_BLACK_BIRD_8211, Items.BLACKBIRD_14071, Location(3231, 4513, 0), 42746),
-        SPIDER(Objects.SPIDER_PEN_39297, NPCs.SWEPT_SPIDER_8212, Items.SPIDER_14073, Location(3231, 4504, 0), 42751),
-        SNAIL(Objects.SNAIL_PEN_39292, NPCs.SWEPT_SNAIL_8213, Items.SNAIL_14075, Location(3222, 4504, 0), 42749),
-        HOLDING(Objects.HOLDING_PEN_39314, -1, -1, Location(3231, 4523, 0), -1);
+    enum class Pen(val penId: Int, val npcId: Int, val itemId: Int, val location: Location, val slateValue: Int) {
+        BAT(Objects.BAT_PEN_39287, NPCs.SWEPT_BAT_8208, Items.BAT_14072, Location(3222, 4513, 0), 6),
+        RAT(Objects.RAT_PEN_39309, NPCs.SWEPT_RAT_8209, Items.RAT_14074, Location(3240, 4513, 0), 1),
+        REPTILE(Objects.REPTILE_PEN_39303, NPCs.SWEPT_LIZARD_8210, Items.REPTILE_14070, Location(3240, 4504, 0), 3),
+        BLACKBIRD(Objects.BLACKBIRD_PEN_39281, NPCs.SWEPT_BLACK_BIRD_8211, Items.BLACKBIRD_14071, Location(3231, 4513, 0), 2),
+        SPIDER(Objects.SPIDER_PEN_39297, NPCs.SWEPT_SPIDER_8212, Items.SPIDER_14073, Location(3231, 4504, 0), 4),
+        SNAIL(Objects.SNAIL_PEN_39292, NPCs.SWEPT_SNAIL_8213, Items.SNAIL_14075, Location(3222, 4504, 0), 5),
+        HOLDING(Objects.HOLDING_PEN_39314, -1, -1, Location(3231, 4523, 0), 0);
 
         companion object {
             private val map = values().associateBy { it.penId }
@@ -61,14 +62,14 @@ internal object SweptUtils {
         }
     }
 
-    private val COMPONENT_TO_PEN = mapOf(
-        10 to Objects.HOLDING_PEN_39314,
-        11 to Objects.BAT_PEN_39287,
-        12 to Objects.BLACKBIRD_PEN_39281,
-        13 to Objects.RAT_PEN_39309,
-        14 to Objects.SNAIL_PEN_39292,
-        15 to Objects.SPIDER_PEN_39297,
-        16 to Objects.REPTILE_PEN_39303
+    private val SLATE_PENS = mapOf(
+        5470 to Pen.HOLDING,
+        5471 to Pen.BAT,
+        5472 to Pen.BLACKBIRD,
+        5473 to Pen.RAT,
+        5474 to Pen.SNAIL,
+        5475 to Pen.SPIDER,
+        5476 to Pen.REPTILE,
     )
 
     /**
@@ -220,14 +221,13 @@ internal object SweptUtils {
      */
     @JvmStatic
     fun checkMagicSlate(player: Player) {
-        openInterface(player, PEN_TABLE_INTERFACE)
-        COMPONENT_TO_PEN.forEach { (component, penId) ->
-            val pen = Pen.fromId(penId) ?: return@forEach
+        val save = player.saveVarp[SLATE_VARP] == true
+        SLATE_PENS.forEach { (varbit, pen) ->
             val storedItem = CREATURES[pen]?.second
-            val creature = if (storedItem == null || storedItem == -1) null else Pen.values().firstOrNull { it.itemId == storedItem }
-            val modelId = creature?.modelId ?: -1
-            sendModelOnInterface(player, PEN_TABLE_INTERFACE, component, modelId, -1)
+            val creature = Pen.values().firstOrNull { it.itemId == storedItem }
+            setVarbit(player, varbit, creature?.slateValue ?: 0, save)
         }
+        openInterface(player, PEN_TABLE_INTERFACE)
     }
 
     /**

@@ -3,6 +3,7 @@ package content.region.misthalin.varrock.quest.firedup
 import content.data.Quests
 
 import content.minigame.allfiredup.plugin.AFUBeacon
+import content.minigame.allfiredup.plugin.BeaconMapInterface.Companion.BEACON_MAP_LOCATION_VARBIT
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -151,7 +152,7 @@ class AllFiredUp : Quest(Quests.ALL_FIRED_UP) {
             addItem(player, Items.COINS_995, 20000)
         }
         AFUBeacon.resetAllBeacons(player)
-        setVarbit(player, 1283, 0)
+        setVarbit(player, BEACON_MAP_LOCATION_VARBIT, 0)
         setVarbit(player, 5134, 1, true)
         updateQuestTab(player)
     }

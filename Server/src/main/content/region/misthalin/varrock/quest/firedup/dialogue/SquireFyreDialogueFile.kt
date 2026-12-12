@@ -1,9 +1,14 @@
 package content.region.misthalin.varrock.quest.firedup.dialogue
 
 import content.global.skill.firemaking.LogItem
+import content.minigame.allfiredup.plugin.BeaconMapInterface.Companion.BEACON_MAP_575
+import content.minigame.allfiredup.plugin.BeaconMapInterface.Companion.BEACON_MAP_LOCATION_VARBIT
+import content.minigame.allfiredup.plugin.BeaconMapInterface.Companion.BEACON_MAP_VARP
 import content.minigame.allfiredup.plugin.BeaconState
 import core.api.getVarbit
 import core.api.inInventory
+import core.api.openInterface
+import core.api.setVarbit
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.node.item.Item
@@ -62,9 +67,15 @@ class SquireFyreDialogueFile : DialogueFile() {
             15 -> npcl(FaceAnim.FRIENDLY,"Well, you know where I am if you change your mind.").also { stage = END_DIALOGUE }
             50 -> npcl(FaceAnim.FRIENDLY,"But, of course! Just have a look at my map.").also {
                 val hasMacaw = inInventory(player!!, Items.MACAW_POUCH_12071)
-                stage = if (hasMacaw) 51 else END_DIALOGUE
+                stage = if (hasMacaw) 51 else 52
             }
-            51 -> npcl(FaceAnim.FRIENDLY,"Come to think of it, the macaw you've got there in your pack would be perfect.").also { stage = END_DIALOGUE }
+            51 -> npcl(FaceAnim.FRIENDLY,"Come to think of it, the macaw you've got there in your pack would be perfect.").also { stage++ }
+            52 -> {
+                val viewer = player ?: return
+                end()
+                setVarbit(viewer, BEACON_MAP_LOCATION_VARBIT, 7, viewer.saveVarp[BEACON_MAP_VARP] == true)
+                openInterface(viewer, BEACON_MAP_575)
+            }
             70 -> npcl(FaceAnim.FRIENDLY,"Very well, thank you. We're ever so grateful for your help in testing the beacon network.").also { stage = 71 }
             71 -> playerl(FaceAnim.NEUTRAL, "Oh, it was no big deal. You're doing most of the hard work, standing watch like that.").also { stage = 72 }
             72 -> npcl(FaceAnim.FRIENDLY,"To be honest, I'd intended to become an 'Arcanist', but due to an administrative error, I ended up being put forward as an 'Arsonist'.").also { stage = 73 }

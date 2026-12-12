@@ -3,9 +3,6 @@ package content.minigame.bounty_hunter.plugin
 import core.api.*
 import core.game.activity.ActivityManager
 import core.game.activity.ActivityPlugin
-import core.game.component.Component
-import core.game.component.ComponentDefinition
-import core.game.component.ComponentPlugin
 import core.game.container.Container
 import core.game.container.ContainerEvent
 import core.game.interaction.Option
@@ -29,10 +26,8 @@ import core.game.world.map.zone.impl.WildernessZone
 import core.game.world.update.flag.context.Animation
 import core.plugin.ClassScanner.definePlugin
 import core.plugin.Initializable
-import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Animations
-import shared.consts.Components
 import java.util.*
 
 /**
@@ -56,10 +51,7 @@ class BountyHunterActivity
         private val waitRoomPulse: Pulse =
             object : Pulse(1) {
                 override fun pulse(): Boolean {
-                    val time = Integer.toString(Math.round(waitingTime-- * 0.6).toInt()) + " Sec"
-                    for (player in waitingRoom) {
-                        player.packetDispatch.sendString(time, 656, 10)
-                    }
+                    waitingTime--
                     if (waitingTime == -1) {
                         val it = waitingRoom.iterator()
                         while (it.hasNext()) {
@@ -84,7 +76,7 @@ class BountyHunterActivity
                         if (entry!!.target == null) {
                             findTarget(player)
                         }
-                        entry.updatePenalty(player, false)
+                        entry.expirePenalties(player)
                     }
                     return false
                 }
@@ -106,39 +98,6 @@ class BountyHunterActivity
                         break
                     }
                 }
-                definePlugin(
-                    object : ComponentPlugin() {
-                        @Throws(Throwable::class)
-                        override fun newInstance(arg: Any?): Plugin<Any> {
-                            ComponentDefinition.put(Components.BOUNTY_WARNING_657, this)
-                            return this
-                        }
-
-                        override fun handle(
-                            player: Player,
-                            component: Component?,
-                            opcode: Int,
-                            button: Int,
-                            slot: Int,
-                            itemId: Int,
-                        ): Boolean {
-                            if (button == 18) {
-                                player.interfaceManager.close()
-                                player.lock(1)
-                                val activity =
-                                    player.getExtension<BountyHunterActivity>(
-                                        BountyHunterActivity::class.java,
-                                    )
-                                if (activity.players.isEmpty()) {
-                                    activity.joinWaitingRoom(player)
-                                    return true
-                                }
-                                activity.enterCrater(player)
-                            }
-                            return true
-                        }
-                    },
-                )
                 BHScoreBoard.init()
                 definePlugin(BountyLocateSpell())
                 definePlugin(BHOptionHandler())
@@ -152,20 +111,39 @@ class BountyHunterActivity
             login: Boolean,
             vararg args: Any,
         ): Boolean {
-            if (player.familiarManager.hasFamiliar()) {
-                player.packetDispatch.sendMessage("You can't bring a follower into the crater.")
-                return false
-            }
-            if (!type.canEnter(player)) {
-                return false
-            }
-            player.addExtension(BountyHunterActivity::class.java, this)
-            if (!login) {
-                player.interfaceManager.open(Component(Components.BOUNTY_WARNING_657))
-            } else {
+            if (!canEnterCrater(player)) return false
+            if (login) {
+                player.addExtension(BountyHunterActivity::class.java, this)
                 enterCrater(player)
+                return true
+            }
+
+            closeDialogue(player)
+            if (player.dialogueInterpreter.dialogue != null) return false
+            sendDialogueLines(
+                player,
+                "You are about to enter the Bounty Hunter minigame.",
+                "This is a PvP area. If you die, you lose the items you carry.",
+                "Killing someone other than your target disables Protect Item.",
+                "You cannot deliberately drop items worth over 1,000 gp.",
+            )
+            addDialogueAction(player) { p, _ ->
+                sendOptions(p, "Enter the Bounty Hunter crater?", "Enter crater", "Don't go")
+                addDialogueAction(p) { entrant, button ->
+                    if (button == 2 && canEnterCrater(entrant)) {
+                        entrant.addExtension(BountyHunterActivity::class.java, this)
+                        entrant.lock(1)
+                        if (players.isEmpty()) joinWaitingRoom(entrant) else enterCrater(entrant)
+                    }
+                }
             }
             return true
+        }
+
+        private fun canEnterCrater(player: Player): Boolean {
+            if (!player.familiarManager.hasFamiliar()) return type.canEnter(player)
+            sendMessage(player, "You can't bring a follower into the crater.")
+            return false
         }
 
         override fun enter(e: Entity): Boolean {
@@ -182,7 +160,9 @@ class BountyHunterActivity
                 player.addExtension(BountyHunterActivity::class.java, this)
                 val entry = BountyEntry()
                 players[player] = entry
-                player.interfaceManager.openOverlay(GAME_OVERLAY)
+                openOverlay(player, BountyEntry.TARGET_OVERLAY)
+                setComponentVisibility(player, BountyEntry.TARGET_OVERLAY, 9, true)
+                setComponentVisibility(player, BountyEntry.TARGET_OVERLAY, 10, true)
                 var penalty: Int
                 if (player.getAttribute("pickup_penalty", 0).also { penalty = it } != 0) {
                     setAttribute(player, "/save:pickup_penalty", ticks + penalty)
@@ -194,7 +174,6 @@ class BountyHunterActivity
                     }
                 }
                 findTarget(player)
-                entry.updatePenalty(player, true)
                 player.interaction.set(Option._P_ATTACK)
                 player.interaction.remove(Option._P_ASSIST)
                 player.skullManager.isSkullCheckDisabled = true
@@ -270,7 +249,7 @@ class BountyHunterActivity
                     )
                     removeAttribute(player, "pickup_penalty")
                     setAttribute(player, "/save:exit_penalty", ticks + 300)
-                    entry.updatePenalty(player, true)
+                    entry.expirePenalties(player)
                     if (player.prayer[PrayerType.PROTECT_ITEMS]) {
                         player.prayer.toggle(PrayerType.PROTECT_ITEMS)
                     }
@@ -391,7 +370,7 @@ class BountyHunterActivity
             player.interaction.set(Option._P_ASSIST)
             player.skullManager.isSkullCheckDisabled = false
             player.skullManager.isWilderness = false
-            player.interfaceManager.closeOverlay()
+            if (player.interfaceManager.overlay?.id == BountyEntry.TARGET_OVERLAY) closeOverlay(player)
             if (players.isEmpty()) {
                 gamePulse.stop()
             }
@@ -412,24 +391,17 @@ class BountyHunterActivity
         private fun joinWaitingRoom(player: Player) {
             waitingRoom.add(player)
             player.properties.teleportLocation = type.roomLocation
-            player.interfaceManager.openOverlay(WAITING_OVERLAY)
-            sendString(player, "Players waiting (need $MINIMUM_PLAYERS):", 656, 6)
             updateWaitingRoomSize()
-            if (waitingRoom.size == MINIMUM_PLAYERS) {
-                val time = Math.round(waitingTime * 0.6).toInt().toString() + " Sec"
-                for (p in waitingRoom) {
-                    player.packetDispatch.sendString(time, 656, 10)
-                    p.packetDispatch.sendInterfaceConfig(656, 9, false)
-                    p.packetDispatch.sendInterfaceConfig(656, 8, false)
-                }
-                if (!waitRoomPulse.isRunning) {
-                    waitRoomPulse.start()
-                    Pulser.submit(waitRoomPulse)
-                }
-            } else if (waitingRoom.size > MINIMUM_PLAYERS) {
-                player.packetDispatch.sendString(Math.round(waitingTime * 0.6).toInt().toString() + " Sec", 656, 10)
-                player.packetDispatch.sendInterfaceConfig(656, 9, false)
-                player.packetDispatch.sendInterfaceConfig(656, 8, false)
+            if (waitingRoom.size < MINIMUM_PLAYERS) return
+
+            val seconds = Math.round(waitingTime * 0.6)
+            val message = "Game starting in $seconds seconds."
+            if (waitRoomPulse.isRunning) {
+                sendMessage(player, message)
+            } else {
+                for (waiting in waitingRoom) sendMessage(waiting, message)
+                waitRoomPulse.start()
+                Pulser.submit(waitRoomPulse)
             }
         }
 
@@ -442,13 +414,11 @@ class BountyHunterActivity
             if (waitingRoom.size < MINIMUM_PLAYERS && waitRoomPulse.isRunning) {
                 waitRoomPulse.stop()
                 for (p in waitingRoom) {
-                    p.packetDispatch.sendInterfaceConfig(656, 9, true)
-                    p.packetDispatch.sendInterfaceConfig(656, 8, true)
+                    sendMessage(p, "The countdown stopped because there are not enough players.")
                 }
             }
             updateWaitingRoomSize()
             player.properties.teleportLocation = type.exitLocation
-            player.interfaceManager.closeOverlay()
             if (logout) {
                 player.location = type.exitLocation
             }
@@ -484,9 +454,9 @@ class BountyHunterActivity
         }
 
         private fun updateWaitingRoomSize() {
-            val size = Integer.toString(waitingRoom.size)
+            val message = "Players waiting (need $MINIMUM_PLAYERS): ${waitingRoom.size}."
             for (player in waitingRoom) {
-                player.packetDispatch.sendString(size, 656, 7)
+                sendMessage(player, message)
             }
         }
 
@@ -507,7 +477,7 @@ class BountyHunterActivity
                 val entry = players[player]
                 if (entry != null) {
                     if (entry.hunter !== killer && killer is Player) {
-                        handleRogueKill(killer, player, entry)
+                        handleRogueKill(killer, player)
                     } else if (entry.hunter === killer) {
                         entry.hunter!!.packetDispatch.sendMessage(
                             "You killed " + player.username +
@@ -537,7 +507,7 @@ class BountyHunterActivity
                     if (player.getAttribute("exit_penalty", 0) != 0) {
                         setAttribute(player, "exit_penalty", ticks - 5)
                     }
-                    entry.updatePenalty(e, true)
+                    entry.expirePenalties(e)
                 }
             }
             return false
@@ -546,7 +516,6 @@ class BountyHunterActivity
         private fun handleRogueKill(
             player: Player,
             victim: Player,
-            entry: BountyEntry,
         ) {
             player.packetDispatch.sendMessage(
                 "You killed " + victim.username + ". They were not your target, so your Rogue PvP rating",
@@ -558,7 +527,6 @@ class BountyHunterActivity
             player.getSavedData().activityData.updateBountyRogueRate(1)
             BHScoreBoard.rogues.check(player)
             setAttribute(player, "/save:pickup_penalty", ticks + 300)
-            entry.updatePenalty(player, true)
         }
 
         override fun teleport(e: Entity, type: Int, node: Node?): Boolean {
@@ -627,9 +595,5 @@ class BountyHunterActivity
                 )
 
             private const val MINIMUM_PLAYERS = 2
-
-            private val WAITING_OVERLAY = Component(656)
-
-            private val GAME_OVERLAY = Component(653)
         }
     }

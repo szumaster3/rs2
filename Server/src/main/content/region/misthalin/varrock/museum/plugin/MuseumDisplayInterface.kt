@@ -11,13 +11,16 @@ import shared.consts.*
 
 class MuseumDisplayInterface : InterfaceListener, InteractionListener {
 
-    companion object {
+    private companion object {
+        const val DISPLAY_NUMBER_COMPONENT = 86
     }
 
     override fun defineInterfaceListeners() {
-        onOpen(Components.VM_TIMELINE_534) { player, _ ->
+        onOpen(Components.VM_TIMELINE_534) { player, component ->
             val model = getAttribute(player, GameAttributes.MUSEUM_INTERFACE_534_MODEL, 0)
-            sendModelOnInterface(player, Components.VM_TIMELINE_534,4, model, 461)
+            component.afterOpen = {
+                sendModelOnInterface(player, Components.VM_TIMELINE_534, 4, model, 461)
+            }
             return@onOpen true
         }
 
@@ -47,7 +50,7 @@ class MuseumDisplayInterface : InterfaceListener, InteractionListener {
                 openInterface(player, Components.VM_TIMELINE_534)
                 sendString(player, description.joinToString("<br>"), Components.VM_TIMELINE_534, 2)
                 val index = MuseumData.displayCases.keys.indexOf(sceneryId) + 1
-                sendString(player, index.toString(), Components.VM_TIMELINE_534, 85)
+                sendString(player, index.toString(), Components.VM_TIMELINE_534, DISPLAY_NUMBER_COMPONENT)
                 return@on true
             }
         }
@@ -142,7 +145,7 @@ class MuseumDisplayInterface : InterfaceListener, InteractionListener {
                 Components.VM_TIMELINE_534,
                 2,
             )
-            sendString(player, "24", Components.VM_TIMELINE_534, 85)
+            sendString(player, "24", Components.VM_TIMELINE_534, DISPLAY_NUMBER_COMPONENT)
             return@on true
         }
     }

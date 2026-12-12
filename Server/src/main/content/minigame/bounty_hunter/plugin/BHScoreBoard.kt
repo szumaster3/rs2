@@ -1,7 +1,7 @@
 package content.minigame.bounty_hunter.plugin
 
+import core.api.sendMessages
 import core.cache.misc.buffer.ByteBufferUtils
-import core.game.component.Component
 import core.game.node.entity.player.Player
 import core.tools.StringUtils
 import java.nio.ByteBuffer
@@ -20,15 +20,11 @@ class BHScoreBoard {
     }
 
     fun open(player: Player) {
-        var component = 654
-        if (this == ROGUES) {
-            component = 655
+        val title = if (this == ROGUES) "Bounty Hunter Rogues" else "Bounty Hunters"
+        val rows = scores.indices.filter { scores[it] > 0 }.map { i ->
+            "${i + 1}) ${StringUtils.formatDisplayName(names[i]!!)}: ${scores[i]}"
         }
-        player.interfaceManager.open(Component(component))
-        for (i in 0 until SIZE) {
-            player.packetDispatch.sendString(StringUtils.formatDisplayName(names[i]!!), component, 15 + i)
-            player.packetDispatch.sendString(scores[i].toString(), component, 25 + i)
-        }
+        sendMessages(player, title, *rows.ifEmpty { listOf("Nobody yet") }.toTypedArray())
     }
 
     fun check(player: Player) {

@@ -23,8 +23,8 @@ enum class Travel(val destination: String, val location: Location, val animation
     RELLEKKA_TO_WATERBIRTH("Waterbirth Island", Location(2544, 3759, 0), 2344, Components.MISC_SHIPJOURNEY_224,     7),
     PIRATES_COVE_TO_LUNAR( "Moonclan Island",   Location(2131, 3900, 2), 2344, Components.QUEST_LUNAR_GALLEON_431,  1),
     LUNAR_TO_PIRATES_COVE( "Pirates' Cove",     Location(2216, 3797, 2), 2345, Components.QUEST_LUNAR_GALLEON_431,  1),
-    RELLEKKA_TO_ICEBERG(   "Iceberg",           Location(2659, 3988, 1), 4652, Components.PENG_SHIP_JOURNEY_505,           9),
-    ICEBERG_TO_RELLEKKA(   "Rellekka",          Location(2707, 3735, 0), 4652, Components.PENG_SHIP_JOURNEY_505,           9),
+    RELLEKKA_TO_ICEBERG(   "Iceberg",           Location(2659, 3988, 1), 5735, Components.PENG_SHIP_JOURNEY_505,      2),
+    ICEBERG_TO_RELLEKKA(   "Rellekka",          Location(2707, 3735, 0), 5736, Components.PENG_SHIP_JOURNEY_505,      2),
 }
 
 /**

@@ -16,15 +16,30 @@ object WarningManager {
         } else {
             log(this::class.java, Log.INFO, "${player.name}: Trigger warning: $warning")
             player.debug("Trigger warning: $warning")
-            if (warning == WarningType.WILDERNESS_DITCH) {
-                if (player.interfaceManager.open(Component(warning.component)) == null) return
-                player.pendingWarning = PendingWarning(warning) { action() }
-                incrementWarning(player, warning)
-            } else {
-                player.pendingWarning = PendingWarning(warning) { action() }
-                openWarningInterface(player, warning)
-            }
+            if (player.interfaceManager.open(Component(warning.component)) == null) return
+            player.pendingWarning = PendingWarning(warning) { action() }
+            incrementWarning(player, warning)
         }
+    }
+
+    fun handleLadderButton(player: Player, warning: WarningType, buttonId: Int): Boolean {
+        val pending = player.pendingWarning ?: return false
+        if (pending.warning != warning) return false
+        when (buttonId) {
+            12, 18 -> player.interfaceManager.close()
+            17 -> if (player.interfaceManager.close()) pending.action?.execute(player)
+            20 -> {
+                if (getVarbit(player, warning.varbit) < 6) return false
+                toggleWarning(player, warning)
+                sendToggleMessage(player, warning)
+            }
+            else -> return false
+        }
+        return true
+    }
+
+    fun cancelWarning(player: Player, warning: WarningType) {
+        if (player.pendingWarning?.warning == warning) player.pendingWarning = null
     }
 
     fun handleButton(player: Player, warning: WarningType, buttonId: Int) {
@@ -78,13 +93,6 @@ object WarningManager {
 
     fun hasPending(player: Player): Boolean =
         player.pendingWarning != null
-
-    private fun openWarningInterface(player: Player, warning: WarningType) {
-        if (isDisabled(player, warning)) return
-
-        player.interfaceManager.open(Component(warning.component))
-        incrementWarning(player, warning)
-    }
 
     private fun incrementWarning(player: Player, warning: WarningType) {
         val current = getVarbit(player, warning.varbit)

@@ -13,8 +13,6 @@ import content.global.skill.magic.SpellListener
 import content.global.skill.magic.iface.NPCContactInterface
 import content.global.skill.magic.spells.LunarSpells
 import core.api.*
-import core.game.component.CloseEvent
-import core.game.component.Component
 import core.game.consumable.Potion
 import core.game.interaction.QueueStrength
 import core.game.node.entity.combat.DeathTask
@@ -808,10 +806,8 @@ class LunarSpell : SpellListener("lunar") {
             other.graphics(core.game.world.update.flag.context.Graphics(Gfx.QUEST_LUNAR_SPELL_ENERGY_EXCHANGE_1_734, 120))
             playGlobalAudio(other.location, Sounds.LUNAR_STAT_SPY_IMPACT_3621)
 
-            Component(Components.DREAM_PLAYER_STATS_523).closeEvent = CloseEvent { p, _ ->
-                p.interfaceManager.restoreTabs()
-                true
-            }
+            openSingleTab(player, Components.DREAM_PLAYER_STATS_523)
+            player.packetDispatch.sendVarcString(206, other.username)
 
             for (entry in statFields) {
                 val skill = entry[0]
@@ -821,8 +817,6 @@ class LunarSpell : SpellListener("lunar") {
                 player.packetDispatch.sendString("${other.skills.getLevel(skill)}", Components.DREAM_PLAYER_STATS_523, currString)
                 player.packetDispatch.sendString("${other.skills.getStaticLevel(skill)}", Components.DREAM_PLAYER_STATS_523, baseString)
             }
-            player.packetDispatch.sendString(other.username, Components.DREAM_PLAYER_STATS_523, 99)
-            player.interfaceManager.openSingleTab(Component(Components.DREAM_PLAYER_STATS_523))
             removeRunes(player, true)
             addXP(player, 76.0)
         }

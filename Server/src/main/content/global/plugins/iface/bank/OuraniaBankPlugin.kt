@@ -1,10 +1,13 @@
 package content.global.plugins.iface.bank
 
 import core.api.*
+import core.game.component.Component
 import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
+import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import shared.consts.Components
 import shared.consts.Items
@@ -24,12 +27,9 @@ class OuraniaBankPlugin : InteractionListener, InterfaceListener {
 
         on(NPCs.ENIOLA_6362, IntType.NPC, "bank", "collect") { player, _ ->
             when (getUsedOption(player)) {
-                "bank" -> setAttribute(player, "zmi:bankaction", "open")
-                "collect" -> setAttribute(player, "zmi:bankaction", "collect")
-                else -> return@on true
+                "bank" -> openPayment(player, collect = false)
+                "collect" -> openPayment(player, collect = true)
             }
-
-            openInterface(player, Components.RC_ZMI_RUNE_619)
             return@on true
         }
     }
@@ -40,23 +40,40 @@ class OuraniaBankPlugin : InteractionListener, InterfaceListener {
          * Handles rune payment when accessing the ZMI bank interface.
          */
 
-        on(Components.RC_ZMI_RUNE_619) { player, _, _, buttonID, _, _ ->
-            val runeItemId = BUTTON_TO_RUNE[buttonID] ?: return@on true
+        onNative(Components.RC_ZMI_RUNE_619) { player, _, operation, buttonID, slot, _ ->
+            if (operation != InterfaceOperation.CONTINUE_INDEX || slot != -1) return@onNative false
+            val runeItemId = BUTTON_TO_RUNE[buttonID] ?: return@onNative false
+            val action = getAttribute(player, BANK_ACTION, "")
+            if (action != "open" && action != "collect") return@onNative false
 
             if (!removeItem(player, Item(runeItemId, 20))) {
                 sendNPCDialogue(player, NPCs.ENIOLA_6362, "You need at least 20 of that rune type to access your bank.", FaceAnim.NEUTRAL)
-                return@on true
+                return@onNative true
             }
 
-            when (getAttribute(player, "zmi:bankaction", "")) {
+            removeAttribute(player, BANK_ACTION)
+            when (action) {
                 "open" -> openBankAccount(player)
                 "collect" -> openGrandExchangeCollectionBox(player)
             }
-            return@on true
+            return@onNative true
+        }
+
+        onClose(Components.RC_ZMI_RUNE_619) { player, _ ->
+            removeAttribute(player, BANK_ACTION)
+            true
         }
     }
 
     companion object {
+        private const val BANK_ACTION = "zmi:bankaction"
+
+        fun openPayment(player: Player, collect: Boolean) {
+            if (player.interfaceManager.open(Component(Components.RC_ZMI_RUNE_619)) != null) {
+                setAttribute(player, BANK_ACTION, if (collect) "collect" else "open")
+            }
+        }
+
         private val BUTTON_TO_RUNE = mapOf(
             28 to Items.AIR_RUNE_556,
             29 to Items.MIND_RUNE_558,

@@ -3,6 +3,7 @@ package content.region.misthalin.draynor.wizardstower.rc_guild.plugin
 import core.api.*
 import core.game.dialogue.InputType
 import core.game.interaction.InterfaceListener
+import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.world.GameWorld
@@ -16,8 +17,7 @@ class ElrissStorePlugin : InterfaceListener {
 
     private companion object {
         const val SELECTION = "rc-selection"
-        const val OP_SELECT = 155
-        const val OP_BUY_X = 196
+        const val SELECTED_ITEM_VARP = 1278
         const val CONFIRM_BUTTON = 163
         const val TOKENS_COMPONENT = 135
         const val SELECTED_COMPONENT = 136
@@ -30,8 +30,8 @@ class ElrissStorePlugin : InterfaceListener {
          * Handles the opening of the RC Guild Rewards interface.
          */
 
-        onOpen(Components.RCGUILD_REWARDS_779) { player, _ ->
-            sendTokens(player)
+        onOpen(Components.RCGUILD_REWARDS_779) { player, component ->
+            component.afterOpen = { sendTokens(player) }
             return@onOpen true
         }
 
@@ -39,13 +39,16 @@ class ElrissStorePlugin : InterfaceListener {
          * Handles interaction with the RC Guild Rewards interface.
          */
 
-        on(Components.RCGUILD_REWARDS_779) { player, _, opcode, button, _, _ ->
+        onNative(Components.RCGUILD_REWARDS_779) { player, component, operation, button, slot, _ ->
+            if (slot != -1 || player.interfaceManager.opened !== component) return@onNative false
             val stock = ElrissStock.fromButton(button)
             when {
-                opcode == OP_SELECT && button == CONFIRM_BUTTON -> confirmPurchase(player)
-                opcode == OP_SELECT && stock != null -> select(player, stock, 1)
-                opcode == OP_BUY_X && stock != null ->
+                operation == InterfaceOperation.OP1 && button == CONFIRM_BUTTON -> confirmPurchase(player)
+                operation == InterfaceOperation.OP1 && stock != null -> select(player, stock, 1)
+                operation == InterfaceOperation.OP2 && stock != null -> {
+                    val session = player.session
                     sendInputDialogue(player, InputType.AMOUNT, "Enter the amount to buy:") { value ->
+                        if (player.session !== session || player.interfaceManager.opened !== component) return@sendInputDialogue
                         val amount = value.toString().toIntOrNull()
                         if (amount == null || amount <= 0) {
                             sendDialogue(player, "Please enter a valid amount greater than zero.")
@@ -53,18 +56,21 @@ class ElrissStorePlugin : InterfaceListener {
                             select(player, stock, amount)
                         }
                     }
+                }
+                else -> return@onNative false
             }
-            return@on true
+            return@onNative true
         }
 
         onClose(Components.RCGUILD_REWARDS_779) { player, _ ->
-            player.removeAttribute(SELECTION)
+            clearSelection(player)
             return@onClose true
         }
     }
 
     private fun select(player: Player, stock: ElrissStock, amount: Int) {
         player.setAttribute(SELECTION, Selection(stock, amount))
+        setVarp(player, SELECTED_ITEM_VARP, stock.itemId)
         sendString(player, "${getItemName(stock.rewardId())}($amount)", Components.RCGUILD_REWARDS_779, SELECTED_COMPONENT)
     }
 
@@ -89,10 +95,15 @@ class ElrissStorePlugin : InterfaceListener {
 
         player.inventory.remove(tokens)
         player.inventory.add(reward)
-        player.removeAttribute(SELECTION)
+        clearSelection(player)
         sendMessage(player, "Your purchase has been added to your inventory.")
         sendString(player, " ", Components.RCGUILD_REWARDS_779, SELECTED_COMPONENT)
         sendTokens(player)
+    }
+
+    private fun clearSelection(player: Player) {
+        player.removeAttribute(SELECTION)
+        setVarp(player, SELECTED_ITEM_VARP, 0)
     }
 
     private fun sendTokens(player: Player) {
@@ -114,9 +125,9 @@ private enum class ElrissStock(val buttonId: Int, val itemId: Int, val price: In
     NATURE_TALISMAN(14, Items.NATURE_TALISMAN_1462, 125),
     LAW_TALISMAN(12,    Items.LAW_TALISMAN_1458,    125),
 
-    BLUE_RC_HAT(36,     Items.RUNECRAFTER_HAT_13626,    1000),
-    YELLOW_RC_HAT(37,   Items.RUNECRAFTER_HAT_13616,    1000),
-    GREEN_RC_HAT(38,    Items.RUNECRAFTER_HAT_13621,    1000),
+    BLUE_RC_HAT(36,     Items.RUNECRAFTER_HAT_13625,    1000),
+    YELLOW_RC_HAT(37,   Items.RUNECRAFTER_HAT_13615,    1000),
+    GREEN_RC_HAT(38,    Items.RUNECRAFTER_HAT_13620,    1000),
     BLUE_RC_ROBE(39,    Items.RUNECRAFTER_ROBE_13624,   1000),
     YELLOW_RC_ROBE(40,  Items.RUNECRAFTER_ROBE_13614,   1000),
     GREEN_RC_ROBE(41,   Items.RUNECRAFTER_ROBE_13619,   1000),
@@ -128,7 +139,7 @@ private enum class ElrissStock(val buttonId: Int, val itemId: Int, val price: In
     GREEN_RC_GLOVES(47, Items.RUNECRAFTER_GLOVES_13623, 1000),
 
     RC_STAFF(114,       Items.RUNECRAFTING_STAFF_13629, 10000),
-    PURE_ESSENCE(115,   Items.PURE_ESSENCE_7937,        1),
+    PURE_ESSENCE(115,   Items.RUNE_ESSENCE_1437,        1),
 
     AIR_TABLET(72,      Items.AIR_ALTAR_TELEPORT_13599,       30),
     MIND_TABLET(80,     Items.MIND_ALTAR_TELEPORT_13600,      32),
@@ -148,7 +159,7 @@ private enum class ElrissStock(val buttonId: Int, val itemId: Int, val price: In
     /**
      * Returns the noted essence appropriate to the current world.
      */
-    fun rewardId(): Int = if (this == PURE_ESSENCE && GameWorld.settings?.isMembers == false) Items.RUNE_ESSENCE_1437 else itemId
+    fun rewardId(): Int = if (this == PURE_ESSENCE && GameWorld.settings?.isMembers != false) Items.PURE_ESSENCE_7937 else itemId
 
     companion object {
         private val byButton = values().associateBy { it.buttonId }

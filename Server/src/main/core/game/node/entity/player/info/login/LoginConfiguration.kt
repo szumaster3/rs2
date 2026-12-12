@@ -108,7 +108,6 @@ object LoginConfiguration {
         if (player.details.isMuted) {
             sendMessage(player, "You are muted.")
             sendMessage(player, "To prevent further mutes, please read the rules.")
-            openInterface(player, Components.QUICKCHAT_LOCKED_801)
         }
     }
 
@@ -132,7 +131,7 @@ object LoginConfiguration {
             player,
             "Friends List - ${ServerConstants.SERVER_NAME} ${GameWorld.settings?.worldId}",
             Components.FRIENDS2_550,
-            3,
+            6,
         )
         sendString(
             player,

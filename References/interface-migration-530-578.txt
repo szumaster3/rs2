@@ -545,15 +545,15 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 541 | interface_541                         | complete
  [ ] - 542 | crafting_glass                        | TODO FremennikAchievementDiary GlassblowingPlugin
  [X] - 543 | interface_543                         | complete DragonSlayerCutscene
- [ ] - 544 | dragon_slayer_qip_cr_journey          | TODO CharterShip
+ [X] - 544 | dragon_slayer_qip_cr_journey          | complete CharterShip
  [X] - 545 | interface_545                         | complete DragonSlayerCutscene
  [X] - 546 | interface_546                         | complete DragonSlayerCutscene
- [ ] - 547 | dragon_slayer_qip_map                 | TODO DragonSlayerListener
+ [X] - 547 | dragon_slayer_qip_map                 | complete DragonSlayerListener
  [X] - 548 | toplevel                              | AdvisorInterface MainGameInterface
  [ ] - 549 | boothpreview                          | not implemented
- [ ] - 550 | friends2                              | TODO InterfaceManager LoginConfiguration TutorialStage
- [ ] - 551 | interface_551                         | TODO InterfaceManager TutorialStage
- [ ] - 552 | qip_obs_telescope                     | TODO ObservatoryPlugin
+ [X] - 550 | friends2                              | complete InterfaceManager LoginConfiguration TutorialStage
+ [X] - 551 | interface_551                         | complete InterfaceManager TutorialStage
+ [X] - 552 | qip_obs_telescope                     | complete ObservatoryPlugin
  [ ] - 553 | mom2_scroll_of_the_dead               | not implemented
  [ ] - 554 | interface_554                         | not implemented
  [ ] - 555 | interface_555                         | not implemented
@@ -565,7 +565,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 561 | cws_warning_21                        | not implemented
  [ ] - 562 | cws_warning_2                         | not implemented
  [ ] - 563 | cws_warning_5                         | not implemented
- [ ] - 564 | cws_warning_23                        | TODO RangingGuildPlugin
+ [X] - 564 | cws_warning_23                        | complete RangingGuildPlugin WarningListener WarningManager
  [ ] - 565 | cws_warning_10                        | not implemented
  [ ] - 566 | cws_warning_6                         | not implemented
  [ ] - 567 | cws_warning_14                        | not implemented
@@ -576,33 +576,33 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 572 | cws_warning_13                        | not implemented
  [ ] - 573 | cws_warning_12                        | not implemented
  [ ] - 574 | cws_warning_1                         | not implemented
- [ ] - 575 | firedup_beacon_map                    | TODO BeaconMapInterface
+ [X] - 575 | firedup_beacon_map                    | complete BeaconMapInterface AllFiredUp SquireFyreDialogueFile
  [ ] - 576 | cws_warning_8                         | not implemented
  [ ] - 577 | cws_warning_18                        | not implemented
  [ ] - 578 | cws_warning_15                        | not implemented
- [ ] - 579 | cws_warning_4                         | TODO StrongholdOfSecurityPlugin
+ [X] - 579 | cws_warning_4                         | complete StrongholdOfSecurityPlugin WarningListener WarningManager
  [ ] - 580 | cws_warning_20                        | not implemented
  [ ] - 581 | cws_warning_24                        | not implemented
  [ ] - 582 | mah1_orbitsplines                     | not implemented
- [ ] - 583 | cws_doomsayer                         | TODO DoomsayerDialogue LumbridgeAchievementDiary LumbridgePlugin WarningInterface
+ [X] - 583 | cws_doomsayer                         | complete DoomsayerDialogue LumbridgeAchievementDiary LumbridgePlugin WarningInterface
  [X] - 584 | interface_584                         | complete
  [ ] - 585 | kr_pyramid_escape                     | not implemented
- [ ] - 586 | kr_address_form                       | TODO KingsRansomPlugin
- [ ] - 587 | kr_scrap_paper                        | TODO KingsRansomPlugin
+ [X] - 586 | kr_address_form                       | complete KingsRansomPlugin
+ [X] - 587 | kr_scrap_paper                        | complete KingsRansomPlugin
  [ ] - 588 | kr_picklock                           | not implemented
  [X] - 589 | clanjoin                              | ClanSettingsInterface
  [X] - 590 | interface_590                         | ClanSettingsInterface
  [ ] - 591 | pvpwildy_overlay                      | not implemented
  [ ] - 592 | interface_592                         | not implemented
  [ ] - 593 | interface_593                         | not implemented
- [ ] - 594 | snapshot_main_v2                      | TODO GuardDialogue MainGameInterface
+ [X] - 594 | snapshot_main_v2                      | complete GuardDialogue MainGameInterface
  [ ] - 595 | mom2_completion                       | not implemented
  [ ] - 596 | interface_596                         | not implemented
  [ ] - 597 | interface_597                         | not implemented
- [ ] - 598 | interface_598                         | TODO GodwarsZone
+ [X] - 598 | interface_598                         | complete GodwarsZone GodWarsFaction
  [ ] - 599 | godwars_overlay_darkness1             | not implemented
  [ ] - 600 | cws_warning_25                        | not implemented
- [ ] - 601 | godwars_overlay                       | TODO GodWarsFaction
+ [X] - 601 | godwars_overlay                       | complete GodWarsFaction GodwarsZone GodWarsChamberEntranceListener
  [X] - 602 | interface_602                         | complete
  [ ] - 603 | pog_tele_seed_ready                   | not implemented
  [X] - 604 | interface_604                         | complete
@@ -614,13 +614,13 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 610 | pog_door_hatch_close                  | not implemented
  [ ] - 611 | pog_arg_bol_poster                    | not implemented
  [ ] - 612 | interface_612                         | not implemented
- [ ] - 613 | pog_coin_machine                      | TODO ThePathOfGlouphriePlugin YewnockMachinePlugin
+ [ ] - 613 | pog_coin_machine                      | TODO ThePathOfGlouphriePlugin YewnockMachinePlugin (BLOCKED: cache gives controls and item varps, but existing server code lacks target setup, inventory transfers and the successful Operate outcome)
  [ ] - 614 | pog_poster_02                         | not implemented
  [ ] - 615 | pog_bolrie_dream                      | not implemented
  [X] - 616 | interface_616                         | complete
- [ ] - 617 | pog_bolries_diary                     | TODO BolriesDiaryPlugin ThePathOfGlouphriePlugin
+ [ ] - 617 | pog_bolries_diary                     | TODO BolriesDiaryPlugin ThePathOfGlouphriePlugin (BLOCKED: clients expose Read on children 8/10/12, but local references lack full chapter texts or verified destinations and the server handlers are empty)
  [X] - 618 | interface_618                         | complete
- [ ] - 619 | rc_zmi_rune                           | TODO EniolaDialogue OuraniaBankPlugin
+ [X] - 619 | rc_zmi_rune                           | complete EniolaDialogue OuraniaBankPlugin PacketProcessor
  [X] - 620 | interface_620                         | Shops
  [X] - 621 | interface_621                         | Shops
  [ ] - 622 | interface_622                         | not implemented
@@ -633,34 +633,34 @@ AdINTERFACE MIGRATION 530 TO 578
  [ ] - 629 | interface_629                         | not implemented
  [ ] - 630 | eyeglo_gnome_machine_locked           | not implemented
  [X] - 631 | interface_631                         | DuelSession
- [ ] - 632 | interface_632                         | TODO DuelArenaActivity
- [ ] - 633 | interface_633                         | TODO DuelSession
+ [X] - 632 | interface_632                         | complete DuelArenaActivity DuelSession
+ [X] - 633 | interface_633                         | complete DuelSession
  [X] - 634 | interface_634                         | DuelSession
  [ ] - 635 | interface_635                         | not implemented
  [ ] - 636 | interface_636                         | not implemented
  [X] - 637 | interface_637                         | DuelSession
- [ ] - 638 | interface_638                         | TODO DuelArenaActivity
+ [X] - 638 | interface_638                         | complete DuelArenaActivity
  [X] - 639 | interface_639                         | DuelSession
  [X] - 640 | interface_640                         | DuelComponentPlugin
  [ ] - 641 | interface_641                         | not implemented
  [ ] - 642 | interface_642                         | not implemented
- [ ] - 643 | exchange_history                      | TODO ExchangeHistory
+ [X] - 643 | exchange_history                      | complete ExchangeHistory
  [X] - 644 | interface_644                         | GEInterface
  [X] - 645 | interface_645                         | GEInterface
- [ ] - 646 | exchange_sand_timer                   | TODO GrandExchangeCutscene
- [ ] - 647 | partydrop_main_rwt                    | TODO ChestViewer PartyRoomPlugin
+ [X] - 646 | exchange_sand_timer                   | complete GrandExchangeCutscene
+ [X] - 647 | partydrop_main_rwt                    | complete ChestViewer PartyRoomPlugin
  [X] - 648 | interface_648                         | complete ChestViewer PartyRoomPlugin
- [ ] - 649 | clanwars_viewing_orb                  | TODO OrbViewingInterface
+ [X] - 649 | clanwars_viewing_orb                  | complete OrbViewingInterface
  [ ] - 650 | cws_warning_30                        | not implemented
  [X] - 651 | interface_651                         | complete
- [ ] - 652 | gravestone_shop                       | TODO BlasidarTheSculptorDialogue FatherAereckDialogue GravePurchaseInterface LumbridgeAchievementDiary
- [ ] - 653 | interface_653                         | TODO BountyEntry BountyHunterActivity
- [ ] - 654 | interface_654                         | TODO BHScoreBoard
+ [X] - 652 | gravestone_shop                       | complete BlasidarTheSculptorDialogue FatherAereckDialogue GravePurchaseInterface LumbridgeAchievementDiary
+ [ ] - 653 | interface_653                         | TODO BountyEntry BountyHunterActivity (BLOCKED: target name migrated to 591; no verified 578 widgets for pickup and exit penalty timers)
+ [ ] - 654 | interface_654                         | TODO BHScoreBoard (BLOCKED: 578 reuses the group for Mobilising Armies; scores are shown in chat pending a verified leaderboard)
  [ ] - 655 | interface_655                         | not implemented
- [ ] - 656 | interface_656                         | TODO BountyHunterActivity
- [ ] - 657 | interface_657                         | TODO BountyHunterActivity
+ [ ] - 656 | interface_656                         | TODO BountyHunterActivity (BLOCKED: 578 group is an empty layer; waiting status is shown in chat pending a verified overlay)
+ [X] - 657 | interface_657                         | complete BountyHunterActivity (entry warning moved to the standard dialogue)
  [ ] - 658 | xmas07_hat                            | not implemented
- [ ] - 659 | xmas07_snowglobe                      | TODO DiangoReclaimableOptionPlugin SnowGlobeInterface
+ [X] - 659 | xmas07_snowglobe                      | complete DiangoReclaimableOptionPlugin SnowGlobeInterface
  [X] - 660 | interface_660                         | complete
  [ ] - 661 | scab_wall_clue                        | not implemented
  [X] - 662 | lore_stats_side                       | SummoningTabInterface
@@ -669,7 +669,7 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 665 | interface_665                         | BurdenBeastInterface
  [ ] - 666 | interface_666                         | not implemented
  [X] - 667 | interface_667                         | EquipmentTabInterface
- [ ] - 668 | lore_buydog                           | TODO PetshopOwnerDialogue PuppyInterface
+ [X] - 668 | lore_buydog                           | complete PetshopOwnerDialogue PuppyInterface
  [ ] - 669 | interface_669                         | not implemented
  [X] - 670 | interface_670                         | EquipmentTabInterface
  [X] - 671 | lore_bank                             | BurdenBeastInterface
@@ -690,41 +690,41 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 686 | rabbit_shop                           | VinesweeperPlugin
  [ ] - 687 | rabbit_instructions_sign01            | not implemented
  [ ] - 688 | rabbit_instructions_sign04            | not implemented
- [ ] - 689 | rabbit_overlay                        | TODO VinesweeperPlugin
+ [X] - 689 | rabbit_overlay                        | complete VinesweeperPlugin (varbit 4449, varp 1195)
  [ ] - 690 | rabbit_instructions_sign02            | not implemented
  [X] - 691 | interface_691                         | complete BorkNPC
  [X] - 692 | interface_692                         | complete BorkNPC
  [X] - 693 | interface_693                         | complete BorkNPC
  [ ] - 694 | interface_694                         | not implemented
  [X] - 695 | interface_695                         | PlaqueInterfaceListener
- [ ] - 696 | interface_696                         | TODO PlayerSafetyTestInterface
- [ ] - 697 | interface_697                         | TODO PlayerSafetyTestInterface StrongholdOfPlayerSafetyPlugin
+ [X] - 696 | interface_696                         | complete PlayerSafetyTestInterface
+ [X] - 697 | interface_697                         | complete PlayerSafetyTestInterface StrongholdOfPlayerSafetyPlugin
  [X] - 698 | interface_698                         | PlaqueInterfaceListener
- [ ] - 699 | interface_699                         | TODO PlayerSafetyTestInterface
+ [X] - 699 | interface_699                         | complete PlayerSafetyTestInterface
  [ ] - 700 | peng_rak_telegram                     | not implemented
  [X] - 701 | interface_701                         | PlaqueInterfaceListener
  [ ] - 702 | interface_702                         | not implemented
  [X] - 703 | interface_703                         | PlaqueInterfaceListener
- [ ] - 704 | interface_704                         | TODO PlayerSafetyTestInterface
- [ ] - 705 | interface_705                         | TODO PlayerSafetyTestInterface
+ [X] - 704 | interface_704                         | complete PlayerSafetyTestInterface
+ [X] - 705 | interface_705                         | complete PlayerSafetyTestInterface
  [X] - 706 | interface_706                         | PlaqueInterfaceListener
- [ ] - 707 | interface_707                         | TODO PlayerSafetyTestInterface
- [ ] - 708 | interface_708                         | TODO PlayerSafetyTestInterface
+ [X] - 707 | interface_707                         | complete PlayerSafetyTestInterface
+ [X] - 708 | interface_708                         | complete PlayerSafetyTestInterface
  [ ] - 709 | interface_709                         | not implemented
- [ ] - 710 | interface_710                         | TODO PlayerSafetyTestInterface
+ [X] - 710 | interface_710                         | complete PlayerSafetyTestInterface
  [X] - 711 | interface_711                         | PlaqueInterfaceListener
  [ ] - 712 | ken_kent_note                         | not implemented
  [X] - 713 | interface_713                         | complete
  [X] - 714 | interface_714                         | complete
  [ ] - 715 | interface_715                         | not implemented
  [ ] - 716 | easter08_chocatrice_side              | not implemented
- [ ] - 717 | easter08_incubator_side               | TODO IncubationInterface
+ [ ] - 717 | easter08_incubator_side               | TODO IncubationInterface (BLOCKED: no server-side Easter 2008 incubator flow or state for water, coal and temperature)
  [ ] - 718 | interface_718                         | not implemented
  [ ] - 719 | easter08_incubator_signpost           | not implemented
  [ ] - 720 | interface_720                         | not implemented
  [ ] - 721 | easter08_chocatrice_hatching          | not implemented
  [X] - 722 | interface_722                         | complete
- [ ] - 723 | interface_723                         | TODO InformationSign
+ [X] - 723 | interface_723                         | complete InformationSign (Gnomecopter signs use book 26 in 578)
  [ ] - 724 | interface_724                         | not implemented
  [X] - 725 | interface_725                         | AppearanceInterface
  [ ] - 726 | mah1_beast_identity_overlay           | not implemented
@@ -732,34 +732,34 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 728 | player_kit_feet                       | AppearanceInterface
  [X] - 729 | player_kit_tailor                     | AppearanceInterface
  [ ] - 730 | hvh_game                              | not implemented
- [ ] - 731 | hvh_waiting_entrance                  | TODO FOGLobby
+ [X] - 731 | hvh_waiting_entrance                  | complete FOGLobby
  [X] - 732 | hvh_rewards                           | FOGRewardInterface
  [ ] - 733 | myq4_flail_intructions                | not implemented
  [X] - 734 | interface_734                         | FairyRingInterface
  [X] - 735 | interface_735                         | FairyRingInterface
  [X] - 736 | interface_736                         | complete
  [ ] - 737 | gertrudes_qip_pickcat                 | not implemented
- [ ] - 738 | dillo_shopping_list                   | TODO TokTzKetDillPlugin
- [ ] - 739 | dillo_tzhaar_number_scroll            | TODO TzHaarTouristGuideBook
- [ ] - 740 | interface_740                         | TODO LevelUp
+ [X] - 738 | dillo_shopping_list                   | complete TokTzKetDillPlugin
+ [X] - 739 | dillo_tzhaar_number_scroll            | complete TzHaarTouristGuideBook
+ [X] - 740 | interface_740                         | complete LevelUp
  [X] - 741 | interface_741                         | StatsTabInterface
- [ ] - 742 | graphics_options                      | TODO SettingsTabInterface
- [ ] - 743 | interface_743                         | TODO SettingsTabInterface
+ [X] - 742 | graphics_options                      | complete SettingsTabInterface
+ [X] - 743 | interface_743                         | complete SettingsTabInterface
  [ ] - 744 | loginscreen                           | not implemented
  [X] - 745 | statusicons                           | InterfaceManager
  [X] - 746 | interface_746                         | AdvisorInterface MainGameInterface
  [X] - 747 | topstat_lore                          | SummoningTabInterface
- [ ] - 748 | topstat_hitpoints                     | TODO InterfaceManager
+ [ ] - 748 | topstat_hitpoints                     | TODO InterfaceManager (BLOCKED: cure OP1 and varps 102/456 are identified; the server-side cure selection and consumption rules are unverified)
  [X] - 749 | topstat_prayer                        | PrayerTabInterface
  [X] - 750 | interface_750                         | MainGameInterface
  [X] - 751 | interface_751                         | MainGameInterface
- [ ] - 752 | interface_752                         | TODO InterfaceType
+ [X] - 752 | interface_752                         | complete InterfaceType (CS_CHATBOX attaches to child 7)
  [ ] - 753 | interface_753                         | not implemented
- [ ] - 754 | interface_754                         | TODO RottenPotatoExtraDialogue
+ [X] - 754 | interface_754                         | complete RottenPotatoExtraDialogue (notifications use game chat)
  [X] - 755 | worldmap                              | WorldMapInterface
  [ ] - 756 | boardgames_options                    | not implemented
  [ ] - 757 | interface_757                         | not implemented
- [ ] - 758 | canoe_travel                          | TODO CanoePlugin
+ [X] - 758 | canoe_travel                          | complete CanoePlugin
  [ ] - 759 | interface_759                         | not implemented
  [ ] - 760 | interface_760                         | not implemented
  [ ] - 761 | interface_761                         | not implemented
@@ -780,15 +780,15 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 776 | interface_776                         | complete
  [X] - 777 | interface_777                         | complete
  [X] - 778 | interface_778                         | complete
- [ ] - 779 | rcguild_rewards                       | TODO ElrissStorePlugin RunecraftingGuildPlugin WizardElrissDialogue
- [ ] - 780 | rcguild_map                           | TODO RunecraftingGuildPlugin
- [ ] - 781 | rcguild_overlay                       | TODO GOPListeners GOPOverlay
- [ ] - 782 | star_telescope_meteor                 | TODO TelescopePlugin
+ [X] - 779 | rcguild_rewards                       | complete ElrissStorePlugin RunecraftingGuildPlugin WizardElrissDialogue
+ [X] - 780 | rcguild_map                           | complete RunecraftingGuildPlugin
+ [X] - 781 | rcguild_overlay                       | complete GOPListeners GOPOverlay
+ [X] - 782 | star_telescope_meteor                 | complete TelescopePlugin (observation closes when its dialogue continues)
  [ ] - 783 | crcs_tightrope                        | not implemented
  [X] - 784 | interface_784                         | complete
  [ ] - 785 | crcs_rewards                          | not implemented
  [ ] - 786 | interface_786                         | not implemented
- [ ] - 787 | star_noticeboard                      | TODO ShootingStarPlugin
+ [X] - 787 | star_noticeboard                      | complete ShootingStarPlugin
  [ ] - 788 | crcs_scoreboard                       | not implemented
  [ ] - 789 | clanwars_ffa_overlay                  | not implemented
  [ ] - 790 | clanwars_end                          | not implemented
@@ -800,12 +800,12 @@ AdINTERFACE MIGRATION 530 TO 578
  [X] - 796 | interface_796                         | complete
  [ ] - 797 | interface_797                         | not implemented
  [ ] - 798 | interface_798                         | not implemented
- [ ] - 799 | swept_chalkboard                      | TODO SweptAwayPlugin SweptUtils
+ [X] - 799 | swept_chalkboard                      | complete SweptAwayPlugin SweptUtils (varbits 5470-5476)
  [ ] - 800 | interface_800                         | not implemented
- [ ] - 801 | interface_801                         | TODO LoginConfiguration
+ [X] - 801 | interface_801                         | complete LoginConfiguration (mute notices use game chat)
  [ ] - 802 | sc_tutorial_overlay                   | not implemented
  [ ] - 803 | interface_803                         | not implemented
- [ ] - 804 | sc_lobby_team_overlay                 | TODO StealingCreation
+ [ ] - 804 | sc_lobby_team_overlay                 | TODO StealingCreation (BLOCKED: CS2 uses varcs 550/554/555, but no server lobby populates both teams, opens the overlay or runs the start timer)
  [ ] - 805 | sc_item_transfer                      | not implemented
  [ ] - 806 | sc_remaining_clay                     | not implemented
  [X] - 807 | interface_807                         | complete

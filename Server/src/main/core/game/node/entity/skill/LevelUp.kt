@@ -100,8 +100,6 @@ object LevelUp {
 
         val skillName = Skills.SKILL_NAME[slot]
         val title = advancementTitle(guideId, level)
-        sendString(player, "<col=00008B>Congratulations, ${title.replaceFirstChar { it.lowercase() }}", Components.GAME_INTERFACE_740, 0)
-        sendString(player, "Your $skillName level is now $level.", Components.GAME_INTERFACE_740, 1)
         sendMessage(player, "$title You have reached level $level.")
 
         if (slot == Skills.PRAYER) {
@@ -124,6 +122,10 @@ object LevelUp {
 
         setAttribute(player, "/save:levelup:$slot", true)
         sendFlashingIcons(player, slot)
+        if (player.interfaceManager.chatbox?.id == Components.GAME_INTERFACE_740) {
+            sendString(player, "<col=00008B>Congratulations, ${title.replaceFirstChar { it.lowercase() }}", Components.GAME_INTERFACE_740, 0)
+            sendString(player, "Your $skillName level is now $level.", Components.GAME_INTERFACE_740, 1)
+        }
     }
 
     /**
@@ -197,7 +199,7 @@ object LevelUp {
     }
 
     /**
-     * Sends flashing icons in the stats tab and opens the level-up interface.
+     * Sends flashing icons in the stats tab and opens the level-up interface when the chatbox is free.
      *
      * @param player The player.
      * @param slot The skill slot that was leveled.
@@ -213,7 +215,9 @@ object LevelUp {
         if (slot > -1) {
             val guideId = skillGuideIds[slot] ?: return
             value = value or (guideId shl 26)
-            openChatbox(player, Components.GAME_INTERFACE_740)
+            if (!player.interfaceManager.hasChatbox() && player.dialogueInterpreter.dialogue == null) {
+                openChatbox(player, Components.GAME_INTERFACE_740)
+            }
         }
         setVarp(player, Vars.VARP_IFACE_SKILL_FLASH_ICONS_1179, value)
     }

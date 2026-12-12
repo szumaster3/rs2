@@ -14,7 +14,7 @@ enum class InterfaceType(val fixedPaneId: Int, val resizablePaneId: Int, val fix
     SINGLE_TAB(Components.TOPLEVEL_548, Components.TOPLEVEL_FULLSCREEN_746, 147, 30),
     DIALOGUE(Components.CHATTOP_752, Components.CHATTOP_752, 12, 12),
     WINDOW_PANE(Components.TOPLEVEL_548, Components.TOPLEVEL_FULLSCREEN_746, 0, 0),
-    CS_CHATBOX(Components.CHATTOP_752, Components.CHATTOP_752, 6, 6),
+    CS_CHATBOX(Components.CHATTOP_752, Components.CHATTOP_752, 7, 7),
     CHATBOX(Components.CHATTOP_752, Components.CHATTOP_752, 9, 9),
     OVERLAY_B(Components.TOPLEVEL_548, Components.TOPLEVEL_FULLSCREEN_746, 16, 8),
     FULL_CHATBOX(Components.CHATTOP_752, Components.CHATTOP_752, 13, 13),

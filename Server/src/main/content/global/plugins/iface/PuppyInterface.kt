@@ -1,11 +1,16 @@
 package content.global.plugins.iface
 
+import core.api.getAttribute
 import core.api.openDialogue
+import core.api.removeAttribute
+import core.api.setAttribute
+import core.game.component.Component
 import core.game.interaction.InterfaceListener
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
 import core.tools.RandomFunction
 import shared.consts.Components
 import shared.consts.Items
-import shared.consts.NPCs
 
 /**
  * Represents the puppy interface plugin.
@@ -14,7 +19,12 @@ import shared.consts.NPCs
 class PuppyInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
-        on(Components.LORE_BUYDOG_668) { player, _, _, buttonID, _, _ ->
+        onClose(Components.LORE_BUYDOG_668) { player, _ ->
+            removeAttribute(player, SHOP_OWNER_ATTRIBUTE)
+            return@onClose true
+        }
+        onNative(Components.LORE_BUYDOG_668) { player, component, operation, buttonID, slot, _ ->
+            if (operation != 0 || slot != -1 || player.interfaceManager.opened !== component) return@onNative false
             val index = when (buttonID) {
                 8 -> 0
                 3 -> 1
@@ -22,20 +32,32 @@ class PuppyInterface : InterfaceListener {
                 5 -> 3
                 6 -> 4
                 7 -> 5
-                else -> 0
+                else -> return@onNative false
             }
+            val owner = getAttribute<NPC?>(player, SHOP_OWNER_ATTRIBUTE, null) ?: return@onNative false
+            if (!player.interfaceManager.close()) return@onNative true
             val itemId = PUPPIES[index][RandomFunction.random(PUPPIES[index].size)]
             openDialogue(
                 player,
-                NPCs.LORE_PETSHOP_OWNER_TAVERLY_6893,
+                owner.id,
+                owner,
                 NAMES[index],
                 itemId
             )
-            return@on true
+            return@onNative true
         }
     }
 
     companion object {
+        private const val SHOP_OWNER_ATTRIBUTE = "puppy-interface:shop-owner"
+
+        fun open(player: Player, owner: NPC) {
+            val component = Component(Components.LORE_BUYDOG_668)
+            if (player.interfaceManager.open(component) === component) {
+                setAttribute(player, SHOP_OWNER_ATTRIBUTE, owner)
+            }
+        }
+
         private val NAMES = arrayOf("labrador", "bulldog", "dalmatian", "greyhound", "terrier", "sheepdog")
 
         private val PUPPIES = arrayOf(
