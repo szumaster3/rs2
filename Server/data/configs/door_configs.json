@@ -2956,5 +2956,17 @@
     "replaceId": "45476",
     "fence": "false",
     "metal": "false"
+  },
+  {
+    "id": "45210",
+    "replaceId": "45211",
+    "fence": "true",
+    "metal": "false"
+  },
+  {
+    "id": "45212",
+    "replaceId": "45213",
+    "fence": "true",
+    "metal": "false"
   }
 ]
