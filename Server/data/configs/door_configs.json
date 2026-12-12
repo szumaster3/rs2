@@ -2958,14 +2958,20 @@
     "metal": "false"
   },
   {
-    "id": "45210",
-    "replaceId": "45211",
+    "id": "45207",
+    "replaceId": "45206",
     "fence": "true",
     "metal": "false"
   },
   {
-    "id": "45212",
-    "replaceId": "45213",
+    "id": "45209",
+    "replaceId": "45208",
+    "fence": "true",
+    "metal": "false"
+  },
+  {
+    "id": "45213",
+    "replaceId": "45212",
     "fence": "true",
     "metal": "false"
   }
