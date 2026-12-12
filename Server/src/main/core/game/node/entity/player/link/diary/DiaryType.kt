@@ -446,7 +446,7 @@ enum class DiaryType(
             arrayOf("Catch a manta ray in the Fishing Trawler minigame.", "Have an abyssal titan familiar hold essence for you,<br><br>while runecrafting at Ourania Altar.<br><br>*You cannot use Evil Dave's spicy stews to boost<br><br>Summoning.", "Attempt to picklock the door to the basement in Yanille<br><br>Agility Dungeon.", "Remove pure essence from a giant pouch at Ourania Altar.", "Make a rune crossbow yourself from scratch, performing<br><br>every step within either Witchaven or Yanille (not<br><br>Ardougne or elsewhere).")
         ),
         arrayOf(arrayOf(Item(Items.ARDOUGNE_CLOAK_1_15345), Item(Items.ANTIQUE_LAMP_15346)), arrayOf(Item(Items.ARDOUGNE_CLOAK_2_15347), Item(Items.ANTIQUE_LAMP_15348)), arrayOf(Item(Items.ARDOUGNE_CLOAK_3_15349), Item(Items.ANTIQUE_LAMP_15350)), arrayOf(Item(Items.ANTIQUE_LAMP_15351, 4))),
-        "Speak to Doctor Orbon, the Ardougne town crier or Aleck to claim your rewards.",
+        "To start making off tasks in your journal, speak to<br><br>Doctor Orbon, the Ardougne town crier or Aleck to claim your<br><br>rewards.",
         intArrayOf(NPCs.DOCTOR_ORBON_290, NPCs.PMOD_TOWN_CRIER_EAST_ARDOYNE_6138, NPCs.ALECK_5110, NPCs.ALECK_5110)
     );
 
