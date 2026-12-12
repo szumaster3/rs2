@@ -12,6 +12,7 @@ import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import core.game.world.map.Location
 import core.tools.StringUtils
 import shared.consts.Animations
@@ -37,7 +38,7 @@ class PotteryPlugin : InteractionListener {
          * Handles use soft clay on pottery wheels.
          */
 
-        onUseWith(IntType.ITEM, Items.SOFT_CLAY_1761, *POTTERY_WHEELS) { player, _, wheel ->
+        onUseWith(IntType.SCENERY, Items.SOFT_CLAY_1761, *POTTERY_WHEELS) { player, _, wheel ->
             handlePotteryWheel(player, wheel)
             return@onUseWith true
         }
@@ -46,7 +47,7 @@ class PotteryPlugin : InteractionListener {
          * Handles unfired pottery in oven.
          */
 
-        onUseWith(IntType.ITEM, UNFIRED_POTTERY_ITEM_IDS, *POTTERY_OVENS) { player, used, oven ->
+        onUseWith(IntType.SCENERY, UNFIRED_POTTERY_ITEM_IDS, *POTTERY_OVENS) { player, used, oven ->
             val pottery = Pottery.forId(used.id)
                 ?: return@onUseWith false
 
@@ -114,20 +115,45 @@ class PotteryPlugin : InteractionListener {
         }
     }
 
-    private fun firePottery(player: Player, pottery: Pottery, oven: Node): Boolean {
+    private fun canUseOven(player: Player, oven: Node): Boolean {
         if (oven.id == Scenery.POTTERY_OVEN_4308 && !isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
             sendMessage(player, "Only Fremenniks may use this ${oven.name.lowercase(Locale.getDefault())}.")
             return false
         }
+        return true
+    }
 
-        if (!checkRequirements(player, pottery.level, pottery.unfinished.id)) {
+    private fun firePottery(player: Player, pottery: Pottery, oven: Node): Boolean {
+        if (!canUseOven(player, oven) || !checkRequirements(player, pottery.level, pottery.unfinished.id)) {
             return false
         }
 
-        sendSkillDialogue(player) {
-            withItems(pottery.unfinished)
+        openFiringDialogue(player, oven, arrayOf(pottery.unfinished))
+        return true
+    }
 
-            create { _, amount ->
+    private fun handleOvenInteraction(player: Player, node: Node) {
+        if (!canUseOven(player, node)) return
+
+        val items = wheelItems.filter { inInventory(player, it.id) }.toTypedArray()
+        if (items.isEmpty()) {
+            sendMessage(player, "You don't have the required item.")
+            return
+        }
+
+        openFiringDialogue(player, node, items)
+    }
+
+    private fun openFiringDialogue(player: Player, oven: Node, items: Array<Item>) {
+        sendSkillDialogue(player) {
+            withItems(*items)
+
+            create { itemId, amount ->
+                val pottery = Pottery.forId(itemId) ?: return@create
+                if (!canUseOven(player, oven) || !checkRequirements(player, pottery.level, pottery.unfinished.id)) {
+                    return@create
+                }
+
                 process(
                     player = player,
                     amount = amount,
@@ -143,26 +169,8 @@ class PotteryPlugin : InteractionListener {
                 }
             }
 
-            calculateMaxAmount {
-                player.inventory.getAmount(pottery.unfinished)
-            }
-        }
-
-        return true
-    }
-
-    private fun handleOvenInteraction(player: Player, node: Node) {
-        sendSkillDialogue(player) {
-            withItems(*UNFIRED_POTTERY_ITEM_IDS)
-
-            create { selectedItemId, _ ->
-                Pottery.forId(selectedItemId)?.let {
-                    firePottery(player, it, node)
-                }
-            }
-
-            calculateMaxAmount { selectedItemId ->
-                amountInInventory(player, selectedItemId)
+            calculateMaxAmount { itemId ->
+                amountInInventory(player, itemId)
             }
         }
     }
@@ -204,7 +212,7 @@ class PotteryPlugin : InteractionListener {
             }
 
             if (!clockReady(player, Clocks.SKILLING)) {
-                return@queueScript stopExecuting(player)
+                return@queueScript delayScript(player, 1)
             }
 
             if (!inInventory(player, inputId)) {
@@ -219,7 +227,7 @@ class PotteryPlugin : InteractionListener {
                 return@queueScript stopExecuting(player)
             }
 
-            addItem(player, output)
+            addItemOrDrop(player, output)
             rewardXP(player, Skills.CRAFTING, exp)
             diaryAction?.invoke()
 
@@ -236,12 +244,8 @@ class PotteryPlugin : InteractionListener {
     ) {
         when (pottery) {
             Pottery.BOWL ->
-                if (withinDistance(player, Location(3086, 3410, 0))) {
-                    setAttribute(
-                        player,
-                        "/save:diary:varrock:spun-bowl",
-                        true
-                    )
+                if (wheel.location.withinDistance(Location(3086, 3410, 0))) {
+                    setAttribute(player, "/save:diary:varrock:spun-bowl", true)
                 }
 
             Pottery.POT ->
@@ -266,7 +270,7 @@ class PotteryPlugin : InteractionListener {
         when (pottery) {
             Pottery.BOWL ->
                 if (
-                    withinDistance(player, Location(3085, 3408, 0)) &&
+                    oven.location.withinDistance(Location(3085, 3408, 0)) &&
                     getAttribute(player, "diary:varrock:spun-bowl", false)
                 ) {
                     finishDiaryTask(
