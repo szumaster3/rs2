@@ -399,6 +399,10 @@ class LunarSpell : SpellListener("lunar") {
          */
 
         onCast(LunarSpells.HUMIDIFY, NONE) { player, _ ->
+            if (player.getAttribute<Any>("ft-session") != null) {
+                sendMessage(player, "You can't cast that spell on the trawler.")
+                return@onCast
+            }
             requires(player, 68, arrayOf(Item(Items.ASTRAL_RUNE_9075, 1), Item(Items.WATER_RUNE_555, 3), Item(Items.FIRE_RUNE_554, 1)))
 
             val playerEmpties = ArrayDeque<Item>()

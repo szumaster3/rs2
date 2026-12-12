@@ -3,6 +3,7 @@ package content.region.kandarin.gnome_stronghold.quest.itgronigen.dialogue
 import content.data.Quests
 
 import content.data.GameAttributes
+import content.minigame.trawler.dialogue.MurphyDialogue
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
@@ -81,7 +82,10 @@ class ObservatoryProfessorDialogue(player: Player? = null) : Dialogue(player) {
             13 -> npc(FaceAnim.FRIENDLY, "To do this, you must use a " + DARK_RED + "sextant</col>, a " + DARK_RED + "watch</col> and", "a$DARK_RED chart</col> to find the coordinates of where you are.").also { stage++ }
             14 -> npcl(FaceAnim.FRIENDLY, "Once you know the coordinates of your position, you know which way you have to walk to get to the treasure's coordinates!").also { stage++ }
             15 -> playerl(FaceAnim.THINKING, "Riiight. So, where do I get these items from?").also { stage++ }
-            16 -> npcl(FaceAnim.FRIENDLY, "I think Murphy, the owner of the Fishing Trawler moored at Port Khazard, might be able to spare you a sextant. After that, the nearest clock tower is south of Ardougne - you could probably get a watch there.").also { stage++ }
+            16 -> {
+                setAttribute(player, MurphyDialogue.ATTR_NAVIGATION, true)
+                npcl(FaceAnim.FRIENDLY, "I think Murphy, the owner of the Fishing Trawler moored at Port Khazard, might be able to spare you a sextant. After that, the nearest clock tower is south of Ardougne - you could probably get a watch there.").also { stage++ }
+            }
             17 -> npcl(FaceAnim.FRIENDLY, "I've got plenty of charts myself; just come back here when you've got the sextant and watch, and I'll give you one and teach you how to use them.").also { stage++ }
             18 -> playerl(FaceAnim.FRIENDLY, "Thanks, I'll see you later.").also { stage = 21 }
             19 -> {

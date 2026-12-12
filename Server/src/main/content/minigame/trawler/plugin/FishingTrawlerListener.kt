@@ -24,9 +24,9 @@ class FishingTrawlerInteractionHandler : InteractionListener {
     private val entrancePlank = Scenery.GANGPLANK_2178
     private val exitPlank = Scenery.GANGPLANK_2179
     private val leakId = Scenery.LEAK_2167
-    private val netIDs = intArrayOf(Scenery.TRAWLER_NET_2164, Scenery.TRAWLER_NET_2165)
+    private val netIDs = intArrayOf(Scenery.TRAWLER_NET_2164, Scenery.TRAWLER_NET_2165, 2172, 2173)
     private val rewardNet = Scenery.TRAWLER_NET_2166
-    private val barrelIDs = intArrayOf(Scenery.BARREL_2159, Scenery.BARREL_2160)
+    private val barrelIDs = intArrayOf(Scenery.BARREL_2159, Scenery.BARREL_2160, 2161)
     private val bailingBucket = Items.BAILING_BUCKET_583
     private val fullBailBucket = Items.BAILING_BUCKET_585
 
@@ -36,8 +36,17 @@ class FishingTrawlerInteractionHandler : InteractionListener {
                 sendDialogue(player, "You need to be at least level 15 fishing to play.")
                 return@on true
             }
+            if (TrawlerLoot.hasPendingCatch(player)) {
+                sendMessage(player, "Collect your catch before starting another trip.")
+                return@on true
+            }
+            val trawler = ActivityManager.getActivity("fishing trawler") as FishingTrawlerActivity
+            if (trawler.isAtSea()) {
+                sendMessage(player, "The trawler is already out at sea.")
+                return@on true
+            }
             player.properties.teleportLocation = Location.create(2672, 3170, 1)
-            (ActivityManager.getActivity("fishing trawler") as FishingTrawlerActivity).addPlayer(player)
+            trawler.addPlayer(player)
             return@on true
         }
 
@@ -45,13 +54,13 @@ class FishingTrawlerInteractionHandler : InteractionListener {
             player.properties.teleportLocation = Location.create(2676, 3170, 0)
             (ActivityManager.getActivity("fishing trawler") as FishingTrawlerActivity).removePlayer(player)
             val session: FishingTrawlerSession? = player.getAttribute("ft-session", null)
-            session?.players?.remove(player)
+            session?.removePlayer(player)
             return@on true
         }
 
         on(leakId, IntType.SCENERY, "fill") { player, node ->
             val session: FishingTrawlerSession? = player.getAttribute("ft-session", null)
-            session ?: return@on false
+            if (session == null || !session.isActive || player !in session.players) return@on false
             player.lock()
             player.pulseManager.run(
                 object : Pulse() {
@@ -77,13 +86,21 @@ class FishingTrawlerInteractionHandler : InteractionListener {
         }
 
         on(netIDs, IntType.SCENERY, "inspect") { player, _ ->
-            player.dialogueInterpreter.open(18237583)
+            val session = player.getAttribute<FishingTrawlerSession?>("ft-session", null)
+            if (session == null || !session.isActive) {
+                sendDialogue(player, "The net is in perfect condition.")
+                return@on true
+            }
+            if (player.isArtificial) {
+                session.repairNet(player)
+            } else {
+                player.dialogueInterpreter.open(18237583)
+            }
             return@on true
         }
 
         on(rewardNet, IntType.SCENERY, "inspect") { player, _ ->
-            val rolls = player.getAttribute("/save:ft-rolls", 0)
-            if (rolls == 0) {
+            if (!TrawlerLoot.hasPendingCatch(player)) {
                 sendPlayerDialogue(player, "I'd better not go stealing other people's fish.", FaceAnim.HALF_GUILTY)
                 return@on true
             }
@@ -93,6 +110,8 @@ class FishingTrawlerInteractionHandler : InteractionListener {
         }
 
         on(barrelIDs, IntType.SCENERY, "climb-on") { player, _ ->
+            val session = player.getAttribute<FishingTrawlerSession?>("ft-session", null)
+            if (session == null || !session.boatSank || player !in session.players) return@on false
             player.properties.teleportLocation = Location.create(2672, 3222, 0)
             sendDialogueLines(
                 player,
@@ -100,10 +119,7 @@ class FishingTrawlerInteractionHandler : InteractionListener {
                 "shore.",
                 "You make it to the shore tired and weary.",
             )
-            player.appearance.setDefaultAnimations()
-            refreshAppearance(player)
-            clearLogoutListener(player, "ft-logout")
-            player.locks.unlockTeleport()
+            session.removePlayer(player)
             return@on true
         }
 
@@ -134,9 +150,9 @@ class FishingTrawlerInteractionHandler : InteractionListener {
         on(bailingBucket, IntType.ITEM, "bail-with") { player, node ->
             val session: FishingTrawlerSession? = player.getAttribute("ft-session", null)
             session ?: return@on false
-            if (!session.isActive) {
+            if (!session.isActive || player !in session.players) {
                 sendMessage(player, "I don't really need to bail yet.")
-                return@on false
+                return@on true
             }
             if (player.location.z > 0) {
                 player.sendMessage("You can't scoop water out up here.")
@@ -151,7 +167,7 @@ class FishingTrawlerInteractionHandler : InteractionListener {
                         when (counter++) {
                             0 -> player.animator.animate(Animation(Animations.QUEST_AHOY_HUMAN_FILLING_BUCKET_4471))
                             1 ->
-                                if (player.inventory.remove(node.asItem())) {
+                                if (session.isActive && player in session.players && player.location.z == 0 && player.inventory.remove(node.asItem())) {
                                     if (session.waterAmount > 0) {
                                         session.waterAmount -= 20
                                         if (session.waterAmount < 0) session.waterAmount = 0
@@ -183,7 +199,9 @@ class NetRepairDialogue(
 
     override fun open(vararg args: Any?): Boolean {
         session = player.getAttribute("ft-session", null)
-        if (session!!.netRipped) {
+        val current = session ?: return false
+        if (!current.isActive) return false
+        if (current.netRipped) {
             sendDialogue(player, "The net is ripped and needs repair.")
             stage = 10
         } else {
@@ -197,7 +215,11 @@ class NetRepairDialogue(
         interfaceId: Int,
         buttonId: Int,
     ): Boolean {
-        session ?: return false
+        val current = session ?: return false
+        if (!current.isActive || player !in current.players) {
+            end()
+            return true
+        }
         when (stage++) {
             0 -> end()
             10 -> options("Repair the net?", "Yes", "No")
@@ -205,10 +227,10 @@ class NetRepairDialogue(
                 when (buttonId) {
                     1 -> {
                         end()
-                        session!!.repairNet(player)
+                        current.repairNet(player)
                     }
 
-                    else -> {}
+                    else -> end()
                 }
 
             12 -> end()

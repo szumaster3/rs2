@@ -36,6 +36,10 @@ class AlchemySpell : SpellListener("modern") {
     }
 
     fun alchemize(player: Player, item: Item, high: Boolean, explorersRing: Boolean = false): Boolean {
+        if (high && player.getAttribute<Any>("ft-session") != null) {
+            sendMessage(player, "You can't cast that spell on the trawler.")
+            return false
+        }
         if (item.name == "Coins") {
             sendMessage(player, "Coins are already made of gold...")
             return false

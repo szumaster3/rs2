@@ -105,6 +105,10 @@ public class TeleportManager {
      * @return {@code True} if the player successfully started teleporting.
      */
     public boolean send(Location location, TeleportType type, int teleportType) {
+        if (teleportType != -1 && entity.isPlayer() && entity.getAttribute("ft-session") != null) {
+            entity.asPlayer().sendMessage("You're too far from shore to teleport!");
+            return false;
+        }
         boolean canIgnoreTeleblock = false;
 
         /*

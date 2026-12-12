@@ -1,6 +1,7 @@
 package core.game.node.entity.player.link;
 
 import com.google.gson.JsonObject;
+import content.minigame.trawler.plugin.FishingTrawlerSession;
 import core.cache.def.impl.AnimationDefinition;
 import core.game.node.entity.combat.DeathTask;
 import core.game.node.entity.impl.Animator;
@@ -109,6 +110,8 @@ public final class Settings {
      *              temporary track
      */
     public void startRest(NPC musician, int track) {
+        FishingTrawlerSession trawler = player.getAttribute("ft-session");
+        if (trawler != null && trawler.getBoatSank()) return;
         if (isRestBlocked() || isStandingUpFromRest()) return;
         if (musician != null && !canListenTo(musician)) return;
         if (resting) {

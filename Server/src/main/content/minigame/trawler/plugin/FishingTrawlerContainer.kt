@@ -1,9 +1,7 @@
 package content.minigame.trawler.plugin
 
-import content.region.kandarin.west_ardougne.diary.ArdougneAchievementDiary.Companion.EliteTasks
 import core.api.ContainerListener
 import core.api.IfaceSettingsBuilder
-import core.api.finishDiaryTask
 import core.api.unnote
 import core.game.container.Container
 import core.game.container.ContainerEvent
@@ -11,15 +9,12 @@ import core.game.container.ContainerType
 import core.game.container.SortType
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.diary.DiaryType
-import core.game.node.entity.skill.Skills
 import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.ContainerContext
 import shared.consts.Components
-import shared.consts.Items
 
 /**
  * Represents the Fishing Trawler reward container.
@@ -38,25 +33,11 @@ class FishingTrawlerContainer(val player: Player) :
      * Opens the reward interface
      */
     fun open() {
-        val rolls = player.getAttribute<Int>("/save:ft-rolls") ?: 0
-        if (rolls > 0) {
-            val fishingLevel = player.getAttribute("ft-fishing-level", player.skills.getLevel(Skills.FISHING, true))
-            val eliteEligible = player.getAttribute("ft-elite-eligible", false)
-            val exp = (((0.015 * fishingLevel)) * fishingLevel) * rolls
-            player.skills.addExperience(Skills.FISHING, exp)
-            val loot = TrawlerLoot.getLoot(fishingLevel, rolls, skipJunk = false)
-            for (item in loot) {
-                add(item)
-            }
-            player.removeAttribute("ft-rolls")
-            player.removeAttribute("ft-fishing-level")
-            player.removeAttribute("ft-elite-eligible")
-            if (eliteEligible && fishingLevel >= 81 && loot.any { it.id == Items.RAW_MANTA_RAY_389 }) {
-                finishDiaryTask(player, DiaryType.ARDOUGNE, 3, EliteTasks.CATCH_MANTA_RAY)
-            }
+        if (player.interfaceManager.openComponent(INTERFACE_ID) == null) return
+        for (item in TrawlerLoot.claimCatch(player)) {
+            add(item)
         }
 
-        player.interfaceManager.openComponent(INTERFACE_ID)
         player.setAttribute("ft-container", this)
         val settings = IfaceSettingsBuilder()
             .enableOptions(InterfaceOperation.OP1, InterfaceOperation.OP2, InterfaceOperation.OP10)
@@ -73,37 +54,18 @@ class FishingTrawlerContainer(val player: Player) :
      */
     fun withdraw(slot: Int, amount: Int) {
         val item = get(slot) ?: return
-        var take = amount.coerceAtMost(item.amount)
+        if (isClosed) return
+        val take = amount.coerceAtMost(item.amount)
         if (take < 1) return
-
-        if (item.definition.isStackable) {
-            val freeSlots = player.inventory.freeSlots()
-            val add = if (player.inventory.contains(item.id, item.amount)) take else take.coerceAtMost(freeSlots)
-            if (add > 0) {
-                val removing = Item(item.id, add)
-                if (remove(removing, slot, true)) {
-                    if (!player.inventory.add(removing)) {
-                        add(removing)
-                    }
-                }
+        val count = take.coerceAtMost(player.inventory.getMaximumAdd(item))
+        if (count > 0) {
+            val removing = Item(item.id, count)
+            if (remove(removing, slot, true) && !player.inventory.add(removing)) {
+                add(removing)
             }
-            if (add < take) {
-                player.sendMessage("You don't have enough inventory space for all of that.")
-            }
-        } else {
-            var remaining = take
-            val freeSlots = player.inventory.freeSlots()
-            val canTake = remaining.coerceAtMost(freeSlots)
-            repeat(canTake) {
-                val removing = Item(item.id, 1)
-                if (remove(removing, slot, true)) {
-                    player.inventory.add(removing)
-                }
-                remaining--
-            }
-            if (remaining > 0) {
-                player.sendMessage("You don't have enough inventory space for that.")
-            }
+        }
+        if (count < take) {
+            player.sendMessage("You don't have enough inventory space for all of that.")
         }
 
         shift()
@@ -122,7 +84,7 @@ class FishingTrawlerContainer(val player: Player) :
 
         val bank = player.bank
         val deposit = unnote(item)
-        if (!bank.canAdd(item)) {
+        if (!bank.canAdd(deposit)) {
             player.sendMessage("You can't bank that item.")
             refresh()
             return

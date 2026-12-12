@@ -1,6 +1,8 @@
 package content.minigame.trawler.plugin
 
 import core.api.MapArea
+import core.api.clearLogoutListener
+import core.api.registerLogoutListener
 import core.game.activity.ActivityManager
 import core.game.activity.ActivityPlugin
 import core.game.node.entity.player.Player
@@ -46,7 +48,7 @@ class FishingTrawlerActivity :
         GameWorld.Pulser.submit(
             object : Pulse(1) {
                 override fun pulse(): Boolean {
-                    if ((nextStart - GameWorld.ticks) % 100 == 0) {
+                    if (waitingPlayers.isNotEmpty() && nextStart >= GameWorld.ticks && (nextStart - GameWorld.ticks) % 100 == 0) {
                         for (player in waitingPlayers) {
                             player.sendMessage(
                                 colorize(
@@ -56,8 +58,19 @@ class FishingTrawlerActivity :
                         }
                     }
 
-                    if (GameWorld.ticks >= nextStart && waitingPlayers.isNotEmpty()) {
+                    if (GameWorld.ticks >= nextStart && waitingPlayers.isNotEmpty() && !isAtSea()) {
+                        waitingPlayers.removeIf { player ->
+                            val loc = player.location
+                            val outside = !player.isPlaying || loc.z != 1 || loc.x !in 2668..2675 || loc.y !in 3165..3184
+                            if (outside) clearLogoutListener(player, "ft-waiting-logout")
+                            outside
+                        }
+                    }
+                    if (GameWorld.ticks >= nextStart && waitingPlayers.isNotEmpty() && !isAtSea()) {
                         val session = FishingTrawlerSession(DynamicRegion.create(8011), activity!!)
+                        for (player in waitingPlayers) {
+                            clearLogoutListener(player, "ft-waiting-logout")
+                        }
                         session.start(waitingPlayers)
                         sessions.add(session)
                         waitingPlayers.clear()
@@ -65,11 +78,11 @@ class FishingTrawlerActivity :
                     }
 
                     sessions.removeIf { session ->
-                        if (!session.isActive && session.inactiveTicks >= 100) {
+                        if (!session.isActive && session.players.isEmpty() && session.inactiveTicks >= 100) {
                             session.clearNPCs()
                             true
                         } else {
-                            if (!session.isActive) {
+                            if (!session.isActive && session.players.isEmpty()) {
                                 session.inactiveTicks++
                             }
                             false
@@ -87,11 +100,15 @@ class FishingTrawlerActivity :
         vararg args: Any?,
     ): Boolean {
         player ?: return false
-        waitingPlayers.add(player)
+        if (isAtSea() || TrawlerLoot.hasPendingCatch(player)) return false
+        addPlayer(player)
         return true
     }
 
+    fun isAtSea(): Boolean = sessions.any { it.isActive }
+
     fun addPlayer(player: Player) {
+        if (isAtSea() || player in waitingPlayers) return
         if (waitingPlayers.isEmpty()) {
             nextStart = GameWorld.ticks + WAIT_TIME
             player.dialogueInterpreter.sendDialogue(
@@ -100,10 +117,15 @@ class FishingTrawlerActivity :
             )
         }
         waitingPlayers.add(player)
+        registerLogoutListener(player, "ft-waiting-logout") {
+            waitingPlayers.remove(it)
+            it.location = Location.create(2676, 3170, 0)
+        }
     }
 
     fun removePlayer(player: Player) {
         waitingPlayers.remove(player)
+        clearLogoutListener(player, "ft-waiting-logout")
     }
 
     override fun newInstance(p: Player?): ActivityPlugin {

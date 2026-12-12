@@ -22,9 +22,14 @@ class FishingTrawlerRewardInterface : InterfaceListener {
 
         onClose(FishingTrawlerContainer.INTERFACE_ID) { player, _ ->
             val container = player.getAttribute<FishingTrawlerContainer>("ft-container")
-            container?.close()
-            player.removeAttribute("ft-container")
-            sendMessage(player, core.tools.RED + "The remaining items have been dropped on the ground!")
+            if (container != null) {
+                val hasRemaining = !container.isEmpty
+                container.close()
+                player.removeAttribute("ft-container")
+                if (hasRemaining) {
+                    sendMessage(player, core.tools.RED + "The remaining items have been dropped on the ground!")
+                }
+            }
             return@onClose true
         }
 
