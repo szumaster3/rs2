@@ -161669,7 +161669,8 @@
     "name": "Ardougne cloak 1",
     "tradeable": "false",
     "destroy": "true",
-    "id": "15345"
+    "id": "15345",
+    "equipment_slot": "1"
   },
   {
     "examine": "",
@@ -161684,7 +161685,8 @@
     "name": "Ardougne cloak 2",
     "tradeable": "false",
     "destroy": "true",
-    "id": "15347"
+    "id": "15347",
+    "equipment_slot": "1"
   },
   {
     "examine": "",
@@ -161699,7 +161701,8 @@
     "name": "Ardougne cloak 3",
     "tradeable": "false",
     "destroy": "true",
-    "id": "15349"
+    "id": "15349",
+    "equipment_slot": "1"
   },
   {
     "examine": "",

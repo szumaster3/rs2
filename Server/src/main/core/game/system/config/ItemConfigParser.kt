@@ -5,6 +5,7 @@ import com.google.gson.JsonArray
 import core.ServerConstants
 import core.api.log
 import core.cache.def.impl.ItemDefinition
+import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.impl.Animator
 import core.game.node.entity.player.link.audio.Audio
 import core.game.world.update.flag.context.Animation
@@ -60,26 +61,6 @@ class ItemConfigParser {
     }
 
     private val gson = Gson()
-
-    /**
-     * Restores the Prayer bonuses of the three Falador diary shields.
-     * Other configured equipment bonuses are retained.
-     */
-    private fun applyFaladorShieldBonuses() {
-        val shields = mapOf(
-            Items.FALADOR_SHIELD_1_14577 to 3,
-            Items.FALADOR_SHIELD_2_14578 to 5,
-            Items.FALADOR_SHIELD_3_14579 to 7
-        )
-        for ((id, prayerBonus) in shields) {
-            val definition = ItemDefinition.forId(id)
-            if (definition.id != id) continue
-            val configured = definition.getConfiguration(BONUS, IntArray(15))
-            val bonuses = configured.copyOf(maxOf(configured.size, 15))
-            bonuses[12] = prayerBonus
-            definition.handlers[BONUS] = bonuses
-        }
-    }
 
     fun load() {
         var count = 0
@@ -176,7 +157,6 @@ class ItemConfigParser {
                 count++
             }
         }
-        applyFaladorShieldBonuses()
         log(this::class.java, Log.INFO, "Parsed $count item configs.")
     }
 }

@@ -3,12 +3,14 @@ package content
 import TestUtils
 import core.api.EquipmentSlot
 import core.api.addItem
+import core.api.equipSlot
 import core.api.impact
 import core.game.global.action.EquipHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InteractionListeners
 import core.game.node.entity.player.info.Rights
+import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import org.junit.jupiter.api.Assertions
@@ -20,6 +22,27 @@ class EquipTests {
         init {
             TestUtils.preTestSetup()
             EquipHandler().defineListeners()
+        }
+    }
+
+    @Test fun ardougneCloaksCanBeWornAfterCompletingUnclaimedDiaryTasks() {
+        TestUtils.getMockPlayer("ardycloak").use { p ->
+            val diary = requireNotNull(p.achievementDiaryManager.getDiary(DiaryType.ARDOUGNE))
+            diary.levelStarted.fill(true)
+            diary.taskCompleted.forEach { it.fill(true) }
+            Assertions.assertTrue(diary.isComplete)
+            Assertions.assertEquals(-1, diary.reward)
+
+            val cloaks = intArrayOf(Items.ARDOUGNE_CLOAK_1_15345, Items.ARDOUGNE_CLOAK_2_15347, Items.ARDOUGNE_CLOAK_3_15349)
+            for (id in cloaks) {
+                Assertions.assertEquals(EquipmentSlot.CAPE, equipSlot(id))
+                Assertions.assertTrue(p.inventory.add(Item(id)))
+                val item = p.inventory.get(p.inventory.getSlot(Item(id)))
+                Assertions.assertTrue(InteractionListeners.run(id, IntType.ITEM, "wear", p, item))
+                Assertions.assertEquals(id, p.equipment[EquipmentSlot.CAPE.ordinal]?.id)
+                Assertions.assertEquals(0, p.inventory.getAmount(id))
+            }
+            Assertions.assertEquals(-1, diary.reward)
         }
     }
 
