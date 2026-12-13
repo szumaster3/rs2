@@ -4,11 +4,16 @@ import content.global.skill.summoning.SummoningScroll
 import content.global.skill.summoning.familiar.BurdenBeast
 import content.global.skill.summoning.familiar.FamiliarSpecial
 import content.global.skill.summoning.pets.Pet
+import core.api.closeSingleTab
+import core.api.getVarbit
+import core.api.openSingleTab
 import core.api.sendMessage
+import core.api.setVarbit
 import core.cache.def.impl.IfaceDefinition
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import shared.consts.Components
 
 class SummoningTabInterface : InterfaceListener {
@@ -35,18 +40,64 @@ class SummoningTabInterface : InterfaceListener {
                     17 -> callFollower(player)
                     18 -> dismissFollower(player, immediate = false)
                     19 -> takeBurden(player)
+                    20 -> renewFollower(player)
                     else -> return@onNative castFromOrb(player, button)
                 }
                 InterfaceOperation.OP6 -> when (button) {
                     10 -> callFollower(player)
                     11 -> dismissFollower(player, immediate = false)
                     12 -> takeBurden(player)
+                    13 -> renewFollower(player)
+                    else -> return@onNative false
+                }
+                InterfaceOperation.OP10 -> when (button) {
+                    7 -> openLeftClickOptions(player)
                     else -> return@onNative false
                 }
                 else -> return@onNative false
             }
             true
         }
+
+        onNative(LEFT_CLICK_OPTIONS) { player, _, operation, button, slot, _ ->
+            if (operation != InterfaceOperation.OP1 || slot != -1 ||
+                player.interfaceManager.singleTab?.id != LEFT_CLICK_OPTIONS) return@onNative false
+            when (button) {
+                in 7..20 -> setVarbit(player, VARBIT_SUMMONING_ORB_PENDING_OPTION_6455, (button - 7) / 2)
+                21 -> {
+                    val selected = getVarbit(player, VARBIT_SUMMONING_ORB_PENDING_OPTION_6455)
+                    if (selected !in 0..6) return@onNative false
+                    setVarbit(player, VARBIT_SUMMONING_ORB_LEFT_CLICK_OPTION_6454, selected, true)
+                    closeSingleTab(player)
+                }
+                else -> return@onNative false
+            }
+            true
+        }
+    }
+
+    private fun openLeftClickOptions(player: Player) {
+        val manager = player.interfaceManager
+        if (manager.isOpened() || manager.singleTab?.id?.let { it != LEFT_CLICK_OPTIONS } == true) return
+        val selected = getVarbit(player, VARBIT_SUMMONING_ORB_LEFT_CLICK_OPTION_6454).let { if (it in 0..6) it else 0 }
+        setVarbit(player, VARBIT_SUMMONING_ORB_PENDING_OPTION_6455, selected)
+        openSingleTab(player, LEFT_CLICK_OPTIONS)
+        // script2672 observes varp 1494; initialize even if the client already has that value.
+        player.packetDispatch.sendRunScript(2673, "i", selected)
+    }
+
+    private fun renewFollower(player: Player) {
+        val manager = player.familiarManager
+        val familiar = manager.familiar
+        if (familiar == null || familiar is Pet) {
+            sendMessage(player, "You don't have a familiar to renew.")
+            return
+        }
+        if (!player.inventory.contains(familiar.pouchId, 1)) {
+            sendMessage(player, "You need another pouch to renew your familiar.")
+            return
+        }
+        manager.summon(Item(familiar.pouchId, 1), false)
     }
 
     private fun callFollower(player: Player) {
@@ -96,6 +147,10 @@ class SummoningTabInterface : InterfaceListener {
     }
 
     companion object {
+        private const val LEFT_CLICK_OPTIONS = 880
+        private const val VARBIT_SUMMONING_ORB_LEFT_CLICK_OPTION_6454 = 6454
+        private const val VARBIT_SUMMONING_ORB_PENDING_OPTION_6455 = 6455
+
         /**
          * Resolve the scroll advertised by the native special-move component.
          * CS2 775 substitutes the appropriate Bull Rush scroll for the current minotaur.

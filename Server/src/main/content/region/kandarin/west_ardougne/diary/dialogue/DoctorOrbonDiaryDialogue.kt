@@ -47,7 +47,7 @@ class DoctorOrbonDiaryDialogue : DialogueFile() {
                 3 -> end()
             }
             5 -> npcl(FaceAnim.NEUTRAL, "For completing the Ardougne set, you are presented with a cloak. This cloak will become increasingly useful with each difficulty level of the set that you complete. When you are presented with your rewards, you will be told of their uses.").also { stage = 3 }
-            6 -> npc(FaceAnim.NEUTRAL, "You need to complete all of the Diary in a set of a particular difficulty, then you can claim your reward.", "Some of the Ardougne set's Diary are simple, some will require skill levels, and some might require quests to be started or completed.").also { stage++ }
+            6 -> npcl(FaceAnim.NEUTRAL, "You need to complete all of the Diary in a set of a particular difficulty, then you can claim your reward. Some of the Ardougne set's Diary are simple, some will require skill levels, and some might require quests to be started or completed.").also { stage++ }
             7 -> npcl(FaceAnim.FRIENDLY, "To claim the Ardougne task rewards, speak to Ardougne's town crier, Aleck in Yanille, or myself.").also { stage = 0 }
             8 -> npcl(FaceAnim.HAPPY, "Ah, that's a relief. You can wear an Ardougne cloak now - I have one for you.").also { stage++ }
             9 -> player("Yes please.").also { stage++ }
