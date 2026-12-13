@@ -18,6 +18,14 @@ import java.util.Locale
 
 class ArdougneCloakPlugin : InteractionListener {
     override fun defineListeners() {
+        on(CLOAKS, IntType.ITEM, "kandarin monastery") { player, node ->
+            travel(player, node.id, false)
+            true
+        }
+        on(intArrayOf(CLOAKS[1], CLOAKS[2]), IntType.ITEM, "ardougne farm") { player, node ->
+            travel(player, node.id, true)
+            true
+        }
         on(CLOAKS, IntType.ITEM, "teleports", "operate") { player, node ->
             if (node.id == CLOAKS[0]) travel(player, node.id, false)
             else openDialogue(player, CloakTeleport(node.id))
