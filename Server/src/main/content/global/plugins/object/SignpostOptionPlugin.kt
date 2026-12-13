@@ -20,7 +20,7 @@ class SignpostOptionPlugin : InteractionListener {
         on(Scenery.DANGER_SIGN_5127, IntType.SCENERY, "read") { player, _ ->
             sendDialogueLines(
                 player,
-                "<col=FFF0000>WARNING!</col>",
+                "<col=FF0000>WARNING!</col>",
                 "This area contains very dangerous creatures!",
                 "Do not pass unless properly prepared!",
             )

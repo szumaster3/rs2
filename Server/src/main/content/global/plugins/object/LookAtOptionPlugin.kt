@@ -13,7 +13,7 @@ class LookAtOptionPlugin : InteractionListener {
          * Handles interaction with footprints.
          */
 
-        for (i in Scenery.FOOTPRINTS_18877..Scenery.FOOTPRINTS_18900) {
+        for (i in (Scenery.FOOTPRINTS_18877..18886) + (18898..Scenery.FOOTPRINTS_18900)) {
             on(i, IntType.SCENERY, "look at") { player, _ ->
                 sendMessage(player, "The ${getSceneryName(i).lowercase()} seem to be going south-west.")
                 return@on true

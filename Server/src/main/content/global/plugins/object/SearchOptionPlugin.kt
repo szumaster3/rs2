@@ -53,9 +53,12 @@ class SearchOptionPlugin : OptionHandler() {
             return true
         }
         if (node.id == Scenery.SACK_14743 && !inInventory(player, Items.KNIFE_946) && !player.inCombat()) {
+            if (!addItem(player, Items.KNIFE_946)) {
+                sendMessage(player, "You don't have enough space in your inventory.")
+                return true
+            }
             sendMessage(player, "You mindlessly reach into the sack labeled 'knives'...")
             sendMessage(player, "Against all odds you pull out a knife without hurting yourself.", 2)
-            addItem(player, Items.KNIFE_946)
             return true
         }
         sendMessage(player, "You search the " + node.name.lowercase() + " but find nothing.")

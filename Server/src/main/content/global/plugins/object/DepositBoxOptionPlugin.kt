@@ -37,7 +37,7 @@ class DepositBoxOptionPlugin : InteractionListener {
     companion object {
         private fun openDepositBox(player: Player, node: Node, state: Int): Boolean {
             val option = getUsedOption(player)
-            if (option == "Deposit-all") {
+            if (option == "deposit-all") {
                 dumpContainer(player, player.inventory)
                 return true
             }

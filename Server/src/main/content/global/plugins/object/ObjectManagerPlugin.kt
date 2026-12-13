@@ -2,16 +2,13 @@ package content.global.plugins.`object`
 
 import core.api.playAudio
 import core.api.replaceScenery
-import core.api.sendMessage
 import core.cache.def.impl.SceneryDefinition
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.OptionHandler
 import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
-import core.game.node.scenery.SceneryBuilder
 import core.game.world.map.Location
-import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
@@ -46,6 +43,19 @@ class ObjectManagerPlugin : OptionHandler() {
         val name = scenery.name.lowercase()
 
         if (name.contains("drawers") || name.contains("wardrobe") || name.contains("cupboard")) {
+            val replacementId = when (option) {
+                "open" -> furnitureOpenIds[scenery.id] ?: scenery.id + 1
+                "close", "shut" -> furnitureCloseIds[scenery.id] ?: scenery.id - 1
+                else -> return false
+            }
+            val replacement = SceneryDefinition.getDefinitions()[replacementId] ?: return false
+            val family = listOf("drawers", "wardrobe", "cupboard").first { name.contains(it) }
+            val validOption = if (option == "open") {
+                replacement.hasAction("close") || replacement.hasAction("shut")
+            } else {
+                replacement.hasAction("open")
+            }
+            if (!replacement.name.contains(family, ignoreCase = true) || !validOption) return false
             when (option) {
                 "open" -> {
                     when {
@@ -70,16 +80,10 @@ class ObjectManagerPlugin : OptionHandler() {
                             player.packetDispatch.sendMessage("You open the cupboard.")
                         }
                     }
-                    replaceScenery(node, node.id + 1, -1)
+                    replaceScenery(scenery, replacementId, -1)
                     return true
                 }
 
-                "go-through" -> {
-                    if (scenery.isActive) {
-                        SceneryBuilder.replace(node, node.transform(node.getId() + 1), 80)
-                    }
-                    return true
-                }
                 "close", "shut" -> {
                     when {
                         name.contains("drawers") -> {
@@ -103,7 +107,7 @@ class ObjectManagerPlugin : OptionHandler() {
                             player.packetDispatch.sendMessage("You close the cupboard.")
                         }
                     }
-                    replaceScenery(node, node.id - 1, -1)
+                    replaceScenery(scenery, replacementId, -1)
                     return true
                 }
             }
@@ -111,12 +115,15 @@ class ObjectManagerPlugin : OptionHandler() {
         }
 
         if (name.contains("trapdoor") || name.contains("trap door")) {
-            val destination = scenery.location.transform(0, 6400, 0)
-            if (!RegionManager.isTeleportPermitted(destination)) {
-                sendMessage(player,"This doesn't seem to go anywhere.")
-                return true
+            val replacementId = trapdoorOpenIds[scenery.id] ?: trapdoorCloseIds[scenery.id] ?: return false
+            val replacement = SceneryDefinition.getDefinitions()[replacementId] ?: return false
+            val validOption = when (option) {
+                "open" -> replacement.hasAction("close") || replacement.hasAction("shut")
+                "close", "shut" -> replacement.hasAction("open")
+                else -> false
             }
-            player.properties.teleportLocation = destination
+            if (!validOption) return false
+            replaceScenery(scenery, replacementId, -1)
             return true
         }
 
@@ -138,5 +145,18 @@ class ObjectManagerPlugin : OptionHandler() {
         } else {
             null
         }
+    }
+
+    companion object {
+        private val furnitureOpenIds = mapOf(367 to 370, 368 to 371, 369 to 372)
+        private val furnitureCloseIds = mapOf(370 to 367, 371 to 368, 372 to 369, 390 to 388, 5624 to 5622)
+        private val trapdoorOpenIds = mapOf(
+            3432 to 3433, 4174 to 4173,
+            4712 to 4713, 4879 to 4880, 5131 to 5132, 5267 to 5268,
+            7434 to 7435, 12744 to 12745, 21921 to 21922, 26933 to 26934,
+            28675 to 28676, 28741 to 28742, 30571 to 30572, 37745 to 37746,
+            39274 to 39275, 39330 to 39331,
+        )
+        private val trapdoorCloseIds = trapdoorOpenIds.entries.associate { (closed, open) -> open to closed }
     }
 }

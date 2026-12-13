@@ -23,8 +23,11 @@ class MillingOptionPlugin : InteractionListener {
         private const val POT_OF_CORNFLOUR = Items.POT_OF_CORNFLOUR_7468
         private val HOPPERS = intArrayOf(Scenery.HOPPER_36881, Scenery.HOPPER_2717, Scenery.HOPPER_24071, Scenery.HOPPER_2716, Scenery.HOPPER_22422)
         private val HOPPER_CONTROLS = intArrayOf(Scenery.HOPPER_CONTROLS_2718, Scenery.HOPPER_CONTROLS_2721, Scenery.HOPPER_CONTROLS_24072, Scenery.HOPPER_CONTROLS_2720, Scenery.LEVER_22424)
-        private val FLOUR_BINS = intArrayOf(Scenery.FLOUR_BIN_1782, Scenery.FLOUR_BIN_5792, Scenery.FLOUR_BIN_22420, Scenery.FLOUR_BIN_22421, Scenery.FLOUR_BIN_24070, Scenery.FLOUR_BIN_36878)
-        private const val VARP = 695
+        private const val EMPTY_MILL_24069 = 24069
+        private const val EMPTY_MILL_36879 = 36879
+        private val FLOUR_BINS = intArrayOf(Scenery.FLOUR_BIN_1782, Scenery.FLOUR_BIN_5792, Scenery.FLOUR_BIN_22420, Scenery.FLOUR_BIN_22421, Scenery.FLOUR_BIN_24070, Scenery.FLOUR_BIN_36878, EMPTY_MILL_24069, EMPTY_MILL_36879)
+        private const val VARP_MILLING_FLOUR_BIN_695 = 695
+        private const val VARBIT_MILLING_FLOUR_BIN_3405 = 3405
     }
 
     override fun defineListeners() {
@@ -33,7 +36,7 @@ class MillingOptionPlugin : InteractionListener {
             return@on true
         }
 
-        on(FLOUR_BINS, IntType.SCENERY, "empty") { player, _ ->
+        on(FLOUR_BINS, IntType.SCENERY, "take-flour") { player, _ ->
             fillPot(player)
             return@on true
         }
@@ -58,11 +61,15 @@ class MillingOptionPlugin : InteractionListener {
             sendMessage(player, "You operate the empty hopper. Nothing interesting happens.")
             return
         }
+        if (flourCount(player) >= 30) {
+            sendMessage(player, "The flour bin is full.")
+            return
+        }
         setAttribute(player, "/save:milling:hopper", 0)
 
         when (hopperContents) {
             GRAIN -> {
-                animate(player, Animations.JARO_JADINKO_ADULT_WALK_GUARD_3571)
+                animate(player, Animations.HUMAN_LEVERDOWN_834)
                 setAttribute(
                     player,
                     "/save:milling:grain",
@@ -73,7 +80,7 @@ class MillingOptionPlugin : InteractionListener {
             }
 
             SWEETCORN -> {
-                animate(player, Animations.JARO_JADINKO_ADULT_WALK_GUARD_3571)
+                animate(player, Animations.HUMAN_LEVERDOWN_834)
                 setAttribute(
                     player,
                     "/save:milling:sweetcorn",
@@ -86,16 +93,21 @@ class MillingOptionPlugin : InteractionListener {
 
         playAudio(player, Sounds.HOPPERLEVER_2575, 1)
         playAudio(player, Sounds.GIANT_ROC_APPROACHES_3189)
-        setVarp(player, VARP, 1, true)
+        updateFlourBin(player)
     }
 
     /**
      * Fills the hopper with an item.
      */
     private fun fillHopper(player: Player, used: Item) {
-        playAudio(player, Sounds.FILL_GRAIN_2576)
-        animate(player, Animations.HUMAN_LOCKEDCHEST_537)
-        if (getAttribute(player, "milling:hopper", 0) == 0 && removeItem(player, used)) {
+        if (getAttribute(player, "milling:hopper", 0) == 0) {
+            if (flourCount(player) >= 30) {
+                sendMessage(player, "The flour bin is full.")
+                return
+            }
+            if (!removeItemFromSlot(player, used)) return
+            playAudio(player, Sounds.FILL_GRAIN_2576)
+            animate(player, Animations.HUMAN_PUT_IN_HOPPER_1559)
             setAttribute(player, "/save:milling:hopper", used.id)
             sendMessage(player, "You put the " + used.name.lowercase() + " in the hopper.")
             return
@@ -107,6 +119,10 @@ class MillingOptionPlugin : InteractionListener {
      * Fills an empty pot with flour or cornflour.
      */
     private fun fillPot(player: Player) {
+        if (flourCount(player) == 0) {
+            sendMessage(player, "The flour bin is empty.")
+            return
+        }
         if (!inInventory(player, EMPTY_POT)) {
             sendMessage(player, "I need an empty pot to hold the flour in.")
             return
@@ -138,9 +154,16 @@ class MillingOptionPlugin : InteractionListener {
                 )
             }
 
-            if (getAttribute(player, "milling:sweetcorn", 0) + getAttribute(player, "milling:grain", 0) <= 0) {
-                setVarp(player, VARP, 0, true)
-            }
+            updateFlourBin(player)
         }
+    }
+
+    private fun flourCount(player: Player): Int =
+        getAttribute(player, "milling:grain", 0) + getAttribute(player, "milling:sweetcorn", 0)
+
+    private fun updateFlourBin(player: Player) {
+        val count = flourCount(player).coerceIn(0, 30)
+        setVarp(player, VARP_MILLING_FLOUR_BIN_695, count, true)
+        setVarbit(player, VARBIT_MILLING_FLOUR_BIN_3405, count, true)
     }
 }

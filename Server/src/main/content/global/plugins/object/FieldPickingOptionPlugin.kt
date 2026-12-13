@@ -13,6 +13,7 @@ import core.game.node.scenery.SceneryBuilder
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.GameWorld.ticks
+import core.game.world.map.RegionManager
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.plugin.Plugin
@@ -42,6 +43,11 @@ class FieldPickingOptionPlugin : OptionHandler() {
         }
         val scenery = node as core.game.node.scenery.Scenery
         val plant = PickingPlant.forId(scenery.id) ?: return false
+        if (plant == PickingPlant.BANANA_TREE_5 || plant == PickingPlant.BANANA_TREE_6) {
+            // loc_12610 uses quest-dependent morphs, not ordinary banana-tree stages.
+            sendMessage(player, "You can't pick this banana tree right now.")
+            return true
+        }
         if (!scenery.isActive) {
             return true
         }
@@ -50,15 +56,11 @@ class FieldPickingOptionPlugin : OptionHandler() {
             sendMessage(player, "You don't have enough space in your inventory.")
             return true
         }
-        if (freeSlots(player) == 0) {
-            return true
-        }
 
         player.lock(1)
         setAttribute(player, "delay:picking", ticks + (if (plant == PickingPlant.FLAX) 2 else 3))
         player.animate(ANIMATION)
         playAudio(player, Sounds.PICK_2581, 30)
-        player.dispatch(ResourceProducedEvent(reward.id, reward.amount, node, -1))
         if (plant.name.startsWith("NETTLES", true,) && (
                     player.equipment[EquipmentContainer.SLOT_HANDS] == null ||
                             player.equipment[EquipmentContainer.SLOT_HANDS] != null &&
@@ -75,36 +77,56 @@ class FieldPickingOptionPlugin : OptionHandler() {
         }
 
         Pulser.submit(
-            object : Pulse(1, player) {
+            object : Pulse(1) {
                 override fun pulse(): Boolean {
+                    if (!player.isActive) {
+                        scenery.isActive = true
+                        return true
+                    }
                     if (!player.inventory.add(reward)) {
+                        scenery.isActive = true
                         sendMessage(player, "You don't have enough space in your inventory.")
                         return true
                     }
+                    player.dispatch(ResourceProducedEvent(reward.id, reward.amount, node, -1))
                     if (plant == PickingPlant.FLAX) {
                         handleFlaxPick(player, scenery, plant)
                         return true
                     }
                     val banana = plant.name.startsWith("BANANA", true)
-                    var full: core.game.node.scenery.Scenery? = null
-                    if (plant == PickingPlant.BANANA_TREE_4) {
-                        full = scenery.transform(Scenery.BANANA_TREE_2073)
-                        SceneryBuilder.replace(scenery, full)
-                    }
                     val isBloomPlant = plant == PickingPlant.FUNGI_ON_LOG || plant == PickingPlant.BUDDING_BRANCH || plant == PickingPlant.GOLDEN_PEAR_BUSH
                     if (isBloomPlant) {
-                        full = scenery.transform(scenery.id - 1)
-                        SceneryBuilder.replace(scenery, full)
+                        SceneryBuilder.replace(scenery, scenery.transform(scenery.id - 1))
                     }
                     if (!isBloomPlant) {
                         if (banana) {
-                            val targetScenery = if (plant == PickingPlant.BANANA_TREE_4) full else scenery
-                            SceneryBuilder.replace(targetScenery, scenery.transform(plant.respawn), 300)
+                            val next = scenery.transform(plant.respawn)
+                            if (SceneryBuilder.replace(scenery, next)) {
+                                val location = next.location
+                                val replacement = RegionManager.getObject(location.z, location.x, location.y, next.id)
+                                if (replacement != null) {
+                                    Pulser.submit(object : Pulse(300) {
+                                        override fun pulse(): Boolean {
+                                            val current = RegionManager.getObject(location.z, location.x, location.y, next.id)
+                                            if (current === replacement) {
+                                                SceneryBuilder.replace(replacement, replacement.transform(Scenery.BANANA_TREE_2073))
+                                            }
+                                            return true
+                                        }
+                                    })
+                                }
+                            }
                         } else {
-                            SceneryBuilder.remove(scenery, plant.respawn)
+                            val wrapper = scenery.wrapper
+                            if (wrapper !== scenery) {
+                                SceneryBuilder.remove(wrapper, plant.respawn)
+                                scenery.isActive = true
+                            } else {
+                                SceneryBuilder.remove(scenery, plant.respawn)
+                            }
                         }
                     }
-                    if (plant.name.startsWith("MORT", true)) {
+                    if (plant == PickingPlant.FUNGI_ON_LOG) {
                         sendMessage(player, "You pick a mushroom from the log.")
                     } else if (plant.name.startsWith("GLOWING", true)) {
                         sendMessage(player, "You pull the fungus from the water. It is very cold to the touch.")
@@ -177,8 +199,8 @@ class FieldPickingOptionPlugin : OptionHandler() {
         BANANA_TREE_2(Scenery.BANANA_TREE_2075, Items.BANANA_1963, 2076),
         BANANA_TREE_3(Scenery.BANANA_TREE_2076, Items.BANANA_1963, 2077),
         BANANA_TREE_4(Scenery.BANANA_TREE_2077, Items.BANANA_1963, 2078),
-        BANANA_TREE_5(Scenery.BANANA_TREE_12606, Items.BANANA_1963, 2079),
-        BANANA_TREE_6(Scenery.BANANA_TREE_12607, Items.BANANA_1963, 2080),
+        BANANA_TREE_5(Scenery.BANANA_TREE_12606, Items.BANANA_1963, -1),
+        BANANA_TREE_6(Scenery.BANANA_TREE_12607, Items.BANANA_1963, -1),
         FLAX(Scenery.FLAX_2646, Items.FLAX_1779, 30),
         ONION_0(Scenery.ONION_3366, Items.ONION_1957, 30),
         ONION_1(Scenery.ONION_5538, Items.ONION_1957, 30),
@@ -187,7 +209,7 @@ class FieldPickingOptionPlugin : OptionHandler() {
         GOLDEN_PEAR_BUSH(Scenery.A_GOLDEN_PEAR_BUSH_3513, Items.MORT_MYRE_PEAR_2974, -1),
         GLOWING_FUNGUS_0(Scenery.GLOWING_FUNGUS_4932, Items.GLOWING_FUNGUS_4075, 30),
         GLOWING_FUNGUS_1(Scenery.GLOWING_FUNGUS_4933, Items.GLOWING_FUNGUS_4075, 30),
-        RARE_FLOWERS(Scenery.TROLLWEISS_FLOWERS_5006, Items.FLOWERS_2460, 30),
+        RARE_FLOWERS(Scenery.TROLLWEISS_FLOWERS_5006, Items.TROLLWEISS_4086, 30),
         BLACK_MUSHROOMS(Scenery.BLACK_MUSHROOMS_6311, Items.BLACK_MUSHROOM_4620, 30),
         KELP(Scenery.KELP_12478, Items.KELP_7516, 30),
         RED_BANANA_TREE(Scenery.RED_BANANA_TREE_12609, Items.RED_BANANA_7572, 30),
@@ -205,6 +227,7 @@ class FieldPickingOptionPlugin : OptionHandler() {
         PRIMWEED(Scenery.PRIMWEED_29116, Items.PRIMWEED_12588, 30),
         STINKBLOOM(Scenery.STINKBLOOM_29117, Items.STINKBLOOM_12590, 30),
         TROLLWEISS_FLOWERS(Scenery.TROLLWEISS_FLOWERS_37328, Items.TROLLWEISS_4086, 30),
+        TROLLWEISS_FLOWERS_2(32731, Items.TROLLWEISS_4086, 30),
         HOLLOW_LOG(Scenery.HOLLOW_LOG_37830, Items.MUSHROOMS_10968, 30),
         ;
 

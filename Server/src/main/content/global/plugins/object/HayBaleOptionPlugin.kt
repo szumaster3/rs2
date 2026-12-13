@@ -59,9 +59,17 @@ class HayBaleOptionPlugin : InteractionListener {
          * Handles use the empty sack on hay bales.
          */
 
-        onUseWith(IntType.SCENERY, Items.EMPTY_SACK_5418, Scenery.HAY_BALE_8713) { player, used, with ->
-            replaceSlot(player, used.asItem().slot, Item(Items.HAY_SACK_6057, 1))
-            sendMessage(player, "You fill the sack with straw.")
+        onUseWith(
+            IntType.SCENERY, Items.EMPTY_SACK_5418,
+            Scenery.HAY_BALE_8713, Scenery.HAY_BALE_304, Scenery.HAY_BALE_36893,
+            Scenery.HAY_BALES_36895, Scenery.HAY_BALES_36897, Scenery.HAY_BALES_36898,
+            Scenery.HAY_BALES_36899,
+        ) { player, used, _ ->
+            val sack = used.asItem()
+            if (isInInventorySlot(player, sack)) {
+                replaceSlot(player, sack.slot, Item(Items.HAY_SACK_6057, 1))
+                sendMessage(player, "You fill the sack with straw.")
+            }
             return@onUseWith true
         }
     }
