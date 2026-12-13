@@ -2,13 +2,18 @@ package content.familiar
 
 import TestUtils
 import content.global.plugins.iface.tab.SummoningTabInterface
+import content.global.skill.summoning.familiar.npc.BloatedLeechNPC
+import core.api.addItem
+import core.api.amountInInventory
 import core.api.getVarbit
 import core.api.setVarbit
 import core.game.component.Component
 import core.game.interaction.InterfaceListeners
 import core.game.interaction.InterfaceOperation
+import core.game.node.entity.skill.Skills
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
+import shared.consts.Items
 
 class SummoningOrbTests {
     @Test
@@ -48,6 +53,37 @@ class SummoningOrbTests {
             assertTrue(InterfaceListeners.runNative(player, orb, InterfaceOperation.OP10, 7, -1, -1))
             assertEquals(6, getVarbit(player, 6455))
             manager.closeSingleTab()
+        }
+    }
+
+    @Test fun followerDetailsRenewConsumesOneMatchingPouch() {
+        TestUtils.preTestSetup()
+        SummoningTabInterface().defineInterfaceListeners()
+        TestUtils.getMockPlayer("renewfollower").use { player ->
+            val details = Component(662)
+            val pouch = Items.BLOATED_LEECH_POUCH_12061
+            player.skills.setStaticLevel(Skills.SUMMONING, 99)
+            addItem(player, pouch, 2)
+
+            assertTrue(InterfaceListeners.runNative(player, details, InterfaceOperation.OP1, 69, -1, -1))
+            assertEquals(2, amountInInventory(player, pouch))
+
+            val familiar = BloatedLeechNPC(player)
+            val location = requireNotNull(familiar.spawnLocation)
+            player.familiarManager.familiar = familiar
+            familiar.init(location, false)
+            val duration = familiar.ticks
+            familiar.handleTickActions()
+            assertTrue(familiar.ticks < duration)
+
+            assertFalse(InterfaceListeners.runNative(player, details, InterfaceOperation.OP10, 69, -1, -1))
+            assertFalse(InterfaceListeners.runNative(player, details, InterfaceOperation.OP1, 69, 0, -1))
+            assertEquals(2, amountInInventory(player, pouch))
+
+            assertTrue(InterfaceListeners.runNative(player, details, InterfaceOperation.OP1, 69, -1, -1))
+            assertEquals(1, amountInInventory(player, pouch))
+            assertSame(familiar, player.familiarManager.familiar)
+            assertEquals(duration, familiar.ticks)
         }
     }
 }

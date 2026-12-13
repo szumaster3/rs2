@@ -28,6 +28,10 @@ class SummoningTabInterface : InterfaceListener {
                     else -> return@onNative false
                 }
                 67 -> if (operation == InterfaceOperation.OP1) takeBurden(player)
+                69 -> {
+                    if (operation != InterfaceOperation.OP1) return@onNative false
+                    renewFollower(player)
+                }
                 else -> return@onNative operation == InterfaceOperation.OP1 && castFromDetails(player, button)
             }
             true
