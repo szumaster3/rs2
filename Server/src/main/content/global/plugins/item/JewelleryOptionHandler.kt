@@ -58,8 +58,8 @@ class JewelleryOptionHandler : OptionHandler() {
 
             addDialogueAction(player) { p, buttonID ->
                 val firstButtonId = 2
-                val optionIndex = (buttonID - firstButtonId).coerceIn(0, jewellery.options.lastIndex)
-                jewellery.use(p, item, optionIndex, isEquipped)
+                val optionIndex = buttonID - firstButtonId
+                if (optionIndex in jewellery.options.indices) jewellery.use(p, item, optionIndex, isEquipped)
             }
         }
 

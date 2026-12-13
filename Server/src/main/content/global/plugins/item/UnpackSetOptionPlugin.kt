@@ -23,7 +23,7 @@ class UnpackSetOptionPlugin : InteractionListener {
                 return@on true
             }
 
-            if (removeItem(player, item)) {
+            if (isInInventorySlot(player, item, slot)) {
                 replaceSlot(player, slot, Item(Items.INITIATE_SALLET_5574, 1))
                 addItem(player, Items.INITIATE_HAUBERK_5575)
                 addItem(player, Items.INITIATE_CUISSE_5576)
@@ -44,7 +44,7 @@ class UnpackSetOptionPlugin : InteractionListener {
                 return@on true
             }
 
-            if (removeItem(player, item)) {
+            if (isInInventorySlot(player, item, slot)) {
                 replaceSlot(player, slot, Item(Items.PROSELYTE_SALLET_9672, 1))
                 addItem(player, Items.PROSELYTE_HAUBERK_9674)
                 addItem(player, Items.PROSELYTE_CUISSE_9676)
@@ -65,7 +65,7 @@ class UnpackSetOptionPlugin : InteractionListener {
                 return@on true
             }
 
-            if (removeItem(player, item)) {
+            if (isInInventorySlot(player, item, slot)) {
                 replaceSlot(player, slot, Item(Items.PROSELYTE_SALLET_9672, 1))
                 addItem(player, Items.PROSELYTE_HAUBERK_9674)
                 addItem(player, Items.PROSELYTE_TASSET_9678)

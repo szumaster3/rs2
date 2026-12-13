@@ -21,13 +21,14 @@ class FoodOnSheepDogPlugin : InteractionListener {
     override fun defineListeners() {
 
         onUseAnyWith(IntType.NPC, SHEEP_DOG_NPC) { player, used, with ->
+            if (!isInInventorySlot(player, used.asItem())) return@onUseAnyWith true
             if (CONSUMABLE_BONES.contains(used.id)) {
-                if (!removeItem(player, used.asItem())) {
+                if (!removeItemFromSlot(player, used.asItem())) {
                     return@onUseAnyWith true
                 }
                 sendDialogue(player, "You give the dog some nice ${used.name.lowercase()}. It happily gnaws on them.")
             } else if (CONSUMABLE_MEATS.contains(used.id)) {
-                if (!removeItem(player, used.asItem())) {
+                if (!removeItemFromSlot(player, used.asItem())) {
                     return@onUseAnyWith true
                 }
                 sendDialogue(player, "You give the dog a nice piece of meat. It gobbles it up.")

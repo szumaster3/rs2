@@ -85,7 +85,14 @@ class DropListener : InteractionListener {
                         return@queueScript stopExecuting(player)
                     }
 
-                    val droppedItem = item.dropItem
+                    val droppedItem = when (item.id) {
+                        Items.DRAGONFIRE_SHIELD_11283 -> Item(Items.DRAGONFIRE_SHIELD_11284)
+                        Items.MINING_HELMET_5013 -> {
+                            sendMessage(player, "The helmet goes out as you drop it.")
+                            Item(Items.MINING_HELMET_5014)
+                        }
+                        else -> item.dropItem
+                    }
                     if (droppedItem.id == Items.COINS_995) {
                         playAudio(player, DROP_COINS_SOUND)
                     } else {

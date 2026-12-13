@@ -2,10 +2,13 @@ package content.data
 
 import core.api.asItem
 import core.api.hasAnItem
+import core.api.isInInventorySlot
 import core.api.isQuestComplete
-import core.api.removeItem
+import core.api.removeItemFromSlot
+import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import shared.consts.Items
 
 /**
@@ -21,18 +24,19 @@ enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: In
      * Inserts a page into this [GodBook].
      *
      * @param player The player who is inserting the page.
-     * @param bookId The id of the damaged book to insert the page into.
-     * @param pageId The id of the page being inserted.
+     * @param book The damaged book.
+     * @param page The selected page.
      */
-    fun insertPage(player: Player, bookId: Int, pageId: Int) {
+    fun insertPage(player: Player, book: Item, page: Item) {
+        val bookId = book.id
+        val pageId = page.id
         if (!isQuestComplete(player, Quests.HORROR_FROM_THE_DEEP.questName)) {
             sendMessage(player, "You need to complete The Horror from the Deep quest to do this.")
             return
         }
 
         if (bookId != damagedBookId) return
-        val slot = player.inventory.getSlot(bookId.asItem())
-        if (slot == -1) return
+        if (!isInInventorySlot(player, book)) return
 
         val data = player.savedData.globalData
         if (data.godBook != ordinal && (data.godBook != -1 || data.godPages.any { it })) {
@@ -51,13 +55,13 @@ enum class GodBook(val bookId: Int, val damagedBookId: Int, val blessItemIds: In
             return
         }
 
-        if (removeItem(player, pageId)) {
+        if (removeItemFromSlot(player, page)) {
             data.godBook = ordinal
             setPageHash(player, bookId, pageIndex)
             sendMessage(player, "You add the page to the book...")
 
             if (isComplete(player, bookId)) {
-                player.inventory.replace(this@GodBook.bookId.asItem(), slot)
+                replaceSlot(player, book.slot, this@GodBook.bookId.asItem())
                 data.setGodBook(this)
                 data.godPages.fill(false)
                 data.godBook = -1

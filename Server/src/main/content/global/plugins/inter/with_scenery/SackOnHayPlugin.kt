@@ -1,11 +1,11 @@
 package content.global.plugins.inter.with_scenery
 
-import core.api.Container
-import core.api.addItem
-import core.api.removeItem
+import core.api.isInInventorySlot
+import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.Scenery
 
@@ -22,8 +22,9 @@ class SackOnHayPlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.EMPTY_SACK_5418, *hayScenery) { player, used, _ ->
-            if (removeItem(player, used.asItem(), Container.INVENTORY)) {
-                addItem(player, Items.HAY_SACK_6057, 1)
+            val sack = used.asItem()
+            if (isInInventorySlot(player, sack)) {
+                replaceSlot(player, sack.slot, Item(Items.HAY_SACK_6057))
                 sendMessage(player, "You fill the sack with hay.")
             }
             return@onUseWith true

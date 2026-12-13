@@ -43,10 +43,6 @@ class SnowballOptionPlugin : InteractionListener {
 
         val other = node.asPlayer()
         val name = getItemName(peltable.id).lowercase()
-        if(!inInventory(player, peltable.id)) {
-            sendMessage(player, "You have run out of ${name}s.")
-            return true
-        }
 
         if (!LineValidator.hasLineOfSight(player, other)) {
             sendDialogue(player, "You can't reach them!")
@@ -57,10 +53,15 @@ class SnowballOptionPlugin : InteractionListener {
         val projectileSpeed = PROJECTILE_DELAY + PROJECTILE_SPEED + distance * PROJECTILE_DISTANCE_MULT
         val hitDelay = (projectileSpeed * PROJECTILE_TIME_CONST).toInt()
 
-        if (removeItem(player, peltable, Container.INVENTORY) || removeItem(player, peltable, Container.EQUIPMENT)) {
+        val removed = if (usedPeltable != null) {
+            removeItemFromSlot(player, peltable)
+        } else {
+            removeItem(player, peltable.id, Container.EQUIPMENT)
+        }
+        if (removed) {
             lock(player, hitDelay)
             submitWorldPulse(PeltingPulse(player, other, gfx, hitDelay, peltable.id))
-            sendMessage(player, "You pelt ${player.username} with a $name.")
+            sendMessage(player, "You pelt ${other.username} with a $name.")
         }
 
         return true

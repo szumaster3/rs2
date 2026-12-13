@@ -55,9 +55,9 @@ class FishbowlOptionPlugin : OptionHandler() {
             val item = node.asItem()
             when (item.id) {
                 FISHBOWL_WATER, FISHBOWL_SEAWEED ->
-                    if (removeItem(player, item)) {
+                    if (isInInventorySlot(player, item)) {
                         lock(player, 2)
-                        addItem(player, FISHBOWL_EMPTY)
+                        replaceSlot(player, item.slot, Item(FISHBOWL_EMPTY))
                         playAudio(player, Sounds.LIQUID_2401, 0, 1)
                         sendMessage(player, "You empty the contents of the fishbowl onto the ground.")
                     }
@@ -178,8 +178,10 @@ class FishbowlOptionPlugin : OptionHandler() {
                 5 ->
                     when (buttonId) {
                         1 -> {
-                            sendDialogue("The fishbowl shatters on the ground.")
-                            player.inventory.remove(fishbowl)
+                            val bowl = fishbowl
+                            if (bowl != null && removeItemFromSlot(player, bowl)) {
+                                sendDialogue("The fishbowl shatters on the ground.")
+                            }
                             stage = 999
                         }
 
@@ -231,7 +233,7 @@ class FishbowlOptionPlugin : OptionHandler() {
                     )
 
                 val fish = RandomFunction.rollWeightedChanceTable(*fishChance)
-                player.inventory.add(fish)
+                addItemOrDrop(player, fish.id, fish.amount)
                 var msg = "[ REPORT BUG ]"
                 when (fish.id) {
                     FISHBOWL_BLUE -> msg = "Bluefish"

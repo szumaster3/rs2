@@ -1,13 +1,14 @@
 package content.global.plugins.inter.with_npc
 
-import core.api.Container
+import core.api.isInInventorySlot
 import core.api.openDialogue
-import core.api.removeItem
+import core.api.removeItemFromSlot
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.link.diary.DiaryType
+import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -18,13 +19,14 @@ class ChaliceOnKingPlugin : InteractionListener {
          * Handles using Poison chalice on King Arthur NPC.
          */
 
-        onUseWith(IntType.NPC, Items.POISON_CHALICE_197, NPCs.KING_ARTHUR_251) { player, _, _ ->
-            openDialogue(player, ChaliceOnArthurDialogue())
+        onUseWith(IntType.NPC, Items.POISON_CHALICE_197, NPCs.KING_ARTHUR_251) { player, used, target ->
+            if (!isInInventorySlot(player, used.asItem())) return@onUseWith true
+            openDialogue(player, ChaliceOnArthurDialogue(used.asItem()), target.asNpc())
             return@onUseWith true
         }
     }
 
-    inner class ChaliceOnArthurDialogue : DialogueFile() {
+    inner class ChaliceOnArthurDialogue(private val chalice: Item) : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when(stage) {
                 0 -> npc(FaceAnim.SAD, "You have chosen poorly.").also { stage++ }
@@ -33,9 +35,12 @@ class ChaliceOnKingPlugin : InteractionListener {
                 3 -> playerl(FaceAnim.DISGUSTED_HEAD_SHAKE, "Are you sure that stuff is safe to drink?").also { stage++ }
                 4 -> npcl(FaceAnim.FRIENDLY, "Oh yes, Stankers' creations may be dangerous for those with weak constitutions, but, personally. I find them rather invigorating.").also { stage++ }
                 5 -> {
+                    val owner = player ?: return
+                    val king = npc ?: return
                     end()
-                    if(!removeItem(player!!, Items.POISON_CHALICE_197, Container.INVENTORY)) return
-                    player?.achievementDiaryManager?.finishTask(player!!, DiaryType.SEERS_VILLAGE, 0, 3)
+                    if (!king.isActive || !owner.location.withinMaxnormDistance(king.location, 1)) return
+                    if (!removeItemFromSlot(owner, chalice)) return
+                    owner.achievementDiaryManager.finishTask(owner, DiaryType.SEERS_VILLAGE, 0, 3)
                 }
             }
         }

@@ -76,15 +76,16 @@ class KittenInteractDialogue(player: Player? = null) : Dialogue(player) {
                 familiar.sendChat("Meeeeeoooow!")
                 rat.sendChat("Eeek!")
 
-                Pulser.submit(object : Pulse(5) {
+                Pulser.submit(object : Pulse(5, player, familiar) {
                     override fun pulse(): Boolean {
+                        if (player.familiarManager.familiar !== familiar) return true
                         familiar.call()
                         sendMessage(player, "The rat manages to get away!")
 
                         if (rat.name.equals("hell-rat", ignoreCase = true) && Random.nextInt(100) == 0) {
-                            familiar.owner.setAttribute("/save:hellcat", true)
-                            val pet = familiar as Pet
+                            val pet = familiar as? Pet ?: return true
                             val pets = Pets.forId(pet.itemId) ?: return true
+                            if (pets == Pets.HELLCAT || !pets.isKitten(pets.babyItemId)) return true
                             val hellcatID = when (pet.itemId) {
                                 pets.babyItemId -> Items.HELL_KITTEN_7583
                                 pets.grownItemId -> Items.HELLCAT_7582
@@ -94,6 +95,10 @@ class KittenInteractDialogue(player: Player? = null) : Dialogue(player) {
                             val item = Item(hellcatID)
                             playAudio(player, Sounds.CAT_INTO_HELLCAT_1008)
                             player.familiarManager.morphPet(item, false, pet.location)
+                            val transformed = player.familiarManager.familiar as? Pet ?: return true
+                            if (transformed.itemId != hellcatID) return true
+                            player.setAttribute("/save:hellcat:original:${transformed.details.individual}", pet.itemId)
+                            player.setAttribute("/save:hellcat", true)
                             sendMessage(player, "Your cat suddenly transforms!")
                             familiar.face(player)
                             familiar.sendChat("Meoooooow!")

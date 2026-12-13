@@ -5,23 +5,18 @@ import content.global.activity.trails.plugin.PuzzleBoxPlugin
 
 import content.region.karamja.quest.mm.dialogue.*
 import content.region.other.ape_atoll.dialogue.ZooknockAfterBattleDialogueFile
-import content.region.other.ape_atoll.dialogue.ZooknockDialogue
 import content.region.other.ape_atoll.dialogue.ZooknockDialogueFile
 import core.api.*
 import core.game.dialogue.FaceAnim
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.NPC
 import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.map.RegionManager.getLocalNpcs
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Graphics
-import core.net.packet.PacketRepository
-import core.net.packet.out.Encoders578
-import core.net.packet.out.PacketContext.CameraContext
 import shared.consts.*
 import shared.consts.Graphics as Gfx
 
@@ -42,7 +37,11 @@ class MonkeyMadnessPlugin : InteractionListener {
                     Quests.MONKEY_MADNESS.questName,
                 ) == 31
             ) {
-                openDialogue(player, ZooknockDialogue(), npc)
+                if (getAttribute(player, "mm:amulet-pending", false)) {
+                    openDialogue(player, ZooknockDialogueFile(0), npc)
+                } else {
+                    openDialogue(player, NPCs.MM_ZOOKNOCK_1425, npc)
+                }
             } else {
                 openDialogue(player, ZooknockDialogueFile(0), npc)
             }

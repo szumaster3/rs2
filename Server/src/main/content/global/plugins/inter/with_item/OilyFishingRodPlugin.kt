@@ -26,7 +26,7 @@ class OilyFishingRodPlugin : InteractionListener {
             val rodSlot = rod.slot
             val oilSlot = oil.slot
 
-            if (removeItem(player, oil) && removeItem(player, rod)) {
+            if (isInInventorySlot(player, oil, oilSlot) && isInInventorySlot(player, rod, rodSlot)) {
                 replaceSlot(player, rodSlot, Item(Items.OILY_FISHING_ROD_1585, 1))
                 replaceSlot(player, oilSlot, Item(Items.VIAL_229, 1))
                 sendMessage(player, "You rub the oil into the fishing rod.")

@@ -8,7 +8,6 @@ import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.system.task.Pulse
-import core.game.world.map.RegionManager
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
@@ -42,7 +41,7 @@ class SandSourcePlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, CONTAINER_IDS, *SANDPITS, *SAND_PILES) { player, used, with ->
             val isSandPile = with.id in SAND_PILES
-            fillSand(player, used.id, with, depletable = isSandPile)
+            fillSand(player, used.asItem(), with, depletable = isSandPile)
             return@onUseWith true
         }
 
@@ -61,11 +60,14 @@ class SandSourcePlugin : InteractionListener {
      * Fills empty containers of the given type in the player inventory with sand.
      *
      * @param player The player.
-     * @param containerId The item id.
+     * @param container The selected empty container.
      * @param source The scenery id.
      * @param depletable True if is not infinite src.
      */
-    private fun fillSand(player: Player, containerId: Int, source: Node, depletable: Boolean) {
+    private fun fillSand(player: Player, container: Item, source: Node, depletable: Boolean) {
+        val containerId = container.id
+        val start = player.location
+        var current = source
         var remaining = amountInInventory(player, containerId)
         if (remaining <= 0) return
 
@@ -78,18 +80,15 @@ class SandSourcePlugin : InteractionListener {
         var ticks = 0
 
         queueScript(player, 2, QueueStrength.WEAK) {
-            if (remaining <= 0) return@queueScript stopExecuting(player)
-
-            if (!inInventory(player, containerId)) {
+            if (remaining <= 0 || player.location != start || !current.isActive || getScenery(current.location) !== current) {
                 return@queueScript stopExecuting(player)
             }
-
-            if (depletable && RegionManager.getObject(source.location) == null) {
-                return@queueScript stopExecuting(player)
-            }
-
-            if (!removeItem(player, Item(containerId, 1), Container.INVENTORY)) {
-                return@queueScript stopExecuting(player)
+            if (ticks == 0) {
+                if (!isInInventorySlot(player, container)) return@queueScript stopExecuting(player)
+                replaceSlot(player, container.slot, Item(filledItem))
+            } else {
+                if (!removeItem(player, containerId)) return@queueScript stopExecuting(player)
+                addItemOrDrop(player, filledItem)
             }
 
             if (ticks % 2 == 0) {
@@ -98,15 +97,10 @@ class SandSourcePlugin : InteractionListener {
             }
             ticks++
 
-            if (addItem(player, filledItem)) {
-                sendMessage(player, "You fill the $itemName with sand.")
-            } else {
-                sendMessage(player, "You do not have enough inventory space.")
-                return@queueScript stopExecuting(player)
-            }
+            sendMessage(player, "You fill the $itemName with sand.")
 
             if (depletable && (1..PILE_DEPLETE_CHANCE).random() == 1) {
-                handleSandPile(source)
+                current = handleSandPile(current) ?: return@queueScript stopExecuting(player)
             }
 
             remaining--
@@ -121,7 +115,7 @@ class SandSourcePlugin : InteractionListener {
     /**
      * Handles sand pile state change after collecting sand.
      */
-    private fun handleSandPile(with: Node) {
+    private fun handleSandPile(with: Node): Node? {
         val pile = with.asScenery()
         val nextId = when (with.id) {
             Scenery.SAND_2977 -> Scenery.SAND_2978
@@ -131,15 +125,17 @@ class SandSourcePlugin : InteractionListener {
 
         if (nextId != null) {
             replaceScenery(pile, nextId, -1)
+            return getScenery(pile.location)?.takeIf { it.id == nextId }
         } else {
             removeScenery(pile)
             submitWorldPulse(object : Pulse(PILE_RESPAWN_TICKS) {
                 override fun pulse(): Boolean {
-                    addScenery(pile.transform(Scenery.SAND_2977))
+                    if (getScenery(pile.location) == null) addScenery(pile.transform(Scenery.SAND_2977))
                     return true
                 }
             })
         }
         with.isActive = false
+        return null
     }
 }

@@ -1,8 +1,10 @@
 package content.global.plugins.inter.with_item
 
-import core.api.addItem
 import core.api.animate
+import core.api.isInInventorySlot
 import core.api.lock
+import core.api.removeItemFromSlot
+import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
@@ -71,7 +73,7 @@ class FishfoodOptionPlugin : UseWithHandler(*FishFood.usables) {
     }
 
     override fun newInstance(arg: Any?): Plugin<Any> {
-        for (value in FishFood.values()) {
+        for (value in FishFood.values().distinctBy { it.with }) {
             addHandler(value.with, ITEM_TYPE, this)
         }
         return this
@@ -82,29 +84,31 @@ class FishfoodOptionPlugin : UseWithHandler(*FishFood.usables) {
      */
     override fun handle(event: NodeUsageEvent): Boolean {
         val player: Player = event.player
-        val used: Int = event.usedItem.id
-        val with: Int = event.baseItem.id
-        val product: Item? = FishFood.product(used, with)
+        val first = event.usedItem ?: return false
+        val second = event.baseItem ?: return false
+        val (ingredient, base) = if (nodeAllowed(first.id)) first to second else second to first
+        val used = ingredient.id
+        val with = base.id
+        val product = FishFood.product(used, with) ?: return false
 
-        if (product != null) {
-            player.pulseManager.run(
-                object : Pulse(1, player) {
-                    override fun pulse(): Boolean {
-                        if (player.inventory.remove(Item(with), Item(used))) {
-                            animate(player, Animation(Animations.HUMAN_LIMESTONECUTTING_1309))
-                            sendMessage(player, FishFood.message(used, with)!!)
-                            addItem(player, product.id)
-                            lock(player, 2)
-                        }
-                        return true
+        player.pulseManager.run(
+            object : Pulse(1, player) {
+                override fun pulse(): Boolean {
+                    if (!isInInventorySlot(player, base) || !isInInventorySlot(player, ingredient)) return true
+                    if (removeItemFromSlot(player, ingredient, refresh = false)) {
+                        replaceSlot(player, base.slot, product)
+                        animate(player, Animation(Animations.HUMAN_LIMESTONECUTTING_1309))
+                        sendMessage(player, FishFood.message(used, with)!!)
+                        lock(player, 2)
                     }
+                    return true
+                }
 
-                    override fun stop() {
-                        super.stop()
-                    }
-                },
-            )
-        }
+                override fun stop() {
+                    super.stop()
+                }
+            },
+        )
         return true
     }
 }

@@ -315,14 +315,5 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
             )
         }
 
-        if (event.used == Items.CHEESE_1985 && event.with == Scenery.TREADMILL_11677) {
-            runTask(player, 1) {
-                finishTask(
-                    player,
-                    DiaryLevel.EASY,
-                    EasyTasks.FEED_RIDGELEY_AT_HAIRDRESSERS
-                )
-            }
-        }
     }
 }

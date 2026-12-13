@@ -57,10 +57,10 @@ class LuthasDialogue(player: Player? = null) : Dialogue(player) {
             17 -> npc(FaceAnim.NEUTRAL, "There is a little shop over in Port Sarim that buys", "them up by the crate. I believe it is run by a man", "called Wydin.").also { stage = END_DIALOGUE }
             18 -> {
                 val amt = player.getSavedData().globalData.getKaramjaBananas()
-                if (amt < 30) {
+                if (amt < 10) {
                     player(FaceAnim.HALF_GUILTY, "No, the crate isn't full yet.").also { stage++ }
                 } else {
-                    end()
+                    player(FaceAnim.FRIENDLY, "I've filled a crate with bananas.").also { stage = 20 }
                 }
             }
 
@@ -69,10 +69,15 @@ class LuthasDialogue(player: Player? = null) : Dialogue(player) {
             21 -> {
                 end()
                 val global = player.getSavedData().globalData
+                if (!global.isLuthasTask() || global.getKaramjaBananas() < 10) return true
+                if (amountInInventory(player, Items.COINS_995) > Int.MAX_VALUE - 30) {
+                    sendMessage(player, "You can't hold that many coins.")
+                    return true
+                }
                 global.setKaramjaBannanas(0)
                 global.setLuthasTask(false)
 
-                if (player.getAttribute("stashed-rum")) {
+                if (getAttribute(player, "stashed-rum", false)) {
                     player.removeAttribute("stashed-rum")
                     player.setAttribute("/save:wydin-rum", true)
                 }

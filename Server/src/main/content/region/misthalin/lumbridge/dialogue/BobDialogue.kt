@@ -2,7 +2,10 @@ package content.region.misthalin.lumbridge.dialogue
 
 import content.data.items.RepairItem
 import content.global.plugins.item.equipment.BarrowsEquipment
+import core.api.isInInventorySlot
 import core.api.openNpcShop
+import core.api.removeItem
+import core.api.replaceSlot
 import core.api.sendNPCDialogue
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -32,6 +35,7 @@ class BobDialogue(player: Player? = null) : Dialogue(player) {
      * Represents the item being repaired.
      */
     private lateinit var item: Item
+    private var quotedCost = -1
 
     /**
      * Represents the item repairing.
@@ -85,37 +89,34 @@ class BobDialogue(player: Player? = null) : Dialogue(player) {
             19 -> player(FaceAnim.NEUTRAL, "On second thoughts, no thanks.").also { stage = END_DIALOGUE }
             20 -> {
                 end()
+                if (!npc.isActive || !player.location.withinMaxnormDistance(npc.location, 1)) return true
+                if (!isInInventorySlot(player, item) || item.id != itemId) return true
                 val repairItems = RepairItem.forId(itemId)
 
                 if (repairItems != null) {
-                    if (!player.inventory.contains(Items.COINS_995, repairItems.cost)) {
+                    if (repairItems.cost > 0 && !removeItem(player, Item(Items.COINS_995, repairItems.cost))) {
                         player.packetDispatch.sendMessage("You don't have enough to pay him.")
                         return true
                     }
-                    if (player.inventory.remove(Item(itemId, 1))) {
-                        player.inventory.remove(Item(Items.COINS_995, repairItems.cost))
-                        player.inventory.add(repairItems.product)
-                        val costText = if (repairItems.cost > 0) "${repairItems.cost}gp" else "free"
-                        player.packetDispatch.sendMessage(
-                            "Bob fixes your ${
-                                item.name.lowercase().replace("broken", "").trim()
-                            } for $costText."
-                        )
-                    }
+                    replaceSlot(player, item.slot, repairItems.product)
+                    val costText = if (repairItems.cost > 0) "${repairItems.cost}gp" else "free"
+                    player.packetDispatch.sendMessage(
+                        "Bob fixes your ${
+                            item.name.lowercase().replace("broken", "").trim()
+                        } for $costText."
+                    )
                 } else {
                     val barrowsDef = BarrowsEquipment.getDefinition(itemId) ?: return true
                     val repairCost = BarrowsEquipment.getRepairCost(item)
 
-                    if (!player.inventory.contains(Items.COINS_995, repairCost)) {
+                    if (repairCost < 0 || repairCost != quotedCost) return true
+                    if (repairCost > 0 && !removeItem(player, Item(Items.COINS_995, repairCost))) {
                         player.packetDispatch.sendMessage("You don't have enough to pay him.")
                         return true
                     }
-                    if (player.inventory.remove(Item(itemId, 1))) {
-                        player.inventory.remove(Item(Items.COINS_995, repairCost))
-                        player.inventory.add(Item(barrowsDef.repairedId))
-                        val costText = if (repairCost > 0) "${repairCost}gp" else "free"
-                        player.packetDispatch.sendMessage("Bob fixes your ${barrowsDef.itemName.lowercase()} for $costText.")
-                    }
+                    replaceSlot(player, item.slot, Item(barrowsDef.repairedId))
+                    val costText = if (repairCost > 0) "${repairCost}gp" else "free"
+                    player.packetDispatch.sendMessage("Bob fixes your ${barrowsDef.itemName.lowercase()} for $costText.")
                 }
             }
         }
@@ -156,6 +157,8 @@ class BobDialogue(player: Player? = null) : Dialogue(player) {
 
         if (repair && !wrong) {
             val cost = RepairItem.forId(itemId)?.cost ?: BarrowsEquipment.getRepairCost(item)
+            if (cost < 0) return false
+            quotedCost = cost
             val costText = if (cost > 0) "${cost}gp" else "free"
             npc("Quite badly damaged, but easy to repair. Would you", "like me to repair it for $costText?")
             stage = 18

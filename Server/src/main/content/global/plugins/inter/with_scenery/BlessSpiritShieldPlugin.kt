@@ -3,6 +3,7 @@ package content.global.plugins.inter.with_scenery
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.interaction.InteractionReach
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import shared.consts.Animations
@@ -27,7 +28,9 @@ class BlessSpiritShieldPlugin : InteractionListener {
          * Handles blessing the shields using altar.
          */
 
-        onUseWith(IntType.SCENERY, COMPONENTS, *ALTARS) { player, _, _ ->
+        onUseWith(IntType.SCENERY, COMPONENTS, *ALTARS) { player, used, altar ->
+            val item = used.asItem()
+            if (!isInInventorySlot(player, item) || !altar.isActive) return@onUseWith true
             if (!inInventory(player, Items.HOLY_ELIXIR_13754) || !inInventory(player, Items.SPIRIT_SHIELD_13734)) {
                 sendMessage(player, "You need a holy elixir and an unblessed spirit shield in order to do this.")
                 return@onUseWith true
@@ -35,20 +38,12 @@ class BlessSpiritShieldPlugin : InteractionListener {
 
             if (!hasLevelDyn(player, Skills.PRAYER, 85)) {
                 sendMessage(player, "You need a Prayer level of 85 in order to bless the shield.")
+                return@onUseWith true
             }
 
-            if (!removeItem(player, Items.HOLY_ELIXIR_13754)) {
-                return@onUseWith false
-            }
-
-            if (!removeItem(player, Items.SPIRIT_SHIELD_13734)) {
-                return@onUseWith false
-            }
-
-            if (!addItem(player, Items.BLESSED_SPIRIT_SHIELD_13736)) {
-                return@onUseWith false
-            }
-
+            val other = if (item.id == Items.HOLY_ELIXIR_13754) Items.SPIRIT_SHIELD_13734 else Items.HOLY_ELIXIR_13754
+            if (!removeItem(player, other)) return@onUseWith true
+            replaceSlot(player, item.slot, Item(Items.BLESSED_SPIRIT_SHIELD_13736))
             sendMessage(player, "You successfully bless the shield using the holy elixir.")
 
             return@onUseWith true
@@ -58,7 +53,10 @@ class BlessSpiritShieldPlugin : InteractionListener {
          * Handles blessing the shields using altar.
          */
 
-        onUseWith(IntType.SCENERY, SIGIL_MAP.keys.toIntArray(), *ANVILS) { player, used, _ ->
+        onUseWith(IntType.SCENERY, SIGIL_MAP.keys.toIntArray(), *ANVILS) { player, used, anvil ->
+            val sigil = used.asItem()
+            val product = SIGIL_MAP[sigil.id] ?: return@onUseWith false
+            if (!isInInventorySlot(player, sigil)) return@onUseWith true
             if (!inInventory(player, Items.BLESSED_SPIRIT_SHIELD_13736)) {
                 sendMessage(player, "You need a blessed spirit shield in order to continue.")
                 return@onUseWith true
@@ -82,13 +80,15 @@ class BlessSpiritShieldPlugin : InteractionListener {
                 when (buttonId) {
                     2 -> {
                         closeDialogue(player)
-                        if (removeItem(player, used) && removeItem(player, Items.BLESSED_SPIRIT_SHIELD_13736)) {
-                            val product = Item(SIGIL_MAP[used.id]!!)
-                            addItem(player, product.id)
+                        if (!InteractionReach.operable(player, anvil) || !isInInventorySlot(player, sigil) ||
+                            !hasLevelDyn(player, Skills.PRAYER, 90) || !hasLevelDyn(player, Skills.SMITHING, 85) ||
+                            !inInventory(player, Items.HAMMER_2347)) return@addDialogueAction
+                        if (removeItem(player, Items.BLESSED_SPIRIT_SHIELD_13736)) {
+                            replaceSlot(player, sigil.slot, Item(product))
                             animate(player, Animations.HUMAN_SMITHING_898)
                             sendItemDialogue(
                                 player,
-                                product.id,
+                                product,
                                 "You successfully attach the "
                                         + used.name.lowercase() +
                                         " to the blessed spirit shield."

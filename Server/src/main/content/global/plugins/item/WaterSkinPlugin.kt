@@ -1,6 +1,8 @@
 package content.global.plugins.item
 
 import content.global.plugins.inter.with_scenery.WaterSourcePlugin.WaterVessel
+import core.api.isInInventorySlot
+import core.api.replaceSlot
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
 import core.game.node.item.Item
@@ -26,22 +28,15 @@ class WaterSkinPlugin :
     }
 
     override fun handle(event: NodeUsageEvent): Boolean {
-        val waterSkin = if (event.usedItem.name.contains("skin")) event.usedItem else event.baseItem
-        val vessil = if (!event.usedItem.name.contains("skin")) event.usedItem else event.baseItem
-        if (event.player.inventory.remove(waterSkin)) {
-            event.player.inventory.add(
-                if (vessil.id == Items.VIAL_OF_WATER_227) {
-                    Item(waterSkin.id - 2)
-                } else {
-                    waterSkinId
-                },
-            )
-            for (i in data.indices) {
-                if (data[i].output == vessil.id && event.player.inventory.remove(vessil)) {
-                    event.player.inventory.add(Item(data[i].inputs.single()))
-                }
-            }
-        }
+        val player = event.player
+        val used = event.usedItem ?: return false
+        val base = event.baseItem ?: return false
+        val (vessel, skin) = if (data.any { it.output == used.id }) used to base else base to used
+        val empty = data.firstOrNull { it.output == vessel.id }?.inputs?.single() ?: return false
+        if (!isInInventorySlot(player, skin) || !isInInventorySlot(player, vessel)) return false
+        val filled = if (vessel.id == Items.VIAL_OF_WATER_227) Item(skin.id - 2) else waterSkinId
+        replaceSlot(player, vessel.slot, Item(empty), refresh = false)
+        replaceSlot(player, skin.slot, filled)
         return true
     }
 }

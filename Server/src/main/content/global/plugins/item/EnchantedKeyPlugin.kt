@@ -3,7 +3,6 @@ package content.global.plugins.item
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.node.entity.player.link.diary.DiaryType
 import core.game.world.map.zone.ZoneBorders
 import shared.consts.Items
 
@@ -24,10 +23,10 @@ class EnchantedKeyPlugin : InteractionListener {
 
             if (!inBorders(player, RUB_BORDERS)) {
                 sendMessage(player, "The key's not hot enough for this to be correct spot.")
-                return@on false
+                return@on true
             }
 
-            if (!player.inventory.isEmpty || !player.equipment.isEmpty) {
+            if (freeSlots(player) != player.inventory.capacity() - 1 || !player.equipment.isEmpty) {
                 sendDialogueLines(
                     player,
                     "You will need your Worn Equipment And Inventory to be empty",

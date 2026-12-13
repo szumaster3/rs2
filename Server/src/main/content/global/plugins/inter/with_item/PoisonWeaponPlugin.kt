@@ -1,11 +1,15 @@
 package content.global.plugins.inter.with_item
 
 import core.api.addItemOrDrop
-import core.api.removeItem
+import core.api.amountInInventory
+import core.api.inInventory
+import core.api.isInInventorySlot
+import core.api.removeItemFromSlot
 import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import shared.consts.Items
 import kotlin.math.min
@@ -35,16 +39,7 @@ class PoisonWeaponPlugin : InteractionListener {
 
             val weapon = with.asItem()
             val product = PoisonSets.itemMap[weapon.id]?.getOrNull(poisonIndex) ?: return@onUseWith false
-            val amount = min(5, weapon.amount)
-
-            if (amount == weapon.amount) {
-                replaceSlot(player, weapon.slot, Item(product, amount))
-            } else {
-                if (!removeItem(player, Item(weapon.id, amount))) {
-                    return@onUseWith false
-                }
-                addItemOrDrop(player, product, amount)
-            }
+            if (!convert(player, weapon, product)) return@onUseWith true
             replaceSlot(player, used.asItem().slot, Item(Items.VIAL_229))
             sendMessage(player, "You poison the ${weapon.name.lowercase()}.")
             return@onUseWith true
@@ -58,7 +53,7 @@ class PoisonWeaponPlugin : InteractionListener {
             val weapon = with.asItem()
             val product = KarambwanPoisonSets.itemMap[weapon.id] ?: return@onUseWith false
 
-            if (!removeItem(player, used.asItem())) {
+            if (!removeItemFromSlot(player, used.asItem())) {
                 return@onUseWith false
             }
 
@@ -75,16 +70,7 @@ class PoisonWeaponPlugin : InteractionListener {
         onUseWith(IntType.ITEM, Items.CLEANING_CLOTH_3188, *poisonedWeapons) { player, _, with ->
             val weapon = with.asItem()
             val base = PoisonSets.getBase(weapon.id) ?: return@onUseWith false
-            val amount = min(5, weapon.amount)
-
-            if (amount == weapon.amount) {
-                replaceSlot(player, weapon.slot, Item(base, amount))
-            } else {
-                if (!removeItem(player, Item(weapon.id, amount))) {
-                    return@onUseWith false
-                }
-                addItemOrDrop(player, base, amount)
-            }
+            convert(player, weapon, base)
             return@onUseWith true
         }
 
@@ -95,18 +81,25 @@ class PoisonWeaponPlugin : InteractionListener {
         onUseWith(IntType.ITEM, Items.CLEANING_CLOTH_3188, *karambwanPoisonedWeapons) { player, _, with ->
             val weapon = with.asItem()
             val base = KarambwanPoisonSets.getBase(weapon.id) ?: return@onUseWith false
-            val amount = min(5, weapon.amount)
-
-            if (amount == weapon.amount) {
-                replaceSlot(player, weapon.slot, Item(base, amount))
-            } else {
-                if (!removeItem(player, Item(weapon.id, amount))) {
-                    return@onUseWith false
-                }
-                addItemOrDrop(player, base, amount)
-            }
+            convert(player, weapon, base)
             return@onUseWith true
         }
+    }
+
+    private fun convert(player: Player, source: Item, product: Int): Boolean {
+        val amount = min(5, source.amount)
+        if (amount <= 0 || !isInInventorySlot(player, source)) return false
+        if (amount == source.amount && (!source.definition.isStackable || !inInventory(player, product))) {
+            replaceSlot(player, source.slot, Item(product, amount))
+            return true
+        }
+        if (amountInInventory(player, product) > Int.MAX_VALUE - amount) {
+            sendMessage(player, "You can't hold that many of this item.")
+            return false
+        }
+        if (!removeItemFromSlot(player, source, amount)) return false
+        addItemOrDrop(player, product, amount)
+        return true
     }
 
     internal enum class KarambwanPoisonSets(val base: Int, val kp: Int) {

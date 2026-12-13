@@ -1,6 +1,7 @@
 package content.global.plugins.inter.with_scenery
 
 import core.api.EquipmentSlot
+import core.api.removeItemFromSlot
 import core.api.sendMessage
 import core.cache.def.impl.ItemDefinition
 import core.game.interaction.IntType
@@ -11,7 +12,7 @@ import shared.consts.Scenery
 
 class HatStandPlugin : InteractionListener {
 
-    private val hats = ItemDefinition.getDefinitions().values.filter { it.getConfiguration("equipment_slot",0) == EquipmentSlot.HEAD.ordinal }.map { it.id }.toIntArray()
+    private val hats = ItemDefinition.getDefinitions().values.filter { it.getConfiguration("equipment_slot", -1) == EquipmentSlot.HEAD.ordinal }.map { it.id }.toIntArray()
     private val hatStand = Scenery.HAT_STAND_374
 
     override fun defineListeners() {
@@ -38,8 +39,9 @@ class HatStandPlugin : InteractionListener {
                 return@onUseWith true
             }
 
-            if(player.inventory.remove(used.asItem())) {
-                GroundItemManager.create(used.asItem(), player.location, player)
+            val hat = used.asItem()
+            if (removeItemFromSlot(player, hat)) {
+                GroundItemManager.create(hat, player.location, player)
                 sendMessage(player, "Oops - it fell off the hatstand!")
             }
 

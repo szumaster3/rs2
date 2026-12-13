@@ -6,6 +6,7 @@ import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Components
 import shared.consts.Items
@@ -124,16 +125,15 @@ class ScrollPlugin : InteractionListener {
             return@on true
         }
 
-        on(Items.KNIGHTS_NOTES_11734, IntType.ITEM, "read") { player, _ ->
+        on(Items.KNIGHTS_NOTES_11734, IntType.ITEM, "read") { player, node ->
             setTitle(player, 2)
             sendOptions(player, "The scroll is sealed. Do you still want to open it?", "Yes", "No")
             addDialogueAction(player) { player, button ->
-                if (button == 2) {
+                val notes = node.asItem()
+                if (button == 2 && isInInventorySlot(player, notes)) {
+                    replaceSlot(player, notes.slot, Item(Items.KNIGHTS_NOTES_11735))
                     sendMessage(player, "You break the wax seal and open the scroll.")
-                    if (removeItem(player, Items.KNIGHTS_NOTES_11734)) {
-                        addItem(player, Items.KNIGHTS_NOTES_11735)
-                        ScrollInterface.scrollSetup(player, Components.MESSAGESCROLL_220, KNIGHT_NOTES_CONTENT)
-                    }
+                    ScrollInterface.scrollSetup(player, Components.MESSAGESCROLL_220, KNIGHT_NOTES_CONTENT)
                 }
                 return@addDialogueAction
             }

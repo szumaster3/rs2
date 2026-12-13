@@ -332,7 +332,7 @@ enum class Consumables {
     ZAMMY_BREW(Potion(intArrayOf(Items.ZAMORAK_BREW_4_2450, Items.ZAMORAK_BREW_3_189, Items.ZAMORAK_BREW_2_191, Items.ZAMORAK_BREW_1_193), MultiEffect(DamageEffect(10.0, true), SkillEffect(Skills.ATTACK, 0.0, 0.25), SkillEffect(Skills.STRENGTH, 0.0, 0.15), SkillEffect(Skills.DEFENCE, 0.0, -0.1), RandomPrayerEffect(0, 10)))),
     ANTIFIRE(Potion(intArrayOf(Items.ANTIFIRE_4_2452, Items.ANTIFIRE_3_2454, Items.ANTIFIRE_2_2456, Items.ANTIFIRE_1_2458), AddTimerEffect("dragonfire:immunity", 600, true))),
     GUTH_REST(Potion(intArrayOf(Items.GUTHIX_REST_4_4417, Items.GUTHIX_REST_3_4419, Items.GUTHIX_REST_2_4421, Items.GUTHIX_REST_1_4423), GuthixRestEffect())),
-    MAGIC_ESS(Potion(intArrayOf(Items.MAGIC_ESS_MIX_1_11491, Items.MAGIC_ESS_MIX_2_11489), SkillEffect(Skills.MAGIC, 3.0, 0.0))),
+    MAGIC_ESS(Potion(intArrayOf(Items.MAGIC_ESS_MIX_2_11489, Items.MAGIC_ESS_MIX_1_11491), SkillEffect(Skills.MAGIC, 3.0, 0.0))),
     SANFEW(Potion(intArrayOf(Items.SANFEW_SERUM_4_10925, Items.SANFEW_SERUM_3_10927, Items.SANFEW_SERUM_2_10929, Items.SANFEW_SERUM_1_10931), MultiEffect(RestoreEffect(8.0, 0.25, true), AddTimerEffect("poison:immunity", secondsToTicks(90), RemoveTimerEffect("disease"))))),
     SUPER_ENERGY(Potion(intArrayOf(Items.SUPER_ENERGY_4_3016, Items.SUPER_ENERGY_3_3018, Items.SUPER_ENERGY_2_3020, Items.SUPER_ENERGY_1_3022), EnergyEffect(20))),
     BLAMISH_OIL(FakeConsumable(Items.BLAMISH_OIL_1582, "You know... I'd really rather not.")),

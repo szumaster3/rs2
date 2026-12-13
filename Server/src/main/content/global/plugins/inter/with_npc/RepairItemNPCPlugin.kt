@@ -3,6 +3,7 @@ package content.global.plugins.inter.with_npc
 import content.data.items.RepairItem
 import content.global.plugins.item.equipment.BarrowsEquipment
 import content.region.misthalin.lumbridge.dialogue.BobDialogue
+import core.api.isInInventorySlot
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -24,6 +25,7 @@ class RepairItemNPCPlugin : InteractionListener {
         ClassScanner.definePlugin(BobDialogue())
 
         onUseWith(IntType.NPC, REPAIRABLE_ITEM_IDS, *NPC_IDS) { player, used, with ->
+            if (!isInInventorySlot(player, used.asItem())) return@onUseWith true
             handleRepair(player, used.asItem(), with.asNpc())
             return@onUseWith true
         }
@@ -33,7 +35,7 @@ class RepairItemNPCPlugin : InteractionListener {
         val repairItem = RepairItem.forId(usedItem.id)
 
         if (repairItem == null && !isBarrowsItem(usedItem.id)) {
-            player.dialogueInterpreter.open(NPCs.BOB_519, npc, true, true, null)
+            player.dialogueInterpreter.open(NPCs.BOB_519, npc, true, true)
         } else {
             player.dialogueInterpreter.open(NPCs.BOB_519, npc, true, false, usedItem.id, usedItem)
         }

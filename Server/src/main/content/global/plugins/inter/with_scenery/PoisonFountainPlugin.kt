@@ -23,7 +23,8 @@ class PoisonFountainPlugin : InteractionListener {
                 sendMessage(player, "The piranhas are dead already.")
                 return@onUseWith true
             }
-            if (!removeItem(player, used)) {
+            val food = used.asItem()
+            if (!removeItemFromSlot(player, food)) {
                 return@onUseWith false
             }
             lock(player, 3)

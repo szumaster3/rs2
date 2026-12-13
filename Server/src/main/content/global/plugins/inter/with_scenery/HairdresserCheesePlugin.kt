@@ -1,10 +1,12 @@
 package content.global.plugins.inter.with_scenery
 
-import core.api.removeItem
+import content.region.asgarnia.falador.diary.FaladorAchievementDiary
+import core.api.finishDiaryTask
+import core.api.removeItemFromSlot
 import core.api.sendMessage
-import core.api.setAttribute
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.player.link.diary.DiaryType
 import shared.consts.Items
 import shared.consts.Scenery
 
@@ -20,9 +22,10 @@ class HairdresserCheesePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.CHEESE_1985, Scenery.TREADMILL_11677) { player, used, _ ->
-            if (removeItem(player, used)) {
+            val cheese = used.asItem()
+            if (removeItemFromSlot(player, cheese)) {
                 sendMessage(player, "You throw the cheese to Ridgeley, for which he appears grateful.")
-                setAttribute(player, "diary:falador:feed-ridgeley-with-cheese", true)
+                finishDiaryTask(player, DiaryType.FALADOR, 0, FaladorAchievementDiary.Companion.EasyTasks.FEED_RIDGELEY_AT_HAIRDRESSERS)
             }
             return@onUseWith true
         }

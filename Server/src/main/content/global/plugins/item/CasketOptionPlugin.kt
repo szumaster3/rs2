@@ -1,8 +1,10 @@
 package content.global.plugins.item
 
-import core.api.Container
-import core.api.removeItem
+import core.api.addItemOrDrop
+import core.api.amountInInventory
+import core.api.removeItemFromSlot
 import core.api.sendItemDialogue
+import core.api.sendMessage
 import core.api.utils.WeightBasedTable
 import core.api.utils.WeightedItem
 import core.game.interaction.IntType
@@ -49,11 +51,13 @@ class CasketOptionPlugin : InteractionListener {
         on(Items.CASKET_405, IntType.ITEM, "open") { player, node ->
             val casket = node.asItem()
 
-            if (removeItem(player, casket, Container.INVENTORY)) {
-                val finalLoot = loot.roll()
-                finalLoot.forEach { player.inventory.add(it) }
-
-                val reward = finalLoot[0]
+            val reward = loot.roll().singleOrNull() ?: return@on true
+            if (reward.id == Items.COINS_995 && amountInInventory(player, reward.id) > Int.MAX_VALUE - reward.amount) {
+                sendMessage(player, "You can't hold that many coins.")
+                return@on true
+            }
+            if (removeItemFromSlot(player, casket)) {
+                addItemOrDrop(player, reward.id, reward.amount)
 
                 val dialogueItem = if (reward.id == Items.COINS_995) {
                     getCoinDialogueItem(reward.amount)

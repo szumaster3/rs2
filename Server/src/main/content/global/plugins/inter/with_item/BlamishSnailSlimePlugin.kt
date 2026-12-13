@@ -26,11 +26,11 @@ class BlamishSnailSlimePlugin : InteractionListener {
                 return@onUseWith true
             }
 
-            if (!removeItem(player, used.asItem())) {
+            if (!removeItemFromSlot(player, used.asItem())) {
                 return@onUseWith false
             }
 
-            removeItem(player, Item(Items.SAMPLE_BOTTLE_3377, 1))
+            if (!removeItem(player, Item(Items.SAMPLE_BOTTLE_3377, 1))) return@onUseWith true
             animate(player, Animations.HUMAN_HERBING_GRIND_364)
             sendMessage(player, "You grind the blamish snail up into slimy pulp.")
             addItem(player, Items.BLAMISH_SNAIL_SLIME_1581, 1)

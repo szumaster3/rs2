@@ -40,19 +40,25 @@ class SoftclayPlugin : UseWithHandler(Items.CLAY_434) {
     override fun handle(event: NodeUsageEvent): Boolean {
         val player = event.player
 
-        val waterId = getWaterId(event) ?: return false
-        val clayAmount = player.inventory.getAmount(clayId)
+        val used = event.usedItem ?: return false
+        val base = event.baseItem ?: return false
+        val (clay, water) = if (used.id == clayId) used to base else base to used
+        if (clay.id != clayId || water.id !in waterToEmptyMap) return false
+        val clayAmount = amountInInventory(player, clayId)
 
         if (clayAmount <= 1) {
-            create(player, waterId)
+            create(player, clay, water)
         } else {
             val softClayItem = Item(softClayId)
             object : SkillDialogueHandler(player, SkillDialogue.ONE_OPTION, softClayItem) {
                 override fun create(amount: Int, index: Int) {
+                    if (amount <= 0) return
                     submitIndividualPulse(player, object : Pulse(2, player) {
                         var count = 0
                         override fun pulse(): Boolean {
-                            if (!create(player, waterId)) return true
+                            val nextClay = if (count == 0) clay else player.inventory.getItem(clay) ?: return true
+                            val nextWater = if (count == 0) water else player.inventory.getItem(water) ?: return true
+                            if (!create(player, nextClay, nextWater)) return true
                             return ++count >= amount
                         }
                     })
@@ -69,17 +75,16 @@ class SoftclayPlugin : UseWithHandler(Items.CLAY_434) {
      * Adds the corresponding empty container back to the inventory.
      *
      * @param player The player performing the action
-     * @param waterId The ID of the water container used
+     * @param clay The selected clay.
+     * @param water The selected water container.
      * @return `true` if the conversion was successful
      */
-    private fun create(player: Player, waterId: Int): Boolean {
-        val emptyId = waterToEmptyMap[waterId] ?: return false
-        if (!player.inventory.containsAll(clayId, waterId)) return false
+    private fun create(player: Player, clay: Item, water: Item): Boolean {
+        val emptyId = waterToEmptyMap[water.id] ?: return false
+        if (!isInInventorySlot(player, clay) || !isInInventorySlot(player, water)) return false
 
-        removeItem(player, clayId)
-        removeItem(player, waterId)
-        addItem(player, softClayId)
-        addItemOrDrop(player, emptyId)
+        replaceSlot(player, water.slot, Item(emptyId), refresh = false)
+        replaceSlot(player, clay.slot, Item(softClayId))
         if (inBorders(player, LumbridgeAchievementDiary.DRAYNOR_POTTERY_HOUSE)) {
             finishDiaryTask(player, DiaryType.LUMBRIDGE, 0, LumbridgeAchievementDiary.Companion.BeginnerTasks.DRAYNOR_MAKE_SOFT_CLAY)
         }
@@ -90,14 +95,5 @@ class SoftclayPlugin : UseWithHandler(Items.CLAY_434) {
             "You now have some soft, workable clay."
         )
         return true
-    }
-
-    /**
-     * Determines which item in the event is the water container.
-     */
-    private fun getWaterId(event: NodeUsageEvent): Int? {
-        val usedId = event.usedItem.id
-        if (usedId in waterToEmptyMap) return usedId
-        return event.baseItem.id.takeIf { it in waterToEmptyMap }
     }
 }

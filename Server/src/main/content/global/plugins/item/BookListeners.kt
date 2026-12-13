@@ -263,9 +263,9 @@ class BookListeners : InteractionListener {
          * Handles unlock the possibility to read the book.
          */
 
-        on(Items.LOCKED_DIARY_11761, IntType.ITEM, "unlock") { player, _ ->
+        on(Items.LOCKED_DIARY_11761, IntType.ITEM, "unlock") { player, node ->
             val success = success(player, Skills.THIEVING)
-            if (removeItem(player, Item(Items.LOCKED_DIARY_11761, 1))) {
+            if (removeItemFromSlot(player, node.asItem())) {
                 if (success) {
                     sendMessage(player, "You carefully unlock the diary.")
                     addItemOrDrop(player, Items.UNLOCKED_DIARY_11762, 1)
@@ -307,15 +307,20 @@ class BookListeners : InteractionListener {
                 return@on true
             }
 
-            if (!inInventory(player, Items.LOCKED_DIARY_11761) && getAttribute(
+            if (!inInventory(player, Items.LOCKED_DIARY_11761) && !inBank(player, Items.LOCKED_DIARY_11761) &&
+                !inInventory(player, Items.UNLOCKED_DIARY_11762) && !inBank(player, Items.UNLOCKED_DIARY_11762) && getAttribute(
                     player,
                     GameAttributes.RETURNING_CLARENCE_CHECKPOINT,
                     false
                 )
             ) {
+                if (freeSlots(player) == 0) {
+                    sendDialogue(player, "I'd better make room in my inventory first!")
+                    return@on true
+                }
                 player.animate(Animation(Animations.HUMAN_PICKUPTABLE_832))
                 sendMessage(player, "You search through the papers on the table and find a locked diary.")
-                addItemOrDrop(player, Items.LOCKED_DIARY_11761, 1)
+                addItem(player, Items.LOCKED_DIARY_11761, 1)
             } else {
                 sendMessage(player, "You search through the papers on the table and find nothing.")
             }

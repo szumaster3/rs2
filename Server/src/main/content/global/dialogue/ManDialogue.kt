@@ -2,6 +2,7 @@ package content.global.dialogue
 
 import core.api.inBorders
 import core.api.produceGroundItem
+import core.api.removeItemFromSlot
 import core.api.sendMessage
 import core.api.setAttribute
 import core.game.dialogue.Dialogue
@@ -26,7 +27,9 @@ class ManDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (npc == null) return false
-        if ((args.size > 1 && args[1] is Item) && (args[1] as Item) == Item(Items.CIDER_5763) && player.inventory.remove(Item(Items.CIDER_5763))) {
+        val cider = args.getOrNull(1) as? Item
+        if (cider != null && cider.id == Items.CIDER_5763) {
+            if (!removeItemFromSlot(player, cider)) return false
             if (inBorders(player, 2689, 3488, 2700, 3498) && inBorders(npc, 2689, 3488, 2700, 3498) &&
                 !player.achievementDiaryManager.getDiary(DiaryType.SEERS_VILLAGE)!!.isComplete(0, 6)) {
                 if (player.getAttribute("diary:seers:pub-cider", 0) >= 4) {

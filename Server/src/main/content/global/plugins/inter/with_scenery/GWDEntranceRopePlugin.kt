@@ -1,6 +1,7 @@
 package content.global.plugins.inter.with_scenery
 
-import core.api.removeItem
+import core.api.getVarbit
+import core.api.removeItemFromSlot
 import core.api.setVarbit
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -19,7 +20,8 @@ class GWDEntranceRopePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.ROPE_954, Scenery.HOLE_26340) { player, used, _ ->
-            if (!removeItem(player, used)) {
+            if (getVarbit(player, Vars.VARBIT_GWD_ROPE_ON_HOLE_3932) != 0) return@onUseWith true
+            if (!removeItemFromSlot(player, used.asItem())) {
                 return@onUseWith false
             }
             setVarbit(player, Vars.VARBIT_GWD_ROPE_ON_HOLE_3932, 1, true)

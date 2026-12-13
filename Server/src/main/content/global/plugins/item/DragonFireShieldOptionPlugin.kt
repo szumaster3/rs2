@@ -79,7 +79,7 @@ class DragonFireShieldOptionPlugin : InteractionListener {
                         removeAttribute(player, "dfs_spec")
 
                         val shield = player.equipment[EquipmentContainer.SLOT_SHIELD]
-                        if (shield == null || shield.id != Items.DRAGONFIRE_SHIELD_11283) {
+                        if (shield == null || shield !== shieldItem || shield.id != Items.DRAGONFIRE_SHIELD_11283 || shield.charge < 20 || player.locks.isLocked("dfs_recharge")) {
                             return -1
                         }
 
@@ -88,14 +88,8 @@ class DragonFireShieldOptionPlugin : InteractionListener {
 
                         shield.charge -= 20
 
-                        if (shield.charge < 20 && shieldItem.slot == EquipmentContainer.SLOT_SHIELD) {
-                            val oldItem = shield
-                            val slot = oldItem.slot
-                            val newItem = Item(Items.DRAGONFIRE_SHIELD_11284)
-
-                            if (removeItem(player, oldItem)) {
-                                replaceSlot(player, slot, newItem)
-                            }
+                        if (shield.charge < 20) {
+                            replaceSlot(player, EquipmentContainer.SLOT_SHIELD, Item(Items.DRAGONFIRE_SHIELD_11284), container = Container.EQUIPMENT)
                         }
 
                         EquipmentContainer.updateBonuses(player)
@@ -114,7 +108,7 @@ class DragonFireShieldOptionPlugin : InteractionListener {
             attack.handler = handler
 
             val victim = player.properties.combatPulse.getVictim()
-            if (player.properties.combatPulse.isAttacking && handler.canSwing(player, victim!!) == InteractionType.STILL_INTERACT) {
+            if (player.properties.combatPulse.isAttacking && victim != null && handler.canSwing(player, victim) == InteractionType.STILL_INTERACT) {
                 swing(player, victim, handler)
                 return@on true
             }
@@ -132,9 +126,8 @@ class DragonFireShieldOptionPlugin : InteractionListener {
             val slot = oldItem.slot
             val newItem = Item(Items.DRAGONFIRE_SHIELD_11284)
 
-            if (removeItem(player, oldItem)) {
-                replaceSlot(player, slot, newItem)
-            }
+            if (!isInInventorySlot(player, oldItem, slot)) return@on true
+            replaceSlot(player, slot, newItem)
 
             visualize(player, dfsEmptyAnim, dfsEmptyGfx)
             sendMessage(player, "You release the charges.")
@@ -161,22 +154,7 @@ class DragonFireShieldOptionPlugin : InteractionListener {
          */
 
         on(dragonFireShields, IntType.ITEM, "drop") { player, node ->
-            var shield = node.asItem()
-            val slot = shield.slot
-
-            if (shield.id == Items.DRAGONFIRE_SHIELD_11283) {
-                val oldItem = shield
-                val newItem = Item(Items.DRAGONFIRE_SHIELD_11284)
-
-                if (removeItem(player, oldItem)) {
-                    replaceSlot(player, slot, newItem)
-                }
-
-                shield = player.inventory.get(slot)
-            }
-
-            DropListener.drop(player, shield)
-            return@on true
+            return@on DropListener.drop(player, node.asItem())
         }
     }
 

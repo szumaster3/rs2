@@ -44,24 +44,20 @@ class FishingOffcutsPlugin : InteractionListener {
                 return@onUseWith true
             }
 
-            val slots = freeSlots(player)
-            val hasOffcuts = inInventory(player, Items.FISH_OFFCUTS_11334)
-
-            if (slots < 2 && (slots < 1 || !hasOffcuts)) {
-                sendMessage(player, "You don't have enough space in your pack to attempt cutting open the fish.")
-                return@onUseWith true
-            }
-
             queueScript(player, 1, QueueStrength.WEAK) {
                 if (!clockReady(player, Clocks.SKILLING)) {
                     return@queueScript keepRunning(player)
                 }
-                if (amountInInventory(player, fish.fishId) <= 0) {
-                    return@queueScript clearScripts(player)
+                if (!inInventory(player, Items.KNIFE_946) || !inInventory(player, fish.fishId)) {
+                    return@queueScript stopExecuting(player)
                 }
-
+                val offcuts = amountInInventory(player, Items.FISH_OFFCUTS_11334)
+                if (offcuts == Int.MAX_VALUE || (offcuts == 0 && freeSlots(player) == 0)) {
+                    sendMessage(player, "You don't have enough space in your pack to attempt cutting open the fish.")
+                    return@queueScript stopExecuting(player)
+                }
+                if (!removeItem(player, fish.fishId)) return@queueScript stopExecuting(player)
                 animate(player, Animations.BRUT_HUMAN_KNIFEUSE_6702)
-                removeItem(player, fish.fishId)
 
                 val successChance = (level.coerceAtMost(99) / fish.successDivider)
                 val success = RandomUtils.randomDouble() < successChance

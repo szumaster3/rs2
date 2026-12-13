@@ -2,13 +2,11 @@ package content.region.other.ape_atoll.dialogue
 
 import content.data.Quests
 
-import content.global.plugins.inter.with_npc.ItemsOnZooknockPlugin
 import content.region.karamja.quest.mm.cutscene.DungeonPlanCutscene
 import core.api.*
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
-import core.game.node.entity.npc.NPC
 import core.game.node.item.Item
 import core.game.world.update.flag.context.Graphics
 import core.tools.END_DIALOGUE
@@ -26,50 +24,50 @@ class ZooknockAfterBattleDialogueFile : DialogueFile() {
 /**
  * @author qmqz
  */
-class ZooknockDialogueFile(val it: Int) : DialogueFile() {
-    var i = ItemsOnZooknockPlugin()
-    var n = NPC(i.zooknockNPC)
-    var itemUsed = it
-
+class ZooknockDialogueFile(private val itemUsed: Int, private val offered: Item? = null) : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = n
+        val owner = player ?: return
+        val zooknock = npc ?: return end()
+        if (!zooknock.isActive || !owner.location.withinMaxnormDistance(zooknock.location, 1)) return end()
 
         when (stage) {
             0 -> when {
-                itemUsed == Items.GOLD_BAR_2357 && !getAttribute(player!!, "/save:mm:gold-given", false) -> {
-                    setAttribute(player!!, "/save:mm:gold-given", true)
-                    playerl(FaceAnim.HALF_ASKING,"What do you think of this?")
-                    player!!.inventory.remove(Item(Items.GOLD_BAR_2357))
-                    stage = 15
+                getAttribute(owner, "mm:amulet-pending", false) && getQuestStage(owner, Quests.MONKEY_MADNESS.questName) in 30..31 -> {
+                    npc(FaceAnim.OLD_CALM_TALK1, "Nicely done.").also { stage = 17 }
                 }
-
-                itemUsed == Items.MAMULET_MOULD_4020 && !getAttribute(player!!, "/save:mm:mould-given", false) -> {
-                    setAttribute(player!!, "/save:mm:mould-given", true)
-                    playerl(FaceAnim.HALF_ASKING,"What do you think of this?")
-                    player!!.inventory.remove(Item(Items.MAMULET_MOULD_4020))
-                    stage = 20
-                }
-
-                itemUsed == Items.MONKEY_DENTURES_4006 && !getAttribute(player!!, "/save:mm:dentures-given", false) -> {
-                    setAttribute(player!!, "/save:mm:dentures-given", true)
-                    playerl(FaceAnim.HALF_ASKING,"What do you think of this?")
-                    player!!.inventory.remove(Item(Items.MONKEY_DENTURES_4006))
-                    stage = 30
+                offered != null -> {
+                    val (key, next) = when (itemUsed) {
+                        Items.GOLD_BAR_2357 -> "mm:gold-given" to 15
+                        Items.MAMULET_MOULD_4020 -> "mm:mould-given" to 20
+                        Items.MONKEY_DENTURES_4006 -> "mm:dentures-given" to 30
+                        else -> return end()
+                    }
+                    if (getAttribute(owner, key, false)) {
+                        npc("You've already given me that.").also { stage = END_DIALOGUE }
+                        return
+                    }
+                    if (!isInInventorySlot(owner, offered) || offered.id != itemUsed ||
+                        !removeItemFromSlot(owner, offered)) return end()
+                    setAttribute(owner, "/save:$key", true)
+                    if (validateAmuletItemsGiven() == null) setAttribute(owner, "/save:mm:amulet-pending", true)
+                    playerl(FaceAnim.HALF_ASKING, "What do you think of this?")
+                    stage = next
                 }
 
                 itemUsed == Items.MONKEY_BONES_3179 && !getAttribute(player!!, "/save:mm:bones-given", false) -> {
+                    if (!removeItem(owner, Items.MONKEY_BONES_3179)) return end()
                     setAttribute(player!!, "/save:mm:bones-given", true)
                     sendItemDialogue(player!!, Items.MONKEY_BONES_3179, "You hand Zooknock the monkey remains.")
-                    player!!.inventory.remove(Item(Items.MONKEY_BONES_3179))
                     stage = 3
                 }
 
                 itemUsed == Items.MONKEY_TALISMAN_4023 && !getAttribute(player!!, "/save:mm:talisman-given", false) -> {
+                    if (!removeItem(owner, Items.MONKEY_TALISMAN_4023)) return end()
                     setAttribute(player!!, "/save:mm:talisman-given", true)
                     sendItemDialogue(player!!, Items.MONKEY_TALISMAN_4023, "You hand Zooknock the monkey talisman.")
-                    player!!.inventory.remove(Item(Items.MONKEY_TALISMAN_4023))
                     stage = 3
                 }
+                else -> end()
             }
 
             2 -> npcl(FaceAnim.ASKING, "Nicely done!").also { stage++ }
@@ -143,6 +141,9 @@ class ZooknockDialogueFile(val it: Int) : DialogueFile() {
             }
 
             44 -> {
+                if (!getAttribute(owner, "mm:amulet-pending", false) || validateAmuletItemsGiven() != null ||
+                    getQuestStage(owner, Quests.MONKEY_MADNESS.questName) !in 30..31) return end()
+                owner.removeAttribute("mm:amulet-pending")
                 addItemOrDrop(player!!, Items.ENCHANTED_BAR_4007, 1)
                 addItemOrDrop(player!!, Items.MAMULET_MOULD_4020, 1)
                 sendDoubleItemDialogue(player!!, Items.ENCHANTED_BAR_4007, Items.MAMULET_MOULD_4020, "Zooknock hands you back the gold bar and the monkey amulet mould.").also { stage = 99 }

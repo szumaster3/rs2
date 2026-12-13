@@ -15,10 +15,11 @@ class RopeOnLadyKeliPlugin : InteractionListener {
          * Handles using rope on Lady Keli (Prince ali rescue quest).
          */
 
-        onUseWith(IntType.NPC, Items.ROPE_954, NPCs.LADY_KELI_919) { player, used, _ ->
+        onUseWith(IntType.NPC, Items.ROPE_954, NPCs.LADY_KELI_919) { player, used, target ->
+            if (!isInInventorySlot(player, used.asItem()) || target.asNpc().isHidden(player)) return@onUseWith true
             if (getQuestStage(player, Quests.PRINCE_ALI_RESCUE.questName) in 40..50 && getAttribute(player, "guard-drunk", false)
             ) {
-                if (removeItem(player, used.asItem())) {
+                if (removeItemFromSlot(player, used.asItem())) {
                     sendDialogue(player, "You overpower Keli, tie her up, and put her in a cupboard.")
                     setQuestStage(player, Quests.PRINCE_ALI_RESCUE.questName, 50)
                     setAttribute(player, "keli-gone", getWorldTicks() + 350)

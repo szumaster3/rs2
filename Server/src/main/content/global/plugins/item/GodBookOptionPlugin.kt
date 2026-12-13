@@ -130,7 +130,7 @@ class GodBookOptionPlugin : InteractionListener {
 
                     val godBook = GodBook.forItem(damagedBookId, true)
                     if (godBook != null && godBook.isPage(usedPageId)) {
-                        godBook.insertPage(player, damagedBookId, usedPageId)
+                        godBook.insertPage(player, damagedBookNode.asItem(), pageNode.asItem())
                     } else {
                         sendMessage(player, "This page cannot be used with this book.")
                     }
@@ -146,7 +146,7 @@ class GodBookOptionPlugin : InteractionListener {
      */
     fun bless(player: Player, item: Node, resultId: Int) {
         val oldItem = item.asItem() ?: return
-
+        if (!isInInventorySlot(player, oldItem)) return
         when {
             getStatLevel(player, Skills.PRAYER) < 50 ->
                 sendMessage(player, "You need a Prayer level of at least 50 to do this.")
@@ -154,14 +154,9 @@ class GodBookOptionPlugin : InteractionListener {
                 sendMessage(player, "You need at least 4 Prayer points to do this.")
             else -> {
                 sendMessage(player, "You bless the ${oldItem.name.lowercase()}.")
-                player.skills.decrementPrayerPoints(40.0)
+                player.skills.decrementPrayerPoints(4.0)
 
-                val slot = oldItem.slot
-                val newItem = Item(resultId, 1)
-
-                if (removeItem(player, oldItem)) {
-                    replaceSlot(player, slot, newItem)
-                }
+                replaceSlot(player, oldItem.slot, Item(resultId))
             }
         }
     }

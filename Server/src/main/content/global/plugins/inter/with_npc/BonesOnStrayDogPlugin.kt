@@ -2,7 +2,7 @@ package content.global.plugins.inter.with_npc
 
 import content.global.skill.prayer.Bones
 import core.api.getItemName
-import core.api.removeItem
+import core.api.removeItemFromSlot
 import core.api.sendChat
 import core.api.sendMessage
 import core.game.interaction.IntType
@@ -25,7 +25,7 @@ class BonesOnStrayDogPlugin : InteractionListener {
             used as Item
             with as NPC
             var woof = "Woof"
-            if (removeItem(player, used)) {
+            if (removeItemFromSlot(player, used)) {
                 sendMessage(player, "You feed the ${with.name.lowercase()} your ${getItemName(used.id).lowercase()}.")
                 when (used.id) {
                     Items.BURNT_BONES_528 -> {

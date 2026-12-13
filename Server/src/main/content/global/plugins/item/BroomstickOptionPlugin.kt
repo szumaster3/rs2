@@ -33,26 +33,31 @@ class BroomstickOptionPlugin : InteractionListener {
          * Handles operate option.
          */
 
-        on(Items.BROOMSTICK_14057, IntType.ITEM, "operate") { player, _ ->
+        on(Items.BROOMSTICK_14057, IntType.ITEM, "operate") { player, node ->
             if (!getAttribute(player, "broom-upgrade", false)) {
                 sendMessage(player, "You don't yet know how to operate this item.")
                 return@on true
             }
 
-            if (hasTimerActive(player, GameAttributes.TELEBLOCK_TIMER)) {
+            if (player.isTeleBlocked) {
                 sendMessage(player, "A magical force has stopped you from teleporting.")
                 return@on true
             }
 
+            val broom = node.asItem()
+            fun canUseBroom() = !player.isTeleBlocked && getAttribute(player, "broom-upgrade", false) &&
+                (isInInventorySlot(player, broom) || player.equipment[broom.slot] === broom)
             sendOptions(player, "Select an Option", "Teleport to Sorceress's Garden", "Cancel")
             addDialogueAction(player) { _, option ->
                 when (option) {
                     2 -> {
                         closeInterface(player)
+                        if (!canUseBroom()) return@addDialogueAction
                         lock(player, 3)
                         visualize(player, Animations.SWEPT_TELEPORT_TAKEOFF_10538, Graphics.SWEPT_TELEPORT_TAKEOFF_SPARKLES_1867)
                         val animDuration = animationDuration(Animation(Animations.SWEPT_TELEPORT_TAKEOFF_10538))
                         queueScript(player, animDuration, QueueStrength.SOFT) {
+                            if (!canUseBroom() || !player.zoneMonitor.teleport(1, broom)) return@queueScript stopExecuting(player)
                             teleport(player, Location.create(2912, 5474, 0))
                             visualize(player, Animations.SWEPT_TELEPORT_LANDING_10537, Graphics.SWEPT_TELEPORT_TAKEOFF_SPARKLES_1867)
                             return@queueScript stopExecuting(player)
@@ -72,7 +77,7 @@ class BroomstickOptionPlugin : InteractionListener {
          * Handles hetty enchant.
          */
 
-        onUseWith(IntType.ITEM, Items.BROOM_OINTMENT_14062, Items.BROOMSTICK_14057) { player, used, _ ->
+        onUseWith(IntType.ITEM, Items.BROOM_OINTMENT_14062, Items.BROOMSTICK_14057) { player, used, broom ->
 
             val enchanted = player.getAttribute(GameAttributes.QUEST_SWEPT_AWAY_BROOM_POTION, false)
             val ointmentItem = used.asItem() ?: return@onUseWith true
@@ -80,7 +85,7 @@ class BroomstickOptionPlugin : InteractionListener {
             val vialItem = Item(Items.VIAL_229, 1)
 
             if (!enchanted) {
-                if (removeItem(player, ointmentItem)) {
+                if (isInInventorySlot(player, ointmentItem) && isInInventorySlot(player, broom.asItem())) {
                     replaceSlot(player, ointmentSlot, vialItem)
                     sendMessages(player, "You smear the broom ointment onto Maggie's broom and feel it tingle as the", "enchantment permeates the wood.")
                     setAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_BROOM_POTION, true)

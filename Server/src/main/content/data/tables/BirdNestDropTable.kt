@@ -99,13 +99,14 @@ enum class BirdNestDropTable(
      * @param item the nest item being searched
      */
     fun search(player: Player, item: Item) {
+        if (!isInInventorySlot(player, item)) return
         if (freeSlots(player) < 1) {
             sendMessage(player, "You don't have enough inventory space.")
             return
         }
 
         val reward = if (loot.size == 1) loot.first() else RandomFunction.getChanceItem(loot) ?: return
-        if (!player.inventory.hasSpaceFor(reward)) {
+        if (!hasSpaceFor(player, reward)) {
             sendMessage(player, "You don't have enough inventory space.")
             return
         }
@@ -115,7 +116,7 @@ enum class BirdNestDropTable(
 
         lock(player, 1)
         if (!addItem(player, reward.id, reward.amount)) return
-        player.inventory.replace(EMPTY_NEST, item.slot)
+        replaceSlot(player, item.slot, EMPTY_NEST)
         sendMessage(player, "You take $article $name out of the bird's nest.")
     }
 

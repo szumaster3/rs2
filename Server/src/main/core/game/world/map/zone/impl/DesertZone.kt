@@ -1,6 +1,7 @@
 package core.game.world.map.zone.impl
 
 import content.data.GameAttributes
+import content.global.plugins.inter.with_item.EnchantedWaterTiaraPlugin
 import core.api.*
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.ImpactHandler
@@ -167,10 +168,9 @@ class DesertZone : MapZone(DESERT_ZONE, true), Plugin<Any?> {
                 delay += 12
             }
 
-            val enchantedWaterTiara = inEquipment(player, Items.ENCHANTED_WATER_TIARA_11969)
-            enchantedWaterTiara?.let { _ ->
-                val charges = getCharge(Item(Items.ENCHANTED_WATER_TIARA_11969))
-                delay += charges / 1000
+            val tiara = getItemFromEquipment(player, EquipmentSlot.HEAD)
+            if (tiara != null && tiara.id == Items.ENCHANTED_WATER_TIARA_11969) {
+                delay += EnchantedWaterTiaraPlugin.drinks(tiara)
             }
 
             return delay

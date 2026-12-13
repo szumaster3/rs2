@@ -4,7 +4,6 @@ import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
-import core.game.node.item.Item
 import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
 import shared.consts.Items
@@ -27,12 +26,15 @@ class SapCollectPlugin : InteractionListener {
          * Handles collecting sap.
          */
 
-        onUseWith(IntType.SCENERY, Items.KNIFE_946, *treeIDs) { player, _, _ ->
+        onUseWith(IntType.SCENERY, Items.KNIFE_946, *treeIDs) { player, used, tree ->
             if (!inInventory(player, Items.BUCKET_1925)) {
                 sendMessage(player, "You need a bucket to do that.")
                 return@onUseWith true
             }
-            queueScript(player,2,QueueStrength.NORMAL) { _ ->
+            val start = player.location
+            queueScript(player, 2, QueueStrength.NORMAL) { _ ->
+                if (player.location != start || !tree.isActive || getScenery(tree.location) !== tree ||
+                    !isInInventorySlot(player, used.asItem())) return@queueScript stopExecuting(player)
                 if (!removeItem(player, Items.BUCKET_1925)) {
                     return@queueScript stopExecuting(player)
                 }

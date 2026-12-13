@@ -24,22 +24,35 @@ class ExperienceLampOptionPlugin : InteractionListener {
          */
 
         on(xpGainItems, IntType.ITEM, "rub", "read") { player, node ->
-            setAttribute(player, "caller") { skill: Int, _: Player ->
-                player.lock()
-                setAttribute(player, "xp_reward_item", node)
-                val lamp = LampItem.forItem(player.getAttribute("xp_reward_item", Item(Items.LAMP_2528)))
-                if (lamp == null) {
-                    sendMessage(player, "This lamp cannot be used.")
-                    return@setAttribute
+            val item = node.asItem()
+            val lamp = LampItem.forItem(item) ?: return@on false
+            val slot = item.slot
+            player.interfaceManager.open(
+                Component(Components.STATS_ADVANCEMENT_134).setUncloseEvent { _, _ ->
+                    player.interfaceManager.openDefaultTabs()
+                    removeAttribute(player, "caller")
+                    return@setUncloseEvent true
                 }
+            ) ?: return@on false
+
+            setAttribute(player, "caller") { skill: Int, _: Player ->
+                if (!isInInventorySlot(player, item, slot)) return@setAttribute
 
                 if (getStatLevel(player, skill) < lamp.requiredLevel) {
                     sendMessage(player, "You need at least ${lamp.requiredLevel} ${Skills.SKILL_NAME[skill]} to use this lamp.")
                     return@setAttribute
                 }
 
-                val itemToRemove = player.getAttribute<Any>("xp_reward_item") as? Item
-                if (itemToRemove != null && removeItem(player, itemToRemove)) {
+                val next = when (lamp.item) {
+                    Items.TOME_OF_XP_3_9656 -> Items.TOME_OF_XP_2_9657
+                    Items.TOME_OF_XP_2_9657 -> Items.TOME_OF_XP_1_9658
+                    Items.TOME_OF_XP_2ND_ED_3_13160 -> Items.TOME_OF_XP_2ND_ED_2_13161
+                    Items.TOME_OF_XP_2ND_ED_2_13161 -> Items.TOME_OF_XP_2ND_ED_1_13162
+                    else -> null
+                }
+                val consumed = if (next == null) removeItemFromSlot(player, item)
+                    else replaceSlot(player, slot, Item(next)) === item
+                if (consumed) {
                     val xp = if (lamp == LampItem.RANDOM_EVENT_LAMP_0) getStatLevel(player, skill) * 10 else lamp.experience
                     rewardXP(player, skill, xp.toDouble())
 
@@ -63,15 +76,6 @@ class ExperienceLampOptionPlugin : InteractionListener {
                     )
                 }
             }
-
-            player.interfaceManager.open(
-                Component(Components.STATS_ADVANCEMENT_134).setUncloseEvent { _, _ ->
-                    player.interfaceManager.openDefaultTabs()
-                    removeAttribute(player, "xp_reward_item")
-                    player.unlock()
-                    return@setUncloseEvent true
-                }
-            ) ?: return@on false
 
             removeTabs(player, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13)
             return@on true

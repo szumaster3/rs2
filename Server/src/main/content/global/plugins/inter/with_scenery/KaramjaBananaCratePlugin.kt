@@ -28,11 +28,15 @@ class KaramjaBananaCratePlugin : InteractionListener {
                 sendMessage(player, "I don't know what goes in there.")
                 return@onUseWith true
             }
+            if (getAttribute(player, "wydin-rum", false)) {
+                sendMessage(player, "You still have rum waiting for you in Port Sarim.")
+                return@onUseWith true
+            }
             if (getAttribute(player, "stashed-rum", false)) {
                 sendMessage(player, "There's already some rum in here...")
                 return@onUseWith true
             }
-            if (!removeItem(player, used)) {
+            if (!removeItemFromSlot(player, used.asItem())) {
                 return@onUseWith false
             }
             lock(player, 2)
@@ -56,7 +60,7 @@ class KaramjaBananaCratePlugin : InteractionListener {
                 sendMessage(player, "The crate is already full.")
                 return@onUseWith true
             }
-            if (!removeItem(player, used)) {
+            if (!removeItemFromSlot(player, used.asItem())) {
                 return@onUseWith false
             }
             lock(player, 2)
@@ -76,6 +80,10 @@ class KaramjaBananaCratePlugin : InteractionListener {
                 return@on true
             }
             val currNumBananasInCrate = player.savedData.globalData.karamjaBananas
+            if (currNumBananasInCrate == 0 && getAttribute(player, "stashed-rum", false)) {
+                sendMessage(player, "There is a bottle of rum in the crate.")
+                return@on true
+            }
             if (currNumBananasInCrate == 0) {
                 sendMessage(player, "The crate is completely empty.")
                 return@on true

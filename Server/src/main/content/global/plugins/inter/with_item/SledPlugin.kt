@@ -1,6 +1,7 @@
 package content.global.plugins.inter.with_item
 
 import core.api.*
+import core.game.global.action.EquipHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item
@@ -21,8 +22,8 @@ class SledPlugin : InteractionListener {
                 sendMessage(player, "You need cake tin to do that.")
                 return@onUseWith true
             }
-            if (removeItem(player, Item(used.asItem().id, 1)) && removeItem(player, with.asItem())) {
-                removeItem(player, Items.CAKE_TIN_1887)
+            if (isInInventorySlot(player, with.asItem(), itemSlot) && removeItemFromSlot(player, used.asItem()) &&
+                removeItem(player, Items.CAKE_TIN_1887)) {
                 replaceSlot(player, itemSlot, Item(Items.WAX_4085))
                 addItemOrDrop(player, Items.BUCKET_1925)
                 sendMessage(player, "You made some sled wax.")
@@ -49,7 +50,7 @@ class SledPlugin : InteractionListener {
             val waxSlot = waxItem.slot
             val sledSlot = sledItem.slot
 
-            if (removeItem(player, waxItem) && removeItem(player, sledItem)) {
+            if (isInInventorySlot(player, waxItem, waxSlot) && isInInventorySlot(player, sledItem, sledSlot)) {
                 animate(player, Animations.TROLLROMANCE_TOBOGGAN_WAXING_1470)
                 playAudio(player, Sounds.WAX_SLED_1871)
 
@@ -66,10 +67,8 @@ class SledPlugin : InteractionListener {
          * Handles ride interaction with sled.
          */
 
-        on(Items.SLED_4084, IntType.ITEM, "ride") { player, _ ->
-            removeItem(player, Items.SLED_4084)
-            animate(player, Animations.TROLLROMANCE_TOBOGGAN_READY_1461)
-            player.equipment.replace(Item(Items.SLED_4084), 3)
+        on(Items.SLED_4084, IntType.ITEM, "ride") { player, node ->
+            EquipHandler.handleEquip(player, node)
             return@on true
         }
 

@@ -18,6 +18,7 @@ class GodwarsEntrancePlugin : InteractionListener {
          */
 
         on(Scenery.HOLE_26340, IntType.SCENERY, "tie-rope") { player, _ ->
+            if (getVarbit(player, Vars.VARBIT_GWD_ROPE_ON_HOLE_3932) != 0) return@on true
             if (!removeItem(player, Items.ROPE_954)) {
                 sendMessage(player, "You don't have a rope to tie around the pillar.")
                 return@on true
@@ -31,6 +32,7 @@ class GodwarsEntrancePlugin : InteractionListener {
          */
 
         on(Scenery.HOLE_26341, IntType.SCENERY, "climb-down") { player, _ ->
+            if (getVarbit(player, Vars.VARBIT_GWD_ROPE_ON_HOLE_3932) != 1) return@on true
             if (getStatLevel(player, Skills.AGILITY) < 15) {
                 sendMessage(player, "You need an agility level of 15 to enter this.")
                 return@on true

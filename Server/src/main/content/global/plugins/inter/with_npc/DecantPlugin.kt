@@ -2,11 +2,9 @@ package content.global.plugins.inter.with_npc
 
 import content.data.consumables.Consumables
 import content.global.skill.cooking.brewing.CalquatKegDecant
-import core.api.Container
-import core.api.addItem
 import core.api.decantContainer
+import core.api.isInInventorySlot
 import core.api.playAudio
-import core.api.removeItem
 import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.consumable.Potion
@@ -38,8 +36,12 @@ class DecantPlugin : InteractionListener {
             val before = remove.groupingBy { it.id }.fold(0) { count, item -> count + item.amount }
             val after = add.groupingBy { it.id }.fold(0) { count, item -> count + item.amount }
             if (before == after) return false
-            for (item in remove) if (!removeItem(player, item)) return false
-            for (item in add) addItem(player, item.id, item.amount)
+            if (remove.size != add.sumOf { it.amount } || remove.distinctBy { it.slot }.size != remove.size) return false
+            if (remove.any { it.amount != 1 || !isInInventorySlot(player, it) }) return false
+            val slots = remove.iterator()
+            for (item in add) {
+                repeat(item.amount) { replaceSlot(player, slots.next().slot, Item(item.id), refresh = !slots.hasNext()) }
+            }
             return true
         }
 
@@ -59,8 +61,7 @@ class DecantPlugin : InteractionListener {
         onUseWith(IntType.ITEM, decantableItems, *decantableItems) { player, used, with ->
             if (used !is Item) return@onUseWith false
             if (with !is Item) return@onUseWith false
-            if (used.slot == with.slot || player.inventory.get(used.slot)?.id != used.id ||
-                player.inventory.get(with.slot)?.id != with.id) return@onUseWith false
+            if (used.slot == with.slot || !isInInventorySlot(player, used) || !isInInventorySlot(player, with)) return@onUseWith false
 
             // Check if these are kegs - handle with CalquatDecant
             if (CalquatKegDecant.isKeg(used.id) || CalquatKegDecant.isKeg(with.id)) {
@@ -80,53 +81,22 @@ class DecantPlugin : InteractionListener {
             val usedDose = potionUsed.getDose(used)
             val withDose = potionWith.getDose(with)
 
-            // Shouldn't be able to combine a 4 dose potion
-            if (usedDose == 4 || withDose == 4) {
-                return@onUseWith false
+            val capacity = potionUsed.ids.size
+            if (usedDose >= capacity || withDose >= capacity) return@onUseWith false
+
+            val total = usedDose + withDose
+            val filled = minOf(total, capacity)
+            val remainder = total - filled
+            val sourceId = if (remainder == 0) Items.VIAL_229 else potionUsed.ids[capacity - remainder]
+            replaceSlot(player, with.slot, Item(potionUsed.ids[capacity - filled]), refresh = false)
+            replaceSlot(player, used.slot, Item(sourceId))
+
+            val amountString = when (filled) {
+                2 -> "two"
+                3 -> "three"
+                4 -> "four"
+                else -> filled.toString()
             }
-
-            val totalDosage = usedDose + withDose
-            val fullDoses = totalDosage / 4
-            val leftoverDose = totalDosage % 4
-
-            // Replace the targeted potion item with a (4) dose potion
-            if (fullDoses != 0) {
-                replaceSlot(player, with.slot, Item(potionWith.ids.first()), with, Container.INVENTORY)
-            }
-
-            // Replace the targeted potion item with the updated dosage amount
-            if (leftoverDose != 0 && fullDoses == 0) {
-                replaceSlot(
-                    player,
-                    with.slot,
-                    Item(potionUsed.ids[potionUsed.ids.size - totalDosage]),
-                    with,
-                    Container.INVENTORY
-                )
-
-                // Replace the used with potion item with the updated dosage amount
-            } else if (leftoverDose != 0) {
-                replaceSlot(
-                    player,
-                    used.slot,
-                    Item(potionUsed.ids[potionUsed.ids.size - leftoverDose]),
-                    used,
-                    Container.INVENTORY
-                )
-            }
-
-            // Replace the used with potion item with an empty vial
-            if (leftoverDose == 0 || fullDoses == 0) {
-                replaceSlot(player, used.slot, Item(Items.VIAL_229), used, Container.INVENTORY)
-            }
-
-            // Send message/Play sound
-            val amountString = when {
-                totalDosage >= 4 -> "four"
-                totalDosage == 3 -> "three"
-                else -> "two"
-            }
-
             sendMessage(player, "You have combined the liquid into $amountString doses.")
             playAudio(player, Sounds.LIQUID_2401)
 
@@ -173,7 +143,7 @@ class DecantPlugin : InteractionListener {
             }
 
             // Get the 2-dose version of this potion by index
-            val twoDoseId = potion.ids[2]
+            val twoDoseId = potion.ids[potion.ids.size - 2]
 
             // Replace ingredients with products
             replaceSlot(player, with.slot, Item(twoDoseId))

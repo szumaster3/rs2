@@ -1,5 +1,9 @@
 package content.global.plugins.item
 
+import core.api.addItem
+import core.api.freeSlots
+import core.api.isInInventorySlot
+import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -27,18 +31,18 @@ class GodswordDismantlePlugin : InteractionListener {
 
         on(godswordItem, IntType.ITEM, "dismantle") { player, node ->
             val item = node.asItem()
-            if (item.slot < 0 || player.inventory.getNew(item.slot).id != item.id) {
+            if (!isInInventorySlot(player, item)) {
                 return@on true
             }
 
-            if (player.inventory.freeSlot() == -1) {
+            if (freeSlots(player) == 0) {
                 sendMessage(player, "Not enough space in your inventory.")
                 return@on true
             }
 
             sendMessage(player, "You detach the hilt from the blade.")
-            player.inventory.replace(null, item.slot, false)
-            player.inventory.add(Item(Items.ARMADYL_HILT_11702 + (item.id - Items.ARMADYL_GODSWORD_11694)), bladeItem)
+            replaceSlot(player, item.slot, bladeItem)
+            addItem(player, Items.ARMADYL_HILT_11702 + (item.id - Items.ARMADYL_GODSWORD_11694))
             return@on true
         }
     }

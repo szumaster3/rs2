@@ -14,9 +14,10 @@ class ScarecrowListener : InteractionListener {
          * Handles using hay sack with watermelon to creating scarecrow.
          */
 
-        onUseWith(IntType.ITEM, Items.HAY_SACK_6058, Items.WATERMELON_5982) { player, _, _ ->
+        onUseWith(IntType.ITEM, Items.HAY_SACK_6058, Items.WATERMELON_5982) { player, sack, melon ->
             if (getStatLevel(player, Skills.FARMING) >= 23) {
-                if (removeItem(player, Items.HAY_SACK_6058, Container.INVENTORY) && removeItem(player, Items.WATERMELON_5982, Container.INVENTORY) && addItem(player, Items.SCARECROW_6059)) {
+                if (isInInventorySlot(player, melon.asItem()) && removeItemFromSlot(player, sack.asItem()) &&
+                    removeItemFromSlot(player, melon.asItem()) && addItem(player, Items.SCARECROW_6059)) {
                     rewardXP(player, Skills.FARMING, 25.0)
                     sendMessages(
                         player,

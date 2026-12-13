@@ -1,8 +1,10 @@
 package content.global.plugins.inter.with_npc
 
 import content.global.skill.summoning.pets.Pet
+import content.global.skill.summoning.pets.Pets
 import core.api.animate
-import core.api.removeItem
+import core.api.isInInventorySlot
+import core.api.replaceSlot
 import core.api.sendChat
 import core.api.sendMessage
 import core.game.interaction.IntType
@@ -27,33 +29,34 @@ class MilkOnHellcatPlugin : InteractionListener {
     override fun defineListeners() {
 
         onUseWith(IntType.NPC, MILK, *HELL_CATS) { player, used, with ->
-            val npc = with.asNpc()
-            if (!HELL_CATS.contains(npc.id)) {
-                return@onUseWith false
-            }
-            if (used.id != MILK) {
+            val pet = with as? Pet ?: return@onUseWith true
+            if (pet !== player.familiarManager.familiar || pet.owner !== player || !pet.isActive) return@onUseWith true
+            val milk = used.asItem()
+            if (!isInInventorySlot(player, milk)) return@onUseWith true
+
+            val key = "hellcat:original:${pet.details.individual}"
+            val original = Pets.forId(player.getAttribute(key, -1))
+            if (original == null || original == Pets.HELLCAT || !original.isKitten(original.babyItemId)) {
                 sendMessage(player, "The cat doesn't want that.")
                 return@onUseWith true
             }
-
-            if (!removeItem(player, used.asItem())) {
-                return@onUseWith true
+            val catId = when (pet.itemId) {
+                Pets.HELLCAT.babyItemId -> original.babyItemId
+                Pets.HELLCAT.grownItemId -> original.grownItemId
+                Pets.HELLCAT.overgrownItemId -> original.overgrownItemId
+                else -> return@onUseWith true
             }
 
             animate(player, FEED_ANIMATION)
-            sendChat(npc, "Meeow!")
-
-            val familiar = player.familiarManager.familiar
-            if (familiar is Pet) {
-                player.familiarManager.morphPet(
-                    Item(familiar.itemId),
-                    false,
-                    player.location
-                )
-                player.sendMessage("Your hell-cat transforms into an ordinary cat.")
+            sendChat(pet, "Meeow!")
+            player.familiarManager.morphPet(Item(catId), false, pet.location)
+            if ((player.familiarManager.familiar as? Pet)?.itemId == catId) {
+                replaceSlot(player, milk.slot, Item(Items.BUCKET_1925))
+                player.removeAttribute(key)
+                player.setAttribute("/save:hellcat", false)
+                sendMessage(player, "Your hell-cat transforms into an ordinary cat.")
             }
             return@onUseWith true
-
         }
     }
 }

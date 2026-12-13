@@ -72,8 +72,8 @@ class JewelleryListener : InteractionListener {
                     stage = 1
                 }
                 1 -> {
-                    val optionIndex = (buttonID - 1).coerceIn(0, jewellery.options.lastIndex)
-                    jewellery.use(player!!, item, optionIndex, isEquipped)
+                    val optionIndex = buttonID - 1
+                    if (optionIndex in jewellery.options.indices) jewellery.use(player!!, item, optionIndex, isEquipped)
                     end()
                 }
             }

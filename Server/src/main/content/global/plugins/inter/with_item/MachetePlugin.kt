@@ -29,18 +29,23 @@ class MachetePlugin : InteractionListener {
 
     override fun defineListeners() {
         for ((thatchId, name) in thatchMap) {
-            onUseWith(IntType.ITEM, macheteIDs, thatchId) { player, used, _ ->
-                handleThatch(player, used, thatchId, name)
+            onUseWith(IntType.ITEM, macheteIDs, thatchId) { player, used, with ->
+                handleThatch(player, used, with, name)
                 return@onUseWith true
             }
         }
     }
 
-    private fun handleThatch(player: Player, machete: Node, thatchId: Int, typeName: String) {
+    private fun handleThatch(player: Player, machete: Node, thatch: Node, typeName: String) {
+        val amount = RandomFunction.random(3, 6)
+        if (amountInInventory(player, skewerStick) > Int.MAX_VALUE - amount) {
+            sendMessage(player, "You can't hold that many skewer sticks.")
+            return
+        }
+        if (!removeItemFromSlot(player, thatch.asItem())) return
         animate(player, getAnimation(machete))
         playAudio(player, Sounds.TBCU_PREPARE_WOOD_1274)
-        if (!removeItem(player, thatchId, Container.INVENTORY)) return
-        addItem(player, skewerStick, RandomFunction.random(3, 6))
+        addItem(player, skewerStick, amount)
         sendMessage(player, "You slice the $typeName into skewer sticks")
     }
 

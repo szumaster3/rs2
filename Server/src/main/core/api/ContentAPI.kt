@@ -399,6 +399,21 @@ fun <T> removeItem(
 }
 
 /**
+ * Checks the exact inventory instance, including a slot captured before a delay.
+ */
+fun isInInventorySlot(player: Player, item: Item, slot: Int = item.slot): Boolean =
+    player.inventory[slot] === item
+
+/**
+ * Removes only from the selected inventory stack, without falling back to another slot.
+ */
+fun removeItemFromSlot(player: Player, item: Item, amount: Int = 1, refresh: Boolean = true): Boolean {
+    val slot = item.slot
+    if (!isInInventorySlot(player, item, slot) || amount !in 1..item.amount) return false
+    return player.inventory.remove(Item(item.id, amount, item.charge), slot, refresh)
+}
+
+/**
  * Adds an item to the player's specified container.
  *
  * @param player The player receiving the item.
@@ -456,6 +471,10 @@ fun addItemOrBank(
         }
     }
 }
+
+/** Allows a batch of inventory replacements to notify listeners on the last change. */
+fun replaceSlot(player: Player, slot: Int, item: Item, refresh: Boolean): Item? =
+    player.inventory.replace(if (item.id == 65535 || item.amount <= 0) null else item, slot, refresh)
 
 /**
  * Replaces an item in a specified slot of the player's inventory, equipment, or bank, and logs a dupe attempt if necessary.

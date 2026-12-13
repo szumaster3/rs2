@@ -102,7 +102,10 @@ class MorphOptionPlugin : Plugin<Any> {
         val currentTicks = GameWorld.ticks
         player.locks.lockMovement(currentTicks + 900000000)
         player.locks.lockInteractions(currentTicks + 90000000)
-        player.locks.lockTeleport(currentTicks + 900000000)
+        if (!player.locks.isTeleportLocked()) {
+            player.locks.lockTeleport(currentTicks + 900000000)
+            setAttribute(player, "morph:teleport-lock", true)
+        }
     }
 
     /**

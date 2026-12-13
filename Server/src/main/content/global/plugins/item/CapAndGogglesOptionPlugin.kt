@@ -21,7 +21,7 @@ class CapAndGogglesOptionPlugin : InteractionListener {
          */
 
         on(capAndGoggles, IntType.ITEM, "split") { player, node ->
-            if (freeSlots(player) < 2) {
+            if (freeSlots(player) < 1) {
                 sendDialogue(player, "You don't have enough inventory space for that.")
                 return@on true
             }
@@ -29,7 +29,7 @@ class CapAndGogglesOptionPlugin : InteractionListener {
             val item = node.asItem() ?: return@on true
             val slot = item.slot
 
-            if (removeItem(player, item)) {
+            if (isInInventorySlot(player, item, slot)) {
                 replaceSlot(player, slot, Item(bomberCap, 1))
                 addItem(player, gnomeGoggles, 1)
             }

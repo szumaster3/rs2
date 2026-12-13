@@ -20,10 +20,10 @@ class EmptyOptionPlugin: InteractionListener {
 
         on(EmptyItem.emptyItemList.toIntArray(), IntType.ITEM, "empty", "empty bowl", "empty dish", "empty tray", "empty tin") { player, node ->
             val item = node as? Item ?: return@on false
-            if (item.slot < 0 || player.inventory.get(item.slot)?.id != item.id) return@on false
+            if (!isInInventorySlot(player, item)) return@on false
             val empty = EmptyItem.getEmpty(item.id)
                 ?: if (item.id in EmptyItem.emptyItemList) Items.VIAL_229 else return@on false
-            player.inventory.replace(Item(empty), item.slot)
+            replaceSlot(player, item.slot, Item(empty))
             if (item.id == Items.UNIDENTIFIED_LIQUID_702) {
                 sendChat(player, "You very carefully empty out the liquid.")
             } else {

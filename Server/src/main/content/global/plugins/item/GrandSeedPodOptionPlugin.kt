@@ -7,6 +7,7 @@ import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import core.game.world.map.Location
 import shared.consts.Animations
 import shared.consts.Components
@@ -25,13 +26,15 @@ private const val LAUNCH_ANIMATION = 4547
  */
 class GrandSeedPodOptionPlugin : InteractionListener {
     override fun defineListeners() {
-        on(intArrayOf(Items.GRAND_SEED_POD_9469), IntType.ITEM, "squash", "launch") { player, _ ->
+        on(intArrayOf(Items.GRAND_SEED_POD_9469), IntType.ITEM, "squash", "launch") { player, node ->
             val option = getUsedOption(player)
-            if (!removeItem(player, Items.GRAND_SEED_POD_9469)) return@on false
+            if (option != "launch" && option != "squash") return@on false
+            val pod = node.asItem()
+            if (!isInInventorySlot(player, pod) || !player.zoneMonitor.teleport(1, pod)) return@on true
 
             when (option) {
-                "launch" -> launchSeedPod(player)
-                "squash" -> squashSeedPod(player)
+                "launch" -> launchSeedPod(player, pod)
+                "squash" -> squashSeedPod(player, pod)
                 else -> return@on false
             }
             true
@@ -43,13 +46,12 @@ class GrandSeedPodOptionPlugin : InteractionListener {
      *
      * @param player The player.
      */
-    private fun launchSeedPod(player: Player) {
+    private fun launchSeedPod(player: Player, pod: Item) {
         visualize(player, LAUNCH_ANIMATION, LAUNCH_GRAPHICS)
         delayEntity(player, 7)
         queueScript(player, 3, QueueStrength.SOFT) { stage ->
             when (stage) {
                 0 -> {
-                    rewardXP(player, Skills.FARMING, 100.0)
                     openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
                     keepRunning(player)
                 }
@@ -58,7 +60,10 @@ class GrandSeedPodOptionPlugin : InteractionListener {
                     delayScript(player, 3)
                 }
                 2 -> {
-                    teleport(player, GnomeGlider.TA_QUIR_PRIW.location)
+                    if (isInInventorySlot(player, pod) && player.zoneMonitor.teleport(1, pod) && removeItemFromSlot(player, pod)) {
+                        teleport(player, GnomeGlider.TA_QUIR_PRIW.location)
+                        rewardXP(player, Skills.FARMING, 100.0)
+                    }
                     delayScript(player, 2)
                 }
                 3 -> {
@@ -76,7 +81,7 @@ class GrandSeedPodOptionPlugin : InteractionListener {
      *
      * @param player The player.
      */
-    private fun squashSeedPod(player: Player) {
+    private fun squashSeedPod(player: Player, pod: Item) {
         visualize(player, SQUASH_ANIM_BEGIN, SQUASH_GRAPHICS_BEGIN)
         delayEntity(player, 12)
         queueScript(player, 3, QueueStrength.SOFT) { stage ->
@@ -86,6 +91,10 @@ class GrandSeedPodOptionPlugin : InteractionListener {
                     keepRunning(player)
                 }
                 1 -> {
+                    if (!isInInventorySlot(player, pod) || !player.zoneMonitor.teleport(1, pod) || !removeItemFromSlot(player, pod)) {
+                        resetAnimator(player)
+                        return@queueScript stopExecuting(player)
+                    }
                     teleport(player, Location.create(2464, 3494, 0))
                     keepRunning(player)
                 }

@@ -101,7 +101,7 @@ enum class EnchantedJewellery(
     AMULET_OF_GLORY_T(
         options = AMULET_OF_GLORY.options,
         locations = AMULET_OF_GLORY.locations,
-        crumbled = true,
+        crumbled = false,
         Items.AMULET_OF_GLORY_T4_10354,
         Items.AMULET_OF_GLORY_T3_10356,
         Items.AMULET_OF_GLORY_T2_10358,
@@ -226,7 +226,11 @@ enum class EnchantedJewellery(
         buttonID: Int,
         isEquipped: Boolean
     ): Boolean {
+        val slot = item.slot
+        fun stillHeld() = if (isEquipped) player.equipment[slot] === item else isInInventorySlot(player, item, slot)
         val itemIndex = getItemIndex(item)
+        if (!stillHeld() || itemIndex < 0 || (!crumbled && isLastItemIndex(itemIndex))) return false
+        if (this != RING_OF_LIFE && buttonID !in locations.indices) return false
         val nextItem = Item(getNext(itemIndex))
 
         if (this == RING_OF_LIFE && (player.isTeleBlocked || !inEquipment(player, item.id))) return false
@@ -260,6 +264,10 @@ enum class EnchantedJewellery(
                 }
 
                 1 -> {
+                    if (!stillHeld() || !canTeleport(player, nextItem)) {
+                        resetAnimator(player)
+                        return@queueScript stopExecuting(player)
+                    }
                     teleport(player, location)
                     resetAnimator(player)
                     handleJewelleryUsage(
@@ -342,8 +350,7 @@ enum class EnchantedJewellery(
                 player,
                 item.slot,
                 nextItem,
-                item,
-                Container.EQUIPMENT
+                container = Container.EQUIPMENT
             )
         } else {
             replaceSlot(player, item.slot, nextItem)
@@ -361,7 +368,7 @@ enum class EnchantedJewellery(
         if (isEquipped) {
             removeItem(player, item, Container.EQUIPMENT)
         } else {
-            removeItem(player, item)
+            removeItemFromSlot(player, item)
         }
 
         if (!isSlayerRing(item)) {
@@ -370,9 +377,9 @@ enum class EnchantedJewellery(
 
         sendMessage(
             player,
-            "The ring collapses into a Slayer gem, which you stow in your pack."
+            "The ring collapses into a Slayer gem."
         )
-        addItem(player, Items.ENCHANTED_GEM_4155)
+        addItemOrDrop(player, Items.ENCHANTED_GEM_4155)
     }
 
     /**
