@@ -558,7 +558,9 @@ object PacketProcessor {
         val container = nativeContainer(player, pkt.source) ?: return
         if (pkt.sourceSlot !in 0 until container.capacity()) return
         val item = container[pkt.sourceSlot] ?: return
-        if (item.id != pkt.sourceItem) return
+        // 763:0 redraws both children in interface_inv_dragcomplete_swap_big before IF_DRAG.
+        val bankSideSwap = pkt.source == (Components.BANK_V2_SIDE_763 shl 16) && pkt.source == pkt.target
+        if (item.id != (if (bankSideSwap) pkt.targetItem else pkt.sourceItem)) return
         if (pkt.source == pkt.target) {
             if (container !== player.inventory && container !== player.bank) return
             // Static45: the actual drop child must allow drag targeting (bit 21).
@@ -571,7 +573,7 @@ object PacketProcessor {
             val target = container[targetSlot]
             if (rectangleTarget) {
                 if (pkt.targetItem != 65535) return
-            } else if ((target?.id ?: 65535) != pkt.targetItem) return
+            } else if ((target?.id ?: 65535) != (if (bankSideSwap) pkt.sourceItem else pkt.targetItem)) return
             if (container === player.bank) {
                 // Empty cells are hidden by script1456. Cross-tab inserts need boundary updates.
                 if (target == null) return

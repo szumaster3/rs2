@@ -10,10 +10,57 @@ import core.game.ge.ExchangeHistory
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.link.Gameframe
 import core.game.node.entity.player.link.InterfaceManager
+import core.game.node.item.Item
+import core.net.packet.PacketProcessor
+import core.net.packet.`in`.Packet
+import shared.consts.Components
+import shared.consts.Items
 import org.junit.jupiter.api.Assertions.*
 import org.junit.jupiter.api.Test
 
 class InterfaceRegressionTests {
+    @Test fun bankSideDragUsesPostSwapWidgetItemsAndPersistsAfterClose() {
+        TestUtils.preTestSetup()
+        TestUtils.getMockPlayer("banksidedrag").use { player ->
+            val first = Items.BRONZE_SWORD_1277
+            val second = Items.COINS_995
+            val side = Components.BANK_V2_SIDE_763 shl 16
+            player.inventory.clear()
+            player.inventory.replace(Item(first), 0)
+            player.inventory.replace(Item(second, 50), 1)
+            player.bank.open()
+            assertTrue(player.bank.isOpen)
+            assertTrue(player.interfaceManager.activeProperties(side, 0).events and (1 shl 21) != 0)
+
+            fun drag(source: Int, sourceItem: Int, target: Int, targetItem: Int) {
+                PacketProcessor.enqueue(player, player.session,
+                    Packet.NativeDrag(player, side, sourceItem, source, side, targetItem, target))
+                PacketProcessor.processQueue()
+            }
+
+            // The cache hook swaps widget objects, not the underlying inventory slots.
+            drag(0, first, 1, second) // Stale pre-swap widget IDs must be rejected.
+            assertEquals(first, player.inventory.get(0)?.id)
+            assertEquals(second, player.inventory.get(1)?.id)
+            drag(0, second, 1, first)
+            assertEquals(second, player.inventory.get(0)?.id)
+            assertEquals(50, player.inventory.get(0)?.amount)
+            assertEquals(first, player.inventory.get(1)?.id)
+
+            drag(1, 65535, 2, first) // The source widget is now empty.
+            assertNull(player.inventory.get(1))
+            assertEquals(first, player.inventory.get(2)?.id)
+
+            PacketProcessor.enqueue(player, player.session, Packet.CloseIface(player))
+            PacketProcessor.processQueue()
+            assertFalse(player.bank.isOpen)
+            assertEquals(second, player.inventory.get(0)?.id)
+            assertEquals(50, player.inventory.get(0)?.amount)
+            assertNull(player.inventory.get(1))
+            assertEquals(first, player.inventory.get(2)?.id)
+        }
+    }
+
     @Test
     fun collectionBoxUsesEnum1080InsteadOfArithmetic() {
         val children = listOf(18, 23, 28, 36, 44, 52)
