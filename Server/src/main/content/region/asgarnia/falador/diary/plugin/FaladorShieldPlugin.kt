@@ -23,16 +23,16 @@ class FaladorShieldPlugin : InteractionListener {
          * Handles interaction with Falador shield.
          */
 
-        on(FALADOR_SHIELD, IntType.ITEM, "prayer-restore", "operate") { player, node ->
+        on(FALADOR_SHIELD, IntType.ITEM, "prayer-restore", "emote", "operate") { player, node ->
             val item = node as Item
             val level = getLevel(item.id)
             val opt = getUsedOption(player)
 
             when (opt) {
                 "prayer-restore" -> {
-                    handlePrayerRestore(player, level)
+                    handlePrayerRestore(player, item.id, level)
                 }
-                "operate" -> {
+                "emote", "operate" -> {
                     queueScript(player, 3, QueueStrength.SOFT) {
                         visualize(player, ANIM_EMOTE, GFX_EMOTE[level])
                         resetAnimator(player.asPlayer())
@@ -45,15 +45,14 @@ class FaladorShieldPlugin : InteractionListener {
         }
     }
 
-    private fun handlePrayerRestore(player: Player, level: Int) {
-        val lastRestoreTime = player.getAttribute<Long>("diary:falador:shield-restore-time")
-
-        setTitle(player, 2)
+    private fun handlePrayerRestore(player: Player, itemId: Int, level: Int) {
         sendOptions(player, "Are you sure you wish to recharge?", "Yes, recharge my Prayer points.", "No, I've changed my mind.")
 
         addDialogueAction(player) { _, button ->
             if (button != 2) return@addDialogueAction
-            if (lastRestoreTime != null && lastRestoreTime > System.currentTimeMillis()) {
+            if (!inEquipmentOrInventory(player, itemId)) return@addDialogueAction
+            val lastRestoreTime = getAttribute(player, "diary:falador:shield-restore-time", 0L)
+            if (lastRestoreTime > System.currentTimeMillis()) {
                 sendMessage(player, "You have no charges left today.")
                 return@addDialogueAction
             }

@@ -91,7 +91,7 @@ class MasterCrafterDialogue : Dialogue {
                 npcl(FaceAnim.NEUTRAL, "You don't have enough coins for a cape.")
                 stage = END_DIALOGUE
             } else {
-                addItemOrDrop(player, if (player.getSkills().masteredSkills >= 1) CRAFTING_SKILL_CAPE_TRIMMED else CRAFTING_SKILL_CAPE, 1)
+                addItemOrDrop(player, if (player.getSkills().masteredSkills > 1) CRAFTING_SKILL_CAPE_TRIMMED else CRAFTING_SKILL_CAPE, 1)
                 addItemOrDrop(player, SKILL_CAPE_HOOD, 1)
                 npcl(FaceAnim.HAPPY, "There you go! Enjoy.")
                 stage = END_DIALOGUE

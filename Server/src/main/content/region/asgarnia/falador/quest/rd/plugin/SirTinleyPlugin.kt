@@ -1,7 +1,7 @@
 package content.region.asgarnia.falador.quest.rd.plugin
 
 import content.region.asgarnia.falador.quest.rd.RecruitmentDrive
-import content.region.asgarnia.falador.quest.rd.dialogue.SirTinleyDialogueFile
+import content.region.asgarnia.falador.quest.rd.dialogue.SirSpishyusDialogue
 import core.api.*
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -71,6 +71,8 @@ class SirTinleyPlugin : InteractionListener {
          */
         fun checkFinished(player: Player) {
             if (
+                !getAttribute(player, RecruitmentDrive.stageFail, false) &&
+                !getAttribute(player, RecruitmentDrive.stagePass, false) &&
                 getVarbit(player, foxToVarbit) == 1 &&
                 getVarbit(player, chickenToVarbit) == 1 &&
                 getVarbit(player, grainToVarbit) == 1
@@ -105,10 +107,13 @@ class SirTinleyPlugin : InteractionListener {
 
     override fun defineListeners() {
         on(Scenery.PRECARIOUS_BRIDGE_7286, SCENERY, "cross") { player, _ ->
-            if (countEquipmentItems(player) > 1) {
+            if (getAttribute(player, RecruitmentDrive.stageFail, false)) {
+                openDialogue(player, SirSpishyusDialogue(2), NPC(NPCs.SIR_SPISHYUS_2282))
+            } else if (countEquipmentItems(player) > 1) {
                 sendDialogue(player, "I really don't think I should be carrying more than 5Kg across that rickety bridge...")
             } else if (checkFail(player)) {
-                openDialogue(player, SirTinleyDialogueFile(2), NPC(NPCs.SIR_SPISHYUS_2282)) // Fail
+                setAttribute(player, RecruitmentDrive.stageFail, true)
+                openDialogue(player, SirSpishyusDialogue(2), NPC(NPCs.SIR_SPISHYUS_2282))
             } else {
                 lock(player, 5)
                 sendMessage(player, "You carefully walk across the rickety bridge...")
@@ -119,10 +124,13 @@ class SirTinleyPlugin : InteractionListener {
         }
 
         on(Scenery.PRECARIOUS_BRIDGE_7287, SCENERY, "cross") { player, _ ->
-            if (countEquipmentItems(player) > 1) {
+            if (getAttribute(player, RecruitmentDrive.stageFail, false)) {
+                openDialogue(player, SirSpishyusDialogue(2), NPC(NPCs.SIR_SPISHYUS_2282))
+            } else if (countEquipmentItems(player) > 1) {
                 sendDialogue(player, "I really don't think I should be carrying more than 5Kg across that rickety bridge...")
             } else if (checkFail(player)) {
-                openDialogue(player, SirTinleyDialogueFile(2), NPC(NPCs.SIR_SPISHYUS_2282)) // Fail
+                setAttribute(player, RecruitmentDrive.stageFail, true)
+                openDialogue(player, SirSpishyusDialogue(2), NPC(NPCs.SIR_SPISHYUS_2282))
             } else {
                 lock(player, 5)
                 sendMessage(player, "You carefully walk across the rickety bridge...")
@@ -133,25 +141,15 @@ class SirTinleyPlugin : InteractionListener {
         }
 
         on(Scenery.GRAIN_7284, SCENERY, "pick-up") { player, _ ->
-            if (!getAttribute(player, RecruitmentDrive.stageFail, false)) {
-                if (fromZoneBorder.insideBorder(player)) {
-                    replaceSlot(
-                        player,
-                        EquipmentSlot.CAPE.ordinal,
-                        Item(Items.GRAIN_5607),
-                        null,
-                        Container.EQUIPMENT
-                    )
+            if (!getAttribute(player, RecruitmentDrive.stageFail, false) &&
+                !getAttribute(player, RecruitmentDrive.stagePass, false) &&
+                getItemFromEquipment(player, EquipmentSlot.CAPE) == null
+            ) {
+                if (fromZoneBorder.insideBorder(player) && getVarbit(player, grainFromVarbit) == 0) {
+                    replaceSlot(player, EquipmentSlot.CAPE.ordinal, Item(Items.GRAIN_5607), null, Container.EQUIPMENT)
                     setVarbit(player, grainFromVarbit, 1)
-                }
-                if (toZoneBorder.insideBorder(player)) {
-                    replaceSlot(
-                        player,
-                        EquipmentSlot.CAPE.ordinal,
-                        Item(Items.GRAIN_5607),
-                        null,
-                        Container.EQUIPMENT
-                    )
+                } else if (toZoneBorder.insideBorder(player) && getVarbit(player, grainToVarbit) == 1) {
+                    replaceSlot(player, EquipmentSlot.CAPE.ordinal, Item(Items.GRAIN_5607), null, Container.EQUIPMENT)
                     setVarbit(player, grainToVarbit, 0)
                 }
             }
@@ -160,37 +158,28 @@ class SirTinleyPlugin : InteractionListener {
 
         onUnequip(Items.GRAIN_5607) { player, _ ->
             if (fromZoneBorder.insideBorder(player)) {
-                removeItem(player, Items.GRAIN_5607, Container.EQUIPMENT)
-                setVarbit(player, grainFromVarbit, 0)
+                if (removeItem(player, Items.GRAIN_5607, Container.EQUIPMENT)) {
+                    setVarbit(player, grainFromVarbit, 0)
+                }
+            } else if (toZoneBorder.insideBorder(player)) {
+                if (removeItem(player, Items.GRAIN_5607, Container.EQUIPMENT)) {
+                    setVarbit(player, grainToVarbit, 1)
+                    checkFinished(player)
+                }
             }
-            if (toZoneBorder.insideBorder(player)) {
-                removeItem(player, Items.GRAIN_5607, Container.EQUIPMENT)
-                setVarbit(player, grainToVarbit, 1)
-                checkFinished(player)
-            }
-            return@onUnequip true
+            return@onUnequip false
         }
 
         on(Scenery.FOX_7277, SCENERY, "pick-up") { player, _ ->
-            if (!getAttribute(player, RecruitmentDrive.stageFail, false)) {
-                if (fromZoneBorder.insideBorder(player)) {
-                    replaceSlot(
-                        player,
-                        EquipmentSlot.WEAPON.ordinal,
-                        Item(Items.FOX_5608),
-                        null,
-                        Container.EQUIPMENT
-                    )
+            if (!getAttribute(player, RecruitmentDrive.stageFail, false) &&
+                !getAttribute(player, RecruitmentDrive.stagePass, false) &&
+                getItemFromEquipment(player, EquipmentSlot.WEAPON) == null
+            ) {
+                if (fromZoneBorder.insideBorder(player) && getVarbit(player, foxFromVarbit) == 0) {
+                    replaceSlot(player, EquipmentSlot.WEAPON.ordinal, Item(Items.FOX_5608), null, Container.EQUIPMENT)
                     setVarbit(player, foxFromVarbit, 1)
-                }
-                if (toZoneBorder.insideBorder(player)) {
-                    replaceSlot(
-                        player,
-                        EquipmentSlot.WEAPON.ordinal,
-                        Item(Items.FOX_5608),
-                        null,
-                        Container.EQUIPMENT
-                    )
+                } else if (toZoneBorder.insideBorder(player) && getVarbit(player, foxToVarbit) == 1) {
+                    replaceSlot(player, EquipmentSlot.WEAPON.ordinal, Item(Items.FOX_5608), null, Container.EQUIPMENT)
                     setVarbit(player, foxToVarbit, 0)
                 }
             }
@@ -199,37 +188,28 @@ class SirTinleyPlugin : InteractionListener {
 
         onUnequip(Items.FOX_5608) { player, _ ->
             if (fromZoneBorder.insideBorder(player)) {
-                removeItem(player, Items.FOX_5608, Container.EQUIPMENT)
-                setVarbit(player, foxFromVarbit, 0)
+                if (removeItem(player, Items.FOX_5608, Container.EQUIPMENT)) {
+                    setVarbit(player, foxFromVarbit, 0)
+                }
+            } else if (toZoneBorder.insideBorder(player)) {
+                if (removeItem(player, Items.FOX_5608, Container.EQUIPMENT)) {
+                    setVarbit(player, foxToVarbit, 1)
+                    checkFinished(player)
+                }
             }
-            if (toZoneBorder.insideBorder(player)) {
-                removeItem(player, Items.FOX_5608, Container.EQUIPMENT)
-                setVarbit(player, foxToVarbit, 1)
-                checkFinished(player)
-            }
-            return@onUnequip true
+            return@onUnequip false
         }
 
         on(Scenery.CHICKEN_7281, SCENERY, "pick-up") { player, _ ->
-            if (!getAttribute(player, RecruitmentDrive.stageFail, false)) {
-                if (fromZoneBorder.insideBorder(player)) {
-                    replaceSlot(
-                        player,
-                        EquipmentSlot.SHIELD.ordinal,
-                        Item(Items.CHICKEN_5609),
-                        null,
-                        Container.EQUIPMENT
-                    )
+            if (!getAttribute(player, RecruitmentDrive.stageFail, false) &&
+                !getAttribute(player, RecruitmentDrive.stagePass, false) &&
+                getItemFromEquipment(player, EquipmentSlot.SHIELD) == null
+            ) {
+                if (fromZoneBorder.insideBorder(player) && getVarbit(player, chickenFromVarbit) == 0) {
+                    replaceSlot(player, EquipmentSlot.SHIELD.ordinal, Item(Items.CHICKEN_5609), null, Container.EQUIPMENT)
                     setVarbit(player, chickenFromVarbit, 1)
-                }
-                if (toZoneBorder.insideBorder(player)) {
-                    replaceSlot(
-                        player,
-                        EquipmentSlot.SHIELD.ordinal,
-                        Item(Items.CHICKEN_5609),
-                        null,
-                        Container.EQUIPMENT
-                    )
+                } else if (toZoneBorder.insideBorder(player) && getVarbit(player, chickenToVarbit) == 1) {
+                    replaceSlot(player, EquipmentSlot.SHIELD.ordinal, Item(Items.CHICKEN_5609), null, Container.EQUIPMENT)
                     setVarbit(player, chickenToVarbit, 0)
                 }
             }
@@ -238,15 +218,16 @@ class SirTinleyPlugin : InteractionListener {
 
         onUnequip(Items.CHICKEN_5609) { player, _ ->
             if (fromZoneBorder.insideBorder(player)) {
-                removeItem(player, Items.CHICKEN_5609, Container.EQUIPMENT)
-                setVarbit(player, chickenFromVarbit, 0)
+                if (removeItem(player, Items.CHICKEN_5609, Container.EQUIPMENT)) {
+                    setVarbit(player, chickenFromVarbit, 0)
+                }
+            } else if (toZoneBorder.insideBorder(player)) {
+                if (removeItem(player, Items.CHICKEN_5609, Container.EQUIPMENT)) {
+                    setVarbit(player, chickenToVarbit, 1)
+                    checkFinished(player)
+                }
             }
-            if (toZoneBorder.insideBorder(player)) {
-                removeItem(player, Items.CHICKEN_5609, Container.EQUIPMENT)
-                setVarbit(player, chickenToVarbit, 1)
-                checkFinished(player)
-            }
-            return@onUnequip true
+            return@onUnequip false
         }
     }
 }

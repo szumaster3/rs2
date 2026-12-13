@@ -44,11 +44,8 @@ class HaroldDialogue(player: Player? = null) : Dialogue(player) {
                 sendItemDialogue(player!!, Items.ASGARNIAN_ALE_1905, "You give Harold an Asgarnian Ale.").also { stage++ }
             }
             4 -> {
-                end()
                 animate(npc!!, Animation(Animations.HUMAN_EAT_829), true)
-                runTask(npc!!, 3) {
-                    npc(FaceAnim.FRIENDLY, "*burp*").also { stage = END_DIALOGUE }
-                }
+                npc(FaceAnim.FRIENDLY, "*burp*").also { stage = END_DIALOGUE }
             }
         }
         return true

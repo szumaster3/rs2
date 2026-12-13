@@ -2,6 +2,7 @@ package content.region.asgarnia.falador.plugin.temple_knights
 
 import core.api.getAttribute
 import core.api.sendDialogue
+import core.api.sendMessage
 import core.api.setAttribute
 import core.game.node.entity.player.Player
 
@@ -35,8 +36,10 @@ object WhiteKnightRankManager {
         setKillCount(player, totalKills)
         val newRank = getRank(player)
 
-        if (newRank != previousRank) {
+        if (newRank.ordinal > previousRank.ordinal) {
             sendDialogue(player, "Congratulations! You are now a White Knight ${newRank.name.replace("_", " ").capitalize()}")
+        } else if (newRank.ordinal < previousRank.ordinal) {
+            sendMessage(player, "Your White Knight rank has decreased to ${newRank.name.replace("_", " ").capitalize()}.")
         }
     }
 

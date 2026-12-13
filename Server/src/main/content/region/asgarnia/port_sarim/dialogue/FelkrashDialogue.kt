@@ -116,7 +116,7 @@ class FelkrashDialogue : Dialogue {
 
             60 -> npcl(FaceAnim.HALF_GUILTY, "It is... It used to be my rat pits.").also { stage++ }
             61 -> npcl(FaceAnim.HALF_GUILTY, "You could bring your cats here to fight. It was going to be glorious! It was open for years.").also { stage++ }
-            62 -> npcl(FaceAnim.HALF_GUILTY, "Not a single person visited! How could so many be so foolish as to ignore such brilliance?").also { stage++ }
+            62 -> npcl(FaceAnim.HALF_GUILTY, "Not a single person visited! How could so many be so foolish as to ignore such brilliance?").also { stage = 3 }
 
             70 -> npcl(FaceAnim.NEUTRAL, "Of course, of course, they're the highest form of cat that I know of.").also { stage++ }
             71 -> npcl(FaceAnim.NEUTRAL, "They're tougher, stronger and faster than other variations of cat, they can catch butterflies and kalphite larva and are far superior to any other type of cat at hunting.").also { stage++ }

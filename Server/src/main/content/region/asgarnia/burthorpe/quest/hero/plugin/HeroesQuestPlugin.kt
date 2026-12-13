@@ -81,9 +81,10 @@ class HeroesQuestPlugin : InteractionListener {
                             )
                             2 ->
                                 end().also {
-                                    val gripNpc = findNPC(NPCs.GRIP_792)
-                                    sendChat(gripNpc!!, "Stay out of my drinks cabinet!")
-                                    forceWalk(gripNpc, Location(2777, 3198, 0), "smart")
+                                    findNPC(NPCs.GRIP_792)?.let { gripNpc ->
+                                        sendChat(gripNpc, "Stay out of my drinks cabinet!")
+                                        forceWalk(gripNpc, Location(2777, 3198, 0), "smart")
+                                    }
                                 }
                         }
                     }
@@ -140,8 +141,13 @@ class HeroesQuestPlugin : InteractionListener {
 
         on(Items.FIRE_FEATHER_1583, IntType.GROUND_ITEM, "take") { player, groundItem ->
             if (inEquipment(player, Items.ICE_GLOVES_1580)) {
-                addItem(player, Items.FIRE_FEATHER_1583)
-                removeGroundItem(groundItem as GroundItem)
+                val feather = groundItem as GroundItem
+                if (!isValidGroundItem(feather)) return@on true
+                if (addItem(player, Items.FIRE_FEATHER_1583)) {
+                    removeGroundItem(feather)
+                } else {
+                    sendMessage(player, "You don't have enough inventory space.")
+                }
             } else {
                 sendChat(player, "Ouch!")
                 impact(player, 9, ImpactHandler.HitsplatType.NORMAL)

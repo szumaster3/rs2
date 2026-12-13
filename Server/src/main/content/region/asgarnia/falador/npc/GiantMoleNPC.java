@@ -2,6 +2,8 @@ package content.region.asgarnia.falador.npc;
 
 import content.data.LightSources;
 import core.cache.def.impl.SceneryDefinition;
+import core.game.component.Component;
+import core.game.component.InterfaceType;
 import core.game.global.action.DigAction;
 import core.game.global.action.DigSpadeHandler;
 import core.game.interaction.OptionHandler;
@@ -9,6 +11,7 @@ import core.game.node.Node;
 import core.game.node.entity.Entity;
 import core.game.node.entity.combat.BattleState;
 import core.game.node.entity.combat.CombatStyle;
+import core.game.node.entity.combat.DeathTask;
 import core.game.node.entity.impl.Animator.Priority;
 import core.game.node.entity.impl.Projectile;
 import core.game.node.entity.npc.AbstractNPC;
@@ -70,6 +73,7 @@ public final class GiantMoleNPC extends AbstractNPC {
     @Override
     public void init() {
         super.init();
+        digging = false;
         super.setWalks(true);
         super.walkRadius = 128;
         setCombatRange(0);
@@ -96,6 +100,7 @@ public final class GiantMoleNPC extends AbstractNPC {
 
             @Override
             public boolean pulse() {
+                if (DeathTask.isDead(GiantMoleNPC.this)) return true;
                 if (count == 0) {
                     hole = visualizeDig(destination, true);
                 } else if (count == 1) {
@@ -106,18 +111,36 @@ public final class GiantMoleNPC extends AbstractNPC {
                     getProperties().setTeleportLocation(destination);
                 } else if (count == 4) {
                     visualizeDig(destination, false);
-                    digging = false;
                     return true;
                 }
                 count++;
                 return false;
+            }
+
+            @Override
+            public void stop() {
+                super.stop();
+                digging = false;
             }
         });
     }
 
     private void splatterMud(Location hole) {
         for (Player p : RegionManager.getLocalPlayers(getCenterLocation(), (size() >> 1) + 2)) {
-            PacketRepository.send(Encoders578.IF_OPENSUB, new InterfaceContext(p, Components.TOPLEVEL_548, 77, 226, true));
+            int pane = p.getInterfaceManager().getWindowPaneId();
+            if ((pane == Components.TOPLEVEL_548 || pane == Components.TOPLEVEL_FULLSCREEN_746)
+                    && p.getInterfaceManager().getOpened() == null) {
+                int child = pane == Components.TOPLEVEL_548 ? InterfaceType.VIEWPORT.getFixedChildId() : InterfaceType.VIEWPORT.getResizableChildId();
+                Component mud = new Component(226);
+                PacketRepository.send(Encoders578.IF_OPENSUB, new InterfaceContext(p, pane, child, mud.id, true));
+                GameWorld.getPulser().submit(new Pulse(Animation.create(3320).getDuration(), p) {
+                    @Override
+                    public boolean pulse() {
+                        p.getInterfaceManager().close(mud);
+                        return true;
+                    }
+                });
+            }
             LightSources s = LightSources.getActiveLightSource(p);
             if (s == null || s.getOpen()) {
                 if (s != null) {
@@ -170,7 +193,7 @@ public final class GiantMoleNPC extends AbstractNPC {
 
     @Override
     public void onImpact(final Entity entity, BattleState state) {
-        if (!getLocks().isInteractionLocked()) {
+        if (!digging && !DeathTask.isDead(this) && !getLocks().isInteractionLocked()) {
             if (RandomFunction.randomize(100) < 24 && inCombat() && getSkills().getLifepoints() < 100 && getSkills().getLifepoints() > 5) {
                 dig();
                 return;
@@ -243,10 +266,8 @@ public final class GiantMoleNPC extends AbstractNPC {
 
     @Override
     public void finalizeDeath(Entity killer) {
+        digging = false;
         super.finalizeDeath(killer);
-        if (killer instanceof Player) {
-            Player player = killer.asPlayer();
-        }
     }
 
     @Override

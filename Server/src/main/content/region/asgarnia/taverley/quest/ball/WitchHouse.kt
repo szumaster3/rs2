@@ -4,6 +4,7 @@ import content.data.Quests
 
 import core.api.drawReward
 import core.api.rewardXP
+import core.api.removeAttribute
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
 import core.game.node.entity.skill.Skills
@@ -46,6 +47,8 @@ class WitchHouse : Quest(Quests.WITCHS_HOUSE) {
         drawReward(player, "4 Quest Points", line++)
         drawReward(player, "6325 Hitpoints XP", line)
         rewardXP(player, Skills.HITPOINTS, 6325.0)
+        removeAttribute(player, "witchs_house:experiment_id")
+        removeAttribute(player, "witchs_house:experiment_killed")
     }
 
     override fun newInstance(`object`: Any?): Quest = this

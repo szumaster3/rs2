@@ -121,7 +121,7 @@ class NoraTHaggNPC : AbstractNPC {
 
     override fun tick() {
         super.tick()
-        val players = viewport.currentPlane!!.players
+        val players = viewport.currentPlane?.players ?: return
         if (getLocation().x == 2930) {
             walkdir = false
         } else if (getLocation().x == 2904) {
@@ -141,7 +141,6 @@ class NoraTHaggNPC : AbstractNPC {
             }
             animate(Animation(Animations.SEQ_100_OSMAN_SEASONS_ELEMENTAL_POINT_5803))
             sendTeleport(player)
-            sendMessage(player, getLocation().toString() + " matches? " + (getLocation().x == 2904))
         }
         if (location.x != 2930 && walkdir) {
             walkingQueue.reset()

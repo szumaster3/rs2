@@ -48,6 +48,10 @@ class SirVyvinDialogue: DialogueFile() {
                 stage++
             }
             16 -> {
+                if (!hasRequirement(player!!, Quests.WANTED.questName) || rank == WhiteKnightsRank.UNRANKED) {
+                    npc("No, I'm sorry.").also { stage = END_DIALOGUE }
+                    return
+                }
                 end()
                 Shops.openId(player!!, getShopForRank(rank))
             }

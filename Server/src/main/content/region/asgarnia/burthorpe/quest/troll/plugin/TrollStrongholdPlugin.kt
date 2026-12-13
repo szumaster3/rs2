@@ -25,7 +25,8 @@ class TrollStrongholdPlugin : InteractionListener {
     override fun defineListeners() {
         on(intArrayOf(Scenery.ARENA_ENTRANCE_3782, Scenery.ARENA_ENTRANCE_3783), IntType.SCENERY, "open") { player, node ->
             if (getQuestStage(player, Quests.TROLL_STRONGHOLD.questName) == 1) {
-                openDialogue(player, DadDialogueFile(1), findNPC(NPCs.DAD_1125)!!)
+                val dad = findNPC(NPCs.DAD_1125) ?: return@on true
+                openDialogue(player, DadDialogueFile(1), dad)
             }
 
             if (getQuestStage(player, Quests.TROLL_STRONGHOLD.questName) > 0) {
@@ -38,7 +39,8 @@ class TrollStrongholdPlugin : InteractionListener {
 
         on(intArrayOf(Scenery.ARENA_EXIT_3785, Scenery.ARENA_EXIT_3786), IntType.SCENERY, "open") { player, node ->
             if (getQuestStage(player, Quests.TROLL_STRONGHOLD.questName) < 5) {
-                openDialogue(player, DadDialogueFile(1), findNPC(NPCs.DAD_1125)!!)
+                val dad = findNPC(NPCs.DAD_1125) ?: return@on true
+                openDialogue(player, DadDialogueFile(1), dad)
             } else {
                 DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
             }
@@ -50,11 +52,12 @@ class TrollStrongholdPlugin : InteractionListener {
                 DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
             } else {
                 if (inInventory(player, Items.PRISON_KEY_3135)) {
-                    if (getQuestStage(player, Quests.TROLL_STRONGHOLD.questName) == 5) {
-                        setQuestStage(player, Quests.TROLL_STRONGHOLD.questName, 8)
-                    }
-                    if (removeItem(player, Items.PRISON_KEY_3135)) {
-                        DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
+                    if (DoorActionHandler.handleAutowalkDoor(player, node.asScenery()) &&
+                        removeItem(player, Items.PRISON_KEY_3135)
+                    ) {
+                        if (getQuestStage(player, Quests.TROLL_STRONGHOLD.questName) == 5) {
+                            setQuestStage(player, Quests.TROLL_STRONGHOLD.questName, 8)
+                        }
                         sendMessage(player, "You unlock the prison door.")
                     }
                 } else {
@@ -85,8 +88,11 @@ class TrollStrongholdPlugin : InteractionListener {
                             val success = SkillUtils.success(player, Skills.THIEVING)
                             if (success) {
                                 if (isQuestInProgress(player, Quests.TROLL_STRONGHOLD.questName, 8, 10)) {
-                                    addItem(player, keyItem)
-                                    sendMessage(player, "You find a small key on ${npc.name}.")
+                                    if (addItem(player, keyItem)) {
+                                        sendMessage(player, "You find a small key on ${npc.name}.")
+                                    } else {
+                                        sendMessage(player, "You don't have enough inventory space.")
+                                    }
                                 } else {
                                     sendMessage(player, "You find nothing on ${npc.name}.")
                                 }
@@ -144,12 +150,12 @@ class TrollStrongholdPlugin : InteractionListener {
             return
         }
 
+        val npc = findNPC(npcId) ?: return
         sendMessage(player, "You unlock the cell door.")
 
         val currentStage = getQuestStage(player, Quests.TROLL_STRONGHOLD.questName)
         questStageMapping[currentStage]?.let { setQuestStage(player, Quests.TROLL_STRONGHOLD.questName, it) }
 
-        val npc = findNPC(npcId)!!
         sendNPCDialogue(player, npcId, npcMessage)
         val originalCombatRange = npc.combatRange
         npc.walkRadius = 40

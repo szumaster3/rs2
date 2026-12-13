@@ -34,18 +34,20 @@ class RisingSunInnBartenderDialogue(player: Player? = null) : Dialogue(player) {
                 Topic(FaceAnim.ASKING, "Can I have a Dwarven Stout?", 6),
                 Topic(FaceAnim.NEUTRAL, "I don't feel like any of those.", END_DIALOGUE)
             )
-            4 -> end().also { attemptPurchase(Items.ASGARNIAN_ALE_1905) }
-            5 -> end().also { attemptPurchase(Items.WIZARDS_MIND_BOMB_1907) }
-            6 -> end().also { attemptPurchase(Items.DWARVEN_STOUT_1913) }
+            4 -> attemptPurchase(Items.ASGARNIAN_ALE_1905)
+            5 -> attemptPurchase(Items.WIZARDS_MIND_BOMB_1907)
+            6 -> attemptPurchase(Items.DWARVEN_STOUT_1913)
             7 -> npc(FaceAnim.HALF_GUILTY, "Oh, we will buy those from you if you're interested.", "We offer 2 coins for each glass.").also { stage++ }
             8 -> showTopics(
                 Topic(FaceAnim.HAPPY, "Yes, please!", 9),
                 Topic(FaceAnim.NEUTRAL, "No thanks, I like my empty beer glasses.", END_DIALOGUE)
             )
             9 -> {
-                end()
-                sellAllBeerGlasses()
-                npc(FaceAnim.FRIENDLY, "There you go!").also { stage = END_DIALOGUE }
+                if (sellAllBeerGlasses()) {
+                    npc(FaceAnim.FRIENDLY, "There you go!").also { stage = END_DIALOGUE }
+                } else {
+                    end()
+                }
             }
             10 -> player(FaceAnim.FRIENDLY, "Thanks, ${npc!!.name}.").also { stage = END_DIALOGUE }
         }
@@ -61,11 +63,10 @@ class RisingSunInnBartenderDialogue(player: Player? = null) : Dialogue(player) {
      */
     private fun attemptPurchase(brewId: Int) {
         if (player == null) return
-        if (!inInventory(player!!, Items.COINS_995, 3)) {
+        if (!removeItem(player!!, Item(Items.COINS_995, 3))) {
             npc(FaceAnim.ANGRY, "I said 3 coins! You haven't got 3 coins!").also { stage = END_DIALOGUE }
             return
         }
-        removeItem(player!!, Item(Items.COINS_995, 3))
         addItemOrDrop(player!!, brewId)
         sendItemDialogue(player!!, Item(brewId), "You hand 3 coins over to ${npc!!.name} and receive ${
             when (brewId) {
@@ -86,19 +87,21 @@ class RisingSunInnBartenderDialogue(player: Player? = null) : Dialogue(player) {
     /**
      * Sells all beer glasses the player has.
      */
-    private fun sellAllBeerGlasses() {
-        if (player == null) return
+    private fun sellAllBeerGlasses(): Boolean {
+        if (player == null) return false
+        var sold = false
 
         val regular = amountInInventory(player!!, Items.BEER_GLASS_1919)
         val noted = amountInInventory(player!!, Items.BEER_GLASS_1920)
 
-        if (regular > 0) {
-            removeItem(player!!, Item(Items.BEER_GLASS_1919, regular))
-            addItem(player!!, Items.COINS_995, regular * 2)
+        if (regular > 0 && removeItem(player!!, Item(Items.BEER_GLASS_1919, regular))) {
+            addItemOrDrop(player!!, Items.COINS_995, regular * 2)
+            sold = true
         }
-        if (noted > 0) {
-            removeItem(player!!, Item(Items.BEER_GLASS_1920, noted))
-            addItem(player!!, Items.COINS_995, noted * 2)
+        if (noted > 0 && removeItem(player!!, Item(Items.BEER_GLASS_1920, noted))) {
+            addItemOrDrop(player!!, Items.COINS_995, noted * 2)
+            sold = true
         }
+        return sold
     }
 }

@@ -11,7 +11,6 @@ import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.HintIconManager
-import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
@@ -49,8 +48,10 @@ class FishingExplosiveHandler : UseWithHandler(Items.FISHING_EXPLOSIVE_6664, Ite
             return true
         }
 
-        if (!player.inventory.remove(Item(event.usedItem.id, 1))) return true
-        val delay = (2 + player.location.getDistance(event.usedWith.location) * 0.5).toInt()
+        val explosiveId = event.usedItem.id
+        val spot = event.usedWith.location
+        if (!removeItemFromSlot(player, event.usedItem)) return true
+        val delay = (2 + player.location.getDistance(spot) * 0.5).toInt()
 
         player.animate(ANIMATION)
         sendMessage(player, "You hurl the shuddering vial into the water...")
@@ -58,9 +59,13 @@ class FishingExplosiveHandler : UseWithHandler(Items.FISHING_EXPLOSIVE_6664, Ite
         sendProjectile(player, event.usedWith as Scenery)
         setAttribute(player, "hasMogre", true)
 
-        GameWorld.Pulser.submit(object : Pulse(delay, player) {
+        GameWorld.Pulser.submit(object : Pulse(delay) {
             override fun pulse(): Boolean {
-                val location = Location.getRandomLocation(event.usedWith.location, 2, true)
+                if (!player.isActive || !player.location.withinDistance(spot, 15)) {
+                    removeAttribute(player, "hasMogre")
+                    return true
+                }
+                val location = Location.getRandomLocation(spot, 2, true)
                 val mogre = MogreNPC(MOGRE_ID, location)
                 mogre.init()
                 mogre.isRespawn = false
@@ -68,7 +73,7 @@ class FishingExplosiveHandler : UseWithHandler(Items.FISHING_EXPLOSIVE_6664, Ite
                 mogre.sendChat(MESSAGES[RandomFunction.random(MESSAGES.size)])
                 HintIconManager.registerHintIcon(player, mogre)
 
-                if (event.usedItem.id == Items.SUPER_FISHING_EXPLOSIVE_12633 && hasRequirement(player, Quests.KENNITHS_CONCERNS.questName)) {
+                if (explosiveId == Items.SUPER_FISHING_EXPLOSIVE_12633 && hasRequirement(player, Quests.KENNITHS_CONCERNS.questName)) {
                     impact(mogre, 15, ImpactHandler.HitsplatType.NORMAL)
                 }
 

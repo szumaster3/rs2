@@ -293,14 +293,15 @@ class MissCheeversPlugin : InteractionListener {
                     1 -> {
                         visualize(player, -1, Graphics(Gfx.WAVE_IMPACT_2_157, 96))
                         playAudio(player, Sounds.FIREWAVE_HIT_163)
-                        removeItem(player, Items.METAL_SPADE_5586)
                         delayScript(player, 1)
                     }
 
                     2 -> {
-                        addItem(player, Items.METAL_SPADE_5587)
-                        addItem(player, Items.ASHES_592)
-                        sendMessage(player, "...and are left with a metal spade with no handle.")
+                        if (removeItem(player, Items.METAL_SPADE_5586)) {
+                            addItemOrDrop(player, Items.METAL_SPADE_5587)
+                            addItemOrDrop(player, Items.ASHES_592)
+                            sendMessage(player, "...and are left with a metal spade with no handle.")
+                        }
                         stopExecuting(player)
                     }
 
@@ -317,7 +318,7 @@ class MissCheeversPlugin : InteractionListener {
         }
 
         onUseWith(IntType.SCENERY, Items.METAL_SPADE_5587, Scenery.STONE_DOOR_7343) { player, used, _ ->
-            if (removeItem(player, used.id)) {
+            if (getVarbit(player, doorVarbit) == 0 && removeItem(player, used.id)) {
                 playAudio(player, Sounds.RECRUIT_SPADE_1742)
                 sendMessage(player, "You slide the spade into the hole in the stone...")
                 sendMessage(player, "It's nearly a perfect fit!", 1)
@@ -408,133 +409,35 @@ private class VialShelfDialogueFile(
             }
 
             2 -> {
-                when (flaskIdsArray.size) {
-                    3 -> {
-                        when (buttonID) {
-                            1 -> {
-                                addItemOrDrop(player!!, flaskIdsArray[0])
-
-                                if (specialAttribute != null) {
-                                    setAttribute(
-                                        player!!,
-                                        specialAttribute,
-                                        getAttribute(player!!, specialAttribute, 3) - 1
-                                    )
-                                    print(getAttribute(player!!, specialAttribute, 3))
-                                }
-                            }
-
-                            2 -> {
-                                addItemOrDrop(player!!, flaskIdsArray[0])
-                                addItemOrDrop(player!!, flaskIdsArray[1])
-
-                                if (specialAttribute != null) {
-                                    setAttribute(
-                                        player!!,
-                                        specialAttribute,
-                                        getAttribute(player!!, specialAttribute, 3) - 2
-                                    )
-                                }
-                            }
-
-                            3 -> {
-                                addItemOrDrop(player!!, flaskIdsArray[0])
-                                addItemOrDrop(player!!, flaskIdsArray[1])
-                                addItemOrDrop(player!!, flaskIdsArray[2])
-
-                                if (specialAttribute != null) {
-                                    setAttribute(
-                                        player!!,
-                                        specialAttribute,
-                                        getAttribute(player!!, specialAttribute, 3) - 3
-                                    )
-                                }
-                            }
-                        }
+                val selected = when (flaskIdsArray.size) {
+                    3 -> if (buttonID in 1..3) flaskIdsArray.take(buttonID) else emptyList()
+                    2 -> when (buttonID) {
+                        1 -> listOf(flaskIdsArray[0])
+                        2 -> listOf(flaskIdsArray[1])
+                        3 -> flaskIdsArray.toList()
+                        else -> emptyList()
                     }
-
-                    2 -> {
-                        when (buttonID) {
-                            1 -> {
-                                addItemOrDrop(player!!, flaskIdsArray[0])
-
-                                if (specialAttribute != null) {
-                                    setAttribute(
-                                        player!!,
-                                        specialAttribute,
-                                        getAttribute(player!!, specialAttribute, 2) - 1
-                                    )
-                                } else {
-                                    setAttribute(
-                                        player!!,
-                                        MissCheeversPlugin.Companion.Vials.vialMap[flaskIdsArray[0]]!!.attribute,
-                                        true
-                                    )
-                                }
-                            }
-
-                            2 -> {
-                                addItemOrDrop(player!!, flaskIdsArray[1])
-
-                                if (specialAttribute != null) {
-                                    setAttribute(
-                                        player!!,
-                                        specialAttribute,
-                                        getAttribute(player!!, specialAttribute, 2) - 1
-                                    )
-                                } else {
-                                    setAttribute(
-                                        player!!,
-                                        MissCheeversPlugin.Companion.Vials.vialMap[flaskIdsArray[1]]!!.attribute,
-                                        true
-                                    )
-                                }
-                            }
-
-                            3 -> {
-                                addItemOrDrop(player!!, flaskIdsArray[0])
-                                addItemOrDrop(player!!, flaskIdsArray[1])
-
-                                if (specialAttribute != null) {
-                                    setAttribute(
-                                        player!!,
-                                        specialAttribute,
-                                        getAttribute(player!!, specialAttribute, 2) - 2
-                                    )
-                                } else {
-                                    setAttribute(
-                                        player!!,
-                                        MissCheeversPlugin.Companion.Vials.vialMap[flaskIdsArray[0]]!!.attribute,
-                                        true
-                                    )
-                                    setAttribute(
-                                        player!!,
-                                        MissCheeversPlugin.Companion.Vials.vialMap[flaskIdsArray[1]]!!.attribute,
-                                        true
-                                    )
-                                }
-                            }
+                    1 -> if (buttonID == 1) flaskIdsArray.toList() else emptyList()
+                    else -> emptyList()
+                }
+                val participant = player!!
+                for (id in selected) {
+                    if (specialAttribute != null) {
+                        val remaining = getAttribute(participant, specialAttribute, 3)
+                        if (remaining <= 0) break
+                        if (!addItem(participant, id)) {
+                            sendMessage(participant, "You do not have enough inventory space.")
+                            break
                         }
-                    }
-
-                    1 -> {
-                        if (buttonID == 1) {
-                            addItemOrDrop(player!!, flaskIdsArray[0])
-
-                            if (specialAttribute != null) {
-                                setAttribute(
-                                    player!!,
-                                    specialAttribute,
-                                    getAttribute(player!!, specialAttribute, 1) - 1
-                                )
-                            } else {
-                                setAttribute(
-                                    player!!,
-                                    MissCheeversPlugin.Companion.Vials.vialMap[flaskIdsArray[0]]!!.attribute,
-                                    true
-                                )
-                            }
+                        setAttribute(participant, specialAttribute, remaining - 1)
+                    } else {
+                        val attribute = MissCheeversPlugin.Companion.Vials.vialMap[id]?.attribute ?: continue
+                        if (getAttribute(participant, attribute, false)) continue
+                        if (!addItem(participant, id)) {
+                            sendMessage(participant, "You do not have enough inventory space.")
+                            break
                         }
+                        setAttribute(participant, attribute, true)
                     }
                 }
 

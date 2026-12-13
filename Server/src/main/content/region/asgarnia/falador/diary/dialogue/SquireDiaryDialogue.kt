@@ -23,8 +23,12 @@ class SquireDiaryDialogue : DialogueFile() {
                 npc("How are you getting on with the Achievement Diary?").also { stage = 90 }
             }
             80 -> {
-                Diary.grantReplacement(player!!, DiaryType.FALADOR, 2)
-                npc("Here's your replacement. Please be more careful.").also { stage = END_DIALOGUE }
+                if (Diary.grantReplacement(player!!, DiaryType.FALADOR, 2)) {
+                    npc("Here's your replacement. Please be more careful.")
+                } else {
+                    npc("I can't give you a replacement right now.")
+                }
+                stage = END_DIALOGUE
             }
             90 -> options("I've come for my reward.", "I'm doing good.", "I have a question.").also { stage++ }
             91 -> when (buttonID) {
@@ -76,7 +80,11 @@ class SquireDiaryDialogue : DialogueFile() {
             201 -> player("I believe rewards are in order.").also { stage++ }
             202 -> npc("Right you are.").also { stage++ }
             203 -> {
-                Diary.flagRewarded(player!!, DiaryType.FALADOR, 2)
+                if (!Diary.flagRewarded(player!!, DiaryType.FALADOR, 2)) {
+                    npc("I can't give you your reward right now.")
+                    stage = 105
+                    return
+                }
                 npc("This is the final stage of the Falador shield: a tower", "shield. It grants you all the benefits fo the buckler", "and kiteshield did, full Prayer restore, and access to", "some interesting new seeds that my friend Wyson has").also { stage = 204 }
             }
             204 -> npc("found.").also { stage++ }

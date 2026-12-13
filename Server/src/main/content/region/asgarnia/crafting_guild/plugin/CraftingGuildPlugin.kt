@@ -23,23 +23,21 @@ class CraftingGuildPlugin : InteractionListener {
          */
 
         on(GUILD_DOORS, IntType.SCENERY, "open") { player, door ->
+            val doorScenery = door.asScenery()
+            if (player.location.y < 3289) {
+                return@on DoorActionHandler.handleAutowalkDoor(player, doorScenery)
+            }
+
             if (!hasLevelStat(player, Skills.CRAFTING, 40)) {
                 sendNPCDialogueLines(player, NPCs.MASTER_CRAFTER_805, FaceAnim.NEUTRAL, false, "Sorry, only experienced crafters are allowed in here.", "You must be level 40 or above to enter.")
                 return@on false
-            }
-
-            val doorScenery = door.asScenery()
-
-            if (player.location.y < 3289) {
-                DoorActionHandler.handleAutowalkDoor(player, doorScenery)
-                return@on true
             }
 
             val hasApron = inEquipment(player, BROWN_APRON)
             val hasCape = anyInEquipment(player, Items.CRAFTING_CAPE_9780, Items.CRAFTING_CAPE_T_9781)
 
             if (hasApron || hasCape) {
-                DoorActionHandler.handleAutowalkDoor(player, doorScenery)
+                if (!DoorActionHandler.handleAutowalkDoor(player, doorScenery)) return@on false
                 sendNPCDialogue(player, NPCs.MASTER_CRAFTER_805, "Welcome to the Guild of Master Craftsmen.", FaceAnim.HAPPY)
             } else {
                 sendNPCDialogue(player, NPCs.MASTER_CRAFTER_805, "Where's your brown apron? You can't come in here unless you're wearing one.", FaceAnim.HALF_ASKING)

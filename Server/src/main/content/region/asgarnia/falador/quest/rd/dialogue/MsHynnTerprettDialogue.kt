@@ -20,7 +20,8 @@ class MsHynnTerprettDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
         when (stage) {
             START_DIALOGUE -> {
                 when {
-                    getAttribute(player!!, ATTRIBUTE_CORRECT_ANSWER, false) -> {
+                    getAttribute(player!!, ATTRIBUTE_CORRECT_ANSWER, false) &&
+                        !getAttribute(player!!, RecruitmentDrive.stageFail, false) -> {
                         removeAttribute(player!!, ATTRIBUTE_CORRECT_ANSWER)
 
                         if (!getAttribute(player!!, RecruitmentDrive.stageFail, false)) {
@@ -76,7 +77,7 @@ class MsHynnTerprettDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
             // Failed test.
             200 -> {
                 end()
-                removeAttribute(player!!, ATTRIBUTE_RANDOM_RIDDLE)
+                removeAttributes(player!!, ATTRIBUTE_RANDOM_RIDDLE, ATTRIBUTE_CORRECT_ANSWER)
                 setAttribute(player!!, RecruitmentDrive.stagePass, false)
                 setAttribute(player!!, RecruitmentDrive.stageFail, false)
                 RDUtils.failSequence(player!!)
@@ -174,7 +175,7 @@ class MsHynnTerprettDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
             }
 
             21 -> {
-                if (buttonID == 3) {
+                if (buttonID == 3 && !getAttribute(player!!, RecruitmentDrive.stageFail, false)) {
                     removeAttribute(player!!, ATTRIBUTE_CORRECT_ANSWER)
 
                     if (!getAttribute(player!!, RecruitmentDrive.stageFail, false)) {
@@ -190,6 +191,7 @@ class MsHynnTerprettDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
                     )
                     stage = 100
                 } else {
+                    setAttribute(player!!, RecruitmentDrive.stageFail, true)
                     npc(
                         FaceAnim.SAD,
                         "No... I am very sorry.",
@@ -274,7 +276,7 @@ class MsHynnTerprettDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
             }
 
             46 -> {
-                if (buttonID == 3) {
+                if (buttonID == 3 && !getAttribute(player!!, RecruitmentDrive.stageFail, false)) {
                     removeAttribute(player!!, ATTRIBUTE_CORRECT_ANSWER)
 
                     if (!getAttribute(player!!, RecruitmentDrive.stageFail, false)) {
@@ -290,6 +292,7 @@ class MsHynnTerprettDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
                     )
                     stage = 100
                 } else {
+                    setAttribute(player!!, RecruitmentDrive.stageFail, true)
                     npc(
                         FaceAnim.SAD,
                         "No... I am very sorry.",
@@ -332,7 +335,7 @@ class MsHynnTerprettDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
             }
 
             53 -> {
-                if (buttonID == 1) {
+                if (buttonID == 1 && !getAttribute(player!!, RecruitmentDrive.stageFail, false)) {
                     removeAttribute(player!!, ATTRIBUTE_CORRECT_ANSWER)
 
                     if (!getAttribute(player!!, RecruitmentDrive.stageFail, false)) {
@@ -348,6 +351,7 @@ class MsHynnTerprettDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
                     )
                     stage = 100
                 } else {
+                    setAttribute(player!!, RecruitmentDrive.stageFail, true)
                     npc(
                         FaceAnim.SAD,
                         "No... I am very sorry.",

@@ -70,7 +70,11 @@ class ThurgoDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 14 -> {
-                    end()
+                    stage = END_DIALOGUE
+                    if (getStatLevel(player, Skills.SMITHING) < 99) {
+                        end()
+                        return true
+                    }
                     if (freeSlots(player) < 2) {
                         player(FaceAnim.HALF_GUILTY, "Sorry, I don't have enough room in my inventory.")
                         return true
@@ -79,7 +83,7 @@ class ThurgoDialogue(player: Player? = null) : Dialogue(player) {
                         player(FaceAnim.HALF_GUILTY, "Sorry, I don't seem to have enough coins.")
                         return true
                     } else {
-                        player.inventory.add(if (player.getSkills().masteredSkills >= 1) ITEMS[1] else ITEMS[0])
+                        player.inventory.add(if (player.getSkills().masteredSkills >= 2) ITEMS[1] else ITEMS[0])
                         player.inventory.add(ITEMS[2])
                         npc(FaceAnim.OLD_NORMAL, "There you go! You're truley a master of Smithing.")
                     }
@@ -110,10 +114,19 @@ class ThurgoDialogue(player: Player? = null) : Dialogue(player) {
 
                 3 -> npc(FaceAnim.OLD_NORMAL, "Better go get some then, huh?").also { stage = END_DIALOGUE }
                 5 -> sendDialogueLines(player, "You give the blurite ore and two iron bars to Thurgo. Thurgo starts", "to make the sword. Thurgo hands you a sword.").also { stage++ }
-                6 -> if (player.inventory.remove(BLURITE_ORE) && player.inventory.remove(IRON_BARS)) {
-                    player(FaceAnim.HALF_GUILTY, "Thank you very much!")
-                    player.inventory.add(BLURITE_SWORD)
-                    stage = 7
+                6 -> {
+                    if (!player.inventory.containsItem(BLURITE_ORE) || !player.inventory.containsItem(IRON_BARS)) {
+                        npc(FaceAnim.OLD_NORMAL, "Better go get some then, huh?")
+                        stage = END_DIALOGUE
+                        return true
+                    }
+                    if (player.inventory.remove(BLURITE_ORE) && player.inventory.remove(IRON_BARS)) {
+                        addItemOrDrop(player, BLURITE_SWORD.id)
+                        player(FaceAnim.HALF_GUILTY, "Thank you very much!")
+                        stage = 7
+                    } else {
+                        end()
+                    }
                 }
                 7 -> npc(FaceAnim.OLD_NORMAL, "Just remember to call in with more pie some time!").also { stage = END_DIALOGUE }
                 9 -> npc(FaceAnim.OLD_NORMAL, "No worries mate.").also { stage = END_DIALOGUE }
@@ -199,6 +212,7 @@ class ThurgoDialogue(player: Player? = null) : Dialogue(player) {
                 } else {
                     quest!!.setStage(player, 30)
                     npc(FaceAnim.OLD_NORMAL, "By Guthix! THAT was good pie! Anyone who makes pie", "like THAT has got to be alright!")
+                    stage = END_DIALOGUE
                 }
             }
 
@@ -223,7 +237,11 @@ class ThurgoDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 14 -> {
-                    end()
+                    stage = END_DIALOGUE
+                    if (getStatLevel(player, Skills.SMITHING) < 99) {
+                        end()
+                        return true
+                    }
                     if (freeSlots(player) < 2) {
                         player(FaceAnim.HALF_GUILTY, "Sorry, I don't have enough room in my inventory.")
                         return true
@@ -231,7 +249,7 @@ class ThurgoDialogue(player: Player? = null) : Dialogue(player) {
                         player(FaceAnim.HALF_GUILTY, "Sorry, I don't seem to have enough coins.")
                         return true
                     } else {
-                        player.inventory.add(if (player.getSkills().masteredSkills >= 1) ITEMS[1] else ITEMS[0])
+                        player.inventory.add(if (player.getSkills().masteredSkills >= 2) ITEMS[1] else ITEMS[0])
                         player.inventory.add(ITEMS[2])
                         npc(FaceAnim.OLD_NORMAL, "There you go! You're truley a master of Smithing.")
                     }

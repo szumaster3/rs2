@@ -1,7 +1,6 @@
 package content.region.asgarnia.burthorpe.npc
 
 import core.game.node.entity.npc.AbstractNPC
-import core.game.node.entity.npc.NPC
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.map.Direction
@@ -64,21 +63,11 @@ class BurthorpeSoldierNPC : AbstractNPC {
             1061 -> {
                 sendChat(MESSAGES[RandomFunction.random(MESSAGES.size)])
                 delay = System.currentTimeMillis() + 9000 + RandomFunction.random(1000, 5000)
-                val soldiers = getLocalNpcs(this)
-                var soldier: NPC? = null
-                while (soldier == null) {
-                    soldier = soldiers[RandomFunction.random(soldiers.size)]
-                    if (soldier.id != 1063) {
-                        soldier = null
-                    }
-                }
-                val sol: NPC = soldier
+                val soldier = getLocalNpcs(this).filter { it.id == NPCs.SOLDIER_1063 && it.isActive }.randomOrNull() ?: return
                 Pulser.submit(
                     object : Pulse(1) {
-                        val sold: NPC = sol
-
                         override fun pulse(): Boolean {
-                            sold.sendChat("Yes, sir!")
+                            if (soldier.isActive) soldier.sendChat("Yes, sir!")
                             return true
                         }
                     },

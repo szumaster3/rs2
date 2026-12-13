@@ -6,7 +6,6 @@ import content.region.asgarnia.port_sarim.quest.hunt.PiratesTreasure
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.node.item.GroundItemManager
 import core.game.world.map.Location
 import shared.consts.*
 
@@ -53,9 +52,7 @@ class PiratesTreasureListener : InteractionListener {
         on(Items.CASKET_7956, IntType.ITEM, "open") { player, node ->
             if (removeItem(player, node.asItem())) {
                 for (reward in PiratesTreasure.CASKET_REWARDS) {
-                    if (!addItem(player, reward.id)) {
-                        GroundItemManager.create(reward, player)
-                    }
+                    addItemOrDrop(player, reward.id, reward.amount)
                 }
                 sendMessage(player, "You open the casket, and find One-Eyed Hector's treasure.")
             }
@@ -75,15 +72,12 @@ class PiratesTreasureListener : InteractionListener {
                     return@onDig
                 }
 
-                if (getAttribute(player, "gardener-dug", false)) {
-                    return@onDig
-                }
-
                 if (player.getAttribute(PiratesTreasure.GARDENER_ATTACK, false)) {
                     sendMessage(player, "You dig a hole in the ground...")
                     sendMessage(player, "and find a little chest of treasure.")
                     quest.finish(player)
                 } else {
+                    if (getAttribute(player, "gardener-dug", false)) return@onDig
                     val npc = core.game.node.entity.npc.
                     NPC.create(NPCs.FALADOR_GARDENER_1217, player.location.transform(0, 1, 0))
                     npc.setAttribute("target", player)

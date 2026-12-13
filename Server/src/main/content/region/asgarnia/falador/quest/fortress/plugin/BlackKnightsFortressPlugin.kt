@@ -37,7 +37,7 @@ class BlackKnightsFortressPlugin : InteractionListener {
                     if (allInEquipment(player, Items.BRONZE_MED_HELM_1139, Items.IRON_CHAINBODY_1101)) {
                         DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
                     } else {
-                        player.dialogueInterpreter.open(4605, findNPC(4604), true)
+                        findNPC(4604)?.let { player.dialogueInterpreter.open(4605, it, true) }
                     }
                 }
 
@@ -50,7 +50,7 @@ class BlackKnightsFortressPlugin : InteractionListener {
             if (player.location.x > 3019) {
                 DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
             } else {
-                player.dialogueInterpreter.open(4605, findNPC(4605), true, true)
+                findNPC(4605)?.let { player.dialogueInterpreter.open(4605, it, true, true) }
             }
             return@on true
         }
@@ -66,6 +66,9 @@ class BlackKnightsFortressPlugin : InteractionListener {
             when {
                 getQuestStage(player, Quests.BLACK_KNIGHTS_FORTRESS.questName) < 20 -> {
                     sendPlayerDialogue(player, "Why exactly would I want to do that?", FaceAnim.THINKING)
+                }
+                getQuestStage(player, Quests.BLACK_KNIGHTS_FORTRESS.questName) >= 30 -> {
+                    sendPlayerDialogue(player, "Looks like my work here is done.")
                 }
                 used.id == Items.CABBAGE_1967 -> {
                     sendDialogue(player,"This is the wrong sort of cabbage!")

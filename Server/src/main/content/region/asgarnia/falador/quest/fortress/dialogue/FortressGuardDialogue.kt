@@ -13,6 +13,7 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Scenery
 
 /**
  * Represents the Fortress Guard dialogue.
@@ -31,7 +32,7 @@ class FortressGuardDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
         if (args.size == 3) {
-            npc(FaceAnim.NEUTRAL, "I wouldn't go in there if I were you. Those Black", "Knights are in an important meeting. They said they'd", "kill anyone who went in there!").also { stage = 50 }
+            npc(FaceAnim.NEUTRAL, "I wouldn't go in there if I were you. Those Black", "Knights are in an important meeting. They said they'd", "kill anyone who went in there!").also { stage = 46 }
             return true
         }
 
@@ -70,7 +71,7 @@ class FortressGuardDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             42 -> npc(FaceAnim.NEUTRAL, "Don't let it happen again.").also { stage = END_DIALOGUE }
-            44 -> npc(FaceAnim.NEUTRAL, "This fortress belongs to the order of Black Knights", "known as the Kinshra.").also { stage = 46 }
+            44 -> npc(FaceAnim.NEUTRAL, "This fortress belongs to the order of Black Knights", "known as the Kinshra.").also { stage = 45 }
             45 -> player(FaceAnim.FRIENDLY, "Oh. Okay, thanks.").also { stage = END_DIALOGUE }
 
             46 -> options("Okay, I won't.", "I don't care. I'm going in anyway.").also { stage++ }
@@ -81,7 +82,8 @@ class FortressGuardDialogue(player: Player? = null) : Dialogue(player) {
             48 -> npc(FaceAnim.NEUTRAL, "Wise move.").also { stage = END_DIALOGUE }
             49 -> {
                 end()
-                DoorActionHandler.handleAutowalkDoor(player, getObject(0, 3020, 3515)!!)
+                val door = getObject(0, 3020, 3515, Scenery.DOOR_2338) ?: return true
+                if (!DoorActionHandler.handleAutowalkDoor(player, door)) return true
                 val npcs = getLocalNpcs(player)
                 for (npc in npcs) {
                     if (npc.id == NPCs.AGGRESSIVE_BLACK_KNIGHT_179) {

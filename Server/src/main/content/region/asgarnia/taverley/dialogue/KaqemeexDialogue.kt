@@ -44,7 +44,7 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
                         stage = 600
                     }
 
-                    10 -> {
+                    10, 20 -> {
                         npc(FaceAnim.FRIENDLY, "Hello again.")
                         stage = 40
                     }
@@ -70,7 +70,7 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
             1 -> if (questStage == 10) {
                 if (isMaster(player, Skills.HERBLORE)) {
                     options("Can I buy a Skillcape of Herblore?", "Who are you?", "Did you build this?")
-                    stage = 800
+                    stage = 501
                 } else {
                     options("Who are you?", "Did you build this?")
                     stage = 500

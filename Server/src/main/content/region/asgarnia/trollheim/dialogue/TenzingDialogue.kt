@@ -53,7 +53,6 @@ class TenzingDialogue(player: Player? = null) : Dialogue(player) {
                 if (freeSlots(player) < 1) {
                     playerl(FaceAnim.NEUTRAL, "I don't have enough space in my backpack right this second.")
                     stage = END_DIALOGUE
-                    end()
                 } else if (!removeItem(player, Item(Items.COINS_995, 12))) {
                     playerl(FaceAnim.NEUTRAL, "I don't have enough coins right now.")
                     stage = END_DIALOGUE

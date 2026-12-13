@@ -2,9 +2,7 @@ package content.region.asgarnia.falador.dialogue
 
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
-import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
-import shared.consts.NPCs
 
 /**
  * Represents the Knight Notes transcription.
@@ -12,7 +10,6 @@ import shared.consts.NPCs
 class KnightNotesDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.SIR_TIFFY_CASHIEN_2290)
         when (stage) {
             0 -> playerl(FaceAnim.FRIENDLY, "Sir Tiffy! I got this scroll from a knight near Trollheim. He said I should deliver it to you urgently.").also { stage = 1 }
             1 -> npcl(FaceAnim.FRIENDLY, "What ho, old " + (if (player!!.isMale) "boy" else "gal") + ". Well, hand it over and let's have a look, shall we?").also { stage = 2 }

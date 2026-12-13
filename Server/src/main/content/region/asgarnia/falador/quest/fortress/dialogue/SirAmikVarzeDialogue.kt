@@ -106,7 +106,12 @@ class SirAmikVarzeDialogue(player: Player? = null) : Dialogue(player) {
                 } else {
                     npc(FaceAnim.NEUTRAL, "Don't forget to read that dossier of information I gave", "you.").also { stage = 4 }
                 }
-                3 -> end().also { addItem(player, Items.DOSSIER_9589) }
+                3 -> {
+                    if (!inInventory(player, Items.DOSSIER_9589) && !inBank(player, Items.DOSSIER_9589)) {
+                        if (!addItem(player, Items.DOSSIER_9589)) sendMessage(player, "You don't have enough inventory space.")
+                    }
+                    end()
+                }
                 4 -> end()
             }
 
@@ -120,8 +125,7 @@ class SirAmikVarzeDialogue(player: Player? = null) : Dialogue(player) {
                     1 -> player(FaceAnim.NEUTRAL, "I seek a quest.").also { stage = 5 }
                     2 -> player(FaceAnim.NEUTRAL, "I don't I'm just looking around.").also { stage++ }
                 }
-                2 -> end()
-                3 -> npc(FaceAnim.HALF_WORRIED, "Ok. Please don't break anything.").also { stage = END_DIALOGUE }
+                2 -> npc(FaceAnim.HALF_WORRIED, "Ok. Please don't break anything.").also { stage = END_DIALOGUE }
                 4 -> end()
                 5 -> npc(FaceAnim.NEUTRAL, "Well, I need some spy work doing but it's quite", "dangerous. It will involve going into the Black Knights'", "fortress.").also { stage++ }
                 6 -> options("I laugh in the face of danger!", "I go and cower in the corner at the first sign of danger!").also { stage++ }
@@ -165,11 +169,10 @@ class SirAmikVarzeDialogue(player: Player? = null) : Dialogue(player) {
                 31 -> npc(FaceAnim.NEUTRAL, "Good luck! Let me know how you get on. Here's the", "dossier for the case, I've already given you the details.").also { stage++ }
                 32 -> {
                     end()
-                    if (freeSlots(player) == 0) {
-                        sendMessage(player, "You don't have enough inventory space.")
-                    } else {
-                        addItem(player, Items.DOSSIER_9589)
+                    if (addItem(player, Items.DOSSIER_9589)) {
                         quest!!.start(player)
+                    } else {
+                        sendMessage(player, "You don't have enough inventory space.")
                     }
                 }
             }

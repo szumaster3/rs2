@@ -40,7 +40,7 @@ class EohricDialogue(player: Player? = null) : Dialogue(player) {
                 3 -> player(FaceAnim.FRIENDLY, "Goodbye.").also { stage = END_DIALOGUE }
             }
             3 -> npcl(FaceAnim.HAPPY, "Why, thank you. I designed it myself. I've always found purple such a cheerful colour!").also { stage = 1 }
-            4 -> npcl(FaceAnim.FRIENDLY, "This is Burthorpe Castle, home to His Royal Highness Prince Anlaf, heir to the throne of Asgarnia.").also { stage = END_DIALOGUE }
+            4 -> npcl(FaceAnim.FRIENDLY, "This is Burthorpe Castle, home to His Royal Highness Prince Anlaf, heir to the throne of Asgarnia.").also { stage++ }
             5 -> npc(FaceAnim.FRIENDLY, "No doubt you're impressed.").also { stage++ }
             6 -> options("Where is the prince?", "Goodbye.").also { stage++ }
             7 -> when (buttonId) {

@@ -8,6 +8,7 @@ import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import shared.consts.*
 
 /**
@@ -45,7 +46,9 @@ class SabotageDialogue(player: Player? = null) : Dialogue(player) {
             8 -> {
                 end()
                 animate(player, Animations.DTTD_STANDING_AFTER_LISTEN_AT_DOOR_4197)
-                setQuestStage(player, Quests.BLACK_KNIGHTS_FORTRESS.questName, 20)
+                if (getQuestStage(player, Quests.BLACK_KNIGHTS_FORTRESS.questName) < 20) {
+                    setQuestStage(player, Quests.BLACK_KNIGHTS_FORTRESS.questName, 20)
+                }
             }
 
             10 -> {
@@ -63,11 +66,13 @@ class SabotageDialogue(player: Player? = null) : Dialogue(player) {
             13 -> sendNPCDialogue(player, NPCs.BLACK_KNIGHT_CAPTAIN_610, "Oh boy, this doesn't look good!", FaceAnim.WORRIED).also { stage++ }
             14 -> sendNPCDialogue(player, NPCs.BLACK_CAT_4607, "Meow!", FaceAnim.CHILD_FRIENDLY).also { stage++ }
             15 -> {
-                if (removeItem(player, Items.CABBAGE_1965)) {
-                    end()
+                if (getQuestStage(player, Quests.BLACK_KNIGHTS_FORTRESS.questName) == 20 && removeItem(player, Items.CABBAGE_1965)) {
                     setVarbit(player, Vars.VARBIT_QUEST_BLACK_KNIGHT_FORTRESS_SABOTAGE_2494, 1, true)
                     setQuestStage(player, Quests.BLACK_KNIGHTS_FORTRESS.questName, 30)
                     player(FaceAnim.HAPPY, "Looks like my work here is done. Seems like that's", "successfully sabotaged their little secret weapon plan.")
+                    stage = END_DIALOGUE
+                } else {
+                    end()
                 }
             }
         }

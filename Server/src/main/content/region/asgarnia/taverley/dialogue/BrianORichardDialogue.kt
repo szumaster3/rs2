@@ -33,8 +33,8 @@ class BrianORichardDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             10 -> if (getStatLevel(player, Skills.THIEVING) < 50) {
-                end()
                 npc(FaceAnim.HALF_GUILTY, "Shame, I don't think I have anything for you. Train up", "your Thieving skill to at least 50 and I might be able to", "help you out.")
+                stage = END_DIALOGUE
             } else {
                 end()
             }

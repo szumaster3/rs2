@@ -9,6 +9,9 @@ import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.tools.START_DIALOGUE
 
+/**
+ * Represents the Sir Spishyus dialogue.
+ */
 class SirSpishyusDialogue(private val dialogueNum: Int = 0) : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {

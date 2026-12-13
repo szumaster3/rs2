@@ -1,4 +1,3 @@
-
 package content.region.asgarnia.falador.quest.rd.dialogue
 
 import content.region.asgarnia.falador.quest.rd.RDUtils
@@ -16,6 +15,9 @@ import core.tools.START_DIALOGUE
 import core.tools.secondsToTicks
 import shared.consts.NPCs
 
+/**
+ * Represents the Sir Tinley dialogue file.
+ */
 class SirTinleyDialogueFile(private val dialogueNum: Int = 0) : DialogueFile(), MapArea {
 
     companion object {
@@ -31,7 +33,8 @@ class SirTinleyDialogueFile(private val dialogueNum: Int = 0) : DialogueFile(), 
                 when {
                     dialogueNum == 0 &&
                         !getAttribute(player!!, attributeDoNotMove, false) &&
-                        !getAttribute(player!!, RecruitmentDrive.stageFail, false) -> {
+                        !getAttribute(player!!, RecruitmentDrive.stageFail, false) &&
+                        !getAttribute(player!!, RecruitmentDrive.stagePass, false) -> {
                         npc(
                             "Ah, welcome ${player!!.name}.",
                             "I have but one clue for you to pass this room's puzzle:",
@@ -41,8 +44,8 @@ class SirTinleyDialogueFile(private val dialogueNum: Int = 0) : DialogueFile(), 
                     }
 
                     dialogueNum == 0 &&
-                        !getAttribute(player!!, attributeDoNotMove, false) &&
-                        getAttribute(player!!, RecruitmentDrive.stageFail, false) -> {
+                        getAttribute(player!!, RecruitmentDrive.stagePass, false) &&
+                        !getAttribute(player!!, RecruitmentDrive.stageFail, false) -> {
                         npc(
                             FaceAnim.FRIENDLY,
                             "Excellent work, ${player!!.name}.",
@@ -54,7 +57,7 @@ class SirTinleyDialogueFile(private val dialogueNum: Int = 0) : DialogueFile(), 
 
                     (dialogueNum == 0 &&
                         getAttribute(player!!, attributeDoNotMove, false)) ||
-                        dialogueNum == 2 -> {
+                        dialogueNum == 2 || getAttribute(player!!, RecruitmentDrive.stageFail, false) -> {
                         setAttribute(player!!, RecruitmentDrive.stageFail, true)
                         npc(
                             FaceAnim.SAD,
@@ -82,27 +85,27 @@ class SirTinleyDialogueFile(private val dialogueNum: Int = 0) : DialogueFile(), 
             1 -> {
                 end()
                 setAttribute(player!!, attributeDoNotMove, true)
+                val startLocation = Location.create(player!!.location)
 
                 queueScript(player!!, 0, QueueStrength.NORMAL) { scriptStage: Int ->
                     when (scriptStage) {
                         0 -> return@queueScript delayScript(player!!, secondsToTicks(9))
 
                         1 -> {
-                            if (!getAttribute(player!!, RecruitmentDrive.stageFail, false)) {
+                            if (!getAttribute(player!!, attributeDoNotMove, false)) {
+                                return@queueScript stopExecuting(player!!)
+                            }
+                            if (!getAttribute(player!!, RecruitmentDrive.stageFail, false) && player!!.location == startLocation) {
                                 removeAttribute(player!!, attributeDoNotMove)
                                 setAttribute(player!!, RecruitmentDrive.stagePass, true)
-                                npc(
-                                    FaceAnim.HAPPY,
+                                sendNPCDialogueLines(player!!, NPCs.SIR_TINLEY_2286, FaceAnim.HAPPY, false,
                                     "Excellent work, ${player!!.name}.",
                                     "Please step through the portal to meet your next",
-                                    "challenge."
-                                )
+                                    "challenge.")
                             } else {
                                 removeAttribute(player!!, attributeDoNotMove)
-                                npc(
-                                    FaceAnim.SAD,
-                                    "You did not complete the challenge in time."
-                                )
+                                setAttribute(player!!, RecruitmentDrive.stageFail, true)
+                                openDialogue(player!!, SirTinleyDialogueFile(2), NPC(NPCs.SIR_TINLEY_2286))
                             }
 
                             return@queueScript stopExecuting(player!!)
@@ -151,9 +154,7 @@ class SirTinleyDialogueFile(private val dialogueNum: Int = 0) : DialogueFile(), 
         }
 
         if (doNotMove) {
-            val borders = defineAreaBorders()[0]
-
-            if (!inBorders(entity, borders)) {
+            if (location != lastLocation) {
                 setAttribute(entity, RecruitmentDrive.stageFail, true)
                 removeAttribute(entity, attributeDoNotMove)
                 openDialogue(

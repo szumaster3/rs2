@@ -1,6 +1,6 @@
 package content.region.asgarnia.falador.dwarven_mine.dialogue
 
-import core.api.getStatLevel
+import core.api.getDynLevel
 import core.api.sendOptions
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -34,7 +34,7 @@ class MiningGuildDwarfDialogue(player: Player? = null) : Dialogue(player) {
             }
             2 -> npc(FaceAnim.OLD_HAPPY, "Ooh, it's WONDERFUL! There are lots of coal rocks,", "and even a few mithril rocks in the guild,", "all exclusively for people with at least level 60 mining", "There's no better mining site anywhere near here.").also { stage++ }
             3 -> playerl(FaceAnim.HALF_ASKING, "So you won't let me go in there?").also { stage++ }
-            4 -> if (getStatLevel(player, Skills.MINING) >= 60) {
+            4 -> if (getDynLevel(player, Skills.MINING) >= 60) {
                 npc(FaceAnim.OLD_NORMAL, "Yes, you can enter if you wish.").also { stage = END_DIALOGUE }
             } else {
                 npc(FaceAnim.OLD_NORMAL, "Sorry, but the rules are rules. Do some more training", "first.").also { stage = END_DIALOGUE }

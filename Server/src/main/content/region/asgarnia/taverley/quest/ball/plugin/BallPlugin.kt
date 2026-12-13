@@ -1,8 +1,10 @@
 package content.region.asgarnia.taverley.quest.ball.plugin
 
+import content.data.Quests
 import content.global.skill.magic.spells.modern.TelekineticGrabSpell
 import content.region.asgarnia.taverley.quest.ball.npc.WitchExperimentNPC
 import core.api.inInventory
+import core.api.isQuestComplete
 import core.api.sendMessage
 import core.game.interaction.MovementPulse
 import core.game.interaction.Option
@@ -17,7 +19,6 @@ import core.game.world.map.Location
 import core.plugin.Initializable
 import core.plugin.Plugin
 import shared.consts.Items
-import java.util.*
 
 /**
  * Represents interaction with Ball.
@@ -25,8 +26,6 @@ import java.util.*
  */
 @Initializable
 class BallPlugin : PluginInteraction() {
-    private var handled = false
-
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {
         register(TelekineticGrabSpell.SPELL_ID, Item(Items.BALL_2407))
@@ -40,25 +39,27 @@ class BallPlugin : PluginInteraction() {
         item: Item,
         option: Option,
     ): Boolean {
-        if (option.name.lowercase(Locale.getDefault()) == "take") {
-            player.pulseManager.run(
-                object : MovementPulse(player, item.location.transform(0, -1, 0)) {
-                    override fun pulse(): Boolean = true
-                },
-                PulseType.STANDARD,
-            )
-            handleBall(player)
+        if (!option.name.equals("take", ignoreCase = true)) return false
+        if (isQuestComplete(player, Quests.WITCHS_HOUSE.questName)) return false
+        if (player.getAttribute("witchs_house:experiment_killed", false) && !inInventory(player, Items.BALL_2407)) {
+            return false
         }
-        return handled
+        player.pulseManager.run(
+            object : MovementPulse(player, item.location.transform(0, -1, 0)) {
+                override fun pulse(): Boolean {
+                    handleBall(player)
+                    return true
+                }
+            },
+            PulseType.STANDARD,
+        )
+        return true
     }
 
     fun handleBall(player: Player) {
         if (player.getAttribute<Boolean>("witchs_house:experiment_killed", false)) {
             if (inInventory(player, Items.BALL_2407)) {
                 sendMessage(player, "You already have the ball.")
-                handled = true
-            } else {
-                handled = false
             }
         } else {
             if (player.getAttribute("witchs-experiment:npc_spawned", false)) {
@@ -67,10 +68,9 @@ class BallPlugin : PluginInteraction() {
             }
             val skillsToDecrease =
                 intArrayOf(Skills.DEFENCE, Skills.ATTACK, Skills.STRENGTH, Skills.RANGE, Skills.MAGIC)
-            for (i in skillsToDecrease.indices) {
-                player
-                    .getSkills()
-                    .setLevel(i, if (player.getSkills().getLevel(i) > 5) player.getSkills().getLevel(i) - 5 else 1)
+            for (skill in skillsToDecrease) {
+                val level = player.getSkills().getLevel(skill)
+                player.getSkills().setLevel(skill, (level - 5).coerceAtLeast(1))
             }
             player.packetDispatch.sendMessage(
                 "<col=ff0000>The experiment glares at you, and you feel yourself weaken.</col>",
@@ -81,7 +81,6 @@ class BallPlugin : PluginInteraction() {
                 player,
             ).init()
             player.setAttribute("witchs-experiment:npc_spawned", true)
-            handled = true
         }
     }
 

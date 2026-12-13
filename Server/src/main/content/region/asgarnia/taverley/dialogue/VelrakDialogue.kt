@@ -1,6 +1,7 @@
 package content.region.asgarnia.taverley.dialogue
 
 import core.api.addItem
+import core.api.hasSpaceFor
 import core.api.inInventory
 import core.api.sendItemDialogue
 import core.game.dialogue.Dialogue
@@ -42,8 +43,16 @@ class VelrakDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> playerl(FaceAnim.NEUTRAL, "No, it's too dangerous for me too.").also { stage = 15 }
             }
 
-            14 -> sendItemDialogue(player, Items.DUSTY_KEY_1590, "Velrak reaches somewhere mysterious and passes you a key.").also {
-                addItem(player, Items.DUSTY_KEY_1590, 1)
+            14 -> {
+                if (inInventory(player, Items.DUSTY_KEY_1590)) {
+                    end()
+                    return true
+                }
+                if (hasSpaceFor(player, Items.DUSTY_KEY_1590) && addItem(player, Items.DUSTY_KEY_1590)) {
+                    sendItemDialogue(player, Items.DUSTY_KEY_1590, "Velrak reaches somewhere mysterious and passes you a key.")
+                } else {
+                    playerl(FaceAnim.HALF_GUILTY, "I don't have enough room in my inventory.")
+                }
                 stage = END_DIALOGUE
             }
             15 -> npcl(FaceAnim.FRIENDLY, "I don't blame you!").also { stage = END_DIALOGUE }

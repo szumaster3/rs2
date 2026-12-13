@@ -33,21 +33,31 @@ class WitchExperimentNPC : AbstractNPC {
 
     override fun handleTickActions() {
         super.handleTickActions()
-        if (!p!!.isActive || !getLocalPlayers(this).contains(p)) {
-            p!!.removeAttribute("witchs-experiment:npc_spawned")
+        val owner = p
+        if (owner == null || !owner.isActive || !getLocalPlayers(this).contains(owner)) {
             clear()
+            return
         }
-        if (!properties.combatPulse.isAttacking) {
-            properties.combatPulse.attack(p)
+        if (!commenced && !properties.combatPulse.isAttacking) {
+            properties.combatPulse.attack(owner)
         }
     }
 
     override fun startDeath(killer: Entity) {
-        if (killer == p) {
-            type!!.transform(this, p!!)
+        if (commenced) return
+        val owner = p
+        val experiment = type
+        if (killer == owner && owner != null && experiment != null) {
+            commenced = true
+            experiment.transform(this, owner)
             return
         }
         super.startDeath(killer)
+    }
+
+    override fun clear() {
+        p?.removeAttribute("witchs-experiment:npc_spawned")
+        super.clear()
     }
 
     override fun isAttackable(
@@ -106,7 +116,6 @@ class WitchExperimentNPC : AbstractNPC {
             npc.lock()
             npc.pulseManager.clear()
             npc.walkingQueue.reset()
-            setAttribute(player, "/save:witchs_house:experiment_id", id)
             Pulser.submit(
                 object : Pulse(1, npc, player) {
                     var counter: Int = 0
@@ -114,26 +123,22 @@ class WitchExperimentNPC : AbstractNPC {
                     override fun pulse(): Boolean {
                         when (++counter) {
                             1 -> {
-                                npc.unlock()
-                                npc.animator.reset()
-                                npc.fullRestore()
-                                npc.type = newType
-                                npc.transform(newType.id)
-                                npc.impactHandler.disabledTicks = 1
-                                if (newType != END) {
-                                    npc.properties.combatPulse.attack(player)
-                                }
-                                if (newType.getMessage() != null && newType != END) {
-                                    player.sendMessage(newType.getMessage()!![0])
-                                    player.sendMessage(newType.getMessage()!![1])
-                                }
                                 if (newType == END) {
-                                    player.setAttribute("witchs_house:experiment_killed", true)
+                                    setAttribute(player, "/save:witchs_house:experiment_killed", true)
                                     player.sendMessage("You finally kill the shapeshifter once and for all.")
                                     npc.clear()
-                                    return false
+                                    return true
                                 }
-                                player.unlock()
+                                npc.animator.reset()
+                                npc.type = newType
+                                npc.transform(newType.id)
+                                npc.fullRestore()
+                                setAttribute(player, "/save:witchs_house:experiment_id", newType.id)
+                                npc.impactHandler.disabledTicks = 1
+                                npc.setCommenced(false)
+                                npc.unlock()
+                                npc.properties.combatPulse.attack(player)
+                                newType.getMessage()?.forEach { player.sendMessage(it) }
                                 return true
                             }
                         }

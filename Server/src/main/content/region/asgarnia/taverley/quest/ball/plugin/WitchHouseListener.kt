@@ -61,6 +61,7 @@ class WitchHouseListener : InteractionListener {
         onUseWith(IntType.SCENERY, Items.DOOR_KEY_2409, Scenery.DOOR_2861) { player, _, with ->
             if (isQuestComplete(player, Quests.WITCHS_HOUSE.questName)) {
                 sendMessage(player, "The lock has seemed to changed since the last time you visited.")
+                return@onUseWith true
             }
 
             if (inInventory(player, Items.DOOR_KEY_2409) || player.location.x >= 2901) {
@@ -98,8 +99,9 @@ class WitchHouseListener : InteractionListener {
             val magnetAttached = getAttribute(player, "attached_magnet", false)
 
             if (magnetAttached || player.location.y < 3466) {
-                DoorActionHandler.handleAutowalkDoor(player, (node as core.game.node.scenery.Scenery))
-                removeAttribute(player, "attached_magnet")
+                if (DoorActionHandler.handleAutowalkDoor(player, node.asScenery())) {
+                    removeAttribute(player, "attached_magnet")
+                }
             } else {
                 sendDialogue(player, "This door is locked.")
                 runTask(player, 2) {
@@ -119,9 +121,12 @@ class WitchHouseListener : InteractionListener {
 
         on(Scenery.DOOR_2863, IntType.SCENERY, "open") { player, node ->
             val shed = inBorders(player, 2934, 3459, 2937, 3467)
-            val sadness = RegionManager.getLocalPlayers(player, 1)
+            val occupied = RegionManager.getLocalPlayers(player).any {
+                it != player && it.isActive && it.location.z == player.location.z &&
+                    inBorders(it, 2934, 3459, 2937, 3467)
+            }
 
-            if (shed && sadness.isNotEmpty()) {
+            if (!shed && occupied) {
                 sendPlayerDialogue(
                     player,
                     "I'd better not go in there yet... I think I can hear someone inside!",

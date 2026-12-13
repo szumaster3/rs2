@@ -19,8 +19,7 @@ import shared.consts.*
 class PortSarimPlugin : InteractionListener {
 
     companion object {
-        private val DOORS = intArrayOf(Scenery.CELL_DOOR_9563, Scenery.DOOR_9565)
-        private val MONKS_OF_ENTRANA = intArrayOf(NPCs.SHIPMONK1_B_2728, NPCs.SHIPMONK_657, NPCs.SHIPMONK1_C_2729, 2730, NPCs.SHIPMONK2_C_2731, NPCs.SHIPMONK2_658)
+        private val MONKS_OF_ENTRANA = intArrayOf(NPCs.SHIPMONK1_B_2728, NPCs.SHIPMONK_657, NPCs.SHIPMONK1_C_2729, NPCs.SHIPMONK2_B_2730, NPCs.SHIPMONK2_C_2731, NPCs.SHIPMONK2_658)
         private val SEAMAN = intArrayOf(NPCs.CAPTAIN_TOBIAS_376, NPCs.SEAMAN_LORRIS_377, NPCs.SEAMAN_THRESNOR_378)
         private val GUARD_FORCE_CHAT =
             arrayOf(
@@ -38,9 +37,10 @@ class PortSarimPlugin : InteractionListener {
          */
 
         on(Items.AHABS_BEER_6561, IntType.GROUND_ITEM, "take") { player, node ->
+            val ahab = findNPC(NPCs.AHAB_2692) ?: return@on true
             face(player, node)
             animate(player, Animations.HUMAN_PICKUPTABLE_832)
-            player.dialogueInterpreter.open(NPCs.AHAB_2692, findNPC(NPCs.AHAB_2692), false)
+            player.dialogueInterpreter.open(NPCs.AHAB_2692, ahab, false)
             return@on true
         }
 
@@ -102,9 +102,10 @@ class PortSarimPlugin : InteractionListener {
                 }
                 lock(player, 2)
                 animate(player, Animations.HUMAN_PICKUPTABLE_832)
-                sendMessage(player, "You find your bottle of rum in amongst the bananas.")
-                addItem(player, Items.KARAMJAN_RUM_431)
-                removeAttributes(player, "wydin-rum", "stashed-rum")
+                if (addItem(player, Items.KARAMJAN_RUM_431)) {
+                    sendMessage(player, "You find your bottle of rum in amongst the bananas.")
+                    removeAttributes(player, "wydin-rum", "stashed-rum")
+                }
 
             }
             return@on true
@@ -114,7 +115,12 @@ class PortSarimPlugin : InteractionListener {
          * Handles interacting with doors (open or pick-lock).
          */
 
-        on(DOORS, IntType.SCENERY, "open", "pick-lock") { player, _ ->
+        on(Scenery.CELL_DOOR_9563, IntType.SCENERY, "open") { player, _ ->
+            sendMessage(player, "The door is securely locked.")
+            return@on true
+        }
+
+        on(Scenery.DOOR_9565, IntType.SCENERY, "open", "pick-lock") { player, _ ->
             when (getUsedOption(player)) {
                 "open" -> sendMessage(player, "The door is securely locked.")
                 "pick-lock" -> {

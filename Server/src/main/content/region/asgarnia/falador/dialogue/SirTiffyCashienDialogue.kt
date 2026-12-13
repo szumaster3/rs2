@@ -58,13 +58,13 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
             11 -> npcl(FaceAnim.FRIENDLY, "Sorry dear " + (if (player!!.isMale) "boy" else "gal") + " but we are still in the process of organising. I'm sure that we will have something for you soon, so please feel free to check back later.").also { stage++ }
 
-            12 -> npcl(FaceAnim.FRIENDLY, "Anything else I can do for you in the meantime?").also { stage = 10 }
+            12 -> npcl(FaceAnim.FRIENDLY, "Anything else I can do for you in the meantime?").also { stage = 3 }
             13 -> npcl(FaceAnim.FRIENDLY, "Certainly " + (if (player!!.isMale) "sirrah" else "milady") + " As you know, we Temple Knights are personally favoured by Saradomin himself. And when I say personally favoured, I don't mean that some time in the future he's going to buy us all a drink!").also { stage++ }
             14 -> npcl(FaceAnim.FRIENDLY, "He watches over us, and, when we die, we're offered the chance to respawn in Falador Castle, ready to get on with our adventures.").also { stage++ }
             15 -> npcl(FaceAnim.FRIENDLY, "Now, this doesn't happen if we die in especially evil places like the Wilderness, but it can be a big help if you're out slaying dragons or whatever.").also { stage++ }
             16 -> npcl(FaceAnim.FRIENDLY, "Our equipment isn't protected any more than usual, but it's a small price to pay to be hale and hearty again, what?").also { stage++ }
             17 -> playerl(FaceAnim.FRIENDLY, "Thank you.").also { stage = 12 }
-            18 -> npcl(FaceAnim.FRIENDLY, "Was there something else you wanted to ask good old Tiffy, " + (if (player!!.isMale) "sirrah" else "milady") + "?").also { stage = 10 }
+            18 -> npcl(FaceAnim.FRIENDLY, "Was there something else you wanted to ask good old Tiffy, " + (if (player!!.isMale) "sirrah" else "milady") + "?").also { stage = 3 }
             19 -> npcl(FaceAnim.FRIENDLY, "Of course, dear " + (if (player!!.isMale) "sirrah" else "milady") + ".").also { stage++ }
             20 -> {
                 end()
@@ -531,6 +531,13 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                 61 -> endFile()
 
                 62 -> {
+                    if (!player!!.inventory.isEmpty() || !player!!.equipment.isEmpty() ||
+                        player!!.familiarManager.hasFamiliar() || player!!.familiarManager.hasPet()
+                    ) {
+                        npcl(FaceAnim.NEUTRAL, "You'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.")
+                        stage = 61
+                        return
+                    }
                     if (getQuestStage(player!!, Quests.RECRUITMENT_DRIVE.questName) == 1) {
                         setQuestStage(player!!, Quests.RECRUITMENT_DRIVE.questName, 2)
                     }
@@ -600,6 +607,13 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                 83 -> endFile()
 
                 84 -> {
+                    if (!player!!.inventory.isEmpty() || !player!!.equipment.isEmpty() ||
+                        player!!.familiarManager.hasFamiliar() || player!!.familiarManager.hasPet()
+                    ) {
+                        npcl(FaceAnim.NEUTRAL, "You'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.")
+                        stage = 61
+                        return
+                    }
                     RDUtils.shuffleTask(player!!)
                     EnterTestingRoomCutscene(player!!).start()
                     endFile()

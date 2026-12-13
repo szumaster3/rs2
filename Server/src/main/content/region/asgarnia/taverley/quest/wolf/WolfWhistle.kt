@@ -64,7 +64,7 @@ class WolfWhistle : Quest(Quests.WOLF_WHISTLE) {
             } else if (stage >= 50 || player.getAttribute("has-key", false)) {
                 line(player, "I have unlocked the trapdoor.", line++, true)
             }
-            if (stage >= 50 || (stage >= 40 && (inInventory(player, Items.SPIRIT_WOLF_POUCH_12047, 1) || inInventory(player, Items.HOWL_SCROLL_12425, 1)))) {
+            if (stage >= 50 || (stage >= 40 && inInventory(player, Items.SPIRIT_WOLF_POUCH_12047, 1) && inInventory(player, Items.HOWL_SCROLL_12425, 1))) {
                 line(player, "I need to go into Pikkupstix's !!cellar?? and !!infuse a pouch?? at", line++, stage >= 50)
                 line(player, "the obelisk, using the items I have been given.", line++, stage >= 50)
                 line++

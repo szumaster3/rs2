@@ -21,12 +21,11 @@ class GoblinVillageDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        val rand = RandomFunction.random(4)
+        val rand = RandomFunction.random(5)
         when (rand) {
             0 -> {
-                end()
                 npc(FaceAnim.OLD_DEFAULT, "I kill you human!")
-                npc.attack(player)
+                stage = 17
             }
             1 -> npc(FaceAnim.OLD_DEFAULT, "Go away smelly human!").also { stage = 17 }
             2 -> npc(FaceAnim.OLD_DEFAULT, "Happy goblin new century!").also { stage = 0 }
@@ -52,10 +51,7 @@ class GoblinVillageDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player(FaceAnim.HALF_GUILTY, "I'm here to kill all you goblins!").also { stage++ }
                 2 -> player(FaceAnim.HALF_GUILTY, "I'm just looking around.").also { stage = 5 }
             }
-            4 -> npc(FaceAnim.OLD_DEFAULT, "I kill you!").also {
-                end()
-                npc.attack(player)
-            }
+            4 -> npc(FaceAnim.OLD_DEFAULT, "I kill you!").also { stage = 17 }
 
             5 -> npc(FaceAnim.OLD_DEFAULT, "Me not sure that allowed. You have to check with", "generals.").also { stage = END_DIALOGUE }
             6 -> npc(FaceAnim.OLD_DEFAULT, "I kill you human!").also { stage = 17 }
@@ -85,10 +81,10 @@ class GoblinVillageDialogue(player: Player? = null) : Dialogue(player) {
             18 -> npcl(FaceAnim.OLD_DEFAULT, "Slay enemies of Big High War God! Not show mercy! Not run from battle! Not doubt word of Big High War God!").also { stage++ }
             19 -> npc(FaceAnim.OLD_DEFAULT, "Without commandments we not know right from wrong. We be like other races who not know war is good!").also { stage = 17 }
             20 -> npcl(FaceAnim.OLD_DEFAULT, "That goblin secret! No human ever find Plain of Mud!").also { stage = 17 }
-            21 -> if (npc.id == NPCs.GOBLIN_GREEN_SOLDIER_4_4488 || npc.id == NPCs.GOBLIN_GREEN_SOLDIER_5_4489 || npc.id == NPCs.GOBLIN_GREEN_SOLDIER_7_4491 || npc.id == NPCs.GOBLIN_GREEN_SOLDIER_8_4492) {
+            21 -> if (npc.id in NPCs.GOBLIN_GREEN_SOLDIER_2_4486..NPCs.GOBLIN_GREEN_SOLDIER_8_4492) {
                 player(FaceAnim.THINKING, "But you're still wearing green armour!").also { stage++ }
             } else {
-                npcl(FaceAnim.OLD_DEFAULT, "But you're still wearing red armour!").also { stage += 2 }
+                player(FaceAnim.THINKING, "But you're still wearing red armour!").also { stage += 2 }
             }
             22 -> npcl(FaceAnim.OLD_DEFAULT, "Um... my brown armour getting wash.").also { stage = END_DIALOGUE }
             23 -> npcl(FaceAnim.OLD_DEFAULT, "It not red, it just red-ish brown!").also { stage = END_DIALOGUE }

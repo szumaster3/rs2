@@ -2,17 +2,17 @@ package content.region.asgarnia.port_sarim.quest.hunt.npc
 
 import content.region.asgarnia.port_sarim.quest.hunt.PiratesTreasure
 
+import core.api.clearHintIcon
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
-import core.game.system.task.Pulse
-import core.game.world.GameWorld.Pulser
 import core.game.world.map.Location
 import core.plugin.Initializable
 import shared.consts.NPCs
 
 /**
+ * Represents the Gardener NPC.
  * @author 'Vexia
  */
 @Initializable
@@ -29,22 +29,13 @@ class GardenerNPC : AbstractNPC {
 
     override fun tick() {
         super.tick()
-        if (getAttribute<Any?>("target", null) != null) {
-            val target = getAttribute<Player>("target", null)
-            if (properties.combatPulse.isRunning) {
-                properties.combatPulse.attack(target)
-            }
-            if (!target.isActive || target.location.getDistance(getLocation()) > 16) {
-                target.setAttribute(PiratesTreasure.GARDENER_ATTACK, true)
-                Pulser.submit(
-                    object : Pulse(2) {
-                        override fun pulse(): Boolean {
-                            clear()
-                            return true
-                        }
-                    },
-                )
-            }
+        if (!isActive()) return
+        val target = getAttribute<Player?>("target", null) ?: return
+        if (!target.isActive || target.location.getDistance(getLocation()) > 16) {
+            target.setAttribute(PiratesTreasure.GARDENER_ATTACK, true)
+            clear()
+        } else if (!properties.combatPulse.isRunning) {
+            properties.combatPulse.attack(target)
         }
     }
 
@@ -65,8 +56,20 @@ class GardenerNPC : AbstractNPC {
         if (target != null && target == killer) {
             target.setAttribute(PiratesTreasure.GARDENER_ATTACK, true)
         }
-        clear()
         super.finalizeDeath(killer)
+    }
+
+    override fun clear() {
+        val target = getAttribute<Player?>("target", null)
+        if (target != null) {
+            target.removeAttribute("gardener-dug")
+            val slot = target.getAttribute("hinticon", -1)
+            if (target.hintIconManager.getIcon(slot)?.let { it.targetType == 1 && it.index == index } == true) {
+                clearHintIcon(target)
+            }
+            removeAttribute("target")
+        }
+        super.clear()
     }
 
     override fun getIds(): IntArray = ID

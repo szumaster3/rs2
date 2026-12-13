@@ -41,7 +41,7 @@ class BerryNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, locati
     }
 
     override fun finalizeDeath(killer: Entity?) {
-        if (isQuestInProgress(killer as Player, Quests.TROLL_STRONGHOLD.questName, 8, 10) &&
+        if (killer is Player && isQuestInProgress(killer, Quests.TROLL_STRONGHOLD.questName, 8, 10) &&
             !inInventory(
                 killer,
                 Items.CELL_KEY_2_3137,

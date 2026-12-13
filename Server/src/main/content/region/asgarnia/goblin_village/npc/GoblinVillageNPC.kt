@@ -1,5 +1,6 @@
 package content.region.asgarnia.goblin_village.npc
 
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.npc.NPC
 import core.game.world.map.Location
@@ -9,6 +10,7 @@ import core.tools.RandomFunction
 import shared.consts.NPCs
 
 /**
+ * Represents the Goblin Village NPC.
  * @author 'Vexia
  */
 @Initializable
@@ -27,11 +29,11 @@ class GoblinVillageNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id
             if ((1..4).random() == 2) {
                 val surround = getLocalNpcs(this, 10)
                 val enemies = surround.filter { n ->
-                    n.id != id && !n.properties.combatPulse.isAttacking && (if (green) RED_GOBLINS else GREEN_GOBLINS).contains(
+                    n.id != id && n.isActive && !DeathTask.isDead(n) && !n.properties.combatPulse.isAttacking && (if (green) RED_GOBLINS else GREEN_GOBLINS).contains(
                         n.id
                     )
                 }
-                enemies.forEach {
+                enemies.firstOrNull()?.let {
                     it.lock(5)
                     properties.combatPulse.attack(it)
                 }

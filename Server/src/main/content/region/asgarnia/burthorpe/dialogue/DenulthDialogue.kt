@@ -87,8 +87,8 @@ class DenulthDialogue(player: Player? = null) : Dialogue(player) {
                     Topic("I'm sorry, there's nothing I can do.'", END_DIALOGUE),
                 )
                 16 -> npcl(FaceAnim.HAPPY, "God speed friend! I would send some of my men with you, but none of them are brave enough to follow.").also {
-                    end()
                     setQuestStage(player!!, Quests.TROLL_STRONGHOLD.questName, 1)
+                    stage = END_DIALOGUE
                 }
                 20 -> npcl(FaceAnim.ANGRY, "You are right citizen. The White Knights have taken advantage of the old and weak king, they control most of Asgarnia, including Falador. However they do not control Burthorpe!").also { stage++ }
                 21 -> npcl(FaceAnim.EVIL_LAUGH, "We are the prince's elite troops! We keep Burthorpe secure!").also { stage++ }

@@ -48,7 +48,7 @@ class HairdresserDialogue(player: Player? = null) : Dialogue(player) {
             }
             5 -> when (buttonId) {
                 1 -> player(FaceAnim.HAPPY, "I'd like a haircut please.").also { stage++ }
-                2 -> player(FaceAnim.NEUTRAL, "No thank you.").also { stage = 20 }
+                2 -> player(FaceAnim.NEUTRAL, "No thank you.").also { stage = 10 }
             }
             6 -> npc(FaceAnim.HAPPY, "Certainly ${if (player.isMale) "sir" else "madam"}. I cut ${if (player.isMale) "men's" else "women's"} hair at the bargain rate of", "only 2000 gold coins. I'll even throw in a free recolour!").also { stage++ }
             7 -> if (player.equipment[EquipmentContainer.SLOT_HAT] == null && player.equipment[EquipmentContainer.SLOT_WEAPON] == null && player.equipment[EquipmentContainer.SLOT_SHIELD] == null) {

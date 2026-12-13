@@ -31,8 +31,8 @@ class CrystalChestPlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.CRYSTAL_KEY_989, Scenery.CLOSED_CHEST_172) { player, used, with ->
-            val usedKey = used.asItem().slot
-            if (!inInventory(player, Items.CRYSTAL_KEY_989, 1)) {
+            val usedKey = used.asItem()
+            if (!isInInventorySlot(player, usedKey)) {
                 sendMessage(player, "This chest is securely locked shut.")
                 return@onUseWith false
             }
@@ -41,14 +41,17 @@ class CrystalChestPlugin : InteractionListener {
                 return@onUseWith false
             }
 
-            animate(player, Animations.HUMAN_OPENCHEST_536)
-            replaceScenery(with.asScenery(), with.id + 1, 3, with.location)
-
             val reward = Reward.getReward(player)
-            if (reward == Reward.II) removeItem(player, KEY) else replaceSlot(player, usedKey, DRAGONSTONE)
+            if (!removeItemFromSlot(player, usedKey)) return@onUseWith false
 
-            reward?.items?.forEach { item ->
-                player.inventory.add(item, player)
+            animate(player, Animations.HUMAN_OPENCHEST_536)
+            replaceScenery(with.asScenery(), 173, 3, with.location)
+
+            if (reward != Reward.II) addItemOrDrop(player, Items.UNCUT_DRAGONSTONE_1631)
+            reward.items.forEach { item ->
+                val amount = minOf(item.amount, player.inventory.getMaximumAdd(item))
+                if (amount > 0) addItem(player, item.id, amount)
+                if (amount < item.amount) addItemOrDrop(player, item.id, item.amount - amount)
             }
 
             sendMessage(player, "You unlock the chest with your key.")
@@ -91,32 +94,18 @@ class CrystalChestPlugin : InteractionListener {
              * Randomly selects a reward for the given player based on chance values.
              *
              * @param player The player for whom the reward is selected.
-             * @return A [Reward] instance representing the selected reward, or null if none was selected.
+             * @return The selected reward.
              */
-            fun getReward(player: Player): Reward? {
-                var totalChance = 0.0
-                for (r in values()) {
-                    if (r == XIII && player.appearance.isMale) {
-                        continue
-                    }
-                    totalChance += r.chance
-                }
-                val random = RandomFunction.random(totalChance.toInt())
-
+            fun getReward(player: Player): Reward {
+                val rewards = values().filter { it != XIII || !player.appearance.isMale }
+                val random = RandomFunction.randomDouble(rewards.sumOf { it.chance })
                 var accumulatedChance = 0.0
-                for (r in values()) {
-                    accumulatedChance += r.chance
-                    if (random < accumulatedChance) {
-                        return r
-                    }
+                for (reward in rewards) {
+                    accumulatedChance += reward.chance
+                    if (random < accumulatedChance) return reward
                 }
-                return null
+                return rewards.last()
             }
         }
-    }
-
-    companion object {
-        private val KEY = Item(Items.CRYSTAL_KEY_989)
-        private val DRAGONSTONE = Item(Items.UNCUT_DRAGONSTONE_1631, 1)
     }
 }

@@ -12,7 +12,15 @@ import shared.consts.Components
 import shared.consts.NPCs
 import shared.consts.Vars
 
+/**
+ * Represents the Lady Table dialogue.
+ */
 class LadyTableDialogue(private val state: Int = 0) : DialogueFile() {
+
+    companion object {
+        const val ATTRIBUTE_STATUES_READY = "rd:statues-ready"
+        const val ATTRIBUTE_STATUES_ATTEMPT = "rd:statues-attempt"
+    }
 
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.LADY_TABLE_2283)
@@ -27,6 +35,7 @@ class LadyTableDialogue(private val state: Int = 0) : DialogueFile() {
             0 -> {
                 player!!.lock()
                 player!!.faceLocation(location(2458, 4980, 0))
+                removeAttributes(player!!, ATTRIBUTE_STATUES_READY, ATTRIBUTE_STATUES_ATTEMPT)
                 setAttribute(player!!, "rd:statues", (1..12).random())
                 setVarbit(player!!, Vars.VARBIT_RECIPE_FOR_DISASTER_STATUES_STATE_658, getAttribute(player!!, "rd:statues", 0))
                 npcl(FaceAnim.FRIENDLY, "Welcome, ${player!!.name}. This room will test your observation skills.").also { stage++ }
@@ -43,25 +52,33 @@ class LadyTableDialogue(private val state: Int = 0) : DialogueFile() {
     }
 
     private fun startStatueMemorizationPulse() {
+        val participant = player ?: return
+        val attempt = Any()
+        setAttribute(participant, ATTRIBUTE_STATUES_ATTEMPT, attempt)
         GameWorld.Pulser.submit(
-            object : Pulse() {
+            object : Pulse(1, participant) {
                 var counter = 0
 
-                override fun pulse(): Boolean =
-                    when (counter++) {
+                override fun pulse(): Boolean {
+                    if (participant.location.regionId != 9805 ||
+                        getAttribute<Any?>(participant, ATTRIBUTE_STATUES_ATTEMPT, null) !== attempt) return true
+                    return when (counter++) {
                         16 -> {
-                            openOverlay(player!!, Components.FADE_TO_BLACK_120)
-                            sendNPCDialogueLines(player!!, NPCs.LADY_TABLE_2283, FaceAnim.FRIENDLY, true, "We will now dim the lights and bring the missing statue", "back in.")
+                            openOverlay(participant, Components.FADE_TO_BLACK_120)
+                            sendNPCDialogueLines(participant, NPCs.LADY_TABLE_2283, FaceAnim.FRIENDLY, true, "We will now dim the lights and bring the missing statue", "back in.")
                             false
                         }
                         23 -> {
-                            setVarbit(player!!, Vars.VARBIT_RECIPE_FOR_DISASTER_STATUES_STATE_658, 0)
-                            openOverlay(player!!, Components.FADE_FROM_BLACK_170)
-                            npc(FaceAnim.FRIENDLY, "Please touch the statue you think has been added.")
+                            setVarbit(participant, Vars.VARBIT_RECIPE_FOR_DISASTER_STATUES_STATE_658, 0)
+                            openOverlay(participant, Components.FADE_FROM_BLACK_170)
+                            setAttribute(participant, ATTRIBUTE_STATUES_READY, true)
+                            removeAttribute(participant, ATTRIBUTE_STATUES_ATTEMPT)
+                            sendNPCDialogue(participant, NPCs.LADY_TABLE_2283, "Please touch the statue you think has been added.", FaceAnim.FRIENDLY)
                             true
                         }
                         else -> false
                     }
+                }
             },
         )
     }

@@ -68,7 +68,9 @@ class DadDialogueFile(private val dialogueNum: Int = 0) : DialogueFile() {
             1 -> when (stage) {
                 START_DIALOGUE -> npcl(FaceAnim.OLD_HAPPY, "No human pass through arena without defeating Dad!").also {
                     stage = END_DIALOGUE
-                    setQuestStage(player!!, Quests.TROLL_STRONGHOLD.questName, 3)
+                    if (getQuestStage(player!!, Quests.TROLL_STRONGHOLD.questName) in 1..2) {
+                        setQuestStage(player!!, Quests.TROLL_STRONGHOLD.questName, 3)
+                    }
                 }
             }
 

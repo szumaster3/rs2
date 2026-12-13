@@ -2,6 +2,7 @@ package content.region.asgarnia.falador.plugin.party_room;
 
 import core.cache.def.impl.SceneryDefinition;
 import core.game.interaction.OptionHandler;
+import core.game.container.Container;
 import core.game.node.Node;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
@@ -42,6 +43,7 @@ public final class BalloonManager extends OptionHandler {
      * The count down time until droping.
      */
     private int countdown;
+    private boolean dropping;
 
     /**
      * Constructs a new {@Code BalloonManager} {@Code Object}
@@ -64,7 +66,8 @@ public final class BalloonManager extends OptionHandler {
     public boolean handle(Player player, Node node, String option) {
         switch (option) {
             case "burst":
-                PartyBalloon.forId(node.getId()).burst(player, node.asScenery());
+                PartyBalloon balloon = PartyBalloon.forId(node.getId());
+                if (balloon != null) balloon.burst(player, node.asScenery());
                 return true;
         }
         return true;
@@ -83,20 +86,19 @@ public final class BalloonManager extends OptionHandler {
             return;
         }
         countdown = GameWorld.getTicks() + getDropDelay();
+        updateCountdown();
         final NPC partyPete = RegionManager.getNpc(new Location(3052, 3373, 0), 659, 1);
         GameWorld.getPulser().submit(new Pulse(1) {
             @Override
             public boolean pulse() {
-                int realCount = --countdown - GameWorld.getTicks();
-                for (ChestViewer viewer : PartyRoomPlugin.getViewers().values()) {
-                    setVarp(viewer.getPlayer(), Vars.VARP_PARTY_ROOM_BALLOON_COUNT_1135, realCount);
-                }
-                if (--realCount - GameWorld.getTicks() <= 0) {
+                int realCount = getRemainingTicks();
+                updateCountdown();
+                if (realCount == 0) {
                     drop();
                     return true;
                 }
-                partyPete.sendChat("" + realCount);
-                return realCount < 0;
+                if (partyPete != null && partyPete.isActive()) partyPete.sendChat("" + realCount);
+                return false;
             }
         });
     }
@@ -106,9 +108,15 @@ public final class BalloonManager extends OptionHandler {
      */
     private void drop() {
         countdown = 0;
+        dropping = true;
         balloons.clear();
-        PartyRoomPlugin.getPartyChest().addAll(PartyRoomPlugin.getChestQueue());
-        PartyRoomPlugin.getChestQueue().clear();
+        Container queue = PartyRoomPlugin.getChestQueue();
+        Container chest = PartyRoomPlugin.getPartyChest();
+        for (Item item : queue.toArray().clone()) {
+            if (item != null && chest.hasSpaceFor(item) && queue.remove(item, item.getSlot(), true)) {
+                chest.add(item);
+            }
+        }
         PartyRoomPlugin.update();
         GameWorld.getPulser().submit(new Pulse(1) {
             int waves;
@@ -124,7 +132,11 @@ public final class BalloonManager extends OptionHandler {
                         }
                     }
                 }
-                return ++waves > 20;
+                if (++waves > 20) {
+                    dropping = false;
+                    return true;
+                }
+                return false;
             }
 
         });
@@ -149,8 +161,10 @@ public final class BalloonManager extends OptionHandler {
      * @return {@code True} if so.
      */
     public boolean isCluttered() {
+        if (dropping) return true;
         for (Scenery object : balloons) {
-            if (RegionManager.getObject(object.getLocation()) != null) {
+            Location location = object.getLocation();
+            if (RegionManager.getObject(location.getZ(), location.getX(), location.getY(), object.getId()) != null) {
                 return true;
             }
         }
@@ -191,7 +205,7 @@ public final class BalloonManager extends OptionHandler {
      * @return {@code True} if so.
      */
     public boolean isCountingDown() {
-        return countdown > GameWorld.getTicks();
+        return countdown != 0;
     }
 
     /**
@@ -210,6 +224,17 @@ public final class BalloonManager extends OptionHandler {
      */
     public int getCountdown() {
         return countdown;
+    }
+
+    public int getRemainingTicks() {
+        return Math.max(0, countdown - GameWorld.getTicks());
+    }
+
+    private void updateCountdown() {
+        int remaining = getRemainingTicks();
+        for (ChestViewer viewer : PartyRoomPlugin.getViewers().values()) {
+            setVarp(viewer.getPlayer(), Vars.VARP_PARTY_ROOM_BALLOON_COUNT_1135, remaining);
+        }
     }
 
     /**
@@ -254,7 +279,7 @@ public final class BalloonManager extends OptionHandler {
                 return;
             }
             player.lock(2);
-            SceneryBuilder.remove(object);
+            if (!SceneryBuilder.remove(object)) return;
             SceneryBuilder.add(popped);
             getBalloons().remove(object);
             player.animate(Animation.create(Animations.HUMAN_STAMP_ABYSSAL_PRIORITIES_10017));
@@ -290,20 +315,27 @@ public final class BalloonManager extends OptionHandler {
          * @return the ground item.
          */
         private GroundItem getGround(Location location, Player player) {
-            final Item item = PartyRoomPlugin.getPartyChest().toArray()[RandomFunction.random(PartyRoomPlugin.getPartyChest().itemCount())];
-            if (item == null) {
-                return null;
+            Container chest = PartyRoomPlugin.getPartyChest();
+            if (chest.isEmpty()) return null;
+            int selected = RandomFunction.random(chest.itemCount());
+            Item item = null;
+            for (Item candidate : chest.toArray()) {
+                if (candidate != null && selected-- == 0) {
+                    item = candidate;
+                    break;
+                }
             }
-            if (PartyRoomPlugin.getPartyChest().remove(item)) {
+            if (item == null) return null;
+            if (chest.remove(item, item.getSlot(), true)) {
                 final Item dropItem;
                 int newamt;
                 if (item.getAmount() > 1) {
                     newamt = RandomFunction.random(1, item.getAmount());
                     if (item.getAmount() - newamt > 0) {
-                        Item newItem = new Item(item.getId(), item.getAmount() - newamt);
+                        Item newItem = new Item(item.getId(), item.getAmount() - newamt, item.getCharge());
                         PartyRoomPlugin.getPartyChest().add(newItem);
                     }
-                    dropItem = new Item(item.getId(), newamt);
+                    dropItem = new Item(item.getId(), newamt, item.getCharge());
                 } else {
                     dropItem = item;
                 }

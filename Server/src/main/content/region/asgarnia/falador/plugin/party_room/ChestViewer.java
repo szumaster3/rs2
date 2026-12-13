@@ -10,6 +10,7 @@ import core.game.container.ContainerType;
 import core.game.container.SortType;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
+import core.game.node.item.GroundItemManager;
 import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.ContainerContext;
@@ -84,7 +85,7 @@ public final class ChestViewer {
         player.getPacketDispatch().sendIfaceSettings(settings, DEPOSIT_ITEMS_COMPONENT, main.id, 0, container.capacity() - 1);
         player.getPacketDispatch().sendIfaceSettings(settings, 0, Components.PARTYDROP_SIDE_RWT_648, 0, player.getInventory().capacity() - 1);
         container.open();
-        setVarp(player, Vars.VARP_PARTY_ROOM_BALLOON_COUNT_1135, 0);
+        setVarp(player, Vars.VARP_PARTY_ROOM_BALLOON_COUNT_1135, PartyRoomPlugin.getBalloonCountdown());
         update(0, null);
         update(1, null);
         return this;
@@ -118,11 +119,17 @@ public final class ChestViewer {
      * Accepts the container.
      */
     public void accept() {
-        if (PartyRoomPlugin.getChestQueue().itemCount() + getContainer().itemCount() > 215) {
-            player.sendMessage("The chest is full.");
-            return;
+        Container queue = PartyRoomPlugin.getChestQueue();
+        Container check = new Container(queue.capacity());
+        check.addAll(queue);
+        for (Item item : getContainer().toArray()) {
+            if (item == null) continue;
+            if (!check.hasSpaceFor(item) || !check.add(item, false)) {
+                player.sendMessage("The chest is full.");
+                return;
+            }
         }
-        PartyRoomPlugin.getChestQueue().addAll(getContainer());
+        queue.addAll(getContainer());
         getContainer().clear();
         update(2, null);
         PartyRoomPlugin.update(0, null);
@@ -164,7 +171,17 @@ public final class ChestViewer {
             if (!given) {
                 given = true;
                 player.getInventory().getListeners().remove(container.listener);
-                player.getInventory().add(container.toArray());
+                for (Item item : container.toArray()) {
+                    if (item == null) continue;
+                    int amount = Math.min(item.getAmount(), player.getInventory().getMaximumAdd(item));
+                    if (amount > 0) {
+                        Item returned = new Item(item.getId(), amount, item.getCharge());
+                        if (!player.getInventory().add(returned)) amount = 0;
+                    }
+                    if (amount < item.getAmount()) {
+                        GroundItemManager.create(new Item(item.getId(), item.getAmount() - amount, item.getCharge()), player);
+                    }
+                }
                 container.clear();
                 player.removeExtension(ChestViewer.class);
                 player.getInterfaceManager().closeSingleTab();
@@ -220,7 +237,7 @@ public final class ChestViewer {
          * @param amount The amount.
          */
         public void addItem(int slot, int amount) {
-            if (slot < 0 || slot > player.getInventory().capacity() || amount < 1) {
+            if (slot < 0 || slot >= player.getInventory().capacity() || amount < 1) {
                 return;
             }
             Item item = player.getInventory().get(slot);
@@ -239,12 +256,11 @@ public final class ChestViewer {
                     return;
                 }
             }
-            item = new Item(item.getId(), amount);
             if (!item.getDefinition().isTradeable()) {
                 player.getPacketDispatch().sendMessage("You can't add that item to the chest.");
                 return;
             }
-            if (super.add(item) && player.getInventory().remove(item)) {
+            if (moveItems(player.getInventory(), this, slot, amount)) {
                 listener.update(this, null);
                 player.getInventory().update();
                 PartyRoomPlugin.update(0, null);
@@ -260,7 +276,7 @@ public final class ChestViewer {
          * @param amount The amount.
          */
         public void takeItem(int slot, int amount) {
-            if (slot < 0 || slot > super.capacity() || amount <= 0) {
+            if (slot < 0 || slot >= super.capacity() || amount <= 0) {
                 return;
             }
             Item item = super.get(slot);
@@ -281,23 +297,43 @@ public final class ChestViewer {
             if (amount > realAmt) {
                 amount = realAmt;
             }
-            item = new Item(item.getId(), amount);
-            Item add = item;
-            int maxCount = player.getInventory().getMaximumAdd(add);
+            int maxCount = player.getInventory().getMaximumAdd(item);
             if (amount > maxCount) {
-                item.setAmount(maxCount);
-                add.setAmount(maxCount);
+                amount = maxCount;
                 if (maxCount < 1) {
                     player.getPacketDispatch().sendMessage("Not enough space in your inventory.");
                     return;
                 }
             }
-            if (super.remove(item)) {
-                player.getInventory().add(add);
+            if (moveItems(this, player.getInventory(), slot, amount)) {
                 PacketRepository.send(Encoders578.CONTAINER_PACKET, new ContainerContext(player, -1, -2, 94, player.getInventory(), false));
             }
             PartyRoomPlugin.update(0, null);
             PartyRoomPlugin.update(1, null);
+        }
+
+        /**
+         * Moves the selected item first, retaining the charge of each individual item.
+         */
+        private boolean moveItems(Container source, Container target, int slot, int amount) {
+            Item selected = source.get(slot);
+            int moved = 0;
+            while (moved < amount && slot >= 0) {
+                Item current = source.get(slot);
+                if (current == null || current.getId() != selected.getId()) break;
+                int count = current.getDefinition().isStackable() ? Math.min(amount - moved, current.getAmount()) : 1;
+                Item transfer = new Item(current.getId(), count, current.getCharge());
+                if (!target.hasSpaceFor(transfer) || !source.remove(transfer, slot, false)) break;
+                if (!target.add(transfer, false)) {
+                    source.add(transfer, false, slot);
+                    break;
+                }
+                moved += count;
+                slot = source.getSlot(selected);
+            }
+            source.update();
+            target.update();
+            return moved > 0;
         }
 
         /**

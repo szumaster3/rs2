@@ -1,5 +1,6 @@
 package content.region.asgarnia.burthorpe.plugin
 
+import content.global.plugins.`object`.ObjectManagerPlugin
 import content.region.asgarnia.burthorpe.dialogue.*
 import core.api.*
 import core.game.dialogue.FaceAnim
@@ -23,7 +24,7 @@ class BurthorpePlugin : InteractionListener {
         private const val STAIRS_1 = Scenery.STAIRS_4624
         private const val STAIRS_2 = Scenery.STAIRS_4627
         private val THIEVING_GUILD_PASSAGE = intArrayOf(Scenery.TRAPDOOR_7257, Scenery.PASSAGEWAY_7258)
-        private val BURTHORPE_NPC_IDS = intArrayOf(NPCs.BREOCA_1084, NPCs.BERNALD_2580, NPCs.CEOLBURG_1089, NPCs.OCGA_1085, NPCs.HILD_1090, NPCs.HYGD_1088)
+        private val BURTHORPE_NPC_IDS = intArrayOf(NPCs.BREOCA_1084, NPCs.CEOLBURG_1089, NPCs.OCGA_1085, NPCs.HILD_1090, NPCs.HYGD_1088)
     }
 
     override fun defineListeners() {
@@ -76,11 +77,14 @@ class BurthorpePlugin : InteractionListener {
          */
 
         on(Scenery.DRAWERS_350, IntType.SCENERY, "open") { player, node ->
-            val inRoom = inBorders(player, 2920, 3576, 2922, 3578)
+            val location = node.location
+            if (location.z != 0 || location.x !in 2920..2922 || location.y !in 3576..3578) {
+                return@on ObjectManagerPlugin().handle(player, node, "open")
+            }
             val hasClue = inInventory(player, Items.CLUE_SCROLL_10236)
             val hasKey = inInventory(player, Items.KEY_2836)
 
-            if (inRoom && hasClue && hasKey) {
+            if (hasClue && hasKey) {
                 if (removeItem(player, Items.KEY_2836)) {
                     replaceScenery(node.asScenery(), Scenery.DRAWERS_351, 80, node.location)
                 } else {
@@ -93,7 +97,11 @@ class BurthorpePlugin : InteractionListener {
             return@on true
         }
 
-        on(Scenery.DRAWERS_351, IntType.SCENERY, "shut") { _, node ->
+        on(Scenery.DRAWERS_351, IntType.SCENERY, "shut") { player, node ->
+            val location = node.location
+            if (location.z != 0 || location.x !in 2920..2922 || location.y !in 3576..3578) {
+                return@on ObjectManagerPlugin().handle(player, node, "shut")
+            }
             replaceScenery(node.asScenery(), Scenery.DRAWERS_350, -1)
             return@on true
         }
@@ -195,6 +203,11 @@ class BurthorpePlugin : InteractionListener {
 
         on(BURTHORPE_NPC_IDS, IntType.NPC, "talk-to") { player, node ->
             openDialogue(player, BurthorpeNPCDialogue(), node)
+            return@on true
+        }
+
+        on(NPCs.BERNALD_2580, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, BernaldDialogue(), node)
             return@on true
         }
 

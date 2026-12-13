@@ -1,8 +1,8 @@
 package content.region.asgarnia.rimmington.dialogue
 
+import core.api.addItemOrDrop
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
-import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import core.tools.RandomFunction
 import shared.consts.Items
@@ -35,13 +35,13 @@ class AnjaDialogue : DialogueFile() {
             10 -> player("Meh!").also { stage = END_DIALOGUE }
             11 -> {
                 val dialogues = arrayOf("Do you REALLY need it", "I don't have much on me...", "I don't know...")
-                npc(dialogues[RandomFunction.random(0, 2)]).also { stage++ }
+                npc(dialogues[RandomFunction.random(dialogues.size)]).also { stage++ }
             }
             12 -> player(FaceAnim.SAD, "I promise I'll stop bothering you!", "Pleeease!", "Pwetty pleathe wiv thugar on top!").also { stage++ }
             13 -> {
-                end()
                 npc("Oh, alright. Here you go.")
-                player!!.inventory.add(Item(Items.COINS_995, RandomFunction.random(1, 3)))
+                addItemOrDrop(player!!, Items.COINS_995, RandomFunction.random(1, 3))
+                stage = END_DIALOGUE
             }
             14 -> {
                 if (player!!.name.equals("Hengel", ignoreCase = true)) {

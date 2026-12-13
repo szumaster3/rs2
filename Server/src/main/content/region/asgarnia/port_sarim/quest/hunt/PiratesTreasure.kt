@@ -125,8 +125,7 @@ class PiratesTreasure : Quest(Quests.PIRATES_TREASURE) {
         drawReward(player, "You can also use the Pay-", line++)
         drawReward(player, "fare option to go to and from", line++)
         drawReward(player, "Karamja", line)
-        removeAttribute(player, "gardener-attack")
-        removeAttribute(player, "pirate-read")
+        removeAttributes(player, GARDENER_ATTACK, "gardener-dug", "pirate-read")
         addItemOrDrop(player, CASKET)
         updateQuestTab(player)
     }

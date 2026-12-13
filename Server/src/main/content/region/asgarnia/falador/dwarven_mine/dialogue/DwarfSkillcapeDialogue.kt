@@ -42,33 +42,41 @@ class DwarfSkillcapeDialogue(player: Player? = null) : Dialogue(player) {
             23 -> npcl(FaceAnim.OLD_NORMAL, "Anyway, can I help you with anything else?").also { stage = 0 }
             40 -> npc(FaceAnim.OLD_NORMAL, "Sure, this is a Skillcape of Mining. It shows my stature as", "a master miner! It has all sorts of uses, if you", "have a level of 99 mining I'll sell you one.").also { stage++ }
             41 -> if (getStatLevel(player, Skills.MINING) < 99) {
-                sendOptions(player, "What would you like to say?", "What have you got in the Guild?", "What do you dwarves do with the ore you mine?", "Can you tell me about your skillcape?", "No thanks, I'm fine.").also { stage = 0 }
+                sendOptions(player, "What would you like to say?", "What have you got in the Guild?", "What do you dwarves do with the ore you mine?", "Can you tell me about your skillcape?", "No thanks, I'm fine.").also { stage = 1 }
             } else {
                 showTopics(
                     Topic("I'd like to buy a Skillcape of Mining.", 42),
                     Topic("Goodbye.", END_DIALOGUE)
                 )
             }
-            42 -> npc(FaceAnim.OLD_NORMAL, "It will cost you 99,000 gold coins, are you sure?").also { stage++ }
+            42 -> npcl(FaceAnim.OLD_NORMAL, "It will cost you 99,000 gold coins, are you sure?").also { stage++ }
             43 -> showTopics(
                 Topic("Yes.",44),
                 Topic("No.", END_DIALOGUE)
             )
             44 -> {
-                end()
+                stage = END_DIALOGUE
                 val coins = Item(Items.COINS_995, 99000)
                 val miningCapeId = arrayOf(Item(Items.MINING_CAPE_9792), Item(Items.MINING_CAPE_T_9793), Item(Items.MINING_HOOD_9794))
                 when {
-                    !inInventory(player, Items.COINS_995, 99000) ->
-                        npc(FaceAnim.OLD_NORMAL, "You need 99,000 gold coins in order to buy a Skillcape of mining.")
+                    getStatLevel(player, Skills.MINING) < 99 ->
+                        npcl(FaceAnim.OLD_NORMAL, "You need level 99 Mining to buy a Skillcape of Mining.")
 
-                    freeSlots(player) < 2 ->
+                    !inInventory(player, Items.COINS_995, 99000) ->
+                        npcl(FaceAnim.OLD_NORMAL, "You need 99,000 gold coins in order to buy a Skillcape of mining.")
+
+                    freeSlots(player) < 2 -> {
+                        end()
                         sendMessage(player,"You don't have enough room in your inventory.")
+                    }
 
                     else -> {
-                        removeItem(player, coins)
-                        player.inventory.add(miningCapeId[if (player.getSkills().masteredSkills > 1) 1 else 0], miningCapeId[2])
-                        npc(FaceAnim.OLD_NORMAL, "Thanks!")
+                        if (removeItem(player, coins)) {
+                            player.inventory.add(miningCapeId[if (player.getSkills().masteredSkills > 1) 1 else 0], miningCapeId[2])
+                            npcl(FaceAnim.OLD_NORMAL, "Thanks!")
+                        } else {
+                            npcl(FaceAnim.OLD_NORMAL, "You need 99,000 gold coins in order to buy a Skillcape of mining.")
+                        }
                     }
                 }
             }

@@ -72,8 +72,9 @@ class FaladorPlugin : InteractionListener {
          */
 
         onUseWith(IntType.NPC, Items.COINS_995, NPCs.TINA_3218) { player, used, with ->
-            removeItem(player, Item(used.id, 1), Container.INVENTORY)
-            sendNPCDialogue(player, with.id, "Thanks!")
+            if (removeItem(player, Item(used.id, 1), Container.INVENTORY)) {
+                sendNPCDialogue(player, with.id, "Thanks!")
+            }
             return@onUseWith true
         }
 
@@ -93,8 +94,11 @@ class FaladorPlugin : InteractionListener {
 
                 "search" -> {
                     if (!inInventory(player, QUEST_ITEM)) {
-                        sendItemDialogue(player, QUEST_ITEM, "You find a small portrait in here which you take.")
-                        addItem(player, QUEST_ITEM)
+                        if (addItem(player, QUEST_ITEM)) {
+                            sendItemDialogue(player, QUEST_ITEM, "You find a small portrait in here which you take.")
+                        } else {
+                            sendMessage(player, "You do not have enough room in your inventory.")
+                        }
                     } else {
                         sendDialogue(player, "There is just a load of junk in here.")
                     }
@@ -239,7 +243,7 @@ class FaladorPlugin : InteractionListener {
         }
 
         on(NPCs.RUSTY_3239, IntType.NPC, "talk-to") { player, node ->
-            openDialogue(player, RustyDialogue(), node.id)
+            openDialogue(player, RustyDialogue(), node.asNpc())
             return@on true
         }
 

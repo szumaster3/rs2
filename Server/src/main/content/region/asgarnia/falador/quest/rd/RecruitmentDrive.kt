@@ -95,10 +95,10 @@ class RecruitmentDrive : Quest(Quests.RECRUITMENT_DRIVE, 496, 0, 1, 2) {
         rewardXP(player, Skills.PRAYER, 1000.0)
         rewardXP(player, Skills.HERBLORE, 1000.0)
         rewardXP(player, Skills.AGILITY, 1000.0)
-        addItem(player, Items.INITIATE_SALLET_5574)
-        addItem(player, Items.MAKEOVER_VOUCHER_5606)
+        addItemOrDrop(player, Items.INITIATE_SALLET_5574)
+        addItemOrDrop(player, Items.MAKEOVER_VOUCHER_5606)
         if (!player.isMale && getAttribute(player, makeoverTicket, false)) {
-            addItem(player, Items.COINS_995, 3000)
+            addItemOrDrop(player, Items.COINS_995, 3000)
             removeAttribute(player, makeoverTicket)
         }
         removeAttributes(player, stagePass, stageFail, stage, stage0, stage1, stage2, stage3, stage4)

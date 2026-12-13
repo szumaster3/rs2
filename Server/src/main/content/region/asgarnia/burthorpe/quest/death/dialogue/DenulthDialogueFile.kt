@@ -6,6 +6,7 @@ import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
+import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -125,7 +126,12 @@ class DenulthDialogueFile : DialogueFile() {
                 }
             }
 
-            in 24..26 -> when (stage) {
+            in 24..25 -> when (stage) {
+                0 -> npcl(FaceAnim.FRIENDLY, "Have you found another way up Death Plateau?").also { stage++ }
+                1 -> playerl(FaceAnim.FRIENDLY, "I'll get on it right away!").also { stage = END_DIALOGUE }
+            }
+
+            26 -> when (stage) {
                 0 -> playerl(FaceAnim.FRIENDLY, "Hello!").also { stage++ }
                 1 -> npcl(FaceAnim.FRIENDLY, "Hello citizen, have you found the secret way up Death Plateau?").also { stage++ }
                 2 -> if (inInventory(player!!, Items.SECRET_WAY_MAP_3104)) {
@@ -133,11 +139,7 @@ class DenulthDialogueFile : DialogueFile() {
                 } else {
                     playerl(FaceAnim.FRIENDLY, "I don't have the map on me..").also { stage = END_DIALOGUE }
                 }
-                3 -> sendItemDialogue(player!!, Items.SECRET_WAY_MAP_3104, "You give Denulth the map of the secret way.").also {
-                    removeItem(player!!, Items.SECRET_WAY_MAP_3104)
-                    sendMessage(player!!, "You give a Denulth the map of the secret way.")
-                    stage++
-                }
+                3 -> sendItemDialogue(player!!, Items.SECRET_WAY_MAP_3104, "You give Denulth the map of the secret way.").also { stage++ }
 
                 4 -> npcl(FaceAnim.FRIENDLY, "Excellent, this looks perfect. They will never see us coming.").also { stage++ }
                 5 -> npcl(FaceAnim.FRIENDLY, "Have you managed to open the equipment room?").also { stage++ }
@@ -149,17 +151,25 @@ class DenulthDialogueFile : DialogueFile() {
                     }
                 }
 
-                7 -> sendItemDialogue(player!!, Items.COMBINATION_3102, "You give Denulth the combination to the equipment room.").also {
-                    removeItem(player!!, Items.COMBINATION_3102)
-                    sendMessage(player!!, "You give Denulth the combination to the equipment room.")
-                    stage++
-                }
+                7 -> sendItemDialogue(player!!, Items.COMBINATION_3102, "You give Denulth the combination to the equipment room.").also { stage++ }
                 8 -> npcl(FaceAnim.FRIENDLY, "Well done citizen! We will reward you by training you in attack!").also { stage++ }
                 9 -> npcl(FaceAnim.FRIENDLY, "I shall present you with some steel fighting claws. In addition I shall show you the knowledge of creating the fighting claws for yourself.").also { stage++ }
                 10 -> npcl(FaceAnim.FRIENDLY, "You are now an honorary member of the Imperial Guard!").also { stage++ }
                 11 -> {
+                    val p = player!!
+                    if (!inInventory(p, Items.SECRET_WAY_MAP_3104) || !inInventory(p, Items.COMBINATION_3102)) {
+                        playerl(FaceAnim.FRIENDLY, "I don't have both documents on me.")
+                        stage = END_DIALOGUE
+                        return
+                    }
+                    if (!p.inventory.remove(Item(Items.SECRET_WAY_MAP_3104), Item(Items.COMBINATION_3102))) {
+                        end()
+                        return
+                    }
+                    sendMessage(p, "You give Denulth the map of the secret way.")
+                    sendMessage(p, "You give Denulth the combination to the equipment room.")
                     end()
-                    finishQuest(player!!, Quests.DEATH_PLATEAU.questName)
+                    finishQuest(p, Quests.DEATH_PLATEAU.questName)
                 }
             }
         }

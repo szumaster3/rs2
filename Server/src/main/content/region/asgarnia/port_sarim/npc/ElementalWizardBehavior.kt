@@ -1,6 +1,8 @@
 package content.region.asgarnia.port_sarim.npc
 
 import content.global.skill.magic.spells.ModernSpells
+import content.global.skill.magic.spells.modern.ElementalSpellDefinition.Element
+import content.global.skill.magic.spells.modern.ModernElementalSpell
 import core.api.getAttribute
 import core.api.setAttribute
 import core.game.node.entity.Entity
@@ -14,6 +16,9 @@ import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+/**
+ * Represents the Elemental Wizard NPC behavior.
+ */
 class ElementalWizardBehavior : NPCBehavior(
     NPCs.FIRE_WIZARD_2709,
     NPCs.WATER_WIZARD_2710,
@@ -26,10 +31,15 @@ class ElementalWizardBehavior : NPCBehavior(
         setBaseSpell(self)
     }
 
+    override fun beforeDamageReceived(self: NPC, attacker: Entity, state: BattleState) {
+        if (state.spell?.let { isSpellType(self, it) } == true) {
+            state.neutralizeHits()
+            state.maximumHit = 0
+        }
+    }
+
     override fun afterDamageReceived(self: NPC, attacker: Entity, state: BattleState) {
         state.spell?.takeIf { isSpellType(self, it) }?.let {
-            state.estimatedHit = 0
-            state.maximumHit = 0
             self.sendChat("Gratias tibi ago")
             self.getSkills().heal(self.getSkills().getStaticLevel(core.game.node.entity.skill.Skills.HITPOINTS))
 
@@ -70,8 +80,14 @@ class ElementalWizardBehavior : NPCBehavior(
     }
 
     private fun isSpellType(self: NPC, spell: MagicSpell): Boolean {
-        val prefixes = arrayOf("Fire", "Water", "Earth", "Air")
-        return spell.javaClass.simpleName.startsWith(prefixes.getOrNull(spellIndex(self)) ?: "")
+        val element = when (self.id) {
+            NPCs.FIRE_WIZARD_2709 -> Element.FIRE
+            NPCs.WATER_WIZARD_2710 -> Element.WATER
+            NPCs.EARTH_WIZARD_2711 -> Element.EARTH
+            NPCs.AIR_WIZARD_2712 -> Element.AIR
+            else -> return false
+        }
+        return spell is ModernElementalSpell && spell.def.element == element
     }
 
     private fun spellIndex(self: NPC): Int = ids.indexOf(self.id).takeIf { it >= 0 } ?: 0

@@ -31,6 +31,8 @@ import shared.consts.NPCs
 @Initializable
 class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
 
+    private var selectedOfferStage = -1
+
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         npc(FaceAnim.HALF_GUILTY, "Hmm? What's that, young " + (if (player.appearance.isMale) "man" else "woman") + "? What can I do for", "you?")
@@ -146,9 +148,8 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                 )
                 val (crest, successMessage, failMessage) = crestData[stage] ?: return true
                 if (crest.eligible(player) && amountInInventory(player, Items.COINS_995) >= crest.cost && removeItem(player, Item(Items.COINS_995, crest.cost))) {
-                    end()
                     player.houseManager.crest = crest
-                    setAttribute(player, GameAttributes.FAMILY_CREST, stage)
+                    setAttribute(player, GameAttributes.FAMILY_CREST, crest.ordinal + 1)
                     npcl(FaceAnim.HALF_GUILTY, successMessage)
                     if (crest == CrestType.SARADOMIN && !player.achievementDiaryManager.getDiary(DiaryType.FALADOR)!!
                             .isComplete(2, 1)
@@ -156,10 +157,13 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                         player.achievementDiaryManager.getDiary(DiaryType.FALADOR)!!.updateTask(player, 2, 1, true)
                     }
                 } else {
-                    end()
-                    if (failMessage.isNotEmpty()) npcl(FaceAnim.HALF_GUILTY, failMessage)
+                    if (failMessage.isNotEmpty()) {
+                        npcl(FaceAnim.HALF_GUILTY, failMessage)
+                    } else {
+                        end()
+                    }
                 }
-                stage = 15
+                stage = END_DIALOGUE
                 return true
             }
             35 -> npc(FaceAnim.ASKING, "Would you like a portrait or an, mmm, a landscape?", "Or a map, maybe?").also { stage++ }
@@ -190,7 +194,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("Large", 45, true)
             )
             43,44,45 -> {
-                val (requiredQP, mapSize, mapItemId) = maps[stage]!!
+                val (requiredQP, mapSize, _) = maps[stage]!!
 
                 if (getQuestPoints(player) < requiredQP) {
                     npcl(FaceAnim.HALF_GUILTY, "Mmm, I'm not sure you've had enough adventures in the world to deserve that map.")
@@ -198,18 +202,21 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                     stage = END_DIALOGUE
                 } else {
                     npcl(FaceAnim.HALF_GUILTY, "That will be, mmm, 1000 coins please.")
+                    selectedOfferStage = stage
                     stage = 46
                 }
             }
             46 -> {
                 val cost = 1000
-                val mapItemId = maps[stage]?.third ?: return true
+                val mapItemId = maps[selectedOfferStage]?.third ?: return true
                 if (freeSlots(player) == 0) {
+                    stage = END_DIALOGUE
                     sendDialogue(player, "You don't have enough inventory space for that.")
                     return true
                 }
                 if (!removeItem(player, Item(Items.COINS_995, cost), Container.INVENTORY)) {
                     sendMessage(player, "You don't have enough money")
+                    end()
                     return true
                 }
                 npcl(FaceAnim.HALF_GUILTY, "There you go. Enjoy your map!")
@@ -218,7 +225,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                 return true
             }
             47,48,49,50 -> {
-                val (quest, name, portraitItemId) = portraits[stage]!!
+                val (quest, name, _) = portraits[stage]!!
 
                 val hasReq = when (quest) {
                     Quests.PLAGUE_CITY.questName -> isQuestComplete(player, quest)
@@ -237,12 +244,13 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                     stage = END_DIALOGUE
                 } else {
                     npcl(FaceAnim.HALF_GUILTY, "That will be, mmm, 1000 coins please.")
+                    selectedOfferStage = stage
                     stage = 51
                 }
             }
             51 -> {
                 val cost = 1000
-                val portraitItemId = portraits[stage]?.third ?: return true
+                val portraitItemId = portraits[selectedOfferStage]?.third ?: return true
                 if (freeSlots(player) == 0) {
                     end()
                     sendDialogue(player, "You don't have enough inventory space for that.")
@@ -264,7 +272,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
             )
             53 -> npcl(FaceAnim.HALF_GUILTY, "Mmm, well, see you some other time maybe.").also { stage = END_DIALOGUE }
             54,55,56,57,58 -> {
-                val (requiredQuests, locationName, landscapeItemId) = landscapes[stage]!!
+                val (requiredQuests, locationName, _) = landscapes[stage]!!
                 val hasAll = requiredQuests.all { quest ->
                     when (quest) {
                         Quests.THE_FEUD.questName, Quests.SHADES_OF_MORTTON.questName, Quests.GHOSTS_AHOY.questName, Quests.HAUNTED_MINE.questName, Quests.TAI_BWO_WANNAI_TRIO.questName, Quests.SHILO_VILLAGE.questName -> hasRequirement(
@@ -281,11 +289,12 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                     stage = END_DIALOGUE
                 } else {
                     npcl(FaceAnim.HALF_GUILTY, "That will be, mmm, 2000 coins please.")
+                    selectedOfferStage = stage
                     stage = 59
                 }
             }
             59 -> {
-                val landscapeItemId = landscapes[stage]?.third ?: return true
+                val landscapeItemId = landscapes[selectedOfferStage]?.third ?: return true
                 val cost = 2000
                 if (freeSlots(player) == 0) {
                     end()

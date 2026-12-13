@@ -26,7 +26,7 @@ class AchiettiesDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         when (getQuestStage(player!!, Quests.HEROES_QUEST.questName)) {
             0 -> npc(FaceAnim.FRIENDLY, "Greetings. Welcome to the Heroes' Guild.").also { stage = 0 }
-            1, 2, 3, 4 -> npc(FaceAnim.FRIENDLY, "Greetings. Welcome to the Heroes' Guild.").also { stage = 10 }
+            in 1..5 -> npc(FaceAnim.FRIENDLY, "Greetings. Welcome to the Heroes' Guild.").also { stage = 10 }
             6 -> npc(FaceAnim.FRIENDLY, "Greetings. Welcome to the Heroes' Guild.").also { stage = 20 }
             else -> return false
         }
@@ -47,7 +47,7 @@ class AchiettiesDialogue(player: Player? = null) : Dialogue(player) {
                     if (getQuestStage(player, Quests.HEROES_QUEST.questName) == 0) {
                         setQuestStage(player, Quests.HEROES_QUEST.questName, 1)
                     }
-                    npcl(FaceAnim.FRIENDLY, "Well you seem to meet our initial requirements, so you may now begin the tasks to earn membership in the Heroes' Guild.").also { stage++ }
+                    npcl(FaceAnim.FRIENDLY, "Well you seem to meet our initial requirements, so you may now begin the tasks to earn membership in the Heroes' Guild.").also { stage = 5 }
                 } else {
                     npcl(FaceAnim.FRIENDLY, "You're a hero? I've never heard of YOU. You are required to possess at least 55 quest points to file an application.").also { stage = 4 }
                 }
@@ -76,14 +76,11 @@ class AchiettiesDialogue(player: Player? = null) : Dialogue(player) {
             32 -> npcl(FaceAnim.FRIENDLY, "I'm sorry, I was just having a little fun with you. Just a little Heroes' Guild humour there. What I really meant was").also { stage++ }
             33 -> npcl(FaceAnim.FRIENDLY, "Congratulations! You have completed the Heroes' Guild entry requirements! You will find the door now open for you! Enter, Hero! And take this reward!").also { stage++ }
             34 -> {
-                if (HeroesQuest.allItemsInInventory(player)) {
+                if (getQuestStage(player, Quests.HEROES_QUEST.questName) == 6 && HeroesQuest.allItemsInInventory(player)) {
                     removeItem(player, Items.FIRE_FEATHER_1583)
                     removeItem(player, Items.LAVA_EEL_2149)
                     removeItem(player, Items.THIEVES_ARMBAND_1579)
-
-                    if (getQuestStage(player, Quests.HEROES_QUEST.questName) == 6) {
-                        finishQuest(player, Quests.HEROES_QUEST.questName)
-                    }
+                    finishQuest(player, Quests.HEROES_QUEST.questName)
                 }
 
                 stage = END_DIALOGUE

@@ -19,8 +19,11 @@ import shared.consts.Items
  */
 class TenzingDialogueFile : DialogueFile() {
 
+    private var suppliesDelivered = false
+
     override fun handle(componentID: Int, buttonID: Int) {
-        when (getQuestStage(player!!, Quests.DEATH_PLATEAU.questName)) {
+        val questStage = getQuestStage(player!!, Quests.DEATH_PLATEAU.questName)
+        when (if (suppliesDelivered && stage in 4..11 && questStage == 25) 24 else questStage) {
             20 -> when (stage) {
                 START_DIALOGUE -> playerl(FaceAnim.FRIENDLY, "Hello!").also { stage++ }
                 1 -> npcl(FaceAnim.FRIENDLY, "Hello. How can I help?").also { stage++ }
@@ -93,37 +96,37 @@ class TenzingDialogueFile : DialogueFile() {
                     playerl(FaceAnim.FRIENDLY, message).also { stage = END_DIALOGUE }
                 }
                 3 -> {
-                    if (!removeItem(player!!, Item(Items.SPIKED_BOOTS_3107))) {
+                    val p = player!!
+                    if (!inInventory(p, Items.SPIKED_BOOTS_3107) || !inInventory(p, Items.BREAD_2309, 10) || !inInventory(p, Items.TROUT_333, 10)) {
                         end()
-                    } else {
-                        sendItemDialogue(player!!, Items.SPIKED_BOOTS_3107, "You give Tenzing the Spiked boots.")
-                        sendMessage(player!!, "You give Tenzing the Spiked boots.")
-                        stage++
+                        return
                     }
+                    if (!p.inventory.remove(Item(Items.SPIKED_BOOTS_3107), Item(Items.BREAD_2309, 10), Item(Items.TROUT_333, 10))) {
+                        end()
+                        return
+                    }
+                    addItemOrDrop(p, Items.SECRET_WAY_MAP_3104)
+                    setQuestStage(p, Quests.DEATH_PLATEAU.questName, 25)
+                    suppliesDelivered = true
+                    sendItemDialogue(p, Items.SPIKED_BOOTS_3107, "You give Tenzing the Spiked boots.")
+                    sendMessage(p, "You give Tenzing the Spiked boots.")
+                    stage++
                 }
                 4 -> {
-                    if (!inInventory(player!!, Items.BREAD_2309, 10) && !inInventory(player!!, Items.TROUT_333, 10)) {
-                        end()
-                    } else {
-                        removeItem(player!!, Item(Items.BREAD_2309, 10))
-                        removeItem(player!!, Item(Items.TROUT_333, 10))
-                        sendDoubleItemDialogue(player!!, Items.TROUT_333, Items.BREAD_2309, "You give Tenzing the loaves of bread and the cooked trout.")
-                        sendMessage(player!!, "You give Tenzing the loaves of bread and the cooked trout.")
-                        stage++
-                    }
+                    sendDoubleItemDialogue(player!!, Items.TROUT_333, Items.BREAD_2309, "You give Tenzing the loaves of bread and the cooked trout.")
+                    sendMessage(player!!, "You give Tenzing the loaves of bread and the cooked trout.")
+                    stage++
                 }
                 5 -> npcl(FaceAnim.FRIENDLY, "Thank you very much traveller. I'm now ready for the winter!").also { stage++ }
                 6 -> playerl(FaceAnim.FRIENDLY, "You said you would show me the secret way to Death Plateau?").also { stage++ }
                 7 -> npcl(FaceAnim.FRIENDLY, "Yes, of course! I drew up a map in case I ever needed to use it again.").also { stage++ }
                 8 -> sendItemDialogue(player!!, Items.SECRET_WAY_MAP_3104, "Tenzing has given you a map of the secret way!").also {
-                    addItemOrDrop(player!!, Items.SECRET_WAY_MAP_3104)
                     sendMessage(player!!, "Tenzing has given you a map of the secret way!")
                     stage++
                 }
                 9 -> npcl(FaceAnim.FRIENDLY, "I don't think the Trolls have found the secret way yet, if they had I would've been attacked by now.").also { stage++ }
                 10 -> playerl(FaceAnim.FRIENDLY, "OK thanks but I think I'd better check the path. I don't want to send the Imperial Guards to their death!").also { stage++ }
                 11 -> npcl(FaceAnim.FRIENDLY, "You are wise for one so young.").also {
-                    setQuestStage(player!!, Quests.DEATH_PLATEAU.questName, 25)
                     stage = END_DIALOGUE
                 }
             }

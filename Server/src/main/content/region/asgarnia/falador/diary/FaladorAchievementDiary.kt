@@ -149,7 +149,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
     }
 
     override fun onInteracted(player: Player, event: InteractionEvent) {
-        when (player.viewport.region!!.regionId) {
+        when (player.location.regionId) {
             PORT_SARIM_CHURCH_ALTAR -> {
                 if (player.skills.prayerPoints < getDynLevel(player, Skills.PRAYER)) {
                     if (event.option == "pray" && event.target.id == Scenery.ALTAR_39842) {
@@ -179,7 +179,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
     }
 
     override fun onResourceProduced(player: Player, event: ResourceProducedEvent) {
-        when (player.viewport.region!!.id) {
+        when (player.location.regionId) {
             11828 -> {
                 when (event.itemId) {
                     Items.YEW_LOGS_1515, Items.MAGIC_LOGS_1513 -> {
@@ -217,7 +217,7 @@ class FaladorAchievementDiary : DiaryEventHookBase(DiaryType.FALADOR) {
             )
         }
 
-        when (player.viewport.region!!.id) {
+        when (player.location.regionId) {
             11828 -> {
                 if (event.npc.id in PARK_DUCKS && inBorders(event.npc, PARK_POND_AREA)) {
                     finishTask(

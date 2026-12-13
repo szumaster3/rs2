@@ -42,7 +42,7 @@ class GardenerDialogue(player: Player? = null) : Dialogue(player) {
             START_DIALOGUE -> {
                 val patch = patches[0].getPatchFor(player)
                 showTopics(
-                    IfTopic("Talk about the Back o my Roots quest.", openDialogue(player, GarthDialogue()), npc.id == 2330 && getQuestStage(player, Quests.BACK_TO_MY_ROOTS.questName) >= 5),
+                    IfTopic("Talk about the Back o my Roots quest.", 3000, npc.id == 2330 && getQuestStage(player, Quests.BACK_TO_MY_ROOTS.questName) >= 5),
                     IfTopic(FaceAnim.ASKING, "Would you chop my tree down for me?", 1000, patch.patch.type == PatchType.TREE_PATCH && patch.plantable != null && patch.isGrown()),
                     IfTopic(FaceAnim.ASKING, "Would you look after my crops for me?", 10, !(patch.patch.type == PatchType.TREE_PATCH && patch.plantable != null && patch.isGrown())),
                     Topic(FaceAnim.ASKING, "Can you give me any farming advice?", 2000),
@@ -89,7 +89,10 @@ class GardenerDialogue(player: Player? = null) : Dialogue(player) {
             )
             40 -> player("Forget it, you don't have anything I need.").also { stage = END_DIALOGUE }
 
-            100, 200, 300, 400, 500, 600 -> handleOffer(player, stage, buttonId).also { stage++ }
+            in 100..102, in 200..202, in 300..302, in 400..402, in 500..502, in 600..602 ->
+                handleOffer(player, stage / 100 * 100)
+
+            3000 -> openDialogue(player, GarthDialogue(), npc)
 
             1000 -> npc(FaceAnim.THINKING, "Why? You look like you could chop it down yourself!").also { stage++ }
             1001 -> showTopics(
@@ -110,8 +113,10 @@ class GardenerDialogue(player: Player? = null) : Dialogue(player) {
 
             1022 -> {
                 end()
-                if (removeItem(player, Item(Items.COINS_995, 200))) {
-                    patches[0].getPatchFor(player).clear()
+                val patch = patches[0].getPatchFor(player)
+                if (patch.patch.type == PatchType.TREE_PATCH && patch.plantable != null && patch.isGrown() &&
+                    removeItem(player, Item(Items.COINS_995, 200))) {
+                    patch.clear()
                 }
             }
 
@@ -154,19 +159,21 @@ class GardenerDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    private fun handleOffer(player: Player, id: Int, buttonId: Int) {
+    private fun handleOffer(player: Player, id: Int) {
         val offer = offers[id] ?: return
-        when (stage) {
+        when (stage - id) {
             0 -> npc(offer.message, "Tell you what, I'll sell it to you for ${offer.price} gp if you like.").also { stage++ }
             1 -> showTopics(
-                Topic("Yes, that sounds like a fair price.",2, false),
+                Topic("Yes, that sounds like a fair price.", id + 2, false),
                 Topic("No thanks, I can get that much cheaper elsewhere.",END_DIALOGUE,false)
             )
             2 -> {
-                if (!removeItem(player, Item(Items.COINS_995, offer.price))) {
+                if (removeItem(player, Item(Items.COINS_995, offer.price))) {
+                    addItemOrDrop(player, offer.itemId)
+                } else {
                     sendMessage(player, "You need ${offer.price} gp to pay for that.")
                 }
-                addItemOrDrop(player, offer.itemId)
+                end()
             }
         }
     }

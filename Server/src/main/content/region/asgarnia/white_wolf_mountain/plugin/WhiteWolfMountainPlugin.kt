@@ -7,7 +7,8 @@ import content.region.asgarnia.white_wolf_mountain.dialogue.RohakDialogue
 import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
-import core.game.interaction.QueueStrength
+import core.game.node.scenery.SceneryBuilder
+import core.game.system.task.Pulse
 import core.game.node.entity.skill.Skills
 import shared.consts.NPCs
 import shared.consts.Scenery
@@ -41,31 +42,38 @@ class WhiteWolfMountainPlugin : InteractionListener {
                 return@on true
             }
 
+            val first = rockScenery.transform(Scenery.ROCKSLIDE_472)
+            val second = rockScenery.transform(Scenery.ROCKSLIDE_473)
+            if (!SceneryBuilder.replace(rockScenery, first)) return@on true
+
             lock(player, 6)
             animate(player, pickaxe.animation)
-            queueScript(player, 1, QueueStrength.SOFT) { stage ->
-                when (stage) {
-                    0 -> {
-                        replaceScenery(rockScenery, Scenery.ROCKSLIDE_472, 2)
-                        return@queueScript delayScript(player, 2)
-                    }
-                    1 -> {
-                        replaceScenery(rockScenery, Scenery.ROCKSLIDE_473, 2)
-                        return@queueScript delayScript(player, 2)
-                    }
-                    2 -> {
-                        player.walkingQueue.reset()
-                        replaceScenery(rockScenery, 476, 4)
-                        if (player.location.x < 2839) {
-                            player.walkingQueue.addPath(2840, 3517, true)
-                        } else {
-                            player.walkingQueue.addPath(2837, 3518, true)
+            submitWorldPulse(object : Pulse(2) {
+                private var stage = 0
+
+                override fun pulse(): Boolean {
+                    when (stage++) {
+                        0 -> return !SceneryBuilder.replace(first, second)
+                        1 -> {
+                            if (!SceneryBuilder.remove(second)) return true
+                            if (player.isActive && player.location.withinDistance(rockScenery.location, 3)) {
+                                player.walkingQueue.reset()
+                                if (player.location.x < 2839) {
+                                    player.walkingQueue.addPath(2840, 3517, true)
+                                } else {
+                                    player.walkingQueue.addPath(2837, 3518, true)
+                                }
+                            }
+                            setDelay(4)
                         }
-                        return@queueScript delayScript(player, 2)
+                        else -> {
+                            addScenery(rockScenery)
+                            return true
+                        }
                     }
-                    else ->  return@queueScript stopExecuting(player)
+                    return false
                 }
-            }
+            })
 
             return@on true
         }

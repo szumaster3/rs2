@@ -59,9 +59,14 @@ class DunstanDialogueFile : DialogueFile() {
                         sendItemDialogue(player!!, Items.CERTIFICATE_3114, "You give Dunstan the certificate.").also { stage = 4 }
                     }
                     3 -> npcl(FaceAnim.FRIENDLY, "Good but I need to have the certificate.").also { stage = END_DIALOGUE }
-                    4 -> npcl(FaceAnim.FRIENDLY, "Thank you!").also {
+                    4 -> {
+                        if (!removeItem(player!!, Items.CERTIFICATE_3114)) {
+                            end()
+                            return
+                        }
                         setQuestStage(player!!, Quests.DEATH_PLATEAU.questName, 24)
                         sendMessage(player!!, "You give Dunstan the certificate.")
+                        npcl(FaceAnim.FRIENDLY, "Thank you!")
                         stage = 2
                     }
                 }
@@ -86,18 +91,24 @@ class DunstanDialogueFile : DialogueFile() {
                     3 -> playerl(FaceAnim.FRIENDLY, "I don't have the iron bar.").also { stage = END_DIALOGUE }
                     4 -> playerl(FaceAnim.FRIENDLY, "I don't have the climbing boots.").also { stage = END_DIALOGUE }
                     5 -> playerl(FaceAnim.FRIENDLY, "I don't have the iron bar or the climbing boots.").also { stage = END_DIALOGUE }
-                    7 -> sendDoubleItemDialogue(player!!, Items.IRON_BAR_2351, Items.CLIMBING_BOOTS_3105, "You give Dunstan an Iron bar and the climbing boots.").also {
-                        if (removeItem(player!!, Item(Items.CLIMBING_BOOTS_3105)) && removeItem(player!!, Item(Items.IRON_BAR_2351))) {
-                            sendMessage(player!!, "You give Dunstan an Iron bar and the climbing boots.")
-                            stage++
-                        } else {
-                            stage = END_DIALOGUE
+                    7 -> {
+                        val p = player!!
+                        if (!inInventory(p, Items.CLIMBING_BOOTS_3105) || !inInventory(p, Items.IRON_BAR_2351)) {
+                            end()
+                            return
                         }
+                        if (!p.inventory.remove(Item(Items.CLIMBING_BOOTS_3105), Item(Items.IRON_BAR_2351))) {
+                            end()
+                            return
+                        }
+                        addItemOrDrop(p, Items.SPIKED_BOOTS_3107)
+                        sendDoubleItemDialogue(p, Items.IRON_BAR_2351, Items.CLIMBING_BOOTS_3105, "You give Dunstan an Iron bar and the climbing boots.")
+                        sendMessage(p, "You give Dunstan an Iron bar and the climbing boots.")
+                        stage++
                     }
 
                     8 -> sendItemDialogue(player!!, Items.SPIKED_BOOTS_3107, "Dunstan has given you the Spiked boots.").also {
                         stage++
-                        addItemOrDrop(player!!, Items.SPIKED_BOOTS_3107)
                     }
 
                     9 -> playerl(FaceAnim.FRIENDLY, "Thank you!").also { stage++ }

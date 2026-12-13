@@ -1,6 +1,8 @@
 package content.region.asgarnia.falador.dialogue
 
 import core.api.addItem
+import core.api.addItemOrDrop
+import core.api.freeSlots
 import core.api.removeItem
 import core.api.sendItemDialogue
 import core.api.sendMessage
@@ -30,15 +32,20 @@ class LucyPartyRoomDialogue : DialogueFile() {
             )
             6 -> npc(FaceAnim.HALF_GUILTY, "Coming right up sir!").also { stage++ }
             7 -> {
-                end()
-                if (player == null) return
-                if (!removeItem(player!!, Item(Items.COINS_995, 2))) {
-                    sendMessage(player!!, "You don't have enough coins.")
+                val p = player ?: return
+                if (freeSlots(p) == 0) {
+                    sendMessage(p, "You don't have enough inventory space.")
+                    end()
+                } else if (!removeItem(p, Item(Items.COINS_995, 2))) {
+                    sendMessage(p, "You don't have enough coins.")
+                    end()
+                } else if (addItem(p, Items.BEER_1917)) {
+                    sendItemDialogue(p, Items.BEER_1917, "Lucy has given you a beer.")
+                    stage = END_DIALOGUE
                 } else {
-                    sendItemDialogue(player!!, Items.BEER_1917, "Lucy has given you a beer.")
-                    addItem(player!!, Items.BEER_1917)
+                    addItemOrDrop(p, Items.COINS_995, 2)
+                    end()
                 }
-                stage = END_DIALOGUE
             }
             8 -> npc(FaceAnim.HALF_GUILTY, "I see. Well, come and see me if you change your mind. You", "know where I am!").also { stage = END_DIALOGUE }
         }

@@ -107,16 +107,16 @@ class BoyDialogue(player: Player? = null) : Dialogue(player) {
 
             9 -> {
                 sendDialogue("The boy starts crying again.")
-                stage++
+                stage = END_DIALOGUE
             }
 
             10 -> {
-                npc(FaceAnim.CHILD_FRIENDLY, "Thanks " + if (!player.isMale) "lady" else "mister" + "!")
+                npc(FaceAnim.CHILD_FRIENDLY, "Thanks ${if (player.isMale) "mister" else "lady"}!")
                 startQuest(player, Quests.WITCHS_HOUSE.questName)
                 stage = END_DIALOGUE
             }
 
-            11 -> if (!removeItem(player, Items.BALL_2407)) {
+            11 -> if (!inInventory(player, Items.BALL_2407)) {
                 player("Not yet.")
                 stage++
             } else {
@@ -136,7 +136,9 @@ class BoyDialogue(player: Player? = null) : Dialogue(player) {
 
             14 -> {
                 end()
-                finishQuest(player, Quests.WITCHS_HOUSE.questName)
+                if (!isQuestComplete(player, Quests.WITCHS_HOUSE.questName) && removeItem(player, Items.BALL_2407)) {
+                    finishQuest(player, Quests.WITCHS_HOUSE.questName)
+                }
             }
         }
         return true

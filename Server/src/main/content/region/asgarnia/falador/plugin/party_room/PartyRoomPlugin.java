@@ -87,7 +87,7 @@ public final class PartyRoomPlugin extends OptionHandler {
         SceneryDefinition.forId(OPEN_CHEST).getHandlers().put("option:shut", this);
         SceneryDefinition.forId(LEVER).getHandlers().put("option:pull", this);
         ClassScanner.definePlugin(new DepositInterfaceHandler());
-        ClassScanner.definePlugin(new BalloonManager());
+        ClassScanner.definePlugin(balloonManager);
         return this;
     }
 
@@ -126,6 +126,13 @@ public final class PartyRoomPlugin extends OptionHandler {
         for (ChestViewer viewer : viewers.values()) {
             viewer.update(type, event);
         }
+    }
+
+    /**
+     * Gets the remaining balloon countdown ticks.
+     */
+    public static int getBalloonCountdown() {
+        return balloonManager.getRemainingTicks();
     }
 
     /**
@@ -198,7 +205,7 @@ public final class PartyRoomPlugin extends OptionHandler {
                         for (int i = 0; i < npcs.size(); i++) {
                             npcs.get(i).clear();
                         }
-                        break;
+                        return true;
                 }
                 count++;
                 return false;
@@ -225,9 +232,8 @@ public final class PartyRoomPlugin extends OptionHandler {
                             player.getDialogueInterpreter().sendDialogue("The floor is too cluttered at the moment.");
                         } else if (balloonManager.isCountingDown()) {
                             player.getDialogueInterpreter().sendDialogue("A count down has already begun.");
-                        } else if (player.getInventory().contains(Items.COINS_995, 1000)) {
+                        } else if (player.getInventory().remove(new Item(Items.COINS_995, 1000))) {
                             balloonManager.start();
-                            player.getInventory().remove(new Item(Items.COINS_995, 1000));
                             animateLever(player, object);
                         } else {
                             player.getDialogueInterpreter().sendDialogue("Balloon Bonanza costs 1000 coins.");
@@ -236,9 +242,8 @@ public final class PartyRoomPlugin extends OptionHandler {
                     case 3:
                         if (isDancing()) {
                             player.getDialogueInterpreter().sendDialogue("The party room knights are already here!");
-                        } else if (player.getInventory().contains(Items.COINS_995, 500)) {
+                        } else if (player.getInventory().remove(new Item(Items.COINS_995, 500))) {
                             commenceDance();
-                            player.getInventory().remove(new Item(Items.COINS_995, 500));
                             animateLever(player, object);
                         } else {
                             player.getDialogueInterpreter().sendDialogue("Nightly Dance costs 500 coins.");

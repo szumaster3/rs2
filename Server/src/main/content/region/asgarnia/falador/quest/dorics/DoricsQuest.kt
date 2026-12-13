@@ -53,7 +53,7 @@ class DoricsQuest : Quest(Quests.DORICS_QUEST) {
 
         rewardXP(player, Skills.MINING, 1300.0)
         addItemOrDrop(player, Items.COINS_995, 180)
-        removeAttribute(player, "doric-angy-count")
+        removeAttribute(player, "pre-dq:doric-angy-count")
         updateQuestTab(player)
     }
 

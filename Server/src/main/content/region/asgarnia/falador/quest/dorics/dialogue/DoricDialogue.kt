@@ -63,9 +63,16 @@ class DoricDialogue(private val questStage: Int) : DialogueFile() {
                 stage = 50
             }
             2 -> npcl(FaceAnim.OLD_NORMAL, "Many thanks. Pass them here, please. I can spare you some coins for your trouble, and please use my anvils any time you want.").also { stage++ }
-            3 -> if (removeItem(player, Item(Items.CLAY_434, 6)) && removeItem(player, Item(Items.COPPER_ORE_436, 4)) && removeItem(player, Item(Items.IRON_ORE_440, 2))) {
-                sendItemDialogue(player, Items.COPPER_ORE_436, "You hand the clay, copper, and iron to Doric.")
-                finishQuest(player, Quests.DORICS_QUEST.questName)
+            3 -> {
+                if (!inInventory(player, Items.CLAY_434, 6) || !inInventory(player, Items.COPPER_ORE_436, 4) || !inInventory(player, Items.IRON_ORE_440, 2)) {
+                    npcl(FaceAnim.OLD_NORMAL, "Not to worry, stick at it. Remember, I need 6 clay, 4 copper ore, and 2 iron ore.")
+                    stage = END_DIALOGUE
+                    return
+                }
+                if (removeItem(player, Item(Items.CLAY_434, 6)) && removeItem(player, Item(Items.COPPER_ORE_436, 4)) && removeItem(player, Item(Items.IRON_ORE_440, 2))) {
+                    sendItemDialogue(player, Items.COPPER_ORE_436, "You hand the clay, copper, and iron to Doric.")
+                    finishQuest(player, Quests.DORICS_QUEST.questName)
+                }
                 stage = END_DIALOGUE
             }
             50 -> npcl(FaceAnim.OLD_NORMAL, "Not to worry, stick at it. Remember, I need 6 clay, 4 copper ore, and 2 iron ore.").also { stage++ }

@@ -1,6 +1,9 @@
 package content.region.asgarnia.taverley.quest.wolf.dialogue
 
 import content.data.GameAttributes
+import content.data.Quests
+import core.api.getAttribute
+import core.api.isQuestComplete
 import core.api.addItemOrDrop
 import core.api.setAttribute
 import core.game.dialogue.DialogueFile
@@ -8,6 +11,9 @@ import core.game.dialogue.FaceAnim
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 
+/**
+ * Represents the Stikkletrix dialogue.
+ */
 class StikkletrixDialogue : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when (stage) {
@@ -18,8 +24,13 @@ class StikkletrixDialogue : DialogueFile() {
                 }
 
                 3 -> player(FaceAnim.NEUTRAL, "and some wolf bones!").also {
-                    setAttribute(player!!, GameAttributes.WOLF_WHISTLE_STIKKLEBRIX, true)
-                    addItemOrDrop(player!!, Items.WOLF_BONES_2859, 2)
+                    val p = player!!
+                    if (!getAttribute(p, GameAttributes.WOLF_WHISTLE_STIKKLEBRIX, false) &&
+                        !isQuestComplete(p, Quests.WOLF_WHISTLE.questName)
+                    ) {
+                        addItemOrDrop(p, Items.WOLF_BONES_2859, 2)
+                        setAttribute(p, GameAttributes.WOLF_WHISTLE_STIKKLEBRIX, true)
+                    }
                     stage++
                 }
 

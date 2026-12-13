@@ -17,10 +17,9 @@ import core.tools.START_DIALOGUE
 class PendaDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
-        val random = RandomFunction.random(1, 5)
         if (isQuestComplete(player!!, Quests.DEATH_PLATEAU.questName)) {
             when (stage) {
-                START_DIALOGUE -> playerl(FaceAnim.FRIENDLY, "Hi!").also { stage = random }
+                START_DIALOGUE -> playerl(FaceAnim.FRIENDLY, "Hi!").also { stage = RandomFunction.randomInclusive(1, 5) }
                 1 -> npcl(FaceAnim.HAPPY, "I heard about what you did, thank you!").also { stage = END_DIALOGUE }
                 2 -> npcl(FaceAnim.WORRIED, "The White Knights are still going to take over.").also { stage = END_DIALOGUE }
                 3 -> npcl(FaceAnim.PANICKED, "I hear the Imperial Guard are preparing an attack!").also { stage = END_DIALOGUE }
@@ -29,7 +28,7 @@ class PendaDialogue : DialogueFile() {
             }
         } else {
             when (stage) {
-                START_DIALOGUE -> playerl(FaceAnim.FRIENDLY, "Hi!").also { stage = random }
+                START_DIALOGUE -> playerl(FaceAnim.FRIENDLY, "Hi!").also { stage = RandomFunction.randomInclusive(1, 12) }
                 1 -> npcl(FaceAnim.ANGRY, "Let me at 'em!").also { stage = END_DIALOGUE }
                 2 -> npcl(FaceAnim.ANGRY, "Trolls? Schmolls!").also { stage = END_DIALOGUE }
                 3 -> npcl(FaceAnim.PANICKED, "The trolls are coming!").also { stage = END_DIALOGUE }

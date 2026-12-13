@@ -51,9 +51,13 @@ class MissCheeversDialogueFile(private val state: Int = 0) : DialogueFile() {
     }
 
     private fun handleChallengeDialogue() {
-        clearAttributes()
         when (stage) {
-            0 -> npcl(FaceAnim.FRIENDLY, "Greetings, ${player!!.name}. Welcome to my challenge.").also { player!!.faceLocation(location(2469, 4941, 0)) }.also { stage++ }
+            0 -> {
+                clearAttributes()
+                npcl(FaceAnim.FRIENDLY, "Greetings, ${player!!.name}. Welcome to my challenge.")
+                player!!.faceLocation(location(2469, 4941, 0))
+                stage++
+            }
             1 -> npcl(FaceAnim.FRIENDLY, "All you need to do is leave from the opposite door to where you came in by.").also { stage++ }
             2 -> npcl(FaceAnim.FRIENDLY, "I will warn you that this is more complicated than it may at first appear.").also { stage++ }
             3 -> npcl(FaceAnim.FRIENDLY, "I should also warn you that there are limited supplies of the items in this room, so think carefully before using them, you may find yourself stuck and have to leave to start again!").also { stage++ }

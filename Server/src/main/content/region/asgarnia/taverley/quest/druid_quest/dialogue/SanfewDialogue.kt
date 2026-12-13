@@ -4,7 +4,6 @@ import content.data.Quests
 
 import core.api.getQuestStage
 import core.api.setQuestStage
-import core.api.updateQuestTab
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
@@ -15,6 +14,7 @@ import shared.consts.Items
 import shared.consts.NPCs
 
 /**
+ * Represents the Sanfew dialogue.
  * @author 'Vexia
  */
 @Initializable
@@ -163,6 +163,22 @@ class SanfewDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             201 -> {
+                if (questStage != 20 || !player.inventory.containItems(
+                        Items.ENCHANTED_BEEF_522,
+                        Items.ENCHANTED_RAT_MEAT_523,
+                        Items.ENCHANTED_BEAR_MEAT_524,
+                        Items.ENCHANTED_CHICKEN_525,
+                    ) || !player.inventory.remove(
+                        Item(Items.ENCHANTED_BEEF_522, 1),
+                        Item(Items.ENCHANTED_RAT_MEAT_523, 1),
+                        Item(Items.ENCHANTED_BEAR_MEAT_524, 1),
+                        Item(Items.ENCHANTED_CHICKEN_525, 1),
+                    )
+                ) {
+                    end()
+                    return true
+                }
+                setQuestStage(player, Quests.DRUIDIC_RITUAL.questName, 99)
                 npc(
                     "Thank you so much adventurer! These meats will allow",
                     "our potion to honour Guthix to be completed, and bring",
@@ -172,14 +188,6 @@ class SanfewDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             202 -> {
-                player.inventory.remove(
-                    Item(Items.ENCHANTED_BEEF_522, 1),
-                    Item(Items.ENCHANTED_RAT_MEAT_523, 1),
-                    Item(Items.ENCHANTED_BEAR_MEAT_524, 1),
-                    Item(Items.ENCHANTED_CHICKEN_525, 1),
-                )
-                setQuestStage(player, Quests.DRUIDIC_RITUAL.questName, 99)
-                updateQuestTab(player)
                 npc(
                     "Now go and talk to Kaqemeex and he will introduce",
                     "you to the wonderful world of herblore and potion",

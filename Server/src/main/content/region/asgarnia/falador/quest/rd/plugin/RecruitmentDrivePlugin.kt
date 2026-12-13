@@ -21,12 +21,15 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
+import shared.consts.Vars
 
 class RecruitmentDrivePlugin : InteractionListener, MapArea {
 
     override fun areaLeave(entity: Entity, logout: Boolean) {
         if (entity is Player) {
             val player = entity.asPlayer()
+            removeAttributes(player, LadyTableDialogue.ATTRIBUTE_STATUES_READY, LadyTableDialogue.ATTRIBUTE_STATUES_ATTEMPT, "rd:statues", SirTinleyDialogueFile.attributeDoNotMove, SirReenItchoodDialogue.ATTRIBUTE_CLUE, MsHynnTerprettDialogue.ATTRIBUTE_RANDOM_RIDDLE, MsHynnTerprettDialogue.ATTRIBUTE_CORRECT_ANSWER)
+            setVarbit(player, Vars.VARBIT_RECIPE_FOR_DISASTER_STATUES_STATE_658, 0)
             RDUtils.resetPlayerState(player)
         }
     }
@@ -36,8 +39,13 @@ class RecruitmentDrivePlugin : InteractionListener, MapArea {
     override fun defineAreaBorders(): Array<ZoneBorders> = arrayOf(getRegionBorders(9805))
 
     override fun defineListeners() {
-        on(Rooms.statueIDs, IntType.SCENERY, "touch") { player, node ->
+        on(Rooms.statueIDs.filter { it != 0 }.toIntArray(), IntType.SCENERY, "touch") { player, node ->
+            if (!getAttribute(player, LadyTableDialogue.ATTRIBUTE_STATUES_READY, false) ||
+                getAttribute(player, RecruitmentDrive.stagePass, false) ||
+                getAttribute(player, RecruitmentDrive.stageFail, false)) return@on true
             val correctStatue = getAttribute(player, "rd:statues", 0)
+            if (correctStatue !in 1 until Rooms.statueIDs.size) return@on true
+            removeAttribute(player, LadyTableDialogue.ATTRIBUTE_STATUES_READY)
             if (node.id == Rooms.statueIDs[correctStatue]) {
                 setAttribute(player, RecruitmentDrive.stagePass, true)
                 playJingle(player, 156)
@@ -57,15 +65,16 @@ class RecruitmentDrivePlugin : InteractionListener, MapArea {
             return@on true
         }
 
-        val interactionWithNotes = mapOf(Items.KNIGHTS_NOTES_11734 to KnightNotesDialogue(), Items.KNIGHTS_NOTES_11735 to KnightNotesDialogue.BrokenKnightNotes())
-        interactionWithNotes.forEach { (item, dialogue) ->
+        val interactionWithNotes = intArrayOf(Items.KNIGHTS_NOTES_11734, Items.KNIGHTS_NOTES_11735)
+        interactionWithNotes.forEach { item ->
             onUseWith(IntType.NPC, item, NPCs.SIR_TIFFY_CASHIEN_2290) { player, _, with ->
-                openDialogue(player, dialogue, with)
+                val dialogue = if (item == Items.KNIGHTS_NOTES_11734) KnightNotesDialogue() else KnightNotesDialogue.BrokenKnightNotes()
+                openDialogue(player, dialogue, with.asNpc())
                 return@onUseWith true
             }
         }
 
-        on(Rooms.portalsIDs, IntType.SCENERY, "use") { player, _ ->
+        on(Rooms.portalsIDs, IntType.SCENERY, "enter") { player, _ ->
             sendOptions(player, "Quit the training grounds?", "YES.", "NO.")
             addDialogueAction(player) { player, buttonID ->
                 if (buttonID == 2) {
@@ -79,7 +88,6 @@ class RecruitmentDrivePlugin : InteractionListener, MapArea {
 
         onUseWith(IntType.SCENERY, Items.BRONZE_KEY_5585, Scenery.DOOR_7326) { player, used, with ->
             if (with.id == Scenery.DOOR_7326 && inInventory(player, Items.BRONZE_KEY_5585)) {
-                DoorActionHandler.handleAutowalkDoor(player, with.asScenery())
                 sendMessage(player, "You use the duplicate key you made to unlock the door.")
                 setAttribute(player, RecruitmentDrive.stagePass, true)
             }
@@ -136,7 +144,6 @@ class RecruitmentDrivePlugin : InteractionListener, MapArea {
 
         on(Rooms.doorIDs, IntType.SCENERY, "open") { player, node ->
             if (node.id == Scenery.DOOR_7326 && inInventory(player, Items.BRONZE_KEY_5585)) {
-                DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
                 sendMessage(player, "You use the duplicate key you made to unlock the door.")
                 setAttribute(player, RecruitmentDrive.stagePass, true)
             }

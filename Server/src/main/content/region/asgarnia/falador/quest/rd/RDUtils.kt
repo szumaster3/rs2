@@ -3,7 +3,6 @@ package content.region.asgarnia.falador.quest.rd
 import content.data.Quests
 
 import content.region.asgarnia.falador.dialogue.SirTiffyCashienDialogue
-import content.region.asgarnia.falador.quest.rd.dialogue.SirKuamFerentseDialogue
 import content.region.asgarnia.falador.quest.rd.plugin.MissCheeversPlugin
 import content.region.asgarnia.falador.quest.rd.plugin.MissCheeversPlugin.Companion.DoorVials.Companion.doorVialsRequiredMap
 import core.api.*
@@ -73,6 +72,8 @@ object RDUtils {
      */
     fun resetPlayerState(player: Player) {
         setMinimapState(player, 0)
+        clearSirLeye(player)
+        setVarbit(player, MissCheeversPlugin.doorVarbit, 0)
 
         listOf(
             VARBIT_FOX_EAST,
@@ -135,7 +136,9 @@ object RDUtils {
 
             val doorVial = MissCheeversPlugin.Companion.DoorVials.doorVialsMap[used.id]
             if (doorVial != null) {
-                setAttribute(player, doorVial.attribute, true)
+                if (doorVial.attribute.isNotEmpty()) {
+                    setAttribute(player, doorVial.attribute, true)
+                }
                 sendMessage(player, "You pour the vial onto the flat part of the spade.")
                 addItem(player, Items.VIAL_229)
             } else {
@@ -170,6 +173,7 @@ object RDUtils {
             sendMessage(player, "It comes loose, and slides out of the hole in the stone.")
             addItemOrDrop(player, Items.METAL_SPADE_5587)
             setVarbit(player, MissCheeversPlugin.doorVarbit, 0)
+            doorVialsRequiredMap.values.forEach { removeAttribute(player, it.attribute) }
         }
     }
 
@@ -205,9 +209,12 @@ object RDUtils {
         sendMessage(player, searchingDescription)
         queueScript(player, 1, QueueStrength.WEAK) {
             if (attributeCheck.isNotEmpty() && !getAttribute(player, attributeCheck, false)) {
-                setAttribute(player, attributeCheck, true)
-                addItem(player, item)
-                sendMessage(player, objectDescription)
+                if (addItem(player, item)) {
+                    setAttribute(player, attributeCheck, true)
+                    sendMessage(player, objectDescription)
+                } else {
+                    sendMessage(player, "You do not have enough inventory space.")
+                }
             } else {
                 sendMessage(player, "You don't find anything interesting.")
             }
@@ -240,6 +247,18 @@ object RDUtils {
     }
 
     /**
+     * Clears the encounter associated with this player.
+     */
+    fun clearSirLeye(player: Player) {
+        val boss = getAttribute<NPC?>(player, ATTRIBUTE_NPC_SPAWN, null)
+        removeAttribute(player, ATTRIBUTE_NPC_SPAWN)
+        if (boss != null) {
+            if (boss.isActive) boss.clear()
+            clearHintIcon(player)
+        }
+    }
+
+    /**
      * Handles fail sequence.
      */
     @JvmStatic
@@ -247,10 +266,7 @@ object RDUtils {
         player.lock()
         player.interfaceManager.closeOverlay()
         player.interfaceManager.openOverlay(Component(Components.FADE_TO_BLACK_120))
-        var clearBoss = getAttribute(player, SirKuamFerentseDialogue.spawnSirLeye, NPC(NPCs.HANS_0))
-        if (clearBoss.id != 0) {
-            clearBoss.clear()
-        }
+        clearSirLeye(player)
         hideMinimap(player)
         clearInventory(player)
         queueScript(player, 6, QueueStrength.SOFT) { stage: Int ->
@@ -263,7 +279,7 @@ object RDUtils {
                 }
 
                 1 -> {
-                    face(player, findLocalNPC(player, NPCs.SIR_TIFFY_CASHIEN_2290)!!)
+                    findLocalNPC(player, NPCs.SIR_TIFFY_CASHIEN_2290)?.let { face(player, it) }
                     player.unlock()
                     showMinimap(player)
                     player.interfaceManager.restoreTabs()
@@ -310,9 +326,10 @@ object RDUtils {
                 }
 
                 2 -> {
-                    face(player, findLocalNPC(player, NPCs.SIR_TIFFY_CASHIEN_2290)!!)
+                    findLocalNPC(player, NPCs.SIR_TIFFY_CASHIEN_2290)?.let { face(player, it) }
                     player.interfaceManager.restoreTabs()
                     player.unlock()
+                    showMinimap(player)
                     openDialogue(
                         player, SirTiffyCashienDialogue.SirTiffyCashienDialogueFile(), NPC(NPCs.SIR_TIFFY_CASHIEN_2290)
                     )

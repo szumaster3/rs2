@@ -25,6 +25,7 @@ class ArmourSuitNPC(
      * Counter used to determine how long the suit has been active.
      */
     private var clearTime = 0
+    private var originalScenery: Scenery? = null
 
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC =
         ArmourSuitNPC(id, location)
@@ -41,7 +42,8 @@ class ArmourSuitNPC(
     override fun clear() {
         super.clear()
         unregister()
-        addScenery(Scenery(shared.consts.Scenery.SUIT_OF_ARMOUR_32292, properties.spawnLocation, 1))
+        originalScenery?.let { addScenery(it) }
+        originalScenery = null
     }
 
     /**
@@ -49,7 +51,7 @@ class ArmourSuitNPC(
      */
     private fun register() {
         activeSuits.add(this)
-        spawnedLocations.add(location)
+        originalScenery?.let { spawnedLocations.add(it.location) }
     }
 
     /**
@@ -57,7 +59,7 @@ class ArmourSuitNPC(
      */
     private fun unregister() {
         activeSuits.remove(this)
-        spawnedLocations.remove(location)
+        originalScenery?.let { spawnedLocations.remove(it.location) }
     }
 
     companion object {
@@ -88,15 +90,20 @@ class ArmourSuitNPC(
         fun spawnArmourSuit(player: Player) {
             if (activeSuits.size >= MAX_SPAWNED) return
 
-            val location = spawnLocations.firstOrNull { it !in spawnedLocations } ?: return
+            val scenery = spawnLocations.asSequence()
+                .filter { it !in spawnedLocations }
+                .mapNotNull { getObject(it.z, it.x, it.y, shared.consts.Scenery.SUIT_OF_ARMOUR_32292) }
+                .firstOrNull() ?: return
+            val original = Scenery(scenery)
+            if (!SceneryBuilder.remove(scenery)) return
 
-            ArmourSuitNPC(NPCs.SUIT_OF_ARMOUR_453, location).apply {
+            ArmourSuitNPC(NPCs.SUIT_OF_ARMOUR_453, original.location).apply {
+                originalScenery = original
+                setRespawn(false)
                 init()
-                properties.combatPulse.attack(player)
                 register()
+                properties.combatPulse.attack(player)
             }
-
-            getObject(location)?.let(SceneryBuilder::remove)
             sendMessage(player, "Suddenly, the suit of armour comes to life!")
         }
     }

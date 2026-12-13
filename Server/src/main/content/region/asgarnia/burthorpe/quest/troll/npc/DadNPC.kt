@@ -9,6 +9,7 @@ import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.npc.AbstractNPC
+import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.plugin.Initializable
 import shared.consts.NPCs
@@ -22,7 +23,7 @@ class DadNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location
 
     override fun isAttackable(entity: Entity, style: CombatStyle, message: Boolean): Boolean {
         val attackable = super.isAttackable(entity, style, message)
-        val player = entity.asPlayer()
+        val player = entity as? Player ?: return attackable
 
         when (getQuestStage(player, Quests.TROLL_STRONGHOLD.questName)) {
             3 -> openDialogue(player, DadDialogueFile(2), this.asNpc()).also { return false }
@@ -37,17 +38,15 @@ class DadNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location
 
     override fun checkImpact(state: BattleState) {
         super.checkImpact(state)
-        val player = state.attacker
-        val opponent = state.victim
+        val player = state.attacker as? Player ?: return
+        if (getQuestStage(player, Quests.TROLL_STRONGHOLD.questName) != 4) return
 
-        if (opponent.skills.lifepoints < 30) {
+        if (skills.lifepoints < 30) {
             player.properties.combatPulse.stop()
-            opponent.properties.combatPulse.stop()
-            if (getQuestStage(player!!.asPlayer(), Quests.TROLL_STRONGHOLD.questName) == 4) {
-                setQuestStage(player.asPlayer(), Quests.TROLL_STRONGHOLD.questName, 5)
-            }
+            properties.combatPulse.stop()
+            setQuestStage(player, Quests.TROLL_STRONGHOLD.questName, 5)
             queueScript(player, 3, QueueStrength.SOFT) {
-                openDialogue(player.asPlayer(), DadDialogueFile(3), opponent.asNpc())
+                openDialogue(player, DadDialogueFile(3), this)
                 return@queueScript stopExecuting(player)
             }
         }
@@ -55,8 +54,8 @@ class DadNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location
 
     override fun finalizeDeath(killer: Entity?) {
         super.finalizeDeath(killer)
-        if (getQuestStage(killer!!.asPlayer(), Quests.TROLL_STRONGHOLD.questName) == 4) {
-            setQuestStage(killer.asPlayer(), Quests.TROLL_STRONGHOLD.questName, 5)
+        if (killer is Player && getQuestStage(killer, Quests.TROLL_STRONGHOLD.questName) == 4) {
+            setQuestStage(killer, Quests.TROLL_STRONGHOLD.questName, 5)
         }
     }
 }

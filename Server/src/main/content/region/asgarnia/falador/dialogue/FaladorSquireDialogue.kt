@@ -8,8 +8,6 @@ import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.diary.Diary
-import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.item.Item
 import core.game.world.GameWorld.settings
 import core.plugin.Initializable
@@ -32,7 +30,7 @@ class FaladorSquireDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        if ((stage == -1 && buttonId == 2) || Diary.canReplaceReward(player, DiaryType.FALADOR, 2)) {
+        if (stage == -1 && buttonId == 2) {
             openDialogue(player, SquireDiaryDialogue(), npc)
         } else {
             when (getQuestStage(player, Quests.THE_KNIGHTS_SWORD.questName)) {
@@ -51,8 +49,8 @@ class FaladorSquireDialogue(player: Player? = null) : Dialogue(player) {
                     4 -> {
                         if (removeItem(player, Item(Items.BLURITE_SWORD_667))) {
                             finishQuest(player, Quests.THE_KNIGHTS_SWORD.questName)
-                            end()
                         }
+                        end()
                     }
                 }
 
@@ -125,7 +123,7 @@ class FaladorSquireDialogue(player: Player? = null) : Dialogue(player) {
                         npc("Thank you very much! As I say, the best place to start", "should be with Reldo...")
                         setQuestStage(player, Quests.THE_KNIGHTS_SWORD.questName, 10)
                         player.getQuestRepository().syncronizeTab(player)
-                        end()
+                        stage = END_DIALOGUE
                     }
                     170 -> npc("Yes, me too. I'm not looking forward to telling Vyvin", "I've lost it. He's going to want it for the parade next", "week as well.").also { stage = END_DIALOGUE }
                     130 -> npc("He doesn't know yet. I was hoping I could think of", "something to do before he does find out, But I find", "myself at a loss.").also { stage = END_DIALOGUE }

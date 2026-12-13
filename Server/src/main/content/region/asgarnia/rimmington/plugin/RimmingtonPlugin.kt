@@ -21,7 +21,7 @@ class RimmingtonPlugin : InteractionListener {
          * Handles Rimmik store doors.
          */
 
-        on(Scenery.DOOR_1534, IntType.SCENERY, "close", "open") { player, node ->
+        on(Scenery.DOOR_1534, IntType.SCENERY, "close") { player, node ->
             if (node.location.x == 2950 && node.location.y == 3207) {
                 sendMessage(player, "The doors appear to be stuck.")
                 return@on false
@@ -65,9 +65,9 @@ class RimmingtonPlugin : InteractionListener {
             return@on true
         }
 
-        on(Scenery.CUSTOMS_SERGEANT_31459, IntType.SCENERY, "talk-to") { player, node ->
+        on(Scenery.CUSTOMS_SERGEANT_31459, IntType.SCENERY, "talk-to") { player, _ ->
             if (player.location.x >= 2963) {
-                openDialogue(player, CustomsSergeantDialogue(), node.asNpc())
+                openDialogue(player, CustomsSergeantDialogue())
             }
             return@on true
         }

@@ -28,20 +28,20 @@ class MouseNPC : AbstractNPC {
 
     override fun handleTickActions() {
         super.handleTickActions()
-        if (player!!.getAttribute<Any?>("mouse_out") == null) {
-            clear()
-        }
-        if (ticks > endTime) {
-            clear()
-        }
-        if (!player!!.isActive || player!!.location.getDistance(getLocation()) > 8) {
+        val owner = player
+        if (owner == null || owner.getAttribute<Any?>("mouse_out") !== this ||
+            ticks > endTime || !owner.isActive || owner.location.getDistance(getLocation()) > 8
+        ) {
             clear()
         }
     }
 
     override fun clear() {
+        val owner = player
+        if (owner != null && owner.getAttribute<Any?>("mouse_out") === this) {
+            owner.removeAttribute("mouse_out")
+        }
         super.clear()
-        player!!.removeAttribute("mouse_out")
     }
 
     override fun getIds(): IntArray = intArrayOf(NPCs.MOUSE_901)

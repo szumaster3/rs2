@@ -1,6 +1,5 @@
 package content.region.asgarnia.goblin_village.plugin
 
-import content.region.asgarnia.falador.dialogue.ZandarHorfyreDialogue
 import content.region.asgarnia.goblin_village.dialogue.GoblinVillageGuardDialogue
 import core.api.openDialogue
 import core.api.sendNPCDialogue
@@ -27,7 +26,7 @@ class GoblinVillagePlugin: InteractionListener {
         }
 
         /*
-         * Handles showing current population at Gnome Village.
+         * Handles showing current population at Goblin Village.
          */
 
         on(Scenery.SIGNPOST_31301, IntType.SCENERY, "read") { player, _ ->
@@ -37,8 +36,8 @@ class GoblinVillagePlugin: InteractionListener {
                 if (n.name == "Goblin" && !DeathTask.isDead(n)) {
                     population++
                 }
-                sendPlainDialogue(player, false, "Welcome to Goblin Village.", "Current population: $population")
             }
+            sendPlainDialogue(player, false, "Welcome to Goblin Village.", "Current population: $population")
             return@on true
         }
 

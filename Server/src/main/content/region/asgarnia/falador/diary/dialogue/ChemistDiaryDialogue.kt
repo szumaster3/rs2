@@ -26,8 +26,12 @@ class ChemistDiaryDialogue : DialogueFile() {
                 npc(FaceAnim.HALF_ASKING,"How are you getting on with the Achievement Diary?").also { stage = 90 }
             }
             80 -> {
-                Diary.grantReplacement(player!!, DiaryType.FALADOR, level)
-                npc("Here's your replacement. Please be more careful.").also { stage = 999 }
+                if (Diary.grantReplacement(player!!, DiaryType.FALADOR, level)) {
+                    npc("Here's your replacement. Please be more careful.")
+                } else {
+                    npc("I can't give you a replacement right now.")
+                }
+                stage = 999
             }
             90 -> options("I've come for my reward.", "I'm doing good.", "I have a question.").also { stage = 91 }
             91 -> when (buttonID) {
@@ -81,15 +85,17 @@ class ChemistDiaryDialogue : DialogueFile() {
             201 -> player("I believe rewards are in order.").also { stage++ }
             202 -> npc("Right you are.").also { stage++ }
             203 -> {
+                if (!Diary.flagRewarded(player!!, DiaryType.FALADOR, level)) {
+                    stage = 105
+                    npc("I can't give you your reward right now.")
+                    return
+                }
                 npc(
                     "This is the second stage of the Falador shield: a kite",
                     "shield. It grants you all the benefits fo the buckler, but",
                     "with increased Prayer restore, and Farming experience",
                     "when using the patches near Falador.",
                 )
-                if (!Diary.hasClaimedLevelRewards(player!!, DiaryType.FALADOR, level)) {
-                    Diary.flagRewarded(player!!, DiaryType.FALADOR, level)
-                }
                 stage = 204
             }
 

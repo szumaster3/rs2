@@ -1,6 +1,5 @@
 package content.region.asgarnia.falador.quest.rd.dialogue
 
-
 import content.region.asgarnia.falador.quest.rd.RecruitmentDrive
 import content.region.asgarnia.falador.quest.rd.plugin.SirLeyeNPC
 import core.api.getAttribute
@@ -8,6 +7,9 @@ import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.tools.START_DIALOGUE
 
+/**
+ * Represents the Sir Kuam Ferentse dialogue.
+ */
 class SirKuamFerentseDialogue(
     private val dialogueNum: Int = 0,
 ) : DialogueFile() {

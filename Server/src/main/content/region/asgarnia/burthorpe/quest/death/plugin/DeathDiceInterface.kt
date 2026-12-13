@@ -11,6 +11,7 @@ import shared.consts.Sounds
 import shared.consts.Vars
 
 /**
+ * Represents the Death Dice interface.
  * @author bushtail (original DiceGameInterfaceListener)
  * @author ovenbread (original DiceGameInterfaceListener)
  */
@@ -91,10 +92,10 @@ class DeathDiceInterface : InterfaceListener {
         player: Player,
         triesRemaining: Int = 5,
     ) {
-        val h1 = (1..5).random()
-        val h2 = (1..5).random()
-        val p1 = (1..5).random()
-        val p2 = (1..5).random()
+        val h1 = (1..6).random()
+        val h2 = (1..6).random()
+        val p1 = (1..6).random()
+        val p2 = (1..6).random()
         if (h1 + h2 == p1 + p2 && triesRemaining > 0) {
             preRoll(player, triesRemaining - 1)
         } else {

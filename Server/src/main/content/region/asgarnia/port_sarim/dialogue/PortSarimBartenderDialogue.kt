@@ -30,10 +30,7 @@ class PortSarimBartenderDialogue(player: Player? = null) : Dialogue(player) {
             1 -> sendOptions(player, "Choose an option:", "Could I buy a beer, please.", "Bye, then.").also { stage++ }
             2 -> when (buttonId) {
                 1 -> player(FaceAnim.HALF_ASKING, "Could I buy a beer, please?").also { stage++ }
-                2 -> {
-                    player(FaceAnim.FRIENDLY, "Bye, then.").also { stage = 6 }
-                    stage = 20
-                }
+                2 -> player(FaceAnim.FRIENDLY, "Bye, then.").also { stage = 6 }
             }
 
             3 -> npc(FaceAnim.FRIENDLY, "Sure, that will be two gold coins, please.").also { stage++ }

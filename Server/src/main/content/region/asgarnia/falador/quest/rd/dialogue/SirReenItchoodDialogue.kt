@@ -10,6 +10,9 @@ import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.tools.START_DIALOGUE
 
+/**
+ * Represents the Sir Reen Itchood dialogue.
+ */
 class SirReenItchoodDialogue(private val dialogueNum: Int = 0) : DialogueFile() {
 
     companion object {
@@ -121,7 +124,7 @@ class SirReenItchoodDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
                         "Every word i have spat?",
                     )
                 }
-                end()
+                stage = 30
             }
 
             // Second clue.
@@ -169,8 +172,10 @@ class SirReenItchoodDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
                         "Entirely beyond your class.",
                     )
                 }
-                end()
+                stage = 30
             }
+
+            30 -> end()
 
             // Failed recruitment test.
             90 -> {

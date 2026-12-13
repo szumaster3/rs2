@@ -14,6 +14,9 @@ import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * Represents the Twig NPC.
+ */
 @Initializable
 class TwigNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 
@@ -41,7 +44,7 @@ class TwigNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, locatio
     }
 
     override fun finalizeDeath(killer: Entity?) {
-        if (isQuestInProgress(killer as Player, Quests.TROLL_STRONGHOLD.questName, 8, 10) && !inInventory(killer, Items.CELL_KEY_1_3136)) {
+        if (killer is Player && isQuestInProgress(killer, Quests.TROLL_STRONGHOLD.questName, 8, 10) && !inInventory(killer, Items.CELL_KEY_1_3136)) {
             produceGroundItem(killer, Items.CELL_KEY_1_3136, 1, this.location)
         }
         super.finalizeDeath(killer)

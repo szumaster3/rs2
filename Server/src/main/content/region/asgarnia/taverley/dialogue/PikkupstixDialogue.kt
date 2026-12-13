@@ -5,6 +5,7 @@ import content.data.Quests
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
+import core.game.global.Skillcape
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -24,7 +25,6 @@ import shared.consts.NPCs
 class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
 
     private var quest: Quest? = null
-    private val ITEMS = arrayOf(Item(Items.SUMMONING_CAPE_12169), Item(Items.SUMMONING_CAPE_T_12170), Item(Items.SUMMONING_HOOD_12171))
     private val BONES = Item(Items.WOLF_BONES_2859, 2)
     private val WOLF_ITEMS = arrayOf(Item(Items.GOLD_CHARM_12158, 2), Item(Items.POUCH_12155, 2), Item(Items.SPIRIT_SHARDS_12183, 14), Item(Items.TRAPDOOR_KEY_12528))
     private val HOWL_SCROLL = Item(Items.HOWL_SCROLL_12425)
@@ -174,10 +174,19 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
                 0 -> end()
                 1 -> npc("Splendid, dear boy.").also { stage++ }
                 2 -> {
-                    quest!!.setStage(player, 40)
-                    for (i in WOLF_ITEMS) {
-                        player.inventory.add(i, player)
+                    if (!player.inventory.containsItem(BONES)) {
+                        npc("You need to bring two lots of wolf bones.")
+                        stage = END_DIALOGUE
+                        return true
                     }
+                    if (WOLF_ITEMS.any { !hasSpaceFor(player, it) } ||
+                        !player.inventory.hasSpaceFor(*WOLF_ITEMS) || !player.inventory.add(*WOLF_ITEMS)
+                    ) {
+                        player("Sorry, I don't seem to have enough inventory space.")
+                        stage = END_DIALOGUE
+                        return true
+                    }
+                    quest!!.setStage(player, 40)
                     npc("Here are the pouches, spirit shards and charms you will", "need to make the spirit wolf pouch and Howl scrolls.", "This key is to the trapdoor over there, which leads to", "the obelisk.")
                     stage = 20
                 }
@@ -370,23 +379,11 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
                     2 -> end()
                 }
                 603 -> {
-                    if (freeSlots(player) < 2) {
-                        player("Sorry, I don't seem to have enough inventory space.")
+                    if (Skillcape.purchase(player, Skills.SUMMONING)) {
+                        npc("There you go, enjoy!")
                         stage = 604
-                        return true
-                    }
-                    if (!inInventory(player, Items.COINS_995, 99000)) {
-                        end()
-                        return true
-                    }
-                    if (!removeItem(player, Item(Items.COINS_995, 99000))) {
-                        player("Sorry, I don't seem to have enough coins", "with me at this time.")
-                        stage = 604
-                        return true
                     } else {
                         end()
-                        player.inventory.add(ITEMS[if (player.getSkills().masteredSkills > 1) 1 else 0], ITEMS[2])
-                        player("There you go, enjoy!")
                     }
                 }
                 604 -> end()

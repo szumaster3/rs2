@@ -49,7 +49,9 @@ class WitchHousePlugin : OptionHandler() {
                         checkNotNull(usedItem)
                         if (usedItem.id == Items.MAGNET_2410 &&
                             npc.id == NPCs.MOUSE_901 &&
-                            player.getAttribute<Any?>("mouse_out") != null
+                            npc is MouseNPC && npc.player == player &&
+                            player.getAttribute<Any?>("mouse_out") === npc &&
+                            removeItem(player, Items.MAGNET_2410, Container.INVENTORY)
                         ) {
                             sendDialogueLines(
                                 player,
@@ -58,14 +60,8 @@ class WitchHousePlugin : OptionHandler() {
                                 "from inside the walls. There is a strange whirring noise from above",
                                 "the door frame.",
                             )
-                            removeAttribute(player, "mouse_out")
-                            if (removeItem(player, Items.MAGNET_2410, Container.INVENTORY)) {
-                                setAttribute(
-                                    player,
-                                    "attached_magnet",
-                                    true,
-                                )
-                            }
+                            npc.clear()
+                            setAttribute(player, "attached_magnet", true)
                         }
                         return true
                     }
@@ -88,19 +84,15 @@ class WitchHousePlugin : OptionHandler() {
                     "mouse_out",
                 ) == null
             ) {
-                if (removeItem(player, Items.CHEESE_1985, Container.INVENTORY)) {
-                    sendDialogue(
-                        player,
-                        "A mouse runs out of the hole.",
-                    )
-                }
+                if (!removeItem(player, Items.CHEESE_1985, Container.INVENTORY)) return true
+                sendDialogue(player, "A mouse runs out of the hole.")
                 val mouse = NPC.create(NPCs.MOUSE_901, Location.create(2903, 3466, 0)) as MouseNPC
                 mouse.player = player
                 mouse.isRespawn = false
                 mouse.isWalks = true
                 mouse.init()
                 mouse.faceLocation(Location(2903, 3465, 0))
-                setAttribute(player, "mouse_out", true)
+                setAttribute(player, "mouse_out", mouse)
             }
             return true
         }

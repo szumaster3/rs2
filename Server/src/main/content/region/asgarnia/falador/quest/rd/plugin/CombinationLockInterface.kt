@@ -90,11 +90,13 @@ class CombinationLockInterface : InterfaceListener {
      * Validates the player's combination against the correct answer.
      */
     private fun validateAnswer(player: Player) {
+        val expected = answers.getOrNull(getAttribute(player, SirReenItchoodDialogue.ATTRIBUTE_CLUE, -1)) ?: return
+        if (getAttribute(player, RecruitmentDrive.stageFail, false) || getAttribute(player, RecruitmentDrive.stagePass, false)) return
         val answer = lockArray.joinToString("") {
             getAttribute(player, it, INITIAL_VALUE).toChar().toString()
         }
         closeInterface(player)
-        if (answers[getAttribute(player, SirReenItchoodDialogue.ATTRIBUTE_CLUE, 0)] == answer) {
+        if (expected == answer) {
             if (!getAttribute(player, RecruitmentDrive.stageFail, false)) {
                 setAttribute(player, RecruitmentDrive.stagePass, true)
             }

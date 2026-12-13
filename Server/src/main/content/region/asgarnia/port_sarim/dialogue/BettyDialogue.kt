@@ -37,7 +37,7 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        val hasBottle = inInventory(player, Items.BOTTLED_WATER_6953) && inBank(player, Items.BOTTLED_WATER_6953)
+        val hasBottle = inInventory(player, Items.BOTTLED_WATER_6953) || inBank(player, Items.BOTTLED_WATER_6953)
         val handProgress = getVarbit(player, Vars.VARBIT_QUEST_THE_HAND_IN_THE_SAND_PROGRESS_1527)
         when (stage) {
             0 -> if (getQuestStage(player, Quests.SWEPT_AWAY.questName) >= 1) {
@@ -90,7 +90,7 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
                 } else {
                     player("I've got your wand for you.").also { stage = 30 }
                 }
-                2 -> player("Talk to Betty about her shop.").also { stage++ }
+                2 -> player("Talk to Betty about her shop.").also { stage = 33 }
                 3 -> npc("Zavistic told me what a good job you did. If you want", "some more pink dye, I have made up a batch and you", "can have some for 20 gold.").also { stage = 3 }
             }
             11 -> npc("I suppose that depends on what sort of enchantment", "you're looking for.").also { stage++ }
