@@ -14,8 +14,5 @@ interface RouteClipMaskSupplier : ClipMaskSupplier {
 internal fun ClipMaskSupplier.usesRouteBlockers(): Boolean =
     this is RouteClipMaskSupplier && usesRouteBlockers
 
-internal fun ClipMaskSupplier.routeCollisionStrategy(): CollisionStrategy =
-    if (usesRouteBlockers()) CollisionStrategies.RouteBlocker else CollisionStrategies.Normal
-
 internal fun ClipMaskSupplier.routeMovementStrategy(): CollisionStrategy =
     if (usesRouteBlockers()) CollisionStrategies.RouteMovement else CollisionStrategies.Normal

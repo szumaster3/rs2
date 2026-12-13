@@ -154,8 +154,7 @@ class SceneryDefinition : Definition<Scenery>() {
             supportsItems = if (clipType == 0) 0 else 1
         }
         if (notClipped) {
-            if (name.equals("Bank booth", ignoreCase = true)) notClipped = false
-            else clipType = 0
+            clipType = 0
             projectileClipped = false
         }
         if (!allowMembers && membersOnly) {

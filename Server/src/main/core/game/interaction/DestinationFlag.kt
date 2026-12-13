@@ -3,6 +3,7 @@ package core.game.interaction
 import core.game.global.action.DoorActionHandler
 import core.game.node.Node
 import core.game.node.entity.Entity
+import core.game.node.item.GroundItem
 import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
 import core.game.world.map.Location
@@ -20,12 +21,13 @@ open class DestinationFlag {
     open fun getDestination(mover: Entity, node: Node): Location? = node.location
 
     /**
-     * Leaves ordinary rectangular scenery as a node for native BFS reach checks.
+     * Leaves ground items, wall decorations with side checks, and rectangular scenery as nodes for BFS.
      * Explicit approaches, doors and non-BFS movement retain their destination rules.
      */
     fun getRoutingDestination(mover: Entity, node: Node, finder: Pathfinder): Location? {
+        if (this === ITEM && finder is BfsPathfinder && node is GroundItem) return null
         if (this === OBJECT && finder is BfsPathfinder && node is Scenery &&
-            (node.type == 10 || node.type == 11 || node.type == 22)) return null
+            (node.type in 6..8 || node.type == 10 || node.type == 11 || node.type == 22)) return null
         return getDestination(mover, node)
     }
 

@@ -319,7 +319,8 @@ abstract class MovementPulse(
             near = !path.isSuccessful || path.isMoveNear
             val end = path.lastPoint
             val noProgress = end == null || (end.x == current.x && end.y == current.y)
-            if ((replanPending && noProgress && near) || (usingTruncatedPath && noProgress)) {
+            if ((end == null && target !is Entity && !queue.hasSteps()) ||
+                (replanPending && noProgress && near) || (usingTruncatedPath && noProgress)) {
                 if (retryTarget == null) retryTarget = Location.create(targetLocation)
                 exhaustRoute()
                 return

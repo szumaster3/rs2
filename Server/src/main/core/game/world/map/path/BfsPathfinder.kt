@@ -17,6 +17,7 @@ class BfsPathfinder : Pathfinder() {
         if (truncated != null && !near) return Path().apply { isMoveNear = true }
         val end = truncated ?: dest
         val partial = truncated != null
+        val movementStrategy = clipMaskSupplier.routeMovementStrategy()
         // A region load or a custom supplier may request another route on this thread.
         val search = searches.get() ?: BfsSearch()
         searches.set(null)
@@ -27,14 +28,14 @@ class BfsPathfinder : Pathfinder() {
                 if (partial) 0 else sizeX, if (partial) 0 else sizeY,
                 if (partial) 0 else rotation, if (partial) EXACT_TILE else routeShape(type, sizeX, sizeY),
                 if (partial) 0 else walkingFlag, near, clipMaskSupplier, maxTurns = Int.MAX_VALUE,
-                collisionStrategy = clipMaskSupplier.routeCollisionStrategy()
+                collisionStrategy = movementStrategy
             )
         } finally {
             searches.set(search)
         }
         val path = if (route.success) {
             Path.fromWaypoints(start.x, start.y, route.coords).apply {
-                setStepValidation(start.z, StepValidator(clipMaskSupplier), clipMaskSupplier.routeMovementStrategy())
+                setStepValidation(start.z, StepValidator(clipMaskSupplier), movementStrategy)
             }
         } else Path()
         path.isSuccessful = route.success

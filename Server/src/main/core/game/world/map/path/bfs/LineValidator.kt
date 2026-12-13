@@ -29,6 +29,7 @@
 package core.game.world.map.path.bfs
 
 import core.game.node.Node
+import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
 import core.game.world.map.Point
 import core.game.world.map.RegionManager
@@ -56,15 +57,17 @@ internal object LineValidator {
         if (target == null) return false
         val start = source.location ?: return false
         val end = target.location ?: return false
-        val sourceSize = source.size()
-        val targetSize = target.size()
-        if (start.z != end.z || sourceSize < 1 || targetSize < 1) return false
+        val sourceWidth = if (source is Scenery) source.sizeX else source.size()
+        val sourceHeight = if (source is Scenery) source.sizeY else sourceWidth
+        val targetWidth = if (target is Scenery) target.sizeX else target.size()
+        val targetHeight = if (target is Scenery) target.sizeY else targetWidth
+        if (start.z != end.z || sourceWidth < 1 || sourceHeight < 1 || targetWidth < 1 || targetHeight < 1) return false
         val flags = sightFlags(source, target)
-        for (srcX in start.x until start.x + sourceSize) {
-            for (srcY in start.y until start.y + sourceSize) {
-                for (destX in end.x until end.x + targetSize) {
+        for (srcX in start.x until start.x + sourceWidth) {
+            for (srcY in start.y until start.y + sourceHeight) {
+                for (destX in end.x until end.x + targetWidth) {
                     if (checkClose && abs(srcX - destX) > 1) continue
-                    for (destY in end.y until end.y + targetSize) {
+                    for (destY in end.y until end.y + targetHeight) {
                         if (checkClose && abs(srcY - destY) > 1) continue
                         if (hasLineOfSight(srcX, srcY, start.z, destX, destY, flags, 1, 1, 1)) return true
                     }
@@ -220,11 +223,7 @@ internal object LineValidator {
         return true
     }
 
-    private fun coordinate(a: Int, b: Int, size: Int): Int = when {
-        a >= b -> a
-        a + size - 1 <= b -> a + size - 1
-        else -> b
-    }
+    private fun coordinate(a: Int, b: Int, size: Int): Int = b.coerceIn(a, a + size.coerceAtLeast(1) - 1)
 
     private const val SCALE = 16
     private const val HALF_TILE = 1 shl (SCALE - 1)

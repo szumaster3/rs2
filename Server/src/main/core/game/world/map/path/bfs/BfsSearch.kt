@@ -172,6 +172,8 @@ internal class BfsSearch(private val useRouteBlockerFlags: Boolean = false) {
         width: Int,
         length: Int,
     ): Boolean {
+        val destEast = localDestX + width.coerceAtLeast(1) - 1
+        val destNorth = localDestY + length.coerceAtLeast(1) - 1
         var lowestCost = MAX_ALTERNATIVE_ROUTE_LOWEST_COST
         var maxAlternativePath = MAX_ALTERNATIVE_ROUTE_SEEK_RANGE
         val alternativeRouteRange = MAX_ALTERNATIVE_ROUTE_DISTANCE_FROM_DESTINATION
@@ -180,34 +182,31 @@ internal class BfsSearch(private val useRouteBlockerFlags: Boolean = false) {
         val range = 0 until searchMapSize
         for (x in radiusX) {
             for (y in radiusY) {
-                if (x !in range ||
-                    y !in range ||
-                    getDistance(x, y) >= MAX_ALTERNATIVE_ROUTE_SEEK_RANGE
-                ) {
-                    continue
-                }
+                if (x !in range || y !in range) continue
+                val distance = getDistance(x, y)
+                if (distance >= MAX_ALTERNATIVE_ROUTE_SEEK_RANGE) continue
 
                 val dx = if (x < localDestX) {
                     localDestX - x
-                } else if (x > localDestX + width - 1) {
-                    x - (width + localDestX - 1)
+                } else if (x > destEast) {
+                    x - destEast
                 } else {
                     0
                 }
 
                 val dy = if (y < localDestY) {
                     localDestY - y
-                } else if (y > localDestY + length - 1) {
-                    y - (localDestY + length - 1)
+                } else if (y > destNorth) {
+                    y - destNorth
                 } else {
                     0
                 }
                 val cost = dx * dx + dy * dy
-                if (cost < lowestCost || (cost == lowestCost && maxAlternativePath > getDistance(x, y))) {
+                if (cost < lowestCost || (cost == lowestCost && maxAlternativePath > distance)) {
                     currLocalX = x
                     currLocalY = y
                     lowestCost = cost
-                    maxAlternativePath = getDistance(x, y)
+                    maxAlternativePath = distance
                 }
             }
         }
