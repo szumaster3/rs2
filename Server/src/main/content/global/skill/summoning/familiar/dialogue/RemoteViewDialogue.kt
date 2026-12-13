@@ -28,7 +28,10 @@ class RemoteViewDialogue : Dialogue {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         end()
-        RemoteViewer.create(player, familiar, familiar!!.viewAnimation, RemoteViewer.ViewType.values()[buttonId - 1]).startViewing()
+        val type = RemoteViewer.ViewType.values().getOrNull(buttonId - 1) ?: return true
+        val current = familiar ?: return true
+        if (!current.isActive || player!!.familiarManager.familiar !== current) return true
+        RemoteViewer.create(player, current, current.viewAnimation, type).startViewing()
         return true
     }
 

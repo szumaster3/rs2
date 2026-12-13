@@ -16,21 +16,22 @@ class SackBasketPlugin : InteractionListener {
     }
 
     override fun defineListeners() {
-        on("fill", IntType.ITEM) { player, item ->
+        val filled = BasketsAndSacks.values().flatMap { it.containers }.toIntArray()
+        on(filled + intArrayOf(Items.EMPTY_SACK_5418, Items.BASKET_5376), IntType.ITEM, "fill") { player, item ->
             if (item is Item) {
                 tryFill(player, item)
             }
             return@on true
         }
 
-        on("empty", IntType.ITEM) { player, item ->
+        on(filled, IntType.ITEM, "empty") { player, item ->
             if (item is Item) {
                 tryEmpty(player, item)
             }
             return@on true
         }
 
-        on("remove-one", IntType.ITEM) { player, item ->
+        on(filled, IntType.ITEM, "remove-one") { player, item ->
             if (item is Item) {
                 tryTakeOne(player, item)
             }
@@ -48,7 +49,7 @@ class SackBasketPlugin : InteractionListener {
         }
 
         val containerID = item.id
-        val appropriateProduce = getAppropriateProduce(player, containerID) ?: return
+        val appropriateProduce = getAppropriateProduce(player, containerID)?.takeIf { it.amount > 0 } ?: return
         val container = BasketsAndSacks.forId(containerID) ?: BasketsAndSacks.forId(appropriateProduce.id) ?: return
         val isLast = container.checkIsLast(containerID)
         val specific = container.checkWhich(containerID)

@@ -121,6 +121,7 @@ class RunecraftTask(
         if (!altar.isOurania()) {
             val hasExplorerRing = inEquipment(player, Items.EXPLORERS_RING_2_13561, 1) ||
                 inEquipment(player, Items.EXPLORERS_RING_3_13562, 1)
+            var bonus = 0
             var total = 0
 
             for (j in 0 until amount) {
@@ -132,16 +133,18 @@ class RunecraftTask(
                 if (hasExplorerRing && rune in listOf(Rune.AIR, Rune.EARTH, Rune.FIRE, Rune.WATER)) {
                     if (RandomFunction.getRandom(9) == 0) {
                         total += 1
-                        rewardXP(player, Skills.RUNECRAFTING, rune.experience)
+                        bonus++
                     }
                 }
             }
 
             val craftedRunes = Item(rune.rune.id, total)
-            if (removeItem(player, item) && hasSpaceFor(player, craftedRunes)) {
+            if (inInventory(player, craftedRunes.id) && !hasSpaceFor(player, craftedRunes)) return
+            if (removeItem(player, item)) {
                 addItem(player, craftedRunes.id, craftedRunes.amount)
                 sendMessage(player, "You bind the temple's power into " + rune.rune.name.lowercase() + "s.")
 
+                if (bonus > 0) rewardXP(player, Skills.RUNECRAFTING, rune.experience * bonus)
                 var xp = rune.experience * amount
                 if ((altar == Altar.AIR && inEquipment(player, Items.AIR_RUNECRAFTING_GLOVES_12863, 1)) ||
                     (altar == Altar.WATER && inEquipment(player, Items.WATER_RUNECRAFTING_GLOVES_12864, 1)) ||

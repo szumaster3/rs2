@@ -84,7 +84,7 @@ class DoughMakingPlugin : InteractionListener {
                 STAGE_PROCESS_OPTION -> runTask(player!!, 1) {
                     end()
 
-                    val (itemId, level) = PRODUCTS[buttonID - 1]
+                    val (itemId, level) = PRODUCTS.getOrNull(buttonID - 1) ?: return@runTask
                     val name = getItemName(itemId)
 
                     if (!hasLevelDyn(player!!, Skills.COOKING, level)) {

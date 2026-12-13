@@ -10,6 +10,7 @@ import core.cache.def.impl.ConfigFileDefinition
 import core.game.global.action.ClimbActionHandler
 import core.game.node.Node
 import core.game.node.entity.impl.ForceMoveSequence
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
@@ -523,17 +524,19 @@ class AgilityPyramidCourse : AgilityCourse {
         if (player.getSavedData().activityData.topGrabbed) {
             player.packetDispatch.sendMessage("You've already claimed this!")
         } else {
+            val start = player.location
             player.animate(Animation.create(Animations.AGILITY_PYRAMID_TOP_CLIMB_3063))
             Pulser.submit(
-                object : Pulse(3, player) {
+                object : Pulse(3, player, scenery) {
                     override fun pulse(): Boolean {
-                        player.getSkills().addExperience(Skills.AGILITY, 1000.0)
+                        if (player.location != start || DeathTask.isDead(player) || player.getSavedData().activityData.topGrabbed) return true
                         if (getVarp(player, 640) == 505 || getVarp(player, 640) == 515) {
                             player.packetDispatch.sendMessage("You find nothing on top of the pyramid.")
                             return true
                         }
                         addConfig(player, 10869, 1, true)
                         player.getSavedData().activityData.topGrabbed = true
+                        player.getSkills().addExperience(Skills.AGILITY, 1000.0)
                         player.inventory.add(PYRAMID_TOP, player)
                         player.dialogueInterpreter.sendItemMessage(PYRAMID_TOP, "You find a golden pyramid!")
                         playJingle(player, 151)

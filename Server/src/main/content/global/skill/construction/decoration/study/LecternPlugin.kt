@@ -61,10 +61,7 @@ class LecternPlugin : OptionHandler() {
         fun checkRequirements(player: Player): Boolean {
             val objectId = player.getAttribute<Int>(GameAttributes.CON_LECTERN_OBJECT) ?: 0
 
-            if (
-                player.spellBookManager.spellBook == 192 &&
-                getStatLevel(player, Skills.MAGIC) < requiredLevel
-            ) {
+            if (getStatLevel(player, Skills.MAGIC) < requiredLevel) {
                 sendMessage(player, "You need a Magic level of $requiredLevel to make that.")
                 return false
             }

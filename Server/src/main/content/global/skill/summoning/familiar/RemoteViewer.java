@@ -76,12 +76,12 @@ public final class RemoteViewer {
      * Starts the remote viewing process.
      */
     public void startViewing() {
-        player.lock();
+        player.lock(18);
         familiar.animate(animation);
         player.getPacketDispatch().sendMessage("You send the " + familiar.getName().toLowerCase() + " to fly " +
                 (type == ViewType.STRAIGHT_UP ? "directly up" : "to the " + type.name().toLowerCase()) + "...");
 
-        GameWorld.getPulser().submit(new Pulse(5) {
+        GameWorld.getPulser().submit(new Pulse(5, player) {
             @Override
             public boolean pulse() {
                 view();
@@ -95,10 +95,11 @@ public final class RemoteViewer {
      */
     private void view() {
         if (!canView()) {
+            player.unlock();
             return;
         }
         sendCamera(type.getXOffset(), type.getYOffset(), type.getXRot(), type.getYRot());
-        GameWorld.getPulser().submit(new Pulse(13) {
+        GameWorld.getPulser().submit(new Pulse(13, player) {
             @Override
             public boolean pulse() {
                 reset();
@@ -112,15 +113,15 @@ public final class RemoteViewer {
      * @return true if the familiar is active and can fly, false otherwise
      */
     private boolean canView() {
-        player.getPacketDispatch().sendMessage("There seems to be an obstruction in the direction; the familiar cannot fly there");
-        return familiar.isActive();
+        if (familiar.isActive() && player.getFamiliarManager().getFamiliar() == familiar) return true;
+        return false;
     }
 
     /**
      * Resets the camera, calls the familiar back, and unlocks the player.
      */
     private void reset() {
-        familiar.call();
+        if (canView()) familiar.call();
         player.unlock();
         PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, new CameraContext(player, CameraContext.CameraType.RESET, 0, 0, HEIGHT, 1, 100));
     }
@@ -185,9 +186,9 @@ public final class RemoteViewer {
     public enum ViewType {
 
         NORTH(Direction.NORTH, 0, 0, 0, 0),
-        EAST(Direction.WEST, 0, 0, 0, 0),
+        EAST(Direction.EAST, 0, 0, 0, 0),
         SOUTH(Direction.SOUTH, 0, 0, 0, 0),
-        WEST(Direction.EAST, 0, 0, 0, 0),
+        WEST(Direction.WEST, 0, 0, 0, 0),
         STRAIGHT_UP(null, 0, 0, 0, 0);
 
         private final Direction direction;

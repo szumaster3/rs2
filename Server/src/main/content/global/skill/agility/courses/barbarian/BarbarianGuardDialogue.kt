@@ -12,10 +12,11 @@ import shared.consts.NPCs
 class BarbarianGuardDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        if (!BarcrawlManager.getInstance(player!!).isStarted()) {
-            npc("O, waddya want?")
-        } else if (BarcrawlManager.getInstance(player!!).isFinished && !BarcrawlManager.getInstance(player).isStarted()) {
+        val barcrawl = BarcrawlManager.getInstance(player!!)
+        if (barcrawl.isFinished && !barcrawl.isStarted()) {
             npc("'Ello friend.").also { stage = END_DIALOGUE }
+        } else if (!barcrawl.isStarted()) {
+            npc("O, waddya want?")
         } else {
             npc("So, how's the Barcrawl coming along?").also { stage = 12 }
         }
@@ -30,7 +31,7 @@ class BarbarianGuardDialogue(player: Player? = null) : Dialogue(player) {
             0 -> options("I want to come through this gate.", "I want some money.").also { stage++ }
             1 -> when (buttonId) {
                 1 -> player("I want to come through this gate.").also { stage = 4 }
-                2 -> player("I want some money.").also { stage++ }
+                2 -> player("I want some money.").also { stage = 3 }
             }
 
             3 -> npc("Do I look like a bank to you?").also { stage = END_DIALOGUE }
@@ -94,12 +95,13 @@ class BarbarianGuardDialogue(player: Player? = null) : Dialogue(player) {
             13 -> npc("Well come back when you have, you lightweight.").also { stage = END_DIALOGUE }
             14 -> npc("What are you like? You're gonna have to start all over", "now.").also { stage = 9 }
             15 -> {
-                if (!player!!.inventory.containsItem(BarcrawlManager.BARCRAWL_CARD)) {
-                    end()
+                val barcrawl = BarcrawlManager.getInstance(player!!)
+                if (!barcrawl.isStarted() || !barcrawl.isFinished || !player!!.inventory.remove(BarcrawlManager.BARCRAWL_CARD)) {
+                    sendDialogue(player!!, "You need to bring your completed Barcrawl card.")
+                    stage = END_DIALOGUE
+                    return true
                 }
-                BarcrawlManager.getInstance(player!!).setStarted(false)
-                player!!.bank.remove(BarcrawlManager.BARCRAWL_CARD)
-                player!!.inventory.remove(BarcrawlManager.BARCRAWL_CARD)
+                barcrawl.setStarted(false)
                 sendDialogue(player!!, "You give the card to the barbarian.").also { stage++ }
             }
 

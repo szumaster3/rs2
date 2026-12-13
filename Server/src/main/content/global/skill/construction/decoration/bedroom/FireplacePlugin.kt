@@ -34,15 +34,16 @@ class FireplacePlugin : InteractionListener {
             }
 
             val obj = node.asScenery()
+            val start = player.location
             player.lock(2)
             player.animate(ANIMATION)
 
             queueScript(player, 2, QueueStrength.SOFT)
             {
-                if (!obj.isActive) {
+                if (!obj.isActive || player.location != start || player.houseManager.isBuildingMode ||
+                    !inInventory(player, Items.TINDERBOX_590, 1) || !removeItem(player, Items.LOGS_1511)) {
                     return@queueScript stopExecuting(player)
                 }
-                removeItem(player, Items.LOGS_1511)
                 rewardXP(player, Skills.FIREMAKING, 80.0)
                 val durationTicks = 70 + RandomUtils.random(20)
                 SceneryBuilder.replace(

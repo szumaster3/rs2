@@ -61,7 +61,9 @@ class AlchemySpell : SpellListener("modern") {
         }
 
         val coins = Item(Items.COINS_995, item.definition.getAlchemyValue(high))
-        if (item.amount > 1 && coins.amount > 0 && !hasSpaceFor(player, coins)) {
+        val target = player.inventory[item.slot] ?: return false
+        if (target.id != item.id) return false
+        if ((target.amount > 1 || inInventory(player, coins.id)) && coins.amount > 0 && !hasSpaceFor(player, coins)) {
             sendMessage(player, "Not enough space in your inventory.")
             return false
         }
@@ -87,11 +89,12 @@ class AlchemySpell : SpellListener("modern") {
             }
         }
 
+        if (!player.inventory.remove(Item(item.id), item.slot, true)) return false
         playAudio(player, if (high) Sounds.HIGH_ALCHEMY_97 else Sounds.LOW_ALCHEMY_98)
         visualize(player, animation, graphics)
 
         player.dispatch(ItemAlchemizationEvent(item.id, high))
-        if (player.inventory.remove(Item(item.id, 1)) && coins.amount > 0) {
+        if (coins.amount > 0) {
             player.inventory.add(coins)
         }
 

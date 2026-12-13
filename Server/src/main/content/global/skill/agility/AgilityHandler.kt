@@ -224,13 +224,9 @@ object AgilityHandler {
     @JvmStatic
     fun extinguishLightOnWater(player: Player) {
         val source = LightSources.getActiveLightSource(player) ?: return
-        if (player.inventory.contains(source.litId, 1)) {
-            player.inventory.remove(Item(source.litId))
-            if (source.emptyId > 0) player.inventory.add(Item(source.emptyId))
-        } else if (player.equipment.contains(source.litId, 1)) {
-            player.equipment.remove(Item(source.litId))
-            if (source.emptyId > 0) player.inventory.add(Item(source.emptyId))
-        }
+        val lit = Item(source.litId)
+        if (!player.inventory.remove(lit) && !player.equipment.remove(lit)) return
+        if (source.emptyId > 0) player.inventory.add(Item(source.emptyId), player)
         sendMessage(player, "${RED}You fall into the water and your ${source.name.lowercase()} goes out!")
         // checkDarkArea(player)
     }

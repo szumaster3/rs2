@@ -1,7 +1,6 @@
 package content.global.skill.herblore.item
 
 import core.api.addItemOrDrop
-import core.api.removeItem
 import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.IntType
@@ -19,8 +18,8 @@ class CoconutMilkPlugin : InteractionListener {
 
         onUseWith(IntType.ITEM, Items.COCONUT_5974, Items.HAMMER_2347) { player, used, _ ->
             val itemSlot = used.asItem().slot
-            if (removeItem(player, Item(used.id, 1))) {
-                replaceSlot(player, itemSlot, Item(Items.COCONUT_SHELL_5978, 1))
+            if (player.inventory.remove(Item(used.id), used.asItem().slot, true)) {
+                replaceSlot(player, itemSlot, Item(Items.COCONUT_5976, 1))
                 sendMessage(player, "You crush the coconut with a hammer.")
             }
             return@onUseWith true
@@ -32,7 +31,7 @@ class CoconutMilkPlugin : InteractionListener {
 
         onUseWith(IntType.ITEM, Items.COCONUT_5976, Items.VIAL_229) { player, used, with ->
             val itemSlot = with.asItem().slot
-            if (removeItem(player, Item(used.id, 1))) {
+            if (player.inventory.remove(Item(used.id), used.asItem().slot, true)) {
                 replaceSlot(player, itemSlot, Item(Items.COCONUT_MILK_5935, 1))
                 addItemOrDrop(player, Items.COCONUT_SHELL_5978, 1)
                 sendMessage(player, "You overturn the coconut into a vial.")

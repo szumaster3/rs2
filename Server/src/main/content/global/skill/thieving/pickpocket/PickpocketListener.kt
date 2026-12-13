@@ -17,6 +17,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
@@ -93,7 +94,10 @@ class PickpocketListener : InteractionListener {
     private fun onSuccess(player: Player, npc: NPC, npcName: String, data: Pickpocket, loot: List<Item>, delay: Int) {
         lock(player, delay)
         playAudio(player, Sounds.PICK_2581)
-        loot.forEach { player.inventory.add(it) }
+        loot.forEach { item ->
+            if (player.inventory.hasSpaceFor(item)) player.inventory.add(item, player)
+            else GroundItemManager.create(item, player)
+        }
 
         sendMessage(player, if (npc.id == NPCs.CURATOR_646) "You steal a tiny key." else "You pick the $npcName's pocket.")
         rewardXP(player, Skills.THIEVING, data.xp)

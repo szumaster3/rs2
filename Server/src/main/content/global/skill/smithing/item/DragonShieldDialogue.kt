@@ -73,6 +73,14 @@ class DragonShieldDialogue : Dialogue {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         val player = player ?: return false
 
+        if (stage == 0 || stage == 10) {
+            val first = if (stage == 0) Items.SHIELD_RIGHT_HALF_2368 else Items.ANTI_DRAGON_SHIELD_1540
+            val second = if (stage == 0) Items.SHIELD_LEFT_HALF_2366 else Items.DRACONIC_VISAGE_11286
+            if (!inInventory(player, Items.HAMMER_2347) || !inInventory(player, first) || !inInventory(player, second)) {
+                end()
+                return true
+            }
+        }
         when (stage) {
             0 -> {
                 lock(player, 5)

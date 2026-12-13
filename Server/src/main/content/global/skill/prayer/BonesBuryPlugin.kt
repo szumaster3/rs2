@@ -43,7 +43,6 @@ class BonesBuryPlugin : InteractionListener {
     }
 
     private fun removeBones(player: Player, item: Item): Boolean {
-        val removedItem = replaceSlot(player, item.slot, Item())
-        return removedItem == item && removedItem.slot == item.slot
+        return player.inventory[item.slot] === item && player.inventory.remove(Item(item.id), item.slot, true)
     }
 }
