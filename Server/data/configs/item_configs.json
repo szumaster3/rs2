@@ -73140,7 +73140,7 @@
     "destroy": "true",
     "id": "6821"
   },
-{
+  {
     "examine": "An unpainted bauble shaped like a star.",
     "durability": null,
     "name": "Star bauble",
@@ -157337,10 +157337,12 @@
     "id": "14646"
   },
   {
-    "examine": "",
+    "destroy_message": "Nomad should be able to give you a new copy.",
+    "examine": "It's full of interesting stuff.",
     "name": "Soul wars guide",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14647"
   },
   {
@@ -157444,13 +157446,22 @@
   },
   {
     "shop_price": "25",
-    "examine": "",
+    "examine": "A tasty doughnut.",
     "name": "Doughnut",
+    "tradeable": "false",
+    "low_alchemy": "10",
+    "destroy": "false",
+    "high_alchemy": "15",
     "id": "14665"
   },
   {
-    "examine": "",
+    "examine": "Kindling from an evil tree's root.",
     "name": "Evil tree kindling",
+    "tradeable": "false",
+    "low_alchemy": "0",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "1",
     "id": "14666"
   },
   {
@@ -157488,6 +157499,7 @@
     "name": "William's letter",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14672"
   },
   {
@@ -157498,10 +157510,14 @@
     "id": "14673"
   },
   {
+    "destroy_message": "\"You tear up the letter as you don't need it anymore\" (Note: This doesn't give an option to continue)",
     "examine": "",
     "name": "Sam's letter",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "14674"
   },
   {
@@ -157519,7 +157535,7 @@
     "id": "14676"
   },
   {
-    "examine": "",
+    "examine": "You stole this letter from a H.A.M. agent in Sigmund's H.A.M. base.",
     "name": "Michael's letter",
     "tradeable": "false",
     "destroy": "true",
@@ -157536,9 +157552,13 @@
     "requirements": "{0,50}-{2,50}",
     "shop_price": "40000",
     "turn90cw_anim": "819",
-    "examine": "",
+    "examine": "The favoured weapon of Bandos.",
     "walk_anim": "819",
     "has_special": "true",
+    "low_alchemy": "16000",
+    "weight": "3",
+    "destroy": "false",
+    "high_alchemy": "24000",
     "turn90ccw_anim": "819",
     "turn180_anim": "819",
     "render_anim": "1481",
@@ -157605,14 +157625,17 @@
     "id": "14686"
   },
   {
-    "examine": "",
+    "destroy_message": "You can get another from the Dorgesh-Kaan power station.",
+    "examine": "Some magical equipment for Oldak's plan.",
     "name": "Energy projectors",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14687"
   },
   {
-    "examine": "",
+    "destroy_message": "You can get another one from the Doresh-Kaan power station.",
+    "examine": "Some magical equipment for Oldak's plan",
     "name": "Focusing chamber",
     "tradeable": "false",
     "destroy": "true",
@@ -157626,23 +157649,30 @@
     "id": "14689"
   },
   {
-    "examine": "",
+    "destroy_message": "You can get it back from the Dorgeshuun Scribe.",
+    "examine": "The scribe asked you to give this to Mistag.",
     "name": "Time capsule",
     "tradeable": "false",
     "destroy": "true",
     "id": "14690"
   },
   {
-    "examine": "",
+    "destroy_message": "You can get it back from Tegdak in Dorgesh-Kaan.",
+    "examine": "Miscellaneous artefacts from Dorgesh-Kaan.You should give it to the scribe.",
     "name": "Box of artefacts",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14691"
   },
   {
     "shop_price": "20",
-    "examine": "",
+    "examine": "Oldak's-Marvellous-moving-over-Distance-Sphere",
     "name": "Bandos throne room sphere",
+    "tradeable": "false",
+    "low_alchemy": "8",
+    "destroy": "false",
+    "high_alchemy": "12",
     "id": "14692"
   },
   {
@@ -157670,24 +157700,35 @@
     "id": "14696"
   },
   {
-    "examine": "",
+    "examine": "It definitely doesn't belong to any of the adventurers you know about.",
     "name": "Unfinished astral rune",
     "tradeable": "false",
+    "low_alchemy": "40",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "65",
     "id": "14697"
   },
   {
-    "examine": "",
+    "destroy_message": "If you throw this away, you will need to look in the icy cave where you found it.",
+    "examine": "It has 'N.S' etched into the runite.",
     "name": "Nial's throwing axe",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "1",
+    "high_alchemy": "0",
     "id": "14698"
   },
   {
-    "examine": "",
+    "destroy_message": "If you destroy the directions, speak to Cheiftain Brundt of Rellekka, Mawnis Burrogar of Neitiznot or King Vargas of Miscellania for a new copy.",
+    "examine": "Directions to the cave of the ice creature.",
     "name": "Cave directions",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "14699"
   },
   {
@@ -157698,38 +157739,54 @@
     "id": "14700"
   },
   {
-    "examine": "",
+    "destroy_message": "If you throw this away, you will need to look in the icy cave where you found it.",
+    "examine": "It looks to be of Mountain Clan design.",
     "name": "Herb pouch",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "14701"
   },
   {
-    "examine": "",
+    "destroy_message": "Destroy - If you throw this away, you will need to get more water from Asleif's spring.",
+    "examine": "A glass vial, full of Asleif's spring water.",
     "name": "Vial of mountain water",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14702"
   },
   {
-    "examine": "",
+    "destroy_message": "If you throw this away, you will need to get more from Asleif's herb pouch, found in the icy yeti cave.",
+    "examine": "The dried root of an extinct plant.",
     "name": "Diamond root",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "14703"
   },
   {
-    "examine": "",
+    "destroy_message": "If you throw this away, you will need to get some more from Asleif's herb pouch, found in the icy yeti cave.",
+    "examine": "The dust of a finely ground extinct plant.",
     "name": "Diamond root dust",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14704"
   },
   {
-    "examine": "",
+    "destroy_message": "If you throw this away, you will need to get more from Asleif's herb pouch, found in the icy yeti cave.",
+    "examine": "The dust of a finely ground extinct plant, enchanted with magic.",
     "name": "Enchanted diamond root dust",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "14705"
   },
   {
@@ -157747,24 +157804,34 @@
     "id": "14707"
   },
   {
-    "examine": "",
+    "destroy_message": "If you throw this away, you will need to make it again with more diamond root from Asleif's herb pouch, found in the icy yeti cave.",
+    "examine": "A cure for the curse affecting King Vargas.",
     "name": "Yeti curse cure",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "14708"
   },
   {
-    "examine": "",
+    "destroy_message": "If you throw this away, you will need to kill more small yeti's in the yeti's cavern.",
+    "examine": "It's the coarse hair of a yeti.",
     "name": "Yeti hair",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "14709"
   },
   {
-    "examine": "",
+    "examine": "It has been passed down Manni's family.",
     "name": "Tome of glorious deeds",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "high_alchemy": "0",
     "id": "14710"
   },
   {
@@ -157802,38 +157869,47 @@
     "render_anim": "182"
   },
   {
-    "examine": "",
+    "destroy_message": "I can get another one of these by searching the sacks near the Easter Bird.",
+    "examine": "A small pile of sunflower seeds.",
     "name": "Sunflower seeds",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14714"
   },
   {
-    "examine": "",
+    "destroy_message": "I can get another one of these by searching the sacks near the Easter Bird.",
+    "examine": "A small pile of crumbled crackers.",
     "name": "Cracker bits",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14715"
   },
   {
-    "examine": "",
+    "destroy_message": "I can get another one of these by searching the sacks near the Easter Bird.",
+    "examine": "A small pile of wriggly worms' bits.",
     "name": "Worm bits",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14716"
   },
   {
-    "examine": "",
+    "destroy_message": "I can get another one of these by searching the sacks near the Easter Bird.",
+    "examine": "A small pile of poppy seeds.",
     "name": "Poppy seeds",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14717"
   },
   {
-    "examine": "",
+    "examine": "A chimney that looks like it will fit on the incubator.",
     "name": "Chimney",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14718"
   },
   {
@@ -157844,17 +157920,19 @@
     "id": "14719"
   },
   {
-    "examine": "",
+    "examine": "Looks like these might fit onto the incubator.",
     "name": "Pistons",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14720"
   },
   {
-    "examine": "",
+    "examine": "Looks like this might fit onto the incubator.",
     "name": "Wet pipe",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14721"
   },
   {
@@ -157865,32 +157943,38 @@
     "id": "14722"
   },
   {
-    "examine": "",
+    "examine": "Looks like this might fit onto the incubator.",
     "name": "Sooty pipe",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14723"
   },
   {
-    "examine": "",
+    "destroy_message": "Destroy. \"I can get another one of these from the Easter Bunny's son's bedroom.\" (after fixing incubator)\"I wont need this again.\"",
+    "examine": "Instructions on how to build Incubator 9000.",
     "name": "Incubator blueprint",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14724"
   },
   {
     "shop_price": "24",
     "turn90cw_anim": "1207",
     "examine": "",
-    "stand_anim": "813",
     "walk_anim": "1205",
-    "name": "Impling net",
-    "run_anim": "1210",
+    "weight": "0",
+    "destroy": "false",
     "turn90ccw_anim": "1208",
-    "id": "14725",
-    "stand_turn_anim": "1209",
     "turn180_anim": "1206",
-    "render_anim": "28"
+    "render_anim": "28",
+    "stand_anim": "813",
+    "name": "Impling net",
+    "tradeable": "false",
+    "run_anim": "1210",
+    "id": "14725",
+    "stand_turn_anim": "1209"
   },
   {
     "shop_price": "1",
@@ -157900,23 +157984,31 @@
   },
   {
     "shop_price": "50",
-    "examine": "",
+    "examine": "An Easter impling in a jar. That's a bit cruel.",
     "name": "Easter impling jar",
+    "tradeable": "false",
+    "weight": "2.2",
+    "destroy": "false",
     "id": "14727"
   },
   {
     "shop_price": "0",
     "turn90cw_anim": "9053",
-    "examine": "",
-    "stand_anim": "11543",
+    "examine": "Spreading carroty goodness since 2009.",
     "walk_anim": "11545",
-    "name": "Easter carrot",
-    "run_anim": "11544",
+    "low_alchemy": "0",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "0",
     "turn90ccw_anim": "9054",
-    "id": "14728",
-    "stand_turn_anim": "823",
     "turn180_anim": "9052",
-    "render_anim": "415"
+    "render_anim": "415",
+    "stand_anim": "11543",
+    "name": "Easter carrot",
+    "tradeable": "false",
+    "run_anim": "11544",
+    "id": "14728",
+    "stand_turn_anim": "823"
   },
   {
     "requirements": "{1,40}",
@@ -157968,8 +158060,10 @@
   },
   {
     "shop_price": "2",
-    "examine": "",
+    "examine": "It's not the safest mode of transport.",
     "name": "Fire raft",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "14736"
   },
   {
@@ -157984,11 +158078,13 @@
     "id": "14738"
   },
   {
+    "destroy_message": "You can get another from the cave where Jhallan is hibernating, under the Mahjarrat Ritual Site.",
     "shop_price": "2",
-    "examine": "",
+    "examine": "It's the tail of the Muspah",
     "name": "Muspah tail",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14739"
   },
   {
@@ -158004,11 +158100,15 @@
     "id": "14741"
   },
   {
+    "destroy_message": "Destroy - I can pick more from just about everywhere.",
     "shop_price": "0",
     "examine": "",
     "name": "Lily of the valley",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "14742"
   },
   {
@@ -158255,8 +158355,13 @@
   },
   {
     "shop_price": "50",
-    "examine": "",
+    "examine": "Perfect for parties!",
     "name": "Light grey afro",
+    "tradeable": "true",
+    "low_alchemy": "20",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "30",
     "id": "14787"
   },
   {
@@ -158306,59 +158411,75 @@
     "id": "14795"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain another of these from the pyramid near Uzer.",
+    "examine": "Ancient writings recently translated",
     "name": "Scroll of the dead",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14796"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain another of these from the pyramid near Uzer - although I'm not sure why I might want to.",
+    "examine": "AMCE reliable swag bag - maximum load 2 ounces.",
     "name": "Tatty bag",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "1",
     "id": "14797"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain another of these from the pyramid near Uzer - although I'm not sure why I might want to.",
+    "examine": "ACME ultra axe - keep point away from eyes.",
     "name": "Shattered axes",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14798"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain another of these from the pyramid near Uzer - although I'm not sure why I might want to.",
+    "examine": "AMCE superior digging tools - remove foot from excavation area.",
     "name": "Defective spades",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14799"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain another of these from the pyramid near Uzer - although I'm not sure why I might want to.",
+    "examine": "AMCE splendiferous desert beverages - not for external use.",
     "name": "Suboptimal flask",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14800"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain another of these from the pyramid near Uzer - although I'm not sure why I might want to.",
+    "examine": "ACME luxury desert rations - leave room for your desert beverages.",
     "name": "Useless ration boxes",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14801"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain another of these from the pyramid near Uzer - although I'm not sure why I might want to.",
+    "examine": "AMCE indestructible lightsource - not for underwater use",
     "name": "Sub-optimal lantern",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14802"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain this again from the pyramid near Uzer.",
+    "examine": "It belonged to a literate looter.",
     "name": "Pyramid journal",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14803"
   },
   {
@@ -158390,45 +158511,57 @@
     "id": "14807"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain another of these from Reldo in Varrock.",
+    "examine": "Written in an ancient language.",
     "name": "Scroll of praise",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14808"
   },
   {
+    "destroy_message": "I can obtain this again, in pieces, from the pyramid near Uzer.",
     "examine": "",
     "name": "Senliten's mummy",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14809"
   },
   {
-    "examine": "",
+    "destroy_message": "\"I can obtain this again from the pyramid near Uzer.\"",
+    "examine": "\"Just a hand.\"",
     "name": "Mummy hand",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14810"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain this agin from the pyramid near Uzer.",
+    "examine": "Give her a hand.",
     "name": "Mummy with no hand",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14811"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain another of these from Ali Morrisane.",
+    "examine": "This is an ancient original.",
     "name": "Mummy's name papyrus",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14812"
   },
   {
-    "examine": "",
+    "destroy_message": "I can obtain another of these from Ali Morrisane.",
+    "examine": "Is a modern copy.",
     "name": "Copied name papyrus",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14813"
   },
   {
@@ -158437,10 +158570,12 @@
     "id": "14814"
   },
   {
-    "examine": "",
+    "destroy_message": "I can make a new jug of spiced wine using wine and spices.",
+    "examine": "Spiced in a way unpalatable to modern tastes.",
     "name": "Spiced wine",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14815"
   },
   {
@@ -158461,27 +158596,33 @@
     "id": "14818"
   },
   {
+    "destroy_message": "You will need to return to the Penguin Outpost to get another.",
     "shop_price": "10",
-    "examine": "",
+    "examine": "Contains information about the submarine.",
     "name": "Telegram",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14819"
   },
   {
+    "destroy_message": "You will need to return to the Penguin Outpost to get another.",
     "shop_price": "10",
-    "examine": "",
+    "examine": "For summoning submarines.",
     "name": "Conch shell",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14820"
   },
   {
+    "destroy_message": "You will need to return to the Penguin Outpost to get another.",
     "shop_price": "10",
-    "examine": "",
+    "examine": "Where the tools live.",
     "name": "Toolbox",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14821"
   },
   {
@@ -158493,19 +158634,27 @@
     "id": "14822"
   },
   {
+    "destroy_message": "You will need to return to the Penguin Outpost to get another.",
     "shop_price": "10",
-    "examine": "",
+    "examine": "Puffed up.",
     "name": "Puffer",
     "tradeable": "false",
+    "low_alchemy": "4",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "6",
     "id": "14823"
   },
   {
+    "destroy_message": "You will need to return to the Penguin Outpost to get another.",
     "shop_price": "10",
-    "examine": "",
+    "examine": "Inky.",
     "name": "Octopus",
     "tradeable": "false",
+    "low_alchemy": "4",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "6",
     "id": "14824"
   },
   {
@@ -158517,11 +158666,15 @@
     "id": "14825"
   },
   {
+    "destroy_message": "You will need to return to the Penguin Outpost to get another.",
     "shop_price": "10",
-    "examine": "",
+    "examine": "Doh ray me.",
     "name": "Ray",
     "tradeable": "false",
+    "low_alchemy": "4",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "6",
     "id": "14826"
   },
   {
@@ -158541,11 +158694,13 @@
     "id": "14828"
   },
   {
+    "destroy_message": "You will need to return to the penguin submarine to get another.",
     "shop_price": "10",
-    "examine": "",
+    "examine": "Shocking.",
     "name": "Electric eel",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "14829"
   },
   {
@@ -158588,9 +158743,12 @@
     "id": "14835"
   },
   {
-    "examine": "",
+    "examine": "I need to clean this herb before I can use it.",
     "name": "Grimy wergali",
     "tradeable": "true",
+    "low_alchemy": "0",
+    "destroy": "false",
+    "high_alchemy": "0",
     "id": "14836"
   },
   {
@@ -158696,9 +158854,13 @@
   },
   {
     "shop_price": "44",
-    "examine": "",
+    "examine": "A fresh herb.",
     "name": "Clean wergali",
     "tradeable": "true",
+    "low_alchemy": "17",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "26",
     "id": "14854"
   },
   {
@@ -158720,8 +158882,11 @@
   },
   {
     "shop_price": "50",
-    "examine": "",
+    "examine": "A strong net with no closing wire.",
     "name": "Unfinished net",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "14858"
   },
   {
@@ -158815,104 +158980,179 @@
   },
   {
     "shop_price": "5000000",
-    "examine": "",
+    "examine": "A mysterious statuette of ancient times.",
     "name": "Ancient statuette",
+    "tradeable": "true",
+    "low_alchemy": "2000000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "3000000",
     "id": "14876"
   },
   {
     "shop_price": "1000000",
-    "examine": "",
+    "examine": "A small statuette that appears to be entirely made of crystal.",
     "name": "Seren statuette",
+    "tradeable": "true",
+    "low_alchemy": "200000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "400000",
     "id": "14877"
   },
   {
     "shop_price": "750000",
-    "examine": "",
+    "examine": "A dedication to Armadyl, carved from the wing bones of his fallen warriors.",
     "name": "Armadyl statuette",
+    "tradeable": "true",
+    "low_alchemy": "125000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "250000",
     "id": "14878"
   },
   {
     "shop_price": "500000",
-    "examine": "",
+    "examine": "A small, obsidian statuette in the shape of a black demon.",
     "name": "Zamorak statuette",
+    "tradeable": "true",
+    "weight": "1",
+    "destroy": "false",
     "id": "14879"
   },
   {
     "shop_price": "400000",
-    "examine": "",
+    "examine": "An angel statuette dedicated to Saradomin.",
     "name": "Saradomin statuette",
+    "tradeable": "true",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "240000",
     "id": "14880"
   },
   {
     "shop_price": "300000",
-    "examine": "",
+    "examine": "A statuette resembling an ork-like creature.",
     "name": "Bandos statuette",
+    "tradeable": "true",
+    "low_alchemy": "10000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "30000",
     "id": "14881"
   },
   {
     "shop_price": "250000",
-    "examine": "",
+    "examine": "A small obsidian challice with a finely cut ruby in it.",
     "name": "Ruby chalice",
+    "tradeable": "true",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "100000",
     "id": "14882"
   },
   {
     "shop_price": "200000",
-    "examine": "",
+    "examine": "A bronze ritual brazier, trimmed with jade and emeralds.",
     "name": "Guthixian brazier",
+    "tradeable": "true",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "120000",
     "id": "14883"
   },
   {
     "shop_price": "150000",
-    "examine": "",
+    "examine": "A painted, wooden eagle in fine condition.",
     "name": "Armadyl totem",
+    "tradeable": "true",
+    "weight": "1",
+    "destroy": "false",
     "id": "14884"
   },
   {
     "shop_price": "100000",
-    "examine": "",
+    "examine": "A black, metal symbol decorated with three blood red rubies.",
     "name": "Zamorak medallion",
+    "tradeable": "true",
+    "low_alchemy": "20000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "60000",
     "id": "14885"
   },
   {
     "shop_price": "75000",
-    "examine": "",
+    "examine": "A wooden angel icon dedicated to Saradomin.",
     "name": "Saradomin carving",
+    "tradeable": "true",
+    "weight": "1",
+    "destroy": "false",
     "id": "14886"
   },
   {
     "shop_price": "50000",
-    "examine": "",
+    "examine": "A stylish ogre, crafted out of bone.",
     "name": "Bandos scrimshaw",
+    "tradeable": "true",
+    "low_alchemy": "15000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "30000",
     "id": "14887"
   },
   {
     "shop_price": "40000",
-    "examine": "",
+    "examine": "A ceramic vase with a Saradomin symbol painted on it.",
     "name": "Saradomin amphora",
+    "tradeable": "true",
+    "low_alchemy": "12000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "24000",
     "id": "14888"
   },
   {
     "shop_price": "30000",
-    "examine": "",
+    "examine": "A part of an old instrument.",
     "name": "Ancient psaltery bridge",
+    "tradeable": "true",
+    "low_alchemy": "12000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "18000",
     "id": "14889"
   },
   {
     "shop_price": "20000",
-    "examine": "",
+    "examine": "This big claw was once part of a ceremonial necklace",
     "name": "Bronzed dragon claw",
+    "tradeable": "true",
+    "low_alchemy": "8000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "12000",
     "id": "14890"
   },
   {
     "shop_price": "10000",
-    "examine": "",
+    "examine": "A very old clay carafe.",
     "name": "Third age carafe",
+    "low_alchemy": "4000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "6000",
     "id": "14891"
   },
   {
     "shop_price": "5000",
-    "examine": "",
+    "examine": "This was once part of a big statue.",
     "name": "Broken statue headdress",
+    "tradeable": "true",
+    "low_alchemy": "2000",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "3000",
     "id": "14892"
   },
   {
@@ -159189,7 +159429,8 @@
     "id": "14939"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to get another contract from the special unit table.",
+    "examine": "I can use this in battle for extra assistance.",
     "name": "Special unit contract",
     "tradeable": "false",
     "destroy": "true",
@@ -159617,99 +159858,140 @@
   },
   {
     "shop_price": "11500",
-    "examine": "",
+    "examine": "I can keep my adventuring items in here.",
     "name": "Quest kit (basic)",
+    "tradeable": "false",
+    "weight": "1",
+    "destroy": "false",
     "id": "15001"
   },
   {
     "shop_price": "18500",
-    "examine": "",
+    "examine": "I can keep my adventuring items in here.",
     "name": "Quest kit (medium)",
+    "tradeable": "false",
+    "weight": "3",
+    "destroy": "false",
     "id": "15002"
   },
   {
     "shop_price": "23100",
-    "examine": "",
+    "examine": "I can keep my adventuring items in here.",
     "name": "Quest kit (advanced)",
+    "tradeable": "false",
+    "low_alchemy": "3500",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "1200",
     "id": "15003"
   },
   {
     "shop_price": "30000",
-    "examine": "",
+    "examine": "I can keep my adventuring items in here.",
     "name": "Quest kit (elite)",
+    "tradeable": "false",
+    "weight": "7",
+    "destroy": "false",
     "id": "15004"
   },
   {
     "shop_price": "4600",
-    "examine": "",
+    "examine": "Helps me to get to useful resources.",
     "name": "Inferior locator",
     "tradeable": "false",
+    "low_alchemy": "1",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "1",
     "id": "15005"
   },
   {
+    "destroy_message": "You can purchase another from the Mobilising Armies recruitment room.",
     "shop_price": "6900",
-    "examine": "",
+    "examine": "Helps me to get to useful resources.",
     "name": "Poor locator",
     "tradeable": "false",
     "destroy": "true",
     "id": "15006"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "9250",
-    "examine": "",
+    "examine": "Helps me to get to useful resources.",
     "name": "Good locator",
     "tradeable": "false",
+    "low_alchemy": "1",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "1",
     "id": "15007"
   },
   {
+    "destroy_message": "You can purchase another from the Mobilising Armies recruitment room.",
     "shop_price": "11500",
-    "examine": "",
+    "examine": "Helps me to get to useful resources.",
     "name": "Superior locator",
     "tradeable": "false",
+    "low_alchemy": "1",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "1",
     "id": "15008"
   },
   {
     "shop_price": "350",
     "examine": "",
     "name": "Gold ring (i)",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15009"
   },
   {
     "shop_price": "350",
     "examine": "",
     "name": "Sapphire ring (i)",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15010"
   },
   {
     "shop_price": "1275",
     "examine": "",
     "name": "Emerald ring (i)",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15011"
   },
   {
     "shop_price": "2025",
     "examine": "",
     "name": "Ruby ring (i)",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15012"
   },
   {
     "shop_price": "3525",
-    "examine": "",
+    "examine": "A valuable ring, imbued at Mobilising Armies.",
     "name": "Diamond ring (i)",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15013"
   },
   {
     "shop_price": "17625",
-    "examine": "",
+    "examine": "A valuable ring, imbued at Mobilising Armies.",
     "name": "Dragonstone ring (i)",
+    "tradeable": "false",
+    "low_alchemy": "36350",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "72700",
     "id": "15014"
   },
   {
     "shop_price": "100",
-    "examine": "",
+    "examine": "A mysterious ring, imbued at Mobilising Armies.",
     "name": "Lunar ring (i)",
     "tradeable": "false",
     "destroy": "true",
@@ -159724,218 +160006,321 @@
   },
   {
     "shop_price": "3750000",
-    "examine": "",
+    "examine": "A valuable ring, imbued at Mobilising Armies",
     "name": "Onyx ring (i)",
+    "tradeable": "false",
+    "low_alchemy": "92200",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "127500",
     "id": "15017"
   },
   {
     "shop_price": "10000",
-    "examine": "",
+    "examine": "A mysterious ring that has been imbued at Mobilising Armies.",
     "name": "Seers' ring (i)",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15018"
   },
   {
     "shop_price": "10000",
-    "examine": "",
+    "examine": "Improves the wearer's skill with a bow. This has been imbued.",
     "name": "Archers' ring (i)",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15019"
   },
   {
     "shop_price": "10000",
-    "examine": "",
+    "examine": "A legendary ring once worn by Fremennik warriors. This has been imbued.",
     "name": "Warrior ring (i)",
+    "tradeable": "false",
+    "low_alchemy": "4000",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "6000",
     "id": "15020"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "6900",
-    "examine": "",
+    "examine": "A cap displaying low rank.",
     "name": "Serjeant cap",
     "tradeable": "false",
+    "low_alchemy": "2760",
     "destroy": "true",
+    "high_alchemy": "4140",
     "id": "15021"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "9250",
-    "examine": "",
+    "examine": "This is my shirt, there are many like it, but this is my very own.",
     "name": "Serjeant top",
     "tradeable": "false",
+    "low_alchemy": "3700",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "5550",
     "id": "15022"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "9250",
-    "examine": "",
+    "examine": "With creases like knives.",
     "name": "Serjeant trousers",
     "tradeable": "false",
+    "low_alchemy": "3700",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "5550",
     "id": "15023"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "9250",
-    "examine": "",
+    "examine": "For the more feminine army.",
     "name": "Serjeant skirt",
     "tradeable": "false",
+    "low_alchemy": "3700",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "5550",
     "id": "15024"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "6900",
-    "examine": "",
+    "examine": "For standing attention.",
     "name": "Serjeant boots",
     "tradeable": "false",
+    "low_alchemy": "2760",
     "destroy": "true",
+    "high_alchemy": "4140",
     "id": "15025"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "6900",
-    "examine": "",
+    "examine": "Smart and functional.",
     "name": "Serjeant gloves",
     "tradeable": "false",
+    "low_alchemy": "2760",
     "destroy": "true",
+    "high_alchemy": "4140",
     "id": "15026"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "11500",
-    "examine": "",
+    "examine": "A cap displaying a middle rank.",
     "name": "Commander cap",
     "tradeable": "false",
+    "low_alchemy": "4600",
     "destroy": "true",
+    "high_alchemy": "6900",
     "id": "15027"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "13850",
-    "examine": "",
+    "examine": "This is my shirt, there are many like it, but this is my very own.",
     "name": "Commander top",
     "tradeable": "false",
+    "low_alchemy": "5540",
     "destroy": "true",
+    "weight": "0.33",
+    "high_alchemy": "8310",
     "id": "15028"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "13850",
-    "examine": "",
+    "examine": "With creases like knives.",
     "name": "Commander trousers",
     "tradeable": "false",
+    "low_alchemy": "5540",
     "destroy": "true",
+    "high_alchemy": "8310",
     "id": "15029"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "13850",
-    "examine": "",
+    "examine": "For the more feminine army.",
     "name": "Commander skirt",
     "tradeable": "false",
+    "low_alchemy": "5540",
     "destroy": "true",
+    "high_alchemy": "8310",
     "id": "15030"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "11500",
-    "examine": "",
+    "examine": "For standing to attention.",
     "name": "Commander boots",
     "tradeable": "false",
+    "low_alchemy": "4600",
     "destroy": "true",
+    "high_alchemy": "6900",
     "id": "15031"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "11500",
-    "examine": "",
+    "examine": "Smart and functional.",
     "name": "Commander gloves",
     "tradeable": "false",
+    "low_alchemy": "4600",
     "destroy": "true",
+    "high_alchemy": "6900",
     "id": "15032"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "13850",
-    "examine": "",
+    "examine": "A cap displaying a fairly high rank.",
     "name": "War-chief cap",
     "tradeable": "false",
+    "low_alchemy": "5540",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "8310",
     "id": "15033"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "16150",
-    "examine": "",
+    "examine": "This is my shirt, there are many like it, but this is my very own.",
     "name": "War-chief top",
     "tradeable": "false",
+    "low_alchemy": "6460",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "9690",
     "id": "15034"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "16150",
-    "examine": "",
+    "examine": "With creases like knives.",
     "name": "War-chief trousers",
     "tradeable": "false",
+    "low_alchemy": "6460",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "9690",
     "id": "15035"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "16150",
-    "examine": "",
+    "examine": "For the more feminine army.",
     "name": "War-chief skirt",
     "tradeable": "false",
+    "low_alchemy": "6460",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "9690",
     "id": "15036"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "13850",
-    "examine": "",
+    "examine": "For standing to attention.",
     "name": "War-chief boots",
     "tradeable": "false",
+    "low_alchemy": "5540",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "8310",
     "id": "15037"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "13850",
-    "examine": "",
+    "examine": "Smart and functional.",
     "name": "War-chief gloves",
     "tradeable": "false",
+    "low_alchemy": "5540",
     "destroy": "true",
+    "high_alchemy": "8310",
     "id": "15038"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "16150",
-    "examine": "",
+    "examine": "A cap displaying a high rank.",
     "name": "Lord marshal cap",
     "tradeable": "false",
+    "low_alchemy": "6460",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "9690",
     "id": "15039"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "20800",
-    "examine": "",
+    "examine": "This is my shirt. There are many like it, but this is mine own.",
     "name": "Lord marshal top",
     "tradeable": "false",
+    "low_alchemy": "8320",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "12480",
     "id": "15040"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "20800",
-    "examine": "",
+    "examine": "With creases like knives.",
     "name": "Lord marshal trousers",
     "tradeable": "false",
+    "low_alchemy": "8320",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "12480",
     "id": "15041"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "20800",
-    "examine": "",
+    "examine": "For the more feminine army.",
     "name": "Lord marshal skirt",
     "tradeable": "false",
+    "low_alchemy": "8320",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "12480",
     "id": "15042"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "16150",
-    "examine": "",
+    "examine": "For standing to attention.",
     "name": "Lord marshal boots",
     "tradeable": "false",
+    "low_alchemy": "6460",
     "destroy": "true",
+    "weight": "0.5",
+    "high_alchemy": "9690",
     "id": "15043"
   },
   {
+    "destroy_message": "You'll have to buy another from the Mobilising Armies Command Centre.",
     "shop_price": "16150",
-    "examine": "",
+    "examine": "Smart and functional.",
     "name": "Lord marshal gloves",
     "tradeable": "false",
+    "low_alchemy": "6460",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "9690",
     "id": "15044"
   },
   {
@@ -159945,8 +160330,13 @@
   },
   {
     "shop_price": "12",
-    "examine": "",
+    "examine": "A magic skull, waiting for questions.",
     "name": "Magic skullball",
+    "tradeable": "true",
+    "low_alchemy": "1",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "1",
     "id": "15046"
   },
   {
@@ -159996,8 +160386,13 @@
   },
   {
     "shop_price": "3",
-    "examine": "",
+    "examine": "It helps you count things/It's storing a number for you.",
     "name": "Ticker",
+    "tradeable": "false",
+    "low_alchemy": "1",
+    "weight": "0.0",
+    "destroy": "false",
+    "high_alchemy": "1",
     "id": "15056"
   },
   {
@@ -160013,8 +160408,13 @@
   },
   {
     "shop_price": "14",
-    "examine": "",
+    "examine": "Proves to your clan that you aren't carrying anything",
     "name": "Empty bag caller",
+    "tradeable": "false",
+    "low_alchemy": "5",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "8",
     "id": "15059"
   },
   {
@@ -160047,8 +160447,13 @@
   },
   {
     "shop_price": "20",
-    "examine": "",
+    "examine": "No false starts with these on.",
     "name": "Racing boots",
+    "tradeable": "true",
+    "low_alchemy": "8",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "12",
     "id": "15065"
   },
   {
@@ -160058,8 +160463,12 @@
   },
   {
     "shop_price": "45",
-    "examine": "",
+    "examine": "It starts races fairly.",
     "name": "Starting horn",
+    "tradeable": "true",
+    "low_alchemy": "18",
+    "destroy": "false",
+    "high_alchemy": "27",
     "id": "15067"
   },
   {
@@ -160091,8 +160500,13 @@
   },
   {
     "shop_price": "36",
-    "examine": "",
+    "examine": "A mystical orb with a penchant for counting hats.",
     "name": "Orb of counting",
+    "tradeable": "false",
+    "low_alchemy": "14",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "21",
     "id": "15073"
   },
   {
@@ -160102,8 +160516,13 @@
   },
   {
     "shop_price": "65",
-    "examine": "",
+    "examine": "Seeds for growing marker plants.",
     "name": "Marker seeds",
+    "tradeable": "false",
+    "low_alchemy": "26",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "39",
     "id": "15075"
   },
   {
@@ -160113,14 +160532,21 @@
   },
   {
     "shop_price": "1",
-    "examine": "",
+    "examine": "The book of the Tools for Games.",
     "name": "Faruq's toolonomicon",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15077"
   },
   {
     "shop_price": "25",
-    "examine": "",
+    "examine": "Wear it and challenge people to find you.",
     "name": "Ring of seeking (hide)",
+    "tradeable": "false",
+    "low_alchemy": "10",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "15",
     "id": "15078"
   },
   {
@@ -160130,8 +160556,12 @@
   },
   {
     "shop_price": "25",
-    "examine": "",
+    "examine": "Wear it to find hiding rings.",
     "name": "Ring of seeking (seek)",
+    "tradeable": "false",
+    "low_alchemy": "10",
+    "destroy": "false",
+    "high_alchemy": "15",
     "id": "15080"
   },
   {
@@ -160141,8 +160571,12 @@
   },
   {
     "shop_price": "25",
-    "examine": "",
+    "examine": "The ring can find or be found.",
     "name": "Ring of seeking (both)",
+    "low_alchemy": "10",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "15",
     "id": "15082"
   },
   {
@@ -160152,8 +160586,13 @@
   },
   {
     "shop_price": "10",
-    "examine": "",
+    "examine": "It's a bag of dice.",
     "name": "Dice bag",
+    "tradeable": "false",
+    "low_alchemy": "4",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "6",
     "id": "15084"
   },
   {
@@ -160262,103 +160701,130 @@
     "id": "15103"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to go to Lamistard's Tunnels to find a new one.",
+    "examine": "An old chipped granite tablet",
     "name": "Granite tablet",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "3.5",
     "id": "15104"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to go to Lamistard's Tunnels to find a new one.",
+    "examine": "An old chipped slate tablet",
     "name": "Slate tablet",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "3.5",
     "id": "15105"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to go to Lamistard's Tunnels to find a new one.",
+    "examine": "An old chipped shale tablet",
     "name": "Shale tablet",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "3.5",
     "id": "15106"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to get a new one behind the tapestry in Zemouregal's fortress.",
+    "examine": "Some rolled up plans.",
     "name": "Base plans",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15107"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to get a new one behind the tapestry in Zemouregal's fortress.",
+    "examine": "A key which may be for Zemouregal's base.",
     "name": "Base key",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15108"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to get a new jar from Senliten and fill it with oil again.",
+    "examine": "A canopic jar full of oil.",
     "name": "Oil in a canopic jar",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15109"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to get a new jar from Senliten and fill it with ingredients again.",
+    "examine": "A canopic jar full of oil and dwellberries",
     "name": "Oil and berries in a jar",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15110"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to get a jar from Senliten and fill it with ingredients again.",
+    "examine": "A canopic jar full of heart-preserving gloop.",
     "name": "Full canopic jar",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15111"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to get a new jar from Senliten.",
+    "examine": "An ancient canopic jar, currently empty.",
     "name": "Empty canopic jar",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15112"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to get a new jar from Senliten and retrieve the heart from Zemouregal's base again.",
+    "examine": "A heart suspended in fluid within a canopic jar.",
     "name": "Heart in a canopic jar",
     "tradeable": "false",
     "destroy": "true",
     "id": "15113"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to get a replacement from the chest in Zemouregal's base.",
+    "examine": "A card with some sort of code on it.",
     "name": "Code key",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15114"
   },
   {
-    "examine": "",
+    "destroy_message": "You'll have to get a replacement from the table in Zemouregal's base.",
+    "examine": "A collection of decoder strips.",
     "name": "Decoder strips",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15115"
   },
   {
+    "destroy_message": "You can get a replacement from the bookcase in Zemouregal's fort.",
     "shop_price": "1",
-    "examine": "",
+    "examine": "Some notes about various Mahjarrat",
     "name": "Notes (a-j)",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
     "id": "15116"
   },
   {
+    "destroy_message": "You will have to get a replacement from Zemouregal's base",
     "shop_price": "1",
-    "examine": "",
+    "examine": "Some notes about various Mahjarrat",
     "name": "Notes (k-z)",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15117"
   },
   {
@@ -160368,9 +160834,12 @@
   },
   {
     "shop_price": "25",
-    "examine": "",
+    "examine": "The honey flavour really hits the spot!",
     "name": "Ranger's aid",
     "tradeable": "true",
+    "low_alchemy": "10",
+    "destroy": "false",
+    "high_alchemy": "15",
     "id": "15119"
   },
   {
@@ -160380,9 +160849,12 @@
   },
   {
     "shop_price": "50",
-    "examine": "",
+    "examine": "The honey flavour really, really hits the spot!",
     "name": "Ranger's aid (m)",
     "tradeable": "true",
+    "low_alchemy": "20",
+    "destroy": "false",
+    "high_alchemy": "30",
     "id": "15121"
   },
   {
@@ -160392,9 +160864,13 @@
   },
   {
     "shop_price": "25",
-    "examine": "",
+    "examine": "Meat and veg run through with an arrow.",
     "name": "Skewered kebab",
     "tradeable": "true",
+    "low_alchemy": "10",
+    "weight": "0.25",
+    "destroy": "false",
+    "high_alchemy": "15",
     "id": "15123"
   },
   {
@@ -160409,9 +160885,13 @@
   },
   {
     "shop_price": "45000",
-    "examine": "",
+    "examine": "A sharp fang amulet, which looks good on rangers and surfers alike.",
     "name": "Amulet of ranging",
     "tradeable": "true",
+    "low_alchemy": "50000",
+    "weight": "0.5",
+    "destroy": "false",
+    "high_alchemy": "75000",
     "id": "15126"
   },
   {
@@ -160420,8 +160900,12 @@
     "id": "15127"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Foot bone",
+    "tradeable": "false",
+    "low_alchemy": "0",
+    "destroy": "false",
+    "high_alchemy": "0",
     "id": "15128"
   },
   {
@@ -160436,8 +160920,10 @@
     "id": "15130"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Sabre-like teeth",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15131"
   },
   {
@@ -160452,8 +160938,13 @@
     "id": "15133"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Long, sharp claws",
+    "tradeable": "false",
+    "low_alchemy": "0",
+    "weight": "0.4",
+    "destroy": "false",
+    "high_alchemy": "0",
     "id": "15134"
   },
   {
@@ -160468,8 +160959,10 @@
     "id": "15136"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Fibula bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15137"
   },
   {
@@ -160484,8 +160977,10 @@
     "id": "15139"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Hand bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15140"
   },
   {
@@ -160500,8 +160995,10 @@
     "id": "15142"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Green dragon tail-bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15143"
   },
   {
@@ -160516,8 +161013,10 @@
     "id": "15145"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Blue dragon tail-bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15146"
   },
   {
@@ -160532,8 +161031,10 @@
     "id": "15148"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Red dragon tail-bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15149"
   },
   {
@@ -160580,8 +161081,13 @@
     "id": "15157"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Bronze dragon tail-bone",
+    "tradeable": "false",
+    "low_alchemy": "1",
+    "weight": "2",
+    "destroy": "false",
+    "high_alchemy": "2",
     "id": "15158"
   },
   {
@@ -160596,8 +161102,10 @@
     "id": "15160"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Iron dragon tail-bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15161"
   },
   {
@@ -160612,8 +161120,10 @@
     "id": "15163"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Steel dragon tail-bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15164"
   },
   {
@@ -160628,8 +161138,10 @@
     "id": "15166"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Mithril dragon tail-bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15167"
   },
   {
@@ -160644,8 +161156,10 @@
     "id": "15169"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Neck bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15170"
   },
   {
@@ -160660,8 +161174,10 @@
     "id": "15172"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Shoulder bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15173"
   },
   {
@@ -160676,8 +161192,11 @@
     "id": "15175"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Giant snake spine",
+    "tradeable": "false",
+    "weight": "1",
+    "destroy": "false",
     "id": "15176"
   },
   {
@@ -160692,8 +161211,12 @@
     "id": "15178"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish",
     "name": "Pelvis bone",
+    "tradeable": "false",
+    "low_alchemy": "100000",
+    "destroy": "false",
+    "high_alchemy": "0",
     "id": "15179"
   },
   {
@@ -160708,8 +161231,13 @@
     "id": "15181"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Femur bone",
+    "tradeable": "false",
+    "low_alchemy": "0",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "0",
     "id": "15182"
   },
   {
@@ -160724,8 +161252,10 @@
     "id": "15184"
   },
   {
-    "examine": "",
+    "examine": "This needs a good polish.",
     "name": "Humerus bone",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15185"
   },
   {
@@ -160740,8 +161270,11 @@
     "id": "15187"
   },
   {
-    "examine": "",
+    "examine": "This would need to be prepared...in theory.",
     "name": "Rock crab carcass",
+    "tradeable": "false",
+    "weight": "2",
+    "destroy": "false",
     "id": "15188"
   },
   {
@@ -160750,8 +161283,11 @@
     "id": "15189"
   },
   {
-    "examine": "",
+    "examine": "This needs to be prepared.",
     "name": "Fox pelt",
+    "tradeable": "false",
+    "weight": "1",
+    "destroy": "false",
     "id": "15190"
   },
   {
@@ -160765,8 +161301,13 @@
     "id": "15192"
   },
   {
-    "examine": "",
+    "examine": "This needs to be prepared.",
     "name": "Unicorn hide",
+    "tradeable": "false",
+    "low_alchemy": "0",
+    "weight": "1",
+    "destroy": "false",
+    "high_alchemy": "1",
     "id": "15193"
   },
   {
@@ -160780,8 +161321,11 @@
     "id": "15195"
   },
   {
-    "examine": "",
+    "examine": "This needs to be prepared.",
     "name": "Black unicorn hide",
+    "tradeable": "false",
+    "weight": "1",
+    "destroy": "false",
     "id": "15196"
   },
   {
@@ -160795,8 +161339,11 @@
     "id": "15198"
   },
   {
-    "examine": "",
+    "examine": "This needs to be prepared.",
     "name": "Bear pelt",
+    "tradeable": "false",
+    "weight": "1",
+    "destroy": "false",
     "id": "15199"
   },
   {
@@ -160810,8 +161357,11 @@
     "id": "15201"
   },
   {
-    "examine": "",
+    "examine": "This needs to be prepared.",
     "name": "Fenris wolf pelt",
+    "tradeable": "false",
+    "weight": "1",
+    "destroy": "false",
     "id": "15202"
   },
   {
@@ -160825,8 +161375,11 @@
     "id": "15204"
   },
   {
-    "examine": "",
+    "examine": "This needs to be prepared.",
     "name": "Cave crawler skin",
+    "tradeable": "false",
+    "weight": "1",
+    "destroy": "false",
     "id": "15205"
   },
   {
@@ -160840,8 +161393,11 @@
     "id": "15207"
   },
   {
-    "examine": "",
+    "examine": "This needs to be prepared.",
     "name": "Cockatrice skin",
+    "tradeable": "false",
+    "weight": "1",
+    "destroy": "false",
     "id": "15208"
   },
   {
@@ -160855,8 +161411,11 @@
     "id": "15210"
   },
   {
-    "examine": "",
+    "examine": "This needs to be prepared.",
     "name": "Hobgoblin skin",
+    "tradeable": "false",
+    "weight": "1",
+    "destroy": "false",
     "id": "15211"
   },
   {
@@ -160870,27 +161429,34 @@
     "id": "15213"
   },
   {
+    "destroy_message": "The ram skull helm looks like it will fall apart if you drop it. You would have to go to the Odd Old Man for a replacement.",
     "shop_price": "1",
-    "examine": "",
+    "examine": "This will allow me to teleport to the skeletal horror once a week.",
     "name": "Ram skull helm(e)",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "3",
     "id": "15214"
   },
   {
     "shop_price": "1",
-    "examine": "",
+    "examine": "This will allow me to teleport to the skeletal horror once a week.",
     "name": "Bonesack(e)",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "2",
     "id": "15215"
   },
   {
+    "destroy_message": "Destroy - You will have to find another one in the crate in the Odd Old man's shack.",
     "shop_price": "1",
-    "examine": "",
+    "examine": "A tattered old diary - property of the Odd Old man.",
     "name": "Old diary",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "15216"
   },
   {
@@ -160910,8 +161476,13 @@
   },
   {
     "shop_price": "10000",
-    "examine": "",
+    "examine": "A ring reputed to bring out a berserk fury in its wearer. This has been imbued.",
     "name": "Berserker ring (i)",
+    "tradeable": "false",
+    "low_alchemy": "4000",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "6000",
     "id": "15220"
   },
   {
@@ -160997,8 +161568,12 @@
   },
   {
     "shop_price": "18000",
-    "examine": "",
+    "examine": "You can plant this in your garden.",
     "name": "Bagged cactus",
+    "tradeable": "true",
+    "weight": "10",
+    "destroy": "false",
+    "high_alchemy": "10800",
     "id": "15237"
   },
   {
@@ -161008,8 +161583,12 @@
   },
   {
     "shop_price": "45000",
-    "examine": "",
+    "examine": "You can plant this in your garden.",
     "name": "Bagged evergreen",
+    "tradeable": "true",
+    "weight": "10",
+    "destroy": "false",
+    "high_alchemy": "33000",
     "id": "15239"
   },
   {
@@ -161020,9 +161599,13 @@
   {
     "shop_price": "20000",
     "turn90cw_anim": "821",
-    "examine": "",
+    "examine": "A miniature dwarven cannon.",
     "walk_anim": "12154",
     "has_special": "true",
+    "low_alchemy": "8000",
+    "weight": "3",
+    "destroy": "false",
+    "high_alchemy": "12000",
     "turn90ccw_anim": "822",
     "turn180_anim": "820",
     "render_anim": "1603",
@@ -161040,9 +161623,13 @@
   },
   {
     "shop_price": "500",
-    "examine": "",
+    "examine": "The bag contains shot and powder for the hand cannon.",
     "name": "Hand cannon shot",
     "tradeable": "true",
+    "low_alchemy": "200",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "300",
     "id": "15243"
   },
   {
@@ -161052,17 +161639,21 @@
     "id": "15244"
   },
   {
-    "examine": "",
+    "destroy_message": "\"You can get another from Commander Veldaban\"",
+    "examine": "The hand cannoner in the watchtower dropped this slip.",
     "name": "Mysterious slip",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15245"
   },
   {
-    "examine": "",
+    "destroy_message": "\"You can get another from the Grand Exchange\"",
+    "examine": "A large, oddly shaped package.",
     "name": "Package",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "13",
     "id": "15246"
   },
   {
@@ -161080,21 +161671,25 @@
     "id": "15248"
   },
   {
-    "examine": "",
+    "destroy_message": "Destroy \"You can get it back from the package.\"",
+    "examine": "A metal rod with a handle on one and a square tip on the other.",
     "name": "Rod",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "1",
     "id": "15249"
   },
   {
-    "examine": "",
+    "destroy_message": "You can get it back from the package.",
+    "examine": "There is a strange yellow marking on this stone.",
     "name": "Yellow stone",
     "tradeable": "false",
     "destroy": "true",
     "id": "15250"
   },
   {
-    "examine": "",
+    "destroy_message": "You can get it back from the package.",
+    "examine": "There is a strange green marking on this stone.",
     "name": "Green stone",
     "tradeable": "false",
     "destroy": "true",
@@ -161108,7 +161703,8 @@
     "id": "15252"
   },
   {
-    "examine": "",
+    "destroy_message": "Destroy \"You can get it back from the package.\"",
+    "examine": "A device for turning screws.",
     "name": "Turnscrew",
     "tradeable": "false",
     "destroy": "true",
@@ -161152,10 +161748,14 @@
     "lendable": "true",
     "requirements": "{0,60}",
     "shop_price": "125000",
-    "examine": "",
+    "examine": "Used for mining.",
     "has_special": "true",
     "name": "Dragon pickaxe",
     "tradeable": "true",
+    "low_alchemy": "50000",
+    "weight": "2",
+    "destroy": "false",
+    "high_alchemy": "75000",
     "id": "15259"
   },
   {
@@ -161176,9 +161776,13 @@
   },
   {
     "shop_price": "100",
-    "examine": "",
+    "examine": "These minerals appear to be alive.",
     "name": "Living minerals",
     "tradeable": "true",
+    "low_alchemy": "40",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "60",
     "id": "15263"
   },
   {
@@ -161195,9 +161799,13 @@
   },
   {
     "shop_price": "350",
-    "examine": "",
+    "examine": "I should try cooking this.",
     "name": "Cavefish",
     "tradeable": "true",
+    "low_alchemy": "155",
+    "weight": "0.5",
+    "destroy": "false",
+    "high_alchemy": "210",
     "id": "15266"
   },
   {
@@ -161230,9 +161838,12 @@
   },
   {
     "shop_price": "600",
-    "examine": "",
+    "examine": "Raw - I should try cooking this. Cooked - Some nicely cook Rocktail.",
     "name": "Rocktail",
     "tradeable": "true",
+    "low_alchemy": "240",
+    "destroy": "false",
+    "high_alchemy": "360",
     "id": "15272"
   },
   {
@@ -161257,8 +161868,11 @@
     "id": "15276"
   },
   {
-    "examine": "",
+    "examine": "This meat has been treated with sleeping potion.",
     "name": "Drugged meat",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15277"
   },
   {
@@ -161292,8 +161906,11 @@
     "id": "15283"
   },
   {
-    "examine": "",
+    "examine": "A can of oil belonging to Sir Vant.",
     "name": "Sir vant's oil can",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15284"
   },
   {
@@ -161302,13 +161919,21 @@
     "id": "15285"
   },
   {
-    "examine": "",
+    "examine": "Fragments of stone",
     "name": "Stone clippings",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15286"
   },
   {
-    "examine": "",
+    "examine": "A beginner's guide to using a bank.",
     "name": "Leaflet",
+    "tradeable": "false",
+    "low_alchemy": "0",
+    "weight": "0",
+    "destroy": "false",
+    "high_alchemy": "0",
     "id": "15287"
   },
   {
@@ -161318,15 +161943,19 @@
   },
   {
     "shop_price": "60",
-    "examine": "",
+    "examine": "The sawmill vendor might be interested in this.",
     "name": "Special teak log",
     "tradeable": "false",
+    "low_alchemy": "24",
     "destroy": "true",
+    "weight": "1",
+    "high_alchemy": "37",
     "id": "15289"
   },
   {
+    "destroy_message": "You will need to chop down another special log if you destroy this one.",
     "shop_price": "100",
-    "examine": "",
+    "examine": "The sawmill vendor might be interested in this.",
     "name": "Special mahogany log",
     "tradeable": "false",
     "destroy": "true",
@@ -161664,11 +162293,15 @@
     "id": "15344"
   },
   {
+    "destroy_message": "You can get another cloak of this type from Doctor Orbon in Ardougne.",
     "shop_price": "0",
-    "examine": "",
+    "examine": "A shadowy Ardougne cloak.",
     "name": "Ardougne cloak 1",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "15345",
     "equipment_slot": "1"
   },
@@ -161680,11 +162313,15 @@
     "id": "15346"
   },
   {
+    "destroy_message": "Destroy - You can get another cloak of this type from the Town Crier in Ardougne.",
     "shop_price": "0",
-    "examine": "",
+    "examine": "A shadowy Ardougne cloak.",
     "name": "Ardougne cloak 2",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "15347",
     "equipment_slot": "1"
   },
@@ -161696,12 +162333,17 @@
     "id": "15348"
   },
   {
+    "destroy_message": "You can get another cloak of this type from Aleck in Yanille.",
     "shop_price": "0",
-    "examine": "",
+    "examine": "A shadowy Ardougne cloak.",
     "name": "Ardougne cloak 3",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0.3",
+    "high_alchemy": "0",
     "id": "15349",
+    "bonuses": "6,0,0,6,0,6,0,0,6,0,0,0,6,0,0",
     "equipment_slot": "1"
   },
   {
@@ -161719,10 +162361,14 @@
     "id": "15351"
   },
   {
-    "examine": "",
+    "destroy_message": "You can get another from Diango in Draynor.",
+    "examine": "A very fancy cloak made from black silk and gossamer.",
     "name": "Web cloak",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "15352"
   },
   {
@@ -161739,10 +162385,14 @@
     "render_anim": "1638"
   },
   {
-    "examine": "",
+    "destroy_message": "Destroy - If I lose it, I can get another one from Larxus in the basement of the Champions' Guild. Simple!",
+    "examine": "This should call your loyal, banner-carrying follower.",
     "name": "Calling beads",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "15354"
   },
   {
@@ -161787,38 +162437,56 @@
   },
   {
     "shop_price": "250",
-    "examine": "",
+    "examine": "A pack of 50 noted vials.",
     "name": "Vial pack",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15362"
   },
   {
     "shop_price": "500",
-    "examine": "",
+    "examine": "A pack of 50 noted vials of water.",
     "name": "Vial of water pack",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15363"
   },
   {
     "shop_price": "150",
-    "examine": "",
+    "examine": "A pack of 50 noted eyes of newt.",
     "name": "Eye of newt pack",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15364"
   },
   {
     "shop_price": "3150",
-    "examine": "",
+    "examine": "A pack of 50 noted pieces of raw bird meat.",
     "name": "Raw bird meat pack",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15365"
   },
   {
     "shop_price": "50",
-    "examine": "",
+    "examine": "A pack of 50 noted baskets.",
     "name": "Basket pack",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15366"
   },
   {
     "shop_price": "50",
-    "examine": "",
+    "examine": "A pack of 50 noted empty sacks.",
     "name": "Empty sack pack",
+    "tradeable": "false",
+    "weight": "0",
+    "destroy": "false",
     "id": "15367"
   },
   {
@@ -161854,10 +162522,14 @@
     "id": "15373"
   },
   {
-    "examine": "",
+    "destroy_message": "\"You can get another from Diango in Draynor Village.\"",
+    "examine": "A tool for sleuths.",
     "name": "Magnifying glass",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0.1",
+    "high_alchemy": "0",
     "id": "15374"
   },
   {
@@ -161877,10 +162549,12 @@
     "id": "15377"
   },
   {
-    "examine": "",
+    "destroy_message": "I can get it back from the Strange Old Man at the Barrows",
+    "examine": "An icon of an unknown deity.",
     "name": "Barrows icon",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "1",
     "id": "15378"
   },
   {
@@ -161933,10 +162607,12 @@
     "id": "15385"
   },
   {
-    "examine": "",
+    "destroy_message": "I can get it back next to the trapdoor leading down into the frozen fortress, to the west of the Wilderness.",
+    "examine": "Recovered from an icy foe.",
     "name": "Frostenhorn",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "1",
     "id": "15386"
   },
   {
@@ -161947,8 +162623,9 @@
     "id": "15387"
   },
   {
+    "destroy_message": "You can get another from Azzanadra at the temple under the Digsite.",
     "shop_price": "1",
-    "examine": "",
+    "examine": "It looks like it's had a few adventures of it's own.",
     "name": "Battered letter",
     "tradeable": "false",
     "destroy": "true",
@@ -161969,18 +162646,23 @@
     "id": "15390"
   },
   {
+    "destroy_message": "I can get it back from Azzanadra at the temple under the Digsite.",
     "shop_price": "1",
-    "examine": "",
+    "examine": "A tome of Zarosian curses.",
     "name": "Ancient hymnal",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "high_alchemy": "0",
     "id": "15391"
   },
   {
-    "examine": "",
+    "destroy_message": "I can get another from the archaeological expert at the Exam Centre, south of the Digsite.",
+    "examine": "The certificate that Azzanadra asked you to procure.",
     "name": "Restoration certificate",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15392"
   },
   {
@@ -162047,28 +162729,36 @@
     "requirements": "{0,75}-{2,75}",
     "shop_price": "225000",
     "turn90cw_anim": "11999",
-    "examine": "",
+    "examine": "A raiding axe from an island kingdom.",
     "walk_anim": "11999",
+    "low_alchemy": "65000",
     "destroy": "true",
+    "weight": "2",
+    "high_alchemy": "135000",
     "turn90ccw_anim": "11999",
     "turn180_anim": "11999",
     "render_anim": "1580",
+    "destroy_message": "If you destroy Balmung, perhaps Chieftain Brundt or Queen Sigrid can help you.",
     "stand_anim": "12000",
     "name": "Balmung",
     "tradeable": "false",
     "run_anim": "12001",
     "id": "15403",
-    "stand_turn_anim": "11999"
+    "stand_turn_anim": "11999",
+    "bonuses": "0,95,80,-4,0,0,0,0,0,-3,0,97,0,0,0"
   },
   {
-    "examine": "",
+    "examine": "This one was found in Silas's dream lighthouse.",
     "name": "Prophecy tablet (lighthouse)",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "3",
+    "high_alchemy": "0",
     "id": "15404"
   },
   {
-    "examine": "",
+    "examine": "This one was found by King Vargas in the dagannoth hatchery.",
     "name": "Prophecy tablet (hatchery)",
     "tradeable": "false",
     "destroy": "true",
@@ -162116,7 +162806,7 @@
   },
   {
     "shop_price": "2",
-    "examine": "",
+    "examine": "That is pretty big.",
     "name": "Super large egg",
     "tradeable": "false",
     "destroy": "true",
@@ -162139,26 +162829,30 @@
     "id": "15414"
   },
   {
-    "examine": "",
+    "examine": "I think this came from a sheep.",
     "name": "Black wool",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15415"
   },
   {
     "shop_price": "5",
-    "examine": "",
+    "examine": "Spun from black wool.",
     "name": "Ball of black wool",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15416"
   },
   {
+    "destroy_message": "You can get another from Dr Harlow at the Blue Moon Inn of Varrock",
     "shop_price": "13",
-    "examine": "",
+    "examine": "Specially made for driving stakes into vampires.",
     "name": "Stake hammer",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "0",
     "id": "15417"
   },
   {
@@ -162169,7 +162863,8 @@
     "id": "15418"
   },
   {
-    "examine": "",
+    "destroy_message": "You can get another by searching through the drawers of Scrooge's house",
+    "examine": "Chrip, cheap bedsheets.",
     "name": "Bedsheets",
     "tradeable": "false",
     "destroy": "true",
@@ -162181,18 +162876,24 @@
     "id": "15420"
   },
   {
-    "examine": "",
+    "destroy_message": "You can get another by searching through barrels in Scrouge's house.",
+    "examine": "Strong, though slightly rusty, iron chains.",
     "name": "Chains",
     "tradeable": "false",
     "destroy": "true",
     "id": "15421"
   },
   {
-    "examine": "",
+    "destroy_message": "You will have to make another using items found in Scourge's house.",
+    "examine": "This robe hood has been sewn from bedsheets and wrapped in chains.",
     "name": "Christmas ghost hood",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
-    "id": "15422"
+    "weight": "0",
+    "high_alchemy": "0",
+    "id": "15422",
+    "bonuses": "0,0,0,0,0,0,0,0,0,0,0,0,0,0,0"
   },
   {
     "examine": "",
@@ -162209,32 +162910,43 @@
     "id": "15424"
   },
   {
-    "examine": "",
+    "destroy_message": "You will have to make another using items found in Scourge's house.",
+    "examine": "These robe bottoms have been hewn from bedsheets and wrapped in chains.",
     "name": "Christmas ghost bottoms",
     "tradeable": "false",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "0",
+    "high_alchemy": "0",
     "id": "15425"
   },
   {
     "turn90cw_anim": "12665",
-    "examine": "",
+    "examine": "A must-have Christmas accessory.",
     "walk_anim": "12665",
+    "low_alchemy": "0",
     "destroy": "true",
+    "weight": "3",
+    "high_alchemy": "0",
     "turn90ccw_anim": "12665",
     "turn180_anim": "12665",
     "render_anim": "1682",
+    "destroy_message": "You can get another from Diango in Draynor Village.",
     "stand_anim": "12661",
     "name": "Candy cane",
     "tradeable": "false",
     "run_anim": "12663",
     "id": "15426",
-    "stand_turn_anim": "12665"
+    "stand_turn_anim": "12665",
+    "bonuses": "0,0,3,0,0,0,3,1,0,0,0,10,0,0,0"
   },
   {
-    "examine": "",
+    "destroy_message": "You can get another by filling a bucket at the fountain in the Land of Snow",
+    "examine": "It's a bucket of ice-cold water.",
     "name": "Bucket of icy water",
     "tradeable": "false",
     "destroy": "true",
+    "weight": "3",
     "id": "15427"
   },
   {
@@ -162248,8 +162960,10 @@
     "id": "15429"
   },
   {
-    "examine": "",
+    "examine": "Yum, that looks scrumptious.",
     "name": "Yule log",
+    "tradeable": "false",
+    "destroy": "false",
     "id": "15430"
   },
   {
