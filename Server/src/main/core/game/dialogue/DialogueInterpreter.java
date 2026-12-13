@@ -1,7 +1,5 @@
 package core.game.dialogue;
 
-import content.data.GameAttributes;
-import content.region.other.tutorial_island.plugin.TutorialStage;
 import core.cache.def.impl.ItemDefinition;
 import core.cache.def.impl.NPCDefinition;
 import core.game.component.Component;
@@ -369,6 +367,7 @@ public final class DialogueInterpreter {
         player.getInterfaceManager().openChatbox(interfaceId);
         String header = title == null ? "Select an Option" : title.toString();
         player.getPacketDispatch().sendString(header, interfaceId, 1);
+        setTitle(player, options.length);
         for (int i = 0; i < options.length; i++) {
             player.getPacketDispatch().sendString(options[i], interfaceId, i + 2);
         }
