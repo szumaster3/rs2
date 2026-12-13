@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.global.plugins.iface.AppearanceInterface
 import content.region.fremennik.diary.dialogue.YrsaDiaryDialogue
@@ -28,7 +27,7 @@ import shared.consts.NPCs
 class YrsaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         if (args.getOrNull(1) == true) {
             if (isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
                 offerShoeChange()
@@ -87,19 +86,25 @@ class YrsaDialogue(player: Player? = null) : Dialogue(player) {
             4 -> npcl(FaceAnim.ASKING, "I know that you must have the ear of the chieftain for him to consider you as worthy of becoming a Fremennik by trial.").also { stage++ }
             5 -> npcl(FaceAnim.HAPPY, "I will make you a pair of sturdy boots for Olaf if you will persuade him to reduce the sales tax placed upon all Fremennik shopkeepers. It does nothing but hurt my business now.").also { stage++ }
             6 -> playerl(FaceAnim.NEUTRAL, "Okay, I will see what I can do").also {
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 3) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 4)
+                }
                 stage = END_DIALOGUE
             }
             10 -> npcl(FaceAnim.NEUTRAL, "Yes I do outerlander. Only the Chieftain may permit such a thing. Talk to him.").also { stage = END_DIALOGUE }
-            15 -> npcl(FaceAnim.HAPPY, "Certainly! Let me have a look at what he has written here, just give me a moment...").also {
-                removeItem(player, Items.FISCAL_STATEMENT_3708)
+            15 -> {
+                if (!removeItem(player, Items.FISCAL_STATEMENT_3708)) {
+                    end()
+                    return true
+                }
+                npcl(FaceAnim.HAPPY, "Certainly! Let me have a look at what he has written here, just give me a moment...")
                 addItemOrDrop(player, Items.STURDY_BOOTS_3700, 1)
                 stage++
             }
             16 -> npcl(FaceAnim.HAPPY, "Yes, that all appears in order. Tell Olaf to come to me next time for shoes!").also { stage = END_DIALOGUE }
             20 -> npcl(FaceAnim.HAPPY, "Maybe if you pass your trial and become a full fledged member of the Fremennik...").also { stage = END_DIALOGUE }
-            25 -> npcl(FaceAnim.ANNOYED, "Not me, I'm afraid.").also { stage = 1000 }
-            30 -> if (player!!.achievementDiaryManager.getDiary(DiaryType.FREMENNIK)!!.isStarted(0)) {
+            25 -> npcl(FaceAnim.ANNOYED, "Not me, I'm afraid.").also { stage = END_DIALOGUE }
+            30 -> if (player!!.achievementDiaryManager.getDiary(DiaryType.FREMENNIK)?.isStarted(0) == true) {
                 options("I'd like to buy some clothes", "I'd like to change my shoes", "I have question about my Achievement Diary", "Nothing, thanks.").also { stage++ }
             } else {
                 options("I'd like to buy some clothes", "I'd like to change my shoes", "About the Achievement Diary...", "Nothing, thanks.").also { stage++ }
@@ -112,8 +117,9 @@ class YrsaDialogue(player: Player? = null) : Dialogue(player) {
             }
             32 -> npcl(FaceAnim.HAPPY, "As you wish.").also { stage = END_DIALOGUE }
             33 -> {
-                end()
+                stage = END_DIALOGUE
                 if (player.equipment.isEmpty) {
+                    end()
                     openInterface(player, AppearanceInterface.YRSA_SHOE_STORE_INTERFACE_ID)
                 } else if (hasBoots != null) {
                     npc("You'll have to take what you're wearing on your feet off", "first.")

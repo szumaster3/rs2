@@ -17,18 +17,25 @@ class FatherTrollBehavior : NPCBehavior(
 ) {
 
     override fun canBeAttackedBy(self: NPC, attacker: Entity, style: CombatStyle, shouldSendMessage: Boolean): Boolean {
-        return attacker is Player
+        return attacker is Player && getQuestStage(attacker, DesertTreasure.questName) == 9 &&
+            DesertTreasure.getSubStage(attacker, DesertTreasure.attributeIceStage) == 3 &&
+            getVarbit(attacker, DesertTreasure.varbitFrozenFather) == 0
     }
 
     override fun beforeDamageReceived(self: NPC, attacker: Entity, state: BattleState) {
+        if (!canBeAttackedBy(self, attacker, state.style ?: CombatStyle.MELEE, false)) {
+            state.neutralizeHits()
+            return
+        }
         if (attacker is Player) {
             self.properties.combatPulse.stop()
             attacker.properties.combatPulse.stop()
             if (state.estimatedHit + Integer.max(state.secondaryHit, 0) >= self.skills.lifepoints) {
-                state.estimatedHit = self.skills.lifepoints + 1
+                state.neutralizeHits()
                 state.secondaryHit = -1
                 self.skills.lifepoints = self.skills.maximumLifepoints // Reset life of ice block
 
+                setAttribute(attacker, DesertTreasure.attributeFatherFreed, true)
                 setVarbit(attacker, DesertTreasure.varbitFrozenFather, 1)
                 if (getVarbit(attacker, DesertTreasure.varbitFrozenMother) == 1) {
                     setVarbit(attacker, DesertTreasure.varbitChildReunite, 4)
@@ -54,23 +61,30 @@ class FatherTrollBehavior : NPCBehavior(
 
 class MotherTrollBehavior : NPCBehavior(NPCs.ICE_BLOCK_1945) {
     override fun canBeAttackedBy(self: NPC, attacker: Entity, style: CombatStyle, shouldSendMessage: Boolean): Boolean {
-        return attacker is Player
+        return attacker is Player && getQuestStage(attacker, DesertTreasure.questName) == 9 &&
+            DesertTreasure.getSubStage(attacker, DesertTreasure.attributeIceStage) == 3 &&
+            getVarbit(attacker, DesertTreasure.varbitFrozenMother) == 0
     }
 
     override fun beforeDamageReceived(self: NPC, attacker: Entity, state: BattleState) {
+        if (!canBeAttackedBy(self, attacker, state.style ?: CombatStyle.MELEE, false)) {
+            state.neutralizeHits()
+            return
+        }
         if (attacker is Player) {
             self.properties.combatPulse.stop()
             attacker.properties.combatPulse.stop()
             if (state.estimatedHit + Integer.max(state.secondaryHit, 0) >= self.skills.lifepoints) {
-                state.estimatedHit = self.skills.lifepoints + 1
+                state.neutralizeHits()
                 state.secondaryHit = -1
                 self.skills.lifepoints = self.skills.maximumLifepoints // Reset life of ice block
 
+                setAttribute(attacker, DesertTreasure.attributeMotherFreed, true)
                 setVarbit(attacker, DesertTreasure.varbitFrozenMother, 1)
                 if (getVarbit(attacker, DesertTreasure.varbitFrozenFather) == 1) {
                     setVarbit(attacker, DesertTreasure.varbitChildReunite, 4)
                     queueScript(self, 1, QueueStrength.NORMAL) { stage: Int ->
-                        openDialogue(state.attacker!!.asPlayer(), ChatFatherAndMotherTrollDialogueFile())
+                        openDialogue(attacker, ChatFatherAndMotherTrollDialogueFile())
                         return@queueScript stopExecuting(self)
                     }
                 } else {

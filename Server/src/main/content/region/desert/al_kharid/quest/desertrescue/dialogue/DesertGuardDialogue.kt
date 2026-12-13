@@ -1,40 +1,35 @@
 package content.region.desert.al_kharid.quest.desertrescue.dialogue
 
 import content.data.Quests
-
 import content.region.desert.al_kharid.quest.desertrescue.TouristTrap
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
 /**
+ * Represents the Desert Guard dialogue.
  * @author 'Vexia
  * @author 'Vexia (original DesertGuardDialogue.DesertGuardNPC)
  */
 class DesertGuardDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         when (npc.id) {
-            5001 -> when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
+            NPCs.TOURTRAP_QIP_DESERT_MINING_GUARD_STILL_3_5001 -> when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
                 40 -> npc("Yeah, what do you want?")
                 50, 51, 52, 53, 54 -> stage = if (player.inventory.containsItem(TouristTrap.TENTI_PINEAPPLE)) {
                     player("Hey... I have something for you!")
                     0
                 } else {
                     npc("Do you have my tenti pineapple yet?")
-                    10
+                    -10
                 }
 
                 60, 70, 80, 90, 100 -> {
-                    if (stage == 60) {
-                        end()
-                        return true
-                    }
                     npc(
                         "That pineapple was just delicious, many thanks. I don't",
                         "suppose you could get me another? <col=08088A>-- The guard looks at",
@@ -54,8 +49,8 @@ class DesertGuardDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (npc.id) {
-            5001 -> when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
-                51, 52, 53, 54 -> when (stage) {
+            NPCs.TOURTRAP_QIP_DESERT_MINING_GUARD_STILL_3_5001 -> when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
+                50, 51, 52, 53, 54 -> when (stage) {
                     0 -> {
                         interpreter.sendItemMessage(
                             TouristTrap.TENTI_PINEAPPLE,
@@ -72,11 +67,13 @@ class DesertGuardDialogue(player: Player? = null) : Dialogue(player) {
                             "Yummmm... Oh yes, this is great.",
                         )
                         stage = 10
+                    } else {
+                        end()
                     }
 
                     -10 -> {
                         player("Sorry, I don't have it yet.")
-                        stage = END_DIALOGUE
+                        stage = -11
                     }
 
                     -11 -> end()
@@ -91,33 +88,6 @@ class DesertGuardDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     12 -> end()
-                }
-
-                50 -> when (stage) {
-                    0 -> {
-                        interpreter.sendItemMessage(
-                            TouristTrap.TENTI_PINEAPPLE,
-                            "You show the Tenti pineapple to the guard.",
-                        )
-                        stage++
-                    }
-
-                    1 -> if (player.inventory.remove(TouristTrap.TENTI_PINEAPPLE)) {
-                        setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 60)
-                        npc(
-                            "Great! Just what I've been looking for! Mmmmmmm...",
-                            "Delicious!! This is so nice! Mmmmm, *SLURP*",
-                            "Yummmm... Oh yes, this is great.",
-                        )
-                        stage = 10
-                    }
-
-                    10 -> {
-                        player("Sorry, I don't have it yet.")
-                        stage++
-                    }
-
-                    11 -> end()
                 }
 
                 40 -> when (stage) {
@@ -193,7 +163,7 @@ class DesertGuardDialogue(player: Player? = null) : Dialogue(player) {
                     }
                 }
 
-                100, 60 -> when (stage) {
+                100, 60, 70, 80, 90 -> when (stage) {
                     0 -> {
                         player(
                             "You must be joking! The last one I got you cost me",

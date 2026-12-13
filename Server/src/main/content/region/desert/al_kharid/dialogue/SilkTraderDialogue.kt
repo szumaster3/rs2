@@ -19,7 +19,7 @@ import shared.consts.NPCs
 class SilkTraderDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         npc(FaceAnim.HAPPY, "Do you want to buy any fine silks?")
         return true
     }
@@ -45,29 +45,20 @@ class SilkTraderDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> end()
             }
 
-            9 -> {
-                end()
-                if (freeSlots(player) == 0) {
-                    player(FaceAnim.HALF_GUILTY, "I don't have enough room, sorry.")
-                } else if (amountInInventory(player, Items.COINS_995) < 2) {
-                    sendMessage(player, "You need 2 gold coins to buy silk.")
+            9, 10 -> {
+                val price = if (stage == 9) 2 else 3
+                val coins = amountInInventory(player, Items.COINS_995)
+                if (freeSlots(player) == 0 && coins > price) {
+                    player(FaceAnim.HALF_GUILTY, "I don't have enough room, sorry.").also { stage = END_DIALOGUE }
+                } else if (coins < price || !removeItem(player, Item(Items.COINS_995, price))) {
+                    end()
+                    sendMessage(player, "You need $price gold coins to buy silk.")
+                } else if (!addItem(player, Items.SILK_950, 1)) {
+                    addItemOrDrop(player, Items.COINS_995, price)
+                    player(FaceAnim.HALF_GUILTY, "I don't have enough room, sorry.").also { stage = END_DIALOGUE }
                 } else {
-                    removeItem(player, Item(Items.COINS_995, 2))
-                    addItem(player, Items.SILK_950, 1)
-                    sendMessage(player, "You buy some silk for 2 gold coins.")
-                }
-            }
-
-            10 -> {
-                end()
-                if (freeSlots(player) == 0) {
-                    player(FaceAnim.HALF_GUILTY, "I don't have enough room, sorry.")
-                } else if (amountInInventory(player, Items.COINS_995) < 3) {
-                    sendMessage(player, "You need 3 gold coins to buy silk.")
-                } else {
-                    removeItem(player, Item(Items.COINS_995, 3))
-                    addItem(player, Items.SILK_950, 1)
-                    sendMessage(player, "You buy some silk for 3 gold coins.")
+                    end()
+                    sendMessage(player, "You buy some silk for $price gold coins.")
                 }
             }
         }

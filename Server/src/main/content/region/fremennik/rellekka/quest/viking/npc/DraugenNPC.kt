@@ -20,13 +20,18 @@ class DraugenNPC(val player: Player) : NPC(NPCs.VIKING_DRAUGEN_1279, player.loca
 
     override fun handleTickActions() {
         super.handleTickActions()
+        if (!player.isActive) {
+            clear()
+            return
+        }
         if (!properties.combatPulse.isAttacking) {
             properties.combatPulse.attack(player)
         }
-        if (!player.isActive) {
-            removeAttribute(player, GameAttributes.QUEST_VIKING_SIGLI_DRAUGEN_SPAWN)
-            this.clear()
-        }
+    }
+
+    override fun clear() {
+        removeAttribute(player, GameAttributes.QUEST_VIKING_SIGLI_DRAUGEN_SPAWN)
+        super.clear()
     }
 
     override fun finalizeDeath(killer: Entity?) {
@@ -46,6 +51,6 @@ class DraugenNPC(val player: Player) : NPC(NPCs.VIKING_DRAUGEN_1279, player.loca
         /*
          * Add new talisman to inventory
          */
-        addItem(player, newTalisman, 1, Container.INVENTORY)
+        addItemOrBank(player, newTalisman)
     }
 }

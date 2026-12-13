@@ -1,9 +1,8 @@
 package content.region.desert.al_kharid.quest.desertrescue
 
 import content.data.Quests
-
 import core.api.getQuestStage
-import core.api.setQuestStage
+import core.api.setQuestStageNonmonotonic
 import core.game.interaction.Option
 import core.game.node.Node
 import core.game.node.entity.Entity
@@ -18,6 +17,7 @@ import core.game.world.map.zone.ZoneBuilder
 import core.plugin.Plugin
 
 /**
+ * Represents the Mining Camp zone.
  * @author 'Vexia
  */
 class MiningCampZone : MapZone("mining camp", true), Plugin<Any> {
@@ -41,11 +41,11 @@ class MiningCampZone : MapZone("mining camp", true), Plugin<Any> {
     override fun interact(e: Entity, node: Node, option: Option): Boolean {
         when (option.name) {
             "Equip", "Wear" -> {
-                val player = e as Player
+                val player = e as? Player ?: return super.interact(e, node, option)
                 Pulser.submit(
                     object : Pulse(1, player) {
                         override fun pulse(): Boolean {
-                            if (TouristTrap.isJailable(player)) {
+                            if (player.zoneMonitor.isInZone("mining camp") && TouristTrap.isJailable(player)) {
                                 TouristTrap.jail(player, "Hey! What do you think you're doing!?")
                             }
                             return true
@@ -69,10 +69,10 @@ class MiningCampZone : MapZone("mining camp", true), Plugin<Any> {
             return false
         }
         if (getQuestStage(p, Quests.THE_TOURIST_TRAP.questName) in 61..94 && p.inventory.containsItem(TouristTrap.ANNA_BARREL)) {
-            p.inventory.remove(TouristTrap.ANNA_BARREL)
+            if (!p.inventory.remove(TouristTrap.ANNA_BARREL)) return false
             p.lock(5)
             TouristTrap.addConfig(p, (1 shl 4))
-            setQuestStage(p,Quests.THE_TOURIST_TRAP.questName,61)
+            setQuestStageNonmonotonic(p, Quests.THE_TOURIST_TRAP.id, 61)
             p.properties.teleportLocation = Location.create(3285, 3034, 0)
             p.packetDispatch.sendMessage("The guards spot anna and throw you in jail.")
             return true

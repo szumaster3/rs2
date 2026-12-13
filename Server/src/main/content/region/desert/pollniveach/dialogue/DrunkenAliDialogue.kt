@@ -17,7 +17,7 @@ import shared.consts.Vars
 class DrunkenAliDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.getOrNull(0) as? NPC ?: return false
         val beerCounter = getVarbit(player, Vars.VARBIT_QUEST_THE_FEUD_DRUNKEN_ALI_BEER_COUNT_318)
         when(beerCounter) {
             0 -> npc(FaceAnim.DRUNK, "Ahh, a kind stranger. Get this old man drink so that", "he may wet his throat and tell you of strange", "happenings in this town.").also { stage = END_DIALOGUE }

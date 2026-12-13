@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
@@ -116,8 +115,12 @@ class OlafTheBardDialogue(player: Player? = null) : Dialogue(player) {
             40 -> npcl(FaceAnim.HAPPY, "You have a truly poetic soul! Anyone who can compose such a beautiful epic, and then perform it so flawlessly can only bring good to our clan!").also { stage++ }
             41 -> playerl(FaceAnim.THINKING, "Erm... so that's a yes, then?").also { stage++ }
             42 -> npcl(FaceAnim.HAPPY, "Absolutely! We must collaborate together on a duet sometime, don't you think?").also {
-                setAttribute(player, GameAttributes.QUEST_VIKING_OLAF_VOTE, true)
-                setAttribute(player, GameAttributes.QUEST_VIKING_VOTES, getAttribute(player, GameAttributes.QUEST_VIKING_VOTES, 0) + 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_OLAF_CONCERT, false) &&
+                    !getAttribute(player, GameAttributes.QUEST_VIKING_OLAF_VOTE, false)
+                ) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_OLAF_VOTE, true)
+                    setAttribute(player, GameAttributes.QUEST_VIKING_VOTES, FremennikTrials.voteCount(player))
+                }
                 stage = 1000
             }
             50 -> npcl(FaceAnim.HAPPY, "Well, as official Fremennik bard, it falls within my remit to compose all music for the tribe. I am fully versed in all the various types of romantic music.").also { stage++ }
@@ -128,13 +131,19 @@ class OlafTheBardDialogue(player: Player? = null) : Dialogue(player) {
             55 -> playerl(FaceAnim.ASKING, "Why is that then?").also { stage++ }
             56 -> npcl(FaceAnim.NEUTRAL, "It is these old worn out shoes of mine... As a bard I am expected to wander the lands, singing of the glorious battles of our warriors.").also { stage++ }
             57 -> npcl(FaceAnim.NEUTRAL, "If you can find me a pair of sturdy boots to replace these old worn out ones of mine, I will be happy to spend the time on composing you a romantic ballad.").also {
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 2) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 3)
+                }
                 stage = 1000
             }
             60 -> npcl(FaceAnim.ANNOYED, "I'm sorry outerlander... If I did, I would not trouble you to go and find them for me, would I?").also { stage = 1000 }
             65 -> npcl(FaceAnim.HAPPY, "That depends outerlander... Do you have some new boots for me? My feet get so tired roaming the land...").also { stage++ }
-            66 -> playerl(FaceAnim.HAPPY, "As a matter of fact - I do!").also {
-                removeItem(player, Items.STURDY_BOOTS_3700)
+            66 -> {
+                if (!removeItem(player, Items.STURDY_BOOTS_3700)) {
+                    end()
+                    return true
+                }
+                playerl(FaceAnim.HAPPY, "As a matter of fact - I do!")
                 addItemOrDrop(player, Items.FREMENNIK_BALLAD_3699, 1)
                 stage++
             }

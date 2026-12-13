@@ -6,6 +6,7 @@ import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.node.entity.skill.Skills
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -41,25 +42,32 @@ class SimonTempletonDialogue(player: Player? = null) : Dialogue(player) {
 
     private fun sellArtifacts(selected: String) {
         ARTIFACTS[selected]?.forEach { (item, price) ->
-            val amount = amountInInventory(player, item.id)
-            if (removeItem(player, Item(item.id, amount), Container.INVENTORY)) {
-                addItem(player, Items.COINS_995, price * amount, Container.INVENTORY)
-            }
+            sellItems(item.id, price)
         }
     }
 
     private fun sellPyramidTopper() {
-        val amount = amountInInventory(player, Items.PYRAMID_TOP_6970)
-        if (removeItem(player, Item(Items.PYRAMID_TOP_6970, amount), Container.INVENTORY)) {
-            val goldReward = (1000 + getStatLevel(player, 16) / 99.0 * 9000).toInt()
-            addItem(player, Items.COINS_995, goldReward * amount, Container.INVENTORY)
+        sellItems(Items.PYRAMID_TOP_6970, (1000 + getStatLevel(player, Skills.AGILITY) / 99.0 * 9000).toInt())
+    }
+
+    private fun sellItems(id: Int, price: Int) {
+        val amount = amountInInventory(player, id)
+        if (amount <= 0) return
+        val reward = price.toLong() * amount
+        if (reward > Int.MAX_VALUE - amountInInventory(player, Items.COINS_995).toLong()) {
+            sendMessage(player, "You cannot carry any more coins.")
+            return
+        }
+        if (removeItem(player, Item(id, amount), Container.INVENTORY)) {
+            // Removing these non-stackable items frees a slot for coins if necessary.
+            addItem(player, Items.COINS_995, reward.toInt(), Container.INVENTORY)
         }
     }
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
 
-        if (args.size == 4 && (args[3] as Int) in arrayOf(Items.PHARAOHS_SCEPTRE_3_9044, Items.PHARAOHS_SCEPTRE_2_9046, Items.PHARAOHS_SCEPTRE_1_9048, Items.PHARAOHS_SCEPTRE_9050)) {
+        if (args.size == 4 && (args[3] as? Int) in arrayOf(Items.PHARAOHS_SCEPTRE_3_9044, Items.PHARAOHS_SCEPTRE_2_9046, Items.PHARAOHS_SCEPTRE_1_9048, Items.PHARAOHS_SCEPTRE_9050)) {
             npc(FaceAnim.FRIENDLY, "You sellin' me this gold colored", "stick thing. Looks fake to me.", "I'll give you 100 gold for it.")
             stage = 30
             return true
@@ -97,7 +105,7 @@ class SimonTempletonDialogue(player: Player? = null) : Dialogue(player) {
             5 -> { npc(FaceAnim.FRIENDLY, "Bye, mate."); stage = END_DIALOGUE }
 
             6 -> {
-                val goldReward = (1000 + getStatLevel(player, 16) / 99.0 * 9000).toInt()
+                val goldReward = (1000 + getStatLevel(player, Skills.AGILITY) / 99.0 * 9000).toInt()
                 npc(FaceAnim.FRIENDLY, "Hmmm, very nice. I'll buy them for $goldReward each.")
                 stage = 7
             }
@@ -109,7 +117,7 @@ class SimonTempletonDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             10 -> when (buttonId) {
-                1 -> { setTitle(player,4); sendOptions(player, "Which ones do you want to sell?", "Clay and Ivory", "Stone", "Gold", "Sell them all!"); stage = 20 }
+                1 -> { sendOptions(player, "Which ones do you want to sell?", "Clay and Ivory", "Stone", "Gold", "Sell them all!"); stage = 20 }
                 2 -> { npc(FaceAnim.FRIENDLY, "Aww, alright. Well, keep my", "offer in mind, will ya?"); stage = 11 }
             }
 

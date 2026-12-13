@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
@@ -10,10 +9,7 @@ import core.game.dialogue.FaceAnim
 import core.game.node.entity.impl.Animator
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.item.Item
 import core.game.system.task.Pulse
-import core.game.world.GameWorld.Pulser
-import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -30,10 +26,8 @@ import shared.consts.NPCs
 @Initializable
 class ManniDialogue(player: Player? = null) : Dialogue(player) {
 
-    private var currentNPC: NPC? = NPC(NPCs.HANS_0,Location(0,0,0))
-
     override fun open(vararg args: Any?): Boolean {
-        currentNPC = args[0] as? NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         val questStage = getQuestStage(player, Quests.THE_FREMENNIK_TRIALS.questName)
 
         if (questStage > 0) {
@@ -64,7 +58,7 @@ class ManniDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 getAttribute(player, GameAttributes.QUEST_VIKING_MANI_START, false) -> {
-                    val kegAvailable = anyInInventory(player, Items.LOW_ALCOHOL_KEG_3712, Items.KEG_OF_BEER_3711)
+                    val kegAvailable = inInventory(player, Items.KEG_OF_BEER_3711)
                     if (kegAvailable) {
                         npc(FaceAnim.FRIENDLY,"Ah, I see you have your keg of beer. Are ye ready to", "drink against each other?")
                         stage = 101
@@ -75,7 +69,7 @@ class ManniDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 getAttribute(player, GameAttributes.QUEST_VIKING_MANI_VOTE, false) -> {
-                    npc(FaceAnim.HAPPY, "So I can rely on your vote at the council?")
+                    player(FaceAnim.HAPPY, "So I can rely on your vote at the council?")
                     stage = 203
                 }
 
@@ -123,8 +117,10 @@ class ManniDialogue(player: Player? = null) : Dialogue(player) {
             }
             103 -> npc(FaceAnim.HAPPY,"As you wish outerlander; I will drink first, then you will", "drink.").also { stage++ }
             104 -> {
+                end()
+                if (!inInventory(player, Items.KEG_OF_BEER_3711) || npc.locks.isInteractionLocked()) return true
                 sendMessage(player, "The Fremennik drinks his tankard first. He staggers a little bit.")
-                Pulser.submit(DrinkingPulse(player,currentNPC,player.getAttribute(GameAttributes.QUEST_VIKING_MANI_KEG, false)));end()
+                submitWorldPulse(DrinkingPulse(player, npc, getAttribute(player, GameAttributes.QUEST_VIKING_MANI_KEG, false)))
             }
             150 -> npcl(FaceAnim.HAPPY, "As a matter of fact, I do. I have one right here. I earnt my place here at the longhall for surviving over 5000 battles and raiding parties.").also { stage++ }
             151 -> npcl(FaceAnim.HAPPY, "Due to my contribution to the tribe, I am now permitted to spend my days here in the longhall listening to the epic tales of the bard, and drinking beer.").also { stage++ }
@@ -139,14 +135,19 @@ class ManniDialogue(player: Player? = null) : Dialogue(player) {
             160 -> playerl(FaceAnim.THINKING, "That's all?").also { stage++ }
             161 -> {
                 npcl(FaceAnim.NEUTRAL, "That is all.")
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 11) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 12)
+                }
                 stage = END_DIALOGUE
             }
             162 -> npcl(FaceAnim.ANNOYED, "Uh... yes, the longhall barkeep has it. So could you get me my drink now please?").also { stage = END_DIALOGUE }
             165 -> npcl(FaceAnim.ANNOYED, "Not me, no.").also { stage = END_DIALOGUE }
             170 -> {
+                if (!removeItem(player, Items.LEGENDARY_COCKTAIL_3707)) {
+                    end()
+                    return true
+                }
                 npcl(FaceAnim.AMAZED, "...It is true! The legendary cocktail! I have waited for this day ever since I first started drinking!")
-                removeItem(player, Items.LEGENDARY_COCKTAIL_3707)
                 addItemOrDrop(player, Items.CHAMPIONS_TOKEN_3706, 1)
                 stage++
             }
@@ -162,8 +163,12 @@ class ManniDialogue(player: Player? = null) : Dialogue(player) {
             184 -> npcl(FaceAnim.HAPPY, "Mostly tomato juice.").also { stage = END_DIALOGUE }
             190 -> {
                 npcl(FaceAnim.HAPPY, "Hey! It's ${FremennikTrials.getFremennikName(player)}! Let me buy you a drink!")
-                addItem(player, Items.BEER_1917)
-                stage++
+                if (addItem(player, Items.BEER_1917)) {
+                    stage++
+                } else {
+                    sendMessage(player, "You don't have enough inventory space.")
+                    stage = END_DIALOGUE
+                }
             }
             191 -> npcl(FaceAnim.HAPPY, "There ya go! Anyone who can drink like you earns my respect!").also { stage = END_DIALOGUE }
             200 -> npcl(FaceAnim.HAPPY, "Do not think me rude outerlander, but our customs forbid me talking to you. All contact with outerlanders must be vetted by our chieftain, Brundt.").also { stage++ }
@@ -177,7 +182,10 @@ class ManniDialogue(player: Player? = null) : Dialogue(player) {
     /**
      * Represents pulse used to drinking the keg in [FremennikTrials].
      */
-    class DrinkingPulse(private val player: Player?, private val npc: NPC?, private val lowAlcohol: Boolean = false) : Pulse() {
+    class DrinkingPulse(private val player: Player, private val npc: NPC, private val lowAlcohol: Boolean = false) : Pulse(1, player, npc) {
+
+        private var locked = false
+        private var wasNeverWalks = false
 
         private var counter = 0
 
@@ -186,69 +194,74 @@ class ManniDialogue(player: Player? = null) : Dialogue(player) {
                 mapOf(
                     0  to { lock() },
                     1  to { face() },
-                    3  to { npc?.animator?.animate(Animation(Animations.VIKING_TANKARD_DRINK_1327, Animator.Priority.HIGH)); player?.sendMessages("The Fremennik drinks his tankard first. He staggers a little bit.")},
+                    3  to { npc.animator.animate(Animation(Animations.VIKING_TANKARD_DRINK_1327, Animator.Priority.HIGH)) },
                     5  to { drinkAnimation() },
-                    7  to { player?.sendMessages("You drink from your keg. You feel extremely drunk..."); player?.dialogueInterpreter?.sendDialogues(player, FaceAnim.DRUNK, "Ish no fair!! I canna drink another drop! I alsho", "feel veddy, veddy ill...") },
-                    15 to { player?.dialogueInterpreter?.sendDialogues(npc, FaceAnim.DRUNK, "I guessh I win then ouddaladder! (hic) Niche try,", "anyway!") },
-                    16 to { unlock(); end() }
+                    7  to { player.sendMessages("You drink from your keg. You feel extremely drunk..."); player.dialogueInterpreter.sendDialogues(player, FaceAnim.DRUNK, "Ish no fair!! I canna drink another drop! I alsho", "feel veddy, veddy ill...") },
+                    15 to { player.dialogueInterpreter.sendDialogues(npc, FaceAnim.DRUNK, "I guessh I win then ouddaladder! (hic) Niche try,", "anyway!") },
                 )
             } else {
                 mapOf(
                     0  to { lock() },
                     1  to { face() },
-                    3  to { npc?.animator?.animate(Animation(Animations.VIKING_TANKARD_DRINK_1327, Animator.Priority.HIGH)) },
+                    3  to { npc.animator.animate(Animation(Animations.VIKING_TANKARD_DRINK_1327, Animator.Priority.HIGH)) },
                     5  to { drinkAnimation() },
-                    7  to { player?.sendMessages("You drink from your keg. You don't feel at all drunk."); player?.dialogueInterpreter?.sendDialogues(player, FaceAnim.HAPPY, "Aaaah, lovely stuff. So you want to get the next round", "in, or shall I? You don't look so good there!") },
-                    15 to { player?.dialogueInterpreter?.sendDialogues(npc, FaceAnim.DRUNK, "Wassha? Guh? You drank that whole keg! But it dinnna", "affect you at all! I conshede! You can probably", "outdrink me!") },
-                    21 to { player?.dialogueInterpreter?.sendDialogues(npc, FaceAnim.DRUNK, "I jusht can't (hic) believe it! Thatsh shome might fine", "drinking legs you got! Anyone who can drink like", "THAT getsh my vote atta somsh.... coumah... gets my", "vote!") },
-                    22 to { finish(); end() }
+                    7  to { player.sendMessages("You drink from your keg. You don't feel at all drunk."); player.dialogueInterpreter.sendDialogues(player, FaceAnim.HAPPY, "Aaaah, lovely stuff. So you want to get the next round", "in, or shall I? You don't look so good there!") },
+                    15 to { player.dialogueInterpreter.sendDialogues(npc, FaceAnim.DRUNK, "Wassha? Guh? You drank that whole keg! But it dinnna", "affect you at all! I conshede! You can probably", "outdrink me!") },
+                    21 to { player.dialogueInterpreter.sendDialogues(npc, FaceAnim.DRUNK, "I jusht can't (hic) believe it! Thatsh shome might fine", "drinking legs you got! Anyone who can drink like", "THAT getsh my vote atta somsh.... coumah... gets my", "vote!") },
+                    22 to { finish() }
                 )
             }
         }
 
         override fun pulse(): Boolean {
-            stages[counter++]?.invoke()
-            return false
+            if (counter == 0 && (npc.locks.isInteractionLocked() || player.locks.isInteractionLocked() ||
+                    !getAttribute(player, GameAttributes.QUEST_VIKING_MANI_START, false) ||
+                    getAttribute(player, GameAttributes.QUEST_VIKING_MANI_VOTE, false))) return true
+            if (counter == 5 && !removeItem(player, Items.KEG_OF_BEER_3711)) return true
+            stages[counter]?.invoke()
+            return counter++ >= (if (lowAlcohol) 22 else 16)
         }
 
         private fun lock() {
-            player?.lock()
-            npc?.lock()
-            npc?.isNeverWalks = true
+            wasNeverWalks = npc.isNeverWalks
+            locked = true
+            player.lock()
+            npc.lock()
+            npc.isNeverWalks = true
         }
 
         private fun face() {
-            player?.face(npc)
-            npc?.face(player)
+            player.face(npc)
+            npc.face(player)
         }
 
         private fun drinkAnimation() {
-            player?.animator?.animate(Animation(Animations.VIKING_KEG_DRINK_FULL_1330, Animator.Priority.HIGH))
-            player?.inventory?.remove(Item(Items.KEG_OF_BEER_3711))
+            player.animator.animate(Animation(Animations.VIKING_KEG_DRINK_FULL_1330, Animator.Priority.HIGH))
+            if (lowAlcohol) removeAttribute(player, GameAttributes.QUEST_VIKING_MANI_KEG)
         }
 
-        private fun unlock() {
-            player?.unlock()
-            npc?.unlock()
-            player?.face(player)
-            npc?.face(npc)
-            npc?.isNeverWalks = false
+        override fun stop() {
+            super.stop()
+            if (!locked) return
+            locked = false
+            player.unlock()
+            npc.unlock()
+            resetFace(player)
+            resetFace(npc)
+            npc.isNeverWalks = wasNeverWalks
         }
 
         /**
          * End of Revellers trial.
          */
         private fun finish() {
-            unlock()
-            player?.removeAttribute(GameAttributes.QUEST_VIKING_MANI_BOMB)
-            player?.removeAttribute(GameAttributes.QUEST_VIKING_MANI_START)
-            player?.removeAttribute(GameAttributes.QUEST_VIKING_MANI_KEG)
-            player?.setAttribute(GameAttributes.QUEST_VIKING_MANI_VOTE, true)
-            player?.setAttribute(GameAttributes.QUEST_VIKING_VOTES, player.getAttribute(GameAttributes.QUEST_VIKING_VOTES, 0) + 1)
-            player?.sendMessages("Congratulations! You have completed the Revellers' trial.")
+            if (getAttribute(player, GameAttributes.QUEST_VIKING_MANI_VOTE, false)) return
+            player.removeAttribute(GameAttributes.QUEST_VIKING_MANI_BOMB)
+            player.removeAttribute(GameAttributes.QUEST_VIKING_MANI_START)
+            player.setAttribute(GameAttributes.QUEST_VIKING_MANI_VOTE, true)
+            player.setAttribute(GameAttributes.QUEST_VIKING_VOTES, player.getAttribute(GameAttributes.QUEST_VIKING_VOTES, 0) + 1)
+            player.sendMessages("Congratulations! You have completed the Revellers' trial.")
         }
-
-        private fun end(): Boolean = true
     }
 
     override fun newInstance(player: Player?): Dialogue = ManniDialogue(player)

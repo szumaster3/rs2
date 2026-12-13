@@ -16,7 +16,7 @@ import shared.consts.NPCs
 class ArtimeusDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         npc("Greetings, friend; my business here deals with Hunter", "related items. Is there anything in which I can interest you?")
         return true
     }

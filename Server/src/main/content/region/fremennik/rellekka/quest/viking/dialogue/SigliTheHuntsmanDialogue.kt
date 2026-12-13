@@ -1,14 +1,12 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
-import core.game.node.item.Item
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
@@ -110,13 +108,27 @@ class SigliTheHuntsmanDialogue(player: Player? = null) : Dialogue(player) {
             }
             19 -> npc("Not at all outerlander. The Draugen is indeed", "impossible to kill but that is not the same as being", "impossible to fight against.").also { stage++ }
             20 -> npc("Every time he takes a Fremennik life, he gains in", "power, so to keep it from becoming too powerful we", "hunters hunt it and steal its life force.").also { stage++ }
-            21 -> npc("We do this with a special talisman. Here, take it, it will", "let you track the Draugen while it's invisible, and when", "you defeat it will absorb its essence.").also {
+            21 -> {
+                if (!hasAnItem(player, Items.HUNTERS_TALISMAN_3696, Items.HUNTERS_TALISMAN_3697).exists() &&
+                    !addItem(player, Items.HUNTERS_TALISMAN_3696)
+                ) {
+                    sendMessage(player, "You don't have enough inventory space.")
+                    end()
+                    return true
+                }
+                npc("We do this with a special talisman. Here, take it, it will", "let you track the Draugen while it's invisible, and when", "you defeat it will absorb its essence.")
                 stage++
-                player?.inventory?.add(Item(Items.HUNTERS_TALISMAN_3696))
             }
             22 -> npc("I want you to track the Draugen, defeat it, and store", "its essence in that talisman for me. If you can do this", "important task for my clan, I will vote for you.").also { stage++ }
             23 -> npc("Take care of the talisman, and see me when you have", "completed this task.").also { stage = 1000 }
-            100 -> player("Thanks!").also {
+            100 -> {
+                if (!getAttribute(player, GameAttributes.QUEST_VIKING_SIGLI_DRAUGEN_KILL, false) ||
+                    getAttribute(player, GameAttributes.QUEST_VIKING_SIGLI_VOTE, false)
+                ) {
+                    end()
+                    return true
+                }
+                player("Thanks!")
                 removeAttribute(player, GameAttributes.QUEST_VIKING_SIGLI_DRAUGEN_KILL)
                 setAttribute(player, GameAttributes.QUEST_VIKING_SIGLI_VOTE, true)
                 setAttribute(player, GameAttributes.QUEST_VIKING_VOTES, getAttribute(player, GameAttributes.QUEST_VIKING_VOTES, 0) + 1)
@@ -132,13 +144,19 @@ class SigliTheHuntsmanDialogue(player: Player? = null) : Dialogue(player) {
             156 -> npcl(FaceAnim.HAPPY, "Only in this way would I allow the knowledge of my hunting grounds to be passed on to strangers.").also { stage++ }
             157 -> playerl(FaceAnim.THINKING, "So where would I get that?").also { stage++ }
             158 -> npcl(FaceAnim.HAPPY, "I have no idea. But then again, I'm happy with my old bowstring and being the only person who knows where my hunting ground is.").also {
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 5) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 6)
+                }
                 stage = 1000
             }
             160 -> playerl(FaceAnim.ASKING, "I don't suppose you have any idea where I could find a finely balanced custom bowstring, do you?").also { stage++ }
             161 -> npcl(FaceAnim.ANNOYED, "If I knew I would not have asked you to go and get me one, now would I?").also { stage = 1000 }
-            165 -> playerl(FaceAnim.HAPPY, "Here. I have your bowstring. Give me your map to the hunting grounds.").also {
-                removeItem(player, Items.CUSTOM_BOW_STRING_3702)
+            165 -> {
+                if (!removeItem(player, Items.CUSTOM_BOW_STRING_3702)) {
+                    end()
+                    return true
+                }
+                playerl(FaceAnim.HAPPY, "Here. I have your bowstring. Give me your map to the hunting grounds.")
                 addItemOrDrop(player, Items.TRACKING_MAP_3701, 1)
                 stage++
             }

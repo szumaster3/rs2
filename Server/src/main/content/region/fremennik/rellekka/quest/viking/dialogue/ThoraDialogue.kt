@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
@@ -24,7 +23,7 @@ import shared.consts.NPCs
 class ThoraDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         when {
             inInventory(player, Items.LEGENDARY_COCKTAIL_3707, 1) -> {
                 playerl(FaceAnim.ASKING, "Thanks for making me this cocktail. Why don't you make them anymore normally?")
@@ -85,12 +84,18 @@ class ThoraDialogue(player: Player? = null) : Dialogue(player) {
             17 -> npcl(FaceAnim.ANGRY, "If you can get him to sign a contract promising that he will NEVER EVER EVER darken my doorway here again, you get the drink.").also { stage++ }
             18 -> playerl(FaceAnim.ASKING, "Any idea how I can get him to do that?").also { stage++ }
             19 -> npcl(FaceAnim.HAPPY, "Knowing that little horror, he'll probably be willing to in exchange for some cash. You should go ask him yourself though.").also {
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 12) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 13)
+                }
                 stage = 1000
             }
             20 -> npcl(FaceAnim.ANNOYED, "Well, as I say, you should talk to him about that. Knowing the little runt as I do though He'll probably do it for the cash.").also { stage = END_DIALOGUE }
-            25 -> npcl(FaceAnim.AMAZED, "What?!?! I can't believe you... Let me look at that... Askeladden would NEVER... Gosh. It looks legitimate.").also {
-                removeItem(player, Items.PROMISSORY_NOTE_3709)
+            25 -> {
+                if (!removeItem(player, Items.PROMISSORY_NOTE_3709)) {
+                    end()
+                    return true
+                }
+                npcl(FaceAnim.AMAZED, "What?!?! I can't believe you... Let me look at that... Askeladden would NEVER... Gosh. It looks legitimate.")
                 addItemOrDrop(player, Items.LEGENDARY_COCKTAIL_3707, 1)
                 setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_RETURN, true)
                 stage++

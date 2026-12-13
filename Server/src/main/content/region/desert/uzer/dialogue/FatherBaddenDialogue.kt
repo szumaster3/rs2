@@ -15,7 +15,7 @@ import shared.consts.NPCs
 class FatherBaddenDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         when (getQuestStage(player, Quests.DESERT_TREASURE.questName)) {
             in 1..15 -> {
                 npcl(FaceAnim.FRIENDLY, "What brings you to this godsforsaken desert?")
@@ -147,6 +147,8 @@ class FatherBaddenDialogue(player: Player? = null) : Dialogue(player) {
                     stage = 22
                 }
             }
+
+            22 -> npcl(FaceAnim.FRIENDLY, "Oh, don't be so simple-minded!").also { stage = 15 }
 
             102 -> npcl(FaceAnim.FRIENDLY, "Oh dear. Do try again. You must be in place when they summon the demon!").also { stage = END_DIALOGUE }
         }

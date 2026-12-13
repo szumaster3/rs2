@@ -1,7 +1,6 @@
 package content.region.desert.al_kharid.quest.desertrescue.dialogue
 
 import content.data.Quests
-
 import content.region.desert.al_kharid.quest.desertrescue.TouristTrap
 import core.api.*
 import core.game.dialogue.Dialogue
@@ -12,12 +11,16 @@ import core.game.node.entity.skill.Skills
 import shared.consts.NPCs
 
 /**
+ * Represents the Irena dialogue.
  * @author 'Vexia
  */
 class IrenaDialogue(player: Player? = null) : Dialogue(player) {
 
+    private var firstSkill = -1
+    private var secondSkill = -1
+
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC
         if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) == 95 && player.inventory.containsItem(TouristTrap.ANNA_BARREL)) {
             npc(FaceAnim.HAPPY, "Hey, great you've found Ana!")
             stage = 900
@@ -49,7 +52,12 @@ class IrenaDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             901 -> {
-                player.inventory.remove(TouristTrap.ANNA_BARREL)
+                if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 95 ||
+                    !player.inventory.remove(TouristTrap.ANNA_BARREL)
+                ) {
+                    end()
+                    return true
+                }
                 end()
                 setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 98)
                 player.dialogueInterpreter.open(NPCs.ANA_822)
@@ -69,7 +77,8 @@ class IrenaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 3 -> {
-                    setAttribute(player, "first-skill", buttonId)
+                    if (buttonId !in 1..SKILLS.size) return true
+                    firstSkill = buttonId - 1
                     npc("Okay, now choose your second skills.")
                     stage++
                 }
@@ -80,16 +89,18 @@ class IrenaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 5 -> {
-                    setAttribute(player, "second-skill", buttonId)
+                    if (buttonId !in 1..SKILLS.size) return true
+                    secondSkill = buttonId - 1
                     npc("Okay, that's all the skills I can teach you!")
                     stage++
                 }
 
                 6 -> {
-                    val skills = intArrayOf(
-                        SKILLS[player.getAttribute("first-skill", 0) - 1],
-                        SKILLS[player.getAttribute("second-skill", 0) - 1],
-                    )
+                    if (firstSkill !in SKILLS.indices || secondSkill !in SKILLS.indices) {
+                        end()
+                        return true
+                    }
+                    val skills = intArrayOf(SKILLS[firstSkill], SKILLS[secondSkill])
                     for (i in skills) {
                         rewardXP(player, i, 4650.0)
                     }

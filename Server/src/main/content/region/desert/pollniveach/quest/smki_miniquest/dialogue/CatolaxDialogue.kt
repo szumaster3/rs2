@@ -47,7 +47,7 @@ class CatolaxDialogue(player: Player? = null) : Dialogue(player) {
             18 -> npcl(FaceAnim.HALF_ASKING, "No problem for you, I would suspect, as you were able to easily deal with the banshee mistress. Is there anything more I can help with?").also { stage = 4 }
             // I'd like some information on the remaining guardians.
             19 -> if(getAttribute(player, GameAttributes.MINIQUEST_SMKI_GUARDIANS, false)) {
-                npcl(FaceAnim.THINKING, "You seem to have killed all of these creatures already. I'm not sure what more you need to know.")
+                npcl(FaceAnim.THINKING, "You seem to have killed all of these creatures already. I'm not sure what more you need to know.").also { stage = 4 }
             } else {
                 val askAbout = "I'd like to know about the"
                 showTopics(

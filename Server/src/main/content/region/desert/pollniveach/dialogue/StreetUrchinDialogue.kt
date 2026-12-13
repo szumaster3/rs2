@@ -19,7 +19,7 @@ import shared.consts.Vars
 class StreetUrchinDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.getOrNull(0) as? NPC ?: return false
         val theFeud = getVarbit(player, Vars.VARBIT_THE_FEUD_PROGRESS_334)
         if (theFeud >= 2) {
             player("Hello there!").also { stage = 17 }
@@ -98,7 +98,9 @@ class StreetUrchinDialogue(player: Player? = null) : Dialogue(player) {
             33 -> npcl(FaceAnim.CHILD_FRIENDLY,"He disappeared around a week ago, he was involved in some dodgy business with both the gangs. I think he scammed them. Whether he got away with it or they got him I don't know, but I reckon if you gained either").also { stage++ }
             34 -> {
                 npcl(FaceAnim.CHILD_FRIENDLY, "of the gangs' trust they may let you in on some more info.")
-                setVarbit(player!!, Vars.VARBIT_THE_FEUD_PROGRESS_334, 3, true)
+                if (getVarbit(player, Vars.VARBIT_THE_FEUD_PROGRESS_334) == 2) {
+                    setVarbit(player!!, Vars.VARBIT_THE_FEUD_PROGRESS_334, 3, true)
+                }
                 stage = 21
             }
             // Tell me about the town.

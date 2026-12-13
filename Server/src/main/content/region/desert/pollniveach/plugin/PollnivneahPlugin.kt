@@ -2,7 +2,6 @@ package content.region.desert.pollniveach.plugin
 
 import content.region.desert.pollniveach.dialogue.AliTheBarmanDialogue
 import core.api.*
-import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item
@@ -20,15 +19,16 @@ class PollnivneahPlugin : InteractionListener {
          */
 
         on(Scenery.TABLE_6246, IntType.SCENERY, "take-beer") { player, node ->
+            if (!node.isActive) return@on true
             if (freeSlots(player) == 0) {
                 sendDialogue(player, "You don't have enough inventory space.")
                 return@on true
             }
 
+            if (!addItem(player, Items.BEER_1917)) return@on true
             lock(player, 1)
             animate(player, Animations.HUMAN_PICKUPTABLE_832)
             replaceScenery(node.asScenery(), 602, 80)
-            addItem(player, Items.BEER_1917)
 
             return@on true
         }
@@ -37,9 +37,12 @@ class PollnivneahPlugin : InteractionListener {
          * Handles using coins on money pot.
          */
 
-        onUseWith(IntType.SCENERY, Items.COINS_995, Scenery.MONEY_POT_6230) { player, _, _ ->
+        onUseWith(IntType.SCENERY, Items.COINS_995, Scenery.MONEY_POT_6230) { player, _, node ->
+            if (!node.isActive) return@onUseWith true
             if (removeItem(player, Item(Items.COINS_995, 3))) {
-                player.dialogueInterpreter.open(NPCs.FEUD_SNAKECHARMER_1872, true)
+                if (!player.dialogueInterpreter.open(NPCs.FEUD_SNAKECHARMER_1872, true)) {
+                    addItemOrDrop(player, Items.COINS_995, 3)
+                }
             }
             return@onUseWith true
         }

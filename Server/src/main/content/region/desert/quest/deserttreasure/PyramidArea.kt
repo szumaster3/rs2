@@ -2,6 +2,7 @@ package content.region.desert.quest.deserttreasure
 
 import core.api.*
 import core.game.interaction.QueueStrength
+import core.game.component.Component
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -151,48 +152,59 @@ class PyramidArea {
         fun trapdoorTrap(player: Player) {
             stopWalk(player)
             player.walkingQueue.reset()
-            forceWalk(player, Location(3233, 2887, 0), "")
-            lock(player, 8)
+            val origin = player.location
+            lock(player, 9)
             sendMessage(player, "You accidentally trigger a trap...")
             // addScenery(6521, location) -> animateScenery(scenery, 1939), but 6522 does it for you.
             val pitfallScenery = addScenery(6522, player.location) // Scenery - Trapdoor Scenery
             animate(player, 1950) // Anim - Player Falling Animation
-            queueScript(player, 4, QueueStrength.SOFT) { stage ->
-                player.walkingQueue.reset()
+            var removed = false
+            var fadeOverlay: Component? = null
+            val cleanup = {
+                if (!removed) removeScenery(pitfallScenery)
+                if (fadeOverlay != null && player.interfaceManager.overlay === fadeOverlay) {
+                    closeOverlay(player)
+                }
+                Unit
+            }
+            val script = queueScript(player, 4, QueueStrength.SOFT, false, cleanup) { stage ->
+                if (stage < 2 && (player.location != origin || player.isTeleporting)) return@queueScript stopExecuting(player)
+                if (stage < 2) player.walkingQueue.reset()
                 when (stage) {
                     0 -> {
                         sendGraphics(354, player.location) // Gfx - Puff of Smoke
                         closeOverlay(player)
                         openOverlay(player, Components.FADE_TO_BLACK_120)
+                        fadeOverlay = player.interfaceManager.overlay
                         return@queueScript delayScript(player, 2)
                     }
 
                     1 -> {
                         removeScenery(pitfallScenery)
+                        removed = true
                         teleport(player, Location(3233, 2887, 0))
                         sendMessage(player, "...and tumble unharmed outside the pyramid.")
                         closeOverlay(player)
                         openOverlay(player, Components.FADE_FROM_BLACK_170)
+                        fadeOverlay = player.interfaceManager.overlay
                         stopWalk(player)
                         player.walkingQueue.reset()
                         // animate(player, ??) // Anim - Player Getting Up https://www.youtube.com/watch?v=95OvIPFYCwg
                         return@queueScript delayScript(player, 3)
                     }
 
-                    2 -> {
-                        player.walkingQueue.reset()
-                        forceWalk(player, Location(3233, 2887, 0), "")
-                        return@queueScript stopExecuting(player)
-                    }
+                    2 -> return@queueScript stopExecuting(player)
 
                     else -> return@queueScript stopExecuting(player)
                 }
             }
+            if (script == null) cleanup()
         }
 
         /** Mummies randomly spawns out of a sarcophagus. */
         fun spawnMummy(player: Player, sarcophagusLocation: Location) {
             val sarcophagusScenery = getScenery(sarcophagusLocation) ?: return
+            if (!sarcophagusScenery.isActive || sarcophagusScenery.id !in 6512..6517) return
             val locationInFront = sarcophagusScenery.location.transform(getNewLocation(sarcophagusScenery.direction))
             // There are 6 sarcophagus, 6512 - 6517 with different door designs.
             // They map nicely to 6506 - 6511  and act like a door.
@@ -215,9 +227,13 @@ class PyramidArea {
             lock(player, 1)
             stopWalk(player)
             queueScript(player, 2, QueueStrength.SOFT) { stage ->
+                if (!mummyNpc.isActive) return@queueScript stopExecuting(player)
+                mummyNpc.isWalks = true
+                if (!player.location.withinDistance(sarcophagusLocation) || player.isTeleporting) {
+                    return@queueScript stopExecuting(player)
+                }
                 stopWalk(player)
                 mummyNpc.walkingQueue.addPath(locationInFront.x, locationInFront.y)
-                mummyNpc.isWalks = true
                 mummyNpc.isAggressive = true
                 mummyNpc.attack(player)
                 return@queueScript stopExecuting(player)
@@ -232,8 +248,15 @@ class PyramidArea {
             val scarabsLocation = Location.getRandomLocation(player.location, 3, true)
             sendGraphics(356, scarabsLocation) // Gfx - Cracks before scarab appears.
             val scarabNpc = NPC(NPCs.SCARAB_SWARM_1969)
+            var spawned = false
+            var released = false
             stopWalk(player)
-            queueScript(player, 2, QueueStrength.STRONG) { stage ->
+            queueScript(player, 2, QueueStrength.STRONG, false, {
+                if (spawned && !released && scarabNpc.isActive) scarabNpc.clear()
+            }) { stage ->
+                if (!player.location.withinDistance(scarabsLocation) || player.isTeleporting) {
+                    return@queueScript stopExecuting(player)
+                }
                 stopWalk(player)
                 when (stage) {
                     0 -> {
@@ -241,11 +264,14 @@ class PyramidArea {
                         scarabNpc.isWalks = false
                         scarabNpc.location = scarabsLocation
                         scarabNpc.init()
+                        spawned = true
                         animate(scarabNpc, 1949) // Anim - Scarabs appearing from ground.
                         return@queueScript delayScript(player, 3)
                     }
 
                     1 -> {
+                        if (!scarabNpc.isActive) return@queueScript stopExecuting(player)
+                        released = true
                         scarabNpc.isWalks = true
                         scarabNpc.isAggressive = true
                         scarabNpc.attack(player)
@@ -269,7 +295,7 @@ class PyramidAreaFirstThree : MapArea {
     }
 
     override fun entityStep(entity: Entity, location: Location, lastLocation: Location) {
-        if (entity is Player) {
+        if (entity is Player && !entity.locks.isMovementLocked() && !entity.isTeleporting) {
             val averageLevel = (
                     getDynLevel(entity, Skills.AGILITY) +
                             getDynLevel(entity, Skills.THIEVING)
@@ -281,11 +307,13 @@ class PyramidAreaFirstThree : MapArea {
                 val sarcoph = PyramidArea.nearSarcophagus(entity.location)
                 if (sarcoph != null) {
                     PyramidArea.spawnMummy(entity, sarcoph)
+                    if (entity.locks.isMovementLocked()) return
                 }
             }
 
             if ((1..80).random() == 2) {
                 PyramidArea.spawnScarabs(entity)
+                return
             }
             if (randomValue > averageLevel && (1..128).random() == 1) {
                 PyramidArea.trapdoorTrap(entity)
@@ -303,13 +331,14 @@ class PyramidAreaFinal : MapArea {
     }
 
     override fun entityStep(entity: Entity, location: Location, lastLocation: Location) {
-        if (entity is Player) {
+        if (entity is Player && !entity.locks.isMovementLocked() && !entity.isTeleporting) {
             if (!PyramidArea.safeZone.insideBorder(entity.location)) { // Safezone is talking to Azzanadra.
                 if ((1..20).random() == 1) {
                     // A mummy would jump out if you walk near a sarcophagus of 2 radius.
                     val sarcoph = PyramidArea.nearSarcophagus(entity.location)
                     if (sarcoph != null) {
                         PyramidArea.spawnMummy(entity, sarcoph)
+                        if (entity.locks.isMovementLocked()) return
                     }
                 }
                 if ((1..80).random() == 2) {

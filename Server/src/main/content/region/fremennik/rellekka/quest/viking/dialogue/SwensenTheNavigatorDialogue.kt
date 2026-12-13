@@ -48,7 +48,9 @@ class SwensenTheNavigatorDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 105
             }
 
-            getAttribute(player, GameAttributes.QUEST_VIKING_SWENSEN_MAZE, false) -> {
+            getAttribute(player, GameAttributes.QUEST_VIKING_SWENSEN_MAZE, false) &&
+                !getAttribute(player, GameAttributes.QUEST_VIKING_SWENSEN_VOTE, false) &&
+                !isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
                 npc("Outerlander! You have finished my maze!", "I am genuinely impressed!")
                 stage = 100
             }
@@ -103,6 +105,12 @@ class SwensenTheNavigatorDialogue(player: Player? = null) : Dialogue(player) {
             100 -> player("So does that mean I can rely on your vote at the", "council of elders to allow me into your village?").also { stage++ }
             101 -> npc("Of course outerlander! I am nothing if not a man of", "my word!").also { stage++ }
             102 -> {
+                if (!getAttribute(player, GameAttributes.QUEST_VIKING_SWENSEN_MAZE, false) ||
+                    getAttribute(player, GameAttributes.QUEST_VIKING_SWENSEN_VOTE, false)
+                ) {
+                    end()
+                    return true
+                }
                 player("Thanks!")
                 removeAttributes(player, GameAttributes.QUEST_VIKING_SWENSEN_MAZE, GameAttributes.QUEST_VIKING_SWENSEN_START)
                 setAttribute(player, GameAttributes.QUEST_VIKING_SWENSEN_VOTE, true)
@@ -118,7 +126,9 @@ class SwensenTheNavigatorDialogue(player: Player? = null) : Dialogue(player) {
             111 -> npcl(FaceAnim.THINKING, "As a navigator, the weather is extremely important for plotting the best course. Unfortunately the Seer is always too busy to help me with a forecast.").also { stage++ }
             112 -> playerl(FaceAnim.ASKING, "Where could I get a weather forecast from then?").also { stage++ }
             113 -> npcl(FaceAnim.ANNOYED, "I just told you: from the Seer. You will need to persuade him to take the time to make a forecast somehow.").also {
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 8) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 9)
+                }
                 stage = 1000
             }
             115 -> playerl(FaceAnim.THINKING, "I don't suppose you have any idea where I could find a weather forecast from the Fremennik Seer do you?").also { stage++ }
@@ -126,8 +136,12 @@ class SwensenTheNavigatorDialogue(player: Player? = null) : Dialogue(player) {
             120 -> npcl(FaceAnim.ANNOYED, "I have already told you outerlander; I will not exchange it for anything other than a divination on the weather from our seer himself!").also { stage++ }
             121 -> playerl(FaceAnim.HAPPY, "What, like this one I have here?").also { stage++ }
             122 -> npcl(FaceAnim.AMAZED, "W-what...? I don't believe it! How did you...?").also { stage++ }
-            123 -> npcl(FaceAnim.HAPPY, "I suppose it doesn't matter, you have my gratitude outerlander! With this forecast I will be able to plan a safe course for our next raiding expedition!").also {
-                removeItem(player, Items.WEATHER_FORECAST_3705)
+            123 -> {
+                if (!removeItem(player, Items.WEATHER_FORECAST_3705)) {
+                    end()
+                    return true
+                }
+                npcl(FaceAnim.HAPPY, "I suppose it doesn't matter, you have my gratitude outerlander! With this forecast I will be able to plan a safe course for our next raiding expedition!")
                 addItemOrDrop(player, Items.SEA_FISHING_MAP_3704, 1)
                 stage++
             }

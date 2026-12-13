@@ -23,7 +23,10 @@ class DiamondOfIceListeners : InteractionListener {
             Items.CHOCOLATE_CAKE_1897,
             NPCs.TROLL_CHILD_1932
         ) { player, used, with ->
-            if (removeItem(player, used)) {
+            if (getQuestStage(player, DesertTreasure.questName) != 9 ||
+                DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) != 0
+            ) return@onUseWith true
+            if (removeItemFromSlot(player, used.asItem())) {
                 if (DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) == 0) {
                     DesertTreasure.setSubStage(player, DesertTreasure.attributeIceStage, 1)
                 }
@@ -45,7 +48,7 @@ class DiamondOfIceListeners : InteractionListener {
             return@onUseWith true
         }
 
-        on(intArrayOf(Scenery.ICE_GATE_5043, Scenery.ICE_GATE_5044), SCENERY, "go-through") { player, node ->
+        on(intArrayOf(Scenery.ICE_GATE_5043, Scenery.ICE_GATE_5044), SCENERY, "go-through") { player, _ ->
 
             if ((getQuestStage(player, DesertTreasure.questName) == 9 &&
                         DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) > 1) ||
@@ -69,32 +72,34 @@ class DiamondOfIceListeners : InteractionListener {
             return@on true
         }
 
-        on(Scenery.CAVE_ENTRANCE_6441, SCENERY, "enter") { player, node ->
+        on(Scenery.CAVE_ENTRANCE_6441, SCENERY, "enter") { player, _ ->
+            val origin = player.location
             lock(player, 3)
             animate(player, 2796) // Crawling
             queueScript(player, 3, QueueStrength.SOFT) {
-                teleport(player, Location(2874, 3720, 0))
+                if (player.location == origin && !player.isTeleporting) teleport(player, Location(2874, 3720, 0))
                 return@queueScript stopExecuting(player)
             }
             return@on true
         }
 
-        on(Scenery.CAVE_ENTRANCE_6446, SCENERY, "enter") { player, node ->
+        on(Scenery.CAVE_ENTRANCE_6446, SCENERY, "enter") { player, _ ->
             sendMessage(player, "The entrance to the cave is covered in too much ice to get through.")
             return@on true
         }
 
-        on(Scenery.CAVE_EXIT_6447, SCENERY, "enter") { player, node ->
+        on(Scenery.CAVE_EXIT_6447, SCENERY, "enter") { player, _ ->
+            val origin = player.location
             lock(player, 3)
             animate(player, 2796) // Crawling
             queueScript(player, 3, QueueStrength.SOFT) {
-                teleport(player, Location(2867, 3719, 0))
+                if (player.location == origin && !player.isTeleporting) teleport(player, Location(2867, 3719, 0))
                 return@queueScript stopExecuting(player)
             }
             return@on true
         }
 
-        on(Scenery.ICE_LEDGE_6455, SCENERY, "use") { player, node ->
+        on(Scenery.ICE_LEDGE_6455, SCENERY, "use") { player, _ ->
 
             if ((getQuestStage(player, DesertTreasure.questName) == 9 &&
                         DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) >= 3) ||
@@ -114,14 +119,14 @@ class DiamondOfIceListeners : InteractionListener {
             return@on true
         }
 
-        on(intArrayOf(Scenery.ICE_GATE_6461, Scenery.ICE_GATE_6462), SCENERY, "go-through") { player, node ->
+        on(intArrayOf(Scenery.ICE_GATE_6461, Scenery.ICE_GATE_6462), SCENERY, "go-through") { player, _ ->
 
             teleport(player, Location(2852, 3810, 2))
             return@on true
         }
 
         // This is 1943 as base
-        on(NPCs.FD_TROLLBLOCK1_1944, NPC, "talk-to") { player, node ->
+        on(NPCs.FD_TROLLBLOCK1_1944, NPC, "talk-to") { player, _ ->
             sendDialogueLines(
                 player,
                 "There is a thick layer of ice covering this troll.",
@@ -135,7 +140,7 @@ class DiamondOfIceListeners : InteractionListener {
         }
 
         // This is 1945 as base
-        on(NPCs.FD_TROLLBLOCK2_1946, NPC, "talk-to") { player, node ->
+        on(NPCs.FD_TROLLBLOCK2_1946, NPC, "talk-to") { player, _ ->
             sendDialogueLines(
                 player,
                 "There is a thick layer of ice covering this troll.",
@@ -150,7 +155,9 @@ class DiamondOfIceListeners : InteractionListener {
     }
 }
 
-/** This is while you are walking up the ice path. **/
+/**
+ * This is while you are walking up the ice path.
+ */
 class ComicalTrippingIceArea : MapArea {
     override fun defineAreaBorders(): Array<ZoneBorders> {
         return arrayOf(
@@ -160,7 +167,7 @@ class ComicalTrippingIceArea : MapArea {
     }
 
     override fun entityStep(entity: Entity, location: Location, lastLocation: Location) {
-        if (entity is Player) {
+        if (entity is Player && !entity.locks.isMovementLocked() && !entity.isTeleporting) {
             if ((1..10).random() == 1) {
                 lock(entity, 2)
                 stopWalk(entity)

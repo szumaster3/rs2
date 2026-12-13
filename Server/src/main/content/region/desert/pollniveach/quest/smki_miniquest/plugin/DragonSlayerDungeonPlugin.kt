@@ -18,8 +18,9 @@ class DragonSlayerDungeonPlugin : InteractionListener {
          */
 
         on(Scenery.WELL_31359, IntType.SCENERY, "climb-down") { player, _ ->
-            player.teleporter.send(Location.create(3358, 9354, 0), TeleportManager.TeleportType.INSTANT)
-            sendMessages(player, "You descend into the somewhat smoky depths of the well, to the accompaniment of", "eery wails.")
+            if (player.teleporter.send(Location.create(3358, 9354, 0), TeleportManager.TeleportType.INSTANT)) {
+                sendMessages(player, "You descend into the somewhat smoky depths of the well, to the accompaniment of", "eery wails.")
+            }
             return@on true
         }
 

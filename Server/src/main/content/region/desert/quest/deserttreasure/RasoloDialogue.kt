@@ -7,6 +7,7 @@ import core.game.dialogue.FaceAnim
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -32,6 +33,9 @@ class RasoloDialogue(player: Player? = null) : Dialogue(player) {
 
 class RasoloDialogueFile : DialogueFile() {
 
+    private fun hasRing(player: Player): Boolean =
+        inEquipmentOrInventory(player, Items.RING_OF_VISIBILITY_4657) || inBank(player, Items.RING_OF_VISIBILITY_4657)
+
     override fun handle(componentID: Int, buttonID: Int) {
         val questStage = getQuestStage(player!!, DesertTreasure.questName)
         val shadowStage = DesertTreasure.getSubStage(player!!, DesertTreasure.attributeShadowStage)
@@ -40,15 +44,17 @@ class RasoloDialogueFile : DialogueFile() {
             START_DIALOGUE -> {
                 stage = when {
                     questStage in 0..8 -> 10
-                    questStage >= 9 && shadowStage == 0 -> 100
-                    questStage >= 9 && shadowStage in 1..2 -> 200
-                    questStage >= 9 && shadowStage == 3 -> 300
-                    shadowStage > 3 && questStage >= 9 || questStage >= 10 -> 400
+                    questStage >= 10 -> 400
+                    questStage == 9 && shadowStage == 0 -> 100
+                    questStage == 9 && shadowStage in 1..2 -> 200
+                    questStage == 9 && shadowStage == 3 -> 300
+                    questStage == 9 && shadowStage > 3 -> 400
                     else -> {
-                        endFile()
+                        end()
                         return
                     }
                 }
+                handle(componentID, buttonID)
             }
 
             // Initial shop dialogue
@@ -65,8 +71,8 @@ class RasoloDialogueFile : DialogueFile() {
             12 -> {
                 when (buttonID) {
                     1 -> {
-                        openNpcShop(player!!, npc!!.id)
-                        endFile()
+                        end()
+                        openNpcShop(player!!, NPCs.RASOLO_1972)
                     }
 
                     2 -> {
@@ -78,7 +84,7 @@ class RasoloDialogueFile : DialogueFile() {
 
             13 -> {
                 npcl("As you wish. I will travel wherever the business takes me.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Shadow Diamond introduction
@@ -95,8 +101,8 @@ class RasoloDialogueFile : DialogueFile() {
             102 -> {
                 when (buttonID) {
                     1 -> {
-                        openNpcShop(player!!, npc!!.id)
-                        endFile()
+                        end()
+                        openNpcShop(player!!, NPCs.RASOLO_1972)
                     }
 
                     2 -> {
@@ -113,7 +119,7 @@ class RasoloDialogueFile : DialogueFile() {
 
             103 -> {
                 npcl("As you wish. I will travel wherever the business takes me.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             110 -> {
@@ -271,15 +277,15 @@ class RasoloDialogueFile : DialogueFile() {
             }
 
             139 -> {
-                if (DesertTreasure.getSubStage(player!!, DesertTreasure.attributeShadowStage) == 0) {
+                if (questStage == 9 && shadowStage == 0) {
                     DesertTreasure.setSubStage(player!!, DesertTreasure.attributeShadowStage, 1)
                 }
-                endFile()
+                end()
             }
 
             140 -> {
                 npcl("As you wish.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Gilded Cross follow-up
@@ -299,21 +305,19 @@ class RasoloDialogueFile : DialogueFile() {
             }
 
             211 -> {
+                if (questStage != 9 || shadowStage != 2 || !removeItem(player!!, Items.GILDED_CROSS_4674)) {
+                    end()
+                    return
+                }
+                addItemOrDrop(player!!, Items.RING_OF_VISIBILITY_4657)
+                DesertTreasure.setSubStage(player!!, DesertTreasure.attributeShadowStage, 3)
                 npcl("Excellent, excellent. Here, take this ring. While you wear it, you will be able to see the things that live in shadows...")
                 stage = 212
             }
 
             212 -> {
                 npcl("And you will be able to find the entrance to Damis' lair.")
-
-                if (removeItem(player!!, Items.GILDED_CROSS_4674)) {
-                    if (DesertTreasure.getSubStage(player!!, DesertTreasure.attributeShadowStage) == 2) {
-                        addItemOrDrop(player!!, Items.RING_OF_VISIBILITY_4657)
-                        DesertTreasure.setSubStage(player!!, DesertTreasure.attributeShadowStage, 3)
-                    }
-                }
-
-                endFile()
+                stage = END_DIALOGUE
             }
 
             221 -> {
@@ -412,19 +416,19 @@ class RasoloDialogueFile : DialogueFile() {
 
             242 -> {
                 npcl("thieves... This is where Laheeb makes his home.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Can't I just buy your ring?
             260 -> {
                 npcl("No, it is not for sale. Some things are more important than money, and the return of my gilded cross is one of them.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Is Damis near here?
             270 -> {
                 npcl("You would be surprised to know just how close he is...")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Shadow Diamond follow-up after receiving the ring
@@ -434,7 +438,7 @@ class RasoloDialogueFile : DialogueFile() {
             }
 
             301 -> {
-                if (inInventory(player!!, Items.RING_OF_VISIBILITY_4657)) {
+                if (hasRing(player!!)) {
                     playerl("Not yet...")
                     stage = 311
                 } else {
@@ -445,13 +449,20 @@ class RasoloDialogueFile : DialogueFile() {
 
             311 -> {
                 npcl("Well, his lair is very close to here. I suggest you look around for it.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             321 -> {
-                npc("Then by all means, take another.", "Only a foolish merchant would give away his only stock!")
-                addItem(player!!, Items.RING_OF_VISIBILITY_4657)
-                endFile()
+                if (questStage != 9 || shadowStage != 3 || hasRing(player!!)) {
+                    end()
+                    return
+                }
+                if (addItem(player!!, Items.RING_OF_VISIBILITY_4657)) {
+                    npc("Then by all means, take another.", "Only a foolish merchant would give away his only stock!")
+                } else {
+                    dialogue("You do not have enough inventory space to take the ring.")
+                }
+                stage = END_DIALOGUE
             }
 
             // Final shop dialogue
@@ -461,7 +472,7 @@ class RasoloDialogueFile : DialogueFile() {
             }
 
             401 -> {
-                if (inInventory(player!!, Items.RING_OF_VISIBILITY_4657)) {
+                if (hasRing(player!!)) {
                     options("Yes", "No")
                 } else {
                     options("Yes", "No", "I lost that ring you gave me...")
@@ -472,8 +483,8 @@ class RasoloDialogueFile : DialogueFile() {
             402 -> {
                 when (buttonID) {
                     1 -> {
-                        openNpcShop(player!!, npc!!.id)
-                        endFile()
+                        end()
+                        openNpcShop(player!!, NPCs.RASOLO_1972)
                     }
 
                     2 -> {
@@ -482,7 +493,7 @@ class RasoloDialogueFile : DialogueFile() {
                     }
 
                     3 -> {
-                        if (!inInventory(player!!, Items.RING_OF_VISIBILITY_4657)) {
+                        if (!hasRing(player!!)) {
                             playerl("I lost that ring you gave me...")
                             stage = 404
                         }
@@ -492,13 +503,20 @@ class RasoloDialogueFile : DialogueFile() {
 
             403 -> {
                 npcl("As you wish. I will travel wherever the business takes me.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             404 -> {
-                npcl("Then by all means, take another. Only a foolish merchant would give away his only stock!")
-                addItem(player!!, Items.RING_OF_VISIBILITY_4657)
-                endFile()
+                if (!(questStage >= 10 || questStage == 9 && shadowStage > 3) || hasRing(player!!)) {
+                    end()
+                    return
+                }
+                if (addItem(player!!, Items.RING_OF_VISIBILITY_4657)) {
+                    npcl("Then by all means, take another. Only a foolish merchant would give away his only stock!")
+                } else {
+                    dialogue("You do not have enough inventory space to take the ring.")
+                }
+                stage = END_DIALOGUE
             }
         }
     }

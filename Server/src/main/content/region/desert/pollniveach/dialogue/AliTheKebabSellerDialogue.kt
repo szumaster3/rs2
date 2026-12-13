@@ -1,6 +1,6 @@
 package content.region.desert.pollniveach.dialogue
 
-import core.api.sendOptions
+import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
@@ -18,7 +18,7 @@ import shared.consts.Items
 class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         player("Hello")
         return true
     }
@@ -65,7 +65,7 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
 
             20 -> {
                 npc("That will be 3 coins please.")
-                stage = if (player.inventory.contains(995, 3)) {
+                stage = if (inInventory(player, Items.COINS_995, 3)) {
                     21
                 } else {
                     25
@@ -73,9 +73,14 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             21 -> {
-                npc("Here you go.")
-                player.inventory.remove(Item(Items.COINS_995, 3))
-                player.inventory.add(Item(Items.KEBAB_1971))
+                if (!removeItem(player, Item(Items.COINS_995, 3))) {
+                    player("I seem to have not brought enough money with me. Sorry.")
+                } else if (!addItem(player, Items.KEBAB_1971)) {
+                    addItemOrDrop(player, Items.COINS_995, 3)
+                    sendDialogue(player, "You don't have enough inventory space.")
+                } else {
+                    npc("Here you go.")
+                }
                 stage = 22
             }
 
@@ -84,9 +89,13 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
             30 -> npc("A super kebab it is so. Be careful, they really are as hot as", "they are made out to be.").also { stage++ }
             31 -> player("Sure, sure.").also { stage++ }
             32 -> {
-                npc("Here you go.")
-                player.inventory.add(Item(Items.SUPER_KEBAB_4608))
-                stage = 33
+                if (addItem(player, Items.SUPER_KEBAB_4608)) {
+                    npc("Here you go.")
+                    stage = 33
+                } else {
+                    sendDialogue(player, "You don't have enough inventory space.")
+                    stage = 22
+                }
             }
             33 -> player("Thanks.").also { stage = 22 }
             40 -> if (!player.inventory.containsItem(Item(Items.RED_HOT_SAUCE_4610))) {
@@ -101,9 +110,16 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
             44 -> npc("You're not going to put it in drunken Ali's drink", "now, are you? That's what happened last time", "I gave someone the sauce.").also { stage++ }
             45 -> player("No, that would be a bit cliche, I think I'll come up with", "something more original.").also { stage++ }
             46 -> {
-                npc("Just be careful with it, it's potent enough to give a camel", "the runs.")
-                player.inventory.add(Item(Items.RED_HOT_SAUCE_4610))
-                stage = 47
+                if (inInventory(player, Items.RED_HOT_SAUCE_4610)) {
+                    npc("I already gave it to you!")
+                    stage = 22
+                } else if (addItem(player, Items.RED_HOT_SAUCE_4610)) {
+                    npc("Just be careful with it, it's potent enough to give a camel", "the runs.")
+                    stage = 47
+                } else {
+                    sendDialogue(player, "You don't have enough inventory space.")
+                    stage = 22
+                }
             }
             47 -> player("Thank you very much.").also { stage = 22 }
             50 -> npc("If I told you that I would have to kill you. Kebab sales is", "a cut-throat industry. The extra-hot kebab gives", "me the competitive edge on the rest and if I were to", "divulge my secrets to every passing adventurer, well it").also { stage++ }

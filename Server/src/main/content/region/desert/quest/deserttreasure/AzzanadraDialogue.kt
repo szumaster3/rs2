@@ -26,7 +26,6 @@ class AzzanadraDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun getIds(): IntArray {
-        /* This is wrong SCARABS_1970 should be AZZANADRA_1970 */
         return intArrayOf(NPCs.AZZANADRA_1970, NPCs.AZZANADRA_REAL_1971)
     }
 }
@@ -36,6 +35,10 @@ class AzzanadraDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
             START_DIALOGUE -> {
+                if (getQuestStage(player!!, DesertTreasure.questName) != 10) {
+                    end()
+                    return
+                }
                 npcl(FaceAnim.OLD_DEFAULT, "I knew they could not trap me here for long!")
                 stage = 1
             }
@@ -148,13 +151,13 @@ class AzzanadraDialogueFile : DialogueFile() {
             }
 
             17 -> {
+                end()
                 if (getQuestStage(player!!, DesertTreasure.questName) == 10) {
                     sendMessage(player!!, "A strange wisdom has filled your mind...")
                     finishQuest(player!!, DesertTreasure.questName)
                     player!!.spellBookManager.setSpellBook(SpellBookManager.SpellBook.ANCIENT)
                     player!!.spellBookManager.update(player!!)
                 }
-                endFile()
             }
         }
     }

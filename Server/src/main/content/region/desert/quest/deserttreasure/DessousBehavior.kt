@@ -6,6 +6,7 @@ import core.game.dialogue.FaceAnim
 import core.game.interaction.QueueStrength
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.MultiSwingHandler
@@ -24,30 +25,35 @@ import shared.consts.Animations
 import shared.consts.Graphics as Gfx
 
 class DessousMeleeBehavior : NPCBehavior(NPCs.DESSOUS_1914, NPCs.DESSOUS_1915) {
-    private var disappearing = false;
 
     override fun canBeAttackedBy(self: NPC, attacker: Entity, style: CombatStyle, shouldSendMessage: Boolean): Boolean {
+        if (getAttribute(self, "deserttreasure:disappearing", false)) return false
         if (attacker is Player) {
             if (attacker == getAttribute<Player?>(self, "target", null)) {
                 return true
             }
-            sendMessage(attacker, "It's not after you...")
+            if (shouldSendMessage) sendMessage(attacker, "It's not after you...")
         }
         return false
     }
 
     override fun tick(self: NPC): Boolean {
-        if (disappearing) {
-            return true
+        if (getAttribute(self, "deserttreasure:disappearing", false) || DeathTask.isDead(self)) {
+            return false
         }
         val player: Player? = getAttribute<Player?>(self, "target", null)
-        if (player == null || !self.location.withinDistance(self.properties.spawnLocation, self.walkRadius)) {
-            if (player != null && !disappearing) {
-                disappearing = true
-                sendMessage(player, "Dessous returns to his grave, bored of toying with you.")
-                removeAttribute(player, DesertTreasure.attributeDessousInstance)
+        if (player == null || !player.isActive || DeathTask.isDead(player) || !self.location.withinDistance(self.properties.spawnLocation, self.walkRadius)) {
+            setAttribute(self, "deserttreasure:disappearing", true)
+            self.properties.combatPulse.stop()
+            stopWalk(self)
+            if (player != null) {
+                if (player.isActive) sendMessage(player, "Dessous returns to his grave, bored of toying with you.")
+                if (getAttribute<NPC?>(player, DesertTreasure.attributeDessousInstance, null) === self) {
+                    removeAttribute(player, DesertTreasure.attributeDessousInstance)
+                }
             }
             poofClear(self)
+            return false
         }
 
         // Dessous just continually hisses independently of projectile fires.
@@ -56,13 +62,17 @@ class DessousMeleeBehavior : NPCBehavior(NPCs.DESSOUS_1914, NPCs.DESSOUS_1915) {
         }
         // This is probably the prayer flicking nonsense.
         if (self.id == NPCs.DESSOUS_1914 && player != null && player.prayer.get(PrayerType.PROTECT_FROM_MELEE)) {
+            val lifepoints = self.skills.lifepoints
             self.transform(NPCs.DESSOUS_1915)
+            self.skills.lifepoints = lifepoints.coerceAtMost(self.skills.maximumLifepoints)
             Graphics.send(Graphics(Gfx.SMOKEPUFF_2_86), self.location)
         } else if (self.id == NPCs.DESSOUS_1915 && player != null && (player.prayer.get(PrayerType.PROTECT_FROM_MAGIC) || player.prayer.get(
                 PrayerType.PROTECT_FROM_MISSILES
             ))
         ) {
+            val lifepoints = self.skills.lifepoints
             self.transform(NPCs.DESSOUS_1914)
+            self.skills.lifepoints = lifepoints.coerceAtMost(self.skills.maximumLifepoints)
             Graphics.send(Graphics(Gfx.SMOKEPUFF_2_86), self.location)
         }
         return true
@@ -89,13 +99,21 @@ class DessousMeleeBehavior : NPCBehavior(NPCs.DESSOUS_1914, NPCs.DESSOUS_1915) {
         }
     }
 
+    override fun onRemoval(self: NPC) {
+        val player = getAttribute<Player?>(self, "target", null) ?: return
+        if (getAttribute<NPC?>(player, DesertTreasure.attributeDessousInstance, null) === self) {
+            removeAttribute(player, DesertTreasure.attributeDessousInstance)
+        }
+    }
+
     override fun onDeathFinished(self: NPC, killer: Entity) {
-        if (killer is Player) {
+        if (killer is Player && killer === getAttribute<Player?>(self, "target", null)) {
             val player = killer
             if (DesertTreasure.getSubStage(player, DesertTreasure.attributeBloodStage) == 2) {
                 DesertTreasure.setSubStage(player, DesertTreasure.attributeBloodStage, 3)
+            } else {
+                return
             }
-            removeAttribute(player, DesertTreasure.attributeDessousInstance)
             openDialogue(player, object : DialogueFile() {
                 override fun handle(componentID: Int, buttonID: Int) {
                     when (stage) {
@@ -120,7 +138,8 @@ class DessousMeleeBehavior : NPCBehavior(NPCs.DESSOUS_1914, NPCs.DESSOUS_1915) {
         SwitchAttack(CombatStyle.RANGE.swingHandler, null)
     ) {
         override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
-            if (entity is NPC && victim is Player) {
+            val ticks = super.swing(entity, victim, state)
+            if (entity is NPC && victim is Player && state != null) {
                 val projectile = Projectile.create(
                     victim.location.transform(Location(intArrayOf(3, -3).random(), intArrayOf(3, -3).random())),
                     victim.location,
@@ -133,8 +152,8 @@ class DessousMeleeBehavior : NPCBehavior(NPCs.DESSOUS_1914, NPCs.DESSOUS_1915) {
                     255
                 )
                 // 2 x 5HP (One Magic, One Ranged)
-                state!!.estimatedHit = 5
-                state.secondaryHit = 5 // I have no idea what I'm doing
+                state.estimatedHit = 5
+                state.secondaryHit = 5
                 queueScript(entity, 0, QueueStrength.STRONG) { stage: Int ->
                     when (stage) {
                         0 -> {
@@ -152,7 +171,7 @@ class DessousMeleeBehavior : NPCBehavior(NPCs.DESSOUS_1914, NPCs.DESSOUS_1915) {
                 }
 
             }
-            return super.swing(entity, victim, state)
+            return ticks
         }
     }
 }

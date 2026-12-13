@@ -6,6 +6,7 @@ import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
 import core.game.node.entity.skill.Skills
+import core.game.node.item.GroundItemManager
 import core.plugin.Initializable
 import shared.consts.Items
 
@@ -60,6 +61,8 @@ class DesertTreasure : Quest(Quests.DESERT_TREASURE, 440, 358, 0, 1, 15) {
 
         // Ice Diamond
         const val attributeIceStage = "/save:quest:deserttreasure-icestage"
+        const val attributeFatherFreed = "/save:quest:deserttreasure-fatherfreed"
+        const val attributeMotherFreed = "/save:quest:deserttreasure-motherfreed"
         const val attributeTrollKillCount = "/save:quest:deserttreasure-iciclecount"
         const val attributeKamilInstance = "quest:deserttreasure-kamilinstance"
         const val varbitFrozenFather = 380 // 0-frozen 1-defrosted | Base: 1943 Iced: 1944 Broke: 1948 Reunion: 1947
@@ -86,6 +89,11 @@ class DesertTreasure : Quest(Quests.DESERT_TREASURE, 440, 358, 0, 1, 15) {
         const val varbitSmokeObelisk = 387
         const val varbitIceObelisk = 389
         const val varbitShadowObelisk = 388
+
+        fun ownsQuestItem(player: Player, id: Int): Boolean =
+            hasAnItem(player, id).exists() || GroundItemManager.getItems().any {
+                it.id == id && it.isActive && !it.isRemoved && it.droppedBy(player)
+            }
 
         fun completedAllSubstages(player: Player): Boolean {
             return getSubStage(player, attributeBloodStage) == 100 && getSubStage(
@@ -435,6 +443,10 @@ class DesertTreasure : Quest(Quests.DESERT_TREASURE, 440, 358, 0, 1, 15) {
         removeAttribute(player, attributeSmokeStage)
         removeAttribute(player, attributeFareedInstance)
         removeAttribute(player, attributeUnlockedGate)
+        removeTimer(player, DiamondOfSmokeListeners.timerIdentifierTorchNE)
+        removeTimer(player, DiamondOfSmokeListeners.timerIdentifierTorchSE)
+        removeTimer(player, DiamondOfSmokeListeners.timerIdentifierTorchSW)
+        removeTimer(player, DiamondOfSmokeListeners.timerIdentifierTorchNW)
         setVarbit(player, varbitStandingTorchNorthEast, 0, true)
         setVarbit(player, varbitStandingTorchSouthEast, 0, true)
         setVarbit(player, varbitStandingTorchSouthWest, 0, true)
@@ -443,6 +455,8 @@ class DesertTreasure : Quest(Quests.DESERT_TREASURE, 440, 358, 0, 1, 15) {
         removeAttribute(player, attributeIceStage)
         removeAttribute(player, attributeKamilInstance)
         removeAttribute(player, attributeTrollKillCount)
+        removeAttribute(player, attributeFatherFreed)
+        removeAttribute(player, attributeMotherFreed)
         setVarbit(player, varbitFrozenFather, 0, true) // 0-frozen 1-defrosted
         setVarbit(player, varbitFrozenMother, 0, true) // 0-frozen 1-defrosted
         setVarbit(
@@ -521,12 +535,21 @@ class DesertTreasure : Quest(Quests.DESERT_TREASURE, 440, 358, 0, 1, 15) {
             setVarbit(player, varbitShadowObelisk, 0)
         }
 
-        // Special Varbit for Ice Stage
-        if (getAttribute(player, attributeIceStage, 0) > 5) {
-            setVarbit(player, varbitChildReunite, 5)
-        } else {
-            setVarbit(player, varbitChildReunite, 0)
-        }
+        // Restore individual ice blocks and the reunion after login or a stage update.
+        val iceStage = getSubStage(player, attributeIceStage)
+        val fatherFreed = iceStage >= 4 || (iceStage == 3 &&
+            getAttribute(player, attributeFatherFreed, getVarbit(player, varbitFrozenFather) == 1))
+        val motherFreed = iceStage >= 4 || (iceStage == 3 &&
+            getAttribute(player, attributeMotherFreed, getVarbit(player, varbitFrozenMother) == 1))
+        setVarbit(player, varbitFrozenFather, if (fatherFreed) 1 else 0)
+        setVarbit(player, varbitFrozenMother, if (motherFreed) 1 else 0)
+        if (fatherFreed) setAttribute(player, attributeFatherFreed, true)
+        if (motherFreed) setAttribute(player, attributeMotherFreed, true)
+        setVarbit(player, varbitChildReunite, when {
+            iceStage >= 5 -> 5
+            fatherFreed && motherFreed -> 4
+            else -> 0
+        })
 
         // Stage Varbits
         if (getQuestStage(player, questName) == 0) {

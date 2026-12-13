@@ -1,16 +1,19 @@
 package content.region.desert.al_kharid.quest.desertrescue.npc
 
 import content.data.Quests
-
 import content.region.desert.al_kharid.quest.desertrescue.TouristTrap
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import core.game.world.map.Location
 import shared.consts.NPCs
 
+/**
+ * Represents the MercenaryCaptainNPC.
+ */
 class MercenaryCaptainNPC : AbstractNPC {
     constructor() : super(0, null)
 
@@ -26,15 +29,18 @@ class MercenaryCaptainNPC : AbstractNPC {
         super.finalizeDeath(killer)
         if (killer is Player) {
             val player = killer
-            when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
-                0, 10 -> {}
-                else -> {
-                    if (!player.inventory.containsItem(TouristTrap.METAL_KEY) && !player.bank.containsItem(TouristTrap.METAL_KEY)) {
-                        player.inventory.add(TouristTrap.METAL_KEY, player)
-                        player.dialogueInterpreter.sendItemMessage(TouristTrap.METAL_KEY, "The mercenary captain drops a metal key on the floor.", "You quickly grab the key and add it to your inventory.")
-                    }
-                    setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 20)
+            val questStage = getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)
+            if (questStage <= 10) return
+            if (!player.hasItem(TouristTrap.METAL_KEY)) {
+                val key = Item(TouristTrap.METAL_KEY.id)
+                if (player.inventory.add(key, player)) {
+                    player.dialogueInterpreter.sendItemMessage(key, "The mercenary captain drops a metal key on the floor.", "You quickly grab the key and add it to your inventory.")
+                } else {
+                    player.sendMessage("The mercenary captain drops a metal key on the floor.")
                 }
+            }
+            if (questStage < 20) {
+                setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 20)
             }
         }
     }

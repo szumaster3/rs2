@@ -1,18 +1,19 @@
 package content.region.desert.al_kharid.quest.desertrescue.dialogue
 
 import content.data.Quests
-
 import content.region.desert.al_kharid.quest.desertrescue.TouristTrap
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.map.RegionManager.getNpc
 import shared.consts.NPCs
 
 /**
+ * Represents the Ana dialogue.
  * @author 'Vexia
  * @author 'Vexia (original AnaDialogue.AnaBarrelHandler)
  * @author 'Vexia (original AnaDialogue.AnaNPC)
@@ -69,24 +70,27 @@ class AnaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 3 -> {
-                    player.inventory.add(TouristTrap.WROUGHT_IRON_KEY, player)
+                    if (!player.hasItem(TouristTrap.WROUGHT_IRON_KEY)) {
+                        addItemOrDrop(player, TouristTrap.WROUGHT_IRON_KEY.id)
+                    }
                     sendMessage(player,"Ana spots Irena and waves...")
                     val irena = getNpc(player, NPCs.IRENA_4986)
-                    irena!!.sendChat("Hi Ana!")
-                    setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 98)
+                    irena?.sendChat("Hi Ana!")
                     end()
-                    player.dialogueInterpreter.open(NPCs.IRENA_4986, irena)
+                    if (irena != null) player.dialogueInterpreter.open(NPCs.IRENA_4986, irena)
                 }
             }
 
-            71 -> when (stage) {
+            71, 72 -> when (stage) {
                 400 -> {
-                    sendNPCDialogue(player, 823, "Get me OUT OF HERE!")
+                    sendNPCDialogue(player, NPCs.ANABARREL_823, "Get me OUT OF HERE!")
                     stage++
                 }
 
                 401 -> {
-                    setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 72)
+                    if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) == 71) {
+                        setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 72)
+                    }
                     end()
                 }
             }
@@ -174,24 +178,32 @@ class AnaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 14 -> end()
-                20 -> if (player.inventory.remove(TouristTrap.BARREL)) {
+                20 -> {
+                    val slot = player.inventory.getSlot(TouristTrap.BARREL)
+                    if (slot < 0 || player.hasItem(TouristTrap.ANNA_BARREL)) {
+                        end()
+                        return true
+                    }
+                    replaceSlot(player, slot, Item(TouristTrap.ANNA_BARREL.id), true)
                     player.sendChat("Shush... It's for your own good!")
-                    player.inventory.add(TouristTrap.ANNA_BARREL)
-                    close()
+                    end()
                     player.lock(3)
                     Pulser.submit(
                         object : Pulse(3, player) {
                             override fun pulse(): Boolean {
+                                if (player.dialogueInterpreter.dialogue != null ||
+                                    getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 61 ||
+                                    !player.inventory.containsItem(TouristTrap.ANNA_BARREL)
+                                ) return true
                                 sendNPCDialogueLines(
                                     player,
-                                    823,
+                                    NPCs.ANABARREL_823,
                                     FaceAnim.HALF_GUILTY,
                                     false,
                                     "<col=08088A>-- You manage to squeeze Ana into the barrel, --",
                                     "<col=08088A>-- despite her many complaints. --",
                                     "I djont fit in dis bawwel... Wet me out!!",
                                 )
-                                stage++
                                 return true
                             }
                         },

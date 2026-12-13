@@ -1,8 +1,8 @@
 package content.region.desert.al_kharid.dialogue
 
 import content.global.skill.agility.AgilityHandler
-import core.api.sendDialogueLines
-import core.api.sendItemDialogue
+import core.api.*
+import core.game.node.entity.combat.DeathTask
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
@@ -25,15 +25,13 @@ import shared.consts.NPCs
 class ShantayGuardDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        if (args[0] != null && args[0] is NPC) {
-            npc = (args[0] as NPC)
-        }
+        npc = args.firstOrNull() as? NPC
         if (args.size == 2) {
             npc("Can I see your Desert Pass please?")
             stage = 13
             return true
         }
-        if (npc != null && npc.id != 837) {
+        if (npc != null && npc.id != NPCs.SHANTAY_GUARD_837) {
             npc(FaceAnim.HALF_GUILTY, "Hello there!")
             stage = 0
         } else {
@@ -63,24 +61,34 @@ class ShantayGuardDialogue(player: Player? = null) : Dialogue(player) {
                 sendItemDialogue(player, PASS, "You hand over a Shantay Pass.").also { stage++ }
             }
             14 -> player("Sure, here you go!").also { stage++ }
-            15 -> if (player.inventory.remove(PASS)) {
-                val dest =
-                    if (player.location.y < 3304) Location.create(3303, 3117, 0) else Location.create(3305, 3117, 0)
-                Pathfinder.find(player, dest).walk(player)
+            15 -> {
+                val p = player
+                val dest = if (p.location.x < 3304) Location.create(3303, 3117, 0) else Location.create(3305, 3117, 0)
+                if (!p.inventory.containsItem(PASS)) {
+                    player("Sorry, I don't have one with me.").also { stage = END_DIALOGUE }
+                    return true
+                }
                 end()
-                player.lock()
-                Pulser.submit(
-                    object : Pulse(1, player) {
-                        override fun pulse(): Boolean {
-                            if (player.location == dest) {
-                                player.unlock()
-                                handleShantayPass(player)
-                                return true
-                            }
-                            return false
+                if (!p.location.withinDistance(dest, 5) || p.location.y < 3117) return true
+                val path = Pathfinder.find(p, dest, false, Pathfinder.SMART)
+                if (!path.isSuccessful || p.locks.isMovementLocked() || p.locks.isInteractionLocked()) return true
+                if (p.location != dest) path.walkValidated(p)
+                val timeout = path.stepCount + 3
+                p.lock(timeout + 1)
+                Pulser.submit(object : Pulse(1, p) {
+                    private var elapsed = 0
+                    override fun pulse(): Boolean {
+                        if (p.isTeleporting || DeathTask.isDead(p) || ++elapsed > timeout ||
+                            (p.location != dest && !p.walkingQueue.hasPath())) return true
+                        if (p.location == dest) {
+                            p.unlock()
+                            if (p.inventory.remove(PASS)) handleShantayPass(p)
+                            else sendMessage(p, "You need a Shantay pass to get through this gate.")
+                            return true
                         }
-                    },
-                )
+                        return false
+                    }
+                })
             }
             100 -> sendDialogueLines(player!!, "The guard seems quite bad tempered, probably from having to wear", "heavy armour in this intense heat.").also { stage = END_DIALOGUE }
         }
@@ -97,7 +105,7 @@ class ShantayGuardDialogue(player: Player? = null) : Dialogue(player) {
         fun handleShantayPass(player: Player) {
             AgilityHandler.walk(
                 player,
-                0,
+                -1,
                 player.location,
                 player.location.transform(0, if (player.location.y > 3116) -2 else 2, 0),
                 null,

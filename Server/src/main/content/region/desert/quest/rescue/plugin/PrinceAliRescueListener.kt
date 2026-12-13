@@ -1,6 +1,7 @@
 package content.region.desert.quest.rescue.plugin
 
-import core.api.removeItem
+import core.api.isInInventorySlot
+import core.api.removeItemFromSlot
 import core.api.replaceSlot
 import core.api.sendMessage
 import core.game.interaction.IntType
@@ -12,11 +13,12 @@ class PrinceAliRescueListener: InteractionListener {
     override fun defineListeners() {
         onUseWith(IntType.ITEM, Items.YELLOW_DYE_1765, Items.WIG_2421) { player, used, with ->
             val itemUsed = used.asItem()
-            val itemSlot = player.inventory.getSlot(with.asItem())
-            val itemReward = Item(Items.WIG_2419)
+            val wig = with.asItem()
+            val itemSlot = wig.slot
+            if (!isInInventorySlot(player, wig, itemSlot)) return@onUseWith true
 
-            if (removeItem(player, itemUsed)) {
-                replaceSlot(player, itemSlot, itemReward)
+            if (removeItemFromSlot(player, itemUsed)) {
+                replaceSlot(player, itemSlot, Item(Items.WIG_2419))
                 sendMessage(player, "You dye the wig blonde.")
             }
             return@onUseWith true

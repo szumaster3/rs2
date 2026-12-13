@@ -1,16 +1,13 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
-import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
 import shared.consts.Items
-import shared.consts.NPCs
 
 /**
  * Represents the Fremennik Fisherman dialogue.
@@ -21,7 +18,6 @@ import shared.consts.NPCs
 class FremennikFishermanDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.VIKING_FISHERMAN1_1302)
         when (stage) {
             0 -> when {
                 inInventory(player!!, Items.SEA_FISHING_MAP_3704, 1) -> {
@@ -66,13 +62,18 @@ class FremennikFishermanDialogue : DialogueFile() {
             5 -> npcl(FaceAnim.HAPPY, "Indeed it is, outerlander. The only reason I sit out here in the cold all day long is so I don't have to pay his outrageous prices.").also { stage++ }
             6 -> npcl(FaceAnim.HAPPY, "By getting me his copy of that map, I will finally be self sufficient. I might even make a profit!").also { stage++ }
             7 -> playerl(FaceAnim.THINKING, "I'll see what I can do.").also {
-                player!!.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player!!, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 7) {
+                    setAttribute(player!!, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 8)
+                }
                 stage = 1000
             }
             10 -> npcl(FaceAnim.ANNOYED, "You should pay attention when I speak! I already told you, that rip off navigator has it, and I want it!").also { stage = 1000 }
             15 -> {
+                if (!removeItem(player!!, Items.SEA_FISHING_MAP_3704)) {
+                    end()
+                    return
+                }
                 npcl(FaceAnim.HAPPY, "Great work outerlander! With this, I can finally catch enough fish to make an honest living from it! Here, have the stupid fish.")
-                removeItem(player!!, Items.SEA_FISHING_MAP_3704)
                 addItemOrDrop(player!!, Items.UNUSUAL_FISH_3703, 1)
                 stage = 1000
             }

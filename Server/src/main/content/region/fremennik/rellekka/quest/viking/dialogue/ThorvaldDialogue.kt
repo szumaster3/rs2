@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
@@ -24,6 +23,11 @@ class ThorvaldDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         when {
+            args.size > 1 -> {
+                npcl(FaceAnim.LAUGH, "Hahaha! Well fought outerlander! Now come down from there, you have passed my trial with flying colours!")
+                stage = 150
+            }
+
             inInventory(player, Items.CHAMPIONS_TOKEN_3706, 1) -> {
                 playerl(FaceAnim.HAPPY, "I would like your contract to offer your services as a bodyguard.")
                 stage = 215
@@ -47,11 +51,6 @@ class ThorvaldDialogue(player: Player? = null) : Dialogue(player) {
             getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 10 -> {
                 playerl(FaceAnim.ASKING, "I don't suppose you have any idea where I could find a brave and powerful warrior to act as a bodyguard?")
                 stage = 200
-            }
-
-            args.size > 1 -> {
-                npcl(FaceAnim.LAUGH, "Hahaha! Well fought outerlander! Now come down from there, you have passed my trial with flying colours!")
-                stage = 150
             }
 
             isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
@@ -118,7 +117,7 @@ class ThorvaldDialogue(player: Player? = null) : Dialogue(player) {
             100 -> when (buttonId) {
                 1 -> playerl(FaceAnim.HALF_ASKING, "So what do I have to do to earn your vote at the council again?").also { stage = 110 }
                 2 -> playerl(FaceAnim.HALF_ASKING, "So, who is my opponent?").also { stage = 120 }
-                3 -> playerl(FaceAnim.HALF_ASKING, "I don't really like fighting that much... Isn't there something else I can do to earn your vote at the council of elders?").also { stage = 130 }
+                3 -> playerl(FaceAnim.HALF_ASKING, "I don't really like fighting that much... Isn't there something else I can do to earn your vote at the council of elders?").also { stage = 140 }
             }
             110 -> npcl(FaceAnim.NEUTRAL, "I will not offer my vote to anybody whose bravery in combat I do not trust completely. You must go down that ladder and fight your foe to the death.").also { stage = END_DIALOGUE }
             120 -> npcl(FaceAnim.NEUTRAL, "Ah, a wise question before entering combat. His name is Koschei the deathless. He is something of a mystery, even to us.").also { stage++ }
@@ -159,7 +158,9 @@ class ThorvaldDialogue(player: Player? = null) : Dialogue(player) {
             208 -> npcl(FaceAnim.EXTREMELY_SHOCKED, "WHAT? No, no, not at all! I am shocked you would suggest such a thing!").also { stage++ }
             209 -> npcl(FaceAnim.THINKING, "If you can persuade one of the Revellers to give up their Champions' Token to you so that I might take their place, you may have my contract as a bodyguard.").also { stage++ }
             210 -> playerl(FaceAnim.NEUTRAL, "Okay, I'll see what I can do.").also {
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 10) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 11)
+                }
                 stage = END_DIALOGUE
             }
             211 -> npcl(FaceAnim.HAPPY, "You will need to persuade one of the revellers in the Long Hall to give up their token, and their place, in deference to my own worthiness somehow.").also { stage = END_DIALOGUE }
@@ -167,8 +168,12 @@ class ThorvaldDialogue(player: Player? = null) : Dialogue(player) {
             215 -> npcl(FaceAnim.ANGRY, "Oh you would, would you outerlander? I have already told you, I will not demean myself with such a baby sitting job until I can sit in the Longhall with pride.").also { stage++ }
             216 -> playerl(FaceAnim.HAPPY, "It's a good thing I have the Champions' Token right here then, isn't it?").also { stage++ }
             217 -> npcl(FaceAnim.HAPPY, "Ah... well this is a different matter. With that token I can claim my rightful place as a champion in the Long hall!").also { stage++ }
-            218 -> npcl(FaceAnim.HAPPY, "Here outerlander, I can suffer the indignity of playing babysitter if it means that I can then revel with my warrior equals in the Long Hall afterwards!").also {
-                removeItem(player, Items.CHAMPIONS_TOKEN_3706)
+            218 -> {
+                if (!removeItem(player, Items.CHAMPIONS_TOKEN_3706)) {
+                    end()
+                    return true
+                }
+                npcl(FaceAnim.HAPPY, "Here outerlander, I can suffer the indignity of playing babysitter if it means that I can then revel with my warrior equals in the Long Hall afterwards!")
                 addItemOrDrop(player, Items.WARRIORS_CONTRACT_3710, 1)
                 stage++
             }

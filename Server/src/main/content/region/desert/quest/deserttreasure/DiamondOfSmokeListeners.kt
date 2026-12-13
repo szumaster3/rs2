@@ -32,8 +32,25 @@ class DiamondOfSmokeListeners : InteractionListener {
         }
     }
 
+    private fun spawnFareed(player: Player) {
+        if (DesertTreasure.getSubStage(player, DesertTreasure.attributeSmokeStage) != 1 ||
+            getAttribute<NPC?>(player, DesertTreasure.attributeFareedInstance, null)?.isActive == true
+        ) return
+        val npc = core.game.node.entity.npc.NPC.create(NPCs.FAREED_1977, Location(3315, 9376, 0))
+        setAttribute(player, DesertTreasure.attributeFareedInstance, npc)
+        setAttribute(npc, "target", player)
+        npc.isRespawn = false
+        npc.init()
+        npc.attack(player)
+        sendChat(npc, "You dare trespass in my realm?")
+    }
+
     override fun defineListeners() {
         on(Scenery.BURNT_CHEST_6420, SCENERY, "open") { player, node ->
+            if (getQuestStage(player, DesertTreasure.questName) != 9 ||
+                getAttribute(player, DesertTreasure.attributeUnlockedGate, false) ||
+                DesertTreasure.ownsQuestItem(player, Items.WARM_KEY_4656) || !node.isActive
+            ) return@on true
             if (checkAllTorchesLit(player)) {
                 if (DesertTreasure.getSubStage(player, DesertTreasure.attributeSmokeStage) == 0) {
                     DesertTreasure.setSubStage(player, DesertTreasure.attributeSmokeStage, 1)
@@ -62,30 +79,27 @@ class DiamondOfSmokeListeners : InteractionListener {
                         Items.WARM_KEY_4656
                     )
                 ) {
-                    if (removeItem(player, Items.WARM_KEY_4656)) {
-                        sendMessage(player, "You unlock the gate and enter the room.")
-                        setAttribute(player, DesertTreasure.attributeUnlockedGate, true)
-                    }
+                    if (!node.isActive) return@on true
+                    // The key is consumed only once the crossing has been accepted below.
+                    val key = player.inventory.getItem(Item(Items.WARM_KEY_4656)) ?: return@on true
+                    if (!isInInventorySlot(player, key)) return@on true
+                    if (!DoorActionHandler.handleAutowalkDoor(player, node.asScenery())) return@on true
+                    if (!removeItemFromSlot(player, key)) return@on true
+                    sendMessage(player, "You unlock the gate and enter the room.")
+                    setAttribute(player, DesertTreasure.attributeUnlockedGate, true)
+                    spawnFareed(player)
+                    return@on true
                 }
                 // Fight if unlocked gate, drop recovery diamond if done.
                 if (getAttribute(player, DesertTreasure.attributeUnlockedGate, false)) {
                     if (DesertTreasure.getSubStage(player, DesertTreasure.attributeSmokeStage) == 1 &&
-                        getAttribute<NPC?>(player, DesertTreasure.attributeFareedInstance, null) == null
+                        getAttribute<NPC?>(player, DesertTreasure.attributeFareedInstance, null)?.isActive != true
                     ) {
-                        DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
-                        val npc = core.game.node.entity.npc.NPC.create(NPCs.FAREED_1977, Location(3315, 9376, 0))
-                        setAttribute(player, DesertTreasure.attributeFareedInstance, npc)
-                        setAttribute(npc, "target", player)
-                        npc.isRespawn = false
-                        npc.init()
-                        npc.attack(player)
-                        sendChat(npc, "You dare trespass in my realm?")
+                        if (DoorActionHandler.handleAutowalkDoor(player, node.asScenery())) spawnFareed(player)
                     } else if (DesertTreasure.getSubStage(player, DesertTreasure.attributeSmokeStage) >= 100) {
-                        DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
-                        if (!inInventory(player, Items.SMOKE_DIAMOND_4672) && !inBank(
-                                player,
-                                Items.SMOKE_DIAMOND_4672
-                            )
+                        if (!DoorActionHandler.handleAutowalkDoor(player, node.asScenery())) return@on true
+                        if (getAttribute(player, DesertTreasure.attributeSmokeDiamondInserted, 0) == 0 &&
+                            !DesertTreasure.ownsQuestItem(player, Items.SMOKE_DIAMOND_4672)
                         ) {
                             sendMessage(
                                 player,
@@ -93,6 +107,8 @@ class DiamondOfSmokeListeners : InteractionListener {
                             )
                             GroundItemManager.create(Item(Items.SMOKE_DIAMOND_4672), Location(3315, 9376, 0), player)
                         }
+                    } else {
+                        DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
                     }
                 } else {
                     sendMessage(player, "The gate is locked.")
@@ -107,7 +123,7 @@ class DiamondOfSmokeListeners : InteractionListener {
         }
 
 
-        on(Scenery.A_DARK_HOLE_31367, SCENERY, "enter") { player, node ->
+        on(Scenery.A_DARK_HOLE_31367, SCENERY, "enter") { player, _ ->
             // You have to come from the Pollnivneach Slayer Dungeon, then this will tele you back.
             sendDialogueLines(
                 player,
@@ -118,12 +134,7 @@ class DiamondOfSmokeListeners : InteractionListener {
         }
 
         // NE Standing Torch
-        onUseWith(
-            IntType.SCENERY,
-            Items.TINDERBOX_590,
-            Scenery.STANDING_TORCH_6406,
-            Scenery.STANDING_TORCH_6413
-        ) { player, used, with ->
+        onUseWith(IntType.SCENERY, Items.TINDERBOX_590, Scenery.STANDING_TORCH_6406, Scenery.STANDING_TORCH_6413) { player, _, _ ->
             if (getDynLevel(player, Skills.FIREMAKING) < 50) {
                 sendMessage(player, "You need a firemaking level of 50 to light this torch.")
                 return@onUseWith true
@@ -142,12 +153,7 @@ class DiamondOfSmokeListeners : InteractionListener {
         }
 
         // SE Standing Torch
-        onUseWith(
-            IntType.SCENERY,
-            Items.TINDERBOX_590,
-            Scenery.STANDING_TORCH_6408,
-            Scenery.STANDING_TORCH_6414
-        ) { player, used, with ->
+        onUseWith(IntType.SCENERY, Items.TINDERBOX_590, Scenery.STANDING_TORCH_6408, Scenery.STANDING_TORCH_6414) { player, _, _ ->
             if (getDynLevel(player, Skills.FIREMAKING) < 50) {
                 sendMessage(player, "You need a firemaking level of 50 to light this torch.")
                 return@onUseWith true
@@ -166,12 +172,7 @@ class DiamondOfSmokeListeners : InteractionListener {
         }
 
         // SW Standing Torch
-        onUseWith(
-            IntType.SCENERY,
-            Items.TINDERBOX_590,
-            Scenery.STANDING_TORCH_6410,
-            Scenery.STANDING_TORCH_6415
-        ) { player, used, with ->
+        onUseWith(IntType.SCENERY, Items.TINDERBOX_590, Scenery.STANDING_TORCH_6410, Scenery.STANDING_TORCH_6415) { player, _, _ ->
             if (getDynLevel(player, Skills.FIREMAKING) < 50) {
                 sendMessage(player, "You need a firemaking level of 50 to light this torch.")
                 return@onUseWith true
@@ -190,12 +191,7 @@ class DiamondOfSmokeListeners : InteractionListener {
         }
 
         // NW Standing Torch
-        onUseWith(
-            IntType.SCENERY,
-            Items.TINDERBOX_590,
-            Scenery.STANDING_TORCH_6412,
-            Scenery.STANDING_TORCH_6416
-        ) { player, used, with ->
+        onUseWith(IntType.SCENERY, Items.TINDERBOX_590, Scenery.STANDING_TORCH_6412, Scenery.STANDING_TORCH_6416) { player, _, _ ->
             if (getDynLevel(player, Skills.FIREMAKING) < 50) {
                 sendMessage(player, "You need a firemaking level of 50 to light this torch.")
                 return@onUseWith true
@@ -218,7 +214,7 @@ class DiamondOfSmokeListeners : InteractionListener {
 class StandingTorchTimer(
     private val timerIdentifier: String = "deserttreasureunknowntimer",
     private val torchVarbit: Int = 0
-) : RSTimer(secondsToTicks(150), timerIdentifier) {
+) : RSTimer(secondsToTicks(150), timerIdentifier, isSoft = true) {
     override fun run(entity: Entity): Boolean {
         if (entity is Player) {
             when (timerIdentifier) {
@@ -246,7 +242,6 @@ class StandingTorchTimer(
             }
             setVarbit(entity, torchVarbit, 0)
         }
-        entity.timers.removeTimer(this)
-        return true
+        return false
     }
 }

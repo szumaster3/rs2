@@ -2,6 +2,7 @@ package content.region.desert.al_kharid.dialogue
 
 import core.api.addItem
 import core.api.inInventory
+import core.api.sendMessage
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
@@ -29,16 +30,19 @@ class AliTheLeafletDialogue : DialogueFile() {
             302 -> npcl(FaceAnim.CHILD_FRIENDLY, "I think they're just sour because he's better at making money than them.").also { stage++ }
             303 -> npcl(FaceAnim.CHILD_FRIENDLY, "The flyer advertises the different shops you can find in Al Kharid.").also { stage++ }
             304 -> npcl(FaceAnim.CHILD_THINKING, "It also entitles you to money off your next purchase in any of the shops listed on it. It's Ali's way of getting on the good side of the traders.").also { stage++ }
-            305 -> playerl(FaceAnim.ASKING, "Which shops?").also {
-                end()
-                if (inInventory(player!!, Items.AL_KHARID_FLYER_7922)) {
+            305 -> playerl(FaceAnim.ASKING, "Which shops?").also { stage++ }
+            306 -> {
+                val recipient = player ?: return
+                if (inInventory(recipient, Items.AL_KHARID_FLYER_7922)) {
                     npcl(FaceAnim.CHILD_SUSPICIOUS, "Are you trying to be funny or has age turned your brain to mush? Look at the flyer you already have!")
-                    stage = END_DIALOGUE
-                } else {
-                    addItem(player!!, Items.AL_KHARID_FLYER_7922)
+                } else if (addItem(recipient, Items.AL_KHARID_FLYER_7922)) {
                     npcl(FaceAnim.CHILD_FRIENDLY, "Here! Take one and let me get back to work.")
-                    stage = END_DIALOGUE
+                } else {
+                    end()
+                    sendMessage(recipient, "You don't have enough inventory space.")
+                    return
                 }
+                stage = END_DIALOGUE
             }
             401 -> npcl(FaceAnim.CHILD_NORMAL, "I'm very busy, so listen carefully! I shall say this only once.").also { stage++ }
             402 -> npcl(FaceAnim.CHILD_THINKING, "Apart from a busy and wonderous market place in Al Kharid to the south, there is the Duel Arena to the south-east where you can challenge other players to a fight.").also { stage++ }

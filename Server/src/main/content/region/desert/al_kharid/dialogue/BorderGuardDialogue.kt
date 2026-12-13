@@ -1,12 +1,13 @@
 package content.region.desert.al_kharid.dialogue
 
 import content.data.Quests
-
 import content.region.desert.al_kharid.plugin.AlkharidPlugin
 import core.api.isQuestComplete
 import core.game.dialogue.DialogueFile
 import core.game.world.map.Location
 import core.tools.END_DIALOGUE
+import core.game.dialogue.FaceAnim
+import shared.consts.NPCs
 
 /**
  * Represents the Border Guard dialogue.
@@ -21,16 +22,17 @@ class BorderGuardDialogue(private var gateLocation: Location? = null) : Dialogue
     }
 
     override fun handle(componentID: Int, buttonID: Int) {
+        val p = player ?: return
         when (stage) {
             0 -> {
-                if (gateLocation == null) gateLocation = AlkharidPlugin.findTollGate(player!!)
+                if (gateLocation == null) gateLocation = AlkharidPlugin.findTollGate(p)
                 player("Can I come through this gate?")
                 stage++
             }
-            1 -> if (!isQuestComplete(player!!, Quests.PRINCE_ALI_RESCUE.questName)) {
-                npcl("You must pay a toll of 10 gold coins to pass.").also { stage++ }
+            1 -> if (!isQuestComplete(p, Quests.PRINCE_ALI_RESCUE.questName)) {
+                npcl(NPCs.BORDER_GUARD_7912, FaceAnim.FRIENDLY, "You must pay a toll of 10 gold coins to pass.").also { stage++ }
             } else {
-                npcl("You may pass for free, you are a friend of Al-Kharid.").also { stage = 100 }
+                npcl(NPCs.BORDER_GUARD_7912, FaceAnim.FRIENDLY, "You may pass for free, you are a friend of Al-Kharid.").also { stage = 100 }
             }
 
             2 -> options("Okay, I'll pay.", "Who does my money go to?", "No thanks, I'll walk around.").also { stage++ }
@@ -41,8 +43,8 @@ class BorderGuardDialogue(private var gateLocation: Location? = null) : Dialogue
                 3 -> player("No thanks, I'll walk around.").also { stage++ }
             }
 
-            4 -> npcl("As you wish. Don't go too near the scorpions.").also { stage = END_DIALOGUE }
-            20 -> npc("The money goes to the city of Al-Kharid.", "Will you pay the toll?").also { stage++ }
+            4 -> npcl(NPCs.BORDER_GUARD_7912, FaceAnim.FRIENDLY, "As you wish. Don't go too near the scorpions.").also { stage = END_DIALOGUE }
+            20 -> npc(NPCs.BORDER_GUARD_7912, "The money goes to the city of Al-Kharid.", "Will you pay the toll?").also { stage++ }
             21 -> options("Okay, I'll pay.", "No thanks, I'll walk around.").also { stage++ }
             22 -> when (buttonID) {
                 1 -> cross(true)

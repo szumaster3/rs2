@@ -3,6 +3,7 @@ package content.region.desert.uzer.quest.golem
 import content.data.Quests
 
 import core.api.finishQuest
+import core.api.getAttribute
 import core.api.getQuestStage
 import core.api.isQuestComplete
 import core.api.setQuestStage
@@ -34,8 +35,8 @@ class ClayGolemDialogue(player: Player? = null) : Dialogue(player) {
     private var flow = Flow.NONE
 
     override fun open(vararg objects: Any?): Boolean {
-        npc = objects[0] as NPC
-        val p = player!!
+        npc = objects.firstOrNull() as? NPC ?: return false
+        val p = player ?: return false
 
         flow = when {
             isQuestComplete(p, Quests.THE_GOLEM.questName) -> Flow.AFTER_QUEST
@@ -43,15 +44,16 @@ class ClayGolemDialogue(player: Player? = null) : Dialogue(player) {
                 0 -> Flow.FIRST_MEET
                 1 -> Flow.NEEDS_REPAIR
                 2, 3 -> Flow.AFTER_REPAIR
-                4, 5 -> Flow.NOT_BELIEVE
-                6, 7 -> Flow.REPEATING
-                8 -> Flow.PROGRAM_UPDATE
+                4 -> Flow.NOT_BELIEVE
+                5, 6, 7 -> Flow.REPEATING
+                8 -> if (getAttribute(p, "the-golem:program-submitted", false)) Flow.PROGRAM_UPDATE else Flow.REPEATING
                 else -> Flow.NONE
             }
         }
 
         stage = 0
-        return true
+        if (flow == Flow.NONE) return false
+        return handle(0, 0)
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
@@ -77,7 +79,7 @@ class ClayGolemDialogue(player: Player? = null) : Dialogue(player) {
         val p = player!!
         when (stage) {
             0 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Damage... severe...", "task... incomplete...").also { stage++ }
-            1 -> options("Select an option", "Shall I try to repair you?", "I'm not going to find a conversation here!")
+            1 -> options("Shall I try to repair you?", "I'm not going to find a conversation here!").also { stage++ }
             2 -> when (buttonId) {
                 1 -> {
                     if (p.questRepository.getQuest(Quests.THE_GOLEM.questName)?.hasRequirements(p) == true) {
@@ -115,7 +117,7 @@ class ClayGolemDialogue(player: Player? = null) : Dialogue(player) {
             4 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "A great demon. It broke through from its dimension to attack the city.").also { stage++ }
             5 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "The golem army was created to fight it. Many were destroyed, but we drove the demon back!").also { stage++ }
             6 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "The demon is still wounded. You must open the portal so that I can strike the final blow and complete my task.").also {
-                setQuestStage(p, Quests.THE_GOLEM.questName, 3)
+                if (getQuestStage(p, Quests.THE_GOLEM.questName) == 2) setQuestStage(p, Quests.THE_GOLEM.questName, 3)
                 stage = END_DIALOGUE
             }
         }
@@ -129,7 +131,7 @@ class ClayGolemDialogue(player: Player? = null) : Dialogue(player) {
             2 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "The demon must be defeated...").also { stage++ }
             3 -> player("No, you don't understand. I saw the demon's skeleton. It must have died of its wounds.").also { stage++ }
             4 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Demon must be defeated! Task incomplete.").also {
-                setQuestStage(p, Quests.THE_GOLEM.questName, 5)
+                if (getQuestStage(p, Quests.THE_GOLEM.questName) == 4) setQuestStage(p, Quests.THE_GOLEM.questName, 5)
                 stage = END_DIALOGUE
             }
         }
@@ -154,7 +156,9 @@ class ClayGolemDialogue(player: Player? = null) : Dialogue(player) {
             0 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "New instructions...", "Updating program...").also { stage++ }
             1 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Task complete!").also { stage++ }
             2 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Thank you. Now my mind is at rest.").also {
-                finishQuest(p, Quests.THE_GOLEM.questName)
+                if (getQuestStage(p, Quests.THE_GOLEM.questName) == 8 && getAttribute(p, "the-golem:program-submitted", false)) {
+                    finishQuest(p, Quests.THE_GOLEM.questName)
+                }
                 stage = END_DIALOGUE
             }
         }

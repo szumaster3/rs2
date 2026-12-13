@@ -1,12 +1,12 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.plugin.Initializable
@@ -23,6 +23,7 @@ import shared.consts.NPCs
 class AskeladdenDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
+        npc = args.firstOrNull() as? NPC ?: return false
         when {
             inInventory(player, Items.PROMISSORY_NOTE_3709, 1) -> {
                 playerl(FaceAnim.ASKING, "I thought you really liked the long hall?")
@@ -44,12 +45,12 @@ class AskeladdenDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 40
             }
 
-            getQuestStage(player, Quests.THE_FREMENNIK_TRIALS.questName) > 0 -> {
-                player("Hello there.")
-            }
-
             getAttribute(player, GameAttributes.QUEST_VIKING_STEW_START, false) -> {
                 player("Hello there. I understand you managed to get some", "golden wool from Lalli?")
+            }
+
+            getQuestStage(player, Quests.THE_FREMENNIK_TRIALS.questName) > 0 -> {
+                player("Hello there.")
             }
 
             else -> {
@@ -86,20 +87,34 @@ class AskeladdenDialogue(player: Player? = null) : Dialogue(player) {
             19 -> npcl(FaceAnim.CHILD_FRIENDLY, "Well I'll tell you what buddy; As it's you, I'll give you that written promise. All I ask in return for it is a measly 5000 gold. What do you say?").also { stage++ }
             20 -> options("Yes", "No").also { stage++ }
             21 -> when (buttonId) {
-                1 -> if (inInventory(player, Items.COINS_995, 5000) && !player.inventory.isFull) {
-                    playerl(FaceAnim.HAPPY, "That's all you want in return? Sure thing. Here you go.").also { stage++ }
-                } else {
-                    playerl(FaceAnim.SAD, "I don't think so... That's really quite a lot of money...").also { stage = 26 }
+                1 -> when {
+                    !inInventory(player, Items.COINS_995, 5000) -> playerl(FaceAnim.SAD, "I don't think so... That's really quite a lot of money...").also { stage = 26 }
+                    amountInInventory(player, Items.COINS_995) > 5000 && !hasSpaceFor(player, Items.PROMISSORY_NOTE_3709) -> {
+                        sendMessage(player, "You don't have enough inventory space.")
+                        end()
+                    }
+                    else -> playerl(FaceAnim.HAPPY, "That's all you want in return? Sure thing. Here you go.").also { stage++ }
                 }
                 2 -> playerl(FaceAnim.SAD, "I don't think so... That's really quite a lot of money...").also { stage = 26 }
             }
-            22 -> npcl(FaceAnim.CHILD_FRIENDLY, "Done, and done. Let me know if you got any more cash burning a hole in your pocket I can relieve you of, buddy.").also {
-                removeItem(player, Item(Items.COINS_995, 5000))
-                addItemOrDrop(player, Items.PROMISSORY_NOTE_3709, 1)
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+            22 -> {
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) != 13 ||
+                    hasAnItem(player, Items.PROMISSORY_NOTE_3709).exists() ||
+                    !removeItem(player, Item(Items.COINS_995, 5000))
+                ) {
+                    end()
+                    return true
+                }
+                if (!addItem(player, Items.PROMISSORY_NOTE_3709)) {
+                    addItem(player, Items.COINS_995, 5000)
+                    sendMessage(player, "You don't have enough inventory space.")
+                    end()
+                    return true
+                }
+                setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 14)
+                npcl(FaceAnim.CHILD_FRIENDLY, "Done, and done. Let me know if you got any more cash burning a hole in your pocket I can relieve you of, buddy.")
                 stage = 1000
             }
-            25 -> playerl(FaceAnim.SAD, "I don't think so... That's really quite a lot of money...").also { stage++ }
             26 -> npcl(FaceAnim.CHILD_LOUDLY_LAUGHING, "Hey, suit yourself buddy. You change your mind, the bank of Askeladden is open for deposits 24 hours a day! Eh-heh- heh-heh-heh.").also { stage = 1000 }
             27 -> npcl(FaceAnim.CHILD_FRIENDLY, "I do!").also { stage++ }
             28 -> playerl(FaceAnim.ASKING, "Then why did you sign this guarantee that you will never enter it again?").also { stage++ }

@@ -58,7 +58,7 @@ class TheGolem : Quest(Quests.THE_GOLEM, Vars.VARBIT_QUEST_THE_GOLEM_PROGRESS_34
             line(player, "I should tell the golem the good news.", ln++, stage > 4)
         }
         if (stage > 4) {
-            line(player, "The demon doesn't think its task is complete.", ln++, stage > 7)
+            line(player, "The golem doesn't think its task is complete.", ln++, stage > 7)
         }
         if (stage >= 100) {
             ln++

@@ -1,7 +1,6 @@
 package content.region.desert.al_kharid.dialogue
 
 import content.data.Quests
-
 import core.api.openNpcShop
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
@@ -19,7 +18,7 @@ import shared.consts.NPCs
 class GemTraderDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = (args[0] as NPC).getShownNPC(player)
+        npc = (args.firstOrNull() as? NPC ?: return false).getShownNPC(player)
         val qstage = player?.questRepository?.getStage(Quests.FAMILY_CREST.questName) ?: -1
         if (qstage == 12) {
             npc("Good day to you, traveller.", "Would you be interested in buying some gems?")
@@ -60,7 +59,9 @@ class GemTraderDialogue(player: Player? = null) : Dialogue(player) {
             103 -> npc("Well, maybe we'll all get lucky", "and the scorpions will deal with him.").also { stage++ }
             104 -> {
                 end()
-                setQuestStage(player, Quests.FAMILY_CREST.questName, 13)
+                if (player.questRepository.getStage(Quests.FAMILY_CREST.questName) == 12) {
+                    setQuestStage(player, Quests.FAMILY_CREST.questName, 13)
+                }
             }
         }
         return true

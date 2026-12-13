@@ -1,16 +1,13 @@
 package content.region.fremennik.rellekka.quest.viking.npc
 
-import content.data.GameAttributes
 import core.api.addItemOrDrop
-import core.api.clearHintIcon
-import core.api.registerHintIcon
+import core.api.submitWorldPulse
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
-import core.game.world.GameWorld.Pulser
 import core.game.world.map.Location
 import core.game.world.repository.Repository
 import core.game.world.update.flag.context.Animation
@@ -25,7 +22,8 @@ import shared.consts.NPCs
 class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSession? = null) : AbstractNPC(id, location) {
     val session: KoscheiSession?
     var type: KoscheiType?
-    var isCommenced = false
+    private var isCommenced = false
+    private var ending = false
 
     init {
         this.isWalks = true
@@ -36,8 +34,8 @@ class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSessio
 
     override fun init() {
         super.init()
-        if (session?.player?.location?.regionId == 10653) {
-            Pulser.submit(KoscheiSpawnPulse(session.player, this))
+        if (session != null && session.isCurrent) {
+            submitWorldPulse(KoscheiSpawnPulse(session.player, this))
         } else {
             session?.close()
         }
@@ -48,8 +46,8 @@ class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSessio
         if (session == null) {
             return
         }
-        if (!session.player.isActive) {
-            clear()
+        if (!session.isCurrent) {
+            session.close()
             return
         }
         if (isCommenced && !properties.combatPulse.isAttacking) {
@@ -58,33 +56,54 @@ class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSessio
     }
 
     override fun startDeath(killer: Entity?) {
-        if (killer === session!!.player) {
-            if (type !== KoscheiType.FOURTH_FORM) {
-                type!!.transform(this, session!!.player)
-            } else {
-                session?.player?.sendMessage("Congratulations! You have completed the warriors trial!")
-                session?.player?.setAttribute(GameAttributes.QUEST_VIKING_THORVALD_VOTE, true)
-                session?.player?.setAttribute(GameAttributes.QUEST_VIKING_VOTES, session.player.getAttribute(GameAttributes.QUEST_VIKING_VOTES, 0) + 1)
-                session?.player?.removeAttribute(GameAttributes.QUEST_VIKING_THORVALD_START)
-                addItemOrDrop(session?.player!!, Items.FREMENNIK_BLADE_3757, 1)
-                clearHintIcon(session.player)
-                session.close()
-            }
+        val fight = session
+        val form = type
+        if (fight == null || form == null || killer !== fight.player) {
+            super.startDeath(killer)
             return
         }
-        super.startDeath(killer)
+        if (!fight.isCurrent || ending || !isCommenced) return
+        isCommenced = false
+        if (form != KoscheiType.FOURTH_FORM) {
+            form.transform(this, fight.player)
+            return
+        }
+        ending = true
+        if (fight.awardVote()) {
+            fight.player.sendMessage("Congratulations! You have completed the warriors trial!")
+            addItemOrDrop(fight.player, Items.FREMENNIK_BLADE_3757, 1)
+        }
+        fight.close()
     }
 
     override fun sendImpact(state: BattleState?) {
+        if (state == null) return
+        val fight = session
+        if (fight == null || !fight.isCurrent || !isCommenced || state.victim !== fight.player) {
+            state.neutralizeHits()
+            return
+        }
+        val player = fight.player
         if (type == KoscheiType.FOURTH_FORM) {
-            if (session?.player?.skills?.lifepoints!! < 2) {
-                session.player.fullRestore()
-                properties.combatPulse.stop()
-                Pulser.submit(FightEndPulse(session.player, this))
+            val hp = player.skills.lifepoints
+            if (hp <= 0) {
+                state.neutralizeHits()
                 return
-            } else {
-                session.player.skills?.decrementPrayerPoints(session.player.skills?.prayerPoints!!)
             }
+            if (hp == 1) {
+                ending = true
+                isCommenced = false
+                state.neutralizeHits()
+                properties.combatPulse.stop()
+                player.properties.combatPulse.stop()
+                player.fullRestore()
+                submitWorldPulse(FightEndPulse(player, this))
+                return
+            }
+            player.skills.decrementPrayerPoints(player.skills.prayerPoints)
+            // Leave the player alive for the scripted defeat on the next swing.
+            state.estimatedHit = state.estimatedHit.coerceAtMost(hp - 1)
+            state.secondaryHit = state.secondaryHit.coerceAtMost(hp - 1 - state.estimatedHit.coerceAtLeast(0))
         }
         super.sendImpact(state)
     }
@@ -92,20 +111,11 @@ class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSessio
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC = KoscheiNPC(id, location, null)
 
     override fun isAttackable(entity: Entity, style: CombatStyle, message: Boolean): Boolean {
-        if (session == null) {
-            return false
-        }
-        return session.player == entity
+        return canSelectTarget(entity)
     }
 
-    override fun canSelectTarget(target: Entity): Boolean {
-        if (target is Player) {
-            if (target != session!!.player) {
-                return false
-            }
-        }
-        return true
-    }
+    override fun canSelectTarget(target: Entity): Boolean =
+        isCommenced && session != null && session.isCurrent && target === session.player
 
     override fun getIds(): IntArray =
         intArrayOf(
@@ -135,7 +145,7 @@ class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSessio
             koschei.animate(Animation(Animations.SANCTUARY_1057))
             koschei.type = newType
             koschei.transform(newType.npcId)
-            Pulser.submit(KoscheiSpawnPulse(player, koschei))
+            submitWorldPulse(KoscheiSpawnPulse(player, koschei))
         }
 
         operator fun next(): KoscheiType = values()[ordinal + 1]
@@ -158,36 +168,35 @@ class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSessio
     /**
      * Pulse that handles Koschei's spawn intro sequence.
      */
-    class KoscheiSpawnPulse(val player: Player?, val koschei: KoscheiNPC) : Pulse() {
-        var counter = 0
+    class KoscheiSpawnPulse(val player: Player, val koschei: KoscheiNPC) : Pulse(1, player, koschei) {
+        private var counter = 0
 
         override fun pulse(): Boolean {
+            val fight = koschei.session ?: return true
+            val form = koschei.type ?: return true
+            if (!fight.isCurrent || koschei.ending) return true
             when (counter++) {
-                0 ->
-                    koschei.face(player).also {
-                        koschei.unlock()
-                        player?.face(koschei)
-                    }
-                1 ->
-                    if (koschei.type?.appearDialogues?.size!! > 0) {
-                        player?.dialogueInterpreter?.sendDialogues(
-                            NPCs.KOSCHEI_THE_DEATHLESS_1291,
-                            core.game.dialogue.FaceAnim.NEUTRAL,
-                            *koschei.type!!.appearDialogues,
-                        )
-                    } else {
-                        counter = 4
-                    }
-
-                4 ->
-                    koschei.attack(player).also {
-                        if (koschei.type?.appearMessage?.isNotEmpty() == true) {
-                            koschei.sendChat(koschei.type?.appearMessage)
-                            if (player != null) {
-                                registerHintIcon(player, koschei)
-                            }
-                        }
-                    }
+                0 -> {
+                    koschei.face(player)
+                    koschei.unlock()
+                    player.face(koschei)
+                }
+                1 -> if (form.appearDialogues.isNotEmpty()) {
+                    player.dialogueInterpreter.sendDialogues(
+                        form.npcId,
+                        core.game.dialogue.FaceAnim.NEUTRAL,
+                        *form.appearDialogues,
+                    )
+                } else {
+                    counter = 4
+                }
+                4 -> {
+                    koschei.isCommenced = true
+                    koschei.attack(player)
+                    form.appearMessage?.let { koschei.sendChat(it) }
+                    fight.showHint()
+                    return true
+                }
             }
             return false
         }
@@ -196,35 +205,46 @@ class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSessio
     /**
      * Pulse that triggers when the fight ends due to player's near-death in fourth form.
      */
-    class FightEndPulse(val player: Player?, val koschei: KoscheiNPC) : Pulse() {
-        var counter = 0
+    class FightEndPulse(val player: Player, val koschei: KoscheiNPC) : Pulse(1, player) {
+        private var counter = 0
+        private var locked = false
 
         override fun pulse(): Boolean {
+            val fight = koschei.session ?: return true
+            if (counter <= 3 && !fight.isCurrent) return true
             when (counter++) {
-                0 -> player?.lock().also { player?.animate(Animation(Animations.VIKING_DROP_TO_KNEE_AND_BACKTOREADY_1332)).also { player?.sendMessage("Oh dear you are...") } }
-                1 -> player?.setAttribute(GameAttributes.QUEST_VIKING_THORVALD_VOTE, true).also {
-                    player?.setAttribute(
-                        GameAttributes.QUEST_VIKING_VOTES,
-                        player.getAttribute(GameAttributes.QUEST_VIKING_VOTES, 0) + 1,
-                    )
-                    player?.removeAttribute(GameAttributes.QUEST_VIKING_THORVALD_START)
+                0 -> {
+                    player.lock()
+                    locked = true
+                    player.animate(Animation(Animations.VIKING_DROP_TO_KNEE_AND_BACKTOREADY_1332))
+                    player.sendMessage("Oh dear you are...")
                 }
-
-                3 -> player?.teleport(Location.create(2666, 3694, 1)).also { koschei.session?.close() }
-                4 -> player?.sendMessage("...still alive somehow?")
-                6 ->
-                    player?.dialogueInterpreter?.open(
-                        NPCs.VIKING_THORVALD_1289,
-                        Repository.findNPC(NPCs.VIKING_THORVALD_1289),
-                        this,
-                    )
-
-                7 ->
-                    player
-                        ?.unlock()
-                        .also { player?.sendMessage("Congratulations! You have passed the warrior's trial!") }
+                1 -> if (!fight.awardVote()) return true
+                3 -> {
+                    fight.close()
+                    player.teleport(Location.create(2666, 3694, 0))
+                }
+                4 -> player.sendMessage("...still alive somehow?")
+                6 -> player.dialogueInterpreter.open(
+                    NPCs.VIKING_THORVALD_1289,
+                    Repository.findNPC(NPCs.VIKING_THORVALD_1289),
+                    this,
+                )
+                7 -> {
+                    player.sendMessage("Congratulations! You have passed the warrior's trial!")
+                    return true
+                }
             }
             return false
+        }
+
+        override fun stop() {
+            super.stop()
+            koschei.session?.close()
+            if (locked) {
+                locked = false
+                player.unlock()
+            }
         }
     }
 }

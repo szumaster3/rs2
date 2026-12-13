@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
@@ -27,7 +26,7 @@ class SkulgrimenDialogue(player: Player? = null) : Dialogue(player) {
     private var selectedArmour: RockShellArmour? = null
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         when {
             inInventory(player, Items.UNUSUAL_FISH_3703, 1) -> {
                 playerl(FaceAnim.HAPPY, "Hi there. I got your fish, so can I have that bowstring for Sigli now?")
@@ -89,14 +88,20 @@ class SkulgrimenDialogue(player: Player? = null) : Dialogue(player) {
 
             10 -> npcl(FaceAnim.HAPPY, "Make a good trophy. You get me that fish, I give you the bowstring. What do you say? We got a deal?").also { stage++ }
             11 -> playerl(FaceAnim.HAPPY, "Sounds good to me.").also {
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 6) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 7)
+                }
                 stage = END_DIALOGUE
             }
             15 -> npcl(FaceAnim.EXTREMELY_SHOCKED, "What? There's another one?").also { stage++ }
             16 -> playerl(FaceAnim.ANNOYED, "Er... no, it's the one for you that I'm looking for...").also { stage++ }
             17 -> npcl(FaceAnim.ANNOYED, "Ah. I see. I already told you. Some guy down by the docks was bragging. Best ask there, I reckon.").also { stage = END_DIALOGUE }
-            20 -> npcl(FaceAnim.HAPPY, "Ohh... That's a nice fish. Very pleased. Here. Take the bowstring. You fulfilled agreement. Only fair I do same. Good work outerlander.").also {
-                removeItem(player, Items.UNUSUAL_FISH_3703)
+            20 -> {
+                if (!removeItem(player, Items.UNUSUAL_FISH_3703)) {
+                    end()
+                    return true
+                }
+                npcl(FaceAnim.HAPPY, "Ohh... That's a nice fish. Very pleased. Here. Take the bowstring. You fulfilled agreement. Only fair I do same. Good work outerlander.")
                 addItemOrDrop(player, Items.CUSTOM_BOW_STRING_3702, 1)
                 stage++
             }
@@ -135,8 +140,9 @@ class SkulgrimenDialogue(player: Player? = null) : Dialogue(player) {
                     else -> null
                 }
 
-                if (selectedArmour != null) {
-                    npcl(FaceAnim.HALF_ASKING, "It'll cost ${selectedArmour!!.price} coins. That ok?").also { stage = 106 }
+                val armour = selectedArmour
+                if (armour != null) {
+                    npcl(FaceAnim.HALF_ASKING, "It'll cost ${armour.price} coins. That ok?").also { stage = 106 }
                 } else {
                     npcl(FaceAnim.FRIENDLY, "As you wish.").also { stage = END_DIALOGUE }
                 }
@@ -145,7 +151,10 @@ class SkulgrimenDialogue(player: Player? = null) : Dialogue(player) {
             106 -> options("YES", "NO").also { stage = 107 }
             107 -> when (buttonId) {
                 1 -> {
-                    val armour = selectedArmour!!
+                    val armour = selectedArmour ?: run {
+                        end()
+                        return true
+                    }
                     val hasMaterials = player!!.inventory.containsItems(
                         Item(Items.COINS_995, armour.price),
                         Item(Items.DAGANNOTH_HIDE_6155, armour.hideAmount),

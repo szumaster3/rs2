@@ -18,6 +18,7 @@ import shared.consts.Items
 import shared.consts.NPCs
 
 /**
+ * Represents the RowdySlaveNPC.
  * @author 'Vexia
  */
 class RowdySlaveNPC : AbstractNPC {
@@ -56,8 +57,9 @@ class RowdySlaveNPC : AbstractNPC {
                 }
 
                 override fun handle(player: Player, node: Node, option: String): Boolean {
-                    (node as NPC).sendChat(CHATS[RandomFunction.random(CHATS.size)])
-                    node.attack(player)
+                    val slave = node as? NPC ?: return false
+                    slave.sendChat(CHATS[RandomFunction.random(CHATS.size)])
+                    slave.attack(player)
                     return true
                 }
             },

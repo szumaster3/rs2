@@ -20,7 +20,7 @@ import shared.consts.Animations
 class AliTheCamelDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        val phrase = RandomFunction.random(0, 2)
+        val phrase = RandomFunction.random(3)
         when (phrase) {
             0 -> player(FaceAnim.AFRAID, "That beast would probably bite my fingers off", "if I tried to pet it")
             1 -> player(FaceAnim.DISGUSTED, "I'm not going to pet that! I might get fleas", "or something else that nasty creature", "might have.")
@@ -32,13 +32,12 @@ class AliTheCamelDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                player.lock()
+                player.lock(4)
                 player.animate(Animation(Animations.PLAYER_ASSIST_7299))
                 player.impactHandler.disabledTicks = 3
                 Pulser.submit(
                     object : Pulse(4, player) {
                         override fun pulse(): Boolean {
-                            player.unlock()
                             player.animator.reset()
                             return true
                         }

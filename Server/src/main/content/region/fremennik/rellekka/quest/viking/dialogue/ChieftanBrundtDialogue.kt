@@ -8,12 +8,10 @@ import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
-import core.game.node.item.Item
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
-import kotlin.random.Random
 
 /**
  * Represents the Chieftan Brundt dialogue.
@@ -51,29 +49,19 @@ class ChieftanBrundtDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 500
             }
 
-            getAttribute(player, GameAttributes.QUEST_VIKING_VOTES, 0) >= 7 -> {
-                npcl(FaceAnim.HAPPY, "Greetings again outerlander! How goes your attempts to gain votes with the council of elders?")
-                stage = 545
-            }
-
-            getAttribute(player, GameAttributes.QUEST_VIKING_VOTES, 0) in 3..6 -> {
-                npcl(FaceAnim.HAPPY, "Greetings again outerlander! How goes your attempts to gain votes with the council of elders?")
-                stage = 540
-            }
-
-            getAttribute(player, GameAttributes.QUEST_VIKING_VOTES, 0) == 1 -> {
-                npcl(FaceAnim.HAPPY, "Greetings again outerlander! How goes your attempts to gain votes with the council of elders?")
-                stage = 535
-            }
-
-            getAttribute(player, GameAttributes.QUEST_VIKING_VOTES, -1) == 0 -> {
-                npcl(FaceAnim.HAPPY, "Greetings again outerlander! How goes your attempts to gain votes with the council of elders?")
-                stage = 530
-            }
-
             isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
                 npcl(FaceAnim.HAPPY, "Hello again, ${if (player?.isMale == true) "brother" else "sister"} ${FremennikTrials.getFremennikName(player!!)}. I hope your travels have brought you wealth and joy! What compels you to visit me on this day?")
                 stage = 600
+            }
+
+            player.questRepository.hasStarted(Quests.THE_FREMENNIK_TRIALS.questName) -> {
+                npcl(FaceAnim.HAPPY, "Greetings again outerlander! How goes your attempts to gain votes with the council of elders?")
+                stage = when (FremennikTrials.voteCount(player)) {
+                    0 -> 530
+                    1 -> 535
+                    7 -> 545
+                    else -> 540
+                }
             }
 
             else -> npc("Greetings outlander!")
@@ -134,13 +122,19 @@ class ChieftanBrundtDialogue(player: Player? = null) : Dialogue(player) {
             507 -> npcl(FaceAnim.HAPPY, "I think this is a more than fair arrangement to make, dont you?").also { stage++ }
             508 -> playerl(FaceAnim.HAPPY, "Yeah, that sounds very fair.").also { stage++ }
             509 -> npcl(FaceAnim.HAPPY, "Speak to Sigli then, and you may have my promise to reduce our sales taxes. And best of luck with the rest of your trials.").also {
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 4) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 5)
+                }
                 stage = END_DIALOGUE
             }
             510 -> npcl(FaceAnim.ANNOYED, "Ah, outerlander... if you wish to become a Fremennik you should try and pay more attention to what people tell you... ").also { stage++ }
             511 -> npcl(FaceAnim.ANNOYED, "Sigli the hunter is the only one who knows of such hunting grounds. Go and request his knowledge.").also { stage = END_DIALOGUE }
-            515 -> npcl(FaceAnim.HAPPY, "Excellent work outerlander! And so quickly, too! Here, you may take my financial report promising reduced sales taxes on all goods.").also {
-                removeItem(player, Items.TRACKING_MAP_3701)
+            515 -> {
+                if (!removeItem(player, Items.TRACKING_MAP_3701)) {
+                    end()
+                    return true
+                }
+                npcl(FaceAnim.HAPPY, "Excellent work outerlander! And so quickly, too! Here, you may take my financial report promising reduced sales taxes on all goods.")
                 addItemOrDrop(player, Items.FISCAL_STATEMENT_3708, 1)
                 stage = END_DIALOGUE
             }
@@ -151,19 +145,26 @@ class ChieftanBrundtDialogue(player: Player? = null) : Dialogue(player) {
             535 -> playerl(FaceAnim.HAPPY, "I only have one vote so far.").also { stage++ }
             536 -> npcl(FaceAnim.HAPPY, "Hmmm... well that is certainly a good start I would say. Keep up the good work!").also { stage++ }
             537 -> npcl(FaceAnim.HAPPY, "Remember: You need to get at least seven council votes to be accepted as a member of the Fremennik.").also { stage = 550 }
-            540 -> playerl(FaceAnim.HAPPY, "I only have ${getAttribute(player, GameAttributes.QUEST_VIKING_VOTES, 0)} votes so far.").also { stage++ }
+            540 -> playerl(FaceAnim.HAPPY, "I only have ${FremennikTrials.voteCount(player)} votes so far.").also { stage++ }
             541 -> npcl(FaceAnim.HAPPY, "Hmmm... you are doing very well so far, outerlander. Keep up the good work!").also { stage = 537 }
             545 -> playerl(FaceAnim.HAPPY, "I have seven members of the council prepared to vote in my favour now!").also { stage++ }
             546 -> npcl(FaceAnim.HAPPY, "I know outerlander, for I have been closely monitoring your progress so far!").also { stage++ }
             547 -> npcl(FaceAnim.HAPPY, "Then let us put the formality aside, and let me personally welcome you into the Fremennik! May you bring us honour!").also {
-                setAttribute(player, "/save:fremennikname", generateFremennikName())
                 stage = 560
             }
             548 -> sendDialogue("You require 10 free spaces in your backpack to claim your reward.").also { stage = END_DIALOGUE }
             550 -> npcl(FaceAnim.HAPPY, "If you need any help with your trials, I suggest you speak to Askeladden. He is currently doing his own trials of manhood to become a true Fremennik.").also { stage = END_DIALOGUE }
-            560 -> npcl(FaceAnim.HAPPY, "From this day onward, you are outerlander no more! In honour of your acceptance into the Fremennik, you gain a new name: ${FremennikTrials.getFremennikName(player)}.",).also {
-                cleanupAttributes(player)
+            560 -> {
+                if (getQuestStage(player, Quests.THE_FREMENNIK_TRIALS.questName) !in 1..99 ||
+                    FremennikTrials.voteCount(player) != 7
+                ) {
+                    end()
+                    return true
+                }
+                setAttribute(player, "/save:fremennikname", generateFremennikName())
+                npcl(FaceAnim.HAPPY, "From this day onward, you are outerlander no more! In honour of your acceptance into the Fremennik, you gain a new name: ${FremennikTrials.getFremennikName(player)}.",)
                 finishQuest(player, Quests.THE_FREMENNIK_TRIALS.questName)
+                cleanupAttributes(player)
                 stage = END_DIALOGUE
             }
             600 -> options("I just came to say hello.", "Do you have any quests?", "Nice hat!", "Can I hear the history of your people?", "Can I have a seal of passage?").also { stage++ }
@@ -232,7 +233,7 @@ class ChieftanBrundtDialogue(player: Player? = null) : Dialogue(player) {
             1201 -> npcl(FaceAnim.HALF_THINKING, "I suppose I can grant you one temporarily, provided you meet certain requirements.").also { stage++ }
             1202 -> npcl(FaceAnim.HAPPY, "Very well, ${FremennikTrials.getFremennikName(player!!)}! Let me look you over and see if you're strong enough for this boon.").also { stage++ }
             1203 -> {
-                if (player!!.hasItem(Item(Items.SEAL_OF_PASSAGE_9083))) {
+                if (hasAnItem(player, Items.SEAL_OF_PASSAGE_9083).exists()) {
                     npcl(FaceAnim.HALF_GUILTY, "I'm sorry, ${FremennikTrials.getFremennikName(player!!)}. You just don't have the experience needed for this gift. Please come back when you've learned more.").also { stage = END_DIALOGUE }
                 } else {
                     npcl(FaceAnim.HAPPY, "Yes, yes... I see it. You've got the strength and wisdom for this gift. Please, take this. For now.").also { stage++ }
@@ -240,8 +241,16 @@ class ChieftanBrundtDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             1204 -> {
+                if (hasAnItem(player, Items.SEAL_OF_PASSAGE_9083).exists()) {
+                    end()
+                    return true
+                }
+                if (!addItem(player, Items.SEAL_OF_PASSAGE_9083)) {
+                    sendMessage(player, "You don't have enough inventory space.")
+                    end()
+                    return true
+                }
                 sendItemDialogue(player, Items.SEAL_OF_PASSAGE_9083, "Chieftan Brundt hands you a Seal of Passage.")
-                addItemOrDrop(player, Items.SEAL_OF_PASSAGE_9083, 1)
                 stage = END_DIALOGUE
             }
         }
@@ -255,10 +264,7 @@ class ChieftanBrundtDialogue(player: Player? = null) : Dialogue(player) {
         private fun generateFremennikName(): String {
             val namePrefixes = arrayOf("Bal", "Bar", "Dal", "Dar", "Den", "Dok", "Jar", "Jik", "Lar", "Rak", "Ral", "Ril", "Sig", "Tal", "Thor", "Ton")
             val nameSuffixes = arrayOf("dar", "dor", "dur", "kal", "kar", "kir", "kur", "lah", "lak", "lim", "lor", "rak", "rar", "tin", "ton", "tor", "vald")
-            val randomPrefix = Random.nextInt(0, 15)
-            val randomSuffix = Random.nextInt(0, 16)
-
-            return "${namePrefixes[randomPrefix]}${nameSuffixes[randomSuffix]}"
+            return "${namePrefixes.random()}${nameSuffixes.random()}"
         }
 
         private fun cleanupAttributes(player: Player) {

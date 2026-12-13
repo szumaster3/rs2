@@ -57,7 +57,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
 
         @JvmStatic
         fun updateVarps(player: Player) {
-            val clayUsed = player.getAttribute("the-golem:clay-used", 0)
+            val clayUsed = player.getAttribute("the-golem:clay-used", 0).coerceIn(0, 4)
             val gemsTaken =
                 if (player.getAttribute("the-golem:gems-taken", false)) {
                     1
@@ -134,6 +134,10 @@ class TheGolemListener : InteractionListener, InterfaceListener {
         onUseWith(IntType.NPC, Items.SOFT_CLAY_1761, NPCs.CLAY_GOLEM_1907) { player, used, _ ->
             if (getQuestStage(player, Quests.THE_GOLEM.questName) == 1) {
                 var clayUsed = player.getAttribute("the-golem:clay-used", 0)
+                if (clayUsed >= 4) {
+                    setQuestStage(player, Quests.THE_GOLEM.questName, 2)
+                    return@onUseWith true
+                }
                 val msg =
                     when (clayUsed) {
                         0 -> "You apply some clay to the golem's wounds. The clay begins to harden in the hot sun."
@@ -142,7 +146,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
                         3 -> "You repair the golem with a final piece of clay."
                         else -> "Maybe you should ask the golem first!"
                     }
-                if (removeItem(player, used.asItem())) {
+                if (removeItemFromSlot(player, used.asItem())) {
                     playGlobalAudio(player.location, Sounds.GOLEM_REPAIRCLAY_1850)
                     if (msg != null) {
                         sendItemDialogue(player, Items.SOFT_CLAY_1761, msg)
@@ -166,7 +170,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
             ClimbActionHandler.climb(
                 player,
                 null,
-                SpecialLadder.getDestination(node.location)!!,
+                SpecialLadder.getDestination(node.location) ?: return@on false,
             )
             return@on true
         }
@@ -176,7 +180,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
          */
 
         on(Scenery.STAIRCASE_6372, IntType.SCENERY, "climb-up") { player, node ->
-            ClimbActionHandler.climb(player, null, SpecialLadder.getDestination(node.location)!!)
+            ClimbActionHandler.climb(player, null, SpecialLadder.getDestination(node.location) ?: return@on false)
             return@on true
         }
 
@@ -226,11 +230,13 @@ class TheGolemListener : InteractionListener, InterfaceListener {
 
         on(Scenery.DOOR_6364, IntType.SCENERY, "enter") { player, _ ->
             sendMessage(player, "You step into the portal.")
-            if (!player.getAttribute("the-golem:seen-demon", false)) {
-                sendMessage(player, "The room is dominated by a colossal horned skeleton!")
-                setAttribute(player, "/save:the-golem:seen-demon", true)
+            if (getQuestStage(player, Quests.THE_GOLEM.questName) == 3) {
+                if (!player.getAttribute("the-golem:seen-demon", false)) {
+                    sendMessage(player, "The room is dominated by a colossal horned skeleton!")
+                    setAttribute(player, "/save:the-golem:seen-demon", true)
+                    playGlobalAudio(player.location, Sounds.GOLEM_DEMONDOOR_1848)
+                }
                 setQuestStage(player, Quests.THE_GOLEM.questName, 4)
-                playGlobalAudio(player.location, Sounds.GOLEM_DEMONDOOR_1848)
             }
             teleport(player, Location.create(3552, 4948, 0), TeleportManager.TeleportType.INSTANT)
             return@on true
@@ -255,7 +261,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
             if (player.getAttribute("the-golem:gems-taken", false)) {
                 return@onUseWith true
             }
-            if (!anyInInventory(player, Items.HAMMER_2347, Items.CHISEL_1755)) {
+            if (!allInInventory(player, Items.HAMMER_2347, Items.CHISEL_1755)) {
                 sendMessage(player, "You'll need a chisel as well as a hammer to get the gems.")
                 return@onUseWith true
             }
@@ -277,10 +283,13 @@ class TheGolemListener : InteractionListener, InterfaceListener {
          * Handles placing a statuette into an alcove.
          */
 
-        onUseWith(IntType.SCENERY, 4618, 6309) { player, _, _ ->
-            if (removeItem(player, Items.STATUETTE_4618)) {
+        onUseWith(IntType.SCENERY, Items.STATUETTE_4618, 6309) { player, used, _ ->
+            if (player.getAttribute("the-golem:placed-statuette", false)) return@onUseWith true
+            if (removeItemFromSlot(player, used.asItem())) {
                 sendMessage(player, "You insert the statuette into the alcove.")
                 setAttribute(player, "/save:the-golem:placed-statuette", true)
+                initializeStatuettes(player)
+                checkDoor(player)
                 updateVarps(player)
             }
             return@onUseWith true
@@ -309,7 +318,7 @@ class TheGolemListener : InteractionListener, InterfaceListener {
             val rotation = 1 - player.getAttribute("the-golem:statuette-rotation:$index", 0)
             val dir = if (rotation == 0) "right" else "left"
             sendMessage(player, "You turn the statuette to the $dir.")
-            setAttribute(player, "the-golem:statuette-rotation:$index", rotation)
+            setAttribute(player, "/save:the-golem:statuette-rotation:$index", rotation)
             checkDoor(player)
             updateVarps(player)
             return@on true
@@ -319,15 +328,16 @@ class TheGolemListener : InteractionListener, InterfaceListener {
          * Handles using a pestle and mortar with a black mushroom.
          */
 
-        onUseWith(IntType.ITEM, Items.PESTLE_AND_MORTAR_233, Items.BLACK_MUSHROOM_4620) { player, _, with ->
+        onUseWith(IntType.ITEM, Items.PESTLE_AND_MORTAR_233, Items.BLACK_MUSHROOM_4620) { player, used, with ->
+            val mushroom = with.asItem()
+            if (!isInInventorySlot(player, used.asItem()) || !isInInventorySlot(player, mushroom)) return@onUseWith true
             if (!inInventory(player, Items.VIAL_229)) {
-                sendMessage(player, "You crush the mushroom, but you have no vial to put the ink in and it goes everywhere!")
-                removeItem(player, Item(Items.BLACK_MUSHROOM_4620, 1))
+                if (removeItemFromSlot(player, mushroom)) sendMessage(player, "You crush the mushroom, but you have no vial to put the ink in and it goes everywhere!")
                 return@onUseWith true
             }
-            if (removeItem(player, with.asItem(), Container.INVENTORY) && removeItem(player, Items.VIAL_229, Container.INVENTORY)) {
+            if (removeItem(player, Items.VIAL_229)) {
+                replaceSlot(player, mushroom.slot, Item(Items.BLACK_MUSHROOM_INK_4622))
                 sendItemDialogue(player, Items.BLACK_MUSHROOM_INK_4622, "You crush the mushroom and pour the juice into a vial.")
-                addItem(player, Items.BLACK_MUSHROOM_INK_4622, 1)
             }
             return@onUseWith true
         }
@@ -336,10 +346,11 @@ class TheGolemListener : InteractionListener, InterfaceListener {
          * Handles using a phoenix feather with black mushroom ink.
          */
 
-        onUseWith(IntType.ITEM, Items.PHOENIX_FEATHER_4621, Items.BLACK_MUSHROOM_INK_4622) { player, _, _ ->
-            if (removeItem(player, Item(Items.PHOENIX_FEATHER_4621, 1), Container.INVENTORY)) {
+        onUseWith(IntType.ITEM, Items.PHOENIX_FEATHER_4621, Items.BLACK_MUSHROOM_INK_4622) { player, used, with ->
+            val feather = used.asItem()
+            if (isInInventorySlot(player, feather) && isInInventorySlot(player, with.asItem())) {
+                replaceSlot(player, feather.slot, Item(Items.PHOENIX_QUILL_PEN_4623))
                 sendItemDialogue(player, Items.PHOENIX_QUILL_PEN_4623, "You dip the phoenix feather into the ink.")
-                addItem(player, Items.PHOENIX_QUILL_PEN_4623, 1)
             }
             return@onUseWith true
         }
@@ -348,14 +359,15 @@ class TheGolemListener : InteractionListener, InterfaceListener {
          * Handles using papyrus with a phoenix quill pen.
          */
 
-        onUseWith(IntType.ITEM, Items.PAPYRUS_970, Items.PHOENIX_QUILL_PEN_4623) { player, _, _ ->
+        onUseWith(IntType.ITEM, Items.PAPYRUS_970, Items.PHOENIX_QUILL_PEN_4623) { player, used, with ->
             if (!player.getAttribute("the-golem:varmen-notes-read", false)) {
                 sendMessage(player, "You don't know what to write.")
                 return@onUseWith true
             }
-            if (removeItem(player, Item(Items.PAPYRUS_970, 1), Container.INVENTORY)) {
+            val papyrus = used.asItem()
+            if (isInInventorySlot(player, papyrus) && isInInventorySlot(player, with.asItem())) {
+                replaceSlot(player, papyrus.slot, Item(Items.GOLEM_PROGRAM_4624))
                 sendItemDialogue(player, Items.GOLEM_PROGRAM_4624, "You write on the papyrus:<br>YOUR TASK IS DONE")
-                addItem(player, Items.GOLEM_PROGRAM_4624, 1)
             }
             return@onUseWith true
         }
@@ -364,7 +376,8 @@ class TheGolemListener : InteractionListener, InterfaceListener {
          * Handles inserting the strange implement into the golem's skull.
          */
 
-        onUseWith(IntType.NPC, Items.STRANGE_IMPLEMENT_4619, NPCs.CLAY_GOLEM_1907) { player, _, _ ->
+        onUseWith(IntType.NPC, Items.STRANGE_IMPLEMENT_4619, NPCs.CLAY_GOLEM_1907) { player, used, _ ->
+            if (!isInInventorySlot(player, used.asItem())) return@onUseWith true
             val questStage = getQuestStage(player, Quests.THE_GOLEM.questName)
             if (!player.getAttribute("the-golem:varmen-notes-read", false)) {
                 sendMessage(player, "You can't see a way to put the instructions in the golem's skull.")
@@ -382,9 +395,14 @@ class TheGolemListener : InteractionListener, InterfaceListener {
          * Handles use golem program on the golem's skull.
          */
 
-        onUseWith(IntType.NPC, Items.GOLEM_PROGRAM_4624, NPCs.CLAY_GOLEM_1907) { player, _, with ->
-            playGlobalAudio(player.location, Sounds.GOLEM_PROGRAM_1849)
-            openDialogue(player, with.id, with.id)
+        onUseWith(IntType.NPC, Items.GOLEM_PROGRAM_4624, NPCs.CLAY_GOLEM_1907) { player, used, with ->
+            if (getQuestStage(player, Quests.THE_GOLEM.questName) != 8) return@onUseWith true
+            if (!player.getAttribute("the-golem:program-submitted", false)) {
+                if (!removeItemFromSlot(player, used.asItem())) return@onUseWith true
+                setAttribute(player, "/save:the-golem:program-submitted", true)
+                playGlobalAudio(player.location, Sounds.GOLEM_PROGRAM_1849)
+            }
+            openDialogue(player, with.id, with.asNpc())
             return@onUseWith true
         }
 
@@ -394,18 +412,20 @@ class TheGolemListener : InteractionListener, InterfaceListener {
 
         on(NPCs.GOLEM_PHOENIX_1911, IntType.NPC, "grab-feather") { player, node ->
             if (getAttribute(player, "the-golem:varmen-notes-read", false)) {
-                lock(player, 1000)
+                if (freeSlots(player) < 1) {
+                    sendMessage(player, "You don't have enough inventory space.")
+                    return@on true
+                }
                 val lootTable =
                     PickpocketListener.pickpocketRoll(player = player, low = 90.0, high = 240.0, table = WeightBasedTable.create(WeightedItem(Items.PHOENIX_FEATHER_4621, 1, 1, 1.0, true)))
                 if (lootTable != null) {
-                    sendMessage(player, "You attempt to grab the pheonix's tail-feather.")
+                    lock(player, 3)
+                    sendMessage(player, "You attempt to grab the phoenix's tail-feather.")
                     animate(player, Animations.HUMAN_PICKPOCKET_881)
                     runTask(player, 3) {
                         lootTable.forEach {
-                            player.inventory.add(it)
-                            sendMessage(player, "You grab a tail-feather.")
+                            if (player.isPlaying && player.inventory.add(it)) sendMessage(player, "You grab a tail-feather.")
                         }
-                        unlock(player)
                         return@runTask
                     }
                 } else {
@@ -429,8 +449,11 @@ class TheGolemListener : InteractionListener, InterfaceListener {
 
         onOpen(Components.MESSAGESCROLL_220) { player, _ ->
             val lines: Array<String> = player.getAttribute("ifaces:220:lines", arrayOf())
-            for (i in 0 until Math.min(lines.size, 15)) {
-                sendString(player, lines[i], Components.MESSAGESCROLL_220, i + 1)
+            if (lines.isNotEmpty()) {
+                removeAttribute(player, "ifaces:220:lines")
+                for (i in 0 until 15) {
+                    sendString(player, lines.getOrElse(i) { "" }, Components.MESSAGESCROLL_220, i + 1)
+                }
             }
             return@onOpen true
         }

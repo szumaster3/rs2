@@ -1,7 +1,6 @@
 package content.region.desert.al_kharid.quest.desertrescue.plugin
 
 import content.data.Quests
-
 import content.global.skill.smithing.bar.BarItem
 import content.region.desert.al_kharid.quest.desertrescue.TouristTrap
 import content.region.desert.al_kharid.quest.desertrescue.plugin.TouristTrapPlugin.AnnaCartHandler.AnnaCartCutscene
@@ -22,6 +21,7 @@ import core.game.interaction.NodeUsageEvent
 import core.game.interaction.OptionHandler
 import core.game.interaction.UseWithHandler
 import core.game.node.Node
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -69,12 +69,10 @@ class TouristTrapPlugin : OptionHandler() {
         SceneryDefinition.forId(2681).handlers["option:look in"] = this
         SceneryDefinition.forId(2681).handlers["option:search"] = this
         SceneryDefinition.forId(2684).handlers["option:look at"] = this
-        SceneryDefinition.forId(2684).handlers["option:look at"] = this
-        SceneryDefinition.forId(2684).handlers["option:search"] = this
         SceneryDefinition.forId(2684).handlers["option:search"] = this
         SceneryDefinition.forId(2685).handlers["option:open"] = this
-        SceneryDefinition.forId(2685).handlers["option:open"] = this
-        SceneryDefinition.forId(2686).handlers["option:search"] = this
+        SceneryDefinition.forId(2685).handlers["option:search"] = this
+        SceneryDefinition.forId(2686).handlers["option:open"] = this
         SceneryDefinition.forId(2686).handlers["option:search"] = this
         SceneryDefinition.forId(2687).handlers["option:open"] = this
         SceneryDefinition.forId(2687).handlers["option:search"] = this
@@ -109,9 +107,9 @@ class TouristTrapPlugin : OptionHandler() {
         SceneryDefinition.forId(18958).handlers["option:search"] = this
         SceneryDefinition.forId(18959).handlers["option:look at"] = this
         SceneryDefinition.forId(18959).handlers["option:search"] = this
-        SceneryDefinition.forId(18962).handlers["option:look in"] = this
+        SceneryDefinition.forId(18962).handlers["option:look-in"] = this
         SceneryDefinition.forId(18962).handlers["option:search"] = this
-        SceneryDefinition.forId(18963).handlers["option:look in"] = this
+        SceneryDefinition.forId(18963).handlers["option:look-in"] = this
         SceneryDefinition.forId(18963).handlers["option:search"] = this
         SceneryDefinition.forId(36748).handlers["option:talk-to"] = this
 
@@ -126,7 +124,7 @@ class TouristTrapPlugin : OptionHandler() {
         TouristTrap.ANNA_BARREL.definition.handlers["option:look"] = this
         TouristTrap.ANNA_BARREL.definition.handlers["option:drop"] = this
 
-        definePlugin(BedabinKeyHandler())
+        definePlugin(BedabinKeyHandler(this))
         definePlugin(BedabinAnvilHandler())
         definePlugin(BarrelDialogue())
         definePlugin(WinchDialogue())
@@ -168,9 +166,11 @@ class TouristTrapPlugin : OptionHandler() {
                 2698, 2699 -> {
                     if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) < 60) {
                         sendNPCDialogue(player, 5001, "Hey you! You're not allowed in there.")
+                        return true
                     }
                     if (!TouristTrap.hasSlaveClothes(player)) {
                         sendNPCDialogue(player, 5001, "Hey you're not a slave!")
+                        return true
                     }
                     player.properties.teleportLocation =
                         player.location.transform(if (player.location.x >= 3284) -4 else 4, 0, 0)
@@ -187,6 +187,7 @@ class TouristTrapPlugin : OptionHandler() {
                 2688, 2687 -> {
                     if (!player.inventory.containsItem(TouristTrap.WROUGHT_IRON_KEY)) {
                         sendMessage(player,"This gate looks like it needs a key to open it.")
+                        return true
                     }
                     DoorActionHandler.handleAutowalkDoor(player, node as Scenery)
                 }
@@ -200,6 +201,7 @@ class TouristTrapPlugin : OptionHandler() {
                 2677 -> {
                     if (!player.inventory.containsItem(TouristTrap.BEDABIN_KEY)) {
                         sendMessage(player,"This chest needs a key to unlock it.")
+                        return true
                     }
                     if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) <= 54 && getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 53) {
                         sendMessage(player,
@@ -209,20 +211,19 @@ class TouristTrapPlugin : OptionHandler() {
                         Pulser.submit(
                             object : Pulse(2, player) {
                                 override fun pulse(): Boolean {
-                                    player.dialogueInterpreter.open(831, getNpc(player, 831)!!)
+                                    getNpc(player, 831)?.let { player.dialogueInterpreter.open(831, it) }
                                     return true
                                 }
                             },
                         )
                     } else if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) == 53) {
-                        if (!player.hasItem(TouristTrap.TECHNICAL_PLANS)) {
+                        if (!player.hasItem(TouristTrap.TECHNICAL_PLANS) && player.inventory.add(Item(TouristTrap.TECHNICAL_PLANS.id))) {
                             player.dialogueInterpreter.sendItemMessage(
                                 TouristTrap.TECHNICAL_PLANS,
                                 "While the Captain's distracted, you quickly unlock the",
                                 "chest with the Bedabins' copy of the key. You take out",
                                 "the plans.",
                             )
-                            player.inventory.add(TouristTrap.TECHNICAL_PLANS, player)
                         }
                     }
                 }
@@ -235,6 +236,7 @@ class TouristTrapPlugin : OptionHandler() {
                 2676, 2675 -> {
                     if (!TouristTrap.hasSlaveClothes(player)) {
                         sendNPCDialogue(player, 4997, "Watch it! Only slaves can travel into the mine.")
+                        return true
                     }
                     setAttribute(player, "ana-delay", ticks + 2)
                     player.properties.teleportLocation = Location.create(3278, 9427, 0)
@@ -251,13 +253,15 @@ class TouristTrapPlugin : OptionHandler() {
                             TouristTrap.ANNA_BARREL
                         )
                     ) {
-                        player.lock()
+                        val origin = player.location
+                        player.lock(16)
                         sendNPCDialogue(player, 4999, "Would you like me to take that heavy barrel for you?")
                         Pulser.submit(
                             object : Pulse(4, player) {
                                 var counter: Int = 0
 
                                 override fun pulse(): Boolean {
+                                    if (DeathTask.isDead(player) || player.location != origin || getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) !in 61..97 || !player.inventory.containsItem(TouristTrap.ANNA_BARREL)) return true
                                     when (++counter) {
                                         1 -> sendPlayerDialogue(player, "No, please don't.")
                                         2 -> {
@@ -266,10 +270,9 @@ class TouristTrapPlugin : OptionHandler() {
                                         }
                                         3 ->  sendMessage(player, "You are roughed up by the guards and manhandled into a cell.",)
                                         4 -> {
-                                            player.unlock()
-                                            player.inventory.remove(TouristTrap.ANNA_BARREL)
+                                            if (!player.inventory.remove(TouristTrap.ANNA_BARREL)) return true
                                             TouristTrap.addConfig(player, (1 shl 4))
-                                            setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 61)
+                                            setQuestStageNonmonotonic(player, Quests.THE_TOURIST_TRAP.id, 61)
                                             player.properties.teleportLocation = Location.create(3285, 3034, 0)
                                             return true
                                         }
@@ -296,6 +299,7 @@ class TouristTrapPlugin : OptionHandler() {
                 2689 -> {
                     if (!player.inventory.containsItem(TouristTrap.CELL_DOOR_KEY)) {
                         sendMessage(player,"The door seems to be pretty locked.")
+                        return true
                     }
                     DoorActionHandler.handleAutowalkDoor(player, node as Scenery)
                 }
@@ -357,6 +361,7 @@ class TouristTrapPlugin : OptionHandler() {
                 18958, 18959 -> {
                     if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) == 90) {
                         player.dialogueInterpreter.open("ana cart dialogue")
+                        return true
                     }
                     sendMessage(player, "This looks like a mine cart which takes barrels out of the encampment to Al Kharid.")
                 }
@@ -370,19 +375,21 @@ class TouristTrapPlugin : OptionHandler() {
 
                 18902 -> {
                     if (hasItem(player, TouristTrap.CELL_DOOR_KEY)) {
-                        player.inventory.add(TouristTrap.CELL_DOOR_KEY, player)
+                        if (!player.inventory.add(Item(TouristTrap.CELL_DOOR_KEY.id), player)) return true
                         player.dialogueInterpreter.sendItemMessage(
                             TouristTrap.CELL_DOOR_KEY,
                             "You find a cell door key.",
                         )
+                        return true
                     } else if (hasItem(player, TouristTrap.WROUGHT_IRON_KEY) && player.getQuestRepository()
                             .isComplete(Quests.THE_TOURIST_TRAP.questName)
                     ) {
-                        player.inventory.add(TouristTrap.WROUGHT_IRON_KEY, player)
+                        if (!player.inventory.add(Item(TouristTrap.WROUGHT_IRON_KEY.id), player)) return true
                         player.dialogueInterpreter.sendItemMessage(
                             TouristTrap.WROUGHT_IRON_KEY,
                             "You find the key to the main gate.",
                         )
+                        return true
                     }
                      sendMessage(player,"You search the captains desk while he's not looking...")
                      sendMessage(player,"...but you find nothing of interest.")
@@ -392,6 +399,7 @@ class TouristTrapPlugin : OptionHandler() {
             "operate" -> {
                 if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 71) {
                     player.dialogueInterpreter.sendDialogue("There doesn't seem anything to lift.")
+                    return true
                 }
                 ActivityManager.start(player, "winch cutscene", false)
             }
@@ -413,6 +421,7 @@ class TouristTrapPlugin : OptionHandler() {
                             "This mine cart is being loaded up with new rocks and stone.",
                             "It gets sent to a different section of the mine for unloading.",
                         )
+                        return true
                     }
                     player.dialogueInterpreter.sendDialogue(
                         "This cart is being unloaded into this section of the mine. Before being",
@@ -688,8 +697,10 @@ class TouristTrapPlugin : OptionHandler() {
                 }
 
                 516 -> {
-                    player.inventory.remove(TouristTrap.ANNA_BARREL)
-                    player.bank.remove(TouristTrap.ANNA_BARREL)
+                    if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 70 || !player.inventory.remove(TouristTrap.ANNA_BARREL)) {
+                        end()
+                        return true
+                    }
                     setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 71)
                     end()
                 }
@@ -753,12 +764,13 @@ class TouristTrapPlugin : OptionHandler() {
             val player = event.player
             if (event.usedWith.id == 18958) {
                 if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) == 72) {
+                    val origin = player.location
                     player.lock(4)
                     player.animate(Animation.create(Animations.TOURTRAP_QIP_LOADING_BARREL_A_5050))
                     Pulser.submit(
                         object : Pulse(3, player) {
                             override fun pulse(): Boolean {
-                                player.inventory.remove(event.usedItem)
+                                if (DeathTask.isDead(player) || player.location != origin || getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 72 || !player.inventory.remove(event.usedItem)) return true
                                 TouristTrap.addConfig(player, 4096 + (2048 + (1 shl 4)))
                                 setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 80)
                                 player.dialogueInterpreter.sendDialogue(
@@ -784,8 +796,8 @@ class TouristTrapPlugin : OptionHandler() {
                 "cart. Soon the cart moves out of sight and then it",
                 "returns.",
             )
-            setAttribute(player, "ana-delay", ticks + 100000000)
-            ActivityManager.start(player, "ana cart", false)
+            setAttribute(player, "ana-delay", ticks + 45)
+            if (!ActivityManager.start(player, "ana cart", false)) removeAttribute(player, "ana-delay")
             return true
         }
 
@@ -801,7 +813,7 @@ class TouristTrapPlugin : OptionHandler() {
 
             override fun open() {
                 super.open()
-                setAttribute(player, "ana-delay", ticks + 100000000)
+                setAttribute(player, "ana-delay", ticks + 40)
                 player.faceLocation(base.transform(54, 22, 0))
                 Pulser.submit(
                     object : Pulse(1, player) {
@@ -837,8 +849,9 @@ class TouristTrapPlugin : OptionHandler() {
                                 }
 
                                 33 -> {
-                                    setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 70)
-                                    player.inventory.remove(TouristTrap.ANNA_BARREL)
+                                    if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) == 61 && player.inventory.remove(TouristTrap.ANNA_BARREL)) {
+                                        setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 70)
+                                    }
                                     removeAttribute(player, "ana-delay")
                                     this@AnnaCartCutscene.stop(true)
                                     return true
@@ -848,6 +861,11 @@ class TouristTrapPlugin : OptionHandler() {
                         }
                     },
                 )
+            }
+
+            override fun end() {
+                removeAttribute(player, "ana-delay")
+                super.end()
             }
 
             override fun newInstance(p: Player): ActivityPlugin = AnnaCartCutscene(p)
@@ -914,15 +932,30 @@ class TouristTrapPlugin : OptionHandler() {
                 }
 
                 2 -> {
-                    player.lock()
+                    if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 90 || player.hasItem(TouristTrap.ANNA_BARREL)) {
+                        end()
+                        return true
+                    }
+                    if (!player.inventory.hasSpaceFor(TouristTrap.ANNA_BARREL)) {
+                        sendMessage(player, "Not enough inventory space.")
+                        end()
+                        return true
+                    }
+                    val origin = player.location
+                    player.lock(7)
                     player.animate(ClimbActionHandler.CLIMB_UP)
                     Pulser.submit(
                         object : Pulse(1, player) {
                             var counter: Int = 0
+                            private var overlayOpened = false
 
                             override fun pulse(): Boolean {
+                                if (DeathTask.isDead(player) || player.location != origin || getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 90) return true
                                 when (counter++) {
-                                    1 -> player.interfaceManager.openOverlay(Component(115))
+                                    1 -> {
+                                        player.interfaceManager.openOverlay(Component(shared.consts.Components.EADGAR_FADE_TO_BLACK_115))
+                                        overlayOpened = true
+                                    }
                                     4 -> player.dialogueInterpreter.sendDialogue(
                                         "As soon as you get on the cart, it starts to move.",
                                         "Before too long you are past the gates. You jump off",
@@ -930,16 +963,19 @@ class TouristTrapPlugin : OptionHandler() {
                                     )
 
                                     6 -> {
-                                        player.unlock()
-                                        player.interfaceManager.closeOverlay()
+                                        if (player.hasItem(TouristTrap.ANNA_BARREL) || !player.inventory.add(Item(TouristTrap.ANNA_BARREL.id))) return true
                                         setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 95)
                                         player.interfaceManager.close()
                                         player.properties.teleportLocation = Location.create(3258, 3029, 0)
-                                        player.inventory.add(TouristTrap.ANNA_BARREL)
                                         return true
                                     }
                                 }
                                 return false
+                            }
+
+                            override fun stop() {
+                                super.stop()
+                                if (overlayOpened && player.isActive) player.interfaceManager.closeOverlay()
                             }
                         },
                     )
@@ -966,7 +1002,7 @@ class TouristTrapPlugin : OptionHandler() {
         }
 
         override fun open(vararg args: Any?): Boolean {
-            cart = args[0] as Scenery
+            cart = args.firstOrNull() as? Scenery ?: return false
             if (player.inventory.containsItem(TouristTrap.ANNA_BARREL)) {
                 player("There's not enough room for both of us.")
                 stage = -1
@@ -1008,6 +1044,8 @@ class TouristTrapPlugin : OptionHandler() {
         }
 
         fun enterCart(player: Player) {
+            val source = cart ?: return
+            if (player.inventory.containsItem(TouristTrap.ANNA_BARREL)) return
             if (RandomFunction.random(3) == 1) {
                 player.lock(FAIL_ANIMATION.delay)
                 player.animate(FAIL_ANIMATION)
@@ -1025,7 +1063,7 @@ class TouristTrapPlugin : OptionHandler() {
                         }
                     },
                 )
-                ActivityManager.start(player, "mining cart", false, if (cart!!.location.x == 3303) 0 else 1)
+                ActivityManager.start(player, "mining cart", false, if (source.location.x == 3303) 0 else 1)
             }
         }
 
@@ -1046,7 +1084,8 @@ class TouristTrapPlugin : OptionHandler() {
                 login: Boolean,
                 vararg args: Any,
             ): Boolean {
-                index = args[0] as Int
+                index = args.firstOrNull() as? Int ?: return false
+                if (index !in PATHS.indices) return false
                 return super.start(player, login, *args)
             }
 
@@ -1173,7 +1212,10 @@ class TouristTrapPlugin : OptionHandler() {
             Pulser.submit(
                 object : Pulse(AnimationDefinition.forId(Animations.TOURTRAP_QIP_HUMAN_WINCHING_5054)!!.durationTicks, player) {
                     override fun pulse(): Boolean {
-                        TouristTrap.addConfig(player, 2048 + (1 shl 4))
+                        if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) == 71) {
+                            TouristTrap.addConfig(player, 2048 + (1 shl 4))
+                            setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 72)
+                        }
                         this@WinchCutscene.stop(true)
                         player.dialogueInterpreter.open(822, true, true)
                         return true
@@ -1196,7 +1238,7 @@ class TouristTrapPlugin : OptionHandler() {
     /**
      * @author 'Vexia
      */
-    class BedabinKeyHandler : UseWithHandler(TouristTrap.BEDABIN_KEY.id) {
+    class BedabinKeyHandler(private val plugin: TouristTrapPlugin) : UseWithHandler(TouristTrap.BEDABIN_KEY.id) {
         override fun newInstance(arg: Any?): Plugin<Any> {
             addHandler(shared.consts.Scenery.CHEST_2677, OBJECT_TYPE, this)
             return this
@@ -1204,8 +1246,7 @@ class TouristTrapPlugin : OptionHandler() {
 
         override fun handle(event: NodeUsageEvent): Boolean {
             val player = event.player
-            player.dialogueInterpreter.open(831, getNpc(player, 831)!!)
-            return true
+            return plugin.handle(player, event.usedWith, "open")
         }
     }
 
@@ -1220,7 +1261,7 @@ class TouristTrapPlugin : OptionHandler() {
         private var quest: Quest? = null
 
         override fun open(vararg args: Any?): Boolean {
-            barrel = args[0] as Scenery
+            barrel = args.firstOrNull() as? Scenery ?: return false
             quest = player.getQuestRepository().getQuest(Quests.THE_TOURIST_TRAP.questName)
             if ((quest!!.getStage(player) == 70 || quest!!.getStage(player) == 72) && !player.hasItem(TouristTrap.ANNA_BARREL)) {
                 interpreter.sendDialogue("You search the barrels and find Ana.")
@@ -1254,8 +1295,11 @@ class TouristTrapPlugin : OptionHandler() {
                         end()
                         return true
                     }
-                    sendMessage(player,"You pick up Ana in a Barrel.")
-                    player.inventory.add(TouristTrap.ANNA_BARREL)
+                    if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) !in setOf(70, 72) || player.hasItem(TouristTrap.ANNA_BARREL)) {
+                        end()
+                        return true
+                    }
+                    if (player.inventory.add(Item(TouristTrap.ANNA_BARREL.id))) sendMessage(player,"You pick up Ana in a Barrel.")
                     end()
                 }
 
@@ -1267,6 +1311,15 @@ class TouristTrapPlugin : OptionHandler() {
 
                 1 -> when (buttonId) {
                     1 -> {
+                        val source = barrel ?: return false
+                        if (player.inventory.containsItem(TouristTrap.BARREL) || !player.inventory.hasSpaceFor(TouristTrap.BARREL) || !source.isActive || !SceneryBuilder.remove(source, 40)) {
+                            end()
+                            return true
+                        }
+                        if (!player.inventory.add(Item(TouristTrap.BARREL.id), player)) {
+                            end()
+                            return true
+                        }
                         interpreter.sendItemMessage(
                             TouristTrap.BARREL,
                             "You take the barrel, it's not heavy, just awkward.",
@@ -1277,19 +1330,7 @@ class TouristTrapPlugin : OptionHandler() {
                     2 -> end()
                 }
 
-                3 -> {
-                    end()
-                    player.inventory.add(TouristTrap.BARREL, player)
-                    SceneryBuilder.remove(barrel)
-                    Pulser.submit(
-                        object : Pulse(40) {
-                            override fun pulse(): Boolean {
-                                SceneryBuilder.add(barrel)
-                                return true
-                            }
-                        },
-                    )
-                }
+                3 -> end()
             }
             return true
         }
@@ -1304,6 +1345,7 @@ class TouristTrapPlugin : OptionHandler() {
         override fun newInstance(arg: Any?): Plugin<Any> {
             addHandler(2672, OBJECT_TYPE, this)
             definePlugin(PrototypeDartHandler())
+            definePlugin(BedabinAnvilDialogue())
             return this
         }
 
@@ -1346,6 +1388,7 @@ class TouristTrapPlugin : OptionHandler() {
         class PrototypeDartHandler : UseWithHandler(314) {
             override fun newInstance(arg: Any?): Plugin<Any> {
                 addHandler(TouristTrap.PROTOTYPE_DART_TIP.id, ITEM_TYPE, this)
+                definePlugin(ProtoTypeDialogue())
                 return this
             }
 
@@ -1362,10 +1405,11 @@ class TouristTrapPlugin : OptionHandler() {
                 player: Player? = null,
             ) : Dialogue(player) {
                 override fun open(vararg args: Any?): Boolean {
+                    if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 54 || !player.inventory.containsItem(TouristTrap.PROTOTYPE_DART_TIP)) return false
                     if (!player.inventory.containsItem(FEATHERS)) {
                         interpreter.sendDialogue("You need 10 feathers in order to do this.")
-                        stage = 10
-                        return false
+                        stage = 4
+                        return true
                     }
                     interpreter.sendItemMessage(314, "You try to attach feathers to the bronze dart tip.")
                     stage = 1
@@ -1383,6 +1427,16 @@ class TouristTrapPlugin : OptionHandler() {
                         }
 
                         2 -> {
+                            if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 54 || !player.inventory.containsItem(FEATHERS) || !player.inventory.containsItem(TouristTrap.PROTOTYPE_DART_TIP) || !player.inventory.remove(FEATHERS)) {
+                                end()
+                                return true
+                            }
+                            if (!player.inventory.remove(TouristTrap.PROTOTYPE_DART_TIP)) {
+                                addItemOrDrop(player, FEATHERS.id, FEATHERS.amount)
+                                end()
+                                return true
+                            }
+                            addItemOrDrop(player, TouristTrap.PROTOTYPE_DART.id)
                             interpreter.sendItemMessage(
                                 TouristTrap.PROTOTYPE_DART,
                                 "You successfully attach the feathers to the dart tip.",
@@ -1390,13 +1444,7 @@ class TouristTrapPlugin : OptionHandler() {
                             stage++
                         }
 
-                        3 -> {
-                            player.inventory.remove(FEATHERS, TouristTrap.PROTOTYPE_DART_TIP)
-                            player.inventory.add(TouristTrap.PROTOTYPE_DART)
-                            end()
-                        }
-
-                        4 -> end()
+                        3, 4 -> end()
                     }
                     return true
                 }
@@ -1457,13 +1505,10 @@ class TouristTrapPlugin : OptionHandler() {
             ) : SkillingTask<Scenery>(player, cycleTicks = 4, processDelay = 3, resetAnimation = true) {
                 private var phase = 0
 
-                override fun canStart(): Boolean = true
+                override fun canStart(): Boolean = canContinue()
 
                 override fun canContinue(): Boolean {
-                    if (!player.inventory.hasSpaceFor(TouristTrap.PROTOTYPE_DART_TIP)) {
-                        player.packetDispatch.sendMessage("Not enough inventory space.")
-                        return false
-                    }
+                    if (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 54 || !player.inventory.containsItem(TouristTrap.TECHNICAL_PLANS)) return false
                     if (!player.inventory.containsItem(HAMMER)) {
                         player.packetDispatch.sendMessage("You need a hammer in order to work metal with.")
                         return false
@@ -1482,8 +1527,8 @@ class TouristTrapPlugin : OptionHandler() {
                             "You begin experimenting in forging the weapon...",
                         )
                     } else if (phase == 2) {
-                        player.inventory.remove(BarItem.BRONZE.product)
-                        player.inventory.add(TouristTrap.PROTOTYPE_DART_TIP)
+                        if (!canContinue() || !player.inventory.remove(BarItem.BRONZE.product)) return true
+                        addItemOrDrop(player, TouristTrap.PROTOTYPE_DART_TIP.id)
                         player.dialogueInterpreter.sendItemMessage(
                             TouristTrap.PROTOTYPE_DART_TIP,
                             "You follow the plans carefully, and after some careful",

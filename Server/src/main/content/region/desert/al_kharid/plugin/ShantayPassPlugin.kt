@@ -6,6 +6,7 @@ import core.game.dialogue.FaceAnim
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.player.link.warning.WarningManager
 import core.game.node.entity.player.link.warning.WarningType
 import core.game.node.item.Item
@@ -30,7 +31,7 @@ class ShantayPassPlugin : InteractionListener {
 
         on(NPCs.SHANTAY_836, IntType.NPC, "buy-pass") { player, _ ->
             when {
-                freeSlots(player) == 0 -> {
+                freeSlots(player) == 0 && amountInInventory(player, Items.COINS_995) != 5 -> {
                     sendNPCDialogue(player, NPCs.SHANTAY_836, "Sorry friend, you'll need more inventory space to buy a pass.", FaceAnim.NEUTRAL)
                 }
                 !removeItem(player, Item(Items.COINS_995, 5)) -> {
@@ -64,7 +65,8 @@ class ShantayPassPlugin : InteractionListener {
          * Handles interaction with shantay pass.
          */
 
-        on(shantayPassSceneryId, IntType.SCENERY, "go-through") { player, _ ->
+        on(shantayPassSceneryId, IntType.SCENERY, "go-through") { player, node ->
+            val origin = player.location
             val goingSouth = player.location.y > 3116
             val destination = player.location.transform(0, if (goingSouth) -2 else 2, 0)
 
@@ -75,6 +77,8 @@ class ShantayPassPlugin : InteractionListener {
             }
 
             WarningManager.trigger(player, WarningType.SHANTAY_PASS) {
+                if (!player.isActive || DeathTask.isDead(player) || player.isTeleporting ||
+                    player.location != origin || !node.isActive || player.locks.isInteractionLocked()) return@trigger
                 if (!removeItem(player, Items.SHANTAY_PASS_1854)) {
                     sendNPCDialogue(
                         player,
@@ -113,7 +117,7 @@ class ShantayPassPlugin : InteractionListener {
                 sendMessage(player, "You hand your Shantay pass to the guard and pass through the gate.")
             }
 
-            AgilityHandler.walk(player, 0, player.location, destination, null, 0.0, null)
+            AgilityHandler.walk(player, -1, player.location, destination, null, 0.0, null)
             return@on true
         }
 
@@ -129,7 +133,7 @@ class ShantayPassPlugin : InteractionListener {
             if (!player.getAttribute("shantay-jail", false)) {
                 DoorActionHandler.handleDoor(player, node.asScenery())
             } else {
-                player.dialogueInterpreter.open(NPCs.SHANTAY_836, null, true)
+                openDialogue(player, NPCs.SHANTAY_836, NPCs.SHANTAY_836, true)
             }
 
             return@on true
@@ -148,7 +152,7 @@ class ShantayPassPlugin : InteractionListener {
 
     override fun defineDestinationOverrides() {
         setDest(IntType.SCENERY, shantayPassSceneryId, "look-at", "go-through", "quick-pass") { player, node ->
-            if (node.id in intArrayOf(35543, 35544)) {
+            if (node.id in intArrayOf(Scenery.SHANTAY_PASS_35543, Scenery.SHANTAY_PASS_35544)) {
                 return@setDest node.location.transform(-1, if (player.location.y > node.location.y) 1 else -1, 0)
             } else {
                 return@setDest node.location.transform(1, if (player.location.y > node.location.y) 1 else -1, 0)

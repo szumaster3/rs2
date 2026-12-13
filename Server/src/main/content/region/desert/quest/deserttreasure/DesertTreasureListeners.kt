@@ -63,8 +63,12 @@ class DesertTreasureListeners : InteractionListener {
             return@onUseWith true
         }
         onUseWith(IntType.SCENERY, Items.BLOOD_DIAMOND_4670, Scenery.OBELISK_6483) { player, used, _ ->
-            if (getDynLevel(player, Skills.MAGIC) > 50) {
-                if (removeItem(player, used)) {
+            if (getQuestStage(player, DesertTreasure.questName) != 9 ||
+                getAttribute(player, DesertTreasure.attributeBloodDiamondInserted, 0) == 1 ||
+                DesertTreasure.getSubStage(player, DesertTreasure.attributeBloodStage) != 100
+            ) return@onUseWith true
+            if (getDynLevel(player, Skills.MAGIC) >= 50) {
+                if (removeItemFromSlot(player, used.asItem())) {
                     sendMessage(player, "The diamond is absorbed into the pillar.")
                     setVarbit(player, DesertTreasure.varbitBloodObelisk, 1)
                     setAttribute(player, DesertTreasure.attributeBloodDiamondInserted, 1)
@@ -90,8 +94,12 @@ class DesertTreasureListeners : InteractionListener {
             return@onUseWith true
         }
         onUseWith(IntType.SCENERY, Items.SMOKE_DIAMOND_4672, Scenery.OBELISK_6486) { player, used, _ ->
-            if (getDynLevel(player, Skills.MAGIC) > 50) {
-                if (removeItem(player, used)) {
+            if (getQuestStage(player, DesertTreasure.questName) != 9 ||
+                getAttribute(player, DesertTreasure.attributeSmokeDiamondInserted, 0) == 1 ||
+                DesertTreasure.getSubStage(player, DesertTreasure.attributeSmokeStage) != 100
+            ) return@onUseWith true
+            if (getDynLevel(player, Skills.MAGIC) >= 50) {
+                if (removeItemFromSlot(player, used.asItem())) {
                     sendMessage(player, "The diamond is absorbed into the pillar.")
                     setVarbit(player, DesertTreasure.varbitSmokeObelisk, 1)
                     setAttribute(player, DesertTreasure.attributeSmokeDiamondInserted, 1)
@@ -117,8 +125,12 @@ class DesertTreasureListeners : InteractionListener {
             return@onUseWith true
         }
         onUseWith(IntType.SCENERY, Items.ICE_DIAMOND_4671, Scenery.OBELISK_6489) { player, used, _ ->
-            if (getDynLevel(player, Skills.MAGIC) > 50) {
-                if (removeItem(player, used)) {
+            if (getQuestStage(player, DesertTreasure.questName) != 9 ||
+                getAttribute(player, DesertTreasure.attributeIceDiamondInserted, 0) == 1 ||
+                DesertTreasure.getSubStage(player, DesertTreasure.attributeIceStage) != 100
+            ) return@onUseWith true
+            if (getDynLevel(player, Skills.MAGIC) >= 50) {
+                if (removeItemFromSlot(player, used.asItem())) {
                     sendMessage(player, "The diamond is absorbed into the pillar.")
                     setVarbit(player, DesertTreasure.varbitIceObelisk, 1)
                     setAttribute(player, DesertTreasure.attributeIceDiamondInserted, 1)
@@ -144,8 +156,12 @@ class DesertTreasureListeners : InteractionListener {
             return@onUseWith true
         }
         onUseWith(IntType.SCENERY, Items.SHADOW_DIAMOND_4673, Scenery.OBELISK_6492) { player, used, _ ->
-            if (getDynLevel(player, Skills.MAGIC) > 50) {
-                if (removeItem(player, used)) {
+            if (getQuestStage(player, DesertTreasure.questName) != 9 ||
+                getAttribute(player, DesertTreasure.attributeShadowDiamondInserted, 0) == 1 ||
+                DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) != 100
+            ) return@onUseWith true
+            if (getDynLevel(player, Skills.MAGIC) >= 50) {
+                if (removeItemFromSlot(player, used.asItem())) {
                     sendMessage(player, "The diamond is absorbed into the pillar.")
                     setVarbit(player, DesertTreasure.varbitShadowObelisk, 1)
                     setAttribute(player, DesertTreasure.attributeShadowDiamondInserted, 1)
@@ -230,7 +246,7 @@ class DesertTreasureListeners : InteractionListener {
 
         // Portal, which only appears after DT
         on(Scenery.PORTAL_6551, SCENERY, "enter") { player, _ ->
-            teleport(player, Location(3233, 2887, 0))
+            if (isQuestComplete(player, DesertTreasure.questName)) teleport(player, Location(3233, 2887, 0))
             return@on true
         }
 

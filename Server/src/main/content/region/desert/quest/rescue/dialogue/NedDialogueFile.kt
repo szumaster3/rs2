@@ -1,7 +1,7 @@
 package content.region.desert.quest.rescue.dialogue
 
+import core.api.addItemOrDrop
 import core.game.dialogue.DialogueFile
-import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
@@ -17,6 +17,7 @@ class NedDialogueFile(val questStage: Int) : DialogueFile() {
     private val WIG = Item(Items.WIG_2421)
 
     override fun handle(componentID: Int, buttonID: Int) {
+        val p = player ?: return
         when (stage) {
             START_DIALOGUE -> options("Ned, could you make other things from wool?", "Yes, I would like some rope.", "No thanks Ned, I don't need any.").also { stage++ }
             1 -> when (buttonID) {
@@ -46,7 +47,7 @@ class NedDialogueFile(val questStage: Int) : DialogueFile() {
                 2 -> player("I will come back when I need you to make me one.").also { stage = END_DIALOGUE }
             }
             STAGE_KNIT_WIG.substage(3) -> {
-                if (!player!!.inventory.containsItem(WIG_WOOL)) {
+                if (!p.inventory.containsItem(WIG_WOOL)) {
                     player("Oh, I seem to have forgotten my wool.")
                     stage = END_DIALOGUE
                 } else {
@@ -56,15 +57,16 @@ class NedDialogueFile(val questStage: Int) : DialogueFile() {
             }
             STAGE_KNIT_WIG.substage(4) -> interpreter!!.sendDialogue("You hand Ned 3 balls of wool. Ned works with the wool", "His hands move with a speed you couldn't imagine.").also { stage++ }
             STAGE_KNIT_WIG.substage(5) -> {
-                if (player!!.inventory.remove(WIG_WOOL)) {
-                    if (!player!!.inventory.add(WIG)) {
-                        GroundItemManager.create(WIG, player)
-                    }
+                if (!p.inventory.remove(WIG_WOOL)) {
+                    player("Oh, I seem to have forgotten my wool.")
+                    stage = END_DIALOGUE
+                } else {
+                    addItemOrDrop(p, WIG.id)
+                    npc("Here you go, how's that for a quick effort?", "Not bad I think!")
+                    stage++
                 }
-                npc("Here you go, how's that for a quick effort?", "Not bad I think!")
-                stage++
             }
-            STAGE_KNIT_WIG.substage(6,)-> interpreter!!.sendDialogue("Ned gives you a pretty good wig.").also { stage++ }
+            STAGE_KNIT_WIG.substage(6) -> interpreter!!.sendDialogue("Ned gives you a pretty good wig.").also { stage++ }
             STAGE_KNIT_WIG.substage(7) -> player("Thanks Ned, there's more to you than meets the eye.").also { stage = END_DIALOGUE }
             STAGE_REPAIR_HOLES -> interpreter!!.sendDialogue("Ned pulls out a nettle and attacks your shirt.").also { stage++ }
             STAGE_REPAIR_HOLES.substage(1) -> npc("There you go, good as new.").also { stage = END_DIALOGUE }

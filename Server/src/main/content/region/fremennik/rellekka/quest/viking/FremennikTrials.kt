@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.quest.viking
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import core.api.*
 import core.game.node.entity.player.Player
@@ -9,7 +8,6 @@ import core.game.node.entity.player.link.quest.Quest
 import core.game.node.entity.skill.Skills
 import core.plugin.Initializable
 import shared.consts.Items
-import shared.consts.Vars
 
 @Initializable
 class FremennikTrials : Quest(Quests.THE_FREMENNIK_TRIALS) {
@@ -39,15 +37,11 @@ class FremennikTrials : Quest(Quests.THE_FREMENNIK_TRIALS) {
             line(player, "In order to join the Fremenniks, I need to", line++)
             line(player, "!!earn the approval?? of !!7 members?? of the elder council.", line++)
             line(player, "I've written down the members who I can try to help:", line++)
-            line(player, "Manni the Reveller", line++, getAttribute(player, GameAttributes.QUEST_VIKING_MANI_VOTE, false))
-            line(player, "Swensen the Navigator", line++, getAttribute(player, GameAttributes.QUEST_VIKING_SWENSEN_VOTE, false))
-            line(player, "Sigli the Huntsman", line++, getAttribute(player, GameAttributes.QUEST_VIKING_SIGLI_VOTE, false))
-            line(player, "Olaf the Bard", line++, getAttribute(player, GameAttributes.QUEST_VIKING_OLAF_VOTE, false))
-            line(player, "Thorvald the Warrior", line++, getAttribute(player, GameAttributes.QUEST_VIKING_THORVALD_VOTE, false))
-            line(player, "Sigmund the Merchant", line++, getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_VOTE, false))
-            line(player, "Peer the Seer", line++, getAttribute(player, GameAttributes.QUEST_VIKING_PEER_VOTE, false))
+            for ((member, vote) in councilVotes) {
+                line(player, member, line++, getAttribute(player, vote, false))
+            }
 
-            val voteCount = getAttribute(player, GameAttributes.QUEST_VIKING_VOTES, 0)
+            val voteCount = voteCount(player)
             var voteText = "$voteCount votes"
             if (voteCount == 1) {
                 voteText = "1 vote"
@@ -93,6 +87,18 @@ class FremennikTrials : Quest(Quests.THE_FREMENNIK_TRIALS) {
     }
 
     companion object {
+        private val councilVotes = listOf(
+            "Manni the Reveller" to GameAttributes.QUEST_VIKING_MANI_VOTE,
+            "Swensen the Navigator" to GameAttributes.QUEST_VIKING_SWENSEN_VOTE,
+            "Sigli the Huntsman" to GameAttributes.QUEST_VIKING_SIGLI_VOTE,
+            "Olaf the Bard" to GameAttributes.QUEST_VIKING_OLAF_VOTE,
+            "Thorvald the Warrior" to GameAttributes.QUEST_VIKING_THORVALD_VOTE,
+            "Sigmund the Merchant" to GameAttributes.QUEST_VIKING_SIGMUND_VOTE,
+            "Peer the Seer" to GameAttributes.QUEST_VIKING_PEER_VOTE,
+        )
+
+        fun voteCount(player: Player): Int = councilVotes.count { (_, vote) -> getAttribute(player, vote, false) }
+
         fun getFremennikName(player: Player): String {
             return player.getAttribute("fremennikname", "fremmyname") ?: "outerlander"
         }

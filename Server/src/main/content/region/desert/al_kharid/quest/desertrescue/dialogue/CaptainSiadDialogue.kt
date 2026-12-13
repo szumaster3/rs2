@@ -1,7 +1,6 @@
 package content.region.desert.al_kharid.quest.desertrescue.dialogue
 
 import content.data.Quests
-
 import core.api.getQuestStage
 import core.api.sendMessage
 import core.api.setQuestStage
@@ -11,12 +10,13 @@ import core.game.node.entity.player.Player
 import shared.consts.NPCs
 
 /**
+ * Represents the Captain Siad dialogue.
  * @author 'Vexia
  */
 class CaptainSiadDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
             else -> {
                 sendMessage(player,"The captain looks up from his work as you address him.")

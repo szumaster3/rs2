@@ -55,8 +55,8 @@ class FremennikTrialsPlugin : InteractionListener {
          * Handles exchange the beer with cherry bomb.
          */
 
-        onUseWith(IntType.NPC, BEER, WORKER) { player, beer, _ ->
-            player.dialogueInterpreter.open(CouncilWorkerDialogue(0, true, beer.id), NPC(WORKER))
+        onUseWith(IntType.NPC, BEER, WORKER) { player, beer, worker ->
+            openDialogue(player, CouncilWorkerDialogue(0, true, beer.id), worker)
             return@onUseWith true
         }
 
@@ -72,10 +72,12 @@ class FremennikTrialsPlugin : InteractionListener {
                 return@onUseWith true
             }
 
-            if (inInventory(player, Items.RAW_BASS_363)) {
-                sendNPCDialogue(player, NPCs.FOSSEGRIMEN_1273, "That's not a bass, it's a very small shark.")
-            } else {
+            if (fish.id == Items.RAW_BASS_363 && !inEquipment(player, Items.RING_OF_CHAROS_4202)) {
                 sendMessage(player, "Fossegrimen require a greater offering to enchant your lyre.")
+                return@onUseWith true
+            }
+            if (fish.id == Items.RAW_BASS_363) {
+                sendNPCDialogue(player, NPCs.FOSSEGRIMEN_1273, "That's not a bass, it's a very small shark.")
             }
 
             Pulser.submit(SpiritPulse(player, fish.id))
@@ -115,32 +117,25 @@ class FremennikTrialsPlugin : InteractionListener {
          */
 
         onUseWith(IntType.ITEM, TINDERBOX, CHERRY_BOMB) { player, _, _ ->
-            if (removeItem(player, CHERRY_BOMB)) {
-                addItem(player, LIT_BOMB)
-                sendMessage(player, "You light the string of the strange object. It starts to hiss slightly.")
-            }
-
-            submitWorldPulse(
-                object : Pulse(
-                RandomFunction.random(secondsToTicks(70), secondsToTicks(100))
-            ){
+            val slot = player.inventory.getSlot(Item(CHERRY_BOMB))
+            if (slot < 0) return@onUseWith true
+            replaceSlot(player, slot, Item(LIT_BOMB), true)
+            sendMessage(player, "You light the string of the strange object. It starts to hiss slightly.")
+            val lit = player.inventory[slot]
+            submitWorldPulse(object : Pulse(RandomFunction.random(secondsToTicks(70), secondsToTicks(100)), player) {
                 override fun pulse(): Boolean {
-                    if (inInventory(player, LIT_BOMB))
-                    {
-                        removeItem(player, LIT_BOMB)
-                        val safeDamage = player.skills.lifepoints - 1
+                    if (lit != null && player.inventory.toArray().any { it === lit } &&
+                        removeItemFromSlot(player, lit)
+                    ) {
+                        val safeDamage = (player.skills.lifepoints - 1).coerceAtLeast(0)
                         val calculatedDamage = (player.skills.lifepoints * 0.04).toInt().coerceAtLeast(2)
-                        val damage = calculatedDamage.coerceAtMost(safeDamage)
-
-                        impact(player, damage)
+                        impact(player, calculatedDamage.coerceAtMost(safeDamage))
                         sendMessage(player, "The strange object you lit earlier explodes in your inventory!")
                         sendChat(player, "Ow!")
-                        return true
                     }
-                    return false
+                    return true
                 }
             })
-
             return@onUseWith true
         }
 
@@ -164,14 +159,9 @@ class FremennikTrialsPlugin : InteractionListener {
                 return@onUseWith true
             }
 
-            if(!hasSpaceFor(player, Item(UNSTRUNG_LYRE))){
-                sendMessage(player, "You don't have enough inventory space.")
-                return@onUseWith true
-            }
-
             queueScript(player, 1, QueueStrength.WEAK) {
+                if (!inInventory(player, KNIFE) || !removeItem(player, TREE_BRANCH)) return@queueScript stopExecuting(player)
                 animate(player, Animation(Animations.HUMAN_FLETCHING_1248))
-                removeItem(player, TREE_BRANCH)
                 addItem(player, UNSTRUNG_LYRE)
                 delayClock(player, Clocks.SKILLING, 3)
                 sendMessage(player, "You craft an unstrung lyre out of the branch.")
@@ -207,9 +197,10 @@ class FremennikTrialsPlugin : InteractionListener {
             )
 
             ingredientData[ingredient.id]?.let { (message, attribute) ->
-                sendDialogue(player, message)
-                setAttribute(player, attribute, true)
-                removeItem(player, ingredient)
+                if (!getAttribute(player, attribute, false) && removeItem(player, ingredient.id)) {
+                    setAttribute(player, attribute, true)
+                    sendDialogue(player, message)
+                }
             }
 
             return@onUseWith true
@@ -225,8 +216,11 @@ class FremennikTrialsPlugin : InteractionListener {
                 return@onUseWith false
             }
 
-            val hasItems = removeItem(player, used) && removeItem(player, with)
-            if (!hasItems) return@onUseWith false
+            if (!removeItem(player, used.id)) return@onUseWith true
+            if (!removeItem(player, with.id)) {
+                addItem(player, used.id)
+                return@onUseWith true
+            }
 
             animate(player, Animations.HUMAN_FLETCHING_1248)
             addItem(player, Items.LYRE_3689)
@@ -341,7 +335,7 @@ class FremennikTrialsPlugin : InteractionListener {
                         DestRoom(2662, 10034, 2668, 10039).getCenter()
                     }
 
-                    else -> getRandomLocation(player)
+                    else -> getRandomLocation(player) ?: return@on true
                 }
             return@on true
         }
@@ -392,9 +386,7 @@ class FremennikTrialsPlugin : InteractionListener {
                 return@on true
             }
 
-            player.getExtension<Any?>(KoscheiSession::class.java)?.let {
-                KoscheiSession.getSession(player).close()
-            }
+            KoscheiSession.getSession(player)?.close()
 
             ClimbActionHandler.climb(
                 player,
@@ -402,7 +394,9 @@ class FremennikTrialsPlugin : InteractionListener {
                 Location.create(2671, 10099, 2)
             )
 
-            Pulser.submit(KoscheiPulse(player))
+            val intro = KoscheiPulse(player)
+            player.addExtension(KoscheiPulse::class.java, intro)
+            Pulser.submit(intro)
             return@on true
         }
 
@@ -411,9 +405,8 @@ class FremennikTrialsPlugin : InteractionListener {
          */
 
         on(THORVALD_LADDER_LOWER, IntType.SCENERY, "climb-up") { player, _ ->
-            if (player.getExtension<Any?>(KoscheiSession::class.java) != null) {
-                KoscheiSession.getSession(player).close()
-            }
+            player.removeExtension(KoscheiPulse::class.java)
+            KoscheiSession.getSession(player)?.close()
             ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2666, 3694, 0))
             return@on true
         }
@@ -508,27 +501,40 @@ class FremennikTrialsPlugin : InteractionListener {
     /**
      * Pulse for initiating the Koschei the Deathless combat session.
      */
-    private class KoscheiPulse(val player: Player) : Pulse() {
+    private class KoscheiPulse(val player: Player) : Pulse(1, player) {
         var counter = 0
 
         override fun pulse(): Boolean {
+            if (player.getExtension<KoscheiPulse>(KoscheiPulse::class.java) !== this) return true
             when (counter++) {
                 0 -> sendMessage(player, "Explore this battleground and find your foe...")
                 20 -> {
-                    if (player.getExtension<Any?>(KoscheiSession::class.java) != null) {
+                    if (!KoscheiSession.inArena(player) || KoscheiSession.getSession(player) != null ||
+                        !getAttribute(player, GameAttributes.QUEST_VIKING_THORVALD_START, false) ||
+                        getAttribute(player, GameAttributes.QUEST_VIKING_THORVALD_VOTE, false)
+                    ) {
                         return true
                     }
-                    KoscheiSession.create(player).start().also { return true }
+                    KoscheiSession.create(player).start()
+                    return true
                 }
             }
             return false
+        }
+
+        override fun stop() {
+            super.stop()
+            if (player.getExtension<KoscheiPulse>(KoscheiPulse::class.java) === this) {
+                player.removeExtension(KoscheiPulse::class.java)
+            }
         }
     }
 
     /**
      * Handles the pulse for the concert performance and upgrades the lyre.
      */
-    private class LyreConcertPulse(private val player: Player, private val lyre: Int) : Pulse() {
+    private class LyreConcertPulse(private val player: Player, private val lyre: Int) : Pulse(1, player) {
+        private var locked = false
 
         private var counter = 0
 
@@ -540,7 +546,7 @@ class FremennikTrialsPlugin : InteractionListener {
         private val skillNames = getMasteredSkillNames(player)
 
         private val lyrics: Array<String> = when {
-            masteredSkills > 0 -> arrayOf("When people speak of training,", "Some people think they're fine.", "But they just all seem jealous that", "My ${skillNames.random()}'s ninety-nine!")
+            masteredSkills > 0 && skillNames.isNotEmpty() -> arrayOf("When people speak of training,", "Some people think they're fine.", "But they just all seem jealous that", "My ${skillNames.random()}'s ninety-nine!")
             legGuild -> arrayOf("I cannot even start to list", "The amount of foes I've killed.", "I will simply tell you this:", "I've joined the Legends' Guild!")
             heroGuild -> arrayOf("When it comes to fighting", "I hit my share of zeroes", "But I'm well respected at", "the Guild reserved for Heroes,")
             champGuild -> arrayOf("The thought of lots of questing,", "Leaves some people unfulfilled,", "But I have done my simple best, in", "Entering the Champions Guild.")
@@ -550,7 +556,12 @@ class FremennikTrialsPlugin : InteractionListener {
         override fun pulse(): Boolean {
             when (counter++) {
                 0 -> {
+                    if (player.locks.isInteractionLocked() || !inInventory(player, lyre) ||
+                        !getAttribute(player, GameAttributes.QUEST_VIKING_PLAYER_ON_STAGE, false) ||
+                        getAttribute(player, GameAttributes.QUEST_VIKING_OLAF_CONCERT, false)
+                    ) return true
                     player.lock()
+                    locked = true
                     animate(player, Animations.VIKING_LYRE_READY_1318, true)
                 }
 
@@ -563,27 +574,40 @@ class FremennikTrialsPlugin : InteractionListener {
                 }
 
                 14 -> {
+                    if (!getAttribute(player, GameAttributes.QUEST_VIKING_PLAYER_ON_STAGE, false)) return true
+                    val slot = player.inventory.getSlot(Item(lyre))
+                    if (slot < 0) return true
+                    replaceSlot(player, slot, Item(Items.ENCHANTED_LYRE_3690), true)
                     sendMessage(player, "Your lyre is perfectly tuned.")
-                    player.musicPlayer.play(MusicEntry.forId(163))
+                    MusicEntry.forId(163)?.let { player.musicPlayer.play(it) }
                     setAttribute(player, GameAttributes.QUEST_VIKING_OLAF_CONCERT, true)
                     removeAttribute(player, GameAttributes.QUEST_VIKING_LYRE)
-                    if (removeItem(player, lyre)) addItem(player, Items.ENCHANTED_LYRE_3690)
-                    player.unlock()
+                    return true
                 }
             }
             return false
         }
 
+        override fun stop() {
+            super.stop()
+            if (locked) {
+                player.unlock()
+                locked = false
+            }
+        }
+
         private fun playLyreWithMusic(animation: Int, musicId: Int) {
             animate(player, animation, true)
-            player.musicPlayer.play(MusicEntry.forId(musicId))
+            MusicEntry.forId(musicId)?.let { player.musicPlayer.play(it) }
         }
     }
 
     /**
      * Handles the spirit offering pulse to the Fossegrimen NPC in the Fremennik Trials.
      */
-    private class SpiritPulse(private val player: Player, private val fish: Int) : Pulse() {
+    private class SpiritPulse(private val player: Player, private val fish: Int) : Pulse(1, player) {
+        private var locked = false
+        private var spawned = false
 
         private var counter = 0
         private val npc = NPC(NPCs.FOSSEGRIMEN_1273, player.location)
@@ -593,9 +617,13 @@ class FremennikTrialsPlugin : InteractionListener {
         override fun pulse(): Boolean {
             when (counter++) {
                 0 -> {
+                    if (player.locks.isInteractionLocked() || !inInventory(player, fish) ||
+                        !anyInInventory(player, Items.LYRE_3689, Items.ENCHANTED_LYRE_3690)
+                    ) return true
                     npc.init()
+                    spawned = true
                     player.lock()
-                    removeItem(player, fish)
+                    locked = true
                 }
                 1 -> npc.moveStep()
                 2 -> {
@@ -603,26 +631,40 @@ class FremennikTrialsPlugin : InteractionListener {
                     player.face(npc)
                 }
                 3 -> sendNPCDialogue(player, npc.id, "I will kindly accept this offering, and bestow upon you a gift in return.", FaceAnim.HAPPY)
-                4 -> if(!removeItem(player,Items.LYRE_3689)) { removeItem(player,Items.ENCHANTED_LYRE_3690) }
-                5 -> handleLyreReward()
-                6 -> player.unlock()
-                10 -> {
-                    npc.clear()
-                    sendMessage(player, "Fossegrimen has enchanted your lyre so that you may play it.")
+                5 -> {
+                    if (!handleLyreReward()) return true
                     setAttribute(player, GameAttributes.QUEST_VIKING_LYRE, true)
+                }
+                6 -> {
+                    player.unlock()
+                    locked = false
+                }
+                10 -> {
+                    sendMessage(player, "Fossegrimen has enchanted your lyre so that you may play it.")
                     return true
                 }
             }
             return false
         }
 
-        private fun handleLyreReward() {
+        override fun stop() {
+            super.stop()
+            if (locked) {
+                player.unlock()
+                locked = false
+            }
+            if (spawned) {
+                if (npc.isActive) npc.clear()
+                spawned = false
+            }
+        }
+
+        private fun handleLyreReward(): Boolean {
             val hasBoots = player.equipment.containsAtLeastOneItem(seaBoots)
             val hasRing = player.equipment.containsItem(Item(Items.RING_OF_CHAROS_4202))
 
             val reward = when {
                 hasRing && fish == Items.RAW_BASS_363 -> {
-                    finishDiaryTask(player, DiaryType.FREMENNIK, 1, 4)
                     if (hasBoots) Items.ENCHANTED_LYRE_3_6126 else Items.ENCHANTED_LYRE_2_6125
                 }
 
@@ -641,7 +683,13 @@ class FremennikTrialsPlugin : InteractionListener {
                 }
             }
 
-            reward?.let { addItem(player, it) }
+            if (reward == null) return false
+            val lyre = if (inInventory(player, Items.LYRE_3689)) Items.LYRE_3689 else Items.ENCHANTED_LYRE_3690
+            val slot = player.inventory.getSlot(Item(lyre))
+            if (slot < 0 || !removeItem(player, fish)) return false
+            replaceSlot(player, slot, Item(reward), true)
+            if (fish == Items.RAW_BASS_363) finishDiaryTask(player, DiaryType.FREMENNIK, 1, 4)
+            return true
         }
     }
 
@@ -664,17 +712,22 @@ class FremennikTrialsPlugin : InteractionListener {
      * @param player The player to check viewport data for.
      * @return A random valid [Location] of the specified object.
      */
-    fun getRandomLocation(player: Player?): Location{
-        var obj: Scenery? = null
-
-        while(obj?.id != Objects.PORTAL_5138) {
-            val objects = player?.viewport?.chunks?.random()?.random()?.objects
-            obj = objects?.random()?.random()
-            if(obj == null || obj.location?.equals(Location(0,0,0))!!){
-                continue
+    private fun getRandomLocation(player: Player): Location? {
+        val portals = mutableListOf<Location>()
+        for (row in player.viewport.chunks) {
+            for (chunk in row) {
+                val objects = chunk?.objects ?: continue
+                for (tiles in objects) {
+                    if (tiles == null) continue
+                    for (obj in tiles) {
+                        if (obj?.id == Objects.PORTAL_5138 && obj.location != Location(0, 0, 0)) {
+                            portals.add(obj.location)
+                        }
+                    }
+                }
             }
         }
-        return obj.location
+        return portals.randomOrNull()
     }
 
     /**
@@ -683,8 +736,8 @@ class FremennikTrialsPlugin : InteractionListener {
      * @param player The player whose items to check.
      * @return `true` if any equippable item is found, `false` otherwise.
      */
-    private fun hasEquippableItems(player: Player?): Boolean {
-        val container = arrayOf(player!!.inventory, player.equipment)
+    private fun hasEquippableItems(player: Player): Boolean {
+        val container = arrayOf(player.inventory, player.equipment)
         for (c in container) {
             for (i in c.toArray()) {
                 if (i == null) {

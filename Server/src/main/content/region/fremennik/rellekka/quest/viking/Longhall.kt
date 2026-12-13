@@ -1,6 +1,7 @@
 package content.region.fremennik.rellekka.quest.viking
 
 import content.data.GameAttributes
+import core.api.removeAttribute
 import core.game.node.entity.Entity
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
@@ -21,15 +22,15 @@ class Longhall : MapZone("LonghallStageZone", true), Plugin<Any?> {
     }
 
     override fun enter(e: Entity): Boolean {
-        if (e != null && e.isPlayer) {
+        if (e.isPlayer) {
             e.setAttribute(GameAttributes.QUEST_VIKING_PLAYER_ON_STAGE, true)
         }
         return super.enter(e)
     }
 
     override fun leave(e: Entity, logout: Boolean): Boolean {
-        if (e != null && e.isPlayer) {
-            e.removeAttribute(GameAttributes.QUEST_VIKING_PLAYER_ON_STAGE)
+        if (e.isPlayer) {
+            removeAttribute(e, GameAttributes.QUEST_VIKING_PLAYER_ON_STAGE)
         }
         return super.leave(e, logout)
     }

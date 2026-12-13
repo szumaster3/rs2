@@ -1,7 +1,6 @@
 package content.region.desert.nardah.dialogue
 
 import content.data.Quests
-
 import core.api.hasRequirement
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim

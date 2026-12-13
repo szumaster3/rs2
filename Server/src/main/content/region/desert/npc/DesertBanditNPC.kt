@@ -4,19 +4,21 @@ import content.data.God
 import core.api.inEquipment
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.Rights
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * Represents the Desert Bandit NPC.
+ */
 @Initializable
-class DesertBanditNPC(
-    id: Int = NPCs.FOURDIAMONDS_SWORD_BANDIT_1_1926,
-    location: Location? = null,
-) : AbstractNPC(id, location) {
+class DesertBanditNPC(id: Int = NPCs.FOURDIAMONDS_SWORD_BANDIT_1_1926, location: Location? = null) : AbstractNPC(id, location) {
 
     companion object {
         private val SARADOMIN_ITEMS = God.SARADOMIN.validItems.toSet()
@@ -36,7 +38,7 @@ class DesertBanditNPC(
             Items.WHITE_KITESHIELD_6633,
             Items.WHITE_PLATEBODY_6617,
             Items.WHITE_PLATESKIRT_6627,
-            Items.WHITE_SQ_SHIELD_6631,
+            Items.WHITE_SQ_SHIELD_6631
         )
 
         private const val SARADOMIN_FORCE_CHAT = "Time to die, Saradominist filth!"
@@ -72,10 +74,14 @@ class DesertBanditNPC(
     }
 
     override fun tick() {
-        if (!inCombat()) {
+        if (isActive && !isInvisible && !DeathTask.isDead(this) && !locks.isInteractionLocked() &&
+            !inCombat() && !properties.combatPulse.isAttacking) {
             val players = RegionManager.getLocalPlayers(this, 5)
             loop@ for (player in players) {
-                if (player.inCombat()) continue
+                if (!player.isActive || player.isInvisible || DeathTask.isDead(player) ||
+                    player.inCombat() || !canPursue(player) ||
+                    player.getAttribute("ignore_aggression", false) ||
+                    (player.rights == Rights.ADMINISTRATOR && !player.getAttribute("allow_admin_aggression", false))) continue
                 when (checkPlayerEquipment(player)) {
                     1 -> {
                         sendChat(SARADOMIN_FORCE_CHAT)
@@ -94,9 +100,11 @@ class DesertBanditNPC(
     }
 
     override fun onImpact(entity: Entity?, state: BattleState?) {
-        if (entity is Player) {
+        if (entity is Player && entity.isActive && !DeathTask.isDead(entity)) {
             RegionManager.getLocalNpcs(this, supportRange).forEach { npc ->
-                if (npc.id == NPCs.FOURDIAMONDS_SWORD_BANDIT_1_1926 && !npc.properties.combatPulse.isAttacking && npc != this) {
+                if (npc.id == NPCs.FOURDIAMONDS_SWORD_BANDIT_1_1926 && npc != this &&
+                    npc.isActive && !npc.isInvisible && !DeathTask.isDead(npc) && !npc.locks.isInteractionLocked() &&
+                    !npc.properties.combatPulse.isAttacking && npc.canPursue(entity)) {
                     npc.sendChat(ALLY_ATTACKED_CHAT)
                     npc.attack(entity)
                 }

@@ -5,6 +5,7 @@ import core.api.*
 import core.game.dialogue.*
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -66,6 +67,8 @@ class ArchaeologistDialogueFile : DialogueFile() {
                         player("Hello there.")
                         stage = 410
                     }
+
+                    else -> end()
                 }
             }
 
@@ -186,7 +189,18 @@ class ArchaeologistDialogueFile : DialogueFile() {
             24 -> {
                 when (buttonID) {
                     1 -> {
-                        addItemOrDrop(player!!, Items.ETCHINGS_4654)
+                        if (getQuestStage(player!!, DesertTreasure.questName) != 0 || !DesertTreasure.hasRequirements(player!!)) {
+                            end()
+                            return
+                        }
+                        if (!inInventory(player!!, Items.ETCHINGS_4654) && !inBank(player!!, Items.ETCHINGS_4654) &&
+                            !addItem(player!!, Items.ETCHINGS_4654)
+                        ) {
+                            dialogue("You do not have enough inventory space.")
+                            stage = END_DIALOGUE
+                            return
+                        }
+                        setQuestStage(player!!, DesertTreasure.questName, 1)
                         player(
                             "Sure, I was heading that way anyway.",
                             "Any particular person at the digsite you want me to",
@@ -225,17 +239,14 @@ class ArchaeologistDialogueFile : DialogueFile() {
             }
 
             27 -> {
-                if (getQuestStage(player!!, DesertTreasure.questName) == 0) {
-                    setQuestStage(player!!, DesertTreasure.questName, 1)
-                }
-                endFile()
+                end()
             }
 
             30 -> {
                 npc(
                     " Well, okay. Can't say as I blame you for thinking that. I'll go take it there myself later I guess."
                 )
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Who are you?
@@ -289,7 +300,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
             // Nothing really.
             50 -> {
                 npcl("Uh-huh. Well, if you'll excuse me, I have a lot more work to do before I can bed down for the night.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Quest stages 1 and 2.
@@ -305,7 +316,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             102 -> {
                 playerl("Okay, I'll do that then.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Quest stage 3: check for the translation.
@@ -338,8 +349,10 @@ class ArchaeologistDialogueFile : DialogueFile() {
             204 -> {
                 when (buttonID) {
                     1 -> {
-                        BookInterface.openBook(player!!, "translation_book")
-                        endFile()
+                        end()
+                        if (inInventory(player!!, Items.TRANSLATION_4655)) {
+                            BookInterface.openBook(player!!, "translation_book")
+                        }
                     }
 
                     2 -> {
@@ -350,13 +363,18 @@ class ArchaeologistDialogueFile : DialogueFile() {
             }
 
             205 -> {
-                npcl("Excellent. Just give me a moment to read this, and talk to me again in a second.")
-
-                if (getQuestStage(player!!, DesertTreasure.questName) == 3) {
-                    removeItem(player!!, Items.TRANSLATION_4655)
-                    setQuestStage(player!!, DesertTreasure.questName, 4)
+                if (getQuestStage(player!!, DesertTreasure.questName) != 3) {
+                    end()
+                    return
                 }
-                endFile()
+                if (!removeItem(player!!, Items.TRANSLATION_4655)) {
+                    stage = 210
+                    handle(componentID, buttonID)
+                    return
+                }
+                setQuestStage(player!!, DesertTreasure.questName, 4)
+                npcl("Excellent. Just give me a moment to read this, and talk to me again in a second.")
+                stage = END_DIALOGUE
             }
 
             // Translation not available.
@@ -377,7 +395,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             213 -> {
                 npcl("Well could you go and get me that translation? It could be vital!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Quest stage 4: treasure proposal.
@@ -506,7 +524,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
                 if (getQuestStage(player!!, DesertTreasure.questName) == 4) {
                     setQuestStage(player!!, DesertTreasure.questName, 5)
                 }
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // First "Don't help him" option.
@@ -562,7 +580,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             341 -> {
                 npcl("I'll see you again when you come crawling back, begging to be cut in on the deal.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Quest stage 5.
@@ -578,7 +596,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             402 -> {
                 npcl("Well, head south to that bandit camp. I bet if there's anything out here, they'll know about it. Don't let on it might be valuable though! Those thieves will steal it as soon as look at you!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Quest stages 6, 7 and 8.
@@ -609,10 +627,10 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             415 -> {
                 npcl("Nope, never heard of them before, but you said diamonds! Diamonds are always promising!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
-            900 -> endFile()
+            900 -> end()
         }
     }
 }

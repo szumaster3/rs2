@@ -1,7 +1,6 @@
 package content.region.desert.plugin
 
 import core.api.findNPC
-import core.api.getScenery
 import core.api.replaceScenery
 import core.api.sendMessage
 import core.game.interaction.IntType
@@ -10,21 +9,25 @@ import core.game.world.map.Location
 import shared.consts.NPCs
 import shared.consts.Scenery
 
+/**
+ * The Bedabin listener.
+ * @author 'Vexia
+ */
 class BedabinListener : InteractionListener {
 
     override fun defineListeners() {
-        on(TENT, IntType.SCENERY, "walk-through") { player, _ ->
+        on(TENT, IntType.SCENERY, "walk-through") { player, node ->
+            val door = node.asScenery()
+            if (!door.isActive || door.location != Location(3169, 3046, 0)) return@on true
             if (player.location.y >= 3046) {
-                val door = getScenery(Location(3169, 3046, 0))
-                if (door != null && door.id != 2701) {
-                    replaceScenery(door.asScenery(), 2701, 2)
-                }
+                replaceScenery(door, OPEN_TENT_DOOR, 2)
                 player.walkingQueue.reset()
                 player.walkingQueue.addPath(3169, 3045)
                 sendMessage(player, "You walk back out the tent.")
             } else {
-                val npc = findNPC(NPCs.BEDABIN_GUARD_834)
-                player.dialogueInterpreter.open(NPCs.BEDABIN_GUARD_834, npc)
+                val npc = findNPC(door.location, NOMAD_GUARD)?.takeIf { it.isActive }
+                    ?: return@on true
+                player.dialogueInterpreter.open(NOMAD_GUARD, npc)
             }
 
             return@on true
@@ -49,6 +52,7 @@ class BedabinListener : InteractionListener {
 
     companion object {
         private const val TENT = Scenery.TENT_DOOR_2700
+        private const val OPEN_TENT_DOOR = 2701
         private const val EXPERIMENTAL_ANVIL = Scenery.AN_EXPERIMENTAL_ANVIL_2672
         private const val NOMAD_GUARD = NPCs.BEDABIN_GUARD_834
     }

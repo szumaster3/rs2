@@ -1,7 +1,6 @@
 package content.region.desert.quest.rescue.plugin
 
 import content.data.Quests
-
 import core.api.getQuestStage
 import core.api.inInventory
 import core.api.openDialogue
@@ -29,7 +28,6 @@ class PrinceAliRescuePlugin : OptionHandler() {
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {
         SceneryDefinition.forId(shared.consts.Scenery.PRISON_DOOR_2881).handlers["option:open"] = this
-        SceneryDefinition.forId(shared.consts.Scenery.DOOR_4639).handlers["option:open"] = this
         NPCDefinition.forId(NPCs.BORDER_GUARD_7912).handlers["option:talk-to"] = this
         return this
     }
@@ -44,12 +42,13 @@ class PrinceAliRescuePlugin : OptionHandler() {
         }
         when (id) {
             NPCs.BORDER_GUARD_7912 -> openDialogue(player, NPCs.BORDER_GUARD_7912, node.asNpc())
-            2881 -> when (getQuestStage(player, Quests.PRINCE_ALI_RESCUE.questName)) {
+            shared.consts.Scenery.PRISON_DOOR_2881 -> when (getQuestStage(player, Quests.PRINCE_ALI_RESCUE.questName)) {
                 60 -> handleAutowalkDoor(player, node as Scenery)
                 50 -> if (player.getAttribute("keli-gone", 0) > ticks) {
                     if (inInventory(player, Items.BRONZE_KEY_2418, 1)) {
-                        sendMessage(player, "You unlock the door.")
-                        handleAutowalkDoor(player, node as Scenery)
+                        if (handleAutowalkDoor(player, node as Scenery)) {
+                            sendMessage(player, "You unlock the door.")
+                        }
                     } else {
                         sendMessage(player, "The door is locked.")
                     }

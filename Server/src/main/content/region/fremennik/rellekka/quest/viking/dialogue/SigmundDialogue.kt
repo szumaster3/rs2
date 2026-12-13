@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
@@ -25,6 +24,7 @@ class SigmundDialogue(player: Player? = null) : Dialogue(player) {
     private val questItems = intArrayOf(
         Items.FREMENNIK_BALLAD_3699,
         Items.EXOTIC_FLOWER_3698,
+        Items.STURDY_BOOTS_3700,
         Items.CUSTOM_BOW_STRING_3702,
         Items.TRACKING_MAP_3701,
         Items.UNUSUAL_FISH_3703,
@@ -37,8 +37,14 @@ class SigmundDialogue(player: Player? = null) : Dialogue(player) {
         Items.WARRIORS_CONTRACT_3710,
     )
 
+    private fun canRecoverTradeItem(): Boolean =
+        getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_START, false) &&
+            (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 14 ||
+                getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_RETURN, false)) &&
+            !hasAnItem(player, *questItems).exists()
+
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         when {
             isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
                 playerl(FaceAnim.HAPPY, "Hello there!")
@@ -50,12 +56,18 @@ class SigmundDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 60
             }
 
-            inInventory(player, Items.EXOTIC_FLOWER_3698, 1) -> {
+            getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_VOTE, false) -> {
+                playerl(FaceAnim.HAPPY, "Hello there!")
+                stage = 40
+            }
+
+            getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_START, false) &&
+                inInventory(player, Items.EXOTIC_FLOWER_3698, 1) -> {
                 playerl(FaceAnim.HAPPY, "Here's that flower you wanted.")
                 stage = 30
             }
 
-            getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_RETURN, false) && !anyInInventory(player, *questItems) -> {
+            canRecoverTradeItem() -> {
                 npcl(FaceAnim.ASKING, "So... how goes it outerlander? Did you manage to obtain my flower for me yet? Or do you lack the necessary merchanting skills?")
                 stage = 35
             }
@@ -65,14 +77,9 @@ class SigmundDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 25
             }
 
-            !getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_VOTE, false) -> {
+            else -> {
                 playerl(FaceAnim.HAPPY, "Hello there!")
                 stage = 1
-            }
-
-            getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_VOTE, false) -> {
-                playerl(FaceAnim.HAPPY, "Hello there!")
-                stage = 40
             }
         }
 
@@ -109,8 +116,15 @@ class SigmundDialogue(player: Player? = null) : Dialogue(player) {
             25 -> npcl(FaceAnim.ASKING, "So... how goes it outerlander? Did you manage to obtain my flower for me yet? Or do you lack the necessary merchanting skills?").also { stage++ }
             26 -> playerl(FaceAnim.ASKING, "I'm still working on it... Do you have any suggestion where to start looking for it?").also { stage++ }
             27 -> npcl(FaceAnim.THINKING, "I suggest you ask around the other Fremennik in the town. A good merchant will find exactly what their customer needs somewhere.").also { stage = 1000 }
-            30 -> npcl(FaceAnim.AMAZED, "Incredible! Your merchanting skills might even match my own! I have no choice but to recommend you to the council of elders!").also {
-                removeItem(player, Items.EXOTIC_FLOWER_3698)
+            30 -> {
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_VOTE, false) ||
+                    !getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_START, false) ||
+                    !removeItem(player, Items.EXOTIC_FLOWER_3698)
+                ) {
+                    end()
+                    return true
+                }
+                npcl(FaceAnim.AMAZED, "Incredible! Your merchanting skills might even match my own! I have no choice but to recommend you to the council of elders!")
                 removeAttributes(
                     player,
                     GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS,
@@ -125,7 +139,11 @@ class SigmundDialogue(player: Player? = null) : Dialogue(player) {
             36 -> npcl(FaceAnim.ASKING, "I suggest you ask around the other Fremennik in the town. A good merchant will find exactly what their customer needs somewhere.").also { stage++ }
             37 -> playerl(FaceAnim.ASKING, "I was making some trades, but then I lost the goods...").also { stage++ }
             38 -> npcl(FaceAnim.THINKING, "Hmmm... well try and start again at the beginning. And try to be more careful of your wares in future.").also {
-                addItemOrDrop(player, Items.PROMISSORY_NOTE_3709, 1)
+                if (canRecoverTradeItem()) {
+                    if (!addItem(player, Items.PROMISSORY_NOTE_3709)) {
+                        sendMessage(player, "You don't have enough inventory space.")
+                    }
+                }
                 stage = 1000
             }
             40 -> npcl(FaceAnim.HAPPY, "Hello again outerlander! I am amazed once more at your apparent skill at merchanting!").also { stage++ }

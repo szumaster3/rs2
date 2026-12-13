@@ -6,6 +6,7 @@ import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -57,7 +58,7 @@ class EblisDialogueFile : DialogueFile() {
                         stage = 1
                     }
 
-                    1 -> endFile()
+                    1 -> end()
                 }
             }
 
@@ -136,14 +137,14 @@ class EblisDialogueFile : DialogueFile() {
                                     stage = 60
                                 } else {
                                     playerl("Actually, there was nothing I really wanted to ask you about.")
-                                    stage = 90
+                                    stage = 101
                                 }
                             }
 
                             // Nothing thanks.
                             5 -> {
                                 playerl("Actually, there was nothing I really wanted to ask you about.")
-                                stage = 90
+                                stage = 101
                             }
                         }
                     }
@@ -254,7 +255,7 @@ class EblisDialogueFile : DialogueFile() {
 
                     296 -> {
                         npcl("always be ready with our blades for our righteous vengeance.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     // I don't care about your story.
@@ -280,7 +281,7 @@ class EblisDialogueFile : DialogueFile() {
 
                     34 -> {
                         playerl("Whatever... No wonder all you loonies live out here in the desert by yourselves.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     // Do you know anything about treasure near here?
@@ -291,7 +292,7 @@ class EblisDialogueFile : DialogueFile() {
 
                     41 -> {
                         npcl("If I knew of any treasure I would not choose to spend my life in this gods-forsaken desert.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     // Do you know anything about a fortress near here?
@@ -302,7 +303,7 @@ class EblisDialogueFile : DialogueFile() {
 
                     51 -> {
                         npcl("I know of no fortress, I know of no reason why anyone would ever bother doing anything out here in the desert.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     // Tell me of the four diamonds of Azzanadra.
@@ -494,7 +495,7 @@ class EblisDialogueFile : DialogueFile() {
                         if (getQuestStage(player!!, DesertTreasure.questName) == 6) {
                             setQuestStage(player!!, DesertTreasure.questName, 7)
                         }
-                        endFile()
+                        end()
                     }
 
                     92 -> {
@@ -520,17 +521,17 @@ class EblisDialogueFile : DialogueFile() {
                         if (getQuestStage(player!!, DesertTreasure.questName) == 6) {
                             setQuestStage(player!!, DesertTreasure.questName, 7)
                         }
-                        endFile()
+                        end()
                     }
 
                     // No, I don't want to gather ingredients.
                     100 -> {
                         npcl("As you wish. I should have known not to get my hopes up that our long cursed life may soon be at an end...")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     // Nothing thanks.
-                    101 -> endFile()
+                    101 -> end()
                 }
             }
 
@@ -558,10 +559,10 @@ class EblisDialogueFile : DialogueFile() {
                     }
 
                     3 -> {
-                        if (getQuestStage(player!!, DesertTreasure.questName) == 7) {
+                        if (getQuestStage(player!!, DesertTreasure.questName) == 7 && checkAllGiven(player!!)) {
                             setQuestStage(player!!, DesertTreasure.questName, 8)
                         }
-                        endFile()
+                        end()
                     }
 
                     // Missing ingredients
@@ -583,7 +584,7 @@ class EblisDialogueFile : DialogueFile() {
                             "${1 - getAttribute(player!!, DesertTreasure.attributeCountCharcoal, 0)} charcoal",
                             "and ${1 - getAttribute(player!!, DesertTreasure.attributeCountBloodRune, 0)} blood rune."
                         )
-                        endFile()
+                        stage = END_DIALOGUE
                     }
                 }
             }
@@ -596,7 +597,7 @@ class EblisDialogueFile : DialogueFile() {
                         stage = 1
                     }
 
-                    1 -> endFile()
+                    1 -> end()
                 }
             }
 
@@ -608,11 +609,11 @@ class EblisDialogueFile : DialogueFile() {
                         stage = 1
                     }
 
-                    1 -> endFile()
+                    1 -> end()
                 }
             }
 
-            else -> endFile()
+            else -> end()
         }
     }
 }
@@ -625,6 +626,7 @@ class EblisCollectionsListeners : InteractionListener {
             intArrayOf(Items.MAGIC_LOGS_1513, Items.MAGIC_LOGS_1514),
             NPCs.EBLIS_1923
         ) { player, used, with ->
+            if (getQuestStage(player, DesertTreasure.questName) != 7) return@onUseWith true
             for (i in 0..11) {
                 if (inInventory(player, used.id)) {
                     if (getAttribute(player, DesertTreasure.attributeCountMagicLogs, 0) < 12) {
@@ -650,6 +652,7 @@ class EblisCollectionsListeners : InteractionListener {
             intArrayOf(Items.STEEL_BAR_2353, Items.STEEL_BAR_2354),
             NPCs.EBLIS_1923
         ) { player, used, with ->
+            if (getQuestStage(player, DesertTreasure.questName) != 7) return@onUseWith true
             for (i in 0..5) {
                 if (inInventory(player, used.id)) {
                     if (getAttribute(player, DesertTreasure.attributeCountSteelBars, 0) < 6) {
@@ -675,6 +678,7 @@ class EblisCollectionsListeners : InteractionListener {
             intArrayOf(Items.MOLTEN_GLASS_1775, Items.MOLTEN_GLASS_1776),
             NPCs.EBLIS_1923
         ) { player, used, with ->
+            if (getQuestStage(player, DesertTreasure.questName) != 7) return@onUseWith true
             for (i in 0..5) {
                 if (inInventory(player, used.id)) {
                     if (getAttribute(player, DesertTreasure.attributeCountMoltenGlass, 0) < 6) {
@@ -696,6 +700,7 @@ class EblisCollectionsListeners : InteractionListener {
         }
 
         onUseWith(IntType.NPC, intArrayOf(Items.BONES_526, Items.BONES_527), NPCs.EBLIS_1923) { player, used, with ->
+            if (getQuestStage(player, DesertTreasure.questName) != 7) return@onUseWith true
             if (getAttribute(player, DesertTreasure.attributeCountBones, 0) < 1) {
                 if (removeItem(player, used.id)) {
                     setAttribute(
@@ -709,6 +714,7 @@ class EblisCollectionsListeners : InteractionListener {
         }
 
         onUseWith(IntType.NPC, intArrayOf(Items.ASHES_592, Items.ASHES_593), NPCs.EBLIS_1923) { player, used, with ->
+            if (getQuestStage(player, DesertTreasure.questName) != 7) return@onUseWith true
             if (getAttribute(player, DesertTreasure.attributeCountAshes, 0) < 1) {
                 if (removeItem(player, used.id)) {
                     setAttribute(
@@ -726,6 +732,7 @@ class EblisCollectionsListeners : InteractionListener {
             intArrayOf(Items.CHARCOAL_973, Items.CHARCOAL_974),
             NPCs.EBLIS_1923
         ) { player, used, with ->
+            if (getQuestStage(player, DesertTreasure.questName) != 7) return@onUseWith true
             if (getAttribute(player, DesertTreasure.attributeCountCharcoal, 0) < 1) {
                 if (removeItem(player, used.id)) {
                     setAttribute(
@@ -739,6 +746,7 @@ class EblisCollectionsListeners : InteractionListener {
         }
 
         onUseWith(IntType.NPC, intArrayOf(Items.BLOOD_RUNE_565), NPCs.EBLIS_1923) { player, used, with ->
+            if (getQuestStage(player, DesertTreasure.questName) != 7) return@onUseWith true
             if (getAttribute(player, DesertTreasure.attributeCountBloodRune, 0) < 1) {
                 if (removeItem(player, used.id)) {
                     setAttribute(

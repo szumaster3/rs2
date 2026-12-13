@@ -24,40 +24,54 @@ class KalphiteEntrancePlugin : OptionHandler() {
     override fun newInstance(arg: Any?): Plugin<Any> {
         val handler = object : UseWithHandler(Items.ROPE_954) {
             override fun handle(event: NodeUsageEvent): Boolean {
-                val node = event.usedWith as Scenery
-                if (node.id == 3827 || node.id == 23609) {
-                    if (removeItem(event.player, event.usedItem)) {
-                        replaceScenery(node, node.id + 1, 500)
-                        return true
-                    }
+                val node = event.usedWith as? Scenery ?: return false
+                if (!node.isActive) return false
+                val replacement = when (node.id) {
+                    OUTER_ENTRANCE_3827 -> OUTER_ENTRANCE_WITH_ROPE_3828
+                    INNER_ENTRANCE_23609 -> INNER_ENTRANCE_WITH_ROPE_23610
+                    else -> return false
                 }
-                return false
+                if (!removeItem(event.player, event.usedItem)) return false
+                replaceScenery(node, replacement, 500)
+                return true
             }
             override fun newInstance(arg: Any?): Plugin<Any> = this
         }
-        UseWithHandler.addHandler(3827, UseWithHandler.OBJECT_TYPE, handler)
-        UseWithHandler.addHandler(23609, UseWithHandler.OBJECT_TYPE, handler)
-        SceneryDefinition.forId(3828).handlers["option:climb-down"] = this
-        SceneryDefinition.forId(3829).handlers["option:climb-up"] = this
-        SceneryDefinition.forId(23610).handlers["option:climb-down"] = this
-        SceneryDefinition.forId(3832).handlers["option:climb-up"] = this
+        UseWithHandler.addHandler(OUTER_ENTRANCE_3827, UseWithHandler.OBJECT_TYPE, handler)
+        UseWithHandler.addHandler(INNER_ENTRANCE_23609, UseWithHandler.OBJECT_TYPE, handler)
+        SceneryDefinition.forId(OUTER_ENTRANCE_WITH_ROPE_3828).handlers["option:climb-down"] = this
+        SceneryDefinition.forId(OUTER_ROPE_3829).handlers["option:climb-up"] = this
+        SceneryDefinition.forId(INNER_ENTRANCE_WITH_ROPE_23610).handlers["option:climb-down"] = this
+        SceneryDefinition.forId(INNER_ROPE_3832).handlers["option:climb-up"] = this
         return this
     }
 
     override fun handle(player: Player, node: Node, option: String): Boolean {
-        val node = node as Scenery
-        var destination: Location? = null
-        when (node.id) {
-            23610 -> destination = Location.create(3508, 9493, 0)
-            3832 -> destination = Location.create(3509, 9496, 2)
+        val scenery = node as? Scenery ?: return false
+        if (!scenery.isActive) return false
+        val destination = when (scenery.id) {
+            INNER_ENTRANCE_WITH_ROPE_23610 -> Location.create(3508, 9493, 0)
+            INNER_ROPE_3832 -> Location.create(3509, 9496, 2)
+            else -> return false
         }
-        val dest = destination
+        val origin = player.location
         lock(player, 2)
         animate(player, Animations.HUMAN_REACHFORLADDER_828)
         queueScript(player, 1, QueueStrength.WEAK) {
-            player.properties.teleportLocation = dest
+            if (player.isActive && player.location == origin && scenery.isActive) {
+                player.properties.teleportLocation = destination
+            }
             return@queueScript stopExecuting(player)
         }
         return true
+    }
+
+    companion object {
+        private const val OUTER_ENTRANCE_3827 = 3827
+        private const val OUTER_ENTRANCE_WITH_ROPE_3828 = 3828
+        private const val OUTER_ROPE_3829 = 3829
+        private const val INNER_ROPE_3832 = 3832
+        private const val INNER_ENTRANCE_23609 = 23609
+        private const val INNER_ENTRANCE_WITH_ROPE_23610 = 23610
     }
 }

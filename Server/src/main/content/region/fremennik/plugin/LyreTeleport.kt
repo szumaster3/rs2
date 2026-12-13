@@ -7,7 +7,6 @@ import core.api.*
 import core.game.node.entity.impl.Animator
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
-import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
@@ -17,7 +16,9 @@ import shared.consts.Items
 /**
  * Handles teleport using lyre.
  */
-class LyreTeleport(val player: Player) : Pulse() {
+class LyreTeleport(val player: Player) : Pulse(1, player) {
+    private var locked = false
+
     companion object {
         const val LYRE_TELEPORT_ALT = "/save:lyre-waterbirth-tp"
         val waterBirthIsland = Location(2544, 3759, 0)
@@ -30,7 +31,7 @@ class LyreTeleport(val player: Player) : Pulse() {
             if (hasTimerActive(player, GameAttributes.TELEBLOCK_TIMER)) {
                 sendMessage(player, "A magical force has stopped you from teleporting.")
             } else {
-                GameWorld.Pulser.submit(LyreTeleport(player))
+                submitWorldPulse(LyreTeleport(player))
                 getStoreFile().addProperty(player.username.lowercase(), true)
             }
         }
@@ -41,7 +42,8 @@ class LyreTeleport(val player: Player) : Pulse() {
     override fun pulse(): Boolean {
         when (counter++) {
             0 -> {
-                lock(player, 1000)
+                player.lock()
+                locked = true
                 player.animator.animate(
                     Animation(Animations.MAGIC_LYRE_TELEPORT_REWORK_9600, Animator.Priority.VERY_HIGH),
                     Graphics(shared.consts.Graphics.MAGIC_LYRE_TELEPORT_REWORK_SPOTANIM_1682),
@@ -60,11 +62,16 @@ class LyreTeleport(val player: Player) : Pulse() {
                 }
             }
 
-            7 -> {
-                unlock(player)
-                return true
-            }
+            7 -> return true
         }
         return false
+    }
+
+    override fun stop() {
+        super.stop()
+        if (locked) {
+            unlock(player)
+            locked = false
+        }
     }
 }

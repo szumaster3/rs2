@@ -16,7 +16,7 @@ import shared.consts.NPCs
 class EmbalmerDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         playerl(FaceAnim.FRIENDLY, "Hi.")
         return true
     }

@@ -3,11 +3,13 @@ package content.region.desert.sophanem.plugin
 import content.data.Quests
 
 import core.api.*
+import core.game.component.Component
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.interaction.QueueStrength
 import core.game.node.entity.player.link.TeleportManager
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -31,11 +33,21 @@ class SophanemPlugin : InteractionListener {
         }
 
         on(Scenery.DOOR_6614, IntType.SCENERY, "open") { player, _ ->
+            val origin = player.location
             lock(player, 3)
-            openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
-            runTask(player, 2) {
-                teleport(player, Location.create(3277, 9171, 0), TeleportManager.TeleportType.INSTANT)
+            val fade = Component(Components.EADGAR_FADE_TO_BLACK_115)
+            player.interfaceManager.openOverlay(fade)
+            val cleanup = {
+                if (player.interfaceManager.overlay === fade) closeOverlay(player)
+                Unit
             }
+            val script = queueScript(player, 2, QueueStrength.SOFT, false, cleanup) {
+                if (player.isPlaying && player.location == origin && !player.isTeleporting) {
+                    teleport(player, Location.create(3277, 9171, 0), TeleportManager.TeleportType.INSTANT)
+                }
+                return@queueScript stopExecuting(player)
+            }
+            if (script == null) cleanup()
             return@on true
         }
 

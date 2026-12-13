@@ -2,6 +2,7 @@ package content.region.misthalin.draynor.dialogue
 
 import content.data.Quests
 
+import core.api.getWorldTicks
 import core.api.removeAttribute
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -25,10 +26,15 @@ class PrinceAliDialogue(player: Player? = null) : Dialogue(player) {
     private var quest: Quest? = null
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
-        quest = player.getQuestRepository().getQuest(Quests.PRINCE_ALI_RESCUE.questName)
-        when (quest!!.getStage(player)) {
+        npc = args.firstOrNull() as? NPC ?: return false
+        val rescueQuest = player.questRepository.getQuest(Quests.PRINCE_ALI_RESCUE.questName) ?: return false
+        quest = rescueQuest
+        when (rescueQuest.getStage(player)) {
             50 -> {
+                if (player.getAttribute("keli-gone", 0) <= getWorldTicks()) {
+                    player.packetDispatch.sendMessage("You'd better get rid of Lady Keli before trying to go through there.")
+                    return false
+                }
                 player("Prince, I come to rescue you.")
                 stage = 0
             }
@@ -62,6 +68,11 @@ class PrinceAliDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             3 -> {
+                if (quest?.getStage(player) != 50 || player.getAttribute("keli-gone", 0) <= getWorldTicks()) {
+                    player.packetDispatch.sendMessage("You'd better get rid of Lady Keli before trying to go through there.")
+                    end()
+                    return true
+                }
                 for (i in DISGUISE) {
                     if (!player.inventory.containsItem(i)) {
                         player.packetDispatch.sendMessage("You don't have all the parts of the disguise.")

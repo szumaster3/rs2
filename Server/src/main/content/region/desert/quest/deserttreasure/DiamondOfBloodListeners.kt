@@ -4,6 +4,8 @@ import core.api.*
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -13,63 +15,62 @@ import shared.consts.Scenery
 import shared.consts.Animations
 
 class DiamondOfBloodListeners : InteractionListener {
+    private fun mixPot(player: Player, pot: Item, ingredient: Item, result: Int): Boolean {
+        if (!isInInventorySlot(player, pot) || !isInInventorySlot(player, ingredient)) return false
+        if (!removeItemFromSlot(player, ingredient)) return false
+        replaceSlot(player, pot.slot, Item(result))
+        return true
+    }
+
     override fun defineListeners() {
 
         // Silver pot conversions
         onUseWith(ITEM, Items.SILVER_POT_4660, Items.SPICE_2007) { player, used, with ->
-            sendMessage(player, "You add some spices to the pot.")
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.SILVER_POT_4664)
+            if (mixPot(player, used.asItem(), with.asItem(), Items.SILVER_POT_4664)) {
+                sendMessage(player, "You add some spices to the pot.")
             }
             return@onUseWith true
         }
         onUseWith(ITEM, Items.SILVER_POT_4660, Items.GARLIC_POWDER_4668) { player, used, with ->
-            sendMessage(player, "You add some crushed garlic to the pot.")
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.SILVER_POT_4662)
+            if (mixPot(player, used.asItem(), with.asItem(), Items.SILVER_POT_4662)) {
+                sendMessage(player, "You add some crushed garlic to the pot.")
             }
             return@onUseWith true
         }
         onUseWith(ITEM, Items.SILVER_POT_4662, Items.SPICE_2007) { player, used, with ->
-            sendMessage(player, "You add some spices to the pot.")
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.SILVER_POT_4666)
+            if (mixPot(player, used.asItem(), with.asItem(), Items.SILVER_POT_4666)) {
+                sendMessage(player, "You add some spices to the pot.")
             }
             return@onUseWith true
         }
         onUseWith(ITEM, Items.SILVER_POT_4664, Items.GARLIC_POWDER_4668) { player, used, with ->
-            sendMessage(player, "You add some crushed garlic to the pot.")
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.SILVER_POT_4666)
+            if (mixPot(player, used.asItem(), with.asItem(), Items.SILVER_POT_4666)) {
+                sendMessage(player, "You add some crushed garlic to the pot.")
             }
             return@onUseWith true
         }
         // Blessed pot conversions
         onUseWith(ITEM, Items.BLESSED_POT_4661, Items.SPICE_2007) { player, used, with ->
-            sendMessage(player, "You add some spices to the pot.")
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.BLESSED_POT_4665)
+            if (mixPot(player, used.asItem(), with.asItem(), Items.BLESSED_POT_4665)) {
+                sendMessage(player, "You add some spices to the pot.")
             }
             return@onUseWith true
         }
         onUseWith(ITEM, Items.BLESSED_POT_4661, Items.GARLIC_POWDER_4668) { player, used, with ->
-            sendMessage(player, "You add some crushed garlic to the pot.")
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.BLESSED_POT_4663)
+            if (mixPot(player, used.asItem(), with.asItem(), Items.BLESSED_POT_4663)) {
+                sendMessage(player, "You add some crushed garlic to the pot.")
             }
             return@onUseWith true
         }
         onUseWith(ITEM, Items.BLESSED_POT_4663, Items.SPICE_2007) { player, used, with ->
-            sendMessage(player, "You add some spices to the pot.")
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.BLESSED_POT_4667)
+            if (mixPot(player, used.asItem(), with.asItem(), Items.BLESSED_POT_4667)) {
+                sendMessage(player, "You add some spices to the pot.")
             }
             return@onUseWith true
         }
         onUseWith(ITEM, Items.BLESSED_POT_4665, Items.GARLIC_POWDER_4668) { player, used, with ->
-            sendMessage(player, "You add some crushed garlic to the pot.")
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.BLESSED_POT_4667)
+            if (mixPot(player, used.asItem(), with.asItem(), Items.BLESSED_POT_4667)) {
+                sendMessage(player, "You add some crushed garlic to the pot.")
             }
             return@onUseWith true
         }
@@ -88,20 +89,23 @@ class DiamondOfBloodListeners : InteractionListener {
                 Items.BLESSED_POT_4667
             ),
             Items.GARLIC_1550
-        ) { player, used, with ->
+        ) { player, _, _ ->
             sendMessage(player, "You need to crush the garlic before adding it to the pot.")
             return@onUseWith true
         }
 
         // Dessous jumps out.
         onUseWith(SCENERY, Items.BLESSED_POT_4667, Scenery.VAMPIRE_TOMB_6437) { player, used, with ->
-            val prevNpc = getAttribute<NPC?>(player, DesertTreasure.attributeDessousInstance, null)
-            if (prevNpc != null) {
-                prevNpc.clear()
-            }
-            sendMessage(player, "You pour the blood from the pot onto the tomb.")
-            removeItem(player, used)
+            if (getQuestStage(player, DesertTreasure.questName) != 9 ||
+                DesertTreasure.getSubStage(player, DesertTreasure.attributeBloodStage) != 2 ||
+                getAttribute(player, "deserttreasure:summoning-dessous", false) ||
+                getAttribute<NPC?>(player, DesertTreasure.attributeDessousInstance, null)?.isActive == true
+            ) return@onUseWith true
             val scenery = with.asScenery()
+            val pot = used.asItem()
+            if (!scenery.isActive || !isInInventorySlot(player, pot)) return@onUseWith true
+            val origin = player.location
+            setAttribute(player, "deserttreasure:summoning-dessous", true)
             // Swap to a splittable vampire tomb scenery.
             replaceScenery(scenery, Scenery.VAMPIRE_TOMB_6438, Animation(Animations.VAMPIRE_COFFIN_OPEN_1915).duration)
             // Vampire Tomb breaks open.
@@ -116,7 +120,16 @@ class DiamondOfBloodListeners : InteractionListener {
             spawnProjectile(Location(3570, 3402), Location(3568, 3400), 350, 0, 0, 0, 60, 0)
             spawnProjectile(Location(3570, 3402), Location(3572, 3400), 350, 0, 0, 0, 60, 0)
             val npc = NPC(NPCs.DESSOUS_1914)
-            queueScript(player, 1, QueueStrength.SOFT) { stage: Int ->
+            val cleanup = {
+                removeAttribute(player, "deserttreasure:summoning-dessous")
+                Unit
+            }
+            val script = queueScript(player, 1, QueueStrength.SOFT, false, cleanup) { stage: Int ->
+                if (player.location != origin || player.isTeleporting || !isInInventorySlot(player, pot) ||
+                    getQuestStage(player, DesertTreasure.questName) != 9 ||
+                    DesertTreasure.getSubStage(player, DesertTreasure.attributeBloodStage) != 2 ||
+                    getAttribute<NPC?>(player, DesertTreasure.attributeDessousInstance, null)?.isActive == true
+                ) return@queueScript stopExecuting(player)
                 when (stage) {
                     0 -> {
                         // Projectile gfx for Dessous to jump out.
@@ -125,6 +138,8 @@ class DiamondOfBloodListeners : InteractionListener {
                     }
 
                     1 -> {
+                        if (!removeItemFromSlot(player, pot)) return@queueScript stopExecuting(player)
+                        sendMessage(player, "You pour the blood from the pot onto the tomb.")
                         npc.isRespawn = false
                         npc.isWalks = false
                         npc.location = Location(3570, 3405, 0)
@@ -140,6 +155,8 @@ class DiamondOfBloodListeners : InteractionListener {
                     else -> return@queueScript stopExecuting(player)
                 }
             }
+
+            if (script == null) cleanup()
 
             //sendGraphics(350, Location(3570, 3402))
             //sendGraphics(351, Location(3570, 3402))

@@ -1,10 +1,8 @@
 package content.region.desert.al_kharid.dialogue
 
-import core.api.getStatLevel
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
-import core.game.node.entity.skill.Skills
 import core.tools.END_DIALOGUE
 
 /**
@@ -23,15 +21,24 @@ class JaraahDialogue : DialogueFile() {
                 Topic("Why do they call you 'The Butcher'?", 301),
             )
             101 -> {
-                end()
-                if (player!!.skills.lifepoints < getStatLevel(player!!, Skills.HITPOINTS)) {
-                    player!!.skills.heal(21)
-                    npcl(FaceAnim.FRIENDLY, "There you go!")
-                    stage = END_DIALOGUE
-                } else {
+                val patient = player ?: return
+                if (patient.skills.lifepoints < patient.skills.maximumLifepoints) {
                     npcl(FaceAnim.FRIENDLY, "Okay, this will hurt you more than it will me.")
+                    stage++
+                } else {
+                    npcl(FaceAnim.FRIENDLY, "You look healthy to me!")
                     stage = END_DIALOGUE
                 }
+            }
+            102 -> {
+                val patient = player ?: return
+                if (patient.skills.lifepoints < patient.skills.maximumLifepoints) {
+                    patient.skills.heal(21)
+                    npcl(FaceAnim.FRIENDLY, "There you go!")
+                } else {
+                    npcl(FaceAnim.FRIENDLY, "You look healthy to me!")
+                }
+                stage = END_DIALOGUE
             }
             201 -> npcl(FaceAnim.FRIENDLY, "It's a gruesome business and with the tools they give me it gets mroe gruesome before it gets better!").also { stage = END_DIALOGUE }
             301 -> npcl(FaceAnim.HALF_THINKING, "'The Butcher'?").also { stage++ }

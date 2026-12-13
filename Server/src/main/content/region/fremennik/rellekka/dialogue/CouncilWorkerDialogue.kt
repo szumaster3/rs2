@@ -28,14 +28,17 @@ class CouncilWorkerDialogue(val questStage: Int, var isBeerInteraction: Boolean 
                 }
 
                 1 -> {
-                    npc(NPCs.VT_COUNCIL_WORKMEN_1287, "Ta very much like. That'll hit the spot nicely.. Here,", "You can have this. I picked it up as a souvenir on me", "last holz.")
-                    if (beerId != null) {
-                        if (removeItem(player!!, beerId)) {
-                            addItem(player!!, Items.STRANGE_OBJECT_3713)
-                        }
-                    } else if (removeItem(player!!, Items.BEER_3803) || removeItem(player!!, Items.BEER_1917)) {
-                        addItem(player!!, Items.STRANGE_OBJECT_3713)
+                    val paid = if (beerId != null) {
+                        removeItem(player!!, beerId)
+                    } else {
+                        removeItem(player!!, Items.BEER_3803) || removeItem(player!!, Items.BEER_1917)
                     }
+                    if (!paid) {
+                        end()
+                        return
+                    }
+                    addItem(player!!, Items.STRANGE_OBJECT_3713)
+                    npc(NPCs.VT_COUNCIL_WORKMEN_1287, "Ta very much like. That'll hit the spot nicely.. Here,", "You can have this. I picked it up as a souvenir on me", "last holz.")
                     stage = END_DIALOGUE
                 }
             }

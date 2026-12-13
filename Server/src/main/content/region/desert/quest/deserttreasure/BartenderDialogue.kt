@@ -5,6 +5,7 @@ import core.game.dialogue.*
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -57,7 +58,7 @@ class BartenderDialogueFile : DialogueFile() {
                             npcl("You've had your drink, now get out of here. I have nothing to say to the-")
                             stage = 30
                         } else {
-                            endFile()
+                            end()
                         }
                     }
 
@@ -66,12 +67,12 @@ class BartenderDialogueFile : DialogueFile() {
                         stage = 1
                     }
 
-                    else -> endFile()
+                    else -> end()
                 }
             }
 
             // Quest stages 0-4 and 100
-            1 -> endFile()
+            1 -> end()
 
             // Quest stage 5 - already bought beer
             10 -> {
@@ -157,13 +158,18 @@ class BartenderDialogueFile : DialogueFile() {
             23 -> {
                 when (buttonID) {
                     1 -> {
+                        if (questStage != 5 || boughtBeer) {
+                            end()
+                            return
+                        }
                         if (removeItem(player!!, Item(Items.COINS_995, 650))) {
                             addItemOrDrop(player!!, Items.BANDITS_BREW_4627)
                             setAttribute(player!!, DesertTreasure.attributeBoughtBeer, true)
+                            npcl("There you go. Now get out, we don't like your sort around here.")
+                        } else {
+                            npcl("You ain't got the 650 coins it costs to buy it, and I'm glad 'cos I didn't want to serve you anyway.")
                         }
-
-                        npcl("There you go. Now get out, we don't like your sort around here.")
-                        stage = 1
+                        stage = END_DIALOGUE
                     }
 
                     2 -> {
@@ -259,7 +265,7 @@ class BartenderDialogueFile : DialogueFile() {
                 if (getQuestStage(player!!, DesertTreasure.questName) == 5) {
                     setQuestStage(player!!, DesertTreasure.questName, 6)
                 }
-                endFile()
+                end()
             }
 
             // I heard about a fortress...

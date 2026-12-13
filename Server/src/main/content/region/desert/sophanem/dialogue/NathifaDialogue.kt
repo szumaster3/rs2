@@ -3,6 +3,7 @@ package content.region.desert.sophanem.dialogue
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -16,6 +17,7 @@ class NathifaDialogue(player: Player? = null) : Dialogue(player) {
 
 
     override fun open(vararg args: Any?): Boolean {
+        npc = args.firstOrNull() as? NPC ?: return false
         npcl(FaceAnim.HAPPY, "Hello! You must be the adventurer that helped us get out of Menaphos. Thank you.")
         return true
     }

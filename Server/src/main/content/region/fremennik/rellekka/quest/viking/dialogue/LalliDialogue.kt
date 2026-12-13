@@ -136,8 +136,15 @@ class LalliDialogue(player: Player? = null) : Dialogue(player) {
             }
             68 -> npcl(FaceAnim.OLD_NORMAL, "Me would give you golden fleece if me think you have enough room in your inventory.").also { stage = END_DIALOGUE }
             70 -> npcl(FaceAnim.OLD_HAPPY, "Here you go. Hah! Me trick you Human! All you got is worthless golden fleece! Me got very rare soup-making stone!").also { stage = 71 }
-            71 -> playerl(FaceAnim.HAPPY, "Glad you're happy Lalli!").also {
-                addItemOrDrop(player, Items.GOLDEN_FLEECE_3693, 1)
+            71 -> {
+                if (!getAttribute(player, GameAttributes.QUEST_VIKING_EAT_STEW, false) ||
+                    !addItem(player, Items.GOLDEN_FLEECE_3693)
+                ) {
+                    stage = 68
+                    handle(interfaceId, buttonId)
+                    return true
+                }
+                playerl(FaceAnim.HAPPY, "Glad you're happy Lalli!")
                 setAttribute(player, GameAttributes.QUEST_VIKING_HAS_WOOL, true)
                 removeAttribute(player, GameAttributes.QUEST_VIKING_EAT_STEW)
                 stage = END_DIALOGUE
@@ -157,9 +164,19 @@ class LalliDialogue(player: Player? = null) : Dialogue(player) {
             }
             105 -> options("Pay", "Don't pay").also { stage++ }
             106 -> when (buttonId) {
-                1 -> playerl(FaceAnim.HAPPY, "Is that all? Here you go!").also {
-                    removeItem(player, Item(Items.COINS_995, 1000))
-                    addItemOrDrop(player, Items.GOLDEN_FLEECE_3693, 1)
+                1 -> {
+                    if (!removeItem(player, Item(Items.COINS_995, 1000))) {
+                        stage = 115
+                        handle(interfaceId, buttonId)
+                        return true
+                    }
+                    if (!addItem(player, Items.GOLDEN_FLEECE_3693)) {
+                        addItem(player, Items.COINS_995, 1000)
+                        sendMessage(player, "You don't have enough inventory space.")
+                        end()
+                        return true
+                    }
+                    playerl(FaceAnim.HAPPY, "Is that all? Here you go!")
                     stage++
                 }
                 2 -> npcl(FaceAnim.OLD_HAPPY, "You no pay, then you go! You no get any golden apples!").also { stage = END_DIALOGUE }

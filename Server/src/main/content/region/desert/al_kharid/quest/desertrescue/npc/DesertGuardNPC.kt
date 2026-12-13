@@ -2,6 +2,7 @@ package content.region.desert.al_kharid.quest.desertrescue.npc
 
 import content.region.desert.al_kharid.quest.desertrescue.TouristTrap
 import core.api.sendMessage
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.AbstractNPC
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
@@ -11,6 +12,9 @@ import core.game.world.map.RegionManager.getLocalPlayers
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+/**
+ * Represents the DesertGuardNPC.
+ */
 class DesertGuardNPC : AbstractNPC {
     private var lastCheck = 0
 
@@ -40,7 +44,7 @@ class DesertGuardNPC : AbstractNPC {
             if (player.getAttribute(
                     "guard-warning",
                     0,
-                ) > ticks || !player.zoneMonitor.isInZone("mining camp") || player.inCombat() || !player.location.withinDistance(
+                ) > ticks || !player.zoneMonitor.isInZone("mining camp") || player.inCombat() || player.locks.isMovementLocked() || player.locks.isInteractionLocked() || DeathTask.isDead(player) || !player.location.withinDistance(
                     getLocation(),
                     8,
                 )
@@ -52,12 +56,18 @@ class DesertGuardNPC : AbstractNPC {
             }
             if (!TouristTrap.hasSlaveClothes(player)) {
                 player.setAttribute("guard-warning", ticks + 300)
-                player.lock()
+                player.lock(10)
                 Pulser.submit(
                     object : Pulse(1, this, player) {
                         var count = 0
 
                         override fun pulse(): Boolean {
+                            if (DeathTask.isDead(player) || !player.zoneMonitor.isInZone("mining camp") ||
+                                TouristTrap.inJail(player) || TouristTrap.hasSlaveClothes(player) ||
+                                !player.location.withinDistance(getLocation(), 8)
+                            ) {
+                                return true
+                            }
                             when (++count) {
                                 1 -> {
                                     face(player)
@@ -79,12 +89,13 @@ class DesertGuardNPC : AbstractNPC {
                                 }
 
                                 8 -> {
-                                    sendChat("Intel the cell you go! I hope this teaches you a lesson.")
+                                    sendChat("Into the cell you go! I hope this teaches you a lesson.")
                                     properties.combatPulse.attack(player)
                                 }
 
-                                10 -> if (!TouristTrap.inJail(player)) {
+                                10 -> {
                                     TouristTrap.jail(player)
+                                    return true
                                 }
                             }
                             return false

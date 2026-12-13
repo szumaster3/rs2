@@ -5,7 +5,9 @@ import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -31,24 +33,29 @@ class MalakDialogue(player: Player? = null) : Dialogue(player) {
 
 class MalakDialogueFile : DialogueFile() {
 
+    private var dialogueBloodStage = 0
+
+    private fun hasBloodDiamond(player: Player): Boolean =
+        inInventory(player, Items.BLOOD_DIAMOND_4670) || inBank(player, Items.BLOOD_DIAMOND_4670) ||
+            getAttribute(player, DesertTreasure.attributeBloodDiamondInserted, 0) == 1
+
     override fun handle(componentID: Int, buttonID: Int) {
         when (getQuestStage(player!!, DesertTreasure.questName)) {
             0, 1, 2, 3, 4, 5, 6, 7, 8 -> {
                 when (stage) {
                     START_DIALOGUE -> {
                         npc("Away from me, dog.", "I have business to discuss with the barkeeper.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
                 }
             }
 
             9 -> {
-                val bloodStage = DesertTreasure.getSubStage(
-                    player!!,
-                    DesertTreasure.attributeBloodStage
-                )
+                if (stage == START_DIALOGUE) {
+                    dialogueBloodStage = DesertTreasure.getSubStage(player!!, DesertTreasure.attributeBloodStage)
+                }
 
-                when (if (bloodStage == 1) 0 else bloodStage) {
+                when (if (dialogueBloodStage == 1) 0 else dialogueBloodStage) {
                     0 -> {
                         when (stage) {
                             START_DIALOGUE -> {
@@ -103,17 +110,17 @@ class MalakDialogueFile : DialogueFile() {
 
                             10 -> {
                                 npcl("I see. You are a moron. You have probably settled right in with the rest of the idiots in this pathetic excuse for a village.")
-                                stage++
+                                stage = 15
                             }
 
                             11 -> {
                                 npcl("I see. I would perhaps be more inclined to believe you if I could not smell the death blood of his brother Draynor upon you.")
-                                stage++
+                                stage = 15
                             }
 
                             12 -> {
                                 playerl("I came here looking for you, oh mighty Malak, so that I might serve your glory.")
-                                stage++
+                                stage = 16
                             }
 
                             13 -> {
@@ -123,7 +130,7 @@ class MalakDialogueFile : DialogueFile() {
 
                             14 -> {
                                 npcl("Unfortunately for you, that is not a good enough reason to explain your presence here.")
-                                stage = 30
+                                stage = 18
                             }
 
                             15 -> {
@@ -198,39 +205,27 @@ class MalakDialogueFile : DialogueFile() {
                                     DesertTreasure.setSubStage(player!!, DesertTreasure.attributeBloodStage, 1)
                                 }
 
-                                stage++
+                                stage = 31
                             }
 
                             30 -> {
                                 npcl("Now tell me the reason for your coming here, or I will ensure you suffer a horrible fate indeed.")
-                                stage = 31
+                                stage = 2
                             }
 
                             31 -> {
-                                options("Agree to this arrangement?", "Yes", "No")
-                                stage = 32
-                            }
-
-                            32 -> {
-                                when (buttonID) {
-                                    1 -> {
-                                        options("Yes", "No")
-                                        stage = 33
-                                    }
-
-                                    2 -> {
-                                        options("Yes", "No")
-                                        stage = 33
-                                    }
-                                }
+                                options("Yes", "No", title = "Agree to this arrangement?")
+                                stage = 33
                             }
 
                             33 -> {
                                 when (buttonID) {
                                     1 -> {
-                                        if (DesertTreasure.getSubStage(player!!, DesertTreasure.attributeBloodStage) == 1) {
-                                            DesertTreasure.setSubStage(player!!, DesertTreasure.attributeBloodStage, 2)
+                                        if (DesertTreasure.getSubStage(player!!, DesertTreasure.attributeBloodStage) != 1) {
+                                            end()
+                                            return
                                         }
+                                        DesertTreasure.setSubStage(player!!, DesertTreasure.attributeBloodStage, 2)
 
                                         playerl("Well... I can't see any drawback. Okay, I accept your offer. Now tell me what you know.")
                                         stage = 40
@@ -250,7 +245,7 @@ class MalakDialogueFile : DialogueFile() {
 
                             35 -> {
                                 npcl("If you wish to claim it as your own, you have little choice but to accept my bargain. I will wait here until such time as you change your mind.")
-                                endFile()
+                                stage = END_DIALOGUE
                             }
 
                             40 -> {
@@ -438,16 +433,18 @@ class MalakDialogueFile : DialogueFile() {
                             // End the information conversation.
                             82 -> {
                                 npcl("As you wish. Come and see me when you have managed to kill Dessous.")
-                                endFile()
+                                stage = END_DIALOGUE
                             }
                         }
                     }
 
                     2 -> {
                         if (stage == START_DIALOGUE) {
-                            if (inInventory(player!!, Items.BLESSED_POT_4659) ||
-                                inInventory(player!!, Items.SILVER_POT_4658)
-                            ) {
+                            val pot = player!!.inventory.getItem(Item(Items.SILVER_POT_4658))
+                                ?: player!!.inventory.getItem(Item(Items.BLESSED_POT_4659))
+                            if (pot != null && isInInventorySlot(player!!, pot)) {
+                                val filledPot = if (pot.id == Items.SILVER_POT_4658) Items.SILVER_POT_4660 else Items.BLESSED_POT_4661
+                                replaceSlot(player!!, pot.slot, Item(filledPot))
                                 player(
                                     "I found Ruantun in Draynors sewers.",
                                     "He made me this pot, now where can I get some fresh",
@@ -456,13 +453,7 @@ class MalakDialogueFile : DialogueFile() {
 
                                 sendMessage(player!!, "Malak cuts you and pours some of your blood into the pot.")
 
-                                if (removeItem(player!!, Items.SILVER_POT_4658)) {
-                                    addItemOrDrop(player!!, Items.SILVER_POT_4660)
-                                } else if (removeItem(player!!, Items.BLESSED_POT_4659)) {
-                                    addItemOrDrop(player!!, Items.BLESSED_POT_4661)
-                                }
-
-                                animate(npc!!, 1264)
+                                npc?.let { animate(it, 1264) }
                                 impact(player!!, 5, HitsplatType.NORMAL)
                                 stage = 10
                             } else {
@@ -493,7 +484,7 @@ class MalakDialogueFile : DialogueFile() {
 
                                 14 -> {
                                     npcl("Come and speak to me again when you have managed to kill Dessous.")
-                                    endFile()
+                                    stage = END_DIALOGUE
                                 }
 
                                 20 -> {
@@ -546,7 +537,7 @@ class MalakDialogueFile : DialogueFile() {
 
                                 34 -> {
                                     npcl("I will ensure that you get some fresh blood that you may taint with garlic and spices, to lure our Dessous.")
-                                    endFile()
+                                    stage = END_DIALOGUE
                                 }
 
                                 40 -> {
@@ -561,12 +552,12 @@ class MalakDialogueFile : DialogueFile() {
 
                                 42 -> {
                                     npcl("In this way, you will be able to lure him from his tomb and he should be sufficiently weakened to be vulnerable to your attacks.")
-                                    endFile()
+                                    stage = END_DIALOGUE
                                 }
 
                                 50 -> {
                                     npcl("As you wish. Come and see me when you have managed to kill Dessous.")
-                                    endFile()
+                                    stage = END_DIALOGUE
                                 }
                             }
                         }
@@ -580,13 +571,17 @@ class MalakDialogueFile : DialogueFile() {
                             }
 
                             1 -> {
-                                playerl("Quit playing games with me, Malak. I want that diamond, and I want it now!")
-
-                                if (DesertTreasure.getSubStage(player!!, DesertTreasure.attributeBloodStage) == 3) {
-                                    addItemOrDrop(player!!, Items.BLOOD_DIAMOND_4670)
-                                    DesertTreasure.setSubStage(player!!, DesertTreasure.attributeBloodStage, 100)
+                                if (DesertTreasure.getSubStage(player!!, DesertTreasure.attributeBloodStage) != 3) {
+                                    end()
+                                    return
                                 }
-
+                                if (!hasBloodDiamond(player!!) && !addItem(player!!, Items.BLOOD_DIAMOND_4670)) {
+                                    dialogue("You do not have enough inventory space.")
+                                    stage = END_DIALOGUE
+                                    return
+                                }
+                                DesertTreasure.setSubStage(player!!, DesertTreasure.attributeBloodStage, 100)
+                                playerl("Quit playing games with me, Malak. I want that diamond, and I want it now!")
                                 stage++
                             }
 
@@ -612,7 +607,7 @@ class MalakDialogueFile : DialogueFile() {
 
                             6 -> {
                                 npcl("He will be extremely pleased to meet the murderer of poor Dessous, I suspect.")
-                                endFile()
+                                stage = END_DIALOGUE
                             }
                         }
                     }
@@ -620,20 +615,26 @@ class MalakDialogueFile : DialogueFile() {
                     100 -> {
                         when (stage) {
                             START_DIALOGUE -> {
-                                if (!inInventory(player!!, Items.BLOOD_DIAMOND_4670)) {
+                                if (!hasBloodDiamond(player!!)) {
                                     playerl("Where is the Diamond of Blood? I know you have it!")
-
-                                    addItemOrDrop(player!!, Items.BLOOD_DIAMOND_4670)
                                     stage++
                                 } else {
                                     npcl("Be lucky I have let you live, meat. Our deal is done, I wish no further dealing with you.")
-                                    endFile()
+                                    stage = END_DIALOGUE
                                 }
                             }
 
                             1 -> {
-                                npcl("Do not take that tone of voice with me, meat. Here, take your bauble. I have no use for it.")
-                                endFile()
+                                if (DesertTreasure.getSubStage(player!!, DesertTreasure.attributeBloodStage) != 100 || hasBloodDiamond(player!!)) {
+                                    end()
+                                    return
+                                }
+                                if (addItem(player!!, Items.BLOOD_DIAMOND_4670)) {
+                                    npcl("Do not take that tone of voice with me, meat. Here, take your bauble. I have no use for it.")
+                                } else {
+                                    dialogue("You do not have enough inventory space.")
+                                }
+                                stage = END_DIALOGUE
                             }
                         }
                     }
@@ -644,7 +645,7 @@ class MalakDialogueFile : DialogueFile() {
                 when (stage) {
                     START_DIALOGUE -> {
                         npcl("Be lucky I have let you live, meat. Our deal is done, I wish no further dealing with you.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
                 }
             }

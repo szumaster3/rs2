@@ -23,8 +23,8 @@ import shared.consts.NPCs
 class AliTheHagDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
-        if (isQuestComplete(player, Quests.SWEPT_AWAY.questName) && getDynLevel(player, Skills.MAGIC) > 33 && inInventory(player, Items.BROOMSTICK_14057) && !getAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_ALI_THE_HAG_ENCH_RECEIVED, false)) {
+        npc = args.firstOrNull() as? NPC ?: return false
+        if (canEnchant()) {
             options("Good day, Ali.", "Could you enchant this broom for me?")
             stage = 10
         } else if (hasRequirement(player, Quests.THE_FEUD.questName)) {
@@ -62,6 +62,7 @@ class AliTheHagDialogue(player: Player? = null) : Dialogue(player) {
             25 -> npc("Ah, this is Maggie's broom, is it? Yes, I can enchant it", "for you. Just one moment").also { stage++ }
             26 -> {
                 end()
+                if (!canEnchant()) return true
                 lock(player, 1)
                 visualize(player, -1, SweptUtils.BROOM_ENCHANTMENT_GFX)
                 setAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_ALI_THE_HAG_ENCH_RECEIVED, true)
@@ -71,6 +72,12 @@ class AliTheHagDialogue(player: Player? = null) : Dialogue(player) {
         }
         return true
     }
+
+    private fun canEnchant(): Boolean =
+        isQuestComplete(player, Quests.SWEPT_AWAY.questName) &&
+            getDynLevel(player, Skills.MAGIC) >= 33 &&
+            inInventory(player, Items.BROOMSTICK_14057) &&
+            !getAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_ALI_THE_HAG_ENCH_RECEIVED, false)
 
     override fun newInstance(player: Player?): Dialogue = AliTheHagDialogue(player)
 

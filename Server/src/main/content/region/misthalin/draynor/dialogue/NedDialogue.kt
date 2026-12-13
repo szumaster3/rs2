@@ -1,7 +1,6 @@
 package content.region.misthalin.draynor.dialogue
 
 import content.data.Quests
-
 import content.region.desert.quest.rescue.dialogue.NedDialogueFile
 import content.region.misthalin.lumbridge.diary.dialogue.NedDiaryDialogue
 import content.region.misthalin.varrock.quest.dragon.dialogue.NedDialogue
@@ -80,15 +79,18 @@ class NedDialogue(player: Player? = null) : Dialogue(player) {
                     sendDialogue(player!!, "You don't have enough coins to pay for rope.").also { stage = END_DIALOGUE }
                 } else {
                     end()
-                    sendItemDialogue(player, Items.ROPE_955, "You hand Ned 15 coins. Ned gives you a coil of rope.")
-                    addItemOrDrop(player, Items.ROPE_955, 1)
+                    sendItemDialogue(player, Items.ROPE_954, "You hand Ned 15 coins. Ned gives you a coil of rope.")
+                    addItemOrDrop(player, Items.ROPE_954, 1)
                 }
             }
             120 -> npc("Sure I can.").also { stage++ }
             121 -> if (removeItem(player, Item(Items.BALL_OF_WOOL_1759, 4))) {
                 end()
                 sendDialogue(player!!, "You hand over 4 balls of wool. Ned gives you a coil of rope.")
-                addItemOrDrop(player, Items.ROPE_955, 1)
+                addItemOrDrop(player, Items.ROPE_954, 1)
+            } else {
+                npc("Aye, you do that. Remember, it takes 4 balls of wool to", "make strong rope.")
+                stage = END_DIALOGUE
             }
             200 -> npc("Well, if you ever need rope that's the price. Sorry.", "An old sailor needs money for a little drop o' rum.").also { stage = END_DIALOGUE }
             300 -> npc("Aye, you do that. Remember, it takes 4 balls of wool to", "make strong rope.").also { stage = END_DIALOGUE }

@@ -19,7 +19,7 @@ import shared.consts.NPCs
 class KarimDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         npcl(FaceAnim.HALF_ASKING, "Would you like to buy a nice kebab? Only one gold.")
         return true
     }
@@ -38,10 +38,13 @@ class KarimDialogue(player: Player? = null) : Dialogue(player) {
                     stage = END_DIALOGUE
                 } else if (!removeItem(player, Item(Items.COINS_995, 1), Container.INVENTORY)) {
                     sendMessage(player, "You can't afford that.")
-                    stage = 11
+                    npcl(FaceAnim.NEUTRAL, "Come back when you have some.").also { stage = END_DIALOGUE }
+                } else if (!addItem(player, Items.KEBAB_1971, 1, Container.INVENTORY)) {
+                    addItemOrDrop(player, Items.COINS_995)
+                    player(FaceAnim.SAD, "I don't have enough room, sorry.")
+                    stage = END_DIALOGUE
                 } else {
                     end()
-                    addItem(player, Items.KEBAB_1971, 1, Container.INVENTORY)
                     sendMessage(player, "You buy a kebab.")
                 }
             }
@@ -53,7 +56,6 @@ class KarimDialogue(player: Player? = null) : Dialogue(player) {
             8 -> npcl(FaceAnim.HALF_GUILTY, "And it's said that they even intend to steal from the ruler of Al Kharid himself!").also { stage++ }
             9 -> player(FaceAnim.HALF_ASKING, "Really?").also { stage++ }
             10 -> npcl(FaceAnim.HALF_ASKING, "That's what I've heard. Anyway, are you sure you wouldn't like a kebab?").also { stage = 0 }
-            11 -> npcl(FaceAnim.NEUTRAL, "Come back when you have some.").also { stage = END_DIALOGUE }
         }
         return true
     }

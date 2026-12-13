@@ -16,7 +16,7 @@ import shared.consts.NPCs
 class AliTheMayorDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         npc(
             FaceAnim.FRIENDLY,
             "Welcome adventurer to the town of Pollnivneach,",

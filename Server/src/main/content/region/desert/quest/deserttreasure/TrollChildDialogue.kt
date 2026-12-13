@@ -1,12 +1,10 @@
 package content.region.desert.quest.deserttreasure
 
-import core.api.addItemOrDrop
-import core.api.getQuestStage
-import core.api.inInventory
-import core.api.openDialogue
+import core.api.*
 import core.game.dialogue.*
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -44,13 +42,18 @@ class TrollChildDialogueFile : DialogueFile() {
                     questStage in 0..8 -> 1
                     questStage == 9 && iceStage == 0 -> 10
                     questStage == 9 && iceStage == 1 -> 20
-                    questStage == 9 && iceStage in 2..4 -> 50
+                    questStage == 9 && iceStage in 2..3 -> 50
+                    questStage == 9 && iceStage == 4 -> {
+                        openDialogue(player!!, ChatFatherAndMotherTrollAfterDialogueFile())
+                        return
+                    }
                     questStage == 9 && iceStage == 100 -> 70
                     else -> {
-                        endFile()
+                        end()
                         return
                     }
                 }
+                handle(componentID, buttonID)
             }
 
             // Before quest crying
@@ -64,7 +67,7 @@ class TrollChildDialogueFile : DialogueFile() {
                     "The troll child is crying to itself.",
                     "It is ignoring you completely."
                 )
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Still crying
@@ -83,7 +86,7 @@ class TrollChildDialogueFile : DialogueFile() {
                     "This troll seems very upset about something.",
                     "Maybe some sweet food would take his mind off things?"
                 )
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Stopped crying
@@ -188,16 +191,16 @@ class TrollChildDialogueFile : DialogueFile() {
 
             // Yes to help
             34 -> {
-                if (DesertTreasure.getSubStage(player!!, DesertTreasure.attributeIceStage) == 1) {
+                if (questStage == 9 && iceStage == 1) {
                     DesertTreasure.setSubStage(player!!, DesertTreasure.attributeIceStage, 2)
                 }
-                endFile()
+                end()
             }
 
             // No to help
             35 -> {
                 npcl(FaceAnim.OLD_NEARLY_CRYING, "Waaaaaaa!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Have you freed them?
@@ -213,11 +216,14 @@ class TrollChildDialogueFile : DialogueFile() {
 
             52 -> {
                 npc(FaceAnim.OLD_SAD, "Please try harder!", "I love my mommy and daddy!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             70 -> {
-                if (!inInventory(player!!, Items.ICE_DIAMOND_4671)) {
+                if (!inInventory(player!!, Items.ICE_DIAMOND_4671) &&
+                    !inBank(player!!, Items.ICE_DIAMOND_4671) &&
+                    getAttribute(player!!, DesertTreasure.attributeIceDiamondInserted, 0) != 1
+                ) {
                     playerl("I lost that diamond of Ice you gave me...")
                     stage = 72
                 } else {
@@ -240,13 +246,24 @@ class TrollChildDialogueFile : DialogueFile() {
             }
 
             73 -> {
-                addItemOrDrop(player!!, Items.ICE_DIAMOND_4671)
-                endFile()
+                if (questStage != 9 || iceStage != 100 || inInventory(player!!, Items.ICE_DIAMOND_4671) ||
+                    inBank(player!!, Items.ICE_DIAMOND_4671) ||
+                    getAttribute(player!!, DesertTreasure.attributeIceDiamondInserted, 0) == 1
+                ) {
+                    end()
+                    return
+                }
+                if (addItem(player!!, Items.ICE_DIAMOND_4671)) {
+                    end()
+                } else {
+                    dialogue("You do not have enough inventory space to take the diamond.")
+                    stage = END_DIALOGUE
+                }
             }
 
             75 -> {
                 player("What can I say?", "I'm a lot tougher than I look.")
-                endFile()
+                stage = END_DIALOGUE
             }
         }
     }

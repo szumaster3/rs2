@@ -1,21 +1,23 @@
 package content.region.desert.al_kharid.quest.desertrescue.dialogue
 
 import content.data.Quests
-
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.NPCs
 
 /**
+ * Represents the Minecart driver dialogue.
  * @author 'Vexia
  */
 class MinecartDriverDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
+        npc = args.firstOrNull() as? NPC ?: return false
         when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
             90 -> npc("Quickly, get in the back of the cart.")
             80 -> interpreter.sendDialogue("The cart driver seems to be fastidiously cleaning his cart.", "It doesn't look as if he wants to be disturbed.")
@@ -160,16 +162,14 @@ class MinecartDriverDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 23 -> {
-                    if (!player.inventory.containsItem(COINS)) {
+                    if (!player.inventory.remove(COINS)) {
                         player.packetDispatch.sendMessage("You need 100 gold coins.")
                         end()
                         return true
                     }
-                    if (player.inventory.remove(COINS)) {
-                        setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 90)
-                        npc("Okay, get in the back of the cart then!")
-                        stage++
-                    }
+                    setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 90)
+                    npc("Okay, get in the back of the cart then!")
+                    stage++
                 }
 
                 24 -> end()

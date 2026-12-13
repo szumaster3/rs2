@@ -22,10 +22,8 @@ import shared.consts.NPCs
 class ShantayDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        if (args[0] != null && args[0] is NPC) {
-            npc = args[0] as NPC
-        }
-        if (args.size == 2) {
+        npc = args.firstOrNull() as? NPC
+        if (args.size == 2 && getAttribute(player, "shantay-jail", false)) {
             sendMessage(player, "Shantay saunters over to talk with you.")
             npc(FaceAnim.HALF_GUILTY, "If you want to be let out, you have to pay a fine of", "five gold. Do you want to pay now?")
             stage = 25
@@ -72,14 +70,13 @@ class ShantayDialogue(player: Player? = null) : Dialogue(player) {
             22 -> npc(FaceAnim.LAUGH, "Ha, very funny.....").also { stage++ }
             23 -> npc(FaceAnim.NEUTRAL, "Guards arrest him!").also { stage++ }
             24 -> {
-                close()
+                end()
                 lock(player, 10)
                 sendMessage(player, "The guards arrest you and place you in the jail.")
                 queueScript(player, 1, QueueStrength.SOFT) {
                     setAttribute(player, "/save:shantay-jail", true)
                     teleport(player, Location.create(3298, 3123, 0))
-                    npc(FaceAnim.NEUTRAL, "You'll have to stay in there until you pay the fine of", "five gold pieces. Do you want to pay now?")
-                    stage = 25
+                    openDialogue(player, NPCs.SHANTAY_836, NPCs.SHANTAY_836, true)
                     return@queueScript stopExecuting(player)
                 }
             }
@@ -91,14 +88,18 @@ class ShantayDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             27 -> {
-                end()
+                if (!getAttribute(player, "shantay-jail", false)) {
+                    end()
+                    return true
+                }
                 if (!removeItem(player, Item(Items.COINS_995, 5))) {
-                    player("Sorry, I don't seem to have enough money.")
+                    player("Sorry, I don't seem to have enough money.").also { stage = 28 }
                 } else {
                     sendMessage(player, "You hand over the five gold pieces to Shantay.")
                     sendMessage(player, "Shantay unlocks the door to the cell.")
                     npc("Great, Effendi, now please try to keep the peace.")
                     removeAttribute(player, "shantay-jail")
+                    stage = END_DIALOGUE
                 }
             }
 
@@ -113,8 +114,8 @@ class ShantayDialogue(player: Player? = null) : Dialogue(player) {
             33 -> npc("Good, I see that you have come to your senses.").also { stage = 27 }
             34 -> {
                 val random = RandomFunction.random(1, 20)
-                if (freeSlots(player) == 0) {
-                    npcl(FaceAnim.NEUTRAL, "Sorry friend, you'll need more inventory space to buy a pass.")
+                if (freeSlots(player) == 0 && amountInInventory(player, Items.COINS_995) != 5) {
+                    npcl(FaceAnim.NEUTRAL, "Sorry friend, you'll need more inventory space to buy a pass.").also { stage = END_DIALOGUE }
                     return true
                 }
                 if (!removeItem(player, Item(Items.COINS_995, 5))) {
@@ -127,7 +128,7 @@ class ShantayDialogue(player: Player? = null) : Dialogue(player) {
                     sendItemDialogue(player, Items.SHANTAY_PASS_1854, "You purchase a Shantay Pass.")
                     addItemOrDrop(player, Items.SHANTAY_PASS_1854)
 
-                    if (random == 15) {
+                    if (random == 15 && npc != null) {
                         sendMessage(player, "Something drops out of Shantay's pocket onto the floor.")
                         sendMessage(player, "It looks like a piece of paper.")
                         produceGroundItem(player, Items.SCRUMPLED_PAPER_1847, 1, npc.location)
@@ -137,6 +138,7 @@ class ShantayDialogue(player: Player? = null) : Dialogue(player) {
             35 -> {
                 end()
                 lock(player, 1)
+                removeAttribute(player, "shantay-jail")
                 sendMessage(player, "You find yourself in a prison.")
                 teleport(player, Location.create(3014, 3180, 0))
             }

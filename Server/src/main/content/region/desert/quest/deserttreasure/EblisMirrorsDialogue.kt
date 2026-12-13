@@ -5,6 +5,7 @@ import core.game.dialogue.*
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -97,7 +98,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
                         if (getQuestStage(player!!, DesertTreasure.questName) == 8) {
                             setQuestStage(player!!, DesertTreasure.questName, 9)
                         }
-                        endFile()
+                        end()
                     }
                 }
             }
@@ -154,7 +155,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
 
                     16 -> {
                         npcl("Don't forget to come back here when you have collected all four diamonds.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     20 -> {
@@ -225,7 +226,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
                             "You must spare no time, place the Diamonds upon the",
                             "pillars and enter the pyramid so that you may free him!"
                         )
-                        endFile()
+                        stage = END_DIALOGUE
                     }
                 }
             }
@@ -233,7 +234,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
             100 -> {
                 when (stage) {
                     START_DIALOGUE -> {
-                        if (inInventory(player!!, Items.ANCIENT_STAFF_4675)) {
+                        if (inEquipmentOrInventory(player!!, Items.ANCIENT_STAFF_4675) || inBank(player!!, Items.ANCIENT_STAFF_4675)) {
                             playerl("Hello again.")
                             stage = 10
                         } else {
@@ -244,7 +245,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
 
                     10 -> {
                         npcl("Greetings. I await the return of my Lord Azzanadra and of our god. I do not know why, but I feel this spot has some significance...")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     20 -> {
@@ -284,20 +285,33 @@ class EblisMirrorsDialogueFile : DialogueFile() {
 
                     27 -> {
                         npcl("Are you interested?")
-                        options("Yes please", "No thanks")
                         stage++
                     }
 
                     28 -> {
+                        options("Yes please", "No thanks")
+                        stage++
+                    }
+
+                    29 -> {
                         when (buttonID) {
                             1 -> {
-                                if (inInventory(player!!, Items.COINS_995, 80000)) {
-                                    npcl("Take care of it, it is the only heirloom from those times I possess, although rumour has it many of our ancient warriors were buried with identical weapons so that they could continue to fight for my Lord in their deaths.")
-                                    stage = 30
-                                } else {
-                                    dialogue("You don't have enough money to buy that.")
-                                    endFile()
+                                if (getQuestStage(player!!, DesertTreasure.questName) != 100 ||
+                                    inEquipmentOrInventory(player!!, Items.ANCIENT_STAFF_4675) ||
+                                    inBank(player!!, Items.ANCIENT_STAFF_4675)
+                                ) {
+                                    end()
+                                    return
                                 }
+                                if (!removeItem(player!!, Item(Items.COINS_995, 80000))) {
+                                    dialogue("You don't have enough money to buy that.")
+                                } else if (!addItem(player!!, Items.ANCIENT_STAFF_4675)) {
+                                    addItemOrDrop(player!!, Items.COINS_995, 80000)
+                                    dialogue("You do not have enough inventory space.")
+                                } else {
+                                    npcl("Take care of it, it is the only heirloom from those times I possess, although rumour has it many of our ancient warriors were buried with identical weapons so that they could continue to fight for my Lord in their deaths.")
+                                }
+                                stage = END_DIALOGUE
                             }
 
                             2 -> {
@@ -307,19 +321,14 @@ class EblisMirrorsDialogueFile : DialogueFile() {
                         }
                     }
 
-                    30 -> {
-                        if (removeItem(player!!, Item(Items.COINS_995, 80000))) {
-                            addItemOrDrop(player!!, Items.ANCIENT_STAFF_4675)
-                        }
-                        endFile()
-                    }
-
                     40 -> {
                         npcl("As you wish. Bear my offer in mind should you ever change your decision, I will remain here.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
                 }
             }
+
+            else -> end()
         }
     }
 }

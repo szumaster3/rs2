@@ -3,6 +3,7 @@ package content.region.desert.al_kharid.npc
 import core.api.sendChat
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
+import core.game.world.GameWorld
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
@@ -11,8 +12,7 @@ import shared.consts.NPCs
  */
 class AliLeafletDropperNPC : NPCBehavior(NPCs.ALI_THE_LEAFLET_DROPPER_3680) {
 
-    private var tickDelay = RandomFunction.random(5)
-    private var nextChatTick = RandomFunction.random(20, 40)
+    private val chatTickAttribute = "ali-leaflet:chat-tick"
 
     private val forceChat = listOf(
         "Keep west as you travel south...", "to avoid the killer scorpions!",
@@ -27,14 +27,18 @@ class AliLeafletDropperNPC : NPCBehavior(NPCs.ALI_THE_LEAFLET_DROPPER_3680) {
 
     override fun tick(self: NPC): Boolean {
 
-        tickDelay++
+        val now = GameWorld.ticks
+        val nextChatTick = self.getAttribute<Int?>(chatTickAttribute)
+        if (nextChatTick == null) {
+            self.setAttribute(chatTickAttribute, now + RandomFunction.random(20, 40) - RandomFunction.random(5))
+            return true
+        }
 
-        if (tickDelay >= nextChatTick) {
-            tickDelay = 0
-            nextChatTick = RandomFunction.random(40, 80)
+        if (now >= nextChatTick) {
+            self.setAttribute(chatTickAttribute, now + RandomFunction.random(40, 80))
 
             if (RandomFunction.random(2) == 1) {
-                val index = RandomFunction.random(0, forceChat.size / 2 - 1) * 2
+                val index = RandomFunction.random(forceChat.size / 2) * 2
                 val firstLine = forceChat[index]
                 val secondLine = forceChat[index + 1]
 

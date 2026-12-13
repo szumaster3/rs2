@@ -34,10 +34,12 @@ class UllekPlugin : InteractionListener {
         }
 
         on(shared.consts.Scenery.REEDS_28474, IntType.SCENERY, "push through") { player, node ->
+            val start = Location.create(player.location)
+            val newLoc = node.location.transform(Location.getDelta(start, node.location))
             animate(player, Animations.SCAB_HUMAN_PUSH_REEDS_7633)
-            animateScenery(node as Scenery, 7634)
-            queueScript(player, animationDuration(Animation(Animations.SCAB_HUMAN_PUSH_REEDS_7633)), QueueStrength.SOFT) {
-                val newLoc = node.location.transform(Location.getDelta(player.location, node.location))
+            animateScenery(node as Scenery, Animations.SCAB_PUSH_REEEDS_LOC_7634)
+            queueScript(player, animationDuration(Animation(Animations.SCAB_HUMAN_PUSH_REEDS_7633)), QueueStrength.NORMAL) {
+                if (player.location != start || !node.isActive) return@queueScript stopExecuting(player)
                 player.walkingQueue.reset()
                 player.walkingQueue.addPath(newLoc.x, newLoc.y)
 

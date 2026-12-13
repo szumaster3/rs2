@@ -1,26 +1,30 @@
 package content.region.desert.al_kharid.quest.desertrescue.dialogue
 
 import content.data.Quests
-
 import content.region.desert.al_kharid.quest.desertrescue.TouristTrap
 import core.api.getQuestStage
 import core.api.setQuestStage
+import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
+import core.game.system.config.ItemConfigParser
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
-import core.game.world.map.Location
 import core.tools.RandomFunction
 import shared.consts.NPCs
+import shared.consts.Items
 
 /**
+ * Represents the Male Slave dialogue.
  * @author 'Vexia
  */
 class MaleSlaveDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         when (npc.getShownNPC(player).id) {
             4985, 825 -> when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
                 40 -> npc("Do you want to trade clothes now?")
@@ -46,6 +50,15 @@ class MaleSlaveDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+        if (stage == 18 && getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) in listOf(40, 100)) {
+            end()
+            return true
+        }
+        if (stage == 17 && getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) in listOf(40, 100)) {
+            player("Yeah, good luck to you too!")
+            stage = 18
+            return true
+        }
         when (npc.getShownNPC(player).id) {
             4985, 825 -> when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
                 30 -> when (stage) {
@@ -84,38 +97,24 @@ class MaleSlaveDialogue(player: Player? = null) : Dialogue(player) {
 
                     12 -> end()
                     13 -> {
-                        interpreter.sendItemMessage(1845, "The slave gives you his dirty, flea infested robe.")
+                        interpreter.sendItemMessage(Items.SLAVE_ROBE_1845, "The slave gives you his dirty, flea infested robe.")
                         stage++
                     }
 
                     14 -> {
-                        interpreter.sendItemMessage(1844, "The slave gives you his muddy, sweat soaked shirt.")
+                        interpreter.sendItemMessage(Items.SLAVE_SHIRT_1844, "The slave gives you his muddy, sweat soaked shirt.")
                         stage++
                     }
 
                     15 -> {
                         interpreter.sendItemMessage(
-                            1846,
+                            Items.SLAVE_BOOTS_1846,
                             "The slave gives you a smelly pair of decomposing boots.",
                         )
                         stage++
                     }
 
-                    16 -> if (player.equipment.remove(*TouristTrap.DESERT_CLOTHES)) {
-                        stage++
-                        npc("Right, I'm off! Good luck!")
-                        TouristTrap.addConfig(player, 1 shl 4)
-                        for (item in TouristTrap.SLAVE_CLOTHES) {
-                            player.equipment.add(item, true, false)
-                        }
-                        player.packetDispatch.sendMessages(
-                            "The slave takes your desert robe.",
-                            "The slave takes your desert shirt.",
-                            "The slave takes your desert boots.",
-                        )
-                    }
-
-                    17 -> player("Yeah, good luck to you too!")
+                    16 -> exchangeClothes()
                 }
 
                 20 -> when (stage) {
@@ -276,16 +275,19 @@ class MaleSlaveDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     24 -> {
-                        player.lock()
+                        player.lock(16)
+                        val start = player.location
                         interpreter.sendDialogues(getIds()[0], -1, true, "Oh oh!")
                         Pulser.submit(
                             object : Pulse(4, player) {
                                 var counter = 0
 
                                 override fun pulse(): Boolean {
+                                    if (DeathTask.isDead(player) || player.location != start ||
+                                        getQuestStage(player, Quests.THE_TOURIST_TRAP.questName) != 20) return true
                                     when (++counter) {
                                         1 -> interpreter.sendDialogues(
-                                            4993,
+                                            NPCs.TOURTRAP_QIP_DESERT_MINING_GUARD_1_4993,
                                             -1,
                                             true,
                                             "Oi, what are you two doing?",
@@ -305,9 +307,8 @@ class MaleSlaveDialogue(player: Player? = null) : Dialogue(player) {
                                         )
 
                                         4 -> {
-                                            player.unlock()
                                             setQuestStage(player, Quests.THE_TOURIST_TRAP.questName, 30)
-                                            player.properties.teleportLocation = Location.create(3285, 3034, 0)
+                                            player.properties.teleportLocation = TouristTrap.JAIL
                                             return true
                                         }
                                     }
@@ -318,7 +319,7 @@ class MaleSlaveDialogue(player: Player? = null) : Dialogue(player) {
                         stage++
                     }
 
-                    25 -> interpreter.sendDialogues(4993, -1, true, "Oi, what are you two doing?")
+                    25 -> end()
                 }
 
                 100 -> when (stage) {
@@ -333,7 +334,8 @@ class MaleSlaveDialogue(player: Player? = null) : Dialogue(player) {
                                 "I need desert boots, a desert robe and a desert",
                                 "shirt if you want these clothes off me.",
                             )
-                            stage++
+                            stage = 2
+                            return true
                         }
                         npc(
                             "Great! You have the Desert Clothes! <col=08088A>-- the slave starts",
@@ -345,36 +347,24 @@ class MaleSlaveDialogue(player: Player? = null) : Dialogue(player) {
 
                     2 -> end()
                     13 -> {
-                        interpreter.sendItemMessage(1845, "The slave gives you his dirty, flea infested robe.")
+                        interpreter.sendItemMessage(Items.SLAVE_ROBE_1845, "The slave gives you his dirty, flea infested robe.")
                         stage++
                     }
 
                     14 -> {
-                        interpreter.sendItemMessage(1844, "The slave gives you his muddy, sweat soaked shirt.")
+                        interpreter.sendItemMessage(Items.SLAVE_SHIRT_1844, "The slave gives you his muddy, sweat soaked shirt.")
                         stage++
                     }
 
                     15 -> {
                         interpreter.sendItemMessage(
-                            1846,
+                            Items.SLAVE_BOOTS_1846,
                             "The slave gives you a smelly pair of decomposing boots.",
                         )
                         stage++
                     }
 
-                    16 -> if (player.equipment.remove(*TouristTrap.DESERT_CLOTHES)) {
-                        stage++
-                        npc("Right, I'm off! Good luck!")
-                        TouristTrap.addConfig(player, 1 shl 4)
-                        player.equipment.add(*TouristTrap.SLAVE_CLOTHES)
-                        player.packetDispatch.sendMessages(
-                            "The slave takes your desert robe.",
-                            "The slave takes your desert shirt.",
-                            "The slave takes your desert boots.",
-                        )
-                    }
-
-                    17 -> player("Yeah, good luck to you too!")
+                    16 -> exchangeClothes()
                 }
 
                 else -> when (stage) {
@@ -387,6 +377,30 @@ class MaleSlaveDialogue(player: Player? = null) : Dialogue(player) {
             }
         }
         return true
+    }
+
+    private fun exchangeClothes() {
+        val equipment = player.equipment
+        val slots = intArrayOf(EquipmentContainer.SLOT_CHEST, EquipmentContainer.SLOT_LEGS, EquipmentContainer.SLOT_FEET)
+        if (slots.indices.any {
+                equipment.get(slots[it])?.id != TouristTrap.DESERT_CLOTHES[it].id ||
+                    TouristTrap.SLAVE_CLOTHES[it].definition.getConfiguration(ItemConfigParser.EQUIP_SLOT, -1) != slots[it]
+            }) {
+            end()
+            return
+        }
+        for (i in slots.indices) {
+            equipment.replace(Item(TouristTrap.SLAVE_CLOTHES[i].id), slots[i], false)
+        }
+        equipment.update()
+        npc("Right, I'm off! Good luck!")
+        TouristTrap.addConfig(player, 1 shl 4)
+        player.packetDispatch.sendMessages(
+            "The slave takes your desert robe.",
+            "The slave takes your desert shirt.",
+            "The slave takes your desert boots.",
+        )
+        stage = 17
     }
 
     override fun getIds(): IntArray = intArrayOf(NPCs.MINING_SLAVE_MALE_825, NPCs.ESCAPED_SLAVE_826, NPCs.MERCENARY_4985)

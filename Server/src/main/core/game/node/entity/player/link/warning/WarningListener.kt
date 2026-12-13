@@ -15,7 +15,7 @@ class WarningListener : InterfaceListener {
             true
         }
         WarningType.values.forEach { warning ->
-            if (warning == WarningType.RANGING_GUILD || warning == WarningType.STRONGHOLD_OF_SECURITY_LADDERS) {
+            if (warning == WarningType.RANGING_GUILD || warning == WarningType.STRONGHOLD_OF_SECURITY_LADDERS || warning == WarningType.SHANTAY_PASS) {
                 onNative(warning.component) { player, _, operation, buttonId, slot, _ ->
                     if (operation != InterfaceOperation.OP1 || slot != -1) return@onNative false
                     WarningManager.handleLadderButton(player, warning, buttonId)

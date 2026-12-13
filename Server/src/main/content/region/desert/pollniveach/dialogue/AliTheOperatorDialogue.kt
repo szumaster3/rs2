@@ -15,7 +15,7 @@ import shared.consts.NPCs
 class AliTheOperatorDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.getOrNull(0) as? NPC ?: return false
         player(FaceAnim.FRIENDLY, "Hello, good sir.")
         return true
     }

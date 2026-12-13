@@ -7,6 +7,7 @@ import core.api.*
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
 import core.game.node.item.Item
 import core.game.world.map.Location
@@ -77,47 +78,48 @@ class PyramidPlunderPlugin : InteractionListener {
             )
 
             addDialogueAction(player) { player, button ->
-                when (button) {
-                    2 -> teleport(player, PyramidPlunderMinigame.GUARDIAN_ROOM, TeleportManager.TeleportType.PHARAOH_SCEPTRE)
-                    3 -> teleport(player, Location.create(3342, 2827, 0), TeleportManager.TeleportType.PHARAOH_SCEPTRE)
-                    4 -> teleport(player, Location.create(3233, 2902, 0), TeleportManager.TeleportType.PHARAOH_SCEPTRE)
-                    5 -> return@addDialogueAction
+                val destination = when (button) {
+                    2 -> PyramidPlunderMinigame.GUARDIAN_ROOM
+                    3 -> Location.create(3342, 2827, 0)
+                    4 -> Location.create(3233, 2902, 0)
+                    else -> return@addDialogueAction
                 }
-
-                val sceptreStates = mapOf(
-                    Items.PHARAOHS_SCEPTRE_3_9044 to Items.PHARAOHS_SCEPTRE_2_9046,
-                    Items.PHARAOHS_SCEPTRE_2_9046 to Items.PHARAOHS_SCEPTRE_1_9048,
-                    Items.PHARAOHS_SCEPTRE_1_9048 to Items.PHARAOHS_SCEPTRE_9050
-                )
-
-                for ((current, next) in sceptreStates) {
-                    val item = Item(current)
-                    if (player!!.equipment.containsItem(item) || player.inventory.containsItem(item)) {
-                        if (player.equipment.containsItem(item)) {
-                            player.equipment.replace(Item(next), EquipmentSlot.WEAPON.ordinal)
-                        } else {
-                            player.inventory.remove(item)
-                            player.inventory.add(Item(next))
-                        }
-
-                        val chargesLeft = when (next) {
-                            Items.PHARAOHS_SCEPTRE_2_9046 -> 2
-                            Items.PHARAOHS_SCEPTRE_1_9048 -> 1
-                            Items.PHARAOHS_SCEPTRE_9050 -> 0
-                            else -> 0
-                        }
-
-                        val message = if (chargesLeft > 0)
-                            "The sceptre has ${Util.convert(chargesLeft)} charge${if (chargesLeft != 1) "s" else ""} left."
-                        else
-                            "The sceptre has no charges left."
-
-                        player.packetDispatch.sendMessage(message)
-                        break
-                    }
-                }
+                teleportWithSceptre(player, sceptre, destination)
             }
             return@on true
         }
+
+        // wornitems_slot exposes the destination names from item params 528–530.
+        on(SCEPTRE, IntType.ITEM, "jalsavrah", "jaleustrophos", "jaldraocht") { player, node ->
+            if (!hasRequirement(player, Quests.ICTHLARINS_LITTLE_HELPER.questName)) return@on false
+            val destination = when (getUsedOption(player)) {
+                "jalsavrah" -> PyramidPlunderMinigame.GUARDIAN_ROOM
+                "jaleustrophos" -> Location.create(3342, 2827, 0)
+                "jaldraocht" -> Location.create(3233, 2902, 0)
+                else -> return@on false
+            }
+            teleportWithSceptre(player, node.asItem(), destination)
+            return@on true
+        }
+    }
+
+    private fun teleportWithSceptre(player: Player, sceptre: Item, destination: Location) {
+        val index = SCEPTRE.indexOf(sceptre.id)
+        if (index !in 0 until SCEPTRE.lastIndex) return
+
+        val slot = sceptre.slot
+        val equipped = player.equipment[slot] === sceptre
+        val container = if (equipped) player.equipment else player.inventory
+        if (container[slot] !== sceptre) return
+
+        if (!teleport(player, destination, TeleportManager.TeleportType.PHARAOH_SCEPTRE)) return
+
+        container.replace(Item(SCEPTRE[index + 1]), slot)
+        val chargesLeft = SCEPTRE.lastIndex - index - 1
+        val message = if (chargesLeft > 0)
+            "The sceptre has ${Util.convert(chargesLeft)} charge${if (chargesLeft != 1) "s" else ""} left."
+        else
+            "The sceptre has no charges left."
+        sendMessage(player, message)
     }
 }

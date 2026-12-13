@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
@@ -63,17 +62,17 @@ class PeerTheSeerDialogue(player: Player? = null) : Dialogue(player) {
         } else if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 9) {
             playerl(FaceAnim.ASKING, "I don't suppose you have any idea where I could find a weather forecast from the Fremennik Seer do you?")
             return true
-        } else if (getAttribute(player, GameAttributes.QUEST_VIKING_PEER_START, false) && !player.inventory.isEmpty || !player.equipment.isEmpty) {
+        } else if (getAttribute(player, GameAttributes.QUEST_VIKING_PEER_VOTE, false)) {
+            playerl(FaceAnim.HALF_ASKING, "So you will vote for me at the council?")
+            stage = 120
+            return true
+        } else if (getAttribute(player, GameAttributes.QUEST_VIKING_PEER_START, false) && (!player.inventory.isEmpty || !player.equipment.isEmpty)) {
             playerl(FaceAnim.ASKING, "So I can bring nothing with me when I enter your house?")
             stage = 100
             return true
         } else if (getAttribute(player, GameAttributes.QUEST_VIKING_PEER_START, false) && player.inventory.isEmpty && player.equipment.isEmpty) {
             playerl(FaceAnim.ASKING, "So I just have to enter by one door of your house, and leave by the other?")
             stage = 110
-            return true
-        } else if (getAttribute(player, GameAttributes.QUEST_VIKING_PEER_VOTE, false)) {
-            playerl(FaceAnim.HALF_ASKING, "So you will vote for me at the council?")
-            stage = 120
             return true
         } else if (isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
             if(!hasSkeletalPiece) {
@@ -110,14 +109,20 @@ class PeerTheSeerDialogue(player: Player? = null) : Dialogue(player) {
             4 -> npcl(FaceAnim.HAPPY, "Do not fret, outerlander; it is a fairly simple matter. I require a bodyguard for protection. Find someone willing to offer me this service.").also { stage++ }
             5 -> playerl(FaceAnim.ASKING, "That's all?").also { stage++ }
             6 -> npcl(FaceAnim.HAPPY, "That is all.").also {
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 9) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 10)
+                }
                 stage = 1000
             }
             10 -> npcl(FaceAnim.ANNOYED, "If I did, then I would simply have asked them myself now, wouldn't I, outerlander?").also { stage = 1000 }
             15 -> npcl(FaceAnim.ANNOYED, "I have already told you outerlander; You may have a reading from me when I have a signed contract from a warrior guaranteeing my protection.").also { stage++ }
 
-            16 -> playerl(FaceAnim.HAPPY, "Yeah, I know; I have one right here from Thorvald.").also {
-                removeItem(player, Items.WARRIORS_CONTRACT_3710)
+            16 -> {
+                if (!removeItem(player, Items.WARRIORS_CONTRACT_3710)) {
+                    end()
+                    return true
+                }
+                playerl(FaceAnim.HAPPY, "Yeah, I know; I have one right here from Thorvald.")
                 addItemOrDrop(player, Items.WEATHER_FORECAST_3705, 1)
                 stage++
             }
@@ -149,7 +154,7 @@ class PeerTheSeerDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> {
                     playerl(FaceAnim.HAPPY, "Yes, I accept your challenge, I have one small question, however...")
                     setAttribute(player, GameAttributes.QUEST_VIKING_PEER_START, true)
-                    setAttribute(player, GameAttributes.QUEST_VIKING_PEER_RIDDLE, Random.nextInt(0, 3))
+                    setAttribute(player, GameAttributes.QUEST_VIKING_PEER_RIDDLE, Random.nextInt(4))
                     stage = 70
                 }
                 2 -> {
@@ -183,23 +188,28 @@ class PeerTheSeerDialogue(player: Player? = null) : Dialogue(player) {
             110 -> npcl(FaceAnim.HAPPY, "That is correct outerlander. Be warned it is not as easy as it may at first sound...").also { stage = 1000 }
             120 -> npcl(FaceAnim.HAPPY, "Absolutely, outerlander. Your wisdom in passing my test marks you as worthy in my eyes.").also { stage = 1000 }
             121 -> {
-                val slotAmount = player.inventory.itemCount() + player.equipment.itemCount()
-                if (slotAmount < player.bank.freeSlots()) {
+                val requiredSlots = (player.inventory.toArray() + player.equipment.toArray())
+                    .filterNotNull()
+                    .map { unnote(it).id }
+                    .distinct()
+                    .count { !inBank(player, it) }
+                if (requiredSlots <= player.bank.freeSlots()) {
                     dumpContainer(player, player.inventory)
                     dumpContainer(player, player.equipment)
+                }
+                if (player.inventory.isEmpty && player.equipment.isEmpty) {
                     npc(FaceAnim.CALM_TALK, "The task is done. I wish you luck with your test,", "outerlander.")
-                    end()
                 } else {
                     npcl(FaceAnim.SAD, "I am sorry outerlander, the spell is not working.")
-                    end()
                 }
+                stage = 1000
             }
 
             /*
              * After quest dialogues.
              */
 
-            150 -> npcl(FaceAnim.HAPPY, "Greetings to you, brother ${FremennikTrials.getFremennikName(player)}! What brings you to see me again?",).also { stage++ }
+            150 -> npcl(FaceAnim.HAPPY, "Greetings to you, brother ${FremennikTrials.getFremennikName(player)}! What brings you to see me again?",).also { stage = 154 }
             154 -> options("Can you tell my future?", "Can you bank my stuff?", "Nothing really.").also { stage++ }
             155 -> when (buttonId) {
                 1 -> playerl(FaceAnim.ASKING, "I was wondering if you could give me a reading on my future...?").also { stage = 157 }
@@ -217,7 +227,6 @@ class PeerTheSeerDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> playerl(FaceAnim.HALF_ASKING, "Hello there. I have some wallasalki bone fragments, and I understand you may be able to use them to make some armour for me...?").also { stage = 161 }
                 2 -> options("Can you tell my future?", "Can you bank my stuff?", "Nothing really.").also { stage = 155 }
             }
-            160 -> npcl(FaceAnim.FRIENDLY, "As you wish.").also { stage = 1000 }
             161 -> npcl(FaceAnim.FRIENDLY, "As you wish, ${FremennikTrials.getFremennikName(player)}. What kind of armour were you thinking of exactly?").also { stage++ }
             162 -> options("A fine helm", "Sturdy bodyarmour", "Powerful leg armour", "Nothing").also { stage++ }
             163 -> {
@@ -229,17 +238,22 @@ class PeerTheSeerDialogue(player: Player? = null) : Dialogue(player) {
                     else -> null
                 }
 
-                stage = if (selectedArmour != null) {
-                    164
+                val armour = selectedArmour
+                if (armour == null) {
+                    npcl(FaceAnim.FRIENDLY, "As you wish.")
+                    stage = 1000
                 } else {
-                    160
+                    npc(FaceAnim.HALF_ASKING, "I am afraid it will cost you ${armour.price} coins to make that for you... Is that okay?")
+                    stage = 165
                 }
             }
-            164 -> npc(FaceAnim.HALF_ASKING, "I am afraid it will cost you ${selectedArmour!!.price} coins to make that for you... Is that okay?").also { stage++ }
             165 -> options("YES", "NO") .also { stage++ }
             166 -> when (buttonId) {
                 1 -> {
-                    val armour = selectedArmour!!
+                    val armour = selectedArmour ?: run {
+                        end()
+                        return true
+                    }
                     val hasMaterials = player!!.inventory.containsItems(
                         Item(Items.COINS_995, armour.price),
                         Item(Items.DAGANNOTH_HIDE_6155, armour.hideAmount),

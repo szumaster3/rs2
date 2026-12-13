@@ -1,7 +1,6 @@
 package content.region.desert.al_kharid.plugin
 
 import content.data.Quests
-
 import content.region.desert.al_kharid.dialogue.*
 import core.api.*
 import core.game.dialogue.FaceAnim
@@ -200,32 +199,35 @@ class AlkharidPlugin : InteractionListener {
                 .filter { it.isActive && (it.id in NORMAL_GATE_IDS || it.id in MIRRORED_GATE_IDS) }
                 .minByOrNull { it.location.getDistance(player.location) }?.location
 
+        private fun findGateAt(location: Location, ids: IntArray): core.game.node.scenery.Scenery? =
+            ids.asSequence().mapNotNull { id ->
+                RegionManager.getObject(location.z, location.x, location.y, id)?.wrapper
+            }.firstOrNull { it.location == location && it.isActive && it.id in ids }
+
         internal fun crossTollGate(player: Player, location: Location?, payToll: Boolean) {
             if (player.locks.isInteractionLocked()) return
             if (location == null || !player.location.withinDistance(location, 4)) {
                 sendMessage(player, "You need to be closer to the gates.")
                 return
             }
-            val gate = getScenery(location)?.wrapper ?: return
-            if (!gate.isActive) return
+            val gate = findGateAt(location, NORMAL_GATE_IDS + MIRRORED_GATE_IDS) ?: return
             val normal = gate.id in NORMAL_GATE_IDS
             if (!normal && gate.id !in MIRRORED_GATE_IDS) return
             val otherIds = if (normal) MIRRORED_GATE_IDS else NORMAL_GATE_IDS
             val second = sequenceOf(
                 location.transform(0, -1, 0), location.transform(0, 1, 0),
                 location.transform(-1, 0, 0), location.transform(1, 0, 0),
-            ).mapNotNull { getScenery(it)?.wrapper }
-                .firstOrNull { it.isActive && it.id in otherIds }
+            ).mapNotNull { findGateAt(it, otherIds) }.firstOrNull()
             if (second == null) {
                 sendMessage(player, "The gates appear to be stuck.")
                 return
             }
 
-         val free = isQuestComplete(player, Quests.PRINCE_ALI_RESCUE.questName)
+            val free = isQuestComplete(player, Quests.PRINCE_ALI_RESCUE.questName)
             if (!free && !payToll) return
             if (!free && !removeItem(player, Item(Items.COINS_995, 10))) {
                 sendMessage(player, "You need 10 gold coins to pay the toll.")
-                   return
+                return
             }
 
             val opened = if (normal) Scenery.GATE_35550 else Scenery.GATE_35552
@@ -233,7 +235,7 @@ class AlkharidPlugin : InteractionListener {
             if (!DoorActionHandler.handleAutowalkDoor(
                     player, gate, DoorActionHandler.getEndLocation(player, gate), second, opened, secondOpened,
                 )) {
-                if (!free) addItem(player, Items.COINS_995, 10)
+                if (!free) addItemOrDrop(player, Items.COINS_995, 10)
                 sendMessage(player, "The gates appear to be stuck.")
                 return
             }

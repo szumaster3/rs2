@@ -1,21 +1,23 @@
 package content.region.desert.al_kharid.quest.desertrescue.dialogue
 
 import content.data.Quests
-
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.NPCs
 
 /**
+ * Represents the Mercenary dialogue.
  * @author 'Vexia
  */
 class MercenaryDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
+        npc = args.firstOrNull() as? NPC ?: return false
         when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
             10 -> npc("Yeah, what do you want?")
             100 -> npc("What are you looking at?")
@@ -48,11 +50,10 @@ class MercenaryDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 4 -> {
-                    if (!player.inventory.containsItem(COINS)) {
+                    if (!player.inventory.remove(COINS)) {
                         player("Sorry, I don't seem to have enough coins.")
                         stage++
-                    }
-                    if (player.inventory.remove(COINS)) {
+                    } else {
                         interpreter.sendItemMessage(COINS, "-- The guard takes the five gold coins. --")
                         stage = 6
                     }

@@ -21,7 +21,7 @@ import shared.consts.NPCs
 class SurgeonGeneralTafaniDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         npcl(FaceAnim.FRIENDLY, "Hi. How can I help?").also { stage = 100 }
         return true
     }
@@ -49,7 +49,7 @@ class SurgeonGeneralTafaniDialogue(player: Player? = null) : Dialogue(player) {
             411 -> npcl(FaceAnim.NEUTRAL, "I'm sorry you feel that way. Still, if you change your mind...").also { stage = END_DIALOGUE }
             421 -> if (Skillcape.purchase(player, Skills.HITPOINTS)) {
                 npcl(FaceAnim.FRIENDLY, "There you go! I hope you enjoy it.").also { stage = END_DIALOGUE }
-            } else {
+            } else if (player.dialogueInterpreter.dialogue === this) {
                 npcl(FaceAnim.HALF_GUILTY, "Sorry, you can't buy that right now.").also { stage = END_DIALOGUE }
             }
             501 -> npcl(FaceAnim.HALF_THINKING, "Well, these capes are only available for people who have achieved a Hitpoint level of 99. You should go and train some more and come back to me when your Hitpoints are higher.").also { stage = END_DIALOGUE }

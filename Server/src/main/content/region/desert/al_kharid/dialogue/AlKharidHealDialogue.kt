@@ -1,14 +1,13 @@
 package content.region.desert.al_kharid.dialogue
 
 import core.api.animate
-import core.api.getStatLevel
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
-import core.game.node.entity.skill.Skills
 import core.tools.END_DIALOGUE
 import shared.consts.Animations
 
 /**
+ * Represents the AlKharid Heal dialogue.
  * @author bushtail (original AlKharidHealListener)
  */
 class AlKharidHealDialogue(val skipFirst: Boolean) : DialogueFile() {
@@ -19,9 +18,14 @@ class AlKharidHealDialogue(val skipFirst: Boolean) : DialogueFile() {
             0 -> playerl(FaceAnim.ASKING, "Can you heal me?").also { stage++ }
             1 -> npcl(FaceAnim.FRIENDLY, "Of course!").also { stage++ }
             2 -> {
-                animate(npc!!, Animations.HUMAN_PICKPOCKET_881)
-                if (player!!.skills.lifepoints < getStatLevel(player!!, Skills.HITPOINTS)) {
-                    player!!.skills.heal(21)
+                val patient = player ?: return
+                val healer = npc ?: run {
+                    end()
+                    return
+                }
+                animate(healer, Animations.HUMAN_PICKPOCKET_881)
+                if (patient.skills.lifepoints < patient.skills.maximumLifepoints) {
+                    patient.skills.heal(21)
                     npcl(FaceAnim.FRIENDLY, "There you go!")
                 } else {
                     npcl(FaceAnim.FRIENDLY, "You look healthy to me!")

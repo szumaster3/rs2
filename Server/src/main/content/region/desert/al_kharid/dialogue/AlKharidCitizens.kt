@@ -17,7 +17,7 @@ class AlKharidCitizens(player: Player? = null) : Dialogue(player) {
     private var randomDialogue: Int? = null
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         val dialogue = randomDialogue ?: ((1..15).random().also { randomDialogue = it })
         when (dialogue) {
             1  -> npcl(FaceAnim.FRIENDLY, "Well. This beats doing the shopping!").also { stage = END_DIALOGUE }

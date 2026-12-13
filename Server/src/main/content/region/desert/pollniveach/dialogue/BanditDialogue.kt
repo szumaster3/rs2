@@ -10,7 +10,6 @@ import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 
-
 /**
  * Represents the Pollnivneach bandits dialogue.
  */
@@ -18,7 +17,7 @@ import core.tools.END_DIALOGUE
 class BanditDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.getOrNull(0) as? NPC ?: return false
         if (!hasRequirement(player!!, Quests.THE_FEUD.questName)) {
             player(FaceAnim.FRIENDLY, "Hello.")
             stage = 1

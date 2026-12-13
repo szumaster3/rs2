@@ -1,18 +1,24 @@
 package content.region.desert.quest.deserttreasure
 
+import core.api.getAttribute
+import core.api.setAttribute
 import core.api.poofClear
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
 import shared.consts.NPCs
 
 class MummyNPC : NPCBehavior(NPCs.DESERTTREASURE_MUMMY_1_1958) {
-    var clearTime = 0
-
     override fun tick(self: NPC): Boolean {
-        if (clearTime++ > 100) {
-            clearTime = 0
+        if (DeathTask.isDead(self) || getAttribute(self, "deserttreasure:disappearing", false)) return false
+        val clearTime = getAttribute(self, "deserttreasure:clear-time", 0)
+        if (clearTime > 100) {
+            setAttribute(self, "deserttreasure:disappearing", true)
+            self.properties.combatPulse.stop()
             poofClear(self)
+            return false
         }
+        setAttribute(self, "deserttreasure:clear-time", clearTime + 1)
         return true
     }
 }

@@ -1,7 +1,6 @@
 package content.region.misthalin.dig_site.quest.itexam.dialogue
 
 import content.data.Quests
-
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -16,9 +15,17 @@ import shared.consts.NPCs
 class ArchaeologicalExpertDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         when (getQuestStage(player, Quests.DESERT_TREASURE.questName)) {
-            0 -> npcl(FaceAnim.FRIENDLY, "Hello, are you Terry Balando?")
+            1 -> {
+                if (inInventory(player, Items.ETCHINGS_4654)) {
+                    playerl(FaceAnim.FRIENDLY, "Hello, are you Terry Balando?")
+                    stage = 0
+                } else {
+                    npcl(FaceAnim.FRIENDLY, "Okay, give it to me and I'll have a look for you.")
+                    stage = END_DIALOGUE
+                }
+            }
             2 -> npcl(FaceAnim.FRIENDLY, "There you go, that book contains the sum of my translating ability.").also { stage = 11 }
             in 3..15 -> npcl(FaceAnim.FRIENDLY, "Hello again.").also { stage = 14 }
             else -> npcl(FaceAnim.FRIENDLY, "Hello. Who are you?").also { stage = 16 }
@@ -31,11 +38,15 @@ class ArchaeologicalExpertDialogue(player: Player? = null) : Dialogue(player) {
             0 -> playerl(FaceAnim.FRIENDLY, "That's right. I was in the desert down by the Bedabin Camp, and I found an archaeologist who asked me to deliver this to you.").also { stage++ }
 
             1 -> npcl(FaceAnim.FRIENDLY, "You spoke to the legendary Asgarnia Smith??? Quickly, let me see what he had to give you!").also { stage++ }
-            2 -> playerl(FaceAnim.ASKING, "So what does the inscription say? Anything interesting?").also {
-                if (inInventory(player, Items.ETCHINGS_4654)) {
-                    removeItem(player, Items.ETCHINGS_4654)
+            2 -> {
+                if (getQuestStage(player, Quests.DESERT_TREASURE.questName) != 1 || !removeItem(player, Items.ETCHINGS_4654)) {
+                    npcl(FaceAnim.FRIENDLY, "Okay, give it to me and I'll have a look for you.")
+                    stage = END_DIALOGUE
+                } else {
+                    setQuestStage(player, Quests.DESERT_TREASURE.questName, 2)
+                    playerl(FaceAnim.ASKING, "So what does the inscription say? Anything interesting?")
+                    stage++
                 }
-                stage++
             }
             3 -> npcl(FaceAnim.FRIENDLY, "This... this is fascinating! These cuneiform's seem to predate even the settlement we are excavating here... Yes, yes, this is most interesting indeed!").also { stage++ }
             4 -> playerl(FaceAnim.ASKING, "Can you translate it for me?").also { stage++ }
@@ -45,15 +56,25 @@ class ArchaeologicalExpertDialogue(player: Player? = null) : Dialogue(player) {
             8 -> npcl(FaceAnim.FRIENDLY, "It might be slightly obscure on the finer details, but it should be good enough to understand the rough meaning of what was originally written.").also { stage++ }
             9 -> npcl(FaceAnim.FRIENDLY, "Please, just wait a moment, I will write up what I can translate into a journal for you.").also { stage++ }
             10 -> npcl(FaceAnim.FRIENDLY, " Then you can take it back to Asgarnia, I think he will be extremely interested in the translation!").also {
-                setQuestStage(player, Quests.DESERT_TREASURE.questName, 2)
-                end()
+                stage = END_DIALOGUE
             }
             11 -> npcl(FaceAnim.FRIENDLY, "If you would be so kind as to take that back to Asgarnia, I think it will reassure him that he is on the right track for a find of great archaeological importance!").also { stage++ }
             12 -> playerl(FaceAnim.FRIENDLY, "Wow! You write really quickly don't you?").also { stage++ }
-            13 -> npcl(FaceAnim.FRIENDLY, "What can I say? It's a skill I picked up through my many years of taking field notes!").also {
-                end()
-                addItemOrDrop(player, Items.TRANSLATION_4655)
+            13 -> {
+                if (getQuestStage(player, Quests.DESERT_TREASURE.questName) != 2) {
+                    end()
+                    return true
+                }
+                if (!inInventory(player, Items.TRANSLATION_4655) && !inBank(player, Items.TRANSLATION_4655) &&
+                    !addItem(player, Items.TRANSLATION_4655)
+                ) {
+                    sendMessage(player, "You do not have enough inventory space.")
+                    end()
+                    return true
+                }
                 setQuestStage(player, Quests.DESERT_TREASURE.questName, 3)
+                npcl(FaceAnim.FRIENDLY, "What can I say? It's a skill I picked up through my many years of taking field notes!")
+                stage = END_DIALOGUE
             }
             14 -> npcl(FaceAnim.FRIENDLY, "Was that translation any use to Asgarnia?").also { stage++ }
             15 -> playerl(FaceAnim.FRIENDLY, "I think it was, thanks!").also { stage = END_DIALOGUE }
@@ -61,7 +82,7 @@ class ArchaeologicalExpertDialogue(player: Player? = null) : Dialogue(player) {
             17 -> playerl(FaceAnim.FRIENDLY, "Oh, okay. If I find anything of interest I will bring it here.").also { stage++ }
             18 -> npcl(FaceAnim.FRIENDLY, "Can I help you at all?").also { stage++ }
             19 -> options("I have something I need checking out.", "No thanks.", "Can you tell me anything about the digsite?", "Can you tell me more about the tools an archaeologist uses?").also { stage++ }
-            20 -> when (stage) {
+            20 -> when (buttonId) {
                 1 -> playerl(FaceAnim.FRIENDLY, "I have something I need checking out.").also { stage = 100 }
                 2 -> playerl(FaceAnim.FRIENDLY, "No thanks.").also { stage = 200 }
                 3 -> playerl(FaceAnim.FRIENDLY, "Can you tell me anything about the digsite?").also { stage = 300 }

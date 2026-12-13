@@ -19,10 +19,9 @@ import shared.consts.NPCs
 class CouncilWorkmanDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
-        end()
+        npc = args.firstOrNull() as? NPC ?: return false
         if (getQuestStage(player, Quests.THE_FREMENNIK_TRIALS.questName) in 1..99) {
-            player.dialogueInterpreter.open((CouncilWorkerDialogue(1)))
+            openDialogue(player, CouncilWorkerDialogue(1), npc)
         } else {
             openDialogue(player, CouncilWorkmanDiaryDialogue(), npc)
         }

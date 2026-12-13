@@ -1,25 +1,25 @@
 package content.region.desert.al_kharid.quest.desertrescue.dialogue
 
 import content.data.Quests
-
 import content.region.desert.al_kharid.quest.desertrescue.TouristTrap
 import core.api.getQuestStage
+import core.api.replaceScenery
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.scenery.SceneryBuilder
-import core.game.world.map.Location
 import core.game.world.map.RegionManager.getObject
 import shared.consts.NPCs
+import shared.consts.Scenery
 
 /**
+ * Represents the Bedabin Nomad dialogue.
  * @author 'Vexia
  */
 class BedabinNomadDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         when (npc.id) {
             NPCs.BEDABIN_GUARD_834 -> when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
                 54 -> if (player.inventory.containsItem(TouristTrap.TECHNICAL_PLANS)) {
@@ -62,8 +62,15 @@ class BedabinNomadDialogue(player: Player? = null) : Dialogue(player) {
 
                     2 -> {
                         end()
-                        val door = getObject(Location(3169, 3046, 0))
-                        if (door!!.id != 2701) SceneryBuilder.replace(door, door.transform(2701), 2)
+                        if (!player.inventory.containsItem(TouristTrap.TECHNICAL_PLANS)) return true
+                        val door = getObject(0, 3169, 3046, Scenery.TENT_DOOR_2700)
+                            ?.takeIf { it.id == Scenery.TENT_DOOR_2700 && it.isActive }
+                        if (door != null) {
+                            replaceScenery(door, OPEN_TENT_DOOR, 2)
+                        } else if (getObject(0, 3169, 3046, OPEN_TENT_DOOR)
+                                ?.let { it.id == OPEN_TENT_DOOR && it.isActive } != true) {
+                            return true
+                        }
                         player.walkingQueue.reset()
                         player.walkingQueue.addPath(3169, 3046)
                         player.packetDispatch.sendMessage("You walk into the tent.")
@@ -171,6 +178,10 @@ class BedabinNomadDialogue(player: Player? = null) : Dialogue(player) {
             }
         }
         return true
+    }
+
+    companion object {
+        private const val OPEN_TENT_DOOR = 2701
     }
 
     override fun getIds(): IntArray = intArrayOf(

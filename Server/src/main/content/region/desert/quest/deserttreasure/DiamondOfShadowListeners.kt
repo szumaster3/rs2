@@ -33,8 +33,23 @@ class DiamondOfShadowListeners : InteractionListener {
             return chance < successChance
         }
 
-        fun pickAttempt(player: Player, picklockItem: Item?) {
-            queueScript(player, 0, QueueStrength.SOFT) { stage: Int ->
+        fun pickAttempt(player: Player, picklockItem: Item?, chestLocation: Location) {
+            if (getAttribute(player, "deserttreasure:lockpicking", false) ||
+                !player.location.withinDistance(chestLocation, 2) ||
+                getQuestStage(player, DesertTreasure.questName) != 9 ||
+                DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) != 1
+            ) return
+            val pick = picklockItem ?: player.inventory.getItem(Item(Items.LOCKPICK_1523)) ?: return
+            if (!isInInventorySlot(player, pick)) return
+            setAttribute(player, "deserttreasure:lockpicking", true)
+            val origin = player.location
+            val script = queueScript(player, 0, QueueStrength.SOFT, false, {
+                removeAttribute(player, "deserttreasure:lockpicking")
+            }) { stage: Int ->
+                if (player.location != origin || player.isTeleporting || !isInInventorySlot(player, pick) ||
+                    getQuestStage(player, DesertTreasure.questName) != 9 ||
+                    DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) != 1
+                ) return@queueScript stopExecuting(player)
                 when (stage) {
                     0 -> {
                         sendMessage(player, "You attempt to pick the first lock...")
@@ -46,11 +61,7 @@ class DiamondOfShadowListeners : InteractionListener {
                             sendMessage(player, "...You successfully picked the first lock!")
                             return@queueScript delayScript(player, 1)
                         } else {
-                            if (picklockItem != null) {
-                                removeItem(player, picklockItem)
-                            } else {
-                                removeItem(player, Items.LOCKPICK_1523)
-                            }
+                            if (!removeItemFromSlot(player, pick)) return@queueScript stopExecuting(player)
                             sendMessage(player, "...and fail. The locking mechanism has reset itself.")
                             sendMessage(player, "Your lock pick snapped while attempting to pick the lock.")
                             impact(player, 3)
@@ -69,11 +80,7 @@ class DiamondOfShadowListeners : InteractionListener {
                             sendMessage(player, "...You successfully picked the second lock!")
                             return@queueScript delayScript(player, 1)
                         } else {
-                            if (picklockItem != null) {
-                                removeItem(player, picklockItem)
-                            } else {
-                                removeItem(player, Items.LOCKPICK_1523)
-                            }
+                            if (!removeItemFromSlot(player, pick)) return@queueScript stopExecuting(player)
                             sendMessage(player, "...and fail. The locking mechanism has reset itself.")
                             sendMessage(player, "Your lock pick snapped while attempting to pick the lock.")
                             impact(player, 3)
@@ -92,11 +99,7 @@ class DiamondOfShadowListeners : InteractionListener {
                             sendMessage(player, "You managed to pick the final lock.")
                             return@queueScript delayScript(player, 1)
                         } else {
-                            if (picklockItem != null) {
-                                removeItem(player, picklockItem)
-                            } else {
-                                removeItem(player, Items.LOCKPICK_1523)
-                            }
+                            if (!removeItemFromSlot(player, pick)) return@queueScript stopExecuting(player)
                             sendMessage(player, "...and fail. The locking mechanism has reset itself.")
                             sendMessage(player, "Your lock pick snapped while attempting to pick the lock.")
                             impact(player, 3)
@@ -115,6 +118,7 @@ class DiamondOfShadowListeners : InteractionListener {
                     else -> return@queueScript stopExecuting(player)
                 }
             }
+            if (script == null) removeAttribute(player, "deserttreasure:lockpicking")
         }
     }
 
@@ -167,7 +171,7 @@ class DiamondOfShadowListeners : InteractionListener {
 
                                 2 -> end().also {
                                     if (inInventory(player, Items.LOCKPICK_1523)) {
-                                        pickAttempt(player, null)
+                                        pickAttempt(player, null, node.location)
                                     } else {
                                         sendMessage(player, "You need a lockpick in order to attempt this.")
                                     }
@@ -182,7 +186,7 @@ class DiamondOfShadowListeners : InteractionListener {
                         getQuestStage(player, DesertTreasure.questName) >= 9) ||
                 getQuestStage(player, DesertTreasure.questName) >= 10
             ) {
-                if (inInventory(player, Items.GILDED_CROSS_4674)) {
+                if (DesertTreasure.ownsQuestItem(player, Items.GILDED_CROSS_4674)) {
                     sendMessage(player, "The chest is empty.")
                 } else {
                     replaceScenery(node as core.game.node.scenery.Scenery, 6449, 2)
@@ -195,9 +199,9 @@ class DiamondOfShadowListeners : InteractionListener {
             return@on true
         }
 
-        onUseWith(SCENERY, Items.LOCKPICK_1523, Scenery.SECURE_CHEST_6448) { player, used, _ ->
+        onUseWith(SCENERY, Items.LOCKPICK_1523, Scenery.SECURE_CHEST_6448) { player, used, with ->
             if (DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) == 1) {
-                pickAttempt(player, used as Item)
+                pickAttempt(player, used.asItem(), with.location)
             } else if ((DesertTreasure.getSubStage(player, DesertTreasure.attributeShadowStage) >= 2 &&
                         getQuestStage(player, DesertTreasure.questName) >= 9) ||
                 getQuestStage(player, DesertTreasure.questName) >= 10
@@ -222,17 +226,18 @@ class ShadowDungeonWarning : MapArea {
             if (
                 getQuestStage(entity, DesertTreasure.questName) == 9 &&
                 DesertTreasure.getSubStage(entity, DesertTreasure.attributeShadowStage) == 3 &&
-                getAttribute(entity, DesertTreasure.attributeDamisWarning, false)
+                !getAttribute(entity, DesertTreasure.attributeDamisWarning, false)
             ) {
                 sendMessage(entity, "A voice seems to come from the walls around you;")
                 sendMessage(entity, "'You... do not be... long in this... place")
                 sendMessage(entity, "Turn... back now, or... prepare... to meet your... doom'")
-                getAttribute(entity, DesertTreasure.attributeDamisWarning, true)
+                setAttribute(entity, DesertTreasure.attributeDamisWarning, true)
             } else if (
                 getQuestStage(entity, DesertTreasure.questName) == 9 &&
                 DesertTreasure.getSubStage(entity, DesertTreasure.attributeShadowStage) == 100
             ) {
-                if (!inInventory(entity, Items.SHADOW_DIAMOND_4673) && !inBank(entity, Items.SHADOW_DIAMOND_4673)) {
+                if (getAttribute(entity, DesertTreasure.attributeShadowDiamondInserted, 0) == 0 &&
+                    !DesertTreasure.ownsQuestItem(entity, Items.SHADOW_DIAMOND_4673)) {
                     sendMessage(entity, "The Diamond of Shadow seems to have mystically found its way back here...")
                     GroundItemManager.create(Item(Items.SHADOW_DIAMOND_4673), Location(2739, 5088, 0), entity)
                 }
@@ -260,11 +265,12 @@ class ShadowDungeonAttack : MapArea {
                     npc.init()
                     npc.attack(entity)
                     sendChat(npc, "You should have listened to me!")
-                }
-            } else if (DesertTreasure.getSubStage(entity, DesertTreasure.attributeShadowStage) >= 100) {
-                if (!inInventory(entity, Items.SHADOW_DIAMOND_4673) && !inBank(entity, Items.SHADOW_DIAMOND_4673)) {
-                    sendMessage(entity, "The Diamond of Shadow seems to have mystically found its way back here...")
-                    GroundItemManager.create(Item(Items.SHADOW_DIAMOND_4673), Location(2739, 5088, 0), entity)
+                } else if (DesertTreasure.getSubStage(entity, DesertTreasure.attributeShadowStage) >= 100) {
+                    if (getAttribute(entity, DesertTreasure.attributeShadowDiamondInserted, 0) == 0 &&
+                        !DesertTreasure.ownsQuestItem(entity, Items.SHADOW_DIAMOND_4673)) {
+                        sendMessage(entity, "The Diamond of Shadow seems to have mystically found its way back here...")
+                        GroundItemManager.create(Item(Items.SHADOW_DIAMOND_4673), Location(2739, 5088, 0), entity)
+                    }
                 }
             }
         }

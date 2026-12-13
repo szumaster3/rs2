@@ -1,7 +1,6 @@
 package content.region.fremennik.plugin
 
 import content.data.Quests
-
 import content.region.fremennik.dialogue.JarvaldTravelDialogue
 import content.region.fremennik.rellekka.plugin.FremennikBoat
 import content.region.fremennik.rellekka.plugin.Travel
@@ -112,8 +111,13 @@ class FremennikPlugin : InteractionListener {
          * Handles travel between Waterbirth Island and Rellekka.
          */
 
-        on(intArrayOf(NPCs.JARVALD_2435, NPCs.JARVALD_2436, NPCs.JARVALD_2437, NPCs.JARVALD_2438), IntType.NPC, "travel") { player, node ->
-            openDialogue(player, JarvaldTravelDialogue(), node.id)
+        on(intArrayOf(NPCs.JARVALD_2435, NPCs.JARVALD_2437), IntType.NPC, "travel-waterbirth") { player, _ ->
+            openDialogue(player, JarvaldTravelDialogue(NPCs.JARVALD_2437))
+            return@on true
+        }
+
+        on(NPCs.JARVALD_2438, IntType.NPC, "travel-rellekka") { player, _ ->
+            openDialogue(player, JarvaldTravelDialogue(NPCs.JARVALD_2438))
             return@on true
         }
     }

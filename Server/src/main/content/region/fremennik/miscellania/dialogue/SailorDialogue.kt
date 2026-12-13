@@ -2,7 +2,9 @@ package content.region.fremennik.miscellania.dialogue
 
 import content.region.fremennik.rellekka.plugin.FremennikBoat
 import content.region.fremennik.rellekka.plugin.Travel
-import core.api.inBorders
+import content.data.Quests
+import core.api.requireQuest
+import core.game.node.entity.npc.NPC
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
@@ -14,6 +16,7 @@ import shared.consts.NPCs
 class SailorDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
+        npc = args.firstOrNull() as? NPC ?: return false
         playerl(FaceAnim.ASKING, "Hello. Can I get a ride on your ship?")
         return true
     }
@@ -25,7 +28,8 @@ class SailorDialogue(player: Player? = null) : Dialogue(player) {
             2 -> when (buttonId) {
                 1 -> {
                     end()
-                    if (inBorders(player, 2580, 3844, 2584, 3847)) {
+                    if (!requireQuest(player, Quests.THE_FREMENNIK_TRIALS.questName, "")) return true
+                    if (npc.id == NPCs.VIKING_SAILOR_1304) {
                         FremennikBoat.sail(player!!, Travel.MISC_TO_RELLEKKA)
                     } else {
                         FremennikBoat.sail(player!!, Travel.RELLEKKA_TO_MISC)

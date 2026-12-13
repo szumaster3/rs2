@@ -22,7 +22,9 @@ class IceTrollBehavior : NPCBehavior(*iceTrollIds) {
 
     override fun onDeathFinished(self: NPC, killer: Entity) {
         if (killer is Player) {
-            if (getQuestStage(killer, DesertTreasure.questName) >= 9) {
+            if (getQuestStage(killer, DesertTreasure.questName) == 9 &&
+                DesertTreasure.getSubStage(killer, DesertTreasure.attributeIceStage) in 1..2
+            ) {
                 val currentIceTrollKill = getAttribute(killer, DesertTreasure.attributeTrollKillCount, 0)
                 if (currentIceTrollKill < 5) {
                     setAttribute(killer, DesertTreasure.attributeTrollKillCount, currentIceTrollKill + 1)

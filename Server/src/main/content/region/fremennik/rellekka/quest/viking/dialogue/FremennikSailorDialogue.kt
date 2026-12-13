@@ -1,13 +1,15 @@
 package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
-
 import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.addItemOrDrop
 import core.api.getAttribute
 import core.api.inInventory
 import core.api.removeItem
+import core.api.setAttribute
+import core.api.openDialogue
+import core.game.node.entity.npc.NPC
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
@@ -26,6 +28,7 @@ import shared.consts.NPCs
 class FremennikSailorDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
+        npc = args.firstOrNull() as? NPC ?: return false
         when {
             !player.questRepository.hasStarted(Quests.THE_FREMENNIK_TRIALS.questName) -> {
                 npcl(FaceAnim.ANNOYED, "Don't talk to me outerlander. I need to fix this longboat. Go talk to the chieftain.").also { stage = END_DIALOGUE }
@@ -46,19 +49,19 @@ class FremennikSailorDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 25
             }
 
-            getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 2 -> {
+            getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) >= 2 -> {
                 playerl(FaceAnim.ASKING, "I don't suppose you have any idea where I could find a love ballad, do you?")
                 stage = 10
             }
 
-            getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_START, false) -> {
+            getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_START, false) &&
+                getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 1 -> {
                 playerl(FaceAnim.ASKING, "I don't suppose you have any idea where I could find a unique flower from across the sea, do you?")
                 stage = 1
             }
 
             else -> {
-                end()
-                player.dialogueInterpreter.open(NPCs.VIKING_SAILOR_1304)
+                openDialogue(player, NPCs.VIKING_SAILOR_1304, npc)
             }
         }
         return true
@@ -74,15 +77,20 @@ class FremennikSailorDialogue(player: Player? = null) : Dialogue(player) {
             6 -> npcl(FaceAnim.THINKING, "Unfortunately I don't have a musical bone in my entire body, so someone else will have to write it for me.").also { stage++ }
             7 -> playerl(FaceAnim.ASKING, "So if I can find someone to write you a romantic ballad, you will give me your flower?").also { stage++ }
             8 -> npcl(FaceAnim.HAPPY, "That sounds like a fair deal to me, outerlander.").also {
-                player.incrementAttribute(GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 1)
+                if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 1) {
+                    setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 2)
+                }
                 stage = END_DIALOGUE
             }
             10 -> npcl(FaceAnim.NEUTRAL, "Well, the only musician I know of in these parts would be that terrible bard Olaf... Ask him.").also { stage = END_DIALOGUE }
             15 -> {
-                end()
+                if (!removeItem(player, Items.FREMENNIK_BALLAD_3699)) {
+                    end()
+                    return true
+                }
                 npcl(FaceAnim.HAPPY, "Oh. It's by Olaf? Hmm. Well, a deal's a deal. I just hope it's better than the usual rubbish he comes up with, or my chances are worse than ever.")
-                removeItem(player, Items.FREMENNIK_BALLAD_3699)
                 addItemOrDrop(player, Items.EXOTIC_FLOWER_3698, 1)
+                stage = END_DIALOGUE
             }
             20 -> npcl(FaceAnim.HAPPY, "It's Thora, the longhall barkeep. Please don't tell her though. She's not like the rest of the Fremennik girls, she has a secret desire to see the world.").also { stage++ }
             21 -> npcl(FaceAnim.HAPPY, "Being a sailor, I can really relate to that.").also { stage = END_DIALOGUE }

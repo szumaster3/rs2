@@ -1,7 +1,6 @@
 package content.region.desert.al_kharid.quest.desertrescue.dialogue
 
 import content.data.Quests
-
 import core.api.getQuestStage
 import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC
@@ -9,13 +8,14 @@ import core.game.node.entity.player.Player
 import shared.consts.NPCs
 
 /**
+ * Represents the Mercenary Captain dialogue.
  * @author 'Vexia
  * @author 'Vexia (original MercenaryCaptainDialogue.MercenaryCaptain)
  */
 class MercenaryCaptainDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
             11 -> interpreter.sendDialogue("You approach the Mercenary Captain.")
             else -> npc("What are you doing here?")
@@ -110,7 +110,7 @@ class MercenaryCaptainDialogue(player: Player? = null) : Dialogue(player) {
 
                 14 -> {
                     end()
-                    npc.properties.combatPulse.attack(player)
+                    if (npc.isActive) npc.properties.combatPulse.attack(player)
                 }
             }
 

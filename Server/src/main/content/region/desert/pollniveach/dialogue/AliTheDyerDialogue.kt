@@ -18,7 +18,7 @@ class AliTheDyerDialogue(player: Player? = null) : Dialogue(player) {
 
     private val ONIONS = Item(Items.ONION_1957, 2)
     private val REDBERRIES = Item(Items.REDBERRIES_1951, 3)
-    private val WOAD_LEAVES = Item(Items.WOAD_LEAF_1793, 5)
+    private val WOAD_LEAVES = Item(Items.WOAD_LEAF_1793, 2)
     private val BLUE_DYE = Item(Items.BLUE_DYE_1767)
     private val YELLOW_DYE = Item(Items.YELLOW_DYE_1765)
     private val RED_DYE = Item(Items.RED_DYE_1763)
@@ -47,45 +47,36 @@ class AliTheDyerDialogue(player: Player? = null) : Dialogue(player) {
             }
             8 -> npcl(FaceAnim.HALF_GUILTY, "Hmm... 3 lots of redberries should do the trick and 25 coins should cover any other costs.").also { stage++ }
             9 -> player("Okay, make me some red dye please.").also { stage++ }
-            10 -> if (amountInInventory(player, Items.COINS_995) < 25 || !player.inventory.containsItem(REDBERRIES)) {
+            10 -> {
                 end()
-                sendDialogue(player!!, "You need 3 redberries leaves and 25 coins.")
-                stage = END_DIALOGUE
-            } else {
-                end()
-                removeItem(player, Item(Items.COINS_995, 25))
-                removeItem(player, REDBERRIES)
-                addItemOrDrop(player, Items.RED_DYE_1763)
-                sendItemDialogue(player, RED_DYE, "You hand the berries and payment to Ali The Dyer. Ali produces a red bottle and hands it to you.")
+                if (makeDye(REDBERRIES, RED_DYE)) {
+                    sendItemDialogue(player, RED_DYE, "You hand the berries and payment to Ali The Dyer. Ali produces a red bottle and hands it to you.")
+                } else {
+                    sendDialogue(player, "You need 3 redberries and 25 coins.")
+                }
                 stage = END_DIALOGUE
             }
             11 -> npcl(FaceAnim.HALF_GUILTY, "Yellow is an awkward colour to recreate, I guess if you got me 2 onions I could use their skins to make warm yellow dye for you.").also { stage++ }
             12 -> npcl(FaceAnim.HALF_GUILTY, "Oh yes and lest I forget I'll need 25 coins to cover the cost of the glass ware and my wages.").also { stage++ }
             13 -> player("Okay, make me some yellow dye please.").also { stage++ }
-            14 -> if (amountInInventory(player, Items.COINS_995) < 25 || !player.inventory.containsItem(ONIONS)) {
+            14 -> {
                 end()
-                sendDialogue(player!!, "You need 2 onions and 25 coins.")
-                stage = END_DIALOGUE
-            } else {
-                end()
-                removeItem(player, Item(Items.COINS_995, 25))
-                removeItem(player, ONIONS)
-                addItemOrDrop(player, Items.YELLOW_DYE_1765)
-                sendItemDialogue(player, YELLOW_DYE, "You hand the onions and payment to Ali The Dyer. Ali produces a yellow bottle and hands it to you.")
+                if (makeDye(ONIONS, YELLOW_DYE)) {
+                    sendItemDialogue(player, YELLOW_DYE, "You hand the onions and payment to Ali The Dyer. Ali produces a yellow bottle and hands it to you.")
+                } else {
+                    sendDialogue(player, "You need 2 onions and 25 coins.")
+                }
                 stage = END_DIALOGUE
             }
             15 -> npcl(FaceAnim.HALF_GUILTY, "To make a bottle of blue dye I'll need 2 woad leaves and 25 coins from you.").also { stage++ }
             16 -> player("Okay, make me some blue dye please.").also { stage++ }
-            17 -> if (amountInInventory(player, Items.COINS_995) < 25 || !player.inventory.containsItem(WOAD_LEAVES)) {
+            17 -> {
                 end()
-                sendDialogue(player, "You need 2 woad leaves and 25 coins.")
-                stage = END_DIALOGUE
-            } else {
-                end()
-                removeItem(player, Item(Items.COINS_995, 25))
-                removeItem(player, WOAD_LEAVES)
-                addItemOrDrop(player, Items.BLUE_DYE_1767)
-                sendItemDialogue(player, BLUE_DYE, "You hand the woad leaves and payment to Ali The Dyer. Ali produces a blue bottle and hands it to you.")
+                if (makeDye(WOAD_LEAVES, BLUE_DYE)) {
+                    sendItemDialogue(player, BLUE_DYE, "You hand the woad leaves and payment to Ali The Dyer. Ali produces a blue bottle and hands it to you.")
+                } else {
+                    sendDialogue(player, "You need 2 woad leaves and 25 coins.")
+                }
                 stage = END_DIALOGUE
             }
             18 -> npcl(FaceAnim.HALF_GUILTY, "Well, it's quite simple really my mother was a drysalter and I learnt the trade from her.").also { stage++ }
@@ -97,6 +88,17 @@ class AliTheDyerDialogue(player: Player? = null) : Dialogue(player) {
             24 -> npcl(FaceAnim.HALF_GUILTY, "Thanks. But really, it's not the best around here. nearly everyone in this town wears only white, which means I don't exactly do a roaring trade. Now is there anything I can get you?").also { stage++ }
             25 -> end()
         }
+        return true
+    }
+
+    private fun makeDye(material: Item, dye: Item): Boolean {
+        val payment = Item(Items.COINS_995, 25)
+        if (!player.inventory.containsItems(material, payment) || !removeItem(player, payment)) return false
+        if (!removeItem(player, material)) {
+            addItemOrDrop(player, Items.COINS_995, 25)
+            return false
+        }
+        addItemOrDrop(player, dye.id)
         return true
     }
 

@@ -4,6 +4,7 @@ import core.api.*
 import core.game.dialogue.*
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -81,7 +82,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     11 -> {
                         playerl("Um... Okay then.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     20 -> {
@@ -94,7 +95,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     21 -> {
                         playerl("Uh... Okay then.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     30 -> {
@@ -107,7 +108,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     31 -> {
                         playerl("Uh... Thanks, I guess.")
-                        endFile()
+                        stage = END_DIALOGUE
                     }
                 }
             }
@@ -151,8 +152,11 @@ class RuantunDialogueFile : DialogueFile() {
                     11 -> {
                         if (removeItem(player!!, Items.SILVER_BAR_2355)) {
                             addItemOrDrop(player!!, Items.SILVER_POT_4658)
+                            stage = 12
+                        } else {
+                            stage = 25
                         }
-                        stage = 12
+                        handle(componentID, buttonID)
                     }
 
                     12 -> {
@@ -161,7 +165,7 @@ class RuantunDialogueFile : DialogueFile() {
                             "Yesss, of courssse...",
                             "There you are, put it to good ussse..."
                         )
-                        endFile()
+                        stage = END_DIALOGUE
                     }
 
                     21 -> {
@@ -197,7 +201,7 @@ class RuantunDialogueFile : DialogueFile() {
                             FaceAnim.OLD_NORMAL,
                             "I will happily make you thisss pot, but you mussst bring me a bar of sssilver... Alasss, I can no longer collect my own ingredientsss, and mussst remain here..."
                         )
-                        endFile()
+                        stage = END_DIALOGUE
                     }
                 }
             }

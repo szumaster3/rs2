@@ -3,6 +3,7 @@ package content.region.desert.al_kharid.npc
 import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
@@ -11,6 +12,7 @@ import core.plugin.Initializable
 import shared.consts.NPCs
 
 /**
+ * Represents the AlKharidWarriorNPC.
  * @author Ceikry
  */
 @Initializable
@@ -22,7 +24,10 @@ class AlKharidWarriorNPC(id: Int = NPCs.AL_KHARID_WARRIOR_18, location: Location
 
     override fun tick() {
         target?.let { player ->
-            if (!inCombat() && skills.lifepoints > 0) {
+            if (!player.isActive || player.isInvisible || DeathTask.isDead(player) || !canPursue(player)) {
+                target = null
+            } else if (isActive && !isInvisible && !DeathTask.isDead(this) &&
+                !locks.isInteractionLocked() && !inCombat() && !properties.combatPulse.isAttacking) {
                 attack(player)
             }
         }
@@ -42,12 +47,14 @@ class AlKharidWarriorNPC(id: Int = NPCs.AL_KHARID_WARRIOR_18, location: Location
     }
 
     override fun onImpact(entity: Entity?, state: BattleState?) {
-        if (entity is Player) {
+        if (entity is Player && entity.isActive && !DeathTask.isDead(entity)) {
             if (target == null) {
                 target = entity
                 val localNPC = RegionManager.getLocalNpcs(this, supportRange)
                 localNPC.forEach { npc ->
-                    if (npc.id == NPCs.AL_KHARID_WARRIOR_18 && !npc.properties.combatPulse.isAttacking && npc != this) {
+                    if (npc.id == NPCs.AL_KHARID_WARRIOR_18 && npc != this && npc.isActive &&
+                        !npc.isInvisible && !DeathTask.isDead(npc) && !npc.locks.isInteractionLocked() &&
+                        !npc.properties.combatPulse.isAttacking && npc.canPursue(entity)) {
                         npc.sendChat("Brother, I will help thee with this infidel!")
                         npc.attack(entity)
                     }

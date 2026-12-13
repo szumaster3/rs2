@@ -18,7 +18,7 @@ import shared.consts.NPCs
 class SphinxDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         if (player.familiarManager.hasPet() && player.familiarManager.familiar.id >= 761 && player.familiarManager.familiar.id < 767) {
             player("Good day.").also { stage = 7 }
         } else {
@@ -42,8 +42,16 @@ class SphinxDialogue(player: Player? = null) : Dialogue(player) {
             6 -> npc(FaceAnim.AFRAID, "What?  That's no place for a cat!").also { stage = END_DIALOGUE }
             7 -> sendDialogue(player, "The Sphinx ignores you.").also { stage++ }
             8 -> npc("Ah, how interesting... a cat. Come here to", "me, kitty.").also { stage++ }
-            9 -> sendChat(player.familiarManager.familiar, "Meow").also { stage++ }
-            10 -> sendDialogue(player, "The Sphinx and the cat have a chat.").also { stage = END_DIALOGUE }
+            9 -> {
+                val familiar = player.familiarManager.familiar
+                if (!player.familiarManager.hasPet() || familiar == null || familiar.id !in 761..766) {
+                    end()
+                    return true
+                }
+                sendChat(familiar, "Meow")
+                sendDialogue(player, "The Sphinx and the cat have a chat.")
+                stage = END_DIALOGUE
+            }
         }
         return true
     }

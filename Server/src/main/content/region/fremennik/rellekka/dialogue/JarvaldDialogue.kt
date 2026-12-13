@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.dialogue
 
 import content.data.Quests
-
 import content.region.fremennik.rellekka.plugin.FremennikBoat
 import content.region.fremennik.rellekka.plugin.Travel
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
@@ -15,16 +14,15 @@ import core.game.node.item.Item
 import core.plugin.Initializable
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * Represents the Jarvald dialogue.
- * (Varbit 814, Wrapper 2345)
+ * (Varbit 814, Wrapper 2435)
  * @author Player Name
  */
 @Initializable
 class JarvaldDialogue(player: Player? = null) : Dialogue(player) {
-
-    private val FIRST_TIME_JOIN_VARBIT = 814
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
@@ -39,7 +37,7 @@ class JarvaldDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
         if (isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
-            npcl(FaceAnim.HAPPY, "Greetings, ${FremennikTrials.getFremennikName(player)}!").also { stage = 4 }
+            npcl(FaceAnim.HAPPY, "Greetings, ${FremennikTrials.getFremennikName(player)}!").also { stage = 33 }
         } else {
             npc(FaceAnim.ANNOYED, "What do you want from me outerlander?", "It is our policy not to associate with those not of our tribe.")
         }
@@ -47,8 +45,7 @@ class JarvaldDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        val firstTimeJoin = getVarbit(player, FIRST_TIME_JOIN_VARBIT)
-        val hasPaid = removeItem(player, Item(Items.COINS_995, 1000))
+        val firstTimeJoin = getVarbit(player, Vars.VARBIT_MET_JARVALD_WHILE_NOT_FREMENNIK_814)
         when (stage) {
             0 -> showTopics(
                 Topic("Where is your chieftain?", 1, true),
@@ -58,10 +55,6 @@ class JarvaldDialogue(player: Player? = null) : Dialogue(player) {
             1 -> playerl(FaceAnim.HALF_ASKING, "Where is your chieftain? I find it highly discriminatory to refuse to talk to someone on the grounds that they are not part of your tribe.").also { stage++ }
             2 -> npcl(FaceAnim.ANNOYED, "I don't rightly understand your speech outerlander, but my loyalty is with Chieftain Brundt.").also { stage++ }
             3 -> npcl(FaceAnim.ANNOYED, "He resides in our long hall; it is the large building over there, you should speak to him for he speaks for us all.").also { stage = 100 }
-            4 -> showTopics(
-                Topic("What Jarvald is doing.", 37, true),
-                Topic("Nothing.", 30, true),
-            )
             5 -> player(FaceAnim.HALF_ASKING, "So what are you doing here?").also { stage++ }
             6 -> npcl(FaceAnim.NEUTRAL, "This should not concern you, outerlander. I am awaiting other Fremenniks to join me on an expedition to Waterbirth Island.").also { stage++ }
             7 -> showTopics(
@@ -87,25 +80,18 @@ class JarvaldDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("NO", 22, true),
             )
             21 -> {
-                end()
-                if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
-                    if (!hasPaid) {
-                        sendMessage(player, "You cannot afford that.")
-                        npcl(FaceAnim.NEUTRAL, "Ah, outerlander... I go beyond my duty to allow you to accompany me, and you attempt to swindle me out of a reasonable fee? This is no way even for an outerlander to behave...")
-                        stage = 100
-                        return true
-                    }
+                if (!removeItem(player, Item(Items.COINS_995, 1000))) {
+                    sendMessage(player, "You cannot afford that.")
+                    npcl(FaceAnim.NEUTRAL, "Ah, outerlander... I go beyond my duty to allow you to accompany me, and you attempt to swindle me out of a reasonable fee? This is no way even for an outerlander to behave...")
+                    stage = 100
+                    return true
                 }
+                end()
                 if (firstTimeJoin != 1) {
-                    val message = if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
-                        "I suggest you head to the cave with some urgency outerlander, the cold air out here might be too much for the likes of you..."
-                    } else {
-                        "I would head straight for the cave and not tarry too long ${FremennikTrials.getFremennikName(player)}, the cold winds on this island can cut right through you should you spend too long in them."
-                    }
-                    npcl(FaceAnim.NEUTRAL, message)
+                    setVarbit(player, Vars.VARBIT_MET_JARVALD_WHILE_NOT_FREMENNIK_814, 1, true)
+                    npcl(FaceAnim.NEUTRAL, "I suggest you head to the cave with some urgency outerlander, the cold air out here might be too much for the likes of you...")
                 }
                 FremennikBoat.sail(player, Travel.RELLEKKA_TO_WATERBIRTH)
-                setVarbit(player, FIRST_TIME_JOIN_VARBIT, 1, true)
             }
             22 -> playerl(FaceAnim.HALF_GUILTY, "No, actually I have some stuff to do here first.").also { stage++ }
             23 -> npcl(FaceAnim.HALF_GUILTY,"As you wish. Come and see me when your bloodlust needs sating.").also { stage = 100 }
@@ -130,16 +116,16 @@ class JarvaldDialogue(player: Player? = null) : Dialogue(player) {
             36 -> showTopics(
                 Topic("What Jarvald is doing.", 37, true),
                 Topic("Can I come?", 40, true),
-                Topic("Nice hat!", 48, true),
+                Topic("Nice hat!", 59, true),
                 Topic("Ok, 'bye.", 32),
-                Topic("Nothing", 100, true)
+                Topic("Nothing.", 30, true)
             )
             37 -> player(FaceAnim.HALF_ASKING, "So what are you doing here?").also { stage = 38 }
             38 -> npcl(FaceAnim.NEUTRAL, "You have not heard, ${FremennikTrials.getFremennikName(player)}? I am leading an expedition to Waterbirth Island!").also { stage = 39 }
             39 -> showTopics(
                 Topic("Waterbirth Island?", 41),
                 Topic("Can I come?", 40, true),
-                Topic("Nice hat!", 48, true),
+                Topic("Nice hat!", 59, true),
                 Topic("Ok, 'bye.", 32)
             )
             40 -> npcl(FaceAnim.FRIENDLY, "Of course, ${FremennikTrials.getFremennikName(player)}! Your presence is more than welcome on this cull! You wish to leave now?").also { stage = 53 }
@@ -166,19 +152,11 @@ class JarvaldDialogue(player: Player? = null) : Dialogue(player) {
                 }
                 FremennikBoat.sail(player, Travel.RELLEKKA_TO_WATERBIRTH)
             }
-            55 -> playerl(FaceAnim.HALF_GUILTY, "No, actually I have some stuff to do here first.")
+            55 -> playerl(FaceAnim.HALF_GUILTY, "No, actually I have some stuff to do here first.").also { stage = 100 }
             56 -> sendOptions(player, "Leave island?", "YES", "NO").also { stage++ }
             57 -> when (buttonId) {
                 1 -> {
                     end()
-                    if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
-                        if (!hasPaid) {
-                            sendMessage(player, "You cannot afford that.")
-                            npcl(FaceAnim.NEUTRAL, "Ah, outerlander... I go beyond my duty to allow you to accompany me, and you attempt to swindle me out of a reasonable fee? This is no way even for an outerlander to behave...")
-                            stage = 100
-                            return true
-                        }
-                    }
                     if (firstTimeJoin != 1) {
                         npcl(FaceAnim.FRIENDLY, "Then let us away; There will be death to bring here another day!")
                     }
