@@ -1,23 +1,15 @@
 package content.global.activity.warriors_guild
 
 import core.api.playAudio
-import core.api.setAttribute
-import core.cache.def.impl.ItemDefinition
-import core.cache.def.impl.SceneryDefinition
+import core.api.addItemOrDrop
 import core.game.component.Component
-import core.game.component.ComponentDefinition
-import core.game.component.ComponentPlugin
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.FaceAnim
-import core.game.interaction.InterfaceOperation
-import core.game.interaction.OptionHandler
-import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
-import core.game.node.item.Item
 import core.game.node.scenery.SceneryBuilder
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
@@ -27,7 +19,6 @@ import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
 import core.game.world.update.flag.context.Animation
-import core.plugin.ClassScanner.definePlugin
 import core.plugin.Initializable
 import core.plugin.Plugin
 import core.tools.RandomFunction
@@ -58,59 +49,6 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
 
     override fun newInstance(arg: Any?): Plugin<Any> {
         ZoneBuilder.configure(this)
-        definePlugin(
-            object : OptionHandler() {
-                override fun newInstance(arg: Any?): Plugin<Any> {
-                    ItemDefinition.forId(SHIELD_ID).handlers["option:wield"] = this
-                    SceneryDefinition.forId(Scenery.INFORMATION_SCROLL_15657).handlers["option:view"] = this
-                    return this
-                }
-
-                override fun handle(player: Player, node: Node, option: String): Boolean {
-                    if (node is Item) {
-                        if (player.location != TARGET) {
-                            player.packetDispatch.sendMessage("You may not equip this shield outside the target area in the Warrior's Guild.")
-                            return true
-                        }
-                        if (player.equipment[EquipmentContainer.SLOT_WEAPON] != null) {
-                            player.dialogueInterpreter.sendDialogue(
-                                "You will need to make sure your sword hand is free to equip this",
-                                "shield."
-                            )
-                            return true
-                        }
-                        ItemDefinition.getOptionHandlers()["wield"]!!.handle(player, node, option)
-                        if (player.equipment.getAsId(EquipmentContainer.SLOT_SHIELD) == SHIELD_ID) {
-                            player.interfaceManager.removeTabs(2, 3, 5, 6, 7, 11, 12)
-                            player.interfaceManager.openTab(4, Component(Components.WARGUILD_DEFENCE_MINI_411))
-                            player.interfaceManager.setViewedTab(4)
-                        }
-                        return true
-                    }
-                    player.interfaceManager.open(Component(Components.WARGUILD_DEFENCE_410))
-                    return true
-                }
-            },
-        )
-        definePlugin(
-            object : ComponentPlugin() {
-                override fun newInstance(arg: Any?): Plugin<Any> {
-                    ComponentDefinition.put(Components.WARGUILD_DEFENCE_MINI_411, this)
-                    return this
-                }
-
-                override fun handle(player: Player, component: Component, opcode: Int, button: Int, slot: Int, itemId: Int): Boolean {
-                    if (opcode != InterfaceOperation.listenerId(InterfaceOperation.OP1) || slot != -1 || button !in 0..3) {
-                        return false
-                    }
-                    if (player.location != TARGET || player.equipment.getAsId(EquipmentContainer.SLOT_SHIELD) != SHIELD_ID) {
-                        return false
-                    }
-                    setAttribute(player, "catapult_def", attacks[button])
-                    return true
-                }
-            },
-        )
         return this
     }
 
@@ -120,7 +58,7 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
      * Configures the zone borders and stops the catapult pulse initially.
      */
     override fun configure() {
-        super.register(ZoneBorders(2837, 3542, 2847, 3556))
+        super.register(ZoneBorders(2837, 3542, 2847, 3556, 1))
         pulse.stop()
     }
 
@@ -145,7 +83,7 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
     }
 
     override fun locationUpdate(e: Entity, last: Location) {
-        if (e is Player && last == TARGET) {
+        if (e is Player && last == TARGET && e.location != TARGET) {
             unequipShield(e)
         }
     }
@@ -168,18 +106,21 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
          */
         private val players: MutableList<Player> = ArrayList(20)
 
-        /**
-         * The current catapult attack.
-         */
-        private var attack: CatapultAttack? = null
+        internal fun selectDefence(player: Player, button: Int): Boolean {
+            val selection = attacks.getOrNull(button) ?: return false
+            if (player.location != TARGET || player.equipment.getAsId(EquipmentContainer.SLOT_SHIELD) != SHIELD_ID) return false
+            player.setAttribute("catapult_def", selection)
+            return true
+        }
 
         /**
          * Pulse that triggers random catapult attacks.
          */
         private val pulse: Pulse =
-            object : Pulse(10) {
+            object : Pulse(8) {
                 override fun pulse(): Boolean {
-                    attack = RandomFunction.getRandomElement(attacks)
+                    if (players.isEmpty()) return true
+                    val attack = attacks.random()
                     Pulser.submit(
                         object : Pulse(7) {
                             override fun pulse(): Boolean {
@@ -199,15 +140,15 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
                                             continue
                                         }
                                         p.faceLocation(Location.create(2842, 3554, 1))
-                                        if (p.getAttribute("catapult_def", CatapultAttack.MAGIC_MISSILE) != attack) {
-                                            p.packetDispatch.sendMessage("You fail defending against the " + attack!!.name + ".")
-                                            p.impactHandler.manualHit(p, 3, HitsplatType.NORMAL)
-                                            p.animate(attack!!.fail)
+                                        if (p.getAttribute<CatapultAttack>("catapult_def") != attack) {
+                                            p.packetDispatch.sendMessage("You fail to defend against the " + attack.name.lowercase().replace('_', ' ') + ".")
+                                            p.impactHandler.manualHit(p, 1 + RandomFunction.randomize(4), HitsplatType.NORMAL)
+                                            p.animate(attack.fail)
                                         } else {
                                             p.getSkills().addExperience(Skills.DEFENCE, 10.0, true)
-                                            p.packetDispatch.sendMessage("You successfully defend against the " + attack!!.name + ".")
+                                            p.packetDispatch.sendMessage("You successfully defend against the " + attack.name.lowercase().replace('_', ' ') + ".")
                                             p.getSavedData().activityData.updateWarriorTokens(1)
-                                            p.animate(attack!!.success)
+                                            p.animate(attack.success)
                                         }
                                     }
                                 }
@@ -218,7 +159,7 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
                     Projectile.create(
                         Location.create(2842, 3554, 1),
                         Location.create(2842, 3545, 1),
-                        attack!!.graphicId,
+                        attack.graphicId,
                         70,
                         32,
                         80,
@@ -227,7 +168,7 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
                         11
                     ).send()
                     val scenery = getObject(Location.create(2840, 3552, 1))
-                    if (scenery != null) SceneryBuilder.replace(scenery, scenery.transform(attack!!.objectId), 4)
+                    if (scenery != null) SceneryBuilder.replace(scenery, scenery.transform(attack.objectId), 4)
                     for (p in players) {
                         playAudio(p, Sounds.WARGUILD_CATAPULT_ANVIL_1911)
                     }
@@ -237,8 +178,9 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
 
         private fun unequipShield(player: Player) {
             if (player.equipment.getAsId(EquipmentContainer.SLOT_SHIELD) == SHIELD_ID) {
-                player.inventory.add(Item(SHIELD_ID), player)
+                player.removeAttribute("catapult_def")
                 player.equipment.replace(null, EquipmentContainer.SLOT_SHIELD)
+                addItemOrDrop(player, SHIELD_ID)
                 player.interfaceManager.restoreTabs()
                 player.interfaceManager.openTab(4, Component(Components.WORNITEMS_387))
             }

@@ -53,36 +53,37 @@ class DummyRoomPlugin : OptionHandler() {
         }
         Pulser.submit(
             object : Pulse(10) {
-                var activeDummy: Boolean = false
                 var controlled: Scenery? = null
 
                 override fun pulse(): Boolean {
-                    if (!activeDummy) {
+                    val current = dummy
+                    if (current == null) {
                         delay = 10
+                        val chosen = RandomFunction.getRandomElement(dummies)
+                        val base = getObject(chosen.scenery.location) ?: return false
+                        if (!SceneryBuilder.replace(base, chosen.scenery, 11)) return false
                         timeStamp = ticks
-                        dummy = RandomFunction.getRandomElement(dummies)
-                        SceneryBuilder.replace(getObject(dummy!!.scenery.location), dummy!!.scenery, 11)
-                        activeDummy = true
-                        if (dummy == Dummy.CONTROLLED && controlled == null) {
-                            val l = Location.create(2860, 3551, 0)
-                            controlled =
-                                Scenery(dummy!!.scenery.id, l, 10, 1)
-                            SceneryBuilder.replace(getObject(l), controlled, 11)
+                        dummy = chosen
+                        if (chosen == Dummy.CONTROLLED) {
+                            val tile = Location.create(2860, 3551, 0)
+                            val mirror = Scenery(chosen.scenery.id, tile, 10, 1)
+                            val other = getObject(tile)
+                            if (other != null && SceneryBuilder.replace(other, mirror, 11)) controlled = mirror
                         }
                         return false
                     }
                     delay = 4
-                    var animation = Animation.create(Animations.WARGUILD_DUMMY_SPRING_DOWN_4164)
-                    animation.setObject(dummy!!.scenery)
-                    getRegionChunk(dummy!!.scenery.location).flag(AnimateObjectUpdateFlag(animation))
-                    activeDummy = false
-                    if (controlled != null) {
-                        animation = Animation.create(Animations.WARGUILD_DUMMY_SPRING_DOWN_4164)
-                        animation.setObject(controlled)
-                        getRegionChunk(controlled!!.location).flag(AnimateObjectUpdateFlag(animation))
-                        controlled = null
-                    }
+                    lower(current.scenery)
+                    controlled?.let { lower(it) }
+                    dummy = null
+                    controlled = null
                     return false
+                }
+
+                private fun lower(scenery: Scenery) {
+                    val animation = Animation.create(Animations.WARGUILD_DUMMY_SPRING_DOWN_4164)
+                    animation.setObject(scenery)
+                    getRegionChunk(scenery.location).flag(AnimateObjectUpdateFlag(animation))
                 }
             },
         )
@@ -95,12 +96,16 @@ class DummyRoomPlugin : OptionHandler() {
             openInterface(player, Components.WARGUILD_DUMMY_412)
             return true
         }
-        if (scenery.id == dummy!!.scenery.id) {
+        val current = dummy ?: return true
+        if (scenery.isActive && scenery.id == current.scenery.id) {
             if (timeStamp == player.getAttribute("dummy_ts", -1)) {
                 sendMessage(player, "You have already hit a dummy this turn.")
                 return true
             }
-            if (player.properties.attackStyle!!.style != dummy!!.attackStyle && player.properties.attackStyle!!.bonusType != dummy!!.bonusType) {
+            val style = player.properties.attackStyle ?: return true
+            val matches = if (current.attackStyle >= 0) style.style == current.attackStyle
+                else style.bonusType == current.bonusType
+            if (!matches) {
                 lock(player, 5)
                 visualize(player, player.properties.attackAnimation, Graphics(shared.consts.Graphics.STUNNED_1_80, 96))
                 sendMessage(player, "You whack the dummy with the wrong attack style.")

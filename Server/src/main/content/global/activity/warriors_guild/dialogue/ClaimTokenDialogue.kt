@@ -26,21 +26,17 @@ class ClaimTokenDialogue(private val npcId: NPC) : DialogueFile() {
 
             2 -> {
                 val item = Item(Items.WARRIOR_GUILD_TOKEN_8851, amount)
-                if (!hasSpaceFor(player!!, item)) {
+                val p = player ?: return
+                if (amount <= 0 || !hasSpaceFor(p, item) || !p.inventory.add(item)) {
                     player("Sorry, I don't seem to have enough inventory space.")
-                    stage++
+                } else {
+                    p.savedData.activityData.warriorGuildTokens = 0
+                    player("Thanks!")
                 }
-                player!!.getSavedData().activityData.warriorGuildTokens = 0
-                player!!.inventory.add(item)
-                player("Thanks!")
                 stage++
             }
 
             3 -> end()
-            4 -> {
-                player("Ok, I'll go see what I can find.")
-                stage--
-            }
         }
     }
 }

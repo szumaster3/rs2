@@ -32,7 +32,7 @@ class SloaneDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> when (buttonId) {
                 1 -> player("Can I buy a Skillcape of Strength?").also { stage = 100 }
-                2 -> npc("Ahhh, hello there, " + player.username + ".").also { stage++ }
+                2 -> npc("Ahhh, hello there, " + player.username + ".").also { stage = 10 }
             }
             10 -> options("What can I do here?", "That's a big axe!", "May I claim my tokens please?", "Bye!").also { stage++ }
             11 -> when (buttonId) {

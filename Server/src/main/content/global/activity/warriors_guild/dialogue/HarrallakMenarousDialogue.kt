@@ -30,7 +30,7 @@ class HarrallakMenarousDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> playerl(FaceAnim.HALF_GUILTY, "You any good with a sword?").also { stage = 4 }
                 3 -> playerl(FaceAnim.HALF_GUILTY, "Bye!").also { stage++ }
             }
-            2 -> npcl(FaceAnim.HALF_GUILTY, "Farewell, brave warrior, I do hope you enjoy my guild.").also { stage = 120 }
+            2 -> npcl(FaceAnim.HALF_GUILTY, "Farewell, brave warrior, I do hope you enjoy my guild.").also { stage = END_DIALOGUE }
             3 -> playerl(FaceAnim.HALF_GUILTY, "You any good with a sword?").also { stage++ }
             4 -> npc(FaceAnim.HALF_GUILTY, "Am I any good with a sword'? Have you any clue who I", "am?").also { stage++ }
             5 -> player(FaceAnim.HALF_GUILTY, "Not really, no.").also { stage++ }
@@ -75,22 +75,16 @@ class HarrallakMenarousDialogue(player: Player? = null) : Dialogue(player) {
             39 -> player(FaceAnim.HALF_GUILTY, "Fighting my own armour sounds weird. I could be", "killed by it...").also { stage++ }
             40 -> npc(FaceAnim.HALF_GUILTY, "Indeed, we have had a few fatalities from warriors", "overstretching themselves and not knowing their limits.", "Start small and work up, is my motto! That and go see", "Lidio for some food if you need it.").also { stage++ }
             41 -> playerl(FaceAnim.HALF_GUILTY, "Okay, thanks for the warning.").also { stage = 10 }
-            42 -> npc(FaceAnim.HALF_GUILTY, "Ahh, yes! The tokens allow you to spend an amount of", "time with my 'discovery', located on the top floor of the", "guild. Now, the amount of tokens you collect from the", "five activities around the guild will dictate how").also { stage = -43 }
-           -43 -> npc(FaceAnim.HALF_GUILTY, "long Kamfreena will allow in the enclosure on the very", "top floor. More tokens equals more time. There are", "also some bonuses available should you take part in all of", "the activites around the guild.").also { stage = 44 }
-            43 -> npc(FaceAnim.HALF_GUILTY, "will allow in the enclosure on the very top floor. More", "tokens equals more time. There are also some bonuses", "available should you take part in all of the activites", "around the guild.").also { stage++ }
-            44 -> playerl(FaceAnim.HALF_GUILTY, "Okay, okay. So, how do i earn these tokens?").also { stage++ }
-            45 -> npc(FaceAnim.HALF_GUILTY, "You can earn them by simply using the traning", "exercises around the guild. The staff will enter", " your token earning into a ledger as you play.").also { stage++ }
-            46 -> playerl(FaceAnim.HALF_GUILTY, "Sounds easy enough.").also { stage = END_DIALOGUE }
-            47 -> npc(FaceAnim.HALF_GUILTY, "Should you part in all five activites around the guild", "you can choose to pay for your time on the top floor with", "tokens of all types. Should you do this then you'll find you", "spend less tokens overall and have a better chance of").also { stage++ }
-            48 -> npc(FaceAnim.HALF_GUILTY, "getting the dragon defender, amongst other things.").also { stage++ }
-            49 -> playerl(FaceAnim.HALF_GUILTY, "Excellent, sounds good. So, what's up on the top floor?").also { stage++ }
-            50 -> npc(FaceAnim.HALF_GUILTY, "Well, wit giving too much away, they're big and mean,", "and you get to fight them for defenders. If you're really", "lucky, they'll summon a cyclossus...although that be", "unlucky. Still, if you manage to defeat him, you could win").also { stage++ }
-            51 -> npc(FaceAnim.HALF_GUILTY, "his hat.").also { stage++ }
+            42 -> npc("You need at least 100 guild tokens to enter the", "cyclopes enclosure on the top floor. Kamfreena takes", "10 as you enter, then 10 for each minute.").also { stage++ }
+            43 -> player("How do I earn these tokens?").also { stage++ }
+            44 -> npc("Train in the guild and ask a games master for your", "tokens. If you animate armour, pick up the tokens", "it drops when you defeat it.").also { stage++ }
+            45 -> player("So what's up on the top floor?").also { stage++ }
+            46 -> npc("Cyclopes! Defeat them for defenders. Show each new", "defender to Kamfreena when you go back in to earn", "a better one, all the way up to rune.").also { stage = 52 }
             52 -> playerl(FaceAnim.HALF_GUILTY, "Interesting...I will have to explore the top floor then!").also { stage = 10 }
             53 -> npc(FaceAnim.HALF_GUILTY, "Yes indeed. What would you like to know?").also { stage = 10 }
         }
         return true
     }
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.HARRALLAK_MENAROUS_8267)
+    override fun getIds(): IntArray = intArrayOf(NPCs.WARGUILD_HARRALLAK_4286, NPCs.HARRALLAK_MENAROUS_8267)
 }

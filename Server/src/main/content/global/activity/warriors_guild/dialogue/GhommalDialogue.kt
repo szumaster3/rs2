@@ -1,11 +1,10 @@
 package content.global.activity.warriors_guild.dialogue
 
-import core.api.getStatLevel
+import content.global.activity.warriors_guild.WarriorsGuildPlugin
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.Skills
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
@@ -19,10 +18,7 @@ class GhommalDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (getStatLevel(player, Skills.ATTACK) + getStatLevel(player, Skills.STRENGTH) >= 130 ||
-            getStatLevel(player, Skills.ATTACK) == 99 ||
-            getStatLevel(player, Skills.STRENGTH) == 99
-        ) {
+        if (WarriorsGuildPlugin.canEnter(player)) {
             npc(FaceAnim.HALF_GUILTY, "Ghommal welcome you to Warrior Guild!").also { stage = 10 }
         } else {
             npc(FaceAnim.HALF_GUILTY, "You not pass. You too weedy.")

@@ -2,14 +2,10 @@ package content.global.activity.warriors_guild
 
 import core.api.animate
 import core.api.removeAttribute
-import core.cache.def.impl.ItemDefinition
-import core.cache.def.impl.SceneryDefinition
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueInterpreter
 import core.game.dialogue.FaceAnim
-import core.game.interaction.OptionHandler
-import core.game.node.Node
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
@@ -21,10 +17,9 @@ import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.map.Location
+import core.game.world.repository.Repository
 import core.game.world.update.flag.context.Animation
-import core.plugin.ClassScanner.definePlugin
 import core.plugin.Initializable
-import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Items
@@ -38,14 +33,20 @@ import kotlin.math.ceil
 class ShotPutRoomPlugin(player: Player? = null) : Dialogue(player) {
 
     private var lowWeight = false
+    private lateinit var lane: Location
 
     override fun open(vararg args: Any?): Boolean {
         lowWeight = args[0] as Boolean
+        lane = player.location
         interpreter.sendOptions("Choose your style", "Standing throw", "Step and throw", "Spin and throw")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+        if (player.location != lane || player.settings.runEnergy < 10 || !handsFree(player)) {
+            end()
+            return true
+        }
         when (buttonId) {
             1 -> {
                 animate(player, Animation.create(Animations.WC_UPDATE09_PLAYER_SPLITTING_LOGS_ANMA_AXE_4181))
@@ -71,66 +72,34 @@ class ShotPutRoomPlugin(player: Player? = null) : Dialogue(player) {
     override fun getIds(): IntArray = intArrayOf(DialogueInterpreter.getDialogueKey("shot_put"))
 
     companion object {
-        init {
-            definePlugin(
-                object : OptionHandler() {
-                    override fun handle(player: Player, node: Node, option: String): Boolean {
-                        val lowWeight = node.id == 15664
-                        if (node is GroundItem) {
-                            player.dialogueInterpreter.sendDialogues(
-                                NPCs.STRENGTH_REFERREE2_4300,
-                                FaceAnim.FURIOUS,
-                                "Hey! You can't take that, it's guild property. Take one",
-                                "from the pile.",
-                            )
-                            return true
-                        }
-                        if (player.equipment[EquipmentContainer.SLOT_WEAPON] != null ||
-                            player.equipment[EquipmentContainer.SLOT_SHIELD] != null ||
-                            player.equipment[EquipmentContainer.SLOT_HANDS] != null
-                        ) {
-                            player.dialogueInterpreter.sendDialogue("To throw the shot you need your hands free!")
-                            return true
-                        }
-                        if (player.settings.runEnergy < 10) {
-                            player.dialogueInterpreter.sendDialogue(
-                                "You're too exhausted to throw the shot at this time. Take a break.",
-                            )
-                            return true
-                        }
-                        player.lock(4)
-                        player.animate(Animation.create(Animations.HUMAN_PICKUPFLOOR_827))
-                        Pulser.submit(
-                            object : Pulse(2) {
-                                override fun pulse(): Boolean {
-                                    player.faceLocation(player.location.transform(3, 0, 0))
-                                    player.dialogueInterpreter.open("shot_put", lowWeight)
-                                    return true
-                                }
-                            },
-                        )
-                        return true
-                    }
+        internal fun tokens(yards: Int, light: Boolean) = yards + if (light) 1 else 3
 
-                    override fun getDestination(
-                        n: Node,
-                        node: Node,
-                    ): Location? {
-                        if (node is Scenery) {
-                            return node.getLocation().transform(0, -1, 0)
-                        }
-                        return null
-                    }
+        private fun handsFree(p: Player) = p.equipment[EquipmentContainer.SLOT_SHIELD] == null &&
+            p.equipment[EquipmentContainer.SLOT_HANDS] == null &&
+            (p.equipment[EquipmentContainer.SLOT_WEAPON]?.name?.contains("knife", ignoreCase = true) != false)
 
-                    override fun newInstance(arg: Any?): Plugin<Any> {
-                        SceneryDefinition.forId(shared.consts.Scenery.SHOT_15664).handlers["option:throw"] = this
-                        SceneryDefinition.forId(shared.consts.Scenery.SHOT_15665).handlers["option:throw"] = this
-                        ItemDefinition.forId(Items.OBJ_18LB_SHOT_8858).handlers["option:take"] = this
-                        ItemDefinition.forId(Items.OBJ_22LB_SHOT_8859).handlers["option:take"] = this
-                        return this
+        internal fun pickUp(player: Player, pile: Scenery) {
+            if (!handsFree(player)) {
+                player.dialogueInterpreter.sendDialogue("To throw the shot you need your hands free!")
+                return
+            }
+            if (player.settings.runEnergy < 10) {
+                player.dialogueInterpreter.sendDialogue("You're too exhausted to throw the shot at this time. Take a break.")
+                return
+            }
+            val start = pile.location.transform(0, -1, 0)
+            if (player.location != start) return
+            player.lock(2)
+            player.animate(Animation.create(Animations.HUMAN_PICKUPFLOOR_827))
+            Pulser.submit(object : Pulse(2, player) {
+                override fun pulse(): Boolean {
+                    if (player.location == start) {
+                        player.faceLocation(start.transform(3, 0, 0))
+                        player.dialogueInterpreter.open("shot_put", pile.id == shared.consts.Scenery.SHOT_15664)
                     }
-                },
-            )
+                    return true
+                }
+            })
         }
 
         private fun throwShotPut(
@@ -139,7 +108,7 @@ class ShotPutRoomPlugin(player: Player? = null) : Dialogue(player) {
             lowWeight: Boolean,
             message: String,
         ) {
-            player.lock()
+            player.lock(16)
             var cost = if (lowWeight) 6 else 12
             if (player.getAttribute("hand_dust", false)) {
                 removeAttribute(player, "hand_dust")
@@ -151,7 +120,10 @@ class ShotPutRoomPlugin(player: Player? = null) : Dialogue(player) {
                 distance += RandomFunction.randomize(12 - mod)
             }
             val failed = distance < 2
+            val refereeId = if (lowWeight) NPCs.STRENGTH_REFERREE1_4299 else NPCs.STRENGTH_REFERREE2_4300
+            val referee = if (failed && RandomFunction.randomize(10) == 0) Repository.findNPC(refereeId) else null
             val tiles = distance
+            val yards = tiles - 1
             player.packetDispatch.sendMessage("You take a deep breath and prepare yourself.")
             Pulser.submit(
                 object : Pulse(delay, player) {
@@ -162,7 +134,7 @@ class ShotPutRoomPlugin(player: Player? = null) : Dialogue(player) {
                         if (!thrown) {
                             player.settings.updateRunEnergy(10.0)
                             player.packetDispatch.sendMessage(message)
-                            if (failed) {
+                            if (failed && referee == null) {
                                 player.packetDispatch.sendMessage("You fumble and drop the shot on your toe. Ow!")
                                 player.impactHandler.manualHit(player, 1, HitsplatType.NORMAL, 2)
                             }
@@ -170,7 +142,7 @@ class ShotPutRoomPlugin(player: Player? = null) : Dialogue(player) {
                             val projectile =
                                 Projectile.create(
                                     loc,
-                                    loc.transform(tiles, 0, 0).also { loc = it },
+                                    (referee?.location ?: loc.transform(tiles, 0, 0)).also { loc = it },
                                     690,
                                     40,
                                     0,
@@ -185,14 +157,15 @@ class ShotPutRoomPlugin(player: Player? = null) : Dialogue(player) {
                             return false
                         }
                         player.unlock()
+                        referee?.sendChat("Oi! ${player.name}, Don't throw the ball outside the range!")
                         if (!failed) {
-                            player.getSavedData().activityData.updateWarriorTokens(tiles + (if (!lowWeight) 2 else 0))
-                            player.getSkills().addExperience(Skills.STRENGTH, tiles.toDouble())
+                            player.getSavedData().activityData.updateWarriorTokens(tokens(yards, lowWeight))
+                            player.getSkills().addExperience(Skills.STRENGTH, yards * (9 + RandomFunction.randomize(4)).toDouble())
                             player.dialogueInterpreter.sendDialogues(
-                                if (lowWeight) NPCs.STRENGTH_REFERREE1_4299 else NPCs.STRENGTH_REFERREE2_4300,
+                                refereeId,
                                 FaceAnim.HALF_GUILTY,
-                                "Well done. You threw the shot " + (tiles - 1) + " yard" +
-                                    (if (tiles > 2) "s!" else "!"),
+                                "Well done. You threw the shot " + yards + " yard" +
+                                    (if (yards > 1) "s!" else "!"),
                             )
                         }
                         GroundItemManager.create(

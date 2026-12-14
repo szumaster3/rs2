@@ -1,7 +1,9 @@
 package content.global.activity.warriors_guild
 
 import core.api.playAudio
-import core.api.sendChat
+import core.api.getVarp
+import core.api.setAttribute
+import core.game.node.entity.skill.Skills
 import core.api.setVarp
 import core.cache.def.impl.SceneryDefinition
 import core.game.container.impl.EquipmentContainer
@@ -38,7 +40,7 @@ import shared.consts.Vars
 class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
 
     override fun configure() {
-        super.register(ZoneBorders(2861, 3536, 2876, 3543))
+        super.register(ZoneBorders(2861, 3536, 2877, 3543, 1))
     }
 
     @Throws(Throwable::class)
@@ -71,32 +73,34 @@ class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
                     return true
                 }
 
-                var id = currentBarrel + 1
-                id = when {
-                    id < 8860 -> 8860
-                    id > 8864 -> 8864
-                    else -> id
-                }
-
-                val barrelId = id
+                val barrel = node as Scenery
+                val count = if (currentBarrel == 0) 0 else currentBarrel - 8859
+                val mask = getVarp(player, Vars.VARP_WARRIORS_GUILD_BARREL_ROOM_STATE_793)
+                val bit = kegBit(barrel.location.x, barrel.location.y)
+                if (count !in 0..4 || bit == 0 || mask and bit != 0) return true
+                val barrelId = 8860 + count
                 player.lock(5)
                 player.animate(Animation.create(Animations.BALANCE_PICKUP_4180))
-                val lock = Lock("You're too busy balancing barrels to do that!")
-                player.locks.equipmentLock = lock
-                player.packetDispatch.sendMessage("You pick up the keg and balance it on your head carefully.")
-                val jimmy = Repository.findNPC(NPCs.JIMMY_4298)
-                val barrels = player.getAttribute("barrel_count", -1)
-                when {
-                    barrels in 1..3 -> sendChat(jimmy!!.asNpc(), "Ya got no chance o' beatin' me ${player.name}!")
-                    else -> sendChat(jimmy!!.asNpc(), "No one's stronger than me, 'speshly not ${player.name}!")
-                }
                 GameWorld.Pulser.submit(object : Pulse(3, player) {
                     override fun pulse(): Boolean {
+                        if (player.location.z != 1 || player.location.x !in 2861..2877 || player.location.y !in 3536..3543 ||
+                            player.equipment.getAsId(EquipmentContainer.SLOT_HAT) != currentBarrel ||
+                            getVarp(player, Vars.VARP_WARRIORS_GUILD_BARREL_ROOM_STATE_793) != mask) return true
+                        val lock = Lock("You're too busy balancing barrels to do that!")
+                        lock.lock(120)
+                        player.locks.equipmentLock = lock
+                        player.sendMessage("You pick up the keg and balance it on your head carefully.")
+                        Repository.findNPC(NPCs.JIMMY_4298)?.sendChat(
+                            if (count == 4) "Wow! That equalsh my record!"
+                            else "Ya got no chance o' beatin' me ${player.name}!"
+                        )
                         player.equipment.replace(Item(barrelId), EquipmentContainer.SLOT_HAT)
                         player.appearance.setRenderAnimation(442)
 
                         player.setAttribute("barrel_count", barrelId)
-                        (node as Scenery).setChildIndex(player, 1)
+                        setVarp(player, Vars.VARP_WARRIORS_GUILD_BARREL_ROOM_STATE_793, mask or bit)
+                        setAttribute(player, "/save:wg:keg-tokens", player.getAttribute("wg:keg-tokens", 0) + 2)
+                        if (RandomFunction.randomize(5) == 0) player.skills.addExperience(Skills.STRENGTH, count + 1.0)
 
                         if (!players.contains(player)) {
                             player.walkingQueue.isRunDisabled = true
@@ -128,6 +132,16 @@ class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
     }
 
     companion object {
+        // Cache 578 maps each keg to one bit of varp 793 (varbits 2252..2256).
+        internal fun kegBit(x: Int, y: Int): Int = when (x to y) {
+            2870 to 3542 -> 1
+            2867 to 3536 -> 2
+            2871 to 3536 -> 4
+            2877 to 3540 -> 8
+            2866 to 3539 -> 16
+            else -> 0
+        }
+
         /**
          * Barrel sound effects.
          */
@@ -167,15 +181,12 @@ class BarrelRoomPlugin : MapZone("wg barrel", true), Plugin<Any> {
                         removeBarrels(player)
                         player.sendChat("Ouch!")
                         player.packetDispatch.sendMessage("Some of the barrels hit you on their way to the floor.")
-                        player.impactHandler.manualHit(player, 1, HitsplatType.NORMAL)
+                        player.impactHandler.manualHit(player, 1 + RandomFunction.randomize(minOf(4, barrels)), HitsplatType.NORMAL)
                         player.visualize(Animation.create(Animations.WARGUILD_PARRY_DEFEND_4177), Graphics.create(689 - barrels))
                         playAudio(player, getBarrelAudio(barrels))
-                        val jimmy = Repository.findNPC(NPCs.JIMMY_4298)
-                        sendChat(jimmy!!.asNpc(), "Wow! That'sh bery impr....imp...impresh.... good ${player.name}! Equalsh my record!")
                         it.remove()
                         continue
                     }
-                    player.savedData.activityData.updateWarriorTokens(barrels)
                 }
                 return false
             }

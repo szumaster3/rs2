@@ -5,9 +5,10 @@ import core.game.interaction.NodeUsageEvent
 import core.game.interaction.QueueStrength
 import core.game.interaction.UseWithHandler
 import core.game.node.entity.Entity
-import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.game.system.task.Pulse
+import core.game.world.GameWorld
 import core.game.node.scenery.Scenery
 import core.game.world.map.Direction
 import core.game.world.map.zone.MapZone
@@ -49,12 +50,17 @@ class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
 
     override fun leave(e: Entity, logout: Boolean): Boolean {
         if (e is Player) {
-            val npc = e.getAttribute<NPC>("animated_set")
-            if (npc != null && npc.isActive) {
-                npc.finalizeDeath(null)
-            }
+            e.getAttribute<AnimatedArmourNPC>("animated_set")?.finalizeDeath(null)
+            refund(e)
+            clearLogoutListener(e, "animation-room")
         }
-        return true
+        return super.leave(e, logout)
+    }
+
+    private fun refund(player: Player) {
+        val set = player.getAttribute<ArmourSet>("wg:reserved") ?: return
+        removeAttribute(player, "wg:reserved")
+        set.pieces.forEach { addItemOrBank(player, it) }
     }
 
     private fun animateArmour(player: Player, scenery: Scenery, set: ArmourSet) {
@@ -67,7 +73,7 @@ class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
             return
         }
 
-        if (player.getAttribute<NPC>("animated_set") != null) {
+        if (player.getAttribute<ArmourSet>("wg:reserved") != null) {
             sendMessage(player, "You already have a set animated.")
             return
         }
@@ -79,6 +85,7 @@ class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
         queueScript(player, 0, QueueStrength.SOFT) { stage: Int ->
             when (stage) {
                 0 -> {
+                    if (player.getAttribute<ArmourSet>("wg:reserved") != null) return@queueScript stopExecuting(player)
                     if (!set.pieces.all { inInventory(player, it) }) {
                         sendMessage(player, "You don't have all required items.")
                         return@queueScript stopExecuting(player)
@@ -98,10 +105,19 @@ class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
                     inventory.update()
 
                     playAudio(player, Sounds.WARGUILD_ANIMATE_1909)
-                    player.logoutListeners["animation-room"] = { p ->
-                        set.pieces.forEach { addItem(p, it) }
-                    }
-
+                    setAttribute(player, "wg:reserved", set)
+                    registerLogoutListener(player, "animation-room") { refund(it) }
+                    // If the queue is interrupted before the NPC spawns, return the reserved pieces.
+                    GameWorld.Pulser.submit(object : Pulse(12, player) {
+                        override fun pulse(): Boolean {
+                            if (player.getAttribute<ArmourSet>("wg:reserved") == set &&
+                                player.getAttribute<AnimatedArmourNPC>("animated_set") == null) {
+                                refund(player)
+                                clearLogoutListener(player, "animation-room")
+                            }
+                            return true
+                        }
+                    })
                     sendPlainDialogue(
                         player,
                         true,
@@ -112,12 +128,14 @@ class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
                 }
 
                 1 -> {
+                    if (player.getAttribute<ArmourSet>("wg:reserved") != set) return@queueScript stopExecuting(player)
                     playAudio(player, Sounds.WARGUILD_ANIMATOR_ACTIVATE_1910)
                     forceMove(player, player.location, player.location.transform(0, 3, 0), 0, 90, Direction.SOUTH)
                     return@queueScript delayScript(player, 3)
                 }
 
                 2 -> {
+                    if (player.getAttribute<ArmourSet>("wg:reserved") != set) return@queueScript stopExecuting(player)
                     val npc = AnimatedArmourNPC(player, scenery.location, set)
                     setAttribute(player, "animated_set", npc)
                     npc.init()
@@ -156,6 +174,6 @@ class AnimatedRoomPlugin : MapZone("wg animation", true), Plugin<Any> {
     override fun fireEvent(identifier: String?, vararg args: Any?): Any? = null
 
     override fun configure() {
-        register(ZoneBorders(2849, 3534, 2861, 3545))
+        register(ZoneBorders(2849, 3534, 2861, 3545, 0, true))
     }
 }

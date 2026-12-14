@@ -1,16 +1,14 @@
 package content.global.activity.warriors_guild
 
+import core.api.teleport
 import core.api.clearLogoutListener
 import core.api.registerLogoutListener
 import core.api.removeAttribute
 import core.api.setAttribute
-import core.cache.def.impl.SceneryDefinition
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueInterpreter
 import core.game.global.action.DoorActionHandler.handleAutowalkDoor
-import core.game.interaction.OptionHandler
-import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -20,8 +18,7 @@ import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
 import core.game.world.map.Location
-import core.game.world.map.RegionManager.getObject
-import core.game.world.map.path.Pathfinder
+import core.game.global.action.DoorActionHandler.getSecondDoor
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
@@ -33,37 +30,29 @@ import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
 
-/*
- * TODO: "Kamfreena reports that # cyclopes have been slain in the guild today. She hopes that warriors will step up and kill more!"
- */
 /**
  * @author Emperor (original CyclopesRoom)
  * @author Emperor (original CyclopesRoom.KamfreenaDial)
  */
 @Initializable
 class CyclopesRoomPlugin :
-    MapZone("wg cyclopes", true, ZoneRestriction.RANDOM_EVENTS),
+    MapZone("wg cyclopes", true, ZoneRestriction.RANDOM_EVENTS, ZoneRestriction.CANNON),
     Plugin<Any> {
     override fun leave(e: Entity, logout: Boolean): Boolean {
         if (e is Player) {
             leave(e)
-            PLAYERS.remove(e)
-            if (logout) {
+            if (logout && inEnclosure(e.location)) {
                 e.setLocation(Location.create(2846, 3540, 2))
             }
-            clearLogoutListener(e, "cyclopes")
         }
         return super.leave(e, logout)
     }
 
     override fun death(e: Entity, killer: Entity): Boolean {
         if (killer is Player && e is NPC && (e.getId() == NPCs.WARGUILD_CYCLOPS2_4292 || e.getId() == NPCs.WARGUILD_CYCLOPS1_4291)) {
-            var defenderId = getDefenderIndex(killer)
-            if (RandomFunction.randomize(50) == 10) {
-                if (++defenderId == DEFENDERS.size) {
-                    defenderId--
-                }
-                GroundItemManager.create(Item(DEFENDERS[defenderId]), e.getLocation(), killer)
+            val session = killer.getAttribute<CyclopesSession>(SESSION) ?: return false
+            if (inEnclosure(killer.location) && RandomFunction.randomize(50) == 10) {
+                GroundItemManager.create(Item(session.defender), e.getLocation(), killer)
             }
         }
         return false
@@ -75,53 +64,7 @@ class CyclopesRoomPlugin :
 
     override fun newInstance(arg: Any?): Plugin<Any> {
         ZoneBuilder.configure(this)
-        PULSE.stop()
         definePlugin(KamfreenaCyclopsRoomDialogue())
-        definePlugin(
-            object : OptionHandler() {
-                override fun newInstance(arg: Any?): Plugin<Any> {
-                    SceneryDefinition.forId(shared.consts.Scenery.DOOR_15641).handlers["option:open"] = this
-                    SceneryDefinition.forId(shared.consts.Scenery.DOOR_15644).handlers["option:open"] = this
-                    return this
-                }
-
-                override fun handle(
-                    player: Player,
-                    node: Node,
-                    option: String,
-                ): Boolean {
-                    if (player.location.x <= 2846) {
-                        val tokens = Item(Items.WARRIOR_GUILD_TOKEN_8851, 100)
-                        val tokens10 = Item(Items.WARRIOR_GUILD_TOKEN_8851, 10)
-                        if (!player.inventory.containsItem(tokens)) {
-                            player.dialogueInterpreter.sendItemMessage(
-                                tokens,
-                                "You don't have enough Warrior Guild Tokens to enter",
-                                "the cyclopes enclosure yet, collect at least 100 then",
-                                "come back.",
-                            )
-                            return true
-                        }
-                        if (!player.getAttribute("sent_dialogue", false)) {
-                            player.dialogueInterpreter.open(
-                                DialogueInterpreter.getDialogueKey("defender entry"),
-                                getDefenderIndex(player),
-                            )
-                            return true
-                        }
-                        removeAttribute(player, "sent_dialogue")
-                        player.inventory.remove(tokens10)
-                        player.sendMessage("10 tokens are taken as you enter the room.")
-                        Companion.enter(player)
-                    } else {
-                        leave(player)
-                        PLAYERS.remove(player)
-                    }
-                    handleAutowalkDoor(player, (node as Scenery))
-                    return true
-                }
-            },
-        )
         return this
     }
 
@@ -148,7 +91,7 @@ class CyclopesRoomPlugin :
         override fun handle(interfaceId: Int, buttonId: Int): Boolean {
             when (stage) {
                 0 -> {
-                    setAttribute(player, "sent_dialogue", true)
+                    setAttribute(player, SHOWN, defenderId)
                     if (defenderId == DEFENDERS.size - 1) {
                         npc(
                             NPCs.WARGUILD_KAMFREENA_4289,
@@ -182,46 +125,51 @@ class CyclopesRoomPlugin :
     }
 
     companion object {
-        private val DEFENDERS = intArrayOf(8844, 8845, 8846, 8847, 8848, 8849, 8850, 14663)
-        private val PLAYERS: MutableList<Player> = ArrayList(20)
+        private const val ENTRY_MINIMUM = 100
+        private const val FEE = 10
+        private const val SESSION = "wg:cyclopes-session"
+        private const val SHOWN = "wg:shown-defender"
+        internal val DEFENDERS = intArrayOf(
+            Items.BRONZE_DEFENDER_8844, Items.IRON_DEFENDER_8845, Items.STEEL_DEFENDER_8846,
+            Items.BLACK_DEFENDER_8847, Items.MITHRIL_DEFENDER_8848, Items.ADAMANT_DEFENDER_8849, Items.RUNE_DEFENDER_8850,
+        )
+        private val EXIT = Location.create(2846, 3540, 2)
 
-        private val PULSE: Pulse =
-            object : Pulse(5) {
-                override fun pulse(): Boolean {
-                    if (PLAYERS.isEmpty()) {
-                        return true
-                    }
-                    val it = PLAYERS.iterator()
-                    while (it.hasNext()) {
-                        val player = it.next()
-                        val current = player.getAttribute("cyclops_ticks", 0) + 5
-                        if (current % 100 == 0) {
-                            val tokens = Item(Items.WARRIOR_GUILD_TOKEN_8851, 10)
-                            if (!player.inventory.containsItem(tokens)) {
-                                if (!player.locks.isMovementLocked()) {
-                                    player.pulseManager.clear()
-                                    Pathfinder.find(player.location, Location.create(2847, 3541, 2)).walk(player)
-                                    player.lock(50)
-                                } else {
-                                    val scenery = getObject(2, 2847, 3541)
-                                    if (scenery != null && player.location.x == 2847 && player.location.y == 3541) {
-                                        handleAutowalkDoor(player, scenery)
-                                        leave(player)
-                                        player.unlock()
-                                        player.lock(3)
-                                        it.remove()
-                                    }
-                                }
-                                continue
-                            }
-                            player.inventory.remove(tokens)
-                            player.packetDispatch.sendMessage("10 of your tokens crumble away.")
-                        }
-                        player.setAttribute("cyclops_ticks", current)
-                    }
-                    return false
-                }
+        internal fun inEnclosure(loc: Location) = loc.z == 2 && loc.x in 2838..2876 &&
+            loc.y in 3534..3556 && (loc.x >= 2847 || loc.y >= 3543)
+
+        internal fun nextDefender(tier: Int) = DEFENDERS[(tier + 1).coerceIn(0, DEFENDERS.lastIndex)]
+
+        internal fun useDoor(player: Player, door: Scenery): Boolean {
+            // The animator room on the ground floor uses the same pair of doors.
+            if (door.location.z != 2) {
+                handleAutowalkDoor(player, door)
+                return true
             }
+            val entering = player.location.x < 2847
+            if (entering && !player.inventory.contains(Items.WARRIOR_GUILD_TOKEN_8851, ENTRY_MINIMUM)) {
+                player.dialogueInterpreter.sendItemMessage(
+                    Item(Items.WARRIOR_GUILD_TOKEN_8851, ENTRY_MINIMUM),
+                    "You need at least 100 Warrior Guild Tokens to enter", "the cyclopes enclosure.",
+                )
+                return true
+            }
+            val tier = getDefenderIndex(player)
+            if (entering && player.getAttribute(SHOWN, -2) != tier) {
+                player.dialogueInterpreter.open(DialogueInterpreter.getDialogueKey("defender entry"), tier)
+                return true
+            }
+            val destination = Location.create(if (entering) 2847 else 2846, door.location.y, 2)
+            val other = getSecondDoor(door)
+            handleAutowalkDoor(player, door, destination, other, door.id, other?.id ?: -1) {
+                if (entering) startSession(player, tier) else leave(player)
+            }
+            return true
+        }
+
+        internal fun showDefender(player: Player) {
+            player.dialogueInterpreter.open(DialogueInterpreter.getDialogueKey("defender entry"), getDefenderIndex(player))
+        }
 
         private fun getDefenderIndex(player: Player): Int {
             var index = -1
@@ -237,23 +185,45 @@ class CyclopesRoomPlugin :
             return index
         }
 
-        private fun enter(player: Player) {
-            if (!PLAYERS.contains(player)) {
-                PLAYERS.add(player)
+        private fun startSession(player: Player, tier: Int) {
+            removeAttribute(player, SHOWN)
+            if (!player.inventory.contains(Items.WARRIOR_GUILD_TOKEN_8851, ENTRY_MINIMUM) ||
+                !player.inventory.remove(Item(Items.WARRIOR_GUILD_TOKEN_8851, FEE))) {
+                teleport(player, EXIT)
+                return
             }
-            if (!PULSE.isRunning) {
-                PULSE.restart()
-                PULSE.start()
-                Pulser.submit(PULSE)
-            }
-
-            registerLogoutListener(player, "cyclopes") { player1: Player ->
-                player1.location = Location.create(2844, 3540, 2)
-            }
+            player.sendMessage("10 tokens are taken as you enter the room.")
+            val session = CyclopesSession(player, nextDefender(tier))
+            setAttribute(player, SESSION, session)
+            Pulser.submit(session)
+            registerLogoutListener(player, "cyclopes") { it.location = EXIT }
         }
 
         private fun leave(player: Player) {
-            removeAttribute(player, "cyclops_ticks")
+            player.getAttribute<CyclopesSession>(SESSION)?.stop()
+            removeAttribute(player, SESSION)
+            removeAttribute(player, SHOWN)
+            clearLogoutListener(player, "cyclopes")
+        }
+    }
+
+    private class CyclopesSession(private val adventurer: Player, val defender: Int) : Pulse(100, adventurer) {
+        override fun pulse(): Boolean {
+            if (adventurer.getAttribute<CyclopesSession>(SESSION) !== this) return true
+            if (!adventurer.isActive || !inEnclosure(adventurer.location)) {
+                leave(adventurer)
+                return true
+            }
+            val fee = Item(Items.WARRIOR_GUILD_TOKEN_8851, FEE)
+            if (!adventurer.inventory.containsItem(fee) || !adventurer.inventory.remove(fee)) {
+                leave(adventurer)
+                adventurer.pulseManager.clear()
+                teleport(adventurer, EXIT)
+                adventurer.sendMessage("Kamfreena escorts you out. Please leave as soon as you run out of tokens.")
+                return true
+            }
+            adventurer.sendMessage("10 of your tokens crumble away.")
+            return false
         }
     }
 }
