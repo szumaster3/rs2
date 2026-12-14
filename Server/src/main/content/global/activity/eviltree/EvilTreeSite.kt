@@ -79,11 +79,29 @@ internal enum class EvilTreeSite(val x: Int, val y: Int, vararg val hints: TreeH
     companion object {
         fun free(tile: Location) = !RegionManager.isClipped(tile) && RegionManager.getObject(tile) == null
 
+        // Keep both positions adjacent to the clearing, even when trees block its centre line.
+        private val edgeOffsets = intArrayOf(0, -1, 1, -2, 2)
+
+        private fun edgeTile(centre: Location, side: Int): Location? {
+            for (offset in edgeOffsets) {
+                val tile = centre.transform(offset, side, 0)
+                if (free(tile)) return tile
+            }
+            for (offset in edgeOffsets) {
+                val tile = centre.transform(side, offset, 0)
+                if (free(tile)) return tile
+            }
+            return null
+        }
+
+        fun guideTile(centre: Location) = edgeTile(centre, -3)
+        fun arrivalTile(centre: Location) = edgeTile(centre, 3)
+
         fun clear(centre: Location): Boolean {
             for (dx in -2..2) for (dy in -2..2) {
                 if (!free(centre.transform(dx, dy, 0))) return false
             }
-            return free(centre.transform(0, -3, 0)) && free(centre.transform(0, 3, 0)) &&
+            return guideTile(centre) != null && arrivalTile(centre) != null &&
                 RegionManager.getLocalPlayers(centre, 2).isEmpty() && RegionManager.getLocalNpcs(centre, 2).isEmpty()
         }
     }

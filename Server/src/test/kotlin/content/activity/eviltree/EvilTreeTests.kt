@@ -56,6 +56,18 @@ class EvilTreeTests {
         assertTrue(unavailable.isEmpty(), "No clearing found at $unavailable")
     }
 
+    @Test fun mcGruborsWoodShouldHaveSeparateGuideAndArrivalTilesOutsideTheClearing() {
+        val centre = checkNotNull(EvilTreeSite.MCGRUBORS_WOOD.clearing())
+        val guide = checkNotNull(EvilTreeSite.guideTile(centre))
+        val arrival = checkNotNull(EvilTreeSite.arrivalTile(centre))
+        assertFalse(guide == arrival)
+        for (tile in listOf(guide, arrival)) {
+            assertFalse(tile.withinMaxnormDistance(centre, 2))
+            assertTrue(tile.withinMaxnormDistance(centre, 3))
+            assertTrue(EvilTreeSite.free(tile))
+        }
+    }
+
     @Test fun quickChatShouldEncodeTheSixEvilTreePhrasesFromCategory182() {
         TestUtils.getMockPlayer("et-chat").use { p ->
             for (id in listOf(642, 939)) {
@@ -116,6 +128,8 @@ class EvilTreeTests {
             assertFalse(event.update(now))
             val guide = RegionManager.getLocalNpcs(centre, 5).single { it.id == NPCs.EVILTREE_LEPRECHAUN_RUN_419 }
             assertTrue(guide.isWalks)
+            assertEquals(EvilTreeSite.guideTile(centre), guide.location)
+            assertEquals(EvilTreeSite.arrivalTile(centre), event.landing())
             val fires = listOf(-1, 1).flatMap { d ->
                 listOf(d to 2, 2 to d, d to -2, -2 to d).map { (x, y) -> centre.transform(x, y, 0) }
             }

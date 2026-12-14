@@ -121,8 +121,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
 
     private fun tile(offset: Pair<Int, Int>) = centre.transform(offset.first, offset.second, 0)
     fun landing(): Location? {
-        val north = centre.transform(0, 3, 0)
-        if (EvilTreeSite.free(north)) return north
+        EvilTreeSite.arrivalTile(centre)?.let { return it }
         return offsets.map { (x, y) -> centre.transform(x * 2, y * 2, 0) }.firstOrNull { EvilTreeSite.free(it) }
     }
     fun owns(node: Scenery) = tree === node || isRoot(node)
@@ -142,9 +141,10 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             return true
         }
         if (guide == null) {
+            val spawn = EvilTreeSite.guideTile(centre)
             val alive = stage < 6
-            guide = EvilTreeLeprechaunNPC(this).apply {
-                location = centre.transform(0, -3, 0)
+            if (spawn != null) guide = EvilTreeLeprechaunNPC(this).apply {
+                location = spawn
                 init()
                 isRespawn = false
                 setWalkRadius(3)
