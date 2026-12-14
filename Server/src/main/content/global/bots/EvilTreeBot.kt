@@ -13,18 +13,19 @@ import core.game.node.item.Item
 import core.game.world.map.Location
 import shared.consts.Items
 
-internal class EvilTreeBot(private val event: EvilTreeEvent, val position: Location) : Script() {
+internal class EvilTreeBot(private val event: EvilTreeEvent, val position: Location, private val tool: Int) : Script() {
 
     private var task: EvilTreeTask? = null
 
     init {
         skills[Skills.WOODCUTTING] = 99
+        skills[Skills.FIREMAKING] = 99
         skills[Skills.HITPOINTS] = 99
         skills[Skills.DEFENCE] = 99
-        inventory.add(Item(Items.RUNE_HATCHET_1359))
+        inventory.add(Item(tool))
     }
 
-    override fun newInstance(): Script = EvilTreeBot(event, position)
+    override fun newInstance(): Script = EvilTreeBot(event, position, tool)
 
     override fun tick() {
         val trunk = event.helperTarget(bot) ?: return
@@ -45,10 +46,9 @@ internal class EvilTreeBot(private val event: EvilTreeEvent, val position: Locat
     }
 
     companion object {
-        fun helpersNeeded(players: Int): Int = if (players > 0) (3 - players).coerceAtLeast(0) else 0
-
-        fun spawn(event: EvilTreeEvent, position: Location): EvilTreeBot {
-            val script = EvilTreeBot(event, position)
+        fun spawn(event: EvilTreeEvent, position: Location, index: Int): EvilTreeBot {
+            val tool = if (index % 2 == 0) Items.DRAGON_HATCHET_6739 else Items.INFERNO_ADZE_13661
+            val script = EvilTreeBot(event, position, tool)
             GeneralBotCreator(script, position.transform(0, 0, 0))
             return script
         }

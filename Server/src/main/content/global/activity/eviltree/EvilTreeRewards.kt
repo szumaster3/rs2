@@ -13,6 +13,7 @@ import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.Music
+import shared.consts.NPCs
 import java.time.LocalDate
 import java.time.ZoneOffset
 
@@ -67,23 +68,25 @@ internal object EvilTreeRewards {
         val key = treeId?.toString() ?: pending.keySet().minOrNull()
         val prize = key?.let { pending.getAsJsonObject(it) }
         if (key == null || prize == null) {
-            sendMessage(player, "You have no reward waiting for this tree.")
+            sendNPCDialogue(player, NPCs.EVILTREE_LEPRECHAUN_418, "You've no evil tree reward waiting for ya.")
             return
         }
         val type = EvilTreeType.valueOf(prize.getString("type"))
         val percent = prize.getInt("percent")
         val (log, maximum) = type.logs.entries.random()
         fun scale(max: Int) = (max * percent / 100).coerceAtLeast(1)
-        val logs = note(Item(log, scale(maximum)))
+        val logCount = scale(maximum)
+        val logs = note(Item(log, logCount))
+        val coins = scale(type.coins)
         val extra = intArrayOf(Items.ACORN_5312, Items.WILLOW_SEED_5313, Items.MAPLE_SEED_5314,
             Items.YEW_SEED_5315, Items.MAGIC_SEED_5316, Items.BIRDS_NEST_5073).random()
         val half = if (kotlin.random.Random.nextBoolean()) Items.LOOP_HALF_OF_A_KEY_987 else Items.TOOTH_HALF_OF_A_KEY_985
-        val loot = mutableListOf(logs, Item(Items.COINS_995, scale(type.coins)), Item(extra), Item(half))
+        val loot = mutableListOf(logs, Item(Items.COINS_995, coins), Item(extra), Item(half))
         if (!TreasureTrailManager.getInstance(player).hasClue()) {
             ClueScroll.getClue(ClueLevel.EASY)?.let { loot.add(it) }
         }
         if (freeSlots(player) < loot.size) {
-            sendMessage(player, "Make room for ${loot.size} items and ask again. Your reward is safe.")
+            sendNPCDialogue(player, NPCs.EVILTREE_LEPRECHAUN_418, "Make room for ${loot.size} items and ask again. Your reward is safe.")
             return
         }
         val late = System.currentTimeMillis() >= prize.getLong("died") + EvilTree.REMAINS_MS
@@ -91,26 +94,25 @@ internal object EvilTreeRewards {
         pending.remove(key)
         for (item in loot) addItemOrDrop(player, item.id, item.amount)
         WoodcuttingBonus.grant(player, seconds)
-        sendMessage(player, "You earned $percent% of the reward. Your logs will be banked for $seconds seconds.")
+        if (treeId != null) sendMessage(player, "There is something hidden in the dead trunk of the evil tree.")
         if (late) sendMessage(player, "Collecting later halves the duration of the magic.")
+        openDialogue(player, EvilTreeRewardDialogue(log, logCount, extra, coins, seconds, treeId != null))
     }
 
-    fun sell(player: Player) {
+    fun sell(player: Player): String {
         val amount = amountInInventory(player, Items.EVIL_TREE_KINDLING_14666)
         if (amount <= 0) {
-            sendMessage(player, "You have no evil tree kindling.")
-            return
+            return "You've no evil tree kindling to sell."
         }
         val price = amount * 25L
         if (price > Int.MAX_VALUE - amountInInventory(player, Items.COINS_995)) {
-            sendMessage(player, "You cannot carry that many coins.")
-            return
+            return "You can't carry that many coins."
         }
-        if (!removeItem(player, Item(Items.EVIL_TREE_KINDLING_14666, amount))) return
+        if (!removeItem(player, Item(Items.EVIL_TREE_KINDLING_14666, amount))) return "I couldn't take your kindling."
         if (!addItem(player, Items.COINS_995, price.toInt())) {
             addItemOrDrop(player, Items.EVIL_TREE_KINDLING_14666, amount)
-            return
+            return "Make some room for the coins and try again."
         }
-        sendMessage(player, "You sell $amount kindling for $price coins.")
+        return "Here's $price coins for your $amount pieces of evil tree kindling."
     }
 }

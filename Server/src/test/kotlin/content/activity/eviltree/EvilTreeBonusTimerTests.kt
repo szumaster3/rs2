@@ -3,6 +3,7 @@ package content.activity.eviltree
 import TestUtils
 import com.google.gson.JsonObject
 import content.global.activity.eviltree.EvilTree
+import content.global.activity.eviltree.EvilTreeDialogue
 import content.global.activity.eviltree.EvilTreeEvent
 import content.global.activity.eviltree.EvilTreeGrowth
 import content.global.activity.eviltree.EvilTreeRewards
@@ -15,12 +16,15 @@ import core.ServerStore
 import core.api.addItem
 import core.api.amountInInventory
 import core.api.hasTimerActive
+import core.game.node.entity.npc.NPC
 import core.game.system.timer.TimerRegistry
 import core.game.world.GameWorld
 import core.tools.secondsToTicks
 import org.junit.jupiter.api.Assertions
 import org.junit.jupiter.api.Test
+import shared.consts.Components
 import shared.consts.Items
+import shared.consts.NPCs
 
 class EvilTreeBonusTimerTests {
     init {
@@ -71,7 +75,12 @@ class EvilTreeBonusTimerTests {
                 EvilTreeRewards.claim(p)
                 Assertions.assertFalse(hasTimerActive<EvilTreeBonusTimer>(p))
                 p.inventory.clear()
-                EvilTreeRewards.claim(p)
+                val chat = p.dialogueInterpreter
+                chat.open(EvilTreeDialogue(), NPC(NPCs.EVILTREE_LEPRECHAUN_418, p.location))
+                chat.handle(p.interfaceManager.chatbox!!.id, 1)
+                chat.handle(p.interfaceManager.chatbox!!.id, 5)
+                Assertions.assertEquals(Components.OBJBOX_519, p.interfaceManager.chatbox!!.id)
+                chat.close()
                 val timer = requireNotNull(p.timers.getTimer<EvilTreeBonusTimer>())
                 Assertions.assertEquals(secondsToTicks(180), timer.ticksLeft)
                 Assertions.assertTrue(EvilTreeEvent(data).update(now))

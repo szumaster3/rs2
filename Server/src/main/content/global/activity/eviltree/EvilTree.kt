@@ -17,6 +17,7 @@ import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
 import core.game.world.GameWorld
+import core.game.world.map.Direction
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import shared.consts.Animations
@@ -117,8 +118,6 @@ internal class EvilTreeEvent(private val data: JsonObject) {
     private var guide: NPC? = null
     private var attackAt = 0L
     private val helpers = mutableListOf<EvilTreeBot>()
-    private val cutters = mutableSetOf<Player>()
-    private val fireLighters = mutableMapOf<Player, Long>()
     private var nextHelperAt = 0L
     // These are the four approaches left open even with all roots and fires present.
     private val approaches = listOf(-1 to 2, 2 to 1, 1 to -2, -2 to -1).map { tile(it) }
@@ -201,11 +200,29 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             else -> EvilTreeType.growth[stage]
         }
         if (tree?.id == model) return
-        tree?.let { SceneryBuilder.remove(it) }
-        if (stage >= 3) {
-            for (p in RegionManager.getLocalPlayersMaxNorm(centre, 1)) landing()?.let { teleport(p, it) }
+        // Only the transition from a sapling to a 3x3 tree expands the footprint.
+        if (stage >= 3 && tree?.sizeX == 1) {
+            for (p in RegionManager.getLocalPlayersMaxNorm(centre, 1)) {
+                stepAside(p, expanding = true)
+            }
         }
+        tree?.let { SceneryBuilder.remove(it) }
         tree = SceneryBuilder.add(Scenery(model, if (stage < 3) centre else centre.transform(-1, -1, 0)))
+    }
+
+    private fun occupants(loc: Location) = RegionManager.getLocalPlayers(loc, 1).filter { it.location == loc }
+
+    private fun stepAside(p: Player, expanding: Boolean): Boolean {
+        if (p.updateMasks.isForceMoveActive() || p.locks.isMovementLocked()) return false
+        val directions = listOf(Direction.NORTH, Direction.EAST, Direction.SOUTH, Direction.WEST)
+        for (dir in directions) {
+            val dest = p.location.transform(dir.stepX, dir.stepY, 0)
+            if (expanding && dest.withinMaxnormDistance(centre, 1)) continue
+            if (!canStep(p, dir) || !EvilTreeSite.free(dest) || occupants(dest).isNotEmpty()) continue
+            forceMove(p, dest)
+            return true
+        }
+        return false
     }
 
     private fun surroundings(now: Long) {
@@ -213,8 +230,14 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             if (i in rootObjects || now < roots.getLong("return$i")) continue
             val loc = tile(offsets[i])
             if (!EvilTreeSite.free(loc)) continue
-            for (p in RegionManager.getLocalPlayers(loc, 1)) {
-                if (p.location == loc) landing()?.let { teleport(p, it) }
+            val standing = occupants(loc)
+            if (standing.isNotEmpty()) {
+                for (p in standing) {
+                    if (stepAside(p, expanding = false)) {
+                        sendMessage(p, "You dive out of the way as a new root bursts from the ground.")
+                    }
+                }
+                continue
             }
             sendGraphics(Graphics.EVILTREE_ROOTS_UP_FROM_GROUND_GRAB_314, loc)
             rootObjects[i] = SceneryBuilder.add(Scenery(EvilTreeType.roots[i], loc))
@@ -222,10 +245,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
         for (i in spots.indices) {
             if (fires.has("$i") && i !in fireObjects) {
                 val loc = tile(spots[i])
-                if (!EvilTreeSite.free(loc)) continue
-                for (p in RegionManager.getLocalPlayers(loc, 1)) {
-                    if (p.location == loc) landing()?.let { teleport(p, it) }
-                }
+                if (!EvilTreeSite.free(loc) || occupants(loc).isNotEmpty()) continue
                 val fire = SceneryBuilder.add(Scenery(Objects.FIRE_11424, loc))
                 fireObjects[i] = fire
                 animateScenery(fire, Animations.EVILTREE_FIRE_1713)
@@ -236,37 +256,28 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             attackAt = now + 12_000
             val root = rootObjects.values.randomOrNull() ?: return
             for (p in RegionManager.getLocalPlayers(root.location, 1)) {
+                if (p.updateMasks.isForceMoveActive()) continue
                 sendGraphics(Graphics.EVILTREE_ROOTS_UP_FROM_GROUND_GRAB_314, p.location)
+                sendMessage(p, "The evil root sweeps you out of the way.")
                 stun(p, 3, false)
             }
         }
     }
 
     fun startCutting(player: Player) {
-        if (!player.isArtificial) cutters.add(player)
+        if (!player.isArtificial && stage == 5) data.addProperty("assisted", true)
     }
 
-    fun stopCutting(player: Player) {
-        cutters.remove(player)
-    }
+    val helperCount get() = if (stage == 5 && data.get("assisted")?.asBoolean == true) 3 else 0
 
-    // As in the original shooting star, real workers take priority over AI.
-    // Firemaking is a single click, so count the lighter for a short time as well.
+    // Once summoned the crew belongs to this tree, including across interruptions and reloads.
     private fun updateHelpers(now: Long) {
         helpers.removeAll { !it.running || !it.bot.isActive }
-        cutters.removeAll { !it.isActive }
-        fireLighters.entries.removeAll { !it.key.isActive || now >= it.value }
-        val players = if (GameWorld.settings?.enable_bots == true &&
-            (cutters.isNotEmpty() || fireLighters.isNotEmpty())) {
-            RegionManager.getLocalPlayers(centre, 8).count { it in cutters || it in fireLighters }
-        } else 0
-        val desired = EvilTreeBot.helpersNeeded(players)
-        while (helpers.size > desired) helpers.removeAt(helpers.lastIndex).dismiss()
-        if (desired == 0) {
-            nextHelperAt = now + 1800
+        if (GameWorld.settings?.enable_bots != true) {
+            dismissHelpers()
             return
         }
-        if (helpers.size >= desired || now < nextHelperAt) return
+        if (helpers.size >= helperCount || now < nextHelperAt) return
         nextHelperAt = now + 3000
         if (Repository.players.size >= ServerConstants.MAX_PLAYERS - 1) return
         val position = approaches.firstOrNull { loc ->
@@ -275,7 +286,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
                 RegionManager.getLocalNpcs(loc, 1).none { it.location == loc }
         } ?: return
         try {
-            helpers.add(EvilTreeBot.spawn(this, position))
+            helpers.add(EvilTreeBot.spawn(this, position, helpers.size))
         } catch (e: IllegalStateException) {
             nextHelperAt = now + 60_000
             log(this::class.java, Log.ERR, "Cannot spawn an evil tree helper: ${e.message}")
@@ -295,8 +306,6 @@ internal class EvilTreeEvent(private val data: JsonObject) {
     private fun die(now: Long) {
         data.addProperty("stage", 6)
         dismissHelpers()
-        cutters.clear()
-        fireLighters.clear()
         data.addProperty("died", now)
         ServerStore.getArchive("evil-tree").addProperty("next", now + EvilTree.INTERVAL)
         EvilTreeRewards.finish(id, type, participants, now)
@@ -338,14 +347,18 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             sendMessage(p, "You need a tinderbox and evil tree kindling.")
             return
         }
-        val slot = spots.indices.filter { !fires.has("$it") && EvilTreeSite.free(tile(spots[it])) }
+        val slot = spots.indices.filter {
+            val loc = tile(spots[it])
+            !fires.has("$it") && EvilTreeSite.free(loc) && occupants(loc).isEmpty()
+        }
             .minByOrNull { tile(spots[it]).getDistance(p.location) }
         if (slot == null) {
-            sendMessage(p, "There is nowhere left to light a fire.")
+            sendMessage(p, if (fires.size() == spots.size) "There is nowhere left to light a fire."
+                else "The remaining fire spots are blocked. Try moving to another side of the tree.")
             return
         }
         if (!EvilTreeRewards.join(p, participants) || !removeItem(p, Item(Items.EVIL_TREE_KINDLING_14666))) return
-        fireLighters[p] = System.currentTimeMillis() + 30_000
+        startCutting(p)
         fires.addProperty("$slot", p.username.lowercase())
         animate(p, Animations.HUMAN_CREATEFIRE_733)
         rewardXP(p, Skills.FIREMAKING, type.fireXp)

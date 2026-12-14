@@ -3,6 +3,8 @@ package content.global.activity.eviltree
 import content.data.skill.SkillingTool
 import core.api.*
 import core.game.dialogue.DialogueFile
+import core.game.dialogue.FaceAnim
+import core.game.dialogue.Topic
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -10,6 +12,7 @@ import core.game.node.entity.skill.SkillingTask
 import core.game.node.entity.skill.Skills
 import core.game.node.scenery.Scenery
 import core.game.system.command.Privilege
+import core.tools.END_DIALOGUE
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
@@ -61,8 +64,8 @@ class EvilTreePlugin : LoginListener, TickListener, InteractionListener, Command
             return@on true
         }
 
-        on(NPCs.EVILTREE_LEPRECHAUN_418, IntType.NPC, "talk-to") { player, _ ->
-            openDialogue(player, EvilTreeDialogue())
+        on(NPCs.EVILTREE_LEPRECHAUN_418, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, EvilTreeDialogue(), node.asNpc())
             return@on true
         }
     }
@@ -77,8 +80,6 @@ internal class EvilTreeTask(player: Player, private val target: Scenery, private
     override fun canStart() = canContinue() && event.join(player)
 
     override fun onStart() = event.startCutting(player)
-
-    override fun onStop(cancelled: Boolean) = event.stopCutting(player)
 
     override fun canContinue(): Boolean {
         if (player.isArtificial && event.helperTarget(player) !== target) return false
@@ -118,29 +119,56 @@ internal class EvilTreeTask(player: Player, private val target: Scenery, private
     }
 }
 
-private class EvilTreeDialogue : DialogueFile() {
+internal class EvilTreeDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         val p = player ?: return
-        if (stage == 0) {
-            options("How do I fight an evil tree?", "Can I have some tools?",
-                "Sell all my kindling for 25 coins each.", "Claim an evil tree reward.", "Never mind.")
-            stage = 1
-            return
-        }
-        end()
-        when (buttonID) {
-            1 -> sendDialogue(p, "Nurture the sapling, then chop the tree or cut its roots for kindling. Light fires with a tinderbox. You can help with two trees a day, including saplings.")
+        when (stage) {
+            0 -> {
+                npc(FaceAnim.FRIENDLY, "Ah, a helping hand! What can I do for ya?")
+                stage = 1
+            }
+            1 -> showTopics(
+                Topic("How do I fight an evil tree?", 2, true),
+                Topic("Can I have some tools?", 4, true),
+                Topic("Sell all my kindling for 25 coins each.", 5, true),
+                Topic("Claim an evil tree reward.", 6, true),
+                Topic("Never mind.", END_DIALOGUE, true),
+            )
             2 -> {
-                for (item in intArrayOf(Items.BRONZE_HATCHET_1351, Items.TINDERBOX_590)) {
-                    if (inEquipmentOrInventory(p, item)) continue
-                    if (!addItem(p, item)) {
-                        sendMessage(p, "You'll need more inventory space.")
-                        break
+                npc(FaceAnim.FRIENDLY, "Nurture the sapling to help it grow, then take",
+                    "a hatchet to the trunk. Chop the roots for kindling",
+                    "and use a tinderbox to light fires at the base.")
+                stage = 3
+            }
+            3 -> {
+                npc(FaceAnim.FRIENDLY, "You can help with two trees a day, including",
+                    "saplings. Inspecting a tree won't count. When it",
+                    "falls, search the trunk for your reward.")
+                stage = 1
+            }
+            4 -> {
+                val missing = listOf(Items.BRONZE_HATCHET_1351, Items.TINDERBOX_590)
+                    .filterNot { inEquipmentOrInventory(p, it) }
+                val reply = when {
+                    missing.isEmpty() -> "You've already got a bronze hatchet and a tinderbox."
+                    freeSlots(p) < missing.size -> "Make room in your pack for the tools, then ask me again."
+                    else -> {
+                        for (item in missing) addItem(p, item)
+                        "Here ya go! Have " + missing.joinToString(" and ") { "a " + getItemName(it).lowercase() } + "."
                     }
                 }
+                npcl(FaceAnim.FRIENDLY, reply)
+                stage = 1
             }
-            3 -> EvilTreeRewards.sell(p)
-            4 -> EvilTreeRewards.claim(p)
+            5 -> {
+                npcl(FaceAnim.FRIENDLY, EvilTreeRewards.sell(p))
+                stage = 1
+            }
+            6 -> {
+                end()
+                EvilTreeRewards.claim(p)
+            }
+            else -> end()
         }
     }
 }

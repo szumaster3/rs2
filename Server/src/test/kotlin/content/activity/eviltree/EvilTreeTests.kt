@@ -6,7 +6,7 @@ import content.global.activity.eviltree.EvilTreeRewards
 import content.global.activity.eviltree.EvilTreeSite
 import content.global.activity.eviltree.EvilTreeType
 import content.global.activity.eviltree.TreeHint
-import content.global.bots.EvilTreeBot
+import content.global.activity.eviltree.EvilTreeEvent
 import core.ServerStore
 import core.api.addItem
 import core.api.amountInInventory
@@ -87,9 +87,21 @@ class EvilTreeTests {
     }
 
     @Test
-    fun playersTakePriorityAndAnUnattendedTreeGetsNoHelpers() {
-        val attendance = listOf(0, 1, 2, 3, 4, 2, 1, 0)
-        assertEquals(listOf(0, 2, 1, 0, 0, 1, 2, 0), attendance.map { EvilTreeBot.helpersNeeded(it) })
+    fun helpersStayAfterThePlayerLeavesUntilTheTreeFalls() {
+        val data = JsonObject().apply {
+            addProperty("stage", 5)
+            addProperty("site", EvilTreeSite.DRAYNOR_WILLOWS.name)
+            addProperty("type", EvilTreeType.MAPLE.name)
+        }
+        val event = EvilTreeEvent(data)
+        assertEquals(0, event.helperCount)
+        TestUtils.getMockPlayer("et-ai", isBot = true).use { event.startCutting(it) }
+        assertEquals(0, event.helperCount)
+        TestUtils.getMockPlayer("et-cutter").use { event.startCutting(it) }
+        assertEquals(3, event.helperCount)
+        assertEquals(3, EvilTreeEvent(data).helperCount)
+        data.addProperty("stage", 6)
+        assertEquals(0, event.helperCount)
     }
 
     @Test
