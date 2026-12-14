@@ -3,7 +3,6 @@ package content.region.fremennik.lighthouse.quest.horror
 import content.data.Quests
 
 import content.data.GameAttributes
-import content.data.GodBook
 import content.region.fremennik.lighthouse.quest.horror.dialogue.JossikLighthouseDialogue
 import core.api.*
 import core.game.component.Component
@@ -22,94 +21,76 @@ class HorrorFromTheDeep : Quest(Quests.HORROR_FROM_THE_DEEP) {
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
         val progress = getVarbit(player, Vars.VARBIT_QUEST_HORROR_FROM_THE_DEEP_PROGRESS_34)
-        val bridgeUnlock = getAttribute(player, GameAttributes.QUEST_HFTD_UNLOCK_BRIDGE, 0)
-        val data = player.savedData.globalData
-        val godBooks = getAttribute(player, GameAttributes.GOD_BOOKS, false) ||
-            data.godBook != -1 || GodBook.values().any { data.hasCompletedGodBook(it) }
         var line = 11
-        if (progress == 0) {
+
+        if (stage == 0 && progress == 0) {
             line(player, "I can start this quest by speaking to !!Larrissa?? at the", line++)
             line(player, "!!Lighthouse?? to the !!North?? of the !!Barbarian Outpost??.", line++)
             line(player, "To complete this quest I need:", line++)
-            line(player, if (hasLevelStat(player, Skills.AGILITY, 35)) "---Level 35 agility/--" else "!!Level 35 agility??", line++)
-            line(player, if (hasLevelStat(player, Skills.MAGIC, 13)) { "---Level 13 or higher magic will be an advantage/--" } else { "!!Level 13 or higher magic will be an advantage??" }, line++,)
+            line(player, "!!Level 35 agility??", line++, hasLevelStat(player, Skills.AGILITY, 35))
+            line(player, "!!Level 13 or higher magic will be an advantage??", line++, hasLevelStat(player, Skills.MAGIC, 13))
             line(player, "!!I must also be able to defeat strong level 100 enemies??", line++)
-            limitScrolling(player, line, true)
-            line++
-        }
-        if (progress == 1) {
-            line(player, "I travelled to an isolated !!Lighthouse?? north of the !!Barbarian outpost??,", line++, stage >= 2)
-            line(player, "to find a !!Fremennik?? girl called !!Larrissa?? locked outside,", line++, stage >= 2)
-            line(player, "and worried about her boyfriend !!Jossik??.", line++, stage >= 2)
-            line++
-        }
+        } else if (stage < 30) {
+            val bridgeRepaired = getAttribute(player, GameAttributes.QUEST_HFTD_UNLOCK_BRIDGE, 0) >= 2
+            val hasKey = hasAnItem(player, Items.LIGHTHOUSE_KEY_3848).exists()
 
-        if (stage in 1..19 || (stage == 0 && progress == 1)) {
-            line(player, "I need to !!repair the bridge?? leading to Rellekka.", line++, bridgeUnlock == 2)
-            line(player, "I also need to get the lighthouse key from her cousin Gunnjorn.", line++, hasAnItem(player, Items.LIGHTHOUSE_KEY_3848).exists())
-            line++
-        }
-        if (stage == 20) {
-            line(player, "I recovered a !!spare key?? from Larrissa's cousin !!Gunnjorn??", line++, inInventory(player, Items.LIGHTHOUSE_KEY_3848))
-            line(player, "and repaired the !!bridge?? to Rellekka with some planks.", line++, getAttribute(player, GameAttributes.QUEST_HFTD_UNLOCK_BRIDGE, 0) == 2)
-            line(player, "I also need to use the key I got from Gunnjorn", line++)
-            line(player, "to enter the lighthouse.", line++)
-            line++
-        }
-        if (stage in 20..30) {
-            line(player, "I should talk to !!Larrissa??.", line++)
-            line++
-        }
-        if (stage in 31..39) {
-            line(player, "Now I need to find some way of fixing the lighthouse lamp.", line++)
-            line++
-        }
-        if (stage == 40) {
-            line(player, "I repaired the bridge leading to Rellekka and got a key from Gunnjorn", line++, true)
-            line(player, "so I could enter the lighthouse.", line++, true)
-            line(player, "I have re-tarred the lighthouse torch.", line++, true)
-            line(player, "I have relit the lighthouse torch.", line++, true)
-            line++
-        }
-        if (stage == 40 && getAttribute(player, GameAttributes.QUEST_HFTD_STRANGE_WALL_DISCOVER, false)) {
-            line(player, "After I entered the !!lighthouse??, and repaired the !!lighting mechanism??,", line++, true)
-            line(player, "I discovered a !!strange wall?? that blocked the entrance to an underground", line++, true)
-            line(player, "cavern, where !!Jossik?? was.", line++, true)
-            line++
-        }
-        if (stage in 50..60) {
-            if (stage >= 55) {
-                line(player, "I found Jossik in an underground cavern, behind a strange wall", line++, true)
-                line(player, "where he had been attacked by some sea creatures.", line++, true)
+            line(player, "Larrissa is very worried about her boyfriend Jossik.", line++)
+            line(player, "I need to !!repair the bridge?? leading to Rellekka.", line++, bridgeRepaired)
+
+            if (hasKey) {
+                line(player, "I also need to use the key I got from Gunnjorn", line++)
+                line(player, "to enter the lighthouse.", line++)
+            } else {
+                line(player, "I also need to get the !!lighthouse key?? from her cousin", line++)
+                line(player, "!!Gunnjorn??.", line++)
             }
-            line(player, "I must defeat these sea monsters to save him!", line++)
-            line++
+        } else {
+            val tarred = getVarbit(player, Vars.VARBIT_HORROR_FROM_THE_DEEP_SWAMP_TAR_LIGHTING_MECHANISM_46) == 1
+            val lensRepaired = getVarbit(player, Vars.VARBIT_HORROR_FROM_THE_DEEP_LIGHTING_MECHANISM_LENS_REPAIRED_47) == 1
+            val lit = getVarbit(player, Vars.VARBIT_HORROR_FROM_THE_DEEP_LIT_LIGHTING_MECHANISM_48) == 1
+            val lampRepaired = tarred && lensRepaired && lit
+
+            line(player, "I repaired the bridge leading to Rellekka and got a key", line++, true)
+            line(player, "from Gunnjorn so I could enter the lighthouse.", line++, true)
+
+            if (lampRepaired || stage >= 55) {
+                line(player, "I managed to repair the lighthouse light with some molten", line++, true)
+                line(player, "glass, some swamp tar and a tinderbox.", line++, true)
+
+                if (stage >= 55) {
+                    line(player, "I found Jossik in an underground cavern, behind a strange", line++, true)
+                    line(player, "wall where he had been attacked by some sea creatures.", line++, true)
+
+                    if (stage >= 100) {
+                        line(player, "After I entered the lighthouse, and repaired the lighting", line++, true)
+                        line(player, "mechanism, I discovered a strange wall that blocked the", line++, true)
+                        line(player, "entrance to an underground cavern, where Jossik was.", line++, true)
+                        line(player, "After I killed some strange sea monsters, I managed to get", line++, true)
+                        line(player, "Jossik out of the cavern and back to the lighthouse.", line++, true)
+                        line(player, "I found a strange casket on the dead body of a sea monster,", line++, true)
+                        line(player, "which Jossik said he could tell me about.", line++, true)
+                        line++
+                        line(player, "<col=FF0000>QUEST COMPLETE!</col>", line++)
+                    } else {
+                        line(player, "I must defeat these sea monsters to save him!", line++)
+                    }
+                } else {
+                    line(player, "I must !!search this place?? and find out what has happened to", line++)
+                    line(player, "Larrissa's Boyfriend !!Jossik??!", line++)
+                }
+            } else {
+                if (tarred) {
+                    line(player, "I have re-tarred the lighthouse torch.", line++, true)
+                }
+                if (lit) {
+                    line(player, "I have relit the lighthouse torch.", line++, true)
+                } else {
+                    line(player, "Now I need to find some way of !!fixing?? the !!lighthouse lamp??.", line++)
+                }
+            }
         }
-        if (stage == 100) {
-            line(player, "I repaired the bridge leading to Rellekka and got a key from Gunnjorn", line++, true)
-            line(player, "so I could enter the lighthouse.", line++, true)
-            line(player, "I managed to repair the lighthouse light with some molten glass,", line++, true)
-            line(player, "some swamp tar and a tinderbox.", line++, true)
 
-            line(player, "I found Jossik in an underground cavern, behind a strange wall", line++, true)
-            line(player, "where he had been attacked by some sea creatures.", line++, true)
-            line(player, "After I entered the lighthouse, and repaired the lighting mechanism,", line++, true)
-            line(player, "I discovered a strange wall that blocked the entrance to an underground cavern,", line++, true)
-            line(player, "where Jossik was.", line++, true)
-
-            line(player, "After I killed some strange sea monsters,", line++, true)
-            line(player, "I managed to get Jossik out of the cavern and back to the lighthouse.", line++, true)
-            line(player, "I found a strange casket on the dead body of a sea monster,", line++, true)
-            line(player, "which Jossik said he could tell me about.", line++, true)
-            line++
-            line(player, "<col=FF0000>QUEST COMPLETE!</col>", line++, false)
-            line++
-
-            line(player, "I found a !!strange casket?? on the dead body of the !!sea monster??,", line++, godBooks)
-            line(player, "which !!Jossik?? said he could tell me about.", line++, godBooks)
-
-            limitScrolling(player, line, false)
-        }
+        limitScrolling(player, line, stage < 100)
     }
 
     override fun finish(player: Player) {

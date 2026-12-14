@@ -102,8 +102,31 @@ abstract class Cutscene(val player: Player) {
      */
     fun fadeFromBlack() {
         logCutscene("Fading ${player.username}'s screen from black to normal.")
-        player.interfaceManager.closeOverlay()
-        player.interfaceManager.openOverlay(Component(Components.FADE_FROM_BLACK_170))
+        val manager = player.interfaceManager
+        manager.closeOverlay()
+        val overlay = Component(Components.FADE_FROM_BLACK_170)
+        manager.openOverlay(overlay)
+
+        GameWorld.Pulser.submit(
+            object : Pulse(7, player) {
+                override fun pulse(): Boolean {
+                    if (manager.overlay === overlay) {
+                        manager.closeOverlay()
+                    }
+                    return true
+                }
+            },
+        )
+    }
+
+    /**
+     * Closes any remaining fade overlay before restoring the gameframe.
+     */
+    private fun closeFadeOverlay() {
+        when (player.interfaceManager.overlay?.id) {
+            Components.FADE_TO_BLACK_120,
+            Components.FADE_FROM_BLACK_170 -> player.interfaceManager.closeOverlay()
+        }
     }
 
     /**
@@ -336,17 +359,16 @@ abstract class Cutscene(val player: Player) {
                 var tick: Int = 0
 
                 override fun pulse(): Boolean {
-                    if (fade) {
-                        when (tick++) {
-                            8 -> player.properties.teleportLocation = exitLocation
-                            9 -> fadeFromBlack()
-                            16 -> return true
-                            else -> return false
-                        }
-                    } else {
+                    if (!fade) {
                         player.properties.teleportLocation = exitLocation
+                        return true
                     }
-                    return true
+                    when (tick++) {
+                        8 -> player.properties.teleportLocation = exitLocation
+                        9 -> fadeFromBlack()
+                        16 -> return true
+                    }
+                    return false
                 }
 
                 override fun stop() {
@@ -356,6 +378,7 @@ abstract class Cutscene(val player: Player) {
                     player.removeAttribute(ATTRIBUTE_CUTSCENE_STAGE)
                     player.properties.isSafeZone = false
                     player.properties.safeRespawn = player.getRespawnLocation()
+                    closeFadeOverlay()
                     player.interfaceManager.restoreTabs()
                     player.unlock()
                     clearNPCs()
@@ -406,6 +429,7 @@ abstract class Cutscene(val player: Player) {
                     player.removeAttribute(ATTRIBUTE_CUTSCENE_STAGE)
                     player.properties.isSafeZone = false
                     player.properties.safeRespawn = player.getRespawnLocation()
+                    closeFadeOverlay()
                     player.interfaceManager.restoreTabs()
                     player.unlock()
                     clearNPCs()
@@ -458,6 +482,7 @@ abstract class Cutscene(val player: Player) {
                     player.removeAttribute(ATTRIBUTE_CUTSCENE_STAGE)
                     player.properties.isSafeZone = false
                     player.properties.safeRespawn = player.getRespawnLocation()
+                    closeFadeOverlay()
                     player.interfaceManager.restoreTabs()
                     player.unlock()
                     clearNPCs()
