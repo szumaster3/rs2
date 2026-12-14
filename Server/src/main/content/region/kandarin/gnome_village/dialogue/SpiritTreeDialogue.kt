@@ -1,11 +1,14 @@
 package content.region.kandarin.gnome_village.dialogue
 
+import content.region.kandarin.gnome_village.plugin.SpiritTreeDestination
+import content.region.kandarin.gnome_village.plugin.SpiritTreeNetwork
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.diary.DiaryType
+import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -18,104 +21,107 @@ import shared.consts.Graphics as Gfx
 /**
  * Spirit Tree Dialogue (Travel System).
  */
-class SpiritTreeDialogue(private val showIntro: Boolean) : DialogueFile() {
+internal class SpiritTreeDialogue(
+    private val tree: Scenery,
+    private val source: SpiritTreeDestination,
+    private val showIntro: Boolean
+) : DialogueFile() {
 
-    private val LOCATIONS = arrayOf(
-        Location(2542, 3170, 0), // Village
-        Location(2461, 3444, 0), // Stronghold
-        Location(2556, 3259, 0), // Khazard
-        Location(3184, 3508, 0), // GE
-        Location(3060, 3256, 0), // Port Sarim
-        Location(2613, 3856, 0), // Etceteria
-        Location(2800, 3203, 0)  // Brimhaven
-    )
+    private var page = 0
 
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.TREEVILLAGE_SMALL_SPIRITTREE_3636)
+        val p = player ?: return
         when (stage) {
             0 -> {
-                if (!showIntro) {
-                    options()
+                npc = NPC(NPCs.TREEVILLAGE_SMALL_SPIRITTREE_3636)
+                if (showIntro) {
+                    npcl(FaceAnim.CHILD_NEUTRAL, "Where do you wish to travel, whisperer?")
+                    stage = 1
                 } else {
-                    npcl(FaceAnim.CHILD_NEUTRAL,
-                        "If you are a friend of the gnome people, you are a friend of mine. Do you wish to travel?"
-                    )
-                    stage++
+                    showDestinations()
                 }
             }
-            1 -> options()
-            2 -> teleport(LOCATIONS[0])
-            3 -> teleport(LOCATIONS[1])
-            4 -> teleport(LOCATIONS[2])
-            5 -> teleport(LOCATIONS[3])
-            6 -> handlePlantedTree()
+            1 -> showDestinations()
+            2 -> {
+                page++
+                showDestinations()
+            }
+            3 -> {
+                page = (page - 1).coerceAtLeast(0)
+                showDestinations()
+            }
+            END_DIALOGUE -> end()
+            else -> {
+                val destination = SpiritTreeDestination.values().getOrNull(stage - DESTINATION_STAGE)
+                if (destination == null || destination !in SpiritTreeNetwork.destinations(p, source)) {
+                    end()
+                    return
+                }
+                travel(destination)
+            }
         }
     }
 
-    private fun getPlantedTree(): String? {
-        return when {
-            getVarbit(player!!, 720) == 20 -> "Port Sarim"
-            getVarbit(player!!, 722) == 20 -> "Etceteria"
-            getVarbit(player!!, 724) == 20 -> "Brimhaven"
-            else -> null
+    private fun showDestinations() {
+        val p = player ?: return
+        val destinations = SpiritTreeNetwork.destinations(p, source)
+        if (destinations.isEmpty()) {
+            end()
+            return
         }
+        val pages = destinations.chunked(PAGE_SIZE)
+        page = page.coerceIn(pages.indices)
+        val topics = pages[page].map { Topic(it.label, DESTINATION_STAGE + it.ordinal, true) }.toMutableList()
+        if (page > 0) topics.add(Topic("Previous destinations", 3, true))
+        if (page < pages.lastIndex) topics.add(Topic("More destinations", 2, true))
+        if (topics.size < 5) topics.add(Topic("Nevermind.", END_DIALOGUE, true))
+        showTopics(*topics.toTypedArray())
     }
 
-    private fun options() {
-        val planted = getPlantedTree()
-        if (planted == null) {
-            showTopics(
-                Topic("Tree Gnome Village", 2, true),
-                Topic("Tree Gnome Stronghold", 3, true),
-                Topic("Battlefield of Khazard", 4, true),
-                Topic("Grand Exchange", 5, true),
-                Topic("Nevermind.", END_DIALOGUE, true)
-            )
-        } else {
-            showTopics(
-                Topic("Tree Gnome Village", 2, true),
-                Topic("Tree Gnome Stronghold", 3, true),
-                Topic("Battlefield of Khazard", 4, true),
-                Topic("Grand Exchange", 5, true),
-                Topic(planted, 6, true),
-            )
+    private fun travel(destination: SpiritTreeDestination) {
+        val p = player ?: return
+        if (!isWithinReach(p, tree)) {
+            end()
+            return
         }
-    }
-
-    private fun handlePlantedTree() {
-        when (getPlantedTree()) {
-            "Port Sarim" -> teleport(LOCATIONS[4])
-            "Etceteria"  -> teleport(LOCATIONS[5])
-            "Brimhaven"  -> teleport(LOCATIONS[6])
-            else -> stage = END_DIALOGUE
+        val location = SpiritTreeNetwork.arrival(destination)
+        if (location == null) {
+            end()
+            sendDialogue(p, "The spirit tree cannot take you there at the moment.")
+            return
         }
-    }
-
-    private fun teleport(location: Location) {
-        player?.let { p ->
-            p.lock(8)
-            submitWorldPulse(object : Pulse(1, p) {
-                var count = 0
-                override fun pulse(): Boolean {
-                    when (count) {
-                        0 -> visualize(p, Animation(Animations.POG_PLAYER_ORGANIC_TELEPORT_7082),
-                            Graphics(Gfx.POG_ORGANIC_TELEPORT_SPOTANIM_1228))
-                        3 -> teleport(p, location)
-                        5 -> {
+        val start = Location(p.location.x, p.location.y, p.location.z)
+        end()
+        p.lock(8)
+        submitWorldPulse(object : Pulse(1, p) {
+            var count = 0
+            override fun pulse(): Boolean {
+                when (count++) {
+                    0 -> visualize(p, Animation(Animations.POG_PLAYER_ORGANIC_TELEPORT_7082),
+                        Graphics(Gfx.POG_ORGANIC_TELEPORT_SPOTANIM_1228))
+                    3 -> {
+                        if (p.location != start || destination !in SpiritTreeNetwork.destinations(p, source)) return true
+                        teleport(p, location)
+                    }
+                    5 -> {
+                        if (p.location == location) {
                             visualize(p, Animation(Animations.POG_PLAYER_ORGANIC_TELEPORT_REVERSED_7084),
                                 Graphics(Gfx.POG_ORGANIC_TELEPORT_SPOTANIM_REVERSED_1229))
                             p.face(null)
-                            if (withinDistance(p, location)) {
+                            if (source == SpiritTreeDestination.GRAND_EXCHANGE) {
                                 finishDiaryTask(p, DiaryType.VARROCK, 1, 5)
                             }
-                            return true
                         }
+                        return true
                     }
-                    count++
-                    return false
                 }
-            })
-            end()
-        }
+                return false
+            }
+        })
+    }
+
+    private companion object {
+        const val PAGE_SIZE = 3
+        const val DESTINATION_STAGE = 10
     }
 }
