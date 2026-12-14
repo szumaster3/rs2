@@ -62,13 +62,13 @@ internal object EvilTreeRewards {
         }
     }
 
-    fun claim(player: Player, treeId: Long? = null) {
+    fun claim(player: Player, treeId: Long? = null, speaker: Int = NPCs.EVILTREE_LEPRECHAUN_418) {
         if (player.isArtificial) return
         val pending = profile(player).section("pending")
         val key = treeId?.toString() ?: pending.keySet().minOrNull()
         val prize = key?.let { pending.getAsJsonObject(it) }
         if (key == null || prize == null) {
-            sendNPCDialogue(player, NPCs.EVILTREE_LEPRECHAUN_418, "You've no evil tree reward waiting for ya.")
+            sendNPCDialogue(player, speaker, "You've no evil tree reward waiting for ya.")
             return
         }
         val type = EvilTreeType.valueOf(prize.getString("type"))
@@ -86,7 +86,7 @@ internal object EvilTreeRewards {
             ClueScroll.getClue(ClueLevel.EASY)?.let { loot.add(it) }
         }
         if (freeSlots(player) < loot.size) {
-            sendNPCDialogue(player, NPCs.EVILTREE_LEPRECHAUN_418, "Make room for ${loot.size} items and ask again. Your reward is safe.")
+            sendNPCDialogue(player, speaker, "Make room for ${loot.size} items and ask again. Your reward is safe.")
             return
         }
         val late = System.currentTimeMillis() >= prize.getLong("died") + EvilTree.REMAINS_MS
@@ -96,7 +96,7 @@ internal object EvilTreeRewards {
         WoodcuttingBonus.grant(player, seconds)
         if (treeId != null) sendMessage(player, "There is something hidden in the dead trunk of the evil tree.")
         if (late) sendMessage(player, "Collecting later halves the duration of the magic.")
-        openDialogue(player, EvilTreeRewardDialogue(log, logCount, extra, coins, seconds, treeId != null))
+        openDialogue(player, EvilTreeRewardDialogue(log, logCount, extra, coins, seconds, treeId != null, speaker))
     }
 
     fun sell(player: Player): String {

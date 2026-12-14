@@ -23,7 +23,7 @@ class EvilTreeDialogueTests {
             p.inventory.clear()
             val chat = p.dialogueInterpreter
             fun click(button: Int = 1) = chat.handle(p.interfaceManager.chatbox!!.id, button)
-            chat.open(EvilTreeDialogue(), NPC(NPCs.EVILTREE_LEPRECHAUN_418, p.location))
+            chat.open(EvilTreeDialogue(), NPC(NPCs.EVILTREE_LEPRECHAUN_RUN_419, p.location))
             click()
             assertEquals(5, chat.activeTopics.size)
             click(2)

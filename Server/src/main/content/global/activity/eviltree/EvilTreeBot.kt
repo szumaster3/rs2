@@ -1,7 +1,5 @@
-package content.global.bots
+package content.global.activity.eviltree
 
-import content.global.activity.eviltree.EvilTreeEvent
-import content.global.activity.eviltree.EvilTreeTask
 import core.api.clockReady
 import core.api.isStunned
 import core.game.bots.GeneralBotCreator

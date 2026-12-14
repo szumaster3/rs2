@@ -64,7 +64,7 @@ class EvilTreePlugin : LoginListener, TickListener, InteractionListener, Command
             return@on true
         }
 
-        on(NPCs.EVILTREE_LEPRECHAUN_418, IntType.NPC, "talk-to") { player, node ->
+        on(intArrayOf(NPCs.EVILTREE_LEPRECHAUN_RUN_419, NPCs.EVILTREE_LEPRECHAUN_418), IntType.NPC, "talk-to") { player, node ->
             openDialogue(player, EvilTreeDialogue(), node.asNpc())
             return@on true
         }
@@ -165,8 +165,9 @@ internal class EvilTreeDialogue : DialogueFile() {
                 stage = 1
             }
             6 -> {
+                val speaker = npc?.id ?: NPCs.EVILTREE_LEPRECHAUN_418
                 end()
-                EvilTreeRewards.claim(p)
+                EvilTreeRewards.claim(p, speaker = speaker)
             }
             else -> end()
         }

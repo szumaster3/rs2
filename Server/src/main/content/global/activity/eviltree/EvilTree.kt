@@ -1,7 +1,6 @@
 package content.global.activity.eviltree
 
 import com.google.gson.JsonObject
-import content.global.bots.EvilTreeBot
 import core.ServerConstants
 import core.ServerStore
 import core.game.world.repository.Repository
@@ -110,8 +109,8 @@ internal class EvilTreeEvent(private val data: JsonObject) {
         Graphics.EVILTREE_ROOTS_SHATTERED_SOUTH_317,
         Graphics.EVILTREE_ROOTS_SHATTERED_WEST_316,
     )
-    // Fire scenery blocks movement. Leave one approach open on every side of the trunk.
-    private val spots = listOf(-2 to 2, 1 to 2, 2 to 2, 2 to -1, 2 to -2, -1 to -2, -2 to -2, -2 to 1)
+    // Two flames per side, flanking each root. Keep the saved slot order clockwise.
+    private val spots = listOf(-1 to 2, 1 to 2, 2 to 1, 2 to -1, 1 to -2, -1 to -2, -2 to -1, -2 to 1).map { tile(it) }
     private var tree: Scenery? = null
     private val rootObjects = mutableMapOf<Int, Scenery>()
     private val fireObjects = mutableMapOf<Int, Scenery>()
@@ -119,8 +118,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
     private var attackAt = 0L
     private val helpers = mutableListOf<EvilTreeBot>()
     private var nextHelperAt = 0L
-    // These are the four approaches left open even with all roots and fires present.
-    private val approaches = listOf(-1 to 2, 2 to 1, 1 to -2, -2 to -1).map { tile(it) }
+    private val approaches = spots.filterIndexed { i, _ -> i % 2 == 0 }
 
     private fun tile(offset: Pair<Int, Int>) = centre.transform(offset.first, offset.second, 0)
     fun landing(): Location? {
@@ -145,11 +143,13 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             return true
         }
         if (guide == null) {
-            guide = NPC(NPCs.EVILTREE_LEPRECHAUN_418).apply {
+            val alive = stage < 6
+            guide = NPC(if (alive) NPCs.EVILTREE_LEPRECHAUN_RUN_419 else NPCs.EVILTREE_LEPRECHAUN_418).apply {
                 location = centre.transform(0, -3, 0)
-                isRespawn = false
-                isWalks = false
                 init()
+                isRespawn = false
+                setWalkRadius(3)
+                isWalks = alive
             }
         }
         display()
@@ -225,6 +225,15 @@ internal class EvilTreeEvent(private val data: JsonObject) {
         return false
     }
 
+    private fun renderFire(slot: Int) {
+        val loc = spots[slot]
+        if (slot in fireObjects || !EvilTreeSite.free(loc)) return
+        val rotation = (slot / 2 + 3) % 4
+        val fire = SceneryBuilder.add(Scenery(Objects.FIRE_11425, loc, 4, rotation))
+        fireObjects[slot] = fire
+        animateScenery(fire, Animations.EVILTREE_FIRE_1713)
+    }
+
     private fun surroundings(now: Long) {
         for (i in offsets.indices) {
             if (i in rootObjects || now < roots.getLong("return$i")) continue
@@ -243,13 +252,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             rootObjects[i] = SceneryBuilder.add(Scenery(EvilTreeType.roots[i], loc))
         }
         for (i in spots.indices) {
-            if (fires.has("$i") && i !in fireObjects) {
-                val loc = tile(spots[i])
-                if (!EvilTreeSite.free(loc) || occupants(loc).isNotEmpty()) continue
-                val fire = SceneryBuilder.add(Scenery(Objects.FIRE_11424, loc))
-                fireObjects[i] = fire
-                animateScenery(fire, Animations.EVILTREE_FIRE_1713)
-            }
+            if (fires.has("$i")) renderFire(i)
         }
         if (attackAt == 0L) attackAt = now + 12_000
         if (now >= attackAt) {
@@ -281,7 +284,8 @@ internal class EvilTreeEvent(private val data: JsonObject) {
         nextHelperAt = now + 3000
         if (Repository.players.size >= ServerConstants.MAX_PLAYERS - 1) return
         val position = approaches.firstOrNull { loc ->
-            helpers.none { it.position == loc } && EvilTreeSite.free(loc) &&
+            helpers.none { it.position == loc } &&
+                (EvilTreeSite.free(loc) || fireObjects.values.any { it.location == loc }) &&
                 RegionManager.getLocalPlayers(loc, 1).none { it.location == loc } &&
                 RegionManager.getLocalNpcs(loc, 1).none { it.location == loc }
         } ?: return
@@ -305,6 +309,11 @@ internal class EvilTreeEvent(private val data: JsonObject) {
 
     private fun die(now: Long) {
         data.addProperty("stage", 6)
+        guide?.apply {
+            transform(NPCs.EVILTREE_LEPRECHAUN_418)
+            isWalks = false
+            walkingQueue.reset()
+        }
         dismissHelpers()
         data.addProperty("died", now)
         ServerStore.getArchive("evil-tree").addProperty("next", now + EvilTree.INTERVAL)
@@ -339,6 +348,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
     }
 
     fun light(p: Player) {
+        if (stage != 5) return
         if (getDynLevel(p, Skills.FIREMAKING) < type.level) {
             sendMessage(p, "You need level ${type.level} Firemaking to light this tree.")
             return
@@ -347,11 +357,8 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             sendMessage(p, "You need a tinderbox and evil tree kindling.")
             return
         }
-        val slot = spots.indices.filter {
-            val loc = tile(spots[it])
-            !fires.has("$it") && EvilTreeSite.free(loc) && occupants(loc).isEmpty()
-        }
-            .minByOrNull { tile(spots[it]).getDistance(p.location) }
+        val slot = spots.indices.filter { !fires.has("$it") && EvilTreeSite.free(spots[it]) }
+            .minByOrNull { spots[it].getDistance(p.location) }
         if (slot == null) {
             sendMessage(p, if (fires.size() == spots.size) "There is nowhere left to light a fire."
                 else "The remaining fire spots are blocked. Try moving to another side of the tree.")
@@ -360,6 +367,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
         if (!EvilTreeRewards.join(p, participants) || !removeItem(p, Item(Items.EVIL_TREE_KINDLING_14666))) return
         startCutting(p)
         fires.addProperty("$slot", p.username.lowercase())
+        renderFire(slot)
         animate(p, Animations.HUMAN_CREATEFIRE_733)
         rewardXP(p, Skills.FIREMAKING, type.fireXp)
     }
