@@ -23,7 +23,7 @@ class DagannothSession private constructor(val player: Player, private val stage
         if (opponent != null) return
         val spawn = location(2520, 4645, 0)
         val npc = if (stage == 55) {
-            DagannothBabyNPC(NPCs.HORROR_DAGANNOTH_JR4_1347, spawn)
+            DagannothBabyNPC(NPCs.HORROR_DAGANNOTH_JR4_1347, spawn, this)
         } else {
             DagannothMotherNPC(NPCs.DAGANNOTH_MOTHER_1351, spawn, this)
         }
