@@ -28,7 +28,7 @@ internal enum class TreeHint(val text: String) {
 }
 
 internal enum class EvilTreeSite(val x: Int, val y: Int, vararg val hints: TreeHint) {
-    LUMBRIDGE_WALL(3195, 3220, TreeHint.LUMBRIDGE, TreeHint.YEWS),
+    LUMBRIDGE_WALL(3151, 3223, TreeHint.LUMBRIDGE, TreeHint.YEWS),
     DRAYNOR_WILLOWS(3092, 3232, TreeHint.LUMBRIDGE, TreeHint.DRAYNOR, TreeHint.WILLOWS),
     PALACE(3221, 3514, TreeHint.VARROCK),
     EAST_VARROCK(3335, 3475, TreeHint.VARROCK),

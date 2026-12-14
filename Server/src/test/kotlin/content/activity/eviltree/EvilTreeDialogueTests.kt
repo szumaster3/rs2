@@ -123,6 +123,25 @@ class EvilTreeDialogueTests {
         assertNull(guide.nextOverhead(121_000))
     }
 
+    @Test fun inspectShouldShowRequirementsThenProgressWithoutJoining() {
+        TestUtils.getMockPlayer("et-inspect").use { p ->
+            val data = JsonObject().apply {
+                addProperty("stage", 5)
+                addProperty("type", EvilTreeType.ELDER.name)
+                addProperty("site", EvilTreeSite.LUMBRIDGE_WALL.name)
+                addProperty("hp", 999)
+            }
+            EvilTreeEvent(data).inspect(p)
+            assertEquals(212, p.interfaceManager.chatbox!!.id)
+            val next = p.dialogueInterpreter.actions.single()
+            p.interfaceManager.closeChatbox()
+            next.handle(p, 1)
+            assertEquals(211, p.interfaceManager.chatbox!!.id)
+            assertTrue(p.dialogueInterpreter.actions.isEmpty())
+            assertEquals(0, data.getAsJsonObject("players").size())
+        }
+    }
+
     @Test fun rewardShouldShowLogsThenTwoNpcPagesAndThePlayerReply() {
         TestUtils.getMockPlayer("et-stump").use { p ->
             val file = EvilTreeRewardDialogue(Items.MAPLE_LOGS_1517, 23, Items.BIRDS_NEST_5073, 193, 240, true)

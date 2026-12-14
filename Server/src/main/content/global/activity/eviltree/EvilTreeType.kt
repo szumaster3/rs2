@@ -3,6 +3,10 @@ package content.global.activity.eviltree
 import shared.consts.Items
 import shared.consts.Scenery
 
+/**
+ * Represents the Evil tree activity data.
+ * [Sources](https://youtu.be/Bvi8Cr17MRM?si=gIqfqmBTpbSSWek7&t=28) (19.12.2009)
+ */
 internal enum class EvilTreeType(
     val level: Int,
     val farming: Int,

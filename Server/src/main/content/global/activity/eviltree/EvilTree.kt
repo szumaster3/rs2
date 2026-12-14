@@ -243,7 +243,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             if (standing.isNotEmpty()) {
                 for (p in standing) {
                     if (stepAside(p, expanding = false)) {
-                        sendMessage(p, "You dive out of the way as a new root bursts from the ground.")
+                        sendMessage(p, "You dive out of the way as new root bursts from the ground.")
                     }
                 }
                 continue
@@ -330,7 +330,26 @@ internal class EvilTreeEvent(private val data: JsonObject) {
 
     fun inspect(p: Player) {
         clearScripts(p)
-        sendMessage(p, "Tree health: ${(hp + 99) / 100}%. Your reward: ${participants.getInt(p.username.lowercase())}%.")
+        // https://youtu.be/Bvi8Cr17MRM?si=_q714j-U7XIM5X2P&t=78
+        val name = when (type) {
+            EvilTreeType.NORMAL -> "an evil tree"
+            EvilTreeType.OAK -> "an Oak evil tree"
+            EvilTreeType.ELDER -> "an Elder evil tree"
+            else -> "a ${type.name.lowercase().replaceFirstChar { it.uppercase() }} evil tree"
+        }
+        p.dialogueInterpreter.sendDialogue(
+            "This is $name. A Woodcutting / Firemaking level of at",
+            "least ${type.level} is required to interact with this tree and the surrounding",
+            "roots."
+        )
+        addDialogueAction(p) { player, _ ->
+            val health = if (hp in 1..999) "less than 10%" else "${(hp + 99) / 100}%"
+            val reward = participants.getInt(player.username.lowercase())
+            player.dialogueInterpreter.sendDialogue(
+                "The tree currently has $health of its health remaining. Your",
+                "help has earned you $reward% of your available rewards."
+            )
+        }
     }
 
     fun nurture(p: Player) {
@@ -365,6 +384,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             return
         }
         if (!EvilTreeRewards.join(p, participants) || !removeItem(p, Item(Items.EVIL_TREE_KINDLING_14666))) return
+        sendMessage(p, "You crouch to light the kindling.")
         startCutting(p)
         fires.addProperty("$slot", p.username.lowercase())
         renderFire(slot)

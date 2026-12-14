@@ -33,6 +33,7 @@ internal object WoodcuttingBonus {
             return false
         }
         sendGraphics(player, Graphics.EVILTREE_LEPRECHAUN_BANKING_312)
+        sendMessage(player, "The logs are magically escorted to your bank.")
         return true
     }
 
