@@ -76,6 +76,11 @@ class ShootingStarMiningTask(
         val pickaxe = tool ?: return true
         if (!checkReward(pickaxe)) return false
 
+        if (player.isArtificial) {
+            star.decDust()
+            return !star.isSpawned || !isTargetValid()
+        }
+
         if (GameWorld.settings?.isDevMode == true) {
             star.dustLeft = 1
         }

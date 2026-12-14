@@ -1,15 +1,22 @@
 package content.global.activity.star
 
+import content.global.bots.ShootingStarBot
+import core.ServerConstants
 import core.ServerStore.Companion.getBoolean
 import core.ServerStore.Companion.getInt
 import core.ServerStore.Companion.getString
+import core.api.log
 import core.api.sendDialogueLines
 import core.api.sendNews
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
 import core.game.node.scenery.SceneryBuilder
+import core.game.world.GameWorld
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
+import core.game.world.repository.Repository
+import core.tools.Log
 import shared.consts.NPCs
 
 /**
@@ -74,11 +81,84 @@ class ShootingStar(var level: ShootingStarType = starTypes.random()) {
     var spriteSpawned = false
     var firstStar = true
     private val activePlayers = HashSet<Player>()
+    private val helpers = mutableListOf<ShootingStarBot>()
+    private var initialLevel = level
+    private var retryAt = 0
+
+    // Eligibility belongs to the crash, not the current layer.
+    internal fun helpersNeeded(): Int =
+        if (initialLevel >= ShootingStarType.LEVEL_6) (3 - activePlayers.size).coerceAtLeast(0) else 0
+
+    internal fun updateHelpers() {
+        if (!isSpawned || GameWorld.settings?.enable_bots != true) {
+            clearHelpers()
+            return
+        }
+        activePlayers.removeAll { !it.isActive }
+        helpers.removeAll { !it.running || !it.bot.isActive }
+        val count = helpersNeeded()
+        for ((index, helper) in helpers.withIndex()) {
+            if (index >= count && helper.isAssigned()) helper.sleep()
+            if (index < count && helper.isIdle()) helper.activate(true)
+        }
+        if (ticks < retryAt) return
+        while (helpers.size < count) {
+            if (Repository.players.size >= ServerConstants.MAX_PLAYERS - 1) {
+                retryAt = ticks + 50
+                return
+            }
+            val spot = miningSpot()
+            if (spot == null) {
+                retryAt = ticks + 50
+                return
+            }
+            try {
+                val helper = ShootingStarBot.new(this, spot)
+                helpers.add(helper)
+                helper.activate(true)
+            } catch (e: IllegalStateException) {
+                retryAt = ticks + 100
+                log(this::class.java, Log.ERR, "Cannot start a shooting star bot: ${e.message}")
+                return
+            }
+        }
+    }
+
+    private fun miningSpot(): Location? {
+        val origin = starScenery.location
+        val width = starScenery.sizeX
+        val height = starScenery.sizeY
+        val spots = mutableListOf<Location>()
+        for (x in 0 until width) {
+            spots.add(origin.transform(x, -1, 0))
+            spots.add(origin.transform(x, height, 0))
+        }
+        for (y in 0 until height) {
+            spots.add(origin.transform(-1, y, 0))
+            spots.add(origin.transform(width, y, 0))
+        }
+        return spots.firstOrNull { loc ->
+            helpers.none { it.spot == loc } && !RegionManager.isClipped(loc) &&
+                RegionManager.getLocalPlayers(loc, 1).none { it.location == loc }
+        }
+    }
+
+    private fun clearHelpers() {
+        for (helper in helpers) helper.dismiss()
+        helpers.clear()
+    }
+
+    private fun endCrash() {
+        isSpawned = false
+        activePlayers.clear()
+        clearHelpers()
+        retryAt = 0
+    }
 
     fun degrade() {
         if (level.ordinal == 0) {
             SceneryBuilder.remove(starScenery)
-            isSpawned = false
+            endCrash()
             starSprite.location = starScenery.location
             starSprite.init()
             spriteSpawned = true
@@ -107,11 +187,13 @@ class ShootingStar(var level: ShootingStarType = starTypes.random()) {
     private fun getNextType(): ShootingStarType = starTypes[level.ordinal - 1]
 
     fun fire() {
+        endCrash()
         SceneryBuilder.remove(starScenery)
         rebuildVars()
         clearSprite()
         starScenery = SceneryBuilder.add(starScenery)
         isSpawned = true
+        updateHelpers()
         sendNews("A shooting star level ${level.ordinal + 1} just crashed near $location!")
     }
 
@@ -128,6 +210,10 @@ class ShootingStar(var level: ShootingStarType = starTypes.random()) {
             isDiscovered = false
         }
 
+        initialLevel = if (restoring) {
+            starTypes.getOrNull(store.getInt("initialLevel", level.ordinal)) ?: level
+        } else level
+        store.addProperty("initialLevel", initialLevel.ordinal)
         maxDust = level.totalStardust
         dustLeft = if (restoring) store.getInt("dustLeft", maxDust).coerceIn(1, maxDust) else maxDust
         starScenery = Scenery(level.objectId, crashLocations[location])
@@ -169,7 +255,7 @@ class ShootingStar(var level: ShootingStarType = starTypes.random()) {
     }
 
     fun notifyNewPlayer(player: Player) {
-        activePlayers.add(player)
+        if (!player.isArtificial) activePlayers.add(player)
     }
 
     fun notifyPlayerLeave(player: Player) {

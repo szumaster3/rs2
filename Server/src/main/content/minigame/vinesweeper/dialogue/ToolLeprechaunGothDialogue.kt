@@ -1,5 +1,6 @@
 package content.minigame.vinesweeper.dialogue
 
+import content.global.activity.eviltree.EvilTreeRewards
 import content.minigame.vinesweeper.plugin.VinesweeperPlugin
 import core.api.openInterface
 import core.game.dialogue.Dialogue
@@ -27,11 +28,16 @@ class ToolLeprechaunGothDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
+            90 -> {
+                end()
+                EvilTreeRewards.claim(player!!)
+            }
             1 -> showTopics(
                 Topic(FaceAnim.FRIENDLY, "Yes, please.", 10),
                 Topic("What tools can you store?", 2, true),
                 Topic(FaceAnim.FRIENDLY, "No thanks, I'll keep hold of my stuff.", 20),
                 Topic(FaceAnim.HALF_ASKING, "Can you take me to Winkin's Farm?", 30),
+                Topic("Claim an evil tree reward.", 90, true),
             )
             2 -> playerl(FaceAnim.HALF_ASKING, "What can you store?").also { stage++ }
             3 -> npcl(FaceAnim.FRIENDLY, "We'll hold onto yer rake, yer seed dibber, yer spade, yer secateurs, yer waterin' can and yer trowel - but mind it's not one of them fancy trowels only archaeologists use!").also { stage++ }

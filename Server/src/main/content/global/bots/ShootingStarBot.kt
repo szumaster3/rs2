@@ -1,5 +1,6 @@
 package content.global.bots
 
+import content.global.activity.star.ShootingStar
 import content.global.activity.star.ShootingStarPlugin
 import content.global.activity.star.ShootingStarMiningTask
 import core.game.bots.GeneralBotCreator
@@ -13,25 +14,28 @@ import core.game.world.map.Location
 import core.tools.RandomFunction
 import shared.consts.Items
 
-class ShootingStarBot : Script() {
+class ShootingStarBot(
+    private val star: ShootingStar = ShootingStarPlugin.getStar(),
+    val spot: Location = star.starScenery.location.transform(0, -1, 0),
+) : Script() {
     private var state = State.FULL_IDLE
     private var timerCountdown = 0
     private var miningTask: ShootingStarMiningTask? = null
-    val star = ShootingStarPlugin.getStar()
 
     override fun tick() {
+        if (isIdle()) return
         bot.fullRestore()
 
-        if(timerCountdown > 0) {
+        if (timerCountdown > 0) {
             --timerCountdown
             return
         }
 
-        when(state) {
+        when (state) {
             State.FULL_IDLE -> {}
 
             State.TELEPORT_TO -> {
-                scriptAPI.teleport(star.crashLocations[star.location]!!.transform(0, -1, 0))
+                if (!star.isSpawned || !scriptAPI.teleport(spot.transform(0, 0, 0))) return
                 state = State.MINING
                 timerCountdown = 15
             }
@@ -39,15 +43,18 @@ class ShootingStarBot : Script() {
             State.MINING -> {
                 if (!star.isSpawned || bot.scripts.hasTypeInQueue(QueueStrength.NORMAL) ||
                     !clockReady(bot, Clocks.SKILLING)) return
+                if (bot.location != spot) {
+                    scriptAPI.walkTo(spot)
+                    return
+                }
+                bot.faceLocation(star.starScenery.location)
                 miningTask = star.mine(bot)
             }
 
             State.TELEPORT_BACK -> {
-                miningTask?.stopTask()
-                miningTask = null
-                if (scriptAPI.teleport(spawnLoc)) {
+                if (scriptAPI.teleport(spawnLoc.transform(0, 0, 0))) {
                     state = State.FULL_IDLE
-                    timerCountdown = 15
+                    timerCountdown = 5
                 }
             }
         }
@@ -65,26 +72,31 @@ class ShootingStarBot : Script() {
     }
 
     override fun newInstance(): Script {
-        return ShootingStarBot()
+        return ShootingStarBot(star, spot)
     }
 
     fun activate(instant: Boolean) {
+        if (!isIdle()) return
         state = State.TELEPORT_TO
-        if(!instant)
-            timerCountdown = RandomFunction.random(500)
+        if (!instant) timerCountdown = RandomFunction.random(500)
     }
 
     fun sleep() {
-        state = State.TELEPORT_BACK
+        miningTask?.stopTask()
+        miningTask = null
+        state = if (state == State.TELEPORT_TO) State.FULL_IDLE else State.TELEPORT_BACK
     }
 
-    fun isMining() : Boolean {
-        return state == State.MINING
+    fun dismiss() {
+        // The script pulse deregisters its AI on its next tick, even during a teleport.
+        running = false
+        miningTask?.stopTask()
+        miningTask = null
     }
 
-    fun isIdle() : Boolean {
-        return state == State.FULL_IDLE
-    }
+    fun isAssigned() = state == State.TELEPORT_TO || state == State.MINING
+
+    fun isIdle() = state == State.FULL_IDLE
 
     internal enum class State {
         FULL_IDLE,
@@ -95,9 +107,9 @@ class ShootingStarBot : Script() {
 
     companion object {
         val spawnLoc = Location.create(2230, 3339, 0)
-        fun new() : ShootingStarBot {
-            val script = ShootingStarBot()
-            GeneralBotCreator(script, spawnLoc)
+        fun new(star: ShootingStar, spot: Location): ShootingStarBot {
+            val script = ShootingStarBot(star, spot)
+            GeneralBotCreator(script, spawnLoc.transform(0, 0, 0))
             return script
         }
     }

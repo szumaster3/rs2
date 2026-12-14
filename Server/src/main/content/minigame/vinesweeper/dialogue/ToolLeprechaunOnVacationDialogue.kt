@@ -1,5 +1,6 @@
 package content.minigame.vinesweeper.dialogue
 
+import content.global.activity.eviltree.EvilTreeRewards
 import core.api.openInterface
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
@@ -27,11 +28,16 @@ class ToolLeprechaunOnVacationDialogue(player: Player? = null) : Dialogue(player
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
+            90 -> {
+                end()
+                EvilTreeRewards.claim(player!!)
+            }
             2 -> showTopics(
                 Topic(FaceAnim.NEUTRAL, "Yes please.", 10),
                 Topic(FaceAnim.THINKING, "Why are you sunbathing up a mountain?", 3),
                 Topic(FaceAnim.NEUTRAL, "No thanks, I'll keep hold of my stuff.", 20),
                 Topic("Would you like to trade?", 12),
+                Topic("Claim an evil tree reward.", 90, true),
             )
             3 -> npcl(FaceAnim.OLD_HAPPY, "We tool leprechauns work hard, that we do. An'nary a penny do we get in return. So ye cannae begrudge me mah holiday an' a wee drink or twelve!").also { stage++ }
             4 -> playerl(FaceAnim.THINKING, "Yes, very nice, but why are you sunbathing up a mountain? Surely a beach would be more appropriate?").also { stage++ }

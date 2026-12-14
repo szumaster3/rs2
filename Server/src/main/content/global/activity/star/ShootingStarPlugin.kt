@@ -36,6 +36,8 @@ class ShootingStarPlugin :
 
         if ((star.ticks >= tickDelay && !star.spriteSpawned) || (!star.isSpawned && !star.spriteSpawned)) {
             star.fire()
+        } else if (star.isSpawned) {
+            star.updateHelpers()
         }
     }
 

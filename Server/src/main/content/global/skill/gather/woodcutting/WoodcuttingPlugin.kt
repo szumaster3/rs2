@@ -1,5 +1,6 @@
 package content.global.skill.gather.woodcutting
 
+import content.global.activity.eviltree.WoodcuttingBonus
 import content.data.GameAttributes
 import content.data.skill.SkillingTool
 import content.data.tables.BirdNestDropTable
@@ -81,6 +82,7 @@ class WoodcuttingPlugin : InteractionListener {
         }
 
         if (clockReady(player, Clocks.SKILLING)) {
+            WoodcuttingBonus.swing(player, node.location)
             animateWoodcutting(player)
             if (!checkReward(player, resource!!, tool!!)) {
                 return delayClock(player, Clocks.SKILLING, 3)
@@ -110,6 +112,8 @@ class WoodcuttingPlugin : InteractionListener {
             if (reward > 0) {
                 rewardAmount = calculateRewardAmount(player, reward)
 
+                val banked = freeSlots(player) < 1 && WoodcuttingBonus.active(player, resource)
+                if (banked && !WoodcuttingBonus.bank(player, reward, rewardAmount)) return clearScripts(player)
                 val experience: Double = calculateExperience(player, resource, rewardAmount)
                 player.getSkills().addExperience(Skills.WOODCUTTING, experience, true)
 
@@ -141,10 +145,10 @@ class WoodcuttingPlugin : InteractionListener {
                     sendMessage(player, "You get some $itemName.")
                 }
 
-                player.inventory.add(Item(reward, rewardAmount))
+                if (!banked) player.inventory.add(Item(reward, rewardAmount))
                 player.dispatch(ResourceProducedEvent(reward, rewardAmount, node, -1))
 
-                val chance = 282
+                val chance = if (WoodcuttingBonus.active(player, resource)) 141 else 282
                 if (RandomFunction.random(chance) == chance / 2) {
 
                         BirdNestDropTable.drop(player)
@@ -162,6 +166,7 @@ class WoodcuttingPlugin : InteractionListener {
     }
 
     private fun rollDepletion(player: Player, node: Scenery, resource: WoodcuttingNode): Boolean {
+        if (WoodcuttingBonus.preserve(player, resource, node.location)) return keepRunning(player)
         if (resource.respawnRate > 0) {
             if (RandomFunction.roll(8) || when (resource.identifier.toInt()) {
                 1, 2, 3, 4, 6, 19 -> true
@@ -230,7 +235,7 @@ class WoodcuttingPlugin : InteractionListener {
             sendMessage(player,"You do not have an axe to use.")
             return false
         }
-        if (freeSlots(player) < 1 && node.isActive) {
+        if (freeSlots(player) < 1 && node.isActive && !WoodcuttingBonus.active(player, resource)) {
             val resourceName = getItemName(resource.reward).lowercase()
             sendMessage(
                 player,

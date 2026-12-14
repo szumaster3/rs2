@@ -1,5 +1,7 @@
 package content.global.skill.gather.woodcutting
 
+import content.global.activity.eviltree.WoodcuttingBonus
+import content.data.tables.BirdNestDropTable
 import content.data.skill.SkillingTool
 import content.data.skill.SkillingTool.Companion.getAxe
 import content.global.skill.farming.patch.FarmingPatch.Companion.forObject
@@ -64,7 +66,7 @@ class WoodcuttingTask(player: Player, private val tree: Scenery) : SkillingTask<
             sendMessage(player, "You do not have an axe to use.")
             return false
         }
-        if (freeSlots(player) < 1) {
+        if (freeSlots(player) < 1 && !WoodcuttingBonus.active(player, resource!!)) {
             sendDialogue(player, "Your inventory is too full to hold any more " + forId(resource!!.reward).name.lowercase(Locale.getDefault()) + ".")
             return false
         }
@@ -72,6 +74,7 @@ class WoodcuttingTask(player: Player, private val tree: Scenery) : SkillingTask<
     }
 
     override fun playAnimation() {
+        WoodcuttingBonus.swing(player, tree.location)
         if (!player.animator.isAnimating) {
             player.animate(SkillingTool.getAxe(player)?.let { Animation(it.animation) })
 
@@ -121,7 +124,9 @@ class WoodcuttingTask(player: Player, private val tree: Scenery) : SkillingTask<
             reward = calculateReward(reward) // Calculate rewards
             rewardAmount = calculateRewardAmount(reward) // Calculate amount
 
-            // Add experience
+            val enchanted = WoodcuttingBonus.active(player, resource!!)
+            val banked = enchanted && freeSlots(player) < 1
+            if (banked && !WoodcuttingBonus.bank(player, reward, rewardAmount)) return true
             val experience = calculateExperience(resource!!.reward, rewardAmount)
 
             rewardXP(player, Skills.WOODCUTTING, experience)
@@ -138,7 +143,8 @@ class WoodcuttingTask(player: Player, private val tree: Scenery) : SkillingTask<
             }
 
             // Reward
-            addItem(player, reward, rewardAmount)
+            if (!banked) addItem(player, reward, rewardAmount)
+            if (enchanted && RandomFunction.roll(141)) BirdNestDropTable.drop(player)
             player.dispatch(ResourceProducedEvent(reward, rewardAmount, tree, -1))
         }
 
@@ -147,6 +153,7 @@ class WoodcuttingTask(player: Player, private val tree: Scenery) : SkillingTask<
     }
 
     private fun rollDepletion(): Boolean {
+        if (WoodcuttingBonus.preserve(player, resource!!, tree.location)) return false
         // transform to depleted version
         // OSRS and RS3 Wikis both agree: All trees present in 2009 are a 1/8 fell chance, aside from normal trees/dead trees which are 100%
         // OSRS: https://oldschool.runescape.wiki/w/Woodcutting scroll down to the mechanics section
