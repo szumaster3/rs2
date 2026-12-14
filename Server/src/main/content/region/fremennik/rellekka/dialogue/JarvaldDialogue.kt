@@ -1,8 +1,7 @@
 package content.region.fremennik.rellekka.dialogue
 
 import content.data.Quests
-import content.region.fremennik.rellekka.plugin.FremennikBoat
-import content.region.fremennik.rellekka.plugin.Travel
+import content.region.fremennik.dialogue.JarvaldTravelDialogue
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
 import core.game.dialogue.Dialogue
@@ -10,9 +9,7 @@ import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.item.Item
 import core.plugin.Initializable
-import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Vars
 
@@ -25,7 +22,7 @@ import shared.consts.Vars
 class JarvaldDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         if (npc.id == NPCs.JARVALD_2438) {
             if(!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
                 npcl(FaceAnim.HALF_ASKING, "Ah, you live yet, outerlander! Have you had your fill of the hunt and wish to return, or are you still feeling the joy of the cull?")
@@ -74,27 +71,7 @@ class JarvaldDialogue(player: Player? = null) : Dialogue(player) {
             16 -> playerl(FaceAnim.HALF_ASKING,"What? That's outrageous, why charge me money? And, uh, how much does it cost me?").also { stage++ }
             17 -> npcl(FaceAnim.NEUTRAL,"Ah, the outerlanders have stolen from my people for many years, in this way you can help my community with a small amount of money... Let us say... 1000 coins. Payable in advance, of course.").also { stage++ }
             18 -> npcl(FaceAnim.NEUTRAL, "For this I will take you to Waterbirth Island on my boat, and will bring you back here when you have had your fill of the hunt. Assuming you are still alive to wish to leave, of course.").also { stage++ }
-            19 -> npcl(FaceAnim.HALF_ASKING, "So do you have the 1000 coins for my service, and are you ready to leave now?").also { stage++ }
-            20 -> showTopics(
-                Topic("YES", 21, true),
-                Topic("NO", 22, true),
-            )
-            21 -> {
-                if (!removeItem(player, Item(Items.COINS_995, 1000))) {
-                    sendMessage(player, "You cannot afford that.")
-                    npcl(FaceAnim.NEUTRAL, "Ah, outerlander... I go beyond my duty to allow you to accompany me, and you attempt to swindle me out of a reasonable fee? This is no way even for an outerlander to behave...")
-                    stage = 100
-                    return true
-                }
-                end()
-                if (firstTimeJoin != 1) {
-                    setVarbit(player, Vars.VARBIT_MET_JARVALD_WHILE_NOT_FREMENNIK_814, 1, true)
-                    npcl(FaceAnim.NEUTRAL, "I suggest you head to the cave with some urgency outerlander, the cold air out here might be too much for the likes of you...")
-                }
-                FremennikBoat.sail(player, Travel.RELLEKKA_TO_WATERBIRTH)
-            }
-            22 -> playerl(FaceAnim.HALF_GUILTY, "No, actually I have some stuff to do here first.").also { stage++ }
-            23 -> npcl(FaceAnim.HALF_GUILTY,"As you wish. Come and see me when your bloodlust needs sating.").also { stage = 100 }
+            19, 53, 56 -> openDialogue(player, JarvaldTravelDialogue(), npc)
             24 -> playerl(FaceAnim.FRIENDLY, "Hey, I have to say, that's a fine looking hat you are wearing there.").also { stage++ }
             25 -> npcl(FaceAnim.FRIENDLY, "Aye, that it is ${FremennikTrials.getFremennikName(player)}!").also { stage++ }
             26 -> npcl(FaceAnim.FRIENDLY, "Skulgrimen fashioned it for me from the carcass of one of the monsters on Waterbirth Island after our last hunt!").also { stage++ }
@@ -141,30 +118,6 @@ class JarvaldDialogue(player: Player? = null) : Dialogue(player) {
             50 -> npcl(FaceAnim.NEUTRAL, "You wound us with your questioning, ${FremennikTrials.getFremennikName(player)}!").also { stage = 51 }
             51 -> npcl(FaceAnim.NEUTRAL, "We are glad the daggermouths have returned to these shores, for it means we will get the chance to hunt them once again as our ancestors did!").also { stage++ }
             52 -> npcl(FaceAnim.NEUTRAL, "When treated in the correct manner, the creatures' remains can be used to make fine battleworthy armour!").also { stage = 39 }
-            53 -> showTopics(
-                Topic("YES", 54, true),
-                Topic("NO", 55, true)
-            )
-            54 -> {
-                end()
-                if (firstTimeJoin != 1) {
-                    npcl(FaceAnim.FRIENDLY, "I would head straight for the cave and not tarry too long ${FremennikTrials.getFremennikName(player)}, the cold winds on this island can cut right through you should you spend too long in them.")
-                }
-                FremennikBoat.sail(player, Travel.RELLEKKA_TO_WATERBIRTH)
-            }
-            55 -> playerl(FaceAnim.HALF_GUILTY, "No, actually I have some stuff to do here first.").also { stage = 100 }
-            56 -> sendOptions(player, "Leave island?", "YES", "NO").also { stage++ }
-            57 -> when (buttonId) {
-                1 -> {
-                    end()
-                    if (firstTimeJoin != 1) {
-                        npcl(FaceAnim.FRIENDLY, "Then let us away; There will be death to bring here another day!")
-                    }
-                    FremennikBoat.sail(player, Travel.WATERBIRTH_TO_RELLEKKA)
-                }
-                2 -> npcl(FaceAnim.LOUDLY_LAUGHING, "Ha Ha Ha! A true huntsman at heart!").also { stage++ }
-            }
-            58 -> npcl(FaceAnim.HAPPY, "I myself have killed over a hundred of the daggermouths, and did not think it too many!").also { stage = 100 }
             59 -> playerl(FaceAnim.HAPPY, "Hey, I have to say, that's a fine looking hat you are wearing there.").also { stage++ }
             60 -> npcl(FaceAnim.FRIENDLY, "Aye, that it is ${FremennikTrials.getFremennikName(player)}! Skulgrimen fashioned it for me from the carcass of one of the monsters on Waterbirth Island after our last hunt!").also { stage++ }
             61 -> npcl(FaceAnim.HAPPY, "I hope to kill enough creatures to fashion some fine armour as well when next we leave!").also { stage = 100 }

@@ -24,7 +24,7 @@ class PaulinePolarisDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> npc(FaceAnim.ASKING, "Ah, a stranger to our island. How can I help?").also { stage++ }
             1 -> playerl(FaceAnim.FRIENDLY, "Well, I've actually come here on a diplomatic mission. I want to try and settle some of the disputes between the Fremenniks and your clan.").also { stage++ }
-            2 -> npcl(FaceAnim.FRIENDLY, "The Rremenniks? Pah! They are just too ignorant and stubborn to listen to anything we have to say - how can we possibly associate with a race that won't listen?").also { stage++ }
+            2 -> npcl(FaceAnim.FRIENDLY, "The Fremenniks? Pah! They are just too ignorant and stubborn to listen to anything we have to say - how can we possibly associate with a race that won't listen?").also { stage++ }
             3 -> playerl(FaceAnim.FRIENDLY, "I think they are very eager to listen, but they feel like you are keeping secrets from them.").also { stage++ }
             4 -> npc(FaceAnim.HALF_THINKING, "Secrets?").also { stage++ }
             5 -> playerl(FaceAnim.HALF_ASKING, "Yes, as in your magic ways. To be honest, I think it is fear of the unknown.").also { stage++ }

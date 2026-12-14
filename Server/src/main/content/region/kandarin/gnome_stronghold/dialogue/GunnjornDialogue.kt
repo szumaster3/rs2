@@ -20,7 +20,10 @@ import shared.consts.Vars
 class GunnjornDialogue(player: Player? = null): Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (getVarbit(player, Vars.VARBIT_QUEST_HORROR_FROM_THE_DEEP_PROGRESS_34) >= 1 && !inInventory(player, Items.LIGHTHOUSE_KEY_3848)) {
+        if (getVarbit(player, Vars.VARBIT_QUEST_HORROR_FROM_THE_DEEP_PROGRESS_34) == 1 &&
+            getQuestStage(player, Quests.HORROR_FROM_THE_DEEP.questName) < 30 &&
+            !hasAnItem(player, Items.LIGHTHOUSE_KEY_3848).exists()
+        ) {
             options("Talk about Horror from the Deep.", "Talk about the Agility course.", "Talk about the wall after the log balance.", "Nothing.").also { stage = 1 }
         } else {
             options("Talk about the Agility course.", "Talk about the wall after the log balance.", "Can I talk about rewards?", "Nothing.").also { stage = 2 }
@@ -69,15 +72,17 @@ class GunnjornDialogue(player: Player? = null): Dialogue(player) {
             23 -> npc(FaceAnim.FRIENDLY, "Yes, she did! How did you know of this? She said she", "probably wouldn't need it, but gave it to me for safe", "keeping just in case.").also { stage++ }
             24 -> player(FaceAnim.FRIENDLY, "Well, something has happened at the lighthouse, and she", "has been locked out. I need you to give me her key.").also { stage++ }
             25 -> {
-                if (freeSlots(player!!) == 0) {
+                val quest = Quests.HORROR_FROM_THE_DEEP.questName
+                val progress = getQuestStage(player, quest)
+                stage = END_DIALOGUE
+                if (progress >= 30 || hasAnItem(player, Items.LIGHTHOUSE_KEY_3848).exists()) {
                     end()
+                } else if (addItem(player, Items.LIGHTHOUSE_KEY_3848)) {
+                    npc("Sure. Here you go.")
+                    if (progress < 5) setQuestStage(player, quest, 5)
+                } else {
                     npc(FaceAnim.HALF_GUILTY, "Well, I would give you the key, but apparently you", "don't have any room.")
-                    return true
                 }
-                end()
-                npc("Sure. Here you go.")
-                addItem(player!!, Items.LIGHTHOUSE_KEY_3848)
-                setQuestStage(player!!, Quests.HORROR_FROM_THE_DEEP.questName, 5)
             }
         }
         return true

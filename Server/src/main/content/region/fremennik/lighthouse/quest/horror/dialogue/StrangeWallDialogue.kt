@@ -1,6 +1,8 @@
 package content.region.fremennik.lighthouse.quest.horror.dialogue
 
 import content.data.GameAttributes
+import content.data.Quests
+import shared.consts.Components
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.node.item.Item
@@ -33,7 +35,7 @@ class StrangeWallDialogue(private val items: Int) : DialogueFile() {
 
             1 -> {
                 setTitle(player, 2)
-                sendOptions(player, "Really place the rune into the door?", "Yes", "No")
+                sendOptions(player, "Really place the ${getItemName(items).lowercase()} into the door?", "Yes", "No")
                 stage++
             }
 
@@ -50,12 +52,17 @@ class StrangeWallDialogue(private val items: Int) : DialogueFile() {
         val itemName = getItemName(items).lowercase()
 
         end()
+        if (getQuestStage(player, Quests.HORROR_FROM_THE_DEEP.questName) != 40 || player.location.y != 4626 ||
+            getAttribute(player, attributeName, 0) == 1) {
+            sendMessage(player, "Nothing interesting happens.")
+            return
+        }
         if (!removeItem(player, Item(items, 1), Container.INVENTORY)) {
             sendMessage(player, "Nothing interesting happens.")
         } else {
             sendMessage(player, "You place a $itemName into the slot in the wall.")
             setAttribute(player, attributeName, 1)
-            player.incrementAttribute(GameAttributes.QUEST_HFTD_UNLOCK_DOOR)
+            openInterface(player, Components.HORROR_METALDOOR_142)
         }
     }
 }

@@ -6,6 +6,7 @@ import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.addItemOrDrop
 import core.api.getAttribute
 import core.api.inInventory
+import core.api.isQuestComplete
 import core.api.removeItem
 import core.api.setAttribute
 import core.api.openDialogue
@@ -30,6 +31,10 @@ class FremennikSailorDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args.firstOrNull() as? NPC ?: return false
         when {
+            isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
+                openDialogue(player, NPCs.MISC_SAILOR_1385, npc)
+            }
+
             !player.questRepository.hasStarted(Quests.THE_FREMENNIK_TRIALS.questName) -> {
                 npcl(FaceAnim.ANNOYED, "Don't talk to me outerlander. I need to fix this longboat. Go talk to the chieftain.").also { stage = END_DIALOGUE }
             }
@@ -61,7 +66,7 @@ class FremennikSailorDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             else -> {
-                openDialogue(player, NPCs.VIKING_SAILOR_1304, npc)
+                openDialogue(player, NPCs.MISC_SAILOR_1385, npc)
             }
         }
         return true
@@ -99,5 +104,5 @@ class FremennikSailorDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.MISC_SAILOR_1385)
+    override fun getIds(): IntArray = intArrayOf(NPCs.VIKING_SAILOR_1304)
 }

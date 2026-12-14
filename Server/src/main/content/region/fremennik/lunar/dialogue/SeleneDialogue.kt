@@ -1,15 +1,13 @@
 package content.region.fremennik.lunar.dialogue
 
-import core.api.*
+import content.region.fremennik.lunar.plugin.LunarIslePlugin
+import core.api.hasSealOfPassage
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.TeleportManager
-import core.game.world.map.Location
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
-import shared.consts.Items
 import shared.consts.NPCs
 
 /**
@@ -18,23 +16,17 @@ import shared.consts.NPCs
 @Initializable
 class SeleneDialogue(player: Player? = null) : Dialogue(player) {
 
-    private val Rellekka = Location.create(2663, 3644, 0)
-    private var teled = false
-
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (!teled) {
-            if (inInventory(player, Items.SEAL_OF_PASSAGE_9083, 1) || inEquipment(player, Items.SEAL_OF_PASSAGE_9083, 1)) {
-                player(FaceAnim.FRIENDLY, "Can you tell me a bit about your people?")
-            } else {
-                player(FaceAnim.FRIENDLY, "Hi, I...").also { stage = 10 }
-            }
+        if (hasSealOfPassage(player)) {
+            player(FaceAnim.FRIENDLY, "Can you tell me a bit about your people?")
+        } else {
+            player(FaceAnim.FRIENDLY, "Hi, I...").also { stage = 10 }
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        val borders = inBorders(player, getRegionBorders(8253)) || inBorders(player, getRegionBorders(8252))
         when (stage) {
             0 -> npc(FaceAnim.FRIENDLY, "Ok. Like what?").also { stage++ }
             1 -> player(FaceAnim.HALF_ASKING, "How about the values of the Moon clan!").also { stage++ }
@@ -51,11 +43,7 @@ class SeleneDialogue(player: Player? = null) : Dialogue(player) {
             12 -> npc(FaceAnim.ANNOYED, "No you do not! Begone!").also { stage++ }
             13 -> {
                 end()
-                if (borders && !inInventory(player, Items.SEAL_OF_PASSAGE_9083, 1) || !inEquipment(player, Items.SEAL_OF_PASSAGE_9083, 1)) {
-                    playerl(FaceAnim.WORRIED, "Ooops. Suppose I need a seal of passage when I'm walking around that island.")
-                } else {
-                    teleport(player, Rellekka, TeleportManager.TeleportType.LUNAR)
-                }
+                LunarIslePlugin.returnWithoutSeal(player)
             }
         }
         return true

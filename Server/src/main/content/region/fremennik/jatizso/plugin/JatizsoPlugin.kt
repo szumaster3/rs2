@@ -1,6 +1,9 @@
 package content.region.fremennik.jatizso.plugin
 
 import content.region.fremennik.rellekka.npc.FremennikGuardNPC.Companion.WATCH_SHOUTING
+import content.region.fremennik.diary.FremennikAchievementDiary
+import core.game.diary.DiaryLevel
+import core.game.node.entity.player.link.diary.DiaryType
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
@@ -78,6 +81,12 @@ class JatizsoPlugin : InteractionListener {
                         val index = line % 2
                         val message = GUARDS_CHAT[index].getOrNull(line / 2) ?: return true
                         sendChat(if (index == 0) local else other, message)
+                        if (line == 0) {
+                            finishDiaryTask(
+                                player, DiaryType.FREMENNIK, DiaryType.FREMENNIK.levelIndex(DiaryLevel.MEDIUM),
+                                FremennikAchievementDiary.Companion.MediumTasks.TOWER_GUARDS_WATCH_SHOUTING_MATCH
+                            )
+                        }
                         line++
                         return false
                     }

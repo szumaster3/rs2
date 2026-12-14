@@ -1,5 +1,6 @@
 package content.region.fremennik.miscellania.dialogue
 
+import content.region.fremennik.miscellania.plugin.MiscellaniaPlugin
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -17,7 +18,7 @@ class RunaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.FRIENDLY, "Would you like to try some fine Miscellanian ale,", "your Royal Highness?")
+        npc(FaceAnim.FRIENDLY, "Would you like to try some fine Miscellanian ale,", "${MiscellaniaPlugin.title(player)}?")
         return true
     }
 

@@ -1,7 +1,8 @@
 package content.region.fremennik.lunar.dialogue
 
-import core.api.addItemOrDrop
-import core.api.inInventory
+import core.api.addItem
+import core.api.hasAnItem
+import core.api.sendMessage
 import core.api.sendChat
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -20,7 +21,7 @@ class CabinBoyDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (inInventory(player, Items.EMERALD_LENS_9066, 1) || player.bank.contains(Items.EMERALD_LENS_9066, 1)) {
+        if (hasAnItem(player, Items.EMERALD_LENS_9066).exists()) {
             playerl(FaceAnim.FRIENDLY, "So you've plucked up the courage to come and confront that girl!")
         } else {
             player(FaceAnim.FRIENDLY, "Hi.").also { stage = 20 }
@@ -45,8 +46,7 @@ class CabinBoyDialogue(player: Player? = null) : Dialogue(player) {
                 sendChat(player, "*click*").also { stage++ }
             }
             10 -> npc(FaceAnim.CHILD_SAD, "*Cluck* *cluck* *bwaarrk*").also { stage++ }
-            11 -> npc(FaceAnim.CHILD_SAD, "").also { stage++ }
-            12 -> player(FaceAnim.WORRIED, "Oh dear. Oh well, I'm sure you'll learn one day.").also { stage = END_DIALOGUE }
+            11 -> player(FaceAnim.WORRIED, "Oh dear. Oh well, I'm sure you'll learn one day.").also { stage = END_DIALOGUE }
             20 -> npc(FaceAnim.CHILD_FRIENDLY, "I bet you're after another lens!").also { stage++ }
             21 -> player(FaceAnim.HALF_THINKING, "How could you possibly know that?").also { stage++ }
             22 -> npcl(FaceAnim.CHILD_FRIENDLY, "Hey, I think I'm learning a thing or two from these Moon Clan ladies.").also { stage++ }
@@ -55,9 +55,16 @@ class CabinBoyDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player(FaceAnim.HALF_ASKING, "Oi! I need another lens, boy.").also { stage = 25 }
                 2 -> player(FaceAnim.SUSPICIOUS, "I think I'll pass. But thanks..").also { stage = END_DIALOGUE }
             }
-            25 -> npc(FaceAnim.CHILD_FRIENDLY, "Huh, oh ok, I suppose I owe you one.").also {
-                end()
-                addItemOrDrop(player, Items.EMERALD_LENS_9066, 1)
+            25 -> {
+                if (hasAnItem(player, Items.EMERALD_LENS_9066).exists()) {
+                    end()
+                } else if (!addItem(player, Items.EMERALD_LENS_9066)) {
+                    end()
+                    sendMessage(player, "You don't have enough inventory space.")
+                } else {
+                    npc(FaceAnim.CHILD_FRIENDLY, "Huh, oh ok, I suppose I owe you one.")
+                    stage = END_DIALOGUE
+                }
             }
         }
         return true

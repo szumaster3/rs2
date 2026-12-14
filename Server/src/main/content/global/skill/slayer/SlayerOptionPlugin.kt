@@ -45,7 +45,7 @@ class SlayerOptionPlugin : InteractionListener {
      * Handles enter to the brine rat cave.
      */
     private fun enterCavern(player: Player) {
-        if(getQuestStage(player, Quests.OLAFS_QUEST.questName) == 4) {
+        if (getQuestStage(player, Quests.OLAFS_QUEST.questName) >= 4) {
             lock(player, 6)
             sendMessage(player, "You dig a hole...", 1)
             closeOverlay(player)

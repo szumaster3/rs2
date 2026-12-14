@@ -20,31 +20,23 @@ class FremennikBootsPlugin : InteractionListener {
     )
 
     override fun defineListeners() {
-        on(BOOTS_ID, IntType.ITEM, "operate") { player, _ ->
-            openDialogue(player, SeaBootsDialogue())
+        on(BOOTS_ID, IntType.ITEM, "operate") { player, boots ->
+            openDialogue(player, SeaBootsDialogue(boots.id, BOOTS_ID.indexOf(boots.id) + 1))
             return@on true
         }
     }
 }
 
-private class SeaBootsDialogue : DialogueFile() {
+private class SeaBootsDialogue(private val bootsId: Int, private val bootsTier: Int) : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.FOSSEGRIMEN_1273)
-
-        val bootsTier = when {
-            inEquipmentOrInventory(player!!, Items.FREMENNIK_SEA_BOOTS_3_14573) -> 3
-            inEquipmentOrInventory(player!!, Items.FREMENNIK_SEA_BOOTS_2_14572) -> 2
-            inEquipmentOrInventory(player!!, Items.FREMENNIK_SEA_BOOTS_1_14571) -> 1
-            else -> 0
-        }
-
-        if (bootsTier == 0) {
+        if (bootsTier !in 1..3 || !inEquipmentOrInventory(player!!, bootsId)) {
             end()
             return
         }
 
         when (stage) {
             0 -> {
+                npc = NPC(NPCs.FOSSEGRIMEN_1273)
                 setTitle(player!!, bootsTier + 2)
                 val options = mutableListOf("Contact the Fossegrimen.")
                 when (bootsTier) {
@@ -93,7 +85,7 @@ private class SeaBootsDialogue : DialogueFile() {
                             stage = 10
                         }
                         3 -> {
-                            val destination = if (getAttribute(player!!, LyreTeleport.LYRE_TELEPORT_ALT, false)) "Waterbirth Island." else "Relleka."
+                            val destination = if (getAttribute(player!!, LyreTeleport.LYRE_TELEPORT_ALT, false)) "Waterbirth Island." else "Rellekka."
                             sendItemDialogue(player!!, Items.LYRE_3689, "Your lyre currently teleports you to $destination")
                             stage = 13
                         }

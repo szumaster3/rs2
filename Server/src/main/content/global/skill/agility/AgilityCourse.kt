@@ -68,10 +68,13 @@ abstract class AgilityCourse(private val player: Player?, size: Int, private val
         if (isCompleted()) {
             if (player != null) {
                 rewardXP(player, Skills.AGILITY, completionExperience)
+                onLapComplete(player)
             }
         }
         reset()
     }
+
+    protected open fun onLapComplete(player: Player) {}
 
     /**
      * Checks whether all obstacles in the course have been successfully completed.

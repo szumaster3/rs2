@@ -10,7 +10,6 @@ import shared.consts.Sounds
 
 class MetalDoorInterface : InterfaceListener {
     companion object {
-        private const val UNLOCK_DOOR_THRESHOLD = 5
         private const val QUEST_STAGE_OPEN_DOOR = 50
 
         private val runeComponents = mapOf(
@@ -29,8 +28,8 @@ class MetalDoorInterface : InterfaceListener {
             if (isQuestComplete(player, quest)) return@onOpen true
 
             component.afterOpen = {
-                if (getQuestStage(player, quest) < QUEST_STAGE_OPEN_DOOR &&
-                    getAttribute(player, GameAttributes.QUEST_HFTD_UNLOCK_DOOR, 0) > UNLOCK_DOOR_THRESHOLD
+                if (getQuestStage(player, quest) == 40 &&
+                    runeComponents.keys.all { getAttribute(player, it, 0) == 1 }
                 ) {
                     closeInterface(player)
                     sendMessage(player, "You hear the sound of something moving within the wall.")

@@ -1,12 +1,16 @@
 package content.region.fremennik.lunar.plugin
 
+import core.api.hasSealOfPassage
 import core.api.location
 import core.api.resetCamera
 import core.api.sendMessage
+import core.api.sendPlayerDialogue
 import core.api.teleport
 import core.api.utils.PlayerCamera
+import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager.TeleportType
 import shared.consts.Items
 import shared.consts.NPCs
@@ -21,6 +25,13 @@ class LunarIslePlugin : InteractionListener {
         private const val INSIDE_BABA_YAGA_SHOP = Scenery.DOOR_16774
         private const val BABA_YAGA_SHOP = NPCs.LUNAR_BABA_YAGA_HOUSE_4512
         private val CYRISUS = intArrayOf(NPCs.DREAM_CYRISUS_SITTING_5893, NPCs.DREAM_CYRISUS_5894, NPCs.DREAM_CYRISUS_RANGER_5895, NPCs.DREAM_CYRISUS_MELEE_5896, NPCs.DREAM_CYRISUS_CASTER_5897)
+
+        internal fun returnWithoutSeal(player: Player) {
+            if (player.location.regionId !in 8252..8253 || hasSealOfPassage(player)) return
+            if (teleport(player, location(2663, 3644, 0), TeleportType.LUNAR)) {
+                sendPlayerDialogue(player, "Oops. Suppose I need a seal of passage when I'm walking around that island.", FaceAnim.WORRIED)
+            }
+        }
     }
 
     override fun defineListeners() {

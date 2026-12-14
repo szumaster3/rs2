@@ -1,6 +1,8 @@
 package content.region.fremennik.lighthouse.dialogue
 
+import content.data.GameAttributes
 import content.data.GodBook
+import content.data.Quests
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -28,6 +30,10 @@ class JossikDialogue : Dialogue {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
+        if (canReadCasket()) {
+            stage = 100
+            return handle(0, 0)
+        }
         npc(FaceAnim.FRIENDLY,"Hello again, adventurer.", "What brings you this way?")
         return true
     }
@@ -45,17 +51,22 @@ class JossikDialogue : Dialogue {
             }
 
             3 -> {
+                if (!isQuestComplete(player, Quests.HORROR_FROM_THE_DEEP.questName)) {
+                    npc(FaceAnim.HALF_GUILTY, "No, sorry adventurer, I haven't.")
+                    stage = END_DIALOGUE
+                    return true
+                }
                 var missing = false
                 for (book in GodBook.values()) {
                     if (player.savedData.globalData.hasCompletedGodBook(book) && hasAnItem(player, book.bookId).container == null) {
                         missing = true
-                        addItemOrDrop(player, book.bookId, 1)
+                        if (!addItem(player, book.bookId)) return noRoom()
                     }
                 }
                 val damaged = GodBook.forOrdinal(player.savedData.globalData.godBook)
                 if (damaged != null && hasAnItem(player, damaged.damagedBookId).container == null) {
                     missing = true
-                    addItemOrDrop(player, damaged.damagedBookId, 1)
+                    if (!addItem(player, damaged.damagedBookId)) return noRoom()
                 }
                 if (missing) {
                     npc(FaceAnim.HAPPY, "As a matter of fact, I did! This book washed up on the", "beach, and I recognised it as yours!")
@@ -69,7 +80,7 @@ class JossikDialogue : Dialogue {
                     }
                 }
                 val hasUncompleted = GodBook.hasDamagedBook(player)
-                if (uncompleted!!.isEmpty() || hasUncompleted || player.savedData.globalData.godPages.any { it }) {
+                if (uncompleted!!.isEmpty() || hasAnItem(player, Items.RUSTY_CASKET_3849).exists() || hasUncompleted || player.savedData.globalData.godPages.any { it }) {
                     npc(FaceAnim.HALF_GUILTY, "No, sorry adventurer, I haven't.")
                     stage = END_DIALOGUE
                     return true
@@ -87,11 +98,13 @@ class JossikDialogue : Dialogue {
 
             5 -> {
                 val purchase = uncompleted?.getOrNull(buttonId - 1)
-                if (purchase == null) {
+                if (purchase == null || player.savedData.globalData.godBook != -1 ||
+                    player.savedData.globalData.hasCompletedGodBook(purchase) || GodBook.hasDamagedBook(player) ||
+                    hasAnItem(player, Items.RUSTY_CASKET_3849).exists()) {
                     end()
                     return true
                 }
-                if (freeSlots(player) == 0) {
+                if (freeSlots(player) == 0 && amountInInventory(player, Items.COINS_995) != 5000) {
                     player("Sorry, I don't have enough inventory space.")
                     stage = END_DIALOGUE
                     return true
@@ -102,9 +115,14 @@ class JossikDialogue : Dialogue {
                     return true
                 }
                 if (removeItem(player, Item(Items.COINS_995, 5000))) {
+                    if (!addItem(player, purchase.damagedBookId)) {
+                        addItemOrDrop(player, Items.COINS_995, 5000)
+                        end()
+                        return true
+                    }
                     npc(FaceAnim.HAPPY,"Here you go!")
                     player.savedData.globalData.godBook = purchase.ordinal
-                    addItem(player, purchase.damagedBookId)
+                    setAttribute(player, GameAttributes.GOD_BOOKS, true)
                     stage = END_DIALOGUE
                 } else {
                     end()
@@ -125,7 +143,7 @@ class JossikDialogue : Dialogue {
             107 -> when (buttonId) {
                 1 -> playerl(FaceAnim.FRIENDLY, "I think it says... Saradomin...").also { stage = 108 }
                 2 -> playerl(FaceAnim.FRIENDLY, "I think it says... Zamorak...").also { stage = 114 }
-                3 -> playerl(FaceAnim.FRIENDLY, "I think it says... Guthix...").also { stage = 123 }
+                3 -> playerl(FaceAnim.FRIENDLY, "I think it says... Guthix...").also { stage = 120 }
             }
 
             108 -> npc(FaceAnim.FRIENDLY, "Are you sure? I mean, are you REALLY sure?", "Maybe you'd better look again...").also { stage++ }
@@ -133,17 +151,11 @@ class JossikDialogue : Dialogue {
             110 -> when (buttonId) {
                 1 -> playerl(FaceAnim.FRIENDLY, "Nope, it definitely says Saradomin.").also { stage = 111 }
                 2 -> playerl(FaceAnim.FRIENDLY, "I think it says... Zamorak...").also { stage = 114 }
-                3 -> playerl(FaceAnim.FRIENDLY, "I think it says... Guthix...").also { stage = 123 }
+                3 -> playerl(FaceAnim.FRIENDLY, "I think it says... Guthix...").also { stage = 120 }
             }
             111 -> npcl(FaceAnim.FRIENDLY, "I think you're right! Hand it over, and let's see what's inside!").also { stage++ }
             112 -> npcl(FaceAnim.FRIENDLY, "Wow! It's an Holy Book of Saradomin! I thought these things had all vanished! Well, it's all yours, I hope you appreciate it.").also { stage++ }
-            113 -> {
-                end()
-                if (removeItem(player!!, Items.RUSTY_CASKET_3849)) {
-                    player.savedData.globalData.godBook = GodBook.HOLY_BOOK.ordinal
-                    addItemOrDrop(player!!, Items.DAMAGED_BOOK_3839)
-                }
-            }
+            113 -> receiveBook(GodBook.HOLY_BOOK)
 
             114 -> npc(FaceAnim.FRIENDLY, "Are you sure? I mean, are you REALLY sure?", "Maybe you'd better look again...").also { stage++ }
             115 -> options("Saradomin", "Zamorak", "Guthix").also { stage++ }
@@ -154,13 +166,7 @@ class JossikDialogue : Dialogue {
             }
             117 -> npcl(FaceAnim.FRIENDLY, "I think you're right! Hand it over, and let's see what's inside!").also { stage++ }
             118 -> npcl(FaceAnim.FRIENDLY, "Wow! It's an Unholy Book of Zamorak! I thought these things had all vanished! Well, it's all yours, I hope you appreciate it.").also { stage++ }
-            119 -> {
-                end()
-                if (removeItem(player!!, Items.RUSTY_CASKET_3849)) {
-                    player.savedData.globalData.godBook = GodBook.UNHOLY_BOOK.ordinal
-                    addItemOrDrop(player!!, Items.DAMAGED_BOOK_3841)
-                }
-            }
+            119 -> receiveBook(GodBook.UNHOLY_BOOK)
             120 -> npc(FaceAnim.FRIENDLY, "Are you sure? I mean, are you REALLY sure?", "Maybe you'd better look again...").also { stage++ }
             121 -> options("Saradomin", "Zamorak", "Guthix").also { stage++ }
             122 -> when (buttonId) {
@@ -170,15 +176,33 @@ class JossikDialogue : Dialogue {
             }
             123 -> npcl(FaceAnim.FRIENDLY, "I think you're right! Hand it over, and let's see what's inside!").also { stage++ }
             124 -> npcl(FaceAnim.FRIENDLY, "Wow! It's an Balance Book of Guthix! I thought these things had all vanished! Well, it's all yours, I hope you appreciate it.").also { stage++ }
-            125 -> {
-                end()
-                if (removeItem(player!!, Items.RUSTY_CASKET_3849)) {
-                    player.savedData.globalData.godBook = GodBook.BOOK_OF_BALANCE.ordinal
-                    addItemOrDrop(player!!, Items.DAMAGED_BOOK_3843)
-                }
-            }
+            125 -> receiveBook(GodBook.BOOK_OF_BALANCE)
         }
         return true
+    }
+
+    private fun noRoom(): Boolean {
+        player("Sorry, I don't have enough room.")
+        stage = END_DIALOGUE
+        return true
+    }
+
+    private fun canReadCasket(): Boolean {
+        val data = player.savedData.globalData
+        return isQuestComplete(player, Quests.HORROR_FROM_THE_DEEP.questName) &&
+            inInventory(player, Items.RUSTY_CASKET_3849) && data.godBook == -1 && data.godPages.none { it } &&
+            GodBook.values().none { data.hasCompletedGodBook(it) } && !GodBook.hasDamagedBook(player)
+    }
+
+    private fun receiveBook(book: GodBook) {
+        end()
+        if (!canReadCasket() || !removeItem(player, Items.RUSTY_CASKET_3849)) return
+        if (!addItem(player, book.damagedBookId)) {
+            addItemOrDrop(player, Items.RUSTY_CASKET_3849)
+            return
+        }
+        player.savedData.globalData.godBook = book.ordinal
+        setAttribute(player, GameAttributes.GOD_BOOKS, true)
     }
 
     override fun getIds(): IntArray = intArrayOf(NPCs.JOSSIK_1334)

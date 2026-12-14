@@ -1,22 +1,23 @@
 package content.region.fremennik.lighthouse.quest.horror.npc
 
 import core.api.sendMessage
-import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 
 class DagannothSessionPulse(
-    val player: Player,
+    private val session: DagannothSession,
 ) : Pulse() {
-    var counter = 0
+    private var counter = 0
 
     override fun pulse(): Boolean {
+        if (!session.isCurrent()) {
+            session.close()
+            return true
+        }
         when (counter++) {
-            0 -> sendMessage(player, "A horror from the ocean depths...")
+            0 -> sendMessage(session.player, "A horror from the ocean depths...")
             3 -> {
-                if (player.getExtension<Any?>(DagannothSession::class.java) != null) {
-                    return true
-                }
-                DagannothSession.create(player).start().also { return true }
+                session.start()
+                return true
             }
         }
         return false

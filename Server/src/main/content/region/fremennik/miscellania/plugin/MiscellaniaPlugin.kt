@@ -1,14 +1,15 @@
 package content.region.fremennik.miscellania.plugin
 
-import content.data.Quests
-
 import content.region.fremennik.miscellania.dialogue.FerdDialogue
 import content.region.fremennik.miscellania.dialogue.FullangrDialogue
+import content.region.fremennik.miscellania.dialogue.ThorodinDialogue
 import core.api.*
 import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.player.Player
 import shared.consts.NPCs
+import shared.consts.Vars
 
 /**
  * @author qmqz (original MiscCitizenGoodDayDialogue)
@@ -16,6 +17,15 @@ import shared.consts.NPCs
 class MiscellaniaPlugin : InteractionListener {
 
     companion object {
+        internal fun isRuler(player: Player): Boolean =
+            getVarp(player, Vars.VARP_QUEST_THRONE_OF_MISCELLANIA_PROGRESS_359) >= 100
+
+        internal fun title(player: Player): String = when {
+            isRuler(player) -> "Your Royal Highness"
+            player.isMale -> "sir"
+            else -> "madam"
+        }
+
         private val MISC_CASTLE_NPC = intArrayOf(
             NPCs.ALRIK_1381,
             NPCs.BRODDI_1390,
@@ -32,6 +42,7 @@ class MiscellaniaPlugin : InteractionListener {
             NPCs.THORA_3927,
             NPCs.TJORVI_3925,
             NPCs.FERD_3937,
+            NPCs.THORODIN_3936,
             NPCs.FULLANGR_3934,
             NPCs.RUNOLF_3924
         )
@@ -41,21 +52,22 @@ class MiscellaniaPlugin : InteractionListener {
         on(MISC_CASTLE_NPC, IntType.NPC, "talk-to") { player, node ->
             sendPlayerDialogue(player, "Hello.", FaceAnim.FRIENDLY)
             addDialogueAction(player) { _, button ->
-                if(button > 0)
-                    sendNPCDialogue(player, node.id, "Good day, Your Royal Highness.")
+                if (button > 0)
+                    sendNPCDialogue(player, node.id, "Good day, ${title(player)}.")
             }
             return@on true
         }
 
         on(MISC_DUNG_NPC, IntType.NPC, "talk-to") { player, node ->
             when(node.id) {
-                NPCs.FERD_3937 -> openDialogue(player, FerdDialogue(), node.id)
-                NPCs.FULLANGR_3934 -> openDialogue(player, FullangrDialogue(), node.id)
+                NPCs.FERD_3937 -> openDialogue(player, FerdDialogue(), node.asNpc())
+                NPCs.THORODIN_3936 -> openDialogue(player, ThorodinDialogue(), node.asNpc())
+                NPCs.FULLANGR_3934 -> openDialogue(player, FullangrDialogue(), node.asNpc())
                 else -> {
                     sendPlayerDialogue(player, "Hello.", FaceAnim.FRIENDLY)
                     addDialogueAction(player) { _, button ->
-                        if(button > 0)
-                            sendNPCDialogue(player, node.id, "Good day, Your Royal Highness.")
+                        if (button > 0)
+                            sendNPCDialogue(player, node.id, "Good day, ${title(player)}.")
                     }
                 }
             }
@@ -73,13 +85,13 @@ class MiscellaniaPlugin : InteractionListener {
         }
 
         on(NPCs.GREENGROCER_1394, IntType.NPC, "talk-to") { player, node ->
-            if (!hasRequirement(player, Quests.THRONE_OF_MISCELLANIA.questName, false)) {
-                sendNPCDialogueLines(player, node.id, FaceAnim.NEUTRAL, false, "Welcome, Sir.", "I sell only the finest and freshest vegetables!")
+            if (!isRuler(player)) {
+                sendNPCDialogueLines(player, node.id, FaceAnim.NEUTRAL, false, "Welcome, ${if (player.isMale) "Sir" else "Madam"}.", "I sell only the finest and freshest vegetables!")
             } else {
                 sendNPCDialogueLines(player, node.id, FaceAnim.NEUTRAL, false, "Welcome, Your Royal Highness.", "I sell only the finest and freshest vegetables.")
             }
             addDialogueAction(player) { _, button ->
-                if(button > 0)
+                if (button > 0)
                     openNpcShop(player, node.id)
             }
             return@on true

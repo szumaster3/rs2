@@ -25,7 +25,7 @@ class LarrissaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         val questStage = getQuestStage(player!!, Quests.HORROR_FROM_THE_DEEP.questName)
-        when (questStage) {
+        when (if (stage in 18..24 && questStage == 1) 0 else questStage) {
             0 -> when (stage) {
                 0 -> playerl(FaceAnim.FRIENDLY, "Hello there.").also { stage++ }
                 1 -> npcl(FaceAnim.HALF_GUILTY, "Oh, thank Armadyl! I am in such a worry... please help me!").also { stage++ }
@@ -57,6 +57,7 @@ class LarrissaDialogue(player: Player? = null) : Dialogue(player) {
                 17 -> {
                     npc(FaceAnim.FRIENDLY, "OH! THANK YOU SO MUCH! I know my darling", "would never have left with the lighthouse lights off", "and without even telling me where he's gone!").also {
                         stage = 18
+                        setQuestStage(player, Quests.HORROR_FROM_THE_DEEP.questName, 1)
                         setVarbit(player!!, Vars.VARBIT_QUEST_HORROR_FROM_THE_DEEP_PROGRESS_34, 1, true)
                     }
                 }
@@ -70,11 +71,7 @@ class LarrissaDialogue(player: Player? = null) : Dialogue(player) {
                 21 -> npcl(FaceAnim.FRIENDLY, "I don't exactly know where he has gone, but I am sure he went somewhere to practice his agility. If you see him, his name is Gunnjorn. Mention my name, he will recognise it.").also { stage = 18 }
                 22 -> npcl(FaceAnim.FRIENDLY, "Well, I am not just some helpless girl! I have pretty good agility, so you will only need to use two planks to make a ledge that I can balance along.").also { stage++ }
                 23 -> npcl(FaceAnim.FRIENDLY, "Just use a plank on each side of the bridge. You will need a hammer, and thirty steel nails for each plank you use as well. I believe there are some planks near here...").also { stage = 18 }
-                24 -> {
-                    end()
-                    npcl(FaceAnim.FRIENDLY, "Thank you so much!")
-                    // setQuestStage(player, Quests.HORROR_FROM_THE_DEEP.questName, 1)
-                }
+                24 -> npcl(FaceAnim.FRIENDLY, "Thank you so much!").also { stage = END_DIALOGUE }
             }
 
             in 1..29 -> {

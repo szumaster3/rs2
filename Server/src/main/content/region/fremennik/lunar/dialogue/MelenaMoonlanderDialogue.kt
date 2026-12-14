@@ -39,7 +39,7 @@ class MelenaMoonlanderDialogue(player: Player? = null) : Dialogue(player) {
             17 -> npc(FaceAnim.HALF_THINKING, "Don't you realise we can read your mind.").also { stage++ }
             18 -> player(FaceAnim.SUSPICIOUS, "Oh, of course. How do you manage to do that?").also { stage++ }
             19 -> npcl(FaceAnim.FRIENDLY, "It's quite simple, everyone has a resonance that is responded to by the moon. This resonance changes depending on what we are thinking. You can tune yourself in to listen to this").also { stage++ }
-            20 -> npcl(FaceAnim.FRIENDLY, "resonance with practice - it's a life long quest for the members of the Moon Clan, but its especially easy to read with outsiders like yourself,").also { stage++ }
+            20 -> npcl(FaceAnim.FRIENDLY, "resonance with practice - it's a life long quest for the members of the Moon Clan, but it's especially easy to read with outsiders like yourself,").also { stage++ }
             21 -> npc(FaceAnim.FRIENDLY, "as you are far louder and unguarded.").also { stage++ }
             22 -> player(FaceAnim.SUSPICIOUS, "I see. I best be careful what I think of then.").also { stage++ }
             23 -> player(FaceAnim.WORRIED, "...").also { stage++ }

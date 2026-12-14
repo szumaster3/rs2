@@ -19,15 +19,15 @@ import shared.consts.NPCs
 @Initializable
 class MariaGunnarsDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.firstOrNull() as? NPC ?: return false
         if (npc.id == NPCs.MARIA_GUNNARS_5508) {
             if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
                 npcl(FaceAnim.HALF_GUILTY, "I do not speak to outerlanders. Maybe you should speak with Rellekka's Chieftain.").also { stage = END_DIALOGUE }
             } else {
-                npcl(FaceAnim.HAPPY, "Welcome back, ${getAttribute(player!!, "fremennikname", "name")}. Do you have any questions?").also { stage = 22 }
+                npcl(FaceAnim.HAPPY, "Welcome back, ${getAttribute(player, "fremennikname", player.username)}. Do you have any questions?").also { stage = 22 }
             }
         } else {
-            npcl(FaceAnim.HAPPY, "Hi, ${getAttribute(player!!, "fremennikname", "name")}, you should speak with Burgher Mawnis Burowgar in the main chambers. Do you have any questions?",).also { stage = 0 }
+            npcl(FaceAnim.HAPPY, "Hi, ${getAttribute(player, "fremennikname", player.username)}, you should speak with Burgher Mawnis Burowgar in the main chambers. Do you have any questions?",).also { stage = 0 }
         }
         return true
     }
@@ -61,7 +61,7 @@ class MariaGunnarsDialogue(player: Player? = null) : Dialogue(player) {
             15 -> npcl(FaceAnim.HALF_GUILTY, "Given his personality I'm not surprised he hasn't found a bride yet!").also { stage = END_DIALOGUE }
             16 -> npcl(FaceAnim.HALF_GUILTY, "To be honest with you, I do not keep up to date with all the goings on here now that I have a home in Rellekka.").also { stage++ }
             17 -> npcl(FaceAnim.HAPPY, "However, Neitiznot seems a happy place!").also { stage++ }
-            18 -> npcl(FaceAnim.HALF_GUILTY, "The Burgher seems a wiser rule than King Sorvott, although I believe he is worried about the trolls at the moment. They seem to be a big threat.").also { stage = END_DIALOGUE }
+            18 -> npcl(FaceAnim.HALF_GUILTY, "The Burgher seems a wiser ruler than King Sorvott, although I believe he is worried about the trolls at the moment. They seem to be a big threat.").also { stage = END_DIALOGUE }
             19 -> npc("Sure.").also { stage++ }
             20 -> end().also { FremennikBoat.sail(player, Travel.NEITIZNOT_TO_RELLEKKA) }
             21 -> npc("Fare thee well.").also { stage = END_DIALOGUE }

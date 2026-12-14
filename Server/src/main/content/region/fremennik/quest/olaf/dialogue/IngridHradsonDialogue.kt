@@ -3,6 +3,7 @@ package content.region.fremennik.quest.olaf.dialogue
 import content.data.Quests
 
 import content.data.GameAttributes
+import content.region.fremennik.quest.olaf.OlafsQuest
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -12,7 +13,6 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
-import shared.consts.Vars
 
 /**
  * Represents the Ingrid Hradson dialogue.
@@ -25,9 +25,11 @@ class IngridHradsonDialogue(player: Player? = null) : Dialogue(player) {
         npc = objects[0] as NPC
         if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
             npcl(FaceAnim.ANNOYED, "Outerlander, I have work to be getting on with... Please stop bothering me.").also { stage = END_DIALOGUE }
-        } else if (isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) && getQuestStage(player, Quests.OLAFS_QUEST.questName) == 0) {
+        } else if (getQuestStage(player, Quests.OLAFS_QUEST.questName) == 0 ||
+            OlafsQuest.deliveryProgress(player) >= 2 ||
+            getQuestStage(player, Quests.OLAFS_QUEST.questName) > 2) {
             npc(FaceAnim.FRIENDLY, "Good afternoon! How do you like our village?").also { stage = 10 }
-        } else if (isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) && getQuestStage(player, Quests.OLAFS_QUEST.questName) == 1) {
+        } else if (getQuestStage(player, Quests.OLAFS_QUEST.questName) == 1) {
             npc(FaceAnim.ASKING, "Hello again! Have you any word from my husband?").also { stage = 12 }
         } else {
             player("Excuse me, but are you Ingrid? The same Ingrid that","is married to Olaf Hradson?")
@@ -42,7 +44,7 @@ class IngridHradsonDialogue(player: Player? = null) : Dialogue(player) {
             3 -> player("An expensive, exotic gift from the far-flung and tropical","shores of the Island of Obscurity.").also { stage++ }
             4 -> npc(FaceAnim.FRIENDLY, "How wonderful! I assumed from the way the big oaf", "always referred to the rigging as 'big strings' that he", "couldn't navigate his way out of a soggy paper page.", "So, can I see the gift he sent?").also { stage++ }
             // If the player has the crude carving.
-            5 -> if(removeItem(player, Items.CRUDE_CARVING_11032)) {
+            5 -> if (inInventory(player, Items.CRUDE_CARVING_11032)) {
                 player("Certainly! Here it is. He sends his best wishes along", "with it.")
                 stage++
             } else {
@@ -53,12 +55,16 @@ class IngridHradsonDialogue(player: Player? = null) : Dialogue(player) {
             6 -> npc(FaceAnim.FRIENDLY, "I see. It looks like a log with 'Olaf was here' carved in","it.").also { stage++ }
             7 -> player("It's tribal. Very tribal! I watched the natives carve it","myself.").also { stage++ }
             8 -> {
+                if (!removeItem(player, Items.CRUDE_CARVING_11032)) {
+                    end()
+                    return true
+                }
                 npc(FaceAnim.FRIENDLY, "Well, since you have come such a long way, you can","have this. I baked it this morning, so it's still nice and","fresh.")
-                addItem(player, Items.BREAD_2309)
-                val progress = getVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_PROGRESS_3534)
+                addItemOrDrop(player, Items.BREAD_2309)
+                val progress = OlafsQuest.deliveryProgress(player)
                 if (progress < 2) {
                     val volfDone = getAttribute(player, GameAttributes.OLAF_VOLF_DELIVERED, false)
-                    setVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_PROGRESS_3534, if (volfDone) 3 else 2, true)
+                    OlafsQuest.saveDeliveryProgress(player, if (volfDone) 3 else 2)
                 }
                 stage++
             }

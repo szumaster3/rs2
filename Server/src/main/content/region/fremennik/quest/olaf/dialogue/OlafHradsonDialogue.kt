@@ -3,6 +3,7 @@ package content.region.fremennik.quest.olaf.dialogue
 import content.data.Quests
 
 import content.data.GameAttributes
+import content.region.fremennik.quest.olaf.OlafsQuest
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -19,12 +20,14 @@ import shared.consts.*
 @Initializable
 class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
 
+    private var handingOverCarvings = false
+
     override fun open(vararg objects: Any?): Boolean {
         npc = objects[0] as NPC
         // If The Fremennik Trials has not been completed.
         if(!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
             npcl(FaceAnim.ANGRY, "Outerlander, I have work to be getting on with... Please stop bothering me.").also { stage = END_DIALOGUE }
-            return false
+            return true
         }
         // Talking to Olaf after the quest.
         if (isQuestComplete(player, Quests.OLAFS_QUEST.questName)) {
@@ -40,7 +43,7 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
 
         // Talking to Olaf with the windswept logs.
         if (getQuestStage(player, Quests.OLAFS_QUEST.questName) == 1) {
-            if (removeItem(player, Items.WINDSWEPT_LOGS_11035)) {
+            if (inInventory(player, Items.WINDSWEPT_LOGS_11035)) {
                 handleCarvings(stage)
             } else {
                 // Talking to Olaf again without the windswept logs.
@@ -62,7 +65,7 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         // Talking to Olaf Hradson again after receiving Sven's last map.
-        if (getQuestStage(player, Quests.OLAFS_QUEST.questName) == 4) {
+        if (getQuestStage(player, Quests.OLAFS_QUEST.questName) in 4..99) {
             // If the player has Sven's last map.
             if(inInventory(player, Items.SVENS_LAST_MAP_11034)){
                 npcl(FaceAnim.NEUTRAL, "Hey! I'm trying to carve and you're standing in my light! Move it!")
@@ -74,15 +77,14 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
 
-        if (getQuestStage(player, Quests.OLAFS_QUEST.questName) == 100) {
-            npc(FaceAnim.NEUTRAL, "I'll sit here and practise carving.")
-            stage = END_DIALOGUE
-            return true
-        }
-        return true
+        return false
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+        if (handingOverCarvings) {
+            handleCarvings(stage)
+            return true
+        }
         when (stage) {
             100 -> {
                 player("Not yet. I just popped back to see how you were doing.")
@@ -158,7 +160,8 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
             24 -> player("Wow, you must have pretty good eyes to be able to see", "a single tree from the water during a heavy storm.").also { stage++ }
             25 -> npc(FaceAnim.NEUTRAL, "Yes...great eyes...they run in the family.").also {
                 setQuestStage(p, Quests.OLAFS_QUEST.questName, 1)
-                setVarbit(p, Vars.VARBIT_QUEST_OLAFS_QUEST_PROGRESS_3534, 1, save = true)
+                OlafsQuest.saveDeliveryProgress(p, 1)
+                removeAttribute(p, GameAttributes.OLAF_VOLF_DELIVERED)
                 stage = END_DIALOGUE
             }
         }
@@ -175,9 +178,20 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
                 stage++
             }
             3 -> {
+                if (freeSlots(player) < 1) {
+                    sendMessage(player, "You don't have enough inventory space.")
+                    end()
+                    return
+                }
+                if (!removeItem(player, Items.WINDSWEPT_LOGS_11035)) {
+                    end()
+                    return
+                }
                 npc(FaceAnim.NEUTRAL, "Done!")
                 addItemOrDrop(player, Items.CRUDE_CARVING_11032)
                 addItemOrDrop(player, Items.CRUDER_CARVING_11033)
+                setQuestStage(player, Quests.OLAFS_QUEST.questName, 2)
+                handingOverCarvings = true
                 stage++
             }
             4 -> player("That's it?").also { stage++ }
@@ -187,7 +201,6 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
             8 -> npc(FaceAnim.FRIENDLY, "And this one is for my son, Volf. Kids love planks in", "my experience. Tell him I said hello.").also { stage++ }
             9 -> player("Alright. They live in Rellekka, right?").also { stage++ }
             10 -> npc(FaceAnim.NEUTRAL, "Yes. Hurry back! And don't forget the story: I'm not", "here, I'm someplace far away.").also {
-                setQuestStage(player, Quests.OLAFS_QUEST.questName, 2)
                 stage = END_DIALOGUE
             }
         }
@@ -197,7 +210,7 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             // Talking to Olaf Hradson before delivering the carvings.
             0 -> {
-                val progress = getVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_PROGRESS_3534)
+                val progress = OlafsQuest.deliveryProgress(player)
 
                 if (progress < 3) {
                     val needWife = progress < 2
@@ -227,7 +240,7 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
             1 -> npc(FaceAnim.NEUTRAL, "So... cold... need... fire.").also {
-                if(getVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_PROGRESS_3534) != 3){
+                if(OlafsQuest.deliveryProgress(player) != 3){
                 stage = END_DIALOGUE
             } else {
                 stage++
@@ -242,11 +255,11 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
             } else {
                 npc(FaceAnim.ANGRY, "Just get the...fire burning. Use...these.")
                 addItemOrDrop(player, Items.DAMP_PLANKS_11031, 1)
+                OlafsQuest.saveDeliveryProgress(player, 4)
                 stage++
             }
             7 -> player("Well, at least give me the map like you promised!").also { stage++ }
             8 -> npc(FaceAnim.NEUTRAL, "Too...cold...to...hear...whining.").also {
-                setVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_PROGRESS_3534, 4, true)
                 stage = END_DIALOGUE
             }
             9 -> if(!inInventory(player, Items.CRUDE_CARVING_11032)){
@@ -288,14 +301,10 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
     private fun handleFire(s: Int) {
         when (stage) {
             // Talking to Olaf Hradson again after lighting the fire.
-            0 -> if(getVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_PROGRESS_3534) != 4) {
-                npcl(FaceAnim.SAD,"So...very...cold. Almost cold enough to tear up an old map with my fevered shivering. Cough, cough.").also { stage = END_DIALOGUE }
-            } else {
-                npc(FaceAnim.NEUTRAL, "Ahhhhhhhh... Much better.").also { stage++ }
-            }
+            0 -> npc(FaceAnim.NEUTRAL, "Ahhhhhhhh... Much better.").also { stage++ }
             1 -> player("Well, I'm glad you're happy. Can I have that map now?").also { stage++ }
             // If the player does not have any bread or cooked fish.
-            2 -> if(!inInventory(player, Items.BREAD_2309) || !inInventory(player, Items.SHARK_385)){
+            2 -> if(!inInventory(player, Items.BREAD_2309) && !inInventory(player, Items.SHARK_385)){
                 npcl(FaceAnim.NEUTRAL, "Well, regardless, you've more than earned this map. It was the last one my grandfather, Sven the Helmsman, ever made.")
                 stage = 16
             } else {

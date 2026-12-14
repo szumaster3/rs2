@@ -1,10 +1,10 @@
 package content.region.fremennik.lighthouse.quest.horror.cutscene
 
 import content.region.fremennik.lighthouse.quest.horror.npc.DagannothSessionPulse
+import content.region.fremennik.lighthouse.quest.horror.npc.DagannothSession
 import core.api.clearHintIcon
 import core.api.transformNpc
 import core.api.registerHintIcon
-import core.api.runTask
 import core.game.activity.Cutscene
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
@@ -14,9 +14,11 @@ import shared.consts.NPCs
 class DagannothBossCutscene(
     player: Player,
 ) : Cutscene(player) {
+    private val wasRunning = player.settings.isRunToggled
+
     override fun setup() {
         setExit(player.location.transform(0, 0, 0))
-        if (player.settings.isRunToggled) {
+        if (wasRunning) {
             player.settings.toggleRun()
         }
         addNPC(JOSSIK, 22, 25, Direction.NORTH_WEST)
@@ -24,37 +26,46 @@ class DagannothBossCutscene(
     }
 
     override fun runStage(stage: Int) {
+        val monster = getNPC(DAGANNOTH_NECK)
+        if (monster == null) {
+            finishScene(false)
+            return
+        }
         when (stage) {
             0 -> {
-                registerHintIcon(player, getNPC(DAGANNOTH_NECK)!!)
+                registerHintIcon(player, monster)
                 moveCamera(22, 42, 400)
                 rotateCamera(5, 30)
                 timedUpdate(1)
             }
 
             1 -> {
-                move(getNPC(DAGANNOTH_NECK)!!, 17, 38)
-                transformNpc(getNPC(DAGANNOTH_NECK)!!, DAGANNOTH_BODY, 10)
+                move(monster, 17, 38)
+                transformNpc(monster, DAGANNOTH_BODY, 10)
                 timedUpdate(1)
             }
 
             2 -> {
-                transformNpc(getNPC(DAGANNOTH_NECK)!!, DAGANNOTH_LEGS, 10)
+                transformNpc(monster, DAGANNOTH_LEGS, 10)
                 timedUpdate(2)
             }
 
             3 -> {
-                transformNpc(getNPC(DAGANNOTH_NECK)!!, DAGANNOTH_FULL, 10)
+                transformNpc(monster, DAGANNOTH_FULL, 10)
                 timedUpdate(2)
             }
 
-            4 -> {
-                end()
-                resetCamera()
-                runTask(player, 12) {
-                    clearHintIcon(player)
-                    GameWorld.Pulser.submit(DagannothSessionPulse(player))
-                }
+            4 -> finishScene(true)
+        }
+    }
+
+    private fun finishScene(beginFight: Boolean) {
+        end(fade = true) {
+            resetCamera()
+            clearHintIcon(player)
+            if (wasRunning && !player.settings.isRunToggled) player.settings.toggleRun()
+            if (beginFight) {
+                DagannothSession.create(player, 60)?.let { GameWorld.Pulser.submit(DagannothSessionPulse(it)) }
             }
         }
     }

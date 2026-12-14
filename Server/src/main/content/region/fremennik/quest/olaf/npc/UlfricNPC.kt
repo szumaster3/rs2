@@ -16,6 +16,9 @@ import shared.consts.NPCs
 
 class UlfricNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 
+    private var questOwner: Player? = null
+    private var spawned = false
+
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC = UlfricNPC(id, location)
 
     override fun getIds(): IntArray = intArrayOf(NPCs.OLAF2_ULFRIC_3706, NPCs.OLAF2_ULFRIC_RISE_3710)
@@ -34,15 +37,23 @@ class UlfricNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, locat
 
             val ulfric = UlfricNPC(NPCs.OLAF2_ULFRIC_RISE_3710)
             ulfric.location = Location.create(2744, 10161, 0)
+            ulfric.questOwner = player
+            ulfric.isRespawn = false
             ulfric.isWalks = true
             ulfric.isAggressive = true
             ulfric.isActive = true
             setAttribute(player, GameAttributes.OLAF_ULFRIC_SPAWN, ulfric)
+            registerLogoutListener(player, GameAttributes.OLAF_ULFRIC_SPAWN) { p ->
+                clearUlfric(p)
+                ulfric.questOwner = null
+                if (ulfric.isActive && ulfric.spawned) ulfric.clear()
+            }
             GameWorld.Pulser.submit(
-                object : Pulse(1, ulfric) {
+                object : Pulse(1, player, ulfric) {
                     var counter = 0
 
                     override fun pulse(): Boolean {
+                        if (ulfric.questOwner !== player) return true
                         when (counter++) {
                             1 -> {
                                 lock(player, 3)
@@ -52,6 +63,7 @@ class UlfricNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, locat
                                 // camera.rotateTo(x, y, 300, 1000)
                                 // camera.panTo(x, y, 200, 1000)
                                 ulfric.init()
+                                ulfric.spawned = true
                                 return false
                             }
                             2 -> {
@@ -77,13 +89,17 @@ class UlfricNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, locat
     }
 
     override fun finalizeDeath(killer: Entity?) {
-        if (killer is Player) {
-            clearHintIcon(killer)
-            clearUlfric(killer)
-            setQuestStage(killer, Quests.OLAFS_QUEST.questName, 99)
+        val player = questOwner
+        questOwner = null
+        if (player != null && getAttribute<UlfricNPC?>(player, GameAttributes.OLAF_ULFRIC_SPAWN, null) === this) {
+            clearHintIcon(player)
+            clearUlfric(player)
+            clearLogoutListener(player, GameAttributes.OLAF_ULFRIC_SPAWN)
+            if (killer === player && getQuestStage(player, Quests.OLAFS_QUEST.questName) == 98) {
+                setQuestStage(player, Quests.OLAFS_QUEST.questName, 99)
+            }
         }
-        clear()
-        super.finalizeDeath(killer)
+        if (killer != null) super.finalizeDeath(killer) else clear()
     }
 }
 

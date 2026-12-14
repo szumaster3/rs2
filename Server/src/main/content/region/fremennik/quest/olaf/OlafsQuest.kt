@@ -13,6 +13,28 @@ import shared.consts.Vars
 @Initializable
 class OlafsQuest : Quest(Quests.OLAFS_QUEST) {
 
+    companion object {
+        private const val DELIVERY_PROGRESS = "/save:olafs-quest:delivery-progress"
+
+        fun deliveryProgress(player: Player): Int = getAttribute(player, DELIVERY_PROGRESS, 1)
+
+        fun saveDeliveryProgress(player: Player, progress: Int) {
+            setAttribute(player, DELIVERY_PROGRESS, progress)
+        }
+    }
+
+    override fun getConfig(player: Player, stage: Int): IntArray {
+        // Older saves used the quest list varbit for the deliveries. Preserve it before tab sync.
+        if (stage == 2 && getAttribute(player, DELIVERY_PROGRESS, 0) == 0) {
+            val legacy = getVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_PROGRESS_3534)
+            when {
+                inInventory(player, Items.DAMP_PLANKS_11031) -> saveDeliveryProgress(player, 4)
+                legacy in 1..4 -> saveDeliveryProgress(player, legacy)
+            }
+        }
+        return super.getConfig(player, stage)
+    }
+
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
         var line = 11
@@ -28,25 +50,25 @@ class OlafsQuest : Quest(Quests.OLAFS_QUEST) {
             line(player, "</col>Must be able to defeat a level 100 monster.", line++)
             line(player,     if (isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)
             ) {
-                "---I need to have completed the Fremennik Trails Quest./--"
+                "---I need to have completed the Fremennik Trials Quest./--"
             } else {
-                "!!I need to have completed the Fremennik Trails Quest..??"
+                "!!I need to have completed the Fremennik Trials Quest.??"
             }, line++)
         }
 
         if(stage == 1){
-            line(player, "Having spoken to Olad Hradson, I have agreed to help", line++, false)
+            line(player, "Having spoken to Olaf Hradson, I have agreed to help", line++, false)
             line(player, "him convince his family that he is a good navigator.", line++, false)
         }
 
         if(stage == 2){
-            line(player, "Having spoken to Olad Hradson, I have agreed to help", line++, true)
+            line(player, "Having spoken to Olaf Hradson, I have agreed to help", line++, true)
             line(player, "him convince his family that he is a good navigator.", line++, true)
             line++
             line(player, "I have taken the logs from the windswept tree", line++, true)
             line(player, "to Olaf Hradson.", line++, true)
             line++
-            if(getVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_PROGRESS_3534) >= 3) {
+            if(deliveryProgress(player) >= 3) {
                 line(player, "I have taken the carvings to Olaf Hradson's", line++, true)
                 line(player, "wife, Ingrid, and his son, Volf.", line++, true)
                 line(player, "I should talk with Olaf Hradson to get my reward.", line, inInventory(player, Items.DAMP_PLANKS_11031))
@@ -59,7 +81,7 @@ class OlafsQuest : Quest(Quests.OLAFS_QUEST) {
         }
 
         if(stage == 3){
-            line(player, "Having spoken to Olad Hradson, I have agreed to help", line++, true)
+            line(player, "Having spoken to Olaf Hradson, I have agreed to help", line++, true)
             line(player, "him convince his family that he is a good navigator.", line++, true)
             line++
             line(player, "I have taken the logs from the windswept tree", line++, true)
@@ -76,7 +98,7 @@ class OlafsQuest : Quest(Quests.OLAFS_QUEST) {
         }
 
         if(stage == 4) {
-            line(player, "Having spoken to Olad Hradson, I have agreed to help", line++, true)
+            line(player, "Having spoken to Olaf Hradson, I have agreed to help", line++, true)
             line(player, "him convince his family that he is a good navigator.", line++, true)
             line++
             line(player, "I have taken the logs from the windswept tree", line++, true)
@@ -98,7 +120,7 @@ class OlafsQuest : Quest(Quests.OLAFS_QUEST) {
         }
 
         if(stage == 98){
-            line(player, "Having spoken to Olad Hradson, I have agreed to help", line++, true)
+            line(player, "Having spoken to Olaf Hradson, I have agreed to help", line++, true)
             line(player, "him convince his family that he is a good navigator.", line++, true)
             line++
             line(player, "I have taken the logs from the windswept tree", line++, true)
@@ -124,7 +146,7 @@ class OlafsQuest : Quest(Quests.OLAFS_QUEST) {
         }
 
         if(stage == 99){
-            line(player, "Having spoken to Olad Hradson, I have agreed to help", line++, true)
+            line(player, "Having spoken to Olaf Hradson, I have agreed to help", line++, true)
             line(player, "him convince his family that he is a good navigator.", line++, true)
             line++
             line(player, "I have taken the logs from the windswept tree", line++, true)
@@ -150,7 +172,7 @@ class OlafsQuest : Quest(Quests.OLAFS_QUEST) {
         }
 
         if (stage == 100) {
-            line(player, "Having spoken to Olad Hradson, I have agreed to help", line++, true)
+            line(player, "Having spoken to Olaf Hradson, I have agreed to help", line++, true)
             line(player, "him convince his family that he is a good navigator.", line++, true)
             line++
             line(player, "I have taken the logs from the windswept tree", line++, true)

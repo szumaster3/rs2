@@ -55,6 +55,6 @@ class SkeletonFremennikNPC(
             }
         }
 
-        super.finalizeDeath(killer)
+        if (killer != null) super.finalizeDeath(killer) else clear()
     }
 }

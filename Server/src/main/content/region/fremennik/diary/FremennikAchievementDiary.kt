@@ -2,10 +2,9 @@ package content.region.fremennik.diary
 
 import content.global.plugins.iface.AppearanceInterface
 import content.global.travel.fairyring.FairyRing
-import content.minigame.barbassault.dialogue.CaptainCainDialogue
+import content.region.kandarin.baxtorian.OttoGodblessedDialogue
 import content.region.fremennik.rellekka.dialogue.RellekkaHuntingExpertDialogue
 import content.region.fremennik.rellekka.quest.viking.dialogue.ChieftanBrundtDialogue
-import core.api.getStatLevel
 import core.api.inBorders
 import core.api.inEquipment
 import core.game.diary.DiaryAreaTask
@@ -15,7 +14,7 @@ import core.game.diary.DiaryProgress
 import core.game.event.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
-import core.game.node.entity.skill.Skills
+import core.game.node.entity.npc.NPC
 import core.game.world.map.zone.ZoneBorders
 import shared.consts.Components
 import shared.consts.Items
@@ -28,15 +27,8 @@ import shared.consts.Scenery
 
 class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
     companion object {
-        private const val ATTRIBUTE_SEAWEED_PICKED = "diary:fremennik:seaweed-picked"
-        private const val ATTRIBUTE_ROCK_CRAB_KILLCOUNT = "diary:fremennik:rock-crabs-killed"
-        private const val ATTRIBUTE_BARBARIAN_FISHING_TRAINING = "barbtraining:fishing"
-        private const val ATTRIBUTE_BARBARIAN_HUNTING_TRAINING = "barbtraining:hunting"
-        private const val ATTRIBUTE_DAGANNOTHS_KILLCOUNT = "diary:fremennik:dagannoths-killed"
-
         private val WINDSWEPT_TREE_AREA = ZoneBorders(2743, 3718, 2750, 3737)
         private val RELLEKKA_HUNTING_AREA = ZoneBorders(2723, 3776, 2743, 3796)
-        private val ECTERNIA_TREE_AREA = ZoneBorders(2592, 3887, 2620, 3899)
         private val RELLEKKA_BLACKSMITH_AREA = ZoneBorders(2616, 3658, 2621, 3668)
 
         private val FISHING_SPOTS = arrayOf(NPCs.FISHING_SPOT_309, NPCs.FISHING_SPOT_334, NPCs.FISHING_SPOT_324, NPCs.FISHING_SPOT_322)
@@ -93,33 +85,16 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         ),
     )
 
-    // when (event.attribute) {
-    //            "/save:$ATTRIBUTE_BARBARIAN_FISHING_TRAINING" -> {
-    //                if (event.value !is Boolean) return
-    //                if (event.value) {
-    //                    finishTask(
-    //                        player,
-    //                        DiaryLevel.EASY,
-    //                        EasyTasks.OTTO_GODBLESSED_LEARN_BARBARIAN_FISHING,
-    //                        5652
-    //                    )
-    //                }
-    //            }
-    //        }
-
     override fun onDialogueOpened(
         player: Player,
         event: DialogueOpenEvent,
     ) {
         when (event.dialogue) {
-            is CaptainCainDialogue -> {
-                finishTask(
-                    player,
-                    DiaryLevel.EASY,
-                    EasyTasks.BARBARIAN_ASSAULT_VIEW_REWARDS
-                )
+            is OttoGodblessedDialogue -> if (player.savedData.activityData.barbarianFishing ||
+                player.savedData.activityData.barbarianBarehandFishing
+            ) {
+                finishTask(player, DiaryLevel.EASY, EasyTasks.OTTO_GODBLESSED_LEARN_BARBARIAN_FISHING)
             }
-
             is RellekkaHuntingExpertDialogue -> {
                 finishTask(
                     player,
@@ -135,8 +110,11 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         event: DialogueOptionSelectionEvent,
     ) {
         when (event.dialogue) {
+            is OttoGodblessedDialogue -> if (event.currentStage == 105) {
+                finishTask(player, DiaryLevel.EASY, EasyTasks.OTTO_GODBLESSED_LEARN_BARBARIAN_FISHING)
+            }
             is ChieftanBrundtDialogue -> {
-                if (event.currentStage == 632) {
+                if (event.currentStage == 617 && event.optionId == 3) {
                     finishTask(
                         player,
                         DiaryLevel.MEDIUM,
@@ -151,27 +129,32 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         player: Player,
         event: ResourceProducedEvent,
     ) {
-        when (player.viewport.region!!.id) {
-            10553 ->
-                if (event.source.id in FISHING_SPOTS) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.PIER_CATCH_FISH
-                    )
-                } else if (event.itemId == Items.CHEESE_1985) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.MAKE_CHEESE_WITH_CHURN
-                    )
-                } else if (event.source.id == Scenery.FISH_STALL_4277) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.STEAL_FISH_FROM_STALL
-                    )
-                }
+        if (event.itemId == Items.VIAL_229 && event.source === player && inBorders(player, RELLEKKA_BLACKSMITH_AREA)) {
+            repeat(event.amount.coerceIn(0, 3)) {
+                progressIncrementalTask(player, DiaryProgress.FREMENNIK_VIALS)
+            }
+        }
+        if (event.source is NPC && event.itemId == Items.RAW_TUNA_359 && player.savedData.activityData.barbarianBarehandFishing) {
+            finishTask(player, DiaryLevel.HARD, HardTasks.CATCH_TUNA_WITHOUT_HARPOON)
+        }
+        when (player.location.regionId) {
+            10811 -> if (event.source.id == Scenery.COLLAPSED_TRAP_19233 &&
+                (event.itemId == Items.KYATT_FUR_10103 || event.itemId == Items.TATTY_KYATT_FUR_10101) &&
+                inBorders(player, RELLEKKA_HUNTING_AREA)
+            ) {
+                finishTask(player, DiaryLevel.MEDIUM, MediumTasks.HUNT_SABRE_TOOTHED_KYATT)
+            }
+            9377 -> if (event.source.id == Scenery.ROCK_16684 && event.itemId == Items.PURE_ESSENCE_7936) {
+                finishTask(player, DiaryLevel.HARD, HardTasks.LUNAR_ISLE_MINE_PURE_ESSENCE)
+            }
+            10553 -> when {
+                event.source is NPC && event.source.id in FISHING_SPOTS ->
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.PIER_CATCH_FISH)
+                event.itemId == Items.CHEESE_1985 ->
+                    finishTask(player, DiaryLevel.MEDIUM, MediumTasks.MAKE_CHEESE_WITH_CHURN)
+                event.source.id == Scenery.FISH_STALL_4277 && event.itemId != Items.RAW_LOBSTER_377 ->
+                    finishTask(player, DiaryLevel.MEDIUM, MediumTasks.STEAL_FISH_FROM_STALL)
+            }
         }
     }
 
@@ -179,7 +162,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         player: Player,
         event: NPCKillEvent,
     ) {
-        when (player.viewport.region!!.id) {
+        when (player.location.regionId) {
             10042, 10554 ->
                 if (event.npc.id in ROCK_CRABS) {
                     progressIncrementalTask(player, DiaryProgress.FREMENNIK_ROCK_CRABS)
@@ -217,7 +200,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                     )
                 }
 
-            9276, 9532 ->
+            9275, 9276, 9531, 9532, 9631, 9632 ->
                 if (event.npc.id in ICE_TROLLS && inEquipment(player, Items.YAK_HIDE_ARMOUR_10822, 1)) {
                     finishTask(
                         player,
@@ -232,7 +215,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         player: Player,
         event: PickUpEvent,
     ) {
-        when (player.viewport.region!!.id) {
+        when (player.location.regionId) {
             10810 ->
                 if (event.itemId == Items.SEAWEED_401) {
                     progressIncrementalTask(player, DiaryProgress.FREMENNIK_SEAWEED)
@@ -257,7 +240,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         player: Player,
         event: SummoningPointsRechargeEvent,
     ) {
-        when (player.viewport.region!!.id) {
+        when (player.location.regionId) {
             10552 ->
                 if (event.obelisk.id == Scenery.SMALL_OBELISK_29944) {
                     finishTask(
@@ -269,13 +252,13 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         }
     }
 
-    override fun onInterfaceClosed(
+    override fun onInterfaceOpened(
         player: Player,
-        event: InterfaceCloseEvent,
+        event: InterfaceOpenEvent,
     ) {
         when (event.component.id) {
             AppearanceInterface.YRSA_SHOE_STORE_INTERFACE_ID ->
-                if (player.viewport.region!!.id == 10297) {
+                if (player.location.regionId == 10297) {
                     finishTask(
                         player,
                         DiaryLevel.MEDIUM,
@@ -289,40 +272,6 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         player: Player,
         event: InteractionEvent,
     ) {
-        when (player.viewport.region!!.id) {
-            9377 ->
-                if (event.target.id == Scenery.ROCK_16684 && event.option == "mine") {
-                    finishTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.LUNAR_ISLE_MINE_PURE_ESSENCE
-                    )
-                }
-
-            10811 ->
-                if (event.target.id == Scenery.COLLAPSED_TRAP_19233 &&
-                    inBorders(
-                        player,
-                        RELLEKKA_HUNTING_AREA,
-                    ) &&
-                    event.option == "dismantle"
-                ) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.HUNT_SABRE_TOOTHED_KYATT
-                    )
-                }
-        }
-
-        if (event.option == "watch-shouting") {
-            finishTask(
-                player,
-                DiaryLevel.MEDIUM,
-                MediumTasks.TOWER_GUARDS_WATCH_SHOUTING_MATCH
-            )
-        }
-
         if (event.target.id == Items.PET_ROCK_3695 && event.option == "interact") {
             finishTask(
                 player,
@@ -332,26 +281,9 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         }
     }
 
-    override fun onButtonClicked(
-        player: Player,
-        event: ButtonClickEvent,
-    ) {
-        when {
-            inBorders(player, RELLEKKA_BLACKSMITH_AREA) -> {
-                if (event.iface == Components.CRAFTING_GLASS_542 &&
-                    event.buttonId == 38 &&
-                    getStatLevel(
-                        player,
-                        Skills.CRAFTING,
-                    ) >= 33
-                ) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.MAKE_3_VIALS
-                    )
-                }
-            }
+    override fun onButtonClicked(player: Player, event: ButtonClickEvent) {
+        if (event.iface == Components.BARBASSAULT_TUTORIAL_496 && event.buttonId == 14) {
+            finishTask(player, DiaryLevel.EASY, EasyTasks.BARBARIAN_ASSAULT_VIEW_REWARDS)
         }
     }
 }

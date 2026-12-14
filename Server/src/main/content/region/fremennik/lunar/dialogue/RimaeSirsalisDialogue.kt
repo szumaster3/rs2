@@ -38,7 +38,7 @@ class RimaeSirsalisDialogue(player: Player? = null) : Dialogue(player) {
                 3 -> npcl(FaceAnim.FRIENDLY, "Why thank you. It's been our haven for a great many generations.").also { stage = 10 }
                 4 -> player(FaceAnim.FRIENDLY, "I'm good thanks, bye.").also { stage = END_DIALOGUE }
             }
-            5 -> npcl(FaceAnim.FRIENDLY, "Most certainly! The hides are great for making clothes and the teeth are particularly useful for broaches, necklaces and the like. But I won't accept them from anyone.").also { stage = END_DIALOGUE }
+            5 -> npcl(FaceAnim.FRIENDLY, "Most certainly! The hides are great for making clothes and the teeth are particularly useful for brooches, necklaces and the like. But I won't accept them from anyone.").also { stage = END_DIALOGUE }
             10 -> playerl(FaceAnim.FRIENDLY, "Everything seems to have a magical feel to it.").also { stage++ }
             11 -> npcl(FaceAnim.FRIENDLY, "Of course. We integrate magic into all areas of our lives. It is a part of everyone, so why deny it? It's best to make the most of this innate gift we have all been given.").also { stage++ }
             12 -> player(FaceAnim.FRIENDLY, "What sort of things do you use your magic for?").also { stage++ }

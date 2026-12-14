@@ -59,9 +59,8 @@ class FremennikPlugin : InteractionListener {
          * Handles travel between Rellekka and Miscellania.
          */
 
-        on(NPCs.MISC_SAILOR_1385, IntType.NPC, "travel-rellekka") { player, _ ->
-            if (!requireQuest(player, Quests.THE_FREMENNIK_TRIALS.questName, "")) return@on true
-            FremennikBoat.sail(player, Travel.RELLEKKA_TO_MISC)
+        on(NPCs.VIKING_SAILOR_1304, IntType.NPC, "travel-miscellania") { player, node ->
+            FremennikBoat.sailWithMiscellaniaSailor(player, node.id)
             return@on true
         }
 
@@ -69,9 +68,8 @@ class FremennikPlugin : InteractionListener {
          * Handles travel between Miscellania and Rellekka.
          */
 
-        on(NPCs.VIKING_SAILOR_1304, IntType.NPC, "travel-miscellania") { player, _ ->
-            if (!requireQuest(player, Quests.THE_FREMENNIK_TRIALS.questName, "")) return@on true
-            FremennikBoat.sail(player, Travel.MISC_TO_RELLEKKA)
+        on(NPCs.MISC_SAILOR_1385, IntType.NPC, "travel-rellekka") { player, node ->
+            FremennikBoat.sailWithMiscellaniaSailor(player, node.id)
             return@on true
         }
 
@@ -90,19 +88,13 @@ class FremennikPlugin : InteractionListener {
          * Handles travel between Rellekka and Iceberg.
          */
 
-        on(Scenery.BOAT_21176, IntType.SCENERY, "travel", "iceberg") { player, obj ->
-            val option = getUsedOption(player)
-            if (obj.location == Location(2708, 3732)) {
-                if (option.equals("iceberg", true)) {
-                    FremennikBoat.sail(player, Travel.RELLEKKA_TO_ICEBERG)
-                } else {
-                    setTitle(player, 2)
-                    sendOptions(player, "Where would you like to travel?", "Iceberg", "Stay here")
-                    addDialogueAction(player) { _, button ->
-                        if (button == 1) FremennikBoat.sail(player, Travel.RELLEKKA_TO_ICEBERG)
-                        else closeDialogue(player)
-                    }
-                }
+        on(Scenery.BOAT_21176, IntType.SCENERY, "travel") { player, obj ->
+            if (obj.location != Location(2708, 3732)) return@on false
+            setTitle(player, 2)
+            sendOptions(player, "Where would you like to travel?", "Iceberg", "Stay here")
+            addDialogueAction(player) { _, button ->
+                closeDialogue(player)
+                if (button == 1) FremennikBoat.sail(player, Travel.RELLEKKA_TO_ICEBERG)
             }
             return@on true
         }
@@ -111,13 +103,13 @@ class FremennikPlugin : InteractionListener {
          * Handles travel between Waterbirth Island and Rellekka.
          */
 
-        on(intArrayOf(NPCs.JARVALD_2435, NPCs.JARVALD_2437), IntType.NPC, "travel-waterbirth") { player, _ ->
-            openDialogue(player, JarvaldTravelDialogue(NPCs.JARVALD_2437))
+        on(intArrayOf(NPCs.JARVALD_2435, NPCs.JARVALD_2437), IntType.NPC, "travel-waterbirth") { player, node ->
+            openDialogue(player, JarvaldTravelDialogue(), node)
             return@on true
         }
 
-        on(NPCs.JARVALD_2438, IntType.NPC, "travel-rellekka") { player, _ ->
-            openDialogue(player, JarvaldTravelDialogue(NPCs.JARVALD_2438))
+        on(NPCs.JARVALD_2438, IntType.NPC, "travel-rellekka") { player, node ->
+            openDialogue(player, JarvaldTravelDialogue(), node)
             return@on true
         }
     }

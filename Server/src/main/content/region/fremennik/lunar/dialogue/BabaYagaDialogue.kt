@@ -21,11 +21,18 @@ import shared.consts.NPCs
 @Initializable
 class BabaYagaDialogue(player: Player? = null) : Dialogue(player) {
 
+    private fun canEnchant(): Boolean =
+        isQuestComplete(player, Quests.SWEPT_AWAY.questName) &&
+            inInventory(player, Items.BROOMSTICK_14057) &&
+            getDynLevel(player, Skills.MAGIC) >= 73 &&
+            !getAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_BABA_YAGA_ENCH_RECEIVED, false)
+
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (isQuestComplete(player, Quests.SWEPT_AWAY.questName) && inInventory(player, Items.BROOMSTICK_14057) && getDynLevel(player, Skills.MAGIC) >= 73 && getAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_BETTY_ENCH, false)) {
+        if (canEnchant()) {
             options("Talk about brooms.", "Talk about something else...")
             stage = 20
+            return true
         }
         player(FaceAnim.FRIENDLY, "Hello there.")
         return true
@@ -57,11 +64,11 @@ class BabaYagaDialogue(player: Player? = null) : Dialogue(player) {
             21 -> npc("Ah, this looks like Maggie's broom. Of course I can", "enchant it for you. Just one moment.").also { stage++ }
             22 -> {
                 end()
+                if (!canEnchant()) return true
                 lock(player, 1)
                 visualize(player, -1, SweptUtils.BROOM_ENCHANTMENT_GFX)
-                removeAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_BETTY_ENCH)
                 setAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_BABA_YAGA_ENCH_RECEIVED, true)
-                sendItemDialogue(player,  Items.BROOMSTICK_14057, "You receive 10,338 Magic experience.")
+                sendItemDialogue(player, Items.BROOMSTICK_14057, "You receive 10,338 Magic experience.")
                 rewardXP(player, Skills.MAGIC, 10338.0)
             }
         }

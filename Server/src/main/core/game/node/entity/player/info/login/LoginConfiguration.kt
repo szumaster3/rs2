@@ -212,7 +212,7 @@ object LoginConfiguration {
 
     private fun setConfigs(player: Player) {
         setVarbit(player, Vars.VARBIT_HOTEL_AND_SALON_SCENERY_STATE_4322, 1)
-        setVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_FIRE_STATE_3537, if(getQuestStage(player, Quests.OLAFS_QUEST.questName) != 3) 1 else 0)
+        setVarbit(player, Vars.VARBIT_QUEST_OLAFS_QUEST_FIRE_STATE_3537, if (getQuestStage(player, Quests.OLAFS_QUEST.questName) < 3) 1 else 0)
 
         if (getAttribute(player, GameAttributes.KW_COMPLETE, false)) {
             setVarbit(player, Vars.VARBIT_KNIGHT_WAVES_TRAINING_GROUND_3909, 8)

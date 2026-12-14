@@ -3,6 +3,7 @@ package content.region.fremennik.lighthouse.quest.horror
 import content.data.Quests
 
 import content.data.GameAttributes
+import content.data.GodBook
 import content.region.fremennik.lighthouse.quest.horror.dialogue.JossikLighthouseDialogue
 import core.api.*
 import core.game.component.Component
@@ -22,7 +23,9 @@ class HorrorFromTheDeep : Quest(Quests.HORROR_FROM_THE_DEEP) {
         super.drawJournal(player, stage)
         val progress = getVarbit(player, Vars.VARBIT_QUEST_HORROR_FROM_THE_DEEP_PROGRESS_34)
         val bridgeUnlock = getAttribute(player, GameAttributes.QUEST_HFTD_UNLOCK_BRIDGE, 0)
-        val godBooks = getAttribute(player, GameAttributes.GOD_BOOKS, false)
+        val data = player.savedData.globalData
+        val godBooks = getAttribute(player, GameAttributes.GOD_BOOKS, false) ||
+            data.godBook != -1 || GodBook.values().any { data.hasCompletedGodBook(it) }
         var line = 11
         if (progress == 0) {
             line(player, "I can start this quest by speaking to !!Larrissa?? at the", line++)
@@ -41,24 +44,24 @@ class HorrorFromTheDeep : Quest(Quests.HORROR_FROM_THE_DEEP) {
             line++
         }
 
-        if (stage == 1) {
+        if (stage in 1..19 || (stage == 0 && progress == 1)) {
             line(player, "I need to !!repair the bridge?? leading to Rellekka.", line++, bridgeUnlock == 2)
-            line(player, "I also need to get the lighthouse key from her cousin Gunnjorn.", line++, hasAnItem(player, Items.LIGHTHOUSE_KEY_3848).container != null || stage >= 31)
-            line++
-        }
-        if (stage == 2) {
-            line(player, "I recovered a !!spare key?? from Larrissa's cousin !!Gunnjorn??", line++, inInventory(player, Items.LIGHTHOUSE_KEY_3848))
-            line(player, "and repaired the !!bridge?? to Rellekka with some planks.", line++, getAttribute(player, GameAttributes.QUEST_HFTD_UNLOCK_BRIDGE, 0) == 2)
-            line(player, "I also need to use the key I got from Gunnjorn", line++, true)
-            line(player, "to enter the lighthouse.", line++, true)
+            line(player, "I also need to get the lighthouse key from her cousin Gunnjorn.", line++, hasAnItem(player, Items.LIGHTHOUSE_KEY_3848).exists())
             line++
         }
         if (stage == 20) {
-            line(player, "I should talk to !!Larrissa??.", line++, true)
+            line(player, "I recovered a !!spare key?? from Larrissa's cousin !!Gunnjorn??", line++, inInventory(player, Items.LIGHTHOUSE_KEY_3848))
+            line(player, "and repaired the !!bridge?? to Rellekka with some planks.", line++, getAttribute(player, GameAttributes.QUEST_HFTD_UNLOCK_BRIDGE, 0) == 2)
+            line(player, "I also need to use the key I got from Gunnjorn", line++)
+            line(player, "to enter the lighthouse.", line++)
             line++
         }
-        if (stage == 31) {
-            line(player, "Now I need to find some way of fixing the lighthouse lamp.", line++, true)
+        if (stage in 20..30) {
+            line(player, "I should talk to !!Larrissa??.", line++)
+            line++
+        }
+        if (stage in 31..39) {
+            line(player, "Now I need to find some way of fixing the lighthouse lamp.", line++)
             line++
         }
         if (stage == 40) {
@@ -74,16 +77,12 @@ class HorrorFromTheDeep : Quest(Quests.HORROR_FROM_THE_DEEP) {
             line(player, "cavern, where !!Jossik?? was.", line++, true)
             line++
         }
-        if (stage == 50) {
-            line(player, "I found Jossik in an underground cavern, behind a strange wall", line++, true)
-            line(player, "where he had been attacked by some sea creatures.", line++, true)
-            line(player, "I must defeat these sea monsters to save him!", line++, true)
-            line++
-        }
-        if (stage == 60) {
-            line(player, "After I killed some strange sea monsters, I managed", line++, true)
-            line(player, "to get !!Jossik?? out of the cavern and back to the", line++, true)
-            line(player, "lighthouse.", line++, true)
+        if (stage in 50..60) {
+            if (stage >= 55) {
+                line(player, "I found Jossik in an underground cavern, behind a strange wall", line++, true)
+                line(player, "where he had been attacked by some sea creatures.", line++, true)
+            }
+            line(player, "I must defeat these sea monsters to save him!", line++)
             line++
         }
         if (stage == 100) {

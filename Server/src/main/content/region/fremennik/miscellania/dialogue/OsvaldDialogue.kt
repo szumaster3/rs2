@@ -1,5 +1,6 @@
 package content.region.fremennik.miscellania.dialogue
 
+import content.region.fremennik.miscellania.plugin.MiscellaniaPlugin
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -23,7 +24,7 @@ class OsvaldDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.NEUTRAL, "Would you like to buy anything,", "your Royal Highness?").also { stage++ }
+            0 -> npc(FaceAnim.NEUTRAL, "Would you like to buy anything,", "${MiscellaniaPlugin.title(player)}?").also { stage++ }
             1 -> options("Could you show me what you have for sale?", "No thank you, I don't need food just now.", "What's it like living down here?").also { stage++ }
             2 -> when (buttonId) {
                 1 -> player(FaceAnim.ASKING, "Could you show me what you have for sale?").also { stage++ }

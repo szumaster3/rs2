@@ -1,10 +1,9 @@
 package content.region.fremennik.lighthouse.quest.horror.cutscene
 
-import content.region.fremennik.lighthouse.quest.horror.npc.DagannothBabyNPC
+import content.region.fremennik.lighthouse.quest.horror.npc.DagannothSession
 import core.api.clearHintIcon
 import core.api.transformNpc
 import core.api.registerHintIcon
-import core.api.runTask
 import core.game.activity.Cutscene
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
@@ -13,9 +12,11 @@ import shared.consts.NPCs
 class DagannothCutscene(
     player: Player,
 ) : Cutscene(player) {
+    private val wasRunning = player.settings.isRunToggled
+
     override fun setup() {
         setExit(player.location.transform(0, 0, 0))
-        if (player.settings.isRunToggled) {
+        if (wasRunning) {
             player.settings.toggleRun()
         }
         addNPC(JOSSIK, 22, 25, Direction.NORTH_WEST)
@@ -23,31 +24,40 @@ class DagannothCutscene(
     }
 
     override fun runStage(stage: Int) {
+        val monster = getNPC(SMALL_DAGANNOTH)
+        if (monster == null) {
+            finishScene(false)
+            return
+        }
         when (stage) {
             0 -> {
-                registerHintIcon(player, getNPC(SMALL_DAGANNOTH)!!)
+                registerHintIcon(player, monster)
                 moveCamera(25, 23, 500)
                 rotateCamera(21, 26)
                 timedUpdate(1)
             }
 
             1 -> {
-                transformNpc(getNPC(SMALL_DAGANNOTH)!!, LARGE_DAGANNOTH, 30)
+                transformNpc(monster, LARGE_DAGANNOTH, 30)
                 timedUpdate(1)
             }
 
             2 -> {
-                move(getNPC(SMALL_DAGANNOTH)!!, 19, 27)
+                move(monster, 19, 27)
                 timedUpdate(3)
             }
 
-            3 -> {
-                end()
-                resetCamera()
-                runTask(player, 12) {
-                    clearHintIcon(player)
-                    DagannothBabyNPC.spawnDagannothBaby(player)
-                }
+            3 -> finishScene(true)
+        }
+    }
+
+    private fun finishScene(beginFight: Boolean) {
+        end(fade = true) {
+            resetCamera()
+            clearHintIcon(player)
+            if (wasRunning && !player.settings.isRunToggled) player.settings.toggleRun()
+            if (beginFight) {
+                DagannothSession.create(player, 55)?.start()
             }
         }
     }

@@ -1,56 +1,54 @@
 package content.region.fremennik.diary.dialogue
 
-import core.api.freeSlots
+import core.game.diary.DiaryLevel
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
-import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.world.GameWorld
 import core.tools.END_DIALOGUE
-import shared.consts.NPCs
 
 /**
  * Represents the Yrsa diary dialogue.
  */
 class YrsaDiaryDialogue : DialogueFile() {
 
+    private val level = DiaryType.FREMENNIK.levelIndex(DiaryLevel.MEDIUM)
+
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.YRSA_1301)
+        val adventurer = player ?: return
         when (stage) {
             0 -> {
-                if (player!!.achievementDiaryManager.getDiary(DiaryType.FREMENNIK)!!.isComplete(1, true) && !Diary.hasClaimedLevelRewards(player!!, DiaryType.FREMENNIK, 1)) {
-                    player(FaceAnim.FRIENDLY, "I have question about my Achievement Diary").also { stage = 10 }
-                } else if (Diary.canReplaceReward(player!!, DiaryType.FREMENNIK, 1)) {
+                if (Diary.canClaimLevelRewards(adventurer, DiaryType.FREMENNIK, level)) {
+                    player(FaceAnim.FRIENDLY, "I have a question about my Achievement Diary").also { stage = 10 }
+                } else if (Diary.canReplaceReward(adventurer, DiaryType.FREMENNIK, level)) {
                     player(FaceAnim.FRIENDLY, "I need a new pair of boots.").also { stage = 12 }
                 } else {
                     player(FaceAnim.FRIENDLY, "About the Achievement Diary...").also { stage = 13 }
                 }
             }
             10 -> player("I've completed all of the medium tasks in my Fremennik", "Achievement Diary.").also { stage++ }
-            11 -> {
-                if (freeSlots(player!!) < 1) {
+            11, 12 -> {
+                val claim = stage == 11
+                val eligible = if (claim) Diary.canClaimLevelRewards(adventurer, DiaryType.FREMENNIK, level)
+                    else Diary.canReplaceReward(adventurer, DiaryType.FREMENNIK, level)
+                if (!eligible) {
                     end()
-                    npc(FaceAnim.FRIENDLY, "Although, you'll have to come back when you've the space", "to take them.").also { stage = END_DIALOGUE }
-                } else {
-                    npc("There you go. They're powerful things in their own", "way, so take care to study them and find all the ways", "they can help you.").also {
-                        Diary.flagRewarded(player!!, DiaryType.FREMENNIK, 1)
-                        stage = 21
-                    }
+                    return
                 }
-            }
-            12 -> {
-                if (freeSlots(player!!) < 1) {
-                    end()
-                    npc(FaceAnim.FRIENDLY, "Although, you'll have to come back when you've the space", "to take them.").also {
-                        stage = END_DIALOGUE
-                    }
-                } else {
-                    npc("So you have. I have some special boots I've kept aside", "for you.").also {
-                        Diary.grantReplacement(player!!, DiaryType.FREMENNIK, 1)
-                        stage = 21
-                    }
+                val received = if (claim) Diary.flagRewarded(adventurer, DiaryType.FREMENNIK, level)
+                    else Diary.grantReplacement(adventurer, DiaryType.FREMENNIK, level)
+                if (!received) {
+                    npc(FaceAnim.FRIENDLY, "Although, you'll have to come back when you've the space", "to take them.")
+                    stage = END_DIALOGUE
+                    return
                 }
+                if (claim) {
+                    npc("There you go. They're powerful things in their own", "way, so take care to study them and find all the ways", "they can help you.")
+                } else {
+                    npc("So you have. I have some special boots I've kept aside", "for you.")
+                }
+                stage = 21
             }
             13 -> options("What is the Achievement Diary?", "What are the rewards?", "How do I claim the rewards?", "See you later.").also { stage++ }
             14 -> when (buttonID) {

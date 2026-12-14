@@ -2,9 +2,7 @@ package content.region.fremennik.miscellania.dialogue
 
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
-import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
-import shared.consts.NPCs
 
 /**
  * @author qmqz
@@ -12,9 +10,8 @@ import shared.consts.NPCs
 class ThorodinDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.THORODIN_3936)
         when (stage) {
-            0 -> npc(FaceAnim.OLD_DEFAULT, "Good day, sir.").also { stage++ }
+            0 -> npc(FaceAnim.OLD_DEFAULT, "Good day, ${if (player!!.isMale) "sir" else "madam"}.").also { stage++ }
             1 -> options("What are you doing down here?", "Good day.").also { stage++ }
             2 -> when (buttonID) {
                 1 -> player(FaceAnim.FRIENDLY, "What are you doing down here?").also { stage++ }

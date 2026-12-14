@@ -3,6 +3,7 @@ package content.global.skill.agility.courses.barbarian
 import content.global.skill.agility.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
+import content.region.fremennik.diary.FremennikAchievementDiary
 import content.region.kandarin.miniquest.barcrawl.BarcrawlManager
 import core.api.*
 import core.cache.def.impl.ItemDefinition
@@ -13,6 +14,8 @@ import core.game.global.action.DoorActionHandler
 import core.game.node.Node
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.player.Player
+import core.game.diary.DiaryLevel
+import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
@@ -32,7 +35,7 @@ import shared.consts.Scenery as Objects
  * @author Woah (original BarbarianOutpostCourse.BarbarianGuardDialogue)
  */
 @Initializable
-class BarbarianOutpostCourse(player: Player? = null) : AgilityCourse(player, 6, 46.2) {
+class BarbarianOutpostCourse(player: Player? = null) : AgilityCourse(player, 7, 46.2) {
 
     companion object {
         /**
@@ -61,6 +64,13 @@ class BarbarianOutpostCourse(player: Player? = null) : AgilityCourse(player, 6, 
     }
 
     override fun createInstance(player: Player): AgilityCourse = BarbarianOutpostCourse(player)
+
+    override fun onLapComplete(player: Player) {
+        finishDiaryTask(
+            player, DiaryType.FREMENNIK, DiaryType.FREMENNIK.levelIndex(DiaryLevel.HARD),
+            FremennikAchievementDiary.Companion.HardTasks.COMPLETE_BARBARIAN_OUTPOST_AGILITY_COURSE
+        )
+    }
 
     /**
      * Handles player interaction with course objects.
@@ -122,7 +132,13 @@ class BarbarianOutpostCourse(player: Player? = null) : AgilityCourse(player, 6, 
             failAnimation?.let { player.animate(Animation.create(it)) }
             extraFailAction?.invoke(player)
         } else {
-            crossCourseObstacle(player, 1, start, endSuccess, Animation.create(animation), walkSpeed.toInt(), 0.0, successMessage)
+            val index = when (scenery.id) {
+                Objects.ROPESWING_2282 -> 0
+                Objects.LOG_BALANCE_2294 -> 1
+                Objects.BALANCING_LEDGE_2302 -> 3
+                else -> return
+            }
+            crossCourseObstacle(player, index, start, endSuccess, Animation.create(animation), walkSpeed.toInt(), 0.0, successMessage)
         }
     }
 

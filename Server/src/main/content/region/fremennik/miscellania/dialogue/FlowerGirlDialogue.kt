@@ -1,7 +1,10 @@
 package content.region.fremennik.miscellania.dialogue
 
 import core.api.addItemOrDrop
-import core.api.inInventory
+import core.api.addItem
+import core.api.amountInInventory
+import core.api.freeSlots
+import core.api.removeItem
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
@@ -31,13 +34,16 @@ class FlowerGirlDialogue(player: Player? = null) : Dialogue(player) {
             2 -> options("Yes, please.", "No, thank you.").also { stage++ }
             3 -> when (buttonId) {
                 1 -> {
-                    if (inInventory(player, 995, 15)) {
-                        npc(FaceAnim.HAPPY, "Thank you! Here you go.").also { stage = END_DIALOGUE }
-                        player.inventory.remove(Item(Items.COINS_995, 15))
-                        addItemOrDrop(player, 2460, 1)
-                    } else {
-                        player(FaceAnim.HALF_THINKING, "I'm sorry, but I don't have 15gp.").also {
-                            stage = END_DIALOGUE
+                    stage = END_DIALOGUE
+                    val balance = amountInInventory(player, Items.COINS_995)
+                    when {
+                        balance < 15 -> player(FaceAnim.HALF_THINKING, "I'm sorry, but I don't have 15gp.")
+                        balance > 15 && freeSlots(player) == 0 -> player("I don't have enough room.")
+                        !removeItem(player, Item(Items.COINS_995, 15)) -> end()
+                        addItem(player, Items.FLOWERS_2460) -> npc(FaceAnim.HAPPY, "Thank you! Here you go.")
+                        else -> {
+                            addItemOrDrop(player, Items.COINS_995, 15)
+                            end()
                         }
                     }
                 }

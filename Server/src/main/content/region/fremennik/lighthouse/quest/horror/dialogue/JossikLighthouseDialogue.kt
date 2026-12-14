@@ -4,6 +4,7 @@ import content.data.Quests
 
 import content.region.fremennik.lighthouse.quest.horror.cutscene.DagannothBossCutscene
 import content.region.fremennik.lighthouse.quest.horror.cutscene.DagannothCutscene
+import content.region.fremennik.lighthouse.quest.horror.npc.DagannothSession
 import core.api.getQuestStage
 import core.api.sendMessage
 import core.game.dialogue.DialogueFile
@@ -21,7 +22,14 @@ class JossikLighthouseDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.JOSSIK_1335)
-        when (getQuestStage(player!!, Quests.HORROR_FROM_THE_DEEP.questName)) {
+        val adventurer = player ?: return
+        val progress = getQuestStage(adventurer, Quests.HORROR_FROM_THE_DEEP.questName)
+        if (DagannothSession.getSession(adventurer) != null || (progress != 55 && progress != 60 && progress != 100)) {
+            end()
+            sendMessage(adventurer, "You are too busy to talk to Jossik.")
+            return
+        }
+        when (progress) {
             55 -> when (stage) {
                 0 -> npc(FaceAnim.SCARED, "*cough*", "Please...please help me...", "I think my leg is broken and those creatures will be", "back any minute now!").also { stage++ }
                 1 -> player(FaceAnim.STRUGGLE, "I guess you're Jossik then...", "What creatures are you talking about?").also { stage++ }
@@ -34,16 +42,10 @@ class JossikLighthouseDialogue : DialogueFile() {
                 8 -> npc(FaceAnim.SCARED, "NO! No, you can't leave me now!", "Look! They're coming again! Do something!").also { stage++ }
                 9 -> {
                     end()
-                    DagannothCutscene(player!!).start()
+                    DagannothCutscene(adventurer).start()
                 }
             }
 
-            in 56..59 -> when (stage) {
-                0 -> {
-                    end()
-                    sendMessage(player!!, "You are too busy to talk to Jossik.")
-                }
-            }
 
             60 -> when (stage) {
                 0 -> player(FaceAnim.FRIENDLY, "Okay, now that the creature's dead we can get you out", "of here.").also { stage++ }
@@ -52,16 +54,10 @@ class JossikLighthouseDialogue : DialogueFile() {
                 3 -> npc(FaceAnim.SCARED, "That was one of its babies...").also { stage++ }
                 4 -> {
                     end()
-                    DagannothBossCutscene(player!!).start()
+                    DagannothBossCutscene(adventurer).start()
                 }
             }
 
-            in 61..69 -> when (stage) {
-                0 -> {
-                    end()
-                    sendMessage(player!!, "You are too busy to talk to Jossik.")
-                }
-            }
 
             100 -> when (stage) {
                 0 -> playerl(FaceAnim.FRIENDLY, "Okay, it's dead! Let's get out of here!").also { stage++ }

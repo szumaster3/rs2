@@ -38,6 +38,11 @@ class YrsaDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
         when {
+            isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
+                npcl(FaceAnim.HAPPY, "Welcome to my clothes shop. I can change your shoes, or I've got a fine selection of clothes for sale.")
+                stage = 30
+            }
+
             inInventory(player, Items.FISCAL_STATEMENT_3708, 1) -> {
                 playerl(FaceAnim.HAPPY, "Hello. Can I have those boots now? Here is a written statement from Brundt outlining future tax burdens upon Fremennik merchants and shopkeepers for the year.")
                 stage = 15
@@ -61,11 +66,6 @@ class YrsaDialogue(player: Player? = null) : Dialogue(player) {
             getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 3 -> {
                 playerl(FaceAnim.ASKING, "I don't suppose you have any idea where I could find some custom sturdy boots, do you?")
                 stage = 1
-            }
-
-            isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
-                npcl(FaceAnim.HAPPY, "Welcome to my clothes shop. I can change your shoes, or I've got a fine selection of clothes for sale.")
-                stage = 30
             }
 
             else -> {
@@ -105,14 +105,14 @@ class YrsaDialogue(player: Player? = null) : Dialogue(player) {
             20 -> npcl(FaceAnim.HAPPY, "Maybe if you pass your trial and become a full fledged member of the Fremennik...").also { stage = END_DIALOGUE }
             25 -> npcl(FaceAnim.ANNOYED, "Not me, I'm afraid.").also { stage = END_DIALOGUE }
             30 -> if (player!!.achievementDiaryManager.getDiary(DiaryType.FREMENNIK)?.isStarted(0) == true) {
-                options("I'd like to buy some clothes", "I'd like to change my shoes", "I have question about my Achievement Diary", "Nothing, thanks.").also { stage++ }
+                options("I'd like to buy some clothes", "I'd like to change my shoes", "I have a question about my Achievement Diary", "Nothing, thanks.").also { stage++ }
             } else {
                 options("I'd like to buy some clothes", "I'd like to change my shoes", "About the Achievement Diary...", "Nothing, thanks.").also { stage++ }
             }
             31 -> when (buttonId) {
                 1 -> playerl(FaceAnim.HAPPY, "I'd like to buy some clothes").also { stage = 36 }
                 2 -> offerShoeChange()
-                3 -> openDialogue(player, YrsaDiaryDialogue()).also { stage = END_DIALOGUE }
+                3 -> openDialogue(player, YrsaDiaryDialogue(), npc).also { stage = END_DIALOGUE }
                 4 -> playerl(FaceAnim.HAPPY, "Nothing, thanks.").also { stage++ }
             }
             32 -> npcl(FaceAnim.HAPPY, "As you wish.").also { stage = END_DIALOGUE }

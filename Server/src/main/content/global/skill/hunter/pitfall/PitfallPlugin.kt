@@ -2,6 +2,7 @@ package content.global.skill.hunter.pitfall
 
 import content.global.skill.hunter.HunterManager
 import core.api.*
+import core.game.event.ResourceProducedEvent
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
@@ -169,7 +170,7 @@ class PitfallPlugin : InteractionListener {
 
     private fun handleDismantlePit(pitId: Int, goodFur: Int, badFur: Int, name: String, xp: Double) {
         on(pitId, IntType.SCENERY, "dismantle") { player, node ->
-            lootCorpse(player, node as Scenery, xp, goodFur, badFur)
+            if (!lootCorpse(player, node as Scenery, xp, goodFur, badFur)) return@on true
             sendMessage(player, "You've caught a $name!")
             if (pitId == shared.consts.Scenery.COLLAPSED_TRAP_19231)
                 finishDiaryTask(player, DiaryType.KARAMJA, 1, 13)
@@ -178,10 +179,10 @@ class PitfallPlugin : InteractionListener {
         }
     }
 
-    private fun lootCorpse(player: Player, pit: Scenery, xp: Double, goodFur: Int, badFur: Int) {
+    private fun lootCorpse(player: Player, pit: Scenery, xp: Double, goodFur: Int, badFur: Int): Boolean {
         if (freeSlots(player) < 2) {
             sendMessage(player, "You don't have enough inventory space. You need 2 more free slots.")
-            return
+            return false
         }
 
         setPitState(player, pit.location, 0)
@@ -192,6 +193,8 @@ class PitfallPlugin : InteractionListener {
         val chance = RandomFunction.getSkillSuccessChance(50.0, 100.0, getStatLevel(player, Skills.HUNTER))
         val furItem = if (RandomFunction.random(0.0, 100.0) < chance) goodFur else badFur
         addItemOrDrop(player, furItem)
+        player.dispatch(ResourceProducedEvent(furItem, 1, pit))
+        return true
     }
 
     private fun setPitState(player: Player, loc: Location, state: Int) {

@@ -16,7 +16,7 @@ class DerrikDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.FRIENDLY, "Good day, Sir. Can I help you with anything?")
+        npc(FaceAnim.FRIENDLY, "Good day, ${if (player.isMale) "Sir" else "Madam"}. Can I help you with anything?")
         return true
     }
 

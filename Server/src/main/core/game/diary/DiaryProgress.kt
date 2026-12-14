@@ -24,6 +24,7 @@ enum class DiaryProgress(
     KARAMJA_SEAWEED(DiaryType.KARAMJA, DiaryLevel.EASY, KaramjaAchievementDiary.Companion.EasyTasks.PICK_5_SEAWEED, Vars.VARBIT_DIARY_KARAMJA_PICK_5_SEAWEED_3573, 5),
     KARAMJA_PALM_LEAVES(DiaryType.KARAMJA, DiaryLevel.HARD, KaramjaAchievementDiary.Companion.HardTasks.PICK_5_PALM_LEAVES, Vars.VARBIT_DIARY_KARAMJA_PICK_5_PALM_LEAVES_3607, 5),
     FREMENNIK_ROCK_CRABS(DiaryType.FREMENNIK, DiaryLevel.EASY, FremennikAchievementDiary.Companion.EasyTasks.KILL_5_ROCK_CRABS, Vars.VARBIT_DIARY_FREMENNIK_KILL_5_ROCK_CRABS_5649, 5, completionOnly = true),
+    FREMENNIK_VIALS(DiaryType.FREMENNIK, DiaryLevel.MEDIUM, FremennikAchievementDiary.Companion.MediumTasks.MAKE_3_VIALS, Vars.VARBIT_DIARY_FREMENNIK_MAKE_3_VIALS_5661, 3, completionOnly = true),
     FREMENNIK_DAGANNOTHS(DiaryType.FREMENNIK, DiaryLevel.HARD, FremennikAchievementDiary.Companion.HardTasks.KILL_3_DAGANNOTHS, Vars.VARBIT_DIARY_FREMENNIK_KILL_3_DAGANNOTHS_5669, 3, completionOnly = true),
     FREMENNIK_SEAWEED(DiaryType.FREMENNIK, DiaryLevel.EASY, FremennikAchievementDiary.Companion.EasyTasks.PICK_3_SEAWEED, Vars.VARBIT_DIARY_FREMENNIK_PICK_3_SEAWEED_5653, 3, true),
     SEERS_FLAX(DiaryType.SEERS_VILLAGE, DiaryLevel.EASY, SeersAchievementDiary.Companion.EasyTasks.PICK_5_FLAX, Vars.VARBIT_DIARY_SEERS_PICK_5_FLAX_5782, 5),

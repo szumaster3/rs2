@@ -5,21 +5,17 @@ import content.global.skill.magic.spells.ModernSpells
 import content.data.Quests
 
 import core.api.*
-import core.api.finishQuest
-import core.game.interaction.QueueStrength
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.npc.AbstractNPC
-import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
-import core.game.system.task.Pulse
-import core.game.world.GameWorld.Pulser
 import core.game.world.map.Location
 import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Sounds
 
 class DagannothMotherNPC(id: Int = 0, location: Location? = null, session: DagannothSession? = null) : AbstractNPC(id, location) {
 
@@ -32,7 +28,6 @@ class DagannothMotherNPC(id: Int = 0, location: Location? = null, session: Dagan
 
     var type: DagannothType?
 
-    var isSpawned = false
 
     init {
         this.isWalks = true
@@ -43,39 +38,38 @@ class DagannothMotherNPC(id: Int = 0, location: Location? = null, session: Dagan
 
     override fun init() {
         super.init()
-        if (session?.player?.location?.regionId == 10056) {
-            Pulser.submit(DagannothTransform(session.player, this))
-        } else {
-            session?.close()
-        }
+        if (session != null) announcePhase()
+    }
+
+    private fun announcePhase() {
+        val player = session?.player ?: return
+        type?.sendMessage?.let { sendMessage(player, it) }
+        type?.sendChat?.let { sendChat(it) }
     }
 
     override fun handleTickActions() {
+        if (session != null && !session.isCurrent()) {
+            session.close()
+            return
+        }
         super.handleTickActions()
-        if (session == null) {
-            return
-        }
-        if (!session.player.isActive) {
-            clear()
-            return
-        }
-        if (isSpawned && !properties.combatPulse.isAttacking) {
-            properties.combatPulse.attack(session.player)
-            this.getSkills().isLifepointsUpdate = false
-        }
-
+        if (session == null || !isActive || skills.lifepoints <= 0) return
+        if (!properties.combatPulse.isAttacking) properties.combatPulse.attack(session.player)
         if (RandomFunction.random(35) == 5) {
-            type!!.transform(this, session.player)
-            playAudio(session.player, 1617)
+            type?.transform(this)
+            playAudio(session.player, Sounds.DAGGANOTH_CHANGES_1617)
         }
-        return
     }
 
     override fun checkImpact(state: BattleState) {
         val attacker = state.attacker
         val victim = state.victim
 
-        if (attacker !is Player || victim !is NPC) return
+        if (victim !== this) return
+        if (attacker !is Player || attacker !== session?.player) {
+            state.neutralizeHits()
+            return
+        }
 
         val npcId = type?.npcId ?: return
 
@@ -107,22 +101,16 @@ class DagannothMotherNPC(id: Int = 0, location: Location? = null, session: Dagan
     }
 
     override fun finalizeDeath(killer: Entity?) {
-        super.finalizeDeath(killer)
-        if (killer is Player) {
-            clearHintIcon(killer)
-            val hasCasket = hasAnItem(killer, Items.RUSTY_CASKET_3849).container != null
-
-            queueScript(killer, 1, QueueStrength.SOFT) {
-                teleport(killer, Location(2515, 10000, 1), TeleportManager.TeleportType.INSTANT)
-                finishQuest(killer, Quests.HORROR_FROM_THE_DEEP.questName)
-                if (!hasCasket) {
-                    addItemOrDrop(killer, Items.RUSTY_CASKET_3849)
-                }
-                return@queueScript stopExecuting(killer)
+        val victory = session != null && session.isCurrent() && session.player === killer
+        if (killer != null) super.finalizeDeath(killer) else clear()
+        session?.close()
+        if (victory && killer is Player) {
+            teleport(killer, Location(2515, 10000, 1), TeleportManager.TeleportType.INSTANT)
+            if (!hasAnItem(killer, Items.RUSTY_CASKET_3849).exists()) {
+                addItemOrBank(killer, Items.RUSTY_CASKET_3849)
             }
+            finishQuest(killer, Quests.HORROR_FROM_THE_DEEP.questName)
         }
-        clear()
-        super.finalizeDeath(killer)
     }
 
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC = DagannothMotherNPC(id, location, null)
@@ -134,14 +122,7 @@ class DagannothMotherNPC(id: Int = 0, location: Location? = null, session: Dagan
         return session.player == entity
     }
 
-    override fun canSelectTarget(target: Entity): Boolean {
-        if (target is Player) {
-            if (target != session!!.player) {
-                return false
-            }
-        }
-        return true
-    }
+    override fun canSelectTarget(target: Entity): Boolean = session?.player === target
 
     override fun getIds(): IntArray =
         intArrayOf(
@@ -162,17 +143,17 @@ class DagannothMotherNPC(id: Int = 0, location: Location? = null, session: Dagan
         ORANGE(NPCs.DAGANNOTH_MOTHER_1356, "Chkhkhkhkhk", "the dagannoth changes to orange..."),
         ;
 
-        fun transform(dagannoth: DagannothMotherNPC, player: Player) {
+        fun transform(dagannoth: DagannothMotherNPC) {
             val newType = next()
             val oldHp = dagannoth.getSkills().lifepoints
             dagannoth.type = newType
             dagannoth.transform(newType.npcId)
             dagannoth.skills.isLifepointsUpdate = false
-            Pulser.submit(DagannothTransform(player, dagannoth))
+            dagannoth.announcePhase()
             dagannoth.getSkills().updateHitpoints(oldHp)
         }
 
-        operator fun next(): DagannothType = values().random()
+        operator fun next(): DagannothType = values().filter { it != this }.random()
 
         companion object {
             fun forId(id: Int): DagannothType? {
@@ -183,21 +164,6 @@ class DagannothMotherNPC(id: Int = 0, location: Location? = null, session: Dagan
                 }
                 return null
             }
-        }
-    }
-
-    class DagannothTransform(val player: Player?, val dagannoth: DagannothMotherNPC) : Pulse() {
-        var counter = 0
-
-        override fun pulse(): Boolean {
-            when (counter++) {
-                0 -> {
-                    registerHintIcon(player!!, dagannoth)
-                    dagannoth.type?.sendMessage?.let { sendMessage(player, it) }
-                    dagannoth.attack(player).also { dagannoth.sendChat(dagannoth.type?.sendChat) }
-                }
-            }
-            return false
         }
     }
 }

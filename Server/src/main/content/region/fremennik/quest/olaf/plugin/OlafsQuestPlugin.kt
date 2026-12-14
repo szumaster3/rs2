@@ -3,6 +3,7 @@ package content.region.fremennik.quest.olaf.plugin
 import content.data.Quests
 
 import content.data.GameAttributes
+import content.region.fremennik.quest.olaf.OlafsQuest
 import content.region.fremennik.quest.olaf.npc.UlfricNPC
 import core.api.*
 import core.game.global.action.DoorActionHandler
@@ -45,6 +46,8 @@ class OlafsQuestPlugin : InteractionListener {
          */
 
         on(Scenery.EMBERS_14171, IntType.SCENERY, "Use-driftwood") { player, node ->
+            if (getQuestStage(player, Quests.OLAFS_QUEST.questName) != 2 ||
+                OlafsQuest.deliveryProgress(player) != 4) return@on true
             if(getStatLevel(player, Skills.FIREMAKING) < 40) {
                 sendMessage(player, "You need a Firemaking level of at least 40 in order to do this.")
                 return@on false
@@ -90,7 +93,7 @@ class OlafsQuestPlugin : InteractionListener {
             } else {
                 sendDialogueLines(player, "This gate has several locks, which seem to match with the rusty key's", "handle.")
                 addDialogueAction(player) { _, _ ->
-                    openInterface(player, Components.OLAF2_LOCK_GATE_252)
+                    LockGateInterface.open(player, node.asScenery().location)
                 }
             }
             return@on true
@@ -105,11 +108,13 @@ class OlafsQuestPlugin : InteractionListener {
                 sendMessage(player, "The chest is empty.")
                 return@on true
             }
-            if (getQuestStage(player, Quests.OLAFS_QUEST.questName) != 99) {
+            val stage = getQuestStage(player, Quests.OLAFS_QUEST.questName)
+            if (stage < 4) return@on true
+            if (stage != 99) {
                 if (UlfricNPC.spawnUlfric(player)) {
-                    replaceScenery(node.asScenery(), node.id -1, 3)
+                    replaceScenery(node.asScenery(), Scenery.CHEST_14196, 3)
                     sendMessage(player, "You open the chest and the vengeful spirit of fremennik captain appears!", 2)
-                    setQuestStageNonmonotonic(player, 153, 98)
+                    if (stage < 98) setQuestStage(player, Quests.OLAFS_QUEST.questName, 98)
                 } else {
                     sendMessage(player, "You can't do that right now.")
                 }

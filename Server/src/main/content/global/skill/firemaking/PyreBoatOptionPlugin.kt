@@ -3,6 +3,9 @@ package content.global.skill.firemaking
 import content.data.skill.SkillingTool
 import content.region.kandarin.baxtorian.BarbarianTraining
 import core.api.*
+import content.region.fremennik.diary.FremennikAchievementDiary
+import core.game.diary.DiaryLevel
+import core.game.node.entity.player.link.diary.DiaryType
 import core.cache.def.impl.SceneryDefinition
 import core.game.interaction.OptionHandler
 import core.game.node.Node
@@ -130,6 +133,12 @@ class PyreBoatOptionPlugin : OptionHandler() {
                                 resetAnimator(player)
                                 rewardXP(player, Skills.CRAFTING, logType.xp[0])
                                 rewardXP(player, Skills.FIREMAKING, logType.xp[1])
+                                if (logType == LogType.ARCTIC_PINE) {
+                                    finishDiaryTask(
+                                        player, DiaryType.FREMENNIK, DiaryType.FREMENNIK.levelIndex(DiaryLevel.HARD),
+                                        FremennikAchievementDiary.Companion.HardTasks.MAKE_BARBARIAN_PYRE_SHIP_ARCTIC_PINE
+                                    )
+                                }
 
                                 if (bones?.id == CHEWED_BONES.id) {
                                     player.inventory.add(getRandomItem(player), player)
