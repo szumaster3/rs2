@@ -6,12 +6,18 @@ import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
+import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
 import core.game.world.map.Location
 import shared.consts.Items
 import shared.consts.Scenery
 
 class GeneralShadowPlugin : InteractionListener {
+
+    private fun canEnterCavern(player: Player): Boolean =
+        GeneralShadow.getShadowProgress(player) == 4 &&
+            getAttribute(player, GeneralShadow.GS_RECEIVED_SEVERED_LEG, false) &&
+            inInventory(player, Items.SEVERED_LEG_10857)
 
     override fun defineListeners() {
 
@@ -47,9 +53,7 @@ class GeneralShadowPlugin : InteractionListener {
                     teleport(player, Location.create(1759, 4711, 0), TeleportManager.TeleportType.INSTANT, 1)
                     return@on true
                 }
-                getAttribute(player, GeneralShadow.GS_RECEIVED_SEVERED_LEG, false)
-                        && GeneralShadow.getShadowProgress(player) == 4
-                        && inInventory(player, Items.SEVERED_LEG_10857) -> {
+                node.location == Location.create(2617, 9827, 0) && canEnterCavern(player) -> {
                     openDialogue(
                         player,
                         object : DialogueFile() {
@@ -67,7 +71,7 @@ class GeneralShadowPlugin : InteractionListener {
                                     2 -> when (buttonID) {
                                         1 -> {
                                             end()
-                                            CavernCutscene(player).start()
+                                            if (canEnterCavern(player)) CavernCutscene(player).start()
                                         }
                                         2 -> end()
                                     }
@@ -81,7 +85,7 @@ class GeneralShadowPlugin : InteractionListener {
 
                 else -> {
                     sendMessage(player, "Nothing interesting happens.")
-                    return@on false
+                    return@on true
                 }
             }
         }

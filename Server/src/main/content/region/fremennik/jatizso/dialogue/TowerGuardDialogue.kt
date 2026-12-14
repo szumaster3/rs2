@@ -39,7 +39,7 @@ class TowerGuardDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> playerl(FaceAnim.HALF_THINKING, "Oh well, I'd better get going.").also { stage = END_DIALOGUE }
             }
             10 -> npcl(FaceAnim.NEUTRAL, "IF YOU LIKE!").also {
-                InteractionListeners.run(NPCs.GUARD_5489, IntType.NPC, "watch-shouting", player, npc)
+                InteractionListeners.run(npc.id, IntType.NPC, "watch-shouting", player, npc)
                 stage = END_DIALOGUE
             }
         }

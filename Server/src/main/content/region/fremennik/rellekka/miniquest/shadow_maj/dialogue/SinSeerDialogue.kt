@@ -23,14 +23,16 @@ class SinSeerDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         val hasNote = hasAnItem(player, Items.SIN_SEERS_NOTE_10856).container != null
 
+        val needsNote = GeneralShadow.getShadowProgress(player) == 1 &&
+            !getAttribute(player, GeneralShadow.GS_TRUSTWORTHY, false)
         return when {
-            !hasNote && getAttribute(player, GeneralShadow.GS_RECEIVED_NOTE, false) -> {
+            needsNote && !hasNote && getAttribute(player, GeneralShadow.GS_RECEIVED_NOTE, false) -> {
                 npcl(FaceAnim.HALF_ASKING, "Whatcha lookin' at chicken legs? Don't you have a General you should speak to?")
                 stage = 26
                 true
             }
 
-            GeneralShadow.getShadowProgress(player) >= 1 -> {
+            needsNote && !hasNote -> {
                 player("I'm looking for the Sin Seer.")
                 true
             }
@@ -94,7 +96,7 @@ class SinSeerDialogue(player: Player? = null) : Dialogue(player) {
             }
             24 -> npc("No, I would not trust you to walk my dog.").also { stage++ }
             25 -> npcl(FaceAnim.FRIENDLY, "Give this note to Khazard it will prove you have been to see me.").also { stage = 17 }
-            26 -> options("I lost the note.", "Yes, I should get to that.").also { stage++ }
+            26 -> options("I lost the note.", "Yes, I should get to that.").also { stage = 28 }
             28 -> when (buttonId) {
                 1 -> player("I lost the note.").also { stage++ }
                 2 -> player("Yes, I should get to that.").also { stage = END_DIALOGUE }

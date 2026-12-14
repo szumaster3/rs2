@@ -1,6 +1,7 @@
 package content.region.fremennik.neitiznot.dialogue
 
 import core.api.inInventory
+import core.api.replaceSlot
 import core.api.removeItem
 import core.api.sendNPCDialogue
 import core.game.dialogue.Dialogue
@@ -13,6 +14,7 @@ import shared.consts.Items
 import shared.consts.NPCs
 
 /**
+ * Represents the Thakkrad Yak dialogue.
  * @author Vexia
  */
 @Initializable
@@ -55,8 +57,8 @@ class ThakkradYakDialogue(player: Player? = null) : Dialogue(player) {
             }
             5 -> when (buttonId) {
                 1, 2 -> {
-                    end()
                     cure(player, if (buttonId == 2) 1 else player.inventory.getAmount(Items.YAK_HIDE_10818))
+                    stage = END_DIALOGUE
                 }
                 3 -> sendNPCDialogue(player, NPCs.THAKKRAD_SIGMUNDSON_5506, "Bye!").also { stage = 7 }
                 4 -> sendNPCDialogue(player, NPCs.THAKKRAD_SIGMUNDSON_5506, "Other types of leather? Why would you need any other type of leather?").also { stage = 6 }
@@ -67,20 +69,22 @@ class ThakkradYakDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    private fun cure(player: Player, amount: Int): Boolean {
-        if (!inInventory(player, Items.COINS_995, 5 * amount)) {
+    private fun cure(player: Player, amount: Int) {
+        val inventory = player.inventory.toArray()
+        val slots = inventory.indices.filter { inventory[it]?.id == Items.YAK_HIDE_10818 }.take(amount)
+        if (amount == 0 || slots.size != amount) {
+            sendNPCDialogue(player, NPCs.THAKKRAD_SIGMUNDSON_5506, "You have no yak-hide to cure.")
+            return
+        }
+        val fee = 5 * amount
+        if (!inInventory(player, Items.COINS_995, fee) || !removeItem(player, Item(Items.COINS_995, fee))) {
             sendNPCDialogue(player, NPCs.THAKKRAD_SIGMUNDSON_5506, "You don't have enough gold to pay me!")
-            return false
+            return
         }
-        if (removeItem(player, Item(Items.COINS_995, 5 * amount))) {
-            for (i in 0 until amount) {
-                if (player.inventory.remove(Item(Items.YAK_HIDE_10818))) {
-                    player.inventory.add(Item(Items.CURED_YAK_HIDE_10820))
-                    npc("There you go!")
-                }
-            }
+        for (slot in slots) {
+            replaceSlot(player, slot, Item(Items.CURED_YAK_HIDE_10820), true)
         }
-        return true
+        sendNPCDialogue(player, NPCs.THAKKRAD_SIGMUNDSON_5506, "There you go!")
     }
 
     override fun newInstance(player: Player?): Dialogue = ThakkradYakDialogue(player)

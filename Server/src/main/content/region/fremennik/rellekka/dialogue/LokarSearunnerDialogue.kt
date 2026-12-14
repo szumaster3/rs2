@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.dialogue
 
 import content.data.Quests
-
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -22,15 +21,19 @@ import shared.consts.NPCs
 @Initializable
 class LokarSearunnerDialogue(player: Player? = null) : Dialogue(player) {
 
+    private var atCove = false
+
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        when (npc.id) {
-            NPCs.LOKAR_SEARUNNER_4537 -> if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
+        atCove = npc.location.regionId == COVE.regionId
+        if (!atCove && npc.location.regionId != RELLEKKA.regionId) return false
+        when (atCove) {
+            false -> if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
                 player("Hello there.")
             } else {
                 options("Hi Lokar, can you take me back to your ship?", "It seems you've been charming Pauline Polaris.")
             }
-            NPCs.LOKAR_SEARUNNER_406 -> if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
+            true -> if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
                 player("Hello there.")
             } else {
                 player("Hello again Lokar.")
@@ -40,14 +43,14 @@ class LokarSearunnerDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        when (npc.id) {
-            NPCs.LOKAR_SEARUNNER_406 -> when (stage) {
+        when (atCove) {
+            true -> when (stage) {
                 0 -> {
                     if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
                         npcl(FaceAnim.ANNOYED, "Don't talk to me outerlander! I don't have time for the likes of you!")
                         stage = 40
                     } else {
-                        npcl(FaceAnim.FRIENDLY, "Hi again ${player.getAttribute("fremennikname", "fremmyname") ?: "outerlander"}! What can I do for you?",).also { stage++ }
+                        npcl(FaceAnim.FRIENDLY, "Hi again ${player.getAttribute("fremennikname", "fremmyname") ?: "outerlander"}! What can I do for you?")
                         stage = 2
                     }
                 }
@@ -61,7 +64,7 @@ class LokarSearunnerDialogue(player: Player? = null) : Dialogue(player) {
                 4 -> npcl(FaceAnim.FRIENDLY, "Hey, if you want to go back to Loserville with the Loser Gang, who am I to stop you?").also { stage++ }
                 5 -> {
                     end()
-                    travel(player, Location(2621, 3687, 0))
+                    travel(player, RELLEKKA)
                     return true
                 }
                 6 -> npcl(FaceAnim.FRIENDLY, "You are possibly the most indecisive person I have ever met...").also { stage++ }
@@ -111,7 +114,7 @@ class LokarSearunnerDialogue(player: Player? = null) : Dialogue(player) {
                 44 -> end()
             }
 
-            NPCs.LOKAR_SEARUNNER_4537 -> when (stage) {
+            false -> when (stage) {
                 0 -> {
                     if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
                         npcl(FaceAnim.ANNOYED, "Don't talk to me outerlander! I don't have time for the likes of you!")
@@ -174,7 +177,7 @@ class LokarSearunnerDialogue(player: Player? = null) : Dialogue(player) {
                 39 -> npcl(FaceAnim.FRIENDLY, "Don't worry yourself. Luckily for me, you can't decide what I do.").also { stage = END_DIALOGUE }
                 40 -> {
                     end()
-                    travel(player, Location(2213, 3794, 0))
+                    travel(player, COVE)
                     return true
                 }
 
@@ -190,36 +193,49 @@ class LokarSearunnerDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    private fun travel(
-        player: Player,
-        location: Location,
-    ) {
-        if (!hasRequirement(player, Quests.LUNAR_DIPLOMACY.questName)) return
-        player.lock()
-        Pulser.submit(
-            object : Pulse(1, player) {
-                var counter = 0
+    companion object {
+        private val RELLEKKA = Location(2621, 3687, 0)
+        private val COVE = Location(2213, 3794, 0)
 
-                override fun pulse(): Boolean {
-                    when (counter++) {
-                        1 -> openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
-                        3 -> setMinimapState(player, 2)
-                        4 -> teleport(player, location)
-                        5 -> {
-                            unlock(player)
-                            setMinimapState(player, 0)
-                            closeInterface(player)
-                            closeOverlay(player)
-                            return true
+        fun travelFrom(player: Player, regionId: Int) {
+            if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) return
+            when (regionId) {
+                RELLEKKA.regionId -> travel(player, COVE)
+                COVE.regionId -> travel(player, RELLEKKA)
+            }
+        }
+
+        private fun travel(
+            player: Player,
+            location: Location,
+        ) {
+            if (!hasRequirement(player, Quests.LUNAR_DIPLOMACY.questName)) return
+            player.lock()
+            Pulser.submit(
+                object : Pulse(1, player) {
+                    var counter = 0
+
+                    override fun pulse(): Boolean {
+                        when (counter++) {
+                            1 -> openOverlay(player, Components.EADGAR_FADE_TO_BLACK_115)
+                            3 -> setMinimapState(player, 2)
+                            4 -> teleport(player, location)
+                            5 -> {
+                                unlock(player)
+                                setMinimapState(player, 0)
+                                closeInterface(player)
+                                closeOverlay(player)
+                                return true
+                            }
                         }
+                        return false
                     }
-                    return false
-                }
-            },
-        )
+                },
+            )
+        }
     }
 
     override fun newInstance(player: Player?): Dialogue = LokarSearunnerDialogue(player)
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.LOKAR_SEARUNNER_406, NPCs.LOKAR_SEARUNNER_4537)
+    override fun getIds(): IntArray = intArrayOf(NPCs.LOKAR_SEARUNNER_413, NPCs.LOKAR_SEARUNNER_406, NPCs.LOKAR_SEARUNNER_4537)
 }

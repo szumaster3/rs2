@@ -32,9 +32,8 @@ class SnowZone : MapArea {
     }
 
     override fun areaLeave(entity: Entity, logout: Boolean) {
-        if(entity is Player){
-            val p = entity
-            closeOverlay(p)
+        if (entity is Player && entity.interfaceManager.overlay?.id in SNOW_OVERLAYS) {
+            closeOverlay(entity)
         }
     }
 
@@ -49,6 +48,7 @@ class SnowZone : MapArea {
         /**
          * Represents the zones.
          */
+        private val SNOW_OVERLAYS = setOf(Components.BLUE_OVERLAY_483, Components.SNOW_A_OVERLAY_482, Components.SNOW_B_OVERLAY_481)
         private val BASE_ZONE = ZoneBorders(2728, 3716, 2732, 3731)
         private val MIDDLE_ZONE = ZoneBorders(2733, 3716, 2738, 3730)
         private val WINDSWEPT_AREA = ZoneBorders(2751, 3740, 2735, 3712)
@@ -66,7 +66,10 @@ class SnowZone : MapArea {
                     inBorders(player, MIDDLE_ZONE) -> Components.SNOW_A_OVERLAY_482
                     else -> Components.SNOW_B_OVERLAY_481
                 }
-            openOverlay(player, overlayComponent)
+            val current = player.interfaceManager.overlay?.id
+            if (current == null || (current in SNOW_OVERLAYS && current != overlayComponent)) {
+                openOverlay(player, overlayComponent)
+            }
         }
     }
 }

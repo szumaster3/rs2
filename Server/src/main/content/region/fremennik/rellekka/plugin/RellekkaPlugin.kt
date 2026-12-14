@@ -1,11 +1,7 @@
 package content.region.fremennik.rellekka.plugin
 
-import content.data.Quests
-
 import content.global.skill.agility.AgilityHandler
-import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
-import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.link.TeleportManager
@@ -32,7 +28,6 @@ class RellekkaPlugin : InteractionListener, MapArea {
         private val DOWN2A: Location? = Location.create(2726, 3805, 1)
         private val DOWN2B: Location? = Location.create(2727, 3805, 1)
 
-        private val STAIRS = intArrayOf(Scenery.STEPS_19690, Scenery.STEPS_19691)
         private val JARVALD_NPC = intArrayOf(NPCs.JARVALD_2435, NPCs.JARVALD_2436, NPCs.JARVALD_2437,NPCs.JARVALD_2438)
     }
 
@@ -65,14 +60,24 @@ class RellekkaPlugin : InteractionListener, MapArea {
          * Handles interaction with snow stairs in hunter area.
          */
 
-        on(STAIRS, IntType.SCENERY, "ascend", "descend") { player, _ ->
-            val up = player.location.y >= 3802
+        on(Scenery.STEPS_19690, IntType.SCENERY, "ascend") { player, _ ->
             player.properties.teleportLocation = when (player.location.x) {
-                2715 -> if (up) UP1A else DOWN1A
-                2716 -> if (up) UP1B else DOWN1B
-                2726 -> if (up) UP2A else DOWN2A
-                2727 -> if (up) UP2B else DOWN2B
-                else -> player.location
+                2715 -> DOWN1A
+                2716 -> DOWN1B
+                2726 -> DOWN2A
+                2727 -> DOWN2B
+                else -> return@on false
+            }
+            return@on true
+        }
+
+        on(Scenery.STEPS_19691, IntType.SCENERY, "descend") { player, _ ->
+            player.properties.teleportLocation = when (player.location.x) {
+                2715 -> UP1A
+                2716 -> UP1B
+                2726 -> UP2A
+                2727 -> UP2B
+                else -> return@on false
             }
             return@on true
         }
@@ -82,12 +87,7 @@ class RellekkaPlugin : InteractionListener, MapArea {
          */
 
         on(NPCs.VIKING_FISH_MONGER_1315, IntType.NPC, "talk-to") { player, node ->
-            if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
-                sendNPCDialogue(player, node.id, "I don't sell to outerlanders.", FaceAnim.ANNOYED)
-            } else {
-                sendNPCDialogue(player, node.id, "Hello there, ${FremennikTrials.getFremennikName(player)}. Looking for fresh fish?")
-                openNpcShop(player, NPCs.VIKING_FISH_MONGER_1315)
-            }
+            openDialogue(player, node.id, node.asNpc())
             return@on true
         }
 

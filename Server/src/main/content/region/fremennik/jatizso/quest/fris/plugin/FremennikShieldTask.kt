@@ -41,24 +41,20 @@ class FremennikShieldTask(
     }
 
     override fun playAnimation() {
-        animate(player, Animations.TT2_SNAKE_WALK_RIGHT_TURN_5755)
+        animate(player, Animations.HUMAN_WOODCRAFTING_HAMMER_5754)
     }
 
     override fun process(): Boolean {
 
-        if (!player.inventory.containsItems(
-                Item(Items.ARCTIC_PINE_LOGS_10810, 2),
-                Item(Items.ROPE_954, 1),
-                Item(Items.BRONZE_NAILS_4819, 1)
-            )
-        ) {
+        val materials = arrayOf(
+            Item(Items.ARCTIC_PINE_LOGS_10810, 2),
+            Item(Items.ROPE_954),
+            Item(Items.BRONZE_NAILS_4819)
+        )
+        if (!player.inventory.containsItems(*materials) || !player.inventory.remove(*materials)) {
             sendMessage(player, "You don't have the required items to make this.")
             return true
         }
-
-        removeItem(player, Item(Items.ARCTIC_PINE_LOGS_10810, 2))
-        removeItem(player, Items.ROPE_954)
-        removeItem(player, Items.BRONZE_NAILS_4819)
 
         rewardXP(player, Skills.CRAFTING, 34.0)
         addItem(player, Items.FREMENNIK_ROUND_SHIELD_10826)

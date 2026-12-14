@@ -39,12 +39,19 @@ class SeerLockInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
         onOpen(doorLockInterface) { player, _ ->
-            if (player.interfaceManager.isResizable) openOverlay(player, Components.TOTAL_BLACKNESS_333)
+            if (player.interfaceManager.isResizable && player.interfaceManager.overlay == null) {
+                openOverlay(player, Components.TOTAL_BLACKNESS_333)
+                setAttribute(player, "seer-lock-overlay", true)
+            }
             resetPlayerAttributes(player)
             return@onOpen true
         }
 
         onClose(doorLockInterface) { player, _ ->
+            if (getAttribute(player, "seer-lock-overlay", false) &&
+                player.interfaceManager.overlay?.id == Components.TOTAL_BLACKNESS_333
+            ) closeOverlay(player)
+            removeAttribute(player, "seer-lock-overlay")
             clearPlayerAttributes(player)
             return@onClose true
         }
@@ -85,8 +92,10 @@ class SeerLockInterface : InterfaceListener {
         val lettersSelected = (1..4).map { letters[getAttribute(player, "riddle-letter-$it", 0)] }
         val riddleAnswers = listOf("LIFE", "MIND", "TIME", "WIND")
 
-        val currentRiddle = getAttribute(player, GameAttributes.QUEST_VIKING_PEER_RIDDLE, 0)
-        if (lettersSelected.joinToString("") == riddleAnswers[currentRiddle]) {
+        val currentRiddle = getAttribute(player, GameAttributes.QUEST_VIKING_PEER_RIDDLE, -1)
+        if (getAttribute(player, GameAttributes.QUEST_VIKING_PEER_START, false) &&
+            lettersSelected.joinToString("") == riddleAnswers.getOrNull(currentRiddle)
+        ) {
             sendMessage(player, "You have solved the riddle!")
             removeAttribute(player, GameAttributes.QUEST_VIKING_PEER_RIDDLE)
             setAttribute(player, GameAttributes.QUEST_VIKING_PEER_RIDDLE_SOLVED, true)

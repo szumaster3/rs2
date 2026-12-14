@@ -18,6 +18,8 @@ import shared.consts.Vars
 object GeneralShadow {
     const val GS_TRUSTWORTHY = "/save:general-shadow:trustworthy"
     const val GS_RECEIVED_NOTE = "/save:general-shadow:sin-seer-note"
+    // Progress 4 also covers the interval before the fourth report.
+    const val GS_LAST_SCOUT = "/save:general-shadow:last-scout"
     const val GS_RECEIVED_SEVERED_LEG = "/save:general-shadow:bouncer"
 
 

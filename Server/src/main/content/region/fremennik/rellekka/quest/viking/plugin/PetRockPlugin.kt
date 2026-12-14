@@ -9,13 +9,15 @@ import core.game.interaction.QueueStrength
 import core.game.node.entity.impl.Projectile.getLocation
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
-import core.tools.END_DIALOGUE
 import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Graphics
 import shared.consts.Items
 import shared.consts.Sounds
 
+/**
+ * Handles the Pet Rock item interactions.
+ */
 class PetRockPlugin : InteractionListener {
     override fun defineListeners() {
         on(Items.PET_ROCK_3695, IntType.ITEM, "interact") { player, _ ->
@@ -40,7 +42,7 @@ private class PetRockDialogue : DialogueFile() {
             0 -> options("Talk", "Stroke", "Feed", "Fetch", "Stay").also { stage = 1 }
             1 -> when (buttonID) {
                 1 -> {
-                    randomDialogue = RandomFunction.random(0, 5)
+                    randomDialogue = RandomFunction.randomInclusive(0, 5)
                     subStage = 0
                     stage = 1000
                     handleDialogue()
@@ -85,7 +87,7 @@ private class PetRockDialogue : DialogueFile() {
                 1 -> sendItemDialogue(player!!, Items.PET_ROCK_3695, "...")
                 2 -> playerl(FaceAnim.FRIENDLY, "Hmmm, I don't know. Have you tried swamp tar? I hear that's good at clearing rashes.")
                 3 -> sendItemDialogue(player!!, Items.PET_ROCK_3695, "...")
-                4 -> stage = END_DIALOGUE
+                4 -> end()
             }
             3 -> when (subStage++) {
                 0 -> playerl(FaceAnim.FRIENDLY, "Hello there, rock. How are things?")

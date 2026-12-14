@@ -2,7 +2,6 @@ package content.region.fremennik.jatizso.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -22,10 +21,14 @@ class HringHringDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0-> showTopics(
-                Topic("I'll have a look.", openNpcShop(player, NPCs.HRING_HRING_5483)),
-                Topic("Not right now.", end())
-            )
+            0 -> options("I'll have a look.", "Not right now.").also { stage++ }
+            1 -> when (buttonId) {
+                1 -> {
+                    end()
+                    openNpcShop(player, NPCs.HRING_HRING_5483)
+                }
+                2 -> end()
+            }
         }
         return true
     }

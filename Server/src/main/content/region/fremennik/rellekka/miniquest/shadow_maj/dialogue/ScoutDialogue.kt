@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.miniquest.shadow_maj.dialogue
 
 import content.data.Quests
-
 import content.region.fremennik.rellekka.miniquest.shadow_maj.GeneralShadow
 import core.api.*
 import core.game.dialogue.Dialogue
@@ -10,6 +9,7 @@ import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
+import shared.consts.NPCs
 
 /**
  * Represents the scouts dialogue.
@@ -25,7 +25,7 @@ class ScoutDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun newInstance(player: Player?): Dialogue = ScoutDialogue(player)
-    override fun getIds(): IntArray = intArrayOf(5574, 5575, 5576, 5577)
+    override fun getIds(): IntArray = intArrayOf(NPCs.SCOUT_5574, NPCs.SCOUT_5575, NPCs.SCOUT_5576, NPCs.SCOUT_5577)
 }
 
 private class ScoutDialogueFile : DialogueFile() {
@@ -38,13 +38,14 @@ private class ScoutDialogueFile : DialogueFile() {
                     npc("Whoooo wooo Whooooooooo")
                     stage = END_DIALOGUE
                 }
-                getAttribute(player!!, GeneralShadow.GS_TRUSTWORTHY, false) -> {
+                !receivedLeg && progress in 1..4 && !getAttribute(player!!, GeneralShadow.GS_LAST_SCOUT, false) &&
+                    getAttribute(player!!, GeneralShadow.GS_TRUSTWORTHY, false) -> {
                     player("Hello there! General Khazard sent me.")
                     stage = when (progress to npc?.id) {
-                        1 to 5574 -> 1
-                        2 to 5575 -> 101
-                        3 to 5576 -> 201
-                        4 to 5577 -> 301
+                        1 to NPCs.SCOUT_5574 -> 1
+                        2 to NPCs.SCOUT_5575 -> 101
+                        3 to NPCs.SCOUT_5576 -> 201
+                        4 to NPCs.SCOUT_5577 -> 301
                         else -> 100
                     }
                 }
@@ -52,7 +53,7 @@ private class ScoutDialogueFile : DialogueFile() {
                     playerl(FaceAnim.FRIENDLY, "The General said I would find my reward near where the fish-men gather. I don't know what he means!")
                     stage = 401
                 }
-                GeneralShadow.isComplete(player!!) -> {
+                GeneralShadow.isComplete(player!!) || getAttribute(player!!, GeneralShadow.GS_LAST_SCOUT, false) -> {
                     player("Hello again.")
                     stage = 100
                 }
@@ -78,7 +79,7 @@ private class ScoutDialogueFile : DialogueFile() {
 
             15 -> if (isQuestComplete(player!!, Quests.DESERT_TREASURE.questName)) {
                 npc("I have heard whisperings in the bandit camp that the", "prisoner of Jaldraocht is now free.").also { stage++ }
-            } else if (hasRequirement(player!!, Quests.ENAKHRAS_LAMENT.questName) &&
+            } else if (hasRequirement(player!!, Quests.ENAKHRAS_LAMENT.questName, message = false) &&
                 !isQuestComplete(player!!, Quests.DESERT_TREASURE.questName)) {
                 npc("I followed one called Lazim. He let slip that he had", "discovered the buried temple. Now the two others who", "were there are on the move. The General may find there are new players at", "the ritual this time.").also {
                     stage++
@@ -93,7 +94,7 @@ private class ScoutDialogueFile : DialogueFile() {
                 end()
                 GeneralShadow.setShadowProgress(player!!, 2)
             }
-            100 -> npc("I can't speak to you; I must continue on my mission.").also { stage++ }
+            100 -> npcl("I can't speak to you; I must continue on my mission.").also { stage = END_DIALOGUE }
 
             101 -> npc("Finally, news! What message does he send?").also { stage++ }
             102 -> player("Err, it was something about planets.").also { stage++ }
@@ -131,7 +132,7 @@ private class ScoutDialogueFile : DialogueFile() {
             } else {
                 player("Well, there's always something interesting going on here.").also { stage++ }
             }
-            212 -> if (!hasRequirement(player!!, Quests.SHILO_VILLAGE.questName)) {
+            212 -> if (!hasRequirement(player!!, Quests.SHILO_VILLAGE.questName, message = false)) {
                 player("Well, there's always something interesting going on here.").also { stage++ }
             } else {
                 npc("Shilo Village was overrun with the undead, but someone", "of great ability has brought the situation under control.").also { stage++ }
@@ -152,14 +153,14 @@ private class ScoutDialogueFile : DialogueFile() {
             306 -> player(FaceAnim.ANGRY, "Oi! I am one of the filth, I mean, humans! Besides, we", "were here first.").also { stage++ }
             307 -> npc(FaceAnim.EXTREMELY_SHOCKED, "Haa, haa, haa. Oh, you naive mortals. There were many", "here before you. The last time the General went north,", "all this land belonged to the elves. Do not think so", "highly of your race.").also { stage++ }
             308 -> player("Discovered anything interesting on your travels?").also { stage++ }
-            309 -> if (hasRequirement(player!!, Quests.BIOHAZARD.questName) || isQuestComplete(player!!, Quests.PLAGUE_CITY.questName)) {
+            309 -> if (hasRequirement(player!!, Quests.BIOHAZARD.questName, message = false) || isQuestComplete(player!!, Quests.PLAGUE_CITY.questName)) {
                 npc("As I passed through Ardougne, I overheard some news.", "The plague in the west grows worse. King Lathas's", "popularity continues to increase, while the people are", "becoming more and more hostile to Tyras. I suspect").also { stage++ }
             } else {
-                player("That is all that I have heard.").also { stage = 313 }
+                player("That is all that I have heard.").also { stage = 314 }
             }
 
             310 -> npc("there is more to be learned, but my mission is to", "observe gnomes, not humans.").also { stage++ }
-            311 -> if (!hasRequirement(player!!, Quests.HAZEEL_CULT.questName)) {
+            311 -> if (!hasRequirement(player!!, Quests.HAZEEL_CULT.questName, message = false)) {
                 npcl(FaceAnim.FRIENDLY, "I have heard that the cultists, who think they are so well hidden in the sewers, have failed in their ritual.").also { stage++ }
             } else {
                 npcl(FaceAnim.FRIENDLY, "I have heard that the cultists, who think they are so well hidden in the sewers, have succeeded in their ritual.").also { stage++ }
@@ -172,7 +173,7 @@ private class ScoutDialogueFile : DialogueFile() {
             313 -> npcl(FaceAnim.FRIENDLY, "But I hear Glough has lost his position as advisor.").also { stage++ }
             314 -> {
                 end()
-                GeneralShadow.setShadowProgress(player!!, 4)
+                setAttribute(player!!, GeneralShadow.GS_LAST_SCOUT, true)
             }
 
             401 -> npcl(FaceAnim.NEUTRAL, "The General is a bit...cliche. Fish-men are fishermen. Now, away with you!").also { stage = END_DIALOGUE }

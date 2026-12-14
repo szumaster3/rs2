@@ -1,7 +1,6 @@
 package content.region.fremennik.jatizso.dialogue
 
 import content.data.Quests
-
 import content.region.fremennik.rellekka.plugin.FremennikBoat
 import content.region.fremennik.rellekka.plugin.Travel
 import core.api.requireQuest
@@ -38,19 +37,10 @@ class MordGunnarsDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             2 -> {
+                val toJatizso = npc.id == NPCs.MORD_GUNNARS_5481
                 end()
-                if (!requireQuest(player, Quests.THE_FREMENNIK_TRIALS.questName, "")) {
-                    return true
-                } else {
-                    FremennikBoat.sail(
-                        player,
-                        if (npc.id == NPCs.MORD_GUNNARS_5481) {
-                            Travel.RELLEKKA_TO_JATIZSO
-                        } else {
-                            Travel.JATIZSO_TO_RELLEKKA
-                        },
-                    )
-                }
+                if (toJatizso && !requireQuest(player, Quests.THE_FREMENNIK_TRIALS.questName, "")) return true
+                FremennikBoat.sail(player, if (toJatizso) Travel.RELLEKKA_TO_JATIZSO else Travel.JATIZSO_TO_RELLEKKA)
             }
         }
         return true

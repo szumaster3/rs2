@@ -1,7 +1,6 @@
 package content.region.fremennik.rellekka.miniquest.shadow_maj.dialogue
 
 import content.data.Quests
-
 import content.region.fremennik.rellekka.miniquest.shadow_maj.GeneralShadow
 import core.api.*
 import core.api.isQuestComplete
@@ -11,6 +10,7 @@ import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
+import shared.consts.NPCs
 import shared.consts.Items
 
 /**
@@ -27,7 +27,7 @@ class GeneralKhazardDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun newInstance(player: Player?): Dialogue = GeneralKhazardDialogue(player)
-    override fun getIds(): IntArray = intArrayOf(5573)
+    override fun getIds(): IntArray = intArrayOf(NPCs.GENERAL_KHAZARD_5573)
 }
 
 private class GeneralKhazardDialogueFile: DialogueFile() {
@@ -39,50 +39,38 @@ private class GeneralKhazardDialogueFile: DialogueFile() {
         val hasSinSeersNote = inInventory(player!!, Items.SIN_SEERS_NOTE_10856)
         val hasLeg = hasAnItem(player!!, Items.SEVERED_LEG_10857).container != null
         when (stage) {
-            0 -> {
-                if (GeneralShadow.isComplete(player!!)) {
-                    player(FaceAnim.ANNOYED,"Your dog attacked me. AGAIN!")
+            0 -> when {
+                GeneralShadow.isComplete(player!!) -> {
+                    player(FaceAnim.ANNOYED, "Your dog attacked me. AGAIN!")
                     stage = 100
                 }
-
-                // Check requirements and start the mini-quest.
-                if (hasWeapon != null || hasShield != null || !GeneralShadow.hasGhostlySet(player!!) || !isQuestComplete(player!!, Quests.FIGHT_ARENA.questName)) {
+                hasWeapon != null || hasShield != null || !GeneralShadow.hasGhostlySet(player!!) || !isQuestComplete(player!!, Quests.FIGHT_ARENA.questName) -> {
                     npc(FaceAnim.OLD_DISTRESSED2, "You can see into the Shadow Realm and yet you are", "not of it. Oh well, you will be of no use.")
                     stage = END_DIALOGUE
                 }
-
-                // Handle dialogue after found all the scouts & lost leg.
-                if (GeneralShadow.isComplete(player!!) && !hasLeg && getAttribute(player!!, GeneralShadow.GS_RECEIVED_SEVERED_LEG, false)) {
+                progress == 4 && getAttribute(player!!, GeneralShadow.GS_RECEIVED_SEVERED_LEG, false) -> {
                     options("Sorry, sir. Where was my reward again?", "I lost the key to my reward.", "Never mind.")
                     stage = 200
                 }
-
-                // Handle dialogue after received sin seers note.
-                if (hasSinSeersNote) {
-                    playerl(FaceAnim.FRIENDLY, "I have been to the Sin Seer. She has made her verdict.")
-                    stage = 24
+                progress == 4 && getAttribute(player!!, GeneralShadow.GS_LAST_SCOUT, false) -> {
+                    player(FaceAnim.HAPPY, "I did it, sir! I found all the scouts and delivered", "your message. The last one said I should report back to", "you.").also { stage = 42 }
                 }
-
-                // Handle dialogue while progressing.
-                when {
-                    GeneralShadow.getShadowProgress(player!!) == 1 -> {
+                progress == 1 && !getAttribute(player!!, GeneralShadow.GS_TRUSTWORTHY, false) -> {
+                    if (hasSinSeersNote) {
+                        playerl(FaceAnim.FRIENDLY, "I have been to the Sin Seer. She has made her verdict.")
+                        stage = 24
+                    } else {
                         player("Err, what was I supposed to do again?")
                         stage = 22
                     }
-
-                    GeneralShadow.getShadowProgress(player!!) in 2..4 -> {
-                        npcl(FaceAnim.OLD_NORMAL, "Do you make progress in finding my scouts?")
-                        stage = 35
-                    }
-
-                    GeneralShadow.getShadowProgress(player!!) == 4 && !getAttribute(player!!, GeneralShadow.GS_RECEIVED_SEVERED_LEG, false) -> {
-                        player(FaceAnim.HAPPY, "I did it, sir! I found all the scouts and delivered", "your message. The last one said I should report back to", "you.").also { stage = 42 }
-                    }
-
-                    else -> {
-                        player(FaceAnim.FRIENDLY,"Hello, General.")
-                        stage++
-                    }
+                }
+                progress in 1..4 -> {
+                    npcl(FaceAnim.OLD_NORMAL, "Do you make progress in finding my scouts?")
+                    stage = 35
+                }
+                else -> {
+                    player(FaceAnim.FRIENDLY, "Hello, General.")
+                    stage++
                 }
             }
             1 -> npc(FaceAnim.OLD_NORMAL, "What? You are not dead and yet you walk and talk in", "the Shadow Realm. Explain yourself.").also { stage++ }
@@ -129,13 +117,13 @@ private class GeneralKhazardDialogueFile: DialogueFile() {
             33 -> player("You can trust me to do it, sir!").also { stage++ }
             34 -> {
                 end()
-                removeItem(player!!, Items.SIN_SEERS_NOTE_10856)
+                if (!removeItem(player!!, Items.SIN_SEERS_NOTE_10856)) return
                 setAttribute(player!!, GeneralShadow.GS_TRUSTWORTHY, true)
             }
-            35 -> if (progress == 0) {
+            35 -> if (progress == 1) {
                 playerl(FaceAnim.HALF_ASKING, "I haven't found any. Where were they headed?").also { stage++ }
             } else {
-                player("I've found $progress, but they're kind of hard to find.", "Where were they headed again?").also { stage++ }
+                player("I've found ${progress - 1}, but they're kind of hard to find.", "Where were they headed again?").also { stage++ }
             }
             36 -> npc(FaceAnim.OLD_NORMAL, "One was to go to a jungle to the south.").also { stage++ }
             37 -> npc(FaceAnim.OLD_NORMAL, "One was to go to the land of the gnomes and explore", "their holdings.").also { stage++ }
@@ -171,10 +159,11 @@ private class GeneralKhazardDialogueFile: DialogueFile() {
             203 -> if (!hasLeg) {
                 npcl(FaceAnim.OLD_NORMAL, "Here, take another. They are easy to come by.").also { stage++ }
             } else {
-                npcl(FaceAnim.OLD_NORMAL, "You already have one. What use could you have for two?").also { stage++ }
+                npcl(FaceAnim.OLD_NORMAL, "You already have one. What use could you have for two?").also { stage = END_DIALOGUE }
             }
             204 -> {
                 end()
+                if (hasLeg) return
                 sendItemDialogue(player!!, Items.SEVERED_LEG_10857, "The General hands you a severed leg.")
                 addItemOrDrop(player!!, Items.SEVERED_LEG_10857)
             }

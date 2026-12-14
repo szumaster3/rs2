@@ -1,6 +1,7 @@
 package content.region.fremennik.rellekka.quest.viking.plugin
 
 import content.data.GameAttributes
+import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
@@ -44,16 +45,19 @@ class SeersHousePlugin : InteractionListener {
             }
 
             when {
-                riddleProgress < 5 -> {
-                    player.dialogueInterpreter.open(DoorRiddleDialogue(player), Scenery(WEST_DOOR, node.location))
+                !riddleSolved && riddleProgress in 0..3 -> {
+                    openDialogue(player, DoorRiddleDialogue(player))
                 }
                 riddleSolved -> {
                     val insideHouse = player.location == Location(2631, 3666, 0)
                     if (insideHouse || (player.inventory.isEmpty && player.equipment.isEmpty)) {
-                        DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
-                        if (insideHouse) player.inventory.clear()
+                        if (insideHouse) {
+                            crossDoor(player, node.asScenery()) { clearPuzzleItems(player) }
+                        } else {
+                            DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
+                        }
                     } else {
-                        openDialogue(player, NPCs.VIKING_PEER_1288, findNPC(NPCs.VIKING_PEER_1288)!!)
+                        findNPC(NPCs.VIKING_PEER_1288)?.let { openDialogue(player, it.id, it) }
                     }
                 }
             }
@@ -70,65 +74,24 @@ class SeersHousePlugin : InteractionListener {
             return@on true
         }
 
-        /*
-         * Handles climbing down the west trapdoor.
-         */
-
-        on(WEST_TRAP_DOOR.id, IntType.SCENERY, "Climb-down") { player, _ ->
-            if (player.location.x < 2634) {
-                ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2631, 3664, 0))
-            } else if (player.location.x > 2634) {
-                ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2636, 3664, 0))
+        on(Objects.TRAPDOOR_4173, IntType.SCENERY, "climb-down") { player, node ->
+            val destination = when (node.location) {
+                WEST_TRAP_DOOR -> Location.create(2631, 3664, 0)
+                EAST_TRAP_DOOR -> Location.create(2636, 3664, 0)
+                else -> return@on false
             }
+            ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), destination)
             return@on true
         }
 
-        /*
-         * Handles closing the west trapdoor.
-         */
-
-        on(WEST_TRAP_DOOR.id, IntType.SCENERY, "Close") { _, node ->
+        on(Objects.TRAPDOOR_4173, IntType.SCENERY, "close") { _, node ->
             replaceScenery(node.asScenery(), Objects.TRAPDOOR_4174, -1)
             return@on true
         }
 
-        /*
-         * Handles opening the west trapdoor.
-         */
-
-        on(WEST_TRAP_DOOR.id, IntType.SCENERY, "Open") { player, node ->
+        on(Objects.TRAPDOOR_4174, IntType.SCENERY, "open") { player, node ->
             replaceScenery(node.asScenery(), Objects.TRAPDOOR_4173, -1)
             sendMessage(player, "The trapdoor opens...")
-            return@on true
-        }
-
-        /*
-         * Handles opening the east trapdoor.
-         */
-
-        on(EAST_TRAP_DOOR.id, IntType.SCENERY, "Open") { player, node ->
-            replaceScenery(node.asScenery(), Objects.TRAPDOOR_4173, -1)
-            sendMessage(player, "The trapdoor opens...")
-            return@on true
-        }
-
-        /*
-         * Handles closing the east trapdoor.
-         */
-
-        on(EAST_TRAP_DOOR.id, IntType.SCENERY, "Close") { _, node ->
-            replaceScenery(node.asScenery(), Objects.TRAPDOOR_4174, -1)
-            return@on true
-        }
-
-        /*
-         * Handles climbing down the east trapdoor.
-         */
-
-        on(EAST_TRAP_DOOR.id, IntType.SCENERY, "Climb-down") { player, _ ->
-            if (player.location.x > 2634) {
-                ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2636, 3664, 0))
-            }
             return@on true
         }
 
@@ -147,10 +110,10 @@ class SeersHousePlugin : InteractionListener {
 
         on(CUPBOARD_OPENED, IntType.SCENERY, "Search") { player, _ ->
             sendMessage(player, "You search the cupboard...")
-            if (inInventory(player, EMPTY_BUCKET, 1)) {
+            if (anyInInventory(player, *BUCKETS, FROZEN_BUCKET)) {
                 sendMessage(player, "You find nothing of interest.")
             } else {
-                addItem(player, EMPTY_BUCKET)
+                if (!givePuzzleItem(player, EMPTY_BUCKET)) return@on true
                 sendMessage(player, "You find a bucket with a number five painted on it.")
             }
             return@on true
@@ -161,9 +124,9 @@ class SeersHousePlugin : InteractionListener {
          */
 
         on(CUPBOARD_CLOSED, IntType.SCENERY, "Open") { player, node ->
-            animate(player, 542)
+            animate(player, Animations.HUMAN_OPENHIGHCUPBOARD_542)
             playAudio(player, Sounds.CUPBOARD_OPEN_58)
-            replaceScenery(node.asScenery()!!, Objects.CUPBOARD_4178, -1)
+            replaceScenery(node.asScenery(), Objects.CUPBOARD_4178, -1)
             return@on true
         }
 
@@ -172,9 +135,9 @@ class SeersHousePlugin : InteractionListener {
          */
 
         on(CUPBOARD_OPENED, IntType.SCENERY, "Shut") { player, node ->
-            animate(player, 543)
+            animate(player, Animations.HUMAN_CLOSEHIGHCUPBOARD_541)
             playAudio(player, Sounds.CUPBOARD_CLOSE_57)
-            replaceScenery(node.asScenery()!!, Objects.CUPBOARD_4177, -1)
+            replaceScenery(node.asScenery(), Objects.CUPBOARD_4177, -1)
             return@on true
         }
 
@@ -196,7 +159,7 @@ class SeersHousePlugin : InteractionListener {
             if (inInventory(player, RED_HERRING, 1)) {
                 sendMessage(player, "You find nothing of interest.")
             } else {
-                addItem(player, RED_HERRING)
+                if (!givePuzzleItem(player, RED_HERRING)) return@on true
                 sendMessage(player, "Hidden behind some old books, you find a red herring.")
             }
             return@on true
@@ -211,11 +174,11 @@ class SeersHousePlugin : InteractionListener {
 
             when {
                 !inInventory(player, BLUE_THREAD, 1) -> {
-                    addItem(player, BLUE_THREAD)
+                    if (!givePuzzleItem(player, BLUE_THREAD)) return@on true
                     sendMessage(player, "You find some thread hidden inside.")
                 }
                 !inInventory(player, MAGNET, 1) && inInventory(player, BLUE_THREAD, 1) -> {
-                    addItem(player, MAGNET)
+                    if (!givePuzzleItem(player, MAGNET)) return@on true
                     sendMessage(player, "You find a magnet hidden inside.")
                 }
                 else -> sendMessage(player, "You find nothing of interest.")
@@ -228,7 +191,7 @@ class SeersHousePlugin : InteractionListener {
          * Handles opening the chest.
          */
 
-        on(CHESTS, IntType.SCENERY, "Open") { player, node ->
+        on(Objects.CHEST_4167, IntType.SCENERY, "Open") { player, node ->
             animate(player, Animations.HUMAN_OPENCHEST_536)
             playAudio(player, Sounds.CHEST_OPEN_52)
             replaceScenery(node.asScenery(), Objects.CHEST_4168, -1)
@@ -239,8 +202,8 @@ class SeersHousePlugin : InteractionListener {
          * Handles closing the chest.
          */
 
-        on(CHESTS, IntType.SCENERY, "Close") { player, node ->
-            animate(player, Animations.HUMAN_OPENCUPBOARD_538)
+        on(Objects.CHEST_4168, IntType.SCENERY, "Close") { player, node ->
+            animate(player, Animations.HUMAN_CLOSECHEST_535)
             playAudio(player, Sounds.CHEST_CLOSE_51)
             replaceScenery(node.asScenery(), Objects.CHEST_4167, -1)
             return@on true
@@ -250,15 +213,13 @@ class SeersHousePlugin : InteractionListener {
          * Handles searching the chest.
          */
 
-        on(CHESTS, IntType.SCENERY, "Search") { player, _ ->
+        on(Objects.CHEST_4168, IntType.SCENERY, "Search") { player, _ ->
             sendMessage(player, "You search the chest...")
-            if (inInventory(player, EMPTY_JUG, 1)) {
+            if (anyInInventory(player, *JUGS, FROZEN_JUG)) {
                 sendMessage(player, "You find nothing of interest.")
             } else {
-                playAudio(player, Sounds.CHEST_CLOSE_51)
-                animate(player, Animations.HUMAN_CLOSECUPBOARD_539)
+                if (!givePuzzleItem(player, EMPTY_JUG)) return@on true
                 sendMessage(player, "You find a jug with a number three painted on it")
-                addItem(player, EMPTY_JUG)
             }
             return@on true
         }
@@ -272,7 +233,7 @@ class SeersHousePlugin : InteractionListener {
             if (inInventory(player, PICK, 1)) {
                 sendMessage(player, "You find nothing of interest.")
             } else {
-                addItem(player, PICK)
+                if (!givePuzzleItem(player, PICK)) return@on true
                 sendMessage(player, "You find a small pick hidden inside.")
             }
             return@on true
@@ -287,7 +248,7 @@ class SeersHousePlugin : InteractionListener {
             if (inInventory(player, SHIP_TOY, 1)) {
                 sendMessage(player, "You find nothing of interest.")
             } else {
-                addItem(player, SHIP_TOY)
+                if (!givePuzzleItem(player, SHIP_TOY)) return@on true
                 sendMessage(player, "You find a toy ship hidden inside")
             }
             return@on true
@@ -326,7 +287,7 @@ class SeersHousePlugin : InteractionListener {
         onUseWith(IntType.SCENERY, RED_HERRING, COOKING_RANGE) { player, used, _ ->
             if(removeItem(player, used.id)) {
                 playAudio(player, Sounds.FRY_2577)
-                animate(player, 883)
+                animate(player, Animations.HUMAN_POTTERYWHEEL_883)
                 addItem(player, RED_GOOP)
                 sendDialogue(player, "As you cook the herring on the stove, the colouring on it peels off separately as a red sticky goop...")
             }
@@ -338,7 +299,9 @@ class SeersHousePlugin : InteractionListener {
          */
 
         onUseWith(IntType.ITEM, RED_GOOP, WOODEN_DISK) { player, used, with ->
-            if(removeItem(player, used.asItem()) && removeItem(player, with.asItem())) {
+            if (inInventory(player, used.id) && inInventory(player, with.id) &&
+                removeItem(player, used.id) && removeItem(player, with.id)
+            ) {
                 addItem(player, RED_DISK)
                 sendMessage(player, "You coat the wooden coin with the sticky red goop.")
             }
@@ -364,6 +327,7 @@ class SeersHousePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, BUCKETS, TAP) { player, bucket, _ ->
+            if (!inInventory(player, bucket.id)) return@onUseWith true
             when (bucket.id) {
                 EMPTY_BUCKET,
                 ONE_FIFTH_BUCKET,
@@ -384,6 +348,7 @@ class SeersHousePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, JUGS, TAP) { player, used, _ ->
+            if (!inInventory(player, used.id)) return@onUseWith true
             when (used.id) {
                 EMPTY_JUG, ONE_THIRD_JUG, TWO_THIRD_JUG -> {
                     replaceSlot(player, player.inventory.getSlot(Item(used.id)), Item(FULL_JUG))
@@ -399,6 +364,7 @@ class SeersHousePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, BUCKETS, DRAIN) { player, used, _ ->
+            if (!inInventory(player, used.id)) return@onUseWith true
             when (used.id) {
                 EMPTY_BUCKET -> sendMessage(player, "The bucket is already empty!")
                 ONE_FIFTH_BUCKET, TWO_FIFTH_BUCKET, THREE_FIFTH_BUCKET, FOUR_FIFTH_BUCKET, FULL_BUCKET -> {
@@ -414,6 +380,7 @@ class SeersHousePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, JUGS, DRAIN) { player, used, _ ->
+            if (!inInventory(player, used.id)) return@onUseWith true
             when (used.id) {
                 EMPTY_JUG -> sendMessage(player, "The jug is already empty!")
                 ONE_THIRD_JUG, TWO_THIRD_JUG, FULL_JUG -> {
@@ -421,18 +388,6 @@ class SeersHousePlugin : InteractionListener {
                     sendMessage(player, "You empty the jug down the drain.")
                 }
             }
-            return@onUseWith true
-        }
-
-        /*
-         * Handles placing a four-fifths bucket on the balance chest.
-         */
-
-        onUseWith(IntType.SCENERY, FOUR_FIFTH_BUCKET, BALANCE_CHEST) { player, used, _ ->
-            replaceSlot(player, player.inventory.getSlot(Item(used.id)), Item(VASE))
-            sendMessage(player, "You place the bucket on the scale.")
-            sendMessage(player, "It is a perfect counterweight and balances precisely.")
-            sendMessage(player, "You take a strange looking vase out of the chest.")
             return@onUseWith true
         }
 
@@ -446,9 +401,7 @@ class SeersHousePlugin : InteractionListener {
                 WOODEN_DISK -> {
                     sendMessage(player, "You put the wooden disk into the empty hole in the mural.")
                     sendMessage(player, "It is slightly too small, and falls back out.", 1)
-                    if (removeItem(player, WOODEN_DISK)) {
-                        runTask(player, 1) { addItem(player, WOODEN_DISK) }
-                    }
+                    // The disk falls straight back into the inventory.
                     return@onUseWith true
                 }
                 else -> return@onUseWith true
@@ -458,7 +411,8 @@ class SeersHousePlugin : InteractionListener {
 
             when {
                 getAttribute(player, otherAttr, false) -> {
-                    removeItem(player, disk.id)
+                    if (!removeItem(player, disk.id)) return@onUseWith true
+                    removeAttributes(player, attr, otherAttr)
                     addItem(player, VASE_LID)
                     replaceScenery(with.asScenery(), Objects.ABSTRACT_MURAL_4180, 80)
                     sendMessage(player, "You put the red disk into the empty hole on the mural.")
@@ -469,7 +423,7 @@ class SeersHousePlugin : InteractionListener {
                     sendMessage(player, "You already have a disk in that spot.")
                 }
                 else -> {
-                    removeItem(player, disk.id)
+                    if (!removeItem(player, disk.id)) return@onUseWith true
                     sendMessage(player, "You put the red disk into the empty hole on the mural.")
                     sendMessage(player, "It's a perfect fit!")
                     setAttribute(player, attr, true)
@@ -484,7 +438,8 @@ class SeersHousePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, BUCKETS, BALANCE_CHEST) { player, bucket, _ ->
-            animate(player, 883)
+            if (!inInventory(player, bucket.id)) return@onUseWith true
+            animate(player, Animations.HUMAN_POTTERYWHEEL_883)
             sendMessage(player, "You place the bucket on the scale.")
 
             when (bucket.id) {
@@ -494,7 +449,7 @@ class SeersHousePlugin : InteractionListener {
                 FOUR_FIFTH_BUCKET -> {
                     sendMessage(player, "It is a perfect counterweight and balances precisely.")
                     sendMessage(player, "You take a strange looking vase out of the chest.")
-                    addItem(player, VASE)
+                    replaceSlot(player, player.inventory.getSlot(Item(bucket.id)), Item(VASE))
                 }
 
                 FULL_BUCKET ->
@@ -509,7 +464,7 @@ class SeersHousePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, JUGS, BALANCE_CHEST) { player, _, _ ->
-            animate(player, 883)
+            animate(player, Animations.HUMAN_POTTERYWHEEL_883)
             sendMessage(player, "You place the jug on the scale.")
             sendMessage(player, "It is too light to balance it properly.")
             return@onUseWith true
@@ -520,10 +475,11 @@ class SeersHousePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, BUCKETS, FROZEN_TABLE) { player, used, _ ->
+            if (!inInventory(player, used.id)) return@onUseWith true
             when (used.id) {
                 EMPTY_BUCKET -> sendMessage(player, "Your empty bucket gets very cold on the icy table.")
                 FULL_BUCKET -> {
-                    animate(player, 883)
+                    animate(player, Animations.HUMAN_POTTERYWHEEL_883)
                     replaceSlot(player, player.inventory.getSlot(Item(FULL_BUCKET)), Item(FROZEN_BUCKET))
                     sendMessage(player, "They icy table immediately freezes the water in your bucket.")
                 }
@@ -536,126 +492,13 @@ class SeersHousePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, JUGS, FROZEN_TABLE) { player, used, _ ->
+            if (!inInventory(player, used.id)) return@onUseWith true
             when (used.id) {
                 EMPTY_JUG -> sendMessage(player, "Your empty jug gets very cold on the icy table.")
                 FULL_JUG -> {
-                    animate(player, 883)
+                    animate(player, Animations.HUMAN_POTTERYWHEEL_883)
                     replaceSlot(player, player.inventory.getSlot(Item(FULL_JUG)), Item(FROZEN_JUG))
                     sendMessage(player, "The icy table immediately freezes the water in your jug.")
-                }
-            }
-            return@onUseWith true
-        }
-
-        /*
-         * Handles filling a bucket from a tap.
-         */
-
-        onUseWith(IntType.SCENERY, BUCKETS, TAP) { player, bucket, _ ->
-            when (bucket.id) {
-                Items.EMPTY_BUCKET_3727 -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(EMPTY_BUCKET)), Item(FULL_BUCKET))
-                    sendMessage(player, "You fill the bucket from the tap.")
-                    return@onUseWith true
-                }
-                ONE_FIFTH_BUCKET -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(ONE_FIFTH_BUCKET)), Item(FULL_BUCKET))
-                    sendMessage(player, "You fill the bucket from the tap.")
-                }
-                TWO_FIFTH_BUCKET -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(TWO_FIFTH_BUCKET)), Item(FULL_BUCKET))
-                    sendMessage(player, "You fill the bucket from the tap.")
-                }
-                THREE_FIFTH_BUCKET -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(THREE_FIFTH_BUCKET)), Item(FULL_BUCKET))
-                    sendMessage(player, "You fill the bucket from the tap.")
-                }
-                FOUR_FIFTH_BUCKET -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(FOUR_FIFTH_BUCKET)), Item(FULL_BUCKET))
-                    sendMessage(player, "You fill the bucket from the tap.")
-                }
-                FULL_BUCKET -> {
-                    sendMessage(player, "The bucket is already full!")
-                }
-                else -> return@onUseWith false
-            }
-            return@onUseWith true
-        }
-
-        /*
-         * Handles filling a jug from a tap.
-         */
-
-        onUseWith(IntType.SCENERY, JUGS, TAP) { player, used, _ ->
-            when (used.id) {
-                EMPTY_JUG -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(EMPTY_JUG)), Item(FULL_JUG))
-                    sendMessage(player, "You fill the jug from the tap.")
-                }
-                ONE_THIRD_JUG -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(ONE_THIRD_JUG)), Item(FULL_JUG))
-                    sendMessage(player, "You fill the jug from the tap.")
-                }
-                TWO_THIRD_JUG -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(TWO_THIRD_JUG)), Item(FULL_JUG))
-                    sendMessage(player, "You fill the jug from the tap.")
-                }
-                FULL_JUG -> {
-                    sendMessage(player, "The jug is already full!")
-                }
-            }
-            return@onUseWith true
-        }
-
-        /*
-         * Handles pouring buckets contents into a drain.
-         */
-
-        onUseWith(IntType.SCENERY, BUCKETS, DRAIN) { player, used, _ ->
-            when (used.id) {
-                EMPTY_BUCKET -> sendMessage(player, "The bucket is already empty!")
-                ONE_FIFTH_BUCKET -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(ONE_FIFTH_BUCKET)), Item(EMPTY_BUCKET))
-                    sendMessage(player, "You empty the bucket down the drain.")
-                }
-                TWO_FIFTH_BUCKET -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(TWO_FIFTH_BUCKET)), Item(EMPTY_BUCKET))
-                    sendMessage(player, "You empty the bucket down the drain.")
-                }
-                THREE_FIFTH_BUCKET -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(THREE_FIFTH_BUCKET)), Item(EMPTY_BUCKET))
-                    sendMessage(player, "You empty the bucket down the drain.")
-                }
-                FOUR_FIFTH_BUCKET -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(FOUR_FIFTH_BUCKET)), Item(EMPTY_BUCKET))
-                    sendMessage(player, "You empty the bucket down the drain.")
-                }
-                FULL_BUCKET -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(FULL_BUCKET)), Item(EMPTY_BUCKET))
-                    sendMessage(player, "You empty the bucket down the drain.")
-                }
-            }
-            return@onUseWith true
-        }
-
-        /*
-         * Handles pouring jug contents into a drain.
-         */
-
-        onUseWith(IntType.SCENERY, JUGS, DRAIN) { player, used, _ ->
-            when (used.id) {
-                EMPTY_JUG -> sendMessage(player, "The jug is already empty!")
-                ONE_THIRD_JUG -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(ONE_THIRD_JUG)), Item(EMPTY_JUG))
-                    sendMessage(player, "You empty the jug down the drain.")
-                }
-                TWO_THIRD_JUG -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(TWO_THIRD_JUG)), Item(EMPTY_JUG))
-                    sendMessage(player, "You empty the jug down the drain.")
-                }
-                FULL_JUG -> {
-                    replaceSlot(player, player.inventory.getSlot(Item(FULL_JUG)), Item(EMPTY_JUG))
-                    sendMessage(player, "You empty the jug down the drain.")
                 }
             }
             return@onUseWith true
@@ -888,6 +731,7 @@ class SeersHousePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, VASE, TAP) { player, used, _ ->
+            if (!inInventory(player, used.id)) return@onUseWith true
             replaceSlot(player, player.inventory.getSlot(Item(used.id)), Item(FULL_VASE))
             sendMessage(player, "You fill the strange looking vase with water.")
             return@onUseWith true
@@ -942,6 +786,10 @@ class SeersHousePlugin : InteractionListener {
          */
 
         on(SEALED_EMPTY_VASE, IntType.ITEM, "Remove-lid") { player, node ->
+            if (!hasSpaceFor(player, VASE_LID)) {
+                sendMessage(player, "You don't have enough inventory space.")
+                return@on true
+            }
             replaceSlot(player, player.inventory.getSlot(Item(node.id)), Item(VASE))
             addItem(player, VASE_LID)
             sendMessage(player, "You unscrew the lid from the vase.")
@@ -953,7 +801,11 @@ class SeersHousePlugin : InteractionListener {
          */
 
         on(SEALED_FULL_VASE, IntType.ITEM, "Remove-lid") { player, node ->
-            replaceSlot(player, player.inventory.getSlot(Item(node.id)), Item(VASE))
+            if (!hasSpaceFor(player, VASE_LID)) {
+                sendMessage(player, "You don't have enough inventory space.")
+                return@on true
+            }
+            replaceSlot(player, player.inventory.getSlot(Item(node.id)), Item(FULL_VASE))
             addItem(player, VASE_LID)
             sendMessage(player, "You unscrew the lid from the vase.")
             return@on true
@@ -990,7 +842,7 @@ class SeersHousePlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, FROZEN_BUCKET, COOKING_RANGE) { player, used, _ ->
             if(removeItem(player, used.asItem())) {
-                animate(player, 883)
+                animate(player, Animations.HUMAN_POTTERYWHEEL_883)
                 playAudio(player, Sounds.FRY_2577)
                 addItem(player, EMPTY_BUCKET)
                 sendMessage(player, "You place the frozen bucket on the range. The ice turns to steam.")
@@ -1004,7 +856,7 @@ class SeersHousePlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, FROZEN_JUG, COOKING_RANGE) { player, used, _ ->
             if(removeItem(player, used.asItem())) {
-                animate(player, 883)
+                animate(player, Animations.HUMAN_POTTERYWHEEL_883)
                 playAudio(player, Sounds.FRY_2577)
                 addItem(player, EMPTY_JUG)
                 sendMessage(player, "You place the frozen jug on the range. The ice turns to steam.")
@@ -1018,7 +870,7 @@ class SeersHousePlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, FROZEN_VASE, COOKING_RANGE) { player, used, _ ->
             if(removeItem(player, used.asItem())) {
-                animate(player, 883)
+                animate(player, Animations.HUMAN_POTTERYWHEEL_883)
                 playAudio(player, Sounds.FRY_2577)
                 addItem(player, VASE)
                 sendMessage(player, "You place the frozen vase on the range. The ice turns into steam.")
@@ -1032,7 +884,7 @@ class SeersHousePlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, FROZEN_KEY, COOKING_RANGE) { player, used, _ ->
             if(removeItem(player, used.asItem())) {
-                animate(player, 883)
+                animate(player, Animations.HUMAN_POTTERYWHEEL_883)
                 playAudio(player, Sounds.FRY_2577)
                 addItem(player, SEERS_KEY)
                 sendMessage(player, "The heat of the range melts the ice around the key.")
@@ -1045,48 +897,55 @@ class SeersHousePlugin : InteractionListener {
          */
 
         on(EAST_DOOR, IntType.SCENERY, "Open") { player, node ->
-            if (!inInventory(player, SEERS_KEY, 1)) {
-                sendMessage(player, "This door is locked tightly shut.")
-                return@on false
-            }
-            lock(player, 2)
-            player.inventory.clear()
-            sendMessage(player, "You unlock the door with your key.")
-            DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
-            sendNPCDialogueLines(player, NPCs.VIKING_PEER_1288, FaceAnim.EXTREMELY_SHOCKED, false,"Incredible! To have solved my puzzle so quickly! I have", "no choice but to vote in your favour!")
-            addItem(player, Items.HERRING_347)
-            setAttribute(player, GameAttributes.QUEST_VIKING_PEER_VOTE, true)
-            val currentVotes = getAttribute(player, GameAttributes.QUEST_VIKING_VOTES, 0)
-            setAttribute(player, GameAttributes.QUEST_VIKING_VOTES, currentVotes + 1)
+            exitHouse(player, node.asScenery())
             return@on true
         }
 
-        /*
-         * Handles use the Seer's key on east door.
-         */
-
-        onUseWith(IntType.SCENERY, SEERS_KEY, EAST_DOOR) { player, used, with ->
-            if (!inInventory(player, used.id, 1)) {
-                sendMessage(player, "This door is locked tightly shut.")
-                return@onUseWith false
-            }
-            lock(player, 2)
-            player.inventory.clear()
-            sendMessage(player, "You unlock the door with your key.")
-            DoorActionHandler.handleAutowalkDoor(player, with.asScenery())
-            sendNPCDialogueLines(player, NPCs.VIKING_PEER_1288, FaceAnim.EXTREMELY_SHOCKED, false, "Incredible! To have solved my puzzle so quickly! I have", "no choice but to vote in your favour!")
-            addItem(player, Items.HERRING_347)
-            setAttribute(player, GameAttributes.QUEST_VIKING_PEER_VOTE, true)
-            val currentVotes = getAttribute(player, GameAttributes.QUEST_VIKING_VOTES, 0)
-            setAttribute(player, GameAttributes.QUEST_VIKING_VOTES, currentVotes + 1)
+        onUseWith(IntType.SCENERY, SEERS_KEY, EAST_DOOR) { player, _, with ->
+            exitHouse(player, with.asScenery())
             return@onUseWith true
         }
     }
 
+    private fun crossDoor(player: Player, door: Scenery, onArrival: () -> Unit) {
+        val second = DoorActionHandler.getSecondDoor(door)
+        DoorActionHandler.handleAutowalkDoor(
+            player, door, DoorActionHandler.getEndLocation(player, door), second, door.id, second?.id ?: -1, onArrival
+        )
+    }
+
+    private fun exitHouse(player: Player, door: Scenery) {
+        if (!getAttribute(player, GameAttributes.QUEST_VIKING_PEER_START, false) ||
+            getAttribute(player, GameAttributes.QUEST_VIKING_PEER_VOTE, false) ||
+            !inInventory(player, SEERS_KEY)
+        ) {
+            sendMessage(player, "This door is locked tightly shut.")
+            return
+        }
+        crossDoor(player, door) {
+            if (getAttribute(player, GameAttributes.QUEST_VIKING_PEER_VOTE, false) ||
+                !removeItem(player, SEERS_KEY)
+            ) return@crossDoor
+            clearPuzzleItems(player)
+            sendMessage(player, "You unlock the door with your key.")
+            sendNPCDialogueLines(player, NPCs.VIKING_PEER_1288, FaceAnim.EXTREMELY_SHOCKED, false, "Incredible! To have solved my puzzle so quickly! I have", "no choice but to vote in your favour!")
+            addItem(player, Items.HERRING_347)
+            setAttribute(player, GameAttributes.QUEST_VIKING_PEER_VOTE, true)
+            setAttribute(player, GameAttributes.QUEST_VIKING_VOTES, FremennikTrials.voteCount(player))
+        }
+    }
+
+    private fun clearPuzzleItems(player: Player) {
+        for (id in PUZZLE_ITEMS) {
+            if (inInventory(player, id)) removeAll(player, id)
+        }
+        removeAttributes(player, RED_DISK.toString(), OLD_RED_DISK.toString())
+    }
+
     companion object {
         // Scenery location.
-        private val WEST_TRAP_DOOR = getScenery(2631, 3663, 2)!!
-        private val EAST_TRAP_DOOR = getScenery(2636, 3663, 2)!!
+        private val WEST_TRAP_DOOR = Location.create(2631, 3663, 2)
+        private val EAST_TRAP_DOOR = Location.create(2636, 3663, 2)
 
         // Scenery.
         private const val WEST_DOOR = Objects.DOOR_4165
@@ -1101,7 +960,6 @@ class SeersHousePlugin : InteractionListener {
         private const val BALANCE_CHEST = Objects.CHEST_4170
         private const val UNICORN_HEAD = Objects.UNICORNS_HEAD_4181
         private const val SOUTH_BOXES = Objects.BOXES_4183
-        private val CHESTS = intArrayOf(Objects.CHEST_4167, Objects.CHEST_4168)
         private const val SOUTH_CRATES = Objects.CRATE_4186
         private const val EAST_CRATES = Objects.CRATE_4185
         private const val FROZEN_TABLE = Objects.FROZEN_TABLE_4169
@@ -1144,6 +1002,18 @@ class SeersHousePlugin : InteractionListener {
         private val JUGS = intArrayOf(Items.EMPTY_JUG_3732, Items.OBJ_1_3RDS_FULL_JUG_3731, Items.OBJ_2_3RDS_FULL_JUG_3730, Items.FULL_JUG_3729)
         private val BUCKETS = intArrayOf(Items.EMPTY_BUCKET_3727, Items.OBJ_1_5THS_FULL_BUCKET_3726, Items.OBJ_2_5THS_FULL_BUCKET_3725, Items.OBJ_3_5THS_FULL_BUCKET_3724, Items.OBJ_4_5THS_FULL_BUCKET_3723, Items.FULL_BUCKET_3722)
         private val DISKS = intArrayOf(Items.OLD_RED_DISK_9947, Items.RED_DISK_3743, WOODEN_DISK)
+        private val PUZZLE_ITEMS = intArrayOf(
+            *BUCKETS, *JUGS, *DISKS, FROZEN_BUCKET, FROZEN_JUG, RED_HERRING, BLUE_THREAD, PICK, SHIP_TOY,
+            MAGNET, RED_GOOP, VASE_LID, VASE, FULL_VASE, FROZEN_VASE, SEALED_EMPTY_VASE, SEALED_FULL_VASE,
+            FROZEN_KEY, SEERS_KEY
+        )
+
+        private fun givePuzzleItem(player: Player, id: Int): Boolean {
+            if (addItem(player, id)) return true
+            sendMessage(player, "You don't have enough inventory space.")
+            return false
+        }
+
     }
 
     private class BullHeadDialogue : DialogueFile() {
@@ -1153,7 +1023,7 @@ class SeersHousePlugin : InteractionListener {
                 1 -> sendDialogueLines(player!!, "It is not an eye at all, but some kind of disk made of wood. You", "take it from the head.").also { stage++ }
                 2 -> {
                     end()
-                    addItem(player!!, Items.WOODEN_DISK_3744, 1)
+                    givePuzzleItem(player!!, WOODEN_DISK)
                 }
             }
         }
@@ -1166,11 +1036,12 @@ class SeersHousePlugin : InteractionListener {
                 1 -> sendDialogueLines(player!!, "It is not an eye at all, but some kind of red coloured disk. You take it", "from the head.").also { stage++ }
                 2 -> {
                     end()
-                    addItem(player!!, Items.OLD_RED_DISK_9947, 1)
+                    givePuzzleItem(player!!, OLD_RED_DISK)
                 }
             }
         }
     }
+
     private class DoorRiddleDialogue(player: Player) : DialogueFile() {
 
         private data class Riddle(val lines: List<String>)

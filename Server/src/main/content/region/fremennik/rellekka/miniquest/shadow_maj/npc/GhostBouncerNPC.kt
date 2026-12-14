@@ -15,6 +15,9 @@ import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.*
 
+/**
+ * Handles the Ghost Bouncer NPC.
+ */
 @Initializable
 class GhostBouncerNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, location) {
 
@@ -24,7 +27,10 @@ class GhostBouncerNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id,
     override fun finalizeDeath(killer: Entity?) {
         val player = killer as? Player ?: return super.finalizeDeath(killer)
 
-        if (!removeItem(player, Items.SEVERED_LEG_10857)) return
+        if (GeneralShadow.getShadowProgress(player) != 4 ||
+            !getAttribute(player, GeneralShadow.GS_RECEIVED_SEVERED_LEG, false) ||
+            !removeItem(player, Items.SEVERED_LEG_10857)
+        ) return super.finalizeDeath(killer)
 
         lock(player, 10)
 
@@ -48,6 +54,7 @@ class GhostBouncerNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id,
                     return@queueScript delayScript(player, 6)
                 }
                 3 -> {
+                    if (GeneralShadow.getShadowProgress(player) != 4) return@queueScript stopExecuting(player)
                     rewardXP(player, Skills.SLAYER, 2000.0)
                     sendItemDialogue(player, Items.SHADOW_SWORD_10858, "You receive a shadow sword and 2000 Slayer xp.")
                     addItemOrDrop(player, Items.SHADOW_SWORD_10858)
@@ -58,24 +65,28 @@ class GhostBouncerNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id,
             }
         }
 
-        clear()
         super.finalizeDeath(killer)
     }
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.SHADOW_MAJ_BOUNCER_CUTSCENE_5564)
+    override fun getIds(): IntArray = intArrayOf(NPCs.SHADOW_MAJ_BOUNCER_5565)
 
     companion object {
         @JvmStatic
         fun spawnGhostBouncer(player: Player) {
-            val ghostBouncer = GhostBouncerNPC(NPCs.SHADOW_MAJ_BOUNCER_CUTSCENE_5564).apply {
+            val ghostBouncer = GhostBouncerNPC(NPCs.SHADOW_MAJ_BOUNCER_5565).apply {
                 location = Location(1761, 4705, 0)
+                isRespawn = false
                 isWalks = true
                 isAggressive = true
                 isActive = true
             }
 
-            GameWorld.Pulser.submit(object : Pulse(14, ghostBouncer) {
+            GameWorld.Pulser.submit(object : Pulse(14, player) {
                 override fun pulse(): Boolean {
+                    if (player.location.regionId != ghostBouncer.location.regionId ||
+                        GeneralShadow.getShadowProgress(player) != 4 ||
+                        !inInventory(player, Items.SEVERED_LEG_10857)
+                    ) return true
                     ghostBouncer.init()
                     ghostBouncer.attack(player)
                     return true

@@ -1,5 +1,6 @@
 package content.region.fremennik.jatizso.plugin
 
+import content.region.fremennik.rellekka.npc.FremennikGuardNPC.Companion.WATCH_SHOUTING
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
@@ -19,25 +20,17 @@ class JatizsoPlugin : InteractionListener {
             arrayOf("YOU WOULDN'T KNOW HOW TO FIGHT A TROLL IF IT CAME UP AND BIT YER ARM OFF", "YAK LOVERS", "CALL THAT A TOWN? I'VE SEEN BETTER HAMLETS!", "AND YOUR FATHER SMELLED OF WINTERBERRIES!", "WOODEN BRIDGES ARE RUBBISH!", "OUR KING'S BETTER THAN YOUR BURGHER!"),
             arrayOf("YOU WOULDN'T KNOW HOW TO SHAVE A YAK IF YOUR LIFE DEPENDED ON IT", "MISERABLE LOSERS", "YOUR MOTHER WAS A HAMSTER!", "AT LEAST WE HAVE SOMETHING OTHER THAN SMELLY FISH!", "AT LEAST WE CAN COOK!")
         )
-        val GATES_CLOSED = intArrayOf(Scenery.GATE_21403, Scenery.GATE_21405)
+        private val gates = mapOf(Scenery.GATE_21403 to Scenery.GATE_21404, Scenery.GATE_21405 to Scenery.GATE_21406)
         val TOWER_GUARDS = intArrayOf(NPCs.GUARD_5490, NPCs.GUARD_5489)
         val GUARDS       = intArrayOf(NPCs.FRIS_R_GUARDIZSO_5491, NPCs.FRIS_R_GUARDIZSO2_5492)
-        val KING_CHEST   = intArrayOf(Scenery.CHEST_21299, Scenery.CHEST_21300)
     }
 
     override fun defineListeners() {
-        on(GATES_CLOSED, IntType.SCENERY, "open") { player, node ->
+        on(gates.keys.toIntArray(), IntType.SCENERY, "open") { player, node ->
             val scenery = node.asScenery()
             DoorActionHandler.getSecondDoor(scenery)?.let { second ->
-                DoorActionHandler.open(scenery, second, scenery.id + 1, second.id + 1, true, 500, false)
-            }
-            return@on true
-        }
-
-        on(NPCs.SLUG_HEMLIGSSEN_5520, IntType.NPC, "talk-to") { player, node ->
-            sendNPCDialogue(player, node.id, "Shhh. Go away. I'm not allowed to talk to you.")
-            runTask(player,3){
-                sendPlayerDialogue(player, "Fine, whatever.")
+                val secondId = gates[second.id] ?: return@on false
+                DoorActionHandler.open(scenery, second, gates.getValue(scenery.id), secondId, true, 500, false)
             }
             return@on true
         }
@@ -48,7 +41,12 @@ class JatizsoPlugin : InteractionListener {
             return@on true
         }
 
-        on(KING_CHEST, IntType.SCENERY, "open") { player, _ ->
+        on(Scenery.CHEST_21299, IntType.SCENERY, "open") { player, _ ->
+            sendPlayerDialogue(player, "I probably shouldn't mess with that.", FaceAnim.HALF_THINKING)
+            return@on true
+        }
+
+        on(Scenery.CHEST_21300, IntType.SCENERY, "search") { player, _ ->
             sendPlayerDialogue(player, "I probably shouldn't mess with that.", FaceAnim.HALF_THINKING)
             return@on true
         }
@@ -63,45 +61,32 @@ class JatizsoPlugin : InteractionListener {
         }
 
         on(TOWER_GUARDS, IntType.NPC, "watch-shouting") { player, _ ->
-            val local = findLocalNPC(player, NPCs.GUARD_5489)
+            val local = findLocalNPC(player, NPCs.GUARD_5489) ?: return@on true
+            val other = findLocalNPC(player, NPCs.GUARD_5490) ?: return@on true
+            if (getAttribute(local, WATCH_SHOUTING, false) || getAttribute(other, WATCH_SHOUTING, false)) return@on true
+
             lock(player, 200)
-            face(local!!, Location.create(2371, 3801, 2))
-            local.asNpc().isRespawn = false
+            face(local, Location.create(2371, 3801, 2))
+            setAttribute(local, WATCH_SHOUTING, true)
+            setAttribute(other, WATCH_SHOUTING, true)
             submitIndividualPulse(
                 player,
-                object : Pulse(4) {
-                    var id = NPCs.GUARD_5489
-                    var counter = 0
-                    val other = findLocalNPC(player, getOther(NPCs.GUARD_5489))
-
-                    override fun start() {
-                        other?.isRespawn = false
-                    }
+                object : Pulse(4, player, local, other) {
+                    private var line = 0
 
                     override fun pulse(): Boolean {
-                        val npc = findLocalNPC(player, id) ?: return false
-                        val index = when (id) {
-                            NPCs.GUARD_5489 -> 0
-                            else -> 1
-                        }
-                        if (index == 1 && counter == 5) return true
-                        sendChat(npc, GUARDS_CHAT[index][counter])
-                        if (npc.id != NPCs.GUARD_5489) counter++
-                        id = getOther(id)
+                        val index = line % 2
+                        val message = GUARDS_CHAT[index].getOrNull(line / 2) ?: return true
+                        sendChat(if (index == 0) local else other, message)
+                        line++
                         return false
                     }
 
                     override fun stop() {
                         unlock(player)
-                        other?.isRespawn = true
-                        local.asNpc().isRespawn = true
+                        removeAttribute(local, WATCH_SHOUTING)
+                        removeAttribute(other, WATCH_SHOUTING)
                         super.stop()
-                    }
-
-                    fun getOther(npc: Int): Int = when (npc) {
-                        NPCs.GUARD_5489 -> NPCs.GUARD_5490
-                        NPCs.GUARD_5490 -> NPCs.GUARD_5489
-                        else -> NPCs.GUARD_5489
                     }
                 },
             )

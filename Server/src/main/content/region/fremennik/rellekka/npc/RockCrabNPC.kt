@@ -19,9 +19,6 @@ import shared.consts.NPCs
 @Initializable
 class RockCrabNPC(id: Int = -1, location: Location? = null) : AbstractNPC(id, location, false) {
 
-    private var aggressor = false
-    private var target: Entity? = null
-
     init {
         if (id != -1 && location != null) {
             aggressiveHandler = AggressiveHandler(this, AGGRO_BEHAVIOR)
@@ -31,34 +28,28 @@ class RockCrabNPC(id: Int = -1, location: Location? = null) : AbstractNPC(id, lo
     }
 
     override fun onAttack(target: Entity) {
-        if (target is Player) {
-            this.aggressor = true
-            this.target = target
-            if (id == originalId) {
-                transform(originalId - 1)
-            }
+        if (target is Player && id == originalId) awaken()
+    }
+
+    private fun awaken() {
+        val activeId = when (originalId) {
+            NPCs.ROCKS_1266 -> NPCs.HORROR_ROCKCRAB_1265
+            NPCs.ROCKS_1268 -> NPCs.HORROR_ROCKCRAB_SMALL_1267
+            NPCs.BOULDER_2453 -> NPCs.GIANT_ROCKCRAB_2452
+            NPCs.DAGANNOTH_ROCK_LOBSTER_2X2_LOC_2890 -> NPCs.DAGANNOTH_ROCK_LOBSTER_2X2_2889
+            else -> return
         }
+        transform(activeId)
     }
 
     override fun handleTickActions() {
         super.handleTickActions()
+        if (inCombat()) return
 
-        val nearbyPlayers = RegionManager.getLocalPlayers(this, 3)
-            .filterIsInstance<Player>()
-
-        if (nearbyPlayers.isNotEmpty() && !inCombat() && !aggressor) {
-            aggressor = true
-            transform(originalId - 1)
-
-            val nearest = nearbyPlayers.minByOrNull { it.location.getDistance(location) }
-            nearest?.let { target = it }
-        }
-
-        val closestDistance = nearbyPlayers.minOfOrNull { it.location.getDistance(location) } ?: Double.MAX_VALUE
-        if (aggressor && !inCombat() && (closestDistance > 12 || isInvisible)) {
+        if (id == originalId) {
+            if (!isInvisible && RegionManager.getLocalPlayers(this, 3).isNotEmpty()) awaken()
+        } else if (isInvisible || RegionManager.getLocalPlayers(this, 12).none { it.location.getDistance(location) <= 12.0 }) {
             reTransform()
-            aggressor = false
-            target = null
             walkingQueue.reset()
             isWalks = false
         }

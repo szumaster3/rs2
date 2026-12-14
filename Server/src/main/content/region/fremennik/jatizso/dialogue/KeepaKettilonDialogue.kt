@@ -1,8 +1,8 @@
 package content.region.fremennik.jatizso.dialogue
 
 import content.data.Quests
-
 import core.api.isQuestComplete
+import core.api.openNpcShop
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
@@ -35,9 +35,13 @@ class KeepaKettilonDialogue(player: Player? = null) : Dialogue(player) {
             10 -> player(FaceAnim.NEUTRAL, "That's a little sad. So do you have any cooked food I could buy?").also { stage++ }
             11 -> npcl(FaceAnim.FRIENDLY, "No. It would only be fish anyway. Why would you want to eat fish?").also { stage++ }
             12 -> player(FaceAnim.HALF_ASKING, "Well, I wouldn't mind a few shark and swordfish steaks as back-up you know.").also { stage++ }
-            13 -> npcl(FaceAnim.FRIENDLY, "If you insist. Sorry the stock is so low, but I just can't be bothered to cook any more.").also { stage = END_DIALOGUE }
+            13 -> npcl(FaceAnim.FRIENDLY, "If you insist. Sorry the stock is so low, but I just can't be bothered to cook any more.").also { stage = 16 }
             14 -> player(FaceAnim.HALF_ASKING, "Do you want any help with that? I can loath you as well.").also { stage++ }
             15 -> npcl(FaceAnim.FRIENDLY, "*sigh*").also { stage = END_DIALOGUE }
+            16 -> {
+                end()
+                openNpcShop(player, NPCs.KEEPA_KETTILON_5487)
+            }
         }
         return true
     }

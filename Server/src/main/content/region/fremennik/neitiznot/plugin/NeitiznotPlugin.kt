@@ -1,8 +1,6 @@
 package content.region.fremennik.neitiznot.plugin
 
 import core.api.*
-import core.api.openBankAccount
-import core.api.utils.Vector
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -36,15 +34,6 @@ class NeitiznotPlugin : InteractionListener, MapArea {
         }
 
         /*
-         * Handles opening bank chest.
-         */
-
-        on(Scenery.BANK_CHEST_21301, IntType.SCENERY, "open") { player, _ ->
-            openBankAccount(player)
-            return@on true
-        }
-
-        /*
          * Handles cure yak-hide.
          */
 
@@ -59,15 +48,15 @@ class NeitiznotPlugin : InteractionListener, MapArea {
 
         on(ROPE_BRIDGE, IntType.SCENERY, "walk-across") { player, node ->
             val playerLocation = player.location
-            val destination = Vector.betweenLocs(playerLocation, node.location)
             val direction = when (node.id) {
                 Scenery.ROPE_BRIDGE_21307, Scenery.ROPE_BRIDGE_21309 -> Direction.SOUTH
                 else -> Direction.NORTH
             }
-            lock(player,10)
-            registerLogoutListener(player,"rope-bridge"){ p -> p.location = playerLocation }
-            forceMove(player, playerLocation, playerLocation.transform(destination.toDirection(), 11), 0, 330, direction)
-            runTask(player, 10) { clearLogoutListener(player, "rope-bridge") }
+            val destination = playerLocation.transform(direction, 11)
+            registerLogoutListener(player, "rope-bridge") { it.location = playerLocation }
+            forceMove(player, playerLocation, destination, direction = direction, delayScripts = true) {
+                clearLogoutListener(player, "rope-bridge")
+            }
             return@on true
         }
     }

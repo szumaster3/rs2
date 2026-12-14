@@ -55,7 +55,7 @@ class ShadowRealmDialogue(player: Player? = null) : Dialogue(player) {
             2 -> npc(FaceAnim.NEUTRAL, "Ah, so that is why you return. I can assist you in that", "and give you another.").also { stage++ }
             3 -> {
                 player(FaceAnim.HALF_ASKING, "Who are you anyway...or were you...?")
-                addItemOrDrop(player, Items.SHADOW_SWORD_10858)
+                if (!hasShadowSword) addItemOrDrop(player, Items.SHADOW_SWORD_10858)
                 stage++
             }
             4 -> npc(FaceAnim.NEUTRAL, "Who I was does not matter.").also { stage++ }

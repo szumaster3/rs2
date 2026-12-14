@@ -9,17 +9,24 @@ import core.plugin.Initializable
 import shared.consts.NPCs
 
 /**
+ * Represents the Captain Bentley dialogue.
  * @author Vexia
  */
 @Initializable
 class CaptainBentleyDialogue(player: Player? = null) : Dialogue(player) {
 
-    private var onIsle = false
+    companion object {
+        fun route(regionId: Int): Travel? = when (regionId) {
+            Travel.PIRATES_COVE_TO_LUNAR.location.regionId -> Travel.LUNAR_TO_PIRATES_COVE
+            Travel.LUNAR_TO_PIRATES_COVE.location.regionId -> Travel.PIRATES_COVE_TO_LUNAR
+            else -> null
+        }
+    }
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        onIsle = npc.location.regionId == 8508
-        if (!onIsle) {
+        val destination = route(npc.location.regionId) ?: return false
+        if (destination == Travel.PIRATES_COVE_TO_LUNAR) {
             player("Can we head to Lunar Isle?")
         } else {
             player("Hi.")
@@ -55,5 +62,5 @@ class CaptainBentleyDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun newInstance(player: Player?): Dialogue = CaptainBentleyDialogue(player)
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.LUNAR_PIRATE_CAPTAIN_1OP_407, NPCs.LUNAR_PIRATE_CAPTAIN_2OPS_408)
+    override fun getIds(): IntArray = intArrayOf(NPCs.CAPTAIN_BENTLEY_414, NPCs.LUNAR_PIRATE_CAPTAIN_1OP_407, NPCs.LUNAR_PIRATE_CAPTAIN_2OPS_408)
 }

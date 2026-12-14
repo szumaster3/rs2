@@ -1,5 +1,6 @@
 package content.region.fremennik.neitiznot.npc
 
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.AbstractNPC
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
@@ -7,6 +8,9 @@ import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+/**
+ * Represents the Honour Guard NPC.
+ */
 @Initializable
 class HonourGuardNPC : AbstractNPC {
 
@@ -24,6 +28,7 @@ class HonourGuardNPC : AbstractNPC {
         NPCs.FRIS_BABY_TROLL_5521,
         NPCs.ICE_TROLL_GRUNT_5524,
         NPCs.FRIS_BABY_TROLL_LOWXP_5473,
+        NPCs.FRIS_TROLLM_LOWXP_5474,
         NPCs.FRIS_TROLLF_LOWXP_5475,
         NPCs.FRIS_TROLL_BODYGUARD_LOWXP_5476,
     )
@@ -36,9 +41,9 @@ class HonourGuardNPC : AbstractNPC {
         }
         tickDelay = 0
 
-        if (isActive && !inCombat() && RandomFunction.roll(10)) {
+        if (isActive && !DeathTask.isDead(this) && !inCombat() && RandomFunction.roll(10)) {
             val localNPCs = RegionManager.getLocalNpcs(this, 6)
-            val localTrolls = localNPCs.filter { it.id in targetTrolls }
+            val localTrolls = localNPCs.filter { it.id in targetTrolls && it.isActive && !DeathTask.isDead(it) }
             for (troll in localTrolls) {
                 attack(troll)
                 super.tick()

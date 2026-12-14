@@ -17,8 +17,7 @@ class MinerDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         stage = stages.random()
-        handle(0, 0)
-        return true
+        return super.open(*args)
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
