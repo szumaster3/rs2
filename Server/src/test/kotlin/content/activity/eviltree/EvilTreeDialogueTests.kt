@@ -2,12 +2,12 @@ package content.activity.eviltree
 
 import TestUtils
 import com.google.gson.JsonObject
+import content.global.activity.eviltree.*
 import content.global.activity.eviltree.EvilTreeDialogue
 import content.global.activity.eviltree.EvilTreeEvent
-import content.global.activity.eviltree.EvilTreeLeprechaun
+import content.global.activity.eviltree.EvilTreeRewardDialogue
 import content.global.activity.eviltree.EvilTreeSite
 import content.global.activity.eviltree.EvilTreeType
-import content.global.activity.eviltree.EvilTreeRewardDialogue
 import core.api.addItem
 import core.api.amountInInventory
 import core.game.node.entity.npc.NPC
@@ -71,7 +71,7 @@ class EvilTreeDialogueTests {
             val tree = EvilTreeEvent(data)
             val now = System.currentTimeMillis()
             tree.growth.start(now)
-            val guide = EvilTreeLeprechaun(tree).apply { location = p.location }
+            val guide = EvilTreeLeprechaunNPC(tree).apply { location = p.location }
             val file = EvilTreeDialogue()
             val chat = p.dialogueInterpreter
             fun click(button: Int = 1) = chat.handle(p.interfaceManager.chatbox!!.id, button)
@@ -107,7 +107,7 @@ class EvilTreeDialogueTests {
             addProperty("type", EvilTreeType.NORMAL.name)
             addProperty("site", EvilTreeSite.DRAYNOR_WILLOWS.name)
         }
-        val guide = EvilTreeLeprechaun(EvilTreeEvent(data))
+        val guide = EvilTreeLeprechaunNPC(EvilTreeEvent(data))
         assertNull(guide.nextOverhead(0))
         data.addProperty("stage", 5)
         data.addProperty("hp", 2501)
