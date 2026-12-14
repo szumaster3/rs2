@@ -159,6 +159,7 @@ public final class BuildRoomDialogue extends Dialogue {
             return true;
         }
         if (props == RoomProperties.MENAGERIE && !Menagerie.available(player.getHouseManager().getStyle())) {
+            interpreter.sendPlainMessage(false, "The menagerie layout could not be loaded. Please report this issue.");
             stage = 2;
             return true;
         }

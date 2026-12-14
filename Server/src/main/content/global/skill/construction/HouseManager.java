@@ -126,10 +126,8 @@ public final class HouseManager {
             int x = rm.get("x").getAsInt();
             int y = rm.get("y").getAsInt();
 
-            if (z == 3) hasDungeon = true;
-
-            Room room = rooms[z][x][y] = new Room(roomProperties[rm.get("properties").getAsInt()]);
-            room.configure(style);
+            Room room = new Room(roomProperties[rm.get("properties").getAsInt()]);
+            room.decorate(style);
             room.setRotation(Direction.get(rm.get("rotation").getAsInt()));
 
             JsonArray hotspots = rm.getAsJsonArray("hotspots");
@@ -139,6 +137,8 @@ public final class HouseManager {
                 int decorationIndex = spot.get("decorationIndex").getAsInt();
                 room.getHotspots()[hotspotIndex].setDecorationIndex(decorationIndex);
             }
+            rooms[z][x][y] = room;
+            if (z == 3) hasDungeon = true;
         }
     }
 
@@ -359,10 +359,11 @@ public final class HouseManager {
      * @param location The house location.
      */
     public void createNewHouseAt(HouseLocation location) {
-        clearRooms();
-        Room room = rooms[0][4][3] = new Room(RoomProperties.GARDEN);
-        room.configure(style);
+        Room room = new Room(RoomProperties.GARDEN);
+        room.decorate(style);
         room.getHotspots()[0].setDecorationIndex(0);
+        clearRooms();
+        rooms[0][4][3] = room;
         this.location = location;
     }
 

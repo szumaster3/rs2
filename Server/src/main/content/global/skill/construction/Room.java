@@ -48,7 +48,7 @@ public final class Room {
     /**
      * The hotspots.
      */
-    private Hotspot[] hotspots;
+    private final Hotspot[] hotspots;
 
     /**
      * The current rotation of the room.
@@ -62,6 +62,11 @@ public final class Room {
      */
     public Room(RoomProperties properties) {
         this.properties = properties;
+        Hotspot[] templates = properties.getHotspots();
+        hotspots = new Hotspot[templates.length];
+        for (int i = 0; i < templates.length; i++) {
+            hotspots[i] = templates[i].copy();
+        }
     }
 
     /**
@@ -73,19 +78,8 @@ public final class Room {
      */
     public static Room create(Player player, RoomProperties properties) {
         Room room = new Room(properties);
-        room.configure(player.getHouseManager().getStyle());
+        room.decorate(player.getHouseManager().getStyle());
         return room;
-    }
-
-    /**
-     * Configures the room.
-     */
-    public void configure(HousingStyle style) {
-        this.hotspots = new Hotspot[properties.getHotspots().length];
-        for (int i = 0; i < hotspots.length; i++) {
-            hotspots[i] = properties.getHotspots()[i].copy();
-        }
-        decorate(style);
     }
 
     /**
@@ -392,15 +386,6 @@ public final class Room {
      */
     public Hotspot[] getHotspots() {
         return hotspots;
-    }
-
-    /**
-     * Sets the hotspots.
-     *
-     * @param hotspots The hotspots to set.
-     */
-    public void setHotspots(Hotspot[] hotspots) {
-        this.hotspots = hotspots;
     }
 
     /**
