@@ -12,14 +12,17 @@ class EvilTreeGrowthTests {
     private val growth = EvilTreeGrowth(data).apply { start(this@EvilTreeGrowthTests.start) }
 
     @Test fun anUntendedTreeShouldChangeGreetingAfterThreeStagesAndMatureAfterFiveMinutes() {
+        Assertions.assertEquals(5, growth.minutesUntilMature(start))
         growth.update(start + 179_999) {}
         Assertions.assertTrue(growth.isSapling)
         growth.update(start + 180_000) {}
         Assertions.assertEquals(3, growth.stage)
         Assertions.assertFalse(growth.isSapling)
         growth.update(start + 299_999) {}
+        Assertions.assertEquals(1, growth.minutesUntilMature(start + 299_999))
         Assertions.assertEquals(4, growth.stage)
         growth.update(start + 300_000) {}
+        Assertions.assertEquals(0, growth.minutesUntilMature(start + 300_000))
         Assertions.assertEquals(5, growth.stage)
         Assertions.assertEquals(start + 300_000, data.get("mature").asLong)
     }
@@ -30,6 +33,7 @@ class EvilTreeGrowthTests {
             repeat(10) { growth.nurture(now) }
             growth.update(now) {}
         }
+        Assertions.assertEquals(3, growth.minutesUntilMature(start + 5000))
         growth.update(start + 179_999) {}
         Assertions.assertEquals(4, growth.stage)
         growth.update(start + 180_000) {}

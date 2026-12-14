@@ -9,6 +9,7 @@ import core.game.interaction.QueueStrength
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.game.world.map.Location
+import core.tools.RandomFunction
 import shared.consts.Items
 
 internal class EvilTreeBot(private val event: EvilTreeEvent, val position: Location, private val tool: Int) : Script() {
@@ -16,10 +17,10 @@ internal class EvilTreeBot(private val event: EvilTreeEvent, val position: Locat
     private var task: EvilTreeTask? = null
 
     init {
-        skills[Skills.WOODCUTTING] = 99
+        skills[Skills.WOODCUTTING] = RandomFunction.random(61, 99)
         skills[Skills.FIREMAKING] = 99
-        skills[Skills.HITPOINTS] = 99
-        skills[Skills.DEFENCE] = 99
+        skills[Skills.HITPOINTS] = RandomFunction.random(70, 99)
+        skills[Skills.STRENGTH] = RandomFunction.random(50, 99)
         inventory.add(Item(tool))
     }
 

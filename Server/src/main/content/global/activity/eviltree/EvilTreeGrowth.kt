@@ -8,6 +8,13 @@ internal class EvilTreeGrowth(private val data: JsonObject) {
     val stage get() = data.getInt("stage")
     val isSapling get() = stage in 0..2
 
+    fun minutesUntilMature(now: Long): Int {
+        if (stage >= 5) return 0
+        val remaining = data.getLong("advance") + (4 - stage) * STAGE_MS
+        val matureAt = maxOf(remaining, data.getLong("id") + MIN_GROWTH_MS)
+        return ((matureAt - now + STAGE_MS - 1) / STAGE_MS).toInt().coerceIn(1, 5)
+    }
+
     fun start(now: Long) {
         data.addProperty("id", now)
         data.addProperty("advance", now + STAGE_MS)

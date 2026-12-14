@@ -9,7 +9,6 @@ import core.ServerStore.Companion.getInt
 import core.ServerStore.Companion.getLong
 import core.ServerStore.Companion.getString
 import core.api.*
-import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
@@ -101,7 +100,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
     private val participants = data.section("players")
     private val fires = data.section("fires")
     private val roots = data.section("roots")
-    private val hp get() = data.getInt("hp", 10000)
+    val hp get() = data.getInt("hp", 10000)
     private val offsets = listOf(0 to 2, 2 to 0, 0 to -2, -2 to 0)
     private val shatterEffects = intArrayOf(
         Graphics.EVILTREE_ROOTS_SHATTERED_315,
@@ -114,7 +113,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
     private var tree: Scenery? = null
     private val rootObjects = mutableMapOf<Int, Scenery>()
     private val fireObjects = mutableMapOf<Int, Scenery>()
-    private var guide: NPC? = null
+    private var guide: EvilTreeLeprechaunNPC? = null
     private var attackAt = 0L
     private val helpers = mutableListOf<EvilTreeBot>()
     private var nextHelperAt = 0L
@@ -144,7 +143,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
         }
         if (guide == null) {
             val alive = stage < 6
-            guide = NPC(if (alive) NPCs.EVILTREE_LEPRECHAUN_RUN_419 else NPCs.EVILTREE_LEPRECHAUN_418).apply {
+            guide = EvilTreeLeprechaunNPC(this).apply {
                 location = centre.transform(0, -3, 0)
                 init()
                 isRespawn = false
@@ -156,6 +155,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
         if (stage == 5) {
             surroundings(now)
             updateHelpers(now)
+            guide?.encourage(now)
         }
         return false
     }

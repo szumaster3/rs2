@@ -1,13 +1,20 @@
 package content.activity.eviltree
 
 import TestUtils
+import com.google.gson.JsonObject
 import content.global.activity.eviltree.EvilTreeDialogue
+import content.global.activity.eviltree.EvilTreeEvent
+import content.global.activity.eviltree.EvilTreeLeprechaun
+import content.global.activity.eviltree.EvilTreeSite
+import content.global.activity.eviltree.EvilTreeType
 import content.global.activity.eviltree.EvilTreeRewardDialogue
 import core.api.addItem
 import core.api.amountInInventory
 import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shared.consts.Components
 import shared.consts.Items
@@ -18,7 +25,7 @@ class EvilTreeDialogueTests {
         TestUtils.preTestSetup()
     }
 
-    @Test fun leprechaunMenuShouldRouteEachOptionAndOnlyGiveMissingTools() {
+    @Test fun borrowingBothTwiceShouldOnlyGiveMissingTools() {
         TestUtils.getMockPlayer("et-guide").use { p ->
             p.inventory.clear()
             val chat = p.dialogueInterpreter
@@ -26,23 +33,94 @@ class EvilTreeDialogueTests {
             chat.open(EvilTreeDialogue(), NPC(NPCs.EVILTREE_LEPRECHAUN_RUN_419, p.location))
             click()
             assertEquals(5, chat.activeTopics.size)
-            click(2)
-            click()
-            click()
-            assertEquals(5, chat.activeTopics.size)
-            repeat(2) {
-                click(3)
+            repeat(2) { attempt ->
+                click(5) // Can I borrow some tools?
                 click()
+                click()
+                assertEquals("Both", chat.activeTopics[2].text)
+                click(4)
+                if (attempt == 0) {
+                    click()
+                    assertEquals(Components.OBJBOX_519, p.interfaceManager.chatbox!!.id)
+                    click()
+                    click()
+                    assertEquals(Components.OBJBOX_519, p.interfaceManager.chatbox!!.id)
+                } else click()
+                click()
+                assertEquals("How can I help?", chat.activeTopics[2].text)
             }
             assertEquals(1, amountInInventory(p, Items.BRONZE_HATCHET_1351))
             assertEquals(1, amountInInventory(p, Items.TINDERBOX_590))
             addItem(p, Items.EVIL_TREE_KINDLING_14666, 4)
-            click(4)
+            chat.close()
+            chat.open(EvilTreeDialogue(), NPC(NPCs.EVILTREE_LEPRECHAUN_418, p.location))
+            click()
+            click(2 + chat.activeTopics.indexOfFirst { it.text.startsWith("Sell") })
             assertEquals(100, amountInInventory(p, Items.COINS_995))
             click()
-            click(6)
-            assertEquals(0, chat.activeTopics.size)
+            assertEquals("Will there be another Evil Tree?", chat.activeTopics[2].text)
         }
+    }
+
+    @Test fun saplingCanMatureWhileAskingAboutGrowth() {
+        TestUtils.getMockPlayer("et-sapling").use { p ->
+            val data = JsonObject().apply {
+                addProperty("type", EvilTreeType.NORMAL.name)
+                addProperty("site", EvilTreeSite.DRAYNOR_WILLOWS.name)
+            }
+            val tree = EvilTreeEvent(data)
+            val now = System.currentTimeMillis()
+            tree.growth.start(now)
+            val guide = EvilTreeLeprechaun(tree).apply { location = p.location }
+            val file = EvilTreeDialogue()
+            val chat = p.dialogueInterpreter
+            fun click(button: Int = 1) = chat.handle(p.interfaceManager.chatbox!!.id, button)
+            chat.open(file, guide)
+            click()
+            assertEquals("How do I nurture it?", chat.activeTopics[2].text)
+            click(4)
+            click()
+            click()
+            tree.growth.update(now + 300_000) {}
+            click()
+            click()
+            assertEquals(END_DIALOGUE, file.stage)
+            click()
+            chat.open(EvilTreeDialogue(), guide)
+            click()
+            assertEquals("How can I help?", chat.activeTopics[2].text)
+            click(4)
+            repeat(5) { click() }
+            assertEquals("Yes", chat.activeTopics.first().text)
+            click(2)
+            click()
+            assertEquals("How long will this take?", chat.activeTopics.last().text)
+            click(6)
+            click()
+            click()
+            assertEquals("How can I help?", chat.activeTopics[2].text)
+        }
+    }
+
+    @Test fun overheadShouldFollowLiveHealthAndOnlyRunDuringTheFight() {
+        val data = JsonObject().apply {
+            addProperty("type", EvilTreeType.NORMAL.name)
+            addProperty("site", EvilTreeSite.DRAYNOR_WILLOWS.name)
+        }
+        val guide = EvilTreeLeprechaun(EvilTreeEvent(data))
+        assertNull(guide.nextOverhead(0))
+        data.addProperty("stage", 5)
+        data.addProperty("hp", 2501)
+        assertNull(guide.nextOverhead(1000))
+        assertNull(guide.nextOverhead(20_999))
+        assertTrue(guide.nextOverhead(41_000) in listOf("Why does this always 'appen to me?!", "Ooh! 'E's a nasty one!"))
+        data.addProperty("hp", 2500)
+        assertNull(guide.nextOverhead(41_001))
+        assertTrue(guide.nextOverhead(81_000) in listOf(
+            "Don't stop choppin'!", "It's on its last legs! I mean... roots!", "The end is nigh!", "You can do it!",
+        ))
+        data.addProperty("stage", 6)
+        assertNull(guide.nextOverhead(121_000))
     }
 
     @Test fun rewardShouldShowLogsThenTwoNpcPagesAndThePlayerReply() {

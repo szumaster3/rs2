@@ -62,6 +62,8 @@ internal object EvilTreeRewards {
         }
     }
 
+    fun hasPending(player: Player) = (profile(player).getAsJsonObject("pending")?.size() ?: 0) > 0
+
     fun claim(player: Player, treeId: Long? = null, speaker: Int = NPCs.EVILTREE_LEPRECHAUN_418) {
         if (player.isArtificial) return
         val pending = profile(player).section("pending")
