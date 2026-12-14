@@ -70,7 +70,7 @@ class RemovalDialogue(player: Player? = null) : Dialogue(player) {
 
             val room = room ?: return true
 
-            if (room.properties.isLand) {
+            if (room.properties.isLand && room.properties != RoomProperties.MENAGERIE) {
                 val hotspot = room.hotspots[0]
                 if (hotspot != null && hotspot.decorationIndex == 0 && player.houseManager.portalAmount <= 1) {
                     interpreter.sendPlainMessage(

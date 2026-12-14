@@ -28,7 +28,7 @@ open class FillChunkContract(
                             x,
                             y,
                             chunk,
-                            sourceRegion,
+                            sourceFor(chunk),
                         )
                         afterSetting(chunk, x, y, plane, dyn)
                     }
@@ -43,6 +43,8 @@ open class FillChunkContract(
         plane: Int,
         dyn: DynamicRegion,
     ): BuildRegionChunk? = chunkDelegate.invoke(x, y, plane, sourceRegion)?.copy(dyn.planes[plane])
+
+    open fun sourceFor(chunk: BuildRegionChunk?): Region = sourceRegion
 
     open fun afterSetting(
         chunk: BuildRegionChunk?,

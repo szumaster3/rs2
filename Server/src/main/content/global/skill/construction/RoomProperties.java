@@ -848,6 +848,12 @@ public enum RoomProperties {
             new Hotspot(BuildHotspot.Q_HALL_RUG3, 1, 6),
             new Hotspot(BuildHotspot.Q_HALL_RUG3, 6, 1),
             new Hotspot(BuildHotspot.Q_HALL_RUG3, 6, 6)),
+    MENAGERIE(30000, 37, 0, 7, 2, Room.LAND,
+            new Hotspot(BuildHotspot.OBELISK, 5, 5),
+            new Hotspot(BuildHotspot.PET_FEEDER, 5, 1),
+            new Hotspot(BuildHotspot.PET_HOUSE, 1, 1),
+            new Hotspot(BuildHotspot.HABITAT_1, 6, 6),
+            new Hotspot(BuildHotspot.HABITAT_2, 1, 5)),
     ;
 
     /**
@@ -941,7 +947,7 @@ public enum RoomProperties {
      */
     private boolean isExit(RegionChunk chunk, int x, int y, int rotation) {
         for (Scenery object : chunk.getObjects(x, y)) {
-            if (object != null && object.isRenderable() && object.getRotation() == rotation && BuildingUtils.isDoorHotspot(object)) {
+            if (object != null && object.isRenderable() && object.getRotation() == rotation && (BuildingUtils.isDoorHotspot(object) || this == MENAGERIE && Menagerie.isPassiveDoor(object.getId()))) {
                 return true;
             }
         }

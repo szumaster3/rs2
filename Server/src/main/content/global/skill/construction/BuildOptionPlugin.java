@@ -54,7 +54,8 @@ public final class BuildOptionPlugin extends OptionHandler {
                 player.getDialogueInterpreter().open("con:remove", "room", pos);
                 return true;
             }
-            if (player.getHouseManager().getRoomAmount() < player.getHouseManager().getMaximumRooms(player)) {
+            if (player.getHouseManager().getRoomAmount() < player.getHouseManager().getMaximumRooms(player)
+                    || Menagerie.findRoom(player.getHouseManager()) != null) {
                 player.getInterfaceManager().open(new Component(Components.POH_ROOM_CREATION_MENU_402));
 
             } else {

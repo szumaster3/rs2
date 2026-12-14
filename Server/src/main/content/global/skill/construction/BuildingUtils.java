@@ -128,6 +128,12 @@ public final class BuildingUtils {
             z = 3;
         }
         final Room room = player.getHouseManager().getRooms()[z][roomX][roomY];
+        if (room == null) return;
+        String error = Menagerie.buildError(room, hotspot, deco);
+        if (error != null) {
+            player.getPacketDispatch().sendMessage(error);
+            return;
+        }
         if (!canBuildDecoration(player, room, deco, object)) {
             return;
         }
@@ -141,6 +147,13 @@ public final class BuildingUtils {
 
                 @Override
                 public boolean pulse() {
+                    if (room.getProperties() == RoomProperties.MENAGERIE) {
+                        if (!player.getHouseManager().isInHouse(player) || !player.getHouseManager().isBuildingMode()
+                                || !object.isActive() || player.getHouseManager().getRoom(object.getLocation()) != room
+                                || (player.getHouseManager().getHotspot(object) != hotspot && Menagerie.builtHotspot(player, object) != hotspot)
+                                || Menagerie.buildError(room, hotspot, deco) != null
+                                || (!player.isAdmin() && !player.getInventory().containsItems(deco.getItems()))) return true;
+                    }
                     if (nails > 0) {
                         if (!type.isBend()) {
                             player.getPacketDispatch().sendMessage("You use a nail.");
@@ -247,6 +260,12 @@ public final class BuildingUtils {
         Location l = object.getLocation();
         HousingStyle style = player.getHouseManager().getStyle();
         int decIndex = hotspot.getHotspot().getDecorationIndex(deco);
+        if (room.getProperties() == RoomProperties.MENAGERIE && Menagerie.isHabitat(hotspot.getHotspot())) {
+            room.setAllDecorationIndex(decIndex, BuildHotspot.HABITAT_1);
+            room.setAllDecorationIndex(decIndex, BuildHotspot.HABITAT_2);
+            player.getHouseManager().reload(player, true);
+            return;
+        }
         switch (hotspot.getHotspot().getType()) {
             case STAIRCASE:
                 int z = l.getZ();
@@ -348,12 +367,25 @@ public final class BuildingUtils {
             region = player.getHouseManager().getDungeonRegion();
             room = player.getHouseManager().getRooms()[3][l.getChunkX()][l.getChunkY()];
         }
+        if (room == null) return;
         HousingStyle style = player.getHouseManager().getStyle();
         for (int i = 0; i < room.getHotspots().length; i++) {
             Hotspot hotspot = room.getHotspots()[i];
             Decoration decoration = hotspot.getDecoration();
             if (decoration != null && decoration.getObjectId(player.getHouseManager(), hotspot.getHotspot()) == object.getId()
                     && hotspot.getCurrentX() == l.getChunkOffsetX() && hotspot.getCurrentY() == l.getChunkOffsetY()) {
+                if (room.getProperties() == RoomProperties.MENAGERIE) {
+                    if (hotspot.getHotspot() == BuildHotspot.PET_FEEDER && room.isBuilt(BuildHotspot.PET_HOUSE)) {
+                        player.getPacketDispatch().sendMessage("You must remove the pet house first.");
+                        return;
+                    }
+                    if (Menagerie.isHabitat(hotspot.getHotspot())) {
+                        room.setAllDecorationIndex(-1, BuildHotspot.HABITAT_1);
+                        room.setAllDecorationIndex(-1, BuildHotspot.HABITAT_2);
+                        player.getHouseManager().reload(player, true);
+                        return;
+                    }
+                }
                 player.animate(REMOVE_ANIMATION);
                 removeDecoration(player, region, room, hotspot, object, style);
                 for (Item item : decoration.getRefundItems()) {

@@ -431,6 +431,11 @@ public final class HouseManager {
         }
 
         @Override
+        public Region sourceFor(@Nullable BuildRegionChunk chunk) {
+            return chunk == null ? getSourceRegion() : RegionManager.forId(chunk.getBase().getRegionId());
+        }
+
+        @Override
         public void afterSetting(@Nullable BuildRegionChunk chunk, int x, int y, int plane, @NotNull DynamicRegion dyn) {
             rooms[plane][x][y].loadDecorations(dyn != manager.dungeonRegion ? plane : 3, chunk, manager);
         }

@@ -94,6 +94,10 @@ public final class Room {
      * @param style The house style.
      */
     public void decorate(HousingStyle style) {
+        if (properties == RoomProperties.MENAGERIE) {
+            chunk = Menagerie.sourceChunk(style);
+            return;
+        }
         Region region = RegionManager.forId(style.getRegionId());
         Region.load(region, true);
         chunk = region.getPlanes()[style.getPlane()].getRegionChunk(properties.getChunkX(), properties.getChunkY());
@@ -158,7 +162,17 @@ public final class Room {
                 SceneryBuilder.replace(object, object.transform(style.getWindow().getObjectId(style)));
             }
         }
-        if (style == HousingStyle.TROPICAL_WOOD || style == HousingStyle.FANCY_STONE) {
+        if (properties == RoomProperties.MENAGERIE) {
+            if (house.isBuildingMode()) {
+                for (int x = 0; x < 8; x++) for (int y = 0; y < 8; y++) {
+                    for (Scenery object : chunk.getObjects(x, y)) {
+                        if (object != null && Menagerie.isPassiveDoor(object.getId())) {
+                            SceneryBuilder.replace(object, object.transform(Menagerie.buildingDoor(object.getId())));
+                        }
+                    }
+                }
+            }
+        } else if (style == HousingStyle.TROPICAL_WOOD || style == HousingStyle.FANCY_STONE) {
             loadMissingStyleObjects(chunk, house);
         }
         if (!house.isBuildingMode()) {
@@ -222,7 +236,7 @@ public final class Room {
             for (int y = 0; y < 8; y++) {
                 for (Scenery object : chunk.getObjects(x, y)) {
                     if (object == null || !object.isRenderable() || !object.isPermanent()) continue;
-                    if (BuildingUtils.isDoorHotspot(object)) {
+                    if (BuildingUtils.isDoorHotspot(object) || properties == RoomProperties.MENAGERIE && Menagerie.isPassiveDoor(object.getId())) {
                         int id = getDoorReplacement(housePlane, house, object);
                         if (id == -1) {
                             SceneryBuilder.remove(object);

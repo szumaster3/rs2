@@ -42,9 +42,7 @@ class BuildInterface : InterfaceListener {
             if (!house.isBuildingMode || !house.isInHouse(player) || !door.isActive || !BuildingUtils.isDoorHotspot(door)) {
                 return@onNative true
             }
-            val room = ROOMS[index]
-            if (room == null) sendMessage(player, "That room is not available.")
-            else openDialogue(player, "con:room", room)
+            openDialogue(player, "con:room", ROOMS[index])
             true
         }
     }
@@ -70,6 +68,7 @@ class BuildInterface : InterfaceListener {
 
         val scenery = player.getAttribute<Scenery>("con:hsobject") ?: return
         if (!scenery.isActive || !player.houseManager.isBuildingMode || !player.houseManager.isInHouse(player)) return
+        if (player.houseManager.getHotspot(scenery) !== hotspot && Menagerie.builtHotspot(player, scenery) !== hotspot) return
         if (!debug && !checkRequirements(player, decoration)) return
         BuildingUtils.buildDecoration(player, hotspot, decoration, scenery)
     }
@@ -137,6 +136,8 @@ class BuildInterface : InterfaceListener {
                 val materials = decoration?.items?.map { "${it.name}: ${it.amount}" }.orEmpty()
                 val lines = if (decoration != null && decoration.nailAmount > 0) {
                     materials + "Nails: ${decoration.nailAmount}"
+                } else if (decoration == Decoration.SMALL_OBELISK && materials.size == 6) {
+                    materials.take(2) + listOf("10 Gold / 10 Green charms", "10 Crimson / 10 Blue charms")
                 } else materials
                 for (line in 0..3) sendString(player, lines.getOrNull(line).orEmpty(), id, nameChild + 1 + line)
                 sendString(player, decoration?.let { "Level ${it.level}" }.orEmpty(), id, 56 + row)
@@ -157,12 +158,12 @@ class BuildInterface : InterfaceListener {
             }
         }
 
-        // IF3 402:87–108. Menagerie has a client entry with no RoomProperties implementation.
+        // IF3 402:87–108, including Menagerie at component 97.
         private val ROOMS = arrayOf(
             RoomProperties.PARLOUR, RoomProperties.GARDEN, RoomProperties.KITCHEN,
             RoomProperties.DINING_ROOM, RoomProperties.WORKSHOP, RoomProperties.BEDROOM,
             RoomProperties.SKILL_HALL, RoomProperties.GAMES_ROOM, RoomProperties.COMBAT_ROOM,
-            RoomProperties.QUEST_HALL, null, RoomProperties.STUDY_ROOM, RoomProperties.COSTUME_ROOM,
+            RoomProperties.QUEST_HALL, RoomProperties.MENAGERIE, RoomProperties.STUDY_ROOM, RoomProperties.COSTUME_ROOM,
             RoomProperties.CHAPEL, RoomProperties.PORTAL_CHAMBER, RoomProperties.FORMAL_GARDEN,
             RoomProperties.THRONE_ROOM, RoomProperties.OUBILETTE, RoomProperties.DUNGEON_CORRIDOR,
             RoomProperties.DUNGEON_JUNCTION, RoomProperties.DUNGEON_STAIRS, RoomProperties.TREASURE_ROOM
