@@ -27,13 +27,12 @@ enum class GraveType(val text: String) {
     val duration: Int
         get() = when (this)
         {
-            MemorialPlaque, Flag -> 2
-            SmallGravestone -> 2
-            OrnateGravestone -> 3
-            FontofLife, Stele -> 4
+            MemorialPlaque, Flag, SmallGravestone -> 3
+            OrnateGravestone -> 4
+            FontofLife, Stele,
             SymbolofSaradomin, SymbolofZamorak, SymbolofGuthix,
-            SymbolofBandos, SymbolofArmadyl, AncientZarosSymbol -> 4
-            AngelofDeath -> 5
+            SymbolofBandos, SymbolofArmadyl, AncientZarosSymbol -> 5
+            AngelofDeath -> 6
         }
 
     val isMembers: Boolean

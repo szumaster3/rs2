@@ -44,8 +44,8 @@ class Grave : AbstractNPC {
 
     private fun transform() {
         when {
-            ticksRemaining < 30 -> transform(type.npc(2))
-            ticksRemaining < 90 -> transform(type.npc(1))
+            ticksRemaining <= secondsToTicks(30) -> transform(type.npc(2))
+            ticksRemaining <= secondsToTicks(90) -> transform(type.npc(1))
             else -> transform(type.npc(0))
         }
     }
@@ -161,7 +161,7 @@ class Grave : AbstractNPC {
         val owner = Repository.uid_map[ownerUid] ?: return
         for (item in items) {
             if (!item.isRemoved)
-                item.decayTime = secondsToTicks(45)
+                item.decayTime = secondsToTicks(30)
         }
         clear()
         sendMessage(owner, "It looks like it'll last another ${getFormattedTimeRemaining()}.")
