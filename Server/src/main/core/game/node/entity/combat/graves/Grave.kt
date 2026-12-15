@@ -102,6 +102,7 @@ class Grave : AbstractNPC {
         }
 
         GraveController.activeGraves[ownerUid] = this
+        player.interfaceManager.refreshGravestoneTimer()
         sendMessage(
             player,
             colorize("%RBecause of your current gravestone, you have ${type.duration} minutes to get your items back.")
@@ -142,6 +143,7 @@ class Grave : AbstractNPC {
         }
 
         transform()
+        Repository.uid_map[ownerUid]?.interfaceManager?.refreshGravestoneTimer()
     }
 
     fun collapse() {
@@ -154,6 +156,7 @@ class Grave : AbstractNPC {
         if (Repository.uid_map[ownerUid] != null) {
             val p = Repository.uid_map[ownerUid] ?: return
             clearHintIcon(p)
+            p.interfaceManager.refreshGravestoneTimer()
         }
     }
 
@@ -168,6 +171,7 @@ class Grave : AbstractNPC {
         sendMessage(owner, "You demolish it anyway.")
         GraveController.activeGraves.remove(ownerUid)
         clearHintIcon(owner)
+        owner.interfaceManager.refreshGravestoneTimer()
     }
 
     fun getItems() : Array<GroundItem> {

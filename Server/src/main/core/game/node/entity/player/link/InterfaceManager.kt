@@ -17,6 +17,7 @@ import core.game.dialogue.ItemDialogue
 import core.game.event.InterfaceCloseEvent
 import core.game.event.InterfaceOpenEvent
 import core.game.node.entity.combat.equipment.WeaponInterface
+import core.game.node.entity.combat.graves.GraveController
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld.settings
 import core.net.IoSession
@@ -42,6 +43,7 @@ class InterfaceManager(val player: Player) {
     private var logoutButtonHidden = false
     private val removedTabSlots = BooleanArray(DEFAULT_TABS.size)
     private var followerTabRemoved = false
+    private var gravestoneTimerSent = false
 
     /**
      * Display a full-canvas modal without discarding the underlying gameframe.
@@ -125,6 +127,7 @@ class InterfaceManager(val player: Player) {
             WindowsPaneContext(player, windowsPane.id, if (overlap) 1 else 0)
         )
         windowsPane.open(player)
+        refreshGravestoneTimer()
 
         if (opened != null) player.dispatch(InterfaceOpenEvent(opened!!))
 
@@ -151,6 +154,7 @@ class InterfaceManager(val player: Player) {
 
         PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, windowsPane.id, type))
         windowsPane.open(player)
+        refreshGravestoneTimer()
 
         if (opened != null) player.dispatch(InterfaceOpenEvent(opened!!))
     }
@@ -784,6 +788,7 @@ class InterfaceManager(val player: Player) {
         prepareAttachmentSession()
         if (id == (modalPane ?: windowsPane?.id)) {
             PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, id, 0))
+            refreshGravestoneTimer()
             return true
         }
 
@@ -907,6 +912,23 @@ class InterfaceManager(val player: Player) {
         if (currentTabIndex == -1) player.packetDispatch.sendRunScript(1303, "i", -1)
         if (logoutButtonHidden || removedTabSlots[14]) applyLogoutButtonVisibility()
         player.packetDispatch.sendRunEnergy()
+        refreshGravestoneTimer()
+    }
+
+    /*
+     * Synchronizes the native 578 gravestone countdown with the owner active grave.
+     * CS2 2434 accepts server ticks and manages the countdown on the client.
+     */
+    fun refreshGravestoneTimer() {
+        if (player.isArtificial || player.session?.isActive != true || modalPane != null) return
+        val root = windowsPane?.id ?: return
+        if (!Gameframe.isGameframe(root)) return
+
+        val ticks = GraveController.activeGraves[player.details.uid]?.ticksRemaining?.coerceAtLeast(0) ?: 0
+        if (ticks == 0 && !gravestoneTimerSent) return
+
+        player.packetDispatch.sendRunScript(GRAVESTONE_TIMER_SCRIPT, "i", ticks)
+        gravestoneTimerSent = ticks > 0
     }
 
     fun setLogoutButtonHidden(hidden: Boolean) {
@@ -1135,6 +1157,7 @@ class InterfaceManager(val player: Player) {
     }
 
     companion object {
+        private const val GRAVESTONE_TIMER_SCRIPT = 2434
         private const val AREA_TASKS_TAB = 3
         private const val EMOTE_REFRESH_SCRIPT = 1750
         private const val NOTES_TAB = 15
