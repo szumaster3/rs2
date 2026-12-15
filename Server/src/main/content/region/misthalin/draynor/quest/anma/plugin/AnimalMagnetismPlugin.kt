@@ -45,9 +45,6 @@ class AnimalMagnetismPlugin : OptionHandler() {
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {
         ItemDefinition.forId(Items.BUTTONS_688).handlers["option:polish"] = this
-        ItemDefinition.forId(Items.ECTOPHIAL_4251).handlers["option:empty"] = this
-        ItemDefinition.forId(Items.ECTOPHIAL_4251).handlers["option:drop"] = this
-        ItemDefinition.forId(Items.ECTOPHIAL_4252).handlers["option:drop"] = this
         NPCDefinition.forId(NPCs.AVA_5198).handlers["option:trade"] = this
         SceneryDefinition.forId(Scenery.MEMORIAL_5167).handlers["option:push"] = this
         ItemDefinition.forId(AnimalMagnetism.RESEARCH_NOTES).handlers["option:translate"] = this

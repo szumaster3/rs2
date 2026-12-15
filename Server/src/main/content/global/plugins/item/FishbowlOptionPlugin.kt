@@ -23,7 +23,6 @@ import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
-import shared.consts.Sounds
 
 /**
  * Handles interactions with fishbowl.
@@ -34,8 +33,6 @@ class FishbowlOptionPlugin : OptionHandler() {
      * Registers handlers for fishbowl.
      */
     override fun newInstance(arg: Any?): Plugin<Any> {
-        ItemDefinition.forId(FISHBOWL_WATER).handlers["option:empty"] = this
-        ItemDefinition.forId(FISHBOWL_SEAWEED).handlers["option:empty"] = this
         for (id in intArrayOf(FISHBOWL_BLUE, FISHBOWL_GREEN, FISHBOWL_SPINE)) {
             val def = ItemDefinition.forId(id)
             def.handlers["option:talk-at"] = this
@@ -54,14 +51,6 @@ class FishbowlOptionPlugin : OptionHandler() {
         if (node is Item) {
             val item = node.asItem()
             when (item.id) {
-                FISHBOWL_WATER, FISHBOWL_SEAWEED ->
-                    if (isInInventorySlot(player, item)) {
-                        lock(player, 2)
-                        replaceSlot(player, item.slot, Item(FISHBOWL_EMPTY))
-                        playAudio(player, Sounds.LIQUID_2401, 0, 1)
-                        sendMessage(player, "You empty the contents of the fishbowl onto the ground.")
-                    }
-
                 FISHBOWL_BLUE, FISHBOWL_GREEN, FISHBOWL_SPINE ->
                     when (option) {
                         "talk-at" -> {
@@ -263,8 +252,6 @@ class FishbowlOptionPlugin : OptionHandler() {
     }
 
     companion object {
-        private const val FISHBOWL_EMPTY = Items.FISHBOWL_6667
-        private const val FISHBOWL_WATER = Items.FISHBOWL_6668
         private const val FISHBOWL_SEAWEED = Items.FISHBOWL_6669
         private const val FISHBOWL_BLUE = Items.FISHBOWL_6670
         private const val FISHBOWL_GREEN = Items.FISHBOWL_6671
