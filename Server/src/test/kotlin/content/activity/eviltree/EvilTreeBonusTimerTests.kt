@@ -49,7 +49,7 @@ class EvilTreeBonusTimerTests {
     @Test fun restoredTreeShouldSettleOnceAndKeepLateRewardUntilThereIsRoom() {
         TestUtils.getMockPlayer("et-reload").use { p ->
             val world = ServerStore.getArchive("evil-tree")
-            val accounts = ServerStore.getArchive("evil-tree-players")
+            val accounts = ServerStore.getArchive("daily-evil-tree")
             val key = p.username.lowercase()
             val previous = accounts.remove(key)
             val next = world.remove("next")

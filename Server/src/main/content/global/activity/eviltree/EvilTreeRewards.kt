@@ -56,7 +56,7 @@ internal object EvilTreeRewards {
             if (amount.asInt <= 0) continue
             val pending = accounts.section(key).section("pending")
             val prize = pending.section(id.toString())
-            prize.addProperty("type", type.name)
+            prize.addProperty("type", type.typeId)
             prize.addProperty("percent", amount.asInt.coerceIn(1, 100))
             prize.addProperty("died", died)
         }
@@ -73,7 +73,7 @@ internal object EvilTreeRewards {
             sendNPCDialogue(player, speaker, "You've no evil tree reward waiting for ya.")
             return
         }
-        val type = EvilTreeType.valueOf(prize.getString("type"))
+        val type = EvilTreeType.read(prize)
         val percent = prize.getInt("percent")
         val (log, maximum) = type.logs.entries.random()
         fun scale(max: Int) = (max * percent / 100).coerceAtLeast(1)

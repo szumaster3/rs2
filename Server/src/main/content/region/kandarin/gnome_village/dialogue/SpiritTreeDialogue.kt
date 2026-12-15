@@ -4,23 +4,16 @@ import content.data.Quests
 import content.global.activity.eviltree.EvilTree
 import content.region.kandarin.gnome_village.plugin.SpiritTreeDestination
 import content.region.kandarin.gnome_village.plugin.SpiritTreeNetwork
+import content.region.kandarin.gnome_village.plugin.SpiritTreePlugin
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
-import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.scenery.Scenery
-import core.game.system.task.Pulse
 import core.game.world.GameWorld
-import core.game.world.map.Location
-import core.game.world.update.flag.context.Animation
-import core.game.world.update.flag.context.Graphics
 import core.tools.END_DIALOGUE
-import shared.consts.Animations
 import shared.consts.NPCs
-import shared.consts.Graphics as Gfx
 
 /**
  * Spirit Tree Dialogue (Travel System).
@@ -30,196 +23,183 @@ internal class SpiritTreeDialogue(
     private val source: SpiritTreeDestination,
     private val showIntro: Boolean
 ) : DialogueFile() {
-
-    private var page = 0
+    // https://youtu.be/SxhdW-443lk?si=k6ajDsZR7c15A1gy&t=160
     private var eventId: Long? = null
+    private var saplingTopic = false
 
     override fun handle(componentID: Int, buttonID: Int) {
         val p = player ?: return
+        val canAskAboutEvilTree = GameWorld.settings?.isMembers != false && isQuestComplete(p, Quests.TREE_GNOME_VILLAGE.questName)
         when (stage) {
             0 -> {
                 npc = NPC(NPCs.TREEVILLAGE_SMALL_SPIRITTREE_3636)
-                if (showIntro) {
-                    val greeting = when {
-                        !canAskAboutEvilTree() -> "Where do you wish to travel, whisperer?"
-                        EvilTree.matureId() != null -> "Do you wish to travel, or are you here to help dispatch the evil tree?"
-                        EvilTree.hasSapling() -> "Do you wish to travel, or are you interested in the strange sapling?"
-                        else -> "If you are a friend of the gnome people, you are a friend of mine. Do you wish to travel, or do you wish to ask about the evil tree?"
-                    }
-                    npcl(FaceAnim.CHILD_NEUTRAL, greeting)
-                    stage = 1
-                } else {
-                    showDestinations()
+                if (!showIntro) {
+                    stage = 4
+                    handle(componentID, buttonID)
+                    return
                 }
+                saplingTopic = false
+                if (!canAskAboutEvilTree) {
+                    npcl(FaceAnim.CHILD_NEUTRAL, "You can travel to the trees related to me. Where do you wish to travel, whisperer?")
+                    stage = 4
+                    return
+                }
+                val question = when {
+                    EvilTree.matureId() != null -> "Do you wish to travel, or are you here to help dispatch the evil tree?"
+                    EvilTree.saplingHint() != null -> {
+                        saplingTopic = true
+                        "Do you wish to travel, or are you interested in the strange sapling?"
+                    }
+                    else -> "Do you wish to travel, or are you here to ask about the evil tree?"
+                }
+                npcl(FaceAnim.CHILD_NEUTRAL, "If you are a friend of the gnome people, you are a friend of mine. $question")
+                stage = 1
             }
-            1 -> {
-                if (canAskAboutEvilTree()) {
-                    showTopics(Topic("Travel.", 4, true), Topic("Evil tree.", 5, true),
-                        Topic("Nothing.", END_DIALOGUE, true))
-                } else showDestinations()
-            }
-            4 -> showDestinations()
-            5, 9 -> discussEvilTree()
-            6 -> showTopics(
-                Topic("Yes please.", 7, true),
-                Topic("What is this 'evil tree'?", 8, true),
-                Topic("I've changed my mind, I want to stay here.", END_DIALOGUE, true),
+            1 -> showTopics(
+                Topic("Travel.", 2, true),
+                Topic(if (saplingTopic) "Strange sapling." else "Evil tree.", 5, true),
+                Topic("Nothing.", 3, true),
+                title = "What would you like to ask about?",
             )
-            7 -> travelToEvilTree(p)
-            8 -> {
-                npcl(FaceAnim.CHILD_NEUTRAL, "An evil tree threatens the land. Chop its trunk or cut its roots for kindling and light fires at its base. You may help with two trees a day.")
-                stage = 5
-            }
             2 -> {
-                page++
-                showDestinations()
+                npcl(FaceAnim.CHILD_NEUTRAL, "You can travel to the trees related to me. Where do you wish to travel, whisperer?")
+                stage = 4
             }
             3 -> {
-                page = (page - 1).coerceAtLeast(0)
-                showDestinations()
+                player("Nothing, thanks.")
+                stage = END_DIALOGUE
             }
-            END_DIALOGUE -> end()
-            else -> {
-                val destination = SpiritTreeDestination.values().getOrNull(stage - DESTINATION_STAGE)
-                if (destination == null || destination !in SpiritTreeNetwork.destinations(p, source)) {
+            4 -> {
+                val destinations = SpiritTreeNetwork.destinations(p, source)
+                if (destinations.isEmpty()) {
                     end()
                     return
                 }
-                travel(destination)
+                // A tree restricted to the village hub cannot use 864: its CS2 always lists all ordinary trees.
+                if (destinations == listOf(SpiritTreeDestination.VILLAGE)) {
+                    showTopics(Topic(SpiritTreeDestination.VILLAGE.label, 10, true),
+                        Topic("Nevermind.", END_DIALOGUE, true))
+                    return
+                }
+                end()
+                SpiritTreePlugin.openTravelInterface(p, tree, source)
             }
-        }
-    }
-
-    private fun canAskAboutEvilTree(): Boolean {
-        val p = player ?: return false
-        return GameWorld.settings?.isMembers != false && isQuestComplete(p, Quests.TREE_GNOME_VILLAGE.questName)
-    }
-
-    private fun discussEvilTree() {
-        if (!canAskAboutEvilTree()) {
-            end()
-            return
-        }
-        eventId = EvilTree.matureId()
-        val hint = EvilTree.saplingHint()
-        when {
-            eventId != null -> {
-                npcl(FaceAnim.CHILD_NEUTRAL, "Would you like me to teleport you directly there?")
-                stage = 6
-            }
-            hint == null -> {
-                npcl(FaceAnim.CHILD_NEUTRAL, waitingMessage(EvilTree.timeUntilSpawn()))
-                stage = END_DIALOGUE
-            }
-            stage == 9 -> {
-                npcl(FaceAnim.CHILD_NEUTRAL, "It can be found $hint.")
-                stage = END_DIALOGUE
-            }
-            else -> {
-                npcl(FaceAnim.CHILD_NEUTRAL, "I can help you find the sapling, but my knowledge of your human geography is limited.")
-                stage = 9
-            }
-        }
-    }
-
-    private fun showDestinations() {
-        val p = player ?: return
-        val destinations = SpiritTreeNetwork.destinations(p, source)
-        if (destinations.isEmpty()) {
-            end()
-            return
-        }
-        val pages = destinations.chunked(PAGE_SIZE)
-        page = page.coerceIn(pages.indices)
-        val topics = pages[page].map { Topic(it.label, DESTINATION_STAGE + it.ordinal, true) }.toMutableList()
-        if (page > 0) topics.add(Topic("Previous destinations", 3, true))
-        if (page < pages.lastIndex) topics.add(Topic("More destinations", 2, true))
-        if (topics.size < 5) topics.add(Topic("Nevermind.", END_DIALOGUE, true))
-        showTopics(*topics.toTypedArray())
-    }
-
-    private fun travelToEvilTree(p: Player) {
-        val id = eventId
-        if (id == null || !canAskAboutEvilTree() || !isWithinReach(p, tree) || !SpiritTreeNetwork.canDepart(p, source)) {
-            end()
-            return
-        }
-        val location = EvilTree.arrival(p, id)
-        if (location == null) {
-            end()
-            sendDialogue(p, "I cannot take you there. The tree may have fallen, or you may lack access to the area.")
-            return
-        }
-        animateTravel(p, location, ordinaryJourney = false) {
-            SpiritTreeNetwork.canDepart(p, source) && EvilTree.arrival(p, id) == location
-        }
-    }
-
-    private fun travel(destination: SpiritTreeDestination) {
-        val p = player ?: return
-        if (!isWithinReach(p, tree)) {
-            end()
-            return
-        }
-        val location = SpiritTreeNetwork.arrival(destination)
-        if (location == null) {
-            end()
-            sendDialogue(p, "The spirit tree cannot take you there at the moment.")
-            return
-        }
-        animateTravel(p, location, ordinaryJourney = true) {
-            destination in SpiritTreeNetwork.destinations(p, source)
-        }
-    }
-
-    private fun animateTravel(p: Player, location: Location, ordinaryJourney: Boolean, stillAvailable: () -> Boolean) {
-        val start = Location(p.location.x, p.location.y, p.location.z)
-        end()
-        p.lock(8)
-        submitWorldPulse(object : Pulse(1, p) {
-            var count = 0
-            override fun pulse(): Boolean {
-                when (count++) {
-                    0 -> visualize(p, Animation(Animations.POG_PLAYER_ORGANIC_TELEPORT_7082),
-                        Graphics(Gfx.POG_ORGANIC_TELEPORT_SPOTANIM_1228))
-                    3 -> {
-                        if (p.location != start) return true
-                        if (!stillAvailable()) {
-                            sendMessage(p, "The spirit tree can no longer take you there.")
-                            return true
-                        }
-                        teleport(p, location)
+            5 -> {
+                if (!canAskAboutEvilTree) {
+                    end()
+                    return
+                }
+                eventId = EvilTree.matureId()
+                when {
+                    eventId != null -> {
+                        npcl(FaceAnim.CHILD_NEUTRAL, "Would you like me to teleport you directly there?")
+                        stage = 6
                     }
-                    5 -> {
-                        if (p.location == location) {
-                            visualize(p, Animation(Animations.POG_PLAYER_ORGANIC_TELEPORT_REVERSED_7084),
-                                Graphics(Gfx.POG_ORGANIC_TELEPORT_SPOTANIM_REVERSED_1229))
-                            p.face(null)
-                            if (ordinaryJourney && source == SpiritTreeDestination.GRAND_EXCHANGE) {
-                                finishDiaryTask(p, DiaryType.VARROCK, 1, 5)
-                            }
+                    EvilTree.saplingHint() != null -> {
+                        npcl(FaceAnim.CHILD_NEUTRAL, "I can help you to find the strange sapling, but my knowledge outside of the anima mundi is limited.")
+                        stage = 11
+                    }
+                    else -> {
+                        val prediction = if (EvilTree.recentlyKilled()) {
+                            "There won't be an evil tree for a long time."
+                        } else {
+                            val minutes = (EvilTree.timeUntilSpawn().coerceAtLeast(0L) + 59_999L) / 60_000L
+                            val hours = minutes / 60
+                            val remainder = minutes % 60
+                            val time = listOfNotNull(
+                                if (hours > 0) "$hours ${if (hours == 1L) "hour" else "hours"}" else null,
+                                if (remainder > 0 || hours == 0L) "$remainder ${if (remainder == 1L) "minute" else "minutes"}" else null,
+                            ).joinToString(" ")
+                            "There will be an evil tree in approximately $time."
                         }
-                        return true
+                        npcl(FaceAnim.CHILD_NEUTRAL, "The taint of the evil tree is not currently on the land. $prediction")
+                        stage = 12
                     }
                 }
-                return false
             }
-        })
-    }
-
-    companion object {
-        private const val PAGE_SIZE = 3
-        private const val DESTINATION_STAGE = 10
-
-        fun waitingMessage(remainingMs: Long): String {
-            val prediction = when {
-                remainingMs > 60 * 60_000L -> "There won't be another evil tree for over an hour."
-                remainingMs > 30 * 60_000L -> "There won't be another evil tree for over half an hour."
-                remainingMs > 15 * 60_000L -> "There will be another evil tree in just under half an hour."
-                remainingMs > 4 * 60_000L -> "There will be another evil tree in less than 15 minutes."
-                else -> "Another strange sapling is about to sprout."
+            6 -> showTopics(
+                Topic("Yes, please.", 7, true),
+                Topic("What is this 'evil tree'?", 8, true),
+                Topic("I've changed my mind, I want to stay here.", 9, true),
+            )
+            7 -> {
+                val id = eventId
+                if (id == null || !canAskAboutEvilTree || !SpiritTreeNetwork.canUse(p, tree, source)) {
+                    end()
+                    return
+                }
+                val location = EvilTree.arrival(p, id)
+                if (location == null) {
+                    end()
+                    sendDialogue(p, "I cannot take you there. The tree may have fallen, or you may lack access to the area.")
+                    return
+                }
+                end()
+                SpiritTreeNetwork.animateTravel(p, source, location, ordinaryJourney = false) {
+                    SpiritTreeNetwork.canUse(p, tree, source) && EvilTree.arrival(p, id) == location
+                }
             }
-            return "The taint of the evil tree is not currently on the land. $prediction"
+            8 -> {
+                val hint = eventId?.let { EvilTree.matureHint(it) }
+                if (hint == null) {
+                    stage = 5
+                    handle(componentID, buttonID)
+                } else {
+                    npcl(FaceAnim.CHILD_NEUTRAL, "It is an abomination of nature, which has appeared $hint. You should go there immediately to help out!")
+                    stage = 5
+                }
+            }
+            9 -> {
+                npcl(FaceAnim.CHILD_NEUTRAL, "Suit yourself.")
+                stage = END_DIALOGUE
+            }
+            10 -> {
+                end()
+                SpiritTreeNetwork.travel(p, tree, source, SpiritTreeDestination.VILLAGE)
+            }
+            11 -> {
+                val hint = EvilTree.saplingHint()
+                if (hint == null) {
+                    stage = 5
+                    handle(componentID, buttonID)
+                } else {
+                    npcl(FaceAnim.CHILD_NEUTRAL, "It can be found $hint.")
+                    stage = END_DIALOGUE
+                }
+            }
+            12 -> {
+                if (EvilTree.matureId() != null || EvilTree.saplingHint() != null) {
+                    stage = 5
+                    handle(componentID, buttonID)
+                } else {
+                    npcl(FaceAnim.CHILD_NEUTRAL, "I can help you find the where it will spawn, but my knowledge outside of the anima mundi is limited.")
+                    stage = 13
+                }
+            }
+            13 -> {
+                if (EvilTree.matureId() != null || EvilTree.saplingHint() != null) {
+                    stage = 5
+                    handle(componentID, buttonID)
+                } else {
+                    val hint = EvilTree.upcomingHint()
+                    npcl(FaceAnim.CHILD_NEUTRAL, if (hint == null) "I cannot tell where it will spawn yet." else "It can be found $hint.")
+                    stage = 14
+                }
+            }
+            14 -> showTopics(
+                Topic("What is the evil tree?", 15, true),
+                Topic("Goodbye.", 16, true),
+            )
+            15 -> {
+                npcl(FaceAnim.CHILD_NEUTRAL, "It is an abomination of nature that must be destroyed as quickly as possible. We do not know where it will appear, but, when it does, you should go to it immediately and help out!")
+                stage = END_DIALOGUE
+            }
+            16 -> {
+                npcl(FaceAnim.CHILD_NEUTRAL, "Goodbye.")
+                stage = END_DIALOGUE
+            }
+            END_DIALOGUE -> end()
+            else -> end()
         }
     }
 }

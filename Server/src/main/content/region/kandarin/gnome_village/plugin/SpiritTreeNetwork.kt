@@ -2,28 +2,35 @@ package content.region.kandarin.gnome_village.plugin
 
 import content.data.Quests
 import content.global.skill.farming.patch.FarmingPatch
-import core.api.hasRequirement
-import core.api.isQuestComplete
-import core.api.getVarbit
+import core.api.*
+import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.diary.DiaryType
 import core.game.node.scenery.Scenery
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
+import core.game.world.update.flag.context.Animation
+import core.game.world.update.flag.context.Graphics
+import shared.consts.Animations
+import shared.consts.Graphics as Gfx
 import shared.consts.Scenery as SceneryIds
 
 /**
  * Spirit tree destinations and travel requirements.
  */
-internal enum class SpiritTreeDestination(val label: String, val anchor: Location, val patch: FarmingPatch? = null) {
-    KHAZARD("Battlefield of Khazard", Location(2556, 3259, 0)),
-    GRAND_EXCHANGE("Grand Exchange", Location(3184, 3508, 0)),
-    MOBILISING_ARMIES("Mobilising Armies", Location(2413, 2848, 0)),
-    VILLAGE("Tree Gnome Village", Location(2542, 3170, 0)),
-    STRONGHOLD("Tree Gnome Stronghold", Location(2461, 3444, 0)),
-    POISON_WASTE("Canyons east of Poison Waste", Location(2339, 3111, 0)),
-    ETCETERIA("Etceteria", Location(2613, 3856, 0), FarmingPatch.ETCETERIA_SPIRIT_TREE),
-    BRIMHAVEN("Brimhaven", Location(2800, 3203, 0), FarmingPatch.KARAMJA_SPIRIT_TREE),
-    PORT_SARIM("Port Sarim", Location(3060, 3256, 0), FarmingPatch.PORT_SARIM_SPIRIT_TREE);
+internal enum class SpiritTreeDestination(val label: String, val anchor: Location, mapX: Int, mapY: Int, val patch: FarmingPatch? = null) {
+    // The order and packed source coordinates are defined by enums 2535 and 2536.
+    VILLAGE("Tree Gnome Village", Location(2542, 3170, 0), 2542, 3169),
+    STRONGHOLD("Tree Gnome Stronghold", Location(2461, 3444, 0), 2462, 3444),
+    KHAZARD("Battlefield of Khazard", Location(2556, 3259, 0), 2555, 3259),
+    GRAND_EXCHANGE("North-east of the Grand Exchange in Varrock", Location(3184, 3508, 0), 3185, 3508),
+    MOBILISING_ARMIES("Mobilising Armies", Location(2413, 2848, 0), 2416, 2851),
+    PORT_SARIM("Port Sarim", Location(3060, 3256, 0), 3058, 3257, FarmingPatch.PORT_SARIM_SPIRIT_TREE),
+    ETCETERIA("Etceteria", Location(2613, 3856, 0), 2613, 3855, FarmingPatch.ETCETERIA_SPIRIT_TREE),
+    BRIMHAVEN("Brimhaven", Location(2800, 3203, 0), 2800, 3203, FarmingPatch.KARAMJA_SPIRIT_TREE),
+    POISON_WASTE("Mountains east of the Poison Waste", Location(2339, 3111, 0), 2338, 3109);
+
+    val mapCoordinate: Int = (mapX shl 14) or mapY
 }
 
 /**
@@ -37,6 +44,8 @@ internal object SpiritTreeNetwork {
     private const val PORT_SARIM_PATCH_8338 = 8338
     private const val ETCETERIA_PATCH_8382 = 8382
     private const val BRIMHAVEN_PATCH_8383 = 8383
+    private const val VARBIT_SPIRIT_TREE_POISON_WASTE_UNLOCK_3959 = 3959
+    private const val POISON_WASTE_UNLOCK_STATE = 3
     private const val MATURE_TREE_STATE = 20
     private const val SEARCH_RADIUS = 16
 
@@ -64,7 +73,33 @@ internal object SpiritTreeNetwork {
 
     private fun villageComplete(player: Player) = isQuestComplete(player, Quests.TREE_GNOME_VILLAGE.questName)
     private fun grandTreeComplete(player: Player) = isQuestComplete(player, Quests.THE_GRAND_TREE.questName)
-    private fun directTravelUnlocked(player: Player) = hasRequirement(player, Quests.THE_PATH_OF_GLOUPHRIE.questName, false)
+    private fun poisonWasteUnlocked(player: Player) =
+        getVarbit(player, VARBIT_SPIRIT_TREE_POISON_WASTE_UNLOCK_3959) >= POISON_WASTE_UNLOCK_STATE
+
+    private fun directTravelUnlocked(player: Player) = poisonWasteUnlocked(player) ||
+        hasRequirement(player, Quests.THE_PATH_OF_GLOUPHRIE.questName, false)
+
+    fun syncUnlock(player: Player) {
+        if (!poisonWasteUnlocked(player) && directTravelUnlocked(player)) {
+            setVarbit(player, VARBIT_SPIRIT_TREE_POISON_WASTE_UNLOCK_3959, POISON_WASTE_UNLOCK_STATE, true)
+        }
+    }
+
+    // CS2 script942 filters entries before script2141 assigns consecutive child indices.
+    fun visibleRows(player: Player, source: SpiritTreeDestination): List<SpiritTreeDestination> =
+        visibleRows(source, { mature(player, it) }, poisonWasteUnlocked(player))
+
+    internal fun visibleRows(
+        source: SpiritTreeDestination,
+        mature: (SpiritTreeDestination) -> Boolean,
+        poisonWasteUnlocked: Boolean,
+    ): List<SpiritTreeDestination> = SpiritTreeDestination.values().filter {
+        it != source && when {
+            it.patch != null -> mature(it)
+            it == SpiritTreeDestination.POISON_WASTE -> poisonWasteUnlocked
+            else -> true
+        }
+    }
 
     private fun mature(player: Player, destination: SpiritTreeDestination): Boolean {
         val patch = destination.patch ?: return false
@@ -85,13 +120,7 @@ internal object SpiritTreeNetwork {
         if (!direct && source != SpiritTreeDestination.VILLAGE && source != SpiritTreeDestination.STRONGHOLD) {
             return listOf(SpiritTreeDestination.VILLAGE)
         }
-        return SpiritTreeDestination.values().filter {
-            it != source && when {
-                it.patch != null -> mature(player, it)
-                it == SpiritTreeDestination.POISON_WASTE -> direct
-                else -> true
-            }
-        }
+        return visibleRows(source, { mature(player, it) }, direct)
     }
 
     /**
@@ -125,5 +154,55 @@ internal object SpiritTreeNetwork {
         return tiles.filterNot { RegionManager.isClipped(it) }
             .minByOrNull { it.getDistance(destination.anchor) }
             ?.also { resolvedArrivals[destination] = it }
+    }
+
+    fun canUse(player: Player, tree: Scenery, source: SpiritTreeDestination): Boolean =
+        tree.isActive && this.source(tree) == source && isWithinReach(player, tree) && canDepart(player, source)
+
+    fun travel(player: Player, tree: Scenery, source: SpiritTreeDestination, destination: SpiritTreeDestination) {
+        if (!canUse(player, tree, source) || destination !in destinations(player, source)) return
+        val location = arrival(destination)
+        if (location == null) {
+            sendDialogue(player, "The spirit tree cannot take you there at the moment.")
+            return
+        }
+        animateTravel(player, source, location, ordinaryJourney = true) {
+            canUse(player, tree, source) && destination in destinations(player, source)
+        }
+    }
+
+    fun animateTravel(p: Player, source: SpiritTreeDestination, location: Location, ordinaryJourney: Boolean, stillAvailable: () -> Boolean) {
+        val start = Location(p.location.x, p.location.y, p.location.z)
+        p.lock(8)
+        queueScript(p, 1, QueueStrength.SOFT) { stage ->
+            when (stage) {
+                0 -> {
+                    visualize(p, Animation(Animations.POG_PLAYER_ORGANIC_TELEPORT_7082), Graphics(Gfx.POG_ORGANIC_TELEPORT_SPOTANIM_1228))
+                    return@queueScript delayScript(p, 3)
+                }
+                1 -> {
+                    if (p.location != start) return@queueScript stopExecuting(p)
+                    if (!stillAvailable()) {
+                        sendMessage(p, "The spirit tree can no longer take you there.")
+                        return@queueScript stopExecuting(p)
+                    }
+                    if (ordinaryJourney) sendMessage(p, "You feel at one with the spirit tree.")
+                    teleport(p, location)
+                    return@queueScript delayScript(p, 2)
+                }
+                2 -> {
+                    if (p.location == location) {
+                        visualize(p, Animation(Animations.POG_PLAYER_ORGANIC_TELEPORT_REVERSED_7084),
+                            Graphics(Gfx.POG_ORGANIC_TELEPORT_SPOTANIM_REVERSED_1229))
+                        p.face(null)
+                        if (ordinaryJourney && source == SpiritTreeDestination.GRAND_EXCHANGE) {
+                            finishDiaryTask(p, DiaryType.VARROCK, 1, 5)
+                        }
+                    }
+                    return@queueScript stopExecuting(p)
+                }
+                else -> return@queueScript stopExecuting(p)
+            }
+        }
     }
 }

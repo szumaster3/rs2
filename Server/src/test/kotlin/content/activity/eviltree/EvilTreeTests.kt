@@ -30,7 +30,7 @@ class EvilTreeTests {
 
     @Test fun revisitingTheSameTreeShouldNotUseAnotherDailyAttempt() {
         TestUtils.getMockPlayer("et-limit").use { p ->
-            val accounts = ServerStore.getArchive("evil-tree-players")
+            val accounts = ServerStore.getArchive("daily-evil-tree")
             val key = p.username.lowercase()
             val previous = accounts.remove(key)
             try {
@@ -121,7 +121,7 @@ class EvilTreeTests {
         }
         val event = EvilTreeEvent(data)
         val archive = ServerStore.getArchive("evil-tree")
-        val accounts = ServerStore.getArchive("evil-tree-players")
+        val accounts = ServerStore.getArchive("daily-evil-tree")
         val previous = accounts.remove(owner)
         val next = archive.remove("next")
         try {

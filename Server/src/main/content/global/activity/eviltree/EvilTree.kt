@@ -46,15 +46,25 @@ internal object EvilTree {
     }
 
     private fun spawn(now: Long): JsonObject? {
-        for (site in EvilTreeSite.values().toList().shuffled()) {
+        val planned = plannedSite()
+        val forecast = planned?.hints?.firstOrNull { it.text == store.getString("next-hint") }
+        val sites = if (planned == null || forecast == null) {
+            EvilTreeSite.values().toList().shuffled()
+        } else {
+            // If the reserved clearing is occupied, other sites with the same hint remain valid.
+            listOf(planned) + EvilTreeSite.values().filter { it != planned && forecast in it.hints }.shuffled()
+        }
+        for (site in sites) {
             val tile = site.clearing() ?: continue
             val data = store.section("active")
             data.addProperty("site", site.name)
-            data.addProperty("hint", site.hints.random().text)
-            data.addProperty("type", EvilTreeType.values().random().name)
+            data.addProperty("hint", (forecast ?: site.hints.random()).text)
+            data.addProperty("type", EvilTreeType.values().random().typeId)
             EvilTreeGrowth(data).start(now)
             data.addProperty("x", tile.x)
             data.addProperty("y", tile.y)
+            store.remove("next-site")
+            store.remove("next-hint")
             for (p in RegionManager.getLocalPlayers(tile, 24)) {
                 sendGraphics(Graphics.EVILTREE_ROOTS_UP_FROM_GROUND_GRAB_314, p.location)
                 sendMessage(p, "Strange roots burst from the ground nearby!")
@@ -63,6 +73,17 @@ internal object EvilTree {
         }
         store.addProperty("next", now + 60_000)
         return null
+    }
+
+    private fun plannedSite() = EvilTreeSite.values().firstOrNull { it.name == store.getString("next-site") }
+
+    // Reserve the site once a forecast is requested so the hint matches the next event.
+    fun upcomingHint(): String? {
+        val site = plannedSite() ?: EvilTreeSite.values().toList().shuffled().firstOrNull { it.clearing() != null } ?: return null
+        val hint = site.hints.firstOrNull { it.text == store.getString("next-hint") } ?: site.hints.random()
+        store.addProperty("next-site", site.name)
+        store.addProperty("next-hint", hint.text)
+        return hint.text
     }
 
     fun target(node: Scenery) = current?.takeIf { it.owns(node) }
@@ -81,6 +102,10 @@ internal object EvilTree {
 
     fun matureId() = current?.takeIf { it.stage == 5 }?.id
 
+    fun matureHint(id: Long) = current?.takeIf { it.id == id && it.stage == 5 }?.hint
+
+    fun recentlyKilled() = current?.stage == 6
+
     fun timeUntilSpawn() = (store.getLong("next") - System.currentTimeMillis()).coerceAtLeast(0L)
 
     fun arrival(player: Player, id: Long): Location? =
@@ -91,7 +116,7 @@ internal object EvilTree {
 
 internal class EvilTreeEvent(private val data: JsonObject) {
     val id = data.getLong("id")
-    val type = EvilTreeType.valueOf(data.getString("type"))
+    val type = EvilTreeType.read(data)
     val site = EvilTreeSite.valueOf(data.getString("site"))
     val hint = data.getString("hint")
     val growth = EvilTreeGrowth(data)
