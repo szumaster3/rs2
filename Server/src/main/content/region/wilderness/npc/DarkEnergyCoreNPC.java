@@ -13,6 +13,7 @@ import core.game.world.map.path.Path;
 import core.game.world.map.path.Pathfinder;
 import core.plugin.Initializable;
 import core.tools.RandomFunction;
+import shared.consts.Graphics;
 import shared.consts.NPCs;
 
 import static core.api.ContentAPIKt.isPoisoned;
@@ -32,7 +33,7 @@ public final class DarkEnergyCoreNPC extends AbstractNPC {
      * Instantiates a new Dark energy core npc.
      */
     public DarkEnergyCoreNPC() {
-        this(8127, null);
+        this(NPCs.SUM2_DARK_ENERGY_CORE_CORP_8127, null);
     }
 
     /**
@@ -98,7 +99,7 @@ public final class DarkEnergyCoreNPC extends AbstractNPC {
 
     private void jump(final Location location) {
         setInvisible(true);
-        Projectile.create(getLocation(), location, 1828, 0, 0, 0, 60, 20, 0).send();
+        Projectile.create(getLocation(), location, Graphics.SUM1_DARK_CORE_TRAVEL_1828, 0, 0, 0, 60, 20, 0).send();
         GameWorld.getPulser().submit(new Pulse(2, this) {
             @Override
             public boolean pulse() {

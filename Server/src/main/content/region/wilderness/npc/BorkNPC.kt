@@ -35,6 +35,8 @@ import core.plugin.Plugin
 import core.tools.RandomFunction
 import shared.consts.NPCs
 import shared.consts.Animations
+import shared.consts.Components
+import shared.consts.Items
 import shared.consts.Graphics as Gfx
 
 /**
@@ -78,7 +80,7 @@ class BorkNPC : AbstractNPC {
         cutscene!!.wizard!!.lock()
         player!!.interfaceManager.removeTabs(0, 1, 2, 3, 4, 5, 6, 11, 12)
         setMinimapState(player!!, 2)
-        player!!.interfaceManager.open(Component(693))
+        player!!.interfaceManager.open(Component(Components.DSD_ORK_BOSS_DEATH_693))
         if (player!!.dialogueInterpreter.dialogue != null) {
             player!!.dialogueInterpreter.dialogue.end()
         }
@@ -325,7 +327,7 @@ class BorkNPC : AbstractNPC {
             return elite
         }
 
-        override fun getIds(): IntArray = intArrayOf(7137)
+        override fun getIds(): IntArray = intArrayOf(NPCs.DAGONHAI_ELITE_7137)
     }
 
     /**
@@ -369,13 +371,13 @@ class BorkNPC : AbstractNPC {
 
         override fun start(player: Player, login: Boolean, vararg args: Any): Boolean {
             player.lock()
-            bork = BorkNPC(7133, base.transform(26, 33, 0))
+            bork = BorkNPC(NPCs.DSD_BORK_CUTSCENE_ONLY_7133, base.transform(26, 33, 0))
             bork!!.init()
             bork!!.setPlayer(player)
             bork!!.isRespawn = false
             bork!!.lock()
             bork!!.cutscene = this
-            wizard = create(7137, base.transform(38, 29, 0), player)
+            wizard = create(NPCs.DAGONHAI_ELITE_7137, base.transform(38, 29, 0), player)
             wizard!!.init()
             wizard!!.lock()
             wizard!!.faceTemporary(player, 2)
@@ -403,7 +405,7 @@ class BorkNPC : AbstractNPC {
             super.open()
             bork!!.cutscene!!.player = player
             player.lock()
-            player.interfaceManager.open(Component(692))
+            player.interfaceManager.open(Component(Components.DSD_ORK_BOSS_REVEAL_692))
             Pulser.submit(
                 object : Pulse(13, player) {
                     override fun pulse(): Boolean {
@@ -482,25 +484,25 @@ class BorkNPC : AbstractNPC {
         )
 
         private val DROPS = arrayOf(
-            ChanceItem(532, 1, 1, 0.0),
-            ChanceItem(12163, 5, 5, 0.0),
-            ChanceItem(12160, 7, 7, 0.0),
-            ChanceItem(12159, 2, 2, 0.0),
-            ChanceItem(995, 2000, 10000, 0.0),
-            ChanceItem(1619, 1, 1, 0.0),
-            ChanceItem(1621, 1, 1, 0.0),
-            ChanceItem(1623, 1, 1, 0.0),
+            ChanceItem(Items.BIG_BONES_532, 1, 1, 0.0),
+            ChanceItem(Items.BLUE_CHARM_12163, 5, 5, 0.0),
+            ChanceItem(Items.CRIMSON_CHARM_12160, 7, 7, 0.0),
+            ChanceItem(Items.GREEN_CHARM_12159, 2, 2, 0.0),
+            ChanceItem(Items.COINS_995, 2000, 10000, 0.0),
+            ChanceItem(Items.UNCUT_RUBY_1619, 1, 1, 0.0),
+            ChanceItem(Items.UNCUT_EMERALD_1621, 1, 1, 0.0),
+            ChanceItem(Items.UNCUT_SAPPHIRE_1623, 1, 1, 0.0),
         )
 
         private val RING_DROPS = arrayOf(
-            ChanceItem(532, 1, 1, 0.0),
-            ChanceItem(12163, 5, 5, 0.0),
-            ChanceItem(12160, 10, 10, 0.0),
-            ChanceItem(12159, 3, 3, 0.0),
-            ChanceItem(1601, 1, 1, 0.0),
-            ChanceItem(995, 2000, 10000, 0.0),
-            ChanceItem(1619, 2, 2, 0.0),
-            ChanceItem(1621, 3, 3, 0.0),
+            ChanceItem(Items.BIG_BONES_532, 1, 1, 0.0),
+            ChanceItem(Items.BLUE_CHARM_12163, 5, 5, 0.0),
+            ChanceItem(Items.CRIMSON_CHARM_12160, 10, 10, 0.0),
+            ChanceItem(Items.GREEN_CHARM_12159, 3, 3, 0.0),
+            ChanceItem(Items.DIAMOND_1601, 1, 1, 0.0),
+            ChanceItem(Items.COINS_995, 2000, 10000, 0.0),
+            ChanceItem(Items.UNCUT_RUBY_1619, 2, 2, 0.0),
+            ChanceItem(Items.UNCUT_EMERALD_1621, 3, 3, 0.0),
         )
     }
 }

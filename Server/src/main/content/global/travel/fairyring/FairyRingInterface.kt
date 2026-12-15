@@ -16,6 +16,7 @@ import core.game.world.map.Location
 import core.game.world.map.RegionManager
 import core.tools.RandomFunction
 import shared.consts.Components
+import shared.consts.Vars
 
 /**
  * Handles the fairy ring interface.
@@ -26,10 +27,10 @@ class FairyRingInterface : InterfaceListener {
         const val RINGS_IFACE = Components.FAIRY_RINGS_734
         const val LOG_IFACE_ID = Components.FAIRY_TRAVEL_LOG_735
         const val VARP_F_RING = 816
-        const val VB_LOG_SORT_ORDER = 4618
-        const val VB_RING_1 = 2341
-        const val VB_RING_2 = 2342
-        const val VB_RING_3 = 2343
+        const val VB_LOG_SORT_ORDER = Vars.VARBIT_IFACE_FAIRY_RING_LOG_SORT_4618
+        const val VB_RING_1 = Vars.VARBIT_IFACE_FAIRY_RING_INDEX_2341
+        const val VB_RING_2 = Vars.VARBIT_IFACE_FAIRY_RING_INDEX_2342
+        const val VB_RING_3 = Vars.VARBIT_IFACE_FAIRY_RING_INDEX_2343
         val RING_1 = arrayOf('a', 'd', 'c', 'b')
         val RING_2 = arrayOf('i', 'l', 'k', 'j')
         val RING_3 = arrayOf('p', 's', 'r', 'q')
