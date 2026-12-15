@@ -1,26 +1,25 @@
 package content.global.activity.eviltree
 
-import content.global.activity.eviltree.timer.EvilTreeBonusTimer
 import content.global.skill.gather.woodcutting.WoodcuttingNode
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
 import core.game.world.map.RegionManager
-import core.tools.secondsToTicks
 import shared.consts.Graphics
 import kotlin.random.Random
 
 internal object WoodcuttingBonus {
+    const val UNTIL = "evil-tree:bonus-until"
     private const val SWING = "evil-tree:last-swing"
     private const val TARGET = "evil-tree:target"
 
     fun grant(player: Player, seconds: Int) {
-        if (seconds <= 0) return
-        getOrStartTimer<EvilTreeBonusTimer>(player).ticksLeft += secondsToTicks(seconds)
+        val start = maxOf(System.currentTimeMillis(), getAttribute(player, UNTIL, 0L))
+        setAttribute(player, UNTIL, start + seconds * 1000L)
     }
 
     fun active(player: Player, resource: WoodcuttingNode): Boolean {
-        if (resource.isFarming || !hasTimerActive<EvilTreeBonusTimer>(player)) return false
+        if (resource.isFarming || getAttribute(player, UNTIL, 0L) <= System.currentTimeMillis()) return false
         return when (resource.identifier.toInt()) {
             1, 7, 8, 10, 15, 16 -> true
             else -> false
