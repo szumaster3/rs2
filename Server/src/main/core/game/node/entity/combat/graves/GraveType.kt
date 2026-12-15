@@ -1,7 +1,6 @@
 package core.game.node.entity.combat.graves
 
 import content.data.Quests
-
 import core.cache.def.impl.DataMap
 
 enum class GraveType(val text: String) {
@@ -19,29 +18,11 @@ enum class GraveType(val text: String) {
     AncientZarosSymbol("@name,<br>servant of the Unknown Power,<br>perished in this place."),
     AngelofDeath("Ye frail mortals who gaze upon this sight, forget not<br>the fate of @name, once mighty, now<br>surrendered to the inescapable grasp of destiny.<br>Requiescat in pace.");
 
-    private val type: Int?
-        get() = when (this)
-        {
-            MemorialPlaque -> null
-            Flag -> 1
-            SmallGravestone -> 2
-            OrnateGravestone -> 3
-            FontofLife -> 4
-            Stele -> 5
-            SymbolofSaradomin -> 6
-            SymbolofZamorak -> 7
-            SymbolofGuthix -> 8
-            SymbolofBandos -> 9
-            SymbolofArmadyl -> 10
-            AncientZarosSymbol -> 11
-            AngelofDeath -> 12
-        }
-
     val npcId: Int
-        get() = type?.let { npcMap.getInt(it) } ?: npcMap.defaultInt
+        get() = npcMap.getInt(ordinal)
 
     val cost: Int
-        get() = type?.let { costMap.getInt(it) } ?: costMap.defaultInt
+        get() = costMap.getInt(ordinal)
 
     val duration: Int
         get() = when (this)
@@ -56,7 +37,10 @@ enum class GraveType(val text: String) {
         }
 
     val isMembers: Boolean
-        get() = this != MemorialPlaque && this != Flag && this != SmallGravestone && this != OrnateGravestone
+        get() = this != MemorialPlaque &&
+                this != Flag &&
+                this != SmallGravestone &&
+                this != OrnateGravestone
 
     val prerequisite: String?
         get() = when (this)
@@ -73,8 +57,8 @@ enum class GraveType(val text: String) {
 
         val DEFAULT: GraveType = MemorialPlaque
 
-        val ids: IntArray = (values()
-            .map { it.npcId } + npcMap.defaultInt)
+        val ids: IntArray = values()
+            .flatMap { listOf(it.npcId, it.npcId + 1, it.npcId + 2) }
             .distinct()
             .toIntArray()
     }
