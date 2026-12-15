@@ -1,8 +1,6 @@
 package content.region.fremennik.miscellania.plugin
 
-import content.region.fremennik.miscellania.dialogue.FerdDialogue
-import content.region.fremennik.miscellania.dialogue.FullangrDialogue
-import content.region.fremennik.miscellania.dialogue.ThorodinDialogue
+import content.region.fremennik.miscellania.dialogue.*
 import core.api.*
 import core.game.dialogue.FaceAnim
 import core.game.interaction.IntType
@@ -76,6 +74,51 @@ class MiscellaniaPlugin : InteractionListener {
 
         on(NPCs.MISC_FISHERMAN_1397, IntType.NPC, "talk-to") { player, node ->
             sendNPCDialogue(player, node.id, "Hello!")
+            return@on true
+        }
+
+        on(NPCs.DERRIK_1376, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, DerrikDialogue(), node.asNpc())
+            return@on true
+        }
+
+        on(NPCs.MISC_SAILOR_1385, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, MiscellaniaSailorDialogue(), node.asNpc())
+            return@on true
+        }
+
+        on(NPCs.RUNA_3920, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, RunaDialogue(), node.asNpc())
+            return@on true
+        }
+
+        on(NPCs.HALLA_3921, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, HallaDialogue(), node.asNpc())
+            return@on true
+        }
+
+        on(NPCs.FINN_3922, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, FinnDialogue(), node.asNpc())
+            return@on true
+        }
+
+        on(NPCs.OSVALD_3923, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, OsvaldDialogue(), node.asNpc())
+            return@on true
+        }
+
+        on(NPCs.ALVISS_3933, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, AlvissDialogue(), node.asNpc())
+            return@on true
+        }
+
+        on(NPCs.JARI_3935, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, JariDialogue(), node.asNpc())
+            return@on true
+        }
+
+        on(NPCs.DONAL_3938, IntType.NPC, "talk-to") { player, node ->
+            openDialogue(player, DonalDialogue(), node.asNpc())
             return@on true
         }
 

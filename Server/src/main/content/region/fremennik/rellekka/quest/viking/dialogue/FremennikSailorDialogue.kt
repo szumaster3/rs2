@@ -2,6 +2,7 @@ package content.region.fremennik.rellekka.quest.viking.dialogue
 
 import content.data.Quests
 import content.data.GameAttributes
+import content.region.fremennik.miscellania.dialogue.MiscellaniaSailorDialogue
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.addItemOrDrop
 import core.api.getAttribute
@@ -32,7 +33,7 @@ class FremennikSailorDialogue(player: Player? = null) : Dialogue(player) {
         npc = args.firstOrNull() as? NPC ?: return false
         when {
             isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
-                openDialogue(player, NPCs.MISC_SAILOR_1385, npc)
+                openDialogue(player, MiscellaniaSailorDialogue(), npc)
             }
 
             !player.questRepository.hasStarted(Quests.THE_FREMENNIK_TRIALS.questName) -> {

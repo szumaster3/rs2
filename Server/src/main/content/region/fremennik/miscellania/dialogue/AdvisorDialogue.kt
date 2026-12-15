@@ -1,8 +1,8 @@
 package content.region.fremennik.miscellania.dialogue
 
-import core.game.diary.DiaryLevel
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
+import core.game.diary.DiaryLevel
 import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.world.GameWorld
