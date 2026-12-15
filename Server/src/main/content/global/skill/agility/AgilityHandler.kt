@@ -1,6 +1,8 @@
 package content.global.skill.agility
 
 import content.data.LightSources
+import content.global.skill.agility.shortcuts.crossCourseObstacle
+import content.global.skill.agility.shortcuts.forceMoveShortcut
 import core.api.*
 import core.game.container.impl.EquipmentContainer
 import core.game.interaction.MovementPulse

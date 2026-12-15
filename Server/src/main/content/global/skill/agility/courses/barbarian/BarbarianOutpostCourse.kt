@@ -1,6 +1,6 @@
 package content.global.skill.agility.courses.barbarian
 
-import content.global.skill.agility.crossCourseObstacle
+import content.global.skill.agility.shortcuts.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import content.region.fremennik.diary.FremennikAchievementDiary

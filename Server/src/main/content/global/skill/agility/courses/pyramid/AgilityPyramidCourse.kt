@@ -1,7 +1,7 @@
 package content.global.skill.agility.courses.pyramid
 
-import content.global.skill.agility.forceMoveShortcut
-import content.global.skill.agility.crossCourseObstacle
+import content.global.skill.agility.shortcuts.forceMoveShortcut
+import content.global.skill.agility.shortcuts.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import content.global.skill.agility.AgilityHandler
 import core.api.*

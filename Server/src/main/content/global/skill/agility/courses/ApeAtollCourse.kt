@@ -1,6 +1,6 @@
 package content.global.skill.agility.courses
 
-import content.global.skill.agility.forceMoveShortcut
+import content.global.skill.agility.shortcuts.forceMoveShortcut
 import content.global.skill.agility.AgilityCourse
 import core.api.*
 import core.cache.def.impl.SceneryDefinition

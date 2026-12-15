@@ -15854,5 +15854,9 @@
   {
     "examine": "You can build an obelisk here.",
     "ids": "44911"
+  },
+  {
+    "examine": "A useful shortcut for the most agile of adventurers.",
+    "ids": "44339"
   }
 ]

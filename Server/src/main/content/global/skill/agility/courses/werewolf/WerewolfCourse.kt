@@ -1,6 +1,6 @@
 package content.global.skill.agility.courses.werewolf
 
-import content.global.skill.agility.crossCourseObstacle
+import content.global.skill.agility.shortcuts.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import core.api.*
 import core.cache.def.impl.SceneryDefinition

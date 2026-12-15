@@ -1,6 +1,6 @@
 package content.global.skill.agility.courses.brimhaven
 
-import content.global.skill.agility.crossCourseObstacle
+import content.global.skill.agility.shortcuts.crossCourseObstacle
 import content.global.skill.agility.AgilityHandler
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
