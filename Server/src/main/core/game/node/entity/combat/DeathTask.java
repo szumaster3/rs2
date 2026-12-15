@@ -1,6 +1,5 @@
 package core.game.node.entity.combat;
 
-import content.global.plugins.item.equipment.WornWeightListener;
 import core.game.container.Container;
 import core.game.container.ContainerType;
 import core.game.event.SelfDeathEvent;
@@ -106,7 +105,6 @@ public final class DeathTask extends NodeTask {
         Container wornItems = new Container(42, ContainerType.ALWAYS_STACK);
         wornItems.addAll(player.getInventory());
         wornItems.addAll(player.getEquipment());
-        WornWeightListener.restoreContainer(wornItems);
 
         int count = 3;
 

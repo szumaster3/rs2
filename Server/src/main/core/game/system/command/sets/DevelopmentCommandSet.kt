@@ -22,12 +22,14 @@ import core.cache.def.impl.ConfigFileDefinition
 import core.game.node.Node
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.player.Player
+import core.game.node.entity.player.info.Rights
 import core.game.node.entity.player.link.HintIconManager
 import core.game.node.entity.player.link.SpellBookManager
 import core.game.node.entity.player.link.warning.WarningType
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.system.command.Privilege
 import core.game.system.task.Pulse
+import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.map.build.DynamicRegion
 import core.game.world.repository.Repository
@@ -42,6 +44,44 @@ import shared.consts.Items
 class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
 
     override fun defineCommands() {
+        /*
+         * Command for changing a player's rights.
+         */
+
+        define(
+            name = "setrights",
+            privilege = Privilege.ADMIN,
+            usage = "::setrights <lt>USERNAME<gt> <lt>RIGHTS<gt>",
+            description = "Sets the rights of a player. 1 = admin, 2 = moderator, 3 = player.",
+        ) { player, args ->
+            if (args.size < 3) {
+                reject(player, "Usage: ::setrights <username> <1-3>")
+            }
+            val name = args[1]
+            val rights = when (args[2].toIntOrNull()) {
+                1 -> Rights.ADMINISTRATOR
+                2 -> Rights.PLAYER_MODERATOR
+                3 -> Rights.REGULAR_PLAYER
+                else -> {
+                    reject(player, "Invalid rights: ${args[2]}. Use 1 (admin), 2 (moderator) or 3 (player).")
+                    return@define
+                }
+            }
+            if (!GameWorld.accountStorage.checkUsernameTaken(name)) {
+                reject(player, "Invalid username: $name")
+            }
+
+            val target: Player? = Repository.getPlayerByName(name)
+            if (target != null) {
+                target.details.rights = rights
+                GameWorld.accountStorage.update(target.details.accountInfo)
+            } else {
+                val info = GameWorld.accountStorage.getAccountInfo(name)
+                info.rights = rights.ordinal
+                GameWorld.accountStorage.update(info)
+            }
+            sendNews("Rights of $name set to ${rights.name.lowercase()}.")
+        }
 
         /*
          * Command for changing the prayer book.

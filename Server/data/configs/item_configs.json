@@ -159403,21 +159403,25 @@
   },
   {
     "requirements": "{1,35}-{3,35}",
+    "remove_sleeves": "true",
     "shop_price": "1",
     "examine": "It seems to be made of incredibly light, but durable materials.",
     "name": "Agile top",
     "tradeable": "false",
     "weight": "0.3",
     "destroy": "true",
-    "id": "14936"
+    "id": "14936",
+    "equipment_slot": "4"
   },
   {
+    "remove_sleeves": "true",
     "requirements": "{1,35}-{3,35}",
     "shop_price": "1",
     "examine": "It seems to be made of incredibly light, but durable materials.",
+    "name": "Agile top",
     "weight": "-12.0",
-    "name": "Agile top",
-    "id": "14937"
+    "id": "14937",
+    "equipment_slot": "4"
   },
   {
     "requirements": "{1,35}-{3,35}",
@@ -159427,15 +159431,17 @@
     "tradeable": "false",
     "weight": "0.3",
     "destroy": "true",
-    "id": "14938"
+    "id": "14938",
+    "equipment_slot": "7"
   },
   {
     "requirements": "{1,35}-{3,35}",
     "shop_price": "1",
-    "weight": "-10.0",
     "examine": "They seem to be made of an incredibly light but durable material.",
     "name": "Agile legs",
-    "id": "14939"
+    "weight": "-10.0",
+    "id": "14939",
+    "equipment_slot": "7"
   },
   {
     "destroy_message": "You'll have to get another contract from the special unit table.",

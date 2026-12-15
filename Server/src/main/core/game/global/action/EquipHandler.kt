@@ -154,9 +154,6 @@ class EquipHandler : InteractionListener {
 
                 // Dispatch equip event
                 player.dispatch(ItemEquipEvent(item.id, item.slot))
-
-                // Worn items must never stay in the inventory
-                content.global.plugins.item.equipment.WornWeightListener.restoreInventory(player)
             }
         }
     }
