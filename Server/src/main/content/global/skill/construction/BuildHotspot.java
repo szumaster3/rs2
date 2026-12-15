@@ -233,6 +233,7 @@ public enum BuildHotspot {
         linkHotspots(new BuildHotspot[]{PRISON, PRISON_DOOR});
         linkHotspots(new BuildHotspot[]{DUNGEON_DOOR_LEFT, DUNGEON_DOOR_RIGHT});
         linkHotspots(new BuildHotspot[]{DUNGEON_DOOR_LEFT2, DUNGEON_DOOR_RIGHT2});
+        linkHotspots(new BuildHotspot[]{DUNGEON_DOOR_LEFT3, DUNGEON_DOOR_RIGHT3});
         linkHotspots(new BuildHotspot[]{SMALL_PLANT_1, SMALL_PLANT1});
         linkHotspots(new BuildHotspot[]{SHELVES, SHELVES_2});
         linkHotspots(new BuildHotspot[]{HABITAT_1, HABITAT_2});

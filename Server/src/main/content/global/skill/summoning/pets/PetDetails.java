@@ -34,6 +34,19 @@ public final class PetDetails {
     }
 
     /**
+     * Feeds the pet completely, returning whether it was hungry.
+     *
+     * @return true if hunger was reduced
+     */
+    public boolean feedFully() {
+        if (!(hunger > 0.0)) {
+            return false;
+        }
+        updateHunger(-hunger);
+        return true;
+    }
+
+    /**
      * Updates the growth value of the pet by the specified amount.
      * The growth is clamped between 0.0 and 100.0, meaning it cannot go below 0 or above 100.
      *

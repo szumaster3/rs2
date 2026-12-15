@@ -151,12 +151,16 @@ public final class Room {
             }
             Decoration decoration = spot.getDecoration();
             if (decoration != null) {
-                SceneryBuilder.replace(object, object.transform(decoration.getObjectId(house, hotspot)));
+                int id = decoration.getObjectId(house, hotspot);
+                if (id >= 0) {
+                    SceneryBuilder.replace(object, object.transform(id));
+                }
             } else if (hotspot == BuildHotspot.WINDOW || (!house.isBuildingMode() && hotspot == BuildHotspot.CHAPEL_WINDOW)) {
                 SceneryBuilder.replace(object, object.transform(style.getWindow().getObjectId(style)));
             }
         }
         if (properties == RoomProperties.MENAGERIE) {
+            Menagerie.loadHabitat(this, chunk);
             if (house.isBuildingMode()) {
                 for (int x = 0; x < 8; x++) for (int y = 0; y < 8; y++) {
                     for (Scenery object : chunk.getObjects(x, y)) {

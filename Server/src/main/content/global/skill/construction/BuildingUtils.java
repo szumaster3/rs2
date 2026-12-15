@@ -1,6 +1,7 @@
 package content.global.skill.construction;
 
 import content.global.skill.construction.item.NailType;
+import content.global.skill.construction.decoration.menagerie.MenageriePets;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.skill.Skills;
 import core.game.node.item.Item;
@@ -375,6 +376,11 @@ public final class BuildingUtils {
             if (decoration != null && decoration.getObjectId(player.getHouseManager(), hotspot.getHotspot()) == object.getId()
                     && hotspot.getCurrentX() == l.getChunkOffsetX() && hotspot.getCurrentY() == l.getChunkOffsetY()) {
                 if (room.getProperties() == RoomProperties.MENAGERIE) {
+                    if (!player.getHouseManager().isBuildingMode() || Menagerie.builtHotspot(player, object) != hotspot) return;
+                    if (hotspot.getHotspot() == BuildHotspot.PET_HOUSE && MenageriePets.hasStored(player)) {
+                        player.getPacketDispatch().sendMessage("You must take your pets out of the menagerie first.");
+                        return;
+                    }
                     if (hotspot.getHotspot() == BuildHotspot.PET_FEEDER && room.isBuilt(BuildHotspot.PET_HOUSE)) {
                         player.getPacketDispatch().sendMessage("You must remove the pet house first.");
                         return;

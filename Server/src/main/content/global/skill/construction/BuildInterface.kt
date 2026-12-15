@@ -120,10 +120,14 @@ class BuildInterface : InterfaceListener {
             }
             val choices = MutableList<Decoration?>(FURNITURE_SLOTS.size) { null }
             val level = minOf(getStatLevel(player, Skills.CONSTRUCTION), levelLimit)
+            val scenery = player.getAttribute<Scenery>("con:hsobject")
+            val room = if (catalogue != BuildHotspot.FLATPACK && scenery != null) player.houseManager.getRoom(scenery.location) else null
+            val hotspot = player.getAttribute<Hotspot>(GameAttributes.CON_HOTSPOT)
             for ((row, decoration) in rows.withIndex()) {
                 // script2676 reads the row's varp on load and hides the red cross when it is set.
-                val available = decoration == null || player.isStaff ||
-                    (level >= decoration.level && player.inventory.containsItems(*decoration.items))
+                val valid = decoration == null || room == null || hotspot == null || Menagerie.buildError(room, hotspot, decoration) == null
+                val available = valid && (decoration == null || player.isStaff ||
+                    (level >= decoration.level && player.inventory.containsItems(*decoration.items)))
                 setVarp(player, 1485 + row, if (available) 1 else 0)
                 choices[FURNITURE_SLOTS[row]] = decoration
             }
@@ -154,7 +158,7 @@ class BuildInterface : InterfaceListener {
             val shape = player.getAttribute<Scenery>("con:hsobject")?.type ?: return
             for (decoration in decorations) {
                 val objectId = decoration.getObjectId(player.houseManager, catalogue)
-                PacketRepository.send(Encoders578.LOC_PREFETCH, PacketContext.LocPrefetch(player, objectId, shape))
+                if (objectId >= 0) PacketRepository.send(Encoders578.LOC_PREFETCH, PacketContext.LocPrefetch(player, objectId, shape))
             }
         }
 

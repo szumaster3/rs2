@@ -1,6 +1,7 @@
 package content.global.skill.construction.decoration.menagerie
 
 import content.data.GameAttributes
+import content.global.skill.construction.BuildHotspot
 import content.global.skill.construction.BuildingUtils
 import content.global.skill.construction.Menagerie
 import content.global.skill.summoning.pets.Pet
@@ -17,6 +18,20 @@ import shared.consts.Scenery as Objects
 class MenageriePlugin : InteractionListener {
 
     override fun defineListeners() {
+        onUseAnyWith(IntType.SCENERY, Objects.OAK_PET_HOUSE_44828, Objects.TEAK_PET_HOUSE_44829,
+            Objects.MAHOGANY_PET_HOUSE_44830, Objects.CONSECRATED_PET_HOUSE_44831,
+            Objects.DESECRATED_PET_HOUSE_44832, Objects.NATURAL_PET_HOUSE_44833) { player, used, node ->
+            MenageriePets.deposit(player, used.asItem(), node.asScenery())
+            true
+        }
+
+        on(intArrayOf(Objects.OAK_PET_HOUSE_44828, Objects.TEAK_PET_HOUSE_44829,
+            Objects.MAHOGANY_PET_HOUSE_44830, Objects.CONSECRATED_PET_HOUSE_44831,
+            Objects.DESECRATED_PET_HOUSE_44832, Objects.NATURAL_PET_HOUSE_44833), IntType.SCENERY, "store") { player, node ->
+            PetHouseInterface.open(player, node.asScenery())
+            return@on true
+        }
+
         on(intArrayOf(Objects.OAK_PET_HOUSE_44828, Objects.TEAK_PET_HOUSE_44829,
             Objects.MAHOGANY_PET_HOUSE_44830, Objects.CONSECRATED_PET_HOUSE_44831,
             Objects.DESECRATED_PET_HOUSE_44832, Objects.NATURAL_PET_HOUSE_44833,
@@ -34,18 +49,28 @@ class MenageriePlugin : InteractionListener {
         }
 
         on(intArrayOf(Objects.OAK_PET_FEEDER_44834, Objects.TEAK_PET_FEEDER_44835, Objects.MAHOGANY_PET_FEEDER_44836), IntType.SCENERY, "feed-all") { player, node ->
-            if (Menagerie.builtHotspot(player, node.asScenery()) == null) return@on true
+            val hotspot = Menagerie.builtHotspot(player, node.asScenery(), true) ?: return@on true
+            if (hotspot.hotspot != BuildHotspot.PET_FEEDER) return@on true
+            val limit = MenageriePets.feederCapacity(hotspot.decorationIndex)
+            if (limit == 0) return@on true
             val manager = player.familiarManager
+            var fed = 0
             for (item in player.inventory.toArray()) {
+                if (fed >= limit) break
                 if (item != null && Pets.forId(item.id) != null) {
-                    manager.petDetails[item.idHash]?.let { it.updateHunger(-it.hunger) }
+                    val details = manager.petDetails[item.idHash] ?: continue
+                    if (details.feedFully()) fed++
                 }
             }
-            (manager.familiar as? Pet)?.let {
-                it.details.updateHunger(-it.details.hunger)
-                it.sendConfiguration()
+            if (fed < limit) {
+                (manager.familiar as? Pet)?.let {
+                    if (it.details.feedFully()) {
+                        it.sendConfiguration()
+                        fed++
+                    }
+                }
             }
-            sendMessage(player, "You feed your pets.")
+            sendMessage(player, if (fed > 0) "You feed your pets." else "You have no hungry pets with you.")
             return@on true
         }
     }

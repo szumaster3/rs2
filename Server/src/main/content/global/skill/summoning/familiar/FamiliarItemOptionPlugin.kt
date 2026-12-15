@@ -20,6 +20,8 @@ class FamiliarItemOptionPlugin : OptionHandler() {
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {
         for (p in Pets.values()) {
+            // Eek is a held item, not an active summoning follower.
+            if (p == Pets.EEK) continue
             val def = forId(p.babyItemId) ?: continue
             def.handlers["option:drop"] = this
             def.handlers["option:release"] = this

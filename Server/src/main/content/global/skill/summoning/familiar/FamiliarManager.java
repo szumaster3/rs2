@@ -2,6 +2,7 @@ package content.global.skill.summoning.familiar;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import content.global.skill.construction.decoration.menagerie.MenageriePets;
 import content.global.skill.summoning.SummoningPouch;
 import content.global.skill.summoning.familiar.npc.CompostMoundNPC;
 import content.global.skill.summoning.familiar.npc.DreadfowlNPC;
@@ -241,8 +242,12 @@ public final class FamiliarManager {
 
         ArrayList<Integer> taken = new ArrayList<Integer>();
         Container[] searchSpace = {player.getInventory(), player.getBank()};
+        java.util.List<Item> residents = MenageriePets.storedItems(player);
         for (int checkId = pets.babyItemId; checkId != -1; checkId = pets.getNextStageItemId(checkId)) {
             Item check = new Item(checkId, 1);
+            for (Item resident : residents) {
+                if (resident.getId() == checkId) taken.add(resident.getCharge());
+            }
             for (Container container : searchSpace) {
                 for (Item i : container.getAll(check)) {
                     taken.add(i.getCharge());
@@ -251,6 +256,12 @@ public final class FamiliarManager {
         }
         PetDetails details = petDetails.get(itemIdHash);
         int individual = item.getCharge();
+        for (Item resident : residents) {
+            if (Pets.forId(resident.getId()) == pets && resident.getCharge() == individual) {
+                details = null;
+                break;
+            }
+        }
         if (details != null) {
 
             details.setIndividual(individual);

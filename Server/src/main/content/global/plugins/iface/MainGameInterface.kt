@@ -52,7 +52,7 @@ class MainGameInterface : InterfaceListener {
 
     private fun openMapOrTutorialObjectives(player: Player) {
         if (getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) configureWorldMap(player)
-        else openInterface(player, 764)
+        else openInterface(player, Components.TUTORIAL3_CAMERACONTROLS_897)
     }
 
     fun openReport(player: Player) {

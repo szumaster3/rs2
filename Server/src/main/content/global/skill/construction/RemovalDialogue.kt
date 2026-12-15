@@ -1,5 +1,6 @@
 package content.global.skill.construction
 
+import content.global.skill.construction.decoration.menagerie.MenageriePets
 import core.api.setTitle
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueInterpreter
@@ -69,6 +70,19 @@ class RemovalDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             val room = room ?: return true
+
+            if (room.properties == RoomProperties.MENAGERIE) {
+                if (!player.houseManager.isInHouse(player) || !player.houseManager.isBuildingMode ||
+                    player.houseManager.rooms[plane][pos[0]][pos[1]] !== room) {
+                    end()
+                    return true
+                }
+                if (MenageriePets.hasStored(player)) {
+                    interpreter.sendPlainMessage(false, "You must take your pets out of the menagerie first.")
+                    stage = 1
+                    return true
+                }
+            }
 
             if (room.properties.isLand && room.properties != RoomProperties.MENAGERIE) {
                 val hotspot = room.hotspots[0]

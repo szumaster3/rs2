@@ -2,6 +2,7 @@ package content.global.skill.summoning.pets.dialogue
 
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -18,6 +19,7 @@ class HellcatDialogue : Dialogue {
     constructor(player: Player?) : super(player)
 
     override fun open(vararg args: Any?): Boolean {
+        npc = args.firstOrNull() as? NPC
         npcl(FaceAnim.CHILD_NORMAL, "Miaow! I'm ready for action!")
         stage = 0
         return true

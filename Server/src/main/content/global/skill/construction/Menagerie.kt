@@ -1,20 +1,25 @@
 package content.global.skill.construction
 
+import content.data.GameAttributes
 import core.game.node.entity.player.Player
 import core.game.node.scenery.Scenery
+import core.game.node.scenery.SceneryBuilder
+import core.game.world.map.BuildRegionChunk
 import core.game.world.map.Region
 import core.game.world.map.RegionChunk
 import core.game.world.map.RegionManager
+import shared.consts.Scenery as Objects
 
 /**
  * Menagerie room and furniture rules.
  */
 object Menagerie {
     private const val TEMPLATE_REGION = 7503
-    private const val FIRST_PASSIVE_DOOR = 44912
-    private const val LAST_PASSIVE_DOOR = 44924
-    private const val FIRST_BUILD_DOOR = 15305
-    private val firstPlant = intArrayOf(44562, 44628, 44694, 44760, 44826)
+    private const val FIRST_PASSIVE_DOOR = Objects.DOOR_HOTSPOT_44912
+    private const val LAST_PASSIVE_DOOR = Objects.DOOR_HOTSPOT_44924
+    private const val FIRST_BUILD_DOOR = Objects.DOOR_HOTSPOT_15305
+    private const val FLOOR_TILES = 64
+    private const val FLOOR_TYPE = 22
 
     /**
      * The four source planes contain the same room with different door styles.
@@ -54,11 +59,42 @@ object Menagerie {
     @JvmStatic
     fun isHabitat(type: BuildHotspot): Boolean = type == BuildHotspot.HABITAT_1 || type == BuildHotspot.HABITAT_2
 
-    private fun habitatIndex(decoration: Decoration): Int = BuildHotspot.HABITAT_1.getDecorationIndex(decoration)
-
+    /**
+     * Each habitat has 64 floor objects followed by the two plant objects.
+     */
     @JvmStatic
     fun habitatObject(decoration: Decoration, type: BuildHotspot): Int =
-        firstPlant[habitatIndex(decoration)] + if (type == BuildHotspot.HABITAT_2) 1 else 0
+        decoration.objectId + if (type == BuildHotspot.HABITAT_2) 1 else 0
+
+    /**
+     * The first two garden tiles occupy reused IDs.
+     */
+    private fun habitatFloorId(decoration: Decoration, index: Int): Int {
+        if (decoration == Decoration.GARDEN_HABITAT && index < 2) return Objects.GARDEN_HABITAT_4497 + index
+        return decoration.objectId - FLOOR_TILES + index
+    }
+
+    /**
+     * Replaces the floor in the rotated instance, including tiles underneath furniture.
+     */
+    @JvmStatic
+    fun loadHabitat(room: Room, chunk: BuildRegionChunk) {
+        val decoration = room.getHotspot(BuildHotspot.HABITAT_1)?.getDecoration() ?: return
+        for (x in 0..7) for (y in 0..7) {
+            val original = RoomProperties.getMenagerieFloorId(x, y)
+            val rotation = RoomProperties.getMenagerieFloorRotation(x, y)
+            val pos = RegionChunk.getRotatedPosition(x, y, 1, 1, rotation, chunk.rotation)
+            val id = habitatFloorId(decoration, y * 8 + x)
+            val existing = chunk.find(pos[0], pos[1], original)
+            if (existing != null) {
+                SceneryBuilder.replace(existing, existing.transform(id))
+            } else {
+                // The static source chunk keeps only one scenery per tile; furniture can hide its floor.
+                SceneryBuilder.add(Scenery(id, chunk.currentBase.transform(pos[0], pos[1], 0), FLOOR_TYPE,
+                    (rotation + chunk.rotation) and 3))
+            }
+        }
+    }
 
     @JvmStatic
     fun buildError(room: Room, hotspot: Hotspot, decoration: Decoration): String? {
@@ -68,11 +104,11 @@ object Menagerie {
         val current = hotspot.decorationIndex
         if (target < 0 || target == current) return "You cannot build that here."
         if (isHabitat(type)) {
-            return "This habitat is not available."
+            return if (current < 0) null else "You must remove the existing habitat first."
         }
         if (type == BuildHotspot.PET_FEEDER || type == BuildHotspot.PET_HOUSE) {
             val previous = if (target >= 3) 2 else target - 1
-            if (current != previous) return "You must build the previous model first."
+            if (current != previous) return "That can only be build by upgrading the previous piece of furniture."
             if (type == BuildHotspot.PET_HOUSE && (room.getHotspot(BuildHotspot.PET_FEEDER)?.decorationIndex ?: -1) < minOf(target, 2)) {
                 return "You must build the corresponding pet feeder first."
             }
@@ -81,8 +117,9 @@ object Menagerie {
     }
 
     @JvmStatic
-    fun builtHotspot(player: Player, scenery: Scenery): Hotspot? {
-        val house = player.houseManager
+    @JvmOverloads
+    fun builtHotspot(player: Player, scenery: Scenery, allowGuest: Boolean = false): Hotspot? {
+        val house = if (allowGuest) player.getAttribute(GameAttributes.POH_PORTAL, player.houseManager) else player.houseManager
         if (!house.isInHouse(player) || !scenery.isActive || scenery.location.regionId != house.houseRegion?.id) return null
         val room = house.getRoom(scenery.location) ?: return null
         if (room.properties != RoomProperties.MENAGERIE) return null

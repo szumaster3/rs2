@@ -180,10 +180,6 @@ public enum RoomProperties {
             new Hotspot(BuildHotspot.BEDROOM_RUG2, 6, 3),
             new Hotspot(BuildHotspot.BEDROOM_RUG2, 1, 2),
             new Hotspot(BuildHotspot.BEDROOM_RUG2, 1, 3),
-            new Hotspot(BuildHotspot.BEDROOM_RUG2, 3, 2),
-            new Hotspot(BuildHotspot.BEDROOM_RUG2, 3, 5),
-            new Hotspot(BuildHotspot.BEDROOM_RUG2, 4, 5),
-            new Hotspot(BuildHotspot.BEDROOM_RUG2, 4, 2),
             new Hotspot(BuildHotspot.BEDROOM_RUG3, 1, 1),
             new Hotspot(BuildHotspot.BEDROOM_RUG3, 1, 4),
             new Hotspot(BuildHotspot.BEDROOM_RUG3, 6, 1),
@@ -502,18 +498,13 @@ public enum RoomProperties {
             new Hotspot(BuildHotspot.SMALL_PLANT2, 1, 2),
             new Hotspot(BuildHotspot.SMALL_PLANT2, 5, 6),
             new Hotspot(BuildHotspot.SMALL_PLANT2, 6, 5),
-            new Hotspot(BuildHotspot.SMALL_PLANT2, 2, 6),
-            new Hotspot(BuildHotspot.SMALL_PLANT2, 1, 5),
             new Hotspot(BuildHotspot.BIG_PLANT2, 1, 1),
             new Hotspot(BuildHotspot.BIG_PLANT2, 6, 6),
-            new Hotspot(BuildHotspot.BIG_PLANT2, 1, 6),
             new Hotspot(BuildHotspot.SMALL_PLANT1, 5, 1),
             new Hotspot(BuildHotspot.SMALL_PLANT1, 6, 2),
             new Hotspot(BuildHotspot.SMALL_PLANT1, 1, 5),
-            new Hotspot(BuildHotspot.SMALL_PLANT1, 2, 1),
             new Hotspot(BuildHotspot.SMALL_PLANT1, 2, 6),
             new Hotspot(BuildHotspot.BIG_PLANT1, 1, 6),
-            new Hotspot(BuildHotspot.BIG_PLANT1, 1, 1),
             new Hotspot(BuildHotspot.BIG_PLANT1, 6, 1)),
 
     /**
@@ -855,6 +846,26 @@ public enum RoomProperties {
             new Hotspot(BuildHotspot.HABITAT_1, 6, 6),
             new Hotspot(BuildHotspot.HABITAT_2, 1, 5)),
     ;
+
+    /** The Menagerie floor is scenery (type 22), not a set of furniture hotspots. */
+    private static final int[][] MENAGERIE_FLOOR_ROTATIONS = {
+            {2, 2, 2, 2, 2, 2, 2, 1},
+            {3, 2, 2, 2, 0, 2, 2, 1},
+            {3, 2, 0, 0, 0, 0, 2, 1},
+            {3, 0, 3, 2, 2, 0, 0, 1},
+            {3, 3, 3, 0, 2, 0, 2, 1},
+            {3, 2, 2, 1, 0, 0, 0, 1},
+            {3, 2, 2, 2, 0, 2, 2, 1},
+            {3, 0, 0, 0, 0, 0, 0, 0},
+    };
+
+    public static int getMenagerieFloorId(int x, int y) {
+        return shared.consts.Scenery.HABITAT_SPACE_44843 + y * 8 + x;
+    }
+
+    public static int getMenagerieFloorRotation(int x, int y) {
+        return MENAGERIE_FLOOR_ROTATIONS[y][x];
+    }
 
     /**
      * The amount this room costs.

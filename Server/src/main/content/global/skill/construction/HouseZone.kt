@@ -1,7 +1,11 @@
 package content.global.skill.construction
 
 import content.data.GameAttributes
+import content.global.skill.construction.decoration.menagerie.MenageriePetNPC
+import content.global.skill.construction.decoration.menagerie.MenageriePets
 import core.api.*
+import core.game.interaction.Option
+import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
@@ -20,6 +24,8 @@ class HouseZone(private val house: HouseManager) :
     MapZone("poh-zone$house", true, ZoneRestriction.RANDOM_EVENTS) {
     private var previousRegion = -1
     private var previousDungeon = -1
+    private var residentOwner: Player? = null
+    private var residentRegion = -1
 
     override fun configure() {
         unregisterOldRegions()
@@ -28,6 +34,10 @@ class HouseZone(private val house: HouseManager) :
 
         house.dungeonRegion?.let {
             registerRegion(it.id)
+        }
+        residentOwner?.let {
+            MenageriePets.refresh(it)
+            residentRegion = house.houseRegion.id
         }
     }
 
@@ -46,12 +56,22 @@ class HouseZone(private val house: HouseManager) :
             if (house == e.houseManager) {
                 previousRegion = house.houseRegion.id
                 previousDungeon = house.dungeonRegion?.id ?: -1
+                if (residentOwner !== e || residentRegion != house.houseRegion.id) {
+                    MenageriePets.refresh(e)
+                    residentOwner = e
+                    residentRegion = house.houseRegion.id
+                }
             }
             registerLogoutListener(e, "houselogout") { p ->
                 if (contains(p.location) || isViewingPortal(p)) {
                     house.location.exitLocation?.let { p.location = it }
                 }
                 clearHouseAttributes(p)
+                if (house == p.houseManager) {
+                    MenageriePets.clear(p)
+                    residentOwner = null
+                    residentRegion = -1
+                }
             }
         }
         return super.enter(e)
@@ -83,6 +103,9 @@ class HouseZone(private val house: HouseManager) :
         removeItems(player)
 
         if (house == player.houseManager) {
+            MenageriePets.clear(player)
+            residentOwner = null
+            residentRegion = -1
 
             house.expelGuests(player)
 
@@ -113,6 +136,24 @@ class HouseZone(private val house: HouseManager) :
         }
 
         return true
+    }
+
+    override fun interact(e: Entity, target: Node, option: Option): Boolean {
+        if (e is Player && target is MenageriePetNPC) {
+            when (option.name.lowercase()) {
+                "pick-up" -> {
+                    MenageriePets.withdraw(e, target)
+                    return true
+                }
+                "talk-to", "talk", "interact" -> {
+                    if (target.location.regionId == house.houseRegion?.id) {
+                        MenageriePets.interact(e, target)
+                    }
+                    return true
+                }
+            }
+        }
+        return super.interact(e, target, option)
     }
 
     private fun contains(location: Location?): Boolean {

@@ -3,12 +3,15 @@ package core.game.system.command.sets
 import com.google.gson.GsonBuilder
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import content.global.skill.construction.HousingStyle
 import core.ServerConstants
 import core.api.*
 import core.cache.Cache
 import core.cache.def.impl.*
+import core.cache.misc.buffer.ByteBufferUtils
 import core.game.node.scenery.Scenery
 import core.game.system.command.Privilege
+import core.game.system.config.XteaParser
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
 import core.game.world.map.RegionManager
@@ -19,6 +22,7 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.io.FileReader
 import java.io.FileWriter
+import java.nio.ByteBuffer
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 
@@ -211,6 +215,85 @@ class CacheCommandSet : CommandSet(Privilege.ADMIN) {
             }
 
             sendString(player, text, iface, component)
+        }
+
+        /*
+         * Command for dumping unmodified landscape chunks from the cache.
+         */
+
+        define(
+            name = "dumpchunks",
+            privilege = Privilege.ADMIN,
+            usage = "::dumpchunks [region_id]",
+            description = "Dump all landscape chunks of the POH template regions or a specified region."
+        ) { player, args ->
+            val regionId = args.getOrNull(1)?.toIntOrNull()
+            if (args.size > 2 || (args.size == 2 && (regionId == null || regionId !in 0..65535))) {
+                reject(player, "Usage: ::dumpchunks [region_id (0-65535)]")
+                return@define
+            }
+
+            val regionIds = if (regionId != null) listOf(regionId) else HousingStyle.values().map { it.regionId }.distinct()
+            val index = Cache.getIndexes().getOrNull(5)
+            if (index == null) {
+                reject(player, "Map cache index 5 is unavailable.")
+                return@define
+            }
+            val timestamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss-SSS"))
+            val exportDir = File("dumps/chunks_$timestamp")
+
+            for (id in regionIds) {
+                val name = "l${id shr 8}_${id and 0xff}"
+                try {
+                    val group = index.getArchiveId(name)
+                    check(group >= 0) { "Landscape group $name is missing." }
+                    val data = checkNotNull(index.getFileData(group, 0, XteaParser.getRegionXTEA(id))) {
+                        "Cannot unpack $name (group $group). Check XTEA keys."
+                    }
+                    val buffer = ByteBuffer.wrap(data)
+                    val chunks = Array(4) { Array(8) { Array(8) { StringBuilder() } } }
+                    var objectId = -1
+                    var count = 0
+
+                    while (true) {
+                        val idOffset = ByteBufferUtils.getBigSmart(buffer)
+                        if (idOffset == 0) break
+                        check(idOffset > 0 && objectId <= Int.MAX_VALUE - idOffset) { "Invalid scenery ID delta." }
+                        objectId += idOffset
+                        var position = 0
+                        while (true) {
+                            val offset = ByteBufferUtils.getSmart(buffer)
+                            if (offset == 0) break
+                            position += offset - 1
+                            check(position in 0 until 16384) { "Invalid landscape position: $position." }
+                            val x = (position shr 6) and 63
+                            val y = position and 63
+                            val plane = position shr 12
+                            val config = buffer.get().toInt() and 0xff
+                            val type = config shr 2
+                            val rotation = config and 3
+                            chunks[plane][x shr 3][y shr 3].append(
+                                "LandscapeObject [id=$objectId, getType()=$type, getRotation()=$rotation, getX()=${x and 7}, getY()=${y and 7}]\n"
+                            )
+                            count++
+                        }
+                    }
+                    check(!buffer.hasRemaining()) { "Unexpected trailing landscape data (${buffer.remaining()} bytes)." }
+
+                    val regionDir = File(exportDir, "region_$id")
+                    for (plane in 0..3) {
+                        val planeDir = File(regionDir, "plane_$plane")
+                        check(planeDir.isDirectory || planeDir.mkdirs()) { "Cannot create ${planeDir.path}." }
+                        for (x in 0..7) for (y in 0..7) {
+                            File(planeDir, "Chunk${x}_${y}.txt").writeText(chunks[plane][x][y].toString())
+                        }
+                    }
+                    File(regionDir, "landscape.txt").writeText("region=$id\narchive=$name\ngroup=$group\nobjects=$count\n")
+                    notify(player, "Dumped region $id: $count objects in 256 chunks -> ${regionDir.path}")
+                } catch (e: Exception) {
+                    player.debug("Region $id dump failed: ${e.message ?: e.javaClass.simpleName}")
+                }
+            }
         }
 
         /*
