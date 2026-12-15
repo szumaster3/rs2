@@ -8,12 +8,14 @@ import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.player.Player;
 import core.game.node.item.Item;
 import core.game.system.config.ItemConfigParser;
+import core.game.world.GameWorld;
 import core.net.packet.PacketRepository;
 import core.net.packet.out.Encoders578;
 import core.net.packet.out.PacketContext.ContainerContext;
 import core.plugin.Plugin;
 import org.jetbrains.annotations.Nullable;
 import shared.consts.Components;
+import shared.consts.Items;
 import shared.consts.Vars;
 
 import java.util.ArrayList;
@@ -125,6 +127,10 @@ public final class EquipmentContainer extends Container {
         } else if (!player.isMale() && (costumeId == 6184 || costumeId == 6185)) {
             newItem = new Item(costumeId + 2, newItem.getAmount(), newItem.getCharge());
         }
+
+        // Convert weight-reducing equipment to its worn variant.
+        newItem = toWornVariant(newItem);
+
         super.replace(newItem, equipmentSlot, fire);
         return true;
     }
@@ -168,7 +174,7 @@ public final class EquipmentContainer extends Container {
         boolean allAdded = allRemoved;
         if (allRemoved) {
             for (Item item : current) {
-                if (!player.getInventory().add(item, true, preferredSlot)) {
+                if (!player.getInventory().add(toBaseVariant(item), true, preferredSlot)) {
                     allAdded = false;
                     break;
                 }
@@ -393,5 +399,67 @@ public final class EquipmentContainer extends Container {
 
     private static void sendBonus(Player player, int child, String name, int value, String suffix) {
         player.getPacketDispatch().sendString(name + (value >= 0 ? "+" : "") + value + suffix, 667, child);
+    }
+
+    /**
+     * Converts weight-reducing equipment to its worn variant.
+     */
+    private static Item toWornVariant(Item item) {
+        int id;
+        switch (item.getId()) {
+            case Items.SPOTTED_CAPE_10069:
+                id = Items.SPOTTED_CAPE_10073;
+                break;
+            case Items.SPOTTIER_CAPE_10071:
+                id = Items.SPOTTIER_CAPE_10074;
+                break;
+            case Items.PENANCE_GLOVES_10553:
+                id = Items.PENANCE_GLOVES_10554;
+                break;
+            case Items.AGILE_TOP_14936:
+                id = Items.AGILE_TOP_14937;
+                break;
+            case Items.AGILE_LEGS_14938:
+                id = Items.AGILE_LEGS_14939;
+                break;
+            case Items.BOOTS_OF_LIGHTNESS_88:
+                id = Items.BOOTS_OF_LIGHTNESS_89;
+                break;
+            default:
+                return item;
+        }
+
+        return new Item(id, item.getAmount(), item.getCharge());
+    }
+
+    /**
+     * Converts weight-reducing equipment to its base variant.
+     */
+    public static Item toBaseVariant(Item item) {
+        int id;
+        switch (item.getId()) {
+            case Items.SPOTTED_CAPE_10073:
+                id = Items.SPOTTED_CAPE_10069;
+                break;
+            case Items.SPOTTIER_CAPE_10074:
+                id = Items.SPOTTIER_CAPE_10071;
+                break;
+            case Items.PENANCE_GLOVES_10554:
+                id = Items.PENANCE_GLOVES_10553;
+                break;
+            case Items.AGILE_TOP_14937:
+                id = Items.AGILE_TOP_14936;
+                break;
+            case Items.AGILE_LEGS_14939:
+                id = Items.AGILE_LEGS_14938;
+                break;
+            case Items.BOOTS_OF_LIGHTNESS_89:
+                id = Items.BOOTS_OF_LIGHTNESS_88;
+                break;
+            default:
+                return item;
+        }
+
+        return new Item(id, item.getAmount(), item.getCharge());
     }
 }

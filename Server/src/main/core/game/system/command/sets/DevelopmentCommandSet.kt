@@ -56,8 +56,11 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
         ) { player, args ->
             if (args.size < 3) {
                 reject(player, "Usage: ::setrights <username> <1-3>")
+                return@define
             }
-            val name = args[1]
+
+            val username = args[1].lowercase().replace(" ", "_")
+
             val rights = when (args[2].toIntOrNull()) {
                 1 -> Rights.ADMINISTRATOR
                 2 -> Rights.PLAYER_MODERATOR
@@ -67,20 +70,23 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
                     return@define
                 }
             }
-            if (!GameWorld.accountStorage.checkUsernameTaken(name)) {
-                reject(player, "Invalid username: $name")
-            }
 
-            val target: Player? = Repository.getPlayerByName(name)
+            val target = Repository.getPlayerByName(username)
+
             if (target != null) {
                 target.details.rights = rights
                 GameWorld.accountStorage.update(target.details.accountInfo)
+                notify(target, "Your rights have been set to ${rights.name.lowercase()}.")
             } else {
-                val info = GameWorld.accountStorage.getAccountInfo(name)
+                if (!GameWorld.accountStorage.checkUsernameTaken(username)) {
+                    reject(player, "Invalid username: $username")
+                    return@define
+                }
+
+                val info = GameWorld.accountStorage.getAccountInfo(username)
                 info.rights = rights.ordinal
                 GameWorld.accountStorage.update(info)
             }
-            sendNews("Rights of $name set to ${rights.name.lowercase()}.")
         }
 
         /*
@@ -95,7 +101,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
         ) { player, _ ->
             val curses = !player.prayer.curses.isSelected
             player.prayer.curses.select(curses)
-            sendMessage(player, if (curses) "Ancient Curses selected." else "Standard prayers selected.")
+            notify(player, if (curses) "Ancient Curses selected." else "Standard prayers selected.")
         }
 
         /*
@@ -129,7 +135,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
                 items.add(log.pyreLogId)
             }
             items.forEach { addItem(player, it, 1000, Container.BANK) }
-            sendMessage(player, "Added Mort'ton items to the bank.")
+            notify(player, "Added Mort'ton items to the bank.")
             openBankAccount(player)
         }
 
@@ -152,7 +158,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
             val color = KeyLoop.values().firstOrNull { it.name.equals(name.getOrNull(1), true) }
             val amount = args.getOrNull(2)?.toIntOrNull()
             if (tier == null || color == null || amount == null || amount !in 1..10000) {
-                sendMessage(player, "Usage: ::shaderoll bronze_red 100 (1-10000 rolls).")
+                notify(player, "Usage: ::shaderoll bronze_red 100 (1-10000 rolls).")
                 return@define
             }
             val container = player.dropLog
@@ -181,7 +187,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
 
             val regionId = args[1].toIntOrNull()
             if (regionId == null) {
-                sendMessage(player, "Invalid region id.")
+                notify(player, "Invalid region id.")
                 return@define
             }
 
@@ -206,7 +212,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
             description = "Adds all items needed to create summoning pouches for interface slot id."
         ) { player, args ->
             if (args.size < 2) {
-                sendMessage(player, "Usage: ::additempouch slotId")
+                notify(player, "Usage: ::additempouch slotId")
                 return@define
             }
 
@@ -218,7 +224,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
 
             val pouch = SummoningPouch.values().find { it.slot == pouchId }
             if (pouch == null) {
-                sendMessage(player, "No pouch for id=$pouchId.")
+                notify(player, "No pouch for id=$pouchId.")
                 return@define
             }
             player.debug("----Pouch=[${pouch.pouchId}] for NPC=[${pouch.npcId}](Slot=${pouch.slot})-----")
@@ -575,7 +581,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
             usage = "::region",
             description = "Prints your current Region ID.",
         ) { player, _ ->
-            sendMessage(player, "Region ID: ${player.viewport.region!!.regionId}")
+            notify(player, "Region ID: ${player.viewport.region!!.regionId}")
         }
 
         /*
@@ -673,7 +679,7 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
             if (!player.interfaceManager.resetInterfaceAnimations(interfaceId)) {
                 return@define reject(player, "Interface $interfaceId is not open or cannot be reopened safely.")
             }
-            sendMessage(player, "Queued an animation reset for interface $interfaceId.")
+            notify(player, "Queued an animation reset for interface $interfaceId.")
         }
 
         /*
@@ -886,13 +892,13 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
             usage = "::timers",
             description = "Print out timers",
         ) { player, _ ->
-            sendMessage(player, "Active timers:")
+            notify(player, "Active timers:")
             for (timer in player.timers.activeTimers) {
-                sendMessage(player, "  ${timer.identifier} ${timer.nextExecution}")
+                notify(player, "  ${timer.identifier} ${timer.nextExecution}")
             }
-            sendMessage(player, "New timers:")
+            notify(player, "New timers:")
             for (timer in player.timers.newTimers) {
-                sendMessage(player, "  ${timer.identifier}")
+                notify(player, "  ${timer.identifier}")
             }
         }
 
