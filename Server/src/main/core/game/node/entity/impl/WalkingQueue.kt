@@ -171,8 +171,7 @@ class WalkingQueue(private val entity: Entity) {
     }
 
     private fun getEnergyDrainRate(player: Player): Double {
-        var rate = 0.55
-        if (player.settings.weight > 0.0) rate *= 1 + player.settings.weight / 100
+        var rate = RunEnergy.drain(player.skills.getLevel(Skills.AGILITY), player.settings.weight)
         if (hasTimerActive(player, "hamstrung")) rate *= 4
         return rate
     }
@@ -180,7 +179,7 @@ class WalkingQueue(private val entity: Entity) {
     private fun getEnergyRestore(player: Player): Double = when {
         player.settings.isListeningToMusician -> 3.8 * 0.6
         player.settings.isResting -> 2.8 * 0.6
-        else -> 100 / ((175 - player.skills.getLevel(Skills.AGILITY)) / 0.6)
+        else -> RunEnergy.regeneration(player.skills.getLevel(Skills.AGILITY))
     }
 
     /**
