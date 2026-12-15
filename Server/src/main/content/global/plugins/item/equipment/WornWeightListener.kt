@@ -1,5 +1,6 @@
 package content.global.plugins.item.equipment
 
+import core.game.container.Container
 import core.game.global.action.EquipHandler
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -55,15 +56,20 @@ class WornWeightListener : InteractionListener {
         val TO_BASE = TO_WORN.entries.associate { (base, worn) -> worn to base }
 
         /**
-         * Converts every worn item in the inventory back to its base variant.
          * Worn variants must never exist outside of the equipment.
          */
         @JvmStatic
-        fun restoreInventory(player: Player) {
-            for (slot in 0 until player.inventory.capacity()) {
-                val item = player.inventory[slot] ?: continue
+        fun restoreInventory(player: Player) = restoreContainer(player.inventory)
+
+        /**
+         * Converts every worn item in the container back to its base variant.
+         */
+        @JvmStatic
+        fun restoreContainer(container: Container) {
+            for (slot in 0 until container.capacity()) {
+                val item = container[slot] ?: continue
                 val base = TO_BASE[item.id] ?: continue
-                player.inventory.replace(Item(base, item.amount), slot)
+                container.replace(Item(base, item.amount), slot)
             }
         }
     }
