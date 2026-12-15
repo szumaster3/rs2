@@ -285,12 +285,15 @@ public final class BuildRoomDialogue extends Dialogue {
         }
         int rotation = directions[index].toInteger();
         boundaries.clear();
+        // Chapel window hotspots include solid wall sections, unlike the other build previews.
+        int chapelWindow = room.getProperties() == RoomProperties.CHAPEL ? BuildHotspot.CHAPEL_WINDOW.getObjectId(player.getHouseManager().getStyle()) : -1;
         Location base = player.getViewport().getRegion().getBaseLocation().transform(roomX << 3, roomY << 3, player.getLocation().getZ());
         for (int x = 0; x < 8; x++) {
             for (int y = 0; y < 8; y++) {
                 Scenery[] objects = room.getChunk().getObjects(x, y);
                 for (Scenery object : objects) {
-                    if (object != null && (object.getDefinition().hasAction("build") || room.getProperties() == RoomProperties.MENAGERIE && Menagerie.isPassiveDoor(object.getId()))) {
+                    if (object == null || object.getId() == chapelWindow) continue;
+                    if (object.getDefinition().hasAction("build") || room.getProperties() == RoomProperties.MENAGERIE && Menagerie.isPassiveDoor(object.getId())) {
                         int[] pos = RegionChunk.getRotatedPosition(x, y, object.getDefinition().sizeX, object.getDefinition().sizeY, object.getRotation(), rotation);
                         Scenery obj = object.transform(room.getProperties() == RoomProperties.MENAGERIE ? Menagerie.buildingDoor(object.getId()) : object.getId(), (object.getRotation() + rotation) % 4, base.transform(pos[0], pos[1], 0));
                         boundaries.add(SceneryBuilder.add(obj));
