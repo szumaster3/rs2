@@ -6,7 +6,6 @@ import core.game.container.ContainerEvent;
 import core.game.interaction.InteractionListeners;
 import core.game.node.entity.combat.equipment.WeaponInterface;
 import core.game.node.entity.player.Player;
-import core.game.node.entity.skill.Skills;
 import core.game.node.item.Item;
 import core.game.system.config.ItemConfigParser;
 import core.net.packet.PacketRepository;
@@ -356,11 +355,7 @@ public final class EquipmentContainer extends Container {
                 }
             }
         }
-        Item weapon = player.getEquipment().get(SLOT_WEAPON);
-        if (weapon != null && weapon.getDefinition().getRequirement(Skills.STRENGTH) > 0) {
-            int[] bonus = weapon.getDefinition().getConfiguration(ItemConfigParser.BONUS, new int[15]);
-            bonuses[11] += Math.ceil(bonus[11] * 0.20);
-        }
+
         Item shield = player.getEquipment().get(SLOT_SHIELD);
         if (shield != null && shield.getId() == 11283) {
             int increase = shield.getCharge() / 20;
