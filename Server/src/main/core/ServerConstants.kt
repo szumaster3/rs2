@@ -277,12 +277,6 @@ class ServerConstants {
         var BOTSTOCK_LIMIT = 5000
 
         @JvmField
-        var BETTER_AGILITY_PYRAMID_GP = false
-
-        @JvmField
-        var BETTER_DFS = false
-
-        @JvmField
         var HOLIDAY_EVENT_RANDOMS = false
 
         @JvmField

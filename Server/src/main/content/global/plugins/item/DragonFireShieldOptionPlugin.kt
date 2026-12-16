@@ -162,7 +162,7 @@ class DragonFireShieldOptionPlugin : InteractionListener {
         private val dragonFireShields = intArrayOf(Items.DRAGONFIRE_SHIELD_11283, Items.DRAGONFIRE_SHIELD_11284)
         private const val dfsEmptyAnim = Animations.QIP_DRAGON_SLAYER_PLAYER_RELEASING_CHARGE_6700
         private const val dfsEmptyGfx = shared.consts.Graphics.QIP_DRAGON_SLAYER_SHIELD_CHARGE_ONE_1160
-        val dfsRecharge = if (ServerConstants.BETTER_DFS) secondsToTicks(30) else minutesToTicks(2)
+        val dfsRecharge = minutesToTicks(2)
     }
 }
 

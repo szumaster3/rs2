@@ -56,7 +56,6 @@ class MainGameInterface : InterfaceListener {
     }
 
     fun openReport(player: Player) {
-        // snapshot_main_load is the revision 578 on-load script on component 32.
         player.interfaceManager.openModalPane(Component(REPORT_ABUSE))
     }
 
