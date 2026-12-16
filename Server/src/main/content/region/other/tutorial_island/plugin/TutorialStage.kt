@@ -56,6 +56,8 @@ object TutorialStage {
 
     @JvmStatic
     fun load(player: Player, stage: Int, login: Boolean = false) {
+        if (stage !in 0..72 || getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) return
+
         if (login) {
             player.hook(Event.ButtonClicked, TutorialButtonReceiver)
             player.hook(Event.Interacted, TutorialInteractionReceiver)
@@ -570,8 +572,11 @@ object TutorialStage {
                         "",
                     ))
                 queueScript(player, 3, QueueStrength.SOFT) {
-                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 33)
-                    load(player, 33)
+                    if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) == 32 &&
+                        !getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 33)
+                        load(player, 33)
+                    }
                     return@queueScript stopExecuting(player)
                 }
             }
@@ -741,14 +746,17 @@ object TutorialStage {
                         "",
                     ))
                 queueScript(player, 3, QueueStrength.SOFT) {
-                    Component.setUnclosable(
-                        player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
-                            "Worn interface",
-                            "",
-                            "You can see what items you are wearing in the worn equipment",
-                            "to the left of the screen, with their combined statistics on the",
-                            "right. Let's add something. Left click your dagger to 'wield' it.",
-                        ))
+                    if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) == 45 &&
+                        !getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
+                        Component.setUnclosable(
+                            player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
+                                "Worn interface",
+                                "",
+                                "You can see what items you are wearing in the worn equipment",
+                                "to the left of the screen, with their combined statistics on the",
+                                "right. Let's add something. Left click your dagger to 'wield' it.",
+                            ))
+                    }
                     return@queueScript stopExecuting(player)
                 }
             }

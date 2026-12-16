@@ -70,14 +70,13 @@ class MasterChefDialogue(player: Player? = null) : Dialogue(player) {
             18 -> npc(FaceAnim.FRIENDLY, "Ah! Welcome, newcomer. I am the Master Chef, Lev. It", "is here I will teach you how to cook food truly fit for a", "king.")
             19 -> npc(FaceAnim.HAPPY, "Hello again.")
             in 20..100 -> npc(FaceAnim.HALF_ASKING, "Do you need something?")
+            else -> return false
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         val player = player ?: return true
-        val hasWater = inInventory(player,Items.BUCKET_OF_WATER_1929, 1)
-        val hasFlour = inInventory(player,Items.POT_OF_FLOUR_1933, 1)
 
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
             18 -> when (stage) {
@@ -107,15 +106,8 @@ class MasterChefDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             19 -> {
-                if (!hasWater || !hasFlour) {
-                    sendDoubleItemDialogue(player, Items.POT_OF_FLOUR_1933, Items.BUCKET_OF_WATER_1929, "The master chef gives you some <col=08088A>flour</col> and some <col=08088A>water</col>.")
-                    removeItem(player, Items.BUCKET_1925)
-                    removeItem(player, Items.EMPTY_POT_1931)
-                    addItem(player, Items.BUCKET_OF_WATER_1929)
-                    addItem(player, Items.POT_OF_FLOUR_1933)
-                    TutorialStage.load(player, 19)
-                }
-                return true
+                end()
+                TutorialStage.load(player, 19)
             }
 
             in 20..100 -> when (stage) {

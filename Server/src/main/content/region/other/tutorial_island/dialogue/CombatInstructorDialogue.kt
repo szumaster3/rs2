@@ -9,6 +9,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -26,24 +27,28 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
         if (tutStage in 48..60 && !hasSword) {
             addItem(player, Items.BRONZE_SWORD_1277)
             sendItemDialogue(player, Items.BRONZE_SWORD_1277, "The Combat Guide gives you a spare <col=08088A>bronze sword</col>.")
+            stage = END_DIALOGUE
             return true
         }
 
         if (tutStage in 48..60 && !hasShield) {
             addItem(player, Items.WOODEN_SHIELD_1171)
             sendItemDialogue(player, Items.WOODEN_SHIELD_1171, "The Combat Guide gives you a spare <col=08088A>wooden shield</col>.")
+            stage = END_DIALOGUE
             return true
         }
 
         if (tutStage in 54..60 && !hasBow) {
             addItem(player, Items.SHORTBOW_841)
             sendItemDialogue(player, Items.SHORTBOW_841, "The Combat Guide gives you a spare <col=08088A>shortbow</col>.")
+            stage = END_DIALOGUE
             return true
         }
 
         if (tutStage in 54..60 && arrowCount < 50) {
             addItem(player, Items.BRONZE_ARROW_882, 50 - arrowCount)
             sendItemDialogue(player, 897, "The Combat Guide gives you some <col=08088A>bronze arrows</col>.")
+            stage = END_DIALOGUE
             return true
         }
 
@@ -51,7 +56,7 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
             44 -> playerl(FaceAnim.FRIENDLY, "Hi! My name's ${player.username}.")
             47 -> npc(FaceAnim.FRIENDLY, "Very good, but that little butter knife isn't going to","protect you much. Here, take these.")
             53 -> playerl(FaceAnim.FRIENDLY, "I did it! I killed a giant rat!")
-            54 -> npc(FaceAnim.FRIENDLY, "Good work. Now let's try something different.")
+            54 -> npc(FaceAnim.FRIENDLY, "Good work. Now let's try something different.").also { stage = END_DIALOGUE }
             in 55..60 -> npc(FaceAnim.FRIENDLY, "Do you need something?")
             else -> return false
         }

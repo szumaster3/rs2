@@ -10,6 +10,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld.settings
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
 /**
@@ -22,7 +23,8 @@ class FinanceAdvisorDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
             58 -> playerl(FaceAnim.HALF_ASKING, "Hello, who are you?")
-            59 -> npcl(FaceAnim.FRIENDLY, "You're nearly finished. The Prayer instructor would like to have a chat with you in the nearby church.").also { return false }
+            59 -> npcl(FaceAnim.FRIENDLY, "You're nearly finished. The Prayer instructor would like to have a chat with you in the nearby church.").also { stage = END_DIALOGUE }
+            else -> return false
         }
         return true
     }
@@ -37,7 +39,7 @@ class FinanceAdvisorDialogue(player: Player? = null) : Dialogue(player) {
                 4 -> npcl(FaceAnim.FRIENDLY, "Let's start with combat as it is probably still fresh in your mind. Many enemies, both human and monster will drop items when they die.")
                 5 -> npcl(FaceAnim.FRIENDLY, "Now, the next way to earn money quickly is by quests. Many people on " + settings!!.name + " have things they need doing, which they will reward you for.")
                 6 -> npcl(FaceAnim.FRIENDLY, "By getting a high level in skills such as Cooking, Mining, Smithing or Fishing, you can create or catch your own items and sell them for pure profit.")
-                7 -> npcl(FaceAnim.FRIENDLY, "Lastly, we have jobs you can get from tutors in Lumbridge. These pay very handsomely early on!").also { stage++ }
+                7 -> npcl(FaceAnim.FRIENDLY, "Lastly, we have jobs you can get from tutors in Lumbridge. These pay very handsomely early on!")
                 8 -> npcl(FaceAnim.FRIENDLY, "Well, that about covers it. Move along now.")
                 9 -> {
                     end()

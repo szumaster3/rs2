@@ -8,6 +8,7 @@ import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
+import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
 /**
@@ -20,9 +21,11 @@ class BrotherBraceDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
             60 -> npcl(FaceAnim.FRIENDLY, "Greetings! I'd just like to briefly go over two topics with you: Prayer, and Friend's.")
+            61 -> npcl(FaceAnim.FRIENDLY, "You should open the indicated menu to continue.").also { stage = END_DIALOGUE }
             62 -> npcl(FaceAnim.FRIENDLY, "Prayers have all sorts of wonderful benefits! From boosting defence and damage, to protecting you from outside damage, to saving items on death!")
             65 -> npcl(FaceAnim.FRIENDLY, "For your friend and ignore lists, it's quite simple really! Use your friend list to keep track of players who you like, and ignore those you don't!")
             in 66..100 -> npcl(FaceAnim.FRIENDLY, "Peace be with you, my child. Can I help you?")
+            else -> return false
         }
         return true
     }
@@ -37,11 +40,6 @@ class BrotherBraceDialogue(player: Player? = null) : Dialogue(player) {
                     setAttribute(player, GameAttributes.TUTORIAL_STAGE, 61)
                     TutorialStage.load(player, 61)
                 }
-            }
-
-            61 -> {
-                end()
-                sendDialogue(player!!, "You should open the indicated menu to continue.")
             }
 
             62 -> when (stage++) {

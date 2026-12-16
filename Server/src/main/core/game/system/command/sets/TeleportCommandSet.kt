@@ -236,11 +236,13 @@ class TeleportCommandSet : CommandSet(Privilege.ADMIN) {
             usage = "::home",
             description = "Teleports to HOME_LOCATION",
         ) { player, _ ->
-            if (getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
-                player.properties.teleportLocation = player.getRespawnLocation()
-            } else {
-                TeleportManager.completeTutorial(player, player.getRespawnLocation())
+            val destination = player.getRespawnLocation()
+
+            if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
+                TeleportManager.completeTutorial(player, destination)
             }
+
+            player.properties.teleportLocation = destination
         }
 
         /*

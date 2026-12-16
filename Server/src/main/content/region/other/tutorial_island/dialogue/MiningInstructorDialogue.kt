@@ -46,7 +46,10 @@ class MiningInstructorDialogue(player: Player? = null) : Dialogue(player) {
             30 -> npc(FaceAnim.FRIENDLY, "Hi there. You must be new around here. What do I", "call you? 'Newcomer' seems so impersonal, and if we're", "going to be working together. I'd rather call you oy", "name.")
             34 -> player(FaceAnim.HAPPY, "I prospected both types of rock! One set contains tin,", "and the other has copper ore inside.")
             40 -> playerl(FaceAnim.ASKING, "How do I make a weapon out of this?")
+            35, 36 -> npcl(FaceAnim.FRIENDLY, "The rocks around here contain tin and copper. You should try mining some.").also { stage = END_DIALOGUE }
+            37, 38 -> npcl(FaceAnim.FRIENDLY, "Now that you have some ore, you should smelt it into a bronze bar. You can use the furnace over there to do so.").also { stage = END_DIALOGUE }
             in 43..50 -> npc(FaceAnim.HALF_ASKING, "Would you like me to recap anything?")
+            else -> return false
         }
         return true
     }
@@ -78,16 +81,6 @@ class MiningInstructorDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
 
-            35,36 -> {
-                npcl(FaceAnim.FRIENDLY, "The rocks around here contain tin and copper. You should try mining some.")
-                stage = END_DIALOGUE
-            }
-
-            37,38 -> {
-                npcl(FaceAnim.FRIENDLY, "Now that you have some ore, you should smelt it into a bronze bar. You can use the furnace over there to do so.")
-                stage = END_DIALOGUE
-            }
-
             40 -> when (stage++) {
                 0 -> npcl(FaceAnim.FRIENDLY, "Now that you've got a bar, you can smith it into a weapon. To smith something, you need a hammer and an anvil. There's some anvils just here that you can use. See if you can make a bronze dagger.")
                 1 -> {
@@ -112,6 +105,7 @@ class MiningInstructorDialogue(player: Player? = null) : Dialogue(player) {
                         "Tell me about Smithing again.",
                         "Nope, I'm ready to move on!"
                     )
+                    stage++
                 }
 
                 1 -> when (buttonId) {
