@@ -1,30 +1,15 @@
-CREATE DATABASE global;
+CREATE DATABASE IF NOT EXISTS `global`;
 
-USE global;
+USE `global`;
 
--- phpMyAdmin SQL Dump
--- version 5.0.2
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Sep 23, 2020 at 08:45 PM
--- Server version: 10.4.14-MariaDB
--- PHP Version: 7.4.9
-
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';
 START TRANSACTION;
-SET time_zone = "+00:00";
+SET time_zone = '+00:00';
 
 /*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
 /*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
 /*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
 /*!40101 SET NAMES utf8mb4 */;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `members`
---
 
 CREATE TABLE `members` (
   `UID` int(11) UNSIGNED NOT NULL,
@@ -74,52 +59,29 @@ CREATE TABLE `members` (
   `posts` int(11) NOT NULL DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
---
--- Table structure for table `worlds`
---
-
 CREATE TABLE `worlds` (
   `world` int(2) UNSIGNED NOT NULL,
   `ip` varchar(20) NOT NULL DEFAULT '127.0.0.1',
   `players` int(5) NOT NULL DEFAULT 0,
   `country` int(1) NOT NULL DEFAULT 0,
   `member` int(11) NOT NULL,
-  `revision` int(3) NOT NULL DEFAULT 530,
+  `revision` int(3) NOT NULL DEFAULT 578,
   `lastResponse` timestamp NOT NULL DEFAULT current_timestamp() ON UPDATE current_timestamp()
 ) ENGINE=InnoDB DEFAULT CHARSET=latin1;
 
---
--- Dumping data for table `worlds`
---
-
 INSERT INTO `worlds` (`world`, `ip`, `players`, `country`, `member`, `revision`, `lastResponse`) VALUES
-(1, '127.0.0.1', 0, 22, 1, 530, '2024-08-01 10:00:00');
+(1, '127.0.0.1', 0, 22, 1, 578, CURRENT_TIMESTAMP);
 
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `members`
---
 ALTER TABLE `members`
   ADD PRIMARY KEY (`UID`);
 
---
--- Indexes for table `worlds`
---
 ALTER TABLE `worlds`
   ADD PRIMARY KEY (`world`);
 
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `members`
---
 ALTER TABLE `members`
   MODIFY `UID` int(11) UNSIGNED NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
+
+COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
 /*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
