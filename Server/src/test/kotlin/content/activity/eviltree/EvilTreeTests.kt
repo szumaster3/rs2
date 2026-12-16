@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Assertions.assertArrayEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import shared.consts.Items
@@ -114,7 +115,7 @@ class EvilTreeTests {
             addProperty("mature", now)
             addProperty("hp", 1)
             addProperty("site", site.name)
-            addProperty("type", EvilTreeType.MAPLE.name)
+            addProperty("type", EvilTreeType.MAPLE.typeId)
             addProperty("x", centre.x)
             addProperty("y", centre.y)
             add("fires", JsonObject().apply { repeat(8) { addProperty(it.toString(), owner) } })
@@ -158,7 +159,7 @@ class EvilTreeTests {
         val data = JsonObject().apply {
             addProperty("stage", 5)
             addProperty("site", EvilTreeSite.DRAYNOR_WILLOWS.name)
-            addProperty("type", EvilTreeType.MAPLE.name)
+            addProperty("type", EvilTreeType.MAPLE.typeId)
         }
         val event = EvilTreeEvent(data)
         assertEquals(0, event.helperCount)
@@ -178,6 +179,24 @@ class EvilTreeTests {
         for (hint in TreeHint.values()) {
             assertTrue(sites.count { hint in it.hints } >= 2, hint.name)
         }
+    }
+
+    @Test fun savedTreeTypesShouldUseStableNumericIds() {
+        val types = listOf(
+            EvilTreeType.NORMAL, EvilTreeType.OAK, EvilTreeType.WILLOW,
+            EvilTreeType.MAPLE, EvilTreeType.YEW, EvilTreeType.MAGIC, EvilTreeType.ELDER,
+        )
+        for ((id, type) in types.withIndex()) {
+            assertEquals(id, type.typeId)
+            val data = JsonObject().apply { addProperty("type", type.typeId) }
+            assertEquals(type, EvilTreeType.read(data))
+        }
+        for (value in listOf("NORMAL", "0")) {
+            val data = JsonObject().apply { addProperty("type", value) }
+            assertThrows(IllegalArgumentException::class.java) { EvilTreeType.read(data) }
+        }
+        val unknown = JsonObject().apply { addProperty("type", 7) }
+        assertThrows(IllegalArgumentException::class.java) { EvilTreeType.read(unknown) }
     }
 
     @Test

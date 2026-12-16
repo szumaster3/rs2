@@ -58,7 +58,7 @@ class EvilTreeBonusTimerTests {
                 val start = System.currentTimeMillis() - 3_600_000L
                 val data = JsonObject().apply {
                     addProperty("site", site.name)
-                    addProperty("type", EvilTreeType.NORMAL.name)
+                    addProperty("type", EvilTreeType.NORMAL.typeId)
                     addProperty("x", site.x)
                     addProperty("y", site.y)
                     add("players", JsonObject().apply { addProperty(key, 100) })

@@ -66,7 +66,8 @@ internal enum class EvilTreeSite(val x: Int, val y: Int, vararg val hints: TreeH
     }
 
     fun clearing(): Location? {
-        for (radius in 0..12) {
+        val searchRadius = if (this == MCGRUBORS_WOOD) 32 else 12
+        for (radius in 0..searchRadius) {
             for (dx in -radius..radius) for (dy in -radius..radius) {
                 if (maxOf(kotlin.math.abs(dx), kotlin.math.abs(dy)) != radius) continue
                 val centre = Location(x + dx, y + dy, 0)

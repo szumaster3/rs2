@@ -65,7 +65,7 @@ class EvilTreeDialogueTests {
     @Test fun saplingCanMatureWhileAskingAboutGrowth() {
         TestUtils.getMockPlayer("et-sapling").use { p ->
             val data = JsonObject().apply {
-                addProperty("type", EvilTreeType.NORMAL.name)
+                addProperty("type", EvilTreeType.NORMAL.typeId)
                 addProperty("site", EvilTreeSite.DRAYNOR_WILLOWS.name)
             }
             val tree = EvilTreeEvent(data)
@@ -104,7 +104,7 @@ class EvilTreeDialogueTests {
 
     @Test fun overheadShouldFollowLiveHealthAndOnlyRunDuringTheFight() {
         val data = JsonObject().apply {
-            addProperty("type", EvilTreeType.NORMAL.name)
+            addProperty("type", EvilTreeType.NORMAL.typeId)
             addProperty("site", EvilTreeSite.DRAYNOR_WILLOWS.name)
         }
         val guide = EvilTreeLeprechaunNPC(EvilTreeEvent(data))
@@ -127,7 +127,7 @@ class EvilTreeDialogueTests {
         TestUtils.getMockPlayer("et-inspect").use { p ->
             val data = JsonObject().apply {
                 addProperty("stage", 5)
-                addProperty("type", EvilTreeType.ELDER.name)
+                addProperty("type", EvilTreeType.ELDER.typeId)
                 addProperty("site", EvilTreeSite.LUMBRIDGE_WALL.name)
                 addProperty("hp", 999)
             }
