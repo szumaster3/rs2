@@ -30,8 +30,9 @@ class SQLStorageProvider : AccountStorageProvider {
         databaseName: String,
         username: String,
         password: String,
+        port: String = "3306",
     ) {
-        connectionString = "jdbc:mysql://$host/$databaseName?useTimezone=true&serverTimezone=UTC"
+        connectionString = "jdbc:mysql://$host:$port/$databaseName?useTimezone=true&serverTimezone=UTC"
         connectionUsername = username
         connectionPassword = password
     }
@@ -60,7 +61,7 @@ class SQLStorageProvider : AccountStorageProvider {
             val result = query.executeQuery()
             if (result.next()) {
                 val user = UserAccountInfo.createDefault().apply {
-                    this.username = username
+                    this.username = username.lowercase()
                     password = result.getString(2) ?: password
                     uid = result.getInt(3)
                     rights = result.getInt(4)
@@ -93,9 +94,7 @@ class SQLStorageProvider : AccountStorageProvider {
         val conn = getConnection()
         conn.use {
             val stmt = it.prepareStatement(insertInfoQuery, Statement.RETURN_GENERATED_KEYS)
-            val empty = UserAccountInfo.createDefault().apply { username = info.username }
-
-            if (info == empty) throw IllegalStateException("Tried to store empty data!")
+            require(info.username.isNotBlank()) { "Tried to store an account without a username!" }
             if (checkUsernameTaken(info.username)) throw SQLDataException("Account already exists!")
 
             stmt.setString(1, info.username)
@@ -115,10 +114,11 @@ class SQLStorageProvider : AccountStorageProvider {
             stmt.setLong(15, info.lastLogin)
             stmt.setBoolean(16, info.online)
             stmt.setTimestamp(17, info.joinDate)
-            stmt.execute()
+            if (stmt.executeUpdate() != 1) throw SQLException("Failed to insert account ${info.username}")
 
             val result = stmt.generatedKeys
-            if (result.next()) info.uid = result.getInt(1)
+            if (!result.next()) throw SQLException("No generated UID for account ${info.username}")
+            info.uid = result.getInt(1)
             info.setInitialReferenceValues()
         }
     }
@@ -127,26 +127,21 @@ class SQLStorageProvider : AccountStorageProvider {
      * Updates changed fields for an account.
      */
     override fun update(info: UserAccountInfo) {
-        val (fields, data) = info.getChangedFields()
+        val (changed, data) = info.getChangedFields()
+        val fields = changed.filter { it in UPDATE_QUERY_FIELDS }
         if (fields.isEmpty()) return
 
-        val conn = getConnection()
-        val query = buildUpdateInfoQuery(fields)
-
-        conn.use {
-            val stmt = it.prepareStatement(query)
-            var index = 1
-            for (i in fields) {
-                when (val value = data[i]) {
-                    is String -> stmt.setString(index++, value)
-                    is Int -> stmt.setInt(index++, value)
-                    is Boolean -> stmt.setBoolean(index++, value)
-                    is Long -> stmt.setLong(index++, value)
+        getConnection().use { conn ->
+            conn.prepareStatement(buildUpdateInfoQuery(fields)).use { stmt ->
+                fields.forEachIndexed { index, field ->
+                    stmt.setObject(index + 1, data[field])
                 }
+                stmt.setInt(fields.size + 1, info.uid)
+                if (stmt.executeUpdate() != 1) {
+                    throw SQLException("Failed to update account ${info.username} (UID ${info.uid})")
+                }
+                fields.forEach { info.initialValues[it] = data[it] }
             }
-            stmt.setInt(index, info.uid)
-            stmt.execute()
-            info.initialValues = data
         }
     }
 
@@ -172,7 +167,7 @@ class SQLStorageProvider : AccountStorageProvider {
             val stmt = it.prepareStatement(GET_ALL_FRIENDS_QUERY)
             stmt.setString(1, username)
             val res = stmt.executeQuery()
-            if (res.next()) tokens = res.getString(1)
+            if (res.next()) tokens = res.getString(1) ?: ""
         }
         return CommunicationInfo.parseContacts(tokens)
             .mapNotNull { (name, _) -> if (Repository.getPlayerByName(name) != null) name else null }
@@ -206,17 +201,11 @@ class SQLStorageProvider : AccountStorageProvider {
                     "muteTime,banTime,contacts,blocked,clanName,currentClan,clanReqs," +
                     "timePlayed,lastLogin,online,joined_date) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?);"
 
-        private val GET_ALL_FRIENDS_QUERY = "SELECT contacts FROM players WHERE username = ?;"
+        private const val GET_ALL_FRIENDS_QUERY = "SELECT contacts FROM members WHERE username = ?;"
 
-        private fun buildUpdateInfoQuery(updatedIndices: ArrayList<Int>): String {
-            val sb = StringBuilder("UPDATE members SET ")
-            val valid = updatedIndices.filter { it in UPDATE_QUERY_FIELDS }
-            valid.forEachIndexed { i, field ->
-                sb.append("${UPDATE_QUERY_FIELDS[field]} = ?")
-                if (i < valid.size - 1) sb.append(",")
-            }
-            sb.append(" WHERE uid = ?;")
-            return sb.toString()
+        private fun buildUpdateInfoQuery(updatedIndices: List<Int>): String {
+            val fields = updatedIndices.joinToString(",") { "${UPDATE_QUERY_FIELDS.getValue(it)} = ?" }
+            return "UPDATE members SET $fields WHERE uid = ?;"
         }
 
         private val UPDATE_QUERY_FIELDS = mapOf(
@@ -224,6 +213,7 @@ class SQLStorageProvider : AccountStorageProvider {
             1 to "password",
             3 to "rights",
             4 to "credits",
+            5 to "ip",
             6 to "lastGameIp",
             7 to "muteTime",
             8 to "banTime",
@@ -235,6 +225,7 @@ class SQLStorageProvider : AccountStorageProvider {
             14 to "timePlayed",
             15 to "lastLogin",
             16 to "online",
+            17 to "joined_date",
         )
     }
 }

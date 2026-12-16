@@ -37,6 +37,14 @@ class UserAccountInfo(var username: String, var password: String, var uid: Int, 
     }
 
     /**
+     * Synchronizes a rank that has already been saved by the account storage provider.
+     */
+    fun setPersistedRights(rights: Int) {
+        this.rights = rights
+        initialValues[3] = rights
+    }
+
+    /**
      * Gets a list of indices for changed fields and the current field values.
      *
      * @return A pair of (changed field indices, current values).

@@ -38,7 +38,15 @@ object Auth {
         storageProvider =
             if (ServerConstants.PERSIST_ACCOUNTS) {
                 // Use SQL storage provider for persistent account data.
-                SQLStorageProvider()
+                SQLStorageProvider().apply {
+                    configure(
+                        ServerConstants.DATABASE_ADDRESS!!,
+                        ServerConstants.DATABASE_NAME!!,
+                        ServerConstants.DATABASE_USER!!,
+                        ServerConstants.DATABASE_PASS!!,
+                        ServerConstants.DATABASE_PORT ?: "3306",
+                    )
+                }
             } else {
                 // Use in-memory storage if persistence is not required.
                 InMemoryStorageProvider()

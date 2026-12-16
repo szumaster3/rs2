@@ -1,6 +1,5 @@
 package core.auth
 
-import core.ServerConstants
 import core.game.node.entity.player.Player
 import core.game.system.SystemManager
 import core.storage.AccountStorageProvider
@@ -17,22 +16,12 @@ import java.sql.Timestamp
  */
 class ProductionAuthenticator : AuthProvider<AccountStorageProvider>() {
     /**
-     * Configures the authenticator to use the specified [AccountStorageProvider] and sets up the connection for
-     * the database if the provider is an instance of [SQLStorageProvider].
+     * Configures the authenticator to use the specified [AccountStorageProvider].
      *
      * @param provider The storage provider to configure the authenticator with.
      */
     override fun configureFor(provider: AccountStorageProvider) {
         storageProvider = provider
-        // If the provider is a SQLStorageProvider, configure the database connection.
-        if (provider is SQLStorageProvider) {
-            provider.configure(
-                ServerConstants.DATABASE_ADDRESS!!,
-                ServerConstants.DATABASE_NAME!!,
-                ServerConstants.DATABASE_USER!!,
-                ServerConstants.DATABASE_PASS!!,
-            )
-        }
     }
 
     /**

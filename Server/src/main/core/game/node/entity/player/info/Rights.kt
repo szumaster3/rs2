@@ -30,6 +30,6 @@ enum class Rights {
             player.getAttribute("visible_rank", player.details.rights) !== player.details.rights
 
         @JvmStatic
-        fun forId(id: Int): Rights = values()[id.coerceAtLeast(0)]
+        fun forId(id: Int): Rights = values().getOrNull(id) ?: REGULAR_PLAYER
     }
 }

@@ -42,8 +42,22 @@ class DevelopmentAuthenticatorTests {
         val info = UserAccountInfo.createDefault()
         info.username = "Billy"
         authProvider.createAccountWith(info)
-        Assertions.assertEquals(AuthResponse.Success, authProvider.checkLogin("Billy", "").first)
-        Assertions.assertEquals(AuthResponse.Success, authProvider.checkLogin("billy", "").first)
+        val (mixedCaseResponse, mixedCaseInfo) = authProvider.checkLogin("Billy", "")
+        val (lowerCaseResponse, lowerCaseInfo) = authProvider.checkLogin("billy", "")
+        Assertions.assertEquals(AuthResponse.Success, mixedCaseResponse)
+        Assertions.assertEquals(AuthResponse.Success, lowerCaseResponse)
+        Assertions.assertEquals("billy", mixedCaseInfo?.username)
+        Assertions.assertEquals(info.uid, mixedCaseInfo?.uid)
+        Assertions.assertEquals(info.rights, mixedCaseInfo?.rights)
+        Assertions.assertSame(mixedCaseInfo, lowerCaseInfo)
+    }
+
+    @Test fun persistedRightsDoNotClearOtherPendingChanges() {
+        val info = UserAccountInfo.createDefault()
+        info.credits = 100
+        info.setPersistedRights(2)
+        Assertions.assertEquals(2, info.rights)
+        Assertions.assertEquals(listOf(4), info.getChangedFields().first)
     }
 
     // Development authenticator should basically bypass needing/creating an account entirely. useful for SP too.

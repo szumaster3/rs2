@@ -35,6 +35,7 @@ import core.game.world.map.build.DynamicRegion
 import core.game.world.repository.Repository
 import core.plugin.Initializable
 import core.tools.GREEN
+import core.tools.Log
 import core.tools.RED
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -73,20 +74,35 @@ class DevelopmentCommandSet : CommandSet(Privilege.ADMIN) {
 
             val target = Repository.getPlayerByName(username)
 
-            if (target != null) {
-                target.details.rights = rights
-                GameWorld.accountStorage.update(target.details.accountInfo)
-                notify(target, "Your rights have been set to ${rights.name.lowercase()}.")
-            } else {
-                if (!GameWorld.accountStorage.checkUsernameTaken(username)) {
-                    reject(player, "Invalid username: $username")
-                    return@define
-                }
-
-                val info = GameWorld.accountStorage.getAccountInfo(username)
-                info.rights = rights.ordinal
-                GameWorld.accountStorage.update(info)
+            val storage = GameWorld.accountStorage
+            val info = try {
+                if (storage.checkUsernameTaken(username)) storage.getAccountInfo(username) else null
+            } catch (e: Exception) {
+                log(javaClass, Log.ERR, "Failed to load account $username: ${e.message}")
+                reject(player, "Could not load account: $username")
+                return@define
             }
+            if (info == null || info.username.isBlank()) {
+                reject(player, "Invalid username: $username")
+                return@define
+            }
+
+            val previousRights = info.rights
+            info.rights = rights.toInteger()
+            try {
+                storage.update(info)
+            } catch (e: Exception) {
+                info.rights = previousRights
+                log(javaClass, Log.ERR, "Failed to update rights for $username: ${e.message}")
+                reject(player, "Could not save rights for $username.")
+                return@define
+            }
+
+            if (target != null) {
+                target.details.accountInfo.setPersistedRights(rights.toInteger())
+                notify(target, "Your rights have been set to ${rights.name.lowercase()}. Log out and back in to refresh your client rank.")
+            }
+            if (target !== player) notify(player, "Updated rights for $username to ${rights.name.lowercase()}.")
         }
 
         /*

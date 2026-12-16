@@ -90,7 +90,7 @@ public class PlayerDetails {
      * @return the rights
      */
     public Rights getRights() {
-        return Rights.values()[accountInfo.getRights()];
+        return Rights.forId(accountInfo.getRights());
     }
 
     /**

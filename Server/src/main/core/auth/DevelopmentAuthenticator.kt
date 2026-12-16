@@ -36,18 +36,13 @@ class DevelopmentAuthenticator : AuthProvider<AccountStorageProvider>() {
         username: String,
         password: String,
     ): Pair<AuthResponse, UserAccountInfo?> {
-        val info: UserAccountInfo
-        // If the username is not already taken, create a new account with default information.
-        if (!storageProvider.checkUsernameTaken(username.lowercase())) {
-            info = UserAccountInfo.createDefault()
-            info.username = username
-            createAccountWith(info)
-        } else {
-            // If the username exists, retrieve the account information.
-            info = storageProvider.getAccountInfo(username.lowercase())
+        val normalized = username.lowercase()
+        if (!storageProvider.checkUsernameTaken(normalized)) {
+            val info = UserAccountInfo.createDefault().apply { this.username = normalized }
+            if (!createAccountWith(info)) return Pair(AuthResponse.CouldNotLogin, null)
+            return Pair(AuthResponse.Success, info)
         }
-        // Return successful authentication along with the user's account info.
-        return Pair(AuthResponse.Success, storageProvider.getAccountInfo(username))
+        return Pair(AuthResponse.Success, storageProvider.getAccountInfo(normalized))
     }
 
     /**

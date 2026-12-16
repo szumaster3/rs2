@@ -83,7 +83,7 @@ class LoginWriteEvent(
         }
         val frame = IoBuffer(-1, PacketHeader.NORMAL, length + if (reconnect) 3 else 14)
         if (reconnect) {
-            frame.put(15)
+            frame.put(AuthResponse.ReconnectSuccess.id)
         } else {
             frame.put(AuthResponse.Success.id).put(rights).put(0)
             frame.put(0).put(0).put(1).put(0)
