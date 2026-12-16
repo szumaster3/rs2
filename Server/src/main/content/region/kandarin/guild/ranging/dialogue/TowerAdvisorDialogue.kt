@@ -17,7 +17,7 @@ class TowerAdvisorDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player("Hello there, what do you do here?").also { stage++ }
+        player("Hello there, what do you do here?").also { stage = 0 }
         return true
     }
 

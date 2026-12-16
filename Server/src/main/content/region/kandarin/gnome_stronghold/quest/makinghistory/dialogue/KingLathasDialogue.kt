@@ -25,25 +25,26 @@ class KingLathasDialogue(player: Player? = null) : Dialogue(player) {
 
         val questStage = getQuestStage(player, Quests.BIOHAZARD.questName)
         val progress = getVarbit(player, MHUtils.PROGRESS)
+        val historyStage = getQuestStage(player, Quests.MAKING_HISTORY.questName)
 
         when {
-            questStage in 16..100 -> {
+            questStage in 16..99 -> {
                 end()
                 openDialogue(player, KingLathasBiohazardQuestDialogue())
                 return true
             }
 
-            inInventory(player, Items.LETTER_6757) -> {
+            historyStage == 99 && hasAnItem(player, Items.LETTER_6757).exists() -> {
                 npcl(FaceAnim.FRIENDLY, "Have you taken that letter to Jorral yet?")
                 stage = 9
             }
 
-            !inInventory(player, Items.LETTER_6757) && progress >= 3 -> {
+            historyStage == 99 && !hasAnItem(player, Items.LETTER_6757).exists() -> {
                 playerl(FaceAnim.FRIENDLY, "Excuse me sire, but I seem to have lost that letter you gave me.")
                 stage = 10
             }
 
-            progress == 3 && inInventory(player, Items.LETTER_6756) -> {
+            historyStage in 1..98 && progress == 3 && inInventory(player, Items.LETTER_6756) -> {
                 npcl(FaceAnim.FRIENDLY, "What would you like to talk about?")
             }
 
@@ -71,7 +72,8 @@ class KingLathasDialogue(player: Player? = null) : Dialogue(player) {
             6 -> playerl(FaceAnim.FRIENDLY, "I am sure he only wants what is best.").also { stage++ }
             7 -> npcl(FaceAnim.FRIENDLY, "Very well, I will comply with his request. Take this letter back to him with my kind regards.").also { stage++ }
             8 -> {
-                if (removeItem(player, Items.LETTER_6756)) {
+                if (getQuestStage(player, Quests.MAKING_HISTORY.questName) in 1..98 &&
+                    getVarbit(player, MHUtils.PROGRESS) == 3 && removeItem(player, Items.LETTER_6756)) {
                     end()
                     playerl(FaceAnim.FRIENDLY, "Thank you.")
                     addItemOrDrop(player, Items.LETTER_6757)
@@ -82,7 +84,9 @@ class KingLathasDialogue(player: Player? = null) : Dialogue(player) {
             10 -> npcl(FaceAnim.FRIENDLY, "Very well, take another.").also { stage++ }
             11 -> {
                 end()
-                addItemOrDrop(player, Items.LETTER_6757)
+                if (getQuestStage(player, Quests.MAKING_HISTORY.questName) == 99 && !hasAnItem(player, Items.LETTER_6757).exists()) {
+                    addItemOrDrop(player, Items.LETTER_6757)
+                }
             }
         }
         return true

@@ -1,6 +1,9 @@
 package content.region.kandarin.camelot.ctr
 
+import content.data.GameAttributes
 import core.api.*
+import core.game.node.entity.skill.Skills
+import shared.consts.Vars
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
@@ -50,6 +53,7 @@ class CamelotTrainingRoomNPC(id: Int, location: Location?, val session: CamelotS
         }
 
         if (timer++ > MAX_TICKS_BEFORE_CLEAR) {
+            session.death()
             session.close()
             clear()
         }
@@ -63,9 +67,19 @@ class CamelotTrainingRoomNPC(id: Int, location: Location?, val session: CamelotS
         Pulser.submit(object : Pulse(2) {
             override fun pulse(): Boolean {
 
+                if (!player.isActive || CamelotSession.getSession(player) !== session) return true
+
                 val next = wave.next()
 
                 if (next == WaveTier.IX) {
+                    if (!getAttribute(player, GameAttributes.KW_COMPLETE, false)) {
+                        setAttribute(player, GameAttributes.KW_COMPLETE, true)
+                        setVarbit(player, Vars.VARBIT_KNIGHT_WAVES_TRAINING_GROUND_3909, 8)
+                        rewardXP(player, Skills.HITPOINTS, 20000.0)
+                        rewardXP(player, Skills.ATTACK, 20000.0)
+                        rewardXP(player, Skills.STRENGTH, 20000.0)
+                        rewardXP(player, Skills.DEFENCE, 20000.0)
+                    }
                     teleport(player, Location.create(2750, 3507, 2).transform(Direction.SOUTH))
                     MerlinNPC.spawn(player, session)
                     session.close()

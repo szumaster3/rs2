@@ -22,13 +22,11 @@ class HengradDialogue : DialogueFile() {
             in 72..88 ->
                 when (stage) {
                     0 -> {
-                        lock(player!!, 1000)
-                        lockInteractions(player!!, 1000)
-                        face(findNPC(NPCs.HENGRAD_263)!!, player!!, 1)
+                        findLocalNPC(player!!, NPCs.HENGRAD_263)?.let { face(it, player!!, 1) }
                         npcl(FaceAnim.AFRAID, "Are you ok stranger?").also { stage++ }
                     }
                     1 -> {
-                        face(player!!, findNPC(NPCs.HENGRAD_263)!!, 1)
+                        findLocalNPC(player!!, NPCs.HENGRAD_263)?.let { face(player!!, it, 1) }
                         playerl(FaceAnim.FRIENDLY, "I'm fine thanks.").also { stage++ }
                     }
                     2 -> npcl(FaceAnim.ASKING, " So Khazard got his hand on you too?").also { stage++ }

@@ -26,7 +26,7 @@ class DroalakDialogue(player: Player? = null) : Dialogue(player) {
         return when {
             !inEquipment(player, Items.GHOSTSPEAK_AMULET_552) -> {
                 npcl(FaceAnim.FRIENDLY, "wooo wooo")
-                stage = 31
+                stage = 0
                 true
             }
 
@@ -119,22 +119,25 @@ class DroalakDialogue(player: Player? = null) : Dialogue(player) {
             22 -> playerl(FaceAnim.FRIENDLY, "Thank you.").also { stage++ }
             23 -> {
                 end()
-                addItemOrDrop(player, Items.SCROLL_6758)
-                setVarbit(player, MHUtils.DROALAK_PROGRESS, 5, true)
-                setAttribute(player, MHUtils.ATTRIBUTE_DROALAK_PROGRESS, true)
+                if (getVarbit(player, MHUtils.DROALAK_PROGRESS) == 4 && !hasAnItem(player, Items.SCROLL_6758).exists()) {
+                    addItemOrDrop(player, Items.SCROLL_6758)
+                    setVarbit(player, MHUtils.DROALAK_PROGRESS, 5, true)
+                }
             }
             24 -> playerl(FaceAnim.FRIENDLY, "Your loss!").also { stage = END_DIALOGUE }
             25 -> npcl(FaceAnim.FRIENDLY, "It's a good job I stuck around then, isn't it! Have another copy.").also { stage++ }
             26 -> {
                 end()
-                addItemOrDrop(player, Items.SCROLL_6758)
+                if (getVarbit(player, MHUtils.DROALAK_PROGRESS) == 5 && !hasAnItem(player, Items.SCROLL_6758).exists()) {
+                    addItemOrDrop(player, Items.SCROLL_6758)
+                }
             }
             27 -> npcl(FaceAnim.FRIENDLY, "Thanks for telling me! I've been waiting for ages!").also { stage++ }
             28 -> playerl(FaceAnim.FRIENDLY, "Goodbye.").also { stage++ }
             29 -> npcl(FaceAnim.FRIENDLY, "Bye!").also { stage++ }
             30 -> {
                 end()
-                transformNpc(NPC(NPCs.MAKINGHISTORY_DROALAK_2938), NPCs.MAKINGHISTORY_DROALAK_FADE_NPC_2937, 10)
+                transformNpc(npc, NPCs.MAKINGHISTORY_DROALAK_FADE_NPC_2937, 10)
             }
         }
         return true

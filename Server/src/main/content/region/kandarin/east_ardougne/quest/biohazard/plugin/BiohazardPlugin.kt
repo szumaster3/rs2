@@ -45,6 +45,10 @@ class BiohazardPlugin : InteractionListener {
         }
 
         on(Items.PIGEON_CAGE_424, IntType.ITEM, "open") { player, node ->
+            if (getQuestStage(player, Quests.BIOHAZARD.questName) !in 2..4) {
+                sendMessage(player, "The pigeons don't want to leave.")
+                return@on true
+            }
             val hasFenceFeed = getAttribute(player, GameAttributes.FEED_ON_FENCE, false)
             val item = node.asItem()
 
@@ -60,7 +64,7 @@ class BiohazardPlugin : InteractionListener {
                 return@on true
             }
 
-            if (!inInventory(player, node.id)) {
+            if (!isInInventorySlot(player, item)) {
                 return@on true
             }
 
@@ -275,6 +279,10 @@ class BiohazardPlugin : InteractionListener {
     }
 
     private fun throwFeed(player: core.game.node.entity.player.Player) {
+        if (getQuestStage(player, Quests.BIOHAZARD.questName) !in 2..4) {
+            sendMessage(player, "Nothing interesting happens.")
+            return
+        }
         if (getAttribute(player, GameAttributes.FEED_ON_FENCE, false)) {
             sendMessage(player, "You have already thrown seeds onto the watchtower.")
             return

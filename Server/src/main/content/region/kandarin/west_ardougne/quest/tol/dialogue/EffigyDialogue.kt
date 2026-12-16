@@ -23,6 +23,10 @@ import shared.consts.Vars
 class EffigyDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(componentID: Int, buttonID: Int): Boolean {
+        if (player!!.questRepository.getQuest(Quests.TOWER_OF_LIFE.questName) == null) {
+            end()
+            return true
+        }
         when (getQuestStage(player!!, Quests.TOWER_OF_LIFE.questName)) {
             0 -> when (stage) {
                 START_DIALOGUE -> playerl(FaceAnim.FRIENDLY, "Hi. Interesting building you have here.").also { stage++ }
@@ -58,7 +62,7 @@ class EffigyDialogue(player: Player? = null) : Dialogue(player) {
                 27 -> {
                     end()
                     setQuestStage(player, Quests.TOWER_OF_LIFE.questName, 1)
-                    setVarbit(player, Vars.VARBIT_TOWER_OF_LIFE_PROGRESS_3337, 1, true)
+                    setVarbit(player, Vars.VARBIT_TOWER_OF_LIFE_PROGRESS_3337, 2, true)
                 }
             }
 

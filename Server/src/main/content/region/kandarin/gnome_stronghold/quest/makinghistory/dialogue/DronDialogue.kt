@@ -23,7 +23,7 @@ class DronDialogue(player: Player? = null) : Dialogue(player) {
         val dronProgress = getVarbit(player, MHUtils.DRON_PROGRESS)
 
         when {
-            questStage >= 1 || dronProgress == 3 -> {
+            questStage in 1..98 && dronProgress == 3 -> {
                 playerl(FaceAnim.FRIENDLY, "I need to talk to you.").also { stage = 1 }
             }
 
@@ -175,7 +175,6 @@ class DronDialogue(player: Player? = null) : Dialogue(player) {
             68 -> {
                 end()
                 setVarbit(player, MHUtils.DRON_PROGRESS, 4, true)
-                setAttribute(player, MHUtils.ATTRIBUTE_DRON_PROGRESS, true)
             }
             69 -> npcl(FaceAnim.FRIENDLY, "Look, I don't have time for weaklings, if you want conversation, talk to my brother Blanin!").also { stage = END_DIALOGUE }
         }

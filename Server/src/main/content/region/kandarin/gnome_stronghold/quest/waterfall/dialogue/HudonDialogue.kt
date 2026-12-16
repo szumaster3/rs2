@@ -10,6 +10,9 @@ import core.game.dialogue.DialogueInterpreter
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
 
+/**
+ * Represents the Hudon dialogue.
+ */
 class HudonDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {

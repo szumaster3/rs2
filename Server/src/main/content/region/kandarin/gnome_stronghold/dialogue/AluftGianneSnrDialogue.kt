@@ -12,8 +12,6 @@ import core.game.world.GameWorld
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import core.tools.colorize
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
 import shared.consts.Items
 import shared.consts.NPCs
 import java.util.concurrent.TimeUnit
@@ -64,6 +62,11 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
 
+        if (tutorialProgress >= 18) {
+            npc(FaceAnim.OLD_NORMAL, "Very nice indeed. Now I'd like you to go see my friend", "Blurberry at the bar.").also { stage = END_DIALOGUE }
+            return true
+        }
+
         if (tutorialProgress == 0) {
             npc(FaceAnim.OLD_NORMAL, "Hello, adventurer. I heard from my son", "that you'd like to do some work.").also { stage = 0 }
             return true
@@ -85,10 +88,9 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
             6 -> {
                 end()
                 val items = arrayOf(Item(Items.BATTA_TIN_2164), Item(Items.GIANNE_DOUGH_2171), Item(Items.EQUA_LEAVES_2128), Item(Items.GNOME_SPICE_2169), Item(Items.CHEESE_1985), Item(Items.TOADS_LEGS_2152))
-                if (!player.inventory.hasSpaceFor(*items)) {
+                if (!player.inventory.hasSpaceFor(*items) || !player.inventory.add(*items)) {
                     player.dialogueInterpreter.sendDialogue("You don't have space for the items.")
                 } else {
-                    player.inventory.add(*items)
                     setAttribute(player, "/save:$GC_BASE_ATTRIBUTE:$GC_TUT_PROG", 10)
                 }
             }
@@ -100,7 +102,10 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
             }
             11 -> npc(FaceAnim.OLD_NORMAL, "Very well, hand it over then!").also { stage++ }
             12 -> {
-                player.inventory.remove(Item(Items.TOAD_BATTA_2255))
+                if (!removeItem(player, Items.TOAD_BATTA_2255)) {
+                    end()
+                    return true
+                }
                 setAttribute(player, "/save:$GC_BASE_ATTRIBUTE:$GC_TUT_PROG", 13)
                 sendDialogue(player, "You hand over the toad batta.").also { stage++ }
             }
@@ -109,10 +114,9 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
             14 -> {
                 end()
                 val items = arrayOf(Item(Items.CRUNCHY_TRAY_2165), Item(Items.EQUA_LEAVES_2128), Item(Items.GIANNE_DOUGH_2171), Item(Items.TOADS_LEGS_2152, 2), Item(Items.GNOME_SPICE_2169))
-                if (!player.inventory.hasSpaceFor(*items)) {
+                if (!player.inventory.hasSpaceFor(*items) || !player.inventory.add(*items)) {
                     sendDialogue(player, "You don't have enough space for the items.")
                 } else {
-                    player.inventory.add(*items)
                     setAttribute(player, "/save:$GC_BASE_ATTRIBUTE:$GC_TUT_PROG", 15)
                 }
             }
@@ -125,7 +129,10 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
 
             16 -> npc(FaceAnim.OLD_NORMAL, "Very well, hand it over then!").also { stage++ }
             17 -> {
-                player.inventory.remove(Item(Items.TOAD_CRUNCHIES_2217))
+                if (!removeItem(player, Items.TOAD_CRUNCHIES_2217)) {
+                    end()
+                    return true
+                }
                 setAttribute(player, "/save:$GC_BASE_ATTRIBUTE:$GC_TUT_PROG", 18)
                 player.dialogueInterpreter.sendDialogue("You hand over the toad crunchies.").also { stage++ }
             }
@@ -148,43 +155,35 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
     override fun getIds(): IntArray = intArrayOf(NPCs.ALUFT_GIANNE_850)
 
     private fun getJob(level: GnomeTipper.LEVEL) {
-        if (!player.inventory.containsItem(ALUFT_ALOFT_BOX) && !player.bank.containsItem(ALUFT_ALOFT_BOX)) {
-            player.inventory.add(ALUFT_ALOFT_BOX)
-        }
         if (getAttribute(player, "$GC_BASE_ATTRIBUTE:$GC_JOB_ORDINAL", -1) != -1) {
             sendDialogue(player, "You already have a job.")
-        } else {
-            GlobalScope.launch {
-                var job = GnomeCookingJob.values().random()
-                while (job.level != level) {
-                    job = GnomeCookingJob.values().random()
-                }
-                val item = Item(gnomeItems.random())
-                setAttribute(player, "$GC_BASE_ATTRIBUTE:$GC_JOB_ORDINAL", job.ordinal)
-                setAttribute(player, "$GC_BASE_ATTRIBUTE:$GC_NEEDED_ITEM", item)
-                sendDialogueLines(
-                    player,
-                    "I need to deliver a ${item.name.lowercase()} to ${NPC(job.npc_id).name.lowercase()},",
-                    "who is ${job.tip}",
-                )
-                GameWorld.Pulser.submit(
-                    GnomeRestaurantPulse(
-                        player,
-                        if (level == GnomeTipper.LEVEL.HARD) {
-                            11L
-                        } else {
-                            6L
-                        },
-                    ),
-                )
+            return
+        }
+        if (!player.inventory.containsItem(ALUFT_ALOFT_BOX) && !player.bank.containsItem(ALUFT_ALOFT_BOX)) {
+            if (!addItem(player, ALUFT_ALOFT_BOX.id)) {
+                sendDialogue(player, "You don't have space for the items.")
+                return
             }
         }
+        val job = GnomeCookingJob.values().filter { it.level == level }.random()
+        val item = Item(gnomeItems.random())
+        setAttribute(player, "$GC_BASE_ATTRIBUTE:$GC_JOB_ORDINAL", job.ordinal)
+        setAttribute(player, "$GC_BASE_ATTRIBUTE:$GC_NEEDED_ITEM", item)
+        sendDialogueLines(
+            player,
+            "I need to deliver a ${item.name.lowercase()} to ${NPC(job.npc_id).name.lowercase()},",
+            "who is ${job.tip}",
+        )
+        GameWorld.Pulser.submit(
+            GnomeRestaurantPulse(player, if (level == GnomeTipper.LEVEL.HARD) 11L else 6L, item),
+        )
     }
 }
 
 private class GnomeRestaurantPulse(
     val player: Player,
     val minutes: Long,
+    private val item: Item,
 ) : Pulse() {
     var endTime = 0L
     var timerMsgSent = false
@@ -194,7 +193,11 @@ private class GnomeRestaurantPulse(
     }
 
     override fun pulse(): Boolean {
-        val isComplete = player.getAttribute("$GC_BASE_ATTRIBUTE:$GC_JOB_ORDINAL", -1) == -1
+        if (player.getAttribute<Item?>("$GC_BASE_ATTRIBUTE:$GC_NEEDED_ITEM", null) !== item) return true
+        if (!player.isActive) {
+            removeAttributes(player, "$GC_BASE_ATTRIBUTE:$GC_JOB_ORDINAL", "$GC_BASE_ATTRIBUTE:$GC_JOB_COMPLETE", "$GC_BASE_ATTRIBUTE:$GC_NEEDED_ITEM")
+            return true
+        }
 
         val minsLeft = TimeUnit.MILLISECONDS.toMinutes(endTime - System.currentTimeMillis())
 
@@ -213,6 +216,6 @@ private class GnomeRestaurantPulse(
             return true
         }
 
-        return isComplete
+        return false
     }
 }

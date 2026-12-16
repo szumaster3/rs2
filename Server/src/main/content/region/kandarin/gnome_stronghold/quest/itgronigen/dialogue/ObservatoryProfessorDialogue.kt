@@ -68,7 +68,7 @@ class ObservatoryProfessorDialogue(player: Player? = null) : Dialogue(player) {
             8 -> npcl(FaceAnim.NEUTRAL, "Not right now, but the stars may hold a secret for you.").also { stage = 21 }
             9 -> options("I've lost my chart.", "How do these work again?").also { stage++ }
             10 -> when (buttonId) {
-                1 -> if (!inInventory(player, Items.CHART_2576)) {
+                1 -> if (!hasAnItem(player, Items.CHART_2576).exists()) {
                     player("I've lost my chart.")
                     stage = 19
                 } else {
@@ -99,7 +99,7 @@ class ObservatoryProfessorDialogue(player: Player? = null) : Dialogue(player) {
             20 -> {
                 end()
                 sendItemDialogue(player, Items.CHART_2576, "The professor has given you a navigation chart.")
-                addItem(player, Items.CHART_2576, 1)
+                if (!hasAnItem(player, Items.CHART_2576).exists()) addItemOrDrop(player, Items.CHART_2576, 1)
             }
             21 -> end()
         }
@@ -118,9 +118,10 @@ private class ProfessorDialogueFile : DialogueFile() {
             0 -> when {
                 getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) in 2..3 -> player("Hi again!").also { stage = 40 }
                 getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) in 4..5 -> npcl("The traveller returns!").also { stage = 48 }
-                getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) in 7..8 -> npcl("How are you getting on finding me some molten glass?").also { stage = 61 }
-                getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) in 9..10 -> npcl("Did you bring me the mould?").also { stage = 72 }
+                getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) in 6..7 -> npcl("How are you getting on finding me some molten glass?").also { stage = 61 }
+                getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) in 8..10 -> npcl("Did you bring me the mould?").also { stage = 72 }
                 getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) == 11 -> npc("Is the lens finished?").also { stage = 82 }
+                getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) == 12 -> npc("I'll see you at the Observatory.").also { stage = END_DIALOGUE }
                 getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) == 13 -> npc("Hello, friend.").also { stage = 92 }
                 getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) == 14 -> npc("Hello, friend.").also { stage = 94 }
                 else -> player("Hi, I was...").also { stage++ }
@@ -172,11 +173,11 @@ private class ProfessorDialogueFile : DialogueFile() {
             }
             40 -> npcl(FaceAnim.HAPPY, "It's my helping hand, back again.").also { stage++ }
             41 -> npcl(FaceAnim.ASKING, "Do you have the planks yet?").also { stage++ }
-            42 -> if (amountInInventory(player!!, Items.PLANK_960) < 3) {
+            42 -> if (!removeItem(player!!, Item(Items.PLANK_960, 3))) {
                 player(FaceAnim.HALF_GUILTY, "Sorry, not yet. Three planks was it?").also { stage++ }
             } else {
                 player(FaceAnim.NOD_YES, "Yes, I've got them. Here they are.").also {
-                    removeItem(player!!, Item(Items.PLANK_960, 3))
+                    setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 4)
                     runTask(player!!, 0) {
                         animate(player!!, 4540)
                         findLocalNPC(player!!, NPCs.OBSERVATORY_PROFESSOR_488)?.let { animate(it, 4540) }
@@ -196,11 +197,11 @@ private class ProfessorDialogueFile : DialogueFile() {
             49 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "Some of us are.").also { stage++ }
             50 -> npcl(FaceAnim.ANNOYED, "What did I tell you about speaking when spoken to?").also { stage++ }
             51 -> npcl(FaceAnim.HAPPY, "So, ${player!!.username}, you have the bronze bar?").also { stage++ }
-            52 -> if (!inInventory(player!!, Items.BRONZE_BAR_2349)) {
+            52 -> if (!removeItem(player!!, Items.BRONZE_BAR_2349)) {
                 player("Not yet.").also { stage++ }
             } else {
                 player("I certainly do. Here you go.").also {
-                    removeItem(player!!, Item(Items.BRONZE_BAR_2349, 1))
+                    setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 6)
                     runTask(player!!, 0) {
                         animate(player!!, 4540)
                         findLocalNPC(player!!, NPCs.OBSERVATORY_PROFESSOR_488)?.let { animate(it, 4540) }
@@ -219,11 +220,11 @@ private class ProfessorDialogueFile : DialogueFile() {
                 end()
                 setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 6)
             }
-            61 -> if (!inInventory(player!!, Items.MOLTEN_GLASS_1775)) {
+            61 -> if (!removeItem(player!!, Items.MOLTEN_GLASS_1775)) {
                 player("Still working on it.").also { stage++ }
             } else {
                 player("Here it is.").also {
-                    removeItem(player!!, Item(Items.MOLTEN_GLASS_1775, 1))
+                    setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 8)
                     runTask(player!!, 0) {
                         animate(player!!, 4540)
                         findLocalNPC(player!!, NPCs.OBSERVATORY_PROFESSOR_488)?.let { animate(it, 4540) }
@@ -268,8 +269,10 @@ private class ProfessorDialogueFile : DialogueFile() {
                         Items.MOLTEN_GLASS_1775,
                         "The professor gives you back the molten glass.",
                     )
-                    addItemOrDrop(player!!, Items.MOLTEN_GLASS_1775)
-                    setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 11)
+                    if (getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) in 8..10 && inInventory(player!!, Items.LENS_MOULD_602)) {
+                        addItemOrDrop(player!!, Items.MOLTEN_GLASS_1775)
+                        setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 11)
+                    }
                 }
             }
             82 -> if (!inInventory(player!!, Items.OBSERVATORY_LENS_603)) {
@@ -281,6 +284,17 @@ private class ProfessorDialogueFile : DialogueFile() {
             84 -> player("Huh. Simple.").also { stage = END_DIALOGUE }
             85 -> playerl("Yes, here it is. You may as well take this mould too.").also { stage++ }
             86 -> {
+                if (getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) != 11 ||
+                    !inInventory(player!!, Items.LENS_MOULD_602) || !removeItem(player!!, Items.OBSERVATORY_LENS_603)) {
+                    end()
+                    return
+                }
+                if (!removeItem(player!!, Items.LENS_MOULD_602)) {
+                    addItemOrDrop(player!!, Items.OBSERVATORY_LENS_603)
+                    end()
+                    return
+                }
+                setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 12)
                 val npcId = findLocalNPC(player!!, NPCs.OBSERVATORY_PROFESSOR_488)
                 runTask(player!!, 1) {
                     animate(player!!, Animations.ALUFT_PLAYER_HANDING_OVER_4540)
@@ -414,7 +428,7 @@ private class ProfessorConstellationsDialogue : DialogueFile() {
 
                 npcl(FaceAnim.HALF_GUILTY, explanation)
                 stage = if (chosenId in constellations.keys) {
-                    19 + (chosenId - 1)
+                    19 + constellations.keys.indexOf(chosenId)
                 } else {
                     END_DIALOGUE
                 }
@@ -440,7 +454,15 @@ private class ProfessorConstellationsDialogue : DialogueFile() {
                 stage = 100
             }
             100 -> {
+                if (getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) != 14) {
+                    end()
+                    return
+                }
                 val chosenId = getAttribute(player!!, GameAttributes.OBSERVATORY_CONSTELLATION, -1)
+                if (chosenId !in constellations.keys) {
+                    end()
+                    return
+                }
                 when (chosenId)
                 {
                      1 -> addItemOrDrop(player!!, Items.WATER_RUNE_555, 25)

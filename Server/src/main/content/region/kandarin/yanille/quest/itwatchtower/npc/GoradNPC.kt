@@ -1,6 +1,7 @@
 package content.region.kandarin.yanille.quest.itwatchtower.npc
 
 import content.data.Quests
+import content.data.GameAttributes
 
 import core.api.*
 import core.game.node.entity.Entity
@@ -24,7 +25,10 @@ class GoradNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, locati
     override fun finalizeDeath(killer: Entity?) {
         val player = killer as? Player ?: return super.finalizeDeath(killer)
 
-        if (getQuestStage(player, Quests.WATCHTOWER.questName) >= 2) {
+        if (getQuestStage(player, Quests.WATCHTOWER.questName) in 2..9 &&
+            getAttribute(player, GameAttributes.WATCHTOWER_GORAD_TOOTH, false) &&
+            !getAttribute(player, GameAttributes.WATCHTOWER_RELIC_2, false) &&
+            hasAnItem(player, Items.OGRE_TOOTH_2377).container == null) {
             sendItemDialogue(player, Items.OGRE_TOOTH_2377, "He's dropped a tooth; I'll keep that!")
 
             if (freeSlots(player) == 0) {

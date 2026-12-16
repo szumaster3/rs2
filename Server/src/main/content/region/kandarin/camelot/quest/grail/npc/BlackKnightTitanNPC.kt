@@ -38,14 +38,15 @@ class BlackKnightTitanNPC :
     override fun fireEvent(identifier: String?, vararg args: Any?): Any = Unit
 
     override fun startDeath(e: Entity, killer: Entity): Boolean {
-        if (e != null && e is NPC && e.asNpc().id == NPCs.BLACK_KNIGHT_TITAN_221) {
-            if (killer != null && killer.isPlayer && killer.asPlayer().equipment.contains(Items.EXCALIBUR_35, 1)) {
-                sendMessage(killer.asPlayer(), "Well done! You have defeated the Black Knight Titan!")
-                return true
-            }
+        if (e !is NPC || e.id != NPCs.BLACK_KNIGHT_TITAN_221 || killer !is core.game.node.entity.player.Player) {
+            return super.startDeath(e, killer)
+        }
+        if (killer.equipment.contains(Items.EXCALIBUR_35, 1)) {
+            sendMessage(killer, "Well done! You have defeated the Black Knight Titan!")
+            return true
         }
 
-        setAttribute(killer.asPlayer(), GameAttributes.BLACK_KNIGHT_TITAN, true)
+        setAttribute(killer, GameAttributes.BLACK_KNIGHT_TITAN, true)
         openDialogue(killer.asPlayer(), BlackKnightTitanDialogue(true), NPCs.BLACK_KNIGHT_TITAN_221)
         return false
     }

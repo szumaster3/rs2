@@ -37,7 +37,7 @@ class OgDialogue(player: Player? = null) : Dialogue(player) {
                 return true
             }
 
-            getAttribute(player, GameAttributes.WATCHTOWER_TOBAN_GOLD, false) -> {
+            getAttribute(player, GameAttributes.WATCHTOWER_TOBAN_GOLD, false) && !getAttribute(player, GameAttributes.WATCHTOWER_RELIC_1, false) -> {
                 npc(FaceAnim.OLD_DEFAULT, "Where my gold from dat dirty Toban?")
                 this.stage = 9
                 return true
@@ -103,7 +103,7 @@ class OgDialogue(player: Player? = null) : Dialogue(player) {
             }
             12 -> {
                 end()
-                removeItem(player, Items.TOBANS_GOLD_2393)
+                if (!removeItem(player, Items.TOBANS_GOLD_2393)) return true
                 sendItemDialogue(player, Items.RELIC_PART_1_2373, "The ogre gives you part of a horrible statue.")
                 setAttribute(player, GameAttributes.WATCHTOWER_RELIC_1, true)
                 addItem(player, Items.RELIC_PART_1_2373)
@@ -127,11 +127,11 @@ class OgDialogue(player: Player? = null) : Dialogue(player) {
             }
             16 -> options("Do you have any other tasks for me?", "I have lost the relic part you gave me.").also { stage++ }
             17 -> when(buttonId) {
-                1 -> player("Do you have any other tasks for me?")
+                1 -> player("Do you have any other tasks for me?").also { stage = END_DIALOGUE }
                 2 -> player(FaceAnim.HALF_WORRIED, "I have lost the relic part you gave me.").also { stage++ }
             }
             18 -> {
-                if (inInventory(player, Items.RELIC_PART_1_2373)) {
+                if (getQuestStage(player, Quests.WATCHTOWER.questName) >= 10 || hasAnItem(player, Items.RELIC_PART_1_2373).container != null) {
                     npcl(FaceAnim.OLD_DEFAULT, "Are you blind! I can see you have it even from here!")
                     stage = END_DIALOGUE
                 } else {

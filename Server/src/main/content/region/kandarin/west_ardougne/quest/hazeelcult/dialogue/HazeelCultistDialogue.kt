@@ -31,8 +31,8 @@ class HazeelCultistDialogue(player: Player? = null) : Dialogue(player) {
 
             (questStage == 100) -> when (stage) {
                 0 -> {
-                    if (getAttribute(player, "hazeelcult:mahjarrat", true) && !getAttribute(
-                            player, "hazeelcult:carnillean", true
+                    if (getAttribute(player, "hazeelcult:mahjarrat", false) && !getAttribute(
+                            player, "hazeelcult:carnillean", false
                         )
                     ) {
                         playerl(FaceAnim.FRIENDLY, "Hello.").also { stage = 1 }

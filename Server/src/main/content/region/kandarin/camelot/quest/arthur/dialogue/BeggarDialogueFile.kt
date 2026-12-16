@@ -56,7 +56,11 @@ class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
             }
 
             4 -> {
-                player!!.inventory.remove(Item(Items.BREAD_2309, 1))
+                if (!player!!.inventory.remove(Item(Items.BREAD_2309, 1))) {
+                    playerl(FaceAnim.NEUTRAL, "I don't have any bread on me.")
+                    stage = END_DIALOGUE
+                    return
+                }
                 npcl(FaceAnim.HAPPY, "Thank you very much!")
                 stage++
             }
@@ -80,9 +84,11 @@ class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
             }
 
             8 -> {
-                player!!.setAttribute(GameAttributes.ATTR_STATE_CLAIM_EXCALIBUR, true)
+                if (!player!!.getAttribute(GameAttributes.ATTR_STATE_CLAIM_EXCALIBUR, false)) {
+                    core.api.addItemOrDrop(player!!, Items.EXCALIBUR_35)
+                    player!!.setAttribute(GameAttributes.ATTR_STATE_CLAIM_EXCALIBUR, true)
+                }
                 disappearLady(player!!)
-                player!!.inventory.add(Item(Items.EXCALIBUR_35, 1))
                 end()
                 stage = END_DIALOGUE
             }
@@ -93,7 +99,7 @@ class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
 
             21 -> {
                 player!!.setAttribute(GameAttributes.ATTR_STATE_TALK_BEGGAR, true)
-                DoorActionHandler.handleAutowalkDoor(player!!, door!!, Location.create(3015, door!!.location.y, 0))
+                door?.let { DoorActionHandler.handleAutowalkDoor(player!!, it, Location.create(3015, it.location.y, 0)) }
                 end()
                 stage = END_DIALOGUE
             }
@@ -108,13 +114,13 @@ class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
     }
 
     private fun disappearLady(player: Player) {
-        val lady = player.getAttribute<NPC>(GameAttributes.TEMP_ATTR_LADY, null)
-        lady.clear()
+        val lady = player.getAttribute<NPC?>(GameAttributes.TEMP_ATTR_LADY, null)
+        lady?.clear()
         player.removeAttribute(GameAttributes.TEMP_ATTR_LADY)
     }
 
     private fun transformToLady(player: Player) {
-        val beggar = player.getAttribute<NPC>(GameAttributes.TEMP_ATTR_BEGGAR, null)
+        val beggar = player.getAttribute<NPC?>(GameAttributes.TEMP_ATTR_BEGGAR, null) ?: return
         beggar.transform(NPCs.LADYOFTHELAKE_250)
         beggar.face(player)
 
@@ -123,6 +129,7 @@ class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
     }
 
     fun initBeggar(player: Player) {
+        if (player.getAttribute<NPC?>(GameAttributes.TEMP_ATTR_BEGGAR, null)?.isActive == true) return
         val beggar = BeggarNPC(NPCs.LAKE_BEGGAR_252, Location.create(3016, 3247, 0))
         player.setAttribute(GameAttributes.TEMP_ATTR_BEGGAR, beggar)
         beggar.player = player

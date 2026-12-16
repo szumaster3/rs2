@@ -38,6 +38,11 @@ class BlurberryDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
 
+        if (tutorialProgress < 20) {
+            npc(FaceAnim.OLD_NORMAL, "Go back and speak with Aluft now.").also { stage = END_DIALOGUE }
+            return true
+        }
+
         npc(FaceAnim.OLD_NORMAL, "Hello, have you made that drink for me?")
         stage = tutorialProgress
         return true
@@ -54,8 +59,7 @@ class BlurberryDialogue(player: Player? = null) : Dialogue(player) {
             6 -> {
                 end()
                 val items = arrayOf(Item(Items.KNIFE_946), Item(Items.COCKTAIL_SHAKER_2025), Item(Items.COCKTAIL_GLASS_2026), Item(Items.PINEAPPLE_2114), Item(Items.LEMON_2102, 2), Item(Items.ORANGE_2108))
-                if (player.inventory.hasSpaceFor(*items)) {
-                    player.inventory.add(*items)
+                if (player.inventory.hasSpaceFor(*items) && player.inventory.add(*items)) {
                     setAttribute(player, "/save:$GC_BASE_ATTRIBUTE:$GC_TUT_PROG", 20)
                 } else {
                     sendDialogue(player, "You don't have enough room for the items.")
@@ -70,7 +74,10 @@ class BlurberryDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
             21 -> {
-                player.inventory.remove(Item(Items.FRUIT_BLAST_9514))
+                if (!player.inventory.remove(Item(Items.FRUIT_BLAST_9514))) {
+                    end()
+                    return true
+                }
                 sendDialogue(player, "You hand over the fruit blast.")
                 setAttribute(player, "/save:$GC_BASE_ATTRIBUTE:$GC_TUT_PROG", 22)
                 stage++
@@ -78,9 +85,9 @@ class BlurberryDialogue(player: Player? = null) : Dialogue(player) {
 
             22 -> npc(FaceAnim.OLD_NORMAL, "Excellent, I think you're ready to go on the job!").also { stage++ }
             23 -> {
-                end()
                 npc(FaceAnim.OLD_NORMAL, "Go back and speak with Aluft now.")
                 setAttribute(player, "/save:$GC_BASE_ATTRIBUTE:$GC_TUT_FIN", true)
+                stage = END_DIALOGUE
             }
         }
         return true

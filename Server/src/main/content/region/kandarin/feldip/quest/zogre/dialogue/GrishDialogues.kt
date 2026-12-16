@@ -56,16 +56,26 @@ class GrishFinishDialogue : DialogueFile() {
             } else {
                 npcl(FaceAnim.OLD_DEFAULT, "Yous creature dun da fing yet? Da zogries going in da ground?").also { stage++ }
             }
-            1 -> if (getAttribute(player!!, ZogreUtils.RECEIVED_KEY_FROM_GRISH, false)) {
+            1 -> if (getAttribute(player!!, ZogreUtils.RECEIVED_KEY_FROM_GRISH, false) && !inInventory(player!!, Items.OGRE_ARTEFACT_4818)) {
                 sendOptions(player!!, "Grish asks if you have the items yet.", "Nope, not yet.", "There must be an easier way to kill these zogres!", "There must be a way to cure this disease!", "Sorry, I have to go.").also { stage++ }
             } else if (inInventory(player!!, Items.OGRE_ARTEFACT_4818)) {
                 options("Yeah, I have them here!", "How everything going now?", "I have some other questions for you.", "Sorry, I have to go now.").also { stage++ }
             } else {
                 options("I found who's responsible for the Zogres being here.", "I've got some information on how to kill the zogres from a distance.", "I've found out how to cure the disease.", "I have some other questions for you.", "Sorry, I have to go.").also { stage++ }
             }
-            2 -> if (getAttribute(player!!, ZogreUtils.RECEIVED_KEY_FROM_GRISH, false)) {
+            2 -> if (getAttribute(player!!, ZogreUtils.RECEIVED_KEY_FROM_GRISH, false) && !inInventory(player!!, Items.OGRE_ARTEFACT_4818)) {
                 when (buttonID) {
-                    1 -> player("Nope, not yet.").also { stage++ }
+                    1 -> if (!inInventory(player!!, Items.OGRE_GATE_KEY_4839) && !inBank(player!!, Items.OGRE_GATE_KEY_4839)) {
+                        if (addItem(player!!, Items.OGRE_GATE_KEY_4839)) {
+                            sendItemDialogue(player!!, Items.OGRE_GATE_KEY_4839, "Grish gives you another key.")
+                        } else {
+                            sendDialogue(player!!, "You need a free inventory space.")
+                        }
+                        stage = END_DIALOGUE
+                    } else {
+                        player("Nope, not yet.")
+                        stage = END_DIALOGUE
+                    }
                     2 -> player("There must be an easier way to kill these zogres!").also { stage = 12 }
                     3 -> player("There must be a way to cure this disease!").also { stage = 21 }
                     4 -> player("Sorry, I have to go.").also { stage = END_DIALOGUE }
@@ -82,7 +92,7 @@ class GrishFinishDialogue : DialogueFile() {
                     1 -> playerl("I found who's responsible for the Zogres being here.").also { stage++ }
                     2 -> player("Sithik told me how to make Brutal arrows which means", "I can kill these zogres from a distance!").also { stage = 12 }
                     3 -> player("There must be a way to cure this disease!").also { stage = 21 }
-                    4 -> player("Sorry, I have to go.").also { stage = END_DIALOGUE }
+                    4, 5 -> player("Sorry, I have to go.").also { stage = END_DIALOGUE }
                 }
             }
             3 -> if (getAttribute(player!!, ZogreUtils.RECEIVED_KEY_FROM_GRISH, false)) {
@@ -95,11 +105,18 @@ class GrishFinishDialogue : DialogueFile() {
             6 -> npcl(FaceAnim.OLD_DEFAULT, "Dat is da bad fing creature...we's needs new Jiggig for da fallin' down jig.").also { stage++ }
             7 -> playerl("Yes, that's right, you'll need to create a new ceremonial dance area.").also { stage++ }
             8 -> npcl(FaceAnim.OLD_DEFAULT, "Urghhh...not good fing creature, yous gotta get da ogrish old fings for da making new jiggig special. You's creature needs da key for getting in da low bury place.").also { stage++ }
-            9 -> sendItemDialogue(player!!, Items.OGRE_GATE_KEY_4839, "Grish gives you a crudely crafted key.").also {
+            9 -> {
+                if (!addItem(player!!, Items.OGRE_GATE_KEY_4839)) {
+                    sendDialogue(player!!, "You need a free inventory space.")
+                    stage = END_DIALOGUE
+                    return
+                }
+                sendItemDialogue(player!!, Items.OGRE_GATE_KEY_4839, "Grish gives you a crudely crafted key.")
                 sendMessage(player!!, "Grish gives you a crudely crafted key.")
                 setAttribute(player!!, ZogreUtils.RECEIVED_KEY_FROM_GRISH, true)
-                setVarbit(player!!, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 8)
-                addItem(player!!, Items.OGRE_GATE_KEY_4839)
+                if (getVarbit(player!!, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) < 8) {
+                    setVarbit(player!!, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 8, true)
+                }
                 stage++
             }
             10 -> playerl("Oh, so you want me to go back in there and look for something for you?").also { stage++ }
@@ -116,15 +133,16 @@ class GrishFinishDialogue : DialogueFile() {
             21 -> npcl(FaceAnim.OLD_DEFAULT, "Did yous creature makes da sickies glug glug and putin some wiv Uglug for bright pretties? He's goodun for makin' da glug glugs...yous maken da glug-glug, den sellin' one for Uglug, he's makin' more of da sickies glug glug and sellin' for bright pretties to yous creature...").also { stage = 1 }
             22 -> npc(FaceAnim.OLD_DEFAULT, "Dat is da goodly fing yous creature, now's we's can", "make da new Jiggig place away from zogries! Yous", "been da big helpy fing yous creature, Grish wishin' yous", "good stuff for da next fings for creature.").also { stage++ }
             23 -> npc(FaceAnim.OLD_DEFAULT, "$DARK_BLUE~ Grish seems very pleased about the return of the</col>", "$DARK_BLUE artefacts. ~</col>").also {
-                removeItem(player!!, Items.OGRE_ARTEFACT_4818)
-                removeItem(player!!, Items.OGRE_GATE_KEY_4839)
                 stage++
             }
             24 -> player("Thanks, that's very nice of you!").also { stage = 26 }
             25 -> npcl(FaceAnim.OLD_DEFAULT, "All da zogries stayin' in da olde Jiggig, we's gonna do da new Jiggig someways else. Yous creature da good-un for geddin' da oldie fings...").also { stage = END_DIALOGUE }
             26 -> {
                 end()
-                finishQuest(player!!, Quests.ZOGRE_FLESH_EATERS.questName)
+                if (!isQuestComplete(player!!, Quests.ZOGRE_FLESH_EATERS.questName) && getVarbit(player!!, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 12 && removeItem(player!!, Items.OGRE_ARTEFACT_4818)) {
+                    removeItem(player!!, Items.OGRE_GATE_KEY_4839)
+                    finishQuest(player!!, Quests.ZOGRE_FLESH_EATERS.questName)
+                }
             }
         }
     }

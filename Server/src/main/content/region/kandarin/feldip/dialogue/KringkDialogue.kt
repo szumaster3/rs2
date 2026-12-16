@@ -49,12 +49,9 @@ class KringkDialogue(player: Player? = null) : Dialogue(player) {
                 if (!removeItem(player, Item(Items.COINS_995, 50))) {
                     npcl(FaceAnim.CHILD_NORMAL, "You no have enough shiny pretties, human.").also { stage = 4 }
                 } else {
-                    npcl(FaceAnim.CHILD_NORMAL, "There you go. Nice wig for you, made from de freshest wolfsie bones.").also { stage = 8 }
+                    addItemOrDrop(player, Items.OGRE_WIG_12559)
+                    npcl(FaceAnim.CHILD_NORMAL, "There you go. Nice wig for you, made from de freshest wolfsie bones.").also { stage = 4 }
                 }
-            }
-            8 -> {
-                end()
-                addItemOrDrop(player, Items.OGRE_WIG_12559)
             }
         }
         return true

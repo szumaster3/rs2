@@ -17,7 +17,7 @@ import shared.consts.Vars;
 import shared.consts.Items;
 
 /**
- * The type Water fall.
+ * Represents the Waterfall quest journal.
  * @author Splinter - original (original WaterfallQuest)
  * @author Bishop - refactor (original WaterfallQuest)
  */
@@ -25,9 +25,6 @@ import shared.consts.Items;
 public class WaterFall extends Quest {
     //https://youtu.be/-4tWcoRGRjY?si=r-X1mcOzIY5aZvWO&t=60
     //Legion
-    /**
-     * Instantiates a new Water fall.
-     */
     public WaterFall() {
         super(Quests.WATERFALL_QUEST, Vars.VARP_QUEST_WATERFALL_PROGRESS_65, 0, 1, 10);
     }

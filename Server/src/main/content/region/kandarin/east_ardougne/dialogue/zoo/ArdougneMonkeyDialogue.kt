@@ -11,6 +11,7 @@ import shared.consts.Items
 import shared.consts.NPCs
 
 /**
+ * Represents the Ardougne Monkey dialogue.
  * @author qmqz (original MonkeyChildThingZooDialogue)
  */
 @Initializable

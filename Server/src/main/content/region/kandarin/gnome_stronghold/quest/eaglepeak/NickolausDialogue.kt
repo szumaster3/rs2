@@ -12,7 +12,7 @@ import shared.consts.NPCs
 class NickolausDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npc = args[0] as NPC
+        npc = args.getOrNull(0) as? NPC ?: return false
         player("Hello.")
         return true
     }

@@ -10,6 +10,7 @@ import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import core.game.world.map.Location
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -63,49 +64,17 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
             Items.RELIC_PART_3_2375
         )
 
-        val attributes = listOf(
-            GameAttributes.WATCHTOWER_RELIC_1,
-            GameAttributes.WATCHTOWER_RELIC_2,
-            GameAttributes.WATCHTOWER_RELIC_3
-        )
-
-        val hasAll = itemIds.all { inInventory(player, it) }
-        val turnedInAny = attributes.any { getAttribute(player, it, false) }
-        val turnedInAll = attributes.all { getAttribute(player, it, false) }
-
-        if (hasAll && !turnedInAny) {
-            player("An ogre gave me these...")
-            for (i in itemIds.indices) {
-                removeItem(player, itemIds[i])
-                setAttribute(player, attributes[i], true)
+        if (questStage in 2..9) {
+            if (itemIds.all { inInventory(player, it) }) {
+                player("An ogre gave me these...")
+                stage = 600
+                return true
             }
-            stage = 600
-            return true
-        }
-
-        var handedIn = false
-        for (i in itemIds.indices) {
-            if (!getAttribute(player, attributes[i], false) && inInventory(player, itemIds[i])) {
-                removeItem(player, itemIds[i])
-                setAttribute(player, attributes[i], true)
-                handedIn = true
+            if (itemIds.any { inInventory(player, it) }) {
+                player("An ogre gave me this...")
+                stage = 700
+                return true
             }
-        }
-
-        if (handedIn || turnedInAll) {
-            player("An ogre gave me this...")
-            stage = if (handedIn) 700 else 600
-            return true
-        }
-
-        val alreadyGive = itemIds.indices.any { i ->
-            getAttribute(player, attributes[i], false) && inInventory(player, itemIds[i])
-        }
-
-        if (alreadyGive) {
-            player("An ogre gave me this...")
-            stage = 701
-            return true
         }
 
         if (questStage in 10..20) {
@@ -127,8 +96,9 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (questStage == 85) {
+            if (!getAttribute(player, GameAttributes.WATCHTOWER_SHAMAN_SPAWN, false)) spawnShamanNPC(player)
             npc("Hello again. Did the potion work?")
-            stage = 945
+            stage = if (hasAnItem(player, Items.MAGIC_OGRE_POTION_2395).container == null) 940 else 945
             return true
         }
 
@@ -287,7 +257,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
 
             600 -> npc(FaceAnim.HAPPY, "Excellent! That seems to be all the pieces. Now I can", "assemble it...").also {
                 playAudio(player, Sounds.WATCHTOWER_MAKE_RELIC_3267, 1)
-                animate(findLocalNPC(player, npc.id)!!, Animations.QIP_WATCHTOWER_WIZARD_RELIC_5352)
+                animate(npc, Animations.QIP_WATCHTOWER_WIZARD_RELIC_5352)
                 stage++
             }
             601 -> {
@@ -298,15 +268,14 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
             602 -> npc(FaceAnim.HAPPY, "Well, if you ever want to make friends with an ogre,", "this is the item to have!").also {
                 end()
                 val relics = intArrayOf(Items.RELIC_PART_1_2373, Items.RELIC_PART_2_2374, Items.RELIC_PART_3_2375)
-                if(allInInventory(player, *relics)){
-                    removeAll(player, relics)
+                if(getQuestStage(player, Quests.WATCHTOWER.questName) in 2..9 && allInInventory(player, *relics) && player.inventory.remove(*relics.map { Item(it) }.toTypedArray())) {
                     sendItemDialogue(player, Items.OGRE_RELIC_2372, "The wizard gives you a complete statue.")
                     setQuestStage(player, Quests.WATCHTOWER.questName, 10)
                     addItemOrDrop(player, Items.OGRE_RELIC_2372, 1)
                 }
             }
 
-            700 -> npcl(FaceAnim.HAPPY, "Ah, it's part of an old ogre statue. I'll see if I can fix it up for you. It might come in handy. There may be more parts to find... I'll keep this for later.").also { stage = END_DIALOGUE }
+            700 -> npcl(FaceAnim.HAPPY, "Ah, it's part of an old ogre statue. I'll see if I can fix it up for you. It might come in handy. There may be more parts to find... Bring them all to me.").also { stage = END_DIALOGUE }
             701 -> npc("I already have that part...").also { stage = END_DIALOGUE }
 
             702 -> npc("Have you found a way into Gu'Tanoth yet?").also { stage++ }
@@ -371,7 +340,8 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
             905 -> npc(FaceAnim.WORRIED, "Nope. Try the Watchtower Wizard.").also { stage = END_DIALOGUE }
             940 -> {
                 if(removeItem(player, Items.POTION_2394)) {
-                    addItem(player, Items.MAGIC_OGRE_POTION_2395)
+                    addItemOrDrop(player, Items.MAGIC_OGRE_POTION_2395)
+                    if (getQuestStage(player, Quests.WATCHTOWER.questName) == 75) setQuestStage(player, Quests.WATCHTOWER.questName, 85)
                     player("I have made the potion.")
                     stage = 941
                 } else {
@@ -485,6 +455,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
         @JvmStatic
         private fun spawnShamanNPC(player: Player) {
             val shamanNPCIds = arrayOf(5183, 5180, 5175, 5186, 5192, 5189)
+            val shamanVarbits = intArrayOf(3133, 3132, 3131, 3134, 3136, 3135)
             val locations = arrayOf(
                 Location.create(2592, 9436, 0),
                 Location.create(2582, 9437, 0),
@@ -497,15 +468,16 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
             val spawnedNpcs = mutableListOf<NPC>()
 
             for (i in shamanNPCIds.indices) {
+                if (getVarbit(player, shamanVarbits[i]) != 0) continue
                 val npc = NPC.create(shamanNPCIds[i], locations[i])
                 npc.init()
                 spawnedNpcs.add(npc)
             }
 
             setAttribute(player, GameAttributes.WATCHTOWER_SHAMAN_SPAWN, true)
-            setAttribute(player, GameAttributes.WATCHTOWER_OGRE_DESTROY_COUNT, 0)
 
             registerLogoutListener(player, "shaman_spawn") {
+                removeAttribute(player, GameAttributes.WATCHTOWER_SHAMAN_SPAWN)
                 for (npc in spawnedNpcs) {
                     npc.clear()
                 }

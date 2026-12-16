@@ -28,7 +28,7 @@ class CamelotPlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, petFishIDs, Scenery.AQUARIUM_10091) { player, used, _ ->
             if (removeItem(player, used.asItem(), Container.INVENTORY)) {
-                addItem(player, Items.FISHBOWL_6667, 1)
+                addItemOrDrop(player, Items.FISHBOWL_6667, 1)
             }
             return@onUseWith true
         }
@@ -46,7 +46,7 @@ class CamelotPlugin : InteractionListener {
                 Items.FISH_FOOD_272 -> {
                     if (removeItem(player, item)) {
                         lock(player, feedAnimation.duration)
-                        addItem(player, Items.AN_EMPTY_BOX_6675, 1)
+                        addItemOrDrop(player, Items.AN_EMPTY_BOX_6675, 1)
                         animate(player, feedAnimation)
                         playAudio(player, Sounds.FILL_STONE_BOWL_1537)
                         sendMessage(player, "You feed your fish.")

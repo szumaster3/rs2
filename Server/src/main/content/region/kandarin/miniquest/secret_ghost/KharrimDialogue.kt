@@ -45,7 +45,7 @@ private class KharrimDialogueFile : DialogueFile() {
                     // First talk.
                     else -> {
                         // Correct path.
-                        if(2387 + sequence == npc!!.id) {
+                        if(2387 + sequence == npc!!.id && getAttribute(player!!, GameAttributes.ZAROS_RENNARD_TALK, false)) {
                             player("Hello.").also { stage++ }
                         } else {
                             openDialogue(player!!, WrongLocationDialogue(), npc!!)
@@ -95,7 +95,7 @@ private class KharrimDialogueFile : DialogueFile() {
             37 -> npc("Hmmm...").also { stage++ }
             38 -> npc("You have given me much to think on adventurer.", "I would like to reward you with my sturdy messenger", "boots, may they aid you in your travels.").also {
                 setAttribute(player!!, "/save:zaros:kharrim-talk", true)
-                addItemOrDrop(player!!, Items.GHOSTLY_BOOTS_6106, 1)
+                if (hasAnItem(player!!, Items.GHOSTLY_BOOTS_6106).container == null) addItemOrDrop(player!!, Items.GHOSTLY_BOOTS_6106, 1)
                 stage++
             }
             39 -> player("But where can I find this Lennissa?").also { stage = (100 + getAttribute(player!!, GameAttributes.ZAROS_PATH_SEQUENCE, 0)) }
@@ -106,7 +106,7 @@ private class KharrimDialogueFile : DialogueFile() {
                     sendDialogue(player!!, "You don't have space for the reward.")
                 } else {
                     npc(FaceAnim.SAD, "How strange...", "They seemed to return to me when you lost them...")
-                    addItem(player!!, Items.GHOSTLY_BOOTS_6106, 1)
+                    if (hasAnItem(player!!, Items.GHOSTLY_BOOTS_6106).container == null) addItem(player!!, Items.GHOSTLY_BOOTS_6106, 1)
                 }
             }
             // First path.

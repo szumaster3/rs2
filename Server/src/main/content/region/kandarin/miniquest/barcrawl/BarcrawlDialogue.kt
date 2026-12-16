@@ -1,6 +1,8 @@
 package content.region.kandarin.miniquest.barcrawl
 
 import content.region.kandarin.miniquest.barcrawl.BarcrawlManager.Companion.getInstance
+import core.api.inInventory
+import shared.consts.Items
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueInterpreter
 import core.game.node.entity.player.Player
@@ -36,18 +38,18 @@ class BarcrawlDialogue(player: Player? = null) : Dialogue(player) {
 
             2 -> {
                 end()
-                if (!player.inventory.containsItem(type!!.coins)) {
-                    return true
-                }
-                type!!.message(player, true)
-                player.inventory.remove(type!!.coins)
-                getInstance(player).complete(type!!.ordinal)
+                val drink = type ?: return true
+                val manager = getInstance(player)
+                if (!manager.isStarted() || !inInventory(player, Items.BARCRAWL_CARD_455) || manager.isCompleted(drink.ordinal)) return true
+                if (!player.inventory.remove(drink.coins)) return true
+                drink.message(player, true)
+                manager.complete(drink.ordinal)
                 player.lock(6)
                 Pulser.submit(
                     object : Pulse(6, player) {
                         override fun pulse(): Boolean {
-                            type!!.message(player, false)
-                            type!!.effect(player)
+                            drink.message(player, false)
+                            drink.effect(player)
                             return true
                         }
                     },
@@ -61,8 +63,6 @@ class BarcrawlDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun getIds(): IntArray = intArrayOf(DialogueInterpreter.getDialogueKey("barcrawl dialogue"))
 
-    companion object {
-        private var type: BarcrawlType? = null
-        private var npcId = 0
-    }
+    private var type: BarcrawlType? = null
+    private var npcId = 0
 }

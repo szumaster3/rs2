@@ -1,6 +1,7 @@
 package content.region.kandarin.gnome_stronghold.quest.grandtree.dialogue
 
 import content.data.Quests
+import content.region.kandarin.gnome_stronghold.quest.grandtree.plugin.TheGrandTreeUtils
 
 import core.api.*
 import core.game.dialogue.DialogueFile
@@ -304,17 +305,18 @@ class KingNarnodeDialogue : DialogueFile() {
                         3 -> sendDialogue(player!!, "You give the King the invasion plans.").also { stage++ }
                         4 -> npcl(FaceAnim.OLD_DEFAULT, "If these are to be believed then this is terrible! But it's not proof, anyone could have made these. Traveller, I understand your concern.").also { stage++ }
                         5 -> npcl(FaceAnim.OLD_DEFAULT, "I had guards search Glough's house but they found nothing suspicious, just these odd twigs.").also { stage++ }
-                        6 -> sendDialogue(player!!, "The King has given you some twigs lashed together.").also {
-                            addItemOrDrop(player!!, Items.TWIGS_789)
-                            addItemOrDrop(player!!, Items.TWIGS_790)
-                            addItemOrDrop(player!!, Items.TWIGS_791)
-                            addItemOrDrop(player!!, Items.TWIGS_792)
+                        6 -> sendDialogue(player!!, "The King shows you some twigs lashed together.").also {
                             stage++
                         }
                         7 -> npcl(FaceAnim.OLD_DEFAULT, "On the other hand, if Glough's right about the humans we will need an army of gnomes to protect ourselves. ").also { stage++ }
                         8 -> npcl(FaceAnim.OLD_DEFAULT, "So I've decided to allow Glough to raise a mighty gnome army. The Grand Tree's still slowly dying. If it is human sabotage we must respond!").also {
-                            setQuestStage(player!!, Quests.THE_GRAND_TREE.questName, 70)
-                            removeItem(player!!, Item(Items.INVASION_PLANS_794), Container.INVENTORY)
+                            if (removeItem(player!!, Items.INVASION_PLANS_794)) {
+                                addItemOrDrop(player!!, Items.TWIGS_789)
+                                addItemOrDrop(player!!, Items.TWIGS_790)
+                                addItemOrDrop(player!!, Items.TWIGS_791)
+                                addItemOrDrop(player!!, Items.TWIGS_792)
+                                setQuestStage(player!!, Quests.THE_GRAND_TREE.questName, 70)
+                            }
                             stage = END_DIALOGUE
                         }
                     }
@@ -333,7 +335,7 @@ class KingNarnodeDialogue : DialogueFile() {
             70 -> {
                 when (stage) {
                     0 -> npcl(FaceAnim.OLD_DEFAULT, "Please Traveller, take my advice and leave!").also {
-                        if (!player!!.hasItem(Item(Items.TWIGS_789)) || !player!!.hasItem(Item(Items.TWIGS_790)) || !player!!.hasItem(Item(Items.TWIGS_791)) || !player!!.hasItem(Item(Items.TWIGS_792))) {
+                        if ((Items.TWIGS_789..Items.TWIGS_792).any { hasAnItem(player!!, it).container == null }) {
                             stage++
                         } else {
                             stage = END_DIALOGUE
@@ -346,10 +348,11 @@ class KingNarnodeDialogue : DialogueFile() {
                             npcl(FaceAnim.OLD_DEFAULT, "Hmm. Looks like you can't carry anymore. Put 4 things down and come back to me.").also { stage = END_DIALOGUE }
                         } else {
                             npcl(FaceAnim.OLD_DEFAULT, "King Narnode gives you 4 twigs.").also {
-                                addItemOrDrop(player!!, Items.TWIGS_789)
-                                addItemOrDrop(player!!, Items.TWIGS_790)
-                                addItemOrDrop(player!!, Items.TWIGS_791)
-                                addItemOrDrop(player!!, Items.TWIGS_792)
+                                for (id in Items.TWIGS_789..Items.TWIGS_792) {
+                                    if (hasAnItem(player!!, id).container == null) {
+                                        addItemOrDrop(player!!, id)
+                                    }
+                                }
                                 stage = END_DIALOGUE
                             }
                         }
@@ -440,9 +443,9 @@ class KingNarnodeUnderGroundDialogue : DialogueFile() {
                 12 -> npcl(FaceAnim.OLD_DEFAULT, "The guards are clearing Glough's rock supply now but there must be more Daconia hidden somewhere in the roots! Help us search, we have little time!").also {
                     setQuestStage(player!!, Quests.THE_GRAND_TREE.questName, 99)
                     // Position of the Daconia rock.
-                    if (getAttribute(player!!, "treegnome:rock", 0) == 0) {
-                        val answer = (1..5).random()
-                        setAttribute(player!!, "/save:treegnome:rock", answer)
+                    if (getAttribute(player!!, TheGrandTreeUtils.DRACONIA_ROCK, 0) == 0) {
+                        val answer = (1..TheGrandTreeUtils.ROOTS_LOCATION.size).random()
+                        setAttribute(player!!, "/save:${TheGrandTreeUtils.DRACONIA_ROCK}", answer)
                     }
                     stage = END_DIALOGUE
                 }
@@ -465,8 +468,9 @@ class KingNarnodeUnderGroundDialogue : DialogueFile() {
                         11 -> playerl("Strange!").also { stage++ }
                         12 -> npcl(FaceAnim.OLD_DEFAULT, "That's magic trees for you! All the best Traveller and thanks again!").also { stage++ }
                         13 -> playerl("You too, Your Highness!").also {
-                            finishQuest(player!!, Quests.THE_GRAND_TREE.questName)
-                            removeItem(player!!, Items.DACONIA_ROCK_793)
+                            if (removeItem(player!!, Items.DACONIA_ROCK_793)) {
+                                finishQuest(player!!, Quests.THE_GRAND_TREE.questName)
+                            }
                             stage = END_DIALOGUE
                         }
                     }

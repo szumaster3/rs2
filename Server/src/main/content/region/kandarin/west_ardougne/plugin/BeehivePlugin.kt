@@ -88,8 +88,14 @@ class BeehivePlugin : InteractionListener {
                 }
                 1 -> {
                     if (getAttribute(player!!, GameAttributes.BEEHIVE_INTERACTION, false)) {
-                        sendDialogueLines(player!!, "You get some wax from the beehive.")
-                        replaceSlot(player!!, bucket.slot, Item(Items.BUCKET_OF_WAX_30, 1))
+                        val p = player ?: return
+                        if (p.inventory.get(bucket.slot) !== bucket) {
+                            sendDialogue(p, "You need a bucket to do that.")
+                            stage = 3
+                            return
+                        }
+                        replaceSlot(p, bucket.slot, Item(Items.BUCKET_OF_WAX_30, 1))
+                        sendDialogueLines(p, "You get some wax from the beehive.")
                         removeAttribute(player!!, GameAttributes.BEEHIVE_INTERACTION)
                         stage = 2
                     } else {

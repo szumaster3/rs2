@@ -65,7 +65,7 @@ class MerlinNPC(
             merlin.init()
 
             queueScript(player, 1, QueueStrength.SOFT) {
-                val npc = findLocalNPC(player, NPCs.MERLIN_249) ?: return@queueScript true
+                val npc = merlin.takeIf { it.isActive } ?: return@queueScript true
                 face(npc, player, 3)
                 face(player, npc)
                 player.dialogueInterpreter.open(NPCs.MERLIN_249, npc)

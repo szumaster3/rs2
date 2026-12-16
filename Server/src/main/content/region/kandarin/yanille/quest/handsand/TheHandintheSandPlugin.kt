@@ -97,10 +97,14 @@ class TheHandintheSandPlugin : InteractionListener {
          */
 
         on(SANDY, IntType.NPC, "Pickpocket") { player, _ ->
+            if (getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) != 8) {
+                sendMessage(player, "You have no reason to pick Sandy's pockets.")
+                return@on true
+            }
             player.animate(Animation(Animations.HUMAN_PICKPOCKET_881))
             if(freeSlots(player) == 0) {
                 sendDialogue(player, "I'd better make room in my inventory first!")
-                return@on false
+                return@on true
             }
 
             val random = RandomFunction.random(1,5)
@@ -155,12 +159,17 @@ class TheHandintheSandPlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.ROSE_TINTED_LENS_6956, Scenery.COUNTER_10813) { player, used, _ ->
+            if (getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) != 7 || getVarbit(player, Vars.VARBIT_BETTY_DESK_1537) != 1) {
+                sendMessage(player, "Betty is not ready to make the serum yet.")
+                return@onUseWith true
+            }
             lock(player, 3)
             queueScript(player, 1, QueueStrength.SOFT) {
-                if (removeItem(player, used.asItem())) {
+                if (getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) == 7 && removeItemFromSlot(player, used.asItem())) {
                     playGlobalAudio(player.location,Sounds.HANDSAND_SERUM_1592)
                     sendItemDialogue(player, Items.TRUTH_SERUM_6952, "As you focus the light on the vial and Betty pours the potion in, the lens heats up and shatters. After a few seconds Betty hands you the vial of Truth Serum.")
-                    setQuestStageNonmonotonic(player, 150, 8)
+                    setQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName, 8)
+                    removeAttribute(player, GameAttributes.HAND_SAND_BETTY_POTION)
                     setVarbit(player, Vars.VARBIT_BETTY_DESK_1537, 0)
                     addItem(player, Items.TRUTH_SERUM_6952, 1)
                 }
@@ -183,6 +192,10 @@ class TheHandintheSandPlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.TRUTH_SERUM_6952, Scenery.SANDYS_COFFEE_MUG_10807) { player, used, _ ->
+            if (getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) != 8 || getVarbit(player, Vars.VARBIT_QUEST_THE_HAND_IN_THE_SAND_PROGRESS_1527) != 5 || getVarbit(player, Vars.VARBIT_QUEST_HAND_IN_THE_SAND_STATE_1535) != 1) {
+                sendMessage(player, "You need to prepare the serum and distract Sandy first.")
+                return@onUseWith true
+            }
             if(removeItem(player, used.asItem())) {
                 setVarbit(player, Vars.VARBIT_QUEST_HAND_IN_THE_SAND_STATE_1535, 0, true)
                 sendDialogue(player, "You pour the serum into Sandy's coffee, then a little while later watch him drink it.")

@@ -63,7 +63,9 @@ class KingArthurDialogue(player: Player? = null) : Dialogue(player) {
                 20 -> npcl(FaceAnim.NEUTRAL, "Ah, A good job, well done. I dub thee a Knight Of The Round Table. You are now an honorary knight.").also { stage++ }
                 21 -> {
                     end()
-                    finishQuest(player!!, Quests.MERLINS_CRYSTAL.questName)
+                    if (getQuestStage(player!!, Quests.MERLINS_CRYSTAL.questName) == 60) {
+                        finishQuest(player!!, Quests.MERLINS_CRYSTAL.questName)
+                    }
                 }
             }
         } else {
@@ -84,7 +86,7 @@ class KingArthurDialogue(player: Player? = null) : Dialogue(player) {
                     else -> {
                         npcl(FaceAnim.HALF_ASKING, "How goes thy quest?")
                         stage =
-                            if (questStage == 50 && player.hasItem(Item(Items.HOLY_GRAIL_19, 1))) 60
+                            if (questStage == 50 && inInventory(player, Items.HOLY_GRAIL_19)) 60
                             else 30
                     }
                 }
@@ -132,7 +134,9 @@ class KingArthurDialogue(player: Player? = null) : Dialogue(player) {
                 61 -> npcl(FaceAnim.NEUTRAL, "Wow! Incredible! You truly are a splendid knight!").also { stage++ }
                 62 -> {
                     end()
-                    finishQuest(player!!, Quests.HOLY_GRAIL.questName)
+                    if (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) == 50 && inInventory(player!!, Items.HOLY_GRAIL_19)) {
+                        finishQuest(player!!, Quests.HOLY_GRAIL.questName)
+                    }
                 }
             }
         }

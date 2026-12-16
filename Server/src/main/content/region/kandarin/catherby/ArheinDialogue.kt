@@ -33,7 +33,7 @@ class ArheinDialogue(player: Player? = null) : Dialogue(player) {
         val price = 2
         val afford = player.inventory.getAmount(Items.COINS_995) / price
         var realamount = minOf(requestedAmount, afford)
-        val exactafford = (realamount == afford) && (afford == freeSlots(player) + 1)
+        val exactafford = (realamount == afford) && (afford == freeSlots(player) + 1) && player.inventory.getAmount(Items.COINS_995) == realamount * price
         realamount = minOf(realamount, if (exactafford) realamount else freeSlots(player))
         realamount = ServerStore.getNPCItemAmount(
             NPCs.ARHEIN_563,
@@ -43,8 +43,9 @@ class ArheinDialogue(player: Player? = null) : Dialogue(player) {
             realamount,
             period,
         )
+        if (realamount <= 0) return 0
         if (removeItem(player, Item(Items.COINS_995, realamount * price), Container.INVENTORY)) {
-            if (addItem(player, requestedItem, realamount, Container.INVENTORY)) {
+            if (hasSpaceFor(player, requestedItem, realamount) && addItem(player, requestedItem, realamount, Container.INVENTORY)) {
                 ServerStore.addNPCItemAmount(
                     NPCs.ARHEIN_563,
                     requestedItem,
@@ -55,6 +56,7 @@ class ArheinDialogue(player: Player? = null) : Dialogue(player) {
                 )
                 return realamount
             }
+            addItem(player, Items.COINS_995, realamount * price)
         }
         return 0
     }
@@ -144,7 +146,7 @@ class ArheinDialogue(player: Player? = null) : Dialogue(player) {
             1200 -> {
                 val goodsPrompt = "Arhein has ${this.stock} ${this.goodsName}. How many would you like to buy?"
                 sendInputDialogue(player, InputType.AMOUNT, goodsPrompt) { value ->
-                    val amountReceived = getGoods(this.goods, Integer.parseInt(value.toString()))
+                    val amountReceived = getGoods(this.goods, value.toString().toIntOrNull() ?: 0)
                     var exitMsg = ""
                     exitMsg = if (amountReceived == this.stock) {
                         "Here you go! I've run out for now. Come again tomorrow and I should have more."

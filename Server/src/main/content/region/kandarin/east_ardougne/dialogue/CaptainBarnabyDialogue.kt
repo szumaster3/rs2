@@ -56,6 +56,10 @@ class CaptainBarnabyDialogue : DialogueFile() {
                     }
 
                     3 -> {
+                        if (!hasCharosRing) {
+                            end()
+                            return
+                        }
                         playerl("Or I could pay you nothing at all...")
                         stage = 5
                     }
@@ -85,6 +89,7 @@ class CaptainBarnabyDialogue : DialogueFile() {
 
             7 -> {
                 end()
+                if (!hasCharosRing) return
                 sendMessage(player!!, "You board the ship.")
                 CharterShip.ARDOUGNE_TO_BRIMHAVEN.sail(player!!)
             }

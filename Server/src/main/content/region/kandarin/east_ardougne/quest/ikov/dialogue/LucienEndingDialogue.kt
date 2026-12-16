@@ -33,7 +33,7 @@ class LucienEndingDialogueFile : DialogueFile() {
             START_DIALOGUE -> {
                 stage = when (getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName)) {
                     100 -> 100
-                    in 1..7 -> 1
+                    6 -> if (getAttribute(player!!, content.data.GameAttributes.QUEST_IKOV_SELECTED_END, 0) == 2) 1 else 200
                     else -> 200
                 }
             }
@@ -67,7 +67,10 @@ class LucienEndingDialogueFile : DialogueFile() {
             11 -> {
                 when (buttonID) {
                     1 -> {
-                        removeItem(player!!, Items.STAFF_OF_ARMADYL_84)
+                        if (!inInventory(player!!, Items.STAFF_OF_ARMADYL_84)) {
+                            endFile()
+                            return
+                        }
                         stage = 12
                     }
 
@@ -107,10 +110,12 @@ class LucienEndingDialogueFile : DialogueFile() {
             }
 
             16 -> {
-                if (getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName) == 6) {
+                end()
+                if (getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName) == 6 &&
+                    getAttribute(player!!, content.data.GameAttributes.QUEST_IKOV_SELECTED_END, 0) == 2 &&
+                    removeItem(player!!, Items.STAFF_OF_ARMADYL_84)) {
                     finishQuest(player!!, Quests.TEMPLE_OF_IKOV.questName)
                 }
-                endFile()
             }
 
             // Player does not have the staff

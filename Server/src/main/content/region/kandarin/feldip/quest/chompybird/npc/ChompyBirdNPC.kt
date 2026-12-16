@@ -176,13 +176,12 @@ class ChompyBirdNPC :
             val bird = node.asNpc()
 
             if (!bird.getAttribute("plucked", false)) {
-                addItem(player, Items.FEATHER_314, RandomFunction.random(25, 32))
+                bird.setAttribute("plucked", true)
+                addItemOrDrop(player, Items.FEATHER_314, RandomFunction.random(25, 32))
                 produceGroundItem(player, Items.BONES_526, 1, bird.location)
                 produceGroundItem(player, Items.RAW_CHOMPY_2876, 1, bird.location)
                 bird.clear()
             }
-
-            bird.setAttribute("plucked", true)
 
             return@on true
         }

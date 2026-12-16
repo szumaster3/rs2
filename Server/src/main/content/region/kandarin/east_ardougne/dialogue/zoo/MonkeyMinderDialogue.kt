@@ -10,6 +10,9 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * Represents the Monkey Minder dialogue.
+ */
 @Initializable
 class MonkeyMinderDialogue(player: Player? = null) : Dialogue(player) {
 

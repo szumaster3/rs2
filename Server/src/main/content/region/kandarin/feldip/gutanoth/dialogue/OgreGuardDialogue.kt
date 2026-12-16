@@ -18,9 +18,9 @@ class OgreGuardDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) in 1..12) {
+        if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) in 1..13) {
             npc(FaceAnim.OLD_DEFAULT, "You needs to stay away from dis place...yous get da", "sickies and mebe yous goes to dead if yous da unlucky", "fing.")
-        } else if (getVarbit(player, Vars.VARBIT_QUEST_ZOGRE_GATE_PASSAGE_496) == 1 || getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 13) {
+        } else if (getVarbit(player, Vars.VARBIT_QUEST_ZOGRE_GATE_PASSAGE_496) == 1 || getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) >= 14) {
             npc(FaceAnim.OLD_DEFAULT, "Yeah, whats yous wants creatures?")
             stage = END_DIALOGUE
         } else {

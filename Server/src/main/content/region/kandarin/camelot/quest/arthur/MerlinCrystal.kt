@@ -22,6 +22,16 @@ class MerlinCrystal : Quest(Quests.MERLINS_CRYSTAL) {
         ClassScanner.definePlugin(MerlinDialogue())
     }
 
+    override fun getConfig(player: Player, stage: Int): IntArray = intArrayOf(
+        Vars.VARP_QUEST_MERLIN_CRYSTAL_PROGRESS_14,
+        when {
+            stage >= 100 -> 7
+            stage >= 60 -> 6
+            stage > 0 -> 1
+            else -> 0
+        }
+    )
+
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
         var line = 12

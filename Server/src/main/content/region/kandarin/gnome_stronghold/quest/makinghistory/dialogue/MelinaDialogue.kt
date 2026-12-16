@@ -65,9 +65,9 @@ class MelinaDialogue(player: Player? = null) : Dialogue(player) {
             13 -> playerl(FaceAnim.FRIENDLY, "Goodbye.").also { stage++ }
             14 -> {
                 end()
-                if (removeItem(player, Items.SAPPHIRE_AMULET_1694)) {
+                if (getVarbit(player, MHUtils.DROALAK_PROGRESS) == 2 && removeItem(player, Items.SAPPHIRE_AMULET_1694)) {
                     setVarbit(player, MHUtils.DROALAK_PROGRESS, 4, true)
-                    transformNpc(NPC(NPCs.MAKINGHISTORY_MELINA_2935), NPCs.MAKINGHISTORY_MELINA_FADE_NPC_2934, 10)
+                    transformNpc(npc, NPCs.MAKINGHISTORY_MELINA_FADE_NPC_2934, 10)
                 }
             }
         }

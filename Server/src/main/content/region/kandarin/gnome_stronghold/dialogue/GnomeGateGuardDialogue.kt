@@ -1,5 +1,6 @@
 package content.region.kandarin.gnome_stronghold.dialogue
 
+import content.region.kandarin.gnome_stronghold.quest.grandtree.dialogue.FemiDialogueFile
 import core.api.face
 import core.api.findLocalNPC
 import core.api.openDialogue
@@ -25,7 +26,7 @@ class GnomeGateGuardDialogue : DialogueFile() {
                 end()
                 findLocalNPC(player!!, NPCs.GRANDTREE_FEMI_676)?.let {
                     face(player!!, it, 2)
-                    openDialogue(player!!, FemiDialogue())
+                    openDialogue(player!!, FemiDialogueFile(), it)
                 }
             }
         }

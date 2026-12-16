@@ -93,13 +93,13 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                         if (!player.hasItem(content.region.kandarin.seers_village.quest.mcannon.DwarfCannon.NULODION_NOTES)) {
                             player("I've lost the notes.")
                             stage = 100
-                        }
-                        if (!player.hasItem(content.region.kandarin.seers_village.quest.mcannon.DwarfCannon.MOULD)) {
+                        } else if (!player.hasItem(content.region.kandarin.seers_village.quest.mcannon.DwarfCannon.MOULD)) {
                             player("I've lost the cannonball mould.")
                             stage = 102
+                        } else {
+                            npc(FaceAnim.OLD_NORMAL, "So has the Captain figured out how to work the cannon", "yet?")
+                            stage++
                         }
-                        npc(FaceAnim.OLD_NORMAL, "So has the Captain figured out how to work the cannon", "yet?")
-                        stage++
                     }
 
                     1 -> {
@@ -295,14 +295,15 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                         if (player.getSavedData().activityData.lostDwarfMulticannon) {
                             npc(FaceAnim.OLD_NORMAL, "There you go, take better care next time.")
                             stage = 43
+                        } else {
+                            npc(
+                                FaceAnim.OLD_NORMAL,
+                                "Oh dear, I'm only allowed to replace cannons that were",
+                                "stolen in reward. I'm sorry, but you'll have to buy a",
+                                "new set.",
+                            )
+                            stage++
                         }
-                        npc(
-                            FaceAnim.OLD_NORMAL,
-                            "Oh dear, I'm only allowed to replace cannons that were",
-                            "stolen in reward. I'm sorry, but you'll have to buy a",
-                            "new set.",
-                        )
-                        stage++
                     }
 
                     43 -> {
@@ -320,11 +321,12 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     111 -> {
-                        if (!inInventory(player, Items.COINS_995, 750000)) {
+                        if (!removeItem(player, Item(Items.COINS_995, 750000))) {
                             player("Oops, I don't have enough money.")
-                            stage++
+                            stage = 112
+                            return true
                         }
-                        if (removeItem(player, Item(Items.COINS_995, 750000))) {
+                        run {
                             for (i in CANNON_PIECES) {
                                 player.inventory.add(i, player)
                             }

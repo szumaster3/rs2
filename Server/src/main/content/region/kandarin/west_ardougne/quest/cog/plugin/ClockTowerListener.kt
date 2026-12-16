@@ -5,6 +5,7 @@ import content.data.Quests
 import content.region.kandarin.west_ardougne.quest.cog.ClockTower
 import core.api.*
 import core.game.global.action.DoorActionHandler
+import core.game.global.action.PickupHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.GroundItem
@@ -68,6 +69,7 @@ class ClockTowerListener : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.WHITE_COG_20, Scenery.CLOCK_SPINDLE_31) { player, _, _ ->
+            if (!isQuestInProgress(player, Quests.CLOCK_TOWER.questName, 1, 4)) return@onUseWith true
             if (!getAttribute(player, ClockTower.WHITE_COG_ATTR, false)) {
                 if (removeItem(player, Items.WHITE_COG_20)) {
                     sendMessage(player, "The cog fits perfectly.")
@@ -87,6 +89,7 @@ class ClockTowerListener : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.BLACK_COG_21, Scenery.CLOCK_SPINDLE_30) { player, _, _ ->
+            if (!isQuestInProgress(player, Quests.CLOCK_TOWER.questName, 1, 4)) return@onUseWith true
             if (!getAttribute(player, ClockTower.BLACK_COG_ATTR, false)) {
                 if (removeItem(player, Items.BLACK_COG_21)) {
                     sendMessage(player, "The cog fits perfectly.")
@@ -106,6 +109,7 @@ class ClockTowerListener : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.BLUE_COG_22, Scenery.CLOCK_SPINDLE_32) { player, _, _ ->
+            if (!isQuestInProgress(player, Quests.CLOCK_TOWER.questName, 1, 4)) return@onUseWith true
             if (!getAttribute(player, ClockTower.BLUE_COG_ATTR, false)) {
                 if (removeItem(player, Items.BLUE_COG_22)) {
                     sendMessage(player, "The cog fits perfectly.")
@@ -125,6 +129,7 @@ class ClockTowerListener : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.RED_COG_23, Scenery.CLOCK_SPINDLE_29) { player, _, _ ->
+            if (!isQuestInProgress(player, Quests.CLOCK_TOWER.questName, 1, 4)) return@onUseWith true
             if (!getAttribute(player, ClockTower.RED_COG_ATTR, false)) {
                 if (removeItem(player, Items.RED_COG_23)) {
                     sendMessage(player, "The cog fits perfectly.")
@@ -148,14 +153,14 @@ class ClockTowerListener : InteractionListener {
 
             if (leverScenery.location.equals(2591, 9661, 0)) {
                 if (leverScenery.id == Scenery.LEVER_33) {
-                    val metalGate = getScenery(2595, 9657, 0)!!
+                    val metalGate = getScenery(2595, 9657, 0) ?: return@on true
                     val location = metalGate.location.transform(1, 0, 0)
                     face(player, Location.create(2591, 9660, 0))
                     animate(player, UP_ANIMATION)
                     replaceScenery(metalGate, Scenery.GATE_37, -1, Direction.WEST, location)
                     replaceScenery(leverScenery, Scenery.LEVER_34, -1)
                 } else if (leverScenery.id == Scenery.LEVER_34) {
-                    val metalGateOpen = getScenery(2596, 9657, 0)!!
+                    val metalGateOpen = getScenery(2596, 9657, 0) ?: return@on true
                     val location = metalGateOpen.location.transform(-1, 0, 0)
                     face(player, Location.create(2591, 9660, 0))
                     animate(player, DOWN_ANIMATION)
@@ -191,6 +196,7 @@ class ClockTowerListener : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.RAT_POISON_24, Scenery.FOOD_TROUGH_40) { player, _, _ ->
+            if (!isQuestInProgress(player, Quests.CLOCK_TOWER.questName, 1, 4)) return@onUseWith true
             if (getAttribute(player, ClockTower.RATS_POISONED_ATTR, false)) {
                 sendDialogue(player, "The gate has already been damaged, you see no reason to cause more suffering.")
                 return@onUseWith true
@@ -203,22 +209,11 @@ class ClockTowerListener : InteractionListener {
                 sendMessage(player, "They seem to be dying.")
                 setAttribute(player, ClockTower.RATS_POISONED_ATTR, true)
                 runTask(player, 1) {
-                    val rats = findLocalNPCs(player, intArrayOf(NPCs.CLOCKTOWER_RAT_224))
-                    rats.forEach { rat ->
-                        if (rat.location.withinDistance(loc, 20)) {
-                            var xDeath = 0
-                            var yDeath = -1
-                            for (rat in rats) {
-                                Pathfinder.find(rat.location, location(loc.x + xDeath, loc.y + yDeath, loc.z), true, Pathfinder.SMART).walk(rat)
-                                xDeath++
-                                if (xDeath == 4) {
-                                    xDeath = 0
-                                    yDeath++
-                                }
-                            }
-                            runTask(rat, 15) {
-                                rat.startDeath(null)
-                            }
+                    val rats = findLocalNPCs(loc, 20).filter { it.id == NPCs.CLOCKTOWER_RAT_224 && it.isActive }
+                    rats.forEachIndexed { index, rat ->
+                        Pathfinder.find(rat.location, location(loc.x + index % 4, loc.y - 1 + index / 4, loc.z), true, Pathfinder.SMART).walk(rat)
+                        runTask(rat, 15) {
+                            if (rat.isActive) rat.startDeath(null)
                         }
                     }
                 }
@@ -266,8 +261,7 @@ class ClockTowerListener : InteractionListener {
             ) {
                 sendDialogue(player, "The cogs are too heavy to carry more than one at a time.")
             } else if (hasSpaceFor(player, Item(Items.WHITE_COG_20))) {
-                addItem(player, Items.WHITE_COG_20)
-                removeGroundItem(groundItem as GroundItem)
+                PickupHandler.take(player, groundItem as GroundItem)
             }
             return@on true
         }
@@ -277,7 +271,7 @@ class ClockTowerListener : InteractionListener {
          */
 
         onUseWith(IntType.GROUND_ITEM, Items.BUCKET_OF_WATER_1929, Items.BLACK_COG_21) { player, _, _ ->
-            if (removeItem(player, Items.BUCKET_OF_WATER_1929)) {
+            if (!getAttribute(player, ClockTower.BLACK_COG_COOLED_ATTR, false) && removeItem(player, Items.BUCKET_OF_WATER_1929)) {
                 addItem(player, Items.BUCKET_1925)
                 sendDialogue(player, "You pour water over the cog. It quickly cools down enough to take.")
                 setAttribute(player, ClockTower.BLACK_COG_COOLED_ATTR, true)
@@ -298,34 +292,23 @@ class ClockTowerListener : InteractionListener {
                 sendDialogue(player, "The cogs are too heavy to carry more than one at a time.")
                 return@on true
             }
-            if (hasSpaceFor(player, Item(Items.BLACK_COG_21)) && getAttribute(player, ClockTower.BLACK_COG_COOLED_ATTR, false)) {
-                addItem(player, Items.BLACK_COG_21)
-                removeGroundItem(groundItem as GroundItem)
+            if (!hasSpaceFor(player, Item(Items.BLACK_COG_21))) {
+                sendMessage(player, "You don't have enough inventory space to hold that item.")
                 return@on true
             }
-            if (!inInventory(player, Items.BUCKET_OF_WATER_1929, 1) && !inEquipment(player, Items.ICE_GLOVES_1580)) {
-                sendDialogue(player, "The cog is red hot from the flames. You cannot pick it up.")
-                return@on true
-            }
-            if (hasSpaceFor(player, Item(Items.BLACK_COG_21)) &&
-                (inInventory(player, Items.BUCKET_OF_WATER_1929, 1) || inEquipment(player, Items.ICE_GLOVES_1580)) &&
-                !getAttribute(player, ClockTower.BLACK_COG_COOLED_ATTR, false)
-            ) {
-                if (!inEquipment(player, Items.ICE_GLOVES_1580) && removeItem(player, Items.BUCKET_OF_WATER_1929)) {
-                    sendDialogue(player, "You pour water over the cog. It quickly cools down enough to take.")
-                    addItem(player, Items.BUCKET_1925)
-                    addItem(player, Items.BLACK_COG_21)
-                    setAttribute(player, ClockTower.BLACK_COG_COOLED_ATTR, true)
-                    removeGroundItem(groundItem as GroundItem)
-                } else if (inEquipment(player, Items.ICE_GLOVES_1580) &&
-                    !inInventory(player, Items.BUCKET_OF_WATER_1929))
-                {
+            if (!getAttribute(player, ClockTower.BLACK_COG_COOLED_ATTR, false)) {
+                if (inEquipment(player, Items.ICE_GLOVES_1580)) {
                     sendDialogue(player, "You grab the cog with your ice gloves. It quickly cools down enough to take.")
-                    setAttribute(player, ClockTower.BLACK_COG_COOLED_ATTR, true)
-                    removeGroundItem(groundItem as GroundItem)
-                    addItem(player, Items.BLACK_COG_21)
+                } else if (removeItem(player, Items.BUCKET_OF_WATER_1929)) {
+                    addItem(player, Items.BUCKET_1925)
+                    sendDialogue(player, "You pour water over the cog. It quickly cools down enough to take.")
+                } else {
+                    sendDialogue(player, "The cog is red hot from the flames. You cannot pick it up.")
+                    return@on true
                 }
+                setAttribute(player, ClockTower.BLACK_COG_COOLED_ATTR, true)
             }
+            PickupHandler.take(player, groundItem as GroundItem)
             return@on true
         }
 
@@ -341,8 +324,7 @@ class ClockTowerListener : InteractionListener {
             ) {
                 sendDialogue(player, "The cogs are too heavy to carry more than one at a time.")
             } else if (hasSpaceFor(player, Item(Items.BLUE_COG_22))) {
-                addItem(player, Items.BLUE_COG_22)
-                removeGroundItem(groundItem as GroundItem)
+                PickupHandler.take(player, groundItem as GroundItem)
             }
             return@on true
         }
@@ -359,8 +341,7 @@ class ClockTowerListener : InteractionListener {
             ) {
                 sendDialogue(player, "The cogs are too heavy to carry more than one at a time.")
             } else if (hasSpaceFor(player, Item(Items.RED_COG_23))) {
-                addItem(player, Items.RED_COG_23)
-                removeGroundItem(groundItem as GroundItem)
+                PickupHandler.take(player, groundItem as GroundItem)
             }
             return@on true
         }

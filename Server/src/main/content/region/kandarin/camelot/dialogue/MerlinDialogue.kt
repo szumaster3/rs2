@@ -4,6 +4,7 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import content.data.RespawnPoint
+import content.region.kandarin.camelot.ctr.MerlinNPC
 import content.region.kandarin.camelot.quest.arthur.dialogue.MerlinDialogueFile
 import core.ServerConstants
 import core.api.*
@@ -11,7 +12,6 @@ import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
-import core.game.node.entity.skill.Skills
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -32,9 +32,9 @@ class MerlinDialogue(player: Player? = null) : Dialogue(player) {
                     val kwComplete = getAttribute(player, GameAttributes.KW_COMPLETE, false)
                     val hasGrail = player.hasItem(Item(Items.HOLY_GRAIL_19, 1))
 
-                    if (npc.id == NPCs.MERLIN_249) {
+                    if (npc is MerlinNPC && (npc as MerlinNPC).session?.player === player) {
                         // Knight Waves training ground: Upon completion of Knight Waves.
-                        if (!kwComplete) {
+                        if (kwComplete) {
                             npc(FaceAnim.HAPPY, "Well done, young adventurer. You truly are a worthy", "knight.")
                             stage = 100
                         } else {
@@ -70,7 +70,7 @@ class MerlinDialogue(player: Player? = null) : Dialogue(player) {
                     }
                 }
                 1 -> npcl(FaceAnim.NEUTRAL, "Ah yes... the Holy Grail...").also {
-                    if (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) >= 10) {
+                    if (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) == 10) {
                         setQuestStage(player!!, Quests.HOLY_GRAIL.questName, 20)
                     }
                     stage++
@@ -90,13 +90,7 @@ class MerlinDialogue(player: Player? = null) : Dialogue(player) {
                 20 -> playerl(FaceAnim.NEUTRAL, "Thanks!").also { stage = END_DIALOGUE }
                 100 -> {
                     end()
-                    sendDialogueLines(player!!, "You receive access to the prayers Chivalry and Piety and 20,000", "XP in your Hitpoints, Strength, Attack, and Defence skills. You may", "also speak to Merlin to set your respawn point to Camelot.").also {
-                        rewardXP(player!!, Skills.HITPOINTS, 20.000)
-                        rewardXP(player!!, Skills.ATTACK, 20.000)
-                        rewardXP(player!!, Skills.STRENGTH, 20.000)
-                        rewardXP(player!!, Skills.DEFENCE, 20.000)
-                        setAttribute(player!!, GameAttributes.KW_COMPLETE, true)
-                    }
+                    sendDialogueLines(player!!, "You receive access to the prayers Chivalry and Piety and 20,000", "XP in your Hitpoints, Strength, Attack, and Defence skills. You may", "also speak to Merlin to set your respawn point to Camelot.")
                     stage = END_DIALOGUE
                 }
                 // Changing the Respawn point.

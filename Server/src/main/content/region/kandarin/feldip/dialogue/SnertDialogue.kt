@@ -18,14 +18,16 @@ import shared.consts.NPCs
 @Initializable
 class SnertDialogue(player: Player? = null) : Dialogue(player) {
 
+    private var rand = 0
+
     override fun open(vararg args: Any?): Boolean {
+        rand = RandomFunction.random(0, 9)
         npc = args[0] as NPC
         npcl(FaceAnim.CHILD_FRIENDLY, "Hi, human.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        val rand = RandomFunction.random(0, 8)
         if (hasRequirement(player, Quests.AS_A_FIRST_RESORT.questName)) {
             when (stage) {
                 0 -> playerl(FaceAnim.FRIENDLY, "Hi, ogre.").also { stage++ }

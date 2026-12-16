@@ -1,5 +1,6 @@
 package content.global.plugins.iface
 
+import core.api.sendString
 import core.api.setComponentVisibility
 import core.game.component.Component
 import core.game.interaction.InterfaceListener
@@ -27,6 +28,9 @@ class AdvisorInterface : InterfaceListener {
         if (operation != InterfaceOperation.OP1 || slot != -1) return false
         if (player.interfaceManager.openComponent(ADVISOR) == null) return true
         setComponentVisibility(player, ADVISOR, SCROLLBAR, true)
+        for (i in 33..52) {
+            sendString(player, "", 891, i)
+        }
         return true
     }
 

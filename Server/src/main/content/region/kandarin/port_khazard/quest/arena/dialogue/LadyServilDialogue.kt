@@ -81,10 +81,10 @@ class LadyServilDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> npcl(FaceAnim.SAD, "Please hurry.").also { stage = END_DIALOGUE }
             }
 
-            in 31..98 -> when (stage) {
+            in 31..96 -> when (stage) {
                 0 -> npcl(FaceAnim.WORRIED, "Oh no, they won't stand a chance. Please go back and help.").also { stage = END_DIALOGUE }
             }
-            99 -> when (stage) {
+            in 97..99 -> when (stage) {
                 0 -> npcl(FaceAnim.AMAZED, "You're alive, I thought Khazard's men had taken you.").also { stage++ }
                 1 -> npcl(FaceAnim.HAPPY, "My son and husband are safe and recovering at home. Without you they would certainly be dead. I am truly grateful for your service.").also { stage++ }
                 2 -> npcl(FaceAnim.FRIENDLY, "All I can offer in return is material wealth. Please take these coins as a sign of my gratitude.").also { stage++ }
@@ -103,5 +103,5 @@ class LadyServilDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.JEREMY_SERVIL_264)
+    override fun getIds(): IntArray = intArrayOf(NPCs.LADY_SERVIL_258, NPCs.LADY_SERVIL_CRYING_7529, NPCs.LADY_SERVIL_HAPPY_7530)
 }

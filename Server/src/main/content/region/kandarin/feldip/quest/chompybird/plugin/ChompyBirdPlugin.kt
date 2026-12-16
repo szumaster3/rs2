@@ -1,7 +1,6 @@
 package content.region.kandarin.feldip.quest.chompybird.plugin
 
 import core.api.getAttribute
-import core.api.removeItem
 import core.api.sendDialogue
 import core.api.sendItemDialogue
 import core.game.interaction.IntType
@@ -15,7 +14,6 @@ class ChompyBirdPlugin : InteractionListener {
                 val kills = getAttribute(player, "chompy-kills", 0)
                 if (kills < hat.kills) {
                     sendItemDialogue(player, node.id, "You haven't earned this!")
-                    removeItem(player, node.asItem())
                     return@onEquip false
                 }
                 return@onEquip true

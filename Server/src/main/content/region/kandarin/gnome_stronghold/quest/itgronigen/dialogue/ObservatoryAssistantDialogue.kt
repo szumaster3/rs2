@@ -69,7 +69,7 @@ class ObservatoryAssistantDialogue : DialogueFile() {
                         stage = END_DIALOGUE
                     }
                 }
-                3 -> when (stage) {
+                in 3..Int.MAX_VALUE -> when (stage) {
                     0 -> player(FaceAnim.HALF_ASKING, "Can I speak with you?").also { stage++ }
                     1 -> npc(FaceAnim.HALF_ASKING, "Why, of course. What is it?").also { stage++ }
                     2 -> playerl(FaceAnim.FRIENDLY, "I've got some planks for the telescope's base.").also { stage++ }
@@ -175,6 +175,10 @@ class ObservatoryAssistantDialogue : DialogueFile() {
                 9 -> playerl(FaceAnim.FRIENDLY, "You made that up!").also { stage++ }
                 10 -> npcl(FaceAnim.FRIENDLY, "No, honest! Anyways, you've made my life much easier. Have a drink on me!").also { stage++ }
                 11 -> {
+                    if (getAttribute(player!!, GameAttributes.RECEIVED_JUG_OF_WINE, false)) {
+                        end()
+                        return
+                    }
                     sendItemDialogue(player!!, Items.JUG_OF_WINE_1993, "The assistant gives you some wine.")
                     addItemOrDrop(player!!, Items.JUG_OF_WINE_1993, 1)
                     setAttribute(player!!, GameAttributes.RECEIVED_JUG_OF_WINE, true)

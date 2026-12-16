@@ -32,6 +32,7 @@ class PoisonSalesmanDialogue(player: Player? = null) : Dialogue(player) {
         val fremennikTrialQuestStage = getQuestStage(player, Quests.THE_FREMENNIK_TRIALS.questName)
         if(murderMysteryStage == 0 && fremennikTrialQuestStage == 0) {
             npcl(FaceAnim.SAD, "I'm afraid I'm all sold out of poison at the moment. People know a bargain when they see it!")
+            stage = END_DIALOGUE
         } else {
             options("Talk about the Murder Mystery Quest", "Talk about the Fremennik Trials")
             stage = START_DIALOGUE

@@ -35,14 +35,17 @@ class SilverMerchantDialogueFile(override var stage: Int) : DialogueFile() {
             11 -> npc(FaceAnim.NEUTRAL, "Why not, I can't use it anyway. Try feeling its change", "in temperature as you walk around.").also { stage++ }
             12 -> {
                 end()
-                addItemOrDrop(player!!, Items.ENCHANTED_KEY_6754, 1)
-                setVarbit(player!!, MHUtils.ERIN_PROGRESS, 1, true)
-                setQuestStage(player!!, Quests.MAKING_HISTORY.questName, 2)
+                if (getQuestStage(player!!, Quests.MAKING_HISTORY.questName) == 1 &&
+                    getVarbit(player!!, MHUtils.ERIN_PROGRESS) == 0) {
+                    if (!hasAnItem(player!!, Items.ENCHANTED_KEY_6754).exists()) addItemOrDrop(player!!, Items.ENCHANTED_KEY_6754, 1)
+                    setVarbit(player!!, MHUtils.ERIN_PROGRESS, 1, true)
+                    setQuestStage(player!!, Quests.MAKING_HISTORY.questName, 2)
+                }
             }
 
             13 -> playerl(FaceAnim.NEUTRAL, "I haven't found anything yet.").also { stage++ }
             14 -> npcl(FaceAnim.HALF_ASKING, "Keep trying. Have you noticed that the key changes temperature as you walk around?").also { stage++ }
-            15 -> if (inInventory(player!!, Items.ENCHANTED_KEY_6754)) {
+            15 -> if (hasAnItem(player!!, Items.ENCHANTED_KEY_6754).exists()) {
                 player(FaceAnim.HALF_ASKING, "I was just about to. Do you want the key back?").also { stage = 18 }
             } else {
                 playerl(FaceAnim.NEUTRAL, "That's kind of hard because I lost the key.").also { stage++ }
@@ -54,7 +57,9 @@ class SilverMerchantDialogueFile(override var stage: Int) : DialogueFile() {
                 npcl(FaceAnim.NEUTRAL, "Wait, look how much you're carrying! You can't carry this too.")
             } else {
                 end()
-                addItemOrDrop(player!!, Items.ENCHANTED_KEY_6754, 1)
+                if (getQuestStage(player!!, Quests.MAKING_HISTORY.questName) in 1..99 && !hasAnItem(player!!, Items.ENCHANTED_KEY_6754).exists()) {
+                    addItemOrDrop(player!!, Items.ENCHANTED_KEY_6754, 1)
+                }
             }
 
             18 -> npc(FaceAnim.NEUTRAL, "Keep it, it may come in handy.").also { stage = END_DIALOGUE }

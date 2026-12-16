@@ -13,6 +13,9 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * Represents the Charlie dialogue.
+ */
 @Initializable
 class CharlieDialogue(player: Player? = null) : Dialogue(player) {
 

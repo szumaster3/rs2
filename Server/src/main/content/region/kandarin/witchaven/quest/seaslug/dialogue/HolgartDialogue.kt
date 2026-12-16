@@ -43,7 +43,7 @@ class HolgartDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player(FaceAnim.FRIENDLY, "I'll come back later.").also { stage++ }
                 2 -> player(FaceAnim.FRIENDLY, "Okay, let's do it.").also { stage = 10 }
             }
-            9 -> npc(FaceAnim.FRIENDLY, "Okay then. I'll wait here for you.").also { stage++ }
+            9 -> npc(FaceAnim.FRIENDLY, "Okay then. I'll wait here for you.").also { stage = END_DIALOGUE }
             10 -> npc(FaceAnim.FRIENDLY, "Hold on tight!").also { stage++ }
             11 -> {
                 end()
@@ -94,9 +94,13 @@ private class HolgartDialogueFile : DialogueFile() {
                     10 -> player(FaceAnim.NOD_YES, "Oh yes, I forgot about that stuff. Can you use it?").also { stage++ }
                     11 -> npc("Aye lad. That be perfect.").also { stage++ }
                     12 -> {
-                        sendItemDialogue(player!!, Items.SWAMP_PASTE_1941, "You give Holgart the swamp paste.")
-                        removeItem(player!!, Items.SWAMP_PASTE_1941)
-                        stage = 13
+                        if (removeItem(player!!, Items.SWAMP_PASTE_1941)) {
+                            sendItemDialogue(player!!, Items.SWAMP_PASTE_1941, "You give Holgart the swamp paste.")
+                            stage = 13
+                        } else {
+                            player("I don't have any swamp paste.")
+                            stage = END_DIALOGUE
+                        }
                     }
 
                     13 -> {

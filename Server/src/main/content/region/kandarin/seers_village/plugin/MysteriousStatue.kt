@@ -41,6 +41,7 @@ class MysteriousStatue : MapArea {
 
         // Ignore movement too close or too far from the statue.
         if (radius !in MIN_RADIUS..MAX_RADIUS) {
+            clearProgress(player)
             return
         }
 
@@ -68,9 +69,9 @@ class MysteriousStatue : MapArea {
                 setAttribute(player, ATTR_DIRECTION, direction)
             }
 
-            // Accept rotation only in the chosen direction.
-            if (direction != null && sign(deltaDeg) == direction) {
-                rotation += abs(deltaDeg)
+            // Reversing direction cancels the rotation accumulated in that direction.
+            if (direction != null) {
+                rotation = (rotation + deltaDeg * direction).coerceAtLeast(0.0)
                 setAttribute(player, ATTR_ROTATION, rotation)
             }
         }

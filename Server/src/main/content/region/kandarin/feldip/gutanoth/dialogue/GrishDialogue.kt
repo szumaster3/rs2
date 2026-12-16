@@ -20,13 +20,13 @@ class GrishDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (getAttribute(player, ZogreUtils.TALK_WITH_SITHIK_OGRE_DONE, false) || inInventory(player, Items.OGRE_ARTEFACT_4818)) {
-            openDialogue(player, GrishFinishDialogue())
-            return true
-        }
         if (isQuestComplete(player, Quests.ZOGRE_FLESH_EATERS.questName)) {
             player("How's everything going now?")
             stage = 27
+            return true
+        }
+        if (getAttribute(player, ZogreUtils.TALK_WITH_SITHIK_OGRE_DONE, false) || inInventory(player, Items.OGRE_ARTEFACT_4818)) {
+            openDialogue(player, GrishFinishDialogue())
             return true
         }
         player("Hello there, what's going on here?")
@@ -75,11 +75,16 @@ class GrishDialogue(player: Player? = null) : Dialogue(player) {
             20 -> npc(FaceAnim.OLD_DEFAULT, "Dats da good fing yous creature...yous does Grish a", "good fing. But yous know dat yous get sickies and", "mebe get dead!").also { stage++ }
             21 -> player("If that's your idea of a pep talk, I have to say that it", "leaves a lot to be desired.").also { stage++ }
             22 -> npc(FaceAnim.OLD_DEFAULT, "Yous creatures is alus says funny stuff...speaks proper", "like Grish!").also {
-                sendDoubleItemDialogue(player, Items.COOKED_CHOMPY_7228, Items.SUPER_RESTORE_3_3026, "Grish hands you some food and two potions.")
-                if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 0) {
+                if (getQuestStage(player, Quests.ZOGRE_FLESH_EATERS.questName) == 0 && getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 0) {
+                    if (!hasRequirement(player, Quests.ZOGRE_FLESH_EATERS.questName)) {
+                        stage = END_DIALOGUE
+                        return true
+                    }
+                    setQuestStage(player, Quests.ZOGRE_FLESH_EATERS.questName, 10)
                     setVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 1, true)
                     addItemOrDrop(player, Items.SUPER_RESTORE_3_3026, 2)
                     addItemOrDrop(player, Items.COOKED_CHOMPY_2878, 3)
+                    sendDoubleItemDialogue(player, Items.COOKED_CHOMPY_2878, Items.SUPER_RESTORE_3_3026, "Grish hands you some food and two potions.")
                 }
                 stage++
             }

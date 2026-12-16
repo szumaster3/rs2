@@ -34,8 +34,10 @@ class KennithDialogueFile : DialogueFile() {
                     player("Kennith, I've made an opening in the wall. You can", "come out through there.").also { stage = 100 }
                 }
                 // Saving Kennith.
-                else {
+                else if (getQuestStage(player!!, Quests.SEA_SLUG.questName) in 5..10) {
                     player(FaceAnim.HALF_ASKING, "Are you okay young one?").also { stage++ }
+                } else {
+                    npc(FaceAnim.CHILD_SAD, "I want daddy!").also { stage = END_DIALOGUE }
                 }
             }
             1 -> npc(FaceAnim.CHILD_SAD, "No, I want daddy!").also { stage++ }
@@ -45,7 +47,9 @@ class KennithDialogueFile : DialogueFile() {
             5 -> player(FaceAnim.NEUTRAL, "That's good advice, you stay here and I'll go try and", "find your father.").also { stage++ }
             6 -> {
                 end()
-                setQuestStage(player!!, Quests.SEA_SLUG.questName, 10)
+                if (getQuestStage(player!!, Quests.SEA_SLUG.questName) in 5..9) {
+                    setQuestStage(player!!, Quests.SEA_SLUG.questName, 10)
+                }
             }
 
             100 -> npc(FaceAnim.CHILD_THINKING, "Are there any sea slugs on the other side?").also { stage++ }
@@ -53,7 +57,9 @@ class KennithDialogueFile : DialogueFile() {
             102 -> npc(FaceAnim.CHILD_NORMAL, "How will I get downstairs?").also { stage++ }
             103 -> player("I'll figure that out in a moment.").also { stage++ }
             104 -> npc(FaceAnim.CHILD_NORMAL, "Ok, when you have I'll come out.").also {
-                setQuestStage(player!!, Quests.SEA_SLUG.questName, 30)
+                if (getQuestStage(player!!, Quests.SEA_SLUG.questName) == 25) {
+                    setQuestStage(player!!, Quests.SEA_SLUG.questName, 30)
+                }
                 stage = END_DIALOGUE
             }
             105 -> npc("Great " + if (player!!.isMale) "mister" else "miss" + "! Thanks again", "for rescuing me.").also { stage++ }

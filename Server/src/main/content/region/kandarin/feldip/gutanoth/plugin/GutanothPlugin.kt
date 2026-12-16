@@ -14,7 +14,6 @@ import core.game.interaction.QueueStrength
 import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.player.link.TeleportManager
 import core.game.node.entity.skill.Skills
-import core.game.node.item.Item
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
@@ -71,6 +70,7 @@ class GutanothPlugin : InteractionListener {
                                         Location(2477, 9437, 2)
                                     },
                                 )
+                                return true
                             }
                         }
                         return false
@@ -156,10 +156,9 @@ class GutanothPlugin : InteractionListener {
 
         on(COFFIN, IntType.SCENERY, "pick-lock") { player, node ->
             val sceneryId = node.asScenery()
-            val loot = OgreCoffin.forId(sceneryId.id)?.roll()
-                ?.firstOrNull() ?: return@on false
+            val lootTable = OgreCoffin.forId(sceneryId.id) ?: return@on false
 
-            if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) < 13) {
+            if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) < 14) {
                 sendNPCDialogue(
                     player,
                     NPCs.ZOGRE_OGRE_GUARD_2042,
@@ -188,8 +187,8 @@ class GutanothPlugin : InteractionListener {
             animate(player, Animations.HUMAN_PICKUPTABLE_832)
             sendMessage(player, "You attempt to pick the lock on the coffin.")
             queueScript(player,2,QueueStrength.NORMAL) { _ ->
-                val table = PickpocketListener.pickpocketRoll(player, 84.0, 240.0, OgreCoffin.OGRE_COFFIN.table)
-                if (table != null) {
+                val loot = PickpocketListener.pickpocketRoll(player, 84.0, 240.0, lootTable)?.firstOrNull()
+                if (loot != null) {
                     sendMessage(player, "You unlock the coffin...")
 
                     if (inInventory(player, Items.LOCKPICK_1523)) {
@@ -202,7 +201,7 @@ class GutanothPlugin : InteractionListener {
                             Scenery.OGRE_COFFIN_6851
 
                     replaceScenery(sceneryId, newId, 2)
-                    addItem(player, loot.id, loot.amount)
+                    addItemOrDrop(player, loot.id, loot.amount)
                     rewardXP(player, Skills.THIEVING, 1.0)
                     if (loot.id in intArrayOf(Items.FAYRG_BONES_4830, Items.RAURG_BONES_4832, Items.OURG_BONES_4834, Items.ZOGRE_BONES_4812)) {
                         sendItemDialogue(player, loot.id, "You find some ancestral ${getItemName(loot.id)}.")
@@ -235,7 +234,7 @@ class GutanothPlugin : InteractionListener {
             val sceneryId = node.asScenery()
             val loot = OgreCoffin.forId(sceneryId.id)?.roll()?.firstOrNull() ?: return@on false
 
-            if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) < 13) {
+            if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) < 14) {
                 sendNPCDialogue(
                     player,
                     NPCs.ZOGRE_OGRE_GUARD_2042,
@@ -254,14 +253,14 @@ class GutanothPlugin : InteractionListener {
                 return@on false
             }
 
-            if (!removeItem(player, Items.OGRE_COFFIN_KEY_4850)) {
+            if (!inInventory(player, Items.OGRE_COFFIN_KEY_4850)) {
                 sendMessage(player, "You need an ogre key to open the coffin.")
             } else {
                 lock(player, 3)
                 animate(player, Animations.HUMAN_PICKUPTABLE_832)
                 sendMessage(player, "You unlock the coffin with your zogre coffin key...")
                 queueScript(player, 2, QueueStrength.NORMAL) { _ ->
-
+                    if (!removeItem(player, Items.OGRE_COFFIN_KEY_4850)) return@queueScript stopExecuting(player)
                     sendMessage(player, "The key crumbles in the lock!")
 
                     val newId =
@@ -272,7 +271,7 @@ class GutanothPlugin : InteractionListener {
 
                     replaceScenery(sceneryId, newId, 2)
 
-                    addItem(player, loot.id, loot.amount)
+                    addItemOrDrop(player, loot.id, loot.amount)
 
                     if (loot.id in intArrayOf(
                             Items.FAYRG_BONES_4830,
@@ -322,7 +321,6 @@ class GutanothPlugin : InteractionListener {
 
                             2 -> {
                                 end()
-                                setAttribute(player, ZogreUtils.ZOMBIE_NPC_ACTIVE, true)
                             }
                         }
                     }
@@ -393,7 +391,9 @@ class GutanothPlugin : InteractionListener {
             } else {
                 sendItemDialogue(player, BLACK_PRISM, "You find a creepy looking black prism inside.")
                 player.incrementAttribute(ZogreUtils.BLACK_PRISM_ACQUIRED)
-                setVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 3, true)
+                if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) < 3) {
+                    setVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 3, true)
+                }
                 addItemOrDrop(player, BLACK_PRISM)
             }
             return@on true
@@ -420,19 +420,22 @@ class GutanothPlugin : InteractionListener {
                                     BACKPACK,
                                     "Just before you open the backpack, you notice a small leather patch with the monkier: 'B.Uahn', on it."
                                 ).also { stage++ }
-                                player.inventory.remove(Item(BACKPACK))
                             }
 
                             1 -> {
+                                if (!removeItem(player, BACKPACK)) {
+                                    end()
+                                    return
+                                }
+                                addItemOrDrop(player, DRAGON_TANKARD)
+                                addItemOrDrop(player, Items.KNIFE_946)
+                                addItemOrDrop(player, Items.ROTTEN_FOOD_2959)
+                                setAttribute(player, ZogreUtils.DRAGON_TANKARD_ACQUIRED, true)
                                 sendItemDialogue(
                                     player,
                                     DRAGON_TANKARD,
                                     "You find an interesting looking tankard."
                                 ).also { stage++ }
-                                addItem(player, DRAGON_TANKARD, 1)
-                                addItem(player, Items.KNIFE_946, 1)
-                                addItem(player, Items.ROTTEN_FOOD_2959, 1)
-                                setAttribute(player, ZogreUtils.DRAGON_TANKARD_ACQUIRED, true)
                             }
 
                             2 -> {
@@ -512,7 +515,7 @@ class GutanothPlugin : InteractionListener {
             sendDialogue(player, "You search the plinth...")
             when {
                 getAttribute(player, ZogreUtils.SLASH_BASH_ACTIVE, false) -> return@on false
-                else -> if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) >= 8) {
+                else -> if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) in 8..12 && !inInventory(player, Items.OGRE_ARTEFACT_4818) && !inBank(player, Items.OGRE_ARTEFACT_4818)) {
                     SlashBashNPC.spawnSlashBash(player)
                 }
             }

@@ -2,6 +2,7 @@ package content.region.kandarin.gnome_stronghold.dialogue
 
 import content.data.Quests
 
+import content.region.kandarin.gnome_stronghold.quest.grandtree.dialogue.FemiDialogueFile
 import content.region.kandarin.gnome_stronghold.quest.grandtree.plugin.TheGrandTreeUtils
 import core.api.*
 import core.game.dialogue.Dialogue
@@ -26,6 +27,9 @@ class FemiDialogue(player: Player? = null) : Dialogue(player) {
             inArea && grandTreeStage == 55 -> {
                 npc(FaceAnim.OLD_DEFAULT, "Now, to get this lot to the Grand Tree!")
                 stage = 7
+            }
+            !inArea && grandTreeStage == 55 -> {
+                openDialogue(player, FemiDialogueFile(), npc)
             }
             !inArea && isQuestInProgress(player, Quests.THE_GRAND_TREE.questName, 1, 54) -> {
                 npc(FaceAnim.OLD_DEFAULT, "Hello there.")

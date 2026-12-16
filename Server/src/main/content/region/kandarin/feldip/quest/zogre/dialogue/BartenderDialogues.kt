@@ -42,6 +42,8 @@ class BartenderDialogues : DialogueFile() {
 
             DEFAULT -> {
                 stage = when {
+                    hasPortraitCorrect && getAttribute(p, ZogreUtils.TALK_ABOUT_TANKARD_AGAIN, false) -> CORRECT_PORTRAIT
+                    hasPortraitWrong && getAttribute(p, ZogreUtils.TALK_ABOUT_TANKARD_AGAIN, false) -> WRONG_PORTRAIT
                     hasTankard -> TANKARD
                     hasTornPage -> TORN_PAGE
                     hasBlackPrism -> BLACK_PRISM
@@ -112,11 +114,15 @@ class BartenderDialogues : DialogueFile() {
             106 -> player("I'm sorry to tell you this, but Brentle Vahn is dead - I believe he was murdered.").also { stage++ }
             107 -> npc(FaceAnim.SCARED, "Noooo! I'm shocked...").also { stage++ }
             108 -> npcl(FaceAnim.FRIENDLY, "...but not surprised. He was a good customer... but I knew he would sell his sword arm and do many a dark deed if paid enough.").also { stage++ }
-            109 -> npcl(FaceAnim.NEUTRAL, "If you need help bringing the culprit to justice, you let me know.").also { stage = END_DIALOGUE }
+            109 -> npcl(FaceAnim.NEUTRAL, "If you need help bringing the culprit to justice, you let me know.").also {
+                setAttribute(p, ZogreUtils.TALK_ABOUT_TANKARD_AGAIN, true)
+                if (getVarbit(p, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 3) setVarbit(p, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 4, true)
+                stage = END_DIALOGUE
+            }
 
             110 -> npcl(FaceAnim.NEUTRAL,"Oh yes, Brentle's tankard. Yeah, you've shown me this already. It belonged to Brentle Vahn, he was quite a common customer, though I've not seen him in a while.").also { stage++ }
             111 -> npcl(FaceAnim.NEUTRAL,"He was talking to some shifty looking wizard the other day. I don't know his name, but I'd recognise him if I saw him.").also {
-                setVarbit(p, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 4, true)
+                if (getVarbit(p, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 3) setVarbit(p, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 4, true)
                 stage = END_DIALOGUE
             }
 
@@ -139,9 +145,12 @@ class BartenderDialogues : DialogueFile() {
             502 -> player(FaceAnim.NEUTRAL,"You've just identified the man who I think sent Brentle Vahn to his death.").also { stage++ }
             503 -> player(FaceAnim.HALF_ASKING,"I'm bringing him to justice with the wizards' guild grand secretary. Can you sign this portrait to confirm he was talking to Brentle Vahn?").also { stage++ }
             504 -> npcl(FaceAnim.HAPPY, "I can and I will!").also {
-                removeItem(p, ZogreUtils.REALIST_PORTRAIT)
-                addItem(p, ZogreUtils.SIGNED_PORTRAIT)
-                stage++
+                if (removeItem(p, ZogreUtils.REALIST_PORTRAIT)) {
+                    addItemOrDrop(p, ZogreUtils.SIGNED_PORTRAIT)
+                    stage++
+                } else {
+                    stage = END_DIALOGUE
+                }
             }
             505 -> sendItemDialogue(p, ZogreUtils.SIGNED_PORTRAIT, "The Dragon Inn bartender signs the portrait.").also { stage++ }
             506 -> player(FaceAnim.FRIENDLY,"Thanks for your help, it's really very good of you.").also { stage++ }

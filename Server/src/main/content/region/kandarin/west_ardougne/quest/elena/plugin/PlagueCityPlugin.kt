@@ -262,10 +262,8 @@ class PlagueCityPlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, Items.BUCKET_OF_WATER_1929, Scenery.MUD_PATCH_11418) { player, _, _ ->
             val bucketUses = getAttribute(player, BUCKET_USES_ATTRIBUTE, 0)
-            if (bucketUses > 3 || !removeItem(player, Items.BUCKET_OF_WATER_1929) || getVarbit(
-                    player,
-                    MUD_PATCH_VARBIT
-                ) == 1
+            if (getQuestStage(player, Quests.PLAGUE_CITY.questName) != 3 || bucketUses > 3 ||
+                getVarbit(player, MUD_PATCH_VARBIT) == 1 || !removeItem(player, Items.BUCKET_OF_WATER_1929)
             ) {
                 sendMessage(player, "Nothing interesting happens.")
                 return@onUseWith true
@@ -373,7 +371,9 @@ class PlagueCityPlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.ROPE_954, Scenery.GRILL_11423) { player, _, _ ->
-            if (!removeItem(player, Items.ROPE_954)) {
+            if (getQuestStage(player, Quests.PLAGUE_CITY.questName) != 5 ||
+                getVarbit(player, TIED_ROPE_VARBIT) != 0 || !removeItem(player, Items.ROPE_954)
+            ) {
                 sendMessage(player, "Nothing interesting happens.")
                 return@onUseWith true
             }
@@ -393,7 +393,7 @@ class PlagueCityPlugin : InteractionListener {
                     2 -> {
                         animate(player, Animations.ROPE_TIE_3191)
                         playAudio(player, Sounds.PLAGUE_ATTACH_1731)
-                        setVarbit(player, TIED_ROPE_VARBIT, 5, true)
+                        setVarbit(player, TIED_ROPE_VARBIT, 1, true)
                         return@queueScript delayScript(player, 1)
                     }
                     3 -> {
@@ -445,19 +445,14 @@ class PlagueCityPlugin : InteractionListener {
          * Handles walking up or down the spooky stairs.
          */
 
-        on(
-            intArrayOf(Scenery.SPOOKY_STAIRS_2522, Scenery.SPOOKY_STAIRS_2523),
-            IntType.SCENERY,
-            "walk-down",
-            "walk-up",
-        ) { player, node ->
-            if (node.id == Scenery.SPOOKY_STAIRS_2522) {
-                sendMessage(player, "You walk down the stairs...")
-                teleport(player, Location(2537, 9671))
-            } else {
-                sendMessage(player, "You walk up the stairs...")
-                teleport(player, Location(2536, 3271))
-            }
+        on(Scenery.SPOOKY_STAIRS_2522, IntType.SCENERY, "walk-down") { player, _ ->
+            sendMessage(player, "You walk down the stairs...")
+            teleport(player, Location(2537, 9671))
+            return@on true
+        }
+        on(Scenery.SPOOKY_STAIRS_2523, IntType.SCENERY, "walk-up") { player, _ ->
+            sendMessage(player, "You walk up the stairs...")
+            teleport(player, Location(2536, 3271))
             return@on true
         }
 
@@ -465,9 +460,9 @@ class PlagueCityPlugin : InteractionListener {
          * Handles using the key on Elenas basement door.
          */
 
-        onUseWith(IntType.SCENERY, Items.KEY_423, Scenery.DOOR_2526) { player, _, _ ->
+        onUseWith(IntType.SCENERY, Items.KEY_423, Scenery.DOOR_2526) { player, _, node ->
             if (getQuestStage(player, Quests.PLAGUE_CITY.questName) >= 16) {
-                DoorActionHandler.handleAutowalkDoor(player, getScenery(Location(2539, 9672, 0))!!.asScenery())
+                DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
                 sendMessage(player, "You unlock the door.")
             } else {
                 sendMessage(player, "The door is locked.")

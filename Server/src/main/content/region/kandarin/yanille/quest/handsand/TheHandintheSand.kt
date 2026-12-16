@@ -32,7 +32,7 @@ class TheHandintheSand : Quest(Quests.THE_HAND_IN_THE_SAND) {
             line(player, "house near the !!Sandpit??.", line++)
             line(player, "Before I begin I will need to:", line++)
             line(player, "!!Have level 17 Thieving??.", line++, hasLevelStat(player, Skills.THIEVING, 17))
-            line(player, "!!Have level 49 Crafting??.", line++, hasLevelStat(player, Skills.THIEVING, 49))
+            line(player, "!!Have level 49 Crafting??.", line++, hasLevelStat(player, Skills.CRAFTING, 49))
         }
 
         if (stage == 1) {

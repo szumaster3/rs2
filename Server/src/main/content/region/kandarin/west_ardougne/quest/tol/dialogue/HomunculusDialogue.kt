@@ -2,8 +2,8 @@ package content.region.kandarin.west_ardougne.quest.tol.dialogue
 
 import content.data.Quests
 
+import core.api.finishQuest
 import core.api.getQuestStage
-import core.api.setQuestStage
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
@@ -149,7 +149,7 @@ class HomunculusDialogue(player: Player? = null) : Dialogue(player) {
                 5 -> npcl(FaceAnim.OLD_NORMAL, "Thrank you. For reward you speak me, I makes monsters.").also { stage++ }
                 6 -> {
                     end()
-                    setQuestStage(player, Quests.TOWER_OF_LIFE.questName, 100)
+                    finishQuest(player, Quests.TOWER_OF_LIFE.questName)
                 }
             }
 

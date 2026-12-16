@@ -4,12 +4,10 @@ import content.data.Quests
 
 import content.region.kandarin.port_khazard.quest.arena.cutscene.FightTreeCutscene
 import content.region.kandarin.port_khazard.quest.arena.cutscene.PrisonCutscene
-import content.region.kandarin.port_khazard.quest.arena.plugin.FightArenaPlugin.Companion.General
 import core.api.*
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
-import core.game.world.map.RegionManager
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -23,21 +21,21 @@ import shared.consts.NPCs
 class GeneralKhazardDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.LADY_SERVIL_258)
-        val general = findNPC(NPCs.LADY_SERVIL_258)!!
+        npc = NPC(NPCs.GENERAL_KHAZZARD_7552)
+        val general = findLocalNPC(player!!, NPCs.GENERAL_KHAZZARD_7552) ?: findLocalNPC(player!!, NPCs.GENERAL_KHAZARD_7551)
         when (getQuestStage(player!!, Quests.FIGHT_ARENA.questName)) {
             in 68..70 -> when (stage) {
                 0 -> npcl(FaceAnim.OLD_DEFAULT, "Out of the way, guard! I don't tolerate disruption when I'm watching slaves being slaughtered.").also { stage = END_DIALOGUE }
             }
             71 -> when (stage) {
                 0 -> {
-                    if (!anyInEquipment(player!!, Items.KHAZARD_HELMET_74, Items.KHAZARD_ARMOUR_75)) {
-                        face(player!!, general, 1)
+                    if (allInEquipment(player!!, Items.KHAZARD_HELMET_74, Items.KHAZARD_ARMOUR_75)) {
+                        general?.let { face(player!!, it, 1) }
                         sendPlayerDialogue(player!!, "General Khazard?").also { stage = 2 }
                     } else {
-                        face(player!!, general, 1)
-                        face(general, player!!, 1)
-                        sendNPCDialogue(player!!, NPCs.LADY_SERVIL_258, "Who dares enter my home? You? A feeble traveller?", FaceAnim.OLD_DEFAULT).also { stage = 6 }
+                        general?.let { face(player!!, it, 1) }
+                        general?.let { face(it, player!!, 1) }
+                        sendNPCDialogue(player!!, NPCs.GENERAL_KHAZZARD_7552, "Who dares enter my home? You? A feeble traveller?", FaceAnim.OLD_DEFAULT).also { stage = 6 }
                     }
                 }
 
@@ -52,16 +50,18 @@ class GeneralKhazardDialogue : DialogueFile() {
             72 -> when (stage) {
                 0 -> {
                     lockInteractions(player!!, 2)
-                    face(player!!, findNPC(NPCs.JUSTIN_SERVIL_267)!!, 1)
-                    face(findNPC(NPCs.JUSTIN_SERVIL_267)!!, player!!, 1)
-                    sendNPCDialogue(player!!, NPCs.JUSTIN_SERVIL_267, "You saved my life and my son's, I am eternally in your debt brave traveller.").also { stage++ }
+                    (findLocalNPC(player!!, NPCs.JUSTIN_SERVIL_267) ?: findLocalNPC(player!!, NPCs.JUSTIN_SERVIL_TATTY_7535))?.let {
+                        face(player!!, it, 1)
+                        face(it, player!!, 1)
+                    }
+                    sendNPCDialogue(player!!, NPCs.JUSTIN_SERVIL_TATTY_7535, "You saved my life and my son's, I am eternally in your debt brave traveller.").also { stage++ }
                 }
                 1 -> {
-                    face(general, player!!, 1)
+                    general?.let { face(it, player!!, 1) }
                     npcl(FaceAnim.OLD_DEFAULT, "Haha, well done, well done that was rather entertaining. I am the great General Khazard, and the two men you just 'saved' are my property.").also { stage++ }
                 }
                 2 -> {
-                    face(player!!, general, 1)
+                    general?.let { face(player!!, it, 1) }
                     playerl(FaceAnim.ANGRY, "They belong to nobody.").also { stage++ }
                 }
                 3 -> npcl(FaceAnim.OLD_DEFAULT, "Well, I suppose we could find some arrangement for their freedom... hmmm?").also { stage++ }
@@ -78,8 +78,8 @@ class GeneralKhazardDialogue : DialogueFile() {
 
             87 -> when (stage) {
                 0 -> {
-                    face(general, player!!)
-                    face(player!!, general, 1)
+                    general?.let { face(it, player!!) }
+                    general?.let { face(player!!, it, 1) }
                     npcl(FaceAnim.OLD_ANGRY1, "How dare you speak to me, you are a slave of this arena now.").also { stage = END_DIALOGUE }
                 }
             }
@@ -95,8 +95,8 @@ class GeneralKhazardDialogue : DialogueFile() {
             89 -> when (stage) {
                 0 -> {
                     lock(player!!, 2)
-                    face(general, player!!, 1)
-                    face(player!!, general, 1)
+                    general?.let { face(it, player!!, 1) }
+                    general?.let { face(player!!, it, 1) }
                     npcl(FaceAnim.OLD_ANGRY1, "Not bad, not bad at all. I think you need a tougher challenge. Time for my puppy. Guards! Guards! Bring on Bouncer!").also { stage++ }
                 }
                 1 -> sendDialogue(player!!, "From above you hear a voice..... 'Ladies and gentlemen! Today's second round of battle is between the outsider and Bouncer.'").also { stage++ }
@@ -111,7 +111,7 @@ class GeneralKhazardDialogue : DialogueFile() {
                 0 -> {
                     lockInteractions(player!!, 4)
                     npcl(FaceAnim.OLD_NEARLY_CRYING, "Nooooo! Bouncer! How dare you? You've taken the life of my old friend. Now you'll suffer traveller, prepare to meet your maker.").also { stage++ }
-                    face(player!!, general, 1)
+                    general?.let { face(player!!, it, 1) }
                 }
                 1 -> playerl(FaceAnim.ANNOYED, "You agreed to let the Servils go if I stayed to fight.").also { stage++ }
                 2 -> npcl(FaceAnim.OLD_DEFAULT, "Indeed. I obviously underestimated you, although you still pale in comparsion to the might of General Khazard.").also { stage++ }
@@ -120,22 +120,27 @@ class GeneralKhazardDialogue : DialogueFile() {
                 5 -> {
                     end()
                     setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 97)
-                    RegionManager.getNpc(player!!.location, NPCs.LADY_SERVIL_258, 15)
-                    sendChat(findNPC(General.id)!!, "You shall die for your insolence.")
-                    General.attack(player!!)
+                    findLocalNPC(player!!, NPCs.GENERAL_KHAZZARD_7552)?.let {
+                        sendChat(it, "You shall die for your insolence.")
+                        it.attack(player!!)
+                    }
                 }
             }
 
             100 -> when (stage) {
                 0 -> {
-                    face(player!!, general, 1)
+                    general?.let { face(player!!, it, 1) }
                     playerl(FaceAnim.ANNOYED, "Didn't I kill you?").also { stage++ }
                 }
 
                 1 -> {
-                    face(general, player!!, 1)
+                    general?.let { face(it, player!!, 1) }
                     npcl(FaceAnim.OLD_DEFAULT, "You might not believe, it, young one, but you can't kill me.").also { stage = END_DIALOGUE }
                 }
+            }
+            else -> if (stage == 0) {
+                npcl(FaceAnim.OLD_DEFAULT, "Out of the way, guard! I don't tolerate disruption when I'm watching slaves being slaughtered.")
+                stage = END_DIALOGUE
             }
         }
     }

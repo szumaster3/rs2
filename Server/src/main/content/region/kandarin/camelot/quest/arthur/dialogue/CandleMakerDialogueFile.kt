@@ -2,11 +2,13 @@ package content.region.kandarin.camelot.quest.arthur.dialogue
 
 import content.data.GameAttributes
 import core.api.sendDialogue
+import core.api.removeItem
+import core.api.addItemOrDrop
+import core.api.inInventory
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
-import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -32,7 +34,7 @@ class CandleMakerDialogueFile : DialogueFile() {
                 } else {
                     npcl(FaceAnim.THINKING, "Have you got any wax yet?")
 
-                    if (player!!.hasItem(Item(Items.BUCKET_OF_WAX_30))) {
+                    if (inInventory(player!!, Items.BUCKET_OF_WAX_30)) {
                         stage = 25
                     } else {
                         stage = 20
@@ -65,10 +67,14 @@ class CandleMakerDialogueFile : DialogueFile() {
             20 -> playerl(FaceAnim.NEUTRAL, "Nope, not yet.").also { stage = END_DIALOGUE }
 
             25 -> playerl(FaceAnim.NEUTRAL, "Yes, I have some now.").also { stage++ }
-            26 -> sendDialogue(player!!, "You exchange the wax with the candle maker for a black candle.").also {
-                player!!.inventory.remove(Item(Items.BUCKET_OF_WAX_30, 1))
-                player!!.inventory.add(Item(Items.BLACK_CANDLE_38, 1))
-                player!!.setAttribute(GameAttributes.ATTR_STATE_TALK_CANDLE, false)
+            26 -> {
+                if (removeItem(player!!, Items.BUCKET_OF_WAX_30)) {
+                    addItemOrDrop(player!!, Items.BLACK_CANDLE_38)
+                    player!!.setAttribute(GameAttributes.ATTR_STATE_TALK_CANDLE, false)
+                    sendDialogue(player!!, "You exchange the wax with the candle maker for a black candle.")
+                } else {
+                    playerl(FaceAnim.NEUTRAL, "I don't have any wax with me.")
+                }
                 stage = END_DIALOGUE
             }
         }

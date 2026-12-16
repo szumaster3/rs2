@@ -209,7 +209,11 @@ class ScorpionCatcherPlugin : Quest(Quests.SCORPION_CATCHER), InteractionListene
             val attribute = scorpionAttribute(scorpionId) ?: return false
 
             if (!alreadyCaught) {
-                if (removeItem(player, Item(item.id, 1)) && addItem(player, newItemId)) {
+                if (removeItem(player, Item(item.id, 1))) {
+                    if (!addItem(player, newItemId)) {
+                        addItemOrDrop(player, item.id)
+                        return true
+                    }
                     setAttribute(player, attribute, true)
                     sendMessage(player, "You catch a scorpion!")
                     runTask(player, 1) {

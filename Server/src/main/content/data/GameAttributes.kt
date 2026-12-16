@@ -441,4 +441,11 @@ internal object GameAttributes {
     const val OLAF_VOLF_DELIVERED = "olafs-quest:volf-delivered"
     const val OLAF_VOLF_DELIVERED_SAVE = "/save:$OLAF_VOLF_DELIVERED"
     const val OLAF_ULFRIC_SPAWN = "olafs-quest:ulfric"
+
+    // Elemental workshop 2
+    const val EW2_QUEST_JIGGED = "/save:quest:ew2-jigged"
+    const val EW2_QUEST_DIPPED = "/save:quest:ew2-dipped"
+    const val EW2_QUEST_FLATTENED = "/save:quest:ew2-flattened"
+    const val EW2_QUEST_WATERED = "/save:quest:ew2-watered"
+    const val EW2_QUEST_WINDED = "/save:quest:ew2-winded"
 }

@@ -40,7 +40,7 @@ class WaterfallPlugin : OptionHandler() {
         SceneryDefinition.forId(1989).handlers["option:search"] = this
         SceneryDefinition.forId(1990).handlers["option:search"] = this
         SceneryDefinition.forId(1991).handlers["option:open"] = this
-        SceneryDefinition.forId(37247).handlers["option:open"] = this
+        SceneryDefinition.forId(37247).handlers["option:enter"] = this
         SceneryDefinition.forId(32711).handlers["option:open"] = this
         SceneryDefinition.forId(33046).handlers["option:open"] = this
         SceneryDefinition.forId(42313).handlers["option:open"] = this
@@ -78,7 +78,7 @@ class WaterfallPlugin : OptionHandler() {
                                             1,
                                         )
                                 ) ||
-                                player.getQuestRepository().isComplete("Waterfall")
+                                isQuestComplete(player, Quests.WATERFALL_QUEST.questName)
                             ) {
                                 player.packetDispatch.sendMessage("You walk through the door.")
                                 player.teleport(Location(2575, 9861))
@@ -111,7 +111,7 @@ class WaterfallPlugin : OptionHandler() {
                 }
 
             1999 ->
-                if (inInventory(player, 298, 1) || quest.getStage(player) < 30) {
+                if (hasAnItem(player, 298).container != null || quest.getStage(player) < 30) {
                     sendMessage(player, "You search the crate and find nothing.")
                 } else if (quest.getStage(player) >= 30 && !inInventory(player, 298, 1)) {
                     sendMessage(player, "You find a large key.")
@@ -164,7 +164,7 @@ class WaterfallPlugin : OptionHandler() {
                         if (quest.getStage(player) >= 30) {
                             if (!player.hasItem(Item(Items.GLARIALS_AMULET_295))) {
                                 player.packetDispatch.sendMessage("You search the chest and find a small amulet.")
-                                player.inventory.add(Item(Items.GLARIALS_AMULET_295, 1))
+                                addItemOrDrop(player, Items.GLARIALS_AMULET_295)
                             } else {
                                 player.packetDispatch.sendMessage("You search the chest and find nothing.")
                             }
@@ -183,11 +183,11 @@ class WaterfallPlugin : OptionHandler() {
 
             33066 ->
                 if (quest.getStage(player) >= 30) {
-                    if (!player.inventory.contains(296, 1)) {
+                    if (hasAnItem(player, Items.GLARIALS_URN_296).container == null) {
                         player.packetDispatch.sendMessage(
                             "You search the coffin and inside you find an urn full of ashes.",
                         )
-                        player.inventory.add(Item(Items.GLARIALS_URN_296, 1))
+                        addItemOrDrop(player, Items.GLARIALS_URN_296)
                     } else {
                         player.packetDispatch.sendMessage("You search the coffin and find nothing.")
                     }
@@ -197,7 +197,7 @@ class WaterfallPlugin : OptionHandler() {
             2020 -> player.dialogueInterpreter.open("waterfall_tree_dialogue", 0)
             305 -> player.dialogueInterpreter.open(305, node)
             1990 ->
-                if (inInventory(player, 293, 1) || quest.getStage(player) < 30) {
+                if (hasAnItem(player, 293).container != null || quest.getStage(player) < 30) {
                     sendMessage(player, "You search the crate and find nothing.")
                 } else if (quest.getStage(player) >= 30 && !inInventory(player, 293, 1)) {
                     sendMessage(player, "You find a large key.")
@@ -226,7 +226,7 @@ class WaterfallPlugin : OptionHandler() {
                 if (player.inventory.contains(292, 1) || quest.getStage(player) != 20) {
                     player.packetDispatch.sendMessage("You search the bookcase and find nothing of interest.")
                 } else if (!player.hasItem(Item(Items.BOOK_ON_BAXTORIAN_292)) && quest.getStage(player) == 20) {
-                    player.inventory.add(Item(Items.BOOK_ON_BAXTORIAN_292, 1))
+                    addItemOrDrop(player, Items.BOOK_ON_BAXTORIAN_292)
                     player.packetDispatch.sendMessage(
                         "You search the bookcase and find a book named 'Book on Baxtorian'",
                     )
@@ -254,6 +254,7 @@ class WaterfallPlugin : OptionHandler() {
                         override fun pulse(): Boolean {
                             player.packetDispatch.sendMessage("You are washed downstream but feel lucky to be alive.")
                             player.teleport(Location(2527, 3413))
+                            player.logoutListeners.remove("waterfall")
                             return true
                         }
                     },
@@ -395,15 +396,19 @@ class WaterfallPlugin : OptionHandler() {
             val useditem = event.usedItem
             val scenery = event.usedWith as Scenery
 
-            if (useditem.id == ROPE.id && scenery.id == 1996 || scenery.id == 1997) {
+            if (useditem.id == ROPE.id && (scenery.id == 1996 || scenery.id == 1997)) {
                 player.lock(8)
                 player.animate(Animation.create(Animations.FAVOUR_SITTING_CHAIR_READY_774))
+                if (player in SWIMMERS) return true
                 SWIMMERS.add(player)
-                if (SWIMMERS.size == 0 || ROPES.size == 0) {
+                if (ROPES.isEmpty()) {
                     handleObjects(true, player)
                 }
                 player.logoutListeners["waterfall"] = { player1: Player ->
                     player1.location = player.location.transform(0, 0, 0)
+                    if (SWIMMERS.remove(player1) && SWIMMERS.isEmpty()) {
+                        handleObjects(false, player1)
+                    }
                 }
                 player.pulseManager.run(
                     object : Pulse(2, player) {
@@ -483,7 +488,7 @@ class WaterfallPlugin : OptionHandler() {
                 player.packetDispatch.sendMessage("But nothing happens.", 4)
             }
             if ((useditem.id == AIR_RUNE.id || useditem.id == EARTH_RUNE.id || useditem.id == WATER_RUNE.id) &&
-                scenery.id == 2004
+                scenery.id == 2004 && getQuestStage(player, Quests.WATERFALL_QUEST.questName) == 30
             ) {
                 if (player.inventory.contains(555, 6) &&
                     player.inventory.contains(556, 6) &&
@@ -496,12 +501,12 @@ class WaterfallPlugin : OptionHandler() {
                         player.packetDispatch.sendMessage("You have already placed the runes on the pillars.")
                         return false
                     }
+                    if (!player.inventory.remove(Item(AIR_RUNE.id, 6), Item(EARTH_RUNE.id, 6), Item(WATER_RUNE.id, 6))) {
+                        return true
+                    }
                     playRunestoneGraphics(player)
                     player.packetDispatch.sendMessage("You place one of each runestone on all six of the pillars.")
                     setAttribute(player, "waterfall_placed_runes", 1)
-                    player.inventory.remove(Item(AIR_RUNE.id, 6))
-                    player.inventory.remove(Item(EARTH_RUNE.id, 6))
-                    player.inventory.remove(Item(WATER_RUNE.id, 6))
                 } else {
                     player.packetDispatch.sendMessage("You do not have enough runestones to place on the pillars.")
                 }
@@ -509,7 +514,7 @@ class WaterfallPlugin : OptionHandler() {
 
             if (useditem.id == AMULET.id &&
                 scenery.id == 2006 &&
-                getQuestStage(player, Quests.WATERFALL_QUEST.questName) != 100 &&
+                getQuestStage(player, Quests.WATERFALL_QUEST.questName) == 30 &&
                 player.location !=
                 Location(
                     2603,
@@ -533,14 +538,17 @@ class WaterfallPlugin : OptionHandler() {
                     )
                 } else if (player.getAttribute<Any?>("waterfall_placed_runes") != null) {
                     player.lock(7)
-                    player.inventory.remove(AMULET)
                     player.packetDispatch.sendMessage("You place the amulet around the neck of the statue.")
                     player.packetDispatch.sendMessage("You hear a loud rumble from beneath...", 3)
                     player.packetDispatch.sendMessage("The ground raises up before you!", 6)
                     player.pulseManager.run(
                         object : Pulse(6, player) {
                             override fun pulse(): Boolean {
-                                player.teleport(Location(2603, 9914))
+                                if (getQuestStage(player, Quests.WATERFALL_QUEST.questName) == 30 &&
+                                    player.getAttribute<Any?>("waterfall_placed_runes") != null && player.inventory.remove(AMULET)
+                                ) {
+                                    player.teleport(Location(2603, 9914))
+                                }
                                 return true
                             }
                         },
@@ -548,14 +556,12 @@ class WaterfallPlugin : OptionHandler() {
                 }
             }
 
-            if (useditem.id == URN.id && scenery.id == 2014 && getQuestStage(player, Quests.WATERFALL_QUEST.questName) != 100) {
+            if (useditem.id == URN.id && scenery.id == 2014 && getQuestStage(player, Quests.WATERFALL_QUEST.questName) == 30) {
                 if (player.inventory.freeSlots() < 5) {
                     player.packetDispatch.sendMessage("You'll need 5 free inventory slots to take Glarial's treasure.")
                     return false
                 } else {
                     player.lock(10)
-                    player.inventory.remove(URN)
-                    player.inventory.add(URN_EMPTY)
                     player.packetDispatch.sendMessage("You carefully pour the ashes into the chalice")
                     player.packetDispatch.sendMessage("as you remove the Treasure of Baxtorian", 3)
                     player.packetDispatch.sendMessage("The chalice remains standing.", 6)
@@ -565,7 +571,13 @@ class WaterfallPlugin : OptionHandler() {
                     player.pulseManager.run(
                         object : Pulse(8, player) {
                             override fun pulse(): Boolean {
-                                finishQuest(player, Quests.WATERFALL_QUEST.questName)
+                                if (getQuestStage(player, Quests.WATERFALL_QUEST.questName) == 30 &&
+                                    player.inventory.freeSlots() >= 5 && player.inventory.remove(URN)
+                                ) {
+                                    addItemOrDrop(player, URN_EMPTY.id)
+                                    removeAttribute(player, "waterfall_placed_runes")
+                                    finishQuest(player, Quests.WATERFALL_QUEST.questName)
+                                }
                                 return true
                             }
                         },

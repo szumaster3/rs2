@@ -68,7 +68,7 @@ class FishingContestPlugin : InteractionListener {
                 Scenery.GATE_53 -> {
                     if (inBorders(player, 2647, 3468, 2652, 3469)) {
                         lock(player, 1)
-                        face(findNPC(NPCs.MCGRUBORFORESTER_231)!!, player, 3)
+                        findNPC(NPCs.MCGRUBORFORESTER_231)?.let { face(it, player, 3) }
                         sendNPCDialogue(player, NPCs.MCGRUBORFORESTER_231, "Hey! You can't come through here! This is private land!", FaceAnim.ANGRY)
                         sendMessage(player, "There might be a gap in the fence somewhere where he wouldn't see you sneak in.")
                         sendMessage(player, "You should look around.")
@@ -108,6 +108,10 @@ class FishingContestPlugin : InteractionListener {
          */
 
         on(NPCs.BONZO_225, IntType.NPC, "pay") { player, node ->
+            if (getAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_CONTEST, false)) {
+                sendMessage(player, "You've already paid, you don't need to pay me again!")
+                return@on true
+            }
             if(getQuestStage(player, Quests.FISHING_CONTEST.questName) >= 20) {
                 sendMessage(player, "You've already won the Fishing Competition and don't need to enter again.")
                 return@on true
@@ -127,7 +131,6 @@ class FishingContestPlugin : InteractionListener {
                 !getAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_STASH_GARLIC, false)
             ) {
                 if(removeItem(player, Items.GARLIC_1550, Container.INVENTORY)) {
-                    removeItem(player, Item(Items.GARLIC_1550, 1), Container.INVENTORY)
                     setAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_STASH_GARLIC, true)
                     sendItemDialogue(player, used.asItem(), "You stash the garlic in the pipe.")
                 }

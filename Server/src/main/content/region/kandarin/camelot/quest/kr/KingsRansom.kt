@@ -35,8 +35,8 @@ class KingsRansom : Quest(Quests.KINGS_RANSOM) {
         drawReward(player, "33,000 Defence XP", ln++)
         drawReward(player, "5,000 Magic XP", ln++)
 
-        rewardXP(player, Skills.ATTACK, 3075.0)
-        rewardXP(player, Skills.DEFENCE, 3075.0)
+        rewardXP(player, Skills.DEFENCE, 33000.0)
+        rewardXP(player, Skills.MAGIC, 5000.0)
 
         addItemOrDrop(player, Items.ANTIQUE_LAMP_11137)
         setVarbit(player, Vars.VARBIT_QUEST_KING_RANSOM_PROGRESS_3888, 90, true)

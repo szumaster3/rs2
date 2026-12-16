@@ -48,7 +48,7 @@ private class LennissaDialogueFile : DialogueFile() {
                     // First talk.
                     else -> {
                         // Correct path.
-                        if(2390 + sequence == npc!!.id) {
+                        if(2390 + sequence == npc!!.id && getAttribute(player!!, GameAttributes.ZAROS_KHARRIM_TALK, false)) {
                             player(FaceAnim.HAPPY,"Hello.", "You would be Lennissa, I take it?").also { stage++ }
                         } else {
                             openDialogue(player!!, WrongLocationDialogue(), npc!!)
@@ -113,7 +113,7 @@ private class LennissaDialogueFile : DialogueFile() {
             52 -> npc("I have not much to offer as reward, but for these spare", "robes I wore while on assignment...").also { stage++ }
             53 -> npcl(FaceAnim.HALF_GUILTY, "Please find him and discover why I am cursed like this!").also {
                 setAttribute(player!!, GameAttributes.ZAROS_LENNISSA_TALK, true)
-                addItemOrDrop(player!!, Items.GHOSTLY_ROBE_6108, 1)
+                if (hasAnItem(player!!, Items.GHOSTLY_ROBE_6108).container == null) addItemOrDrop(player!!, Items.GHOSTLY_ROBE_6108, 1)
                 stage++
             }
             54 -> player("Where would I be able to find this Dhalak then?").also {
@@ -126,7 +126,7 @@ private class LennissaDialogueFile : DialogueFile() {
                     sendDialogue(player!!, "You don't have space for the reward.")
                 } else {
                     npc(FaceAnim.CALM_TALK, "Certainly, I am not sure how, but it returned to me by", "some magic or other.")
-                    addItem(player!!, Items.GHOSTLY_ROBE_6108, 1)
+                    if (hasAnItem(player!!, Items.GHOSTLY_ROBE_6108).container == null) addItem(player!!, Items.GHOSTLY_ROBE_6108, 1)
                 }
             }
             // First path.

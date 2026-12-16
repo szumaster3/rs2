@@ -39,7 +39,7 @@ class GalahadDialogue : DialogueFile() {
                 Topic(FaceAnim.NEUTRAL, "Are you any relation to Brother Galahad?", 3),
                 IfTopic(FaceAnim.NEUTRAL, "I'm on a quest to find the Holy Grail!", 20, getQuestStage(player!!, Quests.HOLY_GRAIL.questName) >= 20 && !isQuestComplete(player!!, Quests.HOLY_GRAIL.questName)),
                 Topic(FaceAnim.NEUTRAL, "Do you get lonely here on your own?", 10),
-                IfTopic(FaceAnim.NEUTRAL, "I seek an item from the realm of the Fisher King.", 70, (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) == 30) && !player!!.hasItem(Item(Items.HOLY_TABLE_NAPKIN_15, 1)),),
+                IfTopic(FaceAnim.NEUTRAL, "I seek an item from the realm of the Fisher King.", 70, (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) >= 30) && !player!!.hasItem(Item(Items.HOLY_TABLE_NAPKIN_15, 1)),),
             )
             3 -> npcl(FaceAnim.FRIENDLY, "I AM Brother Galahad.").also { stage++ }
             4 -> npcl(FaceAnim.FRIENDLY, "Although I've retired as a Knight, and now live as a solitary monk. Also, I prefer to be known as brother rather than sir now. Half a moment, your cup of tea is ready.").also { stage++ }
@@ -92,7 +92,9 @@ class GalahadDialogue : DialogueFile() {
             70 -> npcl(FaceAnim.NEUTRAL, "Funny you should mention that, but when I left there I took this small cloth from the table as a keepsake.").also { stage++ }
             71 -> playerl(FaceAnim.NEUTRAL, "I don't suppose I could borrow that? It could come in useful on my quest.").also { stage++ }
             72 -> sendItemDialogue(player!!, Items.HOLY_TABLE_NAPKIN_15, "Galahad reluctantly passes you a small cloth.").also {
-                addItemOrDrop(player!!, Items.HOLY_TABLE_NAPKIN_15)
+                if (!player!!.hasItem(Item(Items.HOLY_TABLE_NAPKIN_15, 1))) {
+                    addItemOrDrop(player!!, Items.HOLY_TABLE_NAPKIN_15)
+                }
                 stage = STAGE_BETTER_GET_ON
             }
             73 -> playerl(FaceAnim.NEUTRAL, "I'd better get on with the quest.").also { stage = STAGE_GET_GOING }

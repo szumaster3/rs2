@@ -20,13 +20,26 @@ class AlomoneDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         val questStage = getQuestStage(player, Quests.HAZEEL_CULT.questName)
-        val hasMahjarrat = getAttribute(player, "hazeelcult:mahjarrat", true)
-        val hasCarnillean = getAttribute(player, "hazeelcult:carnillean", true)
+        val hasMahjarrat = getAttribute(player, "hazeelcult:mahjarrat", false)
+        val hasCarnillean = getAttribute(player, "hazeelcult:carnillean", false)
 
         when {
-            questStage >= 2 -> npcl(FaceAnim.FRIENDLY, "How did YOU get in here?")
-            hasMahjarrat && !hasCarnillean -> playerl(FaceAnim.FRIENDLY, "Hello, Alomone.")
-            else -> playerl(FaceAnim.FRIENDLY, "Hello again.")
+            questStage == 100 -> {
+                playerl(FaceAnim.FRIENDLY, "Hello again.")
+                stage = if (hasMahjarrat && !hasCarnillean) 1 else 2
+            }
+            questStage in 2..3 && hasCarnillean && !hasMahjarrat -> {
+                npcl(FaceAnim.FRIENDLY, "How did YOU get in here?")
+                stage = 1
+            }
+            hasMahjarrat && !hasCarnillean -> {
+                playerl(FaceAnim.FRIENDLY, "Hello, Alomone.")
+                stage = END_DIALOGUE
+            }
+            else -> {
+                playerl(FaceAnim.FRIENDLY, "Hello again.")
+                stage = END_DIALOGUE
+            }
         }
         return true
     }
@@ -35,8 +48,12 @@ class AlomoneDialogue(player: Player? = null) : Dialogue(player) {
         componentID: Int,
         buttonID: Int,
     ): Boolean {
+        if (stage == END_DIALOGUE) {
+            end()
+            return true
+        }
         when (getQuestStage(player!!, Quests.HAZEEL_CULT.questName)) {
-            2 -> when (stage) {
+            2, 3 -> when (stage) {
                 1 -> playerl(FaceAnim.FRIENDLY, "I've come for the Carnillean family armour. Hand it over, or face the consequences.").also { stage++ }
                 2 -> npcl(FaceAnim.FRIENDLY, "I thought I made it clear to the butler you could not be allowed to interfere with our mission. The incompetent fool must be going soft.").also { stage++ }
                 3 -> playerl(FaceAnim.FRIENDLY, "So, the butler's part of your sordid little cult, huh? Why is it ALWAYS butler? I should have known...").also { stage++ }

@@ -23,7 +23,7 @@ class CamelotTrainingRoomActivity : ActivityPlugin("Knight's training", true, fa
     override fun enter(e: Entity): Boolean {
         val result = super.enter(e)
 
-        if (e is Player) {
+        if (result && e is Player && CamelotSession.getSession(e) == null) {
             CamelotSession.create(e).start()
         }
 

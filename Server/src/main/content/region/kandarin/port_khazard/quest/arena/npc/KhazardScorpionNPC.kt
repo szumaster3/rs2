@@ -49,9 +49,9 @@ class KhazardScorpionNPC(id: Int = 0, location: Location? = null) : AbstractNPC(
         if (killer is Player) {
             if (getQuestStage(killer, Quests.FIGHT_ARENA.questName) == 88) {
                 setQuestStage(killer, Quests.FIGHT_ARENA.questName, 89)
+                removeAttribute(killer, "spawn-scorpion")
+                openDialogue(killer, GeneralKhazardDialogue())
             }
-            removeAttribute(killer, "spawn-scorpion")
-            openDialogue(killer, GeneralKhazardDialogue())
         }
         clear()
         super.finalizeDeath(killer)

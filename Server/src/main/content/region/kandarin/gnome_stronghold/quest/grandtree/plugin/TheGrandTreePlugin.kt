@@ -88,7 +88,7 @@ class TheGrandTreePlugin : InteractionListener {
 
         on(2444, IntType.SCENERY, "open") { player, node ->
             var loc = Location(2487, 3464, 2)
-            if (node.location == loc && !isQuestComplete(player, Quests.THE_GRAND_TREE.questName)) {
+            if (node.location == loc && getQuestStage(player, Quests.THE_GRAND_TREE.questName) == 70) {
                 if (getAttribute(player, TheGrandTreeUtils.TWIG_0, false) &&
                     getAttribute(player, TheGrandTreeUtils.TWIG_1, false) &&
                     getAttribute(player, TheGrandTreeUtils.TWIG_2, false) &&
@@ -117,7 +117,9 @@ class TheGrandTreePlugin : InteractionListener {
         }
 
         onUseWith(IntType.SCENERY, 788, 2436) { player, _, _ ->
-            if (!inInventory(player, Items.INVASION_PLANS_794)) {
+            if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) == 60 &&
+                hasAnItem(player, Items.INVASION_PLANS_794).container == null
+            ) {
                 SceneryBuilder.replace(
                     Scenery(2436, Location(2482, 3462, 1)),
                     Scenery(2437, Location(2482, 3462, 1)),
@@ -126,38 +128,43 @@ class TheGrandTreePlugin : InteractionListener {
                 player.animator.animate(Animation(Animations.HUMAN_OPENCUPBOARD_538))
                 sendItemDialogue(player, Items.INVASION_PLANS_794, "You found a scroll!")
                 addItemOrDrop(player, Items.INVASION_PLANS_794)
-                if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) < 60) {
-                    setQuestStage(player, Quests.THE_GRAND_TREE.questName, 60)
-                }
             } else {
                 sendDialogue(player, "The chest is locked.")
             }
             return@onUseWith true
         }
         onUseWith(IntType.SCENERY, Items.TWIGS_789, 2440) { player, used, with ->
+            if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) != 70 || !removeItem(player, used.asItem())) {
+                return@onUseWith true
+            }
             setAttribute(player, TheGrandTreeUtils.TWIG_0, true)
-            removeItem(player, used.asItem())
             GroundItemManager.create(used.asItem(), with.location, player)
             unlockTUZODoor(player)
             return@onUseWith true
         }
         onUseWith(IntType.SCENERY, Items.TWIGS_790, 2441) { player, used, with ->
+            if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) != 70 || !removeItem(player, used.asItem())) {
+                return@onUseWith true
+            }
             setAttribute(player, TheGrandTreeUtils.TWIG_1, true)
-            removeItem(player, used.asItem())
             GroundItemManager.create(used.asItem(), with.location, player)
             unlockTUZODoor(player)
             return@onUseWith true
         }
         onUseWith(IntType.SCENERY, Items.TWIGS_791, 2442) { player, used, with ->
+            if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) != 70 || !removeItem(player, used.asItem())) {
+                return@onUseWith true
+            }
             setAttribute(player, TheGrandTreeUtils.TWIG_2, true)
-            removeItem(player, used.asItem())
             GroundItemManager.create(used.asItem(), with.location, player)
             unlockTUZODoor(player)
             return@onUseWith true
         }
         onUseWith(IntType.SCENERY, Items.TWIGS_792, 2443) { player, used, with ->
+            if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) != 70 || !removeItem(player, used.asItem())) {
+                return@onUseWith true
+            }
             setAttribute(player, TheGrandTreeUtils.TWIG_3, true)
-            removeItem(player, used.asItem())
             GroundItemManager.create(used.asItem(), with.location, player)
             unlockTUZODoor(player)
             return@onUseWith true
@@ -197,18 +204,13 @@ class TheGrandTreePlugin : InteractionListener {
         }
 
         on(32319, IntType.SCENERY, "search") { player, node ->
-            if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) < 99 || player.hasItem(Item(Items.DACONIA_ROCK_793))) {
+            if (getQuestStage(player, Quests.THE_GRAND_TREE.questName) != 99 || hasAnItem(player, Items.DACONIA_ROCK_793).container != null) {
                 return@on true
             }
 
-            if (node.location ==
-                TheGrandTreeUtils.ROOTS_LOCATION[
-                    getAttribute(
-                        player,
-                        TheGrandTreeUtils.DRACONIA_ROCK,
-                        1,
-                    ),
-                ]
+            if (node.location == TheGrandTreeUtils.ROOTS_LOCATION.getOrNull(
+                    getAttribute(player, TheGrandTreeUtils.DRACONIA_ROCK, 1) - 1
+                )
             ) {
                 sendItemDialogue(player, Item(Items.DACONIA_ROCK_793), "You've found a Daconia rock!")
                 addItemOrDrop(player, Items.DACONIA_ROCK_793)

@@ -79,7 +79,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
     }
 
     override fun onAreaVisited(player: Player) {
-        if (inBorders(player, SEERS_COURTHOUSE_AREA) && player.prayer.equals(PrayerType.PIETY)) {
+        if (inBorders(player, SEERS_COURTHOUSE_AREA) && isPrayerActive(player, PrayerType.PIETY)) {
             finishTask(
                 player,
                 DiaryLevel.HARD,
@@ -97,7 +97,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
             )
         }
 
-        when (player.viewport.region!!.id) {
+        when (player.viewport.region?.id) {
             10805 -> {
                 if (event.itemId == Items.FLAX_1779) {
                     progressIncrementalTask(player, DiaryProgress.SEERS_FLAX)
@@ -152,7 +152,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
     }
 
     override fun onNpcKilled(player: Player, event: NPCKillEvent) {
-        when (player.viewport.region!!.id) {
+        when (player.viewport.region?.id) {
             10906 -> {
                 if (event.npc.id in WORKSHOP_ELEMENTALS) {
                     progressFlaggedTask(player, DiaryProgress.SEERS_ELEMENTALS, 1 shl (event.npc.id - NPCs.ELEMENTAL_FIRE_1019))
@@ -234,14 +234,14 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
     }
 
     override fun onItemPurchasedFromShop(player: Player, event: ItemShopPurchaseEvent) {
-        if (event.itemId == Items.CANDLE_36 && player.viewport.region!!.id == 11061) {
+        if (event.itemId == Items.CANDLE_36 && player.viewport.region?.id == 11061) {
             finishTask(
                 player,
                 DiaryLevel.EASY,
                 EasyTasks.BUY_CANDLE
             )
         }
-        if (event.itemId in RANGING_GUILD_STOCK && player.viewport.region!!.id == 10549) {
+        if (event.itemId in RANGING_GUILD_STOCK && player.viewport.region?.id == 10549) {
             finishTask(
                 player,
                 DiaryLevel.MEDIUM,
@@ -251,7 +251,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
     }
 
     override fun onPrayerPointsRecharged(player: Player, event: PrayerPointsRechargeEvent) {
-        if (player.viewport.region!!.id == 10806) {
+        if (player.viewport.region?.id == 10806) {
             if (event.altar.id == Scenery.ALTAR_409 || event.altar.id == Scenery.ALTAR_19145) {
                 finishTask(
                     player,

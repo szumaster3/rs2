@@ -43,6 +43,10 @@ class ALazyGuardDialogue : DialogueFile() {
 
             in 50..67 -> when (stage) {
                 0 -> {
+                    if (getVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627) == 2) {
+                        end()
+                        return
+                    }
                     if (!allInEquipment(player!!, Items.KHAZARD_HELMET_74, Items.KHAZARD_ARMOUR_75) && !inInventory(player!!, Items.KHALI_BREW_77)) {
                         face(player!!, guardLocation)
                         setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 0)
@@ -63,8 +67,11 @@ class ALazyGuardDialogue : DialogueFile() {
                 2 -> player(FaceAnim.HALF_ASKING,"Do you still fancy a drink?").also { stage++ }
                 3 -> npcl(FaceAnim.HALF_GUILTY, "I really shouldn't... oh... ok then just the one.").also { stage++ }
                 4 -> {
+                    if (!removeItem(player!!, Items.KHALI_BREW_77)) {
+                        end()
+                        return
+                    }
                     sendItemDialogue(player!!, Item(Items.KHALI_BREW_77), "You hand a bottle of Khali brew to the guard. He takes a mouthful of the drink.").also {
-                        removeItem(player!!, Items.KHALI_BREW_77)
                         setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 1)
                         stage = 5
                     }
@@ -80,13 +87,13 @@ class ALazyGuardDialogue : DialogueFile() {
                 13 -> playerl(FaceAnim.NEUTRAL, "No problem. I'll keep them in line.").also { stage++ }
                 14 -> {
                     end()
-                    setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 2)
+                    setVarbit(player!!, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 2, true)
                 }
             }
 
             in 68..99 -> when (stage) {
                 0 -> {
-                    if (!inInventory(player!!, Items.KHAZARD_CELL_KEYS_76)) {
+                    if (hasAnItem(player!!, Items.KHAZARD_CELL_KEYS_76).container == null) {
                         face(player!!, guardLocation)
                         playerl(FaceAnim.HALF_GUILTY, "Hi, er.. I lost the keys.").also { stage = 2 }
                     } else {
@@ -100,7 +107,7 @@ class ALazyGuardDialogue : DialogueFile() {
                 3 -> npcl(FaceAnim.DRUNK, "...and I'm drunk. Here, take my spare set.").also { stage++ }
                 4 -> {
                     end()
-                    addItemOrDrop(player!!, Items.KHAZARD_CELL_KEYS_76, 1)
+                    if (hasAnItem(player!!, Items.KHAZARD_CELL_KEYS_76).container == null) addItemOrDrop(player!!, Items.KHAZARD_CELL_KEYS_76, 1)
                 }
             }
 

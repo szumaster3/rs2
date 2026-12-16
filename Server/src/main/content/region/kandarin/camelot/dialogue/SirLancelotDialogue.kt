@@ -57,7 +57,7 @@ class SirLancelotDialogue(player: Player? = null) : Dialogue(player) {
                     // Merlin Crystal: Searching for a quest.
                     IfTopic("I seek a quest!", 2, merlinStage == 0),
                     // Merlin Crystal: Investigating how to free Merlin: Learning how to enter Keep Le Faye.
-                    IfTopic("Any ideas on how to get into Morgan Le Faye's stronghold?", 3, merlinStage == 20)
+                    IfTopic("Any ideas on how to get into Morgan Le Faye's stronghold?", 7, merlinStage == 20)
                 )
             }
 
@@ -86,9 +86,11 @@ class SirLancelotDialogue(player: Player? = null) : Dialogue(player) {
             9 -> npcl(FaceAnim.NEUTRAL, "There are two ways in that I know of, the large heavy front doors, and the sea entrance, only penetrable by boat.").also { stage++ }
 
             10 -> {
-                end()
                 npcl(FaceAnim.NEUTRAL, "They take all their deliveries by boat.")
-                setQuestStage(player!!, Quests.MERLINS_CRYSTAL.questName, 30)
+                if (getQuestStage(player!!, Quests.MERLINS_CRYSTAL.questName) == 20) {
+                    setQuestStage(player!!, Quests.MERLINS_CRYSTAL.questName, 30)
+                }
+                stage = END_DIALOGUE
             }
 
             // Holy Grail: Searching for a quest.

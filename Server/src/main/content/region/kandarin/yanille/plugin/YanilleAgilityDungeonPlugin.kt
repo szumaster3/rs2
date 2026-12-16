@@ -65,6 +65,9 @@ class YanilleAgilityDungeonPlugin : MapZone("Yanille agility", true), Interactio
          */
 
         on(intArrayOf(Scenery.PILE_OF_RUBBLE_2318, Scenery.PILE_OF_RUBBLE_2317), IntType.SCENERY, "climb-up", "climb-down") { player, target ->
+            val option = getUsedOption(player)
+            if ((target.id == Scenery.PILE_OF_RUBBLE_2317 && !option.equals("climb-up", true)) ||
+                (target.id == Scenery.PILE_OF_RUBBLE_2318 && !option.equals("climb-down", true))) return@on false
 
             if (getStatLevel(player, Skills.AGILITY) < 67) {
                 sendMessage(player, "You need an agility level of at least 67 in order to do this.")

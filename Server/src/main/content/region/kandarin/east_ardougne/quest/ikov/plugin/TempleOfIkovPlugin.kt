@@ -105,7 +105,7 @@ class TempleOfIkovPlugin : InteractionListener {
         }
 
         onUseWith(SCENERY, Items.LEVER_83, Scenery.LEVER_BRACKET_86) { player, used, with ->
-            removeItem(player, used)
+            if (!removeItem(player, used.asItem())) return@onUseWith true
             replaceScenery(with.asScenery(), Scenery.LEVER_87, 20)
             sendDialogue(player, "You fit the lever into the bracket.")
             return@onUseWith true
@@ -168,7 +168,6 @@ class TempleOfIkovPlugin : InteractionListener {
         }
 
         on(Scenery.DOOR_92, SCENERY, "open") { player, node ->
-            removeAttribute(player, GameAttributes.QUEST_IKOV_WARRIOR_INST)
             if (getQuestStage(player, Quests.TEMPLE_OF_IKOV.questName) >= 3) {
                 DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
             } else {
@@ -224,17 +223,20 @@ class TempleOfIkovPlugin : InteractionListener {
         on(Items.STAFF_OF_ARMADYL_84, IntType.GROUND_ITEM, "take") { player, node ->
             if (getQuestStage(player, Quests.TEMPLE_OF_IKOV.questName) >= 6 && getAttribute(player, GameAttributes.QUEST_IKOV_SELECTED_END, 0) == 1) {
                 sendMessage(player, "You decide not to steal the staff as you have agreed to help the Guardians")
+                return@on true
             }
             val npcID = findLocalNPCs(player, intArrayOf(NPCs.IKOV_GUARDIANMALE_274, NPCs.IKOV_GUARDIANFEMALE_275), 4)
             if (npcID.isNotEmpty()) {
                 sendChat(npcID[0], "That is not thine to take!")
                 npcID[0].attack(player)
             } else {
-                if (getQuestStage(player, Quests.TEMPLE_OF_IKOV.questName) == 5) {
+                val before = amountInInventory(player, Items.STAFF_OF_ARMADYL_84)
+                PickupHandler.take(player, node as GroundItem)
+                if (getQuestStage(player, Quests.TEMPLE_OF_IKOV.questName) == 5 &&
+                    amountInInventory(player, Items.STAFF_OF_ARMADYL_84) > before) {
                     setQuestStage(player, Quests.TEMPLE_OF_IKOV.questName, 6)
                     setAttribute(player, GameAttributes.QUEST_IKOV_SELECTED_END, 2)
                 }
-                PickupHandler.take(player, node as GroundItem)
             }
             return@on true
         }

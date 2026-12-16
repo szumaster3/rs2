@@ -1,5 +1,7 @@
 package content.region.kandarin.gnome_stronghold.quest.waterfall.dialogue
 
+import core.api.hasSpaceFor
+import core.api.sendMessage
 import core.game.dialogue.Dialogue
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -10,6 +12,7 @@ import core.game.world.GameWorld.Pulser
 import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import shared.consts.Animations
+import shared.consts.Components
 
 @Initializable
 class MithrilSeedsDialogue(player: Player? = null) : Dialogue(player) {
@@ -24,7 +27,7 @@ class MithrilSeedsDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (interfaceId) {
-            228 -> when (buttonId) {
+            Components.MULTI2_228 -> when (buttonId) {
                 1 -> {
                     player.lock(2)
                     player.faceLocation(flower!!.getFaceLocation(player.location))
@@ -33,13 +36,13 @@ class MithrilSeedsDialogue(player: Player? = null) : Dialogue(player) {
                         object : Pulse(2, player, flower) {
                             override fun pulse(): Boolean {
                                 val reward = Item(2460 + (flower!!.id - 2980 shl 1))
-                                if (reward == null || !player.inventory.hasSpaceFor(reward)) {
-                                    player.packetDispatch.sendMessage("Not enough space in your inventory.")
+                                if (reward == null || !hasSpaceFor(player,reward)) {
+                                    sendMessage(player,"Not enough space in your inventory.")
                                     return true
                                 }
                                 if (SceneryBuilder.remove(flower)) {
                                     player.inventory.add(reward)
-                                    player.packetDispatch.sendMessage("You pick the flowers.")
+                                    sendMessage(player,"You pick the flowers.")
                                 }
                                 return true
                             }

@@ -122,7 +122,7 @@ class MurderMysteryPlugin : InteractionListener {
                 1 -> {
                     sendDialogue(player, "As you approach the gate the guard dog starts barking loudly at you. There is no way an intruder could have committed the murder. It must have been someone the dog knew to get past it quietly.")
                     setAttribute(player, MurderMystery.attributeNoiseClue, true)
-                    sendChat(findNPC(NPCs.MURDER_MYSTERY_GUARDDOG_821)!!, "BARK")
+                    findNPC(NPCs.MURDER_MYSTERY_GUARDDOG_821)?.let { sendChat(it, "BARK") }
                     return@on true
                 }
 

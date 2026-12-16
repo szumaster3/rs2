@@ -24,7 +24,12 @@ class GutanothChestPlugin : InteractionListener {
     override fun defineListeners() {
         on(shared.consts.Scenery.CHEST_2827, IntType.SCENERY, "open") { player, node ->
             val delay = getAttribute(player, "gutanoth-chest-delay", 0L)
-            GameWorld.Pulser.submit(ChestPulse(player, System.currentTimeMillis() > delay, node as Scenery))
+            if (System.currentTimeMillis() < delay) {
+                sendMessage(player, "You have already searched this chest.")
+                return@on true
+            }
+            lock(player, 4)
+            GameWorld.Pulser.submit(ChestPulse(player, node as Scenery))
             return@on true
         }
     }
@@ -33,14 +38,14 @@ class GutanothChestPlugin : InteractionListener {
 /**
  * Handles the chest opening pulse.
  */
-private class ChestPulse(val player: Player, val isLooted: Boolean, val chest: Scenery) : Pulse() {
+private class ChestPulse(val player: Player, val chest: Scenery) : Pulse() {
 
     private var ticks = 0
 
     override fun pulse(): Boolean {
         when (ticks++) {
             0 -> {
-                lock(player, 3)
+                if (System.currentTimeMillis() < getAttribute(player, "gutanoth-chest-delay", 0L)) return true
                 animate(player, Animations.HUMAN_OPENCHEST_536)
                 SceneryBuilder.replace(chest, Scenery(2828, chest.location, chest.rotation), 5)
             }
@@ -56,13 +61,11 @@ private class ChestPulse(val player: Player, val isLooted: Boolean, val chest: S
      * Gives loot to the player or spawns an NPC as a reward.
      */
     private fun lootChest() {
-        if (isLooted) {
+        if (System.currentTimeMillis() < getAttribute(player, "gutanoth-chest-delay", 0L)) {
             sendMessage(player, "You have already searched this chest.")
-            setAttribute(player, "/save:gutanoth-chest-delay", System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(15))
-        } else {
-            sendMessage(player, "You open the chest and find nothing.")
             return
         }
+        setAttribute(player, "/save:gutanoth-chest-delay", System.currentTimeMillis() + TimeUnit.SECONDS.toMillis(15))
 
         val reward = Rewards.values().random()
         player.sendChat(reward.message)
@@ -72,17 +75,17 @@ private class ChestPulse(val player: Player, val isLooted: Boolean, val chest: S
                 if (!player.inventory.add(Item(reward.id))) {
                     GroundItemManager.create(
                         Item(reward.id),
-                        player.location
+                        player
                     )
                 }
             }
             RewardType.NPC -> {
-                val npc = NPC(reward.id).apply {
+                NPC(reward.id).apply {
                     location = player.location
                     isAggressive = true
                     isRespawn = false
-                    properties.combatPulse.attack(player)
                     init()
+                    properties.combatPulse.attack(player)
                 }
             }
         }

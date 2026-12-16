@@ -4,6 +4,7 @@ import content.data.Quests
 
 import core.api.addItemOrDrop
 import core.api.getQuestStage
+import core.api.hasAnItem
 import core.api.sendDialogue
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.AbstractNPC
@@ -21,7 +22,9 @@ class KhazardWarlordNPC(id: Int = 0, location: Location? = null) : AbstractNPC(i
     override fun getIds(): IntArray = intArrayOf(NPCs.KHAZARD_WARLORD_477)
 
     override fun finalizeDeath(killer: Entity?) {
-        if (getQuestStage(killer as Player, Quests.TREE_GNOME_VILLAGE.questName) == 40) {
+        if (killer is Player && getQuestStage(killer, Quests.TREE_GNOME_VILLAGE.questName) == 40 &&
+            hasAnItem(killer, Items.ORBS_OF_PROTECTION_588).container == null
+        ) {
             sendDialogue(killer, "As the warlord falls to the ground, a ghostly vapour floats upwards from his battle-worn armour. You search his satchel and find the orbs of protection.")
             addItemOrDrop(killer, Items.ORBS_OF_PROTECTION_588)
         }

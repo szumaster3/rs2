@@ -417,7 +417,7 @@ class WatchTowerPlugin : InteractionListener {
             animate(player, Animations.QIP_WATCHTOWER_READ_SCROLL_5354)
             sendDialogue(player, "You memorise what is written on the scroll.")
             runTask(player, 3) {
-                removeItem(player, node.asItem(), Container.INVENTORY)
+                if (!removeItemFromSlot(player, node.asItem())) return@runTask
                 sendDialogueLines(player, "You can now cast the Watchtower teleport spell... ...Provided you", "have the required runes and magic level.")
                 setAttribute(player, GameAttributes.WATCHTOWER_TELEPORT, true)
                 sendMessage(player, "The scroll crumbles to dust.")
@@ -516,6 +516,18 @@ class WatchTowerPlugin : InteractionListener {
          */
 
         onUseWith(IntType.NPC, Items.MAGIC_OGRE_POTION_2395, *OGRE_SHAMAN) { player, _, npc ->
+            if (getQuestStage(player, Quests.WATCHTOWER.questName) != 85 || !inInventory(player, Items.MAGIC_OGRE_POTION_2395)) return@onUseWith true
+            val shamanVarbit = when (npc.id) {
+                5175 -> 3131
+                5180 -> 3132
+                5183 -> 3133
+                5186 -> 3134
+                5189 -> 3135
+                5192 -> 3136
+                else -> return@onUseWith true
+            }
+            if (getVarbit(player, shamanVarbit) != 0) return@onUseWith true
+            setVarbit(player, shamanVarbit, 1, true)
             stopWalk(player)
             val anim = Animation(Animations.QIP_WATCHTOWER_POUR_VIAL_5361)
 
@@ -526,21 +538,20 @@ class WatchTowerPlugin : InteractionListener {
             sendMessage(player, "There is a bright flash!")
             sendMessage(player, "The ogre dissolves into spirit form.")
 
-            val count = player.getAttribute(GameAttributes.WATCHTOWER_OGRE_DESTROY_COUNT) ?: 0
-            val killCount = count + 1
+            val killCount = (3131..3136).count { getVarbit(player, it) == 1 }
 
             player.setAttribute(GameAttributes.WATCHTOWER_OGRE_DESTROY_COUNT, killCount)
 
+            if (killCount >= 6) {
+                setQuestStage(player, Quests.WATCHTOWER.questName, 90)
+                removeAttribute(player, GameAttributes.WATCHTOWER_OGRE_DESTROY_COUNT)
+                addItemOrDrop(player, Items.CRYSTAL_2382, 1)
+                sendItemDialogue(player, Items.CRYSTAL_2382, "A crystal drops from the hand of the dissappearing ogre. You snatch it up quickly.")
+            } else {
+                sendPlayerDialogue(player, "That's $killCount destroyed...")
+            }
             queueScript(player, anim.duration, QueueStrength.WEAK) {
                 npc.asNpc().clear()
-                if (killCount >= 6) {
-                    setQuestStage(player, Quests.WATCHTOWER.questName, 90)
-                    removeAttribute(player, GameAttributes.WATCHTOWER_OGRE_DESTROY_COUNT)
-                    sendItemDialogue(player, Items.CRYSTAL_2382, "A crystal drops from the hand of the dissappearing ogre. You snatch it up quickly.")
-                    addItemOrDrop(player, Items.CRYSTAL_2382, 1)
-                } else {
-                    sendPlayerDialogue(player, "That's $killCount destroyed...")
-                }
                 return@queueScript stopExecuting(player)
             }
 
@@ -572,6 +583,14 @@ class WatchTowerPlugin : InteractionListener {
                 return@on true
             }
 
+            if (hasAnItem(player, Items.CRYSTAL_2383).container != null) {
+                sendMessage(player, "You already have a crystal.")
+                return@on true
+            }
+            if (freeSlots(player) == 0) {
+                sendMessage(player, "You need some inventory space.")
+                return@on true
+            }
             animate(player, SkillingTool.getPickaxe(player)!!.animation)
             sendItemDialogue(player, Items.CRYSTAL_2383, "A crack appears in the rock and you prise a crystal out.")
             addItem(player, Items.CRYSTAL_2383, 1)
@@ -583,21 +602,25 @@ class WatchTowerPlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, CRYSTALS, *PILLARS) { player, used, with ->
+            if (getQuestStage(player, Quests.WATCHTOWER.questName) != 95) {
+                sendMessage(player, "You are not ready to activate the shield yet.")
+                return@onUseWith true
+            }
             val success = when {
                 used.id == Items.CRYSTAL_2383 && with.id == Scenery.PILLAR_21546 -> {
-                    removeItem(player, used.asItem()).also {
+                    (getVarbit(player, Vars.VARBIT_QUEST_WATCHTOWER_CRYSTAL_PILLAR_STATE_3130) == 0 && removeItem(player, used.asItem())).also {
                         if (it) setVarbit(player, Vars.VARBIT_QUEST_WATCHTOWER_CRYSTAL_PILLAR_STATE_3130, 1, true) }
                 }
                 used.id == Items.CRYSTAL_2382 && with.id == Scenery.PILLAR_20022 -> {
-                    removeItem(player, used.asItem()).also {
+                    (getVarbit(player, Vars.VARBIT_QUEST_WATCHTOWER_NW_PILLAR_3127) == 0 && removeItem(player, used.asItem())).also {
                         if (it) setVarbit(player, Vars.VARBIT_QUEST_WATCHTOWER_NW_PILLAR_3127, 1, true) }
                 }
                 used.id == Items.CRYSTAL_2381 && with.id == Scenery.PILLAR_20030 -> {
-                    removeItem(player, used.asItem()).also {
+                    (getVarbit(player, Vars.VARBIT_QUEST_WATCHTOWER_SE_PILLAR_3129) == 0 && removeItem(player, used.asItem())).also {
                         if (it) setVarbit(player, Vars.VARBIT_QUEST_WATCHTOWER_SE_PILLAR_3129, 1, true) }
                 }
                 used.id == Items.CRYSTAL_2380 && with.id == Scenery.PILLAR_20026 -> {
-                    removeItem(player, used.asItem()).also {
+                    (getVarbit(player, Vars.VARBIT_QUEST_WATCHTOWER_SW_PILLAR_3128) == 0 && removeItem(player, used.asItem())).also {
                         if (it) setVarbit(player, Vars.VARBIT_QUEST_WATCHTOWER_SW_PILLAR_3128, 1, true) }
                 }
                 else -> false
@@ -627,9 +650,14 @@ class WatchTowerPlugin : InteractionListener {
                 return@on true
             }
 
-            for (i in (3027..3030)) if (getVarbit(player, i) != 1) {
+            for (i in (3127..3130)) if (getVarbit(player, i) != 1) {
                 sendMessage(player,"You need to put the crystals on the correct pillars before the shield will work.")
                 sendMessage(player,"All that happens now is a rather unsatisfying clunking noise.")
+                return@on true
+            }
+
+            if (getQuestStage(player, Quests.WATCHTOWER.questName) != 95) {
+                sendMessage(player, "The shield is not ready yet.")
                 return@on true
             }
 
@@ -661,8 +689,8 @@ class WatchTowerPlugin : InteractionListener {
     inner class WatchtowerDialogue(val used : Item) : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when(stage) {
-                0 -> npc(FaceAnim.HALF_ASKING, "Another potion? Ooo no, I don't think so...")
-                1 -> npc(FaceAnim.WORRIED, "I can't let you use this anymore, it is just too dangerous", "I'd better take it from you before you injure yourself.")
+                0 -> npc(FaceAnim.HALF_ASKING, "Another potion? Ooo no, I don't think so...").also { stage++ }
+                1 -> npc(FaceAnim.WORRIED, "I can't let you use this anymore, it is just too dangerous", "I'd better take it from you before you injure yourself.").also { stage++ }
                 2 -> {
                     end()
                     if (inInventory(player!!, used.id)) {
@@ -684,7 +712,9 @@ class WatchTowerPlugin : InteractionListener {
                 1 -> npc(FaceAnim.HAPPY, "Your help was invaluable. Take this payment as a token", "of my gratitude.").also { stage++ }
                 2 -> npcl(FaceAnim.HAPPY, "Also, let me improve your Magic level for you.").also { stage++ }
                 3 -> npc(FaceAnim.HAPPY, "Here is a special item for you - it's a new spell. Read", "the scroll and you will be able to teleport yourself here.").also { stage++ }
-                4 -> end().also { finishQuest(player!!, Quests.WATCHTOWER.questName) }
+                4 -> end().also {
+                    if (getQuestStage(player!!, Quests.WATCHTOWER.questName) == 95) finishQuest(player!!, Quests.WATCHTOWER.questName)
+                }
             }
         }
     }

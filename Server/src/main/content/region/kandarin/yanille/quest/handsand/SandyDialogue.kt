@@ -36,14 +36,14 @@ class SandyDialogue(player: Player? = null) : Dialogue(player) {
                 sendDialogue(player, "You already have the rota, perhaps you should take both rotas back to Bert in Yanille.")
                 stage = END_DIALOGUE
             }
-            handProgress == 5 -> {
+            handProgress == 5 && questStage == 8 -> {
                 npcl(FaceAnim.NEUTRAL, "I don't have time to talk to you. Go away!")
                 stage = 7
             }
             inInventory(player, Items.MAGICAL_ORB_6950) && questStage == 9 -> {
                 sendDialogue(player, "You need to activate the magical scrying orb, obtained from the wizard in Yanille, to capture the conversation with Sandy!")
             }
-            inInventory(player, Items.MAGICAL_ORB_A_6951) -> {
+            questStage == 9 && inInventory(player, Items.MAGICAL_ORB_A_6951) -> {
                 player("Now, I'm going to ask you some questions and I want", "you to answer me truthfully...")
                 stage = 9
             }
@@ -63,7 +63,7 @@ class SandyDialogue(player: Player? = null) : Dialogue(player) {
         val handProgress = getVarbit(player, Vars.VARBIT_QUEST_THE_HAND_IN_THE_SAND_PROGRESS_1527)
         when (stage) {
             0 -> npcl(FaceAnim.HALF_ASKING, "Who wants to know?").also { stage++ }
-            1 -> player(FaceAnim.HALF_ASKING, "I'm [player name]. I'm here investigating the possible murder of a wizard.").also { stage++ }
+            1 -> player(FaceAnim.HALF_ASKING, "I'm ${player.username}. I'm here investigating the possible murder of a wizard.").also { stage++ }
             2 -> npcl(FaceAnim.HALF_ASKING, "I don't care about that, I have far too much work to do. Let the authorities take care of things like murder and stop snooping around my office!").also { stage++ }
             3 -> sendDialogue(player, "Sand seems very keen to get you out of the office, perhaps you should take a look around.").also {
                 setQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName, 5)

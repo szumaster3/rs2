@@ -61,7 +61,7 @@ class ObservatoryPlugin : InteractionListener {
         on(DUNGEON_STAIRS_UP, IntType.SCENERY, "climb up") { player, node ->
             val questStage = getQuestStage(player, Quests.OBSERVATORY_QUEST.questName)
 
-            if (node.location.x == 2335 && node.location.y == 9351 && questStage in 12..13) {
+            if (node.location.x == 2335 && node.location.y == 9351 && questStage == 12) {
                 ObservatoryCutscene(player).start()
                 return@on true
             }
@@ -79,11 +79,12 @@ class ObservatoryPlugin : InteractionListener {
 
         on(SLEEPING_GUARD, IntType.NPC, "Prod") { player, _ ->
             val animation = Animation(Animations.QIP_OBSERVATORY_HUMAN_WAKES_UP_GOBLIN_6839)
+            if (getQuestStage(player, Quests.OBSERVATORY_QUEST.questName) !in 8..10) return@on true
             if (!getAttribute(player, GameAttributes.OBSERVATORY_GOBLIN_SPAWN, false)) {
+                setAttribute(player, GameAttributes.OBSERVATORY_GOBLIN_SPAWN, true)
                 animate(player, animation)
                 runTask(player, animation.duration) {
                     spawnGoblinGuard(player)
-                    setAttribute(player, GameAttributes.OBSERVATORY_GOBLIN_SPAWN, true)
                 }
             } else {
                 sendMessage(player, "You can't do that right now.")
@@ -92,7 +93,7 @@ class ObservatoryPlugin : InteractionListener {
         }
 
         on(KEY_CHEST, IntType.SCENERY, "open") { player, node ->
-            if (isQuestComplete(player, Quests.OBSERVATORY_QUEST.questName)) {
+            if (getQuestStage(player, Quests.OBSERVATORY_QUEST.questName) !in 8..10) {
                 sendMessage(player, "It looks like this chest has already been looted.")
                 return@on true
             }
@@ -130,24 +131,26 @@ class ObservatoryPlugin : InteractionListener {
         }
 
         on(KEY_CHEST_OPEN, IntType.SCENERY, "search") { player, _ ->
+            if (getQuestStage(player, Quests.OBSERVATORY_QUEST.questName) !in 8..10) return@on true
             animate(player, Animations.HUMAN_CLOSECUPBOARD_539)
             sendMessage(player, "You search the chest.")
             when (getAttribute(player, GameAttributes.OBSERVATORY_GOBLIN_KEY, -1)) {
                 0 -> {
                     sendMessage(player, "The chest contains a poisonous spider.")
+                    removeAttribute(player, GameAttributes.OBSERVATORY_GOBLIN_KEY)
                     spawnPoisonSpider(player)
                 }
 
                 1 -> {
                     sendMessage(player, "You find a dose of antipoison.")
-                    addItem(player, Items.ANTIPOISON_1_179)
-                    removeAttribute(player, GameAttributes.OBSERVATORY_GOBLIN_KEY)
+                    if (addItem(player, Items.ANTIPOISON_1_179)) removeAttribute(player, GameAttributes.OBSERVATORY_GOBLIN_KEY)
                 }
 
                 2 -> {
                     sendMessage(player, "You find a kitchen key.")
-                    addItem(player, Items.GOBLIN_KITCHEN_KEY_601)
-                    removeAttribute(player, GameAttributes.OBSERVATORY_GOBLIN_KEY)
+                    if (hasAnItem(player, Items.GOBLIN_KITCHEN_KEY_601).exists() || addItem(player, Items.GOBLIN_KITCHEN_KEY_601)) {
+                        removeAttribute(player, GameAttributes.OBSERVATORY_GOBLIN_KEY)
+                    }
                 }
 
                 else -> {
@@ -172,7 +175,7 @@ class ObservatoryPlugin : InteractionListener {
             val hasKey = inInventory(player, Items.GOBLIN_KITCHEN_KEY_601)
 
             when {
-                hasLensMould -> {
+                hasLensMould || gateUnlocked -> {
                     DoorActionHandler.handleAutowalkDoor(player, scenery)
                     setVarbit(player, Vars.VARBIT_GOBLIN_KITCHEN_GATE_UNLOCKED_3826, 1, true)
                 }
@@ -183,8 +186,8 @@ class ObservatoryPlugin : InteractionListener {
 
                 else -> {
                     sendPlayerDialogue(player, "You had better be quick, there may be more guards about.")
+                    if (!removeItem(player, Items.GOBLIN_KITCHEN_KEY_601)) return@on true
                     DoorActionHandler.handleAutowalkDoor(player, scenery)
-                    removeItem(player, Items.GOBLIN_KITCHEN_KEY_601)
                     sendMessage(player, "The gate unlocks.")
                     sendMessage(player, "The key is useless now. You discard it.")
                     setVarbit(player, Vars.VARBIT_GOBLIN_KITCHEN_GATE_UNLOCKED_3826, 1, true)
@@ -194,8 +197,12 @@ class ObservatoryPlugin : InteractionListener {
         }
 
         on(GOBLIN_STOVE, IntType.SCENERY, "inspect") { player, _ ->
+            if (getQuestStage(player, Quests.OBSERVATORY_QUEST.questName) !in 8..11 ||
+                hasAnItem(player, Items.LENS_MOULD_602).exists()) return@on true
             sendDialogueLines(player, "The goblins appear to have been using the lens mould to cook their", "stew!")
             addDialogueAction(player) { _, _ ->
+                if (getQuestStage(player, Quests.OBSERVATORY_QUEST.questName) !in 8..11 ||
+                    hasAnItem(player, Items.LENS_MOULD_602).exists()) return@addDialogueAction
                 animate(player, Animations.HUMAN_CLOSECUPBOARD_539)
                 setVarbit(player, Vars.VARBIT_QUEST_OBSERVATORY_GOBLIN_STOVE_LENS_MOULD_TAKEN_3837, 1, true)
                 sendDialogue(player, "You shake out its contents and take it with you.")
@@ -206,13 +213,18 @@ class ObservatoryPlugin : InteractionListener {
         }
 
         on(EMPTY_GOBLIN_STOVE, IntType.SCENERY, "inspect") { player, _ ->
-            sendMessage(player, "Just a plain stove. Nothing there.")
+            if (getQuestStage(player, Quests.OBSERVATORY_QUEST.questName) in 8..11 &&
+                !hasAnItem(player, Items.LENS_MOULD_602).exists()) {
+                addItemOrDrop(player, Items.LENS_MOULD_602)
+                sendMessage(player, "You recover the lens mould.")
+            } else sendMessage(player, "Just a plain stove. Nothing there.")
             return@on true
         }
 
         onUseWith(IntType.ITEM, MOLTEN_GLASS, LENS_MOULD) { player, used, _ ->
-            if (removeItem(player, used.asItem())) {
-                addItem(player, OBSERVATORY_LENS)
+            if (getQuestStage(player, Quests.OBSERVATORY_QUEST.questName) == 11 &&
+                !hasAnItem(player, OBSERVATORY_LENS).exists() && removeItemFromSlot(player, used.asItem())) {
+                addItemOrDrop(player, OBSERVATORY_LENS)
                 sendMessage(player, "You pour the molten glass into the mould.")
                 sendMessage(player, "You clasp it together.")
                 sendItemDialogue(player, OBSERVATORY_LENS, "It has produced a small, convex glass dist.")
@@ -259,13 +271,20 @@ class ObservatoryPlugin : InteractionListener {
         }
 
         on(TELESCOPE_SCENERY, IntType.SCENERY, "view") { player, _ ->
+            val questStage = getQuestStage(player, Quests.OBSERVATORY_QUEST.questName)
+            if (questStage < 13) {
+                sendMessage(player, "The telescope is not ready yet.")
+                return@on true
+            }
             val telescopeAnim = Animation(Animations.LOOK_THROUGH_SCOPE_6849)
             animate(player, telescopeAnim)
             sendMessage(player, "You look through the telescope.")
             playAudio(player, 3804)
             runTask(player, telescopeAnim.duration) {
                 openInterface(player, Components.QIP_OBS_TELESCOPE_552)
-                setQuestStage(player, Quests.OBSERVATORY_QUEST.questName, 14)
+                if (getQuestStage(player, Quests.OBSERVATORY_QUEST.questName) == 13) {
+                    setQuestStage(player, Quests.OBSERVATORY_QUEST.questName, 14)
+                }
             }
             return@on true
         }

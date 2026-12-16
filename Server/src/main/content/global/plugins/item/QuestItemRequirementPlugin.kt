@@ -3,6 +3,10 @@ package content.global.plugins.item
 import content.data.Quests
 
 import core.api.hasRequirement
+import core.api.visualize
+import core.api.runTask
+import core.game.node.entity.player.Player
+import core.game.world.update.flag.context.Graphics
 import core.api.isQuestComplete
 import core.api.sendMessage
 import core.game.interaction.InteractionListener
@@ -89,7 +93,16 @@ class QuestItemRequirementPlugin : InteractionListener {
         }
 
         onEquip(Items.ELEMENTAL_SHIELD_2890) { player, _ ->
-            return@onEquip hasRequirement(player, Quests.ELEMENTAL_WORKSHOP_I.questName)
+            return@onEquip equipElemental(player, Quests.ELEMENTAL_WORKSHOP_I.questName, shared.consts.Graphics.ELEMENTAL_SHIELD_APPEAR_1_244, true)
+        }
+        onEquip(Items.MIND_SHIELD_9731) { player, _ ->
+            return@onEquip equipElemental(player, Quests.ELEMENTAL_WORKSHOP_II.questName, shared.consts.Graphics.ELEMENTAL_SHIELD_APPEAR_2_809, true)
+        }
+        onEquip(Items.ELEMENTAL_HELMET_9729) { player, _ ->
+            return@onEquip equipElemental(player, Quests.ELEMENTAL_WORKSHOP_II.questName, shared.consts.Graphics.ELEM2_ELEM_HELM_EQUIP_SPOT_2_811, false)
+        }
+        onEquip(Items.MIND_HELMET_9733) { player, _ ->
+            return@onEquip equipElemental(player, Quests.ELEMENTAL_WORKSHOP_II.questName, shared.consts.Graphics.ELEM2_ELEM_HELM_EQUIP_SPOT_1_810, false)
         }
 
         onEquip(crystalEquipment) { player, _ ->
@@ -155,5 +168,20 @@ class QuestItemRequirementPlugin : InteractionListener {
         onEquip(Items.DARKLIGHT_6746) { player, _ ->
             return@onEquip hasRequirement(player, Quests.SHADOW_OF_THE_STORM.questName)
         }
+    }
+    private fun equipElemental(player: Player, quest: String, graphic: Int, shield: Boolean): Boolean {
+        if (!hasRequirement(player, quest)) return false
+        if (shield) {
+            player.appearance.isHideShield = true
+            player.updateAppearance()
+            visualize(player, -1, Graphics(graphic, 95))
+            runTask(player, 2) {
+                player.appearance.isHideShield = false
+                player.updateAppearance()
+            }
+        } else {
+            visualize(player, -1, graphic)
+        }
+        return true
     }
 }

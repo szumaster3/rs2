@@ -48,7 +48,7 @@ class LegendsGuildPlugin : InteractionListener {
          * Handles interaction with staircase.
          */
 
-        on(Scenery.STAIRCASE_32048, IntType.SCENERY, "climb-up", "open") { player, node ->
+        on(Scenery.STAIRCASE_32048, IntType.SCENERY, "climb-up") { player, node ->
             // Wilderness
             if(node.location == Location(3043, 10328)){
                 teleport(player, Location(3045, 3927, 0), TeleportManager.TeleportType.INSTANT)
@@ -70,15 +70,15 @@ class LegendsGuildPlugin : InteractionListener {
                 return@on true
             }
 
-            sendItemDialogue(player, Items.MACHETE_975, "You find a machete in the cupborad.")
-
             if(freeSlots(player) == 0) {
                 sendMessage(player, "You don't have enough inventory space to hold that item.")
                 return@on true
             }
 
-            sendMessage(player, "You find a machete.")
-            addItem(player, Items.MACHETE_975)
+            if (addItem(player, Items.MACHETE_975)) {
+                sendItemDialogue(player, Items.MACHETE_975, "You find a machete in the cupboard.")
+                sendMessage(player, "You find a machete.")
+            }
             return@on true
         }
     }

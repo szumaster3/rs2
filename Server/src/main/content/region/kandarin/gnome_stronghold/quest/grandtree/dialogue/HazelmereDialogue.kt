@@ -49,8 +49,8 @@ class HazelmereDialogue(player: Player? = null) : Dialogue(player) {
                             ).also {
                                 if (removeItem(player!!, Items.BARK_SAMPLE_783)) {
                                     addItemOrDrop(player!!, Items.HAZELMERES_SCROLL_786)
+                                    setQuestStage(player!!, Quests.THE_GRAND_TREE.questName, 20)
                                 }
-                                setQuestStage(player!!, Quests.THE_GRAND_TREE.questName, 20)
                                 stage = END_DIALOGUE
                             }
                     }
@@ -65,7 +65,7 @@ class HazelmereDialogue(player: Player? = null) : Dialogue(player) {
                             player!!,
                             "You still can't understand Hazelmere. The mage wrote it down for you on a scroll.",
                         ).also {
-                            if (!inInventory(player!!, Items.HAZELMERES_SCROLL_786)) {
+                            if (hasAnItem(player!!, Items.HAZELMERES_SCROLL_786).container == null) {
                                 addItemOrDrop(player!!, Items.HAZELMERES_SCROLL_786)
                             }
                             stage = END_DIALOGUE

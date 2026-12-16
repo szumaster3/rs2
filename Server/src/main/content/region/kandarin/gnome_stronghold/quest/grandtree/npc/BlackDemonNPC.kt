@@ -2,6 +2,7 @@ package content.region.kandarin.gnome_stronghold.quest.grandtree.npc
 
 import content.data.Quests
 
+import core.api.getQuestStage
 import core.api.location
 import core.api.setQuestStage
 import core.game.node.entity.Entity
@@ -58,10 +59,12 @@ class BlackDemonNPC(
     }
 
     override fun finalizeDeath(killer: Entity?) {
-        if (killer!!.asPlayer().location.getRegionId() == 9882) {
-            setQuestStage(killer.asPlayer(), Quests.THE_GRAND_TREE.questName, 98)
-            this.isRespawn = false
+        if (killer is Player && killer.location.getRegionId() == 9882 &&
+            getQuestStage(killer, Quests.THE_GRAND_TREE.questName) == 70
+        ) {
+            setQuestStage(killer, Quests.THE_GRAND_TREE.questName, 98)
         }
+        this.isRespawn = false
         clear()
         super.finalizeDeath(killer)
     }

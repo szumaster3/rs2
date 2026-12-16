@@ -24,6 +24,7 @@ import core.game.worldevents.events.HolidayRandomEvents
 import core.game.worldevents.events.HolidayRandoms
 import shared.consts.Components
 import shared.consts.NPCs
+import shared.consts.Items
 
 /**
  * @author Ceikry (original NPCTalkListener)
@@ -66,7 +67,7 @@ class NPCListener : InteractionListener {
         on(BARCRAWL_NPC, IntType.NPC, "talk-to", "talk") { player, node ->
             val type = BarcrawlType.forId(node.id)
             val instance = BarcrawlManager.getInstance(player)
-            if (instance.isFinished || !instance.isStarted() || instance.isCompleted(type!!.ordinal)) {
+            if (type == null || instance.isFinished || !instance.isStarted() || !inInventory(player, Items.BARCRAWL_CARD_455) || instance.isCompleted(type.ordinal)) {
                 player.dialogueInterpreter.open(node.id, node)
             } else {
                 player.dialogueInterpreter.open("barcrawl dialogue", node.id, type)

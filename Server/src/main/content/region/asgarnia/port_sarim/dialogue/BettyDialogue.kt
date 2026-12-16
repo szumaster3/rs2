@@ -119,7 +119,7 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
                     stage = 40
                 }
 
-                handProgress == 8 -> {
+                getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) == 8 && handProgress != 5 -> {
                     npcl(FaceAnim.FRIENDLY, "Ok, now the last ingredient, something personal from the person you need to tell the truth, else it won't work!")
                     stage = 44
                 }
@@ -190,7 +190,11 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
             }
             45 -> npcl(FaceAnim.HAPPY, "That's excellent deary!").also { stage++ }
             46 -> {
-                removeItem(player, Items.SAND_6958)
+                if (!inInventory(player, Items.TRUTH_SERUM_6952) || !removeItem(player, Items.SAND_6958)) {
+                    npcl(FaceAnim.NEUTRAL, "Bring me the serum and the sand first.")
+                    stage = END_DIALOGUE
+                    return true
+                }
                 setVarbit(player, Vars.VARBIT_QUEST_THE_HAND_IN_THE_SAND_PROGRESS_1527, 5, true)
                 sendItemDialogue(player, Items.SAND_6958, "You hand the sand and watch Betty sprinkle it in the serum, it fizzes.")
                 stage++
@@ -207,7 +211,7 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
                 npcl(FaceAnim.FRIENDLY, "That's not a problem, I kept some of it here just in case, here you are!").also { stage++ }
             }
             50 -> sendItemDialogue(player, Items.TRUTH_SERUM_6952, "Betty hands you a new vial of truth serum.").also {
-                addItem(player, Items.TRUTH_SERUM_6952, 1)
+                if (hasAnItem(player, Items.TRUTH_SERUM_6952).container == null) addItem(player, Items.TRUTH_SERUM_6952, 1)
                 stage = END_DIALOGUE
             }
             51 -> player("I haven't tried it yet.").also { stage++ }

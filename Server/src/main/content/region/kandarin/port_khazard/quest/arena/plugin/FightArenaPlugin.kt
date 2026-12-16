@@ -19,7 +19,7 @@ import shared.consts.*
  */
 class FightArenaPlugin : InteractionListener {
     companion object {
-        const val GENERAL = NPCs.LADY_SERVIL_258
+        const val GENERAL = NPCs.GENERAL_KHAZZARD_7552
         const val KELVIN = NPCs.FIGHTSLAVE_KELVIN_260
         const val JOE = NPCs.FIGHTSLAVE_JOE_261
         const val FIGHT_SLAVE = NPCs.FIGHTSLAVE_262
@@ -35,14 +35,13 @@ class FightArenaPlugin : InteractionListener {
         const val A_LAZY_GUARD_3 = Scenery.LAZY_KHAZARD_GUARD_41497
 
         const val FULL_ARMOR_STAND = Scenery.SUIT_OF_ARMOUR_41490
-        val FULL_ARMOR_STAND_1 = getScenery(2619, 3196, 0)
 
         private const val HELMET = Items.KHAZARD_HELMET_74
         private const val ARMOR = Items.KHAZARD_ARMOUR_75
         private const val CELL_KEY = Items.KHAZARD_CELL_KEYS_76
 
         val Jeremy = NPC(NPCs.JEREMY_SERVIL_265, Location.create(2616, 3167, 0))
-        val General = GeneralKhazardNPC(NPCs.LADY_SERVIL_258, Location.create(2605, 3156, 0))
+        val General = GeneralKhazardNPC(NPCs.GENERAL_KHAZZARD_7552, Location.create(2605, 3156, 0))
     }
 
     init {
@@ -59,7 +58,7 @@ class FightArenaPlugin : InteractionListener {
          * Handles dialogue with Jeremy Servil inside the prison area.
          */
 
-        on(NPCs.JEREMY_SERVIL_266, IntType.NPC, "talk-to") { player, npc ->
+        on(intArrayOf(NPCs.JEREMY_SERVIL_264, NPCs.SJUSTSILLY_4_7533, NPCs.JEREMY_SERVIL_TIDY_7534), IntType.NPC, "talk-to") { player, npc ->
             openDialogue(player, JeremyServilDialogueFile(), npc)
             return@on true
         }
@@ -68,7 +67,7 @@ class FightArenaPlugin : InteractionListener {
          * Handles dialogue with General Khazard.
          */
 
-        on(GENERAL, IntType.NPC, "talk-to") { player, npc ->
+        on(intArrayOf(GENERAL, NPCs.GENERAL_KHAZARD_7551), IntType.NPC, "talk-to") { player, npc ->
             openDialogue(player, GeneralKhazardDialogue(), npc)
             return@on true
         }
@@ -99,7 +98,7 @@ class FightArenaPlugin : InteractionListener {
          * Handles borrowing Khazard armor from the stand.
          */
 
-        on(FULL_ARMOR_STAND, IntType.SCENERY, "borrow") { player, node ->
+        on(intArrayOf(FULL_ARMOR_STAND, 41506, 41507), IntType.SCENERY, "borrow") { player, node ->
             val hasArmor = hasAnItem(player, ARMOR).container != null
             val hasHelmet = hasAnItem(player, HELMET).container != null
 
@@ -108,12 +107,16 @@ class FightArenaPlugin : InteractionListener {
                 return@on true
             }
 
-            val scenery = FULL_ARMOR_STAND_1!!.asScenery()
+            val scenery = node.asScenery()
+            if (node.id != FULL_ARMOR_STAND) {
+                sendMessage(player, "The suit of armour is being used.")
+                return@on true
+            }
 
             animate(player, Animations.HUMAN_PICKUPTABLE_832)
 
             if (freeSlots(player) > 1 && !hasArmor && !hasHelmet) {
-                replaceScenery(scenery, node.id + 18, 10)
+                replaceScenery(scenery, 41508, 10)
                 sendMessage(player, "You borrow the full suit of armour. It looks like it's just your size.")
                 addItem(player, ARMOR, 1)
                 addItem(player, HELMET, 1)
@@ -124,11 +127,11 @@ class FightArenaPlugin : InteractionListener {
                 when {
                     hasArmor && !hasHelmet -> {
                         sendMessage(player, "You borrow the helmet. It looks like it's just your size.")
-                        replaceScenery(scenery, node.id + 16, 10)
+                        replaceScenery(scenery, 41506, 10)
                         addItem(player, HELMET)
                     }
                     hasHelmet && !hasArmor -> {
-                        replaceScenery(scenery, node.id + 17, 10)
+                        replaceScenery(scenery, 41507, 10)
                         sendMessage(player, "You borrow the armor. It looks like it's just your size.")
                         addItem(player, ARMOR)
                     }
@@ -142,11 +145,17 @@ class FightArenaPlugin : InteractionListener {
          */
 
         on(A_LAZY_GUARD_2, IntType.SCENERY, "steal-keys") { player, _ ->
+            if (getQuestStage(player, Quests.FIGHT_ARENA.questName) !in 60..67 ||
+                getVarbit(player, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627) != 2 ||
+                hasAnItem(player, CELL_KEY).container != null) return@on true
+            if (!addItem(player, CELL_KEY)) {
+                sendMessage(player, "You need some free inventory space.")
+                return@on true
+            }
             face(player, location(2618, 3144, 0))
             setVarbit(player, Vars.VARBIT_QUEST_FIGHT_ARENA_LAZY_GUARD_STATE_5627, 3, true)
             sendGraphics(Graphics.DREAM_ZEDS_1056, Location.create(2617, 3144, 0))
             animate(player, Animations.HUMAN_PICKUPTABLE_832)
-            addItemOrDrop(player, CELL_KEY, 1)
             setQuestStage(player, Quests.FIGHT_ARENA.questName, 68)
             sendMessage(player, "You pick up the keys from the table.")
             return@on true
@@ -184,7 +193,7 @@ class FightArenaPlugin : InteractionListener {
         onUseWith(IntType.SCENERY, CELL_KEY, CELL_DOOR_2) { player, _, _ ->
             if (getQuestStage(player, Quests.FIGHT_ARENA.questName) == 88) {
                 PrisonCutscene(player).start()
-            } else if (getQuestStage(player, Quests.FIGHT_ARENA.questName) >= 68) {
+            } else if (getQuestStage(player, Quests.FIGHT_ARENA.questName) == 68) {
                 setAttribute(player, "spawn-ogre", true)
                 FightOneCutscene(player).start()
             }
@@ -210,11 +219,11 @@ class FightArenaPlugin : InteractionListener {
 
         on(CELL_DOOR_1, IntType.SCENERY, "open") { player, _ ->
             sendMessage(player, "the cell gate is securely locked.")
-            return@on false
+            return@on true
         }
         on(CELL_DOOR_2, IntType.SCENERY, "open") { player, _ ->
             sendMessage(player, "the cell gate is securely locked.")
-            return@on false
+            return@on true
         }
     }
 

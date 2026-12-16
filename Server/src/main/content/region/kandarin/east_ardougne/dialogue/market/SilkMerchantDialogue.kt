@@ -1,6 +1,10 @@
 package content.region.kandarin.east_ardougne.dialogue.market
 
 import content.global.skill.thieving.stall.Stall
+import core.api.addItemOrDrop
+import core.api.sendMessage
+import core.game.interaction.IntType
+import core.game.interaction.InteractionListener
 import core.game.node.entity.player.link.diary.DiaryType
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -13,6 +17,7 @@ import shared.consts.Items
 import shared.consts.NPCs
 
 /**
+ * Represents the Silk Merchant dialogue.
  * @author 'Vexia (original SilkMerchantPlugin)
  */
 @Initializable
@@ -121,7 +126,7 @@ class SilkMerchantDialogue(player: Player? = null) : Dialogue(player) {
             return
         }
         if (player.inventory.remove(remove)) {
-            player.inventory.add(Item(Items.COINS_995, price * amt))
+            addItemOrDrop(player, Items.COINS_995, price * amt)
             if (price == 60) player.achievementDiaryManager.finishTask(player, DiaryType.ARDOUGNE, 0, 2)
         }
     }
@@ -131,5 +136,22 @@ class SilkMerchantDialogue(player: Player? = null) : Dialogue(player) {
     companion object {
         private val silk = Item(Items.SILK_950)
         private val notedSilk = Item(Items.SILK_951)
+    }
+}
+
+class SilkMerchantListener : InteractionListener {
+    override fun defineListeners() {
+        on(NPCs.SILK_MERCHANT_574, IntType.NPC, "sell-silk-for-20gp") { player, node ->
+            if (!Stall.handleStallCooldown(player, "SILK_STALL", node.asNpc(), listOf(NPCs.ARDOUGNE_GUARD_32))) {
+                return@on true
+            }
+            val amount = player.inventory.getAmount(Item(Items.SILK_950))
+            if (amount <= 0) {
+                sendMessage(player, "You don't have any silk to sell.")
+            } else if (player.inventory.remove(Item(Items.SILK_950, amount))) {
+                addItemOrDrop(player, Items.COINS_995, amount * 20)
+            }
+            return@on true
+        }
     }
 }

@@ -58,13 +58,7 @@ class ThrantaxDialogue : DialogueFile() {
             }
 
             3 -> {
-                if (buttonID == 1) {
-                    incantation = shuffled[0]
-                } else if (buttonID == 2) {
-                    incantation = shuffled[1]
-                } else if (buttonID == 3) {
-                    incantation = shuffled[2]
-                }
+                incantation = shuffled.getOrNull(buttonID - 1) ?: return
 
                 playerl(FaceAnim.THINKING, incantation.split(" ")[0] + "...")
                 stage++

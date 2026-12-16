@@ -51,14 +51,14 @@ class ChompyDialogue : DialogueFile() {
             8 -> playerl("Ah, so 'da chompy' is some kind of bird?").also { stage++ }
             9 -> npcl(FaceAnim.OLD_NORMAL, "Yeah, is what Rantz sayed, Da chompy is da big flapper and is bestest yummies. But Rantz needs stabbers to stick da chompy... Will creatures make dem stabbers for us?").also { stage = 1 }
             10 -> npcl(FaceAnim.OLD_NORMAL, "Good you creature, you need sticksies from achey tree and stabbies from dog bones.").also { stage = END_DIALOGUE; if (player != null) {
-                setQuestStage(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName, 10)
+                if (hasRequirement(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName)) setQuestStage(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName, 10)
             }
             }
         }
     }
 
     private fun handleImpatienceDialogue(player: Player?, buttonId: Int) {
-        val hasArrows = amountInInventory(player!!, Items.OGRE_ARROW_2866) > 0
+        val hasArrows = inInventory(player!!, Items.OGRE_ARROW_2866, 6)
 
         when (stage) {
             0 -> npcl(FaceAnim.OLD_NORMAL, "Hey you creature... Have you made me da stabbers? I wanna stick da chompy?").also { stage++ }
@@ -81,8 +81,12 @@ class ChompyDialogue : DialogueFile() {
             7 -> npcl(FaceAnim.OLD_NORMAL, "Is just what Rantz sayed!").also { stage++ }
             8 -> npcl(FaceAnim.OLD_NORMAL, "The hulking ogre nods excitedly.").also { stage = END_DIALOGUE }
             100 -> {
-                sendItemDialogue(player, Item(Items.OGRE_ARROW_2866, 20), "Rantz takes six ogre arrows off you.")
-                removeItem(player, Item(Items.OGRE_ARROW_2866, 6))
+                if (!removeItem(player, Item(Items.OGRE_ARROW_2866, 6))) {
+                    sendDialogue(player, "You need six ogre arrows.")
+                    stage = END_DIALOGUE
+                    return
+                }
+                sendItemDialogue(player, Item(Items.OGRE_ARROW_2866, 6), "Rantz takes six ogre arrows off you.")
                 stage++
             }
 
@@ -179,7 +183,9 @@ class ChompyDialogue : DialogueFile() {
 
     private fun handleWaitingForChompyDialogue(player: Player?, buttonId: Int, ) {
         val hasChompyBird = amountInInventory(player!!, Items.RAW_CHOMPY_2876) > 0
-        assignRandomIngredients(player)
+        if (hasChompyBird && getAttribute(player, BigChompyBirdHunting.ATTR_ING_RANTZ, -1) == -1) {
+            assignRandomIngredients(player)
+        }
         val rantzIngredient = getAttribute(player, BigChompyBirdHunting.ATTR_ING_RANTZ, -1)
 
         when (stage) {
@@ -201,6 +207,11 @@ class ChompyDialogue : DialogueFile() {
             104 -> playerl("What! Now I've got the chompy bird, you expect me to cook it as well?").also { stage++ }
             105 -> npcl(FaceAnim.OLD_NORMAL, "Yep, da spit's over der! Last time Rantz did yummies, got very bad, did bad things to food.. and belly.").also { stage++ }
             106 -> {
+                if (!inInventory(player, Items.RAW_CHOMPY_2876)) {
+                    sendDialogue(player, "You need to bring Rantz a chompy bird.")
+                    stage = END_DIALOGUE
+                    return
+                }
                 playerl("HUH!")
                 setQuestStage(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName, 70)
                 stage = END_DIALOGUE
@@ -229,7 +240,11 @@ class ChompyDialogue : DialogueFile() {
             103 -> sendDialogue(player, "~The family of ogres sit down together~").also { stage++ }
             104 -> sendDialogue(player, "~and enjoy your well cooked chompy bird.~").also { stage++ }
             105 -> playerl("It's my pleasure!").also {
-                finishQuest(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName)
+                if (!isQuestComplete(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName) && removeItem(player, Items.SEASONED_CHOMPY_2882)) {
+                    finishQuest(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName)
+                } else {
+                    sendDialogue(player, "You need to bring Rantz the seasoned chompy bird.")
+                }
                 stage = END_DIALOGUE
             }
         }

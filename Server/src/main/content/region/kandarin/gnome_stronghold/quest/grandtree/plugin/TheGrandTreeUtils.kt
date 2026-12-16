@@ -78,6 +78,10 @@ object TheGrandTreeUtils {
                 var counter = 0
 
                 override fun pulse(): Boolean {
+                    if (!player.isActive) {
+                        unlock(player)
+                        return true
+                    }
                     when (counter++) {
                         0 -> {
                             player.walkingQueue.addPath(2461, 3379, true)
@@ -92,6 +96,7 @@ object TheGrandTreeUtils {
                             teleport(player, Location(2458, 3408, 0))
                             openDialogue(player, FemiCartDialogueFile())
                             unlock(player)
+                            return true
                         }
                     }
                     return false

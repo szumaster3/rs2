@@ -15,7 +15,7 @@ class Hemenster : MapArea {
     )
 
     override fun areaLeave(entity: Entity, logout: Boolean) {
-        if (entity is Player) {
+        if (logout && entity is Player) {
             val p = entity.asPlayer()
             if (getAttribute(p, GameAttributes.QUEST_FISHINGCOMPO_CONTEST, false)) {
                 removeAttribute(p, GameAttributes.QUEST_FISHINGCOMPO_CONTEST)

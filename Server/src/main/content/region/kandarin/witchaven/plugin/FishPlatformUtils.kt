@@ -26,6 +26,7 @@ object FishingPlatformBoat {
 
     @JvmStatic
     fun sail(player: Player, travel: Travel) {
+        lock(player, travel.ticks + 2)
         openInterface(player, Components.EADGAR_FADE_TO_BLACK_115)
 
         if (!player.musicPlayer.hasUnlocked(Music.THE_MOLLUSC_MENACE_200)) {
@@ -53,10 +54,10 @@ object FishingPlatformBoat {
                     } else {
                         "You arrive ${travel.destName}."
                     }
-                    sendDialogue(player, message)
                     setMinimapState(player, 0)
                     closeInterface(player)
                     closeOverlay(player)
+                    sendDialogue(player, message)
                     return@queueScript stopExecuting(player)
                 }
                 else -> return@queueScript stopExecuting(player)

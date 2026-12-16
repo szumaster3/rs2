@@ -9,6 +9,7 @@ import core.api.setQuestStage
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -46,8 +47,9 @@ class CommanderMontaiDialogue(player: Player? = null) : Dialogue(player) {
                     1 -> npcl(FaceAnim.OLD_NORMAL, "Hello again, we're still desperate for wood soldier.").also { stage++ }
                     2 -> player(FaceAnim.FRIENDLY, "I have some here.", "${core.tools.WHITE}(You give six loads of logs to the commander.)").also { stage++ }
                     3 -> {
-                        for (i in 1..6) {
-                            removeItem(player!!, Items.LOGS_1511)
+                        if (!removeItem(player!!, Item(Items.LOGS_1511, 6))) {
+                            stage = END_DIALOGUE
+                            return true
                         }
                         setQuestStage(player!!, Quests.TREE_GNOME_VILLAGE.questName, 25)
                         npcl(FaceAnim.OLD_NORMAL, "That's excellent, now we can make more defensive battlements. Give me a moment to organize the troops and then come speak to me. I'll inform you of our next phase of attack.")

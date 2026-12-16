@@ -72,7 +72,7 @@ class TowerOfLife : Quest(Quests.TOWER_OF_LIFE) {
         super.finish(player)
         player ?: return
         var ln = 10
-        sendItemOnInterface(player, Components.QUESTJOURNAL_SCROLL_275, 5, Items.BUILDERS_SHIRT_10863, 1)
+        sendItemOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.BUILDERS_SHIRT_10863, 1)
         drawReward(player, "2 Quest Points", ln++)
         drawReward(player, "1,000 Construction XP", ln++)
         drawReward(player, "500 Crafting", ln++)

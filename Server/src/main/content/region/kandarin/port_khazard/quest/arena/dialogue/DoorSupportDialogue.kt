@@ -50,8 +50,9 @@ class DoorSupportDialogue(
             2 -> {
                 end()
                 lock(player!!, 2)
-                setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 20)
-                DoorActionHandler.handleAutowalkDoor(player!!, getScenery(doorLoc)!!)
+                val door = getScenery(doorLoc) ?: return
+                if (getQuestStage(player!!, Quests.FIGHT_ARENA.questName) in 10..19) setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 20)
+                DoorActionHandler.handleAutowalkDoor(player!!, door)
             }
             3 -> end()
         }

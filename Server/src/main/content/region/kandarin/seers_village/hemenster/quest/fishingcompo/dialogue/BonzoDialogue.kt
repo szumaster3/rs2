@@ -37,6 +37,17 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
         val hasRod = inInventory(player, Items.FISHING_ROD_307)
         val gender = if (player.isMale) "lad" else "lass"
 
+        if (duringContest) {
+            if (inInventory(player, Items.RAW_GIANT_CARP_338)) {
+                npc(FaceAnim.HALF_ASKING, "So how are you doing so far?")
+                stage = 15
+            } else {
+                npc(FaceAnim.NEUTRAL, "You've already paid, you don't need to pay me again!")
+                stage = END_DIALOGUE
+            }
+            return true
+        }
+
         if (init) {
             if (hasRod && questStage < 20) {
                 npc("Roll up, roll up! Enter the great Hemenster", "Fishing Contest! Only 5gp entrance fee!")
@@ -87,7 +98,11 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> player(FaceAnim.NEUTRAL, "No thanks, I'll just watch the fun.").also { stage = END_DIALOGUE }
             }
             2 -> npc(FaceAnim.HAPPY, "Marvelous!").also { stage++ }
-            3 -> if (!removeItem(player, Item(Items.COINS_995, 5), Container.INVENTORY)) {
+            3 -> if (getAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_CONTEST, false) ||
+                getQuestStage(player, Quests.FISHING_CONTEST.questName) >= 20 ||
+                !inInventory(player, Items.FISHING_ROD_307)) {
+                end()
+            } else if (!removeItem(player, Item(Items.COINS_995, 5), Container.INVENTORY)) {
                 player(FaceAnim.HALF_GUILTY, "I don't have the 5gp though...")
                 stage++
             } else {
@@ -101,7 +116,6 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
             9 -> {
                 close()
                 setAttribute(player, GameAttributes.RE_PAUSE, true)
-                setAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_CONTEST, true)
                 lock(player, 3)
                 fishingContestPulse(player)
             }
@@ -110,10 +124,16 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
             12 -> npc(FaceAnim.THINKING, "Why not champ?").also { stage++ }
             13 -> player(FaceAnim.SAD, "I lost my fishing trophy...").also { stage++ }
             14 -> {
-                end()
-                npc(FaceAnim.FRIENDLY, "Is that all chump? Don't worry, I have a spare!")
-                addItem(player, Items.FISHING_TROPHY_26)
-                stage = END_DIALOGUE
+                if (hasAnItem(player, Items.FISHING_TROPHY_26).container != null ||
+                    isQuestComplete(player, Quests.FISHING_CONTEST.questName)) {
+                    end()
+                } else if (addItem(player, Items.FISHING_TROPHY_26)) {
+                    npc(FaceAnim.FRIENDLY, "Is that all chump? Don't worry, I have a spare!")
+                    stage = END_DIALOGUE
+                } else {
+                    npc(FaceAnim.NEUTRAL, "Make some room in your inventory first.")
+                    stage = END_DIALOGUE
+                }
             }
             15 -> showTopics(
                 Topic("I have this big fish. Is it enough to win?", 16, true),
@@ -135,12 +155,18 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
         val base = region.baseLocation
 
         val originalLocation = player.location
+        var cancelled = false
         registerLogoutListener(player, "during-fishing-contest") { p ->
+            cancelled = true
             p.location = originalLocation
+            removeAttribute(p, GameAttributes.QUEST_FISHINGCOMPO_CONTEST)
+            removeAttribute(p, GameAttributes.RE_PAUSE)
+            region.flagInactive(true)
         }
 
         val playerLocation = base.transform(17, 46, 0)
         player.teleport(playerLocation)
+        setAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_CONTEST, true)
 
         val bonzo    = NPC.create(NPCs.BONZO_225, base.transform(17, 45, 0))
         val sinister = NPC.create(NPCs.SINISTER_STRANGER0_3677, base.transform(15, 50, 0))
@@ -167,6 +193,10 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
             var newSpot: NPC? = null
 
             override fun pulse(): Boolean {
+                if (cancelled) {
+                    region.flagInactive(true)
+                    return true
+                }
                 if (!firstFishingSpot.isActive) {
                     clean(player, originalLocation, region)
                     sendMessage(player, "Unable to complete action - system busy.")
@@ -195,9 +225,6 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
                                 .firstOrNull { it.id == NPCs.FISHING_SPOT_309 || it.id == NPCs.NPC_0_41_53_COMPOFISHSPOT_233 }
                             newSpot?.transform(NPCs.NPC_0_41_53_COMPOFISHSPOT_233)
                             firstFishingSpot.reTransform()
-                            registerLogoutListener(player, "fishing-contest:fishing_spot:2") {
-                                newSpot?.reTransform()
-                            }
                         }
                     }
 
@@ -244,7 +271,8 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
 
                     62 -> {
                         if (!getAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_WON, false)) {
-                            npc(FaceAnim.HAPPY, "And our winner is... the stranger who", "was fishing over by the pipes!")
+                            clean(player, originalLocation, region)
+                            sendNPCDialogue(player, NPCs.BONZO_225, "And our winner is... the stranger who was fishing over by the pipes!", FaceAnim.HAPPY)
                             return true
                         } else {
                             npc(FaceAnim.HAPPY, "The heroic-looking person who was fishing by the pipes", "has caught the biggest carp I've seen since Grandpa", "Jack used to compete!")

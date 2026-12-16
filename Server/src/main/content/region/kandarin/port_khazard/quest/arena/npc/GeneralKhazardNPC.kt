@@ -4,7 +4,6 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import content.region.kandarin.port_khazard.quest.arena.dialogue.JeremyServilDialogueFile
-import content.region.kandarin.port_khazard.quest.arena.plugin.FightArenaPlugin.Companion.General
 import core.api.getQuestStage
 import core.api.openDialogue
 import core.api.setAttribute
@@ -21,12 +20,12 @@ class GeneralKhazardNPC(id: Int = 0, location: Location? = null) : AbstractNPC(i
 
     override fun construct(id: Int, location: Location, vararg objects: Any): AbstractNPC = GeneralKhazardNPC(id, location)
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.LADY_SERVIL_258)
+    override fun getIds(): IntArray = intArrayOf(NPCs.GENERAL_KHAZZARD_7552)
 
     override fun handleTickActions() {
         super.handleTickActions()
-        General.asNpc().isRespawn = true
-        General.respawnTick = 10
+        isRespawn = true
+        respawnTick = 10
     }
 
     override fun finalizeDeath(killer: Entity?) {
@@ -34,8 +33,8 @@ class GeneralKhazardNPC(id: Int = 0, location: Location? = null) : AbstractNPC(i
             if (getQuestStage(killer, Quests.FIGHT_ARENA.questName) == 97) {
                 setQuestStage(killer, Quests.FIGHT_ARENA.questName, 98)
                 setAttribute(killer, GameAttributes.FIGHT_ARENA_OPTIONAL_KILL, true)
+                openDialogue(killer, JeremyServilDialogueFile())
             }
-            openDialogue(killer.asPlayer(), JeremyServilDialogueFile())
         }
         super.finalizeDeath(killer)
     }

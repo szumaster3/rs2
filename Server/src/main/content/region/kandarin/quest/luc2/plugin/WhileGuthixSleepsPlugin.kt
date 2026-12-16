@@ -26,8 +26,14 @@ class WhileGuthixSleepsPlugin : InteractionListener {
             )
             animate(player, 3283)
             runTask(player, 1) {
-                if (removeItem(player, used.asItem()) && removeItem(player, with.asItem())) {
-                    addItem(player, Items.SUPER_TRUTH_SERUM_14488)
+                val ingredient = used.asItem()
+                val serum = with.asItem()
+                if (isInInventorySlot(player, ingredient) && isInInventorySlot(player, serum) && removeItemFromSlot(player, ingredient)) {
+                    if (removeItemFromSlot(player, serum)) {
+                        addItemOrDrop(player, Items.SUPER_TRUTH_SERUM_14488)
+                    } else {
+                        addItemOrDrop(player, ingredient.id)
+                    }
                 }
             }
             return@onUseWith true

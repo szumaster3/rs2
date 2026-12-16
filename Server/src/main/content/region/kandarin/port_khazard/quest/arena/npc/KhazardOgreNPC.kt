@@ -51,12 +51,12 @@ class KhazardOgreNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, 
 
     override fun finalizeDeath(killer: Entity?) {
         if (killer is Player) {
-            if (getQuestStage(killer, Quests.FIGHT_ARENA.questName) == 68 || getQuestStage(killer, Quests.FIGHT_ARENA.questName) == 88) {
+            if (getQuestStage(killer, Quests.FIGHT_ARENA.questName) == 68) {
                 setQuestStage(killer, Quests.FIGHT_ARENA.questName, 72)
+                clearHintIcon(killer)
+                removeAttribute(killer, "spawn-ogre")
+                openDialogue(killer, GeneralKhazardDialogue())
             }
-            clearHintIcon(killer)
-            removeAttribute(killer, "spawn-ogre")
-            openDialogue(killer, GeneralKhazardDialogue())
         }
         clear()
         super.finalizeDeath(killer)

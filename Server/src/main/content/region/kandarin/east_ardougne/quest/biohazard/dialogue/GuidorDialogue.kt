@@ -21,7 +21,9 @@ class GuidorDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.GUIDOR_343)
         when (stage) {
-            0 -> if (getQuestStage(player!!, Quests.BIOHAZARD.questName) >= 16) {
+            0 -> if (getQuestStage(player!!, Quests.BIOHAZARD.questName) < 10) {
+                npc("I am sorry, I cannot help you.").also { stage = END_DIALOGUE }
+            } else if (getQuestStage(player!!, Quests.BIOHAZARD.questName) >= 16) {
                 player("Hello again Guidor.").also { stage = 100 }
             } else {
                 player("Hello, you must be Guidor. I understand that you are", "unwell.").also { stage++ }
@@ -56,10 +58,11 @@ class GuidorDialogue : DialogueFile() {
             15 -> npc("Indeed!").also { stage++ }
             16 -> {
                 val required = listOf(Items.SULPHURIC_BROLINE_417, Items.ETHENEA_415, Items.LIQUID_HONEY_416, Items.TOUCH_PAPER_419)
-                if (required.any { !inInventory(player!!, it) }) {
+                if (!inInventory(player!!, Items.PLAGUE_SAMPLE_418) || required.any { !inInventory(player!!, it) }) {
                     npc("Look, I need all three reagents and some touch paper", "to test the plague sample. Come back when you've", "got them.").also { stage = END_DIALOGUE }
                 } else {
                     required.forEach { removeItem(player!!, it) }
+                    setQuestStage(player!!, Quests.BIOHAZARD.questName, 16)
                     sendMessage(player!!, "You give him the vials and the touch paper.")
                     npc("Now I'll just apply these to the sample and... I don't", "get it... the touch paper has remained the same.")
                     stage = 17
@@ -79,7 +82,6 @@ class GuidorDialogue : DialogueFile() {
             24 -> npc(FaceAnim.THINKING, "The only question is... ... why?").also { stage++ }
             25 -> {
                 end()
-                setQuestStage(player!!, Quests.BIOHAZARD.questName, 16)
             }
             100 -> npc("Well, hello traveller. I still can't understand", "why they would lie about the plague.").also { stage++ }
             101 -> player("It's strange, anyway how are you doing?").also { stage++ }

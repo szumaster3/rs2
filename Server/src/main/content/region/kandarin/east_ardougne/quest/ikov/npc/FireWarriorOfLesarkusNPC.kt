@@ -23,34 +23,32 @@ class FireWarriorOfLesarkusNPC(id: Int = 0, val player: Player?, location: Locat
     override fun handleTickActions() {
         super.handleTickActions()
 
-        if (clearTime++ > 240) {
-            removeAttribute(player!!, GameAttributes.QUEST_IKOV_WARRIOR_INST)
+        if (clearTime++ == 241) {
+            player?.let { removeAttribute(it, GameAttributes.QUEST_IKOV_WARRIOR_INST) }
             poofClear(this)
         }
     }
 
     override fun isAttackable(entity: Entity, style: CombatStyle, message: Boolean): Boolean {
-        val attackable = super.isAttackable(entity, style, message)
-        val player = entity.asPlayer()
-        return attackable
+        return entity is Player && super.isAttackable(entity, style, message)
     }
 
     override fun checkImpact(state: BattleState) {
         super.checkImpact(state)
-        val player = state.attacker.asPlayer()
+        val player = state.attacker as? Player
         val opponent = this
-        println(state.ammunition)
-        if (state.ammunition != null && state.ammunition.itemId == 78) {
-        } else {
-            player.properties.combatPulse.stop()
+        if (state.ammunition == null || state.ammunition.itemId != 78) {
+            player?.properties?.combatPulse?.stop()
             if (state.estimatedHit > -1) {
                 state.estimatedHit = 0
             }
             if (state.secondaryHit > -1) {
                 state.secondaryHit = 0
             }
-            runTask(player, 0) {
-                sendNPCDialogue(player, opponent.id, "Your puny weapons do nothing against me human! Come back when you can give me a real fight!", FaceAnim.ANGRY)
+            if (player != null) {
+                runTask(player, 0) {
+                    sendNPCDialogue(player, opponent.id, "Your puny weapons do nothing against me human! Come back when you can give me a real fight!", FaceAnim.ANGRY)
+                }
             }
         }
     }
@@ -58,11 +56,11 @@ class FireWarriorOfLesarkusNPC(id: Int = 0, val player: Player?, location: Locat
     override fun finalizeDeath(entity: Entity) {
         if (entity is Player) {
             val player = entity.asPlayer()
-            removeAttribute(player, GameAttributes.QUEST_IKOV_WARRIOR_INST)
+            this.player?.let { removeAttribute(it, GameAttributes.QUEST_IKOV_WARRIOR_INST) }
             if (getQuestStage(player, Quests.TEMPLE_OF_IKOV.questName) == 3) {
                 setQuestStage(player, Quests.TEMPLE_OF_IKOV.questName, 4)
             }
-            super.finalizeDeath(player)
         }
+        super.finalizeDeath(entity)
     }
 }

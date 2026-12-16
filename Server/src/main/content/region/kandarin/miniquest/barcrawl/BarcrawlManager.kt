@@ -40,7 +40,7 @@ class BarcrawlManager :
         val barsVisited = bcData.getAsJsonArray("bars")
         val instance = getInstance(player)
         instance.started = bcData.get("started").asBoolean
-        for (i in 0 until barsVisited.size()) {
+        for (i in 0 until minOf(barsVisited.size(), instance.bars.size)) {
             instance.bars[i] = barsVisited[i].asBoolean
         }
     }
@@ -121,6 +121,9 @@ class BarcrawlManager :
         const val COMPONENT = Components.MESSAGESCROLL_220
 
         @JvmStatic
-        fun getInstance(player: Player): BarcrawlManager = player.getAttribute("barcrawl-inst", BarcrawlManager())
+        fun getInstance(player: Player): BarcrawlManager =
+            player.getAttribute<BarcrawlManager?>("barcrawl-inst", null) ?: BarcrawlManager(player).also {
+                setAttribute(player, "barcrawl-inst", it)
+            }
     }
 }

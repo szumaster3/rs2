@@ -30,13 +30,12 @@ class CamelotTrainingRoomPlugin : InteractionListener {
             if (insideArea) {
                 CamelotSession.getSession(player)?.close()
                 teleport(player, Location.create(2751, 3507, 2))
-                clearLogoutListener(player, "Knight's training")
                 return@on true
             }
 
             if (kwComplete || !kwBegin) {
-                openDialogue(player, NPCs.KR_SQUIRE_6169)
-                return@on false
+                findLocalNPC(player, NPCs.KR_SQUIRE_6169)?.let { openDialogue(player, NPCs.KR_SQUIRE_6169, it) }
+                return@on true
             }
 
             if (player.familiarManager.hasFamiliar()) {
@@ -46,17 +45,6 @@ class CamelotTrainingRoomPlugin : InteractionListener {
 
             teleport(player, Location.create(2753, 3507, 2))
 
-            registerLogoutListener(player, "Knight's training") {
-                removeAttributes(
-                    player,
-                    GameAttributes.PRAYER_LOCK,
-                    GameAttributes.KW_SPAWN,
-                    GameAttributes.KW_TIER,
-                    GameAttributes.KW_BEGIN
-                )
-            }
-
-            CamelotSession.create(player).start()
             sendMessage(player, "Remember, only melee combat is allowed in here.", 1)
             return@on true
         }

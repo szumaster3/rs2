@@ -4,7 +4,6 @@ import content.data.GameAttributes
 import content.data.Quests
 import content.global.plugins.iface.BookInterface
 import content.region.kandarin.baxtorian.BarbarianTraining
-import content.region.kandarin.seers_village.quest.elemental_quest_2.plugin.EW2Utils
 import content.region.karamja.brimhaven.plugin.BrimhavenPlugin.Companion.success
 import core.api.*
 import core.game.dialogue.DialogueFile
@@ -166,28 +165,6 @@ class BookListeners : InteractionListener {
                 if (getQuestStage(reader, Quests.WATERFALL_QUEST.questName) == 20) {
                     setQuestStage(reader, Quests.WATERFALL_QUEST.questName, 30)
                 }
-            }
-            return@on true
-        }
-
-        on(intArrayOf(Items.BEATEN_BOOK_9717), IntType.ITEM, "read") { player, _ ->
-            if (getAttribute(player, EW2Utils.foundBook, 0) == 1) {
-                addItemOrDrop(player, Items.SCROLL_9721)
-                sendMessage(player, "The book has two parts; an introduction and an instruction section.")
-                sendMessage(player, "You flip the book open to the introduction and start reading.")
-                player.dialogueInterpreter.sendItemMessage(
-                    Items.SCROLL_9721,
-                    "You find a slip of paper that has been used for a",
-                    "bookmark. You put it in your pack to study later.",
-                )
-                setAttribute(player, EW2Utils.foundBook, 2)
-                setVarbit(player, EW2Utils.EW2_KEY_VARBIT, 3, true)
-                runTask(player, 2) {
-                    BookInterface.openBook(player, "beaten_book")
-                    setQuestStage(player, Quests.ELEMENTAL_WORKSHOP_II.questName, 2)
-                }
-            } else {
-                BookInterface.openBook(player, "beaten_book")
             }
             return@on true
         }
@@ -388,7 +365,13 @@ class BookListeners : InteractionListener {
         on(intArrayOf(Items.SLASHED_BOOK_9715, Items.BATTERED_BOOK_2886), IntType.ITEM, "read") { player, _ ->
             sendMessage(player, "The book has two parts: an introduction and an instruction section.")
             sendMessage(player, "You flip the book open to the introduction and start reading.")
-            BookInterface.openBook(player, "slashed_book")
+            BookInterface.openBook(player, "slashed_book") { reader, page ->
+                if (getQuestStage(reader, Quests.ELEMENTAL_WORKSHOP_I.questName) == 0 &&
+                    hasLevelStat(reader, Skills.MINING, 20) && hasLevelStat(reader, Skills.SMITHING, 20) &&
+                    hasLevelStat(reader, Skills.CRAFTING, 20)) {
+                    setQuestStage(reader, Quests.ELEMENTAL_WORKSHOP_I.questName, 1)
+                }
+            }
             return@on true
         }
 

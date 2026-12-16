@@ -34,12 +34,12 @@ class JeremyServilDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
 
-            in 90..100 -> when (stage) {
+            else -> when (stage) {
                 0 -> npcl(FaceAnim.CHILD_NORMAL, "You need to kill the creatures in the arena").also { stage = END_DIALOGUE }
             }
         }
         return true
     }
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.JEREMY_SERVIL_265)
+    override fun getIds(): IntArray = intArrayOf(NPCs.JEREMY_SERVIL_265, NPCs.JEREMY_SERVIL_TATTY_7531)
 }

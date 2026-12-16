@@ -33,9 +33,6 @@ internal enum class SpiritTreeDestination(val label: String, val anchor: Locatio
     val mapCoordinate: Int = (mapX shl 14) or mapY
 }
 
-/**
- * Resolves the available routes using the player's quest and farming state.
- */
 internal object SpiritTreeNetwork {
     private const val SPIRIT_TREE_1295 = 1295
     private const val INCOMITATUS_DORMANT_26720 = 26720

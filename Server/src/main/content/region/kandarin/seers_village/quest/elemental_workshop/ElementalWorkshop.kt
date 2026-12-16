@@ -129,9 +129,11 @@ class ElementalWorkshop :
         player: Player,
         stage: Int,
     ): IntArray {
-        if (stage >= 100) return intArrayOf(Vars.VARP_QUEST_ELEMENTAL_WORKSHOP_PROGRESS_299, 1048576)
+        if (stage >= 100) return intArrayOf(Vars.VARP_QUEST_ELEMENTAL_WORKSHOP_PROGRESS_299,
+            getVarp(player, Vars.VARP_QUEST_ELEMENTAL_WORKSHOP_PROGRESS_299) or (1 shl 20))
         if (stage > 0) {
-            return intArrayOf(Vars.VARP_QUEST_ELEMENTAL_WORKSHOP_PROGRESS_299, 3)
+            return intArrayOf(Vars.VARP_QUEST_ELEMENTAL_WORKSHOP_PROGRESS_299,
+                getVarp(player, Vars.VARP_QUEST_ELEMENTAL_WORKSHOP_PROGRESS_299) or 3)
         } else {
             return intArrayOf(Vars.VARP_QUEST_ELEMENTAL_WORKSHOP_PROGRESS_299, 0)
         }

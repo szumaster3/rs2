@@ -23,11 +23,12 @@ class SquireDialogue(player: Player? = null) : Dialogue(player) {
         if (!hasRequirement(player, Quests.KINGS_RANSOM.questName, false)){
             npc("I'm sorry, my ${if(male) "lord" else "lady"}, but you cannot enter this area.")
             sendMessage(player, "You need to have completed the King's Ransom Quest to gain access to the Knight's Waves.")
+            stage = END_DIALOGUE
             return true
         }
         when {
-            getAttribute(player, GameAttributes.KW_BEGIN, false) -> npc("Good day, my ${if(male) "lord" else "lady"}. Is there anything I can do", "for you?").also { stage = 14 }
             getAttribute(player, GameAttributes.KW_COMPLETE, false) -> npc("Congratulations on succeeding in the Knight Waves,", "my ${if(male) "lord" else "lady"}.").also { stage = 29 }
+            getAttribute(player, GameAttributes.KW_BEGIN, false) -> npc("Good day, my ${if(male) "lord" else "lady"}. Is there anything I can do", "for you?").also { stage = 14 }
             else -> npc(FaceAnim.HAPPY,"Greetings, brave knight!")
         }
         return true

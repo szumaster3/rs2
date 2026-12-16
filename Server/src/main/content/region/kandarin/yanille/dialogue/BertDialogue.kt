@@ -30,7 +30,7 @@ class BertDialogue(player: Player? = null) : Dialogue(player) {
         val store = TheHandintheSand.getStoreFile()
         val username = player?.username?.lowercase() ?: ""
         val alreadyClaimed = store[username]?.asBoolean ?: false
-        val hasBankSpace = hasSpaceFor(player, Item(Items.BUCKET_OF_SAND_1783, 1)) ?: false
+        val hasBankSpace = player.bank.hasSpaceFor(Item(Items.BUCKET_OF_SAND_1783, 84))
         val questStage = getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName)
 
         if (isQuestComplete(player, Quests.THE_HAND_IN_THE_SAND.questName)) {
@@ -182,9 +182,11 @@ class BertDialogue(player: Player? = null) : Dialogue(player) {
             26 -> player(FaceAnim.HALF_ASKING, "What? Give me a hand here, I'm having a hard time understanding how you don't remember changing hours!").also { stage++ }
             27 -> npcl(FaceAnim.FRIENDLY, "I's all be tha wizard's fault! Tha magic leaks fr'm yon magic guild I tells yer! Tha's why this weirrrrd scroll appeareded a week ag").also { stage++ }
             28 -> player(FaceAnim.HALF_ASKING, "A scroll appeared? Can I take a look at it while you look at the rotas?").also {
-                if(removeItem(player, Items.SANDYS_ROTA_6948)) addItem(player, Items.A_MAGIC_SCROLL_6949 , 1)
-                setQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName, 6)
-                stage++
+                if (getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) == 5 && removeItem(player, Items.SANDYS_ROTA_6948)) {
+                    addItemOrDrop(player, Items.A_MAGIC_SCROLL_6949, 1)
+                    setQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName, 6)
+                    stage++
+                } else stage = END_DIALOGUE
             }
             29 -> npcl(FaceAnim.FRIENDLY, "O'course ${player.username}, le's be 'avin'yon rota and 'ere be tha scroll, yer be takin' it back ta those inferrrnal wizards quick sharp!").also { stage = END_DIALOGUE }
             30 -> playerl(FaceAnim.NEUTRAL, "I've found out a lot and will let you know when it's all over.").also { stage = END_DIALOGUE }
@@ -247,8 +249,7 @@ class BertDialogue(player: Player? = null) : Dialogue(player) {
 
             140 -> {
                 end()
-                rewardSand(player,84)
-                player.achievementDiaryManager.finishTask(player, DiaryType.ARDOUGNE, 1, 8)
+                if (rewardSand(player, 84)) player.achievementDiaryManager.finishTask(player, DiaryType.ARDOUGNE, 1, 8)
             }
 
         }
@@ -275,14 +276,20 @@ class BertDialogue(player: Player? = null) : Dialogue(player) {
 
 
     companion object {
-        fun rewardSand(player:Player, amount: Int) {
-            player?.bank?.add(Item(Items.BUCKET_OF_SAND_1783, amount))
+        fun rewardSand(player: Player, amount: Int): Boolean {
             val store = TheHandintheSand.getStoreFile()
-            val username = player?.username?.lowercase() ?: return
+            val username = player.username.lowercase()
+            if (!isQuestComplete(player, Quests.THE_HAND_IN_THE_SAND.questName) || store[username]?.asBoolean == true) return false
+            val sand = Item(Items.BUCKET_OF_SAND_1783, amount)
+            if (!player.bank.hasSpaceFor(sand) || !player.bank.add(sand)) {
+                sendMessage(player, "You don't have enough bank space.")
+                return false
+            }
             store.addProperty(username, true)
             player.setAttribute(GameAttributes.HAND_SAND_LAST_SAND_CLAIM, System.currentTimeMillis())
-            player?.sendMessages("Thanks for the sand Bert!")
+            player.sendMessages("Thanks for the sand Bert!")
             closeDialogue(player)
+            return true
         }
     }
 }

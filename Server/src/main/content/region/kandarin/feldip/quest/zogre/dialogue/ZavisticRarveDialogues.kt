@@ -29,9 +29,9 @@ class ZavisticRarveDialogues : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         val p = player!!
         npc = NPC(NPCs.ZOGRE_HUMAN_ZAVISTIC_RARVE_2059)
-        val questComplete = getVarbit(p, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 13 || getQuestStage(p, Quests.ZOGRE_FLESH_EATERS.questName) == 100
+        val questComplete = getVarbit(p, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) >= 14 || getQuestStage(p, Quests.ZOGRE_FLESH_EATERS.questName) == 100
         val zogreProgress = isQuestInProgress(p, Quests.ZOGRE_FLESH_EATERS.questName, 1, 99)
-        val canStartMiniQuest = getVarbit(p, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 13 || getQuestStage(p, Quests.ZOGRE_FLESH_EATERS.questName) == 100 && isQuestComplete(player!!, Quests.THE_HAND_IN_THE_SAND.questName)
+        val canStartMiniQuest = questComplete && isQuestComplete(p, Quests.THE_HAND_IN_THE_SAND.questName)
         val miniquestComplete = getVarbit(p, Vars.VARBIT_MINIQUEST_RETURNING_CLARENCE_PROGRESS_4054) == 1
         val hasMiniQuestDiaryItem = inInventory(p, Items.UNLOCKED_DIARY_11762)
         val hasBlackPrism = inInventory(p, Items.BLACK_PRISM_4808) && !getAttribute(p, ZogreUtils.TALK_ABOUT_BLACK_PRISM, false)
@@ -131,16 +131,6 @@ class ZavisticRarveDialogues : DialogueFile() {
 
                 // ZOGRE FLESH EATERS & RETURNING CLARENCE
 
-                zogreProgress -> {
-                    val opts = if (getAttribute(player!!, ZogreUtils.TALK_ABOUT_SIGN_PORTRAIT, false)) {
-                        listOf("What did you say I should do?", "Where is Sithik?", "I have some items that I'd like you to look at.", "I want to ask about the Magic Guild.", "Sorry, I have to go.")
-                    } else {
-                        listOf("What did you say I should do?", "Where is Sithik?", "I want to ask about the Magic Guild.", "Sorry, I have to go.")
-                    }
-                    options(*opts.toTypedArray())
-                    stage = 70
-                }
-
                 usedTankard -> {
                     player(FaceAnim.HALF_GUILTY, "Well, I found this...")
                     stage = 109
@@ -169,12 +159,22 @@ class ZavisticRarveDialogues : DialogueFile() {
                     stage = 142
                 }
 
-                hasOrLostStrangePotion -> if (!inInventory(player!!, ZogreUtils.STRANGE_POTION)) {
+                hasOrLostStrangePotion && !getAttribute(p, ZogreUtils.SITHIK_TURN_INTO_OGRE, false) -> if (!inInventory(player!!, ZogreUtils.STRANGE_POTION) && !inBank(p, ZogreUtils.STRANGE_POTION)) {
                     playerl(FaceAnim.FRIENDLY, "Well, actually, I've lost it, could I have another one please?")
                     stage = 104
                 } else {
                     playerl(FaceAnim.FRIENDLY, "No, not yet, what was I supposed to do again?")
                     stage = 106
+                }
+
+                zogreProgress -> {
+                    val opts = if (getAttribute(player!!, ZogreUtils.TALK_ABOUT_SIGN_PORTRAIT, false)) {
+                        listOf("What did you say I should do?", "Where is Sithik?", "I have some items that I'd like you to look at.", "I want to ask about the Magic Guild.", "Sorry, I have to go.")
+                    } else {
+                        listOf("What did you say I should do?", "Where is Sithik?", "I want to ask about the Magic Guild.", "Sorry, I have to go.")
+                    }
+                    options(*opts.toTypedArray())
+                    stage = 70
                 }
 
                 else -> {
@@ -379,12 +379,12 @@ class ZavisticRarveDialogues : DialogueFile() {
 
                 else -> {
                     end()
-                    player!!.inventory.remove(
-                        Item(Items.NECROMANCY_BOOK_4837),
-                        Item(Items.BOOK_OF_H_A_M_4829),
-                        Item(Items.DRAGON_INN_TANKARD_4811),
-                        Item(ZogreUtils.SIGNED_PORTRAIT)
-                    )
+                    val evidence = intArrayOf(Items.NECROMANCY_BOOK_4837, Items.BOOK_OF_H_A_M_4829, Items.DRAGON_INN_TANKARD_4811, ZogreUtils.SIGNED_PORTRAIT)
+                    if (getVarbit(p, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) !in 1..5 || evidence.any { !inInventory(p, it) }) {
+                        sendDialogue(p, "You have not collected all the evidence yet.")
+                        return
+                    }
+                    if (!p.inventory.remove(*evidence.map { Item(it) }.toTypedArray())) return
                     removeAttributes(
                         player!!,
                         ZogreUtils.TALK_AGAIN_1,
@@ -401,7 +401,7 @@ class ZavisticRarveDialogues : DialogueFile() {
                     )
                     setAttribute(player!!, ZogreUtils.TALK_WITH_ZAVISTIC_DONE, true)
                     setVarbit(player!!, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 6, true)
-                    addItem(player!!, ZogreUtils.STRANGE_POTION)
+                    addItemOrDrop(player!!, ZogreUtils.STRANGE_POTION)
                 }
             }
 
@@ -492,6 +492,7 @@ class ZavisticRarveDialogues : DialogueFile() {
             104 -> npcl(FaceAnim.HALF_GUILTY, "Sure, but don't lose it this time.").also { stage++ }
             105 -> {
                 end()
+                if (inInventory(p, ZogreUtils.STRANGE_POTION) || inBank(p, ZogreUtils.STRANGE_POTION) || getAttribute(p, ZogreUtils.SITHIK_TURN_INTO_OGRE, false)) return
                 if (freeSlots(player!!) < 1) {
                     sendItemDialogue(player!!, ZogreUtils.STRANGE_POTION, "Zavistic hands you a bottle of strange potion, but you don't have enough room to take it.")
                 } else {

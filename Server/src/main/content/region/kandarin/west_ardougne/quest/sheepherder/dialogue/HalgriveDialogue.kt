@@ -17,6 +17,11 @@ import shared.consts.NPCs
 class HalgriveDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
+        if (isQuestComplete(player, Quests.SHEEP_HERDER.questName)) {
+            npc("Excellent work adventurer!")
+            stage = 108
+            return true
+        }
         if (getQuestStage(player, Quests.SHEEP_HERDER.questName) < 10) {
             player("Hello. How are you?")
             stage = 0
@@ -126,8 +131,11 @@ class HalgriveDialogue(player: Player? = null) : Dialogue(player) {
 
             105 -> {
                 setQuestStage(player!!, Quests.SHEEP_HERDER.questName, 10)
-                player.dialogueInterpreter.sendDialogue("The councillor gives you some poisoned sheep feed.")
-                player.inventory.add(SheepHerder.POISON)
+                if (addItem(player, Items.SHEEP_FEED_279)) {
+                    player.dialogueInterpreter.sendDialogue("The councillor gives you some poisoned sheep feed.")
+                } else {
+                    sendMessage(player, "You don't have enough inventory space.")
+                }
                 stage++
             }
 

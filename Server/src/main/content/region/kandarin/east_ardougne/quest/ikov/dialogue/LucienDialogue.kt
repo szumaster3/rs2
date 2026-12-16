@@ -55,7 +55,7 @@ class LucienDialogueFile : DialogueFile() {
             }
 
             201 -> {
-                if (inInventory(player!!, Items.PENDANT_OF_LUCIEN_86)) {
+                if (hasAnItem(player!!, Items.PENDANT_OF_LUCIEN_86).exists()) {
                     playerl("Sorry! Can you remind me of my mission?")
                     stage = 203
                 } else {
@@ -87,6 +87,10 @@ class LucienDialogueFile : DialogueFile() {
             }
 
             212 -> {
+                if (hasAnItem(player!!, Items.PENDANT_OF_LUCIEN_86).exists()) {
+                    endFile()
+                    return
+                }
                 addItemOrDrop(player!!, Items.PENDANT_OF_LUCIEN_86)
                 stage = 213
             }
@@ -213,7 +217,14 @@ class LucienDialogueFile : DialogueFile() {
             }
 
             23 -> {
-                addItemOrDrop(player!!, Items.PENDANT_OF_LUCIEN_86)
+                if (getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName) != 0) {
+                    endFile()
+                    return
+                }
+                if (!hasAnItem(player!!, Items.PENDANT_OF_LUCIEN_86).exists()) {
+                    addItemOrDrop(player!!, Items.PENDANT_OF_LUCIEN_86)
+                }
+                setQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName, 1)
                 stage = 24
             }
 
@@ -236,9 +247,6 @@ class LucienDialogueFile : DialogueFile() {
             }
 
             27 -> {
-                if (getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName) == 0) {
-                    setQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName, 1)
-                }
                 endFile()
             }
 

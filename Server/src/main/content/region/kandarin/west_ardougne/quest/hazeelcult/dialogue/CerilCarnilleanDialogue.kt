@@ -19,7 +19,7 @@ class CerilCarnilleanDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         val questStage = getQuestStage(player, Quests.HAZEEL_CULT.questName)
-        val hasCarnillean = getAttribute(player!!, "hazeelcult:carnillean", true)
+        val hasCarnillean = getAttribute(player!!, "hazeelcult:carnillean", false)
         val insideBorders = inBorders(player, 2571, 3267, 2575, 3273)
 
         when {
@@ -81,7 +81,7 @@ class CerilCarnilleanDialogue(player: Player? = null) : Dialogue(player) {
 
             3 -> when (stage) {
                 0 -> {
-                    if (getAttribute(player, "hazeelcult:mahjarrat", true) && !getAttribute(player, "hazeelcult:carnillean", true)) {
+                    if (getAttribute(player, "hazeelcult:mahjarrat", false) && !getAttribute(player, "hazeelcult:carnillean", false)) {
                         playerl(FaceAnim.FRIENDLY, "Hello again.").also { stage++ }
                     } else {
                         sendMessage(player, "They aren't interested in talking to you.").also { stage = END_DIALOGUE }
@@ -135,7 +135,7 @@ class CerilCarnilleanDialogue(player: Player? = null) : Dialogue(player) {
 
             100 -> when (stage) {
                 0 -> {
-                    if (getAttribute(player, "hazeelcult:mahjarrat", true) && !getAttribute(player, "hazeelcult:carnillean", true)) {
+                    if (getAttribute(player, "hazeelcult:mahjarrat", false) && !getAttribute(player, "hazeelcult:carnillean", false)) {
                         npcl(FaceAnim.FRIENDLY, "Oh... I may be wrong... but ever since I asked for your help, things around here have gone from bad to worse...").also { stage = 2 }
                     } else {
                         npcl(FaceAnim.FRIENDLY, "Well hello again adventurer! It's good to see you again! If it wasn't for your quick thinking the treacherous Jones would have poisoned my family and me by now! We are in your debt.").also { stage = 1 }

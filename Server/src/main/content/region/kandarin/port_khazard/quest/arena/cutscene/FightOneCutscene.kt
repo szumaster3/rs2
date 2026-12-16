@@ -15,6 +15,7 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
 
     override fun setup() {
         setExit(location(2603, 3155, 0))
+        setVarbit(player, 6163, 0, true)
         if (player.settings.isRunToggled) {
             player.settings.toggleRun()
         }
@@ -29,7 +30,7 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
 
             1 -> {
                 face(Jeremy, player, 1)
-                dialogueUpdate(NPCs.JEREMY_SERVIL_265, FaceAnim.CHILD_NORMAL, "Wow! Please set me free, then we can find my dad. I overheard a guard talking. I think they're taken him to the arena.")
+                dialogueUpdate(NPCs.JEREMY_SERVIL_TATTY_7531, FaceAnim.CHILD_NORMAL, "Wow! Please set me free, then we can find my dad. I overheard a guard talking. I think they're taken him to the arena.")
             }
 
             2 -> {
@@ -154,6 +155,7 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
             21 -> {
                 end {
                     clearHintIcon(player)
+                    setVarbit(player, 6163, 1, true)
                     KhazardOgreNPC.spawnOgre(player)
                 }
             }
@@ -161,9 +163,9 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
     }
 
     companion object {
-        private const val GENERAL = NPCs.LADY_SERVIL_258
-        private const val JEREMY_RESCUE = NPCs.JEREMY_SERVIL_266
-        private const val JUSTIN = NPCs.JUSTIN_SERVIL_267
+        private const val GENERAL = NPCs.GENERAL_KHAZARD_7551
+        private const val JEREMY_RESCUE = NPCs.JEREMY_SERVIL_CUTSCENE_7532
+        private const val JUSTIN = NPCs.JUSTIN_SERVIL_CUTSCENE_7536
         private const val OGRE = NPCs.ARENA_OGRE_270
         private val Jeremy = FightArenaPlugin.Jeremy
     }

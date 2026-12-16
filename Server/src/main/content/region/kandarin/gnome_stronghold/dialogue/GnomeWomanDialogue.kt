@@ -2,8 +2,6 @@ package content.region.kandarin.gnome_stronghold.dialogue
 
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
-import core.game.node.entity.npc.NPC
-import shared.consts.NPCs
 import kotlin.random.Random
 
 /**
@@ -13,12 +11,11 @@ import kotlin.random.Random
 class GnomeWomanDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.GNOMEFEMALE_168)
         when (stage) {
             0 -> {
                 playerl(FaceAnim.ASKING, "Hello.")
                 stage = when (Random.nextInt(6)) {
-                    0 -> 1  // Option 1
+                    0 -> 2  // Option 1
                     1 -> 10 // Option 2
                     2 -> 18 // Option 3
                     3 -> 26 // Option 4

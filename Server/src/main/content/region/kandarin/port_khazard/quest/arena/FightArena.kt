@@ -4,6 +4,8 @@ import content.data.Quests
 
 import core.api.addItemOrDrop
 import core.api.rewardXP
+import core.api.setVarbit
+import core.api.isQuestComplete
 import core.api.sendItemZoomOnInterface
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -99,7 +101,9 @@ class FightArena : Quest(Quests.FIGHT_ARENA) {
     }
 
     override fun finish(player: Player) {
+        if (isQuestComplete(player, Quests.FIGHT_ARENA.questName)) return
         super.finish(player)
+        setVarbit(player, 6163, 2, true)
         var ln = 10
         sendItemZoomOnInterface(player, Components.QUESTSCROLL_VER3_277, 5, Items.COINS_6964, 230)
         drawReward(player, "2 Quest Points", ln++)

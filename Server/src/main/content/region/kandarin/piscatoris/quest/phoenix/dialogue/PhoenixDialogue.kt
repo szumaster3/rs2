@@ -94,12 +94,18 @@ class PhoenixDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             6 -> {
+                if (getAttribute(player, "/save:phoenix-quest:quills", false)) {
+                    npc(FaceAnim.FAMILIAR_NEUTRAL, "(Those feathers I gave you are a part of me.)")
+                    stage = 8
+                    return true
+                }
                 sendItemDialogue(
                     player,
                     Items.PHOENIX_QUILL_14616,
                     "The phoenix plucks five large quills from its wings and gives them to you."
                 )
                 addItemOrDrop(player, Items.PHOENIX_QUILL_14616, 5)
+                setAttribute(player, "/save:phoenix-quest:quills", true)
                 stage++
             }
 

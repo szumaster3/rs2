@@ -48,7 +48,9 @@ class KingBolrenDialogue(player: Player? = null) : Dialogue(player) {
             2 -> npc(FaceAnim.OLD_NORMAL, "Oh dear. Here, take another. We are truly indebted", "to you.").also { stage++ }
             3 -> {
                 end()
-                addItemOrDrop(player, Items.GNOME_AMULET_589)
+                if (hasAnItem(player, Items.GNOME_AMULET_589).container == null) {
+                    addItemOrDrop(player, Items.GNOME_AMULET_589)
+                }
             }
         }
         return true

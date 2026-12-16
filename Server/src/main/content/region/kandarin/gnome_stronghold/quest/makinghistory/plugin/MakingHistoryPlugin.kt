@@ -1,5 +1,6 @@
 package content.region.kandarin.gnome_stronghold.quest.makinghistory.plugin
 
+import content.data.Quests
 import content.region.kandarin.gnome_stronghold.quest.makinghistory.MHUtils
 import content.region.kandarin.gnome_stronghold.quest.makinghistory.book.OutpostHistory
 import content.region.kandarin.gnome_stronghold.quest.makinghistory.book.TheMysteriousAdventurer
@@ -43,20 +44,27 @@ class MakingHistoryPlugin : InteractionListener, LogoutListener {
         }
 
         onDig(Location.create(2435, 3138, 0)) { player ->
-            if (getVarbit(player, MHUtils.ERIN_PROGRESS) >= 1) {
+            if (getQuestStage(player, Quests.MAKING_HISTORY.questName) in 1..98 &&
+                getVarbit(player, MHUtils.ERIN_PROGRESS) in 1..4 &&
+                !getAttribute(player, MHUtils.ATTRIBUTE_ERIN_PROGRESS, false) &&
+                inInventory(player, Items.ENCHANTED_KEY_6754) &&
+                !hasAnItem(player, Items.CHEST_6759, Items.JOURNAL_6755).exists()) {
                 sendDialogue(player, "You use the spade and find a chest. Wonder what's inside?")
-                setVarbit(player, MHUtils.ERIN_PROGRESS, 2, true)
+                if (getVarbit(player, MHUtils.ERIN_PROGRESS) < 2) setVarbit(player, MHUtils.ERIN_PROGRESS, 2, true)
                 addItemOrDrop(player, Items.CHEST_6759)
             }
             return@onDig
         }
 
         onUseWith(IntType.ITEM, Items.ENCHANTED_KEY_6754, Items.CHEST_6759) { player, used, with ->
-            if (removeItem(player, with.asItem())) {
+            if (getQuestStage(player, Quests.MAKING_HISTORY.questName) in 1..98 &&
+                getVarbit(player, MHUtils.ERIN_PROGRESS) in 2..4 &&
+                !getAttribute(player, MHUtils.ATTRIBUTE_ERIN_PROGRESS, false) &&
+                !hasAnItem(player, Items.JOURNAL_6755).exists() &&
+                isInInventorySlot(player, used.asItem()) && removeItemFromSlot(player, with.asItem())) {
                 sendDialogueLines(player, "You look in the chest and find a journal, and then you throw away", "the chest.")
                 addItemOrDrop(player, Items.JOURNAL_6755)
                 setVarbit(player, MHUtils.ERIN_PROGRESS, 4, true)
-                setAttribute(player, MHUtils.ATTRIBUTE_ERIN_PROGRESS, true)
             }
             return@onUseWith true
         }
@@ -136,7 +144,7 @@ class MakingHistoryPlugin : InteractionListener, LogoutListener {
     fun startActivity(player: Player) {
         if (getVarbit(player, Vars.VARBIT_MAKING_HISTORY_MUSEUM_BUILT_1390) == 1 && inInventory(player, Items.ENCHANTED_KEY_6754)) {
             registerLogoutListener(player, "enchanted-key") { pl ->
-                removeItem(pl, Items.ENCHANTED_KEY_6754, Container.INVENTORY)
+                clearLogoutListener(pl, "enchanted-key")
             }
         }
     }

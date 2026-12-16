@@ -8,6 +8,7 @@ import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
+import core.tools.END_DIALOGUE
 import shared.consts.Animations
 
 class WaterfallTreeDialogue(player: Player? = null) : Dialogue(player) {
@@ -40,10 +41,7 @@ class WaterfallTreeDialogue(player: Player? = null) : Dialogue(player) {
                         },
                     )
                 }
-
-                2 -> sendDialogue(player, "You leave the tree alone.").also { stage++ }
-                3 -> end()
-
+                2 -> sendDialogue(player, "You leave the tree alone.").also { stage = END_DIALOGUE }
             }
         }
         return true

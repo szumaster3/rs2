@@ -7,6 +7,9 @@ import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * Represents the Ardougne Baker dialogue.
+ */
 @Initializable
 class ArdougneBakerDialogue(player: Player? = null) : Dialogue(player) {
 

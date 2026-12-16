@@ -54,9 +54,9 @@ class InPyreNeed : Quest(Quests.IN_PYRE_NEED, PROGRESS, 0, 1, 30) {
          */
         val RIBBON_ID = intArrayOf(
             Items.CINNAMON_WEAVING_RIBBON_14611,
-            Items.CEDAR_WEAVING_RIBBON_14614,
-            Items.AILANTHUS_WEAVING_RIBBON_14613,
             Items.SASSAFRAS_WEAVING_RIBBON_14612,
+            Items.AILANTHUS_WEAVING_RIBBON_14613,
+            Items.CEDAR_WEAVING_RIBBON_14614,
             Items.MASTIC_WEAVING_RIBBON_14615
         )
 
@@ -68,7 +68,8 @@ class InPyreNeed : Quest(Quests.IN_PYRE_NEED, PROGRESS, 0, 1, 30) {
         /**
          * Random chance for receiving pet.
          */
-        val CHANCE_TO_RECEIVE_PET = RandomFunction.random(100)
+        val CHANCE_TO_RECEIVE_PET: Int
+            get() = RandomFunction.random(100)
 
         /**
          * The object ids to twig item ids map.

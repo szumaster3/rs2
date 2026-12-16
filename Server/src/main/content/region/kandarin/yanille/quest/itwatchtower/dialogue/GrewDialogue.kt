@@ -37,7 +37,7 @@ class GrewDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
 
-        if (getAttribute(player, GameAttributes.WATCHTOWER_GORAD_TOOTH, false)) {
+        if (getAttribute(player, GameAttributes.WATCHTOWER_GORAD_TOOTH, false) && !getAttribute(player, GameAttributes.WATCHTOWER_RELIC_2, false)) {
             npc(FaceAnim.OLD_NEUTRAL, "The morsel is back. Does it have our tooth for us?")
             stage = 10
             return true
@@ -45,11 +45,11 @@ class GrewDialogue(player: Player? = null) : Dialogue(player) {
 
         if (getAttribute(player, GameAttributes.WATCHTOWER_RELIC_2, false)) {
             when {
-                !inInventory(player, Items.CRYSTAL_2380) -> {
+                hasAnItem(player, Items.CRYSTAL_2380).container == null && getVarbit(player, shared.consts.Vars.VARBIT_QUEST_WATCHTOWER_SW_PILLAR_3128) == 0 -> {
                     player("I've lost the crystal you gave me.")
                     stage = 50
                 }
-                !inInventory(player, Items.RELIC_PART_2_2374) -> {
+                questStage < 10 && hasAnItem(player, Items.RELIC_PART_2_2374).container == null -> {
                     player("I've lost the relic part you gave me.")
                     stage = 40
                 }

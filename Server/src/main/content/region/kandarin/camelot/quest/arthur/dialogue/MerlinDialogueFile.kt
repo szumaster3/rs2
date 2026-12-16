@@ -8,11 +8,9 @@ import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
-import core.game.node.scenery.SceneryBuilder
 import core.game.world.map.Location
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
-import shared.consts.Scenery
 
 /**
  * Represents the Merlin dialogue.
@@ -27,9 +25,8 @@ class MerlinDialogueFile(val forced: Boolean) : DialogueFile() {
 
         when (stage) {
             0 -> {
-                if (forced) {
+                if (forced && getQuestStage(player!!, Quests.MERLINS_CRYSTAL.questName) == 50) {
                     setQuestStage(player!!, Quests.MERLINS_CRYSTAL.questName, 60)
-                    removeCrystal()
                     spawnMerlin()
                     npcl(FaceAnim.HAPPY, "Thank you! Thank you! Thank you!")
                     stage++
@@ -63,14 +60,6 @@ class MerlinDialogueFile(val forced: Boolean) : DialogueFile() {
         }
     }
 
-    private fun removeCrystal() {
-        val crystal = getScenery(Location.create(2767, 3493, 2))
-
-        if (crystal != null) {
-            SceneryBuilder.remove(crystal)
-        }
-    }
-
     private fun spawnMerlin() {
         val merlin = NPC.create(NPCs.MERLIN_249, Location.create(2768, 3493, 2))
         merlin.moveStep()
@@ -83,22 +72,9 @@ class MerlinDialogueFile(val forced: Boolean) : DialogueFile() {
                 merlin.clear()
             }
 
-            spawnCrystal()
             removeAttribute(player!!, GameAttributes.TEMP_ATTR_MERLIN)
             return@queueScript stopExecuting(merlin)
         }
     }
 
-    private fun spawnCrystal() {
-        val crystal = getScenery(Location.create(2767, 3493, 2))
-
-        if (crystal == null) {
-            SceneryBuilder.add(
-                core.game.node.scenery.Scenery(
-                    Scenery.GIANT_CRYSTAL_62,
-                    Location.create(2767, 3493, 2),
-                ),
-            )
-        }
-    }
 }

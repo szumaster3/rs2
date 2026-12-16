@@ -36,7 +36,7 @@ class RantzChompyDialogue(player: Player? = null) : Dialogue(player) {
                     inEquipment(player, Items.OGRE_BOW_2883) ||
                     inBank(player, Items.OGRE_BOW_2883)
 
-        if (stage in 60 until 100 && !hasOgreBow) {
+        if (chompyStage in 60 until 100 && !hasOgreBow) {
             stage = 201
             player.dialogueInterpreter.handle(0, 0)
             return true
@@ -109,6 +109,10 @@ class RantzChompyDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("No thank you...", END_DIALOGUE),
             )
             208 -> {
+                if (inInventory(player, Items.OGRE_BOW_2883) || inEquipment(player, Items.OGRE_BOW_2883) || inBank(player, Items.OGRE_BOW_2883)) {
+                    stage = END_DIALOGUE
+                    return true
+                }
                 if (removeItem(player, Item(Items.COINS_995, getAttribute(player, "chompybird:new-bow-cost", 500)))) {
                     addItemOrDrop(player, Items.OGRE_BOW_2883)
                     npcl(FaceAnim.OLD_NORMAL, "There you go, creature, now hunt chompy.")

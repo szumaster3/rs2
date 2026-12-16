@@ -19,6 +19,7 @@ class CamelotSession(val player: Player) {
         player.removeExtension(CamelotSession::class.java)
         player.addExtension(CamelotSession::class.java, this)
 
+        player.prayer.reset()
         setAttribute(player, GameAttributes.PRAYER_LOCK, true)
         player.hook(Event.PrayerDeactivated, SkillRestore.PrayerDeactivatedHook)
         player.hook(Event.PrayerActivated, SkillRestore.PrayerActivatedHook)
@@ -48,6 +49,7 @@ class CamelotSession(val player: Player) {
     }
 
     fun close() {
+        if (getSession(player) !== this) return
         npc.clear()
 
         player.unhook(SkillRestore.PrayerDeactivatedHook)
@@ -57,8 +59,7 @@ class CamelotSession(val player: Player) {
             player,
             GameAttributes.PRAYER_LOCK,
             GameAttributes.KW_SPAWN,
-            GameAttributes.KW_TIER,
-            GameAttributes.KW_BEGIN
+            GameAttributes.KW_TIER
         )
 
         player.removeExtension(CamelotSession::class.java)

@@ -30,7 +30,7 @@ class KentDialogue(player: Player? = null) : Dialogue(player) {
             // Post-Quest Dialogue.
             isQuestComplete(player, Quests.SEA_SLUG.questName) -> npc("Hello there, ${player.username}!").also { stage = 200 }
             // Kent Be Found.
-            getQuestStage(player, Quests.SEA_SLUG.questName) < 15 -> npc("Oh thank Saradomin! I thought I'd be left out here", "forever.").also { stage = 0 }
+            getQuestStage(player, Quests.SEA_SLUG.questName) == 10 -> npc("Oh thank Saradomin! I thought I'd be left out here", "forever.").also { stage = 0 }
             else -> player("Hello.").also { stage = 100 }
         }
         return true
@@ -61,7 +61,7 @@ class KentDialogue(player: Player? = null) : Dialogue(player) {
                         0 -> {
                             sendMessage(player, "*slooop*")
                             playAudio(player, Sounds.SLUG_SCOOP_SLUG_3025)
-                            visualize(findLocalNPC(player, NPCs.KENT_701)!!, 4807, 790)
+                            findLocalNPC(player, NPCs.KENT_701)?.let { visualize(it, 4807, 790) }
                             sendMessage(player, "He pulls a sea slug from under your top.")
                             return@queueScript delayScript(player, 3)
                         }

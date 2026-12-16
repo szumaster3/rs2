@@ -41,7 +41,9 @@ class OttoGodblessedDialogue(player: Player? = null) : Dialogue(player) {
                     "What was that secret knowledge of Herblore we talked of?"
                 else
                     "Are there any ways to use a fishing rod which I might learn?",
-                if (player.savedData.activityData.barbarianFiremaking)
+                if (player.savedData.activityData.barbarianFiremaking && getAttribute(player, BarbarianTraining.PYRESHIP_START, false) && !player.savedData.activityData.barbarianPyreBoat)
+                    "Could you tell me more of these spirits you continually refer to?"
+                else if (player.savedData.activityData.barbarianFiremaking)
                     "I have completed Firemaking with a bow. What follows this?"
                 else
                     "My mind is ready for your Firemaking wisdom, please instruct me.",
@@ -50,7 +52,7 @@ class OttoGodblessedDialogue(player: Player? = null) : Dialogue(player) {
                 else
                     "Tell me more about the use of spears."
             )
-            stage = 13
+            stage = 14
             return true
         }
 
@@ -86,8 +88,7 @@ class OttoGodblessedDialogue(player: Player? = null) : Dialogue(player) {
                     "Choose an option:",
                     "Please, supply me details of your cunning with harpoons.",
                     if (player.savedData.activityData.barbarianFishing) "What was that secret knowledge of Herblore we talked of?" else "Are there any ways to use a fishing rod which I might learn?",
-                    if (player.savedData.activityData.barbarianFiremaking) "I have completed Firemaking with a bow. What follows this?" else if(player.getAttribute(
-                            BarbarianTraining.PYRESHIP_START, false) && !player.savedData.activityData.barbarianPyreBoat) "Could you tell me more of these spirits you continually refer to?" else "My mind is ready for your Firemaking wisdom, please instruct me.",
+                    if (player.savedData.activityData.barbarianFiremaking && getAttribute(player, BarbarianTraining.PYRESHIP_START, false) && !player.savedData.activityData.barbarianPyreBoat) "Could you tell me more of these spirits you continually refer to?" else if (player.savedData.activityData.barbarianFiremaking) "I have completed Firemaking with a bow. What follows this?" else "My mind is ready for your Firemaking wisdom, please instruct me.",
                     if (player.savedData.activityData.barbarianSpearSmithing) "I've created a spear!" else "Tell me more about the use of spears."
                 )
                 setAttribute(player, BarbarianTraining.BARBARIAN_TRAINING, true)
@@ -102,26 +103,28 @@ class OttoGodblessedDialogue(player: Player? = null) : Dialogue(player) {
                     player("Are there any ways to use a fishing rod which I might learn?")
                     stage = 100
                 }
-                3 -> if (!player.savedData.activityData.barbarianPyreBoat) {
-                    npcl(FaceAnim.NEUTRAL, "The next stage is quite complex, so listen well...")
-                    stage = 200
-                } else if(player.savedData.activityData.barbarianFiremaking) {
-                    player("My mind is ready for your Firemaking wisdom, please instruct me.")
-                    stage = 25
-                } else if(player.getAttribute(BarbarianTraining.PYRESHIP_START, false) && !player.savedData.activityData.barbarianPyreBoat){
-                    player("Could you tell me more of these spirits you continually refer to?")
-                    stage = 212
+                3 -> if (player.savedData.activityData.barbarianFiremaking && !player.savedData.activityData.barbarianPyreBoat) {
+                    if (getAttribute(player, BarbarianTraining.PYRESHIP_START, false)) {
+                        player("Could you tell me more of these spirits you continually refer to?")
+                        stage = 212
+                    } else {
+                        npcl(FaceAnim.NEUTRAL, "The next stage is quite complex, so listen well...")
+                        stage = 200
+                    }
+                } else if (player.savedData.activityData.barbarianFiremaking) {
+                    npc("Fine news indeed, secrets of our spirit", "boats now await your attention.")
+                    stage = END_DIALOGUE
                 } else {
                     player("My mind is ready for your Firemaking wisdom, please instruct me.")
                     stage = 15
                 }
-                4 -> if (player.savedData.activityData.barbarianSpearSmithing) {
-                    npc(FaceAnim.NEUTRAL, "The manufacture of spears is now yours as a speciality.", "Use your skill well.")
-                    stage = 300
-                } else if(player.savedData.activityData.barbarianSpearSmithing && getAttribute(player,
-                        BarbarianTraining.FISHING_FULL, false)) {
+                4 -> if (player.savedData.activityData.barbarianSpearSmithing && getAttribute(player,
+                        BarbarianTraining.FISHING_FULL, false) && !player.savedData.activityData.barbarianHastaeSmithing) {
                     player(FaceAnim.HALF_ASKING,"What of the one handed spears of which you spoke?")
                     stage = 308
+                } else if (player.savedData.activityData.barbarianSpearSmithing) {
+                    npc(FaceAnim.NEUTRAL, "The manufacture of spears is now yours as a speciality.", "Use your skill well.")
+                    stage = 20
                 } else {
                     player("Tell me more about the use of spears.")
                     stage = 300
@@ -153,6 +156,8 @@ class OttoGodblessedDialogue(player: Player? = null) : Dialogue(player) {
                     npc("In that case, farewell.").also { stage = 1000 }
                 }
             }
+
+            23 -> end()
 
             25 -> npc("Fine news indeed, secrets of our spirit", "boats now await your attention.").also { stage = END_DIALOGUE }
 

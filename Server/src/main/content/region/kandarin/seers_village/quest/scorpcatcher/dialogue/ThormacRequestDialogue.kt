@@ -31,6 +31,7 @@ class ThormacRequestDialogue : DialogueFile() {
                     0 -> {
                         if (!hasLevelStat(player!!, Skills.PRAYER, 31)) {
                             sendMessage(player!!, "Thormac is not interested in talking.")
+                            end()
                         } else if (getAttribute(player!!, ScorpionCatcherPlugin.ATTRIBUTE_CAGE, false)) {
                             npcl(FaceAnim.NEUTRAL, "If you go up to the village of Seers, to the North of here, one of them will be able to tell you where the scorpions are now.").also { stage = 21 }
                         } else {
@@ -111,7 +112,6 @@ class ThormacRequestDialogue : DialogueFile() {
                     2 -> npcl(FaceAnim.NEUTRAL, "Ok, here's another cage. You're almost as bad at losing things as me.").also { stage++ }
                     3 -> {
                         end()
-                        setQuestStageNonmonotonic(player!!, 2, 10)
                         removeAttributes(player!!, GameAttributes.LABEL_SCORPION_TAVERLEY, GameAttributes.LABEL_SCORPION_OUTPOST,GameAttributes.LABEL_SCORPION_MONASTERY)
                         addItemOrDrop(player!!, Items.SCORPION_CAGE_456)
                         stage = END_DIALOGUE
@@ -123,9 +123,10 @@ class ThormacRequestDialogue : DialogueFile() {
                     5 -> npcl(FaceAnim.NEUTRAL, "Aha, my little scorpions home at last!").also { stage++ }
                     6 -> {
                         end()
-                        finishQuest(player!!, Quests.SCORPION_CATCHER.questName)
-                        removeItem(player!!, Items.SCORPION_CAGE_463)
-                        sendMessage(player!!, "You don't need that scorpion cage anymore.")
+                        if (removeItem(player!!, Items.SCORPION_CAGE_463)) {
+                            finishQuest(player!!, Quests.SCORPION_CATCHER.questName)
+                            sendMessage(player!!, "You don't need that scorpion cage anymore.")
+                        }
                         stage = END_DIALOGUE
                     }
                 }

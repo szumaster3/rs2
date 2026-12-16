@@ -104,7 +104,7 @@ class PhoenixLair : MapArea {
             InPyreNeed.REBORN_WARRIOR_ID.toList()
         }
 
-        InPyreNeed.NPC_RESPAWNS.forEach { location ->
+        if (spawnedNPC.none { it.id in InPyreNeed.REBORN_WARRIOR_ID || it.id in InPyreNeed.NON_HOSTILE_IDS }) InPyreNeed.NPC_RESPAWNS.forEach { location ->
             val npcId = npcIdsToSpawn.random()
             val npc = NPC.create(npcId, location)
 
@@ -112,7 +112,7 @@ class PhoenixLair : MapArea {
                 isNeverWalks = false
                 isWalks = true
                 isRespawn = true
-                isAggressive = true
+                isAggressive = npcId !in InPyreNeed.NON_HOSTILE_IDS
             }
 
             npc.init()
@@ -131,11 +131,12 @@ class PhoenixLair : MapArea {
     override fun areaLeave(entity: Entity, logout: Boolean) {
         super.areaLeave(entity, logout)
 
+        if (entity !is Player) return
+        removeAttribute(entity, "phoenix-spawned")
         spawnedNPC.forEach { it.clear() }
         spawnedNPC.clear()
 
-        if (logout) {
-            clearLogoutListener(entity.asPlayer(), InPyreNeed.LOGOUT_LISTENER)
-        }
+        clearLogoutListener(entity, InPyreNeed.LOGOUT_LISTENER)
+        if (!logout) clearLogoutListener(entity, "phoenix-lair-exit")
     }
 }

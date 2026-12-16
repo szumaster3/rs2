@@ -2,7 +2,7 @@ package content.region.kandarin.port_khazard.quest.arena.dialogue
 
 import content.data.Quests
 
-import core.api.addItem
+import core.api.addItemOrDrop
 import core.api.getQuestStage
 import core.api.removeItem
 import core.api.setQuestStage
@@ -43,7 +43,7 @@ class KhazardBarmanDialogue(player: Player? = null) : Dialogue(player) {
                 8 -> {
                     if (removeItem(player!!, Item(COINS_995, 2))) {
                         end()
-                        addItem(player!!, Items.BEER_1917, 1)
+                        addItemOrDrop(player!!, Items.BEER_1917, 1)
                         stage = END_DIALOGUE
                     } else {
                         end()
@@ -56,8 +56,8 @@ class KhazardBarmanDialogue(player: Player? = null) : Dialogue(player) {
                     playerl(FaceAnim.STRUGGLE, "Oh, I don't have enough money with me.").also { stage = END_DIALOGUE }
                 } else {
                     end()
-                    addItem(player!!, Items.KHALI_BREW_77, 1)
-                    setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 60)
+                    addItemOrDrop(player!!, Items.KHALI_BREW_77, 1)
+                    if (getQuestStage(player!!, Quests.FIGHT_ARENA.questName) in 50..59) setQuestStage(player!!, Quests.FIGHT_ARENA.questName, 60)
                 }
             }
         } else {
@@ -69,7 +69,7 @@ class KhazardBarmanDialogue(player: Player? = null) : Dialogue(player) {
                     if (!removeItem(player!!, Item(COINS_995, 2))) {
                         playerl(FaceAnim.STRUGGLE, "Oh, I don't have enough money with me.")
                     } else {
-                        addItem(player!!, Items.BEER_1917, 1)
+                        addItemOrDrop(player!!, Items.BEER_1917, 1)
                     }
                 }
             }

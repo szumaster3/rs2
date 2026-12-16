@@ -27,6 +27,14 @@ class PhoenixEgglingDialogue : DialogueFile() {
             3 -> options("Hop in the bag, you!", "I have enough mouths to feed.").also { stage++ }
             4 -> when (buttonID) {
                 1 -> {
+                    if (hasCutePet && hasMeanPet) {
+                        end()
+                        return
+                    }
+                    val eggling = findLocalNPC(player!!, NPCs.PHOENIX_EGGLING_CUTSCENE_8550) ?: run {
+                        end()
+                        return
+                    }
                     fun randomRoll(): Pair<Int, String> {
                         return if (RandomFunction.random(1, 2) == 1) {
                             Items.PHOENIX_EGGLING_14626 to GameAttributes.PHOENIX_LAIR_EGGLING_CUTE
@@ -58,7 +66,11 @@ class PhoenixEgglingDialogue : DialogueFile() {
 
                     lock(player!!, 2)
                     queueScript(player!!, 1, QueueStrength.SOFT) {
-                        findLocalNPC(player!!, npc!!.id)?.clear()
+                        if (!eggling.isActive || getAttribute(player!!, attribute, false)) {
+                            end()
+                            return@queueScript stopExecuting(player!!)
+                        }
+                        eggling.clear()
                         addItemOrBank(player!!, item, 1)
                         setAttribute(player!!, attribute, true)
                         npcl(FaceAnim.FAMILIAR_HAPPY, dialogue)

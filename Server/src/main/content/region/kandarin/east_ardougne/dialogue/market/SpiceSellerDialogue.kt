@@ -9,6 +9,9 @@ import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
+/**
+ * Represents the Spice Seller dialogue.
+ */
 @Initializable
 class SpiceSellerDialogue(player: Player? = null) : Dialogue(player) {
 

@@ -492,13 +492,18 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
             }
 
             544 -> {
-                setAttribute(player!!, GameAttributes.QUEST_IKOV_SELECTED_END, 1)
-
-                if (getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName) == 5) {
+                val questStage = getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName)
+                if (questStage == 5) {
+                    setAttribute(player!!, GameAttributes.QUEST_IKOV_SELECTED_END, 1)
                     setQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName, 6)
+                } else if (questStage != 6 || getAttribute(player!!, GameAttributes.QUEST_IKOV_SELECTED_END, 0) != 1) {
+                    endFile()
+                    return
                 }
 
-                addItemOrDrop(player!!, Items.ARMADYL_PENDANT_87)
+                if (!hasAnItem(player!!, Items.ARMADYL_PENDANT_87).exists()) {
+                    addItemOrDrop(player!!, Items.ARMADYL_PENDANT_87)
+                }
                 endFile()
             }
 

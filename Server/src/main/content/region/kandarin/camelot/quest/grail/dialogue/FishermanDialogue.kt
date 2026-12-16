@@ -34,7 +34,10 @@ class FishermanDialogue : DialogueFile() {
             6 -> npcl(FaceAnim.NEUTRAL, "Just ring one of the bells outside.").also { stage++ }
             7 -> playerl(FaceAnim.NEUTRAL, "...I didn't see any bells.").also { stage++ }
             8 -> npcl(FaceAnim.NEUTRAL, "You must be blind then. There's ALWAYS bells there when I go to the castle.").also {
-                GroundItemManager.create(Item(Items.GRAIL_BELL_17, 1), Location.create(2762, 4694, 0), player!!)
+                val loc = Location.create(2762, 4694, 0)
+                if (GroundItemManager.get(Items.GRAIL_BELL_17, loc, player!!) == null) {
+                    GroundItemManager.create(Item(Items.GRAIL_BELL_17, 1), loc, player!!)
+                }
                 stage = END_DIALOGUE
             }
             10 -> npcl(FaceAnim.NEUTRAL, "This place used to be very beautiful, however, as our king grows old and weak, the land seems to be dying too.").also { stage = END_DIALOGUE }

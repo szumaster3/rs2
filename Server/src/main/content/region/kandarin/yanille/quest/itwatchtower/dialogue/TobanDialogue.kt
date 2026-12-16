@@ -113,7 +113,7 @@ class TobanDialogue(player: Player? = null) : Dialogue(player) {
 
             13 -> npc(FaceAnim.OLD_NEUTRAL, "Then you shall get nothing from me!").also { stage = END_DIALOGUE }
             14 -> {
-                if (!inInventory(player, Items.RELIC_PART_3_2375)) {
+                if (getQuestStage(player, Quests.WATCHTOWER.questName) < 10 && hasAnItem(player, Items.RELIC_PART_3_2375).container == null) {
                     npc(FaceAnim.OLD_NEUTRAL, "Small thing, how could you be so careless?")
                     stage = 16
                 } else {

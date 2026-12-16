@@ -110,7 +110,7 @@ class RangingGuildListener : InteractionListener, MapArea {
                 )
                 return@on true
             }
-            if (!inInventory(player, Items.BRONZE_ARROW_882) ||
+            if (!inEquipment(player, Items.BRONZE_ARROW_882) ||
                 player.equipment[EquipmentContainer.SLOT_WEAPON] == null || (
                         !player.equipment[EquipmentContainer.SLOT_WEAPON].definition.name.lowercase()
                             .contains("shortbow", true) &&

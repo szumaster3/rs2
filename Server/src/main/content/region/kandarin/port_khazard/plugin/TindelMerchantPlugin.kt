@@ -69,15 +69,16 @@ class TindelMerchantPlugin : InteractionListener {
                 val repaired = RustyItem.getRepair(equipType)
                     ?: return@addDialogueAction
 
-                if (!removeItem(player, Item(COINS, COINS_REQUIRED)) ||
-                    !removeItem(player, Item(weaponId))
-                ) {
+                if (!player.inventory.contains(weaponId, 1) || !player.inventory.contains(COINS, COINS_REQUIRED)) return@addDialogueAction
+                if (!removeItem(player, Item(COINS, COINS_REQUIRED))) return@addDialogueAction
+                if (!removeItem(player, Item(weaponId))) {
+                    addItemOrDrop(player, COINS, COINS_REQUIRED)
                     return@addDialogueAction
                 }
 
                 if (success(player, Skills.SMITHING)) {
                     sendItemDialogue(player, repaired.id, "Tindel gives you a ${getItemName(repaired.id).lowercase()}.")
-                    addItem(player, repaired.id)
+                    addItemOrDrop(player, repaired.id)
                 } else {
                     sendNPCDialogue(player, TINDEL, "Sorry my friend, but the item wasn't worth anything. I've disposed of it for you.", FaceAnim.HALF_GUILTY)
                 }

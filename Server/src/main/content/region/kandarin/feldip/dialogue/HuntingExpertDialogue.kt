@@ -1,5 +1,6 @@
 package content.region.kandarin.feldip.dialogue
 
+import core.api.addItemOrDrop
 import core.api.getStatLevel
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -85,7 +86,7 @@ class HuntingExpertDialogue(player: Player? = null) : Dialogue(player) {
             120 -> npc(FaceAnim.HALF_GUILTY, "If you want to be successful as a hunter you've got to", "be as stealthy as a kyatt, as quiet as a mouse and blend", "in like a, well like a larupia, I guess!").also { stage = END_DIALOGUE }
             121 -> if (getStatLevel(player, Skills.HUNTER) < 99) {
                 npc(FaceAnim.HALF_GUILTY, "This? It's a Hunter's Skillcape. It shows that I am a", "true master of the art of Hunting. If you ever manage", "to train your Hunter skill to it maximum level then I", "could sell you one.")
-                stage = 31
+                stage = 122
             } else {
                 npc("An adventurer whom possesses the same level", "of Hunter as me, would you be interested in buying", "a skillcape of Hunter for 99,000 gold coins?")
                 stage = 123
@@ -99,24 +100,23 @@ class HuntingExpertDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             125 -> {
-                end()
-                if (!player.inventory.contains(Items.COINS_995, 99000)) {
-                    player("Sorry, I don't have that amount of money.")
-                    stage = 99
-                } else {
-                    if (player.inventory.freeSlots() < 2) {
-                        player("Sorry, I don't seem to have enough inventory space.")
-                        stage = 99
-                    }
-                    if (!player.inventory.containsItem(COINS)) {
-                        end()
-                        return true
-                    }
-                    if (player.inventory.remove(COINS)) {
-                        player.inventory.add(if (player.getSkills().masteredSkills > 1) ITEMS[1] else ITEMS[0], ITEMS[2])
-                        npc("There you go! Enjoy adventurer.")
-                    }
+                if (getStatLevel(player, Skills.HUNTER) < 99) {
+                    end()
+                    return true
                 }
+                if (!player.inventory.containsItem(COINS)) {
+                    player("Sorry, I don't have that amount of money.")
+                } else if (player.inventory.freeSlots() < 2) {
+                    player("Sorry, I don't seem to have enough inventory space.")
+                } else if (player.inventory.remove(COINS)) {
+                    addItemOrDrop(player, if (player.getSkills().masteredSkills > 1) ITEMS[1].id else ITEMS[0].id)
+                    addItemOrDrop(player, ITEMS[2].id)
+                    npc("There you go! Enjoy adventurer.")
+                } else {
+                    end()
+                    return true
+                }
+                stage = END_DIALOGUE
             }
         }
         return true

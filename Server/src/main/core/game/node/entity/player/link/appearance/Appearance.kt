@@ -34,6 +34,7 @@ class Appearance(val player: Player) {
         private set
     private var renderAnimationId = DEFAULT_BAS
     var isRidingMinecart = false
+    var isHideShield = false
     var skullIcon = -1
     var headIcon = -1
 
@@ -219,7 +220,7 @@ class Appearance(val player: Player) {
             drawClothes(3, if (isMale) 82 else 83)
         } else {
             draw(3, weapon)
-            draw(5, shield)
+            if (isHideShield) clearBodyPart(5) else draw(5, shield)
         }
         draw(4, chest, torso.look)
         if (chest?.definition?.getConfiguration(ItemConfigParser.REMOVE_SLEEVES, false) == true) clearBodyPart(6)

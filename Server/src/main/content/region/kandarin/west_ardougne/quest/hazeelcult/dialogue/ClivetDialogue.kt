@@ -18,6 +18,10 @@ class ClivetDialogue(player: Player? = null) : Dialogue(player) {
         componentID: Int,
         buttonID: Int,
     ): Boolean {
+        if (stage == END_DIALOGUE) {
+            end()
+            return true
+        }
         val questStage = getQuestStage(player!!, Quests.HAZEEL_CULT.questName)
 
         when {
@@ -61,6 +65,7 @@ class ClivetDialogue(player: Player? = null) : Dialogue(player) {
                 23 -> {
                     end()
                     setAttribute(player, "/save:hazeelcult:carnillean", true)
+                    setAttribute(player, "/save:hazeelcult:mahjarrat", false)
                     setAttribute(player, "hazeelcult:sewer-left", 0)
                     setQuestStage(player, Quests.HAZEEL_CULT.questName, 2)
                     runTask(player, 1) {
@@ -80,6 +85,7 @@ class ClivetDialogue(player: Player? = null) : Dialogue(player) {
 
                 26 -> {
                     setAttribute(player, "/save:hazeelcult:mahjarrat", true)
+                    setAttribute(player, "/save:hazeelcult:carnillean", false)
                     setQuestStage(player, Quests.HAZEEL_CULT.questName, 2)
                     if (freeSlots(player) < 1) {
                         end()
@@ -98,7 +104,7 @@ class ClivetDialogue(player: Player? = null) : Dialogue(player) {
 
             (questStage == 2) -> when (stage) {
                 0 -> {
-                    if (getAttribute(player!!, "hazeelcult:mahjarrat", true) && !inInventory(player, Items.POISON_273) && !getAttribute(player, "hazeelcult:carnillean", true)) {
+                    if (getAttribute(player!!, "hazeelcult:mahjarrat", false) && !inInventory(player, Items.POISON_273) && !getAttribute(player, "hazeelcult:carnillean", false)) {
                         playerl(FaceAnim.FRIENDLY, "I need some more poison.").also { stage++ }
                     } else {
                         npcl(FaceAnim.FRIENDLY, "You have a mission for us, adventurer. Go to the Carnilliean household and poison Ceril Carnillean's meal to prove your loyalty.").also { stage = END_DIALOGUE }
@@ -123,7 +129,7 @@ class ClivetDialogue(player: Player? = null) : Dialogue(player) {
 
             (questStage == 3) -> when (stage) {
                 0 -> {
-                    if (getAttribute(player, "hazeelcult:mahjarrat", true) && !getAttribute(player, "hazeelcult:carnillean", true)) {
+                    if (getAttribute(player, "hazeelcult:mahjarrat", false) && !getAttribute(player, "hazeelcult:carnillean", false)) {
                         playerl(FaceAnim.FRIENDLY, "I poisoned the food as requested, but it didn't quite go to plan.").also { stage++ }
                     } else {
                         sendMessage(player, "They aren't interested in talking to you.").also { stage = END_DIALOGUE }
@@ -136,17 +142,20 @@ class ClivetDialogue(player: Player? = null) : Dialogue(player) {
                 5 -> playerl(FaceAnim.HALF_ASKING, "But how will I know how to set the valves?").also { stage++ }
                 6 -> npcl(FaceAnim.NEUTRAL, "For that, you'll need this.").also { stage++ }
                 7 -> {
-                    if (freeSlots(player) < 1) {
-                        end()
-                        sendItemDialogue(player, Items.HAZEELS_MARK_2406, "Clivet tries to give you an amulet, but you don't have enough room to take it.").also { stage = END_DIALOGUE }
+                    if (hasAnItem(player, Items.HAZEELS_MARK_2406).container != null) {
+                        setQuestStage(player, Quests.HAZEEL_CULT.questName, 10)
+                        npcl(FaceAnim.NEUTRAL, "Going from left to right, turn each of the five sewer valves above so that they follow the design of the amulet. Once you've done that, you'll be able to use the raft here to enter our hideout.")
+                        stage = END_DIALOGUE
+                    } else if (addItem(player, Items.HAZEELS_MARK_2406)) {
+                        sendItemDialogue(player, Items.HAZEELS_MARK_2406, "Clivet gives you an amulet.")
+                        stage++
                     } else {
-                        addItemOrDrop(player, Items.HAZEELS_MARK_2406)
-                        sendItemDialogue(player, Items.HAZEELS_MARK_2406, "Clivet gives you an amulet.").also { stage++ }
+                        end()
+                        sendItemDialogue(player, Items.HAZEELS_MARK_2406, "Clivet tries to give you an amulet, but you don't have enough room to take it.")
                     }
                 }
 
                 8 -> {
-                    end()
                     setQuestStage(player, Quests.HAZEEL_CULT.questName, 10)
                     npcl(FaceAnim.NEUTRAL, "Going from left to right, turn each of the five sewer valves above so that they follow the design of the amulet. Once you've done that, you'll be able to use the raft here to enter our hideout.")
                     stage = END_DIALOGUE
@@ -155,7 +164,7 @@ class ClivetDialogue(player: Player? = null) : Dialogue(player) {
 
             (questStage == 100) -> when (stage) {
                 0 -> {
-                    if (getAttribute(player, "hazeelcult:mahjarrat", true) && !getAttribute(player, "hazeelcult:carnillean", true)) {
+                    if (getAttribute(player, "hazeelcult:mahjarrat", false) && !getAttribute(player, "hazeelcult:carnillean", false)) {
                         playerl(FaceAnim.FRIENDLY, "Hello.").also { stage++ }
                     } else {
                         playerl(FaceAnim.FRIENDLY, "Hello.").also { stage = 2 }

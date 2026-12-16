@@ -47,11 +47,11 @@ class BouncerNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id, loca
 
     override fun finalizeDeath(killer: Entity?) {
         if (killer is Player) {
-            if (getQuestStage(killer, Quests.FIGHT_ARENA.questName) >= 89) {
+            if (getQuestStage(killer, Quests.FIGHT_ARENA.questName) == 89) {
                 setQuestStage(killer, Quests.FIGHT_ARENA.questName, 91)
+                removeAttribute(killer, "spawn-bouncer")
+                openDialogue(killer, GeneralKhazardDialogue())
             }
-            removeAttribute(killer, "spawn-bouncer")
-            openDialogue(killer, GeneralKhazardDialogue())
         }
         clear()
         super.finalizeDeath(killer)

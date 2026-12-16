@@ -117,7 +117,6 @@ class BigChompyBirdHunting : Quest(Quests.BIG_CHOMPY_BIRD_HUNTING),
         rewardXP(player, Skills.FLETCHING, 262.0)
         rewardXP(player, Skills.COOKING, 1470.0)
         rewardXP(player, Skills.RANGE, 735.0)
-        removeItem(player, Items.SEASONED_CHOMPY_2882)
         removeAttributes(player, ATTR_ING_BUGS, ATTR_BUGS_ASKED, ATTR_ING_RANTZ, ATTR_ING_FYCIE, ATTR_FYCIE_ASKED)
     }
 
@@ -143,7 +142,7 @@ class BigChompyBirdHunting : Quest(Quests.BIG_CHOMPY_BIRD_HUNTING),
                 sendMessage(player, "You don't have enough space to do that.")
                 return@on true
             }
-            if (amountInInventory(player, Items.OGRE_BELLOWS_2871) > 0) {
+            if (anyInInventory(player, Items.OGRE_BELLOWS_2871, *filledBellows)) {
                 sendDialogue(player, "I don't need another set of bellows.")
                 return@on true
             }
@@ -156,10 +155,10 @@ class BigChompyBirdHunting : Quest(Quests.BIG_CHOMPY_BIRD_HUNTING),
                     sendChat(player, "ARRRGH")
                     adjustLevel(player, Skills.STRENGTH, -1)
                 } else {
+                    if (anyInInventory(player, Items.OGRE_BELLOWS_2871, *filledBellows) || !addItem(player, Items.OGRE_BELLOWS_2871)) return@runTask
                     replaceScenery(node.asScenery(), node.id + 1, 5)
                     sendChat(player, "I guess this is what an ogre would call a locked chest.")
                     sendItemDialogue(player, Items.OGRE_BELLOWS_2871, "You take the bellows from the chest.")
-                    addItem(player, Items.OGRE_BELLOWS_2871)
                 }
             }
 
@@ -171,7 +170,7 @@ class BigChompyBirdHunting : Quest(Quests.BIG_CHOMPY_BIRD_HUNTING),
             val bugsIngredient = getAttribute(player, ATTR_ING_BUGS, -1)
             val fycieIngredient = getAttribute(player, ATTR_ING_FYCIE, -1)
 
-            if (rantzIngredient == -1) {
+            if (getQuestStage(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName) != 70 || rantzIngredient == -1 || bugsIngredient == -1 || fycieIngredient == -1) {
                 sendDialogue(player, "I don't have a reason to do this yet.")
                 return@onUseWith true
             }
@@ -189,10 +188,13 @@ class BigChompyBirdHunting : Quest(Quests.BIG_CHOMPY_BIRD_HUNTING),
                 sendMessage(player, "You add the other ingredients and cook the food.")
                 runTask(player, 4) {
                     setVarbit(player, Vars.VARBIT_QUEST_CHOMPY_SPITROAST_1770, 0)
+                    if (!isInInventorySlot(player, used.asItem()) || !inInventory(player, rantzIngredient) || !inInventory(player, bugsIngredient) || !inInventory(player, fycieIngredient)) return@runTask
+                    if (!removeItemFromSlot(player, used.asItem())) return@runTask
+                    removeItem(player, rantzIngredient)
+                    removeItem(player, bugsIngredient)
+                    removeItem(player, fycieIngredient)
+                    addItemOrDrop(player, Items.SEASONED_CHOMPY_2882)
                     sendItemDialogue(player, Items.SEASONED_CHOMPY_2882, "You use the ${getItemName(rantzIngredient).lowercase()}, ${getItemName(bugsIngredient).lowercase()} and the ${getItemName(fycieIngredient)} with the chompy bird to make a seasoned chompy.",)
-                    if (removeItem(player, used.asItem()) && removeItem(player, rantzIngredient) && removeItem(player, bugsIngredient) && removeItem(player, fycieIngredient)) {
-                        addItem(player, Items.SEASONED_CHOMPY_2882)
-                    }
                     sendMessage(player, "Eventually the chompy is cooked")
                     sendMessage(player, "It has been deliciously seasoned to taste wonderful for ogres.")
                 }
@@ -217,17 +219,24 @@ class BigChompyBirdHunting : Quest(Quests.BIG_CHOMPY_BIRD_HUNTING),
         onUseWith(IntType.NPC, filledBellows, NPCs.TOAD_1013) { player, used, with ->
             val hasTooManyToads = amountInInventory(player, Items.BLOATED_TOAD_2875) >= 3
 
-            if (hasTooManyToads) {
-                sendMessage(player, "One of your toads manages to escape.")
-                removeItem(player, Items.BLOATED_TOAD_2875)
+            if (!hasTooManyToads && freeSlots(player) < 1) {
+                sendMessage(player, "You don't have enough inventory space.")
+                return@onUseWith true
             }
+            lock(player, 3)
 
             sendChat(player, "Come here toady!")
             sendMessage(player, "You manage to catch the toad and inflate it with swamp gas.")
             visualize(player, Animations.OMGE_SKILL_COMBAT_DUMMY_SPAWN_1026, Graphics(shared.consts.Graphics.HUMAN_OGRE_BELLOW_241, 80))
             animate(with.asNpc(), Animations.CHOMPY_TOAD_INFLATE_1019)
             runTask(player, 2) {
-                if (removeItem(player, used.asItem())) {
+                if (!isInInventorySlot(player, used.asItem())) return@runTask
+                if (amountInInventory(player, Items.BLOATED_TOAD_2875) >= 3) {
+                    if (!removeItem(player, Items.BLOATED_TOAD_2875)) return@runTask
+                    sendMessage(player, "One of your toads manages to escape.")
+                }
+                if (freeSlots(player) < 1) return@runTask
+                if (removeItemFromSlot(player, used.asItem())) {
                     if (filledBellows.isLast(used.id)) {
                         addItem(player, Items.OGRE_BELLOWS_2871)
                     } else {

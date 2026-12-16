@@ -46,7 +46,7 @@ class KingsRansomPlugin : InteractionListener, MapArea {
          */
 
         on(Scenery.LADDER_25662, IntType.SCENERY, "climb-down") { player, _ ->
-            val exit = LADDER_EXITS[player.location.regionId] ?: LADDER_EXITS[0]!!
+            val exit = LADDER_EXITS[player.location.regionId] ?: return@on false
             setAttribute(player, "/save:ladder-exit", exit.key)
             player.properties.teleportLocation = Location.create(1888, 4269, 0)
             return@on true
@@ -54,7 +54,11 @@ class KingsRansomPlugin : InteractionListener, MapArea {
 
         on(Scenery.LADDER_25663, IntType.SCENERY, "climb-up") { player, _ ->
             val key = getAttribute(player, "ladder-exit", null) as? String
-            val exit = LADDER_EXITS.values.find { it.key == key } ?: LADDER_EXITS[0]!!
+            val exit = LADDER_EXITS.values.find { it.key == key }
+            if (exit == null) {
+                sendMessage(player, "You cannot find your way back up this ladder.")
+                return@on true
+            }
             player.properties.teleportLocation = exit.destination
             removeAttribute(player, "ladder-exit")
             return@on true

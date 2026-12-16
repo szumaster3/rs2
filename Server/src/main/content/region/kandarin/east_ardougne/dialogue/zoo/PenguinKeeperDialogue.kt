@@ -13,6 +13,9 @@ import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
+/**
+ * Represents the Penguin Keeper dialogue.
+ */
 @Initializable
 class PenguinKeeperDialogue(player: Player? = null) : Dialogue(player) {
 
@@ -25,7 +28,7 @@ class PenguinKeeperDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         val hasPenguinEgg = hasAnItem(player, Items.PENGUIN_EGG_12483).container != null
         when (stage) {
-            0 -> if (hasPenguinEgg && getStatLevel(player, Skills.SUMMONING) >= 30) {
+            0 -> if (hasPenguinEgg || getStatLevel(player, Skills.SUMMONING) < 30) {
                 npcl(FaceAnim.FRIENDLY, "They are doing fine, thanks.").also { stage = END_DIALOGUE }
             } else {
                 npcl(FaceAnim.FRIENDLY, "They are doing fine, thanks.").also { stage++ }
@@ -46,7 +49,9 @@ class PenguinKeeperDialogue(player: Player? = null) : Dialogue(player) {
             11 -> playerl(FaceAnim.FRIENDLY, "Okay, thank you very much.").also { stage++ }
             12 -> {
                 end()
-                addItemOrDrop(player!!, Items.PENGUIN_EGG_12483)
+                if (!hasPenguinEgg && getStatLevel(player, Skills.SUMMONING) >= 30) {
+                    addItemOrDrop(player!!, Items.PENGUIN_EGG_12483)
+                }
             }
         }
         return true

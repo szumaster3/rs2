@@ -10,6 +10,8 @@ import content.region.kandarin.seers_village.quest.elemental_workshop.plugin.EWU
 import content.region.kandarin.seers_village.quest.elemental_workshop.plugin.EWUtils.currentStage
 import core.api.*
 import core.game.dialogue.FaceAnim
+import core.game.node.Node
+import core.game.node.entity.player.Player
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -118,6 +120,10 @@ class ElementalWorkshopPlugin : InteractionListener {
         }
 
         onUseWith(IntType.ITEM, Items.KNIFE_946, Items.BATTERED_BOOK_2886) { player, _, with ->
+            if (currentStage(player) == 0) {
+                sendMessage(player, "You should read the book first.")
+                return@onUseWith true
+            }
             lock(player, 2)
             queueScript(player, 1, QueueStrength.SOFT) { stage ->
                 when (stage) {
@@ -128,9 +134,13 @@ class ElementalWorkshopPlugin : InteractionListener {
 
                     1 -> {
                         sendMessage(player, "Inside you find a small, old, battered key.")
-                        replaceSlot(player, with.asItem().slot, slashedBook)
+                        val slot = with.asItem().slot
+                        if (player.inventory[slot]?.id != batteredBook.id) {
+                            return@queueScript stopExecuting(player)
+                        }
+                        replaceSlot(player, slot, slashedBook)
                         addItemOrDrop(player, Items.BATTERED_KEY_2887)
-                        setQuestStage(player, Quests.ELEMENTAL_WORKSHOP_I.questName, 3)
+                        if (currentStage(player) < 3) setQuestStage(player, Quests.ELEMENTAL_WORKSHOP_I.questName, 3)
                         return@queueScript stopExecuting(player)
                     }
 
@@ -198,11 +208,6 @@ class ElementalWorkshopPlugin : InteractionListener {
             return@on true
         }
 
-        on(Scenery.HATCH_18595, IntType.SCENERY, "open") { player, _ ->
-            sendDialogue(player, "You're unable to open the locked hatch.")
-            return@on true
-        }
-
         on(Scenery.BOXES_3397, IntType.SCENERY, "search") { player, _ ->
 
             if (player.inventory.addIfDoesntHave(emptyStoneBowl)) {
@@ -236,49 +241,39 @@ class ElementalWorkshopPlugin : InteractionListener {
         }
 
         onUseWith(IntType.SCENERY, Items.ELEMENTAL_METAL_2893, Scenery.WORKBENCH_3402) { player, used, workbench ->
-
-            if (player.skills.getLevel(Skills.SMITHING) < 20) {
-                sendMessage(player, "You need a Smithing level of 20 to create an elemental shield.")
-                return@onUseWith true
+            val stage = getQuestStage(player, Quests.ELEMENTAL_WORKSHOP_II.questName)
+            if (stage < 5) {
+                smithElementalItem(player, used.asItem(), workbench, Items.ELEMENTAL_SHIELD_2890)
+            } else {
+                val complete = isQuestComplete(player, Quests.ELEMENTAL_WORKSHOP_II.questName)
+                if (complete) sendOptions(player, "What would you like to make...", "An elemental shield.", "An elemental claw.", "An elemental helm.")
+                else sendOptions(player, "What would you like to make...", "An elemental shield.", "An elemental claw.")
+                addDialogueAction(player) { _, button ->
+                    closeDialogue(player)
+                    val product = when (button) {
+                        2 -> Items.ELEMENTAL_SHIELD_2890
+                        3 -> Items.CRANE_CLAW_9720
+                        4 -> if (complete) Items.ELEMENTAL_HELMET_9729 else -1
+                        else -> -1
+                    }
+                    if (product != -1) smithElementalItem(player, used.asItem(), workbench, product)
+                }
             }
+            return@onUseWith true
+        }
 
-            if (!player.inventory.containsAtLeastOneItem(
-                    intArrayOf(
-                        Items.SLASHED_BOOK_9715,
-                        Items.BATTERED_BOOK_2886,
-                    ),
-                )
-            ) {
-                sendDialogue(player, "This workbench is too complicated. You need instructions to follow.")
-                return@onUseWith true
-            }
-
-            if (!inInventory(player, Items.HAMMER_2347)) {
-                sendDialogue(player, "You don't have a tool available to shape the metal.")
-                return@onUseWith true
-            }
-
-            if (!player.inventory.containsAll(*elementalShieldReqItems)) {
-                log(
-                    this::class.java,
-                    Log.ERR,
-                    "${player.username} tried to forge an elemental shield without all the required items.",
-                )
-                return@onUseWith false
-            }
-
-            lock(player, (animationDuration(smithElementalShield) + 2))
-            runTask(player) {
-                face(player, workbench)
-                animate(player, smithElementalShield)
-                playAudio(player, smithElementalShieldSFX)
-                replaceSlot(player, used.asItem().slot, elementalShield)
-                rewardXP(player, Skills.SMITHING, 20.0)
-                sendMessage(player, "Following the instructions in the book you make an elemental shield.")
-            }
-
-            if (!isQuestComplete(player, Quests.ELEMENTAL_WORKSHOP_I.questName)) {
-                finishQuest(player, Quests.ELEMENTAL_WORKSHOP_I.questName)
+        onUseWith(IntType.SCENERY, Items.ELEMENTAL_MIND_BAR_9728, Scenery.WORKBENCH_3402) { player, used, workbench ->
+            val stage = getQuestStage(player, Quests.ELEMENTAL_WORKSHOP_II.questName)
+            if (stage == 10) smithElementalItem(player, used.asItem(), workbench, Items.MIND_HELMET_9733)
+            else if (stage >= 100) {
+                sendOptions(player, "What would you like to make...", "An elemental mind shield.", "An elemental mind helm.")
+                addDialogueAction(player) { _, button ->
+                    closeDialogue(player)
+                    when (button) {
+                        2 -> smithElementalItem(player, used.asItem(), workbench, Items.MIND_SHIELD_9731)
+                        3 -> smithElementalItem(player, used.asItem(), workbench, Items.MIND_HELMET_9733)
+                    }
+                }
             }
             return@onUseWith true
         }
@@ -369,8 +364,12 @@ class ElementalWorkshopPlugin : InteractionListener {
                     override fun pulse(): Boolean {
                         when (count) {
                             0 -> {
-                                removeItem(player, Item(Items.COAL_453, 4))
-                                removeItem(player, elementalOre)
+                                if (!inInventory(player, elementalOre.id) ||
+                                    !removeItem(player, Item(Items.COAL_453, 4))) return true
+                                if (!removeItem(player, elementalOre)) {
+                                    addItemOrDrop(player, Items.COAL_453, 4)
+                                    return true
+                                }
                                 animate(player, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_BITE_ATTACK_LEFT_3243)
                                 sendMessage(
                                     player,
@@ -379,7 +378,7 @@ class ElementalWorkshopPlugin : InteractionListener {
                             }
 
                             barSmeltingDuration -> {
-                                addItem(player, Items.ELEMENTAL_METAL_2893)
+                                addItemOrDrop(player, Items.ELEMENTAL_METAL_2893)
                                 sendMessage(player, "You retrieve a bar of elemental metal.")
                                 rewardXP(player, Skills.SMITHING, 7.0)
                                 return true
@@ -559,6 +558,39 @@ class ElementalWorkshopPlugin : InteractionListener {
             setVarbit(player, BELLOWS_STATE, ENABLED, true)
             return@on true
         }
+    }
+
+    private fun smithElementalItem(player: Player, bar: Item, workbench: Node, product: Int) {
+        val mind = product == Items.MIND_HELMET_9733 || product == Items.MIND_SHIELD_9731
+        val level = if (mind) 30 else 20
+        val book = when (product) {
+            Items.CRANE_CLAW_9720 -> intArrayOf(Items.CRANE_SCHEMATIC_9718)
+            Items.ELEMENTAL_HELMET_9729, Items.MIND_HELMET_9733 -> intArrayOf(Items.BEATEN_BOOK_9717)
+            else -> intArrayOf(Items.SLASHED_BOOK_9715, Items.BATTERED_BOOK_2886)
+        }
+        if (!inInventory(player, Items.HAMMER_2347)) {
+            sendDialogue(player, "You don't have a tool available to shape the metal.")
+            return
+        }
+        if (getDynLevel(player, Skills.SMITHING) < level) {
+            sendMessage(player, "You need a Smithing level of $level to create this item.")
+            return
+        }
+        if (!anyInInventory(player, *book)) {
+            sendDialogue(player, "This workbench is too complicated. You need instructions to follow.")
+            return
+        }
+        val expected = if (mind) Items.ELEMENTAL_MIND_BAR_9728 else Items.ELEMENTAL_METAL_2893
+        if (bar.id != expected || !isInInventorySlot(player, bar, bar.slot)) return
+        lock(player, animationDuration(smithElementalShield) + 2)
+        face(player, workbench)
+        animate(player, smithElementalShield)
+        playAudio(player, smithElementalShieldSFX)
+        replaceSlot(player, bar.slot, Item(product), bar) ?: return
+        rewardXP(player, Skills.SMITHING, level.toDouble())
+        sendMessage(player, "Following the instructions you make the item.")
+        if (product == Items.ELEMENTAL_SHIELD_2890 && currentStage(player) in 7..99) finishQuest(player, Quests.ELEMENTAL_WORKSHOP_I.questName)
+        if (product == Items.MIND_HELMET_9733 && getQuestStage(player, Quests.ELEMENTAL_WORKSHOP_II.questName) == 10) finishQuest(player, Quests.ELEMENTAL_WORKSHOP_II.questName)
     }
 
     override fun defineDestinationOverrides() {

@@ -24,12 +24,12 @@ class BaileyDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         when {
-            // Bailey's Cookhouse - First talk.
-            getQuestStage(player, Quests.SEA_SLUG.questName) >= 15 -> player("Hello.").also { stage = 100 }
-            // Things Are Heating Up - second talk.
-            getQuestStage(player, Quests.SEA_SLUG.questName) >= 20 -> player("I've managed to light the torch.").also { stage = 200 }
             // Post-quest dialogue
             isQuestComplete(player, Quests.SEA_SLUG.questName) -> player("Hello Bailey.").also { stage = 205 }
+            // Things Are Heating Up - second talk.
+            getQuestStage(player, Quests.SEA_SLUG.questName) >= 20 && inInventory(player, Items.LIT_TORCH_594) -> player("I've managed to light the torch.").also { stage = 200 }
+            // Bailey's Cookhouse - First talk, or recover a lost torch.
+            getQuestStage(player, Quests.SEA_SLUG.questName) >= 15 -> player("Hello.").also { stage = 100 }
             // Start.
             else -> player("Hello there.")
         }
@@ -55,7 +55,9 @@ class BaileyDialogue(player: Player? = null) : Dialogue(player) {
 
             14 -> {
                 end()
-                setQuestStage(player, Quests.SEA_SLUG.questName, 6)
+                if (getQuestStage(player, Quests.SEA_SLUG.questName) == 5) {
+                    setQuestStage(player, Quests.SEA_SLUG.questName, 6)
+                }
             }
 
             100 -> npc(FaceAnim.SCARED, "Oh, thank the gods it's you. They've all gone mad I tell", "you, one of the fishermen tried to throw me into the", "sea!").also { stage++ }
@@ -65,6 +67,11 @@ class BaileyDialogue(player: Player? = null) : Dialogue(player) {
             104 -> npc(FaceAnim.NEUTRAL, "The sea slugs are scared of heat, I figured that out", "when I tried to cook them.").also { stage++ }
             105 -> npc("Here.").also { stage++ }
             106 -> {
+                if (inInventory(player, Items.UNLIT_TORCH_596) || inInventory(player, Items.LIT_TORCH_594)) {
+                    npc(FaceAnim.NEUTRAL, "I doubt the fishermen will come near you if you can get that torch lit.")
+                    stage = 108
+                    return true
+                }
                 sendItemDialogue(player, Items.UNLIT_TORCH_596, "Bailey gives you a torch.").also {
                     if(freeSlots(player) == 0) {
                         sendMessage(player, "The unlit torch is dropped to the ground.")

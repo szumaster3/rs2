@@ -86,7 +86,7 @@ private class ValdezDialogueFile : DialogueFile() {
             33 -> npc("I have nothing I may offer you save my piece of", "clothing, please take it as payment...").also {
                 setAttribute(player!!, GameAttributes.ZAROS_VALDEZ_TALK, true)
                 setAttribute(player!!, GameAttributes.ZAROS_PATH_SEQUENCE, (1..3).random())
-                addItemOrDrop(player!!, Items.GHOSTLY_ROBE_6107, 1)
+                if (hasAnItem(player!!, Items.GHOSTLY_ROBE_6107).container == null) addItemOrDrop(player!!, Items.GHOSTLY_ROBE_6107, 1)
                 stage++
             }
             34 -> player("Where can I find Rennard then?").also { stage = (100 + getAttribute(player!!, GameAttributes.ZAROS_PATH_SEQUENCE, 0)) }
@@ -102,7 +102,7 @@ private class ValdezDialogueFile : DialogueFile() {
             }
             39 -> {
                 end()
-                addItem(player!!, Items.GHOSTLY_ROBE_6107, 1)
+                if (hasAnItem(player!!, Items.GHOSTLY_ROBE_6107).container == null) addItem(player!!, Items.GHOSTLY_ROBE_6107, 1)
                 npc(FaceAnim.NEUTRAL, "Here, take it, the moment you lost it, it returned to", "me...")
             }
             // First path.

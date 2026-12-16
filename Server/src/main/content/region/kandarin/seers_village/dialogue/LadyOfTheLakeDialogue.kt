@@ -51,6 +51,8 @@ class LadyOfTheLakeDialogue(player: Player? = null) : Dialogue(player) {
                     setAttribute(player!!, GameAttributes.ATTR_STATE_TALK_BEGGAR, false)
                     stage = 58
                 }
+                58 -> end()
+                END_DIALOGUE -> end()
             }
         } else {
             when (stage) {
@@ -129,8 +131,16 @@ class LadyOfTheLakeDialogue(player: Player? = null) : Dialogue(player) {
                 56 -> if (player!!.inventory.freeSlots() == 0) {
                     player("Sorry, I don't seem to have enough inventory space.").also { stage = END_DIALOGUE }
                 } else {
-                    player!!.inventory.remove(Item(Items.COINS_995, 500))
-                    player!!.inventory.add(Item(Items.EXCALIBUR_35, 1))
+                    if (player!!.hasItem(Item(Items.EXCALIBUR_35, 1)) ||
+                        !player!!.inventory.remove(Item(Items.COINS_995, 500))) {
+                        stage = END_DIALOGUE
+                        return true
+                    }
+                    if (!player!!.inventory.add(Item(Items.EXCALIBUR_35, 1))) {
+                        addItemOrDrop(player!!, Items.COINS_995, 500)
+                        stage = END_DIALOGUE
+                        return true
+                    }
                     npc("You are still worthy to wield Excalibur! And thanks", "for the cash! I felt like getting a new haircut!")
                     stage++
                 }

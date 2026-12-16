@@ -144,12 +144,12 @@ class MerlinCrystalPlugin : InteractionListener {
             return@on true
         }
 
-        onUseWith(IntType.SCENERY, Items.EXCALIBUR_35, Scenery.GIANT_CRYSTAL_62) { player, _, _ ->
+        onUseWith(IntType.SCENERY, Items.EXCALIBUR_35, Scenery.GIANT_CRYSTAL_62, Scenery.GIANT_CRYSTAL_11389) { player, _, _ ->
             smashCrystal(player, false)
             return@onUseWith true
         }
 
-        on(Scenery.GIANT_CRYSTAL_62, IntType.SCENERY, "smash") { player, _ ->
+        on(intArrayOf(Scenery.GIANT_CRYSTAL_62, Scenery.GIANT_CRYSTAL_11389), IntType.SCENERY, "smash") { player, _ ->
             smashCrystal(player, true)
             return@on true
         }
@@ -179,13 +179,14 @@ class MerlinCrystalPlugin : InteractionListener {
                 var hasQuestItems =
                     inInventory(player, Items.LIT_BLACK_CANDLE_32) && inInventory(player, Items.EXCALIBUR_35)
 
-                if (hasQuestItems && player.location == Location(2780, 3515, 0)) {
+                if (hasQuestItems && player.location == Location(2780, 3515, 0) && removeItem(player, node.asItem())) {
                     forceWalk(player, Location.create(2778, 3515, 0), "smart")
 
                     queueScript(player, 2, QueueStrength.SOFT) { _ ->
                         openDialogue(player, ThrantaxDialogue())
                         return@queueScript stopExecuting(player)
                     }
+                    return@on true
                 }
             }
 
@@ -223,7 +224,7 @@ class MerlinCrystalPlugin : InteractionListener {
         val delay = if (wielding) 1 else 0
 
         queueScript(player, delay, QueueStrength.SOFT) { _ ->
-            if (player.equipment.contains(Items.EXCALIBUR_35, 1) &&
+            if ((if (wielding) player.equipment.contains(Items.EXCALIBUR_35, 1) else inInventory(player, Items.EXCALIBUR_35)) &&
                 getQuestStage(player, Quests.MERLINS_CRYSTAL.questName) == 50
             ) {
                 sendMessage(player, "...and it shatters under the force of Excalibur!")

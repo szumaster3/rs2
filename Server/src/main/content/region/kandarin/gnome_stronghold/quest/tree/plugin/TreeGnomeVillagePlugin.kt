@@ -39,11 +39,13 @@ class TreeGnomeVillagePlugin : InteractionListener {
     }
 
     override fun defineListeners() {
-        on(intArrayOf(Scenery.LADDER_5250, Scenery.LADDER_5251), IntType.SCENERY, "climb-down", "climb-up",) { player, _ ->
-            when (getUsedOption(player)) {
-                "climb-down" -> ClimbActionHandler.climb(player, Animation(Animations.HUMAN_PICKUPFLOOR_827), Location(2533, 9556, 0))
-                else -> ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(2533, 3156, 0))
-            }
+        on(Scenery.LADDER_5250, IntType.SCENERY, "climb-down") { player, _ ->
+            ClimbActionHandler.climb(player, Animation(Animations.HUMAN_PICKUPFLOOR_827), Location(2533, 9556, 0))
+            return@on true
+        }
+
+        on(Scenery.LADDER_5251, IntType.SCENERY, "climb-up") { player, _ ->
+            ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location(2533, 3156, 0))
             return@on true
         }
 
@@ -93,7 +95,9 @@ class TreeGnomeVillagePlugin : InteractionListener {
                 return@on true
             }
 
-            if (!inInventory(player, Items.ORB_OF_PROTECTION_587)) {
+            if (getQuestStage(player, Quests.TREE_GNOME_VILLAGE.questName) == 31 &&
+                hasAnItem(player, Items.ORB_OF_PROTECTION_587).container == null
+            ) {
                 sendDialogue(player, "You search the chest. Inside you find the gnomes' stolen orb of protection.")
                 addItemOrDrop(player, Items.ORB_OF_PROTECTION_587)
             } else {

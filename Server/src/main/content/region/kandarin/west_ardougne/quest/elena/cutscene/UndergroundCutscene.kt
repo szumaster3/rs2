@@ -50,15 +50,15 @@ class UndergroundCutscene(player: Player) : Cutscene(player) {
             3 -> {
                 animate(getNPC(EDMOND)!!, ROPE_PULL)
                 animate(player, ROPE_PULL)
-                animateScenery(player, getScenery(base.transform(18, 11, 0))!!, 3189)
-                animateScenery(player, getScenery(base.transform(18, 12, 0))!!, 3188)
-                animateScenery(player, getScenery(base.transform(18, 13, 0))!!, 3188)
+                getScenery(base.transform(18, 11, 0))?.let { animateScenery(player, it, 3189) }
+                getScenery(base.transform(18, 12, 0))?.let { animateScenery(player, it, 3188) }
+                getScenery(base.transform(18, 13, 0))?.let { animateScenery(player, it, 3188) }
                 sendChat(player, "1... 2... 3... Pull!")
                 timedUpdate(6)
             }
 
             4 -> {
-                setVarbit(player, Vars.VARBIT_QUEST_PLAGUE_CITY_TIED_ROPE_1787, 6, true)
+                setVarbit(player, Vars.VARBIT_QUEST_PLAGUE_CITY_TIED_ROPE_1787, 2, true)
                 face(player, getNPC(EDMOND)!!.location)
                 timedUpdate(2)
             }

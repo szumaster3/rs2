@@ -33,6 +33,8 @@ class SlashBashNPC(id: Int = 0, location: Location? = null, private val owner: P
         val p = owner ?: return
         if (p.location.getDistance(location) > 10 || !p.isActive || despawnTime++ > 1030) {
             removeAttribute(p, ZogreUtils.SLASH_BASH_ACTIVE)
+            clearLogoutListener(p, "slash-bash")
+            clearHintIcon(p)
             poofClear(this)
         }
     }
@@ -52,7 +54,17 @@ class SlashBashNPC(id: Int = 0, location: Location? = null, private val owner: P
     }
 
     override fun finalizeDeath(killer: Entity?) {
+        owner?.let {
+            removeAttribute(it, ZogreUtils.SLASH_BASH_ACTIVE)
+            clearLogoutListener(it, "slash-bash")
+            clearHintIcon(it)
+        }
         val player = killer as? Player ?: return super.finalizeDeath(killer)
+        if ((owner != null && owner != player) || getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) !in 8..12) {
+            super.finalizeDeath(killer)
+            clear()
+            return
+        }
 
         produceGroundItem(player, OGRE_ARTIFACT, 1, location)
         produceGroundItem(player, Items.OURG_BONES_4834, RandomFunction.random(1, 3), location)
@@ -76,16 +88,23 @@ class SlashBashNPC(id: Int = 0, location: Location? = null, private val owner: P
                 isWalks = true
                 isNeverWalks = false
                 isAggressive = true
+                isRespawn = false
             }
 
-            registerLogoutListener(player, "slash-bash") { boss.clear() }
+            var spawned = false
+            registerLogoutListener(player, "slash-bash") {
+                removeAttribute(player, ZogreUtils.SLASH_BASH_ACTIVE)
+                if (spawned) boss.clear()
+            }
             setAttribute(player, ZogreUtils.SLASH_BASH_ACTIVE, true)
 
             val spawnGraphics = core.game.world.update.flag.context.Graphics(Graphics.SMOKEPUFF_2_86)
             GameWorld.Pulser.submit(object : Pulse(2, boss) {
                 override fun pulse(): Boolean {
+                    if (!player.isActive || !getAttribute(player, ZogreUtils.SLASH_BASH_ACTIVE, false)) return true
                     visualize(boss, -1, spawnGraphics)
                     boss.init()
+                    spawned = true
                     registerHintIcon(player, boss)
                     sendMessage(player, "Something stirs behind you!")
                     boss.attack(player)

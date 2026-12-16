@@ -202,8 +202,12 @@ class HarryDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             42 -> {
+                if (!player.inventory.add(Item(Items.AN_EMPTY_BOX_6675))) {
+                    npc("Well, you don't seem to have any free space for", "this right now. Come back later when you do.")
+                    stage = 999
+                    return true
+                }
                 npc("Here. I can hardly charge you for an empty box.")
-                player.inventory.add(Item(Items.AN_EMPTY_BOX_6675))
                 if (needsFood() && !needsSeaWeed()) {
                     stage++
                 } else {

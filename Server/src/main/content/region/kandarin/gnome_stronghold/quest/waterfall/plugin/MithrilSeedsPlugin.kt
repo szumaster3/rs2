@@ -68,8 +68,21 @@ class MithrilSeedsPlugin : OptionHandler() {
 
     companion object {
         private val ITEM = Item(Items.MITHRIL_SEEDS_299, 1)
-        private val FLOWERS = intArrayOf(2980, 2981, 2982, 2983, 2984, 2985, 2986)
-        private val RARE = intArrayOf(2987, 2988)
+
+        private val FLOWERS = intArrayOf(
+            shared.consts.Scenery.FLOWERS_2980,
+            shared.consts.Scenery.FLOWERS_2981,
+            shared.consts.Scenery.FLOWERS_2982,
+            shared.consts.Scenery.FLOWERS_2983,
+            shared.consts.Scenery.FLOWERS_2984,
+            shared.consts.Scenery.FLOWERS_2985,
+            shared.consts.Scenery.FLOWERS_2986
+        )
+        private val RARE = intArrayOf(
+            shared.consts.Scenery.FLOWERS_2987,
+            shared.consts.Scenery.FLOWERS_2988
+        )
+
         private val ANIMATION = Animation(Animations.HUMAN_PICKUPFLOOR_827)
 
         fun getFlower(array: IntArray): Int = array[RandomFunction.random(array.size)]

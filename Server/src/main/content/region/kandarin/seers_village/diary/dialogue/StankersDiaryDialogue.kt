@@ -54,7 +54,7 @@ class StankersDiaryDialogue(player: Player? = null) : Dialogue(player) {
             22 -> when (buttonId) {
                 1 -> player("Yes please.").also { stage = 30 }
                 2 -> player("What's a poison chalice?").also { stage = 40 }
-                3 -> player("No thank you.").also { stage = 1 }
+                3 -> player("No thank you.").also { stage = END_DIALOGUE }
             }
             30 -> {
                 sendMessage(player, "Stankers hands you a glass of strangely coloured liquid...")
@@ -65,12 +65,15 @@ class StankersDiaryDialogue(player: Player? = null) : Dialogue(player) {
             41 -> options("Yes please.", "No thank you.").also { stage++ }
             42 -> when (buttonId) {
                 1 -> player("Yes please.").also { stage = 30 }
-                2 -> player("No thank you.").also { stage = 1 }
+                2 -> player("No thank you.").also { stage = END_DIALOGUE }
             }
             80 -> {
-                Diary.grantReplacement(player, DiaryType.SEERS_VILLAGE, diaryLevel)
-                npc(FaceAnim.OLD_DEFAULT, "Here's your replacement. Please be more careful.")
-                end()
+                if (Diary.grantReplacement(player, DiaryType.SEERS_VILLAGE, diaryLevel)) {
+                    npc(FaceAnim.OLD_DEFAULT, "Here's your replacement. Please be more careful.")
+                } else {
+                    npc(FaceAnim.OLD_DEFAULT, "I can't give you a replacement right now.")
+                }
+                stage = END_DIALOGUE
             }
             90 -> npc(FaceAnim.OLD_DEFAULT, "Your headband will help you get experience when", "woodcutting maple trees, and an extra log or two when", "cutting normal trees. I've also told Geoff to increase").also { stage++ }
             91 -> npc(FaceAnim.OLD_DEFAULT, "your flax allowance in acknowledgement of your", "standing.").also { stage = 205 }
@@ -78,7 +81,10 @@ class StankersDiaryDialogue(player: Player? = null) : Dialogue(player) {
             101 -> npc(FaceAnim.OLD_DEFAULT, "I'm afraid not. It is important that adventurers", "complete the tasks unaided. That way, only the truly", "worthy collect the spoils.").also { stage = 205 }
             200 -> npc(FaceAnim.OLD_DEFAULT, "Well done! Yes, I have a reward for you. I'll just", "anoint your headband with one of my mixtures. Oh and", "here's an old lamp I had lying around.").also { stage++ }
             201 -> {
-                if (!Diary.flagRewarded(player, DiaryType.SEERS_VILLAGE, diaryLevel)) return true
+                if (!Diary.flagRewarded(player, DiaryType.SEERS_VILLAGE, diaryLevel)) {
+                    end()
+                    return true
+                }
                 sendItemDialogue(player, Diary.getRewards(DiaryType.SEERS_VILLAGE, diaryLevel)[0], "Stankers produces a chalice containing a vile-looking concoction that he pours all over your headband.")
                 stage++
             }

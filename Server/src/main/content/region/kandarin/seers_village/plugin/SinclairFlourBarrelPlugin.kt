@@ -48,7 +48,10 @@ class SinclairFlourBarrelPlugin : InteractionListener {
         }
         lock(player, 3)
         animate(player, Animations.HUMAN_PICKUPTABLE_832)
-        addItem(player, Items.POT_OF_FLOUR_1933, 1)
+        if (!addItem(player, Items.POT_OF_FLOUR_1933, 1)) {
+            addItemOrDrop(player, Items.EMPTY_POT_1931)
+            return
+        }
         sendMessage(player, "You take some flour from the barrel. There's still plenty of flour left.")
         updateDiaryProgress(player)
     }

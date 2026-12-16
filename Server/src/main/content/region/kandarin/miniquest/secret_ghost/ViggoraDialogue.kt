@@ -46,7 +46,7 @@ private class ViggoraDialogueFile : DialogueFile() {
                     // First talk.
                     else -> {
                         // Correct path.
-                        if(2393 + sequence == npc!!.id) {
+                        if(2393 + sequence == npc!!.id && getAttribute(player!!, GameAttributes.ZAROS_DHALAK_TALK, false)) {
                             player("So...", "You must be the infamous Viggora.").also { stage++ }
                         } else {
                             openDialogue(player!!, WrongLocationDialogue(), npc!!)
@@ -156,7 +156,7 @@ private class ViggoraDialogueFile : DialogueFile() {
             97 -> npc("Perhaps I will hunt down these others who have also", "been cursed as I was, but I feel I must reward you", "for your efforts;", "Here, take my cloak, it is drenched in the blood of a").also { stage++ }
             98 -> npc("thousand foes, and may bring you luck in battle.").also {
                 setAttribute(player!!, GameAttributes.ZAROS_COMPLETE, true)
-                addItemOrDrop(player!!, Items.GHOSTLY_CLOAK_6111, 1)
+                if (hasAnItem(player!!, Items.GHOSTLY_CLOAK_6111).container == null) addItemOrDrop(player!!, Items.GHOSTLY_CLOAK_6111, 1)
                 stage++
             }
             99 -> player("So how can I break this curse?").also { stage++ }
@@ -172,7 +172,7 @@ private class ViggoraDialogueFile : DialogueFile() {
                     sendDialogue(player!!, "You don't have space for the reward.")
                 } else {
                     npc(FaceAnim.CALM, "Humph.", "I suppose.")
-                    addItem(player!!, Items.GHOSTLY_CLOAK_6111, 1)
+                    if (hasAnItem(player!!, Items.GHOSTLY_CLOAK_6111).container == null) addItem(player!!, Items.GHOSTLY_CLOAK_6111, 1)
                 }
             }
         }

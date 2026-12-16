@@ -47,7 +47,7 @@ private class DhalakDialogueFile : DialogueFile() {
                     // First talk.
                     else -> {
                         // Correct path.
-                        if(2384 + sequence == npc!!.id) {
+                        if(2384 + sequence == npc!!.id && getAttribute(player!!, GameAttributes.ZAROS_LENNISSA_TALK, false)) {
                             player("Hello Dhalak.").also { stage++ }
                         } else {
                             openDialogue(player!!, WrongLocationDialogue(), npc!!)
@@ -100,7 +100,7 @@ private class DhalakDialogueFile : DialogueFile() {
             36 -> npc("If anyone knows what Zamorak did with that god-weapon to have", "caused this curse to have befallen us, it would have been he,", "for he would have been fighting on Zamorak's very right-hand", "side in their rebellion.").also { stage++ }
             37 -> npc("Please, if this curse can be lifted, find Viggora and find out", "what he wrought upon us! I have no wealth nor magic to aid you,", "but take my hood as reward; It has served me well these", "centuries past, and may bring you luck.").also {
                 setAttribute(player!!, GameAttributes.ZAROS_DHALAK_TALK, true)
-                addItemOrDrop(player!!, Items.GHOSTLY_HOOD_6109, 1)
+                if (hasAnItem(player!!, Items.GHOSTLY_HOOD_6109).container == null) addItemOrDrop(player!!, Items.GHOSTLY_HOOD_6109, 1)
                 stage++
             }
             38 -> player("Where would you suggest I look for Viggora?").also { stage = (100 + getAttribute(player!!, GameAttributes.ZAROS_PATH_SEQUENCE, 0)) }
@@ -111,7 +111,7 @@ private class DhalakDialogueFile : DialogueFile() {
                     sendDialogue(player!!, "You don't have space for the reward.")
                 } else {
                     npc(FaceAnim.CALM, "Certainly, I am not sure how, but it returned to me by some magic or other.")
-                    addItem(player!!, Items.GHOSTLY_HOOD_6109, 1)
+                    if (hasAnItem(player!!, Items.GHOSTLY_HOOD_6109).container == null) addItem(player!!, Items.GHOSTLY_HOOD_6109, 1)
                 }
             }
             // First path dialogue.

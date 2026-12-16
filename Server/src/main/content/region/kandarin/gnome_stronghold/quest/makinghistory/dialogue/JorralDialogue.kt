@@ -43,32 +43,41 @@ class JorralDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         when {
-            progress == 2 -> stage = 39
-            dronProgress == 4 -> stage = 62
-            inInventory(player, Items.CHEST_6759) -> stage = 44
-            inInventory(player, Items.JOURNAL_6755) -> stage = 48
-            inInventory(player, Items.SCROLL_6758) -> stage = 57
-            !inInventory(player, Items.LETTER_6756) -> stage = 85
-            progress == 3 -> {
-                player("Hi there.")
-                stage = 73
-            }
-            inInventory(player, Items.LETTER_6756) && questStage >= 1 -> {
-                npcl(FaceAnim.HALF_ASKING, "Have you taken that letter to King Lathas in Ardougne yet?")
-                stage = 400
-            }
-            inInventory(player, Items.LETTER_6757) -> {
-                playerl(FaceAnim.FRIENDLY, "I've been to see the king and he gave me this letter.")
-                stage = 88
-            }
             isQuestComplete(player, Quests.MAKING_HISTORY.questName) -> {
                 options("How's the outpost?", "Anything else I can help you with?")
                 stage = 94
             }
+            questStage == 99 && inInventory(player, Items.LETTER_6757) -> {
+                playerl(FaceAnim.FRIENDLY, "I've been to see the king and he gave me this letter.")
+                stage = 88
+            }
+            questStage == 99 || (progress == 3 && hasAnItem(player, Items.LETTER_6756).exists()) -> {
+                npcl(FaceAnim.HALF_ASKING, "Have you taken that letter to King Lathas in Ardougne yet?")
+                stage = 400
+            }
+            progress == 3 -> {
+                playerl(FaceAnim.FRIENDLY, "Don't suppose you could give me the letter again?")
+                stage = 86
+            }
+            inInventory(player, Items.JOURNAL_6755) && !getAttribute(player, MHUtils.ATTRIBUTE_ERIN_PROGRESS, false) -> {
+                player("Hi there.")
+                stage = 49
+            }
+            inInventory(player, Items.SCROLL_6758) && getVarbit(player, MHUtils.DROALAK_PROGRESS) == 5 -> {
+                player("Hi there.")
+                stage = 58
+            }
+            dronProgress == 4 && !getAttribute(player, MHUtils.ATTRIBUTE_DRON_PROGRESS, false) -> {
+                player("Hi there.")
+                stage = 63
+            }
+            inInventory(player, Items.CHEST_6759) -> {
+                player("Hi there.")
+                stage = 45
+            }
             else -> {
-                end()
-                stage = END_DIALOGUE
-                sendMessage(player, "Jorral seems too busy to talk.")
+                player("Hi there.")
+                stage = 40
             }
         }
 
@@ -155,18 +164,22 @@ class JorralDialogue(player: Player? = null) : Dialogue(player) {
             54 -> playerl(FaceAnim.FRIENDLY, "I see.").also { stage++ }
             55 -> npcl(FaceAnim.FRIENDLY, "He talks of all the nasty things they did to the people of Ardougne, which I don't care to mention! It looks like they were stopped by someone. But it doesn't say who.").also { stage++ }
             56 -> playerl(FaceAnim.FRIENDLY, "Interesting.").also {
-                removeItem(player, Items.JOURNAL_6755)
-                checkProgress(player!!)
+                if (removeItem(player, Items.JOURNAL_6755)) {
+                    setAttribute(player, MHUtils.ATTRIBUTE_ERIN_PROGRESS, true)
+                    checkProgress(player!!)
+                }
                 stage = if (getVarbit(player, MHUtils.PROGRESS) == 3) 72 else END_DIALOGUE
-                stage = END_DIALOGUE
             }
             57 -> player("Hi there.").also { stage++ }
             58 -> npcl(FaceAnim.FRIENDLY, "How's it going?").also { stage++ }
             59 -> playerl(FaceAnim.FRIENDLY, "I have been in contact with the ghost you suggested, and I've recovered this:").also { stage++ }
             60 -> sendItemDialogue(player!!, Items.SCROLL_6758, "Jorral skims over the contents of the scroll.").also { stage++ }
             61 -> npcl(FaceAnim.FRIENDLY, "Very interesting. So there was a great battle at the outpost. Then one of the survivors became king, and the other started the market place. Good work.").also {
-                removeItem(player, Items.SCROLL_6758)
-                checkProgress(player!!)
+                if (removeItem(player, Items.SCROLL_6758)) {
+                    setVarbit(player, MHUtils.DROALAK_PROGRESS, 6, true)
+                    setAttribute(player, MHUtils.ATTRIBUTE_DROALAK_PROGRESS, true)
+                    checkProgress(player!!)
+                }
                 stage = if (getVarbit(player, MHUtils.PROGRESS) == 3) 72 else END_DIALOGUE
             }
             62 -> player("Hi there.").also { stage++ }
@@ -185,6 +198,7 @@ class JorralDialogue(player: Player? = null) : Dialogue(player) {
             69 -> npcl(FaceAnim.FRIENDLY, "From the two pieces of evidence, we know that the outpost was occupied by followers of Zamorak who caused havoc to the nearby city of Ardougne.").also { stage++ }
             70 -> npcl(FaceAnim.FRIENDLY, "Ardougne called in some Saradomin followers to deal with the problem. The two sides were led by ex-friends who settled their differences and decided to worship Guthix.").also { stage++ }
             71 -> npcl(FaceAnim.FRIENDLY, "But who survived and what happened to them?").also {
+                setAttribute(player, MHUtils.ATTRIBUTE_DRON_PROGRESS, true)
                 checkProgress(player!!)
                 stage = if (getVarbit(player, MHUtils.PROGRESS) == 3) 72 else END_DIALOGUE
             }
@@ -202,8 +216,10 @@ class JorralDialogue(player: Player? = null) : Dialogue(player) {
             83 -> npcl(FaceAnim.FRIENDLY, "You've got that right!").also { stage++ }
             84 -> {
                 end()
-                sendItemDialogue(player!!, Items.LETTER_6756, "Player receives Letter.")
-                addItemOrDrop(player!!, Items.LETTER_6756)
+                if (!hasAnItem(player, Items.LETTER_6756, Items.LETTER_6757).exists()) {
+                    sendItemDialogue(player!!, Items.LETTER_6756, "Player receives Letter.")
+                    addItemOrDrop(player!!, Items.LETTER_6756)
+                }
                 setVarbit(player!!, MHUtils.PROGRESS, 3, true)
             }
 
@@ -211,8 +227,12 @@ class JorralDialogue(player: Player? = null) : Dialogue(player) {
             86 -> npcl(FaceAnim.FRIENDLY, "Ok. Just don't lose it again!").also { stage++ }
             87 -> {
                 end()
-                sendItemDialogue(player!!, Items.LETTER_6756, "Player receives Letter.")
-                addItemOrDrop(player!!, Items.LETTER_6756)
+                if (getQuestStage(player, Quests.MAKING_HISTORY.questName) in 1..98 &&
+                    getVarbit(player, MHUtils.PROGRESS) == 3 &&
+                    !hasAnItem(player, Items.LETTER_6756, Items.LETTER_6757).exists()) {
+                    sendItemDialogue(player!!, Items.LETTER_6756, "Player receives Letter.")
+                    addItemOrDrop(player!!, Items.LETTER_6756)
+                }
             }
             88 -> npcl(FaceAnim.FRIENDLY, "Quick, let me see.").also { stage++ }
             89 -> sendItemDialogue(player!!, Items.LETTER_6757, "Jorral reads the letter.").also { stage++ }
@@ -221,7 +241,9 @@ class JorralDialogue(player: Player? = null) : Dialogue(player) {
             92 -> npcl(FaceAnim.FRIENDLY, "I can now continue with my plans for this place. Thank you.").also { stage++ }
             93 -> {
                 end()
-                finishQuest(player!!, Quests.MAKING_HISTORY.questName)
+                if (getQuestStage(player, Quests.MAKING_HISTORY.questName) == 99 && removeItem(player, Items.LETTER_6757)) {
+                    finishQuest(player!!, Quests.MAKING_HISTORY.questName)
+                }
             }
 
             94 -> when (buttonID) {
@@ -247,9 +269,9 @@ class JorralDialogue(player: Player? = null) : Dialogue(player) {
                 isQuestComplete(player, Quests.PRIEST_IN_PERIL.questName)
 
     private fun checkProgress(player: Player) {
-        if (getVarbit(player, MHUtils.ERIN_PROGRESS) == 4 &&
-            getVarbit(player, MHUtils.DROALAK_PROGRESS) in 5..6 &&
-            getVarbit(player, MHUtils.DRON_PROGRESS) == 4
+        if (getAttribute(player, MHUtils.ATTRIBUTE_ERIN_PROGRESS, false) &&
+            getVarbit(player, MHUtils.DROALAK_PROGRESS) == 6 &&
+            getAttribute(player, MHUtils.ATTRIBUTE_DRON_PROGRESS, false)
         ) {
             setVarbit(player, MHUtils.PROGRESS, 3, true)
         }

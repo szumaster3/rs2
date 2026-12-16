@@ -10,6 +10,9 @@ import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.NPCs
 
+/**
+ * Represents the Almera dialogue.
+ */
 @Initializable
 class AlmeraDialogue(player: Player? = null) : Dialogue(player) {
 

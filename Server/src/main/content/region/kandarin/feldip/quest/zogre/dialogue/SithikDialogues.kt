@@ -205,7 +205,7 @@ class SithikIntsPortraitDialogueFile : DialogueFile() {
             1 -> sendDialogue(player!!, "You begin sketching the irritable Sithik.").also { stage++ }
             2 -> {
                 end()
-                if (!removeItem(player!!, papyrus)) {
+                if (!inInventory(player!!, Items.CHARCOAL_973) || !removeItem(player!!, papyrus)) {
                     sendMessage(player!!, "Nothing interesting happens.")
                     player!!.interfaceManager.closeChatbox()
                     return
@@ -218,7 +218,7 @@ class SithikIntsPortraitDialogueFile : DialogueFile() {
                         } else {
                             ZogreUtils.UNREALIST_PORTRAIT to incorrectPortrait
                         }
-                    addItem(player!!, portraitItem)
+                    addItemOrDrop(player!!, portraitItem)
                     sendItemDialogue(player!!, portraitId, "You get a portrait of Sithik.")
                     player!!.interfaceManager.closeChatbox()
                     return@queueScript stopExecuting(player!!)

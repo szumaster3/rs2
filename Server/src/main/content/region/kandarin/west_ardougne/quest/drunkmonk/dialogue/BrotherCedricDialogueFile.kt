@@ -56,9 +56,12 @@ class BrotherCedricDialogueFile : DialogueFile() {
                     3 -> npcl(FaceAnim.DRUNK, "Thanks! *hic*").also { stage = END_DIALOGUE }
                     10 -> npcl(FaceAnim.DRUNK, "Good stuff, my head's spinning!").also { stage++ }
                     11 -> {
+                        if (!player!!.inventory.remove(Item(Items.JUG_OF_WATER_1937))) {
+                            end()
+                            return
+                        }
                         sendItemDialogue(player!!, Items.JUG_OF_WATER_1937, "You hand the monk a jug of water.")
                         stage = 0
-                        player!!.inventory.remove(Item(Items.JUG_OF_WATER_1937))
                         setQuestStage(player!!, Quests.MONKS_FRIEND.questName, 41)
                     }
                 }
@@ -96,8 +99,9 @@ class BrotherCedricDialogueFile : DialogueFile() {
                     3 -> npcl(FaceAnim.HAPPY, "Well done! Now I'll fix this cart. You head back to Brother Omad and tell him I'll be there soon.").also { stage++ }
                     4 -> playerl(FaceAnim.HAPPY, "Ok! I'll see you later!").also {
                         stage = END_DIALOGUE
-                        player!!.inventory.remove(Item(Items.LOGS_1511))
-                        setQuestStage(player!!, Quests.MONKS_FRIEND.questName, 50)
+                        if (player!!.inventory.remove(Item(Items.LOGS_1511))) {
+                            setQuestStage(player!!, Quests.MONKS_FRIEND.questName, 50)
+                        }
                     }
                 }
             }

@@ -15,7 +15,7 @@ class GnomeStrongholdListener : InteractionListener {
 
     override fun defineListeners() {
         on(intArrayOf(NPCs.GNOMEFEMALE_168,NPCs.GNOMEFEMALE_DSKINNED_169), IntType.NPC, "Talk-to") { player, node ->
-            openDialogue(player, GnomeWomanDialogue(), node.id)
+            openDialogue(player, GnomeWomanDialogue(), node.asNpc())
             return@on true
         }
 

@@ -79,7 +79,12 @@ class WineldaDialogueFile : DialogueFile() {
             }
 
             13 -> {
-                removeItem(player!!, Item(Items.LIMPWURT_ROOT_225, 20))
+                if (getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName) != 4 ||
+                    !removeItem(player!!, Item(Items.LIMPWURT_ROOT_225, 20))) {
+                    endFile()
+                    return
+                }
+                setQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName, 5)
                 stage = 14
             }
 
@@ -102,9 +107,6 @@ class WineldaDialogueFile : DialogueFile() {
             }
 
             17 -> {
-                if (getQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName) == 4) {
-                    setQuestStage(player!!, Quests.TEMPLE_OF_IKOV.questName, 5)
-                }
                 teleport(player!!, Location(2664, 9876, 0))
                 endFile()
             }
@@ -141,7 +143,7 @@ class WineldaDialogueFile : DialogueFile() {
             }
 
             102 -> {
-                options()
+                options("Nah, not bothered!", "Yes we do!", "Yes I do!")
                 stage = 103
             }
 

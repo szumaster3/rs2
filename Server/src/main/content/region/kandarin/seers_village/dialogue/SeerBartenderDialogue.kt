@@ -1,6 +1,7 @@
 package content.region.kandarin.seers_village.dialogue
 
 import core.api.addItem
+import core.api.addItemOrDrop
 import core.api.freeSlots
 import core.api.removeItem
 import core.api.sendMessage
@@ -137,7 +138,10 @@ class SeerBartenderDialogue(player: Player? = null) : Dialogue(player) {
         if (!removeItem(player, Item(Items.COINS_995, price))) {
             player(FaceAnim.HALF_GUILTY, "Sorry, I don't seem to have enough coins.")
         } else {
-            addItem(player, item, 1)
+            if (!addItem(player, item, 1)) {
+                addItemOrDrop(player, Items.COINS_995, price)
+                return
+            }
             when (item) {
                 1917 -> sendMessage(player, "You buy a beer.")
                 2327 -> sendMessage(player, "You buy a nice hot meat pie.")

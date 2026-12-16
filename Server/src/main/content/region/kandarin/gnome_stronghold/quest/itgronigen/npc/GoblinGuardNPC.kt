@@ -2,7 +2,10 @@ package content.region.kandarin.gnome_stronghold.quest.itgronigen.npc
 
 import content.data.Quests
 
+import core.api.getQuestStage
 import core.api.produceGroundItem
+import core.api.removeAttribute
+import content.data.GameAttributes
 import core.api.sendChat
 import core.api.setQuestStage
 import core.game.node.entity.Entity
@@ -59,7 +62,10 @@ class GoblinGuardNPC(
 
     override fun finalizeDeath(killer: Entity?) {
         if (killer is Player) {
-            setQuestStage(killer, Quests.OBSERVATORY_QUEST.questName, 10)
+            if (getQuestStage(killer, Quests.OBSERVATORY_QUEST.questName) in 8..9) {
+                setQuestStage(killer, Quests.OBSERVATORY_QUEST.questName, 10)
+            }
+            removeAttribute(killer, GameAttributes.OBSERVATORY_GOBLIN_SPAWN)
             produceGroundItem(killer, Items.BONES_526, 1, this.location)
         }
         super.finalizeDeath(killer)

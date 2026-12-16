@@ -33,7 +33,7 @@ class ForemanNPC(
     override fun getIds(): IntArray = intArrayOf(NPCs.GRANDTREE_FOREMAN_674)
 
     override fun finalizeDeath(killer: Entity?) {
-        if (getQuestStage(killer as Player, Quests.THE_GRAND_TREE.questName) == 55) {
+        if (killer is Player && getQuestStage(killer, Quests.THE_GRAND_TREE.questName) == 55) {
             sendMessage(killer, "The foreman drops a piece of paper as he dies.")
             produceGroundItem(killer, Items.LUMBER_ORDER_787, 1, this.location)
         }

@@ -33,7 +33,8 @@ class HazeelCultPlugin : InteractionListener {
         }
 
         on(CLIVET_RAFT, IntType.SCENERY, "board") { player, node ->
-            val raftUnlock = player.getAttribute(RAFT_UNLOCK, false)
+            val savedUnlock = getAttribute<Any>(player, RAFT_UNLOCK, false)
+            val raftUnlock = savedUnlock == true || savedUnlock == 1
 
             if (!raftUnlock) {
                 sendNPCDialogue(player, CLIVET_NPC, "Hey! I don't remember saying you could use that raft!", FaceAnim.ANNOYED)
@@ -62,14 +63,15 @@ class HazeelCultPlugin : InteractionListener {
 
         on(SEWER_1, IntType.SCENERY, "turn-left") { player, node ->
             val nodeLocation = node.asScenery().location
-            if (getQuestStage(player, Quests.HAZEEL_CULT.questName) >= 1 && getAttribute(player, "hazeelcult:sewer-left", 0) == 0) {
-                setAttribute(player, "/save:hazeelcult:sewer-left", 1)
-            }
-            if (getQuestStage(player, Quests.HAZEEL_CULT.questName) == 10 && getAttribute(player, "hazeelcult:sewer-right:2", 0) == 1) {
-                setAttribute(player, "/save:hazeelcult:sewer-right:3", 1)
-            }
             if (!withinDistance(player, nodeLocation, 2)) return@on true
-
+            val questStage = getQuestStage(player, Quests.HAZEEL_CULT.questName)
+            if (questStage in 2..5 && getAttribute(player, "hazeelcult:carnillean", false)) {
+                setAttribute(player, "/save:hazeelcult:sewer-left", 1)
+            } else if (questStage == 10 && getAttribute(player, "hazeelcult:mahjarrat", false) &&
+                getAttribute(player, "hazeelcult:sewer-right:2", 0) == 1
+            ) {
+                setAttribute(player, SEWER_RIGHT_3, 1)
+            }
             lock(player, 4)
             animate(player, TURN_VALVE_ANIMATION)
             sendDialogueLines(player, "Turn the large metal valve to the left. Beneath your feet you", "can hear the sudden sound of rushing water from the sewer.")
@@ -89,23 +91,23 @@ class HazeelCultPlugin : InteractionListener {
             val questStage = getQuestStage(player, Quests.HAZEEL_CULT.questName)
             val currentSewer = node.id
 
-            if (questStage >= 1 && questStage != 10) {
+            if (questStage in 2..5 && getAttribute(player, "hazeelcult:carnillean", false)) {
                 when (currentSewer) {
-                    SEWER_2 -> if (getAttribute(player, "hazeelcult:sewer-left", 0) == 1) setAttribute(player, "hazeelcult:sewer-right:1", 1)
-                    SEWER_3 -> if (getAttribute(player, "hazeelcult:sewer-right:1", 0) == 1) setAttribute(player, "hazeelcult:sewer-right:2", 1)
-                    SEWER_4 -> if (getAttribute(player, "hazeelcult:sewer-right:2", 0) == 1) setAttribute(player, "hazeelcult:sewer-right:3", 1)
+                    SEWER_2 -> if (getAttribute(player, "hazeelcult:sewer-left", 0) == 1) setAttribute(player, "/save:hazeelcult:sewer-right:1", 1)
+                    SEWER_3 -> if (getAttribute(player, "hazeelcult:sewer-right:1", 0) == 1) setAttribute(player, "/save:hazeelcult:sewer-right:2", 1)
+                    SEWER_4 -> if (getAttribute(player, "hazeelcult:sewer-right:2", 0) == 1) setAttribute(player, "/save:hazeelcult:sewer-right:3", 1)
                     SEWER_5 -> if (getAttribute(player, "hazeelcult:sewer-right:3", 0) == 1) {
-                        setAttribute(player, RAFT_UNLOCK, 1)
+                        setAttribute(player, RAFT_UNLOCK, true)
                         removeAttributes(player, "hazeelcult:sewer-right:1", "hazeelcult:sewer-right:2", SEWER_RIGHT_3, "hazeelcult:sewer-left")
                     }
                 }
-            } else if (questStage == 10) {
+            } else if (questStage == 10 && getAttribute(player, "hazeelcult:mahjarrat", false)) {
                 when (currentSewer) {
-                    SEWER_4 -> setAttribute(player, "hazeelcult:sewer-right:1", 1)
-                    SEWER_5 -> if (getAttribute(player, "hazeelcult:sewer-right:1", 0) == 1) setAttribute(player, "hazeelcult:sewer-right:2", 1)
-                    SEWER_2 -> if (getAttribute(player, "hazeelcult:sewer-right:3", 0) == 1) setAttribute(player, "hazeelcult:sewer-left", 1)
+                    SEWER_4 -> setAttribute(player, "/save:hazeelcult:sewer-right:1", 1)
+                    SEWER_5 -> if (getAttribute(player, "hazeelcult:sewer-right:1", 0) == 1) setAttribute(player, "/save:hazeelcult:sewer-right:2", 1)
+                    SEWER_2 -> if (getAttribute(player, "hazeelcult:sewer-right:3", 0) == 1) setAttribute(player, "/save:hazeelcult:sewer-left", 1)
                     SEWER_3 -> if (getAttribute(player, "hazeelcult:sewer-left", 0) == 1) {
-                        setAttribute(player, RAFT_UNLOCK, 1)
+                        setAttribute(player, RAFT_UNLOCK, true)
                         removeAttributes(player, "hazeelcult:sewer-right:1", "hazeelcult:sewer-right:2", SEWER_RIGHT_3, "hazeelcult:sewer-left")
                     }
                 }
@@ -123,7 +125,10 @@ class HazeelCultPlugin : InteractionListener {
         }
 
         onUseWith(IntType.SCENERY, POISON, COOKING_RANGE) { player, _, _ ->
-            if (getAttribute(player, "hazeelcult:mahjarrat", true) && removeItem(player, POISON)) {
+            if (getQuestStage(player, Quests.HAZEEL_CULT.questName) == 2 &&
+                getAttribute(player, "hazeelcult:mahjarrat", false) &&
+                !getAttribute(player, "hazeelcult:carnillean", false) && removeItem(player, POISON)
+            ) {
                 sendDialogueLines(player, "You pour the poison into the hot pot.", "The poison dissolves into the soup.")
                 setQuestStage(player, Quests.HAZEEL_CULT.questName, 3)
             } else {
@@ -134,9 +139,10 @@ class HazeelCultPlugin : InteractionListener {
 
         on(CRATE, IntType.SCENERY, "search") { player, _ ->
             if (getQuestStage(player, Quests.HAZEEL_CULT.questName) >= 1 &&
-                getAttribute(player, "hazeelcult:mahjarrat", true) &&
-                !getAttribute(player, "hazeelcult:carnillean", true) &&
-                freeSlots(player) > 1
+                getAttribute(player, "hazeelcult:mahjarrat", false) &&
+                !getAttribute(player, "hazeelcult:carnillean", false) &&
+                hasAnItem(player, CHEST_KEY).container == null &&
+                freeSlots(player) > 0
             ) {
                 sendMessage(player, "You search the crate and find an old key hidden at the bottom.")
                 addItem(player, CHEST_KEY, 1)
@@ -181,6 +187,10 @@ class HazeelCultPlugin : InteractionListener {
          */
 
         on(Scenery.CHEST_2857, IntType.SCENERY, "Search") { player, _ ->
+            if (getQuestStage(player, Quests.HAZEEL_CULT.questName) != 10 || !getAttribute(player, "hazeelcult:mahjarrat", false)) {
+                sendMessage(player, "You find nothing of interest.")
+                return@on true
+            }
             val hasScroll = hasAnItem(player, HAZEEL_SCROLL).container != null
             if (hasScroll) {
                 sendDialogue(player, "You already have the scroll from this chest.")

@@ -42,10 +42,10 @@ class SilverMerchantDialogue(player: Player? = null) : Dialogue(player) {
 
         when (stage) {
             0 -> {
-                if (questStage >= 1) {
+                if (isQuestComplete(player, Quests.MAKING_HISTORY.questName)) {
+                    npc(FaceAnim.NEUTRAL,"Hello, I hope Jorral was pleased with that Journal.").also { stage = 5 }
+                } else if (questStage >= 1) {
                     options("Yes please.", "No, thank you.", "Ask about the outpost.").also { stage = 2 }
-                } else if (isQuestComplete(player, Quests.MAKING_HISTORY.questName)) {
-                    npc(FaceAnim.NEUTRAL,"Hello, I hope Jorral was pleased with that Journal.").also { stage = 4 }
                 } else {
                     options("Yes please.", "No, thank you.").also { stage++ }
                 }
@@ -104,15 +104,15 @@ class SilverMerchantDialogue(player: Player? = null) : Dialogue(player) {
 
             10 -> {
                 end()
-                if (freeSlots(player!!) < 0) {
+                if (freeSlots(player!!) == 0) {
                     npc(FaceAnim.CALM_TALK,"You don't have the space to carry it! Empty some space", "in your inventory.")
                     return true
                 }
+                if (hasAnItem(player!!, Items.ENCHANTED_KEY_6754).exists()) return true
                 if (!removeItem(player!!, Item(Items.COINS_995, 500))) {
                     npc(FaceAnim.CALM_TALK,"You don't have enough money, sorry.")
                 } else {
                     npc(FaceAnim.FRIENDLY,"Thank you, enjoy!")
-                    setAttribute(player!!, EnchantedKeyTreasures.ENCHANTED_KEY_ATTR, 0)
                     addItemOrDrop(player!!, Items.ENCHANTED_KEY_6754, 1)
                 }
             }

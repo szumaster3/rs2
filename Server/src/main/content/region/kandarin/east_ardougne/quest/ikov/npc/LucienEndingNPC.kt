@@ -22,7 +22,7 @@ class LucienEndingNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id,
 
     override fun isAttackable(entity: Entity, style: CombatStyle, message: Boolean): Boolean {
         val attackable = super.isAttackable(entity, style, message)
-        val player = entity.asPlayer()
+        val player = entity as? Player ?: return false
         if (inEquipment(player, Items.ARMADYL_PENDANT_87)) {
             return attackable
         }
@@ -38,7 +38,8 @@ class LucienEndingNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id,
                         when (stage) {
                             0 -> npcl("You have defeated me for now! I shall reappear in the North!").also { stage++ }
                             1 -> end().also {
-                                if (getQuestStage(player, Quests.TEMPLE_OF_IKOV.questName) == 6) {
+                                if (getQuestStage(player, Quests.TEMPLE_OF_IKOV.questName) == 6 &&
+                                    getAttribute(player, content.data.GameAttributes.QUEST_IKOV_SELECTED_END, 0) == 1) {
                                     finishQuest(player, Quests.TEMPLE_OF_IKOV.questName)
                                 }
                             }
@@ -46,7 +47,7 @@ class LucienEndingNPC(id: Int = 0, location: Location? = null) : AbstractNPC(id,
                     }
                 }, NPC(NPCs.IKOV_LUCIEN2_272)
             )
-            super.finalizeDeath(player)
         }
+        super.finalizeDeath(entity)
     }
 }

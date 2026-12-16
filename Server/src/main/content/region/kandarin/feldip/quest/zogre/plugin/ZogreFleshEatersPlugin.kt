@@ -15,8 +15,8 @@ import shared.consts.*
 
 class ZogreFleshEatersPlugin : InteractionListener {
     companion object {
-        const val SITHIK = Scenery.SITHIK_INTS_6888
-        const val SITHIK_OGRE = Scenery.SITHIK_INTS_6889
+        const val SITHIK = Scenery.SITHIK_INTS_6887
+        const val SITHIK_OGRE = Scenery.SITHIK_INTS_6888
         const val CUPBOARD = Scenery.CUPBOARD_6876
         const val WARDROBE = Scenery.WARDROBE_6877
         const val DRAWERS = Scenery.DRAWERS_6875
@@ -41,13 +41,13 @@ class ZogreFleshEatersPlugin : InteractionListener {
             return@onUseWith true
         }
 
-        onUseWith(IntType.NPC, ZogreUtils.QUEST_ITEMS, NPCs.DRAGON_BARTENDER_739) { player, _, with ->
-            openDialogue(player, NPCs.DRAGON_BARTENDER_739, with.id)
+        onUseWith(IntType.NPC, ZogreUtils.QUEST_ITEMS, NPCs.DRAGON_BARTENDER_739) { player, _, _ ->
+            openDialogue(player, BartenderDialogues())
             return@onUseWith true
         }
 
-        onUseWith(IntType.NPC, ZogreUtils.QUEST_ITEMS, NPCs.ZOGRE_HUMAN_ZAVISTIC_RARVE_2059) { player, _, with ->
-            openDialogue(player, NPCs.ZOGRE_HUMAN_ZAVISTIC_RARVE_2059, with.id)
+        onUseWith(IntType.NPC, ZogreUtils.QUEST_ITEMS, NPCs.ZOGRE_HUMAN_ZAVISTIC_RARVE_2059) { player, _, _ ->
+            openDialogue(player, ZavisticRarveDialogues())
             return@onUseWith true
         }
 
@@ -138,10 +138,10 @@ class ZogreFleshEatersPlugin : InteractionListener {
         }
 
         onUseWith(IntType.NPC, Items.RELICYMS_BALM_3_4844, NPCs.ZOGRE_UGLUG_NAR_2039) { player, _, _ ->
-            if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) < 7) {
-                sendNPCDialogue(player, NPCs.ZOGRE_UGLUG_NAR_2039, "Me's not got no glug-glugs to sell, yous bring me da sickies glug-glug den me's open da stufsies for ya.", FaceAnim.OLD_DEFAULT)
-            } else {
+            if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 6 && getAttribute(player, ZogreUtils.TALK_WITH_SITHIK_OGRE_DONE, false)) {
                 openDialogue(player, UglugNarDialogue())
+            } else {
+                sendMessage(player, "You have not learned how to cure the disease yet.")
             }
             return@onUseWith true
         }
@@ -201,7 +201,7 @@ class ZogreFleshEatersPlugin : InteractionListener {
                 hasCharcoal && hasPapyrus -> sendDialogue(player, "You search but find nothing.")
                 hasCharcoal && hasFree(1) -> give(Items.PAPYRUS_970, "You find some papyrus.")
                 hasPapyrus && hasFree(1) -> give(Items.CHARCOAL_973, "You find some charcoal.")
-                hasFree(3) -> player.apply {
+                hasFree(2) -> player.apply {
                     sendDoubleItemDialogue(this, Items.CHARCOAL_973, Items.PAPYRUS_970, "You find some charcoal and papyrus.")
                     addItemOrDrop(this, Items.CHARCOAL_973, 1)
                     addItemOrDrop(this, Items.PAPYRUS_970, 1)
@@ -233,7 +233,9 @@ class ZogreFleshEatersPlugin : InteractionListener {
             return@on true
         }
 
-        onUseWith(IntType.GROUND_ITEM, ZogreUtils.STRANGE_POTION, Items.CUP_OF_TEA_4838) { player, used, _ ->
+        onUseWith(IntType.GROUND_ITEM, ZogreUtils.STRANGE_POTION, Items.CUP_OF_TEA_4838) { player, used, with ->
+            if (with.location != Location(2593, 3103, 1) || getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) != 6 || getAttribute(player, ZogreUtils.SITHIK_TURN_INTO_OGRE, false)) return@onUseWith true
+            if (!isInInventorySlot(player, used.asItem())) return@onUseWith true
             val slot = used.asItem().slot
             lock(player, 2)
             animate(player, Animations.HUMAN_LOCKEDCHEST_537)

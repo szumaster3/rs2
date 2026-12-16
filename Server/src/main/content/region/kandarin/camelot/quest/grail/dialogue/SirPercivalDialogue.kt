@@ -8,7 +8,6 @@ import core.game.dialogue.FaceAnim
 import core.game.dialogue.Topic
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
-import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.repository.Repository
 import core.tools.END_DIALOGUE
@@ -32,10 +31,10 @@ class SirPercivalDialogue(val interactionType: String) : DialogueFile() {
 
         when (stage) {
             0 -> {
-                if (interactionType == "Prod") {
+                if (interactionType == "prod") {
                     sendDialogue(player!!, "You hear a muffled groan. The sack wriggles slightly.")
                     stage = END_DIALOGUE
-                } else if (interactionType == "Open") {
+                } else if (interactionType == "open") {
                     if (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) != 40) {
                         sendMessage(player!!, "I have no reason to do that.")
                         end()
@@ -45,11 +44,14 @@ class SirPercivalDialogue(val interactionType: String) : DialogueFile() {
                         stage++
                     }
                 } else {
-                    if (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) == 50) {
+                    if (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) >= 50) {
                         npcl(FaceAnim.NEUTRAL, "I said I will see you there then!").also { stage = END_DIALOGUE }
-                    } else {
+                    } else if (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) == 40) {
                         createSirAndSpeak()
                         stage = 2
+                    } else {
+                        end()
+                        stage = END_DIALOGUE
                     }
                 }
             }
@@ -80,7 +82,7 @@ class SirPercivalDialogue(val interactionType: String) : DialogueFile() {
             14 -> npcl(FaceAnim.SAD, "I have not been able to find that castle again though...").also { stage++ }
             15 -> playerl(FaceAnim.NEUTRAL, "Well, I do have the means to get us there - a magic whistle!").also { stage++ }
             16 -> {
-                if (player!!.hasItem(Item(Items.MAGIC_WHISTLE_16, 1))) {
+                if (inInventory(player!!, Items.MAGIC_WHISTLE_16)) {
                     sendDialogueLines(player!!, "You give a whistle to Sir Percival. You tell sir Percival what to do", "with the whistle.").also { stage++ }
                 } else {
                     playerl(FaceAnim.NEUTRAL, "Or... I thought I did.")
@@ -89,7 +91,13 @@ class SirPercivalDialogue(val interactionType: String) : DialogueFile() {
             }
 
             17 -> {
-                player!!.inventory.remove(Item(Items.MAGIC_WHISTLE_16, 1))
+                if (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) != 40 ||
+                    !removeItem(player!!, Items.MAGIC_WHISTLE_16)
+                ) {
+                    end()
+                    stage = END_DIALOGUE
+                    return
+                }
                 npcl(FaceAnim.NEUTRAL, "Ok, I will see you there then!").also {
                     setQuestStage(player!!, Quests.HOLY_GRAIL.questName, 50)
                     stage = END_DIALOGUE

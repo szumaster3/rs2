@@ -80,7 +80,9 @@ class SeaSlugPlugin : InteractionListener {
                 sendMessage(player, "Your torch lights.", 1)
                 addItemOrDrop(player, LIT_TORCH)
                 playAudio(player, Sounds.SLUG_TORCH_LIT_3028)
-                setQuestStage(player, Quests.SEA_SLUG.questName, 20)
+                if (getQuestStage(player, Quests.SEA_SLUG.questName) == 15) {
+                    setQuestStage(player, Quests.SEA_SLUG.questName, 20)
+                }
             }
 
             return@on true
@@ -119,7 +121,7 @@ class SeaSlugPlugin : InteractionListener {
 
             val questStage = getQuestStage(player, Quests.SEA_SLUG.questName)
 
-            if (questStage < 20) {
+            if (questStage != 20) {
                 sendMessage(player, "But nothing interesting happens.")
                 return@on true
             }
@@ -138,7 +140,6 @@ class SeaSlugPlugin : InteractionListener {
         on(CRANE, IntType.SCENERY, "rotate") { player, _ ->
             if (getQuestStage(player, Quests.SEA_SLUG.questName) == 30) {
                 KennithCutscene(player).start()
-                setQuestStage(player, Quests.SEA_SLUG.questName, 50)
                 sendMessage(player, "You rotate the crane around.")
             } else {
                 sendMessage(player, "You rotate the crane around.")
@@ -163,9 +164,14 @@ class SeaSlugPlugin : InteractionListener {
             }
 
             // After speaking with Kent.
-            if (questStage >= 20) {
+            if (isQuestComplete(player, Quests.SEA_SLUG.questName)) {
                 ClimbActionHandler.climbLadder(player, node.asScenery(), "climb-up")
-                if (hasTorch) {
+                return@on true
+            }
+
+            if (questStage >= 15) {
+                if (hasTorch && questStage >= 20) {
+                    ClimbActionHandler.climbLadder(player, node.asScenery(), "climb-up")
                     sendMessage(player, "The fishermen seem afraid of your torch.", 1)
                 } else {
                     getSmack(player)
@@ -214,12 +220,16 @@ class SeaSlugPlugin : InteractionListener {
                 return@onUseWith true
             }
 
-            if (removeItem(player, withId, Container.INVENTORY)) {
+            if (isInInventorySlot(player, usedId) && isInInventorySlot(player, withId) && removeItemFromSlot(player, withId)) {
                 playAudio(player, Sounds.SLUG_SMEAR_PASTE_3026)
                 sendMessage(player, "You mix the flour with the swamp tar.")
                 sendMessage(player, "It mixes into a paste.")
-                replaceSlot(player, usedId.slot, Item(EMPTY_POT, 1))
-                addItem(player, RAW_SWAMP_PASTE, 1)
+                if (!removeItemFromSlot(player, usedId)) {
+                    addItemOrDrop(player, withId.id)
+                    return@onUseWith true
+                }
+                addItemOrDrop(player, EMPTY_POT)
+                addItemOrDrop(player, RAW_SWAMP_PASTE, 1)
             } else {
                 sendMessage(player, "You cannot use that right now.")
             }

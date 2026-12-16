@@ -12,7 +12,7 @@ import shared.consts.Items
 import shared.consts.Vars
 
 @Initializable
-class ZogreFleshEaters : Quest(Quests.ZOGRE_FLESH_EATERS, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 0, 1, 13) {
+class ZogreFleshEaters : Quest(Quests.ZOGRE_FLESH_EATERS, 0, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 0, 1, 14) {
 
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
@@ -66,13 +66,13 @@ class ZogreFleshEaters : Quest(Quests.ZOGRE_FLESH_EATERS, Vars.VARBIT_QUEST_ZORG
         }
 
         if (getAttribute(player, ZogreUtils.TALK_WITH_SITHIK_OGRE_DONE, false) || getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) >= 12) {
-            line(player, "Sithik Ints also told me how to make Brutal arrows which are", line++, getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 13)
-            line(player, "more effective against Zogres, and he also told me how to", line++, getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 13)
-            line(player, "make a disease balm", line++, getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 13)
+            line(player, "Sithik Ints also told me how to make Brutal arrows which are", line++, getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) >= 14)
+            line(player, "more effective against Zogres, and he also told me how to", line++, getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) >= 14)
+            line(player, "make a disease balm", line++, getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) >= 14)
             line++
         }
 
-        if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) == 13 || stage == 100) {
+        if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) >= 14 || stage == 100) {
             line(player, "<col=FF0000>QUEST COMPLETE!", line, false)
         }
     }
@@ -91,7 +91,7 @@ class ZogreFleshEaters : Quest(Quests.ZOGRE_FLESH_EATERS, Vars.VARBIT_QUEST_ZORG
         rewardXP(player, Skills.HERBLORE, 2000.0)
         addItemOrDrop(player, Items.OURG_BONES_4835, 3)
         addItemOrDrop(player, Items.ZOGRE_BONES_4813, 2)
-        setVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 13, true)
+        setVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487, 14, true)
         removeAttributes(
             player,
             ZogreUtils.TORN_PAGE_ON_NECRO_BOOK,

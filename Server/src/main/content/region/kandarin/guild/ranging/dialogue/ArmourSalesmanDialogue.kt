@@ -34,7 +34,7 @@ class ArmourSalesmanDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             2 -> when (buttonId) {
-                1 -> player("What do you do here?").also { stage++ }
+                1 -> player("What do you do here?").also { stage = 10 }
                 2 -> player("I'd like to see what you sell.").also { stage = 20 }
                 3 -> player("I've seen enough, thanks.").also { stage = 30 }
             }
@@ -62,7 +62,7 @@ class ArmourSalesmanDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("Okay, here you go.").also { stage++ }
                 2 -> end()
             }
-            104 -> if (purchase(player, Skills.RANGE)) npc("There you go! Enjoy.") else end()
+            104 -> if (purchase(player, Skills.RANGE)) npc("There you go! Enjoy.").also { stage = END_DIALOGUE } else end()
 
             // Tell me about your armours.
             200 -> options("Tell me about normal leather.", "What's studded leather?", "What's hard leather?", "Enough about armour.").also { stage++ }

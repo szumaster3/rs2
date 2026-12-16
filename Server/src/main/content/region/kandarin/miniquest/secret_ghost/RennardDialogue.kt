@@ -46,7 +46,7 @@ private class RennardDialogueFile : DialogueFile() {
                     // First talk.
                     else -> {
                         // Correct path.
-                        if(2381 + sequence == npc!!.id) {
+                        if(2381 + sequence == npc!!.id && getAttribute(player!!, GameAttributes.ZAROS_VALDEZ_TALK, false)) {
                             player("Hello.", "You must be Rennard.").also { stage++ }
                         } else {
                             openDialogue(player!!, WrongLocationDialogue(), npc!!)
@@ -103,7 +103,7 @@ private class RennardDialogueFile : DialogueFile() {
             44 -> npc(FaceAnim.ANGRY, "His name was Kharrim, and if he caused me to be", "stuck like this, I'm gonna fillet him like a dog, ghost or", "no!").also { stage++ }
             45 -> npc(FaceAnim.NEUTRAL, "I tell ye what, you've given me much of think about so","I'd like to offer yer a gift;", "Here, take these, they were the gloves I stole me first","cake with, they might bring yer some luck.").also {
                 setAttribute(player!!, GameAttributes.ZAROS_RENNARD_TALK, true)
-                addItemOrDrop(player!!, Items.GHOSTLY_GLOVES_6110, 1)
+                if (hasAnItem(player!!, Items.GHOSTLY_GLOVES_6110).container == null) addItemOrDrop(player!!, Items.GHOSTLY_GLOVES_6110, 1)
                 stage++
             }
             46 -> player(FaceAnim.HALF_THINKING, "Where can I find Kharrim then?").also { stage = (100 + getAttribute(player!!, GameAttributes.ZAROS_PATH_SEQUENCE, 0)) }
@@ -119,7 +119,7 @@ private class RennardDialogueFile : DialogueFile() {
             }
             49 -> {
                 end()
-                addItem(player!!, Items.GHOSTLY_GLOVES_6110, 1)
+                if (hasAnItem(player!!, Items.GHOSTLY_GLOVES_6110).container == null) addItem(player!!, Items.GHOSTLY_GLOVES_6110, 1)
                 npc(FaceAnim.CALM, "Here, take them, some evil power returned them to", "me.")
             }
             // First path.

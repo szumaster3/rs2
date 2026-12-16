@@ -1,5 +1,6 @@
 package content.region.kandarin.guild.legends.dialogue
 
+import core.api.getVarbit
 import core.api.sendMessage
 import core.api.setVarbit
 import core.game.dialogue.Dialogue
@@ -28,7 +29,9 @@ class RadimusErkleDialogue(player: Player? = null) : Dialogue(player) {
             0 -> {
                 end()
                 sendMessage(player, "Radimus looks busy...")
-                setVarbit(player, Vars.VARBIT_QUEST_WHILE_GUTHIX_SLEEPS_TRAPDOOR_STATE_5511, 2, true)
+                if (getVarbit(player, Vars.VARBIT_QUEST_WHILE_GUTHIX_SLEEPS_TRAPDOOR_STATE_5511) < 2) {
+                    setVarbit(player, Vars.VARBIT_QUEST_WHILE_GUTHIX_SLEEPS_TRAPDOOR_STATE_5511, 2, true)
+                }
             }
         }
         return true

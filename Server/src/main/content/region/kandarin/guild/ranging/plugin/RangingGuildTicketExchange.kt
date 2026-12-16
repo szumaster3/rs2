@@ -1,6 +1,6 @@
 package content.region.kandarin.guild.ranging.plugin
 
-import core.api.freeSlots
+import core.api.hasSpaceFor
 import core.api.itemDefinition
 import core.api.removeItem
 import core.api.sendMessage
@@ -39,13 +39,14 @@ class RangingGuildTicketExchange : InterfaceListener {
                 InterfaceOperation.OP2 -> {
                     // Exchange tickets for item.
                     val requiredTickets = exchange.tickets
-                    if (freeSlots(player) < 1) {
+                    if (!hasSpaceFor(player, exchange.item)) {
                         sendMessage(player, "You don't have enough inventory space.")
                     } else if (!removeItem(player, Item(Items.ARCHERY_TICKET_1464, requiredTickets))) {
                         sendMessage(player, "You don't have enough Archery Tickets.")
-                    } else {
-                        player.inventory.add(exchange.item)
+                    } else if (player.inventory.add(exchange.item)) {
                         sendMessage(player, "You have received ${exchange.item.amount} x ${itemDefinition(exchange.item.id).name}.")
+                    } else {
+                        player.inventory.add(Item(Items.ARCHERY_TICKET_1464, requiredTickets))
                     }
                 }
             }

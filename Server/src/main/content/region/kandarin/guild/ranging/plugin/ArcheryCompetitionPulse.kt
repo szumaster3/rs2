@@ -16,7 +16,6 @@ import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Vars
 import kotlin.math.floor
-import kotlin.math.max
 
 /**
  * Represents a pulse for an archery competition event.
@@ -65,7 +64,7 @@ class ArcheryCompetitionPulse(
             var hit = (14 + cumulativeStr + (bonus / 8) + ((cumulativeStr * bonus) * 0.016865)).toInt() / 10 + 1
             hit += RandomFunction.randomSign(RandomFunction.random(3))
 
-            val target = max(0.0, (13 - hit).toDouble()).toInt()
+            val target = (13 - hit).coerceIn(0, 13)
             var points = 0
             var msg = ""
             when (target) {

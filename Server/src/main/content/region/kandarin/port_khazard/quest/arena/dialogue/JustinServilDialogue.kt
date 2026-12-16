@@ -53,9 +53,9 @@ class JustinServilDialogue(player: Player? = null) : Dialogue(player) {
 
             100 -> when (stage) {
                 0 -> npcl(FaceAnim.FRIENDLY, "Thank you again, ${player!!.username}. You have saved me and my boy from an awful fate.").also { stage++ }
-                1 -> sendNPCDialogue(player!!, NPCs.JEREMY_SERVIL_266, "Yeah, you were ace. I wanna be jus' like you.", FaceAnim.CHILD_NORMAL).also { stage++ }
+                1 -> sendNPCDialogue(player!!, NPCs.JEREMY_SERVIL_TIDY_7534, "Yeah, you were ace. I wanna be jus' like you.", FaceAnim.CHILD_NORMAL).also { stage++ }
                 2 -> npcl(FaceAnim.FRIENDLY, "If you do well in your studies and work hard, maybe you will be.").also { stage++ }
-                3 -> sendNPCDialogue(player!!, NPCs.JEREMY_SERVIL_266, "Daaad, studying's so boooooooring! I wanna hit things.", FaceAnim.CHILD_NORMAL).also { stage++ }
+                3 -> sendNPCDialogue(player!!, NPCs.JEREMY_SERVIL_TIDY_7534, "Daaad, studying's so boooooooring! I wanna hit things.", FaceAnim.CHILD_NORMAL).also { stage++ }
                 4 -> npcl(FaceAnim.FRIENDLY, "I'm sure ${player!!.username} studied hard when he was younger.").also { stage++ }
                 5 -> playerl(FaceAnim.FRIENDLY, "That's right, son, you should do as your father says. Anyway, I should go now, have a safe journey home. And you, young lad, work hard and stay out of trouble - at least until you're a little older.").also { stage = END_DIALOGUE }
             }
@@ -63,5 +63,5 @@ class JustinServilDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    override fun getIds(): IntArray = intArrayOf(NPCs.JUSTIN_SERVIL_267)
+    override fun getIds(): IntArray = intArrayOf(NPCs.JUSTIN_SERVIL_267, NPCs.JUSTIN_SERVIL_TATTY_7535)
 }

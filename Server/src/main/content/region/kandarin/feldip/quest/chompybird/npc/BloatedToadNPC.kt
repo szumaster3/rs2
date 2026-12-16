@@ -56,6 +56,7 @@ class BloatedToadNPC : AbstractNPC {
             sendGraphics(Graphics.CHOMPY_TOAD_EXPLODE_240, this.location)
 
             clear()
+            return
         }
 
         if (!chompySpawned && RandomFunction.random(20) == 5) {
@@ -140,22 +141,18 @@ class BloatedToadListeners :
             }
 
             if (getQuestStage(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName) in 30..40) {
-                if (player.location == Location.create(2635, 2966, 0) ||
-                    player.location ==
-                    Location.create(
-                        2636,
-                        2966,
-                        0,
-                    )
+                if (player.location != Location.create(2635, 2966, 0) &&
+                    player.location != Location.create(2636, 2966, 0)
                 ) {
-                    setQuestStage(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName, 40)
-                } else {
                     sendPlayerDialogue(player, "I should probably put this where Rantz told me.")
                     return@on true
                 }
             }
 
-            if (removeItem(player, used.asItem())) {
+            if (removeItemFromSlot(player, used.asItem())) {
+                if (getQuestStage(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName) == 30) {
+                    setQuestStage(player, Quests.BIG_CHOMPY_BIRD_HUNTING.questName, 40)
+                }
                 val toad =
                     core.game.node.entity.npc.NPC
                         .create(NPCs.BLOATED_TOAD_1014, player.location)

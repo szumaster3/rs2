@@ -1,5 +1,6 @@
 package content.region.kandarin.witchaven.quest.seaslug.cutscene
 
+import content.data.Quests
 import core.api.*
 import core.game.activity.Cutscene
 import core.game.node.entity.player.Player
@@ -59,10 +60,13 @@ class KennithCutscene(
                 getNPC(NPCs.KENNITH_PLATFORM_4864)!!.clear()
                 playAudio(player, 3020)
                 sendMessage(player, "You rotate the crane around.")
-                replaceScenery(getObject(18, 23, 1)!!.asScenery(), Scenery.CRANE_18326, -1)
+                getObject(18, 23, 1)?.let { replaceScenery(it.asScenery(), Scenery.CRANE_18326, -1) }
                 timedUpdate(3)
             }
             5 -> end{
+                if (getQuestStage(player, Quests.SEA_SLUG.questName) == 30) {
+                    setQuestStage(player, Quests.SEA_SLUG.questName, 50)
+                }
                 sendDialogueLines(player, "Down below, you see Holgart collect the boy from the crane and", "lead him away to safety.")
             }
         }

@@ -39,7 +39,7 @@ class Observatory : Quest(Quests.OBSERVATORY_QUEST)
             line(player, "The !!professor?? wants me to help by getting the", line++, )
             line(player, "following, with the help of his !!assistant??:", line++, )
             line++
-            line(player, "!!3 plain wooden planks??", line++, amountInInventory(player, Items.PLANK_960) < 3)
+            line(player, "!!3 plain wooden planks??", line++, amountInInventory(player, Items.PLANK_960) >= 3)
             line(player, "!!1 bronze bar??", line++, inInventory(player, Items.BRONZE_BAR_2349))
             line(player, "!!1 molten glass??", line++, inInventory(player, Items.MOLTEN_GLASS_1775))
             line(player, "!!1 lens mould??", line++, inInventory(player, Items.LENS_MOULD_602))

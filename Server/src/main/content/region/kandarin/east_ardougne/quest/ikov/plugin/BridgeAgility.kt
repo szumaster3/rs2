@@ -30,7 +30,7 @@ class BridgeAgility : MapArea {
     }
 
     override fun areaLeave(entity: Entity, logout: Boolean) {
-        checkWeightOrFailBridge(entity)
+        // Leaving the bridge (including logout or the fall itself) must not trigger another fall.
     }
 
     override fun entityStep(entity: Entity, location: Location, lastLocation: Location) {

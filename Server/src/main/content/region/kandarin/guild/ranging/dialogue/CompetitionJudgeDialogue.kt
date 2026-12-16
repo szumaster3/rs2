@@ -29,11 +29,9 @@ class CompetitionJudgeDialogue(player: Player? = null) : Dialogue(player) {
         } else {
             val reward = player.archeryTotal / 10
             npc("Well done. Your score is: " + player.archeryTotal + ".", "For that score you will receive $reward Archery tickets.")
-            player.archeryTargets = -1
-            player.archeryTotal = 0
-            if (!player.inventory.add(Item(Items.ARCHERY_TICKET_1464, reward))) {
-                player.bank.add(Item(Items.ARCHERY_TICKET_1464, reward))
-                sendMessage(player, "Your reward was sent to your bank.")
+            if (deliverReward(reward)) {
+                player.archeryTargets = -1
+                player.archeryTotal = 0
             }
             stage = 999
         }
@@ -55,9 +53,9 @@ class CompetitionJudgeDialogue(player: Player? = null) : Dialogue(player) {
                     "Well done. Your score is: " + player.archeryTotal + ".",
                     "For that score you will receive $reward Archery tickets.",
                 )
-                if (!player.inventory.add(Item(Items.ARCHERY_TICKET_1464, reward))) {
-                    player.bank.add(Item(Items.ARCHERY_TICKET_1464, reward))
-                    sendMessage(player, "Your reward was sent to your bank.")
+                if (deliverReward(reward)) {
+                    player.archeryTargets = -1
+                    player.archeryTotal = 0
                 }
                 stage = 999
             }
@@ -94,11 +92,10 @@ class CompetitionJudgeDialogue(player: Player? = null) : Dialogue(player) {
                 stage++
             } else {
                 end()
-                sendMessage(player, "You pay the judge and he gives you 10 bronze arrows.")
-                removeItem(player, Item(Items.COINS_995, 200))
-                addItem(player, Items.BRONZE_ARROW_882, 10)
-                player.archeryTargets = 10
-                player.archeryTotal = 0
+                if (buyArrows(200)) {
+                    player.archeryTargets = 10
+                    player.archeryTotal = 0
+                }
             }
 
             4 -> {
@@ -139,7 +136,7 @@ class CompetitionJudgeDialogue(player: Player? = null) : Dialogue(player) {
                     stage = 2
                 }
 
-                3 -> {
+                2 -> {
                     player("No thanks.")
                     stage = 999
                 }
@@ -201,14 +198,12 @@ class CompetitionJudgeDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
 
-            28 -> if (player.inventory.getAmount(995) < 100) {
+            28 -> if (player.inventory.getAmount(Items.COINS_995) < 100) {
                 player("Oops, I don't have enough coins on me...")
-                stage++
+                stage = 4
             } else {
                 end()
-                player.packetDispatch.sendMessage("You pay the judge and he gives you 10 bronze arrows.")
-                player.inventory.remove(Item(Items.COINS_995, 100))
-                player.inventory.add(Item(Items.BRONZE_ARROW_882, 10))
+                buyArrows(100)
             }
 
             30 -> {
@@ -229,6 +224,33 @@ class CompetitionJudgeDialogue(player: Player? = null) : Dialogue(player) {
             }
         }
         return true
+    }
+
+    private fun buyArrows(price: Int): Boolean {
+        val arrows = Item(Items.BRONZE_ARROW_882, 10)
+        if (!player.inventory.hasSpaceFor(arrows) && player.inventory.getAmount(Items.COINS_995) != price) {
+            sendMessage(player, "You don't have enough inventory space.")
+            return false
+        }
+        if (!removeItem(player, Item(Items.COINS_995, price))) return false
+        if (!player.inventory.hasSpaceFor(arrows) || !player.inventory.add(arrows)) {
+            addItem(player, Items.COINS_995, price)
+            sendMessage(player, "You don't have enough inventory space.")
+            return false
+        }
+        sendMessage(player, "You pay the judge and he gives you 10 bronze arrows.")
+        return true
+    }
+
+    private fun deliverReward(reward: Int): Boolean {
+        val tickets = Item(Items.ARCHERY_TICKET_1464, reward)
+        if (player.inventory.hasSpaceFor(tickets) && player.inventory.add(tickets)) return true
+        if (player.bank.hasSpaceFor(tickets) && player.bank.add(tickets)) {
+            sendMessage(player, "Your reward was sent to your bank.")
+            return true
+        }
+        sendMessage(player, "Make room in your inventory or bank and speak to the judge again.")
+        return false
     }
 
     override fun getIds(): IntArray = intArrayOf(NPCs.COMPETITION_JUDGE_693)

@@ -42,7 +42,7 @@ class PhilipeDialogue(player: Player? = null) : Dialogue(player) {
             (questStage == 3) -> {
                 when (stage) {
                     0 -> {
-                        if (getAttribute(player, "hazeelcult:mahjarrat", true) && !getAttribute(player, "hazeelcult:carnillean", true)) {
+                        if (getAttribute(player, "hazeelcult:mahjarrat", false) && !getAttribute(player, "hazeelcult:carnillean", false)) {
                             playerl(FaceAnim.FRIENDLY, "Hello there.").also { stage++ }
                         } else {
                             sendMessage(player, "They aren't interested in talking to you.").also { stage = END_DIALOGUE }
@@ -56,7 +56,7 @@ class PhilipeDialogue(player: Player? = null) : Dialogue(player) {
 
             (questStage == 100) -> when (stage) {
                 0 -> {
-                    if (getAttribute(player, "hazeelcult:mahjarrat", true) && !getAttribute(player, "hazeelcult:carnillean", true)) {
+                    if (getAttribute(player, "hazeelcult:mahjarrat", false) && !getAttribute(player, "hazeelcult:carnillean", false)) {
                         playerl(FaceAnim.FRIENDLY, "Hello there.").also { stage = 1 }
                     } else {
                         playerl(FaceAnim.FRIENDLY, "Hello youngster.").also { stage = 4 }

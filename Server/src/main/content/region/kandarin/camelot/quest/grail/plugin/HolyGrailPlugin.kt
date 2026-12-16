@@ -8,6 +8,7 @@ import core.api.*
 import core.game.dialogue.FaceAnim
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.DoorActionHandler
+import core.game.global.action.PickupHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -160,14 +161,14 @@ class HolyGrailPlugin : InteractionListener {
          * Handles taking the Holy Grail item.
          */
 
-        on(Items.HOLY_GRAIL_19, IntType.ITEM, "take") { player, grail ->
+        on(Items.HOLY_GRAIL_19, IntType.GROUND_ITEM, "take") { player, grail ->
             player.faceLocation(grail.location)
 
             if (grail.location.getDistance(player.location) >= 2) {
                 return@on false
             }
 
-            if (player.inventory.contains(Items.HOLY_GRAIL_19, 1)) {
+            if (player.hasItem(Item(Items.HOLY_GRAIL_19, 1))) {
                 sendDialogue(player, "You feel that taking more than one Holy Grail might be greedy...")
                 return@on true
             }
@@ -179,7 +180,7 @@ class HolyGrailPlugin : InteractionListener {
                     "You must complete some task here before you are worthy.",
                 )
             } else {
-                addItem(player, Items.HOLY_GRAIL_19, 1)
+                PickupHandler.take(player, grail as GroundItem)
             }
             return@on true
         }
@@ -235,7 +236,7 @@ class HolyGrailPlugin : InteractionListener {
          * Handles opening the church door in Entrana.
          */
 
-        on(shared.consts.Scenery.DOOR_24, IntType.SCENERY, "open") { player, node ->
+        on(shared.consts.Scenery.DOOR_25642, IntType.SCENERY, "open") { player, node ->
             if (getQuestStage(player, Quests.HOLY_GRAIL.questName) == 0) {
                 sendMessage(player, "The door won't open.")
                 return@on false
@@ -259,23 +260,13 @@ class HolyGrailPlugin : InteractionListener {
             val moveToY = if (player.location.y <= 3361) 3362 else 3361
             DoorActionHandler.handleAutowalkDoor(player, door as Scenery, Location.create(3106, moveToY, 2))
 
-            if (getQuestStage(player, Quests.HOLY_GRAIL.questName) == 30 && player.hasItem(Item(Items.HOLY_TABLE_NAPKIN_15, 1))) {
-                GroundItemManager.create(
-                    GroundItem(
-                        Item(Items.MAGIC_WHISTLE_16, 1),
-                        Location.create(3107, 3359, 2),
-                        secondsToTicks(60),
-                        player,
-                    ),
-                )
-                GroundItemManager.create(
-                    GroundItem(
-                        Item(Items.MAGIC_WHISTLE_16, 1),
-                        Location.create(3107, 3359, 2),
-                        secondsToTicks(60),
-                        player,
-                    ),
-                )
+            if (getQuestStage(player, Quests.HOLY_GRAIL.questName) >= 30 && player.hasItem(Item(Items.HOLY_TABLE_NAPKIN_15, 1))) {
+                val loc = Location.create(3107, 3359, 2)
+                if (GroundItemManager.get(Items.MAGIC_WHISTLE_16, loc, player) == null) {
+                    repeat(2) {
+                        GroundItemManager.create(GroundItem(Item(Items.MAGIC_WHISTLE_16, 1), loc, secondsToTicks(60), player))
+                    }
+                }
             }
 
             return@on true

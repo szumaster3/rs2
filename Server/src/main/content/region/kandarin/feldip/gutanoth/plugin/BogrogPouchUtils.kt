@@ -3,6 +3,8 @@ package content.region.kandarin.feldip.gutanoth.plugin
 import content.global.skill.summoning.SummoningPouch
 import content.global.skill.summoning.SummoningScroll
 import core.api.getItemName
+import core.api.getStatLevel
+import core.game.node.entity.skill.Skills
 import core.api.sendInputDialogue
 import core.api.sendMessage
 import core.game.dialogue.InputType
@@ -54,6 +56,11 @@ object BogrogPouchUtils {
      * Swaps the given amount of summoning pouches for spirit shards.
      */
     private fun swap(player: Player, amount: Int, itemID: Int, swapAll: Boolean = false): Boolean {
+        if (player.inCombat()) {
+            sendMessage(player, "You can't swap while in combat.")
+            return false
+        }
+        if (getStatLevel(player, Skills.SUMMONING) < 21 || (!swapAll && amount <= 0)) return false
         val value = getValue(itemID)
         if (value == 0.0) {
             sendMessage(player, "This item cannot be swapped here.")
@@ -78,16 +85,25 @@ object BogrogPouchUtils {
             amt = 30_000
         }
 
-        var remaining = amt
-        itemsInInventory.forEach {
-            val removeAmt = minOf(it!!.amount, remaining)
-            player.inventory.remove(Item(it.id, removeAmt))
-            remaining -= removeAmt
-            if (remaining <= 0) return@forEach
-        }
-
         val shardsReceived = floor(value * amt).toInt()
-        player.inventory.add(Item(SPIRIT_SHARD, shardsReceived))
+        if (shardsReceived <= 0) {
+            sendMessage(player, "You need to swap more of this item to receive a shard.")
+            return false
+        }
+        val inventory = player.inventory
+        val existingShards = inventory.getAmount(Item(SPIRIT_SHARD))
+        if (existingShards.toLong() + shardsReceived > Int.MAX_VALUE ||
+            (existingShards == 0 && inventory.freeSlots() == 0 &&
+                itemsInInventory.none { it!!.amount <= amt })
+        ) {
+            sendMessage(player, "You don't have enough room for the shards.")
+            return false
+        }
+        if (!inventory.remove(Item(itemID, amt))) return false
+        if (!inventory.add(Item(SPIRIT_SHARD, shardsReceived))) {
+            inventory.add(Item(itemID, amt))
+            return false
+        }
 
         sendMessage(
             player,
@@ -123,7 +139,8 @@ object BogrogPouchUtils {
             item = SummoningPouch.get(SummoningScroll.forItemId(itemID)?.pouch ?: -1).also { isScroll = true }
         }
         item ?: return 0.0
-        var shardQuantity = item.items[item.items.size - 1].amount * 0.7
+        val shards = item.items.firstOrNull { it.id == SPIRIT_SHARD } ?: return 0.0
+        val shardQuantity = shards.amount * 0.7
         return if (isScroll) shardQuantity / 20.0 else ceil(shardQuantity)
     }
 }

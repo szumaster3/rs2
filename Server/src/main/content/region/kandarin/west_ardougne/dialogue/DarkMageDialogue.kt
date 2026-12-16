@@ -41,7 +41,7 @@ class DarkMageDialogue(player: Player? = null) : Dialogue(player) {
             }
             1 -> {
                 npcl(FaceAnim.NEUTRAL, "I experiment with dark magic. It's a dangerous craft.")
-                stage = if (hasIbanStaff) 3 else 6
+                stage = if (hasIbanStaff) 2 else END_DIALOGUE
             }
             2 -> {
                 playerl(FaceAnim.NEUTRAL, "Could you fix this staff?")
@@ -75,10 +75,14 @@ class DarkMageDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
             9 -> {
+                val staff = player.inventory.getItem(Item(Items.IBANS_STAFF_1410))
+                if (staff == null) {
+                    end()
+                    return true
+                }
                 val coins = amountInInventory(player,Items.COINS_995)
-                if (coins >= 200_000) {
-                    removeItem(player, Item(Items.COINS_995, 200_000))
-                    replaceSlot(player, player.inventory.getAsId(Items.IBANS_STAFF_1410), Item(Items.IBANS_STAFF_1409))
+                if (coins >= 200_000 && removeItem(player, Item(Items.COINS_995, 200_000))) {
+                    replaceSlot(player, staff.slot, Item(Items.IBANS_STAFF_1409))
                     playerl(FaceAnim.HAPPY, "Thanks. I appreciate that.")
                     stage++
                 } else {
