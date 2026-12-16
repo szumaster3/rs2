@@ -1,7 +1,9 @@
 package core.game.system.command.sets
 
+import content.data.GameAttributes
 import content.global.skill.construction.BuildHotspot
 import core.ServerConstants
+import core.api.getAttribute
 import core.game.node.entity.player.link.TeleportManager
 import core.game.system.command.Privilege
 import core.game.world.map.Location
@@ -231,10 +233,14 @@ class TeleportCommandSet : CommandSet(Privilege.ADMIN) {
         define(
             name = "home",
             privilege = Privilege.ADMIN,
-            usage = "",
+            usage = "::home",
             description = "Teleports to HOME_LOCATION",
         ) { player, _ ->
-            player.properties.teleportLocation = player.getRespawnLocation()
+            if (getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
+                player.properties.teleportLocation = player.getRespawnLocation()
+            } else {
+                TeleportManager.completeTutorial(player, player.getRespawnLocation())
+            }
         }
 
         /*

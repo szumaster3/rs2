@@ -170,49 +170,49 @@
   {
     "id": "64",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "65",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "66",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "67",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "68",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "69",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "70",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "71",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
@@ -368,7 +368,7 @@
   {
     "id": "131",
     "interfaceType": "4",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
@@ -662,31 +662,31 @@
   {
     "id": "210",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "211",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "212",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "213",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "214",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
@@ -740,49 +740,49 @@
   {
     "id": "228",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "229",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "230",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "231",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "232",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "233",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "234",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "235",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
@@ -818,49 +818,49 @@
   {
     "id": "241",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "242",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "243",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "244",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "245",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "246",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "247",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
     "id": "248",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
@@ -1220,7 +1220,7 @@
   {
     "id": "372",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
@@ -1364,7 +1364,7 @@
   {
     "id": "421",
     "interfaceType": "9",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {
@@ -1646,7 +1646,7 @@
   {
     "id": "519",
     "interfaceType": "4",
-    "walkable": "false",
+    "walkable": "true",
     "tabIndex": "-1"
   },
   {

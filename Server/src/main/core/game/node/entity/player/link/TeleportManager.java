@@ -678,7 +678,7 @@ public class TeleportManager {
      *
      * @param player the player for whom the tutorial complete.
      */
-    private static void completeTutorial(Player player, Location destination) {
+    public static void completeTutorial(Player player, Location destination) {
         setVarbit(player, TutorialStage.FLASHING_ICON, 0);
         setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_281, 1000, true);
         setVarbit(player, Vars.VARBIT_TUTORIAL_ISLAND_LOCK_COMPONENTS_4895, 0, true);

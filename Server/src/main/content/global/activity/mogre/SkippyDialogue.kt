@@ -40,16 +40,6 @@ class SkippyDialogueFile : DialogueFile() {
         when (stage) {
             0 -> {
                 /*
-                 * Handles tutorial island dialogue.
-                 */
-
-                if (player!!.zoneMonitor.isInZone("tutorial")) {
-                    npcl(FaceAnim.HALF_ASKING, "Do you wanna skip the Tutorial?")
-                    stage = 88
-                    return
-                }
-
-                /*
                  * Handles activity dialogue.
                  */
 
@@ -221,36 +211,6 @@ class SkippyDialogueFile : DialogueFile() {
             85 -> playerl(FaceAnim.HALF_GUILTY, "You too!").also { stage++ }
             86 -> npcl(FaceAnim.DISGUSTED, "Weirdo...").also { stage++ }
             87 -> playerl(FaceAnim.DISGUSTED, "Loony...").also { stage = END_DIALOGUE }
-
-            /*
-             * Tutorial island dialogue extension.
-             */
-
-            88 -> {
-                setTitle(player!!, 4)
-                sendOptions(player!!, "What would you like to say?", "Yes, please.", "Who are you?", "Can I decide later?", "I'll stay here for the Tutorial.")
-                stage++
-            }
-            89 -> when (buttonID) {
-                1 -> npc(FaceAnim.HAPPY, "Prepare yourself!").also { stage = 97 }
-                2 -> player(FaceAnim.HALF_ASKING, "Who are you?").also { stage++ }
-                3 -> player(FaceAnim.HALF_ASKING, "Can I decide later?").also { stage = 93 }
-                4 -> player("I'll stay here for the Tutorial.").also { stage = 94 }
-            }
-            90 -> npcl(FaceAnim.NEUTRAL, "My name's Skippy. Normally I live down by Rimmington. You should come and see me when you're passing.").also { stage++ }
-            91 -> npcl(FaceAnim.LAUGH, "Just lately the Council wants to let people skip the Tutorial, so - ha ha ha - they dump the job on Skippy. Bah!").also { stage++ }
-            92 -> npcl(FaceAnim.HALF_ASKING, "So, anyway, do you want to skip the Tutorial?").also { stage = 95 }
-            93 -> npcl(FaceAnim.WORRIED, "Unfortunately, so far there is no such possibility.").also { stage = 92 }
-            94 -> npcl(FaceAnim.NOD_YES, "Good choice.").also { stage = END_DIALOGUE }
-            95 -> sendOptions(player!!, "What would you like to say?", "Yes, please.", "Can I decide later?", "I'll stay here for the Tutorial.").also { stage++ }
-            96 ->
-                when (buttonID) {
-                    1 -> npc(FaceAnim.HAPPY, "Prepare yourself!").also { stage = 97 }
-                    2 -> player(FaceAnim.HALF_ASKING, "Can I decide later?").also { stage = 93 }
-                    3 -> player("I'll stay here for the Tutorial.").also { stage = 94 }
-                }
-
-            97 -> TutorialStage.completeTutorial(player!!)
         }
     }
 }
