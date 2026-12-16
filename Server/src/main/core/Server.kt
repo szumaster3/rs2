@@ -7,6 +7,7 @@ import core.game.system.config.ServerConfigParser
 import core.game.world.GameWorld
 import core.net.NioReactor
 import core.net.amsc.WorldCommunicator
+import core.storage.WorldStorageProvider
 import core.tools.Log
 import core.tools.NetworkReachability
 import core.tools.TimeStamp
@@ -89,6 +90,7 @@ object Server {
 
         val scanner = Scanner(System.`in`)
         running = true
+        WorldStorageProvider.start()
 
         GlobalScope.launch {
             while (scanner.hasNextLine()) {

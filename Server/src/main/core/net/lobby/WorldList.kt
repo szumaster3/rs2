@@ -15,6 +15,7 @@ object WorldList {
     const val SUCCESS = 0
     const val REJECT = 1
     private const val PROTOCOL_VERSION = 1
+    internal const val LOCAL_WORLD_ADDRESS = "127.0.0.1"
     const val CONTINENT_OCEANIA = "Oceania"
     const val CONTINENT_EUROPE = "Europe"
     const val CONTINENT_AMERICAS = "Americas"
@@ -111,7 +112,7 @@ object WorldList {
                 (if (settings.isPvp) FLAG_PVP else 0) or
                 (if (settings.isLootshare) FLAG_LOOTSHARE else 0)
         }
-        addWorld(WorldDefinition(id, 0, flags, settings?.activity.orEmpty(), "127.0.0.1", countryName(country), country))
+        addWorld(WorldDefinition(id, 0, flags, settings?.activity.orEmpty(), LOCAL_WORLD_ADDRESS, countryName(country), country))
     }
 
     private fun countryName(flag: Int): String = when (flag) {

@@ -5,6 +5,7 @@ import core.game.system.communication.CommunicationInfo
 import core.game.world.repository.Repository
 import java.lang.Long.max
 import java.sql.*
+import java.util.Properties
 
 /**
  * SQL-based implementation of [AccountStorageProvider].
@@ -20,6 +21,20 @@ class SQLStorageProvider : AccountStorageProvider {
     fun getConnection(): Connection {
         Class.forName("com.mysql.cj.jdbc.Driver")
         return DriverManager.getConnection(connectionString, connectionUsername, connectionPassword)
+    }
+
+    /**
+     * Gets a database connection with bounded connection and socket timeouts.
+     */
+    internal fun getConnection(timeoutMillis: Int): Connection {
+        Class.forName("com.mysql.cj.jdbc.Driver")
+        val properties = Properties().apply {
+            setProperty("user", connectionUsername)
+            setProperty("password", connectionPassword)
+            setProperty("connectTimeout", timeoutMillis.toString())
+            setProperty("socketTimeout", timeoutMillis.toString())
+        }
+        return DriverManager.getConnection(connectionString, properties)
     }
 
     /**

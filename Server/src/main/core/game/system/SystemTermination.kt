@@ -10,6 +10,7 @@ import core.game.world.GameWorld.shutdownListeners
 import core.game.world.GameWorld.worldPersists
 import core.game.world.repository.Repository.disconnectionQueue
 import core.game.world.repository.Repository.players
+import core.storage.WorldStorageProvider
 import core.tools.Log
 import java.io.File
 
@@ -58,6 +59,8 @@ class SystemTermination {
             ServerConstants.DATA_PATH?.let { save(it) }
         } catch (e: Throwable) {
             e.printStackTrace()
+        } finally {
+            WorldStorageProvider.stop()
         }
         log(javaClass, Log.INFO, "Server successfully terminated!")
     }
