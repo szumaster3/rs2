@@ -1,0 +1,3 @@
+[submodule "FileStore"]
+	path = FileStore
+	url = https://gitlab.com/single-player/FileStore.git
