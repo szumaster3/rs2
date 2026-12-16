@@ -21,7 +21,7 @@ internal fun JsonObject.section(key: String): JsonObject =
     getAsJsonObject(key) ?: JsonObject().also { add(key, it) }
 
 internal object EvilTreeRewards {
-    private val accounts get() = ServerStore.getArchive("evil-tree-players")
+    private val accounts get() = ServerStore.getArchive("daily-evil-tree")
     private fun profile(player: Player) = accounts.section(player.username.lowercase())
 
     fun login(player: Player) {
