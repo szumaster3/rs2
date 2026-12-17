@@ -14,6 +14,7 @@ import shared.consts.Items
 import shared.consts.Scenery
 
 /**
+ * Handles interaction at Mage Arena.
  * @author Vexia
  */
 class MageArenaPlugin: InteractionListener {
@@ -31,54 +32,66 @@ class MageArenaPlugin: InteractionListener {
         }
 
         on(SPARKLING_POOL_SCENERY_IDS, IntType.SCENERY, "step-into") { player, node ->
-            val hasCompleteMageArena = player.getSavedData().activityData.hasCompletedMageArena()
-            if (node.id != Scenery.SPARKLING_POOL_2879) {
-                if (!hasCompleteMageArena) {
-                    sendMessage(player, "You step into the pool.")
-                    sendMessage(player, "Your boots get wet.", 1)
-                    return@on true
-                }
+            val returning = node.id == Scenery.SPARKLING_POOL_2879
+
+            if (!returning && !player.savedData.activityData.hasCompletedMageArena()) {
+                sendMessage(player, "You step into the pool.")
+                sendMessage(player, "Your boots get wet.", 1)
+                return@on true
             }
 
-            sendDialogueLines(player, "You step into the pool of sparkling water. You feel energy rush", "through your veins.")
+            sendDialogueLines(
+                player,
+                "You step into the pool of sparkling water. You feel energy rush",
+                "through your veins."
+            )
 
             addDialogueAction(player) { _, _ ->
-                val startDestination = if(node.id == Scenery.SPARKLING_POOL_2879) Location(2509, 4689, 0) else Location(2542, 4718, 0)
-                val jumpDestination = if(node.id == Scenery.SPARKLING_POOL_2879) Location(2509, 4687, 0) else Location(2542, 4720, 0)
-                val teleportDestination = if(node.id == Scenery.SPARKLING_POOL_2879) Location(2542, 4718, 0) else Location(2509, 4689, 0)
+                val entrance = Location(2542, 4718, 0)
+                val exit = Location(2509, 4689, 0)
 
-                registerLogoutListener(player, "sparking-pool-interaction") { pl: Player ->
-                    pl.location = startDestination
+                val startDestination = if (returning) exit else entrance
+                val teleportDestination = if (returning) entrance else exit
+                val jumpDestination = if (returning) Location(2509, 4687, 0) else Location(2542, 4720, 0)
+                val logoutKey = "sparking-pool-interaction"
+
+                registerLogoutListener(player, logoutKey) {
+                    it.location = startDestination
                 }
 
                 queueScript(player, 1, QueueStrength.STRONG) { stage ->
                     when (stage) {
                         0 -> {
                             forceWalk(player, startDestination, "smart")
-                            return@queueScript delayScript(player, 1)
+                            keepRunning(player)
                         }
+
                         1 -> {
                             faceLocation(player, node.asScenery().location)
                             playAudio(player, 2467, 1)
                             forceMove(player, startDestination, jumpDestination, 0, 30, null, Animations.HUMAN_SPOT_JUMP_741)
-                            return@queueScript delayScript(player, 1)
+                            keepRunning(player)
                         }
+
                         2 -> {
                             playAudio(player, 2496)
                             animate(player, Animations.HUMAN_SMOKEPUFF_TELE_DISAPPEAR_804)
                             sendGraphics(player, Graphics(shared.consts.Graphics.WATERSPLASH_1_68, 100))
-                            teleport(player, teleportDestination, TeleportManager.TeleportType.INSTANT, 1)
-                            return@queueScript delayScript(player, 1)
+                            teleport(player, teleportDestination, TeleportManager.TeleportType.INSTANT)
+                            delayScript(player, 1)
                         }
+
                         3 -> {
                             resetAnimator(player)
-                            clearLogoutListener(player, "sparking-pool-interaction")
-                            return@queueScript stopExecuting(player)
+                            clearLogoutListener(player, logoutKey)
+                            stopExecuting(player)
                         }
-                        else -> return@queueScript stopExecuting(player)
+
+                        else -> stopExecuting(player)
                     }
                 }
             }
+
             return@on true
         }
     }

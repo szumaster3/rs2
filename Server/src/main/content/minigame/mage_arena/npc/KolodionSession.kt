@@ -7,8 +7,9 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
 import core.game.world.map.Location
+import core.game.world.update.flag.context.Animation
 import shared.consts.Animations
-import shared.consts.Graphics
+import shared.consts.NPCs
 
 /**
  * Manages the player Kolodion encounter and introduction.
@@ -31,41 +32,46 @@ class KolodionSession private constructor(val player: Player) {
         introducing = true
         data.mageArenaStage = 1
         data.mageArenaBoss = form.ordinal
-        stopWalk(player)
+
+        lock(player, 8)
         stopWalk(caster)
-        player.lock(12)
-        caster.lock(12)
+
         queueScript(player, 1, QueueStrength.SOFT) { stage ->
             if (!isCurrent() || !player.isActive || DeathTask.isDead(player)) {
                 close()
                 return@queueScript stopExecuting(player)
             }
+
             when (stage) {
                 0 -> {
                     caster.face(player)
-                    visualize(caster, Animations.HUMAN_CASTING_811, Graphics.TELEPORT_OTHER_CASTING_343)
+                    caster.animate(Animation(Animations.HUMAN_CASTING_811))
+                    if (!teleport(player, ARENA_TILE, TeleportManager.TeleportType.NORMAL)) {
+                        close()
+                        return@queueScript stopExecuting(player)
+                    }
+                    return@queueScript delayScript(player, 6)
                 }
-                2 -> {
-                    teleport(player, ARENA_TILE, TeleportManager.TeleportType.NORMAL)
-                    return@queueScript delayScript(player, 3)
-                }
-                3 -> {
+
+                1 -> {
                     if (player.location != ARENA_TILE) {
                         close()
                         return@queueScript stopExecuting(player)
                     }
+
                     resetAnimator(player)
                     kolodion.init()
                     spawned = true
-                    visualize(kolodion, -1, Graphics.SMOKEPUFF_2_86)
                     face(kolodion, player, 1)
                 }
-                6 -> sendChat(kolodion, if (form == KolodionNPC.KolodionType.HUMAN) {
+
+                2 -> sendChat(kolodion, if (form == KolodionNPC.KolodionType.HUMAN) {
                     "You must prove yourself... now!"
                 } else {
                     "Let us continue with our battle."
                 })
-                8 -> {
+
+                3 -> {
                     introducing = false
                     unlock(player)
                     kolodion.isCommenced = true
@@ -74,6 +80,7 @@ class KolodionSession private constructor(val player: Player) {
                     return@queueScript stopExecuting(player)
                 }
             }
+
             return@queueScript delayScript(player, 1)
         }
     }
@@ -93,6 +100,13 @@ class KolodionSession private constructor(val player: Player) {
         teleport(player, RETURN_TILE)
         unlock(player)
         close()
+
+        runTask(player, 1) {
+            val npc = findLocalNPC(player, NPCs.KOLODION_905) ?: return@runTask
+            stopWalk(npc)
+            npc.faceLocation(player.location)
+            openDialogue(player, NPCs.KOLODION_905, npc, true)
+        }
     }
 
     /**

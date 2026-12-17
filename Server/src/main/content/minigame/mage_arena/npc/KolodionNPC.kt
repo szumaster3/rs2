@@ -117,7 +117,7 @@ class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSess
      * @author Vexia
      */
     enum class KolodionType(val npcId: Int, private val appearAnimation: Int?, private val graphicId: Int, private val appearMessage: String?) {
-        HUMAN(NPCs.KOLODION_907, Animations.PLAYER_REAPPEARS_6941, -1, "You must prove yourself... now!"),
+        HUMAN(NPCs.KOLODION_907, Animations.PLAYER_REAPPEARS_6941, Graphics.SMOKEPUFF_2_86, "You must prove yourself... now!"),
         OGRE(NPCs.KOLODION_908, Animations.PLAYER_REAPPEARS_6941, Graphics.SMOKEPUFF_4_188, "This is only the beginning; you can't beat me!"),
         SPIDER(NPCs.KOLODION_909, Animations.CLAN_SKILL_CRAFTING_TIER_7_SPOOL_TOWER_1B_NULL_5324, Graphics.PLAYER_PULL_RAF_CRACKER_190, "Foolish mortal; I am unstoppable."),
         GHOST(NPCs.KOLODION_910, Animations.ECO_VINE_CREATURE_BURROW_DOWN_715, Graphics.SMOKEPUFF_4_188, "Now you feel it.. The dark energy."),

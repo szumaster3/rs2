@@ -21,6 +21,14 @@ class KolodionDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
+
+        // https://youtu.be/45s-2g8IM5s?si=pc3YwIH5t-PXjokA&t=127
+        if (args.getOrNull(1) == true) {
+            npc(FaceAnim.HAPPY,"Well done young adventurer; you truly are a worthy", "battle mage.")
+            stage = 100
+            return true
+        }
+
         if (player.getSavedData().activityData.hasStartedMageArena()) {
             player("Hi.")
             return true
@@ -29,7 +37,8 @@ class KolodionDialogue(player: Player? = null) : Dialogue(player) {
             player("Hello, Kolodion.")
             return true
         }
-        player("Hello there. What is this place?")
+
+        player(FaceAnim.HALF_ASKING,"Hello there. What is this place?")
         return true
     }
 
@@ -57,6 +66,12 @@ class KolodionDialogue(player: Player? = null) : Dialogue(player) {
                 3 -> player("Thanks, Kolodion.").also { stage++ }
                 4 -> npc("That's what I'm here for.").also { stage++ }
                 5 -> end()
+
+                // Finish session - end dialogue.
+                100 -> player(FaceAnim.ASKING,"What now?").also { stage++ }
+                101 -> npc("Step into the magic pool. It will take you to a chamber.","There, you must decide which god you will represent in","the arena.").also { stage++ }
+                102 -> player(FaceAnim.HAPPY, "Thanks, kolodion.").also { stage++ }
+                103 -> npc(FaceAnim.HAPPY, "That's what I'm here for.").also { stage = END_DIALOGUE }
             }
             return true
         }
@@ -73,7 +88,7 @@ class KolodionDialogue(player: Player? = null) : Dialogue(player) {
             5 -> when (buttonId) {
                 1 -> player(FaceAnim.HALF_ASKING, "Can I fight here?").also { stage++ }
                 2 -> player(FaceAnim.HALF_ASKING,"What's the point of that?").also { stage = 19 }
-                3 -> player(FaceAnim.ANNOYED,"That's barbaric!").also { stage = END_DIALOGUE }
+                3 -> player(FaceAnim.ANNOYED,"That's barbaric!").also { stage = 20 }
             }
             6 -> npc("My arena is open to any high level wizard, but this is", "no game. Many wizards fall in this arena, never to rise", "again. The strongest mages have been destroyed.").also { stage++ }
             7 -> npc("If you're sure you want in?").also { stage++ }
@@ -98,6 +113,7 @@ class KolodionDialogue(player: Player? = null) : Dialogue(player) {
                 startFight(player)
             }
             19 -> npc("They want to crown themselves the best", "mage in all of " + settings!!.name + "!").also { stage = END_DIALOGUE }
+            20 -> npcl(FaceAnim.HAPPY, "Nope, it's magic. But I know what you mean. So do you want to join us?").also { stage = 8 }
         }
         return true
     }
