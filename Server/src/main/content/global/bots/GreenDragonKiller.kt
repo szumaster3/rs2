@@ -41,7 +41,7 @@ class GreenDragonKiller(val style: CombatStyle) : Script() {
     companion object {
         val southDragons = ZoneBorders(3333, 3681, 3352, 3698)
         val westDragons = ZoneBorders(2971, 3606, 2991, 3628)
-        val dragonLoc = arrayOf(southDragons, westDragons).random()
+        val dragonLoc = arrayOf(southDragons, westDragons)
         val wildernessLine = ZoneBorders(3078, 3523, 3096, 3523)
         val bankZone = ZoneBorders(3092, 3489, 3094, 3493)
     }
@@ -73,8 +73,13 @@ class GreenDragonKiller(val style: CombatStyle) : Script() {
         equipment.add(Item(Items.DRAGON_BOOTS_11732))
         equipment.add(Item(Items.ABYSSAL_WHIP_4151))
 
-        myBorders = dragonLoc
-        skills[Skills.AGILITY] = 99
+        myBorders = dragonLoc.random()
+        skills[Skills.AGILITY]   = 99
+        skills[Skills.STRENGTH]  = (70..99).random()
+        skills[Skills.DEFENCE]   = (70..99).random()
+        skills[Skills.ATTACK]    = (70..99).random()
+        skills[Skills.HITPOINTS] = (70..99).random()
+        skills[Skills.PRAYER]    = (70..99).random()
         bankZone.addException(ZoneBorders(3094, 3492, 3094, 3492))
         bankZone.addException(ZoneBorders(3094, 3490, 3094, 3490))
     }
