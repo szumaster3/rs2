@@ -54,8 +54,30 @@ class InterfaceManager(val player: Player) {
         modalPane = component.id
         opened = component
         PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, component.id, 0))
+        component.openModal(player)
+        if (opened !== component) return null
+        val afterOpen = component.afterOpen
+        component.afterOpen = null
+        afterOpen?.invoke()
+        if (opened !== component) return null
         player.dispatch(InterfaceOpenEvent(component))
-        return component
+        return component.takeIf { opened === it }
+    }
+
+    /** True while an IF_OPENTOP modal replaces the gameframe. */
+    val isModalPaneOpen: Boolean
+        get() = modalPane != null
+
+    /** Only the modal root and its attached descendants can receive widget input. */
+    fun acceptsModalInput(id: Int): Boolean {
+        val root = modalPane ?: return true
+        val visited = mutableSetOf<Int>()
+        fun belongs(group: Int): Boolean {
+            if (group == root) return true
+            if (!visited.add(group)) return false
+            return attachments.any { (key, attachment) -> attachment.id == group && belongs(key ushr 16) }
+        }
+        return belongs(id)
     }
 
     /**
@@ -223,28 +245,34 @@ class InterfaceManager(val player: Player) {
             closeOverlay()
         }
 
-        if (opened != null && opened!!.close(player)) {
-            if (modalPane == opened!!.id) {
+        if (wasOpened != null && wasOpened.close(player) && opened === wasOpened) {
+            opened = null
+            if (modalPane == wasOpened.id) {
+                closeModalAttachments(wasOpened.id)
                 modalPane = null
                 val oldRoot = windowPaneId
                 val newRoot = Gameframe.root(player.session?.clientInfo?.isResizable == true)
                 // WorldMap switches the client renderer. IF_OPENTOP type 2 invokes
                 // the native world-map cleanup and restores the previous renderer.
-                val restoreType = if (opened!!.id == Components.WORLDMAP_755) 2 else 0
+                val restoreType = if (wasOpened.id == Components.WORLDMAP_755) 2 else 0
                 relocateGameframe(oldRoot, newRoot, restoreType)
-                player.dispatch(InterfaceCloseEvent(opened!!))
             } else {
-                closeAttachment(opened!!)
-                player.dispatch(InterfaceCloseEvent(opened!!))
+                closeAttachment(wasOpened)
             }
-            opened = null
+            val afterClose = wasOpened.afterClose
+            wasOpened.afterClose = null
+            player.dispatch(InterfaceCloseEvent(wasOpened))
+            afterClose?.invoke()
         }
 
         if (wasOpened != null && opened == null) {
             val tutorialComplete = player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false)
             val tutorialStage = player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1)
-            if (!tutorialComplete && tutorialStage < 72) {
-                if (!player.isArtificial && !(tutorialStage == 0 && wasOpened?.id == 900 && player.getAttribute("char-design:accepted", false))) {
+            if (!tutorialComplete && tutorialStage in 0..72) {
+                // Closing an unrelated window must not replace an existing instruction
+                // or restart a stage (which may schedule scripts and reset hints).
+                if (!player.isArtificial && !hasChatbox() && player.dialogueInterpreter.dialogue == null &&
+                    !(tutorialStage == 0 && wasOpened.id == 900 && player.getAttribute("char-design:accepted", false))) {
                     TutorialStage.load(player, tutorialStage, false)
                 }
             } else {
@@ -267,15 +295,8 @@ class InterfaceManager(val player: Player) {
      */
     val isWalkable: Boolean
         get() {
-            if (opened != null) {
-                if (opened!!.id == 389) {
-                    return false
-                }
-                if (opened!!.definition!!.isWalkable) {
-                    return true
-                }
-            }
-            return true
+            val component = opened ?: return true
+            return modalPane == null && component.id != 389 && component.definition?.isWalkable == true
         }
 
     /**
@@ -285,6 +306,7 @@ class InterfaceManager(val player: Player) {
      * @return True if successfully closed, false otherwise.
      */
     fun close(component: Component): Boolean {
+        if (opened === component) return close()
         if (component.close(player)) {
             if (component.id == DEFAULT_CHATBOX) {
                 return true
@@ -306,11 +328,22 @@ class InterfaceManager(val player: Player) {
         player.packetDispatch.sendRunScript(101, "")
     }
 
+    /** A protected tutorial instruction is not an interactive NPC dialogue. */
+    fun isProtectedTutorialInstruction(): Boolean {
+        val component = chatbox ?: return false
+        return (component.id == Components.TUTORIAL_TEXT_372 || component.id == Components.TUTORIAL_TEXT2_421 ||
+            component.id in Components.MESSAGE1_210..Components.MESSAGE5_214) &&
+            component.closeEvent != null && player.getAttribute("close_c_", false) &&
+            !player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false) &&
+            player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1) in 1..72
+    }
+
     /**
      * Identifies dialogue state that should be interrupted by ordinary movement.
      * Standalone tutorial instructions and walkable informational panels remain visible.
      */
     fun hasMovementInterruptibleChatbox(): Boolean {
+        if (isProtectedTutorialInstruction()) return false
         val interpreter = player.dialogueInterpreter
         if (interpreter.dialogue != null || interpreter.actions.isNotEmpty() || interpreter.activeTopics.isNotEmpty()) return true
         val component = chatbox ?: return false
@@ -324,6 +357,7 @@ class InterfaceManager(val player: Player) {
      * Returns false if the chatbox refuses to close or a new dialogue takes over.
      */
     fun interruptChatbox(): Boolean {
+        if (isProtectedTutorialInstruction()) return true
         val interpreter = player.dialogueInterpreter
         val dialogue = interpreter.dialogue
         closeChatbox()
@@ -850,6 +884,123 @@ class InterfaceManager(val player: Player) {
             attachments.remove(source)
             attachments[destination] = moving
         }
+    }
+
+    /** Close subinterfaces belonging to the departing full-canvas root. */
+    private fun closeModalAttachments(root: Int) {
+        val visited = mutableSetOf<Int>()
+        fun closeChildren(parent: Int) {
+            if (!visited.add(parent)) return
+            for ((key, attachment) in attachments.filterKeys { it ushr 16 == parent }.toList()) {
+                closeChildren(attachment.id)
+                PacketRepository.send(Encoders578.IF_CLOSESUB, InterfaceContext(player,
+                    key ushr 16, key and 65535, attachment.id, attachment.walkable))
+            }
+        }
+        closeChildren(root)
+    }
+
+    /**
+     * CLOSE_MODAL removes type-0 subinterfaces locally, including their type-3
+     * descendants. Reconcile only the attachments that existed when it arrived;
+     * a close callback may already have opened a replacement at the same slot.
+     */
+    fun closeFromClient(): Boolean {
+        prepareAttachmentSession()
+        val removed = mutableSetOf<Int>()
+        fun collect(key: Int) {
+            if (!removed.add(key)) return
+            val group = attachments[key]?.id ?: return
+            attachments.filter { (hash, value) -> hash ushr 16 == group && value.walkable }
+                .keys.toList().forEach(::collect)
+        }
+        attachments.filterValues { !it.walkable }.keys.toList().forEach(::collect)
+        val lost = removed.mapNotNull { attachments[it] }
+        val previousComponents = listOfNotNull(opened, chatbox, singleTab, overlay) + tabs.filterNotNull()
+        fun wasLost(attachment: Attachment) = lost.any { it === attachment }
+        fun lostComponent(component: Component?) = component != null &&
+            previousComponents.any { it === component } && lost.any { it.id == component.id } &&
+            attachments.values.none { it.id == component.id && !wasLost(it) }
+
+        val accepted = close()
+        var vetoed = false
+        if (accepted) {
+            // Finish managed components that the client dismissed, without touching
+            // protected instructions or replacement instances.
+            if (lostComponent(chatbox) && !isProtectedTutorialInstruction() && !interruptChatbox()) vetoed = true
+            val side = singleTab
+            if (lostComponent(side)) {
+                closeSingleTab()
+                if (singleTab === side) vetoed = true
+            }
+            val previousOverlay = overlay
+            if (lostComponent(previousOverlay)) {
+                closeOverlay()
+                if (overlay === previousOverlay) vetoed = true
+            }
+            for (slot in tabs.indices) {
+                val tab = tabs[slot] ?: continue
+                if (!lostComponent(tab)) continue
+                if (close(tab)) {
+                    if (tabs[slot] === tab) tabs[slot] = null
+                } else vetoed = true
+            }
+        }
+
+        // The accepted main close may have removed or relocated some attachments.
+        // Keep surviving managed components (including close vetoes); discard raw
+        // client-dismissed attachments with no remaining server owner.
+        val survivors = attachments.filterValues(::wasLost).toList()
+        val managedIds = (listOfNotNull(opened, chatbox, singleTab, overlay) + tabs.filterNotNull())
+            .map { it.id }.toSet()
+        val keep = mutableSetOf<Int>()
+        fun keepTree(key: Int) {
+            if (!keep.add(key)) return
+            val group = attachments[key]?.id ?: return
+            attachments.filter { (child, attachment) -> child ushr 16 == group &&
+                (attachment.walkable || wasLost(attachment)) }.keys.toList().forEach(::keepTree)
+        }
+        for ((key, attachment) in survivors) {
+            if (!accepted || attachment.id in managedIds) keepTree(key)
+        }
+        // A kept descendant also needs its client-dismissed parent.
+        var added: Boolean
+        do {
+            added = false
+            for ((key, attachment) in survivors) {
+                if (key !in keep && keep.any { it ushr 16 == attachment.id }) {
+                    keepTree(key)
+                    added = true
+                }
+            }
+        } while (added)
+
+        val replay = attachments.filterKeys { it in keep }.toList()
+        val groups = replay.map { it.second.id }.toSet()
+        val events = eventOverrides.filterKeys { it ushr 16 in groups }
+        val params = paramOverrides.filterKeys { it ushr 16 in groups }
+        for ((key, attachment) in survivors) {
+            if (attachments[key] === attachment) removeAttachment(key)
+        }
+        // Reattach parents before descendants, because IF_OPENSUB replaces the
+        // group and clears its nested type-3 subinterfaces and access masks.
+        val pending = replay.toMutableList()
+        while (pending.isNotEmpty()) {
+            val next = pending.firstOrNull { (key, _) -> pending.none { it.second.id == key ushr 16 } }
+                ?: pending.first()
+            pending.remove(next)
+            val (key, attachment) = next
+            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player,
+                key ushr 16, key and 65535, attachment.id, attachment.walkable))
+        }
+        for ((encoder, properties) in listOf(Encoders578.SET_INTERFACE_SETTINGS to events,
+            Encoders578.WIDGETSTRUCT_SETTING to params)) {
+            for ((hash, ranges) in properties) {
+                for (range in ranges) PacketRepository.send(encoder, AccessMaskContext(player,
+                    range.value, hash and 65535, hash ushr 16, range.first, range.last))
+            }
+        }
+        return accepted && !vetoed
     }
 
     private fun isAttached(parent: Int, child: Int, id: Int): Boolean =

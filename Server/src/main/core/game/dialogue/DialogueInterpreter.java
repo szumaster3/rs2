@@ -145,21 +145,44 @@ public final class DialogueInterpreter {
         }
     }
 
-    public boolean close() {
-        if (dialogue != null) {
-            actions.clear();
-
-            if (player.getInterfaceManager().chatbox != null && player.getInterfaceManager().chatbox.getCloseEvent() != null) {
-                return true;
-            }
-            if (dialogue != null) {
-                Dialogue d = dialogue;
-                dialogue = null;
-                d.close();
-                player.dispatch(new DialogueCloseEvent(d));
-            }
-        }
+    /** Release the previous dialogue after a protected standalone instruction replaces it. */
+    public void detachTutorialDialogue() {
+        if (!player.getInterfaceManager().isProtectedTutorialInstruction()) return;
+        Dialogue previous = dialogue;
+        dialogue = null;
+        actions.clear();
         activeTopics.clear();
+        if (previous != null) {
+            previous.finished = true;
+            if (previous.npc != null && previous.npc.getDialoguePlayer() == player) {
+                previous.npc.setDialoguePlayer(null);
+            }
+            player.dispatch(new DialogueCloseEvent(previous));
+        }
+    }
+
+    public boolean close() {
+        Dialogue closing = dialogue;
+        if (closing != null) {
+            if (player.getInterfaceManager().isProtectedTutorialInstruction()) {
+                detachTutorialDialogue();
+                return dialogue == null;
+            }
+            if (player.getInterfaceManager().hasChatbox()) {
+                player.getInterfaceManager().closeChatbox();
+                // Respect vetoes and do not close a replacement opened by a callback.
+                if (dialogue != closing) return dialogue == null && !player.getInterfaceManager().hasChatbox();
+                if (player.getInterfaceManager().hasChatbox()) return false;
+            }
+            dialogue = null;
+            actions.clear();
+            activeTopics.clear();
+            closing.close();
+            player.dispatch(new DialogueCloseEvent(closing));
+        } else {
+            actions.clear();
+            activeTopics.clear();
+        }
         return dialogue == null;
     }
 

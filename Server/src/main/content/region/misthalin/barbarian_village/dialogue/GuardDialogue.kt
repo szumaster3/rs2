@@ -61,10 +61,20 @@ class GuardDialogue(player: Player? = null) : Dialogue(player) {
                     sendMessage(player, "Please close the interface you have open before using 'Report Abuse'")
                     return false
                 }
-                runTask(player, secondsToTicks(5)) {
-                    if (player != null && player.interfaceManager.opened === report) player.interfaceManager.close()
-                    return@runTask
-                }.also { stage++ }
+                val owner = player
+                val session = owner.session
+                stage = 16
+                report.afterClose = {
+                    if (owner.session === session && owner.dialogueInterpreter.dialogue === this && stage == 16) {
+                        npc("Simply enter the player's name in the box and click the", "rule that the offender was breaking.")
+                        stage = 17
+                    }
+                }
+                runTask(owner, secondsToTicks(5)) {
+                    if (owner.session === session && owner.interfaceManager.opened === report) {
+                        owner.interfaceManager.close(report)
+                    }
+                }
             }
 
             16 -> npc("Simply enter the player's name in the box and click the", "rule that the offender was breaking.").also { stage++ }

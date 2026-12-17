@@ -263,6 +263,7 @@ object TutorialStage {
 
             12 -> {
                 hideTabs(player, login)
+                setVarbit(player, FLASHING_ICON, 0)
                 removeHintIcon(player)
                 registerHintIcon(player, Repository.findNPC(NPCs.NPC_0_48_48_NEWBIEFISHING_952)!!)
                 Component.setUnclosable(
@@ -277,6 +278,7 @@ object TutorialStage {
 
             13 -> {
                 hideTabs(player, login)
+                setVarbit(player, FLASHING_ICON, 0)
                 removeHintIcon(player)
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
@@ -290,6 +292,7 @@ object TutorialStage {
 
             14 -> {
                 hideTabs(player, login)
+                setVarbit(player, FLASHING_ICON, 0)
                 Component.setUnclosable(
                     player,player.dialogueInterpreter
                     .sendPlaneMessageWithBlueTitle(

@@ -43,6 +43,9 @@ open class Component {
      */
     internal var afterOpen: (() -> Unit)? = null
 
+    /** One-shot continuation after the main interface has actually closed. */
+    internal var afterClose: (() -> Unit)? = null
+
     /**
      * The associated plugin for this component.
      */
@@ -121,6 +124,12 @@ open class Component {
         plugin?.open(player, this)
     }
 
+    /** Initialize a full-canvas component whose IF_OPENTOP was sent by the manager. */
+    internal fun openModal(player: Player) {
+        runOpen(player, this)
+        if (player.interfaceManager.opened === this) plugin?.open(player, this)
+    }
+
     /**
      * Closes this component for the specified player.
      *
@@ -179,6 +188,11 @@ open class Component {
             player.setAttribute("close_c_", true)
             component.setUncloseEvent { player, _ ->
                 !player.getAttribute("close_c_", false)
+            }
+            // A standalone tutorial instruction replaces the old dialogue's UI,
+            // but must itself remain open and protected.
+            if (player.interfaceManager.chatbox === component && player.interfaceManager.isProtectedTutorialInstruction()) {
+                player.dialogueInterpreter.detachTutorialDialogue()
             }
         }
     }

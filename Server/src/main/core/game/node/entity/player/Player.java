@@ -1241,7 +1241,8 @@ public class Player extends Entity {
     public boolean hasModalOpen() {
         int[] excludedIds = new int[]{Components.TUTORIAL_TEXT_372, Components.TUTORIAL_TEXT2_421, InterfaceManager.DEFAULT_CHATBOX}; // Excludes plain message, plain message with scrollbar, and normal chatbox
         Component openedIface = interfaceManager.getOpened();
-        Component openChatbox = interfaceManager.chatbox;
+        // Protected tutorial instructions are informational, not modal interactions.
+        Component openChatbox = interfaceManager.isProtectedTutorialInstruction() ? null : interfaceManager.chatbox;
 
         boolean hasModal = false;
 

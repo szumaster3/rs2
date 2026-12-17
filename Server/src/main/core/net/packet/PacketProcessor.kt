@@ -331,6 +331,7 @@ object PacketProcessor {
 
             is Packet.ContinueOption -> {
                 val player = pkt.player
+                if (!player.interfaceManager.acceptsModalInput(pkt.iface)) return
                 if (BookInterface.supports(pkt.iface) || pkt.iface == Components.DEATH_DICE_99 ||
                     pkt.iface == Components.TELEPORT_OTHER_326 || pkt.iface == Components.RC_ZMI_RUNE_619) {
                     val book = player.interfaceManager.opened ?: return
@@ -475,7 +476,8 @@ object PacketProcessor {
     }
 
     private fun activeWidget(player: Player, hash: Int): Boolean =
-        player.interfaceManager.getComponent(hash ushr 16)?.isHidden == false
+        player.interfaceManager.acceptsModalInput(hash ushr 16) &&
+            player.interfaceManager.getComponent(hash ushr 16)?.isHidden == false
 
     // The client filters NPC, ground-item and scenery targets using targetParam's
     // integer default. Player and component target menus do not apply this filter.
@@ -731,7 +733,7 @@ object PacketProcessor {
         val loc = truncatedLocationOrNull(player, requested) ?: requested
         var canWalk = !player.locks.isMovementLocked()
 
-        if (canWalk && player.interfaceManager.isOpened() && !player.interfaceManager.opened!!.definition!!.isWalkable)
+        if (canWalk && !player.interfaceManager.isWalkable)
             canWalk = canWalk && player.interfaceManager.close()
         if (!canWalk) {
             player.debug("[WALK ACTION]-- Action canceled: player locked or interfaces open.")
@@ -771,12 +773,11 @@ object PacketProcessor {
             if (player.session.isActive && !player.isPlaying) LoginConfiguration.configureGameWorld(player)
             return
         }
-        if (player.interfaceManager.isOpened()) player.scripts.removeWeakScripts()
-        player.interfaceManager.close()
-        if (player.getAttribute<Any?>("worldMap:viewing") != null) {
-            player.removeAttribute("worldMap:viewing")
-            player.packetDispatch.sendWindowsPane(if (player.interfaceManager.isResizable) Components.TOPLEVEL_FULLSCREEN_746 else Components.TOPLEVEL_548, 2)
-            player.unlock()
+        val manager = player.interfaceManager
+        val hadMain = manager.isOpened()
+        val wasModal = manager.isModalPaneOpen
+        if (manager.closeFromClient() && hadMain && !wasModal && !manager.isOpened()) {
+            player.scripts.removeWeakScripts()
         }
     }
 
@@ -807,6 +808,10 @@ object PacketProcessor {
         val listenerOperation = InterfaceOperation.listenerId(pkt.optIndex)
         val player = pkt.player
         if (player.getAttribute("logging_in", false)) return
+        if (!player.interfaceManager.acceptsModalInput(pkt.iface)) return
+        // Reject Report Abuse before the generic button handler can interrupt a dialogue.
+        if (pkt.iface == Components.FILTERBUTTONS_751 && pkt.child == 28 && pkt.optIndex == 0 &&
+            !getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) return
         player.debug("[IF ACTION]--------------------------")
         player.debug("Iface: ${pkt.iface}, Button: ${pkt.child}")
         player.debug("Slot: ${pkt.slot}, ItemID: ${pkt.itemId}")
@@ -818,7 +823,7 @@ object PacketProcessor {
             !validButtonItem(pkt)) return
         val preservesQuestOffer = pkt.iface == QuestOverviewInterface.ID &&
             QuestOverviewInterface.preservesDialogue(player, pkt.child, pkt.optIndex, pkt.slot)
-        if (pkt.iface != 900 && !preservesQuestOffer && player.dialogueInterpreter.dialogue != null &&
+        if (!player.interfaceManager.isModalPaneOpen && pkt.iface != 900 && !preservesQuestOffer && player.dialogueInterpreter.dialogue != null &&
             pkt.iface != Components.CHAT1_64 && pkt.iface != Components.TOPLEVEL_FULLSCREEN_746 && pkt.iface != Components.TOPLEVEL_548)
             player.dialogueInterpreter.close()
         // Closing a dialogue may replace the active interface or its access masks.
