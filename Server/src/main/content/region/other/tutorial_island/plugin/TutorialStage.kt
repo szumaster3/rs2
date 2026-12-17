@@ -93,7 +93,6 @@ object TutorialStage {
                 hideTabs(player, login)
                 CharacterDesign.open(player)
                 setMinimapState(player, 2)
-                // Character design is a full-canvas root; the tutorial chatbox resumes after Confirm.
             }
 
             39 -> {
@@ -122,8 +121,7 @@ object TutorialStage {
                     "Game Options",
                     "",
                     "Please click on the flashing spanner icon found at the bottom-right of",
-                    "your screen. This will display your game options.",
-                    "",
+                    "your screen. This will display your game options."
                 )
             }
 
@@ -213,8 +211,7 @@ object TutorialStage {
                     "",
                     "Please wait.",
                     "Your character is now attempting to cut down the tree. Sit back for a",
-                    "moment while " + (if (player.appearance.isMale) "he" else "she") + " does all the hard work.",
-                    "",
+                    "moment while " + (if (player.appearance.isMale) "he" else "she") + " does all the hard work."
                 )
             }
 
@@ -253,8 +250,7 @@ object TutorialStage {
                     "",
                     "Please wait.",
                     "Your character is now attempting to light the fire.",
-                    "This should only take a few seconds.",
-                    "",
+                    "This should only take a few seconds."
                 )
             }
 
@@ -268,8 +264,7 @@ object TutorialStage {
                     "",
                     "",
                     "Click on the flashing bar graph icon near the inventory button to see",
-                    "your skill stats.",
-                    "",
+                    "your skill stats."
                 )
             }
 
@@ -462,7 +457,6 @@ object TutorialStage {
                 sendUnclosableTitledDialogue(
                     player,
                     "Cooking dough",
-                    "",
                     "Well done! Your first loaf of bread. As you gain experience in",
                     "Cooking, you will be able to make other things like pies, cakes",
                     "and even kebabs. Now you've got the hang of cooking, let's",
@@ -479,7 +473,6 @@ object TutorialStage {
                 sendUnclosableTitledDialogue(
                     player,
                     "The Music Player",
-                    "",
                     "From this interface you can control the music that is played.",
                     "As you explore the world and complete quests, more of the",
                     "tunes will become unlocked. Once you've examined this menu,",
@@ -544,6 +537,7 @@ object TutorialStage {
                 sendUnclosableScrollableDialogue(
                     player,
                     "Run to the next guide",
+                    "",
                     "Now that you have the run button turned on, follow the path",
                     "until you come to the end. You may notice that the number on",
                     "the button goes down. This is your run energy. If your run",
@@ -575,9 +569,9 @@ object TutorialStage {
                     player,
                     "Your Quest Journal",
                     "",
-                    "This is your Quest Journal, a list of all the quests in the game.",
-                    "Talk to the Quest Guide again for an explanation.",
                     "",
+                    "This is your Quest Journal, a list of all the quests in the game.",
+                    "Talk to the Quest Guide again for an explanation."
                 )
             }
 
@@ -589,11 +583,10 @@ object TutorialStage {
                 sendUnclosableTitledDialogue(
                     player,
                     "",
+                    "",
                     "Moving on",
-                    "",
                     "It's time to enter some caves. Click on the ladder to go down to",
-                    "the next area.",
-                    "",
+                    "the next area."
                 )
             }
 
@@ -633,9 +626,9 @@ object TutorialStage {
                     player,
                     "Please wait.",
                     "",
-                    "Your character is now attempting to prospect the rock. This",
-                    "should only take a few seconds.",
                     "",
+                    "Your character is now attempting to prospect the rock. This",
+                    "should only take a few seconds."
                 )
                 queueScript(player, 3, QueueStrength.SOFT) {
                     if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) == 32 &&
@@ -656,8 +649,7 @@ object TutorialStage {
                     "It's tin.",
                     "",
                     "So now you know there's tin in the grey rocks, try prospecting the",
-                    "brown ones next.",
-                    ""
+                    "brown ones next."
                 )
             }
 
@@ -668,6 +660,7 @@ object TutorialStage {
                 sendUnclosableTitledDialogue(
                     player,
                     "It's copper.",
+                    "",
                     "",
                     "Talk to the Mining Instructor to find out about these types of",
                     "ore and how you can mine them. He'll even give you the", "required tools.",
@@ -695,9 +688,9 @@ object TutorialStage {
                     player,
                     "Please wait.",
                     "",
-                    "Your character is now attempting to mine the rock.",
-                    "This should only take a few seconds.",
                     "",
+                    "Your character is now attempting to mine the rock.",
+                    "This should only take a few seconds."
                 )
             }
 
@@ -738,9 +731,9 @@ object TutorialStage {
                     player,
                     "You've made a bronze bar!",
                     "",
-                    "Speak to the Mining Instructor and he'll show you how to make",
-                    "it into a weapon.",
                     "",
+                    "Speak to the Mining Instructor and he'll show you how to make",
+                    "it into a weapon."
                 )
             }
 
@@ -795,9 +788,9 @@ object TutorialStage {
                     player,
                     "Combat",
                     "",
-                    "In this area you will find out about combat with swords and",
-                    "bows. Speak to the guide and he will tell you all about it.",
                     "",
+                    "In this area you will find out about combat with swords and",
+                    "bows. Speak to the guide and he will tell you all about it."
                 )
             }
 
@@ -811,8 +804,7 @@ object TutorialStage {
                     "Wielding weapons",
                     "",
                     "You now have access to a new interface. Click on the flashing",
-                    "icon of a man, the one to the right of your backpack icon.",
-                    "",
+                    "icon of a man, the one to the right of your backpack icon."
                 )
             }
 
@@ -878,9 +870,9 @@ object TutorialStage {
                     player,
                     "Combat interface.",
                     "",
-                    "Click on the flashing crossed swords icon to see the combat",
-                    "interface.",
                     "",
+                    "Click on the flashing crossed swords icon to see the combat",
+                    "interface."
                 )
             }
 
@@ -910,8 +902,7 @@ object TutorialStage {
                     "Attacking",
                     "",
                     "To attack the rat, click it and select the attack option. You",
-                    "will then walk over to it and start hitting it.",
-                    "",
+                    "will then walk over to it and start hitting it."
                 )
             }
 
@@ -921,6 +912,7 @@ object TutorialStage {
                 sendUnclosableTitledDialogue(
                     player,
                     "Sit back and watch.",
+                    "",
                     "While you are fighting you will see a bar over your head. The",
                     "bar shows how much health you have left. Your opponent will",
                     "have one too. You will continue to attack the rat until it's dead",
@@ -936,9 +928,9 @@ object TutorialStage {
                     player,
                     "Well done, you've made your first kill!",
                     "",
-                    "Pass through the gate and talk to the Combat Instructor; he",
-                    "will give you your next task.",
                     "",
+                    "Pass through the gate and talk to the Combat Instructor; he",
+                    "will give you your next task."
                 )
             }
 
@@ -949,6 +941,7 @@ object TutorialStage {
                 sendUnclosableTitledDialogue(
                     player,
                     "Rat ranging",
+                    "",
                     "Now you have a bow and some arrows. Before you can use",
                     "them you'll need to equip them. Once equipped with the",
                     "ranging gear try killing another rat. Remember: to attack, right",
@@ -963,6 +956,7 @@ object TutorialStage {
                 sendUnclosableTitledDialogue(
                     player,
                     "Moving on.",
+                    "",
                     "You have completed the tasks here. To move on, click on the",
                     "ladder shown. If you need to go over any of what you learnt",
                     "here, just talk to the Combat Instructor and he'll tell you what",
@@ -982,6 +976,7 @@ object TutorialStage {
                 sendUnclosableTitledDialogue(
                     player,
                     "Banking.",
+                    "",
                     "Follow the path and you will come to the front of a building.",
                     "This is the 'Bank of " + settings!!.name + "' where you can store all your",
                     "most valued items. To open your bank box just right click on an",
@@ -996,6 +991,7 @@ object TutorialStage {
                 sendUnclosableTitledDialogue(
                     player,
                     "This is your bank box.",
+                    "",
                     "You can store stuff here for safekeeping. If you die, anything",
                     "in your bank will be saved. To deposit something, right click it",
                     "and select 'Deposit-1'. Once you've had a good look, close the",
@@ -1011,9 +1007,9 @@ object TutorialStage {
                     player,
                     "Financial advice",
                     "",
-                    "The guide here will tell you all about making cash. Just click on",
-                    "him to hear what he's got to say.",
                     "",
+                    "The guide here will tell you all about making cash. Just click on",
+                    "him to hear what he's got to say."
                 )
             }
 
@@ -1026,9 +1022,7 @@ object TutorialStage {
                     "",
                     "",
                     "",
-                    "Continue through the next door.",
-                    "",
-                    "",
+                    "Continue through the next door."
                 )
             }
 
@@ -1055,9 +1049,8 @@ object TutorialStage {
                     player,
                     "Your Prayer List",
                     "",
-                    "Click on the flashing icon to open the Prayer List.",
                     "",
-                    "",
+                    "Click on the flashing icon to open the Prayer List."
                 )
             }
 
@@ -1098,9 +1091,9 @@ object TutorialStage {
                     player,
                     "This is your Friends List.",
                     "",
-                    "This will be explained by Brother Brace shortly, but first click",
-                    "on the other flashing face in the interface.",
                     "",
+                    "This will be explained by Brother Brace shortly, but first click",
+                    "on the other flashing face in the interface."
                 )
             }
 
@@ -1126,6 +1119,7 @@ object TutorialStage {
                 registerHintIcon(player, Location(3122, 3102, 0), 100)
                 sendUnclosableTitledDialogue(
                     player,
+                    "",
                     "",
                     "Your final instructor!",
                     "You're almost finished on tutorial island. Pass through the",
@@ -1156,6 +1150,7 @@ object TutorialStage {
                 sendUnclosableTitledDialogue(
                     player,
                     "Open up your final tab.",
+                    "",
                     "",
                     "Open up the Magic Spellbook tab by clicking on the flashing",
                     "icon next to the Prayer List tab you just learned about.",
@@ -1202,6 +1197,7 @@ object TutorialStage {
                     player,
                     "You have almost completed the tutorial!",
                     "",
+                    "",
                     "All you need to do now is teleport to the mainland. Just speak",
                     "with Terrova and he'll tell you how to do that.",
                     "",
@@ -1235,14 +1231,6 @@ object TutorialStage {
                 "to the left of the screen, with their combined statistics on the",
                 "right. Let's add something. Left click your dagger to 'wield' it.",
             )
-        }
-    }
-
-    @JvmStatic
-    fun onBankOpened(player: Player) {
-        if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false) &&
-            getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) == 56) {
-            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 57)
         }
     }
 

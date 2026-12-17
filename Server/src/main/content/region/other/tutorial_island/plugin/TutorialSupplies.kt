@@ -7,7 +7,13 @@ import core.game.node.entity.player.Player
  * Restores missing tutorial supplies without duplicating existing items.
  */
 internal object TutorialSupplies {
-    data class Supply(val id: Int, val amount: Int = 1, val equipment: Boolean = false)
+    data class Supply(
+        val id: Int,
+        val amount: Int = 1,
+        val equipment: Boolean = false,
+        val message: String? = null,
+        val displayId: Int = id
+    )
 
     fun missing(player: Player, supply: Supply): Int {
         val equipped = if (supply.equipment) amountInEquipment(player, supply.id) else 0
@@ -19,7 +25,13 @@ internal object TutorialSupplies {
     /**
      * Returns true when a recovery dialogue was displayed, even if the inventory was full.
      */
-    fun restore(player: Player, instructor: String, vararg supplies: Supply): Boolean {
+    fun restore(
+        player: Player,
+        instructor: String,
+        vararg supplies: Supply,
+        singleMessage: String? = null,
+        pairMessage: String? = null
+    ): Boolean {
         val needed = supplies.distinctBy { it.id }.filter { missing(player, it) > 0 }
         if (needed.isEmpty()) return false
         val given = needed.filter { supply ->
@@ -31,8 +43,8 @@ internal object TutorialSupplies {
         val message = "$instructor gives you $names."
         when (given.size) {
             0 -> sendDialogue(player, "You need to make some room in your inventory first.")
-            1 -> sendItemDialogue(player, given[0].id, message)
-            2 -> sendDoubleItemDialogue(player, given[0].id, given[1].id, message)
+            1 -> sendItemDialogue(player, given[0].displayId, singleMessage ?: given[0].message ?: message)
+            2 -> sendDoubleItemDialogue(player, given[0].displayId, given[1].displayId, pairMessage ?: message)
             else -> sendDialogue(player, message)
         }
         if (!hasAll(player, *supplies)) {

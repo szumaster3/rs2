@@ -27,7 +27,7 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
             54 -> arrayOf(BOW, ARROWS)
             else -> emptyArray()
         }
-        if (TutorialSupplies.restore(player, "The Combat Guide", *supplies)) {
+        if (supplies.any { TutorialSupplies.restore(player, "The Combat Guide", it) }) {
             stage = 100
             return true
         }
@@ -36,11 +36,7 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
             44 -> playerl(FaceAnim.FRIENDLY, "Hi! My name's ${player.username}.")
             47 -> npc(FaceAnim.FRIENDLY, "Very good, but that little butter knife isn't going to","protect you much. Here, take these.")
             53 -> playerl(FaceAnim.FRIENDLY, "I did it! I killed a giant rat!")
-            45, 46 -> npcl(FaceAnim.FRIENDLY, "Open your worn equipment tab and wield your bronze dagger.").also { stage = 100 }
-            48 -> npcl(FaceAnim.FRIENDLY, "Equip both your bronze sword and wooden shield.").also { stage = 100 }
-            49 -> npcl(FaceAnim.FRIENDLY, "Open the combat interface using the flashing icon.").also { stage = 100 }
-            50, 51, 52 -> npcl(FaceAnim.FRIENDLY, "Enter the rat pen and attack a giant rat with your sword.").also { stage = 100 }
-            54 -> npcl(FaceAnim.FRIENDLY, "Equip your bow and arrows, then attack a rat from outside the pen.").also { stage = 100 }
+            54 -> npc(FaceAnim.FRIENDLY, "Good work. Now let's try something different.").also { stage = 100 }
             in 55..60 -> npc(FaceAnim.FRIENDLY, "Do you need something?")
             else -> return false
         }
@@ -71,7 +67,7 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
 
             47 -> when (stage++) {
                 0 -> {
-                    if (!TutorialSupplies.restore(player, "The Combat Guide", SWORD, SHIELD)) {
+                    if (!TutorialSupplies.restore(player, "The Combat Guide", SWORD, SHIELD, pairMessage = "The Combat Guide gives you a <col=08088A>bronze sword</col> and a <col=08088A>wooden shield</col>!")) {
                         end()
                         setAttribute(player, GameAttributes.TUTORIAL_STAGE, 48)
                         TutorialStage.load(player, 48)
@@ -90,7 +86,7 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
                 0 -> npc(FaceAnim.FRIENDLY, "I saw that, ${player.username}.", "You seem better at this than I thought.")
                 1 -> npc(FaceAnim.FRIENDLY, "Now let's try ranged combat.", "With this you can attack enemies from a distance.")
                 2 -> {
-                    if (!TutorialSupplies.restore(player, "The Combat Guide", BOW, ARROWS)) {
+                    if (!TutorialSupplies.restore(player, "The Combat Guide", ARROWS, BOW, pairMessage = "The Combat Guide gives you some <col=08088A>bronze arrows</col> and" + "a <col=08088A>shortbow</col>!")) {
                         end()
                         setAttribute(player, GameAttributes.TUTORIAL_STAGE, 54)
                         TutorialStage.load(player, 54)
@@ -177,10 +173,10 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
 
     companion object {
         private val DAGGER = Supply(Items.BRONZE_DAGGER_1205, equipment = true)
-        private val SWORD = Supply(Items.BRONZE_SWORD_1277, equipment = true)
-        private val SHIELD = Supply(Items.WOODEN_SHIELD_1171, equipment = true)
-        private val BOW = Supply(Items.SHORTBOW_841, equipment = true)
-        private val ARROWS = Supply(Items.BRONZE_ARROW_882, 50, equipment = true)
+        private val SWORD = Supply(Items.BRONZE_SWORD_1277, equipment = true, message = "The Combat Guide gives you a spare <col=08088A>bronze sword</col>.")
+        private val SHIELD = Supply(Items.WOODEN_SHIELD_1171, equipment = true, message = "The Combat Guide gives you a spare <col=08088A>wooden shield</col>.")
+        private val BOW = Supply(Items.SHORTBOW_841, equipment = true, message = "The Combat Guide gives you a spare <col=08088A>shortbow</col>.")
+        private val ARROWS = Supply(Items.BRONZE_ARROW_882, 50, equipment = true, message = "The Combat Guide gives you some <col=08088A>bronze arrows</col>.", displayId = 897)
     }
 
     override fun newInstance(player: Player?): Dialogue = CombatInstructorDialogue(player)

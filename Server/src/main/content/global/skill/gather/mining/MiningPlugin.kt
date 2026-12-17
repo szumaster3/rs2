@@ -210,7 +210,7 @@ class MiningPlugin : InteractionListener {
 
             if (!isTutorialIsland) {
                 val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
-                sendDialogue(player, "You manage to mine some ${rewardName.lowercase()}.")
+                sendChatboxMessage(player, "You manage to mine some ${rewardName.lowercase()}.")
                 TutorialStage.load(player, tutStage)
             } else if (isGems) {
                 sendMessage(player, "You get ${prependArticle(rewardName)}.")

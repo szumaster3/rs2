@@ -121,7 +121,7 @@ class WoodcuttingPlugin : InteractionListener {
 
                 val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
                 if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
-                    sendItemDialogue(player, Items.LOGS_1511, "You get some logs.")
+                    sendItemOverlayDialogue(player, Items.LOGS_1511, "You get some logs.")
                     TutorialStage.load(player, tutStage)
                 }
                 val itemName = ItemDefinition.forId(reward).name.lowercase()

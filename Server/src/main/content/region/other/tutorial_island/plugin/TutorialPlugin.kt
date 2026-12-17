@@ -9,12 +9,11 @@ import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
-import core.game.node.entity.player.Player
-import core.game.system.config.DoorConfigLoader
-import core.game.node.scenery.Scenery as WorldScenery
+import core.game.node.entity.player.link.TeleportManager
 import core.game.world.GameWorld
 import core.game.world.map.Location
 import core.game.world.repository.Repository
+import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
 import shared.consts.Scenery
@@ -43,7 +42,12 @@ class TutorialPlugin : InteractionListener {
             }
 
 
-            return@on cross(player, node.asScenery(), 4, Location.create(3098, 3107, 0))
+            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 4)
+            TutorialStage.load(player, 4)
+
+            val door = node as? core.game.node.scenery.Scenery ?: return@on false
+            DoorActionHandler.handleAutowalkDoor(player, door, Location.create(3098, 3107, 0))
+            return@on true
         }
 
         /*
@@ -52,15 +56,22 @@ class TutorialPlugin : InteractionListener {
 
         on(WOODEN_GATE, IntType.SCENERY, "open") { player, node ->
             if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) != 16) {
-                sendPlainDialogue(player,false,
-                    "",
-                    "You need to talk to the Survival Guide and",
-                    "complete her tasks before you are allowed to",
-                    "proceed through this gate."
-                )
+                sendChatboxMessage(player,"You need to talk to the Survival Guide and complete her tasks before you are allowed to proceed through this gate.")
                 return@on false
             }
-            return@on cross(player, node.asScenery(), 17, fencePair = true)
+            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 17)
+            TutorialStage.load(player, 17)
+            val gatePair = when (node.id) {
+                Scenery.GATE_3015 -> Pair(Scenery.GATE_3015, Scenery.GATE_3016)
+                Scenery.GATE_3016 -> Pair(Scenery.GATE_3016, Scenery.GATE_3015)
+                else -> null
+            }
+            if (gatePair != null) {
+                DoorActionHandler.autowalkFence(
+                    player, node.asScenery(), gatePair.first, gatePair.second
+                )
+            }
+            return@on true
         }
 
         /*
@@ -69,10 +80,13 @@ class TutorialPlugin : InteractionListener {
 
         on(COOK_GUIDE_DOOR, IntType.SCENERY, "open") { player, node ->
             if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) != 17) {
-                sendPlainDialogue(player,false, "You may not pass this door yet. Try following the instructions.")
+                sendChatboxMessage(player, "You may not pass this door yet. Try following the instructions.")
                 return@on false
             }
-            return@on cross(player, node.asScenery(), 18)
+            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 18)
+            TutorialStage.load(player, 18)
+            DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
+            return@on true
         }
 
         /*
@@ -84,16 +98,19 @@ class TutorialPlugin : InteractionListener {
 
             when {
                 stage < 22 -> {
-                    sendPlainDialogue(player,false, "You need to finish the Master Chef's tasks first.")
+                    sendChatboxMessage(player, "You need to finish the Master Chef's tasks first.")
                     return@on false
                 }
 
                 stage == 22 -> {
-                    return@on cross(player, node.asScenery(), 23)
+                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 23)
+                    TutorialStage.load(player, 23)
+                    DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
+                    return@on true
                 }
 
                 else -> {
-                    sendPlainDialogue(player, false, "Follow the path to the home of the quest guide.")
+                    sendChatboxMessage(player, "Follow the path to the home of the quest guide.")
                     return@on false
                 }
             }
@@ -105,10 +122,13 @@ class TutorialPlugin : InteractionListener {
 
         on(QUEST_GUIDE_DOOR, IntType.SCENERY, "open") { player, node ->
             if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) != 26) {
-                sendPlainDialogue(player,false, "You need to finish the Master Chef's tasks first.")
+                sendChatboxMessage(player, "You need to finish the Master Chef's tasks first.")
                 return@on false
             }
-            return@on cross(player, node.asScenery(), 27)
+            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 27)
+            TutorialStage.load(player, 27)
+            DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
+            return@on true
         }
 
         /*
@@ -121,9 +141,11 @@ class TutorialPlugin : InteractionListener {
                 return@on false
             }
 
-            val initial = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
-            if (!ClimbActionHandler.climbLadder(player, node.asScenery(), "climb-down")) return@on false
-            if (initial == 29) awaitArrival(player, 29, 30) { it.y in 9472..9535 }
+            if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) == 29) {
+                setAttribute(player, GameAttributes.TUTORIAL_STAGE, 30)
+                TutorialStage.load(player, 30)
+            }
+            ClimbActionHandler.climbLadder(player, node.asScenery(), "climb-down")
             return@on true
         }
 
@@ -148,14 +170,17 @@ class TutorialPlugin : InteractionListener {
         on(COMBAT_GATE, IntType.SCENERY, "open") { player, node ->
             val stage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, -1)
             if (stage < 43) {
-                sendPlainDialogue(player,false, "You need to finish with Mining and Smithing first.")
+                sendChatboxMessage(player, "You need to finish with Mining and Smithing first.")
                 return@on false
             }
             if (stage >= 44) {
-                sendPlainDialogue(player,false, "Follow the path to the Combat Instructor.")
+                sendChatboxMessage(player, "Follow the path to the Combat Instructor.")
                 return@on false
             }
-            return@on cross(player, node.asScenery(), 44)
+            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 44)
+            TutorialStage.load(player, 44)
+            DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
+            return@on true
         }
 
         /*
@@ -168,7 +193,10 @@ class TutorialPlugin : InteractionListener {
             val destination = DoorActionHandler.getEndLocation(player, gate)
             // Rat spawn tiles are west of the east-side entrance (x=3111).
             val leaving = destination.x > player.location.x
-            if (leaving) return@on cross(player, gate, null, destination)
+            if (leaving) {
+                DoorActionHandler.handleAutowalkDoor(player, gate)
+                return@on true
+            }
             if (stage == 54) {
                 sendNPCDialogueLines(player, NPCs.NEWBIE_COMBAT_INSTRUCTOR_944, FaceAnim.ANNOYED, false, "No, don't enter the pit. Range the rats from outside the cage.")
                 return@on false
@@ -177,7 +205,12 @@ class TutorialPlugin : InteractionListener {
                 sendNPCDialogueLines(player, NPCs.NEWBIE_COMBAT_INSTRUCTOR_944, FaceAnim.ANNOYED, false, "Oi, get away from there!", "Don't enter my rat pen unless I say so!")
                 return@on false
             }
-            return@on cross(player, gate, if (stage == 50) 51 else null, destination)
+            if (stage == 50) {
+                setAttribute(player, GameAttributes.TUTORIAL_STAGE, 51)
+                TutorialStage.load(player, 51)
+            }
+            DoorActionHandler.handleAutowalkDoor(player, gate)
+            return@on true
         }
 
         /*
@@ -186,16 +219,14 @@ class TutorialPlugin : InteractionListener {
 
         on(COMBAT_LADDER, IntType.SCENERY, "climb-up") { player, _ ->
             if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) != 55) {
-                sendPlainDialogue(player,false,
-                    "You're not ready to continue yet. You need to know",
-                    "about combat before you go on.",
-                )
+                sendChatboxMessage(player, "You're not ready to continue yet. You need to know about combat before you go on.")
                 return@on false
             }
 
-            val destination = Location.create(3111, 3127, 0)
-            ClimbActionHandler.climb(player, ClimbActionHandler.CLIMB_UP, destination)
-            awaitArrival(player, 55, 56) { it == destination }
+            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 56)
+            TutorialStage.load(player, 56)
+            animate(player, Animations.HUMAN_REACHFORLADDER_828)
+            teleport(player, Location.create(3111, 3127, 0), TeleportManager.TeleportType.INSTANT, 2)
             return@on true
         }
 
@@ -232,10 +263,13 @@ class TutorialPlugin : InteractionListener {
 
         on(BANK_GUIDE_DOOR, IntType.SCENERY, "open") { player, node ->
             if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) != 57) {
-                sendPlainDialogue(player,false, "", "You need to open your bank first.", "")
+                sendChatboxMessage(player, "You need to open your bank first.")
                 return@on false
             }
-            return@on cross(player, node.asScenery(), 58)
+            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 58)
+            TutorialStage.load(player, 58)
+            DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
+            return@on true
         }
 
         /*
@@ -244,13 +278,13 @@ class TutorialPlugin : InteractionListener {
 
         on(FINANCE_GUIDE_DOOR, IntType.SCENERY, "open") { player, node ->
             if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) != 59) {
-                sendPlainDialogue(player,false,
-                    "You should complete your objective before",
-                    "talking to Finance Advisor."
-                )
+                sendChatboxMessage(player, "You should complete your objective before talking to Finance Advisor.")
                 return@on false
             }
-            return@on cross(player, node.asScenery(), 60)
+            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 60)
+            TutorialStage.load(player, 60)
+            DoorActionHandler.handleAutowalkDoor(player, node as core.game.node.scenery.Scenery)
+            return@on true
         }
 
 
@@ -260,13 +294,13 @@ class TutorialPlugin : InteractionListener {
 
         on(CHURCH_DOOR_EXIT, IntType.SCENERY, "open") { player, node ->
             if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) != 66) {
-                sendPlainDialogue(player,false,
-                    "You need to finish Brother Brace's tasks before you",
-                    "are allowed to proceed through this door.",
-                )
+                sendChatboxMessage(player, "You need to finish Brother Brace's tasks before you are allowed to proceed through this door.",)
                 return@on false
             }
-            return@on cross(player, node.asScenery(), 67)
+            setAttribute(player, GameAttributes.TUTORIAL_STAGE, 67)
+            TutorialStage.load(player, 67)
+            DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
+            return@on true
         }
 
         /*
@@ -307,44 +341,6 @@ class TutorialPlugin : InteractionListener {
             setAttribute(player, GameAttributes.TUTORIAL_STAGE, 34)
             TutorialStage.load(player, 34)
             return@on true
-        }
-    }
-
-    private fun cross(
-        player: Player,
-        door: WorldScenery,
-        nextStage: Int?,
-        destination: Location = DoorActionHandler.getEndLocation(player, door),
-        fencePair: Boolean = false
-    ): Boolean {
-        val previous = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
-        val second = DoorActionHandler.getSecondDoor(door)
-        if (fencePair && second == null) return false
-        val config = DoorConfigLoader.forId(door.id)
-        val paired = second?.let { DoorConfigLoader.forId(it.id) }
-        val useReplacement = !fencePair && config?.isFence == true && paired?.isFence == true
-        val firstId = if (useReplacement) config!!.replaceId else door.id
-        val secondId = if (useReplacement) paired!!.replaceId else second?.id ?: -1
-        return DoorActionHandler.handleAutowalkDoor(player, door, destination, second, firstId, secondId) {
-            if (nextStage != null && !getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false) &&
-                getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) == previous) {
-                setAttribute(player, GameAttributes.TUTORIAL_STAGE, nextStage)
-                TutorialStage.load(player, nextStage)
-            }
-        }
-    }
-
-    private fun awaitArrival(player: Player, previous: Int, next: Int, arrived: (Location) -> Boolean) {
-        queueScript(player, 1, QueueStrength.SOFT) { tick ->
-            if (!player.isActive || getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) != previous) {
-                return@queueScript stopExecuting(player)
-            }
-            if (arrived(player.location) && player.properties.teleportLocation == null) {
-                setAttribute(player, GameAttributes.TUTORIAL_STAGE, next)
-                TutorialStage.load(player, next)
-                return@queueScript stopExecuting(player)
-            }
-            return@queueScript tick >= 10
         }
     }
 

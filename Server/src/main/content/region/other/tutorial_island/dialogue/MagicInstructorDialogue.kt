@@ -26,7 +26,7 @@ class MagicInstructorDialogue(player: Player? = null) : Dialogue(player) {
         val player = player ?: return true
         val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
         stage = 0
-        if (tutStage == 70 && TutorialSupplies.restore(player, "Terrova", AIR, MIND)) {
+        if (tutStage == 70 && TutorialSupplies.restore(player, "Terrova", AIR, MIND, pairMessage = "You receive some spare runes.")) {
             stage = 100
             return true
         }
@@ -34,7 +34,6 @@ class MagicInstructorDialogue(player: Player? = null) : Dialogue(player) {
         when (tutStage) {
             67 -> playerl(FaceAnim.FRIENDLY, "Hello.")
             69 -> npc(FaceAnim.FRIENDLY, "Good. This is a list of your spells. Currently you can", "only cast one offensive spell called Wind Strike. Let's", "try it out on one of those chickens.")
-            70 -> npcl(FaceAnim.FRIENDLY, "Open your spellbook, select Wind Strike and cast it on a chicken.").also { stage = 100 }
             71 -> npc(FaceAnim.FRIENDLY, "Well you're all finished here now. I'll give you a", "reasonable number of runes when you leave.")
             else -> return false
         }
@@ -65,7 +64,7 @@ class MagicInstructorDialogue(player: Player? = null) : Dialogue(player) {
 
             69 -> when (stage) {
                 0 -> {
-                    if (!TutorialSupplies.restore(player, "Terrova", AIR, MIND)) {
+                    if (!TutorialSupplies.restore(player, "Terrova", AIR, MIND, pairMessage = if (TutorialSupplies.missing(player, AIR) == 5 && TutorialSupplies.missing(player, MIND) == 5) "Terrova gives you five <col=08088A>air runes</col> and five <col=08088A>mind runes</col>!" else "You receive some spare runes.")) {
                         end()
                         setAttribute(player, GameAttributes.TUTORIAL_STAGE, 70)
                         TutorialStage.load(player, 70)
@@ -108,8 +107,8 @@ class MagicInstructorDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     companion object {
-        private val AIR = Supply(Items.AIR_RUNE_556, 5)
-        private val MIND = Supply(Items.MIND_RUNE_558, 5)
+        private val AIR = Supply(Items.AIR_RUNE_556, 5, message = "You receive some spare <col=08088A>air runes</col>.")
+        private val MIND = Supply(Items.MIND_RUNE_558, 5, message = "You receive some spare <col=08088A>mind runes</col>.")
     }
 
     override fun newInstance(player: Player?): Dialogue = MagicInstructorDialogue(player)
