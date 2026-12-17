@@ -466,15 +466,11 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
             description = "Opens a reply prompt to your last DM. Same as pressing tab.",
         ) { player, _ ->
             if (player.interfaceManager.isOpened()) {
-                reject(player, "<col=e74c3c>Please finish what you're doing first.")
+                return@define reject(player, "<col=e74c3c>Please finish what you're doing first.")
             }
             if (player.attributes.containsKey("replyTo")) {
-                val replyTo = player.getAttribute("replyTo", "").replace("_".toRegex(), " ")
-                // meslayer_mode6 sends MESSAGE_PRIVATE directly. It has no RunScript callback.
-                player.removeAttribute("runscript")
-                player.removeAttribute("input-type")
-                player.removeAttribute("parseamount")
-                player.dialogueInterpreter.sendMessageInput(StringUtils.formatDisplayName(replyTo))
+                val replyTo = player.getAttribute("replyTo", "").replace('_', ' ')
+                sendPrivateMessageInput(player, StringUtils.formatDisplayName(replyTo))
             } else {
                 reject(player, "<col=3498db>You have not received any recent messages to which you can reply.")
             }

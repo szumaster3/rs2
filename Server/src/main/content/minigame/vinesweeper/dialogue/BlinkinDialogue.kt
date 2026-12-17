@@ -2,6 +2,7 @@ package content.minigame.vinesweeper.dialogue
 
 import content.minigame.vinesweeper.plugin.FlagsHandler
 import core.api.openDialogue
+import core.api.sendAmountInput
 import core.api.sendInputDialogue
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -62,20 +63,22 @@ class BlinkinDialogueFile : FlagsHandler() {
             40 -> playerl("Do you have any Ogleroots to feed the rabbits?").also { stage++ }
             41 -> npcl(FaceAnim.OLD_NORMAL, "I sure do. They'll cost ya 10 gold each. Any ya leave with will be returned to us, but ya'll get yer money back for 'em. How many do ya want?").also { stage++ }
             42 -> {
-                sendInputDialogue(player!!, InputType.AMOUNT, "Enter an amount:") { value ->
-                    val amount = value as Int
-                    val price = Item(Items.COINS_995, 10 * amount)
-                    if (price.amount <= 0) {
-                        return@sendInputDialogue
+                val p = player!!
+
+                sendAmountInput(p, "Enter an amount:") { amount ->
+                    if (amount !in 1..(Int.MAX_VALUE / 10)) {
+                        return@sendAmountInput
                     }
-                    if (player!!.inventory.containsItem(price) && player!!.inventory.remove(price)) {
-                        if (player!!.inventory.add(Item(Items.OGLEROOT_12624, amount))) {
+
+                    val price = Item(Items.COINS_995, 10 * amount)
+
+                    if (p.inventory.containsItem(price) && p.inventory.remove(price)) {
+                        if (p.inventory.add(Item(Items.OGLEROOT_12624, amount))) {
                             npcl(FaceAnim.OLD_NORMAL, "There ya go! Good luck!")
                             stage = END_DIALOGUE
                         } else {
                             npcl(FaceAnim.OLD_NORMAL, "TODO (crash): dialogue for no space for ogleroots")
-
-                            player!!.inventory.add(price)
+                            p.inventory.add(price)
                             stage = END_DIALOGUE
                         }
                     } else {
@@ -86,7 +89,6 @@ class BlinkinDialogueFile : FlagsHandler() {
                         stage = END_DIALOGUE
                     }
                 }
-                player!!.dialogueInterpreter.sendInput(false, "Enter the amount:")
             }
         }
     }

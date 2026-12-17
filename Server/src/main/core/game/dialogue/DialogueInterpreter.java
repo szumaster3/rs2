@@ -412,18 +412,6 @@ public final class DialogueInterpreter {
         return player.getInterfaceManager().chatbox;
     }
 
-    public void sendInput(boolean string, Object... objects) {
-        player.getPacketDispatch().sendRunScript(string ? 109 : 108, "s", objects);
-    }
-
-    public void sendLongInput(Object... objects) {
-        player.getPacketDispatch().sendRunScript(110, "s", objects);
-    }
-
-    public void sendMessageInput(String receiver) {
-        player.getPacketDispatch().sendRunScript(107, "s", receiver);
-    }
-
     public static boolean contains(int id) {
         return PLUGINS.containsKey(id);
     }
