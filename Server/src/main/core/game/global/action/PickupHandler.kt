@@ -110,11 +110,6 @@ object PickupHandler {
      */
     @JvmStatic
     fun canTake(player: Player, item: GroundItem, type: Int): Boolean {
-        // Check if the item was dropped by another player and if the player is restricted from picking it up.
-        if (item.dropper != null && !item.droppedBy(player)) {
-            return false
-        }
-
         // Check if the item is a special guild item (e.g., shot).
         if (item.id == Items.OBJ_18LB_SHOT_8858 || item.id == Items.OBJ_22LB_SHOT_8859) {
             sendNPCDialogue(
