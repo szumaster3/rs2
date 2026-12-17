@@ -58,7 +58,6 @@ open class IoEventHandler(@JvmField protected val service: ExecutorService) {
         }
 
         if (bytesRead == -1) {
-            println("[Network] Remote EOF: $session")
             disconnect(key, null)
             return
         }

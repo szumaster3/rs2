@@ -1,10 +1,14 @@
 package core.game.node.entity.player.link
 
-/** Layout of the fixed and large top-level interfaces. See CS2 script8, script2458,
- * script722, script709 and subchanged, and the two IF3 root definitions. */
+import shared.consts.Components
+
+/**
+ * Layout of the fixed and large top-level interfaces. See CS2 script8, script2458,
+ * script722, script709 and subchanged, and the two IF3 root definitions.
+ */
 internal object Gameframe {
-    const val FIXED = 548
-    const val LARGE = 746
+    const val FIXED = Components.TOPLEVEL_548
+    const val LARGE = Components.TOPLEVEL_FULLSCREEN_746
 
     fun isGameframe(root: Int): Boolean = root == FIXED || root == LARGE
     fun root(resizable: Boolean): Int = if (resizable) LARGE else FIXED
@@ -17,6 +21,7 @@ internal object Gameframe {
         put(20, 15) // chat filters
         put(142, 18) // chat top
         put(12, 11) // status icons (82x25 / 115x35, subchanged)
+        put(14, 19) // Tutorial warning overlay.
         put(134, 169); put(136, 170); put(137, 171); put(139, 172)
         for (index in 0..15) put(152 + index, 33 + index)
         put(169, 50) // summoning details (script8(95))

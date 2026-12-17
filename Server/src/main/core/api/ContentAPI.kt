@@ -88,6 +88,7 @@ import core.game.world.update.flag.context.ForceMoveCtx
 import core.game.world.update.flag.context.Graphics
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
+import core.net.packet.out.PacketContext
 import core.net.packet.out.PacketContext.AccessMaskContext
 import core.net.packet.out.PacketContext.AudioContext
 import core.net.packet.out.PacketContext.ChildPositionContext
@@ -2885,6 +2886,361 @@ fun sendNPCDialogueLines(
 }
 
 /**
+ * Sends a plain overlay dialogue without a continue button.
+ *
+ * @param player The player receiving the dialogue.
+ * @param message The message to display.
+ */
+fun sendPlainOverlayDialogue(
+    player: Player,
+    message: String,
+) {
+    sendOverlayDialogue(player, message)
+}
+
+/**
+ * Sends an overlay dialogue containing an item model.
+ *
+ * @param player The player receiving the dialogue.
+ * @param item The item ID to display.
+ * @param message The message to display.
+ * @param width The model width.
+ * @param height The model height.
+ */
+fun sendItemOverlayDialogue(
+    player: Player,
+    item: Int,
+    message: String,
+    width: Int = 70,
+    height: Int = 70,
+) {
+    require(item >= 0) {
+        "Invalid item ID: $item."
+    }
+
+    sendOverlayDialogue(player, message, item = item, width = width, height = height)
+}
+
+/**
+ * Sends an overlay dialogue containing a sprite.
+ *
+ * @param player The player receiving the dialogue.
+ * @param sprite The sprite ID to display.
+ * @param message The message to display.
+ * @param width The sprite width.
+ * @param height The sprite height.
+ */
+fun sendSpriteOverlayDialogue(
+    player: Player,
+    sprite: Int,
+    message: String,
+    width: Int = 70,
+    height: Int = 70,
+) {
+    require(sprite >= 0) {
+        "Invalid sprite ID: $sprite."
+    }
+
+    sendOverlayDialogue(player, message, sprite = sprite, width = width, height = height)
+}
+
+/**
+ * Configures and opens the client-side chat overlay dialogue.
+ */
+private fun sendOverlayDialogue(
+    player: Player,
+    message: String,
+    item: Int = -1,
+    sprite: Int = -1,
+    width: Int = 70,
+    height: Int = 70,
+) {
+    require(item >= -1 && sprite >= -1) {
+        "Invalid overlay resource IDs: item=$item, sprite=$sprite."
+    }
+
+    require(item == -1 || sprite == -1) {
+        "Overlay dialogue cannot display both an item and a sprite."
+    }
+
+    if (item != -1 || sprite != -1) {
+        require(width in 1..150) {
+            "Overlay width must be between 1 and 150 pixels (received $width)."
+        }
+
+        require(height > 0) {
+            "Overlay height must be positive (received $height)."
+        }
+    }
+
+    setVarc(player, 1003, item)
+    setVarc(player, 1004, sprite)
+    setVarc(player, 1005, width)
+    setVarc(player, 1006, height)
+
+    player.packetDispatch.sendVarcString(194, message)
+    player.packetDispatch.sendVarcString(195, "")
+
+    // tutorial3_chatoverlay_build
+    openChatbox(player, Components.TUTORIAL3_CHATOVERLAY_896)
+}
+
+/**
+ * Sends a titled dialogue containing up to six lines of text.
+ *
+ * @param player The player receiving the dialogue.
+ * @param title The dialogue title.
+ * @param message The dialogue lines.
+ * @return The opened chatbox component.
+ */
+fun sendTitledDialogue(
+    player: Player,
+    title: String,
+    vararg message: String,
+): Component {
+    val iface = Components.TUTORIAL_TEXT_372
+
+    require(message.size <= 6) {
+        "Titled dialogue supports up to 6 lines (received ${message.size})."
+    }
+
+    openChatbox(player, iface)
+    sendString(player, title, iface, 0)
+
+    repeat(6) {
+        sendString(player, message.getOrElse(it) { "" }, iface, it + 1)
+    }
+
+    return player.interfaceManager.chatbox!!
+}
+
+/**
+ * Sends a scrollable titled dialogue containing up to eleven lines of text.
+ *
+ * @param player The player receiving the dialogue.
+ * @param title The dialogue title.
+ * @param message The dialogue lines.
+ * @return The opened chatbox component.
+ */
+fun sendScrollableDialogue(
+    player: Player,
+    title: String,
+    vararg message: String,
+): Component {
+    val iface = Components.TUTORIAL_TEXT2_421
+
+    require(message.size <= 11) {
+        "Scrollable dialogue supports up to 11 lines (received ${message.size})."
+    }
+
+    openChatbox(player, iface)
+    sendString(player, title, iface, 1)
+
+    repeat(11) {
+        sendString(player, message.getOrElse(it) { "" }, iface, it + 2)
+    }
+
+    return player.interfaceManager.chatbox!!
+}
+
+/**
+ * Sends a warning dialogue with a custom title and message.
+ *
+ * @param player The player receiving the warning.
+ * @param message The warning message.
+ * @param title The warning title.
+ */
+fun sendWarningDialogue(
+    player: Player,
+    message: String,
+    title: String = "WARNING",
+) {
+    val iface = Components.TUTORIAL_WARNING_798
+    val manager = player.interfaceManager
+    val child = if (manager.isResizable) 19 else 14
+
+    PacketRepository.send(Encoders578.IF_OPENSUB, PacketContext.InterfaceContext(player, manager.windowPaneId, child, iface, true))
+
+    sendString(player, title, iface, 2)
+    sendString(player, message, iface, 3)
+}
+
+/**
+ * Sends an overlay containing two models.
+ *
+ * @param player The player receiving the overlay.
+ * @param firstModel The first model ID.
+ * @param secondModel The second model ID.
+ */
+fun sendDoubleModelOverlay(
+    player: Player,
+    firstModel: Int = 46958,
+    secondModel: Int = 46959,
+) {
+    val iface = Components.TUTORIAL2_OBJBOX_760
+
+    require(firstModel in 0..65534) {
+        "Invalid first model ID: $firstModel."
+    }
+
+    require(secondModel in 0..65534) {
+        "Invalid second model ID: $secondModel."
+    }
+
+    openOverlay(player, iface)
+
+    sendModelOnInterface(player, iface, 0, firstModel)
+    sendModelOnInterface(player, iface, 1, secondModel)
+}
+
+/**
+ * Sends a tutorial instruction panel in the side interface.
+ *
+ * @param player The player receiving the instructions.
+ * @param title The instruction title.
+ * @param message The instruction message.
+ * @param option The optional clickable text.
+ * @param footer The optional footer text.
+ */
+fun sendTutorialInstruction(
+    player: Player,
+    title: String,
+    message: String,
+    option: String = "",
+    footer: String = "",
+) {
+    openSingleTab(player, 893)
+
+    player.packetDispatch.sendVarcString(197, title)
+    player.packetDispatch.sendVarcString(198, message)
+    player.packetDispatch.sendVarcString(199, option)
+    player.packetDispatch.sendVarcString(200, footer)
+
+    player.packetDispatch.sendRunScript(1845, "")
+}
+
+/**
+ * Sends the hint-arrow instruction panel.
+ *
+ * @param player The player receiving the instructions.
+ * @param message The hint-arrow message.
+ */
+fun sendHintArrowInstruction(
+    player: Player,
+    message: String = "Follow the hint-arrow on your minimap to reach your destination.",
+) {
+    val iface = 893
+    openSingleTab(player, iface)
+
+    setComponentVisibility(player, iface, 4, true)
+    setComponentVisibility(player, iface, 13, false)
+
+    sendString(player, message, iface, 14)
+}
+
+/**
+ * Sends a tutorial instruction dialogue with optional additional text.
+ *
+ * @param player The player receiving the dialogue.
+ * @param title The instruction title.
+ * @param message The instruction message.
+ * @param option The optional clickable text.
+ * @param footer The optional footer text.
+ */
+fun sendInstructionDialogue(
+    player: Player,
+    title: String,
+    message: String,
+    option: String = "",
+    footer: String = "",
+) {
+    openChatbox(player, 894)
+
+    player.packetDispatch.sendVarcString(197, title)
+    player.packetDispatch.sendVarcString(198, message)
+    player.packetDispatch.sendVarcString(199, option)
+    player.packetDispatch.sendVarcString(200, footer)
+
+    // script1763
+    player.packetDispatch.sendRunScript(1763, "")
+}
+
+/**
+ * Sends an overlay containing an animated model and a message.
+ *
+ * @param player The player receiving the overlay.
+ * @param message The message to display.
+ * @param model The model ID.
+ * @param animation The model animation ID.
+ */
+fun sendAnimatedModelOverlay(
+    player: Player,
+    message: String,
+    model: Int = 5201,
+    animation: Int = 1317,
+) {
+    val iface = Components.TUTORIAL3_RTFM_898
+
+    require(model in 0..65534) {
+        "Invalid model ID: $model."
+    }
+
+    require(animation in -1..65534) {
+        "Invalid animation ID: $animation."
+    }
+    openOverlay(player, iface)
+
+    sendModelOnInterface(player, iface, 1, model)
+    sendAnimationOnInterface(player, animation, iface, 1)
+    sendString(player, message, iface, 2)
+}
+
+/**
+ * Starts or updates a predefined tutorial cutscene.
+ *
+ * @param player The player viewing the cutscene.
+ * @param stage The client-side cutscene stage.
+ */
+fun sendTutorialCutscene(
+    player: Player,
+    stage: Int,
+) {
+    val iface = Components.TUTORIAL3_CUTSCENES_899
+
+    require(
+        stage == 0 ||
+                stage in 1..10 ||
+                stage in 101..112 ||
+                stage in 201..204 ||
+                stage in 301..303
+    ) {
+        "Invalid tutorial cutscene stage: $stage."
+    }
+
+    if (player.interfaceManager.overlay?.id != iface) {
+        openOverlay(player, iface)
+    }
+
+    // tutorial3_cutscenes
+    setVarc(player, 1007, stage)
+}
+
+/**
+ * Resets the tutorial cutscene camera and closes its overlay.
+ *
+ * @param player The player viewing the cutscene.
+ */
+fun closeTutorialCutscene(player: Player) {
+    if (player.interfaceManager.overlay?.id != Components.TUTORIAL3_CUTSCENES_899) {
+        return
+    }
+
+    // tutorial3_cutscenes
+    setVarc(player, 1007, 0)
+    closeOverlay(player)
+}
+
+/**
  * Sends an animation on a specific interface.
  *
  * @param player The player receiving the animation.
@@ -3091,18 +3447,67 @@ fun sendInputDialogue(
  * @param prompt what to prompt the player
  * @param handler the method that handles the value from the input dialogue
  */
-fun sendInputDialogue(player: Player, type: InputType, prompt: String, handler: (value: Any) -> Unit) {
+/**
+ * Opens a client-side input prompt of the specified type.
+ *
+ * @param player The player receiving the prompt.
+ * @param type The type of input to accept.
+ * @param prompt The prompt message to display.
+ * @param handler The function handling the entered value.
+ */
+fun sendInputDialogue(
+    player: Player,
+    type: InputType,
+    prompt: String,
+    handler: (value: Any) -> Unit,
+) {
+    removeAttribute(player, "parseamount")
+
     when (type) {
-        InputType.AMOUNT -> {
-            player.setAttribute("parseamount", true)
-            player.dialogueInterpreter.sendInput(true, prompt)
+        InputType.AMOUNT, InputType.NUMERIC -> {
+            // meslayer_mode7
+            player.packetDispatch.sendRunScript(108, "s", prompt)
         }
-        InputType.NUMERIC, InputType.STRING_SHORT -> player.dialogueInterpreter.sendInput(type != InputType.NUMERIC, prompt)
-        InputType.STRING_LONG -> player.dialogueInterpreter.sendLongInput(prompt)
-        InputType.MESSAGE -> player.dialogueInterpreter.sendMessageInput(prompt)
+
+        InputType.STRING_SHORT -> {
+            // meslayer_mode8
+            player.packetDispatch.sendRunScript(109, "s", prompt)
+        }
+
+        InputType.STRING_LONG -> {
+            // meslayer_mode9
+            player.packetDispatch.sendRunScript(110, "s", prompt)
+        }
+
+        InputType.MESSAGE -> {
+            // meslayer_mode6
+            player.packetDispatch.sendRunScript(107, "s", prompt)
+        }
     }
+
     setAttribute(player, "runscript", handler)
     setAttribute(player, "input-type", type)
+}
+
+/**
+ * Closes the warning overlay.
+ *
+ * @param player The player whose warning overlay is closed.
+ */
+fun closeWarningDialogue(player: Player) {
+    val manager = player.interfaceManager
+    val child = if (manager.isResizable) 19 else 14
+
+    PacketRepository.send(
+        Encoders578.IF_CLOSESUB,
+        PacketContext.InterfaceContext(
+            player,
+            manager.windowPaneId,
+            child,
+            Components.TUTORIAL_WARNING_798,
+            true
+        )
+    )
 }
 
 /**
