@@ -11,6 +11,7 @@ import core.game.node.item.Item
 import core.net.packet.PacketRepository
 import core.net.packet.out.Encoders578
 import core.net.packet.out.PacketContext.ContainerContext
+import shared.consts.Components
 import shared.consts.Items
 
 class RandomEventGiftInterface : InteractionListener, InterfaceListener {
@@ -96,7 +97,7 @@ class RandomEventGiftInterface : InteractionListener, InterfaceListener {
     }
 
     companion object {
-        private const val ID = 202
+        private const val ID = Components.AME_REWARDS_202
         private const val CASH = 0
         private const val XP_ITEM = 10
         private const val COSTUME = 27

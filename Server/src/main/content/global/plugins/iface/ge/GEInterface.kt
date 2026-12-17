@@ -30,7 +30,7 @@ class GEInterface : InterfaceListener {
          * Search interface.
          */
 
-        onNative(389) { player, _, operation, button, _, _ ->
+        onNative(Components.OBJDIALOG_389) { player, _, operation, button, _, _ ->
             if (operation == InterfaceOperation.OP1 && button == 10) closeChatBox(player)
             true
         }

@@ -13,6 +13,7 @@ import core.cache.def.impl.NPCDefinition
 import core.cache.def.impl.SceneryDefinition
 import core.cache.def.impl.ConfigFileDefinition
 import core.game.dialogue.InputType
+import core.game.dialogue.splitLines
 import core.game.ge.GrandExchange
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -319,116 +320,95 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
             name = "commands",
             privilege = Privilege.ADMIN,
             usage = "::commands <lt>page<gt>",
-            description = "Lists all available commands.",
+            description = "Lists all the commands.",
         ) { player, args ->
-            val page = if (args.size > 1) {
-                args[1].toIntOrNull()
-                    ?: return@define reject(player, "Invalid page number.")
-            } else {
-                1
-            }
-
+            val page = if (args.size > 1) args[1].toIntOrNull() ?: 1 else 1
             val commands = CommandMapping.getCommands()
-                .filter { it.privilege.ordinal <= player.rights.ordinal }
-                .sortedBy { it.name }
+            val pageIndices = CommandMapping.getPageIndices(player.rights.ordinal)
+            val maxRows = QuestJournal.ROW_COUNT - 1
+            val maxLineLength = 70
 
-            val maxRows = QuestJournal.ROW_COUNT - 3
-            val maxLineLength = 30
+            val pages = mutableListOf<List<String>>()
 
-            fun wrap(text: String): List<String> {
-                val plainText = text
-                    .replace("<lt>", "<")
-                    .replace("<gt>", ">")
-                    .trim()
+            for (index in pageIndices.indices) {
+                val start = pageIndices[index]
+                val end = if (index < pageIndices.size - 1) {
+                    pageIndices[index + 1]
+                } else {
+                    commands.size
+                }
 
-                if (plainText.isEmpty()) return emptyList()
+                var currentPage = mutableListOf<String>()
 
-                val lines = mutableListOf<String>()
-                var line = ""
+                for (i in start until end) {
+                    val command = commands[i]
+                    val rights = command.privilege.ordinal
+                    val icon = rights - 1
 
-                for (word in plainText.split(Regex("\\s+")).flatMap {
-                    it.chunked(maxLineLength)
-                }) {
-                    if (line.isEmpty()) {
-                        line = word
-                    } else if (line.length + word.length + 1 <= maxLineLength) {
-                        line += " $word"
-                    } else {
-                        lines.add(line)
-                        line = word
+                    if (rights > player.rights.ordinal) continue
+
+                    val rows = mutableListOf<String>()
+
+                    val title = buildString {
+                        if (rights > 0) append("(<img=$icon>) ")
+                        append("<col=ffb000>::${command.name}</col>")
                     }
-                }
 
-                if (line.isNotEmpty()) {
-                    lines.add(line)
-                }
+                    rows.add(title)
 
-                return lines.map { value ->
-                    buildString {
-                        for (char in value) {
-                            when (char) {
-                                '<' -> append("<lt>")
-                                '>' -> append("<gt>")
-                                else -> append(char)
-                            }
+                    if (command.usage.isNotEmpty()) {
+                        rows.add(
+                            "<col=454545> Usage:</col> <img=3> <col=ffffff>${command.usage}</col>"
+                        )
+                    }
+
+                    if (command.description.isNotEmpty()) {
+                        val lines = splitLines(
+                            "Info: ${command.description}",
+                            maxLineLength - 2
+                        )
+
+                        lines.forEachIndexed { line, text ->
+                            rows.add(
+                                if (line == 0) {
+                                    "<col=454545> Info:</col> <img=2> <col=ffffff>${text.removePrefix("Info: ")}</col>"
+                                } else {
+                                    "<col=ffffff>$text</col>"
+                                }
+                            )
                         }
                     }
-                }
-            }
 
-            val pages = mutableListOf<MutableList<String>>()
-            var currentPage = mutableListOf<String>()
+                    rows.add("")
 
-            for (command in commands) {
-                val rows = mutableListOf<String>()
-                val rights = command.privilege.ordinal
-
-                val icon = if (rights > 0) "<img=${rights - 1}> " else ""
-
-                wrap("::${command.name}").forEachIndexed { index, text ->
-                    val prefix = if (index == 0) icon else ""
-                    rows.add("$prefix<col=7c0000>$text</col>")
-                }
-
-                if (command.usage.isNotBlank()) {
-                    wrap("Usage: ${command.usage}").forEach {
-                        rows.add("<col=46320a>$it</col>")
-                    }
-                }
-
-                if (command.description.isNotBlank()) {
-                    wrap("Info: ${command.description}").forEach {
-                        rows.add("<col=000000>$it</col>")
-                    }
-                }
-
-                rows.add("")
-
-                for (block in rows.chunked(maxRows)) {
-                    if (currentPage.size + block.size > maxRows) {
+                    if (currentPage.size + rows.size > maxRows && currentPage.isNotEmpty()) {
                         pages.add(currentPage)
                         currentPage = mutableListOf()
                     }
 
-                    currentPage.addAll(block)
+                    currentPage.addAll(rows)
+                }
+
+                if (currentPage.isNotEmpty()) {
+                    pages.add(currentPage)
                 }
             }
 
-            if (currentPage.isNotEmpty() || pages.isEmpty()) {
-                pages.add(currentPage)
+            if (page < 1) {
+                return@define reject(player, "Usage: ::commands <lt>page<gt>")
             }
 
-            if (page !in 1..pages.size) {
-                return@define reject(
-                    player,
-                    "Invalid page number. Available pages: 1-${pages.size}."
-                )
+            if (page > pages.size) {
+                return@define reject(player, "That page number is too high, you don't have access to that many.")
             }
 
             player.interfaceManager.close()
             openInterface(player, QuestJournal.INTERFACE)
 
-            QuestJournal.clear(player, "Commands ($page/${pages.size})")
+            QuestJournal.clear(
+                player,
+                "Commands" + if (pages.size > 1) " ($page/${pages.size})" else ""
+            )
 
             var row = 0
 
@@ -436,19 +416,11 @@ class MiscCommandSet : CommandSet(Privilege.ADMIN) {
                 QuestJournal.writeRow(player, row++, text)
             }
 
-            if (page > 1) {
-                QuestJournal.writeRow(
-                    player,
-                    row++,
-                    "<col=7c0000>Previous page: ::commands ${page - 1}</col>"
-                )
-            }
-
             if (page < pages.size) {
                 QuestJournal.writeRow(
                     player,
-                    row++,
-                    "<col=7c0000>Next page: ::commands ${page + 1}</col>"
+                    row,
+                    "<col=ff0000>To view the next page, use ::commands ${page + 1}</col>"
                 )
             }
 

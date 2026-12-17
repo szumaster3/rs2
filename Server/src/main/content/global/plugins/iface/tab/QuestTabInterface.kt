@@ -17,7 +17,7 @@ import shared.consts.Components
 class QuestTabInterface : InterfaceListener {
 
     override fun defineInterfaceListeners() {
-        onNative(190, 18) { player, _, operation, _, slot, _ ->
+        onNative(Components.QUESTLIST_V4_190, 18) { player, _, operation, _, slot, _ ->
             val definition = QuestDefinition.forSlot(slot) ?: return@onNative false
             val hasOverview = ObjectiveInterface.questHasOverview(slot)
             val objectiveOperation = if (hasOverview) InterfaceOperation.OP3 else InterfaceOperation.OP2
