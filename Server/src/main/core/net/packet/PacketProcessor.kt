@@ -809,9 +809,6 @@ object PacketProcessor {
         val player = pkt.player
         if (player.getAttribute("logging_in", false)) return
         if (!player.interfaceManager.acceptsModalInput(pkt.iface)) return
-        // Reject Report Abuse before the generic button handler can interrupt a dialogue.
-        if (pkt.iface == Components.FILTERBUTTONS_751 && pkt.child == 28 && pkt.optIndex == 0 &&
-            !getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) return
         player.debug("[IF ACTION]--------------------------")
         player.debug("Iface: ${pkt.iface}, Button: ${pkt.child}")
         player.debug("Slot: ${pkt.slot}, ItemID: ${pkt.itemId}")
