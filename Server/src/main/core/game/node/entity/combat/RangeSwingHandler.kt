@@ -34,7 +34,7 @@ import kotlin.math.floor
  * @author Ceikry, conversion to Kotlin + cleanup
  */
 open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandler(CombatStyle.RANGE, *flags) {
-    
+
     /**
      * Checks line of sight, attack range and movement interaction.
      */
@@ -174,14 +174,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         var start: Graphics? = null
         if (state!!.ammunition != null) {
             start = state.ammunition.startGraphics
-            state.ammunition.projectile?.let { template ->
-                val projectile = template.copy(entity, victim, 5.0)
-                if (template.speed <= template.startDelay) {
-                    projectile.speed += template.startDelay + 5 - template.speed
-                }
-                projectile.speed = maxOf(projectile.speed, projectile.startDelay + 1)
-                projectile.send()
-            }
+            state.ammunition.projectile?.copy(entity, victim, 5.0)?.send()
             if (state.weapon.type == WeaponType.DOUBLE_SHOT && state.ammunition.darkBowGraphics != null) {
                 start = state.ammunition.darkBowGraphics
                 val speed = (55 + entity.location.getDistance(victim!!.location) * 10).toInt()
