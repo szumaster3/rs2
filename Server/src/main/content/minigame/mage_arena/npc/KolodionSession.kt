@@ -1,69 +1,122 @@
 package content.minigame.mage_arena.npc
 
 import core.api.*
+import core.game.interaction.QueueStrength
+import core.game.node.entity.combat.DeathTask
+import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.system.task.Pulse
+import core.game.node.entity.player.link.TeleportManager
 import core.game.world.map.Location
+import shared.consts.Animations
 import shared.consts.Graphics
 
 /**
+ * Manages the player Kolodion encounter and introduction.
  * @author Vexia
  */
-class KolodionSession(val player: Player) {
-    private val kolodion =
-        KolodionNPC(
-            KolodionNPC.KolodionType.values()[player.getSavedData().activityData.mageArenaBoss].npcId,
-            Location(3106, 3934, 0),
-            this,
-        )
+class KolodionSession private constructor(val player: Player) {
+    private val data = player.savedData.activityData
+    private val form = KolodionNPC.KolodionType.values().getOrNull(data.mageArenaBoss)
+        ?.takeUnless { it == KolodionNPC.KolodionType.END } ?: KolodionNPC.KolodionType.HUMAN
+    private val kolodion = KolodionNPC(form.npcId, Location.getRandomLocation(Location(3104, 3932, 0), 2, true), this)
+    private var spawned = false
+    private var introducing = false
+    private var closed = false
 
-    init {
-        if (player.getExtension<Any?>(KolodionSession::class.java) != null) {
-            player.removeExtension(KolodionSession::class.java)
-        }
-        player.addExtension(KolodionSession::class.java, this)
-    }
-
-    fun start() {
-        if (kolodion.type!!.ordinal > 0) {
-            kolodion.init()
-            sendChat(kolodion, "Let us continue with our battle.")
-            kolodion.properties.combatPulse.attack(player)
-            unlock(player)
-            resetAnimator(player)
-            return
-        }
-        submitIndividualPulse(
-            player,
-            object : Pulse(1, player) {
-                var count: Int = 0
-                override fun pulse(): Boolean {
-                    when (++count) {
-                        3 -> resetAnimator(player)
-                        5 -> kolodion.init().also {
-                            visualize(this@KolodionSession.kolodion, -1, Graphics.SMOKEPUFF_2_86)
-                            face(kolodion, player, 1)
-                        }
-                        7 -> sendChat(kolodion, "You must prove yourself... now!")
-                        9 -> {
-                            unlock(player)
-                            kolodion.isCommenced = true
-                            return true
-                        }
-                    }
-                    return false
+    /**
+     * Runs the NPC-driven teleport independently of interruptible actions.
+     */
+    fun start(caster: NPC) {
+        if (closed || introducing || spawned) return
+        introducing = true
+        data.mageArenaStage = 1
+        data.mageArenaBoss = form.ordinal
+        stopWalk(player)
+        stopWalk(caster)
+        player.lock(12)
+        caster.lock(12)
+        queueScript(player, 1, QueueStrength.SOFT) { stage ->
+            if (!isCurrent() || !player.isActive || DeathTask.isDead(player)) {
+                close()
+                return@queueScript stopExecuting(player)
+            }
+            when (stage) {
+                0 -> {
+                    caster.face(player)
+                    visualize(caster, Animations.HUMAN_CASTING_811, Graphics.TELEPORT_OTHER_CASTING_343)
                 }
-            },
-        )
+                2 -> {
+                    teleport(player, ARENA_TILE, TeleportManager.TeleportType.NORMAL)
+                    return@queueScript delayScript(player, 3)
+                }
+                3 -> {
+                    if (player.location != ARENA_TILE) {
+                        close()
+                        return@queueScript stopExecuting(player)
+                    }
+                    resetAnimator(player)
+                    kolodion.init()
+                    spawned = true
+                    visualize(kolodion, -1, Graphics.SMOKEPUFF_2_86)
+                    face(kolodion, player, 1)
+                }
+                6 -> sendChat(kolodion, if (form == KolodionNPC.KolodionType.HUMAN) {
+                    "You must prove yourself... now!"
+                } else {
+                    "Let us continue with our battle."
+                })
+                8 -> {
+                    introducing = false
+                    unlock(player)
+                    kolodion.isCommenced = true
+                    kolodion.setRandomSpell()
+                    kolodion.properties.combatPulse.attack(player)
+                    return@queueScript stopExecuting(player)
+                }
+            }
+            return@queueScript delayScript(player, 1)
+        }
     }
 
+    /**
+     * Checks whether this encounter still belongs to the player.
+     */
+    fun isCurrent(): Boolean = !closed && getSession(player) === this
+
+    /**
+     * Completes the duel and returns the player to the chamber.
+     */
+    fun finish() {
+        if (!isCurrent()) return
+        data.mageArenaStage = 2
+        data.mageArenaBoss = KolodionNPC.KolodionType.END.ordinal
+        teleport(player, RETURN_TILE)
+        unlock(player)
+        close()
+    }
+
+    /**
+     * Removes the encounter without resetting the saved boss progress.
+     */
     fun close() {
-        kolodion.clear()
-        getSession(player).close()
+        if (closed) return
+        val current = isCurrent()
+        closed = true
+        if (current) player.removeExtension(KolodionSession::class.java)
+        if (spawned && kolodion.isActive) kolodion.clear()
+        if (current && introducing && !DeathTask.isDead(player)) unlock(player)
+        introducing = false
     }
 
     companion object {
-        fun create(player: Player): KolodionSession = KolodionSession(player)
-        fun getSession(player: Player): KolodionSession = getSession(player)
+        private val ARENA_TILE = Location(3105, 3934, 0)
+        val RETURN_TILE = Location(2540, 4717, 0)
+
+        fun create(player: Player): KolodionSession {
+            getSession(player)?.close()
+            return KolodionSession(player).also { player.addExtension(KolodionSession::class.java, it) }
+        }
+
+        fun getSession(player: Player): KolodionSession? = player.getExtension(KolodionSession::class.java)
     }
 }

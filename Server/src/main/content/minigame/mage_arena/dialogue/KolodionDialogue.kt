@@ -1,21 +1,15 @@
 package content.minigame.mage_arena.dialogue
 
 import content.minigame.mage_arena.npc.KolodionSession
-import core.api.animate
 import core.api.getStatLevel
-import core.api.runTask
-import core.api.teleport
 import core.game.dialogue.Dialogue
+import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.TeleportManager
 import core.game.node.entity.skill.Skills
 import core.game.world.GameWorld.settings
-import core.game.world.map.Location
-import core.game.world.update.flag.context.Animation
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
-import shared.consts.Animations
 import shared.consts.NPCs
 
 /**
@@ -77,9 +71,9 @@ class KolodionDialogue(player: Player? = null) : Dialogue(player) {
             3 -> end()
             4 -> options("Can I fight here?", "What's the point of that?", "That's barbaric!").also { stage++ }
             5 -> when (buttonId) {
-                1 -> player("Can I fight here?").also { stage++ }
-                2 -> player("What's the point of that?").also { stage = 19 }
-                3 -> player("That's barbaric!").also { stage = END_DIALOGUE }
+                1 -> player(FaceAnim.HALF_ASKING, "Can I fight here?").also { stage++ }
+                2 -> player(FaceAnim.HALF_ASKING,"What's the point of that?").also { stage = 19 }
+                3 -> player(FaceAnim.ANNOYED,"That's barbaric!").also { stage = END_DIALOGUE }
             }
             6 -> npc("My arena is open to any high level wizard, but this is", "no game. Many wizards fall in this arena, never to rise", "again. The strongest mages have been destroyed.").also { stage++ }
             7 -> npc("If you're sure you want in?").also { stage++ }
@@ -101,7 +95,6 @@ class KolodionDialogue(player: Player? = null) : Dialogue(player) {
             17 -> npc("Not just any magician can enter - only the most", "powerful and most feared. Before you can use the", "power of this arena, you must prove yourself against", "me.").also { stage++ }
             18 -> {
                 end()
-                player.lock()
                 startFight(player)
             }
             19 -> npc("They want to crown themselves the best", "mage in all of " + settings!!.name + "!").also { stage = END_DIALOGUE }
@@ -110,13 +103,7 @@ class KolodionDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     private fun startFight(player: Player) {
-        player.getSavedData().activityData.mageArenaStage = 1
-        runTask(player, 1) {
-            npc.face(player)
-            animate(npc, Animation.create(Animations.HUMAN_CASTING_811))
-            teleport(player, Location.create(3105, 3934, 0), TeleportManager.TeleportType.NORMAL)
-            KolodionSession.create(player).start()
-        }
+        KolodionSession.create(player).start(npc)
     }
 
     override fun getIds(): IntArray = intArrayOf(NPCs.KOLODION_905)

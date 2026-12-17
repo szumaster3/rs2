@@ -5,6 +5,7 @@ import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.CombatSwingHandler
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.combat.MagicSwingHandler
 import core.game.node.entity.combat.spell.CombatSpell
 import core.game.node.entity.npc.AbstractNPC
@@ -46,6 +47,7 @@ class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSess
      */
     override fun init() {
         super.init()
+        properties.combatPulse.style = CombatStyle.MAGIC
         setRandomSpell()
     }
 
@@ -55,11 +57,12 @@ class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSess
     override fun handleTickActions() {
         super.handleTickActions()
         if (session == null) return
-        if (!session.player.isActive) {
-            clear()
+        if (!session.isCurrent() || !session.player.isActive || DeathTask.isDead(session.player)) {
+            session.close()
             return
         }
         if (isCommenced && !properties.combatPulse.isAttacking) {
+            setRandomSpell()
             properties.combatPulse.attack(session.player)
         }
     }
@@ -70,8 +73,8 @@ class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSess
      * @param killer The entity that killed the NPC.
      */
     override fun startDeath(killer: Entity) {
-        if (killer === session!!.player) {
-            type!!.transform(this, session!!.player)
+        if (session != null && killer === session.player) {
+            if (isCommenced && type != KolodionType.END) type?.transform(this, session.player)
             return
         }
         super.startDeath(killer)
@@ -92,18 +95,14 @@ class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSess
         KolodionNPC(id, location, null)
 
     override fun isAttackable(entity: Entity, style: CombatStyle, message: Boolean): Boolean {
-        if (style != CombatStyle.MAGIC) return false
-        if (session == null) return false
-        if (session.player !== entity) return false
-        return true
+        return isCommenced && style == CombatStyle.MAGIC && session != null && session.player === entity &&
+            session.isCurrent() && super.isAttackable(entity, style, message)
     }
 
-    override fun canSelectTarget(target: Entity): Boolean {
-        if (target is Player) {
-            if (target !== session!!.player) return false
-        }
-        return true
-    }
+    override fun canSelectTarget(target: Entity): Boolean =
+        isCommenced && session != null && session.isCurrent() && target === session.player
+
+    override fun canStartCombat(victim: Entity): Boolean = canSelectTarget(victim)
 
     override fun getIds(): IntArray =
         intArrayOf(
@@ -127,20 +126,24 @@ class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSess
 
         fun transform(npc: KolodionNPC, player: Player) {
             val newType = next()
-            npc.lock()
+            val session = npc.session ?: return
+            if (!session.isCurrent()) return
+            npc.isCommenced = false
+            npc.lock(8)
+            npc.properties.combatPulse.stop()
             npc.pulseManager.clear()
             npc.walkingQueue.reset()
             npc.impactHandler.disabledTicks = 50
-            player.getSavedData().activityData.mageArenaBoss = newType.ordinal
-            if (newType == END) {
-                player.lock()
-            }
-            player.lock(2)
+            player.lock(if (newType == END) 8 else 2)
             Pulser.submit(
                 object : Pulse(1, npc, player) {
                     var counter: Int = 0
 
                     override fun pulse(): Boolean {
+                        if (!session.isCurrent() || DeathTask.isDead(player)) {
+                            session.close()
+                            return true
+                        }
                         when (++counter) {
                             1 ->
                                 if (newType != GHOST)
@@ -155,11 +158,17 @@ class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSess
                             5 -> {
                                 npc.unlock()
                                 npc.animator.reset()
-                                npc.fullRestore()
                                 npc.type = newType
                                 npc.transform(newType.npcId)
-                                npc.impactHandler.disabledTicks = 1
-                                if (newType != END) npc.properties.combatPulse.attack(player)
+                                npc.fullRestore()
+                                if (newType != END) {
+                                    player.savedData.activityData.mageArenaBoss = newType.ordinal
+                                    npc.properties.combatPulse.style = CombatStyle.MAGIC
+                                    npc.setRandomSpell()
+                                    npc.impactHandler.disabledTicks = 1
+                                    npc.isCommenced = true
+                                    npc.properties.combatPulse.attack(player)
+                                }
                             }
                             6 -> {
                                 newType.appearMessage?.let { npc.sendChat(it) }
@@ -167,9 +176,7 @@ class KolodionNPC(id: Int = 0, location: Location? = null, session: KolodionSess
                                 return true
                             }
                             7 -> {
-                                player.unlock()
-                                player.getSavedData().activityData.mageArenaStage = 2
-                                player.properties.teleportLocation = Location(2540, 4717, 0)
+                                session.finish()
                                 return true
                             }
                         }

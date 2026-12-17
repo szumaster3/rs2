@@ -47,7 +47,7 @@ class ChamberGuardianDialogue(player: Player? = null) : Dialogue(player) {
         } else if (player.getSavedData().activityData.hasCompletedMageArena()) {
             when (stage) {
                 0 -> {
-                    godType = GodType.getCape(player)
+                    godType = GodType.values().firstOrNull { inEquipmentOrInventory(player, it.capeId) }
                     if (godType == null) {
                         player(FaceAnim.HALF_GUILTY, "Sorry, I'm still looking.").also { stage = END_DIALOGUE }
                     } else {

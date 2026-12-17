@@ -2,7 +2,6 @@ package content.minigame.mage_arena.npc
 
 import content.global.skill.magic.spells.ModernSpells
 import content.data.GodType
-import content.minigame.mage_arena.MageArena
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.combat.spell.CombatSpell
@@ -10,12 +9,11 @@ import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager.SpellBook
 import core.game.world.map.Location
-import core.game.world.update.flag.context.Animation
-import core.game.world.update.flag.context.Graphics
 import core.plugin.Initializable
 import core.tools.RandomFunction
 import shared.consts.NPCs
 
+@Initializable
 class BattleMageNPC : AbstractNPC {
     private val type: GodType?
 
@@ -38,10 +36,6 @@ class BattleMageNPC : AbstractNPC {
         properties.combatPulse.style = CombatStyle.MAGIC
     }
 
-    override fun visualize(animation: Animation?, graphics: Graphics?): Boolean {
-        return super.visualize(animation, graphics)
-    }
-
     override fun handleTickActions() {
         super.handleTickActions()
         if (properties.combatPulse.isAttacking && RandomFunction.random(20) < 6) {
@@ -56,11 +50,7 @@ class BattleMageNPC : AbstractNPC {
             if (type!!.isFriendly(target.asPlayer())) {
                 return false
             }
-            if (target.asPlayer().zoneMonitor.isInZone("mage arena")) {
-                if (MageArena().hasSession(target.asPlayer())) {
-                    return false
-                }
-            }
+            if (KolodionSession.getSession(target) != null) return false
         }
         return true
     }

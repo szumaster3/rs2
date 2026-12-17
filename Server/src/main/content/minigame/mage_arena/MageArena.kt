@@ -8,17 +8,18 @@ import core.game.node.entity.combat.CombatStyle
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
-import core.game.world.map.Location
 import core.game.world.map.zone.MapZone
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.map.zone.ZoneBuilder
 import core.game.world.map.zone.ZoneRestriction
+import core.plugin.Initializable
 import core.plugin.Plugin
 
 /**
  * Handles the Mage Arena zone.
  * @author Vexia
  */
+@Initializable
 class MageArena : MapZone("mage arena", true, ZoneRestriction.RANDOM_EVENTS), Plugin<Any> {
 
     @Throws(Throwable::class)
@@ -31,56 +32,36 @@ class MageArena : MapZone("mage arena", true, ZoneRestriction.RANDOM_EVENTS), Pl
         return null
     }
 
-    override fun enter(e: Entity): Boolean {
-        return super.enter(e)
-    }
-
     override fun leave(e: Entity, logout: Boolean): Boolean {
         if (e is Player) {
-            val p = e
-
-            if (!logout) {
-                Pulser.submit(object : Pulse(1, e) {
-                    override fun pulse(): Boolean {
-                        if (!p.zoneMonitor.isInZone("mage arena") && hasSession(p)) {
-                            getSession(p).close()
+            val session = KolodionSession.getSession(e)
+            if (session != null) {
+                if (logout) {
+                    e.location = KolodionSession.RETURN_TILE
+                    session.close()
+                } else {
+                    Pulser.submit(object : Pulse(1, e) {
+                        override fun pulse(): Boolean {
+                            if (!e.zoneMonitor.isInZone(name)) session.close()
+                            return true
                         }
-                        return true
-                    }
-                })
-                return true
-            }
-
-            if (hasSession(p)) {
-                getSession(p).close()
-            }
-
-            if (logout && hasSession(p)) {
-                p.location = Location.create(2540, 4717, 0)
+                    })
+                }
             }
         }
         return super.leave(e, logout)
     }
 
     override fun continueAttack(e: Entity, target: Node, style: CombatStyle, message: Boolean): Boolean {
-        if (style != CombatStyle.MAGIC) return false
-        if (target is Player && hasSession(target) && e !is KolodionNPC) return false
+        if (e is Player && style != CombatStyle.MAGIC) return false
+        if (target is Player) {
+            val session = KolodionSession.getSession(target)
+            if (session != null && (e !is KolodionNPC || e.session !== session)) return false
+        }
         return super.continueAttack(e, target, style, message)
     }
 
-    /**
-     * Get the session for a player.
-     */
-    fun getSession(player: Player?): KolodionSession {
-        return KolodionSession.getSession(player!!)
-    }
-
-    /**
-     * Checks if the player has a active session.
-     */
-    fun hasSession(player: Player?): Boolean {
-        return KolodionSession.getSession(player!!) != null
-    }
+    fun getSession(player: Player?): KolodionSession? = player?.let { KolodionSession.getSession(it) }
 
     override fun configure() {
         register(ZoneBorders(3093, 3914, 3115, 3952))
@@ -99,7 +80,7 @@ class MageArena : MapZone("mage arena", true, ZoneRestriction.RANDOM_EVENTS), Pl
         register(ZoneBorders(3119, 3942, 3123, 3945))
         register(ZoneBorders(3115, 3944, 3119, 3949))
         register(ZoneBorders(3119, 3942, 3119, 3952))
-        register(ZoneBorders(3120, 3940, 2125, 3945))
+        register(ZoneBorders(3120, 3940, 3125, 3945))
         register(ZoneBorders(3114, 3944, 3120, 3949))
         register(ZoneBorders(3114, 3942, 3117, 3952))
 

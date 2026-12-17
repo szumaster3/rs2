@@ -2,14 +2,11 @@ package content.minigame.mage_arena.plugin
 
 import content.data.GodType
 import core.api.*
-import core.game.global.action.PickupHandler.take
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
-import core.game.node.item.GroundItem
-import core.game.node.item.GroundItemManager
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Graphics
 import shared.consts.Animations
@@ -22,23 +19,9 @@ import shared.consts.Scenery
 class MageArenaPlugin: InteractionListener {
 
     override fun defineListeners() {
-        on(GOD_CAPE_ITEM_IDS, IntType.ITEM, "take", "drop") { player, node ->
-            val type = GodType.forCape(node.id)
-            if (getUsedOption(player) == "take") {
-                val capeOnGround = node as GroundItem
-                if (GodType.hasCape(player)) {
-                    GroundItemManager.destroy(capeOnGround)
-                    sendMessage(player, "You may only possess one sacred cape at a time. The conflicting powers of the capes drive them apart.")
-                } else {
-                    take(player, capeOnGround)
-                }
-                return@on true
-            } else {
-                if (type != null) {
-                    sendMessage(player, type.dropMessage)
-                    removeItem(player, type.capeId)
-                }
-            }
+        on(GOD_CAPE_ITEM_IDS, IntType.ITEM, "drop") { player, node ->
+            val type = GodType.forCape(node.id) ?: return@on false
+            if (removeItem(player, type.capeId)) sendMessage(player, type.dropMessage)
             return@on true
         }
 
