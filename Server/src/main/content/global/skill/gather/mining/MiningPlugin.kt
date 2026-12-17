@@ -48,7 +48,11 @@ class MiningPlugin : InteractionListener {
             "mine",
             persistent = true,
             allowedDistance = 1,
-            handler = ::handleMining,
+            approach = { player, _, _ ->
+                apRange(player, -1)
+                false
+            },
+            operate = ::handleMining,
         )
 
         /*
