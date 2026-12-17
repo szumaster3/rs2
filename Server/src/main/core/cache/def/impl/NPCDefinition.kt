@@ -81,11 +81,12 @@ class NPCDefinition(id: Int): Definition<NPC>() {
         private set
     var turnCCWAnimation: Int = 0
         private set
-    override val examine: String?
+    override val examine: String
         get() {
             val text = getConfiguration<String?>(NPCConfigParser.EXAMINE, examineText)
-            if (text != null || name.length <= 1) return text
-            return "It\'s a" + (if (StringUtils.isPlusN(name)) "n " else " ") + name + "."
+            if (text != null) return text
+            if (name.length <= 1) return ""
+            return "It's a${if (StringUtils.isPlusN(name)) "n" else ""} $name."
         }
     val varbitOffset: Int
         get() {

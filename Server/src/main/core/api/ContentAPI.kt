@@ -1092,6 +1092,142 @@ fun sendMessages(
 }
 
 /**
+ * Displays a dismissible chatbox message using a client-side script
+ * without altering the server-side interface state.
+ *
+ * @param player The player to send the message to.
+ * @param message The message to display.
+ * @param delay The delay in ticks. Defaults to -1 (no delay).
+ */
+fun sendChatboxMessage(
+    player: Player,
+    message: String,
+    delay: Int = -1,
+) {
+    if (delay > 0) {
+        GameWorld.Pulser.submit(object : Pulse(delay, player) {
+            override fun pulse(): Boolean {
+                // meslayer_mode1
+                player.packetDispatch.sendRunScript(102, "s", message)
+                return true
+            }
+        })
+    } else {
+        // meslayer_mode1
+        player.packetDispatch.sendRunScript(102, "s", message)
+    }
+}
+
+/**
+ * Closes the active client-side chatbox message or input prompt
+ * and clears any pending input callback.
+ *
+ * @param player The player whose chatbox prompt is closed.
+ */
+fun closeChatboxMessage(player: Player) {
+    removeAttribute(player, "runscript")
+    removeAttribute(player, "input-type")
+    removeAttribute(player, "parseamount")
+
+    // meslayer_close
+    player.packetDispatch.sendRunScript(101, "")
+}
+
+/**
+ * Opens a private message input prompt for the specified recipient.
+ *
+ * @param player The player receiving the prompt.
+ * @param receiver The name of the message recipient.
+ */
+fun sendPrivateMessageInput(
+    player: Player,
+    receiver: String,
+) {
+    removeAttribute(player, "runscript")
+    removeAttribute(player, "input-type")
+    removeAttribute(player, "parseamount")
+
+    // meslayer_mode6
+    player.packetDispatch.sendRunScript(107, "s", receiver)
+}
+
+/**
+ * Opens a numeric input prompt supporting K/M amount suffixes.
+ *
+ * @param player The player receiving the prompt.
+ * @param prompt The prompt message to display.
+ * @param handler The function handling the entered amount.
+ */
+fun sendAmountInput(
+    player: Player,
+    prompt: String,
+    handler: (Int) -> Unit,
+) {
+    sendInputDialogue(player, InputType.AMOUNT, prompt) {
+        handler(it as Int)
+    }
+}
+
+/**
+ * Opens a name input prompt accepting up to 20 characters.
+ *
+ * @param player The player receiving the prompt.
+ * @param prompt The prompt message to display.
+ * @param handler The function handling the entered name.
+ */
+fun sendNameInput(
+    player: Player,
+    prompt: String,
+    handler: (String) -> Unit,
+) {
+    sendInputDialogue(player, InputType.STRING_SHORT, prompt) {
+        handler(it as String)
+    }
+}
+
+/**
+ * Opens a text input prompt accepting up to 80 characters.
+ *
+ * @param player The player receiving the prompt.
+ * @param prompt The prompt message to display.
+ * @param handler The function handling the entered text.
+ */
+fun sendTextInput(
+    player: Player,
+    prompt: String,
+    handler: (String) -> Unit,
+) {
+    sendInputDialogue(player, InputType.STRING_LONG, prompt) {
+        handler(it as String)
+    }
+}
+
+/**
+ * Opens an editable text input prompt accepting up to 50 characters.
+ *
+ * @param player The player receiving the prompt.
+ * @param prompt The prompt message to display.
+ * @param initialText The initial text displayed in the input field.
+ * @param handler The function handling the entered text.
+ */
+fun sendEditableTextInput(
+    player: Player,
+    prompt: String,
+    initialText: String,
+    handler: (String) -> Unit,
+) {
+    removeAttribute(player, "parseamount")
+
+    // meslayer_mode13
+    player.packetDispatch.sendRunScript(2463, "ss", initialText, prompt)
+
+    setAttribute(player, "runscript", { value: Any ->
+        handler(value as String)
+    })
+    setAttribute(player, "input-type", InputType.STRING_LONG)
+}
+
+/**
  * Sends a chat message to the entity, optionally with a delay.
  *
  * @param entity The entity to send the chat message to.
@@ -2919,9 +3055,9 @@ fun sendDoubleItemDialogue(
     secondaryItem: Any,
     message: String
 ) {
-    when {
-        primaryItem is Item && secondaryItem is Item -> player.dialogueInterpreter.sendDoubleItemMessage(primaryItem, secondaryItem, message)
-        primaryItem is Int && secondaryItem is Int -> player.dialogueInterpreter.sendDoubleItemMessage(primaryItem, secondaryItem, message)
+    when (primaryItem) {
+        is Item -> player.dialogueInterpreter.sendDoubleItemMessage(primaryItem, secondaryItem as Item, *splitLines(message))
+        is Int -> player.dialogueInterpreter.sendDoubleItemMessage(primaryItem, secondaryItem as Int, *splitLines(message))
         else -> throw IllegalArgumentException("Item types must match: both Item or both Int")
     }
 }
@@ -2948,58 +3084,25 @@ fun sendInputDialogue(
 }
 
 /**
- * Sends an input dialogue to the player, with a specific input type.
+ * Send input dialogues based on type. Some dialogues are special and can't be covered by the other sendInputDialogue method
  *
- * @param player The player receiving the input dialogue.
- * @param type The type of input (e.g., numeric, string, etc.).
- * @param prompt The prompt message to show to the player.
- * @param handler The function to handle the player's input value.
+ * @param player the player to send the input dialogue to
+ * @param type the input type to send - an enum is available for this called InputType
+ * @param prompt what to prompt the player
+ * @param handler the method that handles the value from the input dialogue
  */
-fun sendInputDialogue(
-    player: Player,
-    type: InputType,
-    prompt: String,
-    handler: (value: Any) -> Unit,
-) {
-    removeAttribute(player, "parseamount")
+fun sendInputDialogue(player: Player, type: InputType, prompt: String, handler: (value: Any) -> Unit) {
     when (type) {
-        // meslayer_mode7 handles both plain quantities and K/M suffixes in CS2.
-        InputType.AMOUNT -> player.dialogueInterpreter.sendInput(false, prompt)
-
-        InputType.NUMERIC, InputType.STRING_SHORT ->
-            player.dialogueInterpreter.sendInput(
-                type != InputType.NUMERIC,
-                prompt,
-            )
-
-        InputType.STRING_LONG -> player.dialogueInterpreter.sendLongInput(prompt)
-        InputType.MESSAGE -> {
-            // Native message mode sends MESSAGE_PRIVATE, not a dialogue response.
-            removeAttribute(player, "runscript")
-            removeAttribute(player, "input-type")
-            player.dialogueInterpreter.sendMessageInput(prompt)
-            return
+        InputType.AMOUNT -> {
+            player.setAttribute("parseamount", true)
+            player.dialogueInterpreter.sendInput(true, prompt)
         }
+        InputType.NUMERIC, InputType.STRING_SHORT -> player.dialogueInterpreter.sendInput(type != InputType.NUMERIC, prompt)
+        InputType.STRING_LONG -> player.dialogueInterpreter.sendLongInput(prompt)
+        InputType.MESSAGE -> player.dialogueInterpreter.sendMessageInput(prompt)
     }
-
     setAttribute(player, "runscript", handler)
     setAttribute(player, "input-type", type)
-}
-
-/**
- * Opens a free-text input prompt with an optional existing value (50 characters).
- */
-fun sendEditableInputDialogue(
-    player: Player,
-    prompt: String,
-    initialText: String,
-    handler: (value: Any) -> Unit,
-) {
-    removeAttribute(player, "parseamount")
-    // meslayer_mode13 takes (prompt, initialText); script arguments use wire order.
-    player.packetDispatch.sendRunScript(2463, "ss", initialText, prompt)
-    setAttribute(player, "runscript", handler)
-    setAttribute(player, "input-type", InputType.STRING_LONG)
 }
 
 /**

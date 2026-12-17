@@ -372,7 +372,7 @@ object PacketProcessor {
                 val def = ItemDefinition.forId(pkt.id) ?: return
                 pkt.player.debug("[ITEM] ID: ${pkt.id} Value: ${def.cost} Model: ${def.interfaceModelId}")
                 if (!pkt.player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false))
-                    pkt.player.packetDispatch.sendRunScript(102, "s", def.examine)
+                    sendChatboxMessage(pkt.player, def.examine)
                   else
                     pkt.player.sendMessage(def.examine)
 
@@ -385,7 +385,7 @@ object PacketProcessor {
                 def.configFile?.let { pkt.player.debug("Varbit: ${it.id}") }
                 pkt.player.debug("------------------------------")
                 if (!pkt.player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false))
-                    pkt.player.packetDispatch.sendRunScript(102, "s", def.examine)
+                    sendChatboxMessage(pkt.player, def.examine)
                 else
                     pkt.player.sendMessage(def.examine)
             }
@@ -398,7 +398,7 @@ object PacketProcessor {
                     pkt.player.debug("Varbit: ${def.configFileId}")
                 pkt.player.debug("------------------------------")
                 if (!pkt.player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false))
-                    pkt.player.packetDispatch.sendRunScript(102, "s", def.examine)
+                    sendChatboxMessage(pkt.player, def.examine)
                 else
                     pkt.player.sendMessage(def.examine)
             }

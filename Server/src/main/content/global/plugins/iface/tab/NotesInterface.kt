@@ -60,17 +60,17 @@ class NotesInterface : InterfaceListener, PersistPlayer {
             sendMessage(player, "You cannot add any more notes.")
             return
         }
-        sendEditableInputDialogue(player, "Add note:", index?.let { before[it].text }.orEmpty()) { input ->
+        sendEditableTextInput(player, "Add note:", index?.let { before[it].text }.orEmpty()) { input ->
             val text = (input as? String)?.takeIf { it.isNotBlank() && it.length <= MAX_LENGTH }
-                ?: return@sendEditableInputDialogue
+                ?: return@sendEditableTextInput
             if (player.details.isMuted) {
                 sync(player)
-                return@sendEditableInputDialogue
+                return@sendEditableTextInput
             }
-            if (player.interfaceManager.getComponent(ID) == null || notes(player) != before) return@sendEditableInputDialogue
+            if (player.interfaceManager.getComponent(ID) == null || notes(player) != before) return@sendEditableTextInput
             if (player.session?.chatPasswordGuard?.matches(text) == true) {
                 sendMessage(player, "Please do not enter your password here!")
-                return@sendEditableInputDialogue
+                return@sendEditableTextInput
             }
             // notes_build applies script2446 to the displayed text, not the stored note.
             val value = ProfanityFilter.filter(text)

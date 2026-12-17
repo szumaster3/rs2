@@ -142,7 +142,7 @@ class MiningPlugin : InteractionListener {
         val isSandstone = resource.identifier == MiningNode.SANDSTONE.identifier
         val isMagicStone = resource.identifier == MiningNode.MAGIC_STONE_0.identifier
         val isObsidian = resource.identifier == MiningNode.OBSIDIAN_0.identifier
-        val isTutorialIsland = getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)
+        val isTutorial = getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)
 
         if (!finishedMoving(player)) {
             return true
@@ -205,9 +205,9 @@ class MiningPlugin : InteractionListener {
                 getItemName(reward).lowercase()
             }
 
-            if (!isTutorialIsland) {
+            if (!isTutorial) {
                 val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
-                sendDialogue(player, "You manage to mine some ${rewardName.lowercase()}.")
+                sendChatboxMessage(player, "You manage to mine some ${rewardName.lowercase()}.")
                 TutorialStage.load(player, tutStage)
             } else if (isGems) {
                 sendMessage(player, "You get ${prependArticle(rewardName)}.")

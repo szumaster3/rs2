@@ -34,14 +34,9 @@ class TutorialPlugin : InteractionListener {
 
             if (tutorialStage != 3) {
                 if(player.location.x < 3097) {
-                    sendPlainDialogue(player,false,
-                        "",
-                        "You need to talk to the ${GameWorld.settings?.name ?: "Gielinor"} Guide before you are allowed to",
-                        "proceed through this door.",
-                        ""
-                    )
+                    sendChatboxMessage(player, "You need to talk to the ${GameWorld.settings?.name ?: "Gielinor"} Guide before you are allowed to proceed through this door.")
                 } else {
-                    sendDialogue(player, "You've already done that. Perhaps you should move on.")
+                    sendChatboxMessage(player, "You've already done that. Perhaps you should move on.")
                 }
                 return@on false
             }
@@ -240,7 +235,7 @@ class TutorialPlugin : InteractionListener {
          */
 
         on(Scenery.LADDER_3031, IntType.SCENERY, "climb-down") { player, _ ->
-            sendDialogue(player, "You've already done that. Perhaps you should move on.")
+            sendChatboxMessage(player, "You've already done that. Perhaps you should move on.")
             return@on false
         }
 
@@ -325,8 +320,7 @@ class TutorialPlugin : InteractionListener {
         onEquip(intArrayOf(BRONZE_AXE, BRONZE_PICKAXE, BRONZE_DAGGER)) { player, _ ->
             val stage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
             if (stage < 47) {
-                sendDialogue(player, "You'll be told how to equip items later.")
-                TutorialStage.load(player, stage)
+                sendChatboxMessage(player,"You'll be told how to equip items later.")
                 return@onEquip false
             }
             return@onEquip true

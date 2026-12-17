@@ -288,6 +288,43 @@ public final class DialogueInterpreter {
         return player.getInterfaceManager().chatbox;
     }
 
+    public Component sendDoubleItemMessage(int first, int second, String... message) {
+        return sendDoubleItemMessage(new Item(first), new Item(second), message);
+    }
+
+    public Component sendDoubleItemMessage(Item first, Item second, String... messages) {
+        int interfaceId = 240 + messages.length;
+        var dispatch = player.getPacketDispatch();
+        var manager = player.getInterfaceManager();
+
+        dispatch.sendString("", interfaceId, 3);
+
+        for (int i = 0; i < messages.length; i++) {
+            dispatch.sendString(messages[i], interfaceId, 4 + i);
+        }
+
+        Item[] items = {first, second};
+
+        for (int i = 0; i < items.length; i++) {
+            Item item = items[i];
+            ItemDefinition def = ItemDefinition.forId(item.getId());
+            int child = i + 1;
+
+            dispatch.sendInterfaceConfig(interfaceId, child, false);
+            dispatch.sendItemOnInterface(item.getId(), item.getAmount(), interfaceId, child);
+            dispatch.sendAngleOnInterface(interfaceId, child,
+                    (int) (def.getZoom2d() / 1.5),
+                    def.getXAngle2d(),
+                    def.getYAngle2d()
+            );
+            dispatch.sendRepositionOnInterface(interfaceId, child,
+                    40 + i * 20, 40 + i * 25);
+        }
+
+        manager.openChatbox(interfaceId);
+        return manager.chatbox;
+    }
+
     public Component sendDoubleItemMessage(Item first, Item second, String message) {
         return sendDoubleItemMessage(first.getId(), second.getId(), message);
     }
