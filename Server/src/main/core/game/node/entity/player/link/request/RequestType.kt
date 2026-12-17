@@ -50,6 +50,6 @@ open class RequestType(
         /**
          * Assist request type, allowing players to request assistance.
          */
-        val ASSIST = RequestType("Sending assistance request...", "wishes to be assisted.", AssistSessionPulse(), 10)
+        val ASSIST = RequestType("Sending assistance request...", "is requesting your assistance.", AssistSessionPulse(), 10)
     }
 }
