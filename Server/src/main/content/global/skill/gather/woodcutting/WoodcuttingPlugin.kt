@@ -140,7 +140,7 @@ class WoodcuttingPlugin : InteractionListener {
                         }
                     }
                 } else if(!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
-                    sendItemDialogue(player, Items.LOGS_1511, "You get some $itemName.")
+                    sendItemOverlayDialogue(player, Items.LOGS_1511, "You get some $itemName.")
                 } else {
                     sendMessage(player, "You get some $itemName.")
                 }

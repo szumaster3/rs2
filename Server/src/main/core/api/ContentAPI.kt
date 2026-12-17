@@ -1352,6 +1352,36 @@ fun sendUnclosablePlainDialogue(
 }
 
 /**
+ * Sends a titled dialogue that cannot be closed by the player.
+ *
+ * @param player The player receiving the dialogue.
+ * @param title The dialogue title.
+ * @param message The dialogue lines (up to six).
+ */
+fun sendUnclosableTitledDialogue(
+    player: Player,
+    title: String,
+    vararg message: String,
+) {
+    Component.setUnclosable(player, sendTitledDialogue(player, title, *message))
+}
+
+/**
+ * Sends a scrollable titled dialogue that cannot be closed by the player.
+ *
+ * @param player The player receiving the dialogue.
+ * @param title The dialogue title.
+ * @param message The dialogue lines (up to eleven).
+ */
+fun sendUnclosableScrollableDialogue(
+    player: Player,
+    title: String,
+    vararg message: String,
+) {
+    Component.setUnclosable(player, sendScrollableDialogue(player, title, *message))
+}
+
+/**
  * Animates an entity using the provided animation, with an option to force the animation.
  *
  * @param entity The entity to animate.

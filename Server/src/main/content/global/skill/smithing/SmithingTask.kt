@@ -48,7 +48,7 @@ class SmithingTask(
         if (item?.id != Items.BRONZE_DAGGER_1205 &&
             !getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)
         ) {
-            sendDialogue(player, "You cannot make this on Tutorial Island.")
+            sendChatboxMessage(player, "You cannot make this on Tutorial Island.")
             return false
         }
 
