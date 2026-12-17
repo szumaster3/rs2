@@ -8,6 +8,7 @@ import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
+import core.tools.StringUtils
 import shared.consts.Components
 import shared.consts.Items
 
@@ -59,8 +60,14 @@ class SlayerRewardInterface : InterfaceListener {
                 // Block task (100 points).
                 24,
                 27 -> {
-                    if (mgr.task == null) {
-                        sendMessage(player, "You don't have a slayer task.")
+                    val task = mgr.activeTask
+                    if (task == null) {
+                        sendMessage(player, "You don't have an active task right now.")
+                        return@onNative true
+                    }
+
+                    if (task in mgr.removed) {
+                        sendMessage(player, "You have already blocked this task.")
                         return@onNative true
                     }
 
@@ -82,7 +89,7 @@ class SlayerRewardInterface : InterfaceListener {
                     }
 
                     if (purchase(player, 100)) {
-                        mgr.task?.let { mgr.removed.add(it) }
+                        mgr.removed.add(task)
                         mgr.clear()
                         updateInterface(player, component)
                     }
@@ -244,7 +251,7 @@ class SlayerRewardInterface : InterfaceListener {
 
                 for (i in 0 until 4) {
                     val task: Tasks? = if (i < mgr.removed.size) mgr.removed[i] else null
-                    sendString(player, task?.name ?: letters[i], comp.id, childs[i])
+                    sendString(player, task?.let { StringUtils.formatDisplayName(it.name) } ?: letters[i], comp.id, childs[i])
                 }
 
                 sendString(player, spacing + points, comp.id, 19)
