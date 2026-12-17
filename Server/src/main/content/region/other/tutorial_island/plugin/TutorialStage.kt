@@ -13,12 +13,14 @@ import core.game.node.entity.player.link.HintIconManager
 import core.game.node.item.Item
 import core.game.world.GameWorld.settings
 import core.game.world.map.Location
+import core.game.world.map.RegionManager
 import core.game.world.repository.Repository
 import core.worker.ManagementEvents
 import proto.management.JoinClanRequest
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.NPCs
+import shared.consts.Scenery
 import shared.consts.Vars
 import java.util.*
 
@@ -62,6 +64,7 @@ object TutorialStage {
             player.hook(Event.ButtonClicked, TutorialButtonReceiver)
             player.hook(Event.Interacted, TutorialInteractionReceiver)
             player.hook(Event.ItemEquipped, TutorialEquipReceiver)
+            player.hook(Event.InterfaceOpened, TutorialInterfaceReceiver)
             player.hook(Event.DialogueClosed, TutorialDialogueCloseReceiver)
             player.hook(Event.ResourceProduced, TutorialResourceReceiver)
             player.hook(Event.UsedWith, TutorialUseWithReceiver)
@@ -203,21 +206,56 @@ object TutorialStage {
             7 -> {
                 hideTabs(player, login)
                 removeHintIcon(player)
-                sendUnclosableTitledDialogue(player, "Woodcutting", "", "Your character is attempting to cut down the tree.", "If you stopped chopping, click on a nearby tree again.", "If you lose your axe, speak to Brynna.")
+                sendUnclosableTitledDialogue(
+                    player,
+                    "",
+                    "",
+                    "",
+                    "Please wait.",
+                    "Your character is now attempting to cut down the tree. Sit back for a",
+                    "moment while " + (if (player.appearance.isMale) "he" else "she") + " does all the hard work.",
+                    "",
+                )
             }
 
             8 -> {
                 hideTabs(player, login)
+                removeHintIcon(player)
                 if (!inInventory(player, Items.LOGS_1511)) {
-                    sendUnclosableTitledDialogue(player, "Making a fire", "", "Chop down another tree to get some logs.", "Use your tinderbox on the logs to light a fire.", "Speak to Brynna if you have lost your tools.")
+                    registerHintIcon(player, Location(3100, 3095, 0), 100) // TREE
+                    sendUnclosableTitledDialogue(
+                        player,
+                        "Cut down a tree",
+                        "",
+                        "You can click on the backpack icon at any time to view the items that",
+                        "you currently have in your inventory. You will see that you now have",
+                        "an axe in your inventory. Use this to get some logs by clicking on",
+                        "one of the trees in the area.",
+                    )
                 } else {
-                    sendUnclosableTitledDialogue(player, "Making a fire", "", "Use your tinderbox on the logs in your inventory.", "If you lose your tinderbox, speak to Brynna.")
+                    sendUnclosableTitledDialogue(
+                        player,
+                        "Making a fire",
+                        "",
+                        "Well done! You managed to cut some logs from the tree! Next,",
+                        "use the tinderbox in your inventory to light the logs.",
+                        "First click on the tinderbox to 'use' it.",
+                        "Then click on the logs in your inventory to light them.",
+                    )
                 }
             }
 
             9 -> {
                 hideTabs(player, login)
-                sendUnclosableTitledDialogue(player, "Making a fire", "", "Your character is attempting to light the fire.", "If you stopped, use the tinderbox on the logs again.", "Chop another tree if you have lost your logs.")
+                sendUnclosableTitledDialogue(
+                    player,
+                    "",
+                    "",
+                    "Please wait.",
+                    "Your character is now attempting to light the fire.",
+                    "This should only take a few seconds.",
+                    "",
+                )
             }
 
             10 -> {
@@ -269,26 +307,66 @@ object TutorialStage {
 
             13 -> {
                 hideTabs(player, login)
-                sendUnclosableTitledDialogue(player, "Fishing", "", "Your character is attempting to catch some shrimp.", "If you stop fishing, click the fishing spot again.", "Speak to Brynna if you have lost your net.")
+                setVarbit(player, FLASHING_ICON, 0)
+                removeHintIcon(player)
+                sendUnclosableTitledDialogue(
+                    player,
+                    "Please wait.",
+                    "",
+                    "This should only take a few seconds.",
+                    "As you gain Fishing experience you'll find that there are many",
+                    "types of fish and many ways to catch them.",
+                )
             }
 
             14 -> {
                 hideTabs(player, login)
                 setVarbit(player, FLASHING_ICON, 0)
+                removeHintIcon(player)
                 if (!inInventory(player, Items.RAW_SHRIMPS_317)) {
-                    sendUnclosableTitledDialogue(player, "Cooking your shrimp", "", "Catch some more shrimp in the pond.", "Speak to Brynna if you have lost your fishing net.", "Then light a fire and cook the shrimp on it.")
+                    Repository.findNPC(NPCs.NPC_0_48_48_NEWBIEFISHING_952)?.let { registerHintIcon(player, it) }
+                    sendUnclosableTitledDialogue(
+                        player,
+                        "Catch some shrimp",
+                        "",
+                        "Click on the bubbling fishing spot, indicated by the flashing",
+                        "arrow. Remember, you can check your inventory by clicking the",
+                        "backpack icon.",
+                    )
+                } else if (RegionManager.getLocalScenery(player, 8).any { it.id == Scenery.FIRE_2732 }) {
+                    sendUnclosableTitledDialogue(
+                        player,
+                        "Cooking your shrimp",
+                        "",
+                        "Now right click on the shrimp and select the use option. Next,",
+                        "left click on the fire you just lit. If while doing this you look in",
+                        "the top left of the screen, you will see the instruction that",
+                        "you're giving your character.",
+                    )
                 } else {
-                    sendUnclosableTitledDialogue(player, "Cooking your shrimp", "", "Use your raw shrimp on a nearby fire to cook them.", "If there is no fire, chop a tree and light the logs.", "Speak to Brynna if you have lost your tools.")
+                    sendUnclosableTitledDialogue(
+                        player,
+                        "Cooking your shrimp",
+                        "",
+                        "Now you have caught some shrimp, let's cook it. First light a",
+                        "fire: chop down a tree and then use the tinderbox on the logs.",
+                        "If you've lost your axe or tinderbox Brynna will give you",
+                        "another.",
+                    )
                 }
             }
 
             15 -> {
                 hideTabs(player, login)
-                if (inInventory(player, Items.RAW_SHRIMPS_317)) {
-                    sendUnclosableTitledDialogue(player, "Cooking your shrimp", "", "Try cooking your shrimp on a fire again.", "If there is no fire, chop a tree and light the logs.")
-                } else {
-                    sendUnclosableTitledDialogue(player, "Burning your shrimp", "", "You have burnt your shrimp. This is normal.", "Catch some more shrimp, then cook them on a fire.", "Speak to Brynna if you have lost your tools.")
-                }
+                sendUnclosableTitledDialogue(
+                    player,
+                    "Burning your shrimp",
+                    "",
+                    "You have just burnt your first shrimp. This is normal. As you",
+                    "get more experience in Cooking you will burn stuff less often.",
+                    "Let's try cooking without burning it this time. First catch some",
+                    "more shrimp, then use them on a fire.",
+                )
             }
 
             16 -> {
@@ -342,9 +420,9 @@ object TutorialStage {
                     player,
                     "Making dough",
                     "",
-                    "Mix flour and water to make dough. Use the bucket of water",
-                    "on the pot of flour in your inventory. If you have lost either",
-                    "ingredient, talk to Lev for a replacement.",
+                    "This is the base for many of the meals. To make dough we must",
+                    "mix flour and water. First, right click the bucket of water and",
+                    "select use, then left click on the pot of flour.",
                 )
             }
 
@@ -352,11 +430,27 @@ object TutorialStage {
                 hideTabs(player, login)
                 removeHintIcon(player)
                 if (inInventory(player, Items.BREAD_DOUGH_2307)) {
-                    registerHintIcon(player, Location(3076, 3081, 0), 50)
-                    sendUnclosableTitledDialogue(player, "Cooking dough", "", "Use your dough on the range shown by the arrow.", "If you lose your dough, talk to Lev for ingredients.")
+                    registerHintIcon(player, Location(3076, 3081, 0), 50) // COOKING RANGE
+                    sendUnclosableTitledDialogue(
+                        player,
+                        "Cooking dough",
+                        "",
+                        "Now you have made dough, you can cook it. To cook the dough,",
+                        "use it with the range shown by the arrow. If you lose your",
+                        "dough, talk to Lev - he will give you more ingredients."
+                    )
                 } else {
-                    Repository.findNPC(NPCs.MASTER_CHEF_942)?.let { registerHintIcon(player, it) }
-                    sendUnclosableTitledDialogue(player, "Making dough", "", "Mix a pot of flour with a bucket of water to make more dough.", "Speak to Lev if you have lost either ingredient.", "Then cook the dough on the range.")
+                    if (!inInventory(player, Items.BUCKET_OF_WATER_1929) || !inInventory(player, Items.POT_OF_FLOUR_1933)) {
+                        Repository.findNPC(NPCs.MASTER_CHEF_942)?.let { registerHintIcon(player, it) }
+                    }
+                    sendUnclosableTitledDialogue(
+                        player,
+                        "Making dough",
+                        "",
+                        "This is the base for many of the meals. To make dough we must",
+                        "mix flour and water. First, right click the bucket of water and",
+                        "select use, then left click on the pot of flour.",
+                    )
                 }
             }
 
@@ -554,9 +648,17 @@ object TutorialStage {
             }
 
             33 -> {
+                hideTabs(player, login)
                 removeHintIcon(player)
                 registerHintIcon(player, Location(3086, 9501, 0), 50)
-                sendUnclosableTitledDialogue(player, "Prospecting", "", "Right click on the copper rocks and select Prospect.", "If you interrupted the action, try again.")
+                sendUnclosableTitledDialogue(
+                    player,
+                    "It's tin.",
+                    "",
+                    "So now you know there's tin in the grey rocks, try prospecting the",
+                    "brown ones next.",
+                    ""
+                )
             }
 
             34 -> {
@@ -617,7 +719,15 @@ object TutorialStage {
                 hideTabs(player, login)
                 removeHintIcon(player)
                 registerHintIcon(player, Location(3079, 9496, 0), 50)
-                sendUnclosableTitledDialogue(player, "Smelting", "", "Use tin or copper ore on the furnace to make a bronze bar.", "If you lost either ore, mine some more or speak to Dezzick.")
+                sendUnclosableTitledDialogue(
+                    player,
+                    "Smelting",
+                    "",
+                    "You should now have both some copper and tin ore. So let's",
+                    "smelt them to make a bronze bar. To do this, right click on",
+                    "either tin or copper ore and select use then left click on the",
+                    "furnace. Try it now.",
+                )
             }
 
             40 -> {
@@ -638,13 +748,29 @@ object TutorialStage {
                 hideTabs(player, login)
                 removeHintIcon(player)
                 registerHintIcon(player, Location(3084, 9499, 0), 50)
-                sendUnclosableTitledDialogue(player, "Smithing a dagger", "", "Use a bronze bar on an anvil while carrying a hammer.", "If you have lost the bar, smelt another one first.", "Dezzick can replace any missing supplies.")
+                sendUnclosableTitledDialogue(
+                    player,
+                    "Smithing a dagger",
+                    "",
+                    "To smith you'll need a hammer - like the one you were given by",
+                    "Dezzick - access to an anvil like the one with the arrow over it",
+                    "and enough metal bars to make what you are trying to smith.",
+                    "To start the process, use the bar on one of the anvils.",
+                )
             }
 
             42 -> {
                 hideTabs(player, login)
                 removeHintIcon(player)
-                sendUnclosableTitledDialogue(player, "Smithing a dagger", "", "Select the bronze dagger in the Smithing menu.", "If you closed it, use a bronze bar on the anvil again.", "If you lost the bar or hammer, speak to Dezzick.")
+                sendUnclosableTitledDialogue(
+                    player,
+                    "Smithing a dagger.",
+                    "",
+                    "Now you have the Smithing menu open, you will see a list of all",
+                    "the things you can make. Only the dagger can be made at your",
+                    "skill level; this is shown by the white text under it. You'll need",
+                    "to select the dagger to continue.",
+                )
             }
 
             43 -> {
@@ -688,21 +814,24 @@ object TutorialStage {
                     "icon of a man, the one to the right of your backpack icon.",
                     "",
                 )
-
             }
 
             46 -> {
                 hideTabs(player, login)
                 removeHintIcon(player)
                 setVarbit(player, FLASHING_ICON, 0)
-                sendUnclosableTitledDialogue(
-                    player,
-                    "This is your worn equipment.",
-                    "",
-                    "From here you can see what items you have equipped. You will",
-                    "notice the button 'Show Equipment Stats'. Click on this now to",
-                    "display the details of what you have equipped.",
-                )
+                if (player.interfaceManager.hasMainComponent(Components.EQUIP_SCREEN2_667)) {
+                    showWornInterfaceInstruction(player)
+                } else {
+                    sendUnclosableTitledDialogue(
+                        player,
+                        "This is your worn equipment.",
+                        "",
+                        "From here you can see what items you have equipped. You will",
+                        "notice the button 'Show Equipment Stats'. Click on this now to",
+                        "display the details of what you have equipped.",
+                    )
+                }
             }
 
             47 -> {
@@ -1094,6 +1223,21 @@ object TutorialStage {
         }
     }
 
+    fun showWornInterfaceInstruction(player: Player) {
+        if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false) &&
+            getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) == 46 &&
+            player.interfaceManager.hasMainComponent(Components.EQUIP_SCREEN2_667)) {
+            sendUnclosableTitledDialogue(
+                player,
+                "Worn interface",
+                "",
+                "You can see what items you are wearing in the worn equipment",
+                "to the left of the screen, with their combined statistics on the",
+                "right. Let's add something. Left click your dagger to 'wield' it.",
+            )
+        }
+    }
+
     @JvmStatic
     fun onBankOpened(player: Player) {
         if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false) &&
@@ -1199,6 +1343,7 @@ object TutorialStage {
             player.unhook(TutorialUseWithReceiver)
             player.unhook(TutorialInteractionReceiver)
             player.unhook(TutorialEquipReceiver)
+            player.unhook(TutorialInterfaceReceiver)
             player.unhook(TutorialDialogueCloseReceiver)
             player.unhook(TutorialButtonReceiver)
 

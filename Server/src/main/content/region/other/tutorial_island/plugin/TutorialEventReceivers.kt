@@ -216,6 +216,7 @@ object TutorialFireReceiver : EventHook<LitFireEvent> {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 10)
                 TutorialStage.load(player, 10)
             }
+            14 -> TutorialStage.load(player, 14)
         }
     }
 }
@@ -300,5 +301,12 @@ object TutorialDialogueCloseReceiver : EventHook<DialogueCloseEvent> {
             }
             return@queueScript stopExecuting(entity)
         }
+    }
+}
+
+object TutorialInterfaceReceiver : EventHook<InterfaceOpenEvent> {
+    override fun process(entity: Entity, event: InterfaceOpenEvent) {
+        if (entity !is Player || event.component.id != Components.EQUIP_SCREEN2_667) return
+        TutorialStage.showWornInterfaceInstruction(entity)
     }
 }
