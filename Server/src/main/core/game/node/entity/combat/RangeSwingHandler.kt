@@ -29,13 +29,14 @@ import kotlin.math.ceil
 import kotlin.math.floor
 
 /**
- * Handles the range combat swings.
+ * Handles ranged attacks, ammunition, projectiles and damage calculation.
  * @author Emperor
  * @author Ceikry, conversion to Kotlin + cleanup
  */
 open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandler(CombatStyle.RANGE, *flags) {
+    
     /**
-     * Constructs a new `RangeSwingHandler` {@Code Object}.
+     * Checks line of sight, attack range and movement interaction.
      */
     override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
         if (!LineValidator.hasLineOfSight(entity, victim, false)) {
@@ -75,6 +76,9 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         return InteractionType.NO_INTERACT
     }
 
+    /**
+     * Rolls ranged damage, consumes ammunition and returns the impact delay in ticks.
+     */
     override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
         configureRangeData(entity, state)
         if (state!!.weapon == null || !hasAmmo(entity, state)) {
@@ -118,9 +122,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
     }
 
     /**
-     * Configures the range data.
-     * @param entity The entity.
-     * @param state The battle state.
+     * Initializes ranged weapon and ammunition data for the current attack.
      */
     fun configureRangeData(entity: Entity?, state: BattleState?) {
         state!!.style = CombatStyle.RANGE
@@ -145,6 +147,9 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         state.weapon = w
     }
 
+    /**
+     * Applies ammunition or NPC poison effects before standard battle adjustments.
+     */
     override fun adjustBattleState(entity: Entity, victim: Entity, state: BattleState) {
         if (state.ammunition != null && entity is Player) {
             val damage = state.ammunition.poisonDamage
@@ -162,11 +167,21 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         super.adjustBattleState(entity, victim, state)
     }
 
+    /**
+     * Sends ranged projectiles, attack graphics and the firing animation.
+     */
     override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
         var start: Graphics? = null
         if (state!!.ammunition != null) {
             start = state.ammunition.startGraphics
-            state.ammunition.projectile?.copy(entity, victim, 5.0)?.send()
+            state.ammunition.projectile?.let { template ->
+                val projectile = template.copy(entity, victim, 5.0)
+                if (template.speed <= template.startDelay) {
+                    projectile.speed += template.startDelay + 5 - template.speed
+                }
+                projectile.speed = maxOf(projectile.speed, projectile.startDelay + 1)
+                projectile.send()
+            }
             if (state.weapon.type == WeaponType.DOUBLE_SHOT && state.ammunition.darkBowGraphics != null) {
                 start = state.ammunition.darkBowGraphics
                 val speed = (55 + entity.location.getDistance(victim!!.location) * 10).toInt()
@@ -203,6 +218,9 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         entity.visualize(entity.properties.attackAnimation, start)
     }
 
+    /**
+     * Applies bolt effects, ranged damage and any delayed secondary hit.
+     */
     override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
         if (state!!.ammunition != null && state.ammunition.effect != null && state.ammunition.effect != BoltEffect.DIAMOND && state.ammunition.effect!!.canFire(
                 state
@@ -218,6 +236,9 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         if (state.secondaryHit > -1) {
             val hitt = state.secondaryHit
             GameWorld.Pulser.submit(object : Pulse(1, victim) {
+                /**
+                 * Applies the secondary ranged hit on the next tick.
+                 */
                 override fun pulse(): Boolean {
                     victim.impactHandler.handleImpact(entity, hitt, CombatStyle.RANGE, state)
                     return true
@@ -226,10 +247,16 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         }
     }
 
+    /**
+     * Plays the victim's defence animation.
+     */
     override fun visualizeImpact(entity: Entity?, victim: Entity?, state: BattleState?) {
         victim!!.animate(victim.properties.defenceAnimation)
     }
 
+    /**
+     * Calculates ranged accuracy using levels, prayers, stance and equipment bonuses.
+     */
     override fun calculateAccuracy(entity: Entity?): Int {
         entity ?: return 0
 
@@ -260,6 +287,9 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         return 0
     }
 
+    /**
+     * Calculates maximum ranged damage using effective levels and strength bonuses.
+     */
     override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int {
         entity ?: return 0
 
@@ -299,6 +329,9 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         return 0
     }
 
+    /**
+     * Calculates defence against ranged attacks using the attacker's style bonus type.
+     */
     override fun calculateDefence(victim: Entity?, attacker: Entity?): Int {
         victim ?: return 0
         attacker ?: return 0
@@ -325,6 +358,9 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         return 0
     }
 
+    /**
+     * Returns the ranged Void equipment multiplier for the specified skill.
+     */
     override fun getSetMultiplier(e: Entity?, skillId: Int): Double {
         if (skillId == Skills.RANGE) {
             if (e is Player && e.isWearingVoid(CombatStyle.RANGE)) {
@@ -334,6 +370,9 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         return 1.0
     }
 
+    /**
+     * Resolves Karil's equipment set or falls back to the standard set lookup.
+     */
     override fun getArmourSet(e: Entity?): ArmourSet? {
         return if (ArmourSet.KARIL.isUsing(e)) {
             ArmourSet.KARIL
@@ -342,10 +381,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
 
     companion object {
         /**
-         * Checks if the entity has the ammunition needed to proceed.
-         * @param e The entity.
-         * @param state The battle state.
-         * @return `True` if so.
+         * Checks ammunition compatibility and quantity, allowing single-shot fallback.
          */
         fun hasAmmo(e: Entity?, state: BattleState?): Boolean {
             if (e !is Player) {
@@ -373,10 +409,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         }
 
         /**
-         * Uses the ammunition for the range weapon.
-         * @param e The entity.
-         * @param state The battle state.
-         * @param location The drop location.
+         * Consumes ammunition and handles recovery, ground drops and depletion messages.
          */
         fun useAmmo(e: Entity, state: BattleState, location: Location?) {
             var dropLocation = location
@@ -421,9 +454,7 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         }
 
         /**
-         * Checks if ammunition should be saved.
-         * @param e The entity.
-         * @return `True` if so.
+         * Returns the ammunition drop multiplier, or -1.0 when ammunition is retained.
          */
         private fun getDropRate(e: Entity?): Double {
             if (e is Player) {
