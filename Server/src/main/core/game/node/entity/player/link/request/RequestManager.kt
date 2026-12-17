@@ -4,6 +4,9 @@ import core.game.node.entity.player.Player
 import core.game.bots.AIRepository
 import content.global.bots.DoublingMoney
 import core.game.world.GameWorld.ticks
+import core.net.packet.PacketRepository
+import core.net.packet.out.Encoders578
+import core.net.packet.out.PacketContext.GameMessageContext
 
 /**
  * Manages player-to-player request interactions, such as trade requests.
@@ -40,7 +43,15 @@ class RequestManager(
             return true
         }
         player.packetDispatch.sendMessage(type.message)
-        target.packetDispatch.sendMessage(type.getRequestMessage(player))
+        val messageType = type.messageType
+        if (messageType != null) {
+            PacketRepository.send(
+                Encoders578.MESSAGE_GAME,
+                GameMessageContext(target, type.requestMessage, messageType, player.username),
+            )
+        } else {
+            target.packetDispatch.sendMessage(type.getRequestMessage(player))
+        }
         player.setAttribute("lastRequest", type)
         this.target = target
         if (type == RequestType.TRADE) (AIRepository.PulseRepository[target.username.lowercase()]?.botScript as? DoublingMoney)?.tradeReceived(player)

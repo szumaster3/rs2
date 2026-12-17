@@ -305,7 +305,7 @@ sealed class PacketContext {
     /**
      * @author Emperor
      */
-    class GameMessageContext(override val player: Player, val message: String) : PacketContext()
+    class GameMessageContext @JvmOverloads constructor(override val player: Player, val message: String, val type: Int = 0, val sender: String? = null) : PacketContext()
 
     /**
      * @author Emperor

@@ -8,7 +8,8 @@ import core.game.node.entity.player.link.request.trade.TradeModule
  * Represents a type of request that can be made between players.
  *
  * @property message The message displayed when sending the request.
- * @property requestMessage The request command identifier.
+ * @property requestMessage The request text or legacy command identifier.
+ * @property messageType The native chat type, if supported.
  * @property module The request module handling this type of request.
  * @author 'Vexia
  * @author Emperor
@@ -18,6 +19,7 @@ open class RequestType(
     val message: String,
     val requestMessage: String,
     val module: RequestModule,
+    val messageType: Int? = null,
 ) {
     /**
      * Determines whether a player can send a request to a target player.
@@ -43,11 +45,11 @@ open class RequestType(
         /**
          * Trade request type, allowing players to send trade offers.
          */
-        val TRADE = RequestType("Sending a trade offer...", ":tradereq:", TradeModule(null, null))
+        val TRADE = RequestType("Sending a trade offer...", "wishes to trade with you.", TradeModule(null, null), 4)
 
         /**
          * Assist request type, allowing players to request assistance.
          */
-        val ASSIST = RequestType("Sending assistance request...", ":assistreq:", AssistSessionPulse())
+        val ASSIST = RequestType("Sending assistance request...", "wishes to be assisted.", AssistSessionPulse(), 10)
     }
 }

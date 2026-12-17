@@ -827,7 +827,7 @@ enum class Encoders578(private val writer: (PacketContext) -> Unit, internal val
 
     // Messages and contacts
     MESSAGE_GAME(encode<GameMessageContext> { context ->
-        val buffer = message(context.message, (System.currentTimeMillis() / 1000).toInt())
+        val buffer = message(context.message, (System.currentTimeMillis() / 1000).toInt(), context.type, context.sender)
         context.player.session.write(buffer)
     }),
     COMMUNICATION_MESSAGE(encode<MessageContext> { context ->
@@ -1151,8 +1151,16 @@ private fun interaction(name: String, slot: Int, primary: Boolean): IoBuffer {
         .putShortA(-1).putS(slot).putS(if (primary) 1 else 0)
 }
 
-private fun message(message: String, timestamp: Int): IoBuffer =
-    IoBuffer(ServerProt.MESSAGE_GAME, PacketHeader.BYTE).put(0).putInt(timestamp).put(0)
-        .putString(wireText(message, 248))
+private fun message(message: String, timestamp: Int, type: Int, sender: String?): IoBuffer {
+    require(type in 0..32767) { "Invalid game message type" }
+    val smartSize = if (type < 128) 1 else 2
+    val textBudget = 255 - smartSize - 4 - 1 - 1
+    val name = sender?.let { wireText(it, textBudget - 1) }
+    val buffer = IoBuffer(ServerProt.MESSAGE_GAME, PacketHeader.BYTE)
+        .putSmart(type).putInt(timestamp).put(if (name == null) 0 else 1)
+    if (name != null) buffer.putString(name)
+    val nameSize = if (name == null) 0 else name.length + 1
+    return buffer.putString(wireText(message, textBudget - nameSize))
+}
 
 private fun wireText(value: String, maxLength: Int): String = value.replace('\u0000', '?').take(maxLength)
