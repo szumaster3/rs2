@@ -56,7 +56,6 @@ class RunecraftingListener : InteractionListener {
             val altar = map(staff)
             altar?.let {
                 onUseWith(IntType.SCENERY, staff.talisman, it.scenery) { player, used, _ ->
-                    setTitle(player, 2)
                     sendOptions(player, "Do you want to enchant a tiara or staff?", "Tiara.", "Staff.")
                     addDialogueAction(player) { p, button ->
                         if (button == 2 && !inInventory(p, Items.TIARA_5525, 1)) {

@@ -32,7 +32,6 @@ class KringkDialogue(player: Player? = null) : Dialogue(player) {
             3 -> npcl(FaceAnim.CHILD_NORMAL, "No excuse for you - you in my way.").also { stage++ }
             4 -> end()
             5 -> {
-                setTitle(player, 2)
                 sendOptions(player, "Would you like to buy an ogre wig for 50 gp?", "Yes, please.", "No, thank you.").also { stage++ }
             }
 

@@ -105,7 +105,6 @@ class MiningInstructorDialogue(player: Player? = null) : Dialogue(player) {
 
             in 43..50 -> when (stage) {
                 0 -> {
-                    setTitle(player, 4)
                     sendOptions(
                         player,
                         title = "What would you like to hear more about?",

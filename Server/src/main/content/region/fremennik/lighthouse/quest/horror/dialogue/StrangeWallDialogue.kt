@@ -34,7 +34,6 @@ class StrangeWallDialogue(private val items: Int) : DialogueFile() {
             }
 
             1 -> {
-                setTitle(player, 2)
                 sendOptions(player, "Really place the ${getItemName(items).lowercase()} into the door?", "Yes", "No")
                 stage++
             }

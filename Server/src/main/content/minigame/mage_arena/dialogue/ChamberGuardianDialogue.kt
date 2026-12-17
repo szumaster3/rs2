@@ -25,7 +25,7 @@ class ChamberGuardianDialogue(player: Player? = null) : Dialogue(player) {
             player(FaceAnim.FRIENDLY, "Hello again.")
             return true
         } else if (player.getSavedData().activityData.hasCompletedMageArena()) {
-            npc(FaceAnim.HALF_ASKING, "Hello adventurer, have you made your choice?")
+            npcl(FaceAnim.HALF_ASKING, "Hello adventurer, have you made your choice?")
             return true
         }
         npc(FaceAnim.ANNOYED, "YOU SHOULD NOT BE IN HERE!")
@@ -35,7 +35,7 @@ class ChamberGuardianDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         if (player.getSavedData().activityData.hasReceivedMageArenaReward()) {
             when (stage) {
-                0 -> npc(FaceAnim.FRIENDLY, "Hello adventurer, are you looking for another staff?").also { stage++ }
+                0 -> npcl(FaceAnim.FRIENDLY, "Hello adventurer, are you looking for another staff?").also { stage++ }
                 1 -> options("What do you have to offer?", "No thanks.").also { stage++ }
                 2 -> when (buttonId) {
                     1 -> end().also { openNpcShop(player, NPCs.MAGEARENA_GUARDIAN_904) }

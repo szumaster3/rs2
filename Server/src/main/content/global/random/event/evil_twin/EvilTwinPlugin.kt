@@ -101,7 +101,7 @@ class EvilTwinPlugin : InteractionListener, MapArea {
                 return@on true
             }
             DoorActionHandler.open(node.asScenery(), node.asScenery(), node.id, node.id + 1, true, 3, false)
-            forceWalk(player, end, "")
+            forceWalk(player, end, "direct")
             return@on true
         }
     }

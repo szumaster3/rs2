@@ -90,7 +90,6 @@ class FremennikPlugin : InteractionListener {
 
         on(Scenery.BOAT_21176, IntType.SCENERY, "travel") { player, obj ->
             if (obj.location != Location(2708, 3732)) return@on false
-            setTitle(player, 2)
             sendOptions(player, "Where would you like to travel?", "Iceberg", "Stay here")
             addDialogueAction(player) { _, button ->
                 closeDialogue(player)

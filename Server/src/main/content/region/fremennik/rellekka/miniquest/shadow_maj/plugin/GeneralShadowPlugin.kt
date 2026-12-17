@@ -64,7 +64,6 @@ class GeneralShadowPlugin : InteractionListener {
                                         stage++
                                     }
                                     1 -> {
-                                        setTitle(player, 2)
                                         options("Yes", "No", title = "Do you want to enter the cavern?")
                                         stage++
                                     }

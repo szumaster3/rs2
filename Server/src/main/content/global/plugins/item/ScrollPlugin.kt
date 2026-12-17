@@ -126,7 +126,6 @@ class ScrollPlugin : InteractionListener {
         }
 
         on(Items.KNIGHTS_NOTES_11734, IntType.ITEM, "read") { player, node ->
-            setTitle(player, 2)
             sendOptions(player, "The scroll is sealed. Do you still want to open it?", "Yes", "No")
             addDialogueAction(player) { player, button ->
                 val notes = node.asItem()

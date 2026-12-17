@@ -52,7 +52,6 @@ class CrateCutscene(player: Player) : Cutscene(player) {
             17 -> dialogueUpdate(false, "${core.tools.DARK_BLUE}...if....MY ship be different!...", "${core.tools.DARK_BLUE}stupid! Arhein...")
             18 -> dialogueUpdate(false, "You feel the crate being put down.")
             19 -> {
-                setTitle(player, 2)
                 sendOptions(player, "Would you like to get back out of the crate?", "Yes.", "No.")
                 addDialogueAction(player) { _, selected ->
                     when(selected) {

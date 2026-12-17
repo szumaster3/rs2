@@ -60,7 +60,6 @@ class BrotherBraceDialogue(player: Player? = null) : Dialogue(player) {
 
             in 66..100 -> when (stage) {
                 0 -> {
-                    setTitle(player, 3)
                     sendOptions(
                         player,
                         title = "What would you like to hear more about?",

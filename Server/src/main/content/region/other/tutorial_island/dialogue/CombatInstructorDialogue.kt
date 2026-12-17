@@ -103,7 +103,6 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
 
             in 55..100 -> when (stage) {
                 0 -> {
-                    setTitle(player, 5)
                     sendOptions(
                         player,
                         title = "What would you like to hear more about?",

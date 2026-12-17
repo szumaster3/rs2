@@ -192,11 +192,11 @@ class TrollStrongholdPlugin : InteractionListener {
                             targetLocation = Location(2836, if (npcId == NPCs.TROLL_EADGAR_1113) 10082 else 10078, 0)
                         }
                         5 -> {
-                            forceWalk(npc, Location(2836, 10061, 0), "")
+                            forceWalk(npc, Location(2836, 10061, 0), "direct")
                             targetLocation = Location(2836, 10061, 0)
                         }
                         6 -> {
-                            forceWalk(npc, Location(2824, 10050, 0), "")
+                            forceWalk(npc, Location(2824, 10050, 0), "direct")
                             targetLocation = Location(2824, 10050, 0)
                         }
                         7 -> {

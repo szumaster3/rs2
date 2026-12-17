@@ -260,7 +260,6 @@ object ClimbActionHandler {
 
         override fun open(vararg args: Any?): Boolean {
             scenery = args[0] as Scenery?
-            setTitle(player, 2)
             interpreter.sendOptions("Climb up or down the stairs?", "Climb up the stairs.", "Climb down the stairs.")
             stage = 0
             return true

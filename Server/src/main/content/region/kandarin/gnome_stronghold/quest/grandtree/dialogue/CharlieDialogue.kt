@@ -146,7 +146,7 @@ class CharlieDialogue(player: Player? = null) : Dialogue(player) {
                                             0 -> {
                                                 npc.init()
                                                 lock(player!!, 10)
-                                                forceWalk(npc, player!!.location.transform(Direction.EAST, 2), "SMART")
+                                                forceWalk(npc, player!!.location.transform(Direction.EAST, 2), "smart")
                                             }
 
                                             2 -> {

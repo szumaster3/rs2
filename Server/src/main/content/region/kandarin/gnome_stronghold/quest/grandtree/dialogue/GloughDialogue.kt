@@ -65,17 +65,17 @@ class GloughDialogue : DialogueFile() {
                                             0 -> {
                                                 lock(player!!, 10)
                                                 npc.init()
-                                                forceWalk(npc, player!!.location.transform(Direction.WEST, 2), "SMART")
+                                                forceWalk(npc, player!!.location.transform(Direction.WEST, 2), "smart")
                                                 player!!.dialogueInterpreter.sendDialogues(
                                                     npc,
                                                     FaceAnim.OLD_ANGRY1,
                                                     "Come with me!",
                                                 )
                                             }
-                                            2 -> forceWalk(npc, Location.create(2476, 3462, 1), "SMART")
+                                            2 -> forceWalk(npc, Location.create(2476, 3462, 1), "smart")
                                             4 -> {
                                                 unlock(player!!)
-                                                forceWalk(player!!, Location.create(2477, 3463, 1), "SMART")
+                                                forceWalk(player!!, Location.create(2477, 3463, 1), "smart")
                                             }
 
                                             6 -> player!!.faceLocation(Location.create(2476, 3463, 1))

@@ -20,7 +20,6 @@ import shared.consts.NPCs
  */
 class LarryDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
-        setTitle(player, 2)
         sendOptions(player, "I want to speak to Larry about:", "Cold War", "Penguin Hide and Seek")
         return true
     }
@@ -78,7 +77,6 @@ class LarryDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 0
             }
             18 -> {
-                setTitle(player, 5)
                 showTopics(
                     Topic("I've found more penguins.", 35),
                     Topic("I'm having trouble finding the penguins, can I have a hint?", 31),

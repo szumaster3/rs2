@@ -81,7 +81,6 @@ class MagicInstructorDialogue(player: Player? = null) : Dialogue(player) {
 
             71 -> when (stage) {
                 0 -> {
-                    setTitle(player, 2)
                     sendOptions(player, "Do you want to go to the mainland?", "Yes.", "No.")
                     stage++
                 }

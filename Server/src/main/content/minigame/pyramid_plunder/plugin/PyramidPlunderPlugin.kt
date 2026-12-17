@@ -67,7 +67,6 @@ class PyramidPlunderPlugin : InteractionListener {
                 return@on true
             }
 
-            setTitle(player, 4)
             sendOptions(
                 player,
                 "Which Pyramid do you want to teleport to?",

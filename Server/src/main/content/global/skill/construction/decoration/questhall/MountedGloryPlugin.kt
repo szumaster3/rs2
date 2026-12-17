@@ -27,9 +27,7 @@ class MountedGloryPlugin : InteractionListener {
     override fun defineListeners() {
         on(shared.consts.Scenery.AMULET_OF_GLORY_13523, IntType.SCENERY, "rub", "remove") { player, node ->
             when (getUsedOption(player)) {
-
                 "rub" -> {
-                    setTitle(player, 5)
                     sendOptions(
                         player,
                         "Where would you like to teleport to?",

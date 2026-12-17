@@ -37,7 +37,6 @@ class DigUpPatchDialogue(player: Player? = null) : Dialogue(player) {
                 return true
             }
         }
-        setTitle(player, 2)
         sendOptions(player, "Are you sure you want to dig up this patch?", "Yes, I want to clear it for new crops.", "No, I want to leave it as it is.")
         return true
     }

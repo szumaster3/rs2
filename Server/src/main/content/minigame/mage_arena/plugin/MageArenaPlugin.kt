@@ -54,7 +54,7 @@ class MageArenaPlugin: InteractionListener {
                 queueScript(player, 1, QueueStrength.STRONG) { stage ->
                     when (stage) {
                         0 -> {
-                            forceWalk(player, startDestination, "")
+                            forceWalk(player, startDestination, "smart")
                             return@queueScript delayScript(player, 1)
                         }
                         1 -> {

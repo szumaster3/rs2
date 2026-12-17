@@ -320,13 +320,13 @@ class HorrorFromTheDeepPlugin : InteractionListener {
             when (bridgeUnlock) {
                 1 -> {
                     player.animate(Animation(Animations.HUMAN_STEPPINGSTONEJUMP_769), 1)
-                    forceWalk(player, destination.transform(1, 0, 0), "")
+                    forceWalk(player, destination.transform(1, 0, 0), "direct")
                     teleport(player, destination, TeleportManager.TeleportType.INSTANT, 2)
-                    runTask(player, 3) { forceWalk(player, destination.transform(1, 0, 0), "") }
+                    runTask(player, 3) { forceWalk(player, destination.transform(1, 0, 0), "direct") }
                 }
                 2 -> {
                     forceMove(player, player.location, destination, 0, cycle, Direction.EAST, Animations.HUMAN_SPEARTRAP_WALK_SIDESTEP_LONG_L_3276)
-                    runTask(player, 6) { forceWalk(player, destination.transform(1, 0, 0), "") }
+                    runTask(player, 6) { forceWalk(player, destination.transform(1, 0, 0), "direct") }
                 }
                 else -> return@on false
             }
@@ -344,7 +344,7 @@ class HorrorFromTheDeepPlugin : InteractionListener {
                 return@on true
             }
             forceMove(player, player.location, Location(2596, 3608, 0), 0, 120, Direction.WEST, Animations.HUMAN_SPEARTRAP_WALK_SIDESTEP_LONG_3277)
-            runTask(player, 6) { forceWalk(player, Location.create(2595, 3608, 0), "") }
+            runTask(player, 6) { forceWalk(player, Location.create(2595, 3608, 0), "direct") }
             return@on true
         }
     }

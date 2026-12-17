@@ -405,7 +405,7 @@ public final class DialogueInterpreter {
         player.getInterfaceManager().openChatbox(interfaceId);
         String header = title == null ? "Select an Option" : title.toString();
         player.getPacketDispatch().sendString(header, interfaceId, 1);
-        setTitle(player, options.length);
+        setTitle(player, options.length, header);
         for (int i = 0; i < options.length; i++) {
             player.getPacketDispatch().sendString(options[i], interfaceId, i + 2);
         }

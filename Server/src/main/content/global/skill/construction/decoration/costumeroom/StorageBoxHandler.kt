@@ -74,8 +74,6 @@ class StorageBoxHandler : InteractionListener {
         // Chests 18804-18806 offer 2 levels, 18807-18809 offer 3 levels.
         val levels = if (objId <= Obj.TREASURE_CHEST_18806) 2 else 3
         val options = Array(levels) { "Level ${it + 1}" }
-
-        setTitle(player, levels)
         sendOptions(player, "Take which level of Treasure Trail reward?", *options)
         addDialogueAction(player) { p, button ->
             // Dialogue buttons start at 2.

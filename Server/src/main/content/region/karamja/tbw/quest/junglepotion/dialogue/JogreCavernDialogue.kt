@@ -28,13 +28,7 @@ class JogreCavernDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                setTitle(player, 2)
-                sendOptions(
-                    player,
-                    "Would you like to enter the caves?",
-                    "Yes, I'll enter the cave.",
-                    "No thanks, I'll give it a miss."
-                )
+                sendOptions(player, "Would you like to enter the caves?", "Yes, I'll enter the cave.", "No thanks, I'll give it a miss.")
                 stage = 1
             }
 

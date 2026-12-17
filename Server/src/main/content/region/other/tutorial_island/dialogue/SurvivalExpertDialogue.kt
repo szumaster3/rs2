@@ -102,7 +102,6 @@ class SurvivalExpertDialogue(player: Player? = null) : Dialogue(player) {
 
             16 ->  when (stage) {
                 0 -> {
-                    setTitle(player, 5)
                     sendOptions(
                         player,
                         title = "What would you like to hear more about?",

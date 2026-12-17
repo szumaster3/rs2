@@ -61,7 +61,7 @@ class CropCircleController : TickListener, InteractionListener {
 
             lock(player, 1)
             runTask(player, 0) {
-                forceWalk(player, node.centerLocation, "")
+                forceWalk(player, node.centerLocation, "direct")
                 playAudio(player, TP_SFX)
                 teleport(player, MINIGAME_LOCATION, TeleportType.PURO_PURO, 1)
                 setAttribute(player, EXIT_LOCATION_ATTRIBUTE, Location.create(node.centerLocation))
@@ -73,7 +73,7 @@ class CropCircleController : TickListener, InteractionListener {
             var exit = getAttribute(player, EXIT_LOCATION_ATTRIBUTE, Location.create(3158, 3300, 0))
             lock(player, 1)
             runTask(player, 0) {
-                forceWalk(player, node.centerLocation, "")
+                forceWalk(player, node.centerLocation, "direct")
                 playAudio(player, TP_SFX)
                 teleport(player, exit, TeleportType.PURO_PURO, 1)
             }

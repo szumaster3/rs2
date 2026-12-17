@@ -2155,12 +2155,15 @@ fun forceWalk(
     dest: Location,
     type: String,
 ) {
-    require(type != "clip") { "Use forceMove for unclipped player movement." }
-    val pathfinder =
-        when (type) {
-            "smart" -> Pathfinder.SMART
-            else -> Pathfinder.DIRECT
-        }
+    require(!type.equals("clip", ignoreCase = true)) {
+        "Use forceMove for unclipped player movement."
+    }
+
+    val pathfinder = when (type.lowercase()) {
+        "smart" -> Pathfinder.SMART
+        else -> Pathfinder.DIRECT
+    }
+
     val path = Pathfinder.find(entity, dest, true, pathfinder)
     path.walk(entity)
 }
@@ -2791,24 +2794,35 @@ fun setComponentVisibility(
 }
 
 /**
- * Sets the title component visibility for the player based on the provided options.
- *
- * @param player The player whose UI component will be modified.
- * @param options The options determining the visibility of components (should be between 2 and 5).
- * @throws IllegalArgumentException If options are outside the valid range.
+ * Adjusts the option dialogue layout based on the title length.
  */
-fun setTitle(player: Player, options: Int) {
-    require(options in 2..5) { "Expected option value between 2 and 5, got $options." }
+fun setTitle(player: Player, options: Int, title: String) {
+    setTitle(player, options, title.length > 30)
+}
+
+/**
+ * Controls the visibility of the option dialogue sword sprites.
+ */
+@JvmOverloads
+fun setTitle(player: Player, options: Int, expanded: Boolean = true) {
+    require(options in 2..5) {
+        "Expected option value between 2 and 5, got $options."
+    }
 
     val componentId = when (options) {
-        5 -> Components.MULTI5_234
-        4 -> Components.MULTI4_232
-        3 -> Components.MULTI3_230
+        5    -> Components.MULTI5_234
+        4    -> Components.MULTI4_232
+        3    -> Components.MULTI3_230
         else -> Components.MULTI2_228
     }
 
-    setComponentVisibility(player, componentId, 4 + options, true)
-    setComponentVisibility(player, componentId, if (options == 2 || options == 4) 9 else 10, false)
+    setComponentVisibility(player, componentId, 4 + options, expanded)
+    setComponentVisibility(
+        player,
+        componentId,
+        if (options == 2 || options == 4) 9 else 10,
+        !expanded
+    )
 }
 
 /**
@@ -5635,7 +5649,7 @@ fun openDoor(player: Player, node: Scenery) {
         3,
         false
     )
-    forceWalk(player, destination, "")
+    forceWalk(player, destination, "direct")
 }
 
 /**
@@ -5657,7 +5671,7 @@ fun openDoor(player: Player, node: Scenery, openId: Int) {
         3,
         false
     )
-    forceWalk(player, destination, "")
+    forceWalk(player, destination, "direct")
 }
 
 /**

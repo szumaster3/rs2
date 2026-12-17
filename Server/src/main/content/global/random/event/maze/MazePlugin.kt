@@ -67,7 +67,7 @@ class MazePlugin : InteractionListener {
             if (node.location == Location(2910, 4576)) // Doors leading to the strange shrine.
                 forceMove(player, player.location, end, 0, 30)
             else
-                forceWalk(player, end, "")
+                forceWalk(player, end, "direct")
             return@on true
         }
 

@@ -24,7 +24,6 @@ import shared.consts.NPCs
 class ChemistDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        setTitle(player, 4)
         if (!isQuestComplete(player, Quests.BIOHAZARD.questName) && isQuestInProgress(player, Quests.BIOHAZARD.questName, 10, 99)) {
             sendOptions(player, "Do you want to talk about lamps?", "Yes.", "Your quest.", "Impling jars.", "Falador Achievement Diary.").also { stage = 1 }
         } else {

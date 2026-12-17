@@ -383,7 +383,7 @@ class PlagueCityPlugin : InteractionListener {
             queueScript(player, 1, QueueStrength.SOFT) { stage ->
                 when (stage) {
                     0 -> {
-                        forceWalk(player, Location(2514, 9740, 0), "SMART")
+                        forceWalk(player, Location(2514, 9740, 0), "smart")
                         return@queueScript delayScript(player, 1)
                     }
                     1 -> {

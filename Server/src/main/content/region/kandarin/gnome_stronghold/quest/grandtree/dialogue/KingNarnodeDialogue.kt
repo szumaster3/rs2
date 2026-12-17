@@ -46,7 +46,7 @@ class KingNarnodeDialogue : DialogueFile() {
             override fun pulse(): Boolean {
                 when (count) {
                     0 -> {
-                        forceWalk(player!!, trapdoorLocation, "SMART")
+                        forceWalk(player!!, trapdoorLocation, "smart")
                         lock(player!!, 10)
                         npc!!.pulseManager.run(object : MovementPulse(npc, player, Pathfinder.SMART) {
                             override fun pulse(): Boolean {
@@ -70,7 +70,7 @@ class KingNarnodeDialogue : DialogueFile() {
                     7 -> {
                         // We are now underground.
                         val undergroundNarnode = RegionManager.getNpc(player!!.location, NPCs.GRANDTREE_NARNODE_670, 16)
-                        forceWalk(undergroundNarnode!!, player!!.location.transform(Direction.EAST, 1), "SMART")
+                        forceWalk(undergroundNarnode!!, player!!.location.transform(Direction.EAST, 1), "smart")
                         unlock(player!!)
                         openDialogue(player!!, KingNarnodeUnderGroundDialogue(), undergroundNarnode)
                     }
@@ -396,7 +396,7 @@ class KingNarnodeUnderGroundDialogue : DialogueFile() {
             override fun pulse(): Boolean {
                 when (count) {
                     0 -> {
-                        forceWalk(player!!, ladderLoc, "SMART")
+                        forceWalk(player!!, ladderLoc, "smart")
                         lock(player!!, 10)
                         npc!!.pulseManager.run(object : MovementPulse(npc, player, Pathfinder.SMART) {
                             override fun pulse(): Boolean {
