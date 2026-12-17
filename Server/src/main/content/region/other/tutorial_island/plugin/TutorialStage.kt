@@ -99,6 +99,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Getting started",
+                        "",
                     "To start the tutorial use your left mouse button to click on the",
                     "" + settings!!.name + " Guide in this room. He is indicated by a flashing",
                     "yellow arrow above his head. If you can't see him, use your",
@@ -132,8 +133,8 @@ object TutorialStage {
                     "In the interface, you can now see a variety of options such as screen",
                     "brightness, sound and music volume and whether you want to accept",
                     "aid from other player's or not. Don't worry about these too much for",
-                    "now; they will become easier as you explore the game. Talk to the<br>" + settings!!.name +
-                            " Guide to continue.",
+                    "now; they will become easier as you explore the game. Talk to the",
+                        "${settings!!.name} Guide to continue.",
                 ))
             }
 
@@ -161,7 +162,8 @@ object TutorialStage {
                     "Follow the path to find the next instructor. Clicking on the ground will",
                     "walk you to that point. You can also navigate by clicking on the",
                     "minimap in the top-right corner of your screen. Talk to the Survival",
-                    "Expert by the pond to continue the tutorial. Remember, you can<br>rotate the view by pressing the arrow keys.",
+                    "Expert by the pond to continue the tutorial. Remember, you can",
+                    "rotate the view by pressing the arrow keys.",
                 ))
             }
 
@@ -188,6 +190,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Cut down a tree",
+                        "",
                     "You can click on the backpack icon at any time to view the items that",
                     "you currently have in your inventory. You will see that you now have",
                     "an axe in your inventory. Use this to get some logs by clicking on",
@@ -201,6 +204,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "",
+                        "",
                     "Please wait.",
                     "Your character is now attempting to cut down the tree. Sit back for a",
                     "moment while " + (if (player.appearance.isMale) "he" else "she") + " does all the hard work.",
@@ -213,6 +217,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Making a fire",
+                        "",
                     "Well done! You managed to cut some logs from the tree! Next,",
                     "use the tinderbox in your inventory to light the logs.",
                     "First click on the tinderbox to 'use' it.",
@@ -240,6 +245,7 @@ object TutorialStage {
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "You gained some experience.",
                     "",
+                     "",
                     "Click on the flashing bar graph icon near the inventory button to see",
                     "your skill stats.",
                     "",
@@ -254,10 +260,12 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Your skill stats",
+                        "",
                     "Here you will see how good your skills are. As you move your mouse",
                     "over any of the icons in this tab, the small yellow popup box will show",
                     "you the exact amount of experience you have and how much is",
-                    "needed to get to the next level. Speak to the Survival Expert to<br>continue.",
+                    "needed to get to the next level. Speak to the Survival Expert to",
+                        "continue.",
                 ))
             }
 
@@ -297,6 +305,7 @@ object TutorialStage {
                     player,player.dialogueInterpreter
                     .sendPlaneMessageWithBlueTitle(
                         "Cooking your shrimp",
+                        "",
                         "Now you have caught some shrimp, let's cook it. First light a",
                         "fire: chop down a tree and then use the tinderbox on the logs.",
                         "If you've lost your axe or tinderbox Brynna will give you",
@@ -306,6 +315,7 @@ object TutorialStage {
                             Component.setUnclosable(
                                 player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                                 "Cooking your shrimp",
+                                    "",
                                 "Now right click on the shrimp and select the use option. Next,",
                                 "left click on the fire you just lit. If while doing this you look in",
                                 "the top left of the screen, you will see the instruction that",
@@ -321,6 +331,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Burning your shrimp",
+                        "",
                     "You have just burnt your first shrimp. This is normal. As you",
                     "get more experience in Cooking you will burn stuff less often.",
                     "Let's try cooking without burning it this time. First catch some",
@@ -335,6 +346,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Well done, you've just cooked your first " + settings!!.name + " meal.",
+                        "",
                     "If you'd like a recap on anything you've learnt so far, speak to",
                     "the Survival Expert. You can now move on to the next",
                     "instructor. Click on the gate shown and follow the path.",
@@ -349,6 +361,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Find your next instructor",
+                        "",
                     "Follow the path until you get to the door with the yellow arrow",
                     "above it. Click on the door to open it. Notice the mini map in the",
                     "top right; this shows a top down view of the area around you.",
@@ -405,10 +418,12 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Cooking dough",
+                        "",
                     "Well done! Your first loaf of bread. As you gain experience in",
                     "Cooking, you will be able to make other things like pies, cakes",
                     "and even kebabs. Now you've got the hang of cooking, let's",
-                    "move on. Click on the flashing icon in the bottom right to see<br>the flashing icon in the bottom right to see the Music Player.",
+                    "move on. Click on the flashing icon in the bottom right to see",
+                        "the flashing icon in the bottom right to see the Music Player.",
                 ))
             }
 
@@ -420,10 +435,12 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "The Music Player",
+                        "",
                     "From this interface you can control the music that is played.",
                     "As you explore the world and complete quests, more of the",
                     "tunes will become unlocked. Once you've examined this menu,",
-                    "use the next door to continue. If you need a recap on anything<br>you've learnt so far, speak to the Master Chef.",
+                    "use the next door to continue. If you need a recap on anything",
+                    "you've learnt so far, speak to the Master Chef.",
                 ))
             }
 
@@ -448,6 +465,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Emotes",
+                        "",
                     "For those situations where words don't quite describe how you feel try",
                     "an emote. Go ahead try one out! You might notice that some of the",
                     "emotes are grey and cannot be used now. Don't worry! As you",
@@ -528,6 +546,7 @@ object TutorialStage {
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "",
                     "Moving on",
+                        "",
                     "It's time to enter some caves. Click on the ladder to go down to",
                     "the next area.",
                     "",
@@ -659,6 +678,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Smelting",
+                        "",
                     "You should now have both some copper and tin ore. So let's",
                     "smelt them to make a bronze bar. To do this, right click on",
                     "either tin or copper ore and select use then left click on the",
@@ -687,6 +707,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Smithing a dagger",
+                        "",
                     "To smith you'll need a hammer - like the one you were given by",
                     "Dezzick - access to an anvil like the one with the arrow over it",
                     "and enough metal bars to make what you are trying to smith.",
@@ -700,6 +721,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "Smithing a dagger.",
+                        "",
                     "Now you have the Smithing menu open, you will see a list of all",
                     "the things you can make. Only the dagger can be made at your",
                     "skill level; this is shown by the white text under it. You'll need",
@@ -788,7 +810,8 @@ object TutorialStage {
                     "Clothes, armour, weapons and many other items are equipped",
                     "like this. You can unequip items by clicking on the item in the",
                     "worn equipment. You can close this window by clicking on the",
-                    "small 'x' in the top-right hand corner. Speak to the Combat<br>Instructor.",
+                    "small 'x' in the top-right hand corner. Speak to the Combat",
+                    "Instructor.",
                 ))
             }
 
@@ -801,7 +824,8 @@ object TutorialStage {
                     "In your worn inventory panel, right click on the dagger and",
                     "select the remove option from the drop down list. After you've",
                     "unequipped the dagger, wield the sword and shield. As you",
-                    "pass the mouse over an item you will see its name appear at<br>the top left of the screen.",
+                    "pass the mouse over an item you will see its name appear at",
+                        "the top left of the screen.",
                 ))
             }
 
@@ -967,6 +991,7 @@ object TutorialStage {
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "",
                     "",
+                        "",
                     "Continue through the next door.",
                     "",
                     "",
@@ -1053,6 +1078,7 @@ object TutorialStage {
                 Component.setUnclosable(
                     player,player.dialogueInterpreter.sendPlaneMessageWithBlueTitle(
                     "This is your Ignore List.",
+                        "",
                     "The two lists, Friends and Ignore - can be very helpful for",
                     "keeping track of when your friends are online or for blocking",
                     "messages from people you simply don't like. Speak with",
@@ -1125,10 +1151,12 @@ object TutorialStage {
                     player,
                 player.dialogueInterpreter.sendScrollMessageWithBlueTitle(
                     "Cast Wind Strike at a chicken.",
+                    "",
                     "Now you have the runes you should see the Wind Strike icon at",
                     "the top-left of your spellbook, second in from the left. Walk over",
                     "to the caged chickens, click the Wind Strike icon and then",
-                    "select one of the chickens to cast it on. It may take several<br>tries.",
+                    "select one of the chickens to cast it on. It may take several",
+                    "tries.",
                     )
                 )
             }
