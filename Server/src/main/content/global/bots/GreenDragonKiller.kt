@@ -3,6 +3,7 @@ package content.global.bots
 import core.ServerConstants
 import core.api.canReach
 import content.region.wilderness.plugin.WildernessDitchPlugin
+import core.api.forceMove
 import core.game.interaction.DestinationFlag
 import core.game.interaction.MovementPulse
 import core.game.node.entity.Entity
@@ -24,300 +25,261 @@ import core.game.bots.CombatBotAssembler
 import core.game.bots.Script
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListeners
+import core.game.node.Node
 import core.game.node.entity.combat.CombatSwingHandler
 import core.game.node.entity.combat.MeleeSwingHandler
+import shared.consts.Animations
 import kotlin.random.Random
 
 /**
- * A bot script for killing green dragons in the wilderness.. Capable of banking, selling on ge, eating, trash talking, buries bones when fleeing and more.
+ * A bot script for killing green dragons in the wilderness.
  * @param style The combat style the bot is going to use.
- * @param area (optional) What area the bot tries to kill dragons in.
  * @author Ceikry
  */
-class GreenDragonKiller(val style: CombatStyle, area: ZoneBorders? = null) : Script() {
+class GreenDragonKiller(val style: CombatStyle) : Script() {
+
     companion object {
-        val westDragons = ZoneBorders(2971,3606,2991,3628)
-        val wildernessLine = ZoneBorders(3078,3523,3096,3523)
-        val edgevilleLine = ZoneBorders(3078,3520,3096,3520)
-        val bankZone = ZoneBorders(3092,3489,3094,3493)
-        private val geTunnelWest = Location.create(3138, 3516, 0)
-        private val geTunnelEast = Location.create(3144, 3514, 0)
-        val trashTalkLines = arrayOf("Bro, seriously?", "Ffs.", "Jesus christ.", "????", "Friendly!", "Get a life dude", "Do you mind??? lol", "Lol.", "Kek.", "One sec burying all the bones.", "Yikes.", "Yeet", "Ah shit, here we go again.", "Cmonnnn", "Plz", "Do you have nothing better to do?", "Cmon bro pls", "I just need to get my prayer up bro jesus", "Reeeeeee", "I cant believe you've done this", "Really m8", "Zomg", "Aaaaaaaaaaaaaaaaaaaaa", "Rofl.", "Oh god oh fuck oh shit", "....", ":|", "A q p", "Hcim btw", "I hope the revenants kill your mum", "Wrap your ass titties", "Why do this", "Bruh", "Straight sussin no cap fr fr", "This ain't bussin dawg", "Really bro?")
+        val southDragons = ZoneBorders(3333, 3681, 3352, 3698)
+        val westDragons = ZoneBorders(2971, 3606, 2991, 3628)
+        val dragonLoc = arrayOf(southDragons, westDragons).random()
+        val wildernessLine = ZoneBorders(3078, 3523, 3096, 3523)
+        val bankZone = ZoneBorders(3092, 3489, 3094, 3493)
     }
+
+    enum class State {
+        KILLING, RUNNING, LOOTING, LOOT_DELAYER, BANKING, TO_BANK, TO_DRAGONS, TO_GE,
+        SELL_GE, REFRESHING, BUYING_FOOD
+    }
+
     var state = State.TO_BANK
     var handler: CombatSwingHandler? = null
     var lootDelay = 0
-    var offerMade = false
-    var trashTalkDelay = 0
-
-    var food = if (Random.nextBoolean()){
-        Items.LOBSTER_379
-    } else if(Random.nextBoolean()){
-        Items.SWORDFISH_373
-    } else {
-        Items.SHARK_385
-    }
-
-    var myBorders: ZoneBorders? = null
+    var avoidPlayer = false
+    var food =
+        if (Random.nextBoolean()) Items.LOBSTER_379
+        else if (Random.nextBoolean()) Items.SWORDFISH_373 else Items.SHARK_385
+    var myBorders: ZoneBorders? = westDragons
     val type = CombatBotAssembler.Type.MELEE
 
-    override fun tick() {
-        if(!bot.isActive){
-            running = false
-            return
-        }
+    init {
+        handler = MeleeSwinger(this)
+        equipment.add(Item(Items.DRAGON_MED_HELM_1149))
+        equipment.add(Item(Items.GRANITE_BODY_10564))
+        equipment.add(Item(Items.DRAGON_PLATELEGS_4087))
+        equipment.add(Item(Items.OBSIDIAN_CAPE_6568))
+        equipment.add(Item(Items.COMBAT_BRACELET_11126))
+        equipment.add(Item(Items.AMULET_OF_GLORY_1704))
+        equipment.add(Item(Items.ANTI_DRAGON_SHIELD_1540))
+        equipment.add(Item(Items.DRAGON_BOOTS_11732))
+        equipment.add(Item(Items.ABYSSAL_WHIP_4151))
 
-        if (bot.delayed() || bot.isTeleporting || bot.locks.isMovementLocked() || bot.locks.isInteractionLocked()) return
+        myBorders = dragonLoc
+        skills[Skills.AGILITY] = 99
+        bankZone.addException(ZoneBorders(3094, 3492, 3094, 3492))
+        bankZone.addException(ZoneBorders(3094, 3490, 3094, 3490))
+    }
+
+    override fun tick() {
+        if (!bot.isActive || avoidPlayer) state = State.RUNNING
 
         checkFoodStockAndEat()
 
-        when(state){
+        when (state) {
+            State.KILLING -> killingState()
+            State.LOOT_DELAYER -> lootDelayerState()
+            State.LOOTING -> lootingState()
+            State.RUNNING -> runningState()
+            State.TO_BANK -> toBankState()
+            State.BANKING -> bankingState()
+            State.BUYING_FOOD -> buyingFoodState()
+            State.TO_DRAGONS -> toDragonsState()
+            State.TO_GE -> toGeState()
+            State.SELL_GE -> sellGeState()
+            State.REFRESHING -> running = false
+        }
+    }
 
-            State.KILLING -> {
-                bot.properties.combatPulse.temporaryHandler = handler
-                scriptAPI.attackNpcInRadius(bot,"Green dragon",20)
-                state = State.LOOT_DELAYER
-            }
+    private fun killingState() {
+        bot.properties.combatPulse.temporaryHandler = handler
+        val attacked = scriptAPI.attackNpcInRadius(bot, "Green dragon", 20)
+        if (attacked) state = State.LOOT_DELAYER
+    }
 
-            State.LOOT_DELAYER -> {
-                if(lootDelay < 3)
-                    lootDelay++
-                else
-                    state = State.LOOTING
-            }
+    private fun lootDelayerState() {
+        if (lootDelay++ >= 3) {
+            lootDelay = 0
+            state = State.LOOTING
+        }
+    }
 
+    private fun lootingState() {
+        val items = AIRepository.groundItems[bot]
+        if (items.isNullOrEmpty()) {
+            state = State.KILLING
+            return
+        }
 
-            State.RUNNING -> {
-                val players = RegionManager.getLocalPlayers(bot.location)
-                if(players.isEmpty()){
-                    state = State.TO_DRAGONS
-                } else {
-                    if(bot.skullManager.level < 21){
-                        if (scriptAPI.teleportToGE())
-                            state = State.REFRESHING
-                        return
-                    }
-                    sendTrashTalk()
-                    attemptToBuryBone()
-                    scriptAPI.walkTo(WildernessZone.instance.borders.random().randomLoc)
+        if (bot.inventory.isFull) {
+            if (bot.inventory.containsItem(Item(food))) scriptAPI.forceEat(food)
+            else state = State.TO_BANK
+            return
+        }
+
+        var allCollected = true
+        items.forEach {
+            val collected = scriptAPI.takeNearestGroundItem(it.id)
+            if (!collected) allCollected = false
+        }
+
+        if (allCollected) {
+            state = State.KILLING
+        } else {
+            state = State.LOOTING
+        }
+    }
+
+    private fun runningState() {
+        val players = RegionManager.getLocalPlayers(bot.location)
+        if (players.isEmpty()) {
+            state = State.TO_DRAGONS
+            avoidPlayer = false
+            return
+        }
+        if (bot.skullManager.level < 21 && scriptAPI.teleportToGE()) {
+            state = State.REFRESHING
+            return
+        }
+        val targetLoc = WildernessZone.instance.borders.random().randomLoc
+        bot.pulseManager.run(object : MovementPulse(bot, targetLoc, DestinationFlag.LOCATION) {
+            override fun pulse(): Boolean = true
+        })
+    }
+
+    private fun toBankState() {
+        if (!wildernessLine.insideBorder(bot) && bot.location.y > 3521) {
+            crossWildernessDitch()
+            return
+        }
+
+        if (!bankZone.insideBorder(bot)) {
+            val target = bankZone.randomLoc
+            bot.pulseManager.run(object : MovementPulse(bot, target, DestinationFlag.LOCATION) {
+                override fun pulse(): Boolean {
+                    state = if (bankZone.insideBorder(bot)) State.BANKING else State.TO_BANK
+                    return true
                 }
-            }
+            })
+        } else state = State.BANKING
+    }
 
-            State.LOOTING -> {
-                lootDelay = 0
-                val items = AIRepository.groundItems.get(bot)
-                if(items.isNullOrEmpty()) {state = State.KILLING; return}
-                if(bot.inventory.isFull) {
-                    if(bot.inventory.containsItem(Item(food))){
-                        scriptAPI.forceEat(food)
-                    } else {
-                        state = State.TO_BANK
-                    }
-                    return
-                }
-                items.toTypedArray().forEach {it: Item -> scriptAPI.takeNearestGroundItem(it.id)}
+    private fun crossWildernessDitch(onCrossed: (() -> Unit)? = null) {
+        val ditch = scriptAPI.getNearestNode(Scenery.WILDERNESS_DITCH_23271, true) ?: return
+        bot.pulseManager.run(object : MovementPulse(bot, ditch, DestinationFlag.OBJECT) {
+            override fun pulse(): Boolean {
+                bot.faceLocation(ditch.location)
+                InteractionListeners.run(ditch.id, IntType.SCENERY, "cross", bot, ditch.asScenery())
+                onCrossed?.invoke()
+                return true
             }
+        })
+    }
 
-            State.TO_BANK -> {
-                if (bot.location.y > edgevilleLine.southWestY + 1) {
-                    crossWildernessDitch(false)
-                    return
+    private fun bankingState() {
+        val bank = scriptAPI.getNearestNode("Bank Booth", true) ?: return
+        bot.pulseManager.run(object : MovementPulse(bot, bank, DestinationFlag.OBJECT) {
+            override fun pulse(): Boolean {
+                bot.faceLocation(bank.location)
+                bot.inventory.toArray().filterNotNull().forEach {
+                    if (it.id != food && it.id != 995) bot.bank.add(it)
                 }
-                if (!bankZone.insideBorder(bot)) {
-                    scriptAPI.walkTo(bankZone.randomLoc)
-                    return
-                }
-                if(bankZone.insideBorder(bot)){
-                    val bank = scriptAPI.getNearestNode("Bank Booth",true)
-                    bank ?: return
-                    bot.pulseManager.run(object: MovementPulse(bot,bank, DestinationFlag.OBJECT){
-                        override fun pulse(): Boolean {
-                            bot.faceLocation(bank.location)
-                            state = State.BANKING
-                            return true
-                        }
-                    })
-                }
+                bot.inventory.clear()
+                scriptAPI.withdraw(food, 10)
+                bot.fullRestore()
+                state = State.TO_DRAGONS
+                return true
             }
+        })
+    }
 
-            State.BANKING -> {
-                bot.pulseManager.run(object: Pulse(25){
-                    override fun pulse(): Boolean {
-                        for(item in bot.inventory.toArray()){
-                            item ?: continue
-                            if(item.name.toLowerCase().contains("lobster") || item.name.toLowerCase().contains("swordfish") || item.name.toLowerCase().contains("shark")) continue
-                            if(item.id == 995) continue
-                            bot.bank.add(item)
-                        }
-                        bot.inventory.clear()
-                        state = if(bot.bank.getAmount(food) < 10)
-                            State.TO_GE
-                         else
-                            State.TO_DRAGONS
-                        for(item in inventory)
-                            bot.inventory.add(item)
-                        scriptAPI.withdraw(food,10)
-                        bot.fullRestore()
+    private fun buyingFoodState() {
+        bot.bank.add(Item(food, 50))
+        bot.bank.refresh()
+        scriptAPI.withdraw(food, 10)
+        state = State.TO_DRAGONS
+    }
+
+    private fun toDragonsState() {
+        val ditch = scriptAPI.getNearestNode(Scenery.WILDERNESS_DITCH_23271, true)
+        if (ditch == null) {
+            val target = wildernessLine.randomLoc
+            bot.pulseManager.run(object : MovementPulse(bot, target, DestinationFlag.LOCATION) {
+                override fun pulse(): Boolean = true
+            })
+            return
+        }
+
+        val (start, end) = WildernessDitchPlugin.getDitchLocations(bot.location, ditch.location, 0)
+
+        if (bot.location != start) {
+            bot.pulseManager.run(object : MovementPulse(bot, start, DestinationFlag.LOCATION) {
+                override fun pulse(): Boolean {
+                    if (bot.location == start) {
+                        crossDitch(ditch, end)
                         return true
                     }
-                })
-            }
-
-            State.BUYING_FOOD -> {
-                state = State.TO_DRAGONS
-                bot.bank.add(Item(food,50))
-                bot.bank.refresh()
-                scriptAPI.withdraw(food, 10)
-            }
-
-            State.TO_DRAGONS -> {
-                offerMade = false
-                if(bot.location.x >= 3143){
-                    crossGrandExchangeTunnel(false)
-                } else {
-                    if (bot.location.y <= edgevilleLine.southWestY + 1) {
-                        crossWildernessDitch(true)
-                        return
-                    }
-                    if (!myBorders!!.insideBorder(bot)) {
-                        scriptAPI.walkTo(myBorders!!.randomLoc)
-                        return
-                    }
-                    if (myBorders!!.insideBorder(bot))
-                        state = State.KILLING
+                    return false
                 }
-            }
-
-            State.TO_GE -> {
-                if(bot.location.x < 3143) {
-                    crossGrandExchangeTunnel(true)
-                    return
-                }
-                if(bot.location != Location.create(3165, 3487, 0)) {
-                    scriptAPI.walkTo(Location.create(3165, 3487, 0))
-                } else {
-                    state = State.SELL_GE
-                }
-            }
-
-            State.SELL_GE -> {
-                scriptAPI.sellAllOnGe()
-                state = State.BUYING_FOOD
-            }
-
-            State.REFRESHING -> {
-                running = false
-                return
-            }
-
+            })
+        } else {
+            crossDitch(ditch, end)
         }
     }
 
-    /**
-     * Approaches the correct side of the Grand Exchange underwall tunnel.
-     */
-    private fun crossGrandExchangeTunnel(eastbound: Boolean) {
-        val approach = if (eastbound) geTunnelWest else geTunnelEast
-        val tunnelId = if (eastbound) Scenery.UNDERWALL_TUNNEL_9311 else Scenery.UNDERWALL_TUNNEL_9312
-        if (bot.location != approach) {
-            scriptAPI.walkTo(approach)
+    private fun crossDitch(ditch: Node, end: Location) {
+        forceMove(bot, ditch.location, end, 0, 60, null, Animations.WILD_DITCH_JUMP_6132) {
+            runToDragons()
+        }
+    }
+
+    private fun runToDragons() {
+        if (myBorders?.insideBorder(bot) == true) {
+            state = State.KILLING
             return
         }
-        val tunnel = RegionManager.getLocalScenery(approach, 5)
-            .filter { it.id == tunnelId && it.isActive }
-            .minByOrNull { it.location.getDistance(approach) } ?: return
-        scriptAPI.interact(bot, tunnel, "Climb-into")
+
+        val target = myBorders?.randomLoc ?: return
+        bot.pulseManager.run(object : MovementPulse(bot, target, DestinationFlag.LOCATION) {
+            override fun pulse(): Boolean {
+                state = State.KILLING
+                return true
+            }
+        })
     }
 
-    /**
-     * Finds a reachable ditch segment in the Edgeville crossing corridor.
-     * Movement to the next destination resumes only after crossing to the other side.
-     */
-    private fun crossWildernessDitch(northbound: Boolean) {
-        if (bot.location.z != 0) return
-
-        val approach = if (northbound) edgevilleLine else wildernessLine
-        val landing = if (northbound) wildernessLine else edgevilleLine
-        val candidates = (approach.southWestX..approach.northEastX).asSequence()
-            .flatMap { x ->
-                (edgevilleLine.southWestY..wildernessLine.northEastY).asSequence().mapNotNull { y ->
-                    RegionManager.getObject(0, x, y, WildernessDitchPlugin.DITCH_ID)
-                }
-            }
-            .filter { it.id == WildernessDitchPlugin.DITCH_ID && it.isActive && it.rotation % 2 == 0 }
-            .distinctBy { it.location }
-            .map { ditch -> ditch to WildernessDitchPlugin.getBotDitchLocations(bot.location, ditch) }
-            .filter { (_, tiles) -> approach.insideBorder(tiles[0]) && landing.insideBorder(tiles[1]) }
-            .filter { (_, tiles) -> RegionManager.isTeleportPermitted(tiles[0]) && RegionManager.isTeleportPermitted(tiles[1]) }
-            .sortedBy { (_, tiles) -> bot.location.getDistance(tiles[0]) }
-            .toList()
-
-        for ((ditch, tiles) in candidates) {
-            val start = tiles[0]
-            if (bot.location.getDistance(start) > ServerConstants.MAX_PATHFIND_DISTANCE - 1) {
-                scriptAPI.walkTo(start)
-                return
-            }
-            if (bot.location != start && !canReach(bot, start)) continue
-            scriptAPI.interact(bot, ditch, "Cross")
-            return
-        }
+    private fun toGeState() {
+        scriptAPI.teleportToGE()
+        state = State.SELL_GE
     }
 
-    private fun attemptToBuryBone() {
-        if (bot.inventory.containsAtLeastOneItem(Items.DRAGON_BONES_536)) {
-            InteractionListeners.run(Items.DRAGON_BONES_536, IntType.ITEM, "bury", bot, bot.inventory.get(Item(Items.DRAGON_BONES_536)))
-        }
+    private fun sellGeState() {
+        scriptAPI.sellAllOnGe()
+        state = State.BUYING_FOOD
     }
 
     private fun checkFoodStockAndEat() {
-        if (bot.inventory.getAmount(food) < 3 && state == State.KILLING)
-            state = State.TO_BANK
+        if (bot.inventory.getAmount(food) < 3 && state == State.KILLING) state = State.TO_BANK
         scriptAPI.eat(food)
-    }
-
-    private fun sendTrashTalk() {
-        if (trashTalkDelay-- == 0)
-            scriptAPI.sendChat(trashTalkLines.random())
-        else
-            trashTalkDelay = RandomFunction.random(10, 30)
     }
 
     override fun newInstance(): Script {
         val script = GreenDragonKiller(style)
-        val tier = CombatBotAssembler.Tier.MED
-        script.bot = CombatBotAssembler().assembleMeleeDragonBot(tier, bot.startLocation)
         return script
-    }
-
-    enum class State {
-        KILLING,
-        RUNNING,
-        LOOTING,
-        LOOT_DELAYER,
-        BANKING,
-        TO_BANK,
-        TO_DRAGONS,
-        TO_GE,
-        SELL_GE,
-        REFRESHING,
-        BUYING_FOOD
-
-    }
-
-    init {
-        handler = MeleeSwinger(this)
-        equipment.add(Item(Items.ANTI_DRAGON_SHIELD_1540))
-        myBorders = westDragons
-        skills[Skills.AGILITY] = 99
-        bankZone.addException(ZoneBorders(3094, 3492,3094, 3492))
-        bankZone.addException(ZoneBorders(3094, 3490,3094, 3490))
     }
 
     internal class MeleeSwinger(val script: GreenDragonKiller) : MeleeSwingHandler() {
         override fun canSwing(entity: Entity, victim: Entity): InteractionType? {
-            if(victim is Player || victim.name.contains("revenant", ignoreCase = true)) {
-                script.state = State.RUNNING
+            if (victim is Player || victim.name.contains("revenant", true)) {
+                script.avoidPlayer = true
                 script.bot.pulseManager.clear()
             }
             return super.canSwing(entity, victim)
