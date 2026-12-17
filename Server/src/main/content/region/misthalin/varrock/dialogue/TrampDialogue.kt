@@ -31,7 +31,7 @@ class TrampDialogue(player: Player? = null) : Dialogue(player) {
             0 -> sendOptions(player, "What would you like to say?", "Yes, I can spare a little money.", "Sorry, you'll have to earn it yourself.").also { stage++ }
             1 -> when (buttonId) {
                 1 -> player(FaceAnim.HALF_GUILTY, "Yes, I can spare a little money.").also { stage = 2 }
-                2 -> player(FaceAnim.FURIOUS, "Sorry, you'll have to earn it yourself, just like I did.").also {
+                2 -> playerl(FaceAnim.FURIOUS, "Sorry, you'll have to earn it yourself, just like I did.").also {
                     stage = 3
                 }
             }

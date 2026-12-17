@@ -204,7 +204,7 @@ class ZaffDialogue : OptionHandler() {
                 }
 
                 20 -> {
-                    npc(FaceAnim.HALF_GUILTY, "Well, 'stick' your head in again if you change your mind."); stage = 21
+                    npcl(FaceAnim.HALF_GUILTY, "Well, 'stick' your head in again if you change your mind."); stage = 21
                 }
 
                 21 -> {

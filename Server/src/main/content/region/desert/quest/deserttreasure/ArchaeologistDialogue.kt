@@ -44,7 +44,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
                     }
 
                     1, 2 -> {
-                        npc("So what did Terry Balando say about those etchings? Did he give you a translation for me?")
+                        npcl("So what did Terry Balando say about those etchings? Did he give you a translation for me?")
                         stage = 100
                     }
 
@@ -243,7 +243,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
             }
 
             30 -> {
-                npc(
+                npcl(
                     " Well, okay. Can't say as I blame you for thinking that. I'll go take it there myself later I guess."
                 )
                 stage = END_DIALOGUE

@@ -63,7 +63,7 @@ private class DhalakDialogueFile : DialogueFile() {
                 player(FaceAnim.HALF_GUILTY, "Well, I don't mean to brag,", "but I guess I am with my level 99 magic...").also { stage++ }
             }
             4 -> player(FaceAnim.NEUTRAL, "But that is besides the point. It is not I who has trapped", "you here as a ghost.").also { stage++ }
-            5 -> npc(FaceAnim.HALF_THINKING, "Then how comes it to be that you know my name, stranger?").also { stage++ }
+            5 -> npcl(FaceAnim.HALF_THINKING, "Then how comes it to be that you know my name, stranger?").also { stage++ }
             6 -> player("Lennissa told me about you, and where to find you.").also { stage++ }
             7 -> npc(FaceAnim.SAD, "Lennissa? Oh that poor sweet girl... Has my foolishness", "cursed her as well as myself???").also { stage++ }
             8 -> player(FaceAnim.HALF_THINKING, "Your foolishness?").also { stage++ }
@@ -86,7 +86,7 @@ private class DhalakDialogueFile : DialogueFile() {
             22 -> npc("That I will not tell you. I will tempt the fates no more", "than I already have done. But anyway, it had become clear to", "me that the Mahjarrat who had been liberated from the control", "of Icthlarin did not much appreciate one form of slavery to", "another.").also { stage++ }
             23 -> npc("Under the leadership of the mighty Zamorak, they were making", "plans to overthrow their master and take his power for", "themselves.").also { stage++ }
             24 -> npc("As powerful, long-lived and evil as they were, they were still", "just mortal, and I made the decision that it would be of benefit", "to my Lord Saradomin for his mightiest rival to be distracted", "by such internal conflicts.").also { stage++ }
-            25 -> player("So that is why you decided not to pass the report from Lennissa on?").also { stage++ }
+            25 -> playerl("So that is why you decided not to pass the report from Lennissa on?").also { stage++ }
             26 -> npc("Yes, but my guilt is more than simply inaction... I knew that", "with such a weapon, Zamorak would be capable of launching an", "attack that could actually stand a chance of success.").also { stage++ }
             27 -> npc("But I also knew that he would never be able to get a chance", "to use it in battle, for being a god-weapon its presence", "would have sung out to their leader.").also { stage++ }
             28 -> player("I'm guessing you did something about that, then?").also { stage++ }
@@ -110,7 +110,7 @@ private class DhalakDialogueFile : DialogueFile() {
                 if (freeSlots(player!!) == 0) {
                     sendDialogue(player!!, "You don't have space for the reward.")
                 } else {
-                    npc(FaceAnim.CALM, "Certainly, I am not sure how, but it returned to me by some magic or other.")
+                    npcl(FaceAnim.CALM, "Certainly, I am not sure how, but it returned to me by some magic or other.")
                     if (hasAnItem(player!!, Items.GHOSTLY_HOOD_6109).container == null) addItem(player!!, Items.GHOSTLY_HOOD_6109, 1)
                 }
             }

@@ -23,7 +23,7 @@ class CanifisCitizenDialogue(player: Player? = null) : Dialogue(player) {
             when (randomWithRing) {
                 0 -> npc(FaceAnim.HALF_GUILTY, "I haven't smelt you around here before...").also { stage = END_DIALOGUE }
                 1 -> npc(FaceAnim.HALF_GUILTY, "If you catch anyone promise me you'll share.").also { stage = END_DIALOGUE }
-                2 -> npc(FaceAnim.HALF_GUILTY, "You look to me like someone with a healthy taste for blood.").also { stage = END_DIALOGUE }
+                2 -> npcl(FaceAnim.HALF_GUILTY, "You look to me like someone with a healthy taste for blood.").also { stage = END_DIALOGUE }
                 3 -> npc(FaceAnim.HALF_GUILTY, "Fancy going up to the castle for a bit of a snack?").also { stage = END_DIALOGUE }
                 4 -> npc(FaceAnim.HALF_GUILTY, "I have no interest in talking to a pathetic", "meat bag like yourself.").also { stage = END_DIALOGUE }
                 5 -> npc(FaceAnim.HALF_GUILTY, "I bet you have wonderful paws.").also { stage = END_DIALOGUE }

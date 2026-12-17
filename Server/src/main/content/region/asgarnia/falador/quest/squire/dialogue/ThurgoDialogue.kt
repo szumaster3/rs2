@@ -170,7 +170,7 @@ class ThurgoDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> player(FaceAnim.HALF_GUILTY, "I need you to make a sword for one of Falador's", "knights. He had one which was passed down through five", "generations, but his squire has lost it. So we need an", "identical one to replace it.").also { stage++ }
                 3 -> npc(FaceAnim.OLD_NORMAL, "A Knight's sword eh? Well I'd need to know exactly", "how it looked before I could make a new one.").also { stage++ }
                 4 -> npc(FaceAnim.OLD_NORMAL, "All the Faladian knights used to have swords with unique", "designs according to their position. Could you bring me", "a picture or something?").also { stage++ }
-                5 -> player(FaceAnim.HALF_GUILTY, "I'll go and ask if his squire and see if I can find one.").also {
+                5 -> playerl(FaceAnim.HALF_GUILTY, "I'll go and ask if his squire and see if I can find one.").also {
                     quest!!.setStage(player, 40)
                     end()
                 }

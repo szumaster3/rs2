@@ -47,7 +47,7 @@ class WizardAcanthaDialogue(player: Player? = null) : Dialogue(player) {
             10 -> npc("To further this cause, we've set up a project to repair", "the altars. I wanted to just call it The Orb Project, but", "the buffoon wanted it to sound grander, so now it's", "The Great Orb Project. As if it needed an adjective.").also { stage++ }
             11 -> options("Okay, okay. Green orbs into the altar, yellow orbs away.", "Right, yellow orbs into altar, green orbs away.", "So, what do I get for all this hard work?", "How can you be sure about which orb is good?").also { stage++ }
             12 -> when (buttonId) {
-                1 -> player("Okay, okay. Green orbs into the altar, yellow orbs away.").also { stage = 16 }
+                1 -> playerl(FaceAnim.NEUTRAL, "Okay, okay. Green orbs into the altar, yellow orbs away.").also { stage = 16 }
                 2 -> player("Right, yellow orbs into altar, green orbs away.").also { stage = 17 }
                 3 -> player("So, what do I get for all this hard work?").also { stage = 13 }
                 4 -> player("How can you be sure about which orb is good?").also { stage = 19 }

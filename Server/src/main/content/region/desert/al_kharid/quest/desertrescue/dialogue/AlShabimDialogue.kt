@@ -77,7 +77,7 @@ class AlShabimDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 22 -> if (player.inventory.containsItem(TouristTrap.TECHNICAL_PLANS)) {
-                    npc("We will take the technical plans for the weapon as well.")
+                    npcl(FaceAnim.NEUTRAL, "We will take the technical plans for the weapon as well.")
                     stage++
                 } else {
                     npc(

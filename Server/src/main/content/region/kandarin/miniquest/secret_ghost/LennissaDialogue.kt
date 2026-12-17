@@ -108,7 +108,7 @@ private class LennissaDialogueFile : DialogueFile() {
             47 -> npc("I could not risk taking the message directly, for I", "feared my disguise had been uncovered.").also { stage++ }
             48 -> npc("Lucien particularly had been taking an unhealthy", "interest in my activities, and I had a gut feeling that to", "make any obvious moves against the Empty Lord would", "have been my undoing.").also { stage++ }
             49 -> npc("But Dhalak was a noble man!", "I cannot believe that he would not have taken my", "message immediately to Lord Saradomin!").also { stage++ }
-            50 -> player("Well, it seems like he didn't, but I don't know why not...").also { stage++ }
+            50 -> playerl("Well, it seems like he didn't, but I don't know why not...").also { stage++ }
             51 -> npc("Please adventurer, discover what foul fate must have", "befallen him for him to have neglected his duty!").also { stage++ }
             52 -> npc("I have not much to offer as reward, but for these spare", "robes I wore while on assignment...").also { stage++ }
             53 -> npcl(FaceAnim.HALF_GUILTY, "Please find him and discover why I am cursed like this!").also {

@@ -109,7 +109,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (questStage == 95 && !getAttribute(player, GameAttributes.WATCHTOWER_SYSTEM_ACTIVATED, false)) {
-            npc("The system is not activated yet. Throw the switch to start it.")
+            npcl(FaceAnim.NEUTRAL, "The system is not activated yet. Throw the switch to start it.")
             stage = END_DIALOGUE
             return true
         }
@@ -221,7 +221,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("What do you suggest I do?").also { stage++ }
                 2 -> player("Shall I search the caves?").also { stage++ }
             }
-            43 -> npc("It's no good searching the caves. Well, not yet, anyway.").also { stage++ }
+            43 -> npcl(FaceAnim.NEUTRAL, "It's no good searching the caves. Well, not yet, anyway.").also { stage++ }
             44 -> player("Why not?").also { stage++ }
             45 -> npc("They are deep and complex. The only way you will", "navigate the caves is to have a map or something.").also { stage++ }
             46 -> npc("It may be that the ogres have one...").also { stage++ }
@@ -286,7 +286,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
                 if(!hasRelic) {
                     options("I have lost the relic you gave me.", "I will find my way in, no problem.").also { stage++ }
                 } else {
-                    npc("...Which shouldn't be too hard considering their intelligence!").also { stage = END_DIALOGUE }
+                    npcl(FaceAnim.NEUTRAL, "...Which shouldn't be too hard considering their intelligence!").also { stage = END_DIALOGUE }
                 }
             }
             706 -> options("I have lost the relic you gave me.", "I will find my way in, no problem.").also { stage++ }

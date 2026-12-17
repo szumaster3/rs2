@@ -77,10 +77,10 @@ private class HolgartDialogueFile : DialogueFile() {
                 when (stage) {
                     0 -> player(FaceAnim.FRIENDLY, "Hello.").also { stage++ }
                     1 -> npc(FaceAnim.FRIENDLY, "Hello m'hearty.").also { stage++ }
-                    2 -> player(FaceAnim.FRIENDLY, "I would like a ride on your boat to the fishing platform.").also { stage++ }
+                    2 -> playerl(FaceAnim.FRIENDLY, "I would like a ride on your boat to the fishing platform.").also { stage++ }
                     3 -> npc(FaceAnim.AFRAID, "I'm afraid it isn't sea worthy. It's full of holes. To fill the", "holes I'll need some swamp paste.").also { stage++ }
                     4 -> player(FaceAnim.ASKING, "Swamp paste?").also { stage++ }
-                    5 -> npc(FaceAnim.FRIENDLY, "Yes, swamp tar mixed with flour and heated over a fire.").also { stage++ }
+                    5 -> npcl(FaceAnim.FRIENDLY, "Yes, swamp tar mixed with flour and heated over a fire.").also { stage++ }
                     6 -> {
                         if (!inInventory(player!!, Items.SWAMP_PASTE_1941)) {
                             player(FaceAnim.HALF_ASKING, "Where can I find swamp paste?").also { stage++ }

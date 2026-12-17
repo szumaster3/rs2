@@ -110,7 +110,7 @@ class PhoenixDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             7 -> {
-                npc(FaceAnim.FAMILIAR_NEUTRAL, "(Those feathers are, as you plainly saw, a part of me.)")
+                npcl(FaceAnim.FAMILIAR_NEUTRAL, "(Those feathers are, as you plainly saw, a part of me.)")
                 stage++
             }
 
@@ -355,7 +355,7 @@ class PhoenixDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             48 -> {
-                player(FaceAnim.HALF_ASKING, "Who was Si'morgh? You don't have to tell me if you don't want to.")
+                playerl(FaceAnim.HALF_ASKING, "Who was Si'morgh? You don't have to tell me if you don't want to.")
                 stage++
             }
 
@@ -493,17 +493,17 @@ class PhoenixDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             75 -> {
-                npc(FaceAnim.FAMILIAR_NEUTRAL, "(Yes, I know. This is extremely rare. I imagine you have many questions. Ask away.)")
+                npcl(FaceAnim.FAMILIAR_NEUTRAL, "(Yes, I know. This is extremely rare. I imagine you have many questions. Ask away.)")
                 stage++
             }
 
             76 -> {
-                player(FaceAnim.NEUTRAL, "Okay. Firstly, are you not upset that I took the eggling with me?")
+                playerl(FaceAnim.NEUTRAL, "Okay. Firstly, are you not upset that I took the eggling with me?")
                 stage++
             }
 
             77 -> {
-                npc(FaceAnim.FAMILIAR_NEUTRAL, "(Not at all. You helped me in my time of need. I know you'll take good care of my eggling until such a time that it can take care of itself.)")
+                npcl(FaceAnim.FAMILIAR_NEUTRAL, "(Not at all. You helped me in my time of need. I know you'll take good care of my eggling until such a time that it can take care of itself.)")
                 stage++
             }
 
@@ -513,12 +513,12 @@ class PhoenixDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             79 -> {
-                player(FaceAnim.NEUTRAL, "I have found myself wondering how the egg became fertile. You are the only phoenix alive at the moment, right?")
+                playerl(FaceAnim.NEUTRAL, "I have found myself wondering how the egg became fertile. You are the only phoenix alive at the moment, right?")
                 stage++
             }
 
             80 -> {
-                npc(FaceAnim.FAMILIAR_NEUTRAL, "(Barring the eggling you've adopted for me and any others that may hatch, that is true, yes. The matter of reproduction in my species...differs from the norm, somewhat.)")
+                npcl(FaceAnim.FAMILIAR_NEUTRAL, "(Barring the eggling you've adopted for me and any others that may hatch, that is true, yes. The matter of reproduction in my species...differs from the norm, somewhat.)")
                 stage++
             }
 
@@ -528,22 +528,22 @@ class PhoenixDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             82 -> {
-                npc(FaceAnim.FAMILIAR_NEUTRAL, "(Certainly! I had no idea you were such an avid appreciator of nature.)")
+                npcl(FaceAnim.FAMILIAR_NEUTRAL, "(Certainly! I had no idea you were such an avid appreciator of nature.)")
                 stage++
             }
 
             83 -> {
-                npc(FaceAnim.FAMILIAR_NEUTRAL, "(After a phoenix performs its rebirth ritual, its ashes are stored within a magical egg. I perform this part of my ritual after you have left; I need some rest before I can utilize the necessary magicks to perform the act.)")
+                npcl(FaceAnim.FAMILIAR_NEUTRAL, "(After a phoenix performs its rebirth ritual, its ashes are stored within a magical egg. I perform this part of my ritual after you have left; I need some rest before I can utilize the necessary magicks to perform the act.)")
                 stage++
             }
 
             84 -> {
-                npc(FaceAnim.FAMILIAR_NEUTRAL, "(I keep all of these eggs in my egg chamber. They are mostly dormant at the moment, though.)")
+                npcl(FaceAnim.FAMILIAR_NEUTRAL, "(I keep all of these eggs in my egg chamber. They are mostly dormant at the moment, though.)")
                 stage++
             }
 
             85 -> {
-                npc(FaceAnim.FAMILIAR_NEUTRAL, "(The eggs are a sort of contingency plan. You see, the phoenixes are linked. It is a link similar to that which I share with my guardians; a sort of shared consciousness.)")
+                npcl(FaceAnim.FAMILIAR_NEUTRAL, "(The eggs are a sort of contingency plan. You see, the phoenixes are linked. It is a link similar to that which I share with my guardians; a sort of shared consciousness.)")
                 stage++
             }
 

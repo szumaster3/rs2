@@ -86,7 +86,7 @@ class OldCroneAhoyDialogue : DialogueFile() {
                     player("Here's a lovely cup of milky tea for you, in your", "own special cup.").also { stage = 1 }
 
                 !enlightened && inInventory(p, Items.CUP_OF_TEA_4245) ->
-                    player("Here's a lovely cup of tea for you, in your own special cup.").also { stage = 90 }
+                    playerl("Here's a lovely cup of tea for you, in your own special cup.").also { stage = 90 }
 
                 !enlightened && inInventory(p, Items.NETTLE_TEA_4239) ->
                     player("Here's some tea for you, like you asked.").also { stage = 60 }

@@ -137,12 +137,12 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             12 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Once, this castle were full o' good folk - my friends. Fenky was just the castle doctor, you know, to the lord and the castle folk. I don't know what happened to them all, but one by one they all disappeared.")
+                npcl(FaceAnim.OLD_DEFAULT, "Once, this castle were full o' good folk - my friends. Fenky was just the castle doctor, you know, to the lord and the castle folk. I don't know what happened to them all, but one by one they all disappeared.")
                 stage++
             }
 
             13 -> {
-                npc(
+                npcl(
                     FaceAnim.OLD_DEFAULT,
                     "When they were gone a while, I went an dug graves for 'em in the forest. After a while there weren't no one left, but the lord, Fenkenstrain and meself.",
                 )
@@ -150,7 +150,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             14 -> {
-                npc(
+                npcl(
                     FaceAnim.OLD_DEFAULT,
                     "Old Fenky sent me into the forest to dig 'im a pit - never said what for - then would you believe it, someone chops me 'ead off.",
                 )
@@ -173,7 +173,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             18 -> {
-                npc(
+                npcl(
                     FaceAnim.OLD_DEFAULT,
                     "Don't worry yerself. I'm not worried about bein' dead. Worse things could happen, I suppose.",
                 )
@@ -181,7 +181,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             19 -> {
-                npc(
+                npcl(
                     FaceAnim.OLD_DEFAULT,
                     "One thing I do know is, there ain't no lord of the castle anymore, 'cept for old Fenky. Makes ya think a bit, don't it?",
                 )
@@ -212,7 +212,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             31 -> {
-                npc(FaceAnim.OLD_DEFAULT, "There used to be a bloke 'ere, sort of an 'andyman 'e was. Did everything 'round the place - fixed what was broke, swept the chimneys and the like. He would 'ave had a mould, I imagine.")
+                npcl(FaceAnim.OLD_DEFAULT, "There used to be a bloke 'ere, sort of an 'andyman 'e was. Did everything 'round the place - fixed what was broke, swept the chimneys and the like. He would 'ave had a mould, I imagine.")
                 stage++
             }
 
@@ -222,7 +222,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             33 -> {
-                npc(FaceAnim.OLD_DEFAULT, "E's dead, just like everyone else round 'ere... 'cept for me.")
+                npcl(FaceAnim.OLD_DEFAULT, "E's dead, just like everyone else round 'ere... 'cept for me.")
                 stage = END_DIALOGUE
             }
 
@@ -233,7 +233,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             41 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Oi was in the old 'aunted Forest to the south, diggin' a pit for moi old master, old Fenkenstrain, when would you believe it, someone chops me head off. Awful bad luck weren't it?")
+                npcl(FaceAnim.OLD_DEFAULT, "Oi was in the old 'aunted Forest to the south, diggin' a pit for moi old master, old Fenkenstrain, when would you believe it, someone chops me head off. Awful bad luck weren't it?")
                 stage++
             }
 
@@ -243,7 +243,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             43 -> {
-                npc(FaceAnim.OLD_DEFAULT, "So oi thinks to meself, I don't needs any 'ead to be getting on with me gardenin', long as I got me hands and me spade.")
+                npcl(FaceAnim.OLD_DEFAULT, "So oi thinks to meself, I don't needs any 'ead to be getting on with me gardenin', long as I got me hands and me spade.")
                 stage++
             }
 
@@ -270,7 +270,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             51 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Me name? It's been a moivellous long while, mate, since I had any use for such a thing as a name.")
+                npcl(FaceAnim.OLD_DEFAULT, "Me name? It's been a moivellous long while, mate, since I had any use for such a thing as a name.")
                 stage++
             }
 
@@ -280,7 +280,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             53 -> {
-                npc(FaceAnim.OLD_DEFAULT, "No, no, I can't be havin' that. I'll remember in a minute...")
+                npcl(FaceAnim.OLD_DEFAULT, "No, no, I can't be havin' that. I'll remember in a minute...")
                 stage++
             }
 

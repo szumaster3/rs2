@@ -205,7 +205,7 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
             733 -> {
-                npc("Tourniquet, Fenderbaum, Tottenham, Marshmallow, Marblearch.")
+                npcl(FaceAnim.NEUTRAL, "Tourniquet, Fenderbaum, Tottenham, Marshmallow, Marblearch.")
                 stage = 734
             }
 

@@ -62,7 +62,7 @@ class AhabDialogue(player: Player? = null) : Dialogue(player) {
             } else {
                 player("Well, I do have a ship that I'm not using.", "It's the Lady Lumbridge.").also { stage++ }
             }
-            29 -> npc("Arrr! That ship be known to me, and a fine lass she is.").also { stage++ }
+            29 -> npcl(FaceAnim.NEUTRAL, "Arrr! That ship be known to me, and a fine lass she is.").also { stage++ }
             30 -> player("I suppose she might be...").also { stage++ }
             31 -> npc(FaceAnim.HALF_ASKING,"So would ye be kind enough to let", "me take her out to sea?").also { stage++ }
             32 -> player(FaceAnim.HALF_ASKING,"I had to pay 2000gp for that ship!", "Have you got that much?").also { stage++ }

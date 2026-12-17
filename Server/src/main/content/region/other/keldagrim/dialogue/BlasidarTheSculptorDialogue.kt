@@ -39,18 +39,18 @@ class BlasidarTheSculptorDialogue(player: Player? = null) : Dialogue(player) {
             0 -> player(FaceAnim.HALF_ASKING, "Ho there! Who are you?").also { stage++ }
             1 -> npc(FaceAnim.OLD_NORMAL, "Only the most famous sculptor in all of Keldagrim.").also { stage++ }
             2 -> player(FaceAnim.HALF_ASKING, "Does Keldagrim have a lot of sculptors then?").also { stage++ }
-            3 -> npc(FaceAnim.OLD_NORMAL, "Well... I'm the best outside of Keldagrim too, I tell you! Especially here in the north.").also { stage++ }
+            3 -> npcl(FaceAnim.OLD_NORMAL, "Well... I'm the best outside of Keldagrim too, I tell you! Especially here in the north.").also { stage++ }
             4 -> if(!hasRequirement(player, Quests.MOUNTAIN_DAUGHTER.questName)) {
                 player("Sure, sure, of course.").also { stage = END_DIALOGUE }
             } else {
-                player(FaceAnim.HAPPY, "Yeah, maybe you should visit the mountain people topside of this mountain some time... all they have is a big lump of stone!").also { stage++ }
+                playerl(FaceAnim.HAPPY, "Yeah, maybe you should visit the mountain people topside of this mountain some time... all they have is a big lump of stone!").also { stage++ }
             }
 
             5 -> npc(FaceAnim.OLD_NORMAL, "Ah, the philistines!").also { stage++ }
-            6 -> npc(FaceAnim.OLD_NORMAL, "But I'd rather not go up there, they don't like dwarves much.").also { stage++ }
+            6 -> npcl(FaceAnim.OLD_NORMAL, "But I'd rather not go up there, they don't like dwarves much.").also { stage++ }
             7 -> player("Oh yes, good point.").also { stage = END_DIALOGUE }
 
-            8 -> npc(FaceAnim.OLD_NORMAL, "Certainly, if you can afford to pay for the materials! I'm sure there'll be something in that catalogue to suit your taste.").also { stage++ }
+            8 -> npcl(FaceAnim.OLD_NORMAL, "Certainly, if you can afford to pay for the materials! I'm sure there'll be something in that catalogue to suit your taste.").also { stage++ }
             9 -> {
                 end()
                 openInterface(player, Components.GRAVESTONE_SHOP_652)

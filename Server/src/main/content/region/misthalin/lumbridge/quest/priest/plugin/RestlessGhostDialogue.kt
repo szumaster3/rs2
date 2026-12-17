@@ -131,7 +131,7 @@ class RestlessGhostDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("Okay, but do you know why you're a ghost?").also { stage = 63 }
                 2 -> player("No, you're scary!").also { stage = 75 }
             }
-            63 -> npc("Nope. I just know I can't do much of anything like this.").also { stage++ }
+            63 -> npcl(FaceAnim.NEUTRAL, "Nope. I just know I can't do much of anything like this.").also { stage++ }
             64 -> npc("I should think it's because I've lost my head.").also { stage++ }
             65 -> player("What? I can see your head perfectly fine. Well, see", "through it at least.").also { stage++ }
             66 -> npc("No, no, I mean from my REAL body. If you look in my", "coffin you'll see my corpse is without its skull.").also { stage++ }

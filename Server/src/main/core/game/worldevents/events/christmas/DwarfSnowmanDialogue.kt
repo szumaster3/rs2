@@ -42,7 +42,7 @@ class DwarfSnowmanDialogue(player: Player? = null) : Dialogue(player) {
             5 -> npcl(FaceAnim.FRIENDLY, "I don't agree with the Queen of Snow's idea of giving it all away, though. If we could charge people for it, that would be much better.").also { stage = 0 }
 
             6 -> npcl(FaceAnim.FRIENDLY, "Yes! Only five coins per snowball. Do you want to buy some?").also { stage++ }
-            7 -> player(FaceAnim.THINKING, "But there's snow lying around on the ground here. I can pick it up for free!").also { stage++ }
+            7 -> playerl(FaceAnim.THINKING, "But there's snow lying around on the ground here. I can pick it up for free!").also { stage++ }
             8 -> npcl(FaceAnim.FRIENDLY, "You could...but wouldn't you prefer to buy some?").also { stage++ }
             9 -> showTopics(
                 Topic("Alright, I'll buy some.", 10),

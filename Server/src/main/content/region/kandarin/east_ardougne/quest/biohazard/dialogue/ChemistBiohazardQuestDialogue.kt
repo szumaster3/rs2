@@ -28,11 +28,11 @@ class ChemistBiohazardQuestDialogue : DialogueFile() {
                         1 -> player("This can't wait, I'm carrying a plague sample.").also { stage++ }
                         2 -> player("It's ok, I'm Elena's friend.").also { stage = 6 }
                     }
-                    3 -> npc("You idiot! A plague sample should be confined to a lab!").also { stage++ }
+                    3 -> npcl("You idiot! A plague sample should be confined to a lab!").also { stage++ }
                     4 -> if (!removeItem(player!!, Items.PLAGUE_SAMPLE_418)) {
                         npc("Hmm, you don't seem to have one on you. Well, what", "can I do for you then?").also { stage = 1 }
                     } else {
-                        npc("I'm taking it off you. I'm afraid it's the only responsible thing to do.").also { stage = 1 }
+                        npcl("I'm taking it off you. I'm afraid it's the only responsible thing to do.").also { stage = 1 }
                     }
                     6 -> npc("Oh, well that's different then. Must be pretty important", "to come all this way.").also { stage++ }
                     7 -> npc("How's everyone doing there anyway? Wasn't there", "some plague scare?").also { stage++ }
@@ -41,7 +41,7 @@ class ChemistBiohazardQuestDialogue : DialogueFile() {
                         1 -> player("I need some more touch paper for this", "plague sample.").also { stage++ }
                         2 -> player("I just need some touch paper for a guy", "called Guidor.").also { stage = 11 }
                     }
-                    10 -> player("Who knows... I just need some touch paper for a guy called Guidor.").also { stage++ }
+                    10 -> playerl("Who knows... I just need some touch paper for a guy called Guidor.").also { stage++ }
                     11 -> npc("Guidor? This one's on me then... the poor guy. Sorry", "for the interrogation").also { stage++ }
                     12 -> npc("It's just that there've been rumours of a " + (if (player!!.isMale) "man" else "woman") + " travelling with the plague on " + (if (player!!.isMale) "him" else "her") + ".").also { stage++ }
                     13 -> npc("They're even doing spot checks in Varrock. It's a", "pharmaceutical disaster!").also { stage++ }

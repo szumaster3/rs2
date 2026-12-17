@@ -71,7 +71,7 @@ class ClayGolemDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     private fun handleAfterQuest() {
-        npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Thank you for helping me. A golem can have no greater satisfaction than knowing that its task is complete.")
+        npcl(FaceAnim.OLD_BOWS_HEAD_SAD, "Thank you for helping me. A golem can have no greater satisfaction than knowing that its task is complete.")
         stage = END_DIALOGUE
     }
 
@@ -112,11 +112,11 @@ class ClayGolemDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Damage repaired...").also { stage++ }
             1 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Thank you. My body and mind are fully healed.").also { stage++ }
-            2 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Now I must complete my task by defeating the great enemy.").also { stage++ }
+            2 -> npcl(FaceAnim.OLD_BOWS_HEAD_SAD, "Now I must complete my task by defeating the great enemy.").also { stage++ }
             3 -> player("What enemy?").also { stage++ }
-            4 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "A great demon. It broke through from its dimension to attack the city.").also { stage++ }
-            5 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "The golem army was created to fight it. Many were destroyed, but we drove the demon back!").also { stage++ }
-            6 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "The demon is still wounded. You must open the portal so that I can strike the final blow and complete my task.").also {
+            4 -> npcl(FaceAnim.OLD_BOWS_HEAD_SAD, "A great demon. It broke through from its dimension to attack the city.").also { stage++ }
+            5 -> npcl(FaceAnim.OLD_BOWS_HEAD_SAD, "The golem army was created to fight it. Many were destroyed, but we drove the demon back!").also { stage++ }
+            6 -> npcl(FaceAnim.OLD_BOWS_HEAD_SAD, "The demon is still wounded. You must open the portal so that I can strike the final blow and complete my task.").also {
                 if (getQuestStage(p, Quests.THE_GOLEM.questName) == 2) setQuestStage(p, Quests.THE_GOLEM.questName, 3)
                 stage = END_DIALOGUE
             }
@@ -126,10 +126,10 @@ class ClayGolemDialogue(player: Player? = null) : Dialogue(player) {
     private fun handleDoesntBelieve() {
         val p = player!!
         when (stage) {
-            0 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "My task is incomplete. You must open the portal so I can defeat the great demon.").also { stage++ }
+            0 -> npcl(FaceAnim.OLD_BOWS_HEAD_SAD, "My task is incomplete. You must open the portal so I can defeat the great demon.").also { stage++ }
             1 -> player("It's ok, the demon is dead!").also { stage++ }
             2 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "The demon must be defeated...").also { stage++ }
-            3 -> player("No, you don't understand. I saw the demon's skeleton. It must have died of its wounds.").also { stage++ }
+            3 -> playerl(FaceAnim.NEUTRAL, "No, you don't understand. I saw the demon's skeleton. It must have died of its wounds.").also { stage++ }
             4 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Demon must be defeated! Task incomplete.").also {
                 if (getQuestStage(p, Quests.THE_GOLEM.questName) == 4) setQuestStage(p, Quests.THE_GOLEM.questName, 5)
                 stage = END_DIALOGUE
@@ -140,7 +140,7 @@ class ClayGolemDialogue(player: Player? = null) : Dialogue(player) {
     private fun handleRepeating() {
         val p = player!!
         when (stage) {
-            0 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "My task is incomplete. You must open the portal so I can defeat the great demon.").also { stage++ }
+            0 -> npcl(FaceAnim.OLD_BOWS_HEAD_SAD, "My task is incomplete. You must open the portal so I can defeat the great demon.").also { stage++ }
             1 -> player("I already told you, he's dead!").also { stage++ }
             2 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Task incomplete.").also { stage++ }
             3 -> player("Oh, how am I going to convince you?").also {

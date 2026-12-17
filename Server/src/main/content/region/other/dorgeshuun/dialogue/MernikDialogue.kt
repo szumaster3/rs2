@@ -29,7 +29,7 @@ class MernikDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            1 -> npc(FaceAnim.OLD_NORMAL, "I'm sure you look just as funny to the surface-dweller!").also { stage = END_DIALOGUE }
+            1 -> npcl(FaceAnim.OLD_NORMAL, "I'm sure you look just as funny to the surface-dweller!").also { stage = END_DIALOGUE }
             2 -> npcl(FaceAnim.OLD_NORMAL, "There's no need to be rude!").also { stage++ }
             3 -> npcl(FaceAnim.OLD_NORMAL, "I'm sorry about that, surface-dweller.").also { stage = END_DIALOGUE }
             4 -> playerl(FaceAnim.FRIENDLY, "Yes I am.").also { stage = END_DIALOGUE }

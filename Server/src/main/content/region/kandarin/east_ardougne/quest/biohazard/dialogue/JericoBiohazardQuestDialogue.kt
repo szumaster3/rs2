@@ -43,7 +43,7 @@ class JericoBiohazardQuestDialogue : DialogueFile() {
                     2 -> options("Maybe you could shout and scream, and call them away?", "Maybe I could use your messenger pigeons to distract them?", "Maybe if i'm really quiet they won't notice me?", "I can't think of anything either.").also { stage++ }
                     3 -> when (buttonID) {
                         1 -> player("Maybe you could shout and scream, and call them away?").also { stage++ }
-                        2 -> player("Maybe I could use your messenger pigeons to distract them?").also { stage = 7 }
+                        2 -> playerl("Maybe I could use your messenger pigeons to distract them?").also { stage = 7 }
                         3 -> player("Maybe if i'm really quiet they won't notice me?").also { stage = 11 }
                         4 -> player("I can't think of anything either.").also { stage = 15 }
                     }
@@ -65,7 +65,7 @@ class JericoBiohazardQuestDialogue : DialogueFile() {
             (questStage in 4..8) -> {
                 when (stage) {
                     0 -> player("Hello again Jerico.").also { stage++ }
-                    1 -> npc("So you've returned traveller. Did you get what you wanted?").also { stage++ }
+                    1 -> npcl("So you've returned traveller. Did you get what you wanted?").also { stage++ }
                     2 -> player("Not yet.").also { stage++ }
                     3 -> npc("Omart will be waiting by the wall, in", "case you need to cross again.").also { stage++ }
                     4 -> end()

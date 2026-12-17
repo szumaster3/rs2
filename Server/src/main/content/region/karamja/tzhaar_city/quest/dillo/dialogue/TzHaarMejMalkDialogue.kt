@@ -14,7 +14,7 @@ class TzHaarMejMalkDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.CHILD_FRIENDLY, "You try to destroy city, JalYt? You risk more collapses!")
+        npcl(FaceAnim.CHILD_FRIENDLY, "You try to destroy city, JalYt? You risk more collapses!")
         return true
     }
 

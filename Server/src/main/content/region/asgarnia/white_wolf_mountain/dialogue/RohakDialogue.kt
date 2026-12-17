@@ -33,7 +33,7 @@ class RohakDialogue : DialogueFile() {
                 Topic("Can I have another rock cake?", 8)
             )
 
-            6 -> player("How's your son getting on, now that I've rescued him from the time bubble and the culinaromancer?").also { stage++ }
+            6 -> playerl("How's your son getting on, now that I've rescued him from the time bubble and the culinaromancer?").also { stage++ }
             7 -> npcl(FaceAnim.OLD_DEFAULT, "My son's fine. I'm not so sure about you, though. Maybe you should lay down in a dark room until the babbling stops.").also { stage = END_DIALOGUE }
             8 -> npcl(FaceAnim.OLD_HAPPY, "Aye, I've still got enough ingredients from before, but I'll want 100 coins.").also { stage++ }
             9 -> showTopics(

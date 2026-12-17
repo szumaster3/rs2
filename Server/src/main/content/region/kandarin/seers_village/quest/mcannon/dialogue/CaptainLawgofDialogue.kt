@@ -553,7 +553,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                         }
 
                     3 -> {
-                        npc(FaceAnim.OLD_NORMAL, "If you could go back and get another, I'd appreciate it.")
+                        npcl(FaceAnim.OLD_NORMAL, "If you could go back and get another, I'd appreciate it.")
                         stage++
                     }
 

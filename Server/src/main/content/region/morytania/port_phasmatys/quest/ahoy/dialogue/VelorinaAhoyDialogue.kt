@@ -35,7 +35,7 @@ class VelorinaAhoyDialogue : DialogueFile() {
                     1 -> player("Yes, I do. It is a very sad story.").also { stage++ }
                     2 -> player("No - could you tell me?").also { stage = 15 }
                 }
-                8 -> npc("Would you help us obtain our release into the next world?").also { stage++ }
+                8 -> npcl("Would you help us obtain our release into the next world?").also { stage++ }
                 9 -> options("Yes.", "Not right now.").also { stage++ }
                 10 -> when (buttonID) {
                     1 -> player("Yes, of course I will.", "Tell me what you want me to do.").also { stage = 11 }

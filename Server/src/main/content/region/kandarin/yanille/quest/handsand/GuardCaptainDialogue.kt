@@ -50,7 +50,7 @@ class GuardCaptainDialogue(player: Player? = null) : Dialogue(player) {
             4 -> npcl(FaceAnim.OLD_DRUNK_LEFT, "Ahh... jus' wha' I need, now, wha' did you wanna know?").also { stage++ }
             5 -> playerl(FaceAnim.THINKING, "I've come to report that Bert, the sandman, found a hand in the sand pit.").also { stage++ }
             6 -> npc(FaceAnim.OLD_DRUNK_LEFT, "Lucky for him, means he can get even more work", "done.").also { stage++ }
-            7 -> player("But aren't you going to find out who it ... belonged to?").also { stage++ }
+            7 -> playerl(FaceAnim.NEUTRAL, "But aren't you going to find out who it ... belonged to?").also { stage++ }
             8 -> {
                 player.dialogueInterpreter.sendItemMessage(Items.BEER_SOAKED_HAND_6946, "You hand the... hand... to the Guard Captain, he", "fumbles with it, drops it in his beer, fishes it out and", "hands it back.")
                 if (removeItem(player, Items.SANDY_HAND_6945)) {
@@ -60,11 +60,11 @@ class GuardCaptainDialogue(player: Player? = null) : Dialogue(player) {
                 } else stage = END_DIALOGUE
             }
             9 -> npc(FaceAnim.OLD_DRUNK_LEFT, "Oops, No 'arm done. S'prob'ly a wizard, i's always the", "wizards fault, go ask them, jus' ring the bell outshide the", "guild and talk to the first pointy hatted ninny you shee!").also { stage++ }
-            10 -> player("Err... ok, I'll go ring the bell and talk to a wizard then.").also {
+            10 -> playerl(FaceAnim.NEUTRAL, "Err... ok, I'll go ring the bell and talk to a wizard then.").also {
                 setQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName, 2)
                 stage = END_DIALOGUE
             }
-            11 -> npc(FaceAnim.OLD_DRUNK_LEFT, "Go 'way! This pint'sh nearly finished! Unlessh you got more that ish....? Wizards, s'all the wizard's fault...prob'ly that Zavistic one, he'sh the worsht!").also { stage++ }
+            11 -> npcl(FaceAnim.OLD_DRUNK_LEFT, "Go 'way! This pint'sh nearly finished! Unlessh you got more that ish....? Wizards, s'all the wizard's fault...prob'ly that Zavistic one, he'sh the worsht!").also { stage++ }
             12 -> npc(FaceAnim.OLD_DRUNK_LEFT, "E're, you left this 'and in me beer!").also { stage++ }
             13 -> {
                 end()

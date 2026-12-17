@@ -43,9 +43,9 @@ class PortSarimGuardDialogue(player: Player? = null) : Dialogue(player) {
             9 -> npc(FaceAnim.NOD_YES, "Yes, that's right.").also { stage++ }
             10 -> player("Okay, it's been nice talking to you.").also { stage = END_DIALOGUE }
             11 -> npc(FaceAnim.THINKING, "What? I can see you!").also { stage++ }
-            12 -> player(FaceAnim.HALF_ASKING,"No, you're just imagining it. Perhaps you've been up here in the sun for too long?").also { stage++ }
+            12 -> playerl(FaceAnim.HALF_ASKING,"No, you're just imagining it. Perhaps you've been up here in the sun for too long?").also { stage++ }
             13 -> npc(FaceAnim.HALF_ASKING, "So who am I talking to?").also { stage++ }
-            14 -> player("Oh dear, you've started talking to yourself. That's a common sign that you're going mad!").also { stage++ }
+            14 -> playerl(FaceAnim.NEUTRAL, "Oh dear, you've started talking to yourself. That's a common sign that you're going mad!").also { stage++ }
             15 -> npc(FaceAnim.SAD, "But... but... you're standing right there...").also { stage++ }
             16 -> sendDialogue(player, "Maybe you should leave him alone now.").also { stage = END_DIALOGUE }
         }

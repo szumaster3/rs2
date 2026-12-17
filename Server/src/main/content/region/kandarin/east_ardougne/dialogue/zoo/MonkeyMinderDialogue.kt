@@ -32,7 +32,7 @@ class MonkeyMinderDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> npcl(FaceAnim.NEUTRAL, "Hello, sir.").also { stage++ }
             1 -> player(FaceAnim.FRIENDLY, "I haven't seen Monkey Minders here before...").also { stage++ }
-            2 -> npc(FaceAnim.FRIENDLY, "Yes, you wouldn't have. We have newly been posted here.").also { stage++ }
+            2 -> npcl(FaceAnim.FRIENDLY, "Yes, you wouldn't have. We have newly been posted here.").also { stage++ }
             3 -> player(FaceAnim.FRIENDLY, "But why do we need Monkey Minders?").also { stage++ }
             4 -> npcl(FaceAnim.FRIENDLY, "It's entirely necessary: just take a look at the monkeys. They've been multiplying out of control!").also { stage++ }
             5 -> npcl(FaceAnim.FRIENDLY, "Every time we turn our backs another one of them tries to break free. It's almost as if they're plotting to escape!").also {

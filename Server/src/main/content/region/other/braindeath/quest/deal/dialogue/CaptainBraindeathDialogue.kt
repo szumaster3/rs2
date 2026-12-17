@@ -21,7 +21,7 @@ class CaptainBraindeathDialogue(private var qs: Int) : DialogueFile() {
             1 -> when (stage) {
                 0 -> npc(FaceAnim.HALF_ASKING, "Are ye alright, $check?").also { stage++ }
                 1 -> player(FaceAnim.DISGUSTED_HEAD_SHAKE, "Ohhhh... My head...").also { stage++ }
-                2 -> player(FaceAnim.DISGUSTED_HEAD_SHAKE, "It feels like someone has smacked me one with a bottle...").also { stage++ }
+                2 -> playerl(FaceAnim.DISGUSTED_HEAD_SHAKE, "It feels like someone has smacked me one with a bottle...").also { stage++ }
                 3 -> npc(FaceAnim.SAD, "Arr... Those devils gave ye a nasty knock when ye", "came to aid us.").also { stage++ }
                 4 -> npc(FaceAnim.HAPPY, "But now yer here we'll run those evil brain-eatin' dogs", "off the island fer good!").also { stage++ }
                 5 -> player(FaceAnim.HALF_ASKING, "What? What is going on here?").also { stage++ }

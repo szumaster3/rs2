@@ -31,7 +31,7 @@ class GeeDialogue(player: Player? = null) : Dialogue(player) {
             }
             10 -> npc(FaceAnim.HALF_GUILTY, "I assume the sky is up..").also { stage++ }
             11 -> npc(FaceAnim.HALF_GUILTY, "You assume?").also { stage++ }
-            12 -> npc(FaceAnim.HALF_GUILTY, "Yeah, unfortunately I don't seem to be able to look up.").also { stage = END_DIALOGUE }
+            12 -> npcl(FaceAnim.HALF_GUILTY, "Yeah, unfortunately I don't seem to be able to look up.").also { stage = END_DIALOGUE }
             20 -> npc(FaceAnim.HALF_GUILTY, "Nope, sorry.").also { stage = END_DIALOGUE }
             30 -> npc(FaceAnim.FURIOUS, "It's not a stick! I'll have you know it's a very powerful", "staff!").also { stage++ }
             31 -> player(FaceAnim.HALF_GUILTY, "Really? Show me what it can do!").also { stage++ }

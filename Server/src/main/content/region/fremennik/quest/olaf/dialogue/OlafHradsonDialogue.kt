@@ -151,9 +151,9 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
             15 -> npc(FaceAnim.NEUTRAL, "...accident.").also { stage++ }
             16 -> npc(FaceAnim.FRIENDLY, "If you help me out, then I'll gladly hand it over.").also { stage++ }
             17 -> player("So, what is your plan?").also { stage++ }
-            18 -> npc(FaceAnim.NEUTRAL, "Well, I have a little food left, although it's a little briny.").also { stage++ }
+            18 -> npcl(FaceAnim.NEUTRAL, "Well, I have a little food left, although it's a little briny.").also { stage++ }
             19 -> npc(FaceAnim.NEUTRAL, "If you take a couple of my carvings to my wife and son in", "the village over the hill and tell them that I sent you", "with them from a distant island, then I can wait out", "here for a week or so before returning.").also { stage++ }
-            20 -> player("Alright, hand me over the carvings and I'll be on my way.").also { stage++ }
+            20 -> playerl(FaceAnim.NEUTRAL, "Alright, hand me over the carvings and I'll be on my way.").also { stage++ }
             21 -> npc(FaceAnim.NEUTRAL, "Well, none of these are any good. I'll need some fresh", "wood from a decent tree.").also { stage++ }
             22 -> npc(FaceAnim.NEUTRAL, "When I was swimming for my life I saw an odd-looking", "windswept tree to the east of here, up that cliff.").also { stage++ }
             23 -> npc(FaceAnim.NEUTRAL, "Could you bring me some of that wood so I can work", "it?").also { stage++ }
@@ -279,7 +279,7 @@ class OlafHradsonDialogue(player: Player? = null) : Dialogue(player) {
             12 -> if (!inInventory(player, Items.CRUDER_CARVING_11033)) {
                 player("I don't know... I may have accidentially lost it.").also { stage++ }
             } else {
-                player("I'll bet he will be... As soon as I go and give it to him.").also { stage = 14 }
+                playerl(FaceAnim.NEUTRAL, "I'll bet he will be... As soon as I go and give it to him.").also { stage = 14 }
             }
             13 -> if(freeSlots(player) == 0) {
                 npcl(FaceAnim.ANGRY, "So, you can lose my son's carving and still have time to fill your backpack with rubbish. I'll make a replacement - you can come and get it when you can carry it.")

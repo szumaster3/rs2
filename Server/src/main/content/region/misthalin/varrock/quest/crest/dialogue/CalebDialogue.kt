@@ -97,7 +97,7 @@ class CalebDialogue(player: Player? = null) : Dialogue(player) {
             }
             304 -> npc("None of us wanted to give up our rights to our brothers,", "so we didn't want to give up our pieces of the crest,", "but none of us wanted to face our father", "by returning to him with an incomplete crest.").also { stage++ }
             305 -> npc("We each went our separate ways many years past,", "none of us seeing our father or willing to", "give up our fragments.").also { stage++ }
-            306 -> player("So do you know where I could find any of your brothers?").also { stage++ }
+            306 -> playerl(FaceAnim.NEUTRAL, "So do you know where I could find any of your brothers?").also { stage++ }
             307 -> npc("Well, we haven't really kept in touch...", "what with the dispute over the crest and all...", "I did hear from my brother Avan a while ago though..").also { stage++ }
             308 -> npc("He said he was on some kind of search for treasure,", "or gold, or something out near Al Kharid somewhere.", "Avan always had expensive tastes, so you might try", "asking the gem trader for his wherebouts.").also { stage++ }
             309 -> npc("Be warned though. Avan is quite greedy,", "and you may find he is not prepared to hand over", "his crest piece to you as easily as I have.").also { stage = 1000 }

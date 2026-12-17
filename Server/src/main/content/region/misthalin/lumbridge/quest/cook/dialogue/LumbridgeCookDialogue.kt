@@ -102,8 +102,8 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
             37 -> npc(FaceAnim.SAD, "My wife gets sea sick, and I have an irrational fear of", "eyepatches. I don't see it working myself.").also { stage++ }
             38 -> player(FaceAnim.NEUTRAL, "I'm afraid I've run out of ideas.").also { stage++ }
             39 -> npc(FaceAnim.SAD, "I know I'm doomed.").also { stage = 21 }
-            40 -> npc(FaceAnim.SAD, "Er, thank you. It's a pretty ordinary cook's hat, really.").also { stage++ }
-            41 -> player(FaceAnim.HAPPY, "Still, it suits you. The trousers are pretty special too.").also { stage++ }
+            40 -> npcl(FaceAnim.SAD, "Er, thank you. It's a pretty ordinary cook's hat, really.").also { stage++ }
+            41 -> playerl(FaceAnim.HAPPY, "Still, it suits you. The trousers are pretty special too.").also { stage++ }
             42 -> npc(FaceAnim.SAD, "It's all standard-issue cook's uniform.").also { stage++ }
             43 -> player(FaceAnim.HAPPY, "The whole hat, apron, stripy trousers ensemble. It", "works. It makes you looks like a real cook.").also { stage++ }
             44 -> npc(FaceAnim.ANGRY, "I AM a real cook! I haven't got time to be chatting", "about culinary fashion. I'm in desperate need of help!").also { stage = 21 }

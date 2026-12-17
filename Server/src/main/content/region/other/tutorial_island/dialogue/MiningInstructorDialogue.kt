@@ -115,27 +115,27 @@ class MiningInstructorDialogue(player: Player? = null) : Dialogue(player) {
                     4 -> player("Nope, I'm ready to move on!").also { stage = 19 }
                 }
 
-                2 -> npc(FaceAnim.FRIENDLY, "Certainly. To mine you need a pickaxe. Different pickaxes let you mine more efficiently.").also { stage++ }
-                3 -> npc(FaceAnim.FRIENDLY, "Earlier I gave you a bronze pickaxe, which is the most inefficient pickaxe available, but is perfect for a beginner.").also { stage++ }
-                4 -> npc(FaceAnim.FRIENDLY, "To mine, simply click on a rock that contains ore while you have a pickaxe with you, and you will keep mining the rock until you manage to get some ore, or until it is empty.").also { stage++ }
-                5 -> npc(FaceAnim.FRIENDLY, "The better the pickaxe you use, the faster you will get ore from the rock you're mining.").also { stage++ }
-                6 -> npc(FaceAnim.FRIENDLY, "You will be able to buy better pickaxes from the Dwarven Mine when you reach the mainland, but they can be expensive.").also { stage++ }
-                7 -> npc(FaceAnim.FRIENDLY, "Also, the better the pickaxe the higher the Mining level required to use it will be.").also { stage++ }
+                2 -> npcl(FaceAnim.FRIENDLY, "Certainly. To mine you need a pickaxe. Different pickaxes let you mine more efficiently.").also { stage++ }
+                3 -> npcl(FaceAnim.FRIENDLY, "Earlier I gave you a bronze pickaxe, which is the most inefficient pickaxe available, but is perfect for a beginner.").also { stage++ }
+                4 -> npcl(FaceAnim.FRIENDLY, "To mine, simply click on a rock that contains ore while you have a pickaxe with you, and you will keep mining the rock until you manage to get some ore, or until it is empty.").also { stage++ }
+                5 -> npcl(FaceAnim.FRIENDLY, "The better the pickaxe you use, the faster you will get ore from the rock you're mining.").also { stage++ }
+                6 -> npcl(FaceAnim.FRIENDLY, "You will be able to buy better pickaxes from the Dwarven Mine when you reach the mainland, but they can be expensive.").also { stage++ }
+                7 -> npcl(FaceAnim.FRIENDLY, "Also, the better the pickaxe the higher the Mining level required to use it will be.").also { stage++ }
 
                 8 -> npc(FaceAnim.HALF_ASKING, "Was there anything else you wanted to hear?").also { stage = 0 }
 
-                9  -> npc(FaceAnim.FRIENDLY, "Smelting is very easy. Simply take the ores required to make a metal to a furnace, then use the ores on the furnace to smelt them into a bar of metal.").also { stage++ }
-                10 -> npc(FaceAnim.FRIENDLY, "Furnaces are expensive to build and maintain, so there are not that many scattered around the world. I suggest when you find one you remember its location for future use.").also { stage++ }
-                11 -> npc(FaceAnim.FRIENDLY, "An alternative to using a furnace to smelt your ore is to use high-level magic to do it.").also { stage++ }
-                12 -> npc(FaceAnim.FRIENDLY, "As well as letting you smelt ore anywhere, it has a guaranteed success rate in smelting all ores.").also { stage++ }
-                13 -> npc(FaceAnim.FRIENDLY, "Some metals, such as iron, contain impurities and can be destroyed during the smelting process in a traditional furnace, but magical heat does not destroy them.").also { stage = 8 }
+                9  -> npcl(FaceAnim.FRIENDLY, "Smelting is very easy. Simply take the ores required to make a metal to a furnace, then use the ores on the furnace to smelt them into a bar of metal.").also { stage++ }
+                10 -> npcl(FaceAnim.FRIENDLY, "Furnaces are expensive to build and maintain, so there are not that many scattered around the world. I suggest when you find one you remember its location for future use.").also { stage++ }
+                11 -> npcl(FaceAnim.FRIENDLY, "An alternative to using a furnace to smelt your ore is to use high-level magic to do it.").also { stage++ }
+                12 -> npcl(FaceAnim.FRIENDLY, "As well as letting you smelt ore anywhere, it has a guaranteed success rate in smelting all ores.").also { stage++ }
+                13 -> npcl(FaceAnim.FRIENDLY, "Some metals, such as iron, contain impurities and can be destroyed during the smelting process in a traditional furnace, but magical heat does not destroy them.").also { stage = 8 }
 
 
-                14 -> npc(FaceAnim.FRIENDLY, "When you have acquired enough bars of the metal you wish to work with, you are ready to begin smithing.").also { stage++ }
-                15 -> npc(FaceAnim.FRIENDLY, "Take the hammer I gave you, or buy a new one from a general store, and proceed to a nearby anvil.").also { stage++ }
-                16 -> npc(FaceAnim.FRIENDLY, "By using a metal bar on an anvil you will be presented with a screen showing the objects you are able to smith at your current level.").also { stage++ }
-                17 -> npc(FaceAnim.FRIENDLY, "It's a pretty straightforward skill as I'm sure you discovered while making me that lovely bronze dagger.").also { stage++ }
-                18 -> npc(FaceAnim.FRIENDLY, "The higher Smithing level you are, the better quality the metal you can work with. You start off on bronze and work your way up as your smithing skills increase.").also { stage = 8 }
+                14 -> npcl(FaceAnim.FRIENDLY, "When you have acquired enough bars of the metal you wish to work with, you are ready to begin smithing.").also { stage++ }
+                15 -> npcl(FaceAnim.FRIENDLY, "Take the hammer I gave you, or buy a new one from a general store, and proceed to a nearby anvil.").also { stage++ }
+                16 -> npcl(FaceAnim.FRIENDLY, "By using a metal bar on an anvil you will be presented with a screen showing the objects you are able to smith at your current level.").also { stage++ }
+                17 -> npcl(FaceAnim.FRIENDLY, "It's a pretty straightforward skill as I'm sure you discovered while making me that lovely bronze dagger.").also { stage++ }
+                18 -> npcl(FaceAnim.FRIENDLY, "The higher Smithing level you are, the better quality the metal you can work with. You start off on bronze and work your way up as your smithing skills increase.").also { stage = 8 }
 
                 19 -> npc(FaceAnim.FRIENDLY, "Okay then.").also { stage++ }
                 20 -> end()

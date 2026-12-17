@@ -32,7 +32,7 @@ class LillyDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("Bye!", 6)
             )
             3 -> npc(FaceAnim.HALF_GUILTY, "Do you think so? I made it my self.").also { stage++ }
-            4 -> player(FaceAnim.HALF_GUILTY, "Really? Is that why there's all this cloth and dye around?").also { stage++ }
+            4 -> playerl(FaceAnim.HALF_GUILTY, "Really? Is that why there's all this cloth and dye around?").also { stage++ }
             5 -> npc(FaceAnim.HALF_GUILTY, "Yes, it's a hobby of mine when I'm.... relaxing.").also { stage++ }
             7 -> {
                 val shopkeeper = npc.id

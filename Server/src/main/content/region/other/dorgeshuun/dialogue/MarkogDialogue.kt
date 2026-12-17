@@ -20,7 +20,7 @@ class MarkogDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as core.game.node.entity.npc.NPC
-        npc(FaceAnim.HAPPY, "Frogspawn gumbo! Lovely, chewy and wet. Only 10gp a bowl. Do you want some, surface-dweller?")
+        npcl(FaceAnim.HAPPY, "Frogspawn gumbo! Lovely, chewy and wet. Only 10gp a bowl. Do you want some, surface-dweller?")
         return true
     }
 

@@ -94,7 +94,7 @@ class HudonDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             21 -> {
-                player(FaceAnim.HALF_GUILTY, "I hate to break it to you kid, but I found the treasure.")
+                playerl(FaceAnim.HALF_GUILTY, "I hate to break it to you kid, but I found the treasure.")
                 stage = 22
             }
 

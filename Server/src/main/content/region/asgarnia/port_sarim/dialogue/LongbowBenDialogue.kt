@@ -29,7 +29,7 @@ class LongbowBenDialogue : DialogueFile() {
                 )
             }
             2 -> player(FaceAnim.FRIENDLY, "I'm looking for Redbeard Frank.").also { stage++ }
-            3 -> npc(FaceAnim.THINKING, "Redbeard Frank ye say? He be outside. Says he likes the feel of the wind on his cheeks.").also { stage++ }
+            3 -> npcl(FaceAnim.THINKING, "Redbeard Frank ye say? He be outside. Says he likes the feel of the wind on his cheeks.").also { stage++ }
             4 -> player(FaceAnim.HAPPY,"Thanks.").also { stage = END_DIALOGUE }
             5 -> npc(FaceAnim.HALF_GUILTY,"Arrr, that's a strange yarn.").also { stage++ }
             6 -> npc(FaceAnim.HALF_GUILTY, "I was to be marooned, ye see. A scurvy troublemaker had", "taken my ship, and he put me ashore on a little island.").also { stage++ }
@@ -41,7 +41,7 @@ class LongbowBenDialogue : DialogueFile() {
                 if (isQuestComplete(player!!, Quests.PIRATES_TREASURE.questName) && !isQuestComplete(player!!, Quests.GOBLIN_DIPLOMACY.questName)) {
                     npc(FaceAnim.NEUTRAL, "Nay, I've got nothing for ye to do.").also { stage = 13 }
                 } else {
-                    npc(FaceAnim.HALF_GUILTY, "Nay, but the barkeep hears most of the news around here.").also { stage++ }
+                    npcl(FaceAnim.HALF_GUILTY, "Nay, but the barkeep hears most of the news around here.").also { stage++ }
                 }
             }
             12 -> {

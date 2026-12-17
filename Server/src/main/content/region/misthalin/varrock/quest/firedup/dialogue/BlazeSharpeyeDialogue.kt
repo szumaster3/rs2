@@ -46,7 +46,7 @@ class BlazeSharpeyeDialogue(player: Player? = null) : Dialogue(player) {
             108 -> npc("We've agreed to use gnomish firelighters to colour the", "flames of our beacons' fires in an actual emergency, so", "it's safe to test the network with normal fires.").also { stage++ }
             109 -> player("So, what do you want me to actually do?").also { stage++ }
             110 -> npc("I need you to light a couple of beacons for me to make", "sure we can see the glow from the flames over the", "horizon.").also { stage++ }
-            111 -> npc("So! First of all, you'll need to know how to light a beacon.").also { stage++ }
+            111 -> npcl(FaceAnim.NEUTRAL, "So! First of all, you'll need to know how to light a beacon.").also { stage++ }
             112 -> npc("Our technique is super-secret, but quite effective. All", "you do is put twenty logs of the same type on a", "beacon and...").also { stage++ }
             113 -> npc(FaceAnim.AMAZED, "SET IT ON FIRE WITH A TINDERBOX!").also { stage++ }
             114 -> player("You really enjoy your job, don't you?").also { stage++ }

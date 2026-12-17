@@ -81,7 +81,7 @@ class WizardMizgogDialogue(player: Player? = null) : Dialogue(player) {
                         player(FaceAnim.HALF_GUILTY, "I have found some of your beads.").also { stage = 17 }
                     }
                     allInInventory(player, *ImpCatcher.beads) -> {
-                        player(FaceAnim.FRIENDLY, "I've got all four beads. It was hard work I can tell you.").also { stage = 18 }
+                        playerl(FaceAnim.FRIENDLY, "I've got all four beads. It was hard work I can tell you.").also { stage = 18 }
                     }
                     else -> {
                         player(FaceAnim.SAD, "I've not found any yet.").also { stage++ }

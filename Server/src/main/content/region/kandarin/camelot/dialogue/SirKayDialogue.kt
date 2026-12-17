@@ -61,7 +61,7 @@ class SirKayDialogue(player: Player? = null) : Dialogue(player) {
                     10 -> playerl(FaceAnim.HALF_ASKING, "Any ideas on getting Merlin out of that crystal?").also { stage = 5 }
                     in 20..30 -> playerl(FaceAnim.HALF_ASKING, "Any ideas on getting into Mordred's fort?").also { stage = 6 }
                     40 -> playerl(FaceAnim.HALF_ASKING, "Any ideas on finding Excalibur?").also { stage = 5 }
-                    else -> player(FaceAnim.HAPPY, "Morning. Know where an adventurer has to go to find a quest around here?").also { stage = 5 }
+                    else -> playerl(FaceAnim.HAPPY, "Morning. Know where an adventurer has to go to find a quest around here?").also { stage = 5 }
                 }
             }
             3 -> playerl(FaceAnim.NEUTRAL, "Hey, no problem.").also { stage = END_DIALOGUE }

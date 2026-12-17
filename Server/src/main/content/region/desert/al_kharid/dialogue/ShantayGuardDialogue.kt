@@ -51,7 +51,7 @@ class ShantayGuardDialogue(player: Player? = null) : Dialogue(player) {
             }
             10 -> npc(FaceAnim.HALF_GUILTY, "Of course!").also { stage++ }
             11 -> if (!player.inventory.containsItem(PASS)) {
-                npc("You need a Shantay pass to get through this gate. See Shantay, he will sell you one for a very reasonable price.").also { stage = END_DIALOGUE }
+                npcl(FaceAnim.NEUTRAL, "You need a Shantay pass to get through this gate. See Shantay, he will sell you one for a very reasonable price.").also { stage = END_DIALOGUE }
             } else {
                 npc("Can I see your Desert Pass please?").also { stage = 13 }
             }

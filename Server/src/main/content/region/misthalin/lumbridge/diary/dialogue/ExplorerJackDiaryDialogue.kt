@@ -1,5 +1,6 @@
 package content.region.misthalin.lumbridge.diary.dialogue
 
+import core.game.dialogue.FaceAnim
 import core.api.unlockEmote
 import core.game.dialogue.Dialogue
 import core.game.node.entity.player.Player
@@ -45,7 +46,7 @@ class ExplorerJackDiaryDialogue(player: Player? = null) : Dialogue(player) {
                 4 -> player("See you later!").also { stage = END_DIALOGUE }
             }
             1 -> player("Oh sorry. I was just looking around.").also { stage++ }
-            2 -> npc("Oh that's perfectly alright. Mi Casa and all that what!").also { stage++ }
+            2 -> npcl(FaceAnim.NEUTRAL, "Oh that's perfectly alright. Mi Casa and all that what!").also { stage++ }
             3 -> player("Uh...and all what?").also { stage++ }
             4 -> npc("Splendid! I love a person with a sense of humour. I bet", "you're from Ardougne eh? Ha!").also { stage = -1 }
             5 -> npc("Ah, well it's a diary that helps you keep track of", "particular achievements you've made in the world of", "${settings!!.name}. In Lumbridge and Draynor I can help you", "discover some very useful things indeed.").also { stage++ }

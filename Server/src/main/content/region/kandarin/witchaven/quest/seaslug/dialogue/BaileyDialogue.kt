@@ -68,7 +68,7 @@ class BaileyDialogue(player: Player? = null) : Dialogue(player) {
             105 -> npc("Here.").also { stage++ }
             106 -> {
                 if (inInventory(player, Items.UNLIT_TORCH_596) || inInventory(player, Items.LIT_TORCH_594)) {
-                    npc(FaceAnim.NEUTRAL, "I doubt the fishermen will come near you if you can get that torch lit.")
+                    npcl(FaceAnim.NEUTRAL, "I doubt the fishermen will come near you if you can get that torch lit.")
                     stage = 108
                     return true
                 }

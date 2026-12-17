@@ -56,7 +56,7 @@ class CharlieTheTrampDialogue(player: Player? = null) : Dialogue(player) {
             202 -> options("No problem.", "Don't I get some sort of quest hint or something now?").also { stage++ }
             203 -> when (buttonId) {
                 1 -> player(FaceAnim.FRIENDLY, "No problem.").also { stage = END_DIALOGUE }
-                2 -> player(FaceAnim.HALF_THINKING, "So... don't I get some sort of quest hint or something now?").also { stage = 220 }
+                2 -> playerl(FaceAnim.HALF_THINKING, "So... don't I get some sort of quest hint or something now?").also { stage = 220 }
             }
             220 -> npcl(FaceAnim.ANNOYED, "Huh? What do you mean? That wasn't why I asked you for money.").also { stage++ }
             221 -> npcl(FaceAnim.SAD, "I just need to eat...").also { stage = END_DIALOGUE }
@@ -99,7 +99,7 @@ class CharlieTheTrampDialogue(player: Player? = null) : Dialogue(player) {
             301 -> player(FaceAnim.ASKING, "Any ideas how I could get in there then?").also { stage++ }
             302 -> npc(FaceAnim.THINKING, "Hmmm. I dunno.").also { stage++ }
             303 -> npcl(FaceAnim.THINKING, "Your best bet would probably be to find someone else... Someone who ISN'T a member of the Phoenix Gang, and get them to infiltrate the ranks of the Black Arm Gang for you.").also { stage++ }
-            304 -> npc(FaceAnim.THINKING, "If you find someone like that, tell 'em to come to me first.").also { stage++ }
+            304 -> npcl(FaceAnim.THINKING, "If you find someone like that, tell 'em to come to me first.").also { stage++ }
             305 -> options("Ok. Good plan!", "Like who?").also { stage++ }
             306 -> when (buttonId) {
                 1 -> player(FaceAnim.FRIENDLY, "Ok. Good plan!").also { stage = 310 }

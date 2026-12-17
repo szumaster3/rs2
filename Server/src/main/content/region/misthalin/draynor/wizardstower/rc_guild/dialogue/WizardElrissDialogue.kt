@@ -93,7 +93,7 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
                     return true
                 }
                 if (nextTalisman() == null && !allTalismansShown()) {
-                    npc("You don't have any new talismans for me. Come back when you find them.")
+                    npcl(FaceAnim.NEUTRAL, "You don't have any new talismans for me. Come back when you find them.")
                     stage = END_DIALOGUE
                     return true
                 }

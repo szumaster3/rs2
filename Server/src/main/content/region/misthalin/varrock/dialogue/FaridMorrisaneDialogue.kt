@@ -32,7 +32,7 @@ class FaridMorrisaneDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> player(FaceAnim.HALF_GUILTY, "Can you help me out with the prices for ores?").also { stage = 16 }
                 3 -> player(FaceAnim.HALF_GUILTY, "I best go and speak with someone more my height.").also { stage = 17 }
             }
-            10 -> npc(FaceAnim.CHILD_NORMAL, "Don't tell me to calm down! And don't call me 'junior'.").also { stage++ }
+            10 -> npcl(FaceAnim.CHILD_NORMAL, "Don't tell me to calm down! And don't call me 'junior'.").also { stage++ }
             11 -> npc(FaceAnim.CHILD_NORMAL, "I'll have you know I am Farid Morrisane, son of Ali", "Morrisane, the worlds greatest merchant!").also { stage++ }
             12 -> player(FaceAnim.HALF_GUILTY, "Then why are you here and not him?").also { stage++ }
             13 -> npc(FaceAnim.CHILD_NORMAL, "My dad has given me the responsibility of", "expanding our business here.").also { stage++ }

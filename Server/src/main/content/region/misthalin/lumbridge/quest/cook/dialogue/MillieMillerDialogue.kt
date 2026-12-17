@@ -33,7 +33,7 @@ class MillieMillerDialogue(player: Player? = null) : Dialogue(player) {
             10 -> npc(FaceAnim.FRIENDLY, "I'm Miss Millicent Miller the Miller of Mill Lane Mill.", "Our family have been milling flour for generations.").also { stage++ }
             11 -> player(FaceAnim.FRIENDLY, "It's a good business to be in. People will always need", "flour.").also { stage = 22 }
             20 -> npc(FaceAnim.SUSPICIOUS, "This is Mill Lane Mill. Millers of the finest flour in", ServerConstants.SERVER_NAME + ", and home to the Miller family for many", "generations").also { stage++ }
-            21 -> npc(FaceAnim.HAPPY, "We take grain from the field nearby and mill into flour.").also { stage++ }
+            21 -> npcl(FaceAnim.HAPPY, "We take grain from the field nearby and mill into flour.").also { stage++ }
             22 -> player(FaceAnim.ASKING, "How do I mill flour?").also { stage = 30 }
             30 -> npc(FaceAnim.FRIENDLY, "Making flour is pretty easy. First of all you need to", "get some grain. You can pick some from wheat fields.", "There is one just outside the Mill, but there are many", "others scattered across " + ServerConstants.SERVER_NAME + ". Feel free to pick wheat").also { stage++ }
             31 -> npc(FaceAnim.FRIENDLY, "from our field! There always seems to be plenty of", "wheat there.").also { stage++ }

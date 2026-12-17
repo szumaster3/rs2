@@ -46,7 +46,7 @@ class CaptainRovinDialogue(player: Player? = null) : Dialogue(player) {
             }
             4 -> player("Yes, very.").also { stage++ }
             5 -> npc("As good as the palace guards are, I don't know if", "they're up to taking on a very powerful demon.").also { stage++ }
-            6 -> player("It's not them who are going to fight the demon, it's me.").also { stage++ }
+            6 -> playerl(FaceAnim.NEUTRAL, "It's not them who are going to fight the demon, it's me.").also { stage++ }
             7 -> npc("What, all by yourself? How are you going to do that?").also { stage++ }
             8 -> player("I'm going to use the powerful sword Silverlight, which I", "believe you have one of the keys for?").also { stage++ }
             9 -> npc("Yes, I do. But why should I give it to you?").also { stage++ }

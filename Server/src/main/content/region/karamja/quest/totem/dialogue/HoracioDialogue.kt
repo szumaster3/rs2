@@ -87,7 +87,7 @@ class HoracioDialogue(player: Player? = null) : Dialogue(player) {
 
             27 -> when(getQuestStage(player, Quests.BACK_TO_MY_ROOTS.questName)){
                 8 -> npcl(FaceAnim.FRIENDLY, "You call yourself a farmer? How could you let the vine go wild like that?").also { stage = 44 }
-                7 -> player("Guess what? I got you a cutting... and it should still be alive, too!").also { stage++ }
+                7 -> playerl(FaceAnim.NEUTRAL, "Guess what? I got you a cutting... and it should still be alive, too!").also { stage++ }
                 6 -> npcl(FaceAnim.HALF_ASKING, "Umm. Have you had time to plant that vine yet?").also { stage = 39 }
                 else -> playerl(FaceAnim.FRIENDLY, "Well... simply de vine... I haven't got the Jade Vine cutting yet. In fact... I've forgotten what I'm doing.").also { stage = 42 }
             }

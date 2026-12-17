@@ -33,7 +33,7 @@ class AsyffDialogue(player: Player? = null) : Dialogue(player) {
             4 -> when (buttonId) {
                 1 -> player("Okay, let's see what you've got then.").also { stage = 5 }
                 2 -> player("Can you make clothing suitable for hunting?").also { stage = 6 }
-                3 -> player("I think I might just leave the perusing for now, thanks.").also { stage = END_DIALOGUE }
+                3 -> playerl(FaceAnim.NEUTRAL, "I think I might just leave the perusing for now, thanks.").also { stage = END_DIALOGUE }
                 4 -> player("What sort of unusual materials did you have in mind?").also { stage = 7 }
             }
             5 -> {

@@ -58,7 +58,7 @@ class CuratorHaigHalenDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 1
             }
             // The Dig Site quest.
-            17 -> npc(FaceAnim.FRIENDLY, "Yes, I saw you drop it as you walked off last time. Here it is.").also {
+            17 -> npcl(FaceAnim.FRIENDLY, "Yes, I saw you drop it as you walked off last time. Here it is.").also {
                 addItemOrDrop(player, Items.SEALED_LETTER_683)
                 stage = 1
             }
@@ -78,7 +78,7 @@ class CuratorHaigHalenDialogue(player: Player? = null) : Dialogue(player) {
             21 -> npc("Let me have a look at it first.").also { stage++ }
             22 -> sendItemDialogue(player, ShieldofArrav.getShield(player), "The curator peers at the shield.").also { stage++ }
             23 -> npc("This is incredible!").also { stage++ }
-            24 -> npc("That shield has been missing for over twenty-five years!").also { stage++ }
+            24 -> npcl(FaceAnim.NEUTRAL, "That shield has been missing for over twenty-five years!").also { stage++ }
             25 -> npc("Leave the shield here with me and I'll write you out a", "certificate saying that you have returned the shield, so", "that you can claim your reward from the King.").also { stage++ }
             26 -> player("Can I have two certificates please?").also { stage++ }
             27 -> npc("Yes, certainly. Please hand over the shield.").also { stage++ }
@@ -97,7 +97,7 @@ class CuratorHaigHalenDialogue(player: Player? = null) : Dialogue(player) {
             32 -> npc("Well, if you were to get me the other half of the shield,", "I could give you the other half of the reward certificate.", "It's rumoured to be in the possession of the infamous", "Blackarm Gang, beyond that I can't help you.").also { stage++ }
             33 -> player("Okay, I'll see what I can do.").also { stage = END_DIALOGUE }
             // The Golem quest.
-            34 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Ah yes, a very impressive artefact. The people of that city were excellent sculptors.").also { stage++ }
+            34 -> npcl(FaceAnim.OLD_BOWS_HEAD_SAD, "Ah yes, a very impressive artefact. The people of that city were excellent sculptors.").also { stage++ }
             35 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "It's in the display case upstairs.").also { stage++ }
             36 -> player("No, I need to take it away with me.").also { stage++ }
             37 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "What do you want it for?").also { stage++ }
@@ -107,7 +107,7 @@ class CuratorHaigHalenDialogue(player: Player? = null) : Dialogue(player) {
 
                 2 -> player("Well, I, er, just want it.").also { stage = END_DIALOGUE }
             }
-            40 -> npc(FaceAnim.OLD_BOWS_HEAD_SAD, "Good heavens! I'd never let you do such a dangerous thing.").also { stage = END_DIALOGUE }
+            40 -> npcl(FaceAnim.OLD_BOWS_HEAD_SAD, "Good heavens! I'd never let you do such a dangerous thing.").also { stage = END_DIALOGUE }
         }
         return true
     }

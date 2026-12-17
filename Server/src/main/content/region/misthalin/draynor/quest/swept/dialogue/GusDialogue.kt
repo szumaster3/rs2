@@ -220,7 +220,7 @@ class GusDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             23 -> {
-                npc("Here are three labels that you can paste on the crates.")
+                npcl(FaceAnim.NEUTRAL, "Here are three labels that you can paste on the crates.")
                 addItemOrDrop(player, Items.NEWT_LABEL_14065, 1)
                 addItemOrDrop(player, Items.TOAD_LABEL_14066, 1)
                 addItemOrDrop(player, Items.NEWTS_AND_TOADS_LABEL_14067, 1)
@@ -239,12 +239,12 @@ class GusDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             26 -> {
-                npc("No. I'm afraid that these newts and toads are the property of Numinous Magical Supplies Ltd up until the time that they have been properly delivered.")
+                npcl(FaceAnim.NEUTRAL, "No. I'm afraid that these newts and toads are the property of Numinous Magical Supplies Ltd up until the time that they have been properly delivered.")
                 stage++
             }
 
             27 -> {
-                npc(
+                npcl(
                     FaceAnim.HALF_ASKING,
                     "So, what do you say? Will you help me in return for a newt that you can take to Ms Hetty?"
                 )
@@ -252,7 +252,7 @@ class GusDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             28 -> {
-                npc("Hmmph. Well, I wish you the best of luck finding a quality newt somewhere else!")
+                npcl(FaceAnim.NEUTRAL, "Hmmph. Well, I wish you the best of luck finding a quality newt somewhere else!")
                 stage = END_DIALOGUE
             }
 

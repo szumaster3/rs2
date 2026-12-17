@@ -53,7 +53,7 @@ class MazionDialogue(player: Player? = null) : Dialogue(player) {
             0 -> npcl(FaceAnim.HALF_ASKING, "Uh...greetings ${player.name}!").also { stage++ }
             1 -> player(FaceAnim.HALF_ASKING, "Uhh... How do you know my name?").also { stage++ }
             2 -> npcl(FaceAnim.HALF_ASKING, "Oh, I like to keep ahead of things.").also { stage++ }
-            3 -> player(FaceAnim.HALF_ASKING, "Err.. ok. Well, I've been sent from the Wizards' Guild in Yanille. There's been an... incident... Do you have any body parts?").also { stage++ }
+            3 -> playerl(FaceAnim.HALF_ASKING, "Err.. ok. Well, I've been sent from the Wizards' Guild in Yanille. There's been an... incident... Do you have any body parts?").also { stage++ }
             4 -> npcl(FaceAnim.HALF_ASKING, "How did you know! I found the most awful thing in my sandpit - a head!").also { stage++ }
             5 -> player(FaceAnim.HALF_ASKING, "Ahhh good! I need to take it back to be buried!").also { stage++ }
             6 -> npcl(FaceAnim.HALF_ASKING, "You're very strange, but if it means I get rid of the horrid thing...").also { stage++ }

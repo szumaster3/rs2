@@ -1,5 +1,6 @@
 package content.region.misthalin.draynor.quest.anma.dialogue
 
+import core.game.dialogue.FaceAnim
 import content.data.Quests
 
 import core.api.openNpcShop
@@ -70,7 +71,7 @@ class AliceDialogue(player: Player? = null) : Dialogue(player) {
             11 -> when (stage) {
                 2 -> player("I have a message from your husband. He wants you to", "know that he still loves you, despite his ghostly state.").also { stage++ }
                 3 -> npc("The curse of undeath was so cruel; all the men out", "here succumbed, but Lyra and I were left alive.").also { stage++ }
-                4 -> npc("Ever since that day, I've not been able to speak to him.").also { stage++ }
+                4 -> npcl(FaceAnim.NEUTRAL, "Ever since that day, I've not been able to speak to him.").also { stage++ }
                 5 -> npc("Tell him I love him but I can't find our savings. I", "know he had our collection of gold and 'prize cow'", "rosettes just before the curse struck.").also { stage++ }
                 6 -> player("I'll have a word with him then; magic has its uses I", "suppose.").also { stage++ }
                 7 -> {

@@ -30,7 +30,7 @@ class MistagDialogueFile : DialogueFile() {
                         1 -> playerl(FaceAnim.FRIENDLY, "I'll act as a guide.").also { stage = 6 }
                         2 -> playerl(FaceAnim.NEUTRAL, "I'm too busy.").also { stage = 5 }
                     }
-                    5 -> npc(FaceAnim.OLD_NORMAL, "Oh dear. Our agent is ready, but the Council will not let this go ahead without a guide. If you reconsider please let me know!").also { stage = END_DIALOGUE }
+                    5 -> npcl(FaceAnim.OLD_NORMAL, "Oh dear. Our agent is ready, but the Council will not let this go ahead without a guide. If you reconsider please let me know!").also { stage = END_DIALOGUE }
                     6 -> npc(FaceAnim.OLD_HAPPY, "Thank you!").also { stage++ }
                     7 -> npc(FaceAnim.OLD_NORMAL, "In order to get into the HAM base undetected you will", "both need to go in disguise. You should get two full sets", "of HAM robes. Once you have them, our agent will", "meet you in the cellar of Lumbridge castle.").also { stage = END_DIALOGUE }
                 }

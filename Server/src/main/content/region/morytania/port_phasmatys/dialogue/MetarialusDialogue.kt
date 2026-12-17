@@ -29,7 +29,7 @@ class MetarialusDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
 
-        player(FaceAnim.HAPPY, "Hello, I wonder if you could help me on this whole brewing thing...")
+        playerl(FaceAnim.HAPPY, "Hello, I wonder if you could help me on this whole brewing thing...")
         npc(FaceAnim.NEUTRAL, "I might be able to - what do you need to know?")
         stage = 1
         return true
@@ -63,11 +63,11 @@ class MetarialusDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             10 -> {
-                npc(FaceAnim.NEUTRAL, "Well first off you need to fill the vat with water - two bucketfuls should do the trick. Then you'll need two handfuls of barley malt.")
+                npcl(FaceAnim.NEUTRAL, "Well first off you need to fill the vat with water - two bucketfuls should do the trick. Then you'll need two handfuls of barley malt.")
                 stage++
             }
             11 -> {
-                npc(FaceAnim.NEUTRAL, "After that you add your main ingredient which decides the ale type. There are recipes around for guidance.")
+                npcl(FaceAnim.NEUTRAL, "After that you add your main ingredient which decides the ale type. There are recipes around for guidance.")
                 stage++
             }
             12 -> {
@@ -76,16 +76,16 @@ class MetarialusDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             20 -> {
-                npc(FaceAnim.NEUTRAL, "You need apples. Crush them using a cider press - four apples make a bucket of mush.")
+                npcl(FaceAnim.NEUTRAL, "You need apples. Crush them using a cider press - four apples make a bucket of mush.")
                 stage++
             }
             21 -> {
-                npc(FaceAnim.NEUTRAL, "Fill the vat with four buckets of mush and add ale yeast. Then wait.")
+                npcl(FaceAnim.NEUTRAL, "Fill the vat with four buckets of mush and add ale yeast. Then wait.")
                 stage = 44
             }
 
             30 -> {
-                npc(FaceAnim.NEUTRAL, "When the vat is ready, turn the valve and it fills eight pints into an empty barrel.")
+                npcl(FaceAnim.NEUTRAL, "When the vat is ready, turn the valve and it fills eight pints into an empty barrel.")
                 stage = 44
             }
 
@@ -106,7 +106,7 @@ class MetarialusDialogue(player: Player? = null) : Dialogue(player) {
 
             43 -> {
                 if (!inInventory(player, Items.EMPTY_POT_1931, 1)) {
-                    npc(FaceAnim.NEUTRAL, "I'm afraid you'll need a pot for me to put the yeast in.")
+                    npcl(FaceAnim.NEUTRAL, "I'm afraid you'll need a pot for me to put the yeast in.")
                     stage = END_DIALOGUE
                     return true
                 }

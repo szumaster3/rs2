@@ -49,7 +49,7 @@ class ProgressHatDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         if (args.size > 1) {
             progressHat = args[0] as? Item
-            npc(FaceAnim.OLD_NORMAL, "How dare you destroy me? You'll lose your Pizazz Points!")
+            npcl(FaceAnim.OLD_NORMAL, "How dare you destroy me? You'll lose your Pizazz Points!")
             stage = 4
             return true
         }

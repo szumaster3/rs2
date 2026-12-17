@@ -31,7 +31,7 @@ class IrwinFeaselbaumDialogue(player: Player? = null) : Dialogue(player) {
             3 -> player("How do you mean, home help?").also { stage++ }
             4 -> npcl(FaceAnim.HALF_GUILTY, "Well, sometimes he'll fly right off the handle and just start, you know, 'raising the dead' to do his 'bidding'.").also { stage++ }
             5 -> npcl(FaceAnim.HALF_GUILTY, "That kind of activity is just so anti-social, so it tends to attract a lot of hero types, you know!").also { stage++ }
-            6 -> player("Yes, yes, I know the sort. Full of themselves, aren't they?").also { stage++ }
+            6 -> playerl(FaceAnim.NEUTRAL, "Yes, yes, I know the sort. Full of themselves, aren't they?").also { stage++ }
             7 -> npcl(FaceAnim.HALF_GUILTY, "Exactly! They come in shouting 'Have at thee!' and 'Death to you, evil one!' It's all a bit too dramatic for me, to be honest.").also { stage++ }
             8 -> npcl(FaceAnim.HALF_GUILTY, "Anyway, he'll often end up getting killed, then nothing gets done around the house while he's awaiting his mortal return.").also { stage++ }
             9 -> player("Mortal return? Sounds interesting.").also { stage++ }

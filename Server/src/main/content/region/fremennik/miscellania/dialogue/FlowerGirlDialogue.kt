@@ -26,7 +26,7 @@ class FlowerGirlDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> player(FaceAnim.ASKING, "Good day. What are you doing?").also { stage++ }
-            1 -> npc(FaceAnim.NEUTRAL, "I'm selling flowers, 15gp for three. Would you like some?").also { stage++ }
+            1 -> npcl(FaceAnim.NEUTRAL, "I'm selling flowers, 15gp for three. Would you like some?").also { stage++ }
             2 -> options("Yes, please.", "No, thank you.").also { stage++ }
             3 -> when (buttonId) {
                 1 -> {

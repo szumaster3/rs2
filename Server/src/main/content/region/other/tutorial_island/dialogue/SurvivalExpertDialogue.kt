@@ -62,7 +62,7 @@ class SurvivalExpertDialogue(player: Player? = null) : Dialogue(player) {
             8 -> npcl(FaceAnim.FRIENDLY, "Light the logs in your backpack to make a fire.").also { stage = END_DIALOGUE }
             11 -> npc(FaceAnim.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.")
             12 -> npc(FaceAnim.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.").also { stage = END_DIALOGUE }
-            16 -> npc(FaceAnim.HALF_ASKING, "Hello again. Is there something you'd like to hear more about?")
+            16 -> npcl(FaceAnim.HALF_ASKING, "Hello again. Is there something you'd like to hear more about?")
             else -> {
                 end()
                 sendChatboxMessage(player, "You should complete your objective before talking to Brynna.")

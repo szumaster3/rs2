@@ -75,7 +75,7 @@ class BogrogDialogue(player: Player? = null) : Dialogue(player) {
             47 -> npcl(FaceAnim.CHILD_NORMAL, "So, der petties dat would be runnin' away don't, and even der nasty petties get real quiet too. An' when dey not runnin' or bitin', den da yooman gets ta feed 'em and pet 'em and keep 'em.").also { stage++ }
             48 -> player(FaceAnim.HALF_ASKING, "So what will I need to do to raise the animals?").also { stage++ }
             49 -> npcl(FaceAnim.CHILD_NORMAL, "Dey just walk behind da yooman, so yooman just gives dem food, more food and good foods. Da bestest summoners wants to pet themse'ves a dragon!").also { stage++ }
-            50 -> player(FaceAnim.HAPPY, "Wow! Imagine riding around on a dragon, and fighting with it!").also { stage++ }
+            50 -> playerl(FaceAnim.HAPPY, "Wow! Imagine riding around on a dragon, and fighting with it!").also { stage++ }
             51 -> npcl(FaceAnim.CHILD_NORMAL, "Yooman is too stoopid.").also { stage++ }
             52 -> player(FaceAnim.ASKING,"What?").also { stage++ }
             53 -> npcl(FaceAnim.CHILD_NORMAL, "One, you too puny to make a dragon do as you sez. Two, when yooman gets a pet, yooman remembers it's still alive, an' yooman's friend.").also { stage++ }

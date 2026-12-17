@@ -36,7 +36,7 @@ class SurokMagisDialogue : DialogueFile() {
             3 -> player(FaceAnim.THINKING,"Well...er..yes.").also { stage++ }
             4 -> npc(FaceAnim.NEUTRAL, "Bah! A mere trifle for a powerful mage such as myself.", "There were plenty of other foolish people to help with", "my plans, you would do well to stay out of my way.").also { stage++ }
             5 -> player(FaceAnim.NEUTRAL, "Stop, Surok! As a member of the Varrock Palace Secret", "Guard, I arrest you! Again!").also { stage++ }
-            6 -> npc(FaceAnim.NEUTRAL, "Ha! I tire of this meaningless drivel. Catch me if you can.").also { stage = END_DIALOGUE }
+            6 -> npcl(FaceAnim.NEUTRAL, "Ha! I tire of this meaningless drivel. Catch me if you can.").also { stage = END_DIALOGUE }
         }
     }
 

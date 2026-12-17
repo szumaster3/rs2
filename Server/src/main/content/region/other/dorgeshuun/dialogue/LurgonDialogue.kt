@@ -20,7 +20,7 @@ class LurgonDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.OLD_NORMAL, "Welcome, surface-dweller, to the Dorgesh-Kaan marketplace! Are you here to sell your exotic surface foods?")
+        npcl(FaceAnim.OLD_NORMAL, "Welcome, surface-dweller, to the Dorgesh-Kaan marketplace! Are you here to sell your exotic surface foods?")
         return true
     }
 

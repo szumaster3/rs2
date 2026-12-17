@@ -27,10 +27,10 @@ class JohnathonDialogue(player: Player? = null) : Dialogue(player) {
             npc(FaceAnim.HALF_GUILTY, "I don't feel so well... maybe we can talk later").also { stage = 1000 }
         } else {
             when (qstage) {
-                16 -> player("Greetings. Would you happen to be Johnathon Fitzharmon?").also { stage = 1 }
+                16 -> playerl(FaceAnim.NEUTRAL, "Greetings. Would you happen to be Johnathon Fitzharmon?").also { stage = 1 }
                 17 -> npc("What... what did that spider... DO to me?", "I... I feel so weak...", "I can hardly... think at all...").also { stage = 1000 }
                 18 -> sendDialogue("You use the potion on Johnathon").also { stage = 100 }
-                19 -> player("I'm trying to kill this demon Chronozon that you mentioned...").also { stage = 200 }
+                19 -> playerl(FaceAnim.NEUTRAL, "I'm trying to kill this demon Chronozon that you mentioned...").also { stage = 200 }
             }
         }
         return true
@@ -47,7 +47,7 @@ class JohnathonDialogue(player: Player? = null) : Dialogue(player) {
             }
             100 -> npc("Ooooh... thank you... Wow!", "I'm feeling a lot better now!", "That potion really seems to have done the trick!").also { stage++ }
             101 -> npc("How can I reward you?").also { stage++ }
-            102 -> player("I've come here for your piece of the Fitzharmon family crest.").also { stage++ }
+            102 -> playerl(FaceAnim.NEUTRAL, "I've come here for your piece of the Fitzharmon family crest.").also { stage++ }
             103 -> npc("You have? Unfortunately I don't have it any more...", "in my attempts to slay the fiendish Chronozon, the blood demon,", "I lost a lot of equipment in our last battle when he", "bested me and forced me away from his den. He probably still has it now.").also {
                 setQuestStage(player, Quests.FAMILY_CREST.questName, 19)
                 stage = 200

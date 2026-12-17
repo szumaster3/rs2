@@ -90,7 +90,7 @@ class PeerTheSeerDialogue(player: Player? = null) : Dialogue(player) {
         }
         if (getQuestStage(player, Quests.THE_FREMENNIK_TRIALS.questName) == 0) {
             if (!hasSkeletalPiece) {
-                npc(FaceAnim.SAD, "I have no interest in talking to you just now outerlander.")
+                npcl(FaceAnim.SAD, "I have no interest in talking to you just now outerlander.")
                 stage = 1000
             } else {
                 sendOptions(player!!, title = "What would you like to ask?", "Wallasalki Bone Armour", "The Fremennik Trials")

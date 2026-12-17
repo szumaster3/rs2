@@ -54,26 +54,26 @@ class StravenDialogueFile : DialogueFile() {
             }
 
             2 -> {
-                npc(
+                npcl(
                     "Well, what some of the more aspiring thieves in our gang are working on right now is to steal some very valuable candlesticks from Scarface Pete - the pirate leader on Karamja."
                 )
                 stage = 3
             }
 
             3 -> {
-                npc(
+                npcl(
                     "His security is excellent, and the target very valuable so that might be enough to get you the rank."
                 )
                 stage = 4
             }
 
             4 -> {
-                npc("Go talk to our man Alfonse, the waiter in the Shrimp and Parrot.")
+                npcl("Go talk to our man Alfonse, the waiter in the Shrimp and Parrot.")
                 stage = 5
             }
 
             5 -> {
-                npc("Use the secret word 'gherkin' to show you're one of us.")
+                npcl("Use the secret word 'gherkin' to show you're one of us.")
                 stage = 6
             }
 
@@ -86,37 +86,37 @@ class StravenDialogueFile : DialogueFile() {
 
             // Quest stages 2, 3 and 4.
             10 -> {
-                npc("You told me you wanted to get a Master thief's armband! Now pay attention.")
+                npcl("You told me you wanted to get a Master thief's armband! Now pay attention.")
                 stage = 11
             }
 
             11 -> {
-                npc(
+                npcl(
                     "Some of the more aspiring thieves in our gang are working on right now is to steal some very valuable candlesticks from Scarface Pete - the pirate leader on Karamja."
                 )
                 stage = 12
             }
 
             12 -> {
-                npc(
+                npcl(
                     "His security is excellent, and the target very valuable so that might be enough to get you the rank."
                 )
                 stage = 13
             }
 
             13 -> {
-                npc("Go talk to our man Alfonse, the waiter in the Shrimp and Parrot.")
+                npcl("Go talk to our man Alfonse, the waiter in the Shrimp and Parrot.")
                 stage = 14
             }
 
             14 -> {
-                npc("Use the secret word 'gherkin' to show you're one of us.")
+                npcl("Use the secret word 'gherkin' to show you're one of us.")
                 stage = 100
             }
 
             // Quest stage 5, candlestick obtained.
             20 -> {
-                npc("Hmmm. Not bad, not bad. Let's see it, make sure it's genuine.")
+                npcl("Hmmm. Not bad, not bad. Let's see it, make sure it's genuine.")
                 stage = 21
             }
 
@@ -131,7 +131,7 @@ class StravenDialogueFile : DialogueFile() {
             }
 
             23 -> {
-                npc("Hmm... I dunno... Aww, go on then. I suppose I'm in a generous mood today.")
+                npcl("Hmm... I dunno... Aww, go on then. I suppose I'm in a generous mood today.")
                 stage = 24
             }
 

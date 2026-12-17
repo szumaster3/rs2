@@ -60,7 +60,7 @@ class PiratePeteDialogueFile : DialogueFile() {
                 2 -> player("Great, I'll take the cash in used coins please.").also { stage++ }
             }
             32 -> npc("Er...").also { stage = 14 }
-            33 -> npc(FaceAnim.HAPPY, "Wonderful! Just pick up your diversion and we'll leave!").also { stage++ }
+            33 -> npcl(FaceAnim.HAPPY, "Wonderful! Just pick up your diversion and we'll leave!").also { stage++ }
             34 -> player(FaceAnim.HALF_ASKING, "What diversion?").also {
                 if (player!!.location.x == 3681) {
                     player!!.faceLocation(Location(3683, 3537, 0))

@@ -44,7 +44,7 @@ class DrezelDialogue(player: Player? = null) : Dialogue(player) {
             2 -> npc(FaceAnim.HALF_GUILTY, "That is right! Oh, praise be to Saradomin! All is not yet", "lost! I feared that when those Zamorakians attacked this", "place and imprisoned").also { stage++ }
             3 -> npc(FaceAnim.HALF_GUILTY, "me up here, Misthalin would be doomed! If they should", "manage to desecrate the holy river Salve we would be", "defenceless against Morytania!").also { stage++ }
             4 -> player(FaceAnim.HALF_GUILTY, "How is a river a good defence then?").also { stage++ }
-            5 -> npc(FaceAnim.HALF_GUILTY, "Well, it is a long tale, and I am not sure we have time!").also { stage++ }
+            5 -> npcl(FaceAnim.HALF_GUILTY, "Well, it is a long tale, and I am not sure we have time!").also { stage++ }
             6 -> options("Tell me anyway.", "You're right, we don't.").also { stage++ }
             7 -> when (buttonId) {
                 1 -> player(FaceAnim.HALF_GUILTY, "Tell me anyway. I'd like to know the full facts before", "acting any further.").also { stage++ }
@@ -97,7 +97,7 @@ class DrezelDialogue(player: Player? = null) : Dialogue(player) {
             515 -> player(FaceAnim.HALF_GUILTY, "Okay, find the key to your cell, and do something about", "the vampire.").also { stage++ }
             516 -> npc(FaceAnim.HALF_GUILTY, "When you have done both of those I will be able to", "inspect the damage which those Zamorakians have done", "to the purity of the Salve.").also { stage++ }
             517 -> npc(FaceAnim.HALF_GUILTY, "Depending on the severity of the damage, I may", "require further assistance from you in restoring its", "purity.").also { stage++ }
-            518 -> player(FaceAnim.HALF_GUILTY, "Okay, well first thing's first; let's get you out of here.").also { stage++ }
+            518 -> playerl(FaceAnim.HALF_GUILTY, "Okay, well first thing's first; let's get you out of here.").also { stage++ }
             519 -> {
                 setQuestStage(player, Quests.PRIEST_IN_PERIL.questName, 14)
                 end()

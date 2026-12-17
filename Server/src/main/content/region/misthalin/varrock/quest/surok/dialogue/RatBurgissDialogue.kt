@@ -196,7 +196,7 @@ class RatBurgissDialogue(player: Player? = null) : Dialogue(player) {
             80, 90 -> when (stage) {
                 0 -> npc("Well, " + player.username + ", how did it go?").also { stage++ }
                 1 -> player("You should have been there! There was this...and Surok", "was like...and I was...and then King...and", "and...uh...ahem! The mission was accomplished and the", "king has been saved.").also { stage++ }
-                2 -> npc("I take it that it went alright, then? That's great news!").also { stage++ }
+                2 -> npcl(FaceAnim.NEUTRAL, "I take it that it went alright, then? That's great news!").also { stage++ }
                 3 -> npc("Zaff has already briefed me on the events. We will", "arrange for Surok to be fed and watched. I think he", "will not to be a problem any more.").also { stage++ }
                 4 -> player("You know, one thing bother's me. He's now stuck in the", "library, but wasn't that the reason we were in this mess", "in the first place?").also { stage++ }
                 5 -> npc("Yes, you are right. But rest assured, we will be", "watching him much more closely from now on.").also { stage++ }

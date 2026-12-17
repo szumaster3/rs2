@@ -92,7 +92,7 @@ class JorralDialogue(player: Player? = null) : Dialogue(player) {
             3 -> npc(FaceAnim.SAD, "Just look around you! This great building will soon be", "in ruin.").also { stage++ }
             4 -> playerl(FaceAnim.HALF_ASKING, "Great building?").also { stage++ }
             5 -> npc(FaceAnim.ANNOYED, "Of course! This building has a history spanning", "generations!").also { stage++ }
-            6 -> player(FaceAnim.HALF_GUILTY, "Ah, I see, a great history. But why will it be in ruin?").also { stage++ }
+            6 -> playerl(FaceAnim.HALF_GUILTY, "Ah, I see, a great history. But why will it be in ruin?").also { stage++ }
             7 -> npc(FaceAnim.SAD, "It's to be ripped apart to make way for King Lathas'", "new alchemists' lab.").also { stage++ }
             8 -> player(FaceAnim.HALF_GUILTY, "Does the king not respect the outpost's GREAT", "history?").also { stage++ }
             9 -> npc(FaceAnim.HALF_GUILTY, "Well, actually nobody knows what the history is. But", "there must be something.").also { stage++ }

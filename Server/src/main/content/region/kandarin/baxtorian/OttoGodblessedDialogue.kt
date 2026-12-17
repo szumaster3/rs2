@@ -95,17 +95,17 @@ class OttoGodblessedDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 14
             }
             14 -> when (buttonId) {
-                1 -> player("Please, supply me details of your cunning with harpoons.").also { stage = 116 }
+                1 -> playerl(FaceAnim.NEUTRAL, "Please, supply me details of your cunning with harpoons.").also { stage = 116 }
                 2 -> if (player.savedData.activityData.barbarianFishing || player.savedData.activityData.barbarianBarehandFishing || getAttribute(player, BarbarianTraining.FISHING_FULL, false)) {
-                    player("What was that secret knowledge of Herblore we talked of?")
+                    playerl(FaceAnim.NEUTRAL, "What was that secret knowledge of Herblore we talked of?")
                     stage = 110
                 } else {
-                    player("Are there any ways to use a fishing rod which I might learn?")
+                    playerl(FaceAnim.NEUTRAL, "Are there any ways to use a fishing rod which I might learn?")
                     stage = 100
                 }
                 3 -> if (player.savedData.activityData.barbarianFiremaking && !player.savedData.activityData.barbarianPyreBoat) {
                     if (getAttribute(player, BarbarianTraining.PYRESHIP_START, false)) {
-                        player("Could you tell me more of these spirits you continually refer to?")
+                        playerl(FaceAnim.NEUTRAL, "Could you tell me more of these spirits you continually refer to?")
                         stage = 212
                     } else {
                         npcl(FaceAnim.NEUTRAL, "The next stage is quite complex, so listen well...")
@@ -115,7 +115,7 @@ class OttoGodblessedDialogue(player: Player? = null) : Dialogue(player) {
                     npc("Fine news indeed, secrets of our spirit", "boats now await your attention.")
                     stage = END_DIALOGUE
                 } else {
-                    player("My mind is ready for your Firemaking wisdom, please instruct me.")
+                    playerl(FaceAnim.NEUTRAL, "My mind is ready for your Firemaking wisdom, please instruct me.")
                     stage = 15
                 }
                 4 -> if (player.savedData.activityData.barbarianSpearSmithing && getAttribute(player,

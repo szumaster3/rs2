@@ -108,7 +108,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     2 -> {
-                        npc(FaceAnim.OLD_NORMAL, "If you can get those items to him it'll be a great help.")
+                        npcl(FaceAnim.OLD_NORMAL, "If you can get those items to him it'll be a great help.")
                         stage++
                     }
 
@@ -316,7 +316,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
 
                     42 -> end()
                     110 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Okay then, but keep it quiet... This thing's top secret!")
+                        npcl(FaceAnim.OLD_NORMAL, "Okay then, but keep it quiet... This thing's top secret!")
                         stage++
                     }
 

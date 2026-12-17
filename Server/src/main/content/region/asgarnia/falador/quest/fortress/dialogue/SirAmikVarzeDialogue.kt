@@ -131,7 +131,7 @@ class SirAmikVarzeDialogue(player: Player? = null) : Dialogue(player) {
                 6 -> options("I laugh in the face of danger!", "I go and cower in the corner at the first sign of danger!").also { stage++ }
                 7 -> when (buttonId) {
                     1 -> player(FaceAnim.HAPPY, "I laugh in the face of danger!").also { stage = 15 }
-                    2 -> player(FaceAnim.HALF_GUILTY, "I go and cower in a corner at the first sign of danger!").also { stage++ }
+                    2 -> playerl(FaceAnim.HALF_GUILTY, "I go and cower in a corner at the first sign of danger!").also { stage++ }
                 }
                 8 -> npc(FaceAnim.NEUTRAL, "Err....").also { stage++ }
                 9 -> npc(FaceAnim.NEUTRAL, "Well.").also { stage++ }

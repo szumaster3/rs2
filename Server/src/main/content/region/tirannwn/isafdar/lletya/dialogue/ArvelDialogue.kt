@@ -32,7 +32,7 @@ class ArvelDialogue(player: Player? = null) : Dialogue(player) {
             2 -> playerl(FaceAnim.FRIENDLY, "Unfortunately without people like me, peace doesn't last for long.").also { stage++ }
             3 -> npcl(FaceAnim.FRIENDLY, "True, but then again most adventurers cause as much trouble as they put right.").also { stage++ }
             4 -> player(FaceAnim.HALF_THINKING, "You've got a point there... Hmm...").also { stage++ }
-            5 -> npc(FaceAnim.FRIENDLY, "Well, good day traveller. And always do the right thing.").also { stage = END_DIALOGUE }
+            5 -> npcl(FaceAnim.FRIENDLY, "Well, good day traveller. And always do the right thing.").also { stage = END_DIALOGUE }
         }
         return true
     }

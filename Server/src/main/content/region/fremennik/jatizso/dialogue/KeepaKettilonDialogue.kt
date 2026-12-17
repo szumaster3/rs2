@@ -32,11 +32,11 @@ class KeepaKettilonDialogue(player: Player? = null) : Dialogue(player) {
             7  -> player(FaceAnim.HALF_ASKING, "So why aren't you allowed to eat it?").also { stage++ }
             8  -> npcl(FaceAnim.FRIENDLY, "King's orders. They breed and eat yaks on Neitiznot, so WE'RE not allowed to. It's unjust I tell you! I had a dream last night about a juicy fillet of yak, served on a bed of deep-fried seaweed and topped with a garnish").also { stage++ }
             9  -> npcl(FaceAnim.FRIENDLY, "of crumbly yak's cheese.").also { stage++ }
-            10 -> player(FaceAnim.NEUTRAL, "That's a little sad. So do you have any cooked food I could buy?").also { stage++ }
+            10 -> playerl(FaceAnim.NEUTRAL, "That's a little sad. So do you have any cooked food I could buy?").also { stage++ }
             11 -> npcl(FaceAnim.FRIENDLY, "No. It would only be fish anyway. Why would you want to eat fish?").also { stage++ }
-            12 -> player(FaceAnim.HALF_ASKING, "Well, I wouldn't mind a few shark and swordfish steaks as back-up you know.").also { stage++ }
+            12 -> playerl(FaceAnim.HALF_ASKING, "Well, I wouldn't mind a few shark and swordfish steaks as back-up you know.").also { stage++ }
             13 -> npcl(FaceAnim.FRIENDLY, "If you insist. Sorry the stock is so low, but I just can't be bothered to cook any more.").also { stage = 16 }
-            14 -> player(FaceAnim.HALF_ASKING, "Do you want any help with that? I can loath you as well.").also { stage++ }
+            14 -> playerl(FaceAnim.HALF_ASKING, "Do you want any help with that? I can loath you as well.").also { stage++ }
             15 -> npcl(FaceAnim.FRIENDLY, "*sigh*").also { stage = END_DIALOGUE }
             16 -> {
                 end()

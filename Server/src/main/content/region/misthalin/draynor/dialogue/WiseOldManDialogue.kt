@@ -173,7 +173,7 @@ class WiseOldManDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player(FaceAnim.HALF_ASKING, "What's the biggest monster in the world?").also { stage++ }
                 2 -> player(FaceAnim.HALF_ASKING, "What does poison do?").also { stage = 92 }
                 3 -> player(FaceAnim.HALF_ASKING, "What monsters drop good items?").also { stage = 97 }
-                4 -> player(FaceAnim.HALF_ASKING, "What are these strange monsters that keep appearing out of nowhere and attacking me when I'm training?").also { stage = 104 }
+                4 -> playerl(FaceAnim.HALF_ASKING, "What are these strange monsters that keep appearing out of nowhere and attacking me when I'm training?").also { stage = 104 }
             }
             85 -> npcl(FaceAnim.HALF_GUILTY, "There's a mighty fire-breathing dragon living underground in the deep Wilderness, known as the King Black Dragon. It's a fearsome beast, with a breath that can poison you, freeze you to the ground or").also { stage++ }
             86 -> npcl(FaceAnim.HALF_GUILTY, "incinerate you where you stand.").also { stage++ }
@@ -198,7 +198,7 @@ class WiseOldManDialogue(player: Player? = null) : Dialogue(player) {
             108 -> when (buttonId) {
                 1 -> player(FaceAnim.HALF_ASKING, "Tell me about valiant heroes!").also { stage++ }
                 2 -> player(FaceAnim.HALF_ASKING, "Where did humans learn to use magic?").also { stage = 118 }
-                3 -> player(FaceAnim.HALF_ASKING, "I suppose you'd know about the history of today's cities?").also { stage = 125 }
+                3 -> playerl(FaceAnim.HALF_ASKING, "I suppose you'd know about the history of today's cities?").also { stage = 125 }
                 4 -> player(FaceAnim.HALF_ASKING, "Tell me about yourself, old man.").also { stage = 136 }
             }
             109 -> npcl(FaceAnim.HALF_GUILTY, "Ha ha ha... There are plenty of heroes. Always have been, always will be, until the fall of the world.").also { stage++ }

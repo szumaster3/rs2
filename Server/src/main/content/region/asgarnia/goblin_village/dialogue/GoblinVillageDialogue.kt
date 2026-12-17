@@ -79,7 +79,7 @@ class GoblinVillageDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             18 -> npcl(FaceAnim.OLD_DEFAULT, "Slay enemies of Big High War God! Not show mercy! Not run from battle! Not doubt word of Big High War God!").also { stage++ }
-            19 -> npc(FaceAnim.OLD_DEFAULT, "Without commandments we not know right from wrong. We be like other races who not know war is good!").also { stage = 17 }
+            19 -> npcl(FaceAnim.OLD_DEFAULT, "Without commandments we not know right from wrong. We be like other races who not know war is good!").also { stage = 17 }
             20 -> npcl(FaceAnim.OLD_DEFAULT, "That goblin secret! No human ever find Plain of Mud!").also { stage = 17 }
             21 -> if (npc.id in NPCs.GOBLIN_GREEN_SOLDIER_2_4486..NPCs.GOBLIN_GREEN_SOLDIER_8_4492) {
                 player(FaceAnim.THINKING, "But you're still wearing green armour!").also { stage++ }

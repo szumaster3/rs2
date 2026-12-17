@@ -117,7 +117,7 @@ class FatherLawrenceDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             50 -> {
-                player("Dead! Sounds a bit creepy to me...but please, continue.")
+                playerl(FaceAnim.NEUTRAL, "Dead! Sounds a bit creepy to me...but please, continue.")
                 stage = 51
             }
 
@@ -157,7 +157,7 @@ class FatherLawrenceDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             821 -> {
-                npc("Well, good luck with that...they're quite tricky to find.")
+                npcl(FaceAnim.NEUTRAL, "Well, good luck with that...they're quite tricky to find.")
                 stage = 822
             }
 

@@ -25,7 +25,7 @@ class DrOnglewipDialogue(player: Player? = null) : Dialogue(player) {
             0 -> npc(FaceAnim.OLD_NORMAL, "Oh no, I come from Gnome Stronghold. I've been", "sent here by King Narnode to learn about human", "magics.").also { stage++ }
             1 -> player(FaceAnim.ASKING, "So where's this Gnome Stronghold?").also { stage++ }
             2 -> npc(FaceAnim.OLD_NORMAL, "It's in the North West of the continent - a long way", "away. You should visit us there some time. The food's", "great, and the company's delightful.").also { stage++ }
-            3 -> player(FaceAnim.FRIENDLY, "I'll try and make time for it. Sounds like a nice place.").also { stage++ }
+            3 -> playerl(FaceAnim.FRIENDLY, "I'll try and make time for it. Sounds like a nice place.").also { stage++ }
             4 -> npc(FaceAnim.OLD_NORMAL, "Well, it's full of gnomes. How much nicer could it be?").also { stage = END_DIALOGUE }
         }
         return true

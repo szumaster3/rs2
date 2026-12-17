@@ -83,7 +83,7 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             5 -> {
-                npc(FaceAnim.HALF_GUILTY, "It is the roost of the legendary firebird, the phoenix!")
+                npcl(FaceAnim.HALF_GUILTY, "It is the roost of the legendary firebird, the phoenix!")
                 stage++
             }
 
@@ -218,7 +218,7 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             30 -> {
-                npc(FaceAnim.STRUGGLE, "Well, I can't force you. If you change your mind, hurry back. The phoenix's life could fade at any moment.")
+                npcl(FaceAnim.STRUGGLE, "Well, I can't force you. If you change your mind, hurry back. The phoenix's life could fade at any moment.")
                 stage++
             }
 
@@ -592,7 +592,7 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             81 -> {
-                player(FaceAnim.HALF_ASKING, "I'm a little unsure on what I have to do next. Could I ask you some questions?")
+                playerl(FaceAnim.HALF_ASKING, "I'm a little unsure on what I have to do next. Could I ask you some questions?")
                 stage = 35
             }
 

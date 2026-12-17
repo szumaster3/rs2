@@ -1,5 +1,6 @@
 package content.global.plugins.item
 
+import core.game.dialogue.FaceAnim
 import core.Util
 import core.api.*
 import core.cache.def.impl.ItemDefinition
@@ -111,7 +112,7 @@ class FishbowlOptionPlugin : OptionHandler() {
             }
             when (option) {
                 "talk-at" -> {
-                    player("Good fish. Just keep swimming... swimming... swimming...")
+                    playerl(FaceAnim.NEUTRAL, "Good fish. Just keep swimming... swimming... swimming...")
                     stage = 1
                 }
 

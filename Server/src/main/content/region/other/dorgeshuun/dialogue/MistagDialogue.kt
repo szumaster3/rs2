@@ -41,7 +41,7 @@ class MistagDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (ltStage == 45) {
-            npc(FaceAnim.OLD_NORMAL, "Greetings, friend. I am sorry I panicked when I saw you.")
+            npcl(FaceAnim.OLD_NORMAL, "Greetings, friend. I am sorry I panicked when I saw you.")
             loadFile(MistagLostTribeDialogue(false, ltStage))
             return true
         } else if (ltStage == 50) {
@@ -59,7 +59,7 @@ class MistagDialogue(player: Player? = null) : Dialogue(player) {
             -99 -> end()
             START_DIALOGUE -> {
                 if (getQuestStage(player, Quests.THE_LOST_TRIBE.questName) == 100 && getQuestStage(player, Quests.DEATH_TO_THE_DORGESHUUN.questName) == 0) {
-                    npc(FaceAnim.OLD_NORMAL, "It is good to see you again! The Dorgeshuun Council would like to ask a favour of you, if you are interested.").also { stage++ }
+                    npcl(FaceAnim.OLD_NORMAL, "It is good to see you again! The Dorgeshuun Council would like to ask a favour of you, if you are interested.").also { stage++ }
                 } else {
                     options("Can I sell you some ore?", "Why do the dorgeshuun live underground?", "What happened to your arm?", "Can you show me the way out of the mines?").also { stage = 2 }
                 }

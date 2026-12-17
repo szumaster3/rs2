@@ -17,7 +17,7 @@ class ReinaldDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.OLD_DEFAULT, "Welcome to my home. I have a fine selection of home-made arm guards, as well as fine clothes imported from Thessalia in Varrock, if you're interested.").also { stage++ }
+            0 -> npcl(FaceAnim.OLD_DEFAULT, "Welcome to my home. I have a fine selection of home-made arm guards, as well as fine clothes imported from Thessalia in Varrock, if you're interested.").also { stage++ }
             1 -> options("Yes, I'm interested.", "No, thanks.").also { stage++ }
             2 -> when (buttonId) {
                 1 -> {

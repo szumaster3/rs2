@@ -103,7 +103,7 @@ class HopsDialogue(player: Player? = null) : Dialogue(player) {
                 npc(FaceAnim.SCARED, "Oh the gods no! What do you take me for?")
                 stage = 11
             } else {
-                npc(FaceAnim.NEUTRAL, "Of course I can tell you that I haven't drunk the contents...")
+                npcl(FaceAnim.NEUTRAL, "Of course I can tell you that I haven't drunk the contents...")
                 stage = 13
             }
             11 -> npc("Here's your vial anyway.").also { stage++ }

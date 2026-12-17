@@ -49,7 +49,7 @@ class InformationClerkDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 4 -> {
-                    player(FaceAnim.HALF_ASKING,"Could you tell me about the Natural History exhibit, please?")
+                    playerl(FaceAnim.HALF_ASKING,"Could you tell me about the Natural History exhibit, please?")
                     stage = 180
                 }
 
@@ -143,7 +143,7 @@ class InformationClerkDialogue(player: Player? = null) : Dialogue(player) {
 
             183 -> when (buttonId) {
                 1 -> {
-                    player("But what's natural history got to do with existing animals?")
+                    playerl(FaceAnim.NEUTRAL, "But what's natural history got to do with existing animals?")
                     stage++
                 }
 

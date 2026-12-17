@@ -1,5 +1,6 @@
 package content.region.misthalin.lumbridge.quest.priest.dialogue
 
+import core.game.dialogue.FaceAnim
 import content.data.Quests
 import content.global.plugins.iface.tab.QuestOverviewInterface
 import content.global.skill.prayer.Bones
@@ -25,7 +26,7 @@ class FatherAereckDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (args.getOrNull(1) == "skull") {
-            npc("I don't want it! Put it in the coffin and see what happens.")
+            npcl(FaceAnim.NEUTRAL, "I don't want it! Put it in the coffin and see what happens.")
             stage = END_DIALOGUE
             return true
         }
@@ -209,7 +210,7 @@ class FatherAereckDialogue(player: Player? = null) : Dialogue(player) {
                     stage = 551
                 }
             }
-            550 -> npc("Great! Put it in the ghost's coffin and see what happens.").also { stage = END_DIALOGUE }
+            550 -> npcl(FaceAnim.NEUTRAL, "Great! Put it in the ghost's coffin and see what happens.").also { stage = END_DIALOGUE }
             551 -> npc("Don't worry, I'm sure you'll find it again.").also { stage = END_DIALOGUE }
 
             560 -> npc("Hi there. Hey, you're the one that got rid of that ghost.", "I wanted to reward you to say thanks for helping out.").also { stage++ }

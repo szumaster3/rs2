@@ -1,5 +1,6 @@
 package content.region.misthalin.varrock.quest.phoenixgang.dialogue
 
+import core.game.dialogue.FaceAnim
 import content.data.Quests
 
 import content.region.asgarnia.burthorpe.quest.hero.dialogue.StravenDialogueFile
@@ -163,7 +164,7 @@ class StravenDialogue(player: Player? = null) : Dialogue(player) {
                 82 -> end()
                 11 -> when (buttonId) {
                     1 -> {
-                        player("I've heard you've got some cool treasures in this place...")
+                        playerl(FaceAnim.NEUTRAL, "I've heard you've got some cool treasures in this place...")
                         stage = 110
                     }
 

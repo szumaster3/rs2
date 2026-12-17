@@ -35,7 +35,7 @@ class JulietDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         if (args.size > 1) {
             cutscene = args[1] as JulietCutscene
-            npc("Oh, here's Phillipa, my cousin...she's in on the plot too!")
+            npcl(FaceAnim.NEUTRAL, "Oh, here's Phillipa, my cousin...she's in on the plot too!")
             stage = 2000
             return true
         }
@@ -237,9 +237,9 @@ class JulietDialogue(player: Player? = null) : Dialogue(player) {
             954 -> npc("Oooooh, a cold dark creepy crypt...").also { stage++ }
             955 -> npc("...sounds just peachy!").also { stage++ }
             956 -> player("Then...Romeo can steal into the crypt and rescue you", "just as you wake up!").also { stage++ }
-            957 -> npc("...and this is the great idea for getting me out of here?").also { stage++ }
+            957 -> npcl(FaceAnim.NEUTRAL, "...and this is the great idea for getting me out of here?").also { stage++ }
             958 -> player("To be fair, I can't take all the credit...in fact...it was all", "Father Lawrence's suggestion...").also { stage++ }
-            959 -> npc("Ok...if this is the best we can do...hand over the potion!").also { stage++ }
+            959 -> npcl(FaceAnim.NEUTRAL, "Ok...if this is the best we can do...hand over the potion!").also { stage++ }
             960 -> sendItemDialogue(player, Items.CADAVA_POTION_756, "You pass the suspicious potion to Juliet.").also { stage++ }
             961 -> npc("Wonderful! I just hope Romeo can remember to get", "me from the crypt.").also { stage++ }
             962 -> npc("Please go to Romeo and make sure he understands.", "Although I love his gormless, lovelorn soppy ways, he", "can be a bit dense sometimes and I don't want to wake", "up in that crypt on my own.").also { stage++ }

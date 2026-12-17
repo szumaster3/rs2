@@ -58,7 +58,7 @@ class JoeGuardDialogue(player: Player? = null) : Dialogue(player) {
         if (stage >= 10 && quest!!.getStage(player) == 40) {
             when (stage) {
                 10 -> npc("Ah, that would be lovely, just one now,", "just to wet my throat.").also { stage++ }
-                11 -> player("Of course, it must be tough being here without a drink.").also { stage++ }
+                11 -> playerl(FaceAnim.NEUTRAL, "Of course, it must be tough being here without a drink.").also { stage++ }
                 12 -> sendDialogue(player, "You hand a beer to the guard, he drinks it in seconds.").also { stage++ }
                 13 -> if (!removeItem(player, Item(Items.BEER_1917))) {
                     end()
@@ -76,7 +76,7 @@ class JoeGuardDialogue(player: Player? = null) : Dialogue(player) {
                 }
                 19 -> npc("Franksh, that wash just what I need to shtay on guard.", "No more beersh, I don't want to get drunk.").also { stage++ }
                 20 -> sendDialogue(player, "The guard is drunk, and no longer a problem.").also { stage = END_DIALOGUE }
-                23 -> player(FaceAnim.HALF_ASKING,"Hello friend, I am just rescuing the prince, is that ok?").also { stage++ }
+                23 -> playerl(FaceAnim.HALF_ASKING,"Hello friend, I am just rescuing the prince, is that ok?").also { stage++ }
                 24 -> npc("Thatsh a funny joke. You are lucky I am shober. Go", "in peace, friend.").also { stage = END_DIALOGUE }
             }
             return true

@@ -59,7 +59,7 @@ class FaladorSquireDialogue(player: Player? = null) : Dialogue(player) {
                     0 -> if (!inInventory(player, Items.PORTRAIT_666, 1)) {
                         player("I didn't get the picture yet...").also { stage = 1 }
                     } else {
-                        player("I have the picture, I'll just take it to the dwarf now!").also { stage = 3 }
+                        playerl(FaceAnim.NEUTRAL, "I have the picture, I'll just take it to the dwarf now!").also { stage = 3 }
                     }
                     1 -> npc("Please try and get it quickly... I am scared Sir Vyvin", "will find out!").also { stage = END_DIALOGUE }
                     3 -> npc("Please hurry!").also { stage = END_DIALOGUE }

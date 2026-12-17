@@ -195,7 +195,7 @@ class TraibornDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("Well, have you got any keys knocking around?", 3)
             )
             40 -> npcl(FaceAnim.NEUTRAL, "Oh ok, have a good time, and watch out for sheep! They're more cunning than they look.").also { stage = END_DIALOGUE }
-            41 -> npc(FaceAnim.NEUTRAL, "Say, I remember one of the King's knights. He had nice shoes...").also { stage++ }
+            41 -> npcl(FaceAnim.NEUTRAL, "Say, I remember one of the King's knights. He had nice shoes...").also { stage++ }
             42 -> npcl(FaceAnim.ASKING, "...and didn't like my homemade spinach rolls.").also { stage++ }
             43 -> npcl(FaceAnim.HALF_ASKING, "Would you like a spinach roll?").also { stage++ }
             44 -> showTopics(

@@ -1,5 +1,6 @@
 package content.region.misthalin.varrock.quest.crest.dialogue
 
+import core.game.dialogue.FaceAnim
 import content.data.Quests
 
 import content.region.misthalin.varrock.quest.crest.plugin.FamilyCrestListener
@@ -32,12 +33,12 @@ class AvanDialogue(player: Player? = null) : Dialogue(player) {
         } else {
             when (qstage) {
                 13 -> options("Why are you lurking around a scorpion pit?", "I'm looking for a man... his name is Avan Fitzharmon.").also { stage = 2 }
-                14 -> npc("So how are you doing getting me my perfect gold jewelry?").also { stage = 100 }
-                15 -> npc("So how are you doing getting me my perfect gold jewelry?").also { stage = 200 }
-                16 -> player("Where did you say I could find your brother Johnathon again?").also { stage = 304 }
-                17 -> npc("Greetings again, adventurer. How are you doing on retrieving the crest pieces?").also { stage = 400 }
-                18 -> npc("Greetings again, adventurer. How are you doing on retrieving the crest pieces?").also { stage = 400 }
-                19 -> npc("Greetings again, adventurer. How are you doing on retrieving the crest pieces?").also { stage = 400 }
+                14 -> npcl(FaceAnim.NEUTRAL, "So how are you doing getting me my perfect gold jewelry?").also { stage = 100 }
+                15 -> npcl(FaceAnim.NEUTRAL, "So how are you doing getting me my perfect gold jewelry?").also { stage = 200 }
+                16 -> playerl(FaceAnim.NEUTRAL, "Where did you say I could find your brother Johnathon again?").also { stage = 304 }
+                17 -> npcl(FaceAnim.NEUTRAL, "Greetings again, adventurer. How are you doing on retrieving the crest pieces?").also { stage = 400 }
+                18 -> npcl(FaceAnim.NEUTRAL, "Greetings again, adventurer. How are you doing on retrieving the crest pieces?").also { stage = 400 }
+                19 -> npcl(FaceAnim.NEUTRAL, "Greetings again, adventurer. How are you doing on retrieving the crest pieces?").also { stage = 400 }
             }
         }
 
@@ -53,14 +54,14 @@ class AvanDialogue(player: Player? = null) : Dialogue(player) {
             }
             3 -> player("You have a part of your family crest. I am on a quest", "to retrieve all of the fragmented pieces", "and restore the crest.").also { stage++ }
             4 -> npc("Ha! I suppose one of my worthless brothers", "has sent you on this quest then?").also { stage++ }
-            5 -> player("No, it was your father who has asked me to do this for him.").also { stage++ }
+            5 -> playerl(FaceAnim.NEUTRAL, "No, it was your father who has asked me to do this for him.").also { stage++ }
             6 -> npc("My... my father wishes this? Then that is a different matter.", "I will let you have my crest shard, adventurer,", "but you must first do something for me.").also { stage++ }
             7 -> npc("There is a certain lady I am trying to impress.", "As a man of noble birth, I can not give her just", "any gold trinket to show my devotion.").also { stage++ }
             8 -> npc("What I intend to give her, is a golden ring,", "embedded with the finest precious red stone available,", "and a necklace to match this ring.").also { stage++ }
             9 -> npc("The problem however for me, is that", "not just any old gold will be suitable.", "I seek only the purest, the most high quality of gold", "what I seek, if you will, is perfect gold.").also { stage++ }
             10 -> npc("None of the gold around here is even", "remotely suitable in terms of quality.", "I have searched far and wide for the perfect gold I desire,", "but have had no success so in finding it I am afraid.").also { stage++ }
             11 -> npc("If you can find me my perfect gold,", "make a ring and necklace from it, and add rubies to them,", "I will gladly hand over my fragment of", "the family crest to you.").also { stage++ }
-            12 -> player("Can you give me any help on finding this 'perfect gold'?").also { stage++ }
+            12 -> playerl(FaceAnim.NEUTRAL, "Can you give me any help on finding this 'perfect gold'?").also { stage++ }
             13 -> npc("I thought I had found a solid lead on its whereabouts", "when I heard of a dwarf who is an expert", "on gold who goes by the name of 'Boot'.").also { stage++ }
             14 -> npc("Unfortunately he has apparently returned to this home,", "somewhere in the mountains,", "and I have no idea how to find him.").also { stage++ }
             15 -> player("Well, I'll see what I can do.").also {

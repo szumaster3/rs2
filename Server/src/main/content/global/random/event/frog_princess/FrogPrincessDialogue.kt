@@ -24,7 +24,7 @@ class FrogPrincessDialogue(player: Player? = null) : Dialogue(player) {
         if (event == 0) {
             when (stage) {
                 0 -> npc(FaceAnim.OLD_SAD, "${player!!.username}, you must help me! I have been turned", "into a frog by a well-meaning wizard who suffers from", "an unfortunate obsession with frogs.").also { stage++ }
-                1 -> npc(FaceAnim.OLD_NORMAL, "The only thing that will restore my true form is a kiss.").also { stage++ }
+                1 -> npcl(FaceAnim.OLD_NORMAL, "The only thing that will restore my true form is a kiss.").also { stage++ }
                 2 -> player(FaceAnim.LAUGH, "Excuses, excuses!", "Okay, if that's what you want...").also { stage ++ }
                 3 -> {
                     end()

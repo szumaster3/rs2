@@ -111,7 +111,7 @@ private class ScoutDialogueFile : DialogueFile() {
             }
             110 -> npc("Other than that, nothing of interest.").also { stage = 113 }
             111 -> npc(FaceAnim.FRIENDLY, "I'm too busy scouting to be in touch. One headed this", "direction with me seeking the place of heat and sand, another sought a place of moisture and growth and the last sought gnomes.").also { stage++ }
-            112 -> npc(FaceAnim.FRIENDLY, "One headed this direction with me seeking the place of heat and sand, another sought a place of moisture and growth and the last sought gnomes.").also { stage++ }
+            112 -> npcl(FaceAnim.FRIENDLY, "One headed this direction with me seeking the place of heat and sand, another sought a place of moisture and growth and the last sought gnomes.").also { stage++ }
             113 -> {
                 end()
                 GeneralShadow.setShadowProgress(player!!, 3)
@@ -130,10 +130,10 @@ private class ScoutDialogueFile : DialogueFile() {
             211 -> if (isQuestComplete(player!!, Quests.JUNGLE_POTION.questName)) {
                 npc("There were some strange occurrences in Tai Bwo", "Wannai. The people fled their village because their gods", "were angry with them, or the like, but now they have", "returned. I must investigate why.").also { stage++ }
             } else {
-                player("Well, there's always something interesting going on here.").also { stage++ }
+                playerl("Well, there's always something interesting going on here.").also { stage++ }
             }
             212 -> if (!hasRequirement(player!!, Quests.SHILO_VILLAGE.questName, message = false)) {
-                player("Well, there's always something interesting going on here.").also { stage++ }
+                playerl("Well, there's always something interesting going on here.").also { stage++ }
             } else {
                 npc("Shilo Village was overrun with the undead, but someone", "of great ability has brought the situation under control.").also { stage++ }
             }

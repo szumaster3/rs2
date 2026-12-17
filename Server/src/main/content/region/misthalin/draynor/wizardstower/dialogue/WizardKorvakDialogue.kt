@@ -96,7 +96,7 @@ class WizardKorvakDialogue(player: Player? = null) : Dialogue(player) {
                     npc("Perhaps...transform...carry the three and divide by the", "alteration factor - chickens.")
                     stage = 100
                 } else {
-                    npc("A little twist here, a little adhesive spell here. Kapow!")
+                    npcl(FaceAnim.NEUTRAL, "A little twist here, a little adhesive spell here. Kapow!")
                     stage = 200
                 }
             }

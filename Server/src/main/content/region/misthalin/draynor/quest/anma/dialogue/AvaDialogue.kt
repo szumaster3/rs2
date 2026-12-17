@@ -421,7 +421,7 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 11 -> {
-                    player("They will try to kill me, though, and I can't fight back!")
+                    playerl(FaceAnim.NEUTRAL, "They will try to kill me, though, and I can't fight back!")
                     stage++
                 }
 

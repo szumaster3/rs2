@@ -79,7 +79,7 @@ class KentDialogue(player: Player? = null) : Dialogue(player) {
             201 -> npcl(FaceAnim.FRIENDLY, "I never did get the chance to thank you properly for saving Kennith and myself.").also { stage++ }
             202 -> playerl(FaceAnim.FRIENDLY, "Oh, don't be silly, it was nothing really.").also { stage++ }
             203 -> npcl(FaceAnim.FRIENDLY, "Play it down if you will. It was a truly brave thing you did.").also { stage++ }
-            204 -> player(FaceAnim.FRIENDLY, "I only did what anyone would have done in my position. I have to go now, take care.").also { stage++ }
+            204 -> playerl(FaceAnim.FRIENDLY, "I only did what anyone would have done in my position. I have to go now, take care.").also { stage++ }
             205 -> npc(FaceAnim.FRIENDLY, "You too, ${player.username}. Goodbye.").also { stage = END_DIALOGUE }
         }
         return true

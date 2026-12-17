@@ -19,7 +19,7 @@ class RustyDialogue : DialogueFile() {
             4 -> npc(FaceAnim.HALF_THINKING, "Ooh, do you? It's been ages since anyone said they'd got", "anything worth stealing.").also { stage++ }
             5 -> player(FaceAnim.HALF_ASKING, "'Anything worth stealing'?").also { stage++ }
             6 -> npc(FaceAnim.STRUGGLE, "Um... Not that I'd dream of stealing anything!").also { stage++ }
-            7 -> player(FaceAnim.HALF_GUILTY, "Well, I'll say I'm not carrying anything valuable at all.").also { stage++ }
+            7 -> playerl(FaceAnim.HALF_GUILTY, "Well, I'll say I'm not carrying anything valuable at all.").also { stage++ }
             8 -> npc(FaceAnim.ANGRY, "Oh, what a shame.").also { stage = END_DIALOGUE }
         }
     }

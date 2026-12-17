@@ -115,7 +115,7 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
                 8 -> npc("That was the sound of my carefully arranged room", "being destroyed by a fluffy typhoon of wickedness!").also { stage++ }
                 9 -> player(FaceAnim.HALF_ASKING,"What?").also { stage++ }
                 10 -> player("Wait, I'm good with monsters. Do you want me to go", "kill it for you?").also { stage++ }
-                11 -> npc("Well, yes, but it's a little more complicated than that.").also { stage++ }
+                11 -> npcl(FaceAnim.NEUTRAL, "Well, yes, but it's a little more complicated than that.").also { stage++ }
                 12 -> player(FaceAnim.HALF_ASKING,"How complicated can it be?").also { stage++ }
                 13 -> sendDialogue(player, "A resounding crash comes from upstairs.").also { stage++ }
                 14 -> npc("Complicated enough for me to waste time explaining it", "to you.").also { stage++ }

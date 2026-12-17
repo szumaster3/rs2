@@ -237,7 +237,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
 
             201 -> end()
             230 -> {
-                npc(FaceAnim.HALF_GUILTY, "Please, oh please! Tell me where you have seen my juliet.")
+                npcl(FaceAnim.HALF_GUILTY, "Please, oh please! Tell me where you have seen my juliet.")
                 stage = 231
             }
 
@@ -370,7 +370,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             411 -> {
-                npc("What? '...great affection for you. Father opposes our..")
+                npcl(FaceAnim.NEUTRAL, "What? '...great affection for you. Father opposes our..")
                 stage = 412
             }
 
@@ -579,7 +579,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             500 -> {
-                npc("Not so good my friend...I miss Judi..., Junie..., Jooopie...")
+                npcl(FaceAnim.NEUTRAL, "Not so good my friend...I miss Judi..., Junie..., Jooopie...")
                 stage = 501
             }
 
@@ -644,7 +644,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             241 -> {
-                player("Yeah, I think so...but the word potion-ey doesn't exist.")
+                playerl(FaceAnim.NEUTRAL, "Yeah, I think so...but the word potion-ey doesn't exist.")
                 stage = 242
             }
 

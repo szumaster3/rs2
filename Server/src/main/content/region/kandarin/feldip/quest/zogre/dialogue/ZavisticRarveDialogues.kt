@@ -70,7 +70,7 @@ class ZavisticRarveDialogues : DialogueFile() {
                 )
 
                 hasMiniQuestDiaryItem -> {
-                    player(FaceAnim.HALF_ASKING, "I have a rather sandy problem that I'd like to palm off on you.")
+                    playerl(FaceAnim.HALF_ASKING, "I have a rather sandy problem that I'd like to palm off on you.")
                     stage = 57
                 }
 
@@ -104,7 +104,7 @@ class ZavisticRarveDialogues : DialogueFile() {
                 }
 
                 handProgress in 7..10 -> if(!hasScryingOrbA) {
-                    player("I got the whole story from Sandy... but I lost the orb.")
+                    playerl("I got the whole story from Sandy... but I lost the orb.")
                     stage = 174
                 } else {
                     sendItemDialogue(player!!, Items.MAGICAL_ORB_A_6951, "You hand the magical scrying orb to the Wizard and watch as the recording is played back.")
@@ -226,7 +226,7 @@ class ZavisticRarveDialogues : DialogueFile() {
             20 -> npcl(FaceAnim.FRIENDLY, "Yes indeed: he may not be alive, but he is buried in the grounds of the Wizards' Guild here. So he is back with us. All thanks to you.").also { stage++ }
             21 -> player(FaceAnim.HALF_ASKING, "Pleased I could lend a hand.").also { stage++ }
             22 -> npcl(FaceAnim.FRIENDLY, "That was an incredibly bad pun. You know that puns are the lowest form of wheat?").also { stage++ }
-            23 -> player(FaceAnim.HALF_ASKING, "Sorry, I don't seem to be able to help myself... I appear to have lost my head.").also { stage++ }
+            23 -> playerl(FaceAnim.HALF_ASKING, "Sorry, I don't seem to be able to help myself... I appear to have lost my head.").also { stage++ }
             24 -> npcl(FaceAnim.FRIENDLY, "ARG! Another! Away with you!").also { stage++ }
             25 -> player(FaceAnim.HALF_ASKING, "But...").also { stage = 5 }
             26 -> npcl(FaceAnim.FRIENDLY, "Oh? What's that?").also { stage++ }
@@ -278,7 +278,7 @@ class ZavisticRarveDialogues : DialogueFile() {
             41 -> player("I'll see what I can do, I'm sure I saw some other body", "parts somewhere...If I find any I'll give them to you.").also { stage = 5 }
 
             42 -> npcl(FaceAnim.FRIENDLY, "Than you so much for returning Clarence to us. Despite the lack of his foot we shall go ahead with the burial soon. We must find some more evidence against that scoundrel Sandy first, though. Take a look around his office, would you? See what you can dig up.").also { stage++ }
-            43 -> player(FaceAnim.HALF_ASKING, "You're welcome ... but why on earth do we need more evidence? Surely we solved that when he got arrested?").also { stage++ }
+            43 -> playerl(FaceAnim.HALF_ASKING, "You're welcome ... but why on earth do we need more evidence? Surely we solved that when he got arrested?").also { stage++ }
             44 -> npcl(FaceAnim.FRIENDLY, "I would agree with you, but the courts want more evidence to have a trial.").also { stage++ }
             45 -> player(FaceAnim.HALF_ASKING, "Is this the court in Seer's Village?").also { stage++ }
             46 -> npcl(FaceAnim.FRIENDLY, "Yes indeed, we have heard good things of them.").also { stage++ }
@@ -307,7 +307,7 @@ class ZavisticRarveDialogues : DialogueFile() {
             59  -> npcl(FaceAnim.FRIENDLY, "No, no. I mean evidence!").also { stage++ }
             60  -> player(FaceAnim.HALF_ASKING, "As a matter of fact, yes. I have his diary!").also { stage++ }
             61  -> npcl(FaceAnim.FRIENDLY, "How does that help us? Surely you wouldn't record that kind of thing in your diary? 'Dear Diary, today I killed a wonderful, talented wizard ... ' that would be silly!").also { stage++ }
-            62  -> player(FaceAnim.HALF_ASKING, "Actually, he did! I think he was a few buckets short of a full sandpit.").also { stage++ }
+            62  -> playerl(FaceAnim.HALF_ASKING, "Actually, he did! I think he was a few buckets short of a full sandpit.").also { stage++ }
             63  -> npcl(FaceAnim.FRIENDLY, "Well, that's the evidence we need then!").also { stage++ }
             64 -> sendItemDialogue(player!!, Items.UNLOCKED_DIARY_11762, "You hand over the diary and Zavistic hands you some runes as a reward.").also {
                 removeItem(player!!, Items.UNLOCKED_DIARY_11762)
@@ -572,7 +572,7 @@ class ZavisticRarveDialogues : DialogueFile() {
             }
             137 -> when (buttonID) {
                 1 -> player("I'll sell it to you for 2000 coins!").also { stage = 139 }
-                2 -> player("I think I'm going to take it to Yanni for an even greater reward.").also { stage++ }
+                2 -> playerl("I think I'm going to take it to Yanni for an even greater reward.").also { stage++ }
             }
             138 -> npc("Fair enough my friend, you deserve it!").also { stage = END_DIALOGUE }
             139 -> npc("Very well my friend.").also { stage++ }
@@ -616,10 +616,10 @@ class ZavisticRarveDialogues : DialogueFile() {
 
             156 -> player("Not yet, but don't lose your head over it.").also { stage = END_DIALOGUE }
             157 -> npcl(FaceAnim.HALF_ASKING, "Oh? Did he kill Clarence?").also { stage++ }
-            158 -> player(FaceAnim.HALF_ASKING, "No, but he doesn't remember changing his hours, and his rota and the original that his boss Sandy had, are different!").also { stage++ }
-            159 -> player(FaceAnim.HALF_ASKING, "... oh, and this scroll appeared when they changed - he gave it to me.").also { stage++ }
+            158 -> playerl(FaceAnim.HALF_ASKING, "No, but he doesn't remember changing his hours, and his rota and the original that his boss Sandy had, are different!").also { stage++ }
+            159 -> playerl(FaceAnim.HALF_ASKING, "... oh, and this scroll appeared when they changed - he gave it to me.").also { stage++ }
             160 -> npcl(FaceAnim.HALF_ASKING, "I recognise that type of scroll! It's used in a mind altering spell of some sort. Did you speak to this... Sandy guy? Perhaps he has a hand in this.").also { stage++ }
-            161 -> player(FaceAnim.HALF_ASKING, "I took a look around his office. I don't know about a hand in it, I think he has both hands and feet in it!").also { stage++ }
+            161 -> playerl(FaceAnim.HALF_ASKING, "I took a look around his office. I don't know about a hand in it, I think he has both hands and feet in it!").also { stage++ }
             162 -> npcl(FaceAnim.HALF_ASKING, "Even more suspicious! Here, take this magical scrying orb and get some Truth Serum from Betty in Port Sarim, she owes me a favour, just tell her I sent you if she complains.").also { stage++ }
             163 -> npcl(FaceAnim.HALF_ASKING, "Then you will be equipped to ask Sandy a few questions. Oh Clarence, I will find your murderer!").also { stage++ }
             164 -> {

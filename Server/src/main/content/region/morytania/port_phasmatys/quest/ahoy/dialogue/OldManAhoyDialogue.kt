@@ -36,7 +36,7 @@ class OldManAhoyDialogue : DialogueFile() {
             1 -> when (buttonID) {
                 1 -> player("What is your name?").also { stage = 2 }
                 2 -> if (lostKey) {
-                    player("I've lost my key to the chest - do you have another one?").also { stage = 19 }
+                    playerl("I've lost my key to the chest - do you have another one?").also { stage = 19 }
                 } else {
                     player("Can I have the key to the chest?").also { stage = 5 }
                 }

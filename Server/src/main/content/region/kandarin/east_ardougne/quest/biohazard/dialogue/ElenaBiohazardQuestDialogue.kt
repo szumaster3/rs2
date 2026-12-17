@@ -63,7 +63,7 @@ class ElenaBiohazardQuestDialogue : DialogueFile() {
             (questStage in 1..3) -> {
                 when (stage) {
                     0 -> player(FaceAnim.HAPPY, "Hello Elena.").also { stage++ }
-                    1 -> npc(FaceAnim.HAPPY, "Hello brave adventurer. Any luck finding my distillator?").also { stage++ }
+                    1 -> npcl(FaceAnim.HAPPY, "Hello brave adventurer. Any luck finding my distillator?").also { stage++ }
 
                     2 -> player(FaceAnim.WORRIED, "No, I'm afraid not.").also { stage++ }
                     3 -> if (questStage == 1) {

@@ -17,7 +17,7 @@ class FaladorParkWomanDialogue : DialogueFile() {
             2 -> player(FaceAnim.STRUGGLE, "Um, yes, very nice. Lots of.... trees and stuff.").also { stage++ }
             3 -> npc(FaceAnim.HAPPY, "Trees! I do so love trees! And flowers! And squirrels.").also { stage++ }
             4 -> player(FaceAnim.THINKING, "Sorry, I have a strange urge to be somewhere else.").also { stage++ }
-            5 -> npc(FaceAnim.HAPPY, "Come back to me soon and we can talk again about trees!").also { stage++ }
+            5 -> npcl(FaceAnim.HAPPY, "Come back to me soon and we can talk again about trees!").also { stage++ }
             6 -> player(FaceAnim.NEUTRAL, "...").also { stage = END_DIALOGUE }
         }
     }

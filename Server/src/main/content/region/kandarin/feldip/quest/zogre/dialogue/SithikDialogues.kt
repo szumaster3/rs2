@@ -268,12 +268,12 @@ class SithikIntsSignedPortraitDialogueFile : DialogueFile() {
                 stage++
             }
             11 -> when (buttonID) {
-                1 -> player(FaceAnim.GUILTY, "No, I won't take the money, I'm going to bring you to justice!").also { stage++ }
+                1 -> playerl(FaceAnim.GUILTY, "No, I won't take the money, I'm going to bring you to justice!").also { stage++ }
                 2 -> playerl("Ok, I'll shut up for two million!").also { stage = 13 }
             }
             12 -> npcl("Oh well, suit yourself! I wasn't going to give you the money anyway! No one will believe some crazy adventurer and an Inn keep.").also { stage = END_DIALOGUE }
             13 -> npcl(FaceAnim.LAUGH, "Ha! Ha! You believed me! I'm not going to give you all my money! No one will believe a crazy adventurer and a local Inn keep!").also { stage++ }
-            14 -> player(FaceAnim.SAD, "You're a mean and cruel man Sithik, a mean and cruel man!").also { stage = END_DIALOGUE }
+            14 -> playerl(FaceAnim.SAD, "You're a mean and cruel man Sithik, a mean and cruel man!").also { stage = END_DIALOGUE }
         }
     }
 }

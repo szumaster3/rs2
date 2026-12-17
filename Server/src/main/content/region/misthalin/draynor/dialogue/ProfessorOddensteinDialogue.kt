@@ -33,7 +33,7 @@ class ProfessorOddensteinDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         when (getQuestStage(player, Quests.ERNEST_THE_CHICKEN.questName)) {
             0, 10 -> {
-                npc(FaceAnim.HALF_GUILTY, "Be careful in here, there's lots of dangerous equipment.")
+                npcl(FaceAnim.HALF_GUILTY, "Be careful in here, there's lots of dangerous equipment.")
                 stage = 0
             }
 

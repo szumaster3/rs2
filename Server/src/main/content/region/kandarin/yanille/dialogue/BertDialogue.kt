@@ -179,9 +179,9 @@ class BertDialogue(player: Player? = null) : Dialogue(player) {
 
 
             25 -> npcl(FaceAnim.FRIENDLY, "Nae! Nae! I din't remember tha', bu'... hmmm, aye... tha' migh' be it...").also { stage++ }
-            26 -> player(FaceAnim.HALF_ASKING, "What? Give me a hand here, I'm having a hard time understanding how you don't remember changing hours!").also { stage++ }
+            26 -> playerl(FaceAnim.HALF_ASKING, "What? Give me a hand here, I'm having a hard time understanding how you don't remember changing hours!").also { stage++ }
             27 -> npcl(FaceAnim.FRIENDLY, "I's all be tha wizard's fault! Tha magic leaks fr'm yon magic guild I tells yer! Tha's why this weirrrrd scroll appeareded a week ag").also { stage++ }
-            28 -> player(FaceAnim.HALF_ASKING, "A scroll appeared? Can I take a look at it while you look at the rotas?").also {
+            28 -> playerl(FaceAnim.HALF_ASKING, "A scroll appeared? Can I take a look at it while you look at the rotas?").also {
                 if (getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) == 5 && removeItem(player, Items.SANDYS_ROTA_6948)) {
                     addItemOrDrop(player, Items.A_MAGIC_SCROLL_6949, 1)
                     setQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName, 6)
@@ -230,7 +230,7 @@ class BertDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 122
             }
             122 -> {
-                player("Excellent! While you move the sand to my bank, I'll do something else, see you later!")
+                playerl(FaceAnim.NEUTRAL, "Excellent! While you move the sand to my bank, I'll do something else, see you later!")
                 stage = 140
             }
 

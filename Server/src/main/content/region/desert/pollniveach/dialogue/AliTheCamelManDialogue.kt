@@ -48,7 +48,7 @@ class AliTheCamelManDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 4 -> {
-                    player(FaceAnim.THINKING, "Actually I think I was a camel in a previous existence.")
+                    playerl(FaceAnim.THINKING, "Actually I think I was a camel in a previous existence.")
                     stage = 260
                 }
 
@@ -80,7 +80,7 @@ class AliTheCamelManDialogue(player: Player? = null) : Dialogue(player) {
 
             27 -> when (buttonId) {
                 1 -> {
-                    player("Well yes actually I'd like to ask about something else.")
+                    playerl(FaceAnim.NEUTRAL, "Well yes actually I'd like to ask about something else.")
                     stage = 0
                 }
 
@@ -132,7 +132,7 @@ class AliTheCamelManDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 2 -> {
-                    player(FaceAnim.ASKING, "Well the weak will always be trodden on. Why not stand up to them?")
+                    playerl(FaceAnim.ASKING, "Well the weak will always be trodden on. Why not stand up to them?")
                     stage = 330
                 }
 
@@ -178,7 +178,7 @@ class AliTheCamelManDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             340 -> {
-                npc(FaceAnim.SAD, "No, I don't think you can just yet. Perhaps in the future.")
+                npcl(FaceAnim.SAD, "No, I don't think you can just yet. Perhaps in the future.")
                 stage = 100
             }
 

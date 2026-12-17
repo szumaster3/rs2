@@ -37,7 +37,7 @@ class GabootyDialogue(player: Player? = null) : Dialogue(player) {
             }
             10 -> npc(FaceAnim.FRIENDLY, "Gnome cocktails! It's amazing but we all just love them!", "Luckily I've managed to get stocks of the gnome made", "cocktails and I supply those to my favourite customers.", "However, many of the customers really like the cocktails").also { stage++ }
             11 -> npc(FaceAnim.FRIENDLY, "made by the adventurers passing through this way.", "If you ever happen to have any, bring them my way!", "I'll give you a good deal on it that's for sure!").also { stage++ }
-            12 -> player(FaceAnim.FRIENDLY, "How did the villagers ever get to try any gnome cocktails?").also { stage++ }
+            12 -> playerl(FaceAnim.FRIENDLY, "How did the villagers ever get to try any gnome cocktails?").also { stage++ }
             13 -> npc(FaceAnim.FRIENDLY, "I think it was that gnome pilot who crashed his glider,", "perhaps he had a little mini-bar on board?", "Come to think about it, you'd expect the little guy to get", "his stuff together and move on out of here wouldn't you?").also { stage++ }
             14 -> npc(FaceAnim.FRIENDLY, "He must love the jungle to have stayed here so long!").also { stage = 4 }
             21 -> npc(FaceAnim.FRIENDLY, "Yes, it's the Tai Bwo cooperative... catchy name huh!", "We sell a few local village trinkets and tools.", "Also, there are a few items that we're actually", "looking to stock for the locals' sake.").also { stage++ }

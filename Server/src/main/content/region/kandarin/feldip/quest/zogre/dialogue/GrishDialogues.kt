@@ -41,7 +41,7 @@ class GrishTornPageDialogueFile : DialogueFile() {
         npc = NPC(NPCs.GRISH_2038)
         when (stage) {
             0 -> sendItemDialogue(player!!, Items.TORN_PAGE_4809, "You show the necromantic page to Grish.").also { stage++ }
-            1 -> player("This torn page was on a lecturn in the tomb, do you know why?").also { stage++ }
+            1 -> playerl("This torn page was on a lecturn in the tomb, do you know why?").also { stage++ }
             2 -> npc(FaceAnim.OLD_DEFAULT, "Dat's der wizzy stuff, not Ogery stuffsies like what Grish got. Das", "not even big enough for empty da big blower on! No use", "for Grish dat creatures...you's keeps it.").also { stage = END_DIALOGUE }
         }
     }
@@ -96,7 +96,7 @@ class GrishFinishDialogue : DialogueFile() {
                 }
             }
             3 -> if (getAttribute(player!!, ZogreUtils.RECEIVED_KEY_FROM_GRISH, false)) {
-                npc(FaceAnim.OLD_DEFAULT, "Yous gets 'em quick tho, cos we'ze wonna do da new Jiggig place...").also { stage++ }
+                npcl(FaceAnim.OLD_DEFAULT, "Yous gets 'em quick tho, cos we'ze wonna do da new Jiggig place...").also { stage++ }
             } else {
                 npcl(FaceAnim.OLD_DEFAULT, "Where is da creature? Me's wants to squeeze him till he's a deadun...").also { stage++ }
             }

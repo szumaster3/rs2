@@ -74,7 +74,7 @@ class RomilyWeaklaxDialogue(player: Player? = null) : Dialogue(player) {
             10 -> npc("Take a look.").also { stage++ }
             11 -> end().also { openNpcShop(player, NPCs.ROMILY_WEAKLAX_3205) }
 
-            20 -> npc("Actually, I could use help baking pies. Would you help me?").also { stage++ }
+            20 -> npcl(FaceAnim.NEUTRAL, "Actually, I could use help baking pies. Would you help me?").also { stage++ }
             21 -> options("Sure, what do you need?", "Sorry, I can't help you.").also { stage++ }
             22 -> when (buttonId) {
                 1 -> player("Sure, what do you need?").also { stage = 60 }

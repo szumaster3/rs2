@@ -66,7 +66,7 @@ class ChancyBiohazardQuestDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.FRIENDLY, "Hush - I'm trying to perfect the art of dealing off the bottom of the deck.").also { stage++ }
+            0 -> npcl(FaceAnim.FRIENDLY, "Hush - I'm trying to perfect the art of dealing off the bottom of the deck.").also { stage++ }
             1 -> npcl(FaceAnim.NEUTRAL, "Whatever you want, come back later on a members' world and I'll speak to you then.").also { stage = END_DIALOGUE }
 
             2 -> npcl(FaceAnim.FRIENDLY, "Leave me alone - I'm trying to find my gambling buddies!").also { stage++ }

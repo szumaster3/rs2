@@ -36,7 +36,7 @@ class AchiettiesDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.FRIENDLY, "Only the greatest heroes of this land may gain entrance to this guild.").also { stage++ }
+            0 -> npcl(FaceAnim.FRIENDLY, "Only the greatest heroes of this land may gain entrance to this guild.").also { stage++ }
             1 -> options("I'm a hero, may I apply to join?", "Good for the foremost heroes of the land.").also { stage++ }
             2 -> when (buttonId) {
                 1 -> playerl(FaceAnim.NEUTRAL, "I'm a hero. May I apply to join?").also { stage = 3 }

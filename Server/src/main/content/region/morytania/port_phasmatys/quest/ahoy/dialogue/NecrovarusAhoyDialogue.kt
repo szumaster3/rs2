@@ -92,7 +92,7 @@ class NecrovarusAhoyDialogue : DialogueFile() {
                     sendOptions(player!!, "What do you want to command Necrovarus to do?", "Let any ghost who so wishes pass on into the next world.", "Tell me a joke.", "Do a chicken impression.").also { stage++ }
                 }
                 3 -> when (buttonID) {
-                    1 -> player("Let any ghost who so wishes pass on into the next world.").also { stage = 14 }
+                    1 -> playerl("Let any ghost who so wishes pass on into the next world.").also { stage = 14 }
                     2 -> player("Tell me a joke.").also { stage++ }
                     3 -> player("Do a chicken impression.").also { stage = 11 }
                 }

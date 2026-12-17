@@ -315,7 +315,7 @@ class BiohazardPlugin : InteractionListener {
             when(stage) {
                 0 -> npc("Stay away from there.").also { stage++ }
                 1 -> player("Why?").also { stage++ }
-                2 -> npc("Several mourners are ill with food poisoning, we're waiting for a doctor.").also { stage++ }
+                2 -> npcl("Several mourners are ill with food poisoning, we're waiting for a doctor.").also { stage++ }
                 3 -> end()
             }
         }

@@ -1,5 +1,6 @@
 package content.global.skill.runecrafting.abyss
 
+import core.game.dialogue.FaceAnim
 import content.data.Quests
 
 import core.api.*
@@ -167,7 +168,7 @@ class MageOfZamorakDialogue(player: Player? = null) : Dialogue(player) {
                         3 -> player("Well, I reckon I'm prepared to go there now.", "Beam me there, or whatever it is that you do!").also { stage = 30 }
                     }
                     10 -> npc("My primary research responsibility was not towards the", "manufacture of runes, this is true.").also { stage = END_DIALOGUE }
-                    20 -> npc("Well, the creatures there ARE particularly offensive...").also { stage = END_DIALOGUE }
+                    20 -> npcl(FaceAnim.NEUTRAL, "Well, the creatures there ARE particularly offensive...").also { stage = END_DIALOGUE }
                     30 -> npc("No, not from here.", "The use of my Lord Zamorak magic in this land will", "draw too much attention to myself.").also { stage = 8 }
                     6 -> player("RuneCrafting!").also { stage++ }
                     7 -> npc("And so I have done.", "Read my research notes, they may enlighten you", "somewhat.").also { stage++ }

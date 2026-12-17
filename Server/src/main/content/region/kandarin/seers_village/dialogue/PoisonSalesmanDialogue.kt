@@ -102,7 +102,7 @@ class PoisonSalesmanDialogue(player: Player? = null) : Dialogue(player) {
             36 -> player(FaceAnim.SAD,"I see...").also { stage++ }
             37 -> npc(FaceAnim.FRIENDLY,"Aw man.. you don't want any now do you? I've really", "tried to push this product, but I just don't think the", "world is ready for beer that doesn't get you drunk.").also { stage++ }
             38 -> npc(FaceAnim.FRIENDLY,"I'm a man ahead of my time I tell you! It's not that", "my products are bad, it's that they're too good for the", "market!").also { stage++ }
-            39 -> player(FaceAnim.HALF_ASKING,"Actually, I would like some. How much do you want for it?").also { stage++ }
+            39 -> playerl(FaceAnim.HALF_ASKING,"Actually, I would like some. How much do you want for it?").also { stage++ }
             40 -> npc(FaceAnim.FRIENDLY,"Y-you would??? Um, okay! I knew I still had the old", "salesmans skills going on!").also { stage++ }
             41 -> npc(FaceAnim.FRIENDLY,"I will sell you a keg of it for only 250 gold pieces! So", "What do you say?").also { stage++ }
             42 -> options("Yes", "No").also { stage++ }

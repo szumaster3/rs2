@@ -45,7 +45,7 @@ class MasterCrafterDialogue : Dialogue {
                     player(FaceAnim.ASKING, "Hey, could I buy a Skillcape of Crafting?")
                     stage = 10
                 } else {
-                    player(FaceAnim.ASKING, "Hey, what is that cape you're wearing? I don't recognize it.")
+                    playerl(FaceAnim.ASKING, "Hey, what is that cape you're wearing? I don't recognize it.")
                     stage++
                 }
             } else {
