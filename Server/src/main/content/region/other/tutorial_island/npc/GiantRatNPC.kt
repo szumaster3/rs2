@@ -12,8 +12,6 @@ import core.game.node.entity.Entity
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
-import core.game.node.item.GroundItemManager
-import core.game.node.item.Item
 import core.game.world.map.Location
 import core.plugin.Initializable
 import shared.consts.Items
@@ -30,6 +28,7 @@ class GiantRatNPC : AbstractNPC {
 
     override fun init() {
         super.init()
+        if (id != NPCs.NEWBIEGIANTRAT_950) return
         isAggressive = false
         getSkills().setLevel(Skills.HITPOINTS, 3)
         getSkills().setStaticLevel(Skills.HITPOINTS, 3)
@@ -40,6 +39,7 @@ class GiantRatNPC : AbstractNPC {
 
     override fun finalizeDeath(killer: Entity) {
         super.finalizeDeath(killer)
+        removeAttribute("tutorial:killing-style")
 
         if (killer !is Player) {
             return
@@ -49,7 +49,9 @@ class GiantRatNPC : AbstractNPC {
             produceGroundItem(killer, Items.RATS_TAIL_300, 1, getLocation())
         }
 
-        if (getAttribute(killer, GameAttributes.TUTORIAL_STAGE, -1) < 50) {
+        if (id == NPCs.NEWBIEGIANTRAT_950 &&
+            !getAttribute(killer, GameAttributes.TUTORIAL_COMPLETE, false) &&
+            getAttribute(killer, GameAttributes.TUTORIAL_STAGE, -1) < 50) {
             sendNPCDialogue(
                 killer,
                 NPCs.NEWBIE_COMBAT_INSTRUCTOR_944,

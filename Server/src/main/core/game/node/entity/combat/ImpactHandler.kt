@@ -5,6 +5,8 @@ import content.global.skill.summoning.familiar.Familiar
 import content.global.skill.summoning.pets.Pet
 import core.game.container.impl.EquipmentContainer
 import core.game.node.entity.Entity
+import core.game.node.entity.npc.NPC
+import shared.consts.NPCs
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.prayer.CurseEffects
 import core.game.node.entity.player.link.prayer.PrayerType
@@ -112,6 +114,9 @@ class ImpactHandler(private val entity: Entity) {
             entity.properties.combatPulse.stop()
             entity.face(owner)
             val killer = getMostDamageEntity(owner)
+            if (entity is NPC && entity.id == NPCs.NEWBIEGIANTRAT_950) {
+                entity.setAttribute("tutorial:killing-style", if (!familiar && killer === owner && owner is Player) style?.name ?: "" else "")
+            }
             CurseEffects.clear(entity)
             entity.startDeath(killer, if (!familiar && killer === owner) state else null)
             dead = true

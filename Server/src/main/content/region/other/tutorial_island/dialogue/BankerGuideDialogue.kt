@@ -1,9 +1,5 @@
 package content.region.other.tutorial_island.dialogue
 
-import content.data.GameAttributes
-import content.region.other.tutorial_island.plugin.TutorialStage
-import core.api.getAttribute
-import core.api.setAttribute
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
@@ -24,10 +20,6 @@ class BankerGuideDialogue: DialogueFile() {
                 1 -> {
                     end()
                     val player = player ?: return
-                    if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) == 56) {
-                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 57)
-                        TutorialStage.load(player, 57)
-                    }
                     player.bank.open()
                 }
                 2 -> end()

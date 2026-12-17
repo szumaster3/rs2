@@ -2,13 +2,14 @@ package content.region.other.tutorial_island.dialogue
 
 import content.data.GameAttributes
 import content.region.other.tutorial_island.plugin.TutorialStage
+import content.region.other.tutorial_island.plugin.TutorialSupplies
+import content.region.other.tutorial_island.plugin.TutorialSupplies.Supply
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
-import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -20,34 +21,29 @@ class MiningInstructorDialogue(player: Player? = null) : Dialogue(player) {
         val player = player ?: return true
         val tutorialStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
 
-        if (tutorialStage in 35..50) {
-            val hasPickaxe = inInventory(player, Items.BRONZE_PICKAXE_1265)
-
-            if (!hasPickaxe) {
-                addItem(player, Items.BRONZE_PICKAXE_1265)
-                sendItemDialogue(player, Items.BRONZE_PICKAXE_1265, "Dezzick gives you a spare <col=0000FF>bronze pickaxe</col>!")
-                stage = END_DIALOGUE
-                return true
-            }
+        stage = 0
+        val supplies = when (tutorialStage) {
+            35, 36 -> arrayOf(PICKAXE)
+            37 -> arrayOf(PICKAXE, TIN)
+            38 -> arrayOf(TIN, COPPER, PICKAXE)
+            40 -> if (!inInventory(player, Items.BRONZE_BAR_2349)) arrayOf(TIN, COPPER, PICKAXE) else emptyArray()
+            41, 42 -> if (!inInventory(player, Items.BRONZE_BAR_2349)) arrayOf(HAMMER, TIN, COPPER, PICKAXE) else arrayOf(HAMMER)
+            43 -> arrayOf(DAGGER)
+            else -> emptyArray()
         }
-
-        if (tutorialStage in 41..50) {
-            val hasHammer = inInventory(player, Items.HAMMER_2347)
-
-            if (!hasHammer) {
-                addItem(player, Items.HAMMER_2347)
-                sendItemDialogue(player, Items.HAMMER_2347, "Dezzick gives you a spare <col=0000FF>hammer</col>!")
-                stage = END_DIALOGUE
-                return true
-            }
+        if (TutorialSupplies.restore(player, "Dezzick", *supplies)) {
+            stage = 100
+            return true
         }
 
         when (tutorialStage) {
             30 -> npc(FaceAnim.FRIENDLY, "Hi there. You must be new around here. What do I", "call you? 'Newcomer' seems so impersonal, and if we're", "going to be working together. I'd rather call you oy", "name.")
             34 -> player(FaceAnim.HAPPY, "I prospected both types of rock! One set contains tin,", "and the other has copper ore inside.")
-            40 -> playerl(FaceAnim.ASKING, "How do I make a weapon out of this?")
-            35, 36 -> npcl(FaceAnim.FRIENDLY, "The rocks around here contain tin and copper. You should try mining some.").also { stage = END_DIALOGUE }
-            37, 38 -> npcl(FaceAnim.FRIENDLY, "Now that you have some ore, you should smelt it into a bronze bar. You can use the furnace over there to do so.").also { stage = END_DIALOGUE }
+            40 -> if (inInventory(player, Items.BRONZE_BAR_2349)) playerl(FaceAnim.ASKING, "How do I make a weapon out of this?") else npcl(FaceAnim.FRIENDLY, "Smelt your ores into another bronze bar first.").also { stage = 100 }
+            35, 36 -> npcl(FaceAnim.FRIENDLY, "The rocks around here contain tin and copper. You should try mining some.").also { stage = 100 }
+            37 -> npcl(FaceAnim.FRIENDLY, "Mine some copper ore from the other rocks.").also { stage = 100 }
+            38 -> npcl(FaceAnim.FRIENDLY, "Now that you have some ore, you should smelt it into a bronze bar. You can use the furnace over there to do so.").also { stage = 100 }
+            41, 42 -> npcl(FaceAnim.FRIENDLY, if (inInventory(player, Items.BRONZE_BAR_2349)) "Use the bronze bar on an anvil and smith a bronze dagger." else "Use your tin and copper ore on the furnace to make another bronze bar.").also { stage = 100 }
             in 43..50 -> npc(FaceAnim.HALF_ASKING, "Would you like me to recap anything?")
             else -> return false
         }
@@ -56,6 +52,11 @@ class MiningInstructorDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         val tutorialStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
+        if (stage == 100) {
+            end()
+            TutorialStage.load(player, tutorialStage)
+            return true
+        }
         when (tutorialStage) {
             30 -> when (stage++) {
                 0 -> playerl(FaceAnim.FRIENDLY, "You can call me ${player.username}.")
@@ -71,26 +72,36 @@ class MiningInstructorDialogue(player: Player? = null) : Dialogue(player) {
                 0 -> npc(FaceAnim.FRIENDLY, "Absolutely right, ${player.username}. These two ore types can", "be smelted together to make bronze.")
                 1 -> npc(FaceAnim.FRIENDLY, "So now you know wht ore is in the rocks over there,", "why don't you have a go at mining some tin and", "copper? Here you'll need this to start with.")
                 2 -> {
-                    addItem(player, Items.BRONZE_PICKAXE_1265)
-                    sendItemDialogue(player, Items.BRONZE_PICKAXE_1265, "Dezzick gives you a <col=0000FF>bronze pickaxe!</col>")
+                    if (!TutorialSupplies.restore(player, "Dezzick", PICKAXE)) {
+                        end()
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 35)
+                        TutorialStage.load(player, 35)
+                    } else if (!TutorialSupplies.hasAll(player, PICKAXE)) stage = 100
                 }
                 3 -> {
                     end()
-                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 35)
-                    TutorialStage.load(player, 35)
+                    if (TutorialSupplies.hasAll(player, PICKAXE)) {
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 35)
+                    }
+                    TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
                 }
             }
 
             40 -> when (stage++) {
                 0 -> npcl(FaceAnim.FRIENDLY, "Now that you've got a bar, you can smith it into a weapon. To smith something, you need a hammer and an anvil. There's some anvils just here that you can use. See if you can make a bronze dagger.")
                 1 -> {
-                    addItem(player, Items.HAMMER_2347)
-                    sendItemDialogue(player, Items.HAMMER_2347, "Dezzick gives you a <col=0000FF>hammer</col>!")
+                    if (!TutorialSupplies.restore(player, "Dezzick", HAMMER)) {
+                        end()
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 41)
+                        TutorialStage.load(player, 41)
+                    } else if (!TutorialSupplies.hasAll(player, HAMMER)) stage = 100
                 }
                 2 -> {
                     end()
-                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 41)
-                    TutorialStage.load(player, 41)
+                    if (TutorialSupplies.hasAll(player, HAMMER)) {
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 41)
+                    }
+                    TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
                 }
             }
 
@@ -142,6 +153,14 @@ class MiningInstructorDialogue(player: Player? = null) : Dialogue(player) {
             }
         }
         return true
+    }
+
+    companion object {
+        private val PICKAXE = Supply(Items.BRONZE_PICKAXE_1265, equipment = true)
+        private val HAMMER = Supply(Items.HAMMER_2347)
+        private val TIN = Supply(Items.TIN_ORE_438)
+        private val COPPER = Supply(Items.COPPER_ORE_436)
+        private val DAGGER = Supply(Items.BRONZE_DAGGER_1205, equipment = true)
     }
 
     override fun newInstance(player: Player?): Dialogue =

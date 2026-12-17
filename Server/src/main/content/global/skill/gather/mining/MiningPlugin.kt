@@ -142,7 +142,7 @@ class MiningPlugin : InteractionListener {
         val isSandstone = resource.identifier == MiningNode.SANDSTONE.identifier
         val isMagicStone = resource.identifier == MiningNode.MAGIC_STONE_0.identifier
         val isObsidian = resource.identifier == MiningNode.OBSIDIAN_0.identifier
-        val isTutorial = getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)
+        val isTutorialIsland = getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)
 
         if (!finishedMoving(player)) {
             return true
@@ -173,7 +173,6 @@ class MiningPlugin : InteractionListener {
         if (reward > 0) {
             reward = calculateReward(player, resource, isEssence, isGems, reward)
             rewardAmount = calculateRewardAmount(player, isEssence, reward)
-            player.dispatch(ResourceProducedEvent(reward, rewardAmount, node))
 
             val experience = resource.experience * rewardAmount
             rewardXP(player, Skills.MINING, experience)
@@ -205,9 +204,9 @@ class MiningPlugin : InteractionListener {
                 getItemName(reward).lowercase()
             }
 
-            if (!isTutorial) {
+            if (!isTutorialIsland) {
                 val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
-                sendChatboxMessage(player, "You manage to mine some ${rewardName.lowercase()}.")
+                sendDialogue(player, "You manage to mine some ${rewardName.lowercase()}.")
                 TutorialStage.load(player, tutStage)
             } else if (isGems) {
                 sendMessage(player, "You get ${prependArticle(rewardName)}.")
@@ -224,6 +223,7 @@ class MiningPlugin : InteractionListener {
             }
 
             addItemOrDrop(player, reward, rewardAmount)
+            player.dispatch(ResourceProducedEvent(reward, rewardAmount, node))
             if (!isEssence) {
                 var chance = 282
                 val ring = getItemFromEquipment(player, EquipmentSlot.RING)

@@ -25,7 +25,7 @@ class DoughMakingPlugin : InteractionListener {
 
             val tutorialStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
 
-            if (tutorialStage in 18..19) {
+            if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false) && tutorialStage in 18..20) {
                 val bucket = used.asItem().id
                 val pot = with.asItem().id
 
@@ -38,10 +38,10 @@ class DoughMakingPlugin : InteractionListener {
                     removeItem(player, Item(pot))
 
                     addItem(player, Items.BREAD_DOUGH_2307)
-                    player.dispatch(ResourceProducedEvent(Items.BREAD_DOUGH_2307, 1, player))
                     val emptyWaterContainerId = waterContainerMap[bucket]!!
                     addItem(player, emptyWaterContainerId)
                     addItem(player, Items.EMPTY_POT_1931)
+                    player.dispatch(ResourceProducedEvent(Items.BREAD_DOUGH_2307, 1, player))
                     sendMessage(player, "You mix the flour and the water to make some bread dough.")
                 } else {
                     sendMessage(player, "You need a bucket of water and a pot of flour to make bread dough.")

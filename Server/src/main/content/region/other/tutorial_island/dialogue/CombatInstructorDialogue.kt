@@ -2,6 +2,8 @@ package content.region.other.tutorial_island.dialogue
 
 import content.data.GameAttributes
 import content.region.other.tutorial_island.plugin.TutorialStage
+import content.region.other.tutorial_island.plugin.TutorialSupplies
+import content.region.other.tutorial_island.plugin.TutorialSupplies.Supply
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -9,7 +11,6 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
 import core.plugin.Initializable
-import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -19,36 +20,15 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
-        val hasSword = inInventory(player, Items.BRONZE_SWORD_1277) || inEquipment(player, Items.BRONZE_SWORD_1277)
-        val hasShield = inInventory(player, Items.WOODEN_SHIELD_1171) || inEquipment(player, Items.WOODEN_SHIELD_1171)
-        val hasBow = inInventory(player, Items.SHORTBOW_841) || inEquipment(player, Items.SHORTBOW_841)
-        val arrowCount = amountInInventory(player, Items.BRONZE_ARROW_882) + amountInEquipment(player, Items.BRONZE_ARROW_882)
-
-        if (tutStage in 48..60 && !hasSword) {
-            addItem(player, Items.BRONZE_SWORD_1277)
-            sendItemDialogue(player, Items.BRONZE_SWORD_1277, "The Combat Guide gives you a spare <col=08088A>bronze sword</col>.")
-            stage = END_DIALOGUE
-            return true
+        stage = 0
+        val supplies = when (tutStage) {
+            45, 46 -> arrayOf(DAGGER)
+            in 48..52 -> arrayOf(SWORD, SHIELD)
+            54 -> arrayOf(BOW, ARROWS)
+            else -> emptyArray()
         }
-
-        if (tutStage in 48..60 && !hasShield) {
-            addItem(player, Items.WOODEN_SHIELD_1171)
-            sendItemDialogue(player, Items.WOODEN_SHIELD_1171, "The Combat Guide gives you a spare <col=08088A>wooden shield</col>.")
-            stage = END_DIALOGUE
-            return true
-        }
-
-        if (tutStage in 54..60 && !hasBow) {
-            addItem(player, Items.SHORTBOW_841)
-            sendItemDialogue(player, Items.SHORTBOW_841, "The Combat Guide gives you a spare <col=08088A>shortbow</col>.")
-            stage = END_DIALOGUE
-            return true
-        }
-
-        if (tutStage in 54..60 && arrowCount < 50) {
-            addItem(player, Items.BRONZE_ARROW_882, 50 - arrowCount)
-            sendItemDialogue(player, 897, "The Combat Guide gives you some <col=08088A>bronze arrows</col>.")
-            stage = END_DIALOGUE
+        if (TutorialSupplies.restore(player, "The Combat Guide", *supplies)) {
+            stage = 100
             return true
         }
 
@@ -56,7 +36,11 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
             44 -> playerl(FaceAnim.FRIENDLY, "Hi! My name's ${player.username}.")
             47 -> npc(FaceAnim.FRIENDLY, "Very good, but that little butter knife isn't going to","protect you much. Here, take these.")
             53 -> playerl(FaceAnim.FRIENDLY, "I did it! I killed a giant rat!")
-            54 -> npc(FaceAnim.FRIENDLY, "Good work. Now let's try something different.").also { stage = END_DIALOGUE }
+            45, 46 -> npcl(FaceAnim.FRIENDLY, "Open your worn equipment tab and wield your bronze dagger.").also { stage = 100 }
+            48 -> npcl(FaceAnim.FRIENDLY, "Equip both your bronze sword and wooden shield.").also { stage = 100 }
+            49 -> npcl(FaceAnim.FRIENDLY, "Open the combat interface using the flashing icon.").also { stage = 100 }
+            50, 51, 52 -> npcl(FaceAnim.FRIENDLY, "Enter the rat pen and attack a giant rat with your sword.").also { stage = 100 }
+            54 -> npcl(FaceAnim.FRIENDLY, "Equip your bow and arrows, then attack a rat from outside the pen.").also { stage = 100 }
             in 55..60 -> npc(FaceAnim.FRIENDLY, "Do you need something?")
             else -> return false
         }
@@ -66,6 +50,11 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
+        if (stage == 100) {
+            end()
+            TutorialStage.load(player, tutStage)
+            return true
+        }
         when (tutStage) {
             44 -> when (stage++) {
                 0 -> npc(FaceAnim.ANGRY,
@@ -82,19 +71,18 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
 
             47 -> when (stage++) {
                 0 -> {
-                    addItemOrDrop(player, Items.BRONZE_SWORD_1277)
-                    addItemOrDrop(player, Items.WOODEN_SHIELD_1171)
-                    sendDoubleItemDialogue(
-                        player,
-                        Items.BRONZE_SWORD_1277,
-                        Items.WOODEN_SHIELD_1171,
-                        "The Combat Guide gives you a <col=08088A>bronze sword</col> and a <col=08088A>wooden shield</col>!"
-                    )
+                    if (!TutorialSupplies.restore(player, "The Combat Guide", SWORD, SHIELD)) {
+                        end()
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 48)
+                        TutorialStage.load(player, 48)
+                    } else if (!TutorialSupplies.hasAll(player, SWORD, SHIELD)) stage = 100
                 }
                 1 -> {
                     end()
-                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 48)
-                    TutorialStage.load(player, 48)
+                    if (TutorialSupplies.hasAll(player, SWORD, SHIELD)) {
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 48)
+                    }
+                    TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
                 }
             }
 
@@ -102,25 +90,18 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
                 0 -> npc(FaceAnim.FRIENDLY, "I saw that, ${player.username}.", "You seem better at this than I thought.")
                 1 -> npc(FaceAnim.FRIENDLY, "Now let's try ranged combat.", "With this you can attack enemies from a distance.")
                 2 -> {
-                    sendDoubleItemDialogue(
-                        player,
-                        897,
-                        Items.SHORTBOW_841,
-                        "The Combat Guide gives you some <col=08088A>bronze arrows</col> and" + "a <col=08088A>shortbow</col>!"
-                    )
-
-                    if (!inInventory(player, Items.SHORTBOW_841) && !inEquipment(player, Items.SHORTBOW_841)) {
-                        addItem(player, Items.SHORTBOW_841)
-                    }
-                    if (amountInInventory(player, Items.BRONZE_ARROW_882) < 50 &&
-                        amountInEquipment(player, Items.BRONZE_ARROW_882) < 50) {
-                        addItem(player, Items.BRONZE_ARROW_882, 50)
-                    }
+                    if (!TutorialSupplies.restore(player, "The Combat Guide", BOW, ARROWS)) {
+                        end()
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 54)
+                        TutorialStage.load(player, 54)
+                    } else if (!TutorialSupplies.hasAll(player, BOW, ARROWS)) stage = 100
                 }
                 3 -> {
                     end()
-                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 54)
-                    TutorialStage.load(player, 54)
+                    if (TutorialSupplies.hasAll(player, BOW, ARROWS)) {
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 54)
+                    }
+                    TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
                 }
             }
 
@@ -192,6 +173,14 @@ class CombatInstructorDialogue(player: Player? = null) : Dialogue(player) {
             }
         }
         return true
+    }
+
+    companion object {
+        private val DAGGER = Supply(Items.BRONZE_DAGGER_1205, equipment = true)
+        private val SWORD = Supply(Items.BRONZE_SWORD_1277, equipment = true)
+        private val SHIELD = Supply(Items.WOODEN_SHIELD_1171, equipment = true)
+        private val BOW = Supply(Items.SHORTBOW_841, equipment = true)
+        private val ARROWS = Supply(Items.BRONZE_ARROW_882, 50, equipment = true)
     }
 
     override fun newInstance(player: Player?): Dialogue = CombatInstructorDialogue(player)

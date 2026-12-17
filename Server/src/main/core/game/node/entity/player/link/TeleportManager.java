@@ -678,7 +678,7 @@ public class TeleportManager {
      *
      * @param player the player for whom the tutorial complete.
      */
-    public static void completeTutorial(Player player, Location destination) {
+    private static void completeTutorial(Player player, Location destination) {
         setVarbit(player, TutorialStage.FLASHING_ICON, 0);
         setVarp(player, Vars.VARP_TUTORIAL_ISLAND_PROGRESS_281, 1000, true);
         setVarbit(player, Vars.VARBIT_TUTORIAL_ISLAND_LOCK_COMPONENTS_4895, 0, true);
@@ -691,6 +691,8 @@ public class TeleportManager {
         player.unhook(TutorialResourceReceiver.INSTANCE);
         player.unhook(TutorialUseWithReceiver.INSTANCE);
         player.unhook(TutorialInteractionReceiver.INSTANCE);
+        player.unhook(TutorialEquipReceiver.INSTANCE);
+        player.unhook(TutorialDialogueCloseReceiver.INSTANCE);
         player.unhook(TutorialButtonReceiver.INSTANCE);
 
         if (GameWorld.getSettings() != null && GameWorld.getSettings().getEnable_default_clan()) {

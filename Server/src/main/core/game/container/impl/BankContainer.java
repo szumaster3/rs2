@@ -179,6 +179,7 @@ public final class BankContainer extends Container {
 		setVarp(player, Vars.VARP_BANK_LAST_X_AMOUNT_1249, lastAmountX);
         initializeNativeBankWidgets(player);
 		open = true;
+        content.region.other.tutorial_island.plugin.TutorialStage.onBankOpened(player);
 	}
 	
 	public void open(Player player) {
@@ -204,6 +205,7 @@ public final class BankContainer extends Container {
 		setVarp(player, Vars.VARP_BANK_LAST_X_AMOUNT_1249, lastAmountX);
         initializeNativeBankWidgets(player);
 		open = true;
+        content.region.other.tutorial_island.plugin.TutorialStage.onBankOpened(player);
 	}
 
     /**

@@ -5,9 +5,10 @@ import content.data.GameAttributes
 import content.global.skill.gather.fishing.FishingSpot
 import content.global.skill.gather.mining.MiningNode
 import content.global.skill.gather.woodcutting.WoodcuttingNode
-import core.api.getAttribute
-import core.api.setAttribute
+import core.api.*
+import core.game.node.entity.combat.CombatStyle
 import core.game.event.*
+import core.game.interaction.QueueStrength
 import core.game.node.entity.Entity
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.SpellBookManager
@@ -21,7 +22,7 @@ import shared.consts.Scenery
  */
 object TutorialButtonReceiver : EventHook<ButtonClickEvent> {
     override fun process(entity: Entity, event: ButtonClickEvent) {
-        if (entity !is Player) return
+        if (entity !is Player || getAttribute(entity, GameAttributes.TUTORIAL_COMPLETE, false)) return
         val player = entity.asPlayer()
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
             0 -> if (event.iface == CharacterDesign.INTERFACE_ID && event.buttonId == CharacterDesign.CONFIRM && getAttribute(player, "char-design:accepted", false)) {
@@ -72,6 +73,7 @@ object TutorialButtonReceiver : EventHook<ButtonClickEvent> {
             45 -> if ((event.iface == Components.TOPLEVEL_548 && event.buttonId == 86) || (event.iface == Components.TOPLEVEL_FULLSCREEN_746 && event.buttonId == 129)) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 46)
                 TutorialStage.load(player, 46)
+                TutorialEquipReceiver.checkEquipment(player)
             }
 
             49 -> if ((event.iface == Components.TOPLEVEL_548 && event.buttonId == 81) || (event.iface == Components.TOPLEVEL_FULLSCREEN_746 && event.buttonId == 124)) {
@@ -104,7 +106,7 @@ object TutorialButtonReceiver : EventHook<ButtonClickEvent> {
 
 object TutorialInteractionReceiver : EventHook<InteractionEvent> {
     override fun process(entity: Entity, event: InteractionEvent) {
-        if (entity !is Player) return
+        if (entity !is Player || getAttribute(entity, GameAttributes.TUTORIAL_COMPLETE, false)) return
         val player = entity.asPlayer()
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
             6 -> if ((WoodcuttingNode.forId(event.target.id)?.identifier ?: -1) == 1.toByte()) {
@@ -132,23 +134,6 @@ object TutorialInteractionReceiver : EventHook<InteractionEvent> {
                 TutorialStage.load(player, 36)
             }
 
-            46 -> if (event.target.id == Items.BRONZE_DAGGER_1205 && event.option == "equip") {
-                setAttribute(player, GameAttributes.TUTORIAL_STAGE, 47)
-                TutorialStage.load(player, 47)
-            }
-
-            48 -> {
-                if (event.target.id == Items.BRONZE_SWORD_1277 && event.option == "equip") {
-                    setAttribute(player, "/save:tutorial:sword", true)
-                } else if (event.target.id == Items.WOODEN_SHIELD_1171 && event.option == "equip") {
-                    setAttribute(player, "/save:tutorial:shield", true)
-                }
-                if (getAttribute(player, "tutorial:shield", false) && getAttribute(player, "tutorial:sword", false)) {
-                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 49)
-                    TutorialStage.load(player, 49)
-                }
-            }
-
             51 -> if (event.target.id == NPCs.NEWBIEGIANTRAT_950 && event.option == "attack") {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 52)
                 TutorialStage.load(player, 52)
@@ -161,15 +146,15 @@ object TutorialInteractionReceiver : EventHook<InteractionEvent> {
 
 object TutorialResourceReceiver : EventHook<ResourceProducedEvent> {
     override fun process(entity: Entity, event: ResourceProducedEvent) {
-        if (entity !is Player) return
+        if (entity !is Player || getAttribute(entity, GameAttributes.TUTORIAL_COMPLETE, false)) return
         val player = entity.asPlayer()
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
-            7 -> if (event.itemId == Items.LOGS_1511) {
+            6, 7 -> if (event.itemId == Items.LOGS_1511 && inInventory(player, Items.LOGS_1511)) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 8)
                 TutorialStage.load(player, 8)
             }
 
-            13 -> if (event.itemId == Items.RAW_SHRIMPS_317) {
+            12, 13 -> if (event.itemId == Items.RAW_SHRIMPS_317 && inInventory(player, Items.RAW_SHRIMPS_317)) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 14)
                 TutorialStage.load(player, 14)
             }
@@ -177,37 +162,44 @@ object TutorialResourceReceiver : EventHook<ResourceProducedEvent> {
             14, 15 -> if (event.itemId == Items.BURNT_SHRIMP_7954) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 15)
                 TutorialStage.load(player, 15)
-            } else if (event.itemId == Items.SHRIMPS_315) {
+            } else if (event.itemId == Items.SHRIMPS_315 && inInventory(player, Items.SHRIMPS_315)) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 16)
                 TutorialStage.load(player, 16)
+            } else if (event.itemId == Items.RAW_SHRIMPS_317) {
+                TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
             }
 
-            19 -> if (event.itemId == Items.BREAD_DOUGH_2307) {
+            8, 9 -> if (event.itemId == Items.LOGS_1511) TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
+
+            19 -> if (event.itemId == Items.BREAD_DOUGH_2307 && inInventory(player, Items.BREAD_DOUGH_2307)) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 20)
                 TutorialStage.load(player, 20)
             }
 
-            20 -> if (event.itemId == Items.BREAD_2309 || event.itemId == Items.BURNT_BREAD_2311) {
-                setAttribute(player, GameAttributes.TUTORIAL_STAGE, 21)
-                TutorialStage.load(player, 21)
+            20 -> when (event.itemId) {
+                Items.BREAD_2309 -> if (inInventory(player, Items.BREAD_2309)) {
+                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 21)
+                    TutorialStage.load(player, 21)
+                }
+                Items.BURNT_BREAD_2311, Items.BREAD_DOUGH_2307 -> TutorialStage.load(player, 20)
             }
 
-            36 -> if (event.itemId == Items.TIN_ORE_438) {
+            35, 36 -> if (event.itemId == Items.TIN_ORE_438 && inInventory(player, Items.TIN_ORE_438)) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 37)
                 TutorialStage.load(player, 37)
             }
 
-            37 -> if (event.itemId == Items.COPPER_ORE_436) {
+            37 -> if (event.itemId == Items.COPPER_ORE_436 && inInventory(player, Items.COPPER_ORE_436)) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 38)
                 TutorialStage.load(player, 38)
             }
 
-            38 -> if (event.itemId == Items.BRONZE_BAR_2349) {
+            38 -> if (event.itemId == Items.BRONZE_BAR_2349 && inInventory(player, Items.BRONZE_BAR_2349)) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 40)
                 TutorialStage.load(player, 40)
             }
 
-            42 -> if (event.itemId == Items.BRONZE_DAGGER_1205) {
+            41, 42 -> if (event.itemId == Items.BRONZE_DAGGER_1205 && inInventory(player, Items.BRONZE_DAGGER_1205)) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 43)
                 TutorialStage.load(player, 43)
             }
@@ -217,10 +209,10 @@ object TutorialResourceReceiver : EventHook<ResourceProducedEvent> {
 
 object TutorialFireReceiver : EventHook<LitFireEvent> {
     override fun process(entity: Entity, event: LitFireEvent) {
-        if (entity !is Player) return
+        if (entity !is Player || getAttribute(entity, GameAttributes.TUTORIAL_COMPLETE, false)) return
         val player = entity.asPlayer()
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
-            9 -> {
+            8, 9 -> {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 10)
                 TutorialStage.load(player, 10)
             }
@@ -230,7 +222,7 @@ object TutorialFireReceiver : EventHook<LitFireEvent> {
 
 object TutorialUseWithReceiver : EventHook<UseWithEvent> {
     override fun process(entity: Entity, event: UseWithEvent) {
-        if (entity !is Player) return
+        if (entity !is Player || getAttribute(entity, GameAttributes.TUTORIAL_COMPLETE, false)) return
         val player = entity.asPlayer()
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
             8 -> if (event.used == Items.TINDERBOX_590 && event.with == Items.LOGS_1511) {
@@ -248,15 +240,17 @@ object TutorialUseWithReceiver : EventHook<UseWithEvent> {
 
 object TutorialKillReceiver : EventHook<NPCKillEvent> {
     override fun process(entity: Entity, event: NPCKillEvent) {
-        if (entity !is Player) return
+        if (entity !is Player || getAttribute(entity, GameAttributes.TUTORIAL_COMPLETE, false)) return
         val player = entity.asPlayer()
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
-            52 -> if (event.npc.id == NPCs.NEWBIEGIANTRAT_950) {
+            51, 52 -> if (event.npc.id == NPCs.NEWBIEGIANTRAT_950 &&
+                getAttribute(event.npc, "tutorial:killing-style", "") == CombatStyle.MELEE.name) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 53)
                 TutorialStage.load(player, 53)
             }
 
-            54 -> if (event.npc.id == NPCs.NEWBIEGIANTRAT_950) {
+            54 -> if (event.npc.id == NPCs.NEWBIEGIANTRAT_950 &&
+                getAttribute(event.npc, "tutorial:killing-style", "") == CombatStyle.RANGE.name) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 55)
                 TutorialStage.load(player, 55)
             }
@@ -266,13 +260,45 @@ object TutorialKillReceiver : EventHook<NPCKillEvent> {
 
 object TutorialCastReceiver : EventHook<SpellCastEvent> {
     override fun process(entity: Entity, event: SpellCastEvent) {
-        if (entity !is Player) return
+        if (entity !is Player || getAttribute(entity, GameAttributes.TUTORIAL_COMPLETE, false)) return
         val player = entity.asPlayer()
         when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
             70 -> if (event.spellId == ModernSpells.AIR_STRIKE && event.spellBook == SpellBookManager.SpellBook.MODERN && event.target?.id == NPCs.NEWBIECHICKEN_951) {
                 setAttribute(player, GameAttributes.TUTORIAL_STAGE, 71)
                 TutorialStage.load(player, 71)
             }
+        }
+    }
+}
+
+object TutorialEquipReceiver : EventHook<ItemEquipEvent> {
+    override fun process(entity: Entity, event: ItemEquipEvent) {
+        if (entity !is Player || getAttribute(entity, GameAttributes.TUTORIAL_COMPLETE, false)) return
+        checkEquipment(entity)
+    }
+
+    fun checkEquipment(player: Player) {
+        val next = when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
+            46 -> if (inEquipment(player, Items.BRONZE_DAGGER_1205)) 47 else return
+            48 -> if (inEquipment(player, Items.BRONZE_SWORD_1277) && inEquipment(player, Items.WOODEN_SHIELD_1171)) 49 else return
+            else -> return
+        }
+        setAttribute(player, GameAttributes.TUTORIAL_STAGE, next)
+        TutorialStage.load(player, next)
+    }
+}
+
+object TutorialDialogueCloseReceiver : EventHook<DialogueCloseEvent> {
+    override fun process(entity: Entity, event: DialogueCloseEvent) {
+        if (entity !is Player || getAttribute(entity, GameAttributes.TUTORIAL_COMPLETE, false)) return
+        if (!event.dialogue.javaClass.name.startsWith("content.region.other.tutorial_island.dialogue.")) return
+        queueScript(entity, 1, QueueStrength.SOFT) {
+            if (entity.isActive && !getAttribute(entity, GameAttributes.TUTORIAL_COMPLETE, false) &&
+                entity.dialogueInterpreter.dialogue == null && !entity.interfaceManager.hasChatbox() &&
+                !entity.interfaceManager.isOpened()) {
+                TutorialStage.load(entity, getAttribute(entity, GameAttributes.TUTORIAL_STAGE, 0))
+            }
+            return@queueScript stopExecuting(entity)
         }
     }
 }

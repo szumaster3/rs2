@@ -7,9 +7,9 @@ import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import core.game.world.GameWorld
 import core.plugin.Initializable
-import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -24,46 +24,11 @@ class MasterChefDialogue(player: Player? = null) : Dialogue(player) {
         val player = player ?: return true
         val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
 
-        if (tutStage == 19) {
-            val hasWater = inInventory(player, Items.BUCKET_OF_WATER_1929)
-            val hasFlour = inInventory(player, Items.POT_OF_FLOUR_1933)
-            val hasEmptyBucket = inInventory(player, Items.BUCKET_1925)
-            val hasEmptyPot = inInventory(player, Items.EMPTY_POT_1931)
-
-            when {
-                !hasWater && !hasFlour -> {
-                    if (hasEmptyBucket) {
-                        removeItem(player, Items.BUCKET_1925)
-                    }
-                    if (hasEmptyPot) {
-                        removeItem(player, Items.EMPTY_POT_1931)
-                    }
-                    addItem(player, Items.BUCKET_OF_WATER_1929)
-                    addItem(player, Items.POT_OF_FLOUR_1933)
-                    sendDoubleItemDialogue(player, Items.POT_OF_FLOUR_1933, Items.BUCKET_OF_WATER_1929, "The master chef gives you some <col=08088A>flour</col> and some <col=08088A>water</col>.")
-                    stage = END_DIALOGUE
-                    return true
-                }
-
-                !hasWater -> {
-                    if (hasEmptyBucket) {
-                        removeItem(player, Items.BUCKET_1925)
-                    }
-                    addItem(player, Items.BUCKET_OF_WATER_1929)
-                    sendItemDialogue(player, Items.BUCKET_OF_WATER_1929, "The master chef gives you some <col=08088A>water</col>.")
-                    stage = END_DIALOGUE
-                    return true
-                }
-
-                !hasFlour -> {
-                    if (hasEmptyPot) {
-                        removeItem(player, Items.EMPTY_POT_1931)
-                    }
-                    addItem(player, Items.POT_OF_FLOUR_1933)
-                    sendItemDialogue(player, Items.POT_OF_FLOUR_1933, "The master chef gives you some <col=08088A>flour</col>.")
-                    stage = END_DIALOGUE
-                    return true
-                }
+        stage = 0
+        if (tutStage in 19..20 && !inInventory(player, Items.BREAD_DOUGH_2307)) {
+            if (giveIngredients(player)) {
+                stage = 6
+                return true
             }
         }
         when (tutStage) {
@@ -77,31 +42,36 @@ class MasterChefDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         val player = player ?: return true
+        val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
 
-        when (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)) {
+        if (stage == 6 && tutStage in 18..20) {
+            end()
+            TutorialStage.load(player, tutStage)
+            return true
+        }
+
+        when (tutStage) {
             18 -> when (stage) {
-                0 -> npc("I already know how to cook. Brynna taught me just", "now.").also { stage++ }
+                0 -> player("I already know how to cook. Brynna taught me just", "now.").also { stage++ }
                 1 -> npc(FaceAnim.LAUGH, "Hahahahahaha! You call THAT cooking? Some shrimp", "on an open log fire? Oh, no, no no. I am going to", "teach you the fine art of cooking bread.").also { stage++ }
                 2 -> npc("And no fine meal is complete without good music, so", "we'll cover that while you're here too.").also { stage++ }
                 3 -> {
-                    sendDoubleItemDialogue(player,
-                        Items.POT_OF_FLOUR_1933,
-                        Items.BUCKET_OF_WATER_1929,
-                        "The master chef gives you some <col=08088A>flour</col> and some <col=08088A>water</col>."
-                    )
-
-                    removeItem(player, Items.BUCKET_1925)
-                    removeItem(player, Items.EMPTY_POT_1931)
-                    addItem(player, Items.BUCKET_OF_WATER_1929)
-                    addItem(player, Items.POT_OF_FLOUR_1933)
-
-                    stage++
+                    if (!giveIngredients(player)) {
+                        end()
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 19)
+                        TutorialStage.load(player, 19)
+                    } else {
+                        stage = if (inInventory(player, Items.BUCKET_OF_WATER_1929) &&
+                            inInventory(player, Items.POT_OF_FLOUR_1933)) 4 else 6
+                    }
                 }
 
                 4 -> {
                     end()
-                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 19)
-                    TutorialStage.load(player, 19)
+                    if (inInventory(player, Items.BUCKET_OF_WATER_1929) && inInventory(player, Items.POT_OF_FLOUR_1933)) {
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 19)
+                    }
+                    TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
                 }
             }
 
@@ -125,7 +95,7 @@ class MasterChefDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> when (buttonId) {
                     1 -> player("Tell me about making dough again.").also { stage++ }
                     2 -> player("Tell me about range cooking again.").also { stage = 4 }
-                    3 -> player("Nothing thanks.").also { stage = END_DIALOGUE }
+                    3 -> player("Nothing thanks.").also { stage = 7 }
                 }
 
                 2 -> npcl(FaceAnim.FRIENDLY, "It's quite simple. Just use a pot of flour on a bucket of water, or vice versa, and you'll make dough. You can fill a bucket with water at any sink.").also { stage++ }
@@ -133,7 +103,50 @@ class MasterChefDialogue(player: Player? = null) : Dialogue(player) {
 
                 4 -> npcl(FaceAnim.FRIENDLY, "The range is the only place you can cook a lot of the more complex foods in ${GameWorld.settings?.name}. To cook on a range, all you need to do is click on it.").also { stage++ }
                 5 -> npcl(FaceAnim.FRIENDLY, "You'll need to make sure you have the required items in your inventory though.").also { stage = 3 }
+                7 -> {
+                    end()
+                    TutorialStage.load(player, tutStage)
+                }
             }
+        }
+        return true
+    }
+
+    private fun giveIngredients(player: Player): Boolean {
+        val needsWater = !inInventory(player, Items.BUCKET_OF_WATER_1929)
+        val needsFlour = !inInventory(player, Items.POT_OF_FLOUR_1933)
+        if (!needsWater && !needsFlour) return false
+
+        fun restoreIngredient(emptyId: Int, filledId: Int): Boolean {
+            val slot = player.inventory.getSlot(Item(emptyId))
+            if (slot != -1) {
+                player.inventory.replace(Item(filledId), slot)
+                return inInventory(player, filledId)
+            }
+            return addItem(player, filledId)
+        }
+
+        val gaveWater = needsWater && restoreIngredient(Items.BUCKET_1925, Items.BUCKET_OF_WATER_1929)
+        val gaveFlour = needsFlour && restoreIngredient(Items.EMPTY_POT_1931, Items.POT_OF_FLOUR_1933)
+
+        when {
+            gaveWater && gaveFlour -> sendDoubleItemDialogue(
+                player, Items.POT_OF_FLOUR_1933, Items.BUCKET_OF_WATER_1929,
+                "The master chef gives you some <col=08088A>flour</col> and some <col=08088A>water</col>."
+            )
+            gaveWater -> sendItemDialogue(
+                player, Items.BUCKET_OF_WATER_1929,
+                "The master chef gives you some <col=08088A>water</col>."
+            )
+            gaveFlour -> sendItemDialogue(
+                player, Items.POT_OF_FLOUR_1933,
+                "The master chef gives you some <col=08088A>flour</col>."
+            )
+            else -> npc(FaceAnim.FRIENDLY, "You need to make some room in your inventory first.")
+        }
+
+        if ((gaveWater || gaveFlour) && ((needsWater && !gaveWater) || (needsFlour && !gaveFlour))) {
+            sendMessage(player, "You need to make some room in your inventory for the remaining ingredients.")
         }
         return true
     }

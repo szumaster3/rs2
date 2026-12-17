@@ -62,7 +62,9 @@ class WoodcuttingPlugin : InteractionListener {
 
 
         if (state == 0) {
-            if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, -1) < 4 && resource == WoodcuttingNode.STANDARD_TREE_10) {
+            if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false) &&
+                (getAttribute(player, GameAttributes.TUTORIAL_STAGE, -1) < 4 || getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) == 39) &&
+                resource == WoodcuttingNode.STANDARD_TREE_10) {
                 sendNPCDialogue(player, NPCs.SURVIVAL_EXPERT_943, "I admire your enthusiasm, but let's first have a quick chat.",)
                 return clearScripts(player)
             }
@@ -140,7 +142,7 @@ class WoodcuttingPlugin : InteractionListener {
                         }
                     }
                 } else if(!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
-                    sendItemOverlayDialogue(player, Items.LOGS_1511, "You get some $itemName.")
+                    sendItemDialogue(player, Items.LOGS_1511, "You get some $itemName.")
                 } else {
                     sendMessage(player, "You get some $itemName.")
                 }

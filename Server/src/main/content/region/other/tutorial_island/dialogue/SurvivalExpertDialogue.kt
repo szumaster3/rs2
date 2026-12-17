@@ -2,6 +2,8 @@ package content.region.other.tutorial_island.dialogue
 
 import content.data.GameAttributes
 import content.region.other.tutorial_island.plugin.TutorialStage
+import content.region.other.tutorial_island.plugin.TutorialSupplies
+import content.region.other.tutorial_island.plugin.TutorialSupplies.Supply
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
@@ -9,7 +11,6 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
 import core.plugin.Initializable
-import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -20,48 +21,29 @@ class SurvivalExpertDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         val player = player ?: return true
         val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
-        if (tutStage in 5..15) {
-            val hasAxe = inInventory(player, Items.BRONZE_HATCHET_1351)
-            val hasTinderbox = inInventory(player, Items.TINDERBOX_590)
-
-            when {
-                !hasAxe && !hasTinderbox -> {
-                    addItem(player, Items.BRONZE_HATCHET_1351)
-                    addItem(player, Items.TINDERBOX_590)
-                    sendDoubleItemDialogue(player, Items.TINDERBOX_590, Items.BRONZE_HATCHET_1351, "The Survival Expert gives you a spare <col=08088A>tinderbox</col> and a <col=08088A>bronze axe</col>!")
-                    stage = END_DIALOGUE
-                    return true
-                }
-
-                !hasAxe -> {
-                    addItem(player, Items.BRONZE_HATCHET_1351)
-                    sendItemDialogue(player, Items.BRONZE_HATCHET_1351, "The Survival Expert gives you a spare <col=08088A>bronze axe</col>.")
-                    stage = END_DIALOGUE
-                    return true
-                }
-
-                !hasTinderbox -> {
-                    addItem(player, Items.TINDERBOX_590)
-                    sendItemDialogue(player, Items.TINDERBOX_590, "The Survival Expert gives you a spare <col=08088A>tinderbox</col>.")
-                    stage = END_DIALOGUE
-                    return true
-                }
-            }
+        stage = 0
+        val supplies = when (tutStage) {
+            in 5..9 -> arrayOf(AXE, TINDERBOX)
+            in 12..13 -> arrayOf(NET)
+            14, 15 -> if (inInventory(player, Items.RAW_SHRIMPS_317)) arrayOf(AXE, TINDERBOX) else arrayOf(NET, AXE, TINDERBOX)
+            else -> emptyArray()
         }
-
-        if (tutStage in 12..15 && !inInventory(player, Items.SMALL_FISHING_NET_303)) {
-            addItem(player, Items.SMALL_FISHING_NET_303)
-            sendItemDialogue(player, Items.SMALL_FISHING_NET_303, "The Survival Guide gives you a spare <col=08088A>net</col>!")
-            stage = END_DIALOGUE
+        if (TutorialSupplies.restore(player, "The Survival Expert", *supplies)) {
+            stage = 100
             return true
         }
 
         when (tutStage) {
             4 -> npc(FaceAnim.FRIENDLY, "Hello there, newcomer. My name is Brynna. My job is", "to teach you a few survival tips and tricks. First off", "we're going to start with the most basic survival skill of", "all: making a fire.")
-            5, 6, 14, 15 -> npc(FaceAnim.NEUTRAL, "Light the logs in your backpack to make a fire.").also { stage = END_DIALOGUE }
-            8 -> npcl(FaceAnim.FRIENDLY, "Light the logs in your backpack to make a fire.").also { stage = END_DIALOGUE }
+            5 -> npcl(FaceAnim.FRIENDLY, "Open your inventory using the flashing icon.").also { stage = 100 }
+            6, 7 -> npcl(FaceAnim.FRIENDLY, "Click on a nearby tree to chop some logs.").also { stage = 100 }
+            9 -> npcl(FaceAnim.FRIENDLY, "If your fire went out or you stopped lighting it, use your tinderbox on another log.").also { stage = 100 }
+            10 -> npcl(FaceAnim.FRIENDLY, "Click the flashing skills icon.").also { stage = 100 }
+            13 -> npcl(FaceAnim.FRIENDLY, "Use the net to catch some shrimp in the pond.").also { stage = 100 }
+            14, 15 -> npcl(FaceAnim.FRIENDLY, if (inInventory(player, Items.RAW_SHRIMPS_317)) "Light a fire and use your shrimp on it." else "Catch some more shrimp in the pond, then cook them on a fire.").also { stage = 100 }
+            8 -> npcl(FaceAnim.FRIENDLY, "If you have lost your logs, chop some more. Use your tinderbox on the logs to make a fire.").also { stage = 100 }
             11 -> npc(FaceAnim.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.")
-            12 -> npc(FaceAnim.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.").also { stage = END_DIALOGUE }
+            12 -> npc(FaceAnim.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.").also { stage = 100 }
             16 -> npcl(FaceAnim.HALF_ASKING, "Hello again. Is there something you'd like to hear more about?")
             else -> {
                 end()
@@ -75,33 +57,50 @@ class SurvivalExpertDialogue(player: Player? = null) : Dialogue(player) {
         val player = player ?: return true
         val tutStage = getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0)
 
+        if (stage == 100) {
+            end()
+            TutorialStage.load(player, tutStage)
+            return true
+        }
         when (tutStage) {
             4 -> when (stage) {
                 0 -> {
-                    sendDoubleItemDialogue(player, Items.TINDERBOX_590, Items.BRONZE_HATCHET_1351, "The Survival Guide gives you a <col=08088A>tinderbox</col> and a <col=08088A>bronze axe</col>!")
-                    addItem(player, Items.TINDERBOX_590)
-                    addItem(player, Items.BRONZE_HATCHET_1351)
-                    stage++
+                    if (TutorialSupplies.restore(player, "The Survival Expert", AXE, TINDERBOX)) stage++
+                    else {
+                        end()
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 5)
+                        TutorialStage.load(player, 5)
+                        return true
+                    }
+                    if (!TutorialSupplies.hasAll(player, AXE, TINDERBOX)) stage = 100
                 }
 
                 1 -> {
                     end()
-                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 5)
-                    TutorialStage.load(player, 5)
+                    if (TutorialSupplies.hasAll(player, AXE, TINDERBOX)) {
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 5)
+                    }
+                    TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
                 }
             }
 
             11 -> when (stage) {
                 0 -> {
-                    sendItemDialogue(player, Items.SMALL_FISHING_NET_303, "The Survival Guide gives you a <col=08088A>net</col>!")
-                    addItem(player, Items.SMALL_FISHING_NET_303)
-                    stage++
+                    if (TutorialSupplies.restore(player, "The Survival Expert", NET)) {
+                        stage = if (TutorialSupplies.hasAll(player, NET)) 1 else 100
+                    } else {
+                        end()
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 12)
+                        TutorialStage.load(player, 12)
+                    }
                 }
 
                 1 -> {
                     end()
-                    setAttribute(player, GameAttributes.TUTORIAL_STAGE, 12)
-                    TutorialStage.load(player, 12)
+                    if (TutorialSupplies.hasAll(player, NET)) {
+                        setAttribute(player, GameAttributes.TUTORIAL_STAGE, 12)
+                    }
+                    TutorialStage.load(player, getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0))
                 }
             }
 
@@ -133,7 +132,7 @@ class SurvivalExpertDialogue(player: Player? = null) : Dialogue(player) {
 
                 5 -> npcl(FaceAnim.HALF_ASKING, "Is there anything else you'd like to hear more about?").also { stage = 0 }
 
-                6 -> npcl(FaceAnim.FRIENDLY, "Woodcutting, eh? Don't worry, newcomer, it's really very easy. Simply equip your axe and click on a nearby tree to chop away.").also { stage++ }
+                6 -> npcl(FaceAnim.FRIENDLY, "Woodcutting, eh? Don't worry, newcomer, it's really very easy. Simply carry your axe and click on a nearby tree to chop away.").also { stage++ }
                 7 -> npcl(FaceAnim.FRIENDLY, "As you explore the mainland you will discover many different kinds of trees that will require different Woodcutting levels to chop down.").also { stage++ }
                 8 -> npcl(FaceAnim.FRIENDLY, "Logs are not only useful for making fires. Many archers use the skill known as Fletching to craft their own bows and arrows from trees.").also { stage = 5 }
 
@@ -151,6 +150,12 @@ class SurvivalExpertDialogue(player: Player? = null) : Dialogue(player) {
             }
         }
         return true
+    }
+
+    companion object {
+        private val AXE = Supply(Items.BRONZE_HATCHET_1351, equipment = true)
+        private val TINDERBOX = Supply(Items.TINDERBOX_590)
+        private val NET = Supply(Items.SMALL_FISHING_NET_303)
     }
 
     override fun newInstance(player: Player?): Dialogue = SurvivalExpertDialogue(player)
