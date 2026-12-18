@@ -6,7 +6,7 @@ import content.region.karamja.quest.roots.npc.HoracioNPC
 import content.region.karamja.quest.roots.npc.WildJadeVineNPC
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -129,10 +129,10 @@ private class HoracioDialogueFile(private val horacio: NPC) : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = horacio
         when(stage) {
-            0 -> npcl(FaceAnim.SCARED, "ARG! It's grown out of control! You should have pruned it yesterday... Now we'll need a hatchet and secateurs to deal with it. Can you help fight it?").also { stage++ }
-            1 -> playerl(FaceAnim.FRIENDLY, "Okay, I'm ready for combat.").also { stage++ }
-            2 -> npcl(FaceAnim.SCARED, "It doesn't look like you're prepared properly. You'll need to be wielding a hatchet to fight the vine!").also { stage++ }
-            3 -> playerl(FaceAnim.FRIENDLY, "Okay, I'll go grab one.").also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.SCARED, "ARG! It's grown out of control! You should have pruned it yesterday... Now we'll need a hatchet and secateurs to deal with it. Can you help fight it?").also { stage++ }
+            1 -> playerl(Chathead.FRIENDLY, "Okay, I'm ready for combat.").also { stage++ }
+            2 -> npcl(Chathead.SCARED, "It doesn't look like you're prepared properly. You'll need to be wielding a hatchet to fight the vine!").also { stage++ }
+            3 -> playerl(Chathead.FRIENDLY, "Okay, I'll go grab one.").also { stage = END_DIALOGUE }
         }
     }
 }

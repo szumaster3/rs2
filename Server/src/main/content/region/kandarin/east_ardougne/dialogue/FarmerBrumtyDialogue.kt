@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -22,16 +22,16 @@ class FarmerBrumtyDialogue(player: Player? = null) : Dialogue(player) {
         if (!isQuestComplete(player, Quests.SHEEP_HERDER.questName)) {
             player("Hello there.")
         } else {
-            player(FaceAnim.HALF_GUILTY, "Hello there. Sorry about your sheep...").also { stage = 2 }
+            player(Chathead.HALF_GUILTY, "Hello there. Sorry about your sheep...").also { stage = 2 }
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npcl(FaceAnim.HALF_GUILTY, "I have all the bad luck. My sheep all run off somewhere, and then those mourners tell me they're infected!").also { stage++ }
-            1 -> playerl(FaceAnim.HALF_GUILTY, "Well, I hope things start to look up for you.").also { stage = END_DIALOGUE }
-            2 -> npcl(FaceAnim.HALF_GUILTY, "That's alright. It had to be done for the sake of the town. I just hope none of my other livestock get infected.").also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.HALF_GUILTY, "I have all the bad luck. My sheep all run off somewhere, and then those mourners tell me they're infected!").also { stage++ }
+            1 -> playerl(Chathead.HALF_GUILTY, "Well, I hope things start to look up for you.").also { stage = END_DIALOGUE }
+            2 -> npcl(Chathead.HALF_GUILTY, "That's alright. It had to be done for the sake of the town. I just hope none of my other livestock get infected.").also { stage = END_DIALOGUE }
         }
         return true
     }

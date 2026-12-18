@@ -193,7 +193,7 @@ public final class DialogueInterpreter {
             Topic<?> topic = activeTopics.get(buttonId - 2);
 
             if (!topic.getSkipPlayer())
-                sendDialogues(player, topic.getExpr(), topic.getText());
+                sendDialogues(player, topic.getChathead(), topic.getText());
 
             if (topic.getToStage() instanceof DialogueFile) {
                 DialogueFile topicFile = (DialogueFile) topic.getToStage();
@@ -512,12 +512,12 @@ public final class DialogueInterpreter {
      * Sends a chat head dialogue for an entity (NPC or player).
      *
      * @param entity     the speaker.
-     * @param expression the facial animation.
+     * @param chathead the facial animation.
      * @param messages   the lines (1-4).
      * @return the opened chatbox component.
      */
-    public Component sendDialogues(Entity entity, FaceAnim expression, String... messages) {
-        return sendDialogues(entity, expression == null ? -1 : expression.getAnimationId(), messages);
+    public Component sendDialogues(Entity entity, Chathead chathead, String... messages) {
+        return sendDialogues(entity, chathead == null ? -1 : chathead.getAnimationId(), messages);
     }
 
     /**
@@ -525,39 +525,39 @@ public final class DialogueInterpreter {
      * as the id they appear as to this player (e.g. varbit/config transformed NPCs).
      *
      * @param entity     the speaker.
-     * @param expression the facial animation id.
+     * @param chathead the facial animation id.
      * @param messages   the lines (1-4).
      * @return the opened chatbox component.
      */
-    public Component sendDialogues(Entity entity, int expression, String... messages) {
+    public Component sendDialogues(Entity entity, int chathead, String... messages) {
         int npcId = entity instanceof Player ? -1 : ((NPC) entity).getShownNPC(player).getId();
-        return sendDialogues(npcId, expression, false, messages);
+        return sendDialogues(npcId, chathead, false, messages);
     }
 
     /**
      * Sends a chat head dialogue for an NPC id, optionally hiding the continue prompt.
      *
      * @param npcId      the NPC id, or -1 for the player.
-     * @param expression the facial animation.
+     * @param chathead   the facial animation.
      * @param hide       whether to hide the continue prompt.
      * @param messages   the lines (1-4).
      * @return the opened chatbox component.
      */
-    public Component sendDialogues(int npcId, FaceAnim expression, boolean hide, String... messages) {
-        return sendDialogues(npcId, expression == null ? -1 : expression.getAnimationId(), hide, messages);
+    public Component sendDialogues(int npcId, Chathead chathead, boolean hide, String... messages) {
+        return sendDialogues(npcId, chathead == null ? -1 : chathead.getAnimationId(), hide, messages);
     }
 
     /**
      * Sends a chat head dialogue for an entity, optionally hiding the continue prompt.
      *
      * @param entity     the speaker.
-     * @param expression the facial animation.
+     * @param chathead   the facial animation.
      * @param hide       whether to hide the continue prompt.
      * @param messages   the lines (1-4).
      * @return the opened chatbox component.
      */
-    public Component sendDialogues(Entity entity, FaceAnim expression, boolean hide, String... messages) {
-        return sendDialogues(entity, expression == null ? -1 : expression.getAnimationId(), hide, messages);
+    public Component sendDialogues(Entity entity, Chathead chathead, boolean hide, String... messages) {
+        return sendDialogues(entity, chathead == null ? -1 : chathead.getAnimationId(), hide, messages);
     }
 
     /**
@@ -565,26 +565,26 @@ public final class DialogueInterpreter {
      * hiding the continue prompt.
      *
      * @param entity     the speaker.
-     * @param expression the facial animation id.
+     * @param chathead   the facial animation id.
      * @param hide       whether to hide the continue prompt.
      * @param messages   the lines (1-4).
      * @return the opened chatbox component.
      */
-    public Component sendDialogues(Entity entity, int expression, boolean hide, String... messages) {
+    public Component sendDialogues(Entity entity, int chathead, boolean hide, String... messages) {
         int npcId = entity instanceof Player ? -1 : ((NPC) entity).getShownNPC(player).getId();
-        return sendDialogues(npcId, expression, hide, messages);
+        return sendDialogues(npcId, chathead, hide, messages);
     }
 
     /**
      * Sends a chat head dialogue for an NPC id.
      *
      * @param npcId      the NPC id, or -1 for the player.
-     * @param expression the facial animation.
+     * @param chathead   the facial animation.
      * @param messages   the lines (1-4).
      * @return the opened chatbox component.
      */
-    public Component sendDialogues(int npcId, FaceAnim expression, String... messages) {
-        return sendDialogues(npcId, expression == null ? -1 : expression.getAnimationId(), false, messages);
+    public Component sendDialogues(int npcId, Chathead chathead, String... messages) {
+        return sendDialogues(npcId, chathead == null ? -1 : chathead.getAnimationId(), false, messages);
     }
 
     /**
@@ -592,12 +592,12 @@ public final class DialogueInterpreter {
      *
      * @param ticks      the delay in game ticks.
      * @param npcId      the NPC id, or -1 for the player.
-     * @param expression the facial animation.
+     * @param chathead   the facial animation.
      * @param messages   the lines (1-4).
      * @return the current chatbox component.
      */
-    public Component sendDialogues(int ticks, int npcId, FaceAnim expression, String... messages) {
-        return sendDialogues(ticks, npcId, expression == null ? -1 : expression.getAnimationId(), false, messages);
+    public Component sendDialogues(int ticks, int npcId, Chathead chathead, String... messages) {
+        return sendDialogues(ticks, npcId, chathead == null ? -1 : chathead.getAnimationId(), false, messages);
     }
 
     /**
@@ -626,26 +626,26 @@ public final class DialogueInterpreter {
      * Sends a chat head dialogue for an NPC id using a raw animation id.
      *
      * @param npcId      the NPC id, or -1 for the player.
-     * @param expression the facial animation id.
+     * @param chathead   the facial animation id.
      * @param messages   the lines (1-4).
      * @return the opened chatbox component.
      */
-    public Component sendDialogues(int npcId, int expression, String... messages) {
-        return sendDialogues(npcId, expression, false, messages);
+    public Component sendDialogues(int npcId, int chathead, String... messages) {
+        return sendDialogues(npcId, chathead, false, messages);
     }
 
     /**
      * Core chat head sender. Picks interface 241-244 (NPC) or 64-67 (player), +4 when the
      * continue prompt is hidden, then fills the head, name and text lines.
-     * An expression of -1 falls back to {@link FaceAnim#HALF_GUILTY}.
+     * An chathead of -1 falls back to {@link Chathead#HALF_GUILTY}.
      *
      * @param npcId      the NPC id, or -1 for the player.
-     * @param expression the facial animation id.
+     * @param chathead   the facial animation id.
      * @param hide       whether to hide the continue prompt.
      * @param messages   the lines (1-4).
      * @return the opened chatbox component, or {@code null} if the line count is invalid.
      */
-    public Component sendDialogues(int npcId, int expression, boolean hide, String... messages) {
+    public Component sendDialogues(int npcId, int chathead, boolean hide, String... messages) {
         if (messages.length < 1 || messages.length > 4) {
             log(this.getClass(), Log.ERR, "Invalid amount of messages: " + messages.length);
             return null;
@@ -653,10 +653,10 @@ public final class DialogueInterpreter {
 
         boolean npc = npcId > -1;
         int interfaceId = (npc ? 240 : 63) + messages.length + (hide ? 4 : 0);
-        if (expression == -1) expression = FaceAnim.HALF_GUILTY.getAnimationId();
+        if (chathead == -1) chathead = Chathead.HALF_GUILTY.getAnimationId();
 
         player.getInterfaceManager().openChatbox(interfaceId);
-        player.getPacketDispatch().sendAnimationInterface(expression, interfaceId, 2);
+        player.getPacketDispatch().sendAnimationInterface(chathead, interfaceId, 2);
         if (npc) {
             player.getPacketDispatch().sendNpcOnInterface(npcId, interfaceId, 2);
             player.getPacketDispatch().sendString(NPCDefinition.forId(npcId).getName(), interfaceId, 3);
@@ -676,12 +676,12 @@ public final class DialogueInterpreter {
      *
      * @param ticks      the delay in game ticks.
      * @param npcId      the NPC id, or -1 for the player.
-     * @param expression the facial animation id.
+     * @param chathead   the facial animation id.
      * @param hide       whether to hide the continue prompt.
      * @param messages   the lines (1-4).
      * @return the current chatbox component.
      */
-    public Component sendDialogues(int ticks, int npcId, int expression, boolean hide, String... messages) {
+    public Component sendDialogues(int ticks, int npcId, int chathead, boolean hide, String... messages) {
         Dialogue owner = dialogue;
         DialogueFile ownerFile = owner == null ? null : owner.file;
         Component chatbox = player.getInterfaceManager().chatbox;
@@ -694,7 +694,7 @@ public final class DialogueInterpreter {
                         || dialogue != owner || (owner != null && owner.file != ownerFile)
                         || player.getInterfaceManager().chatbox != chatbox || !location.equals(player.getLocation()))
                     return true;
-                sendDialogues(npcId, expression, hide, messages);
+                sendDialogues(npcId, chathead, hide, messages);
                 return true;
             }
         });

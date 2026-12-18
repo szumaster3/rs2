@@ -4,7 +4,7 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -380,7 +380,7 @@ internal object SweptUtils {
             correctLineRows.all { it in sweptRows } -> {
                 runTask(player, 2) {
                     visualize(player, -1, BROOM_ENCHANTMENT_GFX)
-                    sendPlayerDialogue(player, "Woah, I felt that down to my toes!", FaceAnim.SCARED)
+                    sendPlayerDialogue(player, "Woah, I felt that down to my toes!", Chathead.SCARED)
                     // Never move the quest backwards (or start it) from here.
                     val questStage = getQuestStage(player, Quests.SWEPT_AWAY.questName)
                     if (questStage in 1..2) {

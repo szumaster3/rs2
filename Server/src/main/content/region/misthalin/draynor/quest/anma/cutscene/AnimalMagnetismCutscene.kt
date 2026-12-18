@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
@@ -42,7 +42,7 @@ class AnimalMagnetismCutscene(player: Player) : Cutscene(player) {
                 fadeFromBlack()
                 moveCamera(48, 16, 500)
                 rotateCamera(44, 0)
-                dialogueUpdate(FARMER, FaceAnim.NEUTRAL, "Here, chicky chicky!")
+                dialogueUpdate(FARMER, Chathead.NEUTRAL, "Here, chicky chicky!")
             }
 
             3 -> {
@@ -89,7 +89,7 @@ class AnimalMagnetismCutscene(player: Player) : Cutscene(player) {
 
             10 -> {
                 face(player, getNPC(FARMER)!!.location)
-                dialogueUpdate(FARMER, FaceAnim.NEUTRAL, "Git 'ere yer pesky bird!")
+                dialogueUpdate(FARMER, Chathead.NEUTRAL, "Git 'ere yer pesky bird!")
             }
 
             11 -> {
@@ -125,7 +125,7 @@ class AnimalMagnetismCutscene(player: Player) : Cutscene(player) {
             16 -> {
                 face(getNPC(CHICKEN)!!, getNPC(FARMER)!!.location)
                 teleport(getNPC(COW)!!, 41, 10)
-                dialogueUpdate(FARMER, FaceAnim.NEUTRAL, "Where'd she go?")
+                dialogueUpdate(FARMER, Chathead.NEUTRAL, "Where'd she go?")
             }
 
             17 -> {
@@ -141,13 +141,13 @@ class AnimalMagnetismCutscene(player: Player) : Cutscene(player) {
                 face(getNPC(FARMER)!!, player.location)
                 face(player, getNPC(FARMER)!!.location)
                 move(getNPC(CHICKEN)!!, 45, 9)
-                dialogueUpdate(FARMER, FaceAnim.ANNOYED, "Git oof my laaaaaand!")
+                dialogueUpdate(FARMER, Chathead.ANNOYED, "Git oof my laaaaaand!")
             }
 
             19 -> {
                 face(getNPC(FARMER)!!, getNPC(ALICE)!!.location)
                 face(getNPC(ALICE)!!, getNPC(COWKILLER)!!.location)
-                dialogueUpdate(ALICE, FaceAnim.ANNOYED, "You heard my husband: leave now!")
+                dialogueUpdate(ALICE, Chathead.ANNOYED, "You heard my husband: leave now!")
             }
 
             20 -> {
@@ -155,7 +155,7 @@ class AnimalMagnetismCutscene(player: Player) : Cutscene(player) {
                 face(getNPC(COWKILLER)!!, getNPC(ALICE)!!.location)
                 dialogueUpdate(
                     COWKILLER,
-                    FaceAnim.HALF_THINKING,
+                    Chathead.HALF_THINKING,
                     "Always the same, I can never get these animals to myself.",
                 )
             }
@@ -168,13 +168,13 @@ class AnimalMagnetismCutscene(player: Player) : Cutscene(player) {
             }
 
             22 -> {
-                dialogueUpdate(ALICE, FaceAnim.SAD, "You killed Bessie!")
+                dialogueUpdate(ALICE, Chathead.SAD, "You killed Bessie!")
             }
 
             23 -> {
                 dialogueUpdate(
                     COWKILLER,
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Buying cowhides and feathers - ahh, that chicken is next, feathers for me!",
                 )
             }
@@ -221,7 +221,7 @@ class AnimalMagnetismCutscene(player: Player) : Cutscene(player) {
 
             31 -> {
                 getNPC(CHICKEN)!!.clear()
-                playerDialogueUpdate(FaceAnim.FRIENDLY, "Well, that's one way to catch a chicken, I suppose.")
+                playerDialogueUpdate(Chathead.FRIENDLY, "Well, that's one way to catch a chicken, I suppose.")
             }
 
             32 -> {

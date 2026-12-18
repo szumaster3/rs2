@@ -34,9 +34,9 @@ class AlfonseTheWaiterDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Yes, please.", "No, thank you.", "Where do you get your Karambwan from?").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "Yes, please.").also { stage = 10 }
-                2 -> player(FaceAnim.HALF_GUILTY, "No, thank you.").also { stage = END_DIALOGUE }
-                3 -> player(FaceAnim.HALF_GUILTY, "Where do you get your Karambwan from?").also { stage = 30 }
+                1 -> player(Chathead.HALF_GUILTY, "Yes, please.").also { stage = 10 }
+                2 -> player(Chathead.HALF_GUILTY, "No, thank you.").also { stage = END_DIALOGUE }
+                3 -> player(Chathead.HALF_GUILTY, "Where do you get your Karambwan from?").also { stage = 30 }
             }
 
             10 -> {
@@ -45,7 +45,7 @@ class AlfonseTheWaiterDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             30 -> npc(
-                FaceAnim.HALF_GUILTY,
+                Chathead.HALF_GUILTY,
                 "We buy directly off Lubufu, a local fisherman. He",
                 "seems to have a monopoly over Karambwan sales.",
             ).also { stage = END_DIALOGUE }

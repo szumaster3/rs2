@@ -2,7 +2,7 @@ package content.global.activity.warriors_guild.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -15,18 +15,18 @@ import shared.consts.NPCs
 class AntonDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.ASKING, "Ahhh, hello there. How can I help?")
+        npcl(Chathead.ASKING, "Ahhh, hello there. How can I help?")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                playerl(FaceAnim.NEUTRAL, "Looks like you have a good selection of weapons around here...")
+                playerl(Chathead.NEUTRAL, "Looks like you have a good selection of weapons around here...")
                 stage++
             }
             1 -> {
-                npcl(FaceAnim.FRIENDLY, "Indeed so, specially imported from the finest smiths around the lands, take a look at my wares.")
+                npcl(Chathead.FRIENDLY, "Indeed so, specially imported from the finest smiths around the lands, take a look at my wares.")
                 stage++
             }
             2 -> {

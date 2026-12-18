@@ -7,7 +7,7 @@ import core.api.inInventory
 import core.api.sendDialogue
 import core.api.setAttribute
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.plugin.Initializable
@@ -29,21 +29,21 @@ class BlurberryDialogue(player: Player? = null) : Dialogue(player) {
         tutorialProgress = player.getAttribute("$GC_BASE_ATTRIBUTE:$GC_TUT_PROG", -1)
 
         if (tutorialProgress == 18) {
-            npc(FaceAnim.OLD_NORMAL, "Yes, you, Aluft said you would be coming.").also { stage = 0 }
+            npc(Chathead.OLD_NORMAL, "Yes, you, Aluft said you would be coming.").also { stage = 0 }
             return true
         }
 
         if (tutorialComplete) {
-            npc(FaceAnim.OLD_NORMAL, "I do hope you're enjoying your work!").also { stage = END_DIALOGUE }
+            npc(Chathead.OLD_NORMAL, "I do hope you're enjoying your work!").also { stage = END_DIALOGUE }
             return true
         }
 
         if (tutorialProgress < 20) {
-            npc(FaceAnim.OLD_NORMAL, "Go back and speak with Aluft now.").also { stage = END_DIALOGUE }
+            npc(Chathead.OLD_NORMAL, "Go back and speak with Aluft now.").also { stage = END_DIALOGUE }
             return true
         }
 
-        npc(FaceAnim.OLD_NORMAL, "Hello, have you made that drink for me?")
+        npc(Chathead.OLD_NORMAL, "Hello, have you made that drink for me?")
         stage = tutorialProgress
         return true
     }
@@ -51,11 +51,11 @@ class BlurberryDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> player("Yes! What is it I need to do?").also { stage++ }
-            1 -> npc(FaceAnim.OLD_NORMAL, "Well, I'd like to show you how to make", "a drink.").also { stage++ }
+            1 -> npc(Chathead.OLD_NORMAL, "Well, I'd like to show you how to make", "a drink.").also { stage++ }
             2 -> player("Woah, sounds like fun!").also { stage++ }
-            3 -> npc(FaceAnim.OLD_NORMAL, "Alright, then, let's get to it!").also { stage++ }
-            4 -> npc(FaceAnim.OLD_NORMAL, "I want you to make me a fruit blast. Simple drink!").also { stage++ }
-            5 -> npc(FaceAnim.OLD_NORMAL, "Here's everything you need.").also { stage++ }
+            3 -> npc(Chathead.OLD_NORMAL, "Alright, then, let's get to it!").also { stage++ }
+            4 -> npc(Chathead.OLD_NORMAL, "I want you to make me a fruit blast. Simple drink!").also { stage++ }
+            5 -> npc(Chathead.OLD_NORMAL, "Here's everything you need.").also { stage++ }
             6 -> {
                 end()
                 val items = arrayOf(Item(Items.KNIFE_946), Item(Items.COCKTAIL_SHAKER_2025), Item(Items.COCKTAIL_GLASS_2026), Item(Items.PINEAPPLE_2114), Item(Items.LEMON_2102, 2), Item(Items.ORANGE_2108))
@@ -83,9 +83,9 @@ class BlurberryDialogue(player: Player? = null) : Dialogue(player) {
                 stage++
             }
 
-            22 -> npc(FaceAnim.OLD_NORMAL, "Excellent, I think you're ready to go on the job!").also { stage++ }
+            22 -> npc(Chathead.OLD_NORMAL, "Excellent, I think you're ready to go on the job!").also { stage++ }
             23 -> {
-                npc(FaceAnim.OLD_NORMAL, "Go back and speak with Aluft now.")
+                npc(Chathead.OLD_NORMAL, "Go back and speak with Aluft now.")
                 setAttribute(player, "/save:$GC_BASE_ATTRIBUTE:$GC_TUT_FIN", true)
                 stage = END_DIALOGUE
             }

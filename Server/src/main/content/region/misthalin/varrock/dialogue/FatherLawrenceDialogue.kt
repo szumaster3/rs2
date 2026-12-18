@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -21,7 +21,7 @@ class FatherLawrenceDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (getQuestStage(player!!, Quests.ROMEO_JULIET.questName) < 30) {
-            npc(FaceAnim.HALF_GUILTY, "Oh to be a father in the times of whiskey.")
+            npc(Chathead.HALF_GUILTY, "Oh to be a father in the times of whiskey.")
             stage = 0
         }
         when (getQuestStage(player!!, Quests.ROMEO_JULIET.questName)) {
@@ -57,12 +57,12 @@ class FatherLawrenceDialogue(player: Player? = null) : Dialogue(player) {
         val quest = player.getQuestRepository().getQuest(Quests.ROMEO_JULIET.questName)
         when (stage) {
             0 -> {
-                npc(FaceAnim.HALF_GUILTY, "I sing and I drink and I wake up in gutters.")
+                npc(Chathead.HALF_GUILTY, "I sing and I drink and I wake up in gutters.")
                 stage = 1
             }
 
             1 -> {
-                npc(FaceAnim.HALF_GUILTY, "Top of the morning to you.")
+                npc(Chathead.HALF_GUILTY, "Top of the morning to you.")
                 stage = 2
             }
 
@@ -117,7 +117,7 @@ class FatherLawrenceDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             50 -> {
-                playerl(FaceAnim.NEUTRAL, "Dead! Sounds a bit creepy to me...but please, continue.")
+                playerl(Chathead.NEUTRAL, "Dead! Sounds a bit creepy to me...but please, continue.")
                 stage = 51
             }
 
@@ -157,7 +157,7 @@ class FatherLawrenceDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             821 -> {
-                npcl(FaceAnim.NEUTRAL, "Well, good luck with that...they're quite tricky to find.")
+                npcl(Chathead.NEUTRAL, "Well, good luck with that...they're quite tricky to find.")
                 stage = 822
             }
 

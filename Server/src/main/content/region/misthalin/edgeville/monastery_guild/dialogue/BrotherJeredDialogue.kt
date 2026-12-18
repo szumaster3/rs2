@@ -2,7 +2,7 @@ package content.region.misthalin.edgeville.monastery_guild.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.global.Skillcape.isMaster
@@ -37,28 +37,28 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             400 -> when (amountInInventory(player, Items.UNBLESSED_SYMBOL_1716)) {
-                0 -> npcl(FaceAnim.HALF_GUILTY, "I can tell you about holy symbols or the Skillcape of Prayer.").also { stage = 1 }
-                1 -> npcl(FaceAnim.HALF_GUILTY, "Well I can bless that star of Saradomin you have, or I could tell you about the Skillcape of Prayer!").also { stage = 8 }
-                else -> npcl(FaceAnim.HALF_GUILTY, "Well I can bless those stars of Saradomin you have, or I could tell you about the Skillcape of Prayer!").also { stage = 8 }
+                0 -> npcl(Chathead.HALF_GUILTY, "I can tell you about holy symbols or the Skillcape of Prayer.").also { stage = 1 }
+                1 -> npcl(Chathead.HALF_GUILTY, "Well I can bless that star of Saradomin you have, or I could tell you about the Skillcape of Prayer!").also { stage = 8 }
+                else -> npcl(Chathead.HALF_GUILTY, "Well I can bless those stars of Saradomin you have, or I could tell you about the Skillcape of Prayer!").also { stage = 8 }
             }
-            401 -> npcl(FaceAnim.HALF_GUILTY, "Yes! Praise he who brings life to this world.").also { stage = END_DIALOGUE }
+            401 -> npcl(Chathead.HALF_GUILTY, "Yes! Praise he who brings life to this world.").also { stage = END_DIALOGUE }
 
             1 -> options("Tell me about holy symbols.", "Tell me about the Skillcape of Prayer.").also { stage++ }
             2 ->
                 when (buttonId) {
-                    1 -> playerl(FaceAnim.HALF_GUILTY, "Tell me about holy symbols.").also { stage++ }
-                    2 -> playerl(FaceAnim.HALF_GUILTY, "Tell me about the Skillcape of Prayer.").also { stage = 4 }
+                    1 -> playerl(Chathead.HALF_GUILTY, "Tell me about holy symbols.").also { stage++ }
+                    2 -> playerl(Chathead.HALF_GUILTY, "Tell me about the Skillcape of Prayer.").also { stage = 4 }
                 }
 
             3 ->
                 npcl(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "If you have a silver star, which is the holy symbol of Saradomin, then I can bless it. Then if you are wearing it, it will help you when you are praying.",
                 ).also { stage = 1 }
 
             4 ->
                 npcl(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "The Skillcape of Prayer is the hardest of all the skillcapes to get; it requires much devotion to acquire but also imbues the wearer with the ability to briefly fly! Is there something else I can do for you?",
                 ).also { stage++ }
 
@@ -72,16 +72,16 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
                 when (buttonId) {
                     1 ->
                         playerl(
-                            FaceAnim.HALF_GUILTY,
+                            Chathead.HALF_GUILTY,
                             "Yes, what else can you do for a bold adventurer like myself?",
                         ).also { stage++ }
 
-                    2 -> playerl(FaceAnim.HALF_GUILTY, "No, thank you.").also { stage = END_DIALOGUE }
+                    2 -> playerl(Chathead.HALF_GUILTY, "No, thank you.").also { stage = END_DIALOGUE }
                 }
 
             7 ->
                 npcl(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "I can tell you about holy symbols or the Skillcape of Prayer.",
                 ).also { stage = if (inInventory(player, Items.UNBLESSED_SYMBOL_1716, 1)) 8 else 1 }
 
@@ -94,9 +94,9 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
 
             9 ->
                 when (buttonId) {
-                    1 -> playerl(FaceAnim.HALF_GUILTY, if (amountInInventory(player, Items.UNBLESSED_SYMBOL_1716) > 1) "Yes please, bless my stars." else "Yes please, bless my star.").also { stage++ }
-                    2 -> playerl(FaceAnim.HALF_GUILTY, "Tell me about the Skillcape of Prayer.").also { stage = 4 }
-                    3 -> playerl(FaceAnim.HALF_GUILTY, "None of those, thanks.").also { stage = END_DIALOGUE }
+                    1 -> playerl(Chathead.HALF_GUILTY, if (amountInInventory(player, Items.UNBLESSED_SYMBOL_1716) > 1) "Yes please, bless my stars." else "Yes please, bless my star.").also { stage++ }
+                    2 -> playerl(Chathead.HALF_GUILTY, "Tell me about the Skillcape of Prayer.").also { stage = 4 }
+                    3 -> playerl(Chathead.HALF_GUILTY, "None of those, thanks.").also { stage = END_DIALOGUE }
                 }
 
             10 -> {
@@ -168,45 +168,45 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
 
-            301 -> playerl(FaceAnim.FRIENDLY, "What can you do to help a bold adventurer like myself?").also { stage++ }
+            301 -> playerl(Chathead.FRIENDLY, "What can you do to help a bold adventurer like myself?").also { stage++ }
 
             302 ->
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Well, seeing as you are so devout in praising the gods, I could sell you a Skillcape of Prayer.",
                 ).also { stage++ }
 
-            303 -> playerl(FaceAnim.FRIENDLY, "Yes, please. So few people have Skillcapes of Prayer!").also { stage++ }
+            303 -> playerl(Chathead.FRIENDLY, "Yes, please. So few people have Skillcapes of Prayer!").also { stage++ }
 
             304 ->
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "I'm sorry, I can't sell you one here. Try talking to me on a members' world.",
                 ).also { stage++ }
 
             305 ->
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "I don't do this for anyone, but I've got a special offer today! Normally I require 99,000 coins for this prestigious item, but for you it's half price. Only 92,000 coins!",
                 ).also { stage++ }
 
-            306 -> playerl(FaceAnim.FRIENDLY, "92,000 coins? That's much too expensive.").also { stage++ }
-            307 -> playerl(FaceAnim.FRIENDLY, "I know where to find you if I change my mind.").also { stage++ }
-            308 -> playerl(FaceAnim.FRIENDLY, "I think I have the money right here, actually.").also { stage++ }
+            306 -> playerl(Chathead.FRIENDLY, "92,000 coins? That's much too expensive.").also { stage++ }
+            307 -> playerl(Chathead.FRIENDLY, "I know where to find you if I change my mind.").also { stage++ }
+            308 -> playerl(Chathead.FRIENDLY, "I think I have the money right here, actually.").also { stage++ }
 
             309 ->
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Unfortunately all skillcapes are only available with a free hood, it's part of a skill promotion deal; buy one get one free, you know. So, you'll need to free up some backpack space before I can sell you one.",
                 ).also { stage++ }
 
-            310 -> playerl(FaceAnim.FRIENDLY, "But unfortunately, I was mistaken.").also { stage++ }
-            311 -> npcl(FaceAnim.FRIENDLY, "Well, come back and see me when you do.").also { stage++ }
-            312 -> npcl(FaceAnim.FRIENDLY, "Excellent! Wear that cape with pride my friend.").also { stage++ }
+            310 -> playerl(Chathead.FRIENDLY, "But unfortunately, I was mistaken.").also { stage++ }
+            311 -> npcl(Chathead.FRIENDLY, "Well, come back and see me when you do.").also { stage++ }
+            312 -> npcl(Chathead.FRIENDLY, "Excellent! Wear that cape with pride my friend.").also { stage++ }
 
-            313 -> playerl(FaceAnim.FRIENDLY, "99,000 coins? That's much too expensive.").also { stage++ }
-            314 -> playerl(FaceAnim.FRIENDLY, "I know where to find you if I change my mind.").also { stage++ }
-            315 -> playerl(FaceAnim.FRIENDLY, "I think I have the money right here, actually.").also { stage++ }
+            313 -> playerl(Chathead.FRIENDLY, "99,000 coins? That's much too expensive.").also { stage++ }
+            314 -> playerl(Chathead.FRIENDLY, "I know where to find you if I change my mind.").also { stage++ }
+            315 -> playerl(Chathead.FRIENDLY, "I think I have the money right here, actually.").also { stage++ }
 
             316 ->
                 sendDoubleItemDialogue(
@@ -216,24 +216,24 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
                     "${player.username} receives prayer cape and prayer hood. Player has 99,000 coins removed from them.",
                 ).also { stage++ }
 
-            317 -> npcl(FaceAnim.FRIENDLY, "Excellent! Wear that cape with pride my friend.").also { stage++ }
-            318 -> playerl(FaceAnim.FRIENDLY, "No thanks, I can't afford one of those.").also { stage++ }
+            317 -> npcl(Chathead.FRIENDLY, "Excellent! Wear that cape with pride my friend.").also { stage++ }
+            318 -> playerl(Chathead.FRIENDLY, "No thanks, I can't afford one of those.").also { stage++ }
             319 ->
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "I am sorry to hear that. If you should find yourself in wealthier times come back and see me.",
                 ).also { stage++ }
 
-            320 -> npcl(FaceAnim.FRIENDLY, "Well I can bless that star of Saradomin you have.").also { stage++ }
+            320 -> npcl(Chathead.FRIENDLY, "Well I can bless that star of Saradomin you have.").also { stage++ }
 
-            321 -> playerl(FaceAnim.FRIENDLY, "Yes please, bless my star.").also { stage++ }
-            322 -> playerl(FaceAnim.FRIENDLY, "No thank you.").also { stage++ }
+            321 -> playerl(Chathead.FRIENDLY, "Yes please, bless my star.").also { stage++ }
+            322 -> playerl(Chathead.FRIENDLY, "No thank you.").also { stage++ }
 
-            323 -> npcl(FaceAnim.FRIENDLY, "Well I can bless those stars of Saradomin you have.").also { stage++ }
+            323 -> npcl(Chathead.FRIENDLY, "Well I can bless those stars of Saradomin you have.").also { stage++ }
 
-            324 -> playerl(FaceAnim.FRIENDLY, "Yes please, bless my stars.").also { stage++ }
-            325 -> playerl(FaceAnim.FRIENDLY, "No thank you.").also { stage++ }
-            326 -> npcl(FaceAnim.FRIENDLY, "Praise be to Saradomin!").also { stage++ }
+            324 -> playerl(Chathead.FRIENDLY, "Yes please, bless my stars.").also { stage++ }
+            325 -> playerl(Chathead.FRIENDLY, "No thank you.").also { stage++ }
+            326 -> npcl(Chathead.FRIENDLY, "Praise be to Saradomin!").also { stage++ }
         }
         return true
     }

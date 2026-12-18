@@ -6,7 +6,7 @@ import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.Items
@@ -63,7 +63,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
                 when (buttonID) {
                     // I seek the Staff of Armadyl
                     1 -> {
-                        playerl(FaceAnim.FRIENDLY, "I seek the Staff of Armadyl.")
+                        playerl(Chathead.FRIENDLY, "I seek the Staff of Armadyl.")
                         stage = 100
                     }
 
@@ -84,7 +84,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
             // Staff of Armadyl
             100 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "We are the guardians of the staff, our fathers were guardians and our fathers' fathers before that. Why dost thou seek it?"
                 )
                 stage = 101
@@ -121,7 +121,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
             // Lucien reward
             103 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Thou art working for that spawn of evil?! Fool! You must be cleansed to save your soul!"
                 )
                 stage = 500
@@ -129,7 +129,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             // Give it to me
             110 -> {
-                npcl(FaceAnim.FRIENDLY, "The staff is sacred! You will not have it!")
+                npcl(Chathead.FRIENDLY, "The staff is sacred! You will not have it!")
                 stage = 111
             }
 
@@ -140,7 +140,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             // Rare artefacts
             120 -> {
-                npcl(FaceAnim.FRIENDLY, "Your worldly greed has darkened your soul!")
+                npcl(Chathead.FRIENDLY, "Your worldly greed has darkened your soul!")
                 stage = 121
             }
 
@@ -151,7 +151,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             // Out of my way fool
             200 -> {
-                npcl(FaceAnim.FRIENDLY, "I may be a fool but I will not step aside!")
+                npcl(Chathead.FRIENDLY, "I may be a fool but I will not step aside!")
                 stage = 201
             }
 
@@ -185,7 +185,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             203 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Only members of our order are allowed to handle the staff."
                 )
                 endFile()
@@ -198,7 +198,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             205 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "That is a wise decision. Stay a while and let your soul be cleansed!"
                 )
                 endFile()
@@ -207,7 +207,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
             // Guardians of Armadyl
             300 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "We are the Guardians of Armadyl. We have kept the temple safe for many ages. The evil in the dungeons seek what lies here. The Mahjarrat are the worst."
                 )
                 stage = 301
@@ -247,7 +247,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
             // What is Armadyl?
             310 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Armadyl is the god we serve. We have been charged with guarding his sacred artifacts until he requires them."
                 )
                 stage = 311
@@ -270,7 +270,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
                     2 -> {
                         playerl(
-                            FaceAnim.FRIENDLY,
+                            Chathead.FRIENDLY,
                             "Someone told me there were only three gods. Saradomin, Zamorak and Guthix."
                         )
                         stage = 314
@@ -279,13 +279,13 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
             }
 
             313 -> {
-                npcl(FaceAnim.FRIENDLY, "Go in peace.")
+                npcl(Chathead.FRIENDLY, "Go in peace.")
                 endFile()
             }
 
             314 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Saradominists. Bleh. They only acknowledge those three. There are at least twenty gods!"
                 )
                 endFile()
@@ -294,7 +294,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
             // Who are the Mahjarrat?
             320 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "They are ancient and powerful beings! They are very evil! It is said that they once dominated this plane of existence, Zamorak was supposedly of their blood. They are far fewer in number now."
                 )
                 stage = 321
@@ -302,7 +302,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             321 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Some still have presence in this world in their liche forms. Mahjarrat such as Lucien and Azzanadra would become very powerful if they came into possession of the Staff of Armadyl."
                 )
                 stage = 322
@@ -320,7 +320,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
                 when (buttonID) {
                     1 -> {
                         playerl(
-                            FaceAnim.FRIENDLY,
+                            Chathead.FRIENDLY,
                             "Did you say Lucien? It was Lucien that asked me to get the staff!"
                         )
                         stage = 324
@@ -335,21 +335,21 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             324 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "You are a fool to be working for Lucien! Your soul must be cleansed to save you!"
                 )
                 stage = 500
             }
 
             325 -> {
-                npcl(FaceAnim.FRIENDLY, "Do not fear! We are devoted to our charge!")
+                npcl(Chathead.FRIENDLY, "Do not fear! We are devoted to our charge!")
                 endFile()
             }
 
             // Wow! You must be really old!
             330 -> {
                 npcl(
-                    FaceAnim.ANGRY,
+                    Chathead.ANGRY,
                     "No! I am not old! My family has guarded the staff for many generations."
                 )
                 endFile()
@@ -369,7 +369,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
                 when (buttonID) {
                     1 -> {
                         playerl(
-                            FaceAnim.ANGRY,
+                            Chathead.ANGRY,
                             "How dare you call me a fool! I will work for whom I want!"
                         )
                         stage = 510
@@ -389,7 +389,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             // How dare you call me a fool
             510 -> {
-                npcl(FaceAnim.ANGRY, "We must cleanse the temple!")
+                npcl(Chathead.ANGRY, "We must cleanse the temple!")
                 stage = 511
             }
 
@@ -400,7 +400,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             // I just thought of something
             520 -> {
-                npcl(FaceAnim.ANGRY, "An agent of evil cannot be allowed to leave!")
+                npcl(Chathead.ANGRY, "An agent of evil cannot be allowed to leave!")
                 stage = 521
             }
 
@@ -416,13 +416,13 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
             }
 
             531 -> {
-                npcl(FaceAnim.FRIENDLY, "You have been cleansed!")
+                npcl(Chathead.FRIENDLY, "You have been cleansed!")
                 stage = 532
             }
 
             532 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Lucien must not get hold of the staff! He would become too powerful!"
                 )
                 stage = 533
@@ -430,7 +430,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             533 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Hast thou come across the undead necromancer? It was he that raised an army of the undead against Varrock a generation ago. If you know where he is you can help us defeat him."
                 )
                 stage = 534
@@ -469,18 +469,18 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             // Help the guardian
             540 -> {
-                npcl(FaceAnim.FRIENDLY, "So he is close by?")
+                npcl(Chathead.FRIENDLY, "So he is close by?")
                 stage = 541
             }
 
             541 -> {
-                playerl(FaceAnim.FRIENDLY, "Yes!")
+                playerl(Chathead.FRIENDLY, "Yes!")
                 stage = 542
             }
 
             542 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "He must be gaining in power again. If you can defeat him he will be banished from this plane for a while. You will need this pendant to attack him."
                 )
                 stage = 543
@@ -509,7 +509,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             // Refuse to help
             550 -> {
-                npcl(FaceAnim.ANGRY, "Fool! You will die for your sins!")
+                npcl(Chathead.ANGRY, "Fool! You will die for your sins!")
                 stage = 551
             }
 
@@ -520,7 +520,7 @@ class GuardianOfArmadylDialogueFile : DialogueFile() {
 
             // Need time to think
             560 -> {
-                npcl(FaceAnim.FRIENDLY, "Linger a while and be at peace.")
+                npcl(Chathead.FRIENDLY, "Linger a while and be at peace.")
                 endFile()
             }
         }

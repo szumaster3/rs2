@@ -4,7 +4,7 @@ import core.api.addItemOrDrop
 import core.api.sendItemDialogue
 import core.api.sendOptions
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld.settings
 import core.plugin.Initializable
@@ -20,7 +20,7 @@ import shared.consts.NPCs
 class InformationClerkDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any): Boolean {
-        npc(FaceAnim.FRIENDLY, "Welcome to Varrock Museum. How can I help you today?")
+        npc(Chathead.FRIENDLY, "Welcome to Varrock Museum. How can I help you today?")
         return true
     }
 
@@ -39,22 +39,22 @@ class InformationClerkDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_ASKING, "Could you tell me about the Dig Site exhibit please?")
+                    player(Chathead.HALF_ASKING, "Could you tell me about the Dig Site exhibit please?")
                     stage = 150
                 }
 
                 3 -> {
-                    player(FaceAnim.HALF_ASKING,"Could you tell me about the Timeline exhibit please?")
+                    player(Chathead.HALF_ASKING,"Could you tell me about the Timeline exhibit please?")
                     stage = 170
                 }
 
                 4 -> {
-                    playerl(FaceAnim.HALF_ASKING,"Could you tell me about the Natural History exhibit, please?")
+                    playerl(Chathead.HALF_ASKING,"Could you tell me about the Natural History exhibit, please?")
                     stage = 180
                 }
 
                 5 -> {
-                    player(FaceAnim.HALF_ASKING,"What is Kudos?")
+                    player(Chathead.HALF_ASKING,"What is Kudos?")
                     stage = 230
                 }
             }
@@ -143,7 +143,7 @@ class InformationClerkDialogue(player: Player? = null) : Dialogue(player) {
 
             183 -> when (buttonId) {
                 1 -> {
-                    playerl(FaceAnim.NEUTRAL, "But what's natural history got to do with existing animals?")
+                    playerl(Chathead.NEUTRAL, "But what's natural history got to do with existing animals?")
                     stage++
                 }
 

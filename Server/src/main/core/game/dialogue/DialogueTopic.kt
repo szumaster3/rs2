@@ -4,7 +4,7 @@ package core.game.dialogue
  * Dialogue topic with animation, text, next stage, and optional player skip.
  *
  * @param T Type of the next stage.
- * @property expr Facial animation expression.
+ * @property chathead Facial animation.
  * @property text Dialogue text.
  * @property toStage Next dialogue stage.
  * @property skipPlayer Whether to skip the player (default false).
@@ -13,17 +13,17 @@ package core.game.dialogue
 open class Topic<T>
 @JvmOverloads
 constructor(
-    val expr: FaceAnim,
+    val chathead: Chathead,
     val text: String,
     val toStage: T,
     val skipPlayer: Boolean = false,
 ) {
     /**
-     * Defaults [expr] to [FaceAnim.ASKING].
+     * Defaults [chathead] to [Chathead.ASKING].
      */
     @JvmOverloads
     constructor(text: String, toStage: T, skipPlayer: Boolean = false) : this(
-        FaceAnim.ASKING, text, toStage, skipPlayer
+        Chathead.ASKING, text, toStage, skipPlayer
     )
 }
 
@@ -31,7 +31,7 @@ constructor(
  * Conditional dialogue topic shown based on [showCondition].
  *
  * @param T Type of the next stage.
- * @property expr Facial animation expression.
+ * @property chathead Facial animation.
  * @property text Dialogue text.
  * @property toStage Next dialogue stage.
  * @property showCondition Condition to show this topic.
@@ -40,17 +40,17 @@ constructor(
 class IfTopic<T>
 @JvmOverloads
 constructor(
-    expr: FaceAnim,
+    chathead: Chathead,
     text: String,
     toStage: T,
     val showCondition: Boolean,
     skipPlayer: Boolean = false,
-) : Topic<T>(expr, text, toStage, skipPlayer) {
+) : Topic<T>(chathead, text, toStage, skipPlayer) {
     /**
-     * Defaults [expr] to [FaceAnim.ASKING].
+     * Defaults [chathead] to [Chathead.ASKING].
      */
     @JvmOverloads
     constructor(text: String, toStage: T, showCondition: Boolean, skipPlayer: Boolean = false) : this(
-        FaceAnim.ASKING, text, toStage, showCondition, skipPlayer
+        Chathead.ASKING, text, toStage, showCondition, skipPlayer
     )
 }

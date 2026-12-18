@@ -3,7 +3,7 @@ package content.global.random.event.securityguard
 import content.global.random.RandomEventNPC
 import core.api.*
 import core.api.utils.WeightBasedTable
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.system.timer.impl.AntiMacro
@@ -34,7 +34,7 @@ class SecurityGuardNPC(
         sendNPCDialogueLines(
             player,
             npc.id,
-            FaceAnim.OLD_DEFAULT,
+            Chathead.OLD_DEFAULT,
             false,
             "My records show you have your recovery questions",
             "set. Here, take this small gift and book and explore the",

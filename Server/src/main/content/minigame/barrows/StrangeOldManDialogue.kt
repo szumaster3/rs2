@@ -4,7 +4,7 @@ import core.api.addItemOrDrop
 import core.api.inEquipment
 import core.api.inInventory
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.END_DIALOGUE
 import core.tools.RandomFunction
 import shared.consts.Items
@@ -18,7 +18,7 @@ class StrangeOldManDialogue : DialogueFile() {
         when (stage) {
             0 -> {
                 if (inEquipment(player!!, Items.JENNICAS_RING_13566)) {
-                    npcl(FaceAnim.NEUTRAL, "The...ring...Jennica...").also { stage++ }
+                    npcl(Chathead.NEUTRAL, "The...ring...Jennica...").also { stage++ }
                 } else {
                     stage = 4
                     handle(componentID, buttonID)
@@ -26,18 +26,18 @@ class StrangeOldManDialogue : DialogueFile() {
             }
 
             // With Jennica's ring in equipment.
-            1 -> playerl(FaceAnim.ASKING, "How do you know about Jennica?").also { stage++ }
-            2 -> npcl(FaceAnim.NEUTRAL, "Jennica... Dig, dig, dig... Dig...").also { stage++ }
-            3 -> playerl(FaceAnim.ASKING, "Dig?").also { stage++ }
+            1 -> playerl(Chathead.ASKING, "How do you know about Jennica?").also { stage++ }
+            2 -> npcl(Chathead.NEUTRAL, "Jennica... Dig, dig, dig... Dig...").also { stage++ }
+            3 -> playerl(Chathead.ASKING, "Dig?").also { stage++ }
 
             // Default dialogue.
             4 -> {
                 when {
                     !inInventory(player!!, Items.SPADE_952) ->
-                        npcl(FaceAnim.HALF_ASKING, "Dig, dig, DIG! You want to dig? You need a spade!").also { stage = 50 }
+                        npcl(Chathead.HALF_ASKING, "Dig, dig, DIG! You want to dig? You need a spade!").also { stage = 50 }
 
                     RandomFunction.random(2) == 0 ->
-                        npcl(FaceAnim.NEUTRAL, "Dig, dig, dig.").also { stage++ }
+                        npcl(Chathead.NEUTRAL, "Dig, dig, dig.").also { stage++ }
 
                     else -> {
                         stage = 5
@@ -51,19 +51,19 @@ class StrangeOldManDialogue : DialogueFile() {
              */
 
             5 -> when (RandomFunction.random(4)) {
-                0 -> npcl(FaceAnim.FURIOUS, "AAAAAAAAARRRRRRGGGGGHHHHHHHH!").also { stage = 10 }
-                1 -> npcl(FaceAnim.ASKING, "Pst, wanna hear a secret?").also { stage = 20 }
-                2 -> npcl(FaceAnim.NEUTRAL, "Knock, knock.").also { stage = 30 }
-                3 -> npcl(FaceAnim.HALF_ASKING, "What? I didn't ask for a book!").also { stage = 40 }
+                0 -> npcl(Chathead.FURIOUS, "AAAAAAAAARRRRRRGGGGGHHHHHHHH!").also { stage = 10 }
+                1 -> npcl(Chathead.ASKING, "Pst, wanna hear a secret?").also { stage = 20 }
+                2 -> npcl(Chathead.NEUTRAL, "Knock, knock.").also { stage = 30 }
+                3 -> npcl(Chathead.HALF_ASKING, "What? I didn't ask for a book!").also { stage = 40 }
             }
 
             // 1.
             10 -> options("What's wrong?", "I'll leave you to it then...").also { stage++ }
             11 -> when (buttonID) {
-                1 -> playerl(FaceAnim.ASKING, "What's wrong?").also { stage++ }
-                2 -> playerl(FaceAnim.STRUGGLE, "I'll leave you to it then...").also { stage = END_DIALOGUE }
+                1 -> playerl(Chathead.ASKING, "What's wrong?").also { stage++ }
+                2 -> playerl(Chathead.STRUGGLE, "I'll leave you to it then...").also { stage = END_DIALOGUE }
             }
-            12 -> npcl(FaceAnim.FURIOUS, "AAAAAAAAARRRRRRGGGGGHHHHHHHH!").also { stage = 10 }
+            12 -> npcl(Chathead.FURIOUS, "AAAAAAAAARRRRRRGGGGGHHHHHHHH!").also { stage = 10 }
 
             // 2.
             20 -> options("Sure!", "No thanks.").also { stage++ }
@@ -71,12 +71,12 @@ class StrangeOldManDialogue : DialogueFile() {
                 1 -> player("Sure!").also { stage++ }
                 2 -> player("No thanks.").also { stage = END_DIALOGUE }
             }
-            22 -> npcl(FaceAnim.LAUGH, "They're not normal!").also { stage = END_DIALOGUE }
+            22 -> npcl(Chathead.LAUGH, "They're not normal!").also { stage = END_DIALOGUE }
 
             // 3.
-            30 -> playerl(FaceAnim.ASKING, "Who's there?").also { stage++ }
-            31 -> npcl(FaceAnim.LAUGH, "A big scary monster, HAHAHAHAHAHAHAHAHAHA!").also { stage++ }
-            32 -> playerl(FaceAnim.HALF_ROLLING_EYES, "Okay...").also { stage = END_DIALOGUE }
+            30 -> playerl(Chathead.ASKING, "Who's there?").also { stage++ }
+            31 -> npcl(Chathead.LAUGH, "A big scary monster, HAHAHAHAHAHAHAHAHAHA!").also { stage++ }
+            32 -> playerl(Chathead.HALF_ROLLING_EYES, "Okay...").also { stage = END_DIALOGUE }
 
             // 4.
             40 -> {
@@ -85,8 +85,8 @@ class StrangeOldManDialogue : DialogueFile() {
             }
 
             // Without a spade.
-            50 -> playerl(FaceAnim.ASKING, "Yes you're right, I probably do. Where can I get one?").also { stage++ }
-            51 -> npcl(FaceAnim.FRIENDLY, "Ohh... Spades have cost me so much hassle - always being pestered for them! I ended up giving in and just putting one at each mound for you forgetful adventurers to use.").also { stage = END_DIALOGUE }
+            50 -> playerl(Chathead.ASKING, "Yes you're right, I probably do. Where can I get one?").also { stage++ }
+            51 -> npcl(Chathead.FRIENDLY, "Ohh... Spades have cost me so much hassle - always being pestered for them! I ended up giving in and just putting one at each mound for you forgetful adventurers to use.").also { stage = END_DIALOGUE }
         }
     }
 }

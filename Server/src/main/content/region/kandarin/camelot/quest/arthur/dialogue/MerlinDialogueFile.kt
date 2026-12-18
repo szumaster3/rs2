@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.world.map.Location
@@ -28,20 +28,20 @@ class MerlinDialogueFile(val forced: Boolean) : DialogueFile() {
                 if (forced && getQuestStage(player!!, Quests.MERLINS_CRYSTAL.questName) == 50) {
                     setQuestStage(player!!, Quests.MERLINS_CRYSTAL.questName, 60)
                     spawnMerlin()
-                    npcl(FaceAnim.HAPPY, "Thank you! Thank you! Thank you!")
+                    npcl(Chathead.HAPPY, "Thank you! Thank you! Thank you!")
                     stage++
                 } else {
-                    npcl(FaceAnim.NEUTRAL, "Excuse me for rushing off like this, but I must get back to my workroom.").also { stage = END_DIALOGUE }
+                    npcl(Chathead.NEUTRAL, "Excuse me for rushing off like this, but I must get back to my workroom.").also { stage = END_DIALOGUE }
                 }
             }
 
             1 -> {
-                npcl(FaceAnim.HAPPY, "It's not fun being trapped in a giant crystal!")
+                npcl(Chathead.HAPPY, "It's not fun being trapped in a giant crystal!")
                 stage++
             }
 
             2 -> {
-                npcl(FaceAnim.HAPPY, "Go speak to King Arthur, I'm sure he'll reward you!")
+                npcl(Chathead.HAPPY, "Go speak to King Arthur, I'm sure he'll reward you!")
                 stage++
             }
 

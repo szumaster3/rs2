@@ -2,7 +2,7 @@ package content.region.other.dorgeshuun.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -17,11 +17,11 @@ class ReldakDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            START_DIALOGUE -> npcl(FaceAnim.OLD_NORMAL, "Do you want to buy some leather armour?").also { stage++ }
+            START_DIALOGUE -> npcl(Chathead.OLD_NORMAL, "Do you want to buy some leather armour?").also { stage++ }
             1 -> options("Yes please.", "No thanks.").also { stage++ }
             2 -> when (buttonId) {
-                1 -> playerl(FaceAnim.FRIENDLY, "Yes please.").also { stage++ }
-                2 -> playerl(FaceAnim.NEUTRAL, "No thanks.").also { stage = 4 }
+                1 -> playerl(Chathead.FRIENDLY, "Yes please.").also { stage++ }
+                2 -> playerl(Chathead.NEUTRAL, "No thanks.").also { stage = 4 }
             }
 
             3 -> {
@@ -29,7 +29,7 @@ class ReldakDialogue(player: Player? = null) : Dialogue(player) {
                 openNpcShop(player, NPCs.RELDAK_5780)
             }
 
-            4 -> npcl(FaceAnim.OLD_NORMAL, "Have a good day!").also { stage = END_DIALOGUE }
+            4 -> npcl(Chathead.OLD_NORMAL, "Have a good day!").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -7,7 +7,7 @@ import core.api.lock
 import core.api.removeAttribute
 import core.api.setAttribute
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.START_DIALOGUE
 
 /**
@@ -39,7 +39,7 @@ class SirReenItchoodDialogue(private val dialogueNum: Int = 0) : DialogueFile() 
 
                     dialogueNum == 2 || getAttribute(player!!, RecruitmentDrive.stageFail, false) -> {
                         npc(
-                            FaceAnim.SAD,
+                            Chathead.SAD,
                             "It's sad to say,",
                             "this test beat you.",
                             "I'll send you to Tiffy,",

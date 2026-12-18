@@ -8,7 +8,7 @@ import content.region.karamja.brimhaven.dialogue.GarvDialogueFile
 import content.region.karamja.brimhaven.dialogue.GruborDialogueFile
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
@@ -76,8 +76,8 @@ class HeroesQuestPlugin : InteractionListener {
                         when (stage) {
                             START_DIALOGUE -> sendNPCDialogue(player, NPCs.PIRATE_GUARD_799, "I don't think Mr Grip will like you opening that. That's his private drinks cabinet.").also { stage++ }
                             1 -> showTopics(
-                                Topic(FaceAnim.NEUTRAL, "He won't notice me having a quick look.", 2),
-                                Topic(FaceAnim.NEUTRAL, "Ok, I'll leave it.", END_DIALOGUE)
+                                Topic(Chathead.NEUTRAL, "He won't notice me having a quick look.", 2),
+                                Topic(Chathead.NEUTRAL, "Ok, I'll leave it.", END_DIALOGUE)
                             )
                             2 ->
                                 end().also {

@@ -2,7 +2,7 @@ package content.region.kandarin.east_ardougne.dialogue.market
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -16,7 +16,7 @@ class GemMerchantDialogue(player: Player? = null) : Dialogue(player) {
     
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HAPPY, "Here, look at my lovely gems.")
+        npc(Chathead.HAPPY, "Here, look at my lovely gems.")
         return true
     }
 

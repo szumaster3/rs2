@@ -1,7 +1,7 @@
 package content.region.kandarin.gnome_stronghold.quest.itgronigen.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -13,16 +13,16 @@ class CreakykneesDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.HALF_ASKING, "Where did you get that lens?")
+        player(Chathead.HALF_ASKING, "Where did you get that lens?")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.OLD_NORMAL, "From that strange metal thing up on the hill.").also { stage++ }
-            1 -> player(FaceAnim.HALF_GUILTY, "You should give that back!").also { stage++ }
-            2 -> npcl(FaceAnim.OLD_NORMAL, "Even if it's cracked?").also { stage++ }
-            3 -> player(FaceAnim.HALF_GUILTY, "Ah, well, I suppose it's of no use. But, still.").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.OLD_NORMAL, "From that strange metal thing up on the hill.").also { stage++ }
+            1 -> player(Chathead.HALF_GUILTY, "You should give that back!").also { stage++ }
+            2 -> npcl(Chathead.OLD_NORMAL, "Even if it's cracked?").also { stage++ }
+            3 -> player(Chathead.HALF_GUILTY, "Ah, well, I suppose it's of no use. But, still.").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -6,7 +6,7 @@ import content.region.kandarin.seers_village.quest.murder.MurderMystery
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
@@ -60,23 +60,23 @@ class GuardDialogueFile : DialogueFile() {
 
         when (getQuestStage(player!!, Quests.MURDER_MYSTERY.questName)) {
             0 -> when (stage) {
-                0 -> playerl(FaceAnim.NEUTRAL, "What's going on here?").also { stage++ }
+                0 -> playerl(Chathead.NEUTRAL, "What's going on here?").also { stage++ }
                 1 -> npcl(
-                    FaceAnim.SAD,
+                    Chathead.SAD,
                     "Oh, it's terrible! Lord Sinclair has been murdered and we don't have any clues as to who or why. We're totally baffled!"
                 ).also { stage++ }
 
-                2 -> npcl(FaceAnim.SAD, "If you can help us we will be very grateful.").also { stage++ }
+                2 -> npcl(Chathead.SAD, "If you can help us we will be very grateful.").also { stage++ }
                 3 -> options("Sure, I'll help.", "You should do your own dirty work.").also { stage++ }
                 4 -> when (buttonID) {
-                    1 -> playerl(FaceAnim.HAPPY, "Sure, I'll help.").also { stage++ }
+                    1 -> playerl(Chathead.HAPPY, "Sure, I'll help.").also { stage++ }
                     2 -> playerl("You should do your own dirty work.").also { stage = 8 }
                 }
 
-                5 -> npcl(FaceAnim.HAPPY, "Thanks a lot!").also { stage++ }
-                6 -> playerl(FaceAnim.NEUTRAL, "What should I be doing to help?").also { stage++ }
+                5 -> npcl(Chathead.HAPPY, "Thanks a lot!").also { stage++ }
+                6 -> playerl(Chathead.NEUTRAL, "What should I be doing to help?").also { stage++ }
                 7 -> npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Look around and investigate who might be responsible. The Sarge said every murder leaves clues to who done it, but frankly we're out of our depth here."
                 )
                     .also { setAttribute(player!!, MurderMystery.attributeRandomMurderer, RandomFunction.random(5)) }
@@ -94,7 +94,7 @@ class GuardDialogueFile : DialogueFile() {
                 1 -> when (buttonID) {
                     1 -> playerl("What should I be doing to help?").also { stage = 2 }
                     2 -> playerl("How did Lord Sinclair die?").also { stage = 3 }
-                    3 -> playerl(FaceAnim.HAPPY, "I know who did it!")
+                    3 -> playerl(Chathead.HAPPY, "I know who did it!")
                         .also {
                             stage = if (MurderMystery.solvedMystery(player!!)) 46
                             else if (MurderMystery.clueCount(player!!) == 1) {
@@ -233,11 +233,11 @@ class GuardDialogueFile : DialogueFile() {
                 43 -> sendDialogue(player!!, "You show the guard the finger prints evidence.").also { stage++ }
                 44 -> npcl("... I'm impressed. How on earth did you think of something like that? I've never heard of such a technique for finding criminals before!").also { stage++ }
                 45 -> npcl("This will come in very handy in the future but we can't arrest someone on just this. I'm afraid you'll still need to find more evidence before we can close this case completely.").also { stage = END_DIALOGUE }
-                46 -> playerl(FaceAnim.HAPPY, "I have conclusive proof who the killer was.").also { stage++ }
-                47 -> npcl(FaceAnim.HAPPY, "You do? That's excellent work. Let's hear it then.").also { stage++ }
+                46 -> playerl(Chathead.HAPPY, "I have conclusive proof who the killer was.").also { stage++ }
+                47 -> npcl(Chathead.HAPPY, "You do? That's excellent work. Let's hear it then.").also { stage++ }
                 48 -> playerl("I don't think it was an intruder, and I don't think Lord Sinclair was killed by being stabbed.").also { stage++ }
                 49 -> npcl("Hmmm? Really? Why not?").also { stage++ }
-                50 -> playerl(FaceAnim.HAPPY, "Nobody heard the guard dog barking, which it would have if it had been an intruder who was responsible.").also { stage++ }
+                50 -> playerl(Chathead.HAPPY, "Nobody heard the guard dog barking, which it would have if it had been an intruder who was responsible.").also { stage++ }
                 51 -> playerl("Nobody heard any signs of a struggle either. I think the knife was there to throw suspicion away from the real culprit.").also { stage++ }
                 52 -> npcl("Yes, that makes sense. But who did do it then?").also { stage++ }
                 53 -> sendDialogue(player!!, "You prove to the guard the thread matches $KILLER's clothes.").also { stage++ }
@@ -246,7 +246,7 @@ class GuardDialogueFile : DialogueFile() {
                 56 -> npcl("Excellent work - have you considered a career as a detective? But I'm afraid it's still not quite enough...").also { stage++ }
                 57 -> sendDialogue(player!!, "You match $KILLER's finger prints with those on the dagger found in the body of Lord Sinclair.").also { stage++ }
                 58 -> npcl(
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "Yes. There's no doubt about it. It must have been $KILLER who killed " + if (KILLERMALE) {
                         "his"
                     } else {
@@ -268,7 +268,7 @@ class GuardDialogueFile : DialogueFile() {
 
                 60 -> npcl("You have our gratitude, and I'm sure the rest of the family's as well, in helping to apprehend the murderer. I'll just take the evidence from you now.").also { stage++ }
                 61 -> sendDialogue(player!!, "You hand over all the evidence.").also { stage++ }
-                62 -> npcl(FaceAnim.HAPPY, "Please accept this reward from the family!").also { stage++ }
+                62 -> npcl(Chathead.HAPPY, "Please accept this reward from the family!").also { stage++ }
                 63 -> finishQuest(player!!, Quests.MURDER_MYSTERY.questName)
                     .also {
                         player!!.inventory.removeAll(EVIDENCE)

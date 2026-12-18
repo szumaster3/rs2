@@ -6,7 +6,7 @@ import content.region.kandarin.east_ardougne.quest.biohazard.dialogue.ElenaBioha
 import core.api.isQuestComplete
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -32,10 +32,10 @@ class ElenaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when(stage) {
-            0 -> npcl(FaceAnim.HALF_ASKING, "Hey, how are you?").also { stage++ }
-            1 -> playerl(FaceAnim.HAPPY, "Good thanks, yourself?").also { stage++ }
-            2 -> npcl(FaceAnim.HALF_THINKING, "Not bad, let me know when you hear from King Lathas again.").also { stage++ }
-            3 -> playerl(FaceAnim.NOD_YES, "Will do.").also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.HALF_ASKING, "Hey, how are you?").also { stage++ }
+            1 -> playerl(Chathead.HAPPY, "Good thanks, yourself?").also { stage++ }
+            2 -> npcl(Chathead.HALF_THINKING, "Not bad, let me know when you hear from King Lathas again.").also { stage++ }
+            3 -> playerl(Chathead.NOD_YES, "Will do.").also { stage = END_DIALOGUE }
         }
         return true
     }

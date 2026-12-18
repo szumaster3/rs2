@@ -2,7 +2,7 @@ package content.global.skill.summoning.familiar.dialogue
 
 import core.api.anyInInventory
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -51,43 +51,43 @@ class BeaverDialogue : Dialogue {
         when (branch) {
             0 -> {
                 when (stage) {
-                    0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "'Ere, you 'ave ze logs, now form zem into a mighty dam!"); stage++ }
-                    1 -> { playerl(FaceAnim.FRIENDLY, "Well, I was thinking of burning, selling, or fletching them."); stage++ }
-                    2 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Sacre bleu! Such a waste."); stage = END_DIALOGUE }
+                    0 -> { npcl(Chathead.CHILD_NEUTRAL, "'Ere, you 'ave ze logs, now form zem into a mighty dam!"); stage++ }
+                    1 -> { playerl(Chathead.FRIENDLY, "Well, I was thinking of burning, selling, or fletching them."); stage++ }
+                    2 -> { npcl(Chathead.CHILD_NEUTRAL, "Sacre bleu! Such a waste."); stage = END_DIALOGUE }
                 }
             }
 
             1 -> {
                 when (stage) {
-                    0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Vot are you doing 'ere when we could be logging and building mighty dams, alors?"); stage++ }
-                    1 -> { playerl(FaceAnim.HALF_ASKING, "Why would I want to build a dam again?"); stage++ }
-                    2 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Why wouldn't you want to build a dam again?"); stage++ }
-                    3 -> { playerl(FaceAnim.FRIENDLY, "I can't argue with that logic."); stage = END_DIALOGUE }
+                    0 -> { npcl(Chathead.CHILD_NEUTRAL, "Vot are you doing 'ere when we could be logging and building mighty dams, alors?"); stage++ }
+                    1 -> { playerl(Chathead.HALF_ASKING, "Why would I want to build a dam again?"); stage++ }
+                    2 -> { npcl(Chathead.CHILD_NEUTRAL, "Why wouldn't you want to build a dam again?"); stage++ }
+                    3 -> { playerl(Chathead.FRIENDLY, "I can't argue with that logic."); stage = END_DIALOGUE }
                 }
             }
 
             2 -> {
                 when (stage) {
-                    0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Pardonnez-moi - you call yourself a lumberjack?"); stage++ }
-                    1 -> { playerl(FaceAnim.FRIENDLY, "No"); stage++ }
-                    2 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Carry on zen."); stage = END_DIALOGUE }
+                    0 -> { npcl(Chathead.CHILD_NEUTRAL, "Pardonnez-moi - you call yourself a lumberjack?"); stage++ }
+                    1 -> { playerl(Chathead.FRIENDLY, "No"); stage++ }
+                    2 -> { npcl(Chathead.CHILD_NEUTRAL, "Carry on zen."); stage = END_DIALOGUE }
                 }
             }
 
             3 -> {
                 when (stage) {
-                    0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Paul Bunyan 'as nothing on moi!"); stage++ }
-                    1 -> { playerl(FaceAnim.FRIENDLY, "Except several feet in height, a better beard, and opposable thumbs."); stage++ }
-                    2 -> { npcl(FaceAnim.CHILD_NEUTRAL, "What was zat?"); stage++ }
-                    3 -> { playerl(FaceAnim.FRIENDLY, "Nothing."); stage = END_DIALOGUE }
+                    0 -> { npcl(Chathead.CHILD_NEUTRAL, "Paul Bunyan 'as nothing on moi!"); stage++ }
+                    1 -> { playerl(Chathead.FRIENDLY, "Except several feet in height, a better beard, and opposable thumbs."); stage++ }
+                    2 -> { npcl(Chathead.CHILD_NEUTRAL, "What was zat?"); stage++ }
+                    3 -> { playerl(Chathead.FRIENDLY, "Nothing."); stage = END_DIALOGUE }
                 }
             }
 
             4 -> {
                 when (stage) {
-                    0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Zis is a fine day make some lumber."); stage++ }
-                    1 -> { playerl(FaceAnim.FRIENDLY, "That it is!"); stage++ }
-                    2 -> { npcl(FaceAnim.CHILD_NEUTRAL, "So why are you talking to moi? Get chopping!"); stage = END_DIALOGUE }
+                    0 -> { npcl(Chathead.CHILD_NEUTRAL, "Zis is a fine day make some lumber."); stage++ }
+                    1 -> { playerl(Chathead.FRIENDLY, "That it is!"); stage++ }
+                    2 -> { npcl(Chathead.CHILD_NEUTRAL, "So why are you talking to moi? Get chopping!"); stage = END_DIALOGUE }
                 }
             }
         }

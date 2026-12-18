@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -37,11 +37,11 @@ private class LennissaDialogueFile : DialogueFile() {
                     }
                     // Talk again if lost ghostly item.
                     !hasItem && getAttribute(player!!, GameAttributes.ZAROS_LENNISSA_TALK, false) -> {
-                        player(FaceAnim.SAD, "Could I have that robe bottom again? I seem to have", "misplaced it somewhere...").also { stage = 57 }
+                        player(Chathead.SAD, "Could I have that robe bottom again? I seem to have", "misplaced it somewhere...").also { stage = 57 }
                     }
                     // Talk again.
                     getAttribute(player!!, GameAttributes.ZAROS_LENNISSA_TALK, false) -> {
-                        player(FaceAnim.ASKING, "Hello Lennissa.", "Can you remind me where to find Dhalak?").also {
+                        player(Chathead.ASKING, "Hello Lennissa.", "Can you remind me where to find Dhalak?").also {
                             stage = (100 + getAttribute(player!!, GameAttributes.ZAROS_PATH_SEQUENCE, 0))
                         }
                     }
@@ -49,7 +49,7 @@ private class LennissaDialogueFile : DialogueFile() {
                     else -> {
                         // Correct path.
                         if(2390 + sequence == npc!!.id && getAttribute(player!!, GameAttributes.ZAROS_KHARRIM_TALK, false)) {
-                            player(FaceAnim.HAPPY,"Hello.", "You would be Lennissa, I take it?").also { stage++ }
+                            player(Chathead.HAPPY,"Hello.", "You would be Lennissa, I take it?").also { stage++ }
                         } else {
                             openDialogue(player!!, WrongLocationDialogue(), npc!!)
                         }
@@ -69,7 +69,7 @@ private class LennissaDialogueFile : DialogueFile() {
             11 -> player("I'm not sure how exactly, but the trail seems to have led me", "to you...").also { stage++ }
             12 -> npc("That makes no sense...", "I served Saradomin faithfully my entire life, then all of", "a sudden I find myself reduced to this state!").also { stage++ }
             13 -> player("Well, it seems as though that may have been the", "cause...").also { stage++ }
-            14 -> npc(FaceAnim.PANICKED, "What?", "Explain yourself.").also { stage++ }
+            14 -> npc(Chathead.PANICKED, "What?", "Explain yourself.").also { stage++ }
             15 -> player("As I understand it, it has something to do with the", "Staff of Armadyl, and your refusal to tell Saradomin", " that it had been stolen...").also { stage++ }
             16 -> npc("What? But...", "But that is not how it happened at all!").also { stage++ }
             17 -> options("Tell em your story", "Goodbye then").also { stage++ }
@@ -111,7 +111,7 @@ private class LennissaDialogueFile : DialogueFile() {
             50 -> playerl("Well, it seems like he didn't, but I don't know why not...").also { stage++ }
             51 -> npc("Please adventurer, discover what foul fate must have", "befallen him for him to have neglected his duty!").also { stage++ }
             52 -> npc("I have not much to offer as reward, but for these spare", "robes I wore while on assignment...").also { stage++ }
-            53 -> npcl(FaceAnim.HALF_GUILTY, "Please find him and discover why I am cursed like this!").also {
+            53 -> npcl(Chathead.HALF_GUILTY, "Please find him and discover why I am cursed like this!").also {
                 setAttribute(player!!, GameAttributes.ZAROS_LENNISSA_TALK, true)
                 if (hasAnItem(player!!, Items.GHOSTLY_ROBE_6108).container == null) addItemOrDrop(player!!, Items.GHOSTLY_ROBE_6108, 1)
                 stage++
@@ -125,17 +125,17 @@ private class LennissaDialogueFile : DialogueFile() {
                 if (freeSlots(player!!) == 0) {
                     sendDialogue(player!!, "You don't have space for the reward.")
                 } else {
-                    npc(FaceAnim.CALM_TALK, "Certainly, I am not sure how, but it returned to me by", "some magic or other.")
+                    npc(Chathead.CALM_TALK, "Certainly, I am not sure how, but it returned to me by", "some magic or other.")
                     if (hasAnItem(player!!, Items.GHOSTLY_ROBE_6108).container == null) addItem(player!!, Items.GHOSTLY_ROBE_6108, 1)
                 }
             }
             // First path.
-            101 -> npc(FaceAnim.HALF_GUILTY, "Dhalak?", "I know not where, but he would try and make the most", "of his situation if he has been cursed, and find a place", "to lift his spirits!").also { stage = 55 }
+            101 -> npc(Chathead.HALF_GUILTY, "Dhalak?", "I know not where, but he would try and make the most", "of his situation if he has been cursed, and find a place", "to lift his spirits!").also { stage = 55 }
             // Second path.
-            102 -> npc(FaceAnim.HALF_GUILTY, "Dhalak?", "Well, he was always a knowledgeable mage, so if this", "curse has befallen him as well, I would suspect he would", "be researching how to free himself of it.").also { stage = 202 }
-            202 -> npc(FaceAnim.HALF_GUILTY, "I would look for a library to find him if I were you.").also { stage = 55 }
+            102 -> npc(Chathead.HALF_GUILTY, "Dhalak?", "Well, he was always a knowledgeable mage, so if this", "curse has befallen him as well, I would suspect he would", "be researching how to free himself of it.").also { stage = 202 }
+            202 -> npc(Chathead.HALF_GUILTY, "I would look for a library to find him if I were you.").also { stage = 55 }
             // Third path.
-            103 -> npc(FaceAnim.HALF_GUILTY, "Dhalak?", "He was always a loyal follower of Saradomin... I think", "he would have found an altar to Saradomin so that he", "may pray for this curse to be lifted.").also { stage = 55 }
+            103 -> npc(Chathead.HALF_GUILTY, "Dhalak?", "He was always a loyal follower of Saradomin... I think", "he would have found an altar to Saradomin so that he", "may pray for this curse to be lifted.").also { stage = 55 }
         }
     }
 }

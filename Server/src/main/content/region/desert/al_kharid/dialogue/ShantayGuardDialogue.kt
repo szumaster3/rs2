@@ -4,7 +4,7 @@ import content.global.skill.agility.AgilityHandler
 import core.api.*
 import core.game.node.entity.combat.DeathTask
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -32,7 +32,7 @@ class ShantayGuardDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
         if (npc != null && npc.id != NPCs.SHANTAY_GUARD_837) {
-            npc(FaceAnim.HALF_GUILTY, "Hello there!")
+            npc(Chathead.HALF_GUILTY, "Hello there!")
             stage = 0
         } else {
             npc("Go talk to Shantay. I'm on duty and I don't have time", "to talk to the likes of you!")
@@ -43,15 +43,15 @@ class ShantayGuardDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_GUILTY, "What can I do for you?").also { stage++ }
+            0 -> npc(Chathead.HALF_GUILTY, "What can I do for you?").also { stage++ }
             1 -> options("I'd like to go into the desert please.", "Nothing thanks.").also { stage++ }
             2 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "I'd like to go into the desert please.").also { stage = 10 }
+                1 -> player(Chathead.HALF_GUILTY, "I'd like to go into the desert please.").also { stage = 10 }
                 2 -> end()
             }
-            10 -> npc(FaceAnim.HALF_GUILTY, "Of course!").also { stage++ }
+            10 -> npc(Chathead.HALF_GUILTY, "Of course!").also { stage++ }
             11 -> if (!player.inventory.containsItem(PASS)) {
-                npcl(FaceAnim.NEUTRAL, "You need a Shantay pass to get through this gate. See Shantay, he will sell you one for a very reasonable price.").also { stage = END_DIALOGUE }
+                npcl(Chathead.NEUTRAL, "You need a Shantay pass to get through this gate. See Shantay, he will sell you one for a very reasonable price.").also { stage = END_DIALOGUE }
             } else {
                 npc("Can I see your Desert Pass please?").also { stage = 13 }
             }

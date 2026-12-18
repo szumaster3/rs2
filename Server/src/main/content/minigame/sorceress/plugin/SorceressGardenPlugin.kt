@@ -4,7 +4,7 @@ import content.minigame.sorceress.dialogue.SorceressApprenticeDialogue
 import content.minigame.sorceress.plugin.SorceressGardenPlugin.SeasonDefinitions.Companion.forGateId
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -73,7 +73,7 @@ class SorceressGardenPlugin : InteractionListener {
             if (player.getSavedData().globalData.hasSpokenToApprentice()) {
                 SorceressApprenticeDialogue.teleport(npc, player)
             } else {
-                sendNPCDialogue(player, node.id, "I can't do that now, I'm far too busy sweeping.", FaceAnim.HALF_GUILTY)
+                sendNPCDialogue(player, node.id, "I can't do that now, I'm far too busy sweeping.", Chathead.HALF_GUILTY)
             }
             return@on true
         }
@@ -400,11 +400,11 @@ private class SqirkMakingDialogue(
     override fun open(vararg args: Any?): Boolean {
         dialogueId = args[0] as Int
         when (dialogueId) {
-            0 -> player(FaceAnim.THINKING, "I should get an empty beer glass to", "hold the juice before I squeeze the fruit.")
+            0 -> player(Chathead.THINKING, "I should get an empty beer glass to", "hold the juice before I squeeze the fruit.")
             1 -> {
                 definition = SorceressGardenPlugin.SeasonDefinitions.forFruitId(args[1] as Int)
                 if (definition == null) end()
-                player(FaceAnim.THINKING, "I think I should wait till I have", "enough fruits to make a full glass.")
+                player(Chathead.THINKING, "I think I should wait till I have", "enough fruits to make a full glass.")
             }
         }
         stage = 0

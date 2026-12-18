@@ -2,7 +2,7 @@ package content.region.other.keldagrim.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,29 +17,29 @@ class AgmundiDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.OLD_NOT_INTERESTED, "Oh no, not another human... what do you want then?").also { stage++ }
-            1 -> player(FaceAnim.ASKING, "Oh, do you get humans here often?").also { stage++ }
-            2 -> npc(FaceAnim.OLD_NORMAL, "Not that often, no, but sometimes.").also { stage++ }
-            3 -> npc(FaceAnim.OLD_NORMAL, "Of course, since you people are too big for dwarven", "clothes, they typically don't stay very long.").also { stage++ }
-            4 -> player(FaceAnim.SUSPICIOUS, "Why don't you make bigger clothes then?").also { stage++ }
-            5 -> npc(FaceAnim.OLD_NOT_INTERESTED, "What'd be the point? Besides, I don't make", "these clothes myself.").also { stage++ }
+            0 -> npc(Chathead.OLD_NOT_INTERESTED, "Oh no, not another human... what do you want then?").also { stage++ }
+            1 -> player(Chathead.ASKING, "Oh, do you get humans here often?").also { stage++ }
+            2 -> npc(Chathead.OLD_NORMAL, "Not that often, no, but sometimes.").also { stage++ }
+            3 -> npc(Chathead.OLD_NORMAL, "Of course, since you people are too big for dwarven", "clothes, they typically don't stay very long.").also { stage++ }
+            4 -> player(Chathead.SUSPICIOUS, "Why don't you make bigger clothes then?").also { stage++ }
+            5 -> npc(Chathead.OLD_NOT_INTERESTED, "What'd be the point? Besides, I don't make", "these clothes myself.").also { stage++ }
             6 -> showTopics(
-                    Topic(FaceAnim.HALF_ASKING, "Who makes these clothes then?", 10),
-                    Topic(FaceAnim.FRIENDLY, "I still want to buy your clothes.", 8, true),
-                    Topic(FaceAnim.HALF_ASKING, "So do you have any quests for me?", 20)
+                    Topic(Chathead.HALF_ASKING, "Who makes these clothes then?", 10),
+                    Topic(Chathead.FRIENDLY, "I still want to buy your clothes.", 8, true),
+                    Topic(Chathead.HALF_ASKING, "So do you have any quests for me?", 20)
             )
             8 -> {
                 end()
                 openNpcShop(player, NPCs.AGMUNDI_2161)
             }
-            10 -> npc(FaceAnim.OLD_DEFAULT, "Oh, my sister, she lives in Keldagrim-East.", "Has a little stall on the other side of", "the Kelda.").also { stage++ }
-            11 -> npc(FaceAnim.OLD_DEFAULT, "If she only worked a little harder, like me,", "she wouldn't have to live in the sewers of the city.", "Shame really.").also { stage++ }
-            12 -> player(FaceAnim.HALF_ASKING, "The sewers? Your sister lives in the sewers?").also { stage++ }
-            13 -> npc(FaceAnim.OLD_SAD, "Keldagrim-East, such a ghastly place.", "Not civil, polite and clean like we are in the West.").also { stage++ }
-            14 -> player(FaceAnim.SUSPICIOUS, "Uh-huh.").also { stage = END_DIALOGUE }
-            20 -> npc(FaceAnim.OLD_NOT_INTERESTED, "Quests? Why would I have any quests?").also { stage++ }
-            21 -> player(FaceAnim.FRIENDLY, "Oh, just anything to do would be fine.").also { stage++ }
-            22 -> npc(FaceAnim.OLD_NOT_INTERESTED, "No, not right now... maybe I'll have something", "for you to do later, but nothing at the moment.").also { stage = END_DIALOGUE }
+            10 -> npc(Chathead.OLD_DEFAULT, "Oh, my sister, she lives in Keldagrim-East.", "Has a little stall on the other side of", "the Kelda.").also { stage++ }
+            11 -> npc(Chathead.OLD_DEFAULT, "If she only worked a little harder, like me,", "she wouldn't have to live in the sewers of the city.", "Shame really.").also { stage++ }
+            12 -> player(Chathead.HALF_ASKING, "The sewers? Your sister lives in the sewers?").also { stage++ }
+            13 -> npc(Chathead.OLD_SAD, "Keldagrim-East, such a ghastly place.", "Not civil, polite and clean like we are in the West.").also { stage++ }
+            14 -> player(Chathead.SUSPICIOUS, "Uh-huh.").also { stage = END_DIALOGUE }
+            20 -> npc(Chathead.OLD_NOT_INTERESTED, "Quests? Why would I have any quests?").also { stage++ }
+            21 -> player(Chathead.FRIENDLY, "Oh, just anything to do would be fine.").also { stage++ }
+            22 -> npc(Chathead.OLD_NOT_INTERESTED, "No, not right now... maybe I'll have something", "for you to do later, but nothing at the moment.").also { stage = END_DIALOGUE }
         }
         return true
     }

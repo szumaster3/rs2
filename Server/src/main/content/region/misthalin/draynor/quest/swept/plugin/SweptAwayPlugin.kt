@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -63,13 +63,13 @@ class SweptAwayPlugin : InteractionListener {
          */
 
         on(NPCs.NORMAN_8203, IntType.NPC, "talk-to") { player, _ ->
-            sendNPCDialogue(player, NPCs.NORMAN_8203, "Moo-ooooooooooo?", FaceAnim.CHILD_NORMAL)
+            sendNPCDialogue(player, NPCs.NORMAN_8203, "Moo-ooooooooooo?", Chathead.CHILD_NORMAL)
             addDialogueAction(player) { p, _ ->
                 sendNPCDialogue(
                     p,
                     NPCs.SWEPT_MAGGIE_8078,
                     "I wouldn't pester Norman at the mo - he's a bit on edge, what with Babe being poorly. The sneezing really gets to him!",
-                    FaceAnim.NEUTRAL
+                    Chathead.NEUTRAL
                 )
             }
             return@on true
@@ -80,13 +80,13 @@ class SweptAwayPlugin : InteractionListener {
          */
 
         on(NPCs.BABE_8204, IntType.NPC, "talk-to") { player, _ ->
-            sendNPCDialogue(player, NPCs.BABE_8204, "*Sniff* *sniffle* *snort* Ah-choo!", FaceAnim.CHILD_NORMAL)
+            sendNPCDialogue(player, NPCs.BABE_8204, "*Sniff* *sniffle* *snort* Ah-choo!", Chathead.CHILD_NORMAL)
             addDialogueAction(player) { p, _ ->
                 sendNPCDialogue(
                     p,
                     NPCs.SWEPT_MAGGIE_8078,
                     "I wouldn't get too close to her if I were you. I gave her a portion of that goulash, so she's on the mend, but she still might be a bit contagious.",
-                    FaceAnim.NEUTRAL
+                    Chathead.NEUTRAL
                 )
             }
             return@on true
@@ -108,10 +108,10 @@ class SweptAwayPlugin : InteractionListener {
                 if (questStage == 4) {
                     setAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_CAULDRON_STIRRED, true)
                 }
-                sendPlayerDialogue(player, "There, that should do it.", FaceAnim.NEUTRAL)
+                sendPlayerDialogue(player, "There, that should do it.", Chathead.NEUTRAL)
             } else {
                 animate(player, SweptUtils.STIR_ANIMATION)
-                sendPlayerDialogue(player, "What was that?", FaceAnim.EXTREMELY_SHOCKED)
+                sendPlayerDialogue(player, "What was that?", Chathead.EXTREMELY_SHOCKED)
                 addDialogueAction(player) { p, _ -> openDialogue(p, MaggieSceneryInteraction()) }
             }
             return@on true
@@ -138,22 +138,22 @@ class SweptAwayPlugin : InteractionListener {
                 SweptUtils.N_CRATE -> {
                     animate(player, SweptUtils.TAKE_NEWT_FROM_CRATE_ANIMATION)
                     sendMessage(player, "You pull out a newt. It wriggles out of your hand and back into the crate.")
-                    sendPlayerDialogue(player, "Bleh! A newt!", FaceAnim.EXTREMELY_SHOCKED)
+                    sendPlayerDialogue(player, "Bleh! A newt!", Chathead.EXTREMELY_SHOCKED)
                 }
                 SweptUtils.T_CRATE -> {
                     animate(player, SweptUtils.TAKE_FROG_FROM_CRATE_ANIMATION)
                     sendMessage(player, "You pull out a toad. It wriggles out of your hand and back into the crate.")
-                    sendPlayerDialogue(player, "Yuk! A toad!", FaceAnim.EXTREMELY_SHOCKED)
+                    sendPlayerDialogue(player, "Yuk! A toad!", Chathead.EXTREMELY_SHOCKED)
                 }
                 SweptUtils.NT_CRATE -> {
                     if (rand == 0) {
                         animate(player, SweptUtils.TAKE_FROG_FROM_CRATE_ANIMATION)
                         sendMessage(player, "You pull out a toad. It wriggles out of your hand and back into the crate.")
-                        sendPlayerDialogue(player, "Yuk! A toad!", FaceAnim.EXTREMELY_SHOCKED)
+                        sendPlayerDialogue(player, "Yuk! A toad!", Chathead.EXTREMELY_SHOCKED)
                     } else {
                         animate(player, SweptUtils.TAKE_NEWT_FROM_CRATE_ANIMATION)
                         sendMessage(player, "You pull out a newt. It wriggles out of your hand and back into the crate.")
-                        sendPlayerDialogue(player, "Bleh! A newt!", FaceAnim.EXTREMELY_SHOCKED)
+                        sendPlayerDialogue(player, "Bleh! A newt!", Chathead.EXTREMELY_SHOCKED)
                     }
                 }
             }
@@ -169,7 +169,7 @@ class SweptAwayPlugin : InteractionListener {
             if (!getAttribute(player, GameAttributes.QUEST_SWEPT_AWAY_LABELS_COMPLETE, false)) {
                 sendNPCDialogueLines(
                     player, NPCs.SWEPT_GUS_8205,
-                    FaceAnim.HALF_THINKING,false, "No! remember what I said: we can't waste the stock.",
+                    Chathead.HALF_THINKING,false, "No! remember what I said: we can't waste the stock.",
                     "One look should be enough. We wouldn't want to get",
                     "Ms. Hetty Annoyed."
                 )
@@ -330,8 +330,8 @@ class SweptAwayPlugin : InteractionListener {
         override fun handle(componentID: Int, buttonID: Int) {
             npc = NPC(NPCs.SWEPT_LOTTIE_8206)
             when (stage) {
-                0 -> npc(FaceAnim.SAD, "Eh? Something looks very wrong. Not all the creatures", "are there!").also { stage++ }
-                1 -> npc(FaceAnim.SAD, "I'll just put things back to how they were and have a", "look for the missing critters.").also { stage++ }
+                0 -> npc(Chathead.SAD, "Eh? Something looks very wrong. Not all the creatures", "are there!").also { stage++ }
+                1 -> npc(Chathead.SAD, "I'll just put things back to how they were and have a", "look for the missing critters.").also { stage++ }
                 2 -> {
                     openInterface(player!!, Components.FADE_TO_BLACK_120)
                     openInterface(player!!, Components.FADE_FROM_BLACK_170)
@@ -342,7 +342,7 @@ class SweptAwayPlugin : InteractionListener {
                     stage++
                     handle(componentID, buttonID)
                 }
-                3 -> npc(FaceAnim.HAPPY, "Not to worry - I found everyone! All the critters are", "accounted for, you're fine to start over.").also { stage = END_DIALOGUE }
+                3 -> npc(Chathead.HAPPY, "Not to worry - I found everyone! All the critters are", "accounted for, you're fine to start over.").also { stage = END_DIALOGUE }
             }
         }
     }

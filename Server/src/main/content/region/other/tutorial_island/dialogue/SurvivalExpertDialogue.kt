@@ -6,7 +6,7 @@ import content.region.other.tutorial_island.plugin.TutorialSupplies
 import content.region.other.tutorial_island.plugin.TutorialSupplies.Supply
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
@@ -35,12 +35,12 @@ class SurvivalExpertDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         when (tutStage) {
-            4 -> npc(FaceAnim.FRIENDLY, "Hello there, newcomer. My name is Brynna. My job is", "to teach you a few survival tips and tricks. First off", "we're going to start with the most basic survival skill of", "all: making a fire.")
-            5, 6, 14, 15 -> npc(FaceAnim.NEUTRAL, "Light the logs in your backpack to make a fire.").also { stage = 100 }
-            8 -> npcl(FaceAnim.FRIENDLY, "Light the logs in your backpack to make a fire.").also { stage = 100 }
-            11 -> npc(FaceAnim.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.")
-            12 -> npc(FaceAnim.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.").also { stage = 100 }
-            16 -> npcl(FaceAnim.HALF_ASKING, "Hello again. Is there something you'd like to hear more about?")
+            4 -> npc(Chathead.FRIENDLY, "Hello there, newcomer. My name is Brynna. My job is", "to teach you a few survival tips and tricks. First off", "we're going to start with the most basic survival skill of", "all: making a fire.")
+            5, 6, 14, 15 -> npc(Chathead.NEUTRAL, "Light the logs in your backpack to make a fire.").also { stage = 100 }
+            8 -> npcl(Chathead.FRIENDLY, "Light the logs in your backpack to make a fire.").also { stage = 100 }
+            11 -> npc(Chathead.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.")
+            12 -> npc(Chathead.HAPPY, "Well done! Next we need to get some food in our", "bellies. We'll need something to cook. There are shrimp", "in the pond there, so let's catch and cook some.").also { stage = 100 }
+            16 -> npcl(Chathead.HALF_ASKING, "Hello again. Is there something you'd like to hear more about?")
             else -> {
                 end()
                 sendChatboxMessage(player, "You should complete your objective before talking to Brynna.")
@@ -121,27 +121,27 @@ class SurvivalExpertDialogue(player: Player? = null) : Dialogue(player) {
                     5 -> player("Tell me about Cooking again.").also { stage = 16 }
                 }
 
-                2 -> npcl(FaceAnim.FRIENDLY, "Every skill is listed in the skills menu. Here you can see what your current levels are and how much experience you have.").also { stage++ }
-                3 -> npcl(FaceAnim.FRIENDLY, "As you move your mouse over the various skills the small yellow popup box will show you the exact amount of experience you have and how much is needed to get to the next level.").also { stage++ }
-                4 -> npcl(FaceAnim.FRIENDLY, "You can also click on a skill to open up the relevant skillguide. In the skillguide, you can see all of the unlocks available in that skill.").also { stage++ }
+                2 -> npcl(Chathead.FRIENDLY, "Every skill is listed in the skills menu. Here you can see what your current levels are and how much experience you have.").also { stage++ }
+                3 -> npcl(Chathead.FRIENDLY, "As you move your mouse over the various skills the small yellow popup box will show you the exact amount of experience you have and how much is needed to get to the next level.").also { stage++ }
+                4 -> npcl(Chathead.FRIENDLY, "You can also click on a skill to open up the relevant skillguide. In the skillguide, you can see all of the unlocks available in that skill.").also { stage++ }
 
-                5 -> npcl(FaceAnim.HALF_ASKING, "Is there anything else you'd like to hear more about?").also { stage = 0 }
+                5 -> npcl(Chathead.HALF_ASKING, "Is there anything else you'd like to hear more about?").also { stage = 0 }
 
-                6 -> npcl(FaceAnim.FRIENDLY, "Woodcutting, eh? Don't worry, newcomer, it's really very easy. Simply equip your axe and click on a nearby tree to chop away.").also { stage++ }
-                7 -> npcl(FaceAnim.FRIENDLY, "As you explore the mainland you will discover many different kinds of trees that will require different Woodcutting levels to chop down.").also { stage++ }
-                8 -> npcl(FaceAnim.FRIENDLY, "Logs are not only useful for making fires. Many archers use the skill known as Fletching to craft their own bows and arrows from trees.").also { stage = 5 }
+                6 -> npcl(Chathead.FRIENDLY, "Woodcutting, eh? Don't worry, newcomer, it's really very easy. Simply equip your axe and click on a nearby tree to chop away.").also { stage++ }
+                7 -> npcl(Chathead.FRIENDLY, "As you explore the mainland you will discover many different kinds of trees that will require different Woodcutting levels to chop down.").also { stage++ }
+                8 -> npcl(Chathead.FRIENDLY, "Logs are not only useful for making fires. Many archers use the skill known as Fletching to craft their own bows and arrows from trees.").also { stage = 5 }
 
-                9  -> npcl(FaceAnim.FRIENDLY, "Certainly, newcomer. When you have logs simply use your tinderbox on them. If successful, you will start a fire.").also { stage++ }
-                10 -> npcl(FaceAnim.FRIENDLY, "You can also set fire to logs you find lying on the floor already, and some other things can also be set alight...").also { stage++ }
-                11 -> npcl(FaceAnim.FRIENDLY, "A tinderbox is always a useful item to keep around!").also { stage = 5 }
+                9  -> npcl(Chathead.FRIENDLY, "Certainly, newcomer. When you have logs simply use your tinderbox on them. If successful, you will start a fire.").also { stage++ }
+                10 -> npcl(Chathead.FRIENDLY, "You can also set fire to logs you find lying on the floor already, and some other things can also be set alight...").also { stage++ }
+                11 -> npcl(Chathead.FRIENDLY, "A tinderbox is always a useful item to keep around!").also { stage = 5 }
 
-                12 -> npcl(FaceAnim.FRIENDLY, "Ah, yes. Fishing! Fishing is undoubtedly one of the more popular hobbies here in ${GameWorld.settings?.name}!").also { stage++ }
-                13 -> npcl(FaceAnim.FRIENDLY, "Whenever you see sparkling waters, you can be sure there's probably some good fishing to be had there!").also { stage++ }
-                14 -> npcl(FaceAnim.FRIENDLY, "Not only are fish absolutely delicious when cooked, they will also heal lost health.").also { stage++ }
-                15 -> npcl(FaceAnim.FRIENDLY, "I would recommend everybody has a go at Fishing at least once in their lives!").also { stage = 5 }
+                12 -> npcl(Chathead.FRIENDLY, "Ah, yes. Fishing! Fishing is undoubtedly one of the more popular hobbies here in ${GameWorld.settings?.name}!").also { stage++ }
+                13 -> npcl(Chathead.FRIENDLY, "Whenever you see sparkling waters, you can be sure there's probably some good fishing to be had there!").also { stage++ }
+                14 -> npcl(Chathead.FRIENDLY, "Not only are fish absolutely delicious when cooked, they will also heal lost health.").also { stage++ }
+                15 -> npcl(Chathead.FRIENDLY, "I would recommend everybody has a go at Fishing at least once in their lives!").also { stage = 5 }
 
-                16 -> npcl(FaceAnim.FRIENDLY, "Yes, the most basic of survival techniques. Most simple foods can be used on a fire to cook them. If you're feeling a bit fancier, you can also use a range to cook the food instead.").also { stage++ }
-                17 -> npcl(FaceAnim.FRIENDLY, "Eating cooked food will restore lost health. The harder something is to cook, the more it will heal you.").also { stage = 5 }
+                16 -> npcl(Chathead.FRIENDLY, "Yes, the most basic of survival techniques. Most simple foods can be used on a fire to cook them. If you're feeling a bit fancier, you can also use a range to cook the food instead.").also { stage++ }
+                17 -> npcl(Chathead.FRIENDLY, "Eating cooked food will restore lost health. The harder something is to cook, the more it will heal you.").also { stage = 5 }
             }
         }
         return true

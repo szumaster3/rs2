@@ -2,7 +2,7 @@ package content.global.skill.summoning.familiar.dialogue
 
 import core.api.anyInEquipment
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -28,7 +28,7 @@ class DesertWyrmDialogue : Dialogue {
         npc = args[0] as NPC
         if (anyInEquipment(player, *PICKAXE)) {
             branch = 0
-            npcl(FaceAnim.CHILD_NEUTRAL, "If you have that pick, why make me dig?")
+            npcl(Chathead.CHILD_NEUTRAL, "If you have that pick, why make me dig?")
             stage = 0
             return true
         }
@@ -37,10 +37,10 @@ class DesertWyrmDialogue : Dialogue {
         stage = 0
 
         when (branch) {
-            1 -> npcl(FaceAnim.CHILD_NEUTRAL, "This is so unsafe...I should have a hard hat for this work...")
-            2 -> npcl(FaceAnim.CHILD_NEUTRAL, "You can't touch me, I'm part of the union!")
-            3 -> npcl(FaceAnim.CHILD_NEUTRAL, "You know, you might want to register with the union.")
-            4 -> npcl(FaceAnim.CHILD_NEUTRAL, "Why are you ignoring that good ore seam, " + player.username + "?")
+            1 -> npcl(Chathead.CHILD_NEUTRAL, "This is so unsafe...I should have a hard hat for this work...")
+            2 -> npcl(Chathead.CHILD_NEUTRAL, "You can't touch me, I'm part of the union!")
+            3 -> npcl(Chathead.CHILD_NEUTRAL, "You know, you might want to register with the union.")
+            4 -> npcl(Chathead.CHILD_NEUTRAL, "Why are you ignoring that good ore seam, " + player.username + "?")
         }
 
         return true
@@ -50,41 +50,41 @@ class DesertWyrmDialogue : Dialogue {
         when (branch) {
             0 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.FRIENDLY, "Because it's a little quicker and easier on my arms."); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "I should take industrial action over this..."); stage++ }
-                    2 -> { playerl(FaceAnim.FRIENDLY, "You mean you won't work for me any more?"); stage++ }
-                    3 -> { npcl(FaceAnim.CHILD_NEUTRAL, "No. It means me and the lads feed you legs-first into some industrial machinery, maybe the Blast Furnace."); stage++ }
-                    4 -> { playerl(FaceAnim.FRIENDLY, "I'll just be over here, digging."); stage++ }
-                    5 -> { npcl(FaceAnim.CHILD_NEUTRAL, "That's the spirit, lad!"); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.FRIENDLY, "Because it's a little quicker and easier on my arms."); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "I should take industrial action over this..."); stage++ }
+                    2 -> { playerl(Chathead.FRIENDLY, "You mean you won't work for me any more?"); stage++ }
+                    3 -> { npcl(Chathead.CHILD_NEUTRAL, "No. It means me and the lads feed you legs-first into some industrial machinery, maybe the Blast Furnace."); stage++ }
+                    4 -> { playerl(Chathead.FRIENDLY, "I'll just be over here, digging."); stage++ }
+                    5 -> { npcl(Chathead.CHILD_NEUTRAL, "That's the spirit, lad!"); stage = END_DIALOGUE }
                 }
             }
             1 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.FRIENDLY, "Well, I could get you a rune helm if you like - those are pretty hard."); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Keep that up and you'll have the union on your back, " + player.username + "."); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.FRIENDLY, "Well, I could get you a rune helm if you like - those are pretty hard."); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "Keep that up and you'll have the union on your back, " + player.username + "."); stage = END_DIALOGUE }
                 }
             }
             2 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.HALF_ASKING, "Is that some official no touching policy or something?"); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "You really don't get it, do you " + player.username + "?"); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.HALF_ASKING, "Is that some official no touching policy or something?"); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "You really don't get it, do you " + player.username + "?"); stage = END_DIALOGUE }
                 }
             }
             3 -> {
                 when (stage) {
-                    0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "I stop bugging you to join the union."); stage++ }
-                    1 -> { playerl(FaceAnim.FRIENDLY, "Ask that again later; I'll have to consider that generous proposal."); stage = END_DIALOGUE }
+                    0 -> { npcl(Chathead.CHILD_NEUTRAL, "I stop bugging you to join the union."); stage++ }
+                    1 -> { playerl(Chathead.FRIENDLY, "Ask that again later; I'll have to consider that generous proposal."); stage = END_DIALOGUE }
                 }
             }
             4 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.HALF_ASKING, "Which ore seam?"); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "There's a good ore seam right underneath us at this very moment."); stage++ }
-                    2 -> { playerl(FaceAnim.HALF_ASKING, "Great! How long will it take for you to get to it?"); stage++ }
-                    3 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Five years, give or take."); stage++ }
-                    4 -> { playerl(FaceAnim.FRIENDLY, "Five years!"); stage++ }
-                    5 -> { npcl(FaceAnim.CHILD_NEUTRAL, "That's if we go opencast, mind. I could probably reach it in three if I just dug."); stage++ }
-                    6 -> { playerl(FaceAnim.FRIENDLY, "Right. I see. I think I'll skip it thanks."); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.HALF_ASKING, "Which ore seam?"); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "There's a good ore seam right underneath us at this very moment."); stage++ }
+                    2 -> { playerl(Chathead.HALF_ASKING, "Great! How long will it take for you to get to it?"); stage++ }
+                    3 -> { npcl(Chathead.CHILD_NEUTRAL, "Five years, give or take."); stage++ }
+                    4 -> { playerl(Chathead.FRIENDLY, "Five years!"); stage++ }
+                    5 -> { npcl(Chathead.CHILD_NEUTRAL, "That's if we go opencast, mind. I could probably reach it in three if I just dug."); stage++ }
+                    6 -> { playerl(Chathead.FRIENDLY, "Right. I see. I think I'll skip it thanks."); stage = END_DIALOGUE }
                 }
             }
         }

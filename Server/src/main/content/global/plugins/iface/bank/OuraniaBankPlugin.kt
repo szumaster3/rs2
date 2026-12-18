@@ -2,7 +2,7 @@ package content.global.plugins.iface.bank
 
 import core.api.*
 import core.game.component.Component
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
@@ -47,7 +47,7 @@ class OuraniaBankPlugin : InteractionListener, InterfaceListener {
             if (action != "open" && action != "collect") return@onNative false
 
             if (!removeItem(player, Item(runeItemId, 20))) {
-                sendNPCDialogue(player, NPCs.ENIOLA_6362, "You need at least 20 of that rune type to access your bank.", FaceAnim.NEUTRAL)
+                sendNPCDialogue(player, NPCs.ENIOLA_6362, "You need at least 20 of that rune type to access your bank.", Chathead.NEUTRAL)
                 return@onNative true
             }
 

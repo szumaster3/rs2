@@ -4,7 +4,7 @@ import content.data.Quests
 
 import content.region.misthalin.varrock.quest.dragon.DragonSlayer
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -29,7 +29,7 @@ class WormbrainDialogue(player: Player? = null) : Dialogue(player) {
         quest = player.getQuestRepository().getQuest(Quests.DRAGON_SLAYER.questName)
         stage = when (quest!!.getStage(player)) {
             else -> {
-                npc(FaceAnim.OLD_DEFAULT, "Whut you want?")
+                npc(Chathead.OLD_DEFAULT, "Whut you want?")
                 -1
             }
         }
@@ -51,7 +51,7 @@ class WormbrainDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     500 -> {
-                        npc(FaceAnim.OLD_DEFAULT, "So? Why should I be giving it to you? What you do", "for Wormbrain?")
+                        npc(Chathead.OLD_DEFAULT, "So? Why should I be giving it to you? What you do", "for Wormbrain?")
                         stage = 501
                     }
 
@@ -61,7 +61,7 @@ class WormbrainDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     502 -> {
-                        npc(FaceAnim.OLD_DEFAULT, "Me not stoopid, it worth at least 10,000 coins!")
+                        npc(Chathead.OLD_DEFAULT, "Me not stoopid, it worth at least 10,000 coins!")
                         stage = 503
                     }
 
@@ -98,7 +98,7 @@ class WormbrainDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     507 -> {
-                        npc(FaceAnim.OLD_DEFAULT, "Fank you very much! Now me can bribe da guards,", "hehehe.")
+                        npc(Chathead.OLD_DEFAULT, "Fank you very much! Now me can bribe da guards,", "hehehe.")
                         stage = 508
                     }
 
@@ -134,7 +134,7 @@ class WormbrainDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             10 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Me not sure. Me pick some stuff up and take it away.")
+                npc(Chathead.OLD_DEFAULT, "Me not sure. Me pick some stuff up and take it away.")
                 stage = 11
             }
 
@@ -144,7 +144,7 @@ class WormbrainDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             12 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Umm...no.")
+                npc(Chathead.OLD_DEFAULT, "Umm...no.")
                 stage = 13
             }
 
@@ -154,7 +154,7 @@ class WormbrainDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             14 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Oh, right.")
+                npc(Chathead.OLD_DEFAULT, "Oh, right.")
                 stage = 15
             }
 

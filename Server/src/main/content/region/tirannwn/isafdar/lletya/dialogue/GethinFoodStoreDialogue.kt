@@ -2,7 +2,7 @@ package content.region.tirannwn.isafdar.lletya.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -18,7 +18,7 @@ class GethinFoodStoreDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.FRIENDLY, "Can I help you at all?")
+        npc(Chathead.FRIENDLY, "Can I help you at all?")
         return true
     }
 
@@ -30,7 +30,7 @@ class GethinFoodStoreDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     openNpcShop(player, npc.id)
                 }
-                2 -> player(FaceAnim.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
+                2 -> player(Chathead.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
             }
         }
         return true

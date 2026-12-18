@@ -6,7 +6,7 @@ import core.api.removeItemFromSlot
 import core.api.sendMessage
 import core.api.setAttribute
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
@@ -44,7 +44,7 @@ class ManDialogue(player: Player? = null) : Dialogue(player) {
             }
             return true
         }
-        player(FaceAnim.HALF_GUILTY, "Hello, how's it going?")
+        player(Chathead.HALF_GUILTY, "Hello, how's it going?")
         stage = RandomFunction.random(0, 5)
         if (stage == 1) {
             stage = 0
@@ -60,14 +60,14 @@ class ManDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_GUILTY, "I'm very well thank you.").also { stage = END_DIALOGUE }
-            2 -> npc(FaceAnim.HALF_GUILTY, "Who are you?").also { stage = 6 }
-            3 -> npc(FaceAnim.HALF_GUILTY, "I'm fine, how are you?").also { stage = 8 }
-            4 -> npc(FaceAnim.HALF_GUILTY, "No, I don't want to buy anything!").also { stage = END_DIALOGUE }
-            5 -> npc(FaceAnim.HALF_GUILTY, "I think we need a new king. The one we've got isn't", "very good.").also { stage = END_DIALOGUE }
-            6 -> player(FaceAnim.HALF_GUILTY, "I'm a bold adventurer.").also { stage++ }
-            7 -> npc(FaceAnim.HALF_GUILTY, "Ah, a very noble profession.").also { stage = END_DIALOGUE }
-            8 -> player(FaceAnim.HALF_GUILTY, "Very well thank you.").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.HALF_GUILTY, "I'm very well thank you.").also { stage = END_DIALOGUE }
+            2 -> npc(Chathead.HALF_GUILTY, "Who are you?").also { stage = 6 }
+            3 -> npc(Chathead.HALF_GUILTY, "I'm fine, how are you?").also { stage = 8 }
+            4 -> npc(Chathead.HALF_GUILTY, "No, I don't want to buy anything!").also { stage = END_DIALOGUE }
+            5 -> npc(Chathead.HALF_GUILTY, "I think we need a new king. The one we've got isn't", "very good.").also { stage = END_DIALOGUE }
+            6 -> player(Chathead.HALF_GUILTY, "I'm a bold adventurer.").also { stage++ }
+            7 -> npc(Chathead.HALF_GUILTY, "Ah, a very noble profession.").also { stage = END_DIALOGUE }
+            8 -> player(Chathead.HALF_GUILTY, "Very well thank you.").also { stage = END_DIALOGUE }
         }
         return true
     }

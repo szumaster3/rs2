@@ -3,7 +3,7 @@ package content.global.random.event.evil_bob
 import content.data.GameAttributes
 import content.data.RandomEvent
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -59,7 +59,7 @@ class EvilBobPlugin :
                 }
 
                 !inInventory(player, Items.SMALL_FISHING_NET_303) -> {
-                    sendNPCDialogue(player, NPCs.MACRO_EVIL_BOB_FEMALE_SERVANT_2481, "You'll need a fishing net. There are plenty scattered around the beach.", FaceAnim.SAD)
+                    sendNPCDialogue(player, NPCs.MACRO_EVIL_BOB_FEMALE_SERVANT_2481, "You'll need a fishing net. There are plenty scattered around the beach.", Chathead.SAD)
                 }
 
                 freeSlots(player) == 0 -> {
@@ -67,7 +67,7 @@ class EvilBobPlugin :
                 }
 
                 getAttribute(player, GameAttributes.RE_BOB_SCORE, false) -> {
-                    sendNPCDialogue(player, NPCs.MACRO_EVIL_BOB_FEMALE_SERVANT_2481, "You've already got a fish. Come over here to uncook it, then serve it to Evil Bob.", FaceAnim.SAD)
+                    sendNPCDialogue(player, NPCs.MACRO_EVIL_BOB_FEMALE_SERVANT_2481, "You've already got a fish. Come over here to uncook it, then serve it to Evil Bob.", Chathead.SAD)
                 }
 
                 else -> {
@@ -140,7 +140,7 @@ class EvilBobPlugin :
                     }
                 }
             } else {
-                sendNPCDialogue(player, NPCs.MACRO_EVIL_BOB_ISLAND_2479, "You're going nowhere, human!", FaceAnim.CHILD_NEUTRAL)
+                sendNPCDialogue(player, NPCs.MACRO_EVIL_BOB_ISLAND_2479, "You're going nowhere, human!", Chathead.CHILD_NEUTRAL)
             }
             return@on true
         }

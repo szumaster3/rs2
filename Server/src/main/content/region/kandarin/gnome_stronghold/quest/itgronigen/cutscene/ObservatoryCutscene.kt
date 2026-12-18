@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import core.game.world.map.Location
@@ -48,19 +48,19 @@ class ObservatoryCutscene(player: Player) : Cutscene(player) {
                 resetCamera()
                 moveCamera(6, 22, 300, 100)
                 rotateCamera(11, 26, 300, 100)
-                playerDialogueUpdate(FaceAnim.HAPPY, "Hi, professor!")
+                playerDialogueUpdate(Chathead.HAPPY, "Hi, professor!")
             }
 
             4 -> {
                 face(getNPC(PROFESSOR)!!, player, 2)
                 animate(getNPC(PROFESSOR)!!, Animations.EMOTE_WAVE_863)
-                dialogueUpdate(PROFESSOR, FaceAnim.HAPPY, "Oh, hi there.")
+                dialogueUpdate(PROFESSOR, Chathead.HAPPY, "Oh, hi there.")
             }
 
-            5 -> dialogueUpdate(PROFESSOR, FaceAnim.FRIENDLY, "I'm just adding the finishing touches.")
-            6 -> playerDialogueUpdate(FaceAnim.FRIENDLY, "Okay, don't let me interrupt!")
-            7 -> dialogueUpdate(PROFESSOR, FaceAnim.FRIENDLY, "Thank you.")
-            8 -> dialogueUpdate(PROFESSOR, FaceAnim.FRIENDLY, "Right, let's get this finished.")
+            5 -> dialogueUpdate(PROFESSOR, Chathead.FRIENDLY, "I'm just adding the finishing touches.")
+            6 -> playerDialogueUpdate(Chathead.FRIENDLY, "Okay, don't let me interrupt!")
+            7 -> dialogueUpdate(PROFESSOR, Chathead.FRIENDLY, "Thank you.")
+            8 -> dialogueUpdate(PROFESSOR, Chathead.FRIENDLY, "Right, let's get this finished.")
             9 -> {
                 animate(getNPC(PROFESSOR)!!, Animations.EMOTE_THINK_857)
                 sendChat(getNPC(PROFESSOR)!!, "Hmmmm...")
@@ -99,12 +99,12 @@ class ObservatoryCutscene(player: Player) : Cutscene(player) {
                 face(getNPC(PROFESSOR)!!, player, 2)
                 dialogueUpdate(
                     PROFESSOR,
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "${player.username}, I'm just going upstairs to finish off.",
                 )
             }
 
-            16 -> playerDialogueUpdate(FaceAnim.FRIENDLY, "Right-oh.")
+            16 -> playerDialogueUpdate(Chathead.FRIENDLY, "Right-oh.")
             17 -> {
                 resetCamera()
                 teleport(player, 6, 23, 1)
@@ -126,7 +126,7 @@ class ObservatoryCutscene(player: Player) : Cutscene(player) {
                 timedUpdate(6)
             }
 
-            20 -> dialogueUpdate(PROFESSOR, FaceAnim.FRIENDLY, "Looking good.")
+            20 -> dialogueUpdate(PROFESSOR, Chathead.FRIENDLY, "Looking good.")
             21 -> {
                 move(getNPC(PROFESSOR)!!, 7, 29)
                 sendChat(getNPC(PROFESSOR)!!, "And one final adjustment.")

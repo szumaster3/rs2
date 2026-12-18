@@ -6,7 +6,7 @@ import content.global.skill.thieving.pickpocket.PickpocketListener
 import core.api.*
 import core.api.utils.WeightBasedTable
 import core.api.utils.WeightedItem
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -23,7 +23,7 @@ class TowerOfLifePlugin : InteractionListener {
             DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
             playAudio(player, Sounds.TOL_DOOR_OPEN_AND_CLOSE_3419)
             if (player.location.y == 3225)
-                sendPlayerDialogue(player, "Wow, this place looks special. Best I look around for something to fix.", FaceAnim.AMAZED)
+                sendPlayerDialogue(player, "Wow, this place looks special. Best I look around for something to fix.", Chathead.AMAZED)
             return@on true
         }
 

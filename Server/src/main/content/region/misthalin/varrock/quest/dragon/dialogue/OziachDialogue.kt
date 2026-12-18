@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.quest.dragon.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import content.data.Quests
 
 import content.region.misthalin.varrock.quest.dragon.DragonSlayer
@@ -146,7 +146,7 @@ class OziachDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 44 -> {
-                    npcl(FaceAnim.NEUTRAL, "Amazin'! Ye can almost feel it pulsin with draconic power!")
+                    npcl(Chathead.NEUTRAL, "Amazin'! Ye can almost feel it pulsin with draconic power!")
                     stage++
                 }
 
@@ -164,7 +164,7 @@ class OziachDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 47 -> {
-                    npcl(FaceAnim.NEUTRAL, "I'll charge 1,250,000 coins to construct it. What d'ye say?")
+                    npcl(Chathead.NEUTRAL, "I'll charge 1,250,000 coins to construct it. What d'ye say?")
                     stage++
                 }
 
@@ -235,7 +235,7 @@ class OziachDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 53 -> {
-                    npcl(FaceAnim.NEUTRAL, "It's the price ye pay to make such a magnificent shield.")
+                    npcl(Chathead.NEUTRAL, "It's the price ye pay to make such a magnificent shield.")
                     stage = 41
                 }
             }

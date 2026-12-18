@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import content.data.skill.SkillingTool
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.skill.Skills
@@ -56,7 +56,7 @@ class LostTribePlugin : InteractionListener {
                                     addItemOrDrop(player, Items.KEY_423)
                                     sendItemDialogue(player, Items.KEY_423, "You find a small key on Sigmund.")
                                 } else {
-                                    sendNPCDialogue(player, SIGMUND, "What do you think you're doing?!", FaceAnim.ANGRY)
+                                    sendNPCDialogue(player, SIGMUND, "What do you think you're doing?!", Chathead.ANGRY)
                                 }
                                 player.unlock()
                                 return true

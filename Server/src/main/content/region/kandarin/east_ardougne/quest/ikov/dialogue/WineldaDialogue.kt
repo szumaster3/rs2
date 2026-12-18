@@ -45,12 +45,12 @@ class WineldaDialogueFile : DialogueFile() {
 
             // Returning to Winelda after the previous interaction.
             1 -> {
-                playerl(FaceAnim.FRIENDLY, "Hi again. Could you do the honours again please?")
+                playerl(Chathead.FRIENDLY, "Hi again. Could you do the honours again please?")
                 stage = 2
             }
 
             2 -> {
-                npcl(FaceAnim.FRIENDLY, "Certainly! We helps those that helps poor Winelda!")
+                npcl(Chathead.FRIENDLY, "Certainly! We helps those that helps poor Winelda!")
                 stage = 3
             }
 
@@ -74,7 +74,7 @@ class WineldaDialogueFile : DialogueFile() {
             }
 
             12 -> {
-                playerl(FaceAnim.FRIENDLY, "Yes, I've got them.")
+                playerl(Chathead.FRIENDLY, "Yes, I've got them.")
                 stage = 13
             }
 
@@ -95,14 +95,14 @@ class WineldaDialogueFile : DialogueFile() {
 
             15 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Good! Good! My potion is nearly ready! Bubble, bubble, toil and trouble!"
                 )
                 stage = 16
             }
 
             16 -> {
-                npcl(FaceAnim.FRIENDLY, "Now we shows them ours magic! Hold on tight!")
+                npcl(Chathead.FRIENDLY, "Now we shows them ours magic! Hold on tight!")
                 stage = 17
             }
 
@@ -112,28 +112,28 @@ class WineldaDialogueFile : DialogueFile() {
             }
 
             20 -> {
-                playerl(FaceAnim.FRIENDLY, "I've got some limpwurt roots!")
+                playerl(Chathead.FRIENDLY, "I've got some limpwurt roots!")
                 stage = 21
             }
 
             21 -> {
-                npcl(FaceAnim.FRIENDLY, "We needs 20 rooteses!")
+                npcl(Chathead.FRIENDLY, "We needs 20 rooteses!")
                 endFile()
             }
 
             30 -> {
-                playerl(FaceAnim.FRIENDLY, "How many did you need again?")
+                playerl(Chathead.FRIENDLY, "How many did you need again?")
                 stage = 31
             }
 
             31 -> {
-                npcl(FaceAnim.FRIENDLY, "We needs 20 Limpwurt roots for pot.")
+                npcl(Chathead.FRIENDLY, "We needs 20 Limpwurt roots for pot.")
                 endFile()
             }
 
             // Initial interaction.
             100 -> {
-                npcl(FaceAnim.FRIENDLY, "Hehe! We see you're in a pickle!")
+                npcl(Chathead.FRIENDLY, "Hehe! We see you're in a pickle!")
                 stage = 101
             }
 
@@ -155,30 +155,30 @@ class WineldaDialogueFile : DialogueFile() {
 
             // Nah, not bothered!
             110 -> {
-                playerl(FaceAnim.FRIENDLY, "Nah, not bothered!")
+                playerl(Chathead.FRIENDLY, "Nah, not bothered!")
                 stage = 111
             }
 
             111 -> {
-                npcl(FaceAnim.FRIENDLY, "Hehe! Ye'll come back! They always come back!")
+                npcl(Chathead.FRIENDLY, "Hehe! Ye'll come back! They always come back!")
                 endFile()
             }
 
             // Yes we do!
             120 -> {
-                playerl(FaceAnim.FRIENDLY, "Yes we do!")
+                playerl(Chathead.FRIENDLY, "Yes we do!")
                 stage = 140
             }
 
             // Yes I do!
             130 -> {
-                playerl(FaceAnim.FRIENDLY, "Yes I do!")
+                playerl(Chathead.FRIENDLY, "Yes I do!")
                 stage = 140
             }
 
             140 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Mocking us are we? Clever one aren't we?"
                 )
                 stage = 141
@@ -186,7 +186,7 @@ class WineldaDialogueFile : DialogueFile() {
 
             141 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "I'm knowing some magic trickesses! I could get over easy as that!"
                 )
                 stage = 142
@@ -194,39 +194,39 @@ class WineldaDialogueFile : DialogueFile() {
 
             142 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Don't tell them! They always come! They pester poor Winelda!"
                 )
                 stage = 143
             }
 
             143 -> {
-                playerl(FaceAnim.FRIENDLY, "If you're such a great witch, get me over!")
+                playerl(Chathead.FRIENDLY, "If you're such a great witch, get me over!")
                 stage = 144
             }
 
             144 -> {
-                npcl(FaceAnim.FRIENDLY, "See! They pester Winelda!")
+                npcl(Chathead.FRIENDLY, "See! They pester Winelda!")
                 stage = 145
             }
 
             145 -> {
-                playerl(FaceAnim.FRIENDLY, "I can do something for you!")
+                playerl(Chathead.FRIENDLY, "I can do something for you!")
                 stage = 146
             }
 
             146 -> {
-                npcl(FaceAnim.FRIENDLY, "Good! Don't pester! Help!")
+                npcl(Chathead.FRIENDLY, "Good! Don't pester! Help!")
                 stage = 147
             }
 
             147 -> {
-                npcl(FaceAnim.FRIENDLY, "Get Winelda 20 limpwurt roots for my pot.")
+                npcl(Chathead.FRIENDLY, "Get Winelda 20 limpwurt roots for my pot.")
                 stage = 148
             }
 
             148 -> {
-                npcl(FaceAnim.FRIENDLY, "Then we shows them some magic!")
+                npcl(Chathead.FRIENDLY, "Then we shows them some magic!")
                 stage = 149
             }
 

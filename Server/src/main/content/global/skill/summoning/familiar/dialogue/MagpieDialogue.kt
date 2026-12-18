@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -37,10 +37,10 @@ class MagpieDialogue : Dialogue {
         stage = 0
 
         when (branch) {
-            0 -> npcl(FaceAnim.CHILD_NEUTRAL, "There's nowt gannin on here...")
-            1 -> npcl(FaceAnim.CHILD_NEUTRAL, "Howway, let's gaan see what's happenin' in toon.")
-            2 -> npcl(FaceAnim.CHILD_NEUTRAL, "Are we gaan oot soon? I'm up fer a good walk me.")
-            3 -> npcl(FaceAnim.CHILD_NEUTRAL, "Ye' been plowdin' i' the claarts aall day.")
+            0 -> npcl(Chathead.CHILD_NEUTRAL, "There's nowt gannin on here...")
+            1 -> npcl(Chathead.CHILD_NEUTRAL, "Howway, let's gaan see what's happenin' in toon.")
+            2 -> npcl(Chathead.CHILD_NEUTRAL, "Are we gaan oot soon? I'm up fer a good walk me.")
+            3 -> npcl(Chathead.CHILD_NEUTRAL, "Ye' been plowdin' i' the claarts aall day.")
         }
 
         return true
@@ -52,19 +52,19 @@ class MagpieDialogue : Dialogue {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (branch) {
             0 -> if (stage == 0) {
-                playerl(FaceAnim.HALF_ASKING, "Err...sure? Maybe?")
+                playerl(Chathead.HALF_ASKING, "Err...sure? Maybe?")
                 stage = END_DIALOGUE
             }
             1 -> if (stage == 0) {
-                playerl(FaceAnim.HALF_ASKING, "It seems upset, but what is it saying?")
+                playerl(Chathead.HALF_ASKING, "It seems upset, but what is it saying?")
                 stage = END_DIALOGUE
             }
             2 -> if (stage == 0) {
-                playerl(FaceAnim.HALF_ASKING, "What? I can't understand what you're saying.")
+                playerl(Chathead.HALF_ASKING, "What? I can't understand what you're saying.")
                 stage = END_DIALOGUE
             }
             3 -> if (stage == 0) {
-                playerl(FaceAnim.HALF_ASKING, "That...that was just noise. What does that mean?")
+                playerl(Chathead.HALF_ASKING, "That...that was just noise. What does that mean?")
                 stage = END_DIALOGUE
             }
         }

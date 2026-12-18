@@ -3,7 +3,7 @@ package content.region.misthalin.lumbridge.dialogue
 import core.api.forceWalk
 import core.api.sendChat
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -26,7 +26,7 @@ class HansDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.NEUTRAL, "Hello. What are you doing here?")
+        npc(Chathead.NEUTRAL, "Hello. What are you doing here?")
         return true
     }
 
@@ -39,7 +39,7 @@ class HansDialogue(player: Player? = null) : Dialogue(player) {
             1 -> {
                 when (buttonId) {
                     1 -> {
-                        npc(FaceAnim.NEUTRAL, "Who, the Duke? He's in his study, on the first floor.")
+                        npc(Chathead.NEUTRAL, "Who, the Duke? He's in his study, on the first floor.")
                         stage = END_DIALOGUE
                     }
 
@@ -50,12 +50,12 @@ class HansDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     3 -> {
-                        npc(FaceAnim.NEUTRAL, "You are in Lumbridge Castle.")
+                        npc(Chathead.NEUTRAL, "You are in Lumbridge Castle.")
                         stage = END_DIALOGUE
                     }
 
                     4 -> {
-                        npcl(FaceAnim.NEUTRAL, "I've been patrolling this castle for years, I remember you...")
+                        npcl(Chathead.NEUTRAL, "I've been patrolling this castle for years, I remember you...")
                         stage++
                     }
                 }
@@ -71,17 +71,17 @@ class HansDialogue(player: Player? = null) : Dialogue(player) {
                 val safeDiff = if (diff >= 0) diff else 0L
                 val timeSinceLastLogin = formatPlayTime(safeDiff) + " ago"
 
-                npcl(FaceAnim.THINKING, "You've spent $totalPlayTime in the world since you arrived $timeSinceLastLogin.")
+                npcl(Chathead.THINKING, "You've spent $totalPlayTime in the world since you arrived $timeSinceLastLogin.")
                 stage++
             }
 
             3 -> {
-                player(FaceAnim.ASKING, "You must be old then?")
+                player(Chathead.ASKING, "You must be old then?")
                 stage++
             }
 
             4 -> {
-                npc(FaceAnim.LAUGH, "Haha, you could say I'm quite the veteran of these lands.", "Yes, I've been here a fair while...")
+                npc(Chathead.LAUGH, "Haha, you could say I'm quite the veteran of these lands.", "Yes, I've been here a fair while...")
                 stage = END_DIALOGUE
             }
         }

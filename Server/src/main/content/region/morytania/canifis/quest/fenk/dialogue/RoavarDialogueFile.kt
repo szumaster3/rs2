@@ -5,7 +5,7 @@ import core.api.amountInInventory
 import core.api.removeItem
 import core.api.sendDialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
@@ -50,8 +50,8 @@ class RoavarDialogueFile(
             4 -> playerl("Err... pickled brain from what animal?").also { stage++ }
             5 -> npcl("Animal? Don't be disgusting, man! No, this a human brain - only the best for my customers.").also { stage++ }
             6 -> showTopics(
-                Topic(FaceAnim.HALF_GUILTY, "I'll buy one.", 10, true),
-                Topic(FaceAnim.HALF_GUILTY, "I'm not hungry.", 20, true),
+                Topic(Chathead.HALF_GUILTY, "I'll buy one.", 10, true),
+                Topic(Chathead.HALF_GUILTY, "I'm not hungry.", 20, true),
             )
             10 -> playerl("I'll buy one, please.").also { stage++ }
             11 -> {

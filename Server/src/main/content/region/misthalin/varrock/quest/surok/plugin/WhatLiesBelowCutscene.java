@@ -4,7 +4,7 @@ import content.data.Quests;
 
 import core.game.activity.ActivityPlugin;
 import core.game.activity.CutscenePlugin;
-import core.game.dialogue.FaceAnim;
+import core.game.dialogue.Chathead;
 import core.game.interaction.Option;
 import core.game.node.Node;
 import core.game.node.entity.Entity;
@@ -97,7 +97,7 @@ public class WhatLiesBelowCutscene extends CutscenePlugin {
             public boolean pulse() {
                 reset();
                 player.face(KING);
-                player.getDialogueInterpreter().sendDialogues(player, FaceAnim.ANNOYED, "Uh oh! King Roald looks evil!");
+                player.getDialogueInterpreter().sendDialogues(player, Chathead.ANNOYED, "Uh oh! King Roald looks evil!");
                 return true;
             }
         });

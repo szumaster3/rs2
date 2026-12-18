@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.getWorldTicks
 import core.api.removeAttribute
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -53,7 +53,7 @@ class PrinceAliDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             100 -> end()
             0 -> {
-                npc(FaceAnim.HALF_ASKING,"That is very kind of you, how do I get out?")
+                npc(Chathead.HALF_ASKING,"That is very kind of you, how do I get out?")
                 stage = 1
             }
 

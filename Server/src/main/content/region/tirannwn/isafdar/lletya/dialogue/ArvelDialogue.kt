@@ -1,7 +1,7 @@
 package content.region.tirannwn.isafdar.lletya.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -21,18 +21,18 @@ class ArvelDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.HALF_ASKING, "Good day traveller. You are far from home, what brings you here?")
+        npcl(Chathead.HALF_ASKING, "Good day traveller. You are far from home, what brings you here?")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> playerl(FaceAnim.FRIENDLY, "I am a wandering ${if (player.isMale) "hero" else "heroine"}. I come here in search of adventure.").also { stage++ }
-            1 -> npc(FaceAnim.FRIENDLY, "Sounds ghastly, I just want to live in peace.").also { stage++ }
-            2 -> playerl(FaceAnim.FRIENDLY, "Unfortunately without people like me, peace doesn't last for long.").also { stage++ }
-            3 -> npcl(FaceAnim.FRIENDLY, "True, but then again most adventurers cause as much trouble as they put right.").also { stage++ }
-            4 -> player(FaceAnim.HALF_THINKING, "You've got a point there... Hmm...").also { stage++ }
-            5 -> npcl(FaceAnim.FRIENDLY, "Well, good day traveller. And always do the right thing.").also { stage = END_DIALOGUE }
+            0 -> playerl(Chathead.FRIENDLY, "I am a wandering ${if (player.isMale) "hero" else "heroine"}. I come here in search of adventure.").also { stage++ }
+            1 -> npc(Chathead.FRIENDLY, "Sounds ghastly, I just want to live in peace.").also { stage++ }
+            2 -> playerl(Chathead.FRIENDLY, "Unfortunately without people like me, peace doesn't last for long.").also { stage++ }
+            3 -> npcl(Chathead.FRIENDLY, "True, but then again most adventurers cause as much trouble as they put right.").also { stage++ }
+            4 -> player(Chathead.HALF_THINKING, "You've got a point there... Hmm...").also { stage++ }
+            5 -> npcl(Chathead.FRIENDLY, "Well, good day traveller. And always do the right thing.").also { stage = END_DIALOGUE }
         }
         return true
     }

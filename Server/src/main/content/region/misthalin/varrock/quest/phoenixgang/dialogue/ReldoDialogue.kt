@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.quest.phoenixgang.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import content.data.Quests
 import content.data.GameAttributes
 import core.api.getAttribute
@@ -161,7 +161,7 @@ class ReldoDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 450 -> {
-                    npcl(FaceAnim.NEUTRAL, "As an extra reward I have also given you a magical lamp to help with your skills.")
+                    npcl(Chathead.NEUTRAL, "As an extra reward I have also given you a magical lamp to help with your skills.")
                     stage++
                 }
 

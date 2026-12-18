@@ -3,7 +3,7 @@ package content.region.kandarin.witchaven.plugin
 import content.data.Quests
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -65,7 +65,7 @@ class FishingPlatform : InteractionListener, MapArea {
 
     override fun defineListeners() {
         val npcDialogues = mapOf(
-            NPCs.KEN_KIMBERLY_7168 to Pair("Hello there.", FaceAnim.CHILD_SAD),
+            NPCs.KEN_KIMBERLY_7168 to Pair("Hello there.", Chathead.CHILD_SAD),
             NPCs.SLUG2_HOBB_STAGE2_4874 to Pair("Well hello there; welcome to our little village. Pray, stay awhile.", null),
             NPCs.SLUG2_MALEDICT_STAGE1_4878 to Pair("The blessings of Saradomin be with you child.", null)
         )

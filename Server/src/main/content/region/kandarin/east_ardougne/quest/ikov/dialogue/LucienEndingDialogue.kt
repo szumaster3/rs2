@@ -46,7 +46,7 @@ class LucienEndingDialogueFile : DialogueFile() {
 
             // Ask for the Staff of Armadyl
             1 -> {
-                npcl(FaceAnim.FRIENDLY, "Have you got the Staff of Armadyl yet?")
+                npcl(Chathead.FRIENDLY, "Have you got the Staff of Armadyl yet?")
                 stage = 2
             }
 
@@ -89,13 +89,13 @@ class LucienEndingDialogueFile : DialogueFile() {
             }
 
             13 -> {
-                npcl(FaceAnim.FRIENDLY, "Muhahahhahahaha!")
+                npcl(Chathead.FRIENDLY, "Muhahahhahahaha!")
                 stage = 14
             }
 
             14 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "I can feel the power of the staff running through me! I will be more powerful and they shall bow down to me!"
                 )
                 stage = 15
@@ -103,7 +103,7 @@ class LucienEndingDialogueFile : DialogueFile() {
 
             15 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "I suppose you want your reward? I shall grant you much power!"
                 )
                 stage = 16
@@ -120,7 +120,7 @@ class LucienEndingDialogueFile : DialogueFile() {
 
             // Player does not have the staff
             20 -> {
-                playerl(FaceAnim.FRIENDLY, "No, not yet.")
+                playerl(Chathead.FRIENDLY, "No, not yet.")
                 endFile()
             }
 

@@ -1,7 +1,7 @@
 package content.region.misthalin.lumbridge.dialogue.tutors
 
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.tools.START_DIALOGUE
 import shared.consts.NPCs
@@ -21,7 +21,7 @@ class BankTutorDialogue: DialogueFile() {
             3 -> when (buttonID) {
                 1 -> player("Using the bank itself. I'm not sure how....?").also { stage++ }
                 2 -> player("Using Bank deposit boxes.... what are they?").also { stage = 20 }
-                3 -> playerl(FaceAnim.HALF_ASKING, "What's this PIN thing that people keep talking about?").also { stage = 30 }
+                3 -> playerl(Chathead.HALF_ASKING, "What's this PIN thing that people keep talking about?").also { stage = 30 }
                 4 -> player("Goodbye.").also { stage = 33 }
             }
             10 -> npc("Speak to any banker and ask to see your bank", "account. If you have set a PIN you will be asked for", "it, then all the belongings you have placed in the bank", "will appear in the window. To withdraw one item, left-").also { stage++ }

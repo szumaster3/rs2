@@ -4,7 +4,7 @@ import content.data.Quests
 
 import content.region.misthalin.lumbridge.quest.tog.npc.LightCreatureBehavior
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -40,7 +40,7 @@ class TearsOfGuthixListener : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY,  Items.MAGIC_STONE_4703, Scenery.JUNA_31303, Scenery.JUNA_31302) { player, _, _ ->
-            sendNPCDialogue(player, NPCs.TOG_JUNA_DUMMY_2023, "Perhaps you should use it with a chisel, rather than with my face.", FaceAnim.OLD_NORMAL)
+            sendNPCDialogue(player, NPCs.TOG_JUNA_DUMMY_2023, "Perhaps you should use it with a chisel, rather than with my face.", Chathead.OLD_NORMAL)
             return@onUseWith true
         }
 

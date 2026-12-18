@@ -1,7 +1,7 @@
 package content.region.kandarin.feldip.gutanoth.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -13,7 +13,7 @@ class PilgDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.OLD_DEFAULT, "Dey got me in da belly, mees gutsies feel like had a dead dead dog dinner.").also { stage = END_DIALOGUE }
+        npcl(Chathead.OLD_DEFAULT, "Dey got me in da belly, mees gutsies feel like had a dead dead dog dinner.").also { stage = END_DIALOGUE }
         return true
     }
 

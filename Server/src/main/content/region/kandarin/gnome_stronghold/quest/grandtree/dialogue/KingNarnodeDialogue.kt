@@ -5,7 +5,7 @@ import content.region.kandarin.gnome_stronghold.quest.grandtree.plugin.TheGrandT
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.MovementPulse
 import core.game.node.entity.impl.PulseType
 import core.game.node.item.Item
@@ -87,25 +87,25 @@ class KingNarnodeDialogue : DialogueFile() {
         when (getQuestStage(player!!, Quests.THE_GRAND_TREE.questName)) {
             0 -> {
                 when (stage) {
-                    0 -> npcl(FaceAnim.OLD_DEFAULT, "Welcome Traveller. I am King Narnode. It's nice to see an outsider.").also { stage++ }
+                    0 -> npcl(Chathead.OLD_DEFAULT, "Welcome Traveller. I am King Narnode. It's nice to see an outsider.").also { stage++ }
                     1 -> playerl("Hi! It seems to be a very busy settlement.").also { stage++ }
-                    2 -> npcl(FaceAnim.OLD_DEFAULT, "For now.").also { stage++ }
+                    2 -> npcl(Chathead.OLD_DEFAULT, "For now.").also { stage++ }
                     3 -> options("You seem worried, what's up?", "I'll be off now.").also { stage++ }
                     4 -> when (buttonID) {
                         1 -> playerl("You seem worried, what's up?").also { stage = 5 }
                         2 -> playerl("I'll be off now.").also { stage = 25 }
                     }
 
-                    5 -> npcl(FaceAnim.OLD_DEFAULT, "Traveller, can I speak to you in strictest confidence?").also { stage++ }
+                    5 -> npcl(Chathead.OLD_DEFAULT, "Traveller, can I speak to you in strictest confidence?").also { stage++ }
                     6 -> playerl("Of course sire.").also { stage++ }
-                    7 -> npcl(FaceAnim.OLD_DEFAULT, "Not here, follow me.").also {
+                    7 -> npcl(Chathead.OLD_DEFAULT, "Not here, follow me.").also {
                         stage = END_DIALOGUE
                         /*
                          * Handles npc walk to the trapdoor and climb the ladder.
                          */
                         leadDownLadder()
                     }
-                    25 -> npcl(FaceAnim.OLD_DEFAULT, "Enjoy your stay with us. There are many things to see in my kingdom.").also { stage = END_DIALOGUE }
+                    25 -> npcl(Chathead.OLD_DEFAULT, "Enjoy your stay with us. There are many things to see in my kingdom.").also { stage = END_DIALOGUE }
                 }
             }
 
@@ -115,7 +115,7 @@ class KingNarnodeDialogue : DialogueFile() {
                         // Did the player destroy/drop the quest items.
                         if (!player!!.hasItem(Item(Items.BARK_SAMPLE_783)) || !player!!.hasItem(Item(Items.TRANSLATION_BOOK_784))) {
                             npcl(
-                                FaceAnim.OLD_DEFAULT,
+                                Chathead.OLD_DEFAULT,
                                 "You dropped something I gave you earlier. Please take better care of my thing!"
                             )
                             if (!player!!.hasItem(Item(Items.BARK_SAMPLE_783))) {
@@ -126,7 +126,7 @@ class KingNarnodeDialogue : DialogueFile() {
                             }
                             stage = END_DIALOGUE
                         } else {
-                            npcl(FaceAnim.OLD_DEFAULT, "Traveller, any word from Hazelmere?")
+                            npcl(Chathead.OLD_DEFAULT, "Traveller, any word from Hazelmere?")
                             stage++
                         }
                     }
@@ -137,7 +137,7 @@ class KingNarnodeDialogue : DialogueFile() {
 
             20 -> {
                 when (stage) {
-                    0 -> npcl(FaceAnim.OLD_DEFAULT, "Welcome Traveller. I am King Narnode. It's nice to see an outsider.").also {
+                    0 -> npcl(Chathead.OLD_DEFAULT, "Welcome Traveller. I am King Narnode. It's nice to see an outsider.").also {
                         // Reset correct answered options.
                         setAttribute(player!!, "/save:grandtree:opt1", false)
                         setAttribute(player!!, "/save:grandtree:opt2", false)
@@ -145,15 +145,15 @@ class KingNarnodeDialogue : DialogueFile() {
                         stage++
                     }
                     1 -> playerl("Hello again, Your Highness.").also { stage++ }
-                    2 -> npcl(FaceAnim.OLD_DEFAULT, "Hello Traveller, did you speak to Hazelmere?").also { stage++ }
+                    2 -> npcl(Chathead.OLD_DEFAULT, "Hello Traveller, did you speak to Hazelmere?").also { stage++ }
                     3 -> playerl("Yes! I managed to find him.").also { stage++ }
-                    4 -> npcl(FaceAnim.OLD_DEFAULT, "Do you understand what he said?").also { stage++ }
+                    4 -> npcl(Chathead.OLD_DEFAULT, "Do you understand what he said?").also { stage++ }
                     5 -> options("I think so!", "No, I need to go back.").also { stage++ }
                     6 -> when (buttonID) {
                         1 -> playerl("I think so!").also { stage = 10 }
                         2 -> playerl("No, I need to go back.").also { stage = END_DIALOGUE }
                     }
-                    10 -> npcl(FaceAnim.OLD_DEFAULT, "So what did he say?").also { stage++ }
+                    10 -> npcl(Chathead.OLD_DEFAULT, "So what did he say?").also { stage++ }
                     11 -> options("King Narnode must be stopped, he is a madman!", "Praise be to the great Zamorak!", "Do you have any bread? I do like bread.", "The time has come to attack!", "None of the above.").also { stage++ }
                     12 -> when (buttonID) {
                         1 -> playerl("King Narnode must be stopped, he is a madman!").also { stage++ }
@@ -235,20 +235,20 @@ class KingNarnodeDialogue : DialogueFile() {
 
                     52 -> {
                         if (getAttribute(player!!, "/save:grandtree:opt1", false) && getAttribute(player!!, "/save:grandtree:opt2", false) && getAttribute(player!!, "/save:grandtree:opt3", false)) {
-                            npcl(FaceAnim.OLD_DEFAULT, "Of course! I should've known! Someone must've forged my royal seal. Hazelmere thought I sent him for the Daconia stones!").also { stage = 60 }
+                            npcl(Chathead.OLD_DEFAULT, "Of course! I should've known! Someone must've forged my royal seal. Hazelmere thought I sent him for the Daconia stones!").also { stage = 60 }
                         } else {
-                            npcl(FaceAnim.OLD_DEFAULT, "Wait a minute! That doesn't sound like Hazelmere! Are you sure you translated correctly?").also { stage++ }
+                            npcl(Chathead.OLD_DEFAULT, "Wait a minute! That doesn't sound like Hazelmere! Are you sure you translated correctly?").also { stage++ }
                         }
                     }
 
                     53 -> playerl("Erm...I think so.").also { stage++ }
-                    54 -> npcl(FaceAnim.OLD_DEFAULT, " I'm sorry Traveller but this is no good. The translation must be perfect or the information's no use. Please come back when you know exactly what Hazelmere said.").also { stage = END_DIALOGUE }
+                    54 -> npcl(Chathead.OLD_DEFAULT, " I'm sorry Traveller but this is no good. The translation must be perfect or the information's no use. Please come back when you know exactly what Hazelmere said.").also { stage = END_DIALOGUE }
                     60 -> playerl("What are Daconia stones?").also { stage++ }
-                    61 -> npcl(FaceAnim.OLD_DEFAULT, "Hazelmere created the Daconia stones. They are a safety measure, in case the tree grew out of control. They're the only thing that can kill the tree.").also { stage++ }
-                    62 -> npcl(FaceAnim.OLD_DEFAULT, "This is terrible! The stones must be recovered!").also { stage++ }
+                    61 -> npcl(Chathead.OLD_DEFAULT, "Hazelmere created the Daconia stones. They are a safety measure, in case the tree grew out of control. They're the only thing that can kill the tree.").also { stage++ }
+                    62 -> npcl(Chathead.OLD_DEFAULT, "This is terrible! The stones must be recovered!").also { stage++ }
                     63 -> playerl("Can I help?").also { stage++ }
-                    64 -> npcl(FaceAnim.OLD_DEFAULT, "First, I must warn the tree guardians. Please, could you tell the chief tree guardian, Glough. He lives in a tree house just in front of the Grand Tree.").also { stage++ }
-                    65 -> npcl(FaceAnim.OLD_DEFAULT, "If he's not there he will be at his girlfriend Anita's place. Meet me back here once you've told him.").also { stage++ }
+                    64 -> npcl(Chathead.OLD_DEFAULT, "First, I must warn the tree guardians. Please, could you tell the chief tree guardian, Glough. He lives in a tree house just in front of the Grand Tree.").also { stage++ }
+                    65 -> npcl(Chathead.OLD_DEFAULT, "If he's not there he will be at his girlfriend Anita's place. Meet me back here once you've told him.").also { stage++ }
                     66 -> playerl("Ok! I'll be back soon.").also {
                         setQuestStage(player!!, Quests.THE_GRAND_TREE.questName, 40)
                         stage = END_DIALOGUE
@@ -258,20 +258,20 @@ class KingNarnodeDialogue : DialogueFile() {
 
             40 -> {
                 when (stage) {
-                    0 -> npcl(FaceAnim.OLD_DEFAULT, "Hello Traveller, did you speak to Glough?").also { stage++ }
+                    0 -> npcl(Chathead.OLD_DEFAULT, "Hello Traveller, did you speak to Glough?").also { stage++ }
                     1 -> playerl("Not yet.").also { stage++ }
-                    2 -> npcl(FaceAnim.OLD_DEFAULT, "OK. He lives just in front of the Grand Tree. Let me know when you've talked to him.").also { stage = END_DIALOGUE }
+                    2 -> npcl(Chathead.OLD_DEFAULT, "OK. He lives just in front of the Grand Tree. Let me know when you've talked to him.").also { stage = END_DIALOGUE }
                 }
             }
 
             45 -> {
                 when (stage) {
                     0 -> playerl("Hello, Your Highness. Have you any news on the Daconia stones?").also { stage++ }
-                    1 -> npcl(FaceAnim.OLD_DEFAULT, "It's OK Traveller, thanks to Glough! He found a human sneaking around! He had three Daconia rocks on him!").also { stage++ }
+                    1 -> npcl(Chathead.OLD_DEFAULT, "It's OK Traveller, thanks to Glough! He found a human sneaking around! He had three Daconia rocks on him!").also { stage++ }
                     2 -> playerl("Wow! That was quick!").also { stage++ }
-                    3 -> npcl(FaceAnim.OLD_DEFAULT, "Yes Glough really knows what he's doing. The human has been detained until we know who else is involved. Maybe Glough was right, maybe humans are invading!").also { stage++ }
+                    3 -> npcl(Chathead.OLD_DEFAULT, "Yes Glough really knows what he's doing. The human has been detained until we know who else is involved. Maybe Glough was right, maybe humans are invading!").also { stage++ }
                     4 -> playerl("I doubt it, can I speak to the prisoner?").also { stage++ }
-                    5 -> npcl(FaceAnim.OLD_DEFAULT, "Certainly. He's on the top level of the tree. Be careful, it's a long way down!").also {
+                    5 -> npcl(Chathead.OLD_DEFAULT, "Certainly. He's on the top level of the tree. Be careful, it's a long way down!").also {
                         setQuestStage(player!!, Quests.THE_GRAND_TREE.questName, 46)
                         stage = END_DIALOGUE
                     }
@@ -280,7 +280,7 @@ class KingNarnodeDialogue : DialogueFile() {
 
             46 -> {
                 when (stage) {
-                    0 -> npcl(FaceAnim.OLD_DEFAULT, "Hello Traveller. If you wish to talk to the prisoner go to the top of the tree, you'll find him there.").also { stage++ }
+                    0 -> npcl(Chathead.OLD_DEFAULT, "Hello Traveller. If you wish to talk to the prisoner go to the top of the tree, you'll find him there.").also { stage++ }
                     1 -> playerl("Thanks.").also { stage = END_DIALOGUE }
                 }
             }
@@ -288,11 +288,11 @@ class KingNarnodeDialogue : DialogueFile() {
             55 -> {
                 when (stage) {
                     0 -> playerl("King Narnode, I need to talk!").also { stage++ }
-                    1 -> npcl(FaceAnim.OLD_DEFAULT, "Traveller, what are you doing here? The stronghold has been put on full alert! It's not safe for you here!").also { stage++ }
+                    1 -> npcl(Chathead.OLD_DEFAULT, "Traveller, what are you doing here? The stronghold has been put on full alert! It's not safe for you here!").also { stage++ }
                     2 -> playerl("Your Highness, I believe Glough is killing the trees in order to make a mass fleet of warships!").also { stage++ }
-                    3 -> npcl(FaceAnim.OLD_DEFAULT, "That's an absurd accusation!").also { stage++ }
+                    3 -> npcl(Chathead.OLD_DEFAULT, "That's an absurd accusation!").also { stage++ }
                     4 -> playerl("His hatred for humanity is stronger than you know!").also { stage++ }
-                    5 -> npcl(FaceAnim.OLD_DEFAULT, "That's enough Traveller, you sound as paranoid as him! Traveller please leave! It's bad enough having one human locked up.").also { stage = END_DIALOGUE }
+                    5 -> npcl(Chathead.OLD_DEFAULT, "That's enough Traveller, you sound as paranoid as him! Traveller please leave! It's bad enough having one human locked up.").also { stage = END_DIALOGUE }
                 }
             }
 
@@ -300,16 +300,16 @@ class KingNarnodeDialogue : DialogueFile() {
                 if (player!!.hasItem(Item(Items.INVASION_PLANS_794))) {
                     when (stage) {
                         0 -> playerl("Hi, Your Highness, did you think about what I said?").also { stage++ }
-                        1 -> npcl(FaceAnim.OLD_DEFAULT, "Look, if you're right about Glough I would have him arrested but there's no reason for me to think he's lying.").also { stage++ }
+                        1 -> npcl(Chathead.OLD_DEFAULT, "Look, if you're right about Glough I would have him arrested but there's no reason for me to think he's lying.").also { stage++ }
                         2 -> playerl("Look, I found this at Glough's home!").also { stage++ }
                         3 -> sendDialogue(player!!, "You give the King the invasion plans.").also { stage++ }
-                        4 -> npcl(FaceAnim.OLD_DEFAULT, "If these are to be believed then this is terrible! But it's not proof, anyone could have made these. Traveller, I understand your concern.").also { stage++ }
-                        5 -> npcl(FaceAnim.OLD_DEFAULT, "I had guards search Glough's house but they found nothing suspicious, just these odd twigs.").also { stage++ }
+                        4 -> npcl(Chathead.OLD_DEFAULT, "If these are to be believed then this is terrible! But it's not proof, anyone could have made these. Traveller, I understand your concern.").also { stage++ }
+                        5 -> npcl(Chathead.OLD_DEFAULT, "I had guards search Glough's house but they found nothing suspicious, just these odd twigs.").also { stage++ }
                         6 -> sendDialogue(player!!, "The King shows you some twigs lashed together.").also {
                             stage++
                         }
-                        7 -> npcl(FaceAnim.OLD_DEFAULT, "On the other hand, if Glough's right about the humans we will need an army of gnomes to protect ourselves. ").also { stage++ }
-                        8 -> npcl(FaceAnim.OLD_DEFAULT, "So I've decided to allow Glough to raise a mighty gnome army. The Grand Tree's still slowly dying. If it is human sabotage we must respond!").also {
+                        7 -> npcl(Chathead.OLD_DEFAULT, "On the other hand, if Glough's right about the humans we will need an army of gnomes to protect ourselves. ").also { stage++ }
+                        8 -> npcl(Chathead.OLD_DEFAULT, "So I've decided to allow Glough to raise a mighty gnome army. The Grand Tree's still slowly dying. If it is human sabotage we must respond!").also {
                             if (removeItem(player!!, Items.INVASION_PLANS_794)) {
                                 addItemOrDrop(player!!, Items.TWIGS_789)
                                 addItemOrDrop(player!!, Items.TWIGS_790)
@@ -323,18 +323,18 @@ class KingNarnodeDialogue : DialogueFile() {
                 } else {
                     when (stage) {
                         0 -> playerl("Hello, Your Highness.").also { stage++ }
-                        1 -> npcl(FaceAnim.OLD_DEFAULT, "Please Traveller, if the gnomes see me talking to you they'll revolt against me.").also { stage++ }
+                        1 -> npcl(Chathead.OLD_DEFAULT, "Please Traveller, if the gnomes see me talking to you they'll revolt against me.").also { stage++ }
                         2 -> playerl("That's crazy!").also { stage++ }
-                        3 -> npcl(FaceAnim.OLD_DEFAULT, "Glough's scared the whole town, he expects the humans to attack any day. He's even begun to recruit hundreds of gnome soldiers.").also { stage++ }
+                        3 -> npcl(Chathead.OLD_DEFAULT, "Glough's scared the whole town, he expects the humans to attack any day. He's even begun to recruit hundreds of gnome soldiers.").also { stage++ }
                         4 -> playerl("Don't you understand he's creating his own army?!").also { stage++ }
-                        5 -> npcl(FaceAnim.OLD_DEFAULT, "Please Traveller, leave before it's too late!").also { stage = END_DIALOGUE }
+                        5 -> npcl(Chathead.OLD_DEFAULT, "Please Traveller, leave before it's too late!").also { stage = END_DIALOGUE }
                     }
                 }
             }
 
             70 -> {
                 when (stage) {
-                    0 -> npcl(FaceAnim.OLD_DEFAULT, "Please Traveller, take my advice and leave!").also {
+                    0 -> npcl(Chathead.OLD_DEFAULT, "Please Traveller, take my advice and leave!").also {
                         if ((Items.TWIGS_789..Items.TWIGS_792).any { hasAnItem(player!!, it).container == null }) {
                             stage++
                         } else {
@@ -345,9 +345,9 @@ class KingNarnodeDialogue : DialogueFile() {
                     1 -> playerl("I've lost those twigs you gave me.").also { stage++ }
                     2 -> {
                         if (player!!.inventory.freeSlots() < 4) {
-                            npcl(FaceAnim.OLD_DEFAULT, "Hmm. Looks like you can't carry anymore. Put 4 things down and come back to me.").also { stage = END_DIALOGUE }
+                            npcl(Chathead.OLD_DEFAULT, "Hmm. Looks like you can't carry anymore. Put 4 things down and come back to me.").also { stage = END_DIALOGUE }
                         } else {
-                            npcl(FaceAnim.OLD_DEFAULT, "King Narnode gives you 4 twigs.").also {
+                            npcl(Chathead.OLD_DEFAULT, "King Narnode gives you 4 twigs.").also {
                                 for (id in Items.TWIGS_789..Items.TWIGS_792) {
                                     if (hasAnItem(player!!, id).container == null) {
                                         addItemOrDrop(player!!, id)
@@ -366,7 +366,7 @@ class KingNarnodeDialogue : DialogueFile() {
 
             100 -> {
                 when (stage) {
-                    0 -> npcl(FaceAnim.OLD_DEFAULT, "Thanks again for your help!").also { stage = END_DIALOGUE }
+                    0 -> npcl(Chathead.OLD_DEFAULT, "Thanks again for your help!").also { stage = END_DIALOGUE }
                 }
             }
         }
@@ -377,10 +377,10 @@ class KingNarnodeUpstairsDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
             0 -> playerl("I don't think you can trust Glough, Your Highness. He seems to have an unnatural hatred for humans.").also { stage++ }
-            1 -> npcl(FaceAnim.OLD_DEFAULT, "I know he can be a bit extreme at times. But he's the best tree guardian I have, he has made the gnomes paranoid about humans though.").also { stage++ }
-            2 -> npcl(FaceAnim.OLD_DEFAULT, "I'm afraid Glough has placed guards on the front gate to stop you escaping! Let my glider pilot fly you away until things calm down around here.").also { stage++ }
+            1 -> npcl(Chathead.OLD_DEFAULT, "I know he can be a bit extreme at times. But he's the best tree guardian I have, he has made the gnomes paranoid about humans though.").also { stage++ }
+            2 -> npcl(Chathead.OLD_DEFAULT, "I'm afraid Glough has placed guards on the front gate to stop you escaping! Let my glider pilot fly you away until things calm down around here.").also { stage++ }
             3 -> playerl("Well, OK.").also { stage++ }
-            4 -> npcl(FaceAnim.OLD_DEFAULT, "I'm sorry again Traveller!").also { stage = END_DIALOGUE }
+            4 -> npcl(Chathead.OLD_DEFAULT, "I'm sorry again Traveller!").also { stage = END_DIALOGUE }
         }
     }
 
@@ -428,19 +428,19 @@ class KingNarnodeUnderGroundDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when (getQuestStage(player!!, Quests.THE_GRAND_TREE.questName)) {
             98 -> when (stage) {
-                0 -> npcl(FaceAnim.OLD_DEFAULT, "Traveller, you're wounded! What happened?").also { stage++ }
+                0 -> npcl(Chathead.OLD_DEFAULT, "Traveller, you're wounded! What happened?").also { stage++ }
                 1 -> playerl("It's Glough! He set a demon on me!").also { stage++ }
-                2 -> npcl(FaceAnim.OLD_DEFAULT, "What?! Glough?! With a demon?!").also { stage++ }
+                2 -> npcl(Chathead.OLD_DEFAULT, "What?! Glough?! With a demon?!").also { stage++ }
                 3 -> playerl("Glough has a store of Daconia rocks further up the passage! He's been accessing the roots from a secret passage at his home.").also { stage++ }
-                4 -> npcl(FaceAnim.OLD_DEFAULT, "Never! Not Glough! He's a good gnome at heart! Guard!").also { stage++ }
-                5 -> sendNPCDialogue(player!!, NPCs.GNOMEKINGSGUARD_163, "Sire!", FaceAnim.OLD_DEFAULT).also { stage++ }
-                6 -> npcl(FaceAnim.OLD_DEFAULT, "Go and check out that passage!").also { stage++ }
-                7 -> sendNPCDialogue(player!!, NPCs.GNOMEKINGSGUARD_163, "We found Glough hiding under a horde of Daconia rocks!", FaceAnim.OLD_DEFAULT).also { stage++ }
+                4 -> npcl(Chathead.OLD_DEFAULT, "Never! Not Glough! He's a good gnome at heart! Guard!").also { stage++ }
+                5 -> sendNPCDialogue(player!!, NPCs.GNOMEKINGSGUARD_163, "Sire!", Chathead.OLD_DEFAULT).also { stage++ }
+                6 -> npcl(Chathead.OLD_DEFAULT, "Go and check out that passage!").also { stage++ }
+                7 -> sendNPCDialogue(player!!, NPCs.GNOMEKINGSGUARD_163, "We found Glough hiding under a horde of Daconia rocks!", Chathead.OLD_DEFAULT).also { stage++ }
                 8 -> playerl("That's what I've been trying to tell you! Glough's been fooling you!").also { stage++ }
-                9 -> npcl(FaceAnim.OLD_DEFAULT, "I... I don't know what to say! How could I have been so blind?! Guard! Call off the military training! The humans are not attacking!").also { stage++ }
-                10 -> sendNPCDialogue(player!!, NPCs.GNOMEKINGSGUARD_163, "Yes sir!", FaceAnim.OLD_DEFAULT).also { stage++ }
-                11 -> npcl(FaceAnim.OLD_DEFAULT, "You have my full apologies Traveller! And my gratitude! A reward will have to wait though, the tree is still dying!").also { stage++ }
-                12 -> npcl(FaceAnim.OLD_DEFAULT, "The guards are clearing Glough's rock supply now but there must be more Daconia hidden somewhere in the roots! Help us search, we have little time!").also {
+                9 -> npcl(Chathead.OLD_DEFAULT, "I... I don't know what to say! How could I have been so blind?! Guard! Call off the military training! The humans are not attacking!").also { stage++ }
+                10 -> sendNPCDialogue(player!!, NPCs.GNOMEKINGSGUARD_163, "Yes sir!", Chathead.OLD_DEFAULT).also { stage++ }
+                11 -> npcl(Chathead.OLD_DEFAULT, "You have my full apologies Traveller! And my gratitude! A reward will have to wait though, the tree is still dying!").also { stage++ }
+                12 -> npcl(Chathead.OLD_DEFAULT, "The guards are clearing Glough's rock supply now but there must be more Daconia hidden somewhere in the roots! Help us search, we have little time!").also {
                     setQuestStage(player!!, Quests.THE_GRAND_TREE.questName, 99)
                     // Position of the Daconia rock.
                     if (getAttribute(player!!, TheGrandTreeUtils.DRACONIA_ROCK, 0) == 0) {
@@ -454,19 +454,19 @@ class KingNarnodeUnderGroundDialogue : DialogueFile() {
             99 -> {
                 if (player!!.hasItem(Item(Items.DACONIA_ROCK_793))) {
                     when (stage) {
-                        0 -> npcl(FaceAnim.OLD_DEFAULT, "Traveller, have you managed to find the Daconia?").also { stage++ }
+                        0 -> npcl(Chathead.OLD_DEFAULT, "Traveller, have you managed to find the Daconia?").also { stage++ }
                         1 -> playerl("Is this it?").also { stage++ }
-                        2 -> npcl(FaceAnim.OLD_DEFAULT, "Yes! Excellent, well done!").also { stage++ }
+                        2 -> npcl(Chathead.OLD_DEFAULT, "Yes! Excellent, well done!").also { stage++ }
                         3 -> sendDialogue(player!!, "You give the King the Daconia rock.").also { stage++ }
-                        4 -> npcl(FaceAnim.OLD_DEFAULT, "It's incredible, the tree's health is improving already! I don't know what to say, we owe you so much! To think Glough had me fooled all along!").also { stage++ }
+                        4 -> npcl(Chathead.OLD_DEFAULT, "It's incredible, the tree's health is improving already! I don't know what to say, we owe you so much! To think Glough had me fooled all along!").also { stage++ }
                         5 -> playerl("All that matters now is that humans and gnomes can live together in peace!").also { stage++ }
-                        6 -> npcl(FaceAnim.OLD_DEFAULT, "I'll drink to that! From now on I vow to make this stronghold a welcoming place for all! I'll grant you access to all our facilities.").also { stage++ }
+                        6 -> npcl(Chathead.OLD_DEFAULT, "I'll drink to that! From now on I vow to make this stronghold a welcoming place for all! I'll grant you access to all our facilities.").also { stage++ }
                         7 -> playerl("Thanks! I think!").also { stage++ }
-                        8 -> npcl(FaceAnim.OLD_DEFAULT, "It should make your stay here easier. You can use the spirit tree to transport yourself, as well as the gnome glider. I also give you access to our mine.").also { stage++ }
+                        8 -> npcl(Chathead.OLD_DEFAULT, "It should make your stay here easier. You can use the spirit tree to transport yourself, as well as the gnome glider. I also give you access to our mine.").also { stage++ }
                         9 -> playerl("Mine?").also { stage++ }
-                        10 -> npcl(FaceAnim.OLD_DEFAULT, "Very few know of the secret mine under the Grand Tree. If you push on the roots just to my north they will separate and let you pass.").also { stage++ }
+                        10 -> npcl(Chathead.OLD_DEFAULT, "Very few know of the secret mine under the Grand Tree. If you push on the roots just to my north they will separate and let you pass.").also { stage++ }
                         11 -> playerl("Strange!").also { stage++ }
-                        12 -> npcl(FaceAnim.OLD_DEFAULT, "That's magic trees for you! All the best Traveller and thanks again!").also { stage++ }
+                        12 -> npcl(Chathead.OLD_DEFAULT, "That's magic trees for you! All the best Traveller and thanks again!").also { stage++ }
                         13 -> playerl("You too, Your Highness!").also {
                             if (removeItem(player!!, Items.DACONIA_ROCK_793)) {
                                 finishQuest(player!!, Quests.THE_GRAND_TREE.questName)
@@ -476,9 +476,9 @@ class KingNarnodeUnderGroundDialogue : DialogueFile() {
                     }
                 } else {
                     when (stage) {
-                        0 -> npcl(FaceAnim.OLD_DEFAULT, "Traveller, have you managed to find the Daconia?").also { stage++ }
+                        0 -> npcl(Chathead.OLD_DEFAULT, "Traveller, have you managed to find the Daconia?").also { stage++ }
                         1 -> playerl("No sign of it so far.").also { stage++ }
-                        2 -> npcl(FaceAnim.OLD_DEFAULT, "The tree will still die if we don't find it! It could be anywhere!").also { stage++ }
+                        2 -> npcl(Chathead.OLD_DEFAULT, "The tree will still die if we don't find it! It could be anywhere!").also { stage++ }
                         3 -> playerl("Don't worry, Your Highness! We'll find it!").also { stage = END_DIALOGUE }
                     }
                 }
@@ -486,47 +486,47 @@ class KingNarnodeUnderGroundDialogue : DialogueFile() {
 
             100 -> {
                 when (stage) {
-                    0 -> npcl(FaceAnim.OLD_DEFAULT, "Thanks again for your help!").also { stage = END_DIALOGUE }
+                    0 -> npcl(Chathead.OLD_DEFAULT, "Thanks again for your help!").also { stage = END_DIALOGUE }
                 }
             }
 
             else -> when (stage) {
-                0 -> npcl(FaceAnim.OLD_DEFAULT, "Down here.").also { stage++ }
+                0 -> npcl(Chathead.OLD_DEFAULT, "Down here.").also { stage++ }
                 1 -> playerl("So what is this place?").also { stage++ }
-                2 -> npcl(FaceAnim.OLD_DEFAULT, "These, my friend, are the foundations of the stronghold.").also { stage++ }
+                2 -> npcl(Chathead.OLD_DEFAULT, "These, my friend, are the foundations of the stronghold.").also { stage++ }
                 3 -> playerl("They look like roots to me.").also { stage++ }
-                4 -> npcl(FaceAnim.OLD_DEFAULT, "Not just any roots Traveller! These were created by gnome mages eons ago, since then they have grown to become a mighty stronghold!").also { stage++ }
+                4 -> npcl(Chathead.OLD_DEFAULT, "Not just any roots Traveller! These were created by gnome mages eons ago, since then they have grown to become a mighty stronghold!").also { stage++ }
                 5 -> playerl("Impressive. What exactly is the problem?").also { stage++ }
-                6 -> npcl(FaceAnim.OLD_DEFAULT, "In the last two months our tree guardians have reported continuing deterioration of the Grand Tree's health. I've never seen this before! It could be the end for us all!").also { stage++ }
+                6 -> npcl(Chathead.OLD_DEFAULT, "In the last two months our tree guardians have reported continuing deterioration of the Grand Tree's health. I've never seen this before! It could be the end for us all!").also { stage++ }
                 7 -> playerl("You mean the tree is ill?").also { stage++ }
-                8 -> npcl(FaceAnim.OLD_DEFAULT, " In effect yes. Would you be willing to help us discover what is happening to the tree?").also { stage++ }
+                8 -> npcl(Chathead.OLD_DEFAULT, " In effect yes. Would you be willing to help us discover what is happening to the tree?").also { stage++ }
                 9 -> options("I'm sorry, I don't want to get involved.", "I'd be happy to help!").also { stage++ }
                 10 -> when (buttonID) {
                     1 -> playerl("I'm sorry, I don't want to get involved.").also { stage = 15 }
                     2 -> playerl("I'd be happy to help!").also { stage = 20 }
                 }
-                15 -> npcl(FaceAnim.OLD_DEFAULT, "I understand Traveller. Please keep this to yourself.").also { stage++ }
+                15 -> npcl(Chathead.OLD_DEFAULT, "I understand Traveller. Please keep this to yourself.").also { stage++ }
                 16 -> playerl("Of course.").also { stage++ }
-                17 -> npcl(FaceAnim.OLD_DEFAULT, "I'll show you the way back up.").also { stage++ }
+                17 -> npcl(Chathead.OLD_DEFAULT, "I'll show you the way back up.").also { stage++ }
                 18 -> {
-                    npcl(FaceAnim.OLD_DEFAULT, "Up here.")
+                    npcl(Chathead.OLD_DEFAULT, "Up here.")
                     leadUpLadder()
                     stage = END_DIALOGUE
                 }
-                20 -> npcl(FaceAnim.OLD_DEFAULT, "Thank Guthix for your arrival! The first task is to find out what's killing the tree.").also { stage++ }
+                20 -> npcl(Chathead.OLD_DEFAULT, "Thank Guthix for your arrival! The first task is to find out what's killing the tree.").also { stage++ }
                 21 -> playerl("Do you have an idea?").also { stage++ }
-                22 -> npcl(FaceAnim.OLD_DEFAULT, "My top tree guardian, Glough, believes it's human sabotage. I'm not so sure! The only way to know for sure is to talk to Hazelmere.").also { stage++ }
+                22 -> npcl(Chathead.OLD_DEFAULT, "My top tree guardian, Glough, believes it's human sabotage. I'm not so sure! The only way to know for sure is to talk to Hazelmere.").also { stage++ }
                 23 -> playerl("Who's Hazelmere?").also { stage++ }
-                24 -> npcl(FaceAnim.OLD_DEFAULT, "Hazelmere is one of the mages that created the Grand Tree. He is the only one that has survived from that time. Take this bark sample to him, he will be able to help!").also { stage++ }
+                24 -> npcl(Chathead.OLD_DEFAULT, "Hazelmere is one of the mages that created the Grand Tree. He is the only one that has survived from that time. Take this bark sample to him, he will be able to help!").also { stage++ }
                 25 -> sendItemDialogue(player!!, Items.BARK_SAMPLE_783, "The king shows you a sample of bark.").also { stage++ }
-                26 -> npcl(FaceAnim.OLD_DEFAULT, "The mage only talks in the old tongue, you'll need this.").also { stage++ }
+                26 -> npcl(Chathead.OLD_DEFAULT, "The mage only talks in the old tongue, you'll need this.").also { stage++ }
                 27 -> sendItemDialogue(player!!, Items.TRANSLATION_BOOK_784, "The king shows you a translation book.").also { stage++ }
                 28 -> playerl("What is it?").also { stage++ }
-                29 -> npcl(FaceAnim.OLD_DEFAULT, "It's a translation book, you'll need it to translate what Hazelmere says. Do that carefully! His words are our only hope!").also { stage++ }
-                30 -> npcl(FaceAnim.OLD_DEFAULT, "You'll find his dwellings high upon a towering hill, on an island east of Yanille. I'll show you the way back up.").also { stage++ }
+                29 -> npcl(Chathead.OLD_DEFAULT, "It's a translation book, you'll need it to translate what Hazelmere says. Do that carefully! His words are our only hope!").also { stage++ }
+                30 -> npcl(Chathead.OLD_DEFAULT, "You'll find his dwellings high upon a towering hill, on an island east of Yanille. I'll show you the way back up.").also { stage++ }
                 31 -> {
                     if (player!!.inventory.freeSlots() >= 2) {
-                        npcl(FaceAnim.OLD_DEFAULT, "Up here.")
+                        npcl(Chathead.OLD_DEFAULT, "Up here.")
                         stage = END_DIALOGUE
                         setQuestStage(player!!, Quests.THE_GRAND_TREE.questName, 10)
                         addItemOrDrop(player!!, Items.BARK_SAMPLE_783)
@@ -534,7 +534,7 @@ class KingNarnodeUnderGroundDialogue : DialogueFile() {
                         leadUpLadder()
                     } else {
                         npcl(
-                            FaceAnim.OLD_DEFAULT,
+                            Chathead.OLD_DEFAULT,
                             "You don't have inventory space for my book or the bark! Clear some space and speak to me again"
                         )
                     }.also { stage = END_DIALOGUE }

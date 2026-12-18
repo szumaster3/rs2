@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.GroundItem
@@ -25,7 +25,7 @@ class DrHarlowDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_GUILTY, "Buy me a drrink pleassh.")
+        npc(Chathead.HALF_GUILTY, "Buy me a drrink pleassh.")
         return true
     }
 
@@ -65,9 +65,9 @@ class DrHarlowDialogue(player: Player? = null) : Dialogue(player) {
             }
             5 -> npc("Morgan you shhay..?").also { stage++ }
             6 -> player("His village is being terrorised by a vampire! He told me", "to ask you about how I can stop it.").also { stage++ }
-            7 -> npc(FaceAnim.DRUNK, "Buy me a beer... then I'll teash you what you need to", "know...").also { stage++ }
+            7 -> npc(Chathead.DRUNK, "Buy me a beer... then I'll teash you what you need to", "know...").also { stage++ }
             8 -> player("But this is your friend Morgan we're talking about!").also { stage++ }
-            9 -> npc(FaceAnim.DRUNK, "Buy ush a drink anyway...").also { stage++ }
+            9 -> npc(Chathead.DRUNK, "Buy ush a drink anyway...").also { stage++ }
             10 -> {
                 setQuestStage(player, Quests.VAMPIRE_SLAYER.questName, 20)
                 end()
@@ -95,8 +95,8 @@ class DrHarlowDialogue(player: Player? = null) : Dialogue(player) {
             27 -> npc("You'll need a hammer as well, to drive it in properly,", "your everyday general store hammer will do. One last", "thing... It's wise to carry garlic with you, vampires are", "somewhat weakend if they can smell garlic. Morgan").also { stage++ }
             28 -> npc("alwys liked garlic, you should try his house. But", "remember, a vampire is still a dangerous foe!").also { stage++ }
             29 -> player("Thank you very much!").also { stage = END_DIALOGUE }
-            30 -> playerl(FaceAnim.HAPPY, "I successfully slayed the vampire! Morgan's village is now free of threat and all is well.").also { stage++ }
-            31 -> npcl(FaceAnim.DRUNK, "Well, that calls for a drink to celebrate! How 'bout yoush buy me one?").also { stage = END_DIALOGUE }
+            30 -> playerl(Chathead.HAPPY, "I successfully slayed the vampire! Morgan's village is now free of threat and all is well.").also { stage++ }
+            31 -> npcl(Chathead.DRUNK, "Well, that calls for a drink to celebrate! How 'bout yoush buy me one?").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -2,7 +2,7 @@ package content.minigame.sorceress.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -33,7 +33,7 @@ class SorceressDialogue(player: Player? = null) : Dialogue(player) {
                 "I'm just passing by.",
             ).also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.FURIOUS, "None of your business!").also { stage++ }
+                1 -> player(Chathead.FURIOUS, "None of your business!").also { stage++ }
                 2 -> player("I'm here to kill you!").also { stage = 5 }
                 3 -> player("Can I have some sq'irks please?").also { stage = 7 }
                 4 -> player("I'm just passing by.").also { stage = END_DIALOGUE }

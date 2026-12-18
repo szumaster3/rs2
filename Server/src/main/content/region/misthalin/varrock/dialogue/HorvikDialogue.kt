@@ -2,7 +2,7 @@ package content.region.misthalin.varrock.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -18,7 +18,7 @@ class HorvikDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HAPPY, "Hello, do you need any help?")
+        npc(Chathead.HAPPY, "Hello, do you need any help?")
         return true
     }
 
@@ -30,9 +30,9 @@ class HorvikDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     openNpcShop(player, NPCs.HORVIK_THE_ARMOURER_549)
                 }
-                2 -> player(FaceAnim.FRIENDLY, "No, thanks. I'm just looking around.").also { stage++ }
+                2 -> player(Chathead.FRIENDLY, "No, thanks. I'm just looking around.").also { stage++ }
             }
-            2 -> npcl(FaceAnim.HAPPY, "Well, come and see me if you're ever in need of armour!").also { stage = END_DIALOGUE }
+            2 -> npcl(Chathead.HAPPY, "Well, come and see me if you're ever in need of armour!").also { stage = END_DIALOGUE }
         }
         return true
     }

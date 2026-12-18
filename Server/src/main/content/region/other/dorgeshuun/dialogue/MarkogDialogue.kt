@@ -3,7 +3,7 @@ package content.region.other.dorgeshuun.dialogue
 import core.api.addItem
 import core.api.removeItem
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -20,7 +20,7 @@ class MarkogDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as core.game.node.entity.npc.NPC
-        npcl(FaceAnim.HAPPY, "Frogspawn gumbo! Lovely, chewy and wet. Only 10gp a bowl. Do you want some, surface-dweller?")
+        npcl(Chathead.HAPPY, "Frogspawn gumbo! Lovely, chewy and wet. Only 10gp a bowl. Do you want some, surface-dweller?")
         return true
     }
 
@@ -33,14 +33,14 @@ class MarkogDialogue(player: Player? = null) : Dialogue(player) {
             1 -> {
                 if (!removeItem(player!!, Item(Items.COINS_995, 10))) {
                     addItem(player, Items.FROGSPAWN_GUMBO_10961, 1)
-                    npc(FaceAnim.OLD_DEFAULT, "There you go.")
+                    npc(Chathead.OLD_DEFAULT, "There you go.")
                 } else {
-                    player(FaceAnim.SAD, "I don't have enough coins.")
+                    player(Chathead.SAD, "I don't have enough coins.")
                 }
                 stage = END_DIALOGUE
             }
             2 -> {
-                player(FaceAnim.NEUTRAL, "No, thanks.")
+                player(Chathead.NEUTRAL, "No, thanks.")
                 stage = END_DIALOGUE
             }
         }

@@ -2,7 +2,7 @@ package content.region.desert.pollniveach.dialogue
 
 import core.api.sendOptions
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.NPCs
@@ -23,53 +23,53 @@ class AliTheCamelManDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> sendOptions(player, "Select one.", "A discount camel store?", "Tell me about this town.", "Lovely day isn't it?", "Are those camels around the side for sale?", "I'm looking for Ali from Pollnivneach.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.ASKING, "A discount camel store?").also { stage = 20 }
-                2 -> player(FaceAnim.THINKING, "Tell me about this town.").also { stage = 30 }
-                3 -> player(FaceAnim.ASKING, "Lovely day isn't it?").also { stage = 40 }
-                4 -> player(FaceAnim.ASKING, "Are those camels around the side for sale?").also { stage = 50 }
-                5 -> player(FaceAnim.ASKING, "I'm looking for Ali from Pollnivneach.").also { stage = 60 }
+                1 -> player(Chathead.ASKING, "A discount camel store?").also { stage = 20 }
+                2 -> player(Chathead.THINKING, "Tell me about this town.").also { stage = 30 }
+                3 -> player(Chathead.ASKING, "Lovely day isn't it?").also { stage = 40 }
+                4 -> player(Chathead.ASKING, "Are those camels around the side for sale?").also { stage = 50 }
+                5 -> player(Chathead.ASKING, "I'm looking for Ali from Pollnivneach.").also { stage = 60 }
             }
-            20 -> npc(FaceAnim.JOLLY, "Yes- a great idea - selling camels at discounted", "prices so that the common man can experience", "the joys of owning a camel too. They're not just", "a source of kebab meat you know!").also { stage++ }
+            20 -> npc(Chathead.JOLLY, "Yes- a great idea - selling camels at discounted", "prices so that the common man can experience", "the joys of owning a camel too. They're not just", "a source of kebab meat you know!").also { stage++ }
             21 -> sendOptions(player, "Select one.", "So can I buy a camel then? I'm hungry!", "Yes camels are beautiful creatures.", "Filthy animals all they do is spit and...", "Actually I think I was a camel in a previous existence.", "So is business good then?").also { stage++ }
             22 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.ASKING, "So can I buy a camel then? I'm hungry!")
+                    player(Chathead.ASKING, "So can I buy a camel then? I'm hungry!")
                     stage = 230
                 }
 
                 2 -> {
-                    player(FaceAnim.HAPPY, "Yes camels are beautiful creatures.")
+                    player(Chathead.HAPPY, "Yes camels are beautiful creatures.")
                     stage = 240
                 }
 
                 3 -> {
-                    player(FaceAnim.DISGUSTED, "Filthy animals all they do is spit and...")
+                    player(Chathead.DISGUSTED, "Filthy animals all they do is spit and...")
                     stage = 250
                 }
 
                 4 -> {
-                    playerl(FaceAnim.THINKING, "Actually I think I was a camel in a previous existence.")
+                    playerl(Chathead.THINKING, "Actually I think I was a camel in a previous existence.")
                     stage = 260
                 }
 
                 5 -> {
-                    player(FaceAnim.ASKING, "So is business good then?")
+                    player(Chathead.ASKING, "So is business good then?")
                     stage = 270
                 }
             }
 
             230 -> {
-                npc(FaceAnim.DISGUSTED, "I would never sell to the likes of you,", "they are beautiful majestic creatures not sandwich", "fillers! Get ouf my shop.")
+                npc(Chathead.DISGUSTED, "I would never sell to the likes of you,", "they are beautiful majestic creatures not sandwich", "fillers! Get ouf my shop.")
                 stage = 100
             }
 
             240 -> {
-                npc(FaceAnim.LAUGH, "Ah, wondrous creatures, ships of the desert, far", "more useful than any horse or donkey.", "A man's best friend.")
+                npc(Chathead.LAUGH, "Ah, wondrous creatures, ships of the desert, far", "more useful than any horse or donkey.", "A man's best friend.")
                 stage = 25
             }
 
             25 -> {
-                npc(FaceAnim.FRIENDLY, "Is there anything else I can help you with?")
+                npc(Chathead.FRIENDLY, "Is there anything else I can help you with?")
                 stage = 26
             }
 
@@ -80,7 +80,7 @@ class AliTheCamelManDialogue(player: Player? = null) : Dialogue(player) {
 
             27 -> when (buttonId) {
                 1 -> {
-                    playerl(FaceAnim.NEUTRAL, "Well yes actually I'd like to ask about something else.")
+                    playerl(Chathead.NEUTRAL, "Well yes actually I'd like to ask about something else.")
                     stage = 0
                 }
 
@@ -91,32 +91,32 @@ class AliTheCamelManDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             250 -> {
-                npc(FaceAnim.ANGRY, "Pah! You just do not know how to treat them.", "If you abuse them and treat them badly of", "course they are going to spit and bite.")
+                npc(Chathead.ANGRY, "Pah! You just do not know how to treat them.", "If you abuse them and treat them badly of", "course they are going to spit and bite.")
                 stage = 25
             }
 
             260 -> {
-                npc(FaceAnim.LAUGH, "You're teasing me now! You rogue! Everyone has", "a laugh at my expense, I'm just more", "enlightened than you!")
+                npc(Chathead.LAUGH, "You're teasing me now! You rogue! Everyone has", "a laugh at my expense, I'm just more", "enlightened than you!")
                 stage = 25
             }
 
             270 -> {
-                npc(FaceAnim.HAPPY, "Business is booming, Pollnivneach has never seen this", "number of visitors.")
+                npc(Chathead.HAPPY, "Business is booming, Pollnivneach has never seen this", "number of visitors.")
                 stage = 271
             }
 
             271 -> {
-                npc(FaceAnim.THINKING, "In fact I'm thinking of expanding and trying to break", "into the camel hire market.")
+                npc(Chathead.THINKING, "In fact I'm thinking of expanding and trying to break", "into the camel hire market.")
                 stage = 25
             }
 
             30 -> {
-                npc(FaceAnim.THINKING, "Well Polvnivneach is a funny little place. It's a", "small town and you'd think it would be a", "quiet place.")
+                npc(Chathead.THINKING, "Well Polvnivneach is a funny little place. It's a", "small town and you'd think it would be a", "quiet place.")
                 stage = 300
             }
 
             300 -> {
-                npc(FaceAnim.ANGRY, "But those menaphites and bandits are making this place", "quit unbearable.")
+                npc(Chathead.ANGRY, "But those menaphites and bandits are making this place", "quit unbearable.")
                 stage = 310
             }
 
@@ -127,38 +127,38 @@ class AliTheCamelManDialogue(player: Player? = null) : Dialogue(player) {
 
             311 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.ASKING, "In what way?")
+                    player(Chathead.ASKING, "In what way?")
                     stage = 320
                 }
 
                 2 -> {
-                    playerl(FaceAnim.ASKING, "Well the weak will always be trodden on. Why not stand up to them?")
+                    playerl(Chathead.ASKING, "Well the weak will always be trodden on. Why not stand up to them?")
                     stage = 330
                 }
 
                 3 -> {
-                    player(FaceAnim.FRIENDLY, "Perhaps I can help.")
+                    player(Chathead.FRIENDLY, "Perhaps I can help.")
                     stage = 340
                 }
             }
 
             320 -> {
-                npc(FaceAnim.ANGRY, "Well one group is just as bad as the other, stealing from each other", "and the locals, fighting, and just the last dayone of the", "bandits came looking for protection money.")
+                npc(Chathead.ANGRY, "Well one group is just as bad as the other, stealing from each other", "and the locals, fighting, and just the last dayone of the", "bandits came looking for protection money.")
                 stage = 321
             }
 
             321 -> {
-                player(FaceAnim.ANGRY, "Why don't the authorities stop this?")
+                player(Chathead.ANGRY, "Why don't the authorities stop this?")
                 stage = 322
             }
 
             322 -> {
-                npc(FaceAnim.SAD, "If you haven't noticed this is a remote town, half way between", "Menaphos and Al Kharid, a place where neither", "exert any power.")
+                npc(Chathead.SAD, "If you haven't noticed this is a remote town, half way between", "Menaphos and Al Kharid, a place where neither", "exert any power.")
                 stage = 323
             }
 
             323 -> {
-                npc(FaceAnim.SAD, "To tell the truth we live in hope that an objective", "outsider could broker a deal to halt the hostilities", "between them.")
+                npc(Chathead.SAD, "To tell the truth we live in hope that an objective", "outsider could broker a deal to halt the hostilities", "between them.")
                 stage = 324
             }
 
@@ -173,72 +173,72 @@ class AliTheCamelManDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             331 -> {
-                npc(FaceAnim.ASKING, "You might think about that. Anyways isn't it the job of the brave", "adventurer to deliver the weak and innocent from", "evil and harm?")
+                npc(Chathead.ASKING, "You might think about that. Anyways isn't it the job of the brave", "adventurer to deliver the weak and innocent from", "evil and harm?")
                 stage = 25
             }
 
             340 -> {
-                npcl(FaceAnim.SAD, "No, I don't think you can just yet. Perhaps in the future.")
+                npcl(Chathead.SAD, "No, I don't think you can just yet. Perhaps in the future.")
                 stage = 100
             }
 
             40 -> {
-                npc(FaceAnim.SUSPICIOUS, "It's a beautiful day today but word has it", "that it will rain tomorrow.")
+                npc(Chathead.SUSPICIOUS, "It's a beautiful day today but word has it", "that it will rain tomorrow.")
                 stage = 400
             }
 
             400 -> {
-                player(FaceAnim.SUSPICIOUS, "Really?")
+                player(Chathead.SUSPICIOUS, "Really?")
                 stage = 410
             }
 
             410 -> {
-                npc(FaceAnim.LAUGH, "No don't worry I'm only joking!")
+                npc(Chathead.LAUGH, "No don't worry I'm only joking!")
                 stage = 420
             }
 
             420 -> {
-                player(FaceAnim.ANNOYED, "Ok so....")
+                player(Chathead.ANNOYED, "Ok so....")
                 stage = 25
             }
 
             50 -> {
-                npc(FaceAnim.HALF_GUILTY, "Those two camels around the side are already sold.")
+                npc(Chathead.HALF_GUILTY, "Those two camels around the side are already sold.")
                 stage = 500
             }
 
             500 -> {
-                npc(FaceAnim.FRIENDLY, "I've got new stock coming very soon though.", "Come back later if you're still interested.")
+                npc(Chathead.FRIENDLY, "I've got new stock coming very soon though.", "Come back later if you're still interested.")
                 stage = 25
             }
 
             60 -> {
-                npc(FaceAnim.HAPPY, "Well you've found your man.")
+                npc(Chathead.HAPPY, "Well you've found your man.")
                 stage = 600
             }
 
             600 -> {
-                player(FaceAnim.SUSPICIOUS, "Really do you have an uncle called Ali?")
+                player(Chathead.SUSPICIOUS, "Really do you have an uncle called Ali?")
                 stage = 610
             }
 
             610 -> {
-                npc(FaceAnim.NEUTRAL, "Why yes - All my uncles are called Ali!")
+                npc(Chathead.NEUTRAL, "Why yes - All my uncles are called Ali!")
                 stage = 620
             }
 
             620 -> {
-                player(FaceAnim.THINKING, "Oh dear! Do any of them own a stall in the", "Al Kharid Bazaar?")
+                player(Chathead.THINKING, "Oh dear! Do any of them own a stall in the", "Al Kharid Bazaar?")
                 stage = 630
             }
 
             630 -> {
-                npc(FaceAnim.THINKING, "Well no, but one of them owns a camel hire franchise.")
+                npc(Chathead.THINKING, "Well no, but one of them owns a camel hire franchise.")
                 stage = 640
             }
 
             640 -> {
-                player(FaceAnim.ANNOYED, "Never mind.")
+                player(Chathead.ANNOYED, "Never mind.")
                 stage = 100
             }
 

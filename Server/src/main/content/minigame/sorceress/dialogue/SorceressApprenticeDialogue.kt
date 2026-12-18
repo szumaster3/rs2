@@ -6,7 +6,7 @@ import content.data.GameAttributes
 import content.region.misthalin.draynor.quest.swept.plugin.SweptUtils
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -30,7 +30,7 @@ class SorceressApprenticeDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (player.getSavedData().globalData.hasSpokenToApprentice()) {
-            player(FaceAnim.HALF_GUILTY, "Hey apprentice, do you want to try out", "your teleport skills again?")
+            player(Chathead.HALF_GUILTY, "Hey apprentice, do you want to try out", "your teleport skills again?")
         } else {
             if (isQuestComplete(player, Quests.SWEPT_AWAY.questName) && inInventory(player, Items.BROOMSTICK_14057) && !getAttribute(player, GameAttributes.BROOM_ENCHANTMENT_TP, false)) {
                 options("Hello. What are you doing?", "Could you enchant this broom for me?")
@@ -44,7 +44,7 @@ class SorceressApprenticeDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_GUILTY, "Okay, here goes - and remember, to", "return just drink from the fountain.").also { stage++ }
+            0 -> npc(Chathead.HALF_GUILTY, "Okay, here goes - and remember, to", "return just drink from the fountain.").also { stage++ }
             1 -> {
                 teleport(npc, player)
                 end()

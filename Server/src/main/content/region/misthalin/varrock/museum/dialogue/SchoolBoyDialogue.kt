@@ -1,7 +1,7 @@
 package content.region.misthalin.varrock.museum.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.NPCs
@@ -14,7 +14,7 @@ class SchoolBoyDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         npc?.let {
-            npc(FaceAnim.CHILD_FRIENDLY, randomForceChat(it.id))
+            npc(Chathead.CHILD_FRIENDLY, randomForceChat(it.id))
         }
         return true
     }

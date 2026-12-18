@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -37,7 +37,7 @@ private class ViggoraDialogueFile : DialogueFile() {
                     }
                     // Talk again if lost ghostly item.
                     !hasItem && getAttribute(player!!, GameAttributes.ZAROS_COMPLETE, false) -> {
-                        player(FaceAnim.SAD, "Can I have that cloak back?").also { stage = 106 }
+                        player(Chathead.SAD, "Can I have that cloak back?").also { stage = 106 }
                     }
                     // Talk again.
                     getAttribute(player!!, GameAttributes.ZAROS_COMPLETE, false) -> {
@@ -160,18 +160,18 @@ private class ViggoraDialogueFile : DialogueFile() {
                 stage++
             }
             99 -> player("So how can I break this curse?").also { stage++ }
-            100 -> npc(FaceAnim.SAD, "Who knows?", "If it was the death curse of the Empty Lord, there may", "be no way to break it.").also { stage++ }
+            100 -> npc(Chathead.SAD, "Who knows?", "If it was the death curse of the Empty Lord, there may", "be no way to break it.").also { stage++ }
             101 -> npc("If it was not his death curse, and he is still alive but not", "on this world, then the only way to break it may be to", "bring him back here;").also { stage++ }
             102 -> npc("But I would rather stay here cursed than suffer under his", "rule again...").also { stage++ }
             103 -> player("But WHO was this 'Empty Lord'?", "WHAT was his NAME?").also { stage++ }
-            104 -> npc(FaceAnim.SAD, "You do not know?", "You have not guessed yet?").also { stage++ }
-            105 -> npc(FaceAnim.NEUTRAL, "He was Zaros.").also { stage = END_DIALOGUE }
+            104 -> npc(Chathead.SAD, "You do not know?", "You have not guessed yet?").also { stage++ }
+            105 -> npc(Chathead.NEUTRAL, "He was Zaros.").also { stage = END_DIALOGUE }
             106 -> {
                 end()
                 if (freeSlots(player!!) == 0) {
                     sendDialogue(player!!, "You don't have space for the reward.")
                 } else {
-                    npc(FaceAnim.CALM, "Humph.", "I suppose.")
+                    npc(Chathead.CALM, "Humph.", "I suppose.")
                     if (hasAnItem(player!!, Items.GHOSTLY_CLOAK_6111).container == null) addItem(player!!, Items.GHOSTLY_CLOAK_6111, 1)
                 }
             }

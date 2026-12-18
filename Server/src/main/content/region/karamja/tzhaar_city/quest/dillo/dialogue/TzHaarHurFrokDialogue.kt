@@ -2,7 +2,7 @@ package content.region.karamja.tzhaar_city.quest.dillo.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -18,7 +18,7 @@ class TzHaarHurFrokDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.CHILD_FRIENDLY, "Are tunnels fixed and TzHaar-Hur safe yet?")
+        npc(Chathead.CHILD_FRIENDLY, "Are tunnels fixed and TzHaar-Hur safe yet?")
         return true
     }
 
@@ -26,10 +26,10 @@ class TzHaarHurFrokDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Can you treat these oak planks for me?", "No, not yet.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.ASKING, "Can you treat these oak planks for me? I need them", "to be fire-resistant before I can start repairing the", "tunnels.").also { stage++ }
-                2 -> player(FaceAnim.HALF_GUILTY, "No, not yet.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.ASKING, "Can you treat these oak planks for me? I need them", "to be fire-resistant before I can start repairing the", "tunnels.").also { stage++ }
+                2 -> player(Chathead.HALF_GUILTY, "No, not yet.").also { stage = END_DIALOGUE }
             }
-            2 -> npc(FaceAnim.CHILD_FRIENDLY, "Yes, hand them over and I can take care of it.").also { stage++ }
+            2 -> npc(Chathead.CHILD_FRIENDLY, "Yes, hand them over and I can take care of it.").also { stage++ }
             3 -> options("Here you go.", "I've changed my mind.").also { stage++ }
             4 -> when (buttonId) {
                 1 -> {

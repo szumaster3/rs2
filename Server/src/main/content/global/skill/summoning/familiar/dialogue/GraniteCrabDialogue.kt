@@ -4,7 +4,7 @@ import content.global.skill.gather.fishing.Fish
 import content.global.skill.gather.fishing.Fish.Companion.fishMap
 import core.api.anyInInventory
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -29,7 +29,7 @@ class GraniteCrabDialogue : Dialogue {
 
 
         if (anyInInventory(player, *fishes)) {
-            npcl(FaceAnim.CHILD_NEUTRAL, "That is not a rock fish...")
+            npcl(Chathead.CHILD_NEUTRAL, "That is not a rock fish...")
             stage = END_DIALOGUE
             return true
         }
@@ -40,10 +40,10 @@ class GraniteCrabDialogue : Dialogue {
 
 
         when (branch) {
-            0 -> playerl(FaceAnim.FRIENDLY, "No, I have to cook these for later.")
-            1 -> playerl(FaceAnim.FRIENDLY, "Not right now. I don't have any rock fish.")
-            2 -> playerl(FaceAnim.FRIENDLY, "When I need some fish. It's not that hard to work out, right?")
-            3 -> playerl(FaceAnim.FRIENDLY, "Errr... of course you are.")
+            0 -> playerl(Chathead.FRIENDLY, "No, I have to cook these for later.")
+            1 -> playerl(Chathead.FRIENDLY, "Not right now. I don't have any rock fish.")
+            2 -> playerl(Chathead.FRIENDLY, "When I need some fish. It's not that hard to work out, right?")
+            3 -> playerl(Chathead.FRIENDLY, "Errr... of course you are.")
         }
 
         return true
@@ -52,10 +52,10 @@ class GraniteCrabDialogue : Dialogue {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (branch) {
             0 -> when (stage) {
-                0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Free fish, please?"); stage++ }
-                1 -> { playerl(FaceAnim.FRIENDLY, "No...I already told you you can't."); stage++ }
-                2 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Can it be fish time soon?"); stage++ }
-                3 -> { playerl(FaceAnim.FRIENDLY, "Great... I get stuck with the only granite crab in existence that can't take no for an answer..."); stage = END_DIALOGUE }
+                0 -> { npcl(Chathead.CHILD_NEUTRAL, "Free fish, please?"); stage++ }
+                1 -> { playerl(Chathead.FRIENDLY, "No...I already told you you can't."); stage++ }
+                2 -> { npcl(Chathead.CHILD_NEUTRAL, "Can it be fish time soon?"); stage++ }
+                3 -> { playerl(Chathead.FRIENDLY, "Great... I get stuck with the only granite crab in existence that can't take no for an answer..."); stage = END_DIALOGUE }
             }
             1 -> stage = END_DIALOGUE
             2 -> stage = END_DIALOGUE

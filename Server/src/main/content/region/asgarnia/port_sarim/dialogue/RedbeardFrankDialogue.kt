@@ -4,7 +4,7 @@ import content.data.Quests
 import core.api.*
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.Diary
@@ -70,7 +70,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_ASKING,"Do you have anything for trade?")
+                    player(Chathead.HALF_ASKING,"Do you have anything for trade?")
                     stage = 13
                 }
 
@@ -92,7 +92,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 3 -> {
-                    player(FaceAnim.HALF_ASKING,"Do you have anything for trade?")
+                    player(Chathead.HALF_ASKING,"Do you have anything for trade?")
                     stage = 13
                 }
 
@@ -126,7 +126,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             22 -> {
-                player(FaceAnim.HALF_ASKING,"What do you mean?")
+                player(Chathead.HALF_ASKING,"What do you mean?")
                 stage = 23
             }
 
@@ -208,7 +208,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             41 -> {
-                player(FaceAnim.HALF_ASKING,"What sort of price?")
+                player(Chathead.HALF_ASKING,"What sort of price?")
                 stage = 42
             }
 
@@ -251,7 +251,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             48 -> {
-                player(FaceAnim.HALF_ASKING,"What do you mean?")
+                player(Chathead.HALF_ASKING,"What do you mean?")
                 stage = 49
             }
 
@@ -297,7 +297,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
                 setAttribute(player, "/save:falador-diary-talk-first-time", true)
                 stage = 100
             } else {
-                npc(FaceAnim.HALF_ASKING,"How are you getting on with the Achievement Diary?")
+                npc(Chathead.HALF_ASKING,"How are you getting on with the Achievement Diary?")
                 stage = 90
             }
 
@@ -318,7 +318,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 3 -> {
-                    player(FaceAnim.HALF_ASKING,"I have a question.")
+                    player(Chathead.HALF_ASKING,"I have a question.")
                     stage = 105
                 }
             }
@@ -338,7 +338,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             102 -> {
-                player(FaceAnim.AMAZED, "Plundering booty?")
+                player(Chathead.AMAZED, "Plundering booty?")
                 stage = 103
             }
 
@@ -348,7 +348,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             104 -> {
-                npc(FaceAnim.HALF_ASKING,"Have you got any questions?")
+                npc(Chathead.HALF_ASKING,"Have you got any questions?")
                 stage = 105
             }
 
@@ -373,17 +373,17 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
 
             106 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_ASKING,"What is the Achievement Diary?")
+                    player(Chathead.HALF_ASKING,"What is the Achievement Diary?")
                     stage = 110
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_ASKING,"What are the rewards?")
+                    player(Chathead.HALF_ASKING,"What are the rewards?")
                     stage = 120
                 }
 
                 3 -> {
-                    player(FaceAnim.HALF_ASKING,"How do I claim the rewards?")
+                    player(Chathead.HALF_ASKING,"How do I claim the rewards?")
                     stage = 130
                 }
 
@@ -400,17 +400,17 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_ASKING,"What is the Achievement Diary?")
+                    player(Chathead.HALF_ASKING,"What is the Achievement Diary?")
                     stage = 110
                 }
 
                 3 -> {
-                    player(FaceAnim.HALF_ASKING,"What are the rewards?")
+                    player(Chathead.HALF_ASKING,"What are the rewards?")
                     stage = 120
                 }
 
                 4 -> {
-                    player(FaceAnim.HALF_ASKING,"How do I claim the rewards?")
+                    player(Chathead.HALF_ASKING,"How do I claim the rewards?")
                     stage = 130
                 }
 
@@ -527,7 +527,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             200 -> if (Diary.canReplaceReward(player, DiaryType.FALADOR, level)) {
-                playerl(FaceAnim.HALF_GUILTY, "I seem to have lost my shield...")
+                playerl(Chathead.HALF_GUILTY, "I seem to have lost my shield...")
                 stage = 250
             } else if (Diary.hasClaimedLevelRewards(player, DiaryType.FALADOR, level)) {
                 npc("But you've already gotten yours!")
@@ -592,7 +592,7 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             208 -> {
-                player(FaceAnim.AMAZED, "Wow, thanks!")
+                player(Chathead.AMAZED, "Wow, thanks!")
                 stage = 209
             }
 
@@ -607,13 +607,13 @@ class RedbeardFrankDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             250 -> {
-                npcl(FaceAnim.LAUGH, "Alright, matey, I'll give ye a new one.")
+                npcl(Chathead.LAUGH, "Alright, matey, I'll give ye a new one.")
                 stage++
             }
 
             251 -> {
                 Diary.grantReplacement(player, DiaryType.FALADOR, level)
-                npcl(FaceAnim.FRIENDLY, "Be more careful this time, aye?")
+                npcl(Chathead.FRIENDLY, "Be more careful this time, aye?")
                 stage = END_DIALOGUE
             }
         }

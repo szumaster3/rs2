@@ -7,7 +7,7 @@ import core.api.sendDialogue
 import core.api.sendDialogueLines
 import core.api.setQuestStage
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.node.scenery.Scenery
 import core.tools.BLUE
@@ -46,8 +46,8 @@ class MysteriousVoiceDialogue(private val doors: Scenery) : DialogueFile() {
                     sendDialogue(player!!, "You knock at the door...The door swings open as you knock.").also { stage = 15 }
                 }
             }
-            1 -> player(FaceAnim.HALF_GUILTY, "Ummmm.....").also { stage++ }
-            2 -> player(FaceAnim.HALF_GUILTY, "Roald sent me to check on Drezel.").also { stage++ }
+            1 -> player(Chathead.HALF_GUILTY, "Ummmm.....").also { stage++ }
+            2 -> player(Chathead.HALF_GUILTY, "Roald sent me to check on Drezel.").also { stage++ }
             3 -> sendDialogueLines(
                 player!!,
                 "${BLUE}(Psst... Hey... Who's Roald? Who's Drezel?)$RED (Uh... isn't Drezel that",
@@ -55,15 +55,15 @@ class MysteriousVoiceDialogue(private val doors: Scenery) : DialogueFile() {
                 "${BLUE}Aw man... Hey, you deal with this okay?) He's just coming! Wait a",
                 "${BLUE}second!$RED Hello, my name is Drevil.${BLUE} (Drezel!)$RED I mean Drezel.",
             ).also { stage++ }
-            4 -> player(FaceAnim.HALF_GUILTY, "Well, as I say, the King sent me to make sure", "everything's okay with you.").also { stage++ }
+            4 -> player(Chathead.HALF_GUILTY, "Well, as I say, the King sent me to make sure", "everything's okay with you.").also { stage++ }
             5 -> sendDialogue(player!!, "${RED}And, uh, what would you do if everything wasn't okay with me?").also { stage++ }
-            6 -> player(FaceAnim.HALF_GUILTY, "I'm not sure. Ask you what help you need I suppose.").also { stage++ }
+            6 -> player(Chathead.HALF_GUILTY, "I'm not sure. Ask you what help you need I suppose.").also { stage++ }
             7 -> sendDialogueLines(
                 player!!,
                 "${RED}Ah, good, well, I don't think...${BLUE} (Psst... hey... the dog!)$RED OH! Yes, of",
                 "course! Will you do me a favour adventurer?"
             ).also { stage++ }
-            8 -> player(FaceAnim.HALF_GUILTY, "Sure. I'm a helpful person!").also { stage++ }
+            8 -> player(Chathead.HALF_GUILTY, "Sure. I'm a helpful person!").also { stage++ }
             9 -> sendDialogueLines(
                 player!!,
                 "${RED}HAHAHAHA! Really? Thanks buddy! You see that mausoleum out",
@@ -71,17 +71,17 @@ class MysteriousVoiceDialogue(private val doors: Scenery) : DialogueFile() {
                 "${RED}kill for me! It's been really bugging me! Barking all the time and",
                 "${RED}stuff! Please kill it for me buddy!",
             ).also { stage++ }
-            10 -> player(FaceAnim.HALF_GUILTY, "Okey-dokey, one dead dog coming up.").also {
+            10 -> player(Chathead.HALF_GUILTY, "Okey-dokey, one dead dog coming up.").also {
                 setQuestStage(player!!, Quests.PRIEST_IN_PERIL.questName, 11)
                 stage = END_DIALOGUE
             }
-            11 -> player(FaceAnim.HALF_GUILTY, "I killed that dog for you.").also { stage++ }
+            11 -> player(Chathead.HALF_GUILTY, "I killed that dog for you.").also { stage++ }
             12 -> sendDialogueLines(
                 player!!,
                 "${BLUE}HAHAHAHAHA! Really? Hey, that's great!$RED Yeah thanks a lot buddy!",
                 "${RED}HAHAHAHAHAHA"
             ).also { stage++ }
-            13 -> player(FaceAnim.HALF_ASKING, "What's so funny?").also { stage++ }
+            13 -> player(Chathead.HALF_ASKING, "What's so funny?").also { stage++ }
             14 -> sendDialogueLines(
                 player!!,
                 "${BLUE}HAHAHAHA nothing buddy! We're just so grateful to you!",

@@ -2,7 +2,7 @@ package content.region.other.keldagrim.dialogue
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.interaction.QueueStrength
 import core.game.node.item.Item
@@ -23,25 +23,25 @@ class DwarvenFerrymanDialogue : DialogueFile() {
         val npc = npc ?: return
 
         when (stage) {
-            START_DIALOGUE -> npcl(FaceAnim.OLD_DEFAULT, "Hello there, want a ride?").also { stage++ }
-            1 -> playerl(FaceAnim.FRIENDLY, "A ride, where to?").also { stage++ }
-            2 -> npcl(FaceAnim.OLD_DEFAULT, "Across the river, across the river! It's just a short ride!").also { stage++ }
-            3 -> playerl(FaceAnim.FRIENDLY, "How much will that cost me?").also { stage++ }
-            4 -> npcl(FaceAnim.OLD_DEFAULT, "Haha, you understand us dwarves well, human!").also { stage++ }
-            5 -> npcl(FaceAnim.OLD_DEFAULT, "It's just 2 gold pieces! Want to go?").also { stage++ }
+            START_DIALOGUE -> npcl(Chathead.OLD_DEFAULT, "Hello there, want a ride?").also { stage++ }
+            1 -> playerl(Chathead.FRIENDLY, "A ride, where to?").also { stage++ }
+            2 -> npcl(Chathead.OLD_DEFAULT, "Across the river, across the river! It's just a short ride!").also { stage++ }
+            3 -> playerl(Chathead.FRIENDLY, "How much will that cost me?").also { stage++ }
+            4 -> npcl(Chathead.OLD_DEFAULT, "Haha, you understand us dwarves well, human!").also { stage++ }
+            5 -> npcl(Chathead.OLD_DEFAULT, "It's just 2 gold pieces! Want to go?").also { stage++ }
             6 -> showTopics(
-                Topic(FaceAnim.FRIENDLY, "I'd like to go further downstream.", 7),
-                Topic(FaceAnim.FRIENDLY, "Yes please.", 12),
-                Topic(FaceAnim.FRIENDLY, "No thanks.", END_DIALOGUE),
+                Topic(Chathead.FRIENDLY, "I'd like to go further downstream.", 7),
+                Topic(Chathead.FRIENDLY, "Yes please.", 12),
+                Topic(Chathead.FRIENDLY, "No thanks.", END_DIALOGUE),
             )
-            7 -> npcl(FaceAnim.OLD_DEFAULT, "You mean to the city of Keldagrim?").also { stage++ }
-            8 -> playerl(FaceAnim.FRIENDLY, "Ehm, yes, I think so.").also { stage++ }
-            9 -> npcl(FaceAnim.OLD_DEFAULT, "Sorry, I'm just a simple ferryman, I only go across.").also { stage++ }
-            10 -> npcl(FaceAnim.OLD_DEFAULT, "But talk to my friend here, he sometimes goes to the city in his ship.").also { stage++ }
-            11 -> playerl(FaceAnim.FRIENDLY, "Thanks.").also { stage = END_DIALOGUE }
+            7 -> npcl(Chathead.OLD_DEFAULT, "You mean to the city of Keldagrim?").also { stage++ }
+            8 -> playerl(Chathead.FRIENDLY, "Ehm, yes, I think so.").also { stage++ }
+            9 -> npcl(Chathead.OLD_DEFAULT, "Sorry, I'm just a simple ferryman, I only go across.").also { stage++ }
+            10 -> npcl(Chathead.OLD_DEFAULT, "But talk to my friend here, he sometimes goes to the city in his ship.").also { stage++ }
+            11 -> playerl(Chathead.FRIENDLY, "Thanks.").also { stage = END_DIALOGUE }
             12 -> {
                 if (!inInventory(player, Items.COINS_995, 2) || !removeItem(player, Item(Items.COINS_995, 2))) {
-                    npcl(FaceAnim.OLD_DEFAULT, "You don't even have 2 gold coins, humans!").also { stage++ }
+                    npcl(Chathead.OLD_DEFAULT, "You don't even have 2 gold coins, humans!").also { stage++ }
                 } else {
                     end()
                     lock(player, 10)
@@ -78,15 +78,15 @@ class DwarvenFerrymanDialogue : DialogueFile() {
             }
 
             13 -> if (npc.id == NPCs.DWARFROCK_FERRYMAN1_1843) {
-                npcl(FaceAnim.OLD_DEFAULT, "Come back later.").also { stage = END_DIALOGUE }
+                npcl(Chathead.OLD_DEFAULT, "Come back later.").also { stage = END_DIALOGUE }
             } else {
-                npcl(FaceAnim.OLD_DEFAULT, "Come back later.").also { stage++ }
+                npcl(Chathead.OLD_DEFAULT, "Come back later.").also { stage++ }
             }
 
-            14 -> playerl(FaceAnim.FRIENDLY, "But... that means I'm stuck here.").also { stage++ }
-            15 -> npcl(FaceAnim.OLD_DEFAULT, "Hmm. I suppose I could make an exception for you this time.").also { stage++ }
+            14 -> playerl(Chathead.FRIENDLY, "But... that means I'm stuck here.").also { stage++ }
+            15 -> npcl(Chathead.OLD_DEFAULT, "Hmm. I suppose I could make an exception for you this time.").also { stage++ }
 
-            16 -> playerl(FaceAnim.FRIENDLY, "Thanks a lot!").also { stage++ }
+            16 -> playerl(Chathead.FRIENDLY, "Thanks a lot!").also { stage++ }
             17 -> {
                 end()
                 lock(player, 10)

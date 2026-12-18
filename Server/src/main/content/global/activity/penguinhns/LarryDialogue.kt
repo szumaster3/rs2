@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import core.api.*
 import core.game.component.Component
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
@@ -32,32 +32,32 @@ class LarryDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> end()
                 2 -> {
                     if (!getAttribute(player, GameAttributes.ACTIVITY_PENGUINS_HNS, false)) {
-                        npc(FaceAnim.THINKING, "What do you want?")
+                        npc(Chathead.THINKING, "What do you want?")
                         stage = 1
                     } else if (getAttribute(player, GameAttributes.ACTIVITY_PENGUINS_HNS, false) && !lostNotebook) {
-                        npcl(FaceAnim.HALF_ASKING, "Wait! Where if your spy notebook? Did it fall into enemy hands?")
+                        npcl(Chathead.HALF_ASKING, "Wait! Where if your spy notebook? Did it fall into enemy hands?")
                         stage = 17
                     } else {
-                        npcl(FaceAnim.CRYING, "Do you have news? Have you found more?")
+                        npcl(Chathead.CRYING, "Do you have news? Have you found more?")
                         stage = 35
                     }
                 }
             }
             1 -> player("Uh, I just wanted to as-").also { stage++ }
-            2 -> npcl(FaceAnim.THINKING,"SHHHHHH! They're listening. Keep your voice down.").also { stage++ }
-            3 -> player(FaceAnim.ASKING, "*whispers* Who's listening?").also { stage++ }
-            4 -> npcl(FaceAnim.THINKING, "Never mind. Are you the inquisitive sort? Are you willing to go on an expedition for me?").also { stage++ }
-            5 -> playerl(FaceAnim.HALF_ASKING, "What would I need to do on this expedition?").also { stage++ }
-            6 -> npcl(FaceAnim.STRUGGLE, "The zoo has granted me permission to study penguins abroad. It's my, er...understanding that there are many penguins located around the world.").also { stage++ }
-            7 -> playerl(FaceAnim.HALF_ASKING, "Why do you want to find penguins around the world?").also { stage++ }
-            8 -> npcl(FaceAnim.FRIENDLY, "I need to see if they're organis-, I mean, if they're migrating or something like that.").also { stage++ }
-            9 -> playerl(FaceAnim.FRIENDLY, "You think they're organised? They're just penguins!").also { stage++ }
-            10 -> npcl(FaceAnim.FRIENDLY, "Do not underestimate them! They're clever and tricky and LISTENING! I know they're up to something.").also { stage++ }
-            11 -> npcl(FaceAnim.FRIENDLY, "That's why I'm recruiting brave adventurers to find these penguins and tell me of their locations.").also { stage++ }
-            12 -> playerl(FaceAnim.HALF_ASKING, "Well, I don't think they're organised, but I do travel all over the world. I could give you a hand finding them. What do I need to do?").also { stage++ }
-            13 -> npcl(FaceAnim.NEUTRAL, "Whenever you spot a penguin, spy on it. They're well trained and will change their positions every week, so keep your eyes peeled.").also { stage++ }
-            14 -> npcl(FaceAnim.NEUTRAL, "Report back here and I will reward you for your efforts.").also { stage++ }
-            15 -> playerl(FaceAnim.FRIENDLY, "Great, I'll get started right away.").also { stage++ }
+            2 -> npcl(Chathead.THINKING,"SHHHHHH! They're listening. Keep your voice down.").also { stage++ }
+            3 -> player(Chathead.ASKING, "*whispers* Who's listening?").also { stage++ }
+            4 -> npcl(Chathead.THINKING, "Never mind. Are you the inquisitive sort? Are you willing to go on an expedition for me?").also { stage++ }
+            5 -> playerl(Chathead.HALF_ASKING, "What would I need to do on this expedition?").also { stage++ }
+            6 -> npcl(Chathead.STRUGGLE, "The zoo has granted me permission to study penguins abroad. It's my, er...understanding that there are many penguins located around the world.").also { stage++ }
+            7 -> playerl(Chathead.HALF_ASKING, "Why do you want to find penguins around the world?").also { stage++ }
+            8 -> npcl(Chathead.FRIENDLY, "I need to see if they're organis-, I mean, if they're migrating or something like that.").also { stage++ }
+            9 -> playerl(Chathead.FRIENDLY, "You think they're organised? They're just penguins!").also { stage++ }
+            10 -> npcl(Chathead.FRIENDLY, "Do not underestimate them! They're clever and tricky and LISTENING! I know they're up to something.").also { stage++ }
+            11 -> npcl(Chathead.FRIENDLY, "That's why I'm recruiting brave adventurers to find these penguins and tell me of their locations.").also { stage++ }
+            12 -> playerl(Chathead.HALF_ASKING, "Well, I don't think they're organised, but I do travel all over the world. I could give you a hand finding them. What do I need to do?").also { stage++ }
+            13 -> npcl(Chathead.NEUTRAL, "Whenever you spot a penguin, spy on it. They're well trained and will change their positions every week, so keep your eyes peeled.").also { stage++ }
+            14 -> npcl(Chathead.NEUTRAL, "Report back here and I will reward you for your efforts.").also { stage++ }
+            15 -> playerl(Chathead.FRIENDLY, "Great, I'll get started right away.").also { stage++ }
             16 -> {
                 when {
                     !lostNotebook -> {
@@ -86,31 +86,31 @@ class LarryDialogue(player: Player? = null) : Dialogue(player) {
                     Topic("Never mind.", 32),
                 )
             }
-            19 -> playerl(FaceAnim.FRIENDLY, "That's not all! I discovered there are secret agent penguins that have started to appear across Gielinor as well!").also { stage++ }
-            20 -> npcl(FaceAnim.FRIENDLY, "Prawn crackers! Surely not? I heard the whispers but I never believed they would have reached this stage already.").also { stage++ }
-            21 -> playerl(FaceAnim.FRIENDLY, "What should we do about them?").also { stage++ }
-            22 -> npcl(FaceAnim.FRIENDLY, "Let's just keep tracking them for now. They have to slip up eventually.").also { stage++ }
-            23 -> playerl(FaceAnim.FRIENDLY, "Because of the ice, right?").also { stage++ }
-            24 -> npcl(FaceAnim.FRIENDLY, "This isn't a laughing matter, Player! Pay attention or who knows what may happen to you!").also { stage++ }
-            25 -> playerl(FaceAnim.FRIENDLY, "Sorry. Full focus from now on.").also { stage++ }
+            19 -> playerl(Chathead.FRIENDLY, "That's not all! I discovered there are secret agent penguins that have started to appear across Gielinor as well!").also { stage++ }
+            20 -> npcl(Chathead.FRIENDLY, "Prawn crackers! Surely not? I heard the whispers but I never believed they would have reached this stage already.").also { stage++ }
+            21 -> playerl(Chathead.FRIENDLY, "What should we do about them?").also { stage++ }
+            22 -> npcl(Chathead.FRIENDLY, "Let's just keep tracking them for now. They have to slip up eventually.").also { stage++ }
+            23 -> playerl(Chathead.FRIENDLY, "Because of the ice, right?").also { stage++ }
+            24 -> npcl(Chathead.FRIENDLY, "This isn't a laughing matter, Player! Pay attention or who knows what may happen to you!").also { stage++ }
+            25 -> playerl(Chathead.FRIENDLY, "Sorry. Full focus from now on.").also { stage++ }
             26 -> {
                 if(points == 0) {
-                    npc(FaceAnim.SAD, "Uh, you don't have any points", "to turn in.").also { stage = END_DIALOGUE }
+                    npc(Chathead.SAD, "Uh, you don't have any points", "to turn in.").also { stage = END_DIALOGUE }
                 } else {
-                    npc(FaceAnim.FRIENDLY, "Well, you need rewarding for your hard work. You","have $points Penguin Points.").also { stage = 36 }
+                    npc(Chathead.FRIENDLY, "Well, you need rewarding for your hard work. You","have $points Penguin Points.").also { stage = 36 }
                 }
             }
             27 -> options("Show me the money!", "Experience, all the way!").also { stage++ }
             28 -> when(buttonId) {
-                1 -> player(FaceAnim.HAPPY, "I want the coins reward.").also { stage = 30 }
-                2 -> player(FaceAnim.HAPPY, "I want the experience reward.").also { stage++ }
+                1 -> player(Chathead.HAPPY, "I want the coins reward.").also { stage = 30 }
+                2 -> player(Chathead.HAPPY, "I want the experience reward.").also { stage++ }
             }
             29 -> {
                 setAttribute(player, "caller", this)
                 player.interfaceManager.open(Component(134).setUncloseEvent { _: Player?, _: Component? ->
                     player.interfaceManager.openDefaultTabs()
                     removeAttribute(player, "lamp")
-                    npc(FaceAnim.HAPPY, "Well done finding those penguins. Keep up the hard", "work, they'll keep moving around.")
+                    npc(Chathead.HAPPY, "Well done finding those penguins. Keep up the hard", "work, they'll keep moving around.")
                     player.unlock()
                     true
                 }).also {
@@ -123,17 +123,17 @@ class LarryDialogue(player: Player? = null) : Dialogue(player) {
                 if (redeemed <= 0 || !addItem(player, Items.COINS_995, 6500 * redeemed)) return true
                 if (player.location.x in 2600..2640 && player.location.y in 3260..3290) finishDiaryTask(player, DiaryType.ARDOUGNE, 0, 12)
                 removeAttribute(player, GameAttributes.ACTIVITY_PENGUINS_HNS_SCORE)
-                npc(FaceAnim.HAPPY, "Well done finding those penguins. Keep up the hard", "work, they'll keep moving around.")
+                npc(Chathead.HAPPY, "Well done finding those penguins. Keep up the hard", "work, they'll keep moving around.")
             }
             31 -> {
                 val hint = PenguinLocation.values()[PenguinManager.penguins.random()].hint
-                npcl(FaceAnim.FRIENDLY, "I've heard there's a penguin $hint.")
+                npcl(Chathead.FRIENDLY, "I've heard there's a penguin $hint.")
                 stage = 18
             }
             32 -> npc("FINE. Be that way.").also { stage = END_DIALOGUE }
 
             // Lunar Diplomacy.
-            33 -> npcl(FaceAnim.FRIENDLY, "One last thing. If you ever discover a place called Lunar Isle, you might gain access to a spell that will help you get in touch with me from anywhere in the world. I can't say any more that that, there may be spies nearby.").also { stage = END_DIALOGUE }
+            33 -> npcl(Chathead.FRIENDLY, "One last thing. If you ever discover a place called Lunar Isle, you might gain access to a spell that will help you get in touch with me from anywhere in the world. I can't say any more that that, there may be spies nearby.").also { stage = END_DIALOGUE }
             34 -> {
                 end()
                 sendItemDialogue(player, Items.SPY_NOTEBOOK_13732, "Larry hands you a penguin spy notebook.")
@@ -141,14 +141,14 @@ class LarryDialogue(player: Player? = null) : Dialogue(player) {
             }
             35 -> {
                 if(points > 10) {
-                    npcl(FaceAnim.ASKING, "More? They're spreading so quickly.")
+                    npcl(Chathead.ASKING, "More? They're spreading so quickly.")
                     stage = 18
                 } else {
                     player("I've found $points penguin this week.")
                     stage = 18
                 }
             }
-            36 -> npc(FaceAnim.HAPPY, "I can either reward you with coins or experience.", "Which would you prefer?").also { stage = 27 }
+            36 -> npc(Chathead.HAPPY, "I can either reward you with coins or experience.", "Which would you prefer?").also { stage = 27 }
 
         }
         return true

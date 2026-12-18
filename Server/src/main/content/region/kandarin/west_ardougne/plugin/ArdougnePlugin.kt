@@ -6,7 +6,7 @@ import content.global.travel.charter.CharterShip
 import content.region.kandarin.camelot.quest.grail.dialogue.GalahadDialogue
 import content.region.kandarin.east_ardougne.dialogue.CaptainBarnabyDialogue
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item
@@ -69,7 +69,7 @@ class ArdougnePlugin : InteractionListener {
             if (!hasRequirement(player, Quests.EAGLES_PEAK.questName)) return@onUseWith false
             sendPlayerDialogue(player, "Hey, I've got another ferret if you're interested?")
             addDialogueAction(player) { _, _ ->
-                sendNPCDialogue(player, npc.id, "Er, oh! Well that's very kind of you, but we don't really need another ferret at the moment, I'm afraid. We're having enough trouble taming the one we've got.", FaceAnim.NEUTRAL)
+                sendNPCDialogue(player, npc.id, "Er, oh! Well that's very kind of you, but we don't really need another ferret at the moment, I'm afraid. We're having enough trouble taming the one we've got.", Chathead.NEUTRAL)
             }
             return@onUseWith true
         }

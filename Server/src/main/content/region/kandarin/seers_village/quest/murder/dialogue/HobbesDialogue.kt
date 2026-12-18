@@ -33,8 +33,8 @@ class HobbesDialogueFile : DialogueFile() {
         when (getQuestStage(player!!, Quests.MURDER_MYSTERY.questName)) {
             0 -> npcl("This is private property! Please leave!").also { stage = END_DIALOGUE }
             1 -> when (stage) {
-                0 -> playerl(FaceAnim.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
-                1 -> npcl(FaceAnim.ASKING, "How can I help?").also { stage++ }
+                0 -> playerl(Chathead.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
+                1 -> npcl(Chathead.ASKING, "How can I help?").also { stage++ }
                 2 -> showTopics(
                     Topic("Who do you think is responsible?", 3),
                     Topic("Where were you at the time of the murder?", 6),

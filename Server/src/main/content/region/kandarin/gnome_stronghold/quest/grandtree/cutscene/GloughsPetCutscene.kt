@@ -5,7 +5,7 @@ import core.api.face
 import core.api.sendChat
 import core.api.sendMessage
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld.settings
 import core.game.world.map.Direction
@@ -67,13 +67,13 @@ class GloughsPetCutscene(
 
             5 -> {
                 move(player, 53, 8)
-                playerDialogueUpdate(FaceAnim.SCARED, "Glough?")
+                playerDialogueUpdate(Chathead.SCARED, "Glough?")
             }
 
             6 -> {
                 dialogueUpdate(
                     NPCs.GRANDTREE_GLOUGH_671,
-                    FaceAnim.OLD_ANGRY1,
+                    Chathead.OLD_ANGRY1,
                     "You really are becoming a headache! Well, at least now you can die knowing you were right, it will save me having to hunt you down like all the other human filth of " +
                         settings!!.name +
                         "!",
@@ -81,26 +81,26 @@ class GloughsPetCutscene(
             }
 
             7 -> {
-                playerDialogueUpdate(FaceAnim.SCARED, "You're crazy, Glough!")
+                playerDialogueUpdate(Chathead.SCARED, "You're crazy, Glough!")
             }
 
             8 -> {
                 dialogueUpdate(
                     NPCs.GRANDTREE_GLOUGH_671,
-                    FaceAnim.OLD_ANGRY1,
+                    Chathead.OLD_ANGRY1,
                     "Bah! Well, soon you'll see, the gnomes are ready to fight. In three weeks this tree will be dead wood, in ten weeks it will be 30 battleships! Finally we will rid the world of the disease called humanity!",
                 )
             }
 
             9 -> {
-                playerDialogueUpdate(FaceAnim.SCARED, "What makes you think I'll let you get away with it?")
+                playerDialogueUpdate(Chathead.SCARED, "What makes you think I'll let you get away with it?")
             }
 
             10 -> {
                 addNPC(NPCs.BLACK_DEMON2_4702, 44, 8, Direction.EAST)
                 moveCamera(54, 16, 500)
                 rotateCamera(45, 10)
-                dialogueUpdate(NPCs.GRANDTREE_GLOUGH_671, FaceAnim.OLD_ANGRY1, "Fool...meet my little friend!")
+                dialogueUpdate(NPCs.GRANDTREE_GLOUGH_671, Chathead.OLD_ANGRY1, "Fool...meet my little friend!")
             }
 
             11 -> {

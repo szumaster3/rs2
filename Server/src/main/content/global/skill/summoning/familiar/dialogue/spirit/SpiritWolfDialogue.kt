@@ -3,7 +3,7 @@ package content.global.skill.summoning.familiar.dialogue.spirit
 import content.global.skill.prayer.Bones
 import core.api.anyInInventory
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -27,7 +27,7 @@ class SpiritWolfDialogue : Dialogue {
         npc = args[0] as? NPC ?: return false
 
         if (anyInInventory(player, *bones.toIntArray())) {
-            npc(FaceAnim.CHILD_NEUTRAL, "Whuff-Whuff! Arf!", "(Throw the bone! I want to chase it!)")
+            npc(Chathead.CHILD_NEUTRAL, "Whuff-Whuff! Arf!", "(Throw the bone! I want to chase it!)")
             stage = 0
             branch = -1
             return true
@@ -44,10 +44,10 @@ class SpiritWolfDialogue : Dialogue {
         }
 
         when (branch) {
-            0 -> npc(FaceAnim.CHILD_NEUTRAL, "Whurf?", "(What are you doing?)")
-            1 -> npc(FaceAnim.CHILD_NEUTRAL, "Bark Bark!", "(Danger!)")
-            2 -> npc(FaceAnim.CHILD_NEUTRAL, "Whuff whuff. Pantpant awff!", "(I smell something good! Hunting time!)")
-            3 -> npc(FaceAnim.CHILD_NEUTRAL, "Pant pant whine?", "(When am I going to get to chase something?)")
+            0 -> npc(Chathead.CHILD_NEUTRAL, "Whurf?", "(What are you doing?)")
+            1 -> npc(Chathead.CHILD_NEUTRAL, "Bark Bark!", "(Danger!)")
+            2 -> npc(Chathead.CHILD_NEUTRAL, "Whuff whuff. Pantpant awff!", "(I smell something good! Hunting time!)")
+            3 -> npc(Chathead.CHILD_NEUTRAL, "Pant pant whine?", "(When am I going to get to chase something?)")
         }
 
         return true
@@ -56,19 +56,19 @@ class SpiritWolfDialogue : Dialogue {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (branch) {
             0 -> if (stage == 1) {
-                playerl(FaceAnim.FRIENDLY, "Oh, just some... biped things. I'm sure it would bore you.")
+                playerl(Chathead.FRIENDLY, "Oh, just some... biped things. I'm sure it would bore you.")
                 stage = END_DIALOGUE
             }
             1 -> when (stage) {
-                2 -> { playerl(FaceAnim.FRIENDLY, "Where?!"); stage++ }
-                3 -> { npc(FaceAnim.CHILD_NEUTRAL, "Whiiiine...", "(False alarm...)"); stage = END_DIALOGUE }
+                2 -> { playerl(Chathead.FRIENDLY, "Where?!"); stage++ }
+                3 -> { npc(Chathead.CHILD_NEUTRAL, "Whiiiine...", "(False alarm...)"); stage = END_DIALOGUE }
             }
             2 -> if (stage == 4) {
-                playerl(FaceAnim.FRIENDLY, "We can go hunting in a moment. I just have to take care of something first.")
+                playerl(Chathead.FRIENDLY, "We can go hunting in a moment. I just have to take care of something first.")
                 stage = END_DIALOGUE
             }
             3 -> if (stage == 5) {
-                playerl(FaceAnim.FRIENDLY, "Oh, I'm sure we'll find something for you in a bit.")
+                playerl(Chathead.FRIENDLY, "Oh, I'm sure we'll find something for you in a bit.")
                 stage = END_DIALOGUE
             }
         }

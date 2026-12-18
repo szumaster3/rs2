@@ -3,7 +3,7 @@ package content.region.desert.quest.deserttreasure
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -228,7 +228,7 @@ class RasoloDialogueFile : DialogueFile() {
             }
 
             131 -> {
-                npc(FaceAnim.ANNOYED, "If you know where Laheeb lives, why did you ask me?")
+                npc(Chathead.ANNOYED, "If you know where Laheeb lives, why did you ask me?")
                 stage = 132
             }
 

@@ -3,7 +3,7 @@ package content.global.activity.wom_tasks
 import core.api.inInventory
 import core.api.openDialogue
 import core.api.sendNPCDialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -14,7 +14,7 @@ import shared.consts.NPCs
 class WomDeliveryListener : InteractionListener {
     override fun defineListeners() {
         onUseAnyWith(IntType.NPC, NPCs.WISE_OLD_MAN_2253, NPCs.WISE_OLD_MAN_3820) { player, used, _ ->
-            sendNPCDialogue(player, NPCs.WISE_OLD_MAN_2253, WomAssignments.offer(player, used.id), FaceAnim.HALF_GUILTY)
+            sendNPCDialogue(player, NPCs.WISE_OLD_MAN_2253, WomAssignments.offer(player, used.id), Chathead.HALF_GUILTY)
             return@onUseAnyWith true
         }
 
@@ -46,13 +46,13 @@ class WomDeliveryListener : InteractionListener {
     companion object {
         fun handleNpcDelivery(player: Player, npc: NPC) {
             val task = WomDeliveryTasks.current(player)
-            val (message, expression) = when {
-                task == null -> "Hello traveller, I don't believe the Wise Old Man sent you to me." to FaceAnim.FRIENDLY
-                !task.addressedTo(npc.id) -> "I'm not expecting anything from you." to FaceAnim.HALF_GUILTY
-                !WomAssignments.deliverLetter(player, npc.id) -> "You don't have the Old Man's message with you." to FaceAnim.HALF_GUILTY
-                else -> "A message from the Wise Old Man? Thank you kindly!" to FaceAnim.HAPPY
+            val (message, chathead) = when {
+                task == null -> "Hello traveller, I don't believe the Wise Old Man sent you to me." to Chathead.FRIENDLY
+                !task.addressedTo(npc.id) -> "I'm not expecting anything from you." to Chathead.HALF_GUILTY
+                !WomAssignments.deliverLetter(player, npc.id) -> "You don't have the Old Man's message with you." to Chathead.HALF_GUILTY
+                else -> "A message from the Wise Old Man? Thank you kindly!" to Chathead.HAPPY
             }
-            sendNPCDialogue(player, npc.id, message, if (npc.id == NPCs.THURGO_604) FaceAnim.OLD_NORMAL else expression)
+            sendNPCDialogue(player, npc.id, message, if (npc.id == NPCs.THURGO_604) Chathead.OLD_NORMAL else chathead)
         }
     }
 }

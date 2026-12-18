@@ -2,7 +2,7 @@ package content.minigame.pyramid_plunder.plugin
 
 import core.api.*
 import core.game.component.Component
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -80,7 +80,7 @@ object PlunderUtils {
                 sendNPCDialogueLines(
                     player,
                     NPCs.NTK_MUMMY_GUARDIAN_4476,
-                    FaceAnim.OLD_NOT_INTERESTED,
+                    Chathead.OLD_NOT_INTERESTED,
                     false,
                     "You've had your five minutes of plundering. Now be",
                     "off with you!"

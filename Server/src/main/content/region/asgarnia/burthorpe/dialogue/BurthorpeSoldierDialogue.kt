@@ -1,7 +1,7 @@
 package content.region.asgarnia.burthorpe.dialogue
 
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 
@@ -14,15 +14,15 @@ class BurthorpeSoldierDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            START_DIALOGUE -> playerl(FaceAnim.FRIENDLY, "Hello!").also { stage++ }
-            1 -> npcl(FaceAnim.ANGRY, latinInsults.random()).also { stage = randomStages.random() }
-            10 -> playerl(FaceAnim.THINKING, "What?!").also { stage = END_DIALOGUE }
-            20 -> playerl(FaceAnim.THINKING, "Huh?!").also { stage = END_DIALOGUE }
-            30 -> playerl(FaceAnim.HALF_GUILTY, "Er...").also { stage = END_DIALOGUE }
-            40 -> playerl(FaceAnim.HALF_GUILTY, "OK...").also { stage = END_DIALOGUE }
-            50 -> playerl(FaceAnim.THINKING, "Are you insulting me in Latin?").also { stage++ }
-            51 -> npcl(FaceAnim.FRIENDLY, "Yes!").also { stage++ }
-            52 -> playerl(FaceAnim.HALF_GUILTY, "Hmm...").also { stage = END_DIALOGUE }
+            START_DIALOGUE -> playerl(Chathead.FRIENDLY, "Hello!").also { stage++ }
+            1 -> npcl(Chathead.ANGRY, latinInsults.random()).also { stage = randomStages.random() }
+            10 -> playerl(Chathead.THINKING, "What?!").also { stage = END_DIALOGUE }
+            20 -> playerl(Chathead.THINKING, "Huh?!").also { stage = END_DIALOGUE }
+            30 -> playerl(Chathead.HALF_GUILTY, "Er...").also { stage = END_DIALOGUE }
+            40 -> playerl(Chathead.HALF_GUILTY, "OK...").also { stage = END_DIALOGUE }
+            50 -> playerl(Chathead.THINKING, "Are you insulting me in Latin?").also { stage++ }
+            51 -> npcl(Chathead.FRIENDLY, "Yes!").also { stage++ }
+            52 -> playerl(Chathead.HALF_GUILTY, "Hmm...").also { stage = END_DIALOGUE }
         }
     }
 

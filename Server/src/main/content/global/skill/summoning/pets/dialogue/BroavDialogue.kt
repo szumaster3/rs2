@@ -1,7 +1,7 @@
 package content.global.skill.summoning.pets.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -39,8 +39,8 @@ class BroavDialogue(player: Player? = null) : Dialogue(player) {
         branch = candidates[RandomFunction.randomInclusive(0, candidates.lastIndex)]
         stage = 0
         when (branch) {
-            0 -> { npc(FaceAnim.CHILD_NORMAL, "Oink snort oink squeal oink snort squeal?", "(What would you get if you pushed me down a hill?)") }
-            1 -> { npc(FaceAnim.CHILD_NORMAL, "Oink oink snort squeal oink?", "(Why doesn't my tail like mornings?)") }
+            0 -> { npc(Chathead.CHILD_NORMAL, "Oink snort oink squeal oink snort squeal?", "(What would you get if you pushed me down a hill?)") }
+            1 -> { npc(Chathead.CHILD_NORMAL, "Oink oink snort squeal oink?", "(Why doesn't my tail like mornings?)") }
         }
         return true
     }
@@ -48,16 +48,16 @@ class BroavDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (branch) {
             0 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "I don't know, what?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Oink snort!", "(A bacon roll!)"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "..."); stage++ }
-                3 -> { npc(FaceAnim.CHILD_NORMAL, "Oink snort oink oink, snort oink.", "(Your jokes aren't much better, you know.)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "I don't know, what?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Oink snort!", "(A bacon roll!)"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "..."); stage++ }
+                3 -> { npc(Chathead.CHILD_NORMAL, "Oink snort oink oink, snort oink.", "(Your jokes aren't much better, you know.)"); stage = END_DIALOGUE }
             }
             1 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "I don't know, why?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Oink oink snort snort!", "(Because it's t-wirly!)"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "..."); stage++ }
-                3 -> { npc(FaceAnim.CHILD_NORMAL, "Oink snort oink oink, snort oink.", "(Oh, come on, that's a good joke.)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "I don't know, why?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Oink oink snort snort!", "(Because it's t-wirly!)"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "..."); stage++ }
+                3 -> { npc(Chathead.CHILD_NORMAL, "Oink snort oink oink, snort oink.", "(Oh, come on, that's a good joke.)"); stage = END_DIALOGUE }
             }
         }
         return true

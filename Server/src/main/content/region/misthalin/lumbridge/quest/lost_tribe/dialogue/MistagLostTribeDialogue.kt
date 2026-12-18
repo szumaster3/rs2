@@ -6,7 +6,7 @@ import content.region.misthalin.lumbridge.quest.lost_tribe.cutscene.LostTribeCut
 import core.api.setQuestStage
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 
@@ -120,5 +120,5 @@ class MistagLostTribeDialogue(
         }
     }
 
-    override fun npc(vararg msg: String?): Component? = npc(FaceAnim.OLD_NORMAL, *msg)
+    override fun npc(vararg msg: String?): Component? = npc(Chathead.OLD_NORMAL, *msg)
 }

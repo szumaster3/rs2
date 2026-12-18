@@ -4,7 +4,7 @@ import content.data.Quests
 
 import content.data.skill.SkillingTool.Companion.getPickaxe
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.link.diary.DiaryType
@@ -41,7 +41,7 @@ class WhatLiesBelowListener : InteractionListener {
         }
 
         onUseWith(IntType.NPC, Items.BEACON_RING_11014, NPCs.SUROK_RAT_5833) { player, _, with ->
-            sendNPCDialogue(player, with.id, "Ooh! Shiny! I would take it, but I'd probably have to sell it. I have a wife and 17 children to feed! Besides, you probably need it more than me right now!", FaceAnim.SCARED)
+            sendNPCDialogue(player, with.id, "Ooh! Shiny! I would take it, but I'd probably have to sell it. I have a wife and 17 children to feed! Besides, you probably need it more than me right now!", Chathead.SCARED)
             return@onUseWith true
         }
 

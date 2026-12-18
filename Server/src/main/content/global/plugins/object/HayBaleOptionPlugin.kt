@@ -1,7 +1,7 @@
 package content.global.plugins.`object`
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.combat.ImpactHandler
@@ -38,7 +38,7 @@ class HayBaleOptionPlugin : InteractionListener {
                     sendPlayerDialogue(
                         player,
                         "Wow! A needle! Now what are the chances of finding that?",
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                     )
                 }
 

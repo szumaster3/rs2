@@ -1,7 +1,7 @@
 package content.region.kandarin.gnome_stronghold.quest.itgronigen.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -13,14 +13,14 @@ class GreasycheeksDialogue(player: Player? = null) : Dialogue(player) {
     
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.FRIENDLY, "Hello.")
+        player(Chathead.FRIENDLY, "Hello.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.OLD_NORMAL, "Shush! I'm concentrating.").also { stage++ }
-            1 -> player(FaceAnim.HALF_GUILTY, "Oh, sorry.").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.OLD_NORMAL, "Shush! I'm concentrating.").also { stage++ }
+            1 -> player(Chathead.HALF_GUILTY, "Oh, sorry.").also { stage = END_DIALOGUE }
         }
         return true
     }

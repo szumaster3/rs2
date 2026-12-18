@@ -9,7 +9,7 @@ import core.api.sendOptions
 import core.api.setAttribute
 import core.api.setQuestStage
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -43,7 +43,7 @@ class ThrantaxDialogue : DialogueFile() {
                 stage++
             }
 
-            1 -> playerl(FaceAnim.THINKING, "Now what were those magic words again?").also { stage++ }
+            1 -> playerl(Chathead.THINKING, "Now what were those magic words again?").also { stage++ }
             2 -> {
                 shuffled = options.toMutableList().apply { shuffle() }.toTypedArray()
 
@@ -60,23 +60,23 @@ class ThrantaxDialogue : DialogueFile() {
             3 -> {
                 incantation = shuffled.getOrNull(buttonID - 1) ?: return
 
-                playerl(FaceAnim.THINKING, incantation.split(" ")[0] + "...")
+                playerl(Chathead.THINKING, incantation.split(" ")[0] + "...")
                 stage++
             }
 
             4 -> {
-                playerl(FaceAnim.THINKING, incantation.split(" ")[1] + "...")
+                playerl(Chathead.THINKING, incantation.split(" ")[1] + "...")
                 stage++
             }
 
             5 -> {
-                playerl(FaceAnim.THINKING, incantation.split(" ")[2] + "!")
+                playerl(Chathead.THINKING, incantation.split(" ")[2] + "!")
                 stage++
             }
 
             6 -> {
                 initThrantax(player!!, true)
-                npcl(FaceAnim.OLD_HAPPY, "GRAAAAAARGH!").also { stage++ }
+                npcl(Chathead.OLD_HAPPY, "GRAAAAAARGH!").also { stage++ }
             }
 
             7 -> {
@@ -86,16 +86,16 @@ class ThrantaxDialogue : DialogueFile() {
                     end()
                     stage = END_DIALOGUE
                 } else {
-                    npc(FaceAnim.OLD_HAPPY, "Thou hast me in thine control. So that I mayst", "return from whence I came, I must grant thee a boon.").also { stage++ }
+                    npc(Chathead.OLD_HAPPY, "Thou hast me in thine control. So that I mayst", "return from whence I came, I must grant thee a boon.").also { stage++ }
                 }
             }
 
-            8 -> npc(FaceAnim.OLD_HAPPY, "What dost thou wish of me?").also { stage++ }
-            9 -> playerl(FaceAnim.SCARED, "I wish to free Merlin from his giant crystal!").also { stage++ }
-            10 -> npcl(FaceAnim.OLD_HAPPY, "GRAAAAAARGH!").also { stage++ }
-            11 -> npcl(FaceAnim.OLD_HAPPY, "the deed is done.").also { stage++ }
-            12 -> npc(FaceAnim.OLD_HAPPY, "Thou mayst now shatter Merlins' crystal with", "excalibur, ").also { stage++ }
-            13 -> npc(FaceAnim.OLD_HAPPY, "and I can once more rest. Begone! And leave me once", "more in peace.").also { stage++ }
+            8 -> npc(Chathead.OLD_HAPPY, "What dost thou wish of me?").also { stage++ }
+            9 -> playerl(Chathead.SCARED, "I wish to free Merlin from his giant crystal!").also { stage++ }
+            10 -> npcl(Chathead.OLD_HAPPY, "GRAAAAAARGH!").also { stage++ }
+            11 -> npcl(Chathead.OLD_HAPPY, "the deed is done.").also { stage++ }
+            12 -> npc(Chathead.OLD_HAPPY, "Thou mayst now shatter Merlins' crystal with", "excalibur, ").also { stage++ }
+            13 -> npc(Chathead.OLD_HAPPY, "and I can once more rest. Begone! And leave me once", "more in peace.").also { stage++ }
             14 -> {
                 setQuestStage(player!!, Quests.MERLINS_CRYSTAL.questName, 50)
                 disappear(player!!)

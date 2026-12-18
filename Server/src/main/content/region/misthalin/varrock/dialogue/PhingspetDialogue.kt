@@ -2,7 +2,7 @@ package content.region.misthalin.varrock.dialogue
 
 import core.api.sendNPCDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -23,7 +23,7 @@ class PhingspetDialogue(player: Player? = null) : Dialogue(player) {
             else
                 NPCs.VC_PHINGSPET_2947
 
-        npc(FaceAnim.ASKING, "What's you want?")
+        npc(Chathead.ASKING, "What's you want?")
         stage = 0
         return true
     }
@@ -31,10 +31,10 @@ class PhingspetDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> sendNPCDialogue(player, npcId, "Ya what's zey want?").also { stage++ }
-            1 -> npc(FaceAnim.HALF_THINKING, "I don't know it's why I is asking 'em.").also { stage++ }
+            1 -> npc(Chathead.HALF_THINKING, "I don't know it's why I is asking 'em.").also { stage++ }
             2 -> sendNPCDialogue(player, npcId, "Why do we care what zey wants let's get back to rat splattin'.").also { stage++ }
             3 -> npc("Ya good plan.").also { stage++ }
-            4 -> player(FaceAnim.ASKING, "Em... Ahemm.. Excuse me?").also { stage = END_DIALOGUE }
+            4 -> player(Chathead.ASKING, "Em... Ahemm.. Excuse me?").also { stage = END_DIALOGUE }
         }
         return true
     }

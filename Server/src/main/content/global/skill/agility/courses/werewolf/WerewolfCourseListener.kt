@@ -2,7 +2,7 @@ package content.global.skill.agility.courses.werewolf
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -40,7 +40,7 @@ class WerewolfCourseListener : InteractionListener {
                 sendNPCDialogueLines(
                     player,
                     NPCs.WAA_WEREWOLF_GUARD_1665,
-                    FaceAnim.WEREWOLF_ANGRY,
+                    Chathead.WEREWOLF_ANGRY,
                     false,
                     "You can't go down there human. If it wasn't my duty",
                     "to guard this trapdoor, I would be relieving you of the",
@@ -50,7 +50,7 @@ class WerewolfCourseListener : InteractionListener {
                 sendNPCDialogueLines(
                     player,
                     NPCs.WAA_WEREWOLF_GUARD_1665,
-                    FaceAnim.WEREWOLF_NORMAL,
+                    Chathead.WEREWOLF_NORMAL,
                     false,
                     "Good luck down there, my friend. Remember, to the",
                     "west is the main agility course, while to the east is a",
@@ -87,9 +87,9 @@ class WerewolfCourseListener : InteractionListener {
     private class AgilityTrainerDialogue : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when(stage) {
-                0 -> npcl(FaceAnim.CHILD_NORMAL, "Have you brought the stick yet?").also { stage++ }
-                1 -> player(FaceAnim.EXTREMELY_SHOCKED, "What stick?").also { stage++ }
-                2 -> npcl(FaceAnim.CHILD_NORMAL, "Come on, get round that course - I need something to chew!").also { stage++ }
+                0 -> npcl(Chathead.CHILD_NORMAL, "Have you brought the stick yet?").also { stage++ }
+                1 -> player(Chathead.EXTREMELY_SHOCKED, "What stick?").also { stage++ }
+                2 -> npcl(Chathead.CHILD_NORMAL, "Come on, get round that course - I need something to chew!").also { stage++ }
                 3 -> end()
             }
         }

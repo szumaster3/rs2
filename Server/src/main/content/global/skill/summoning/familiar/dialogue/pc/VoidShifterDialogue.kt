@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue.pc
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -28,10 +28,10 @@ class VoidShifterDialogue : Dialogue {
         stage = 0
 
         when (branch) {
-            0 -> npcl(FaceAnim.CHILD_NEUTRAL, "What a splendid day, " + (if (player!!.isMale) "sir" else "madam") + "!")
-            1 -> npcl(FaceAnim.CHILD_NEUTRAL, "I'm sorry to bother you, but could you assist me briefly?")
-            2 -> npcl(FaceAnim.CHILD_NEUTRAL, "How do you do?")
-            3 -> npcl(FaceAnim.CHILD_NEUTRAL, "Lets go and see to those cads and bounders!")
+            0 -> npcl(Chathead.CHILD_NEUTRAL, "What a splendid day, " + (if (player!!.isMale) "sir" else "madam") + "!")
+            1 -> npcl(Chathead.CHILD_NEUTRAL, "I'm sorry to bother you, but could you assist me briefly?")
+            2 -> npcl(Chathead.CHILD_NEUTRAL, "How do you do?")
+            3 -> npcl(Chathead.CHILD_NEUTRAL, "Lets go and see to those cads and bounders!")
         }
 
         return true
@@ -41,32 +41,32 @@ class VoidShifterDialogue : Dialogue {
         when (branch) {
             0 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.FRIENDLY, "Yes, it is!"); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "It could only be marginally improved, perhaps, by tea and biscuits."); stage++ }
-                    2 -> { playerl(FaceAnim.FRIENDLY, "What a marvellous idea!"); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.FRIENDLY, "Yes, it is!"); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "It could only be marginally improved, perhaps, by tea and biscuits."); stage++ }
+                    2 -> { playerl(Chathead.FRIENDLY, "What a marvellous idea!"); stage = END_DIALOGUE }
                 }
             }
             1 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.FRIENDLY, "I suppose so."); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "I was wondering, briefly, if perchance you might care to dance?"); stage++ }
-                    2 -> { playerl(FaceAnim.HALF_ASKING, "Dance? With a pest?"); stage++ }
-                    3 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Well, you see, I'm dreadfully out of practice and now I can barely leap, let alone teleport."); stage++ }
-                    4 -> { playerl(FaceAnim.FRIENDLY, "I'm not going to help you remember how to destroy the world!"); stage++ }
-                    5 -> { npcl(FaceAnim.CHILD_NEUTRAL, "What a beastly world we live in where one " + (if (player!!.isMale) "gentleman" else "lady") + " will not aid a pest in need..."); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.FRIENDLY, "I suppose so."); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "I was wondering, briefly, if perchance you might care to dance?"); stage++ }
+                    2 -> { playerl(Chathead.HALF_ASKING, "Dance? With a pest?"); stage++ }
+                    3 -> { npcl(Chathead.CHILD_NEUTRAL, "Well, you see, I'm dreadfully out of practice and now I can barely leap, let alone teleport."); stage++ }
+                    4 -> { playerl(Chathead.FRIENDLY, "I'm not going to help you remember how to destroy the world!"); stage++ }
+                    5 -> { npcl(Chathead.CHILD_NEUTRAL, "What a beastly world we live in where one " + (if (player!!.isMale) "gentleman" else "lady") + " will not aid a pest in need..."); stage = END_DIALOGUE }
                 }
             }
             2 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.FRIENDLY, "Okay, I suppose."); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Marvellous, simply marvellous!"); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.FRIENDLY, "Okay, I suppose."); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "Marvellous, simply marvellous!"); stage = END_DIALOGUE }
                 }
             }
             3 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.HALF_ASKING, "Which 'cads and bounders' did you mean, exactly?"); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Why, the ones with no honour, of course."); stage++ }
-                    2 -> { playerl(FaceAnim.FRIENDLY, "I don't think he knows what pests do..."); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.HALF_ASKING, "Which 'cads and bounders' did you mean, exactly?"); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "Why, the ones with no honour, of course."); stage++ }
+                    2 -> { playerl(Chathead.FRIENDLY, "I don't think he knows what pests do..."); stage = END_DIALOGUE }
                 }
             }
         }

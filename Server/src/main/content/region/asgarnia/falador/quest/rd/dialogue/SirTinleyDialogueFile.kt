@@ -4,7 +4,7 @@ import content.region.asgarnia.falador.quest.rd.RDUtils
 import content.region.asgarnia.falador.quest.rd.RecruitmentDrive
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
@@ -47,7 +47,7 @@ class SirTinleyDialogueFile(private val dialogueNum: Int = 0) : DialogueFile(), 
                         getAttribute(player!!, RecruitmentDrive.stagePass, false) &&
                         !getAttribute(player!!, RecruitmentDrive.stageFail, false) -> {
                         npc(
-                            FaceAnim.FRIENDLY,
+                            Chathead.FRIENDLY,
                             "Excellent work, ${player!!.name}.",
                             "Please step through the portal to meet your next",
                             "challenge."
@@ -60,7 +60,7 @@ class SirTinleyDialogueFile(private val dialogueNum: Int = 0) : DialogueFile(), 
                         dialogueNum == 2 || getAttribute(player!!, RecruitmentDrive.stageFail, false) -> {
                         setAttribute(player!!, RecruitmentDrive.stageFail, true)
                         npc(
-                            FaceAnim.SAD,
+                            Chathead.SAD,
                             "No... I am very sorry.",
                             "Apparently you are not up to the challenge.",
                             "I will return you where you came from, better luck in the",
@@ -98,7 +98,7 @@ class SirTinleyDialogueFile(private val dialogueNum: Int = 0) : DialogueFile(), 
                             if (!getAttribute(player!!, RecruitmentDrive.stageFail, false) && player!!.location == startLocation) {
                                 removeAttribute(player!!, attributeDoNotMove)
                                 setAttribute(player!!, RecruitmentDrive.stagePass, true)
-                                sendNPCDialogueLines(player!!, NPCs.SIR_TINLEY_2286, FaceAnim.HAPPY, false,
+                                sendNPCDialogueLines(player!!, NPCs.SIR_TINLEY_2286, Chathead.HAPPY, false,
                                     "Excellent work, ${player!!.name}.",
                                     "Please step through the portal to meet your next",
                                     "challenge.")

@@ -3,7 +3,7 @@ package content.region.misthalin.varrock.quest.phoenixgang.dialogue
 import content.region.misthalin.varrock.quest.phoenixgang.ShieldofArrav
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.tools.END_DIALOGUE
@@ -25,14 +25,14 @@ class JonnyTheBeardDialogue(player: Player? = null) : Dialogue(player) {
             end()
             return true
         }
-        npc(FaceAnim.HALF_GUILTY, "Will you buy me a beer?")
+        npc(Chathead.HALF_GUILTY, "Will you buy me a beer?")
         stage = 0
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> player(FaceAnim.HALF_GUILTY, "No, I don't think I will.").also { stage = END_DIALOGUE }
+            0 -> player(Chathead.HALF_GUILTY, "No, I don't think I will.").also { stage = END_DIALOGUE }
         }
         return true
     }

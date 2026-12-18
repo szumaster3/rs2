@@ -1,7 +1,7 @@
 package content.region.misthalin.varrock.guild.cooks_guild.plugin
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -66,7 +66,7 @@ class CookingGuildPlugin : InteractionListener {
                             sendNPCDialogueLines(
                                 player,
                                 NPCs.HEAD_CHEF_847,
-                                FaceAnim.NEUTRAL,
+                                Chathead.NEUTRAL,
                                 false,
                                 "You can't come in here unless you're wearing a chef's",
                                 "hat, or something like that."

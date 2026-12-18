@@ -8,7 +8,7 @@ import core.api.getQuestStage
 import core.api.isQuestComplete
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -31,7 +31,7 @@ class HolgartPlatformDialogue(player: Player? = null) : Dialogue(player) {
             isQuestComplete(player, Quests.SEA_SLUG.questName) -> player("Hey, Holgart.").also { stage = 100 }
             npc.id == NPCs.HOLGARTPLATFORM_699 -> player("We'd better get back to the platform so we can see", "what's going on.").also { stage = 200 }
             // Something's Strange - The Search is On (Fishing platform).
-            getQuestStage(player, Quests.SEA_SLUG.questName) == 10 -> player(FaceAnim.HALF_THINKING, "Holgart, something strange is going on here.").also { stage = 0 }
+            getQuestStage(player, Quests.SEA_SLUG.questName) == 10 -> player(Chathead.HALF_THINKING, "Holgart, something strange is going on here.").also { stage = 0 }
             // Let's Go Home - End of the quest (Fishing platform).
             getQuestStage(player, Quests.SEA_SLUG.questName) == 50 -> player("Did you get the kid back to shore?").also {
                 stage = 300
@@ -44,15 +44,15 @@ class HolgartPlatformDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.THINKING, "You're telling me, none of the sailors seem to remember", "who I am.").also { stage++ }
-            1 -> player(FaceAnim.HALF_THINKING, "Apparently Kennith's father left for help a couple of", "days ago.").also { stage++ }
-            2 -> npc(FaceAnim.HALF_THINKING, "That's a worry, no-one's heard from him on shore.", "Come on, we'd better look for him.").also { stage++ }
+            0 -> npc(Chathead.THINKING, "You're telling me, none of the sailors seem to remember", "who I am.").also { stage++ }
+            1 -> player(Chathead.HALF_THINKING, "Apparently Kennith's father left for help a couple of", "days ago.").also { stage++ }
+            2 -> npc(Chathead.HALF_THINKING, "That's a worry, no-one's heard from him on shore.", "Come on, we'd better look for him.").also { stage++ }
             3 -> {
                 end()
                 FishingPlatformBoat.sail(player!!, Travel.FISHING_PLATFORM_TO_SMALL_ISLAND)
             }
 
-            100 -> npc(FaceAnim.THINKING, "Have you had enough of this place yet?", "It's really starting to scare me.").also { stage++ }
+            100 -> npc(Chathead.THINKING, "Have you had enough of this place yet?", "It's really starting to scare me.").also { stage++ }
             101 -> options("No, I'm going to stay a while.", "Okay, let's go back.").also { stage++ }
             102 -> when (buttonId) {
                 1 -> player("No, I'm going to stay a while.").also { stage++ }
@@ -64,13 +64,13 @@ class HolgartPlatformDialogue(player: Player? = null) : Dialogue(player) {
                 FishingPlatformBoat.sail(player!!, Travel.FISHING_PLATFORM_TO_WITCHAVEN)
             }
 
-            200 -> npc(FaceAnim.THINKING, "You're right. It all sounds pretty creepy.").also { stage++ }
+            200 -> npc(Chathead.THINKING, "You're right. It all sounds pretty creepy.").also { stage++ }
             201 -> {
                 end()
                 FishingPlatformBoat.sail(player!!, Travel.SMALL_ISLAND_TO_FISHING_PLATFORM)
             }
             300 -> npc("Yes, he's safe and sound with his parents. Your turn to", "return to land now adventurer.").also { stage++ }
-            301 -> player(FaceAnim.NOD_YES, "Looking forward to it.").also { stage++ }
+            301 -> player(Chathead.NOD_YES, "Looking forward to it.").also { stage++ }
             302 -> {
                 end()
                 FishingPlatformBoat.sail(player!!, Travel.FISHING_PLATFORM_TO_WITCHAVEN)

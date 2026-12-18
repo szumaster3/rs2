@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import content.region.misthalin.varrock.diary.VarrockAchievementDiary
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.NodeUsageEvent
 import core.game.interaction.UseWithHandler
 import core.game.node.entity.npc.NPC
@@ -44,10 +44,10 @@ class RomilyWeaklaxDialogue(player: Player? = null) : Dialogue(player) {
         pieReward = PieReward.forId(pieId)
 
         if (args.size > 1 && (args[1] as Item).id == Items.WILD_PIE_7208) {
-            npc(FaceAnim.HALF_ASKING, "Is that a wild pie for me?")
+            npc(Chathead.HALF_ASKING, "Is that a wild pie for me?")
             stage = 100
         } else {
-            npc(FaceAnim.HAPPY, "Hello and welcome to my pie shop, how can I help you?")
+            npc(Chathead.HAPPY, "Hello and welcome to my pie shop, how can I help you?")
             stage = if (pieReward != null && pieAmt > 0) 2 else 0
         }
         return true
@@ -74,7 +74,7 @@ class RomilyWeaklaxDialogue(player: Player? = null) : Dialogue(player) {
             10 -> npc("Take a look.").also { stage++ }
             11 -> end().also { openNpcShop(player, NPCs.ROMILY_WEAKLAX_3205) }
 
-            20 -> npcl(FaceAnim.NEUTRAL, "Actually, I could use help baking pies. Would you help me?").also { stage++ }
+            20 -> npcl(Chathead.NEUTRAL, "Actually, I could use help baking pies. Would you help me?").also { stage++ }
             21 -> options("Sure, what do you need?", "Sorry, I can't help you.").also { stage++ }
             22 -> when (buttonId) {
                 1 -> player("Sure, what do you need?").also { stage = 60 }

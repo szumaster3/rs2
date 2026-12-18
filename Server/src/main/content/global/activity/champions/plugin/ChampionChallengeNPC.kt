@@ -3,7 +3,7 @@ package content.global.activity.champions.plugin
 import content.data.GameAttributes
 import core.api.*
 import core.game.container.impl.EquipmentContainer
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
@@ -123,7 +123,7 @@ class ChampionChallengeNPC(id: Int = 0, location: Location? = null) : AbstractNP
                     .all { getVarbit(killer, it) == 1 && !defeatAll }
             ) {
                 setAttribute(killer, GameAttributes.ACTIVITY_CHAMPIONS_CHALLENGE_DEFEAT_ALL, true)
-                sendNPCDialogueLines(killer, NPCs.LEON_DCOUR_3067, FaceAnim.NEUTRAL, false, "You have done well brave adventurer, but I would test", "your mettle now. You may arrange the fight with", "Larxus at your leisure.")
+                sendNPCDialogueLines(killer, NPCs.LEON_DCOUR_3067, Chathead.NEUTRAL, false, "You have done well brave adventurer, but I would test", "your mettle now. You may arrange the fight with", "Larxus at your leisure.")
             }
 
             // Complete activity.

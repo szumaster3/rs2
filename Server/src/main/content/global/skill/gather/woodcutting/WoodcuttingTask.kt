@@ -7,7 +7,7 @@ import content.data.skill.SkillingTool.Companion.getAxe
 import content.global.skill.farming.patch.FarmingPatch.Companion.forObject
 import core.api.*
 import core.cache.def.impl.ItemDefinition.Companion.forId
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.event.ResourceProducedEvent
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
@@ -99,7 +99,7 @@ class WoodcuttingTask(player: Player, private val tree: Scenery) : SkillingTask<
                 player,
                 NPCs.WOM_BANKGUARD_2574,
                 if (RandomFunction.random(2) == 1) "You'll blow my cover! I'm meant to be hidden!" else "Will you stop that?",
-                FaceAnim.FURIOUS
+                Chathead.FURIOUS
             )
             return true
         }

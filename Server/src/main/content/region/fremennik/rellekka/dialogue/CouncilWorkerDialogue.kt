@@ -7,7 +7,7 @@ import core.api.getQuestStage
 import core.api.inInventory
 import core.api.removeItem
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
 import shared.consts.Items
@@ -45,7 +45,7 @@ class CouncilWorkerDialogue(val questStage: Int, var isBeerInteraction: Boolean 
         } else if (questStage in 1..99) {
             when (stage) {
                 START_DIALOGUE -> if (getQuestStage(player!!, Quests.THE_FREMENNIK_TRIALS.questName) > 0) {
-                    player(FaceAnim.HALF_ASKING, "I know this is an odd question, but are you", "a member of the elder council?")
+                    player(Chathead.HALF_ASKING, "I know this is an odd question, but are you", "a member of the elder council?")
                     stage = 1
                 } else {
                     end()

@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -39,7 +39,7 @@ class FatherUhrneyDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("Well, that's friendly.").also { stage++ }
                 2 -> player("I've come to repossess your house.").also { stage = 4 }
             }
-            2 -> npc(FaceAnim.ANNOYED, "I SAID go AWAY.").also { stage++ }
+            2 -> npc(Chathead.ANNOYED, "I SAID go AWAY.").also { stage++ }
             3 -> player("Ok, ok... sheesh, what a grouch.").also { stage = END_DIALOGUE }
             4 -> npc("Under what grounds???").also { stage++ }
             5 -> options("Repeated failure on mortgage repayments.", "I don't know, I just wanted this house.").also { stage++ }
@@ -71,7 +71,7 @@ class FatherUhrneyDialogue(player: Player? = null) : Dialogue(player) {
             17 -> npc("I leave town for five months and he's already having", "problems.").also { stage++ }
             18 -> npc("*sigh*").also { stage++ }
             19 -> npc("Well, I can't go back and exorcise it - I vowed not to", "leave this place until I've spent a full two years", "praying and meditating.").also { stage++ }
-            20 -> npcl(FaceAnim.NEUTRAL, "I'll tell you what I can do, though - take this amulet.").also { stage++ }
+            20 -> npcl(Chathead.NEUTRAL, "I'll tell you what I can do, though - take this amulet.").also { stage++ }
             21 -> {
                 if (freeSlots(player) == 0) {
                     player("Sorry, that's not really possible. I don't have space", "to carry anything. I'll be right back!")
@@ -118,7 +118,7 @@ class FatherUhrneyDialogue(player: Player? = null) : Dialogue(player) {
             }
             29 -> {
                 if (freeSlots(player) == 0 || !addItem(player, Items.GHOSTSPEAK_AMULET_552, 1)) {
-                    playerl(FaceAnim.NEUTRAL, "Sorry, I don't have space to carry anything. I'll be right back!")
+                    playerl(Chathead.NEUTRAL, "Sorry, I don't have space to carry anything. I'll be right back!")
                     stage = END_DIALOGUE
                 } else {
                     sendItemDialogue(player, Items.GHOSTSPEAK_AMULET_552, "Father Urhney hands you an amulet.")

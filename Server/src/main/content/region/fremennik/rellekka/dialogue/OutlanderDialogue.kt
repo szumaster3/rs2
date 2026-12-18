@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -21,16 +21,16 @@ class OutlanderDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
-            npcl(FaceAnim.ANNOYED, "I cannot speak to you outerlander! Talk to Brundt, the Chieftain!").also { stage = END_DIALOGUE }
+            npcl(Chathead.ANNOYED, "I cannot speak to you outerlander! Talk to Brundt, the Chieftain!").also { stage = END_DIALOGUE }
         } else {
-            player(FaceAnim.FRIENDLY, "Hello.")
+            player(Chathead.FRIENDLY, "Hello.")
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.FRIENDLY, "Hello to you, too!").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.FRIENDLY, "Hello to you, too!").also { stage = END_DIALOGUE }
         }
         return true
     }

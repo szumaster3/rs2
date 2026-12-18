@@ -9,7 +9,7 @@ import content.region.kandarin.west_ardougne.quest.elena.dialogue.ManRehnisonDia
 import content.region.kandarin.west_ardougne.quest.elena.dialogue.MournerArdougneDialogue
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -419,7 +419,7 @@ class PlagueCityPlugin : InteractionListener {
 
             val npc = NPC(NPCs.TED_REHNISON_721)
             if (!inInventory(player, Items.BOOK_1509)) {
-                sendNPCDialogue(player, npc.id, "Go away. We don't want any.", FaceAnim.FRIENDLY)
+                sendNPCDialogue(player, npc.id, "Go away. We don't want any.", Chathead.FRIENDLY)
                 return@on true
             }
             openDialogue(player, TedDialogue(), npc)
@@ -489,18 +489,18 @@ class PlagueCityPlugin : InteractionListener {
     inner class ElenaDialogue : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when (stage) {
-                0 -> npcl(FaceAnim.CRYING, "Hey get me out of here please!").also { stage++ }
-                1 -> playerl(FaceAnim.FRIENDLY, "I would do but I don't have a key.").also { stage++ }
-                2 -> npcl(FaceAnim.SAD, "I think there may be one around somewhere. I'm sure I heard them stashing it somewhere.").also { stage++ }
+                0 -> npcl(Chathead.CRYING, "Hey get me out of here please!").also { stage++ }
+                1 -> playerl(Chathead.FRIENDLY, "I would do but I don't have a key.").also { stage++ }
+                2 -> npcl(Chathead.SAD, "I think there may be one around somewhere. I'm sure I heard them stashing it somewhere.").also { stage++ }
                 3 -> options("What do you say?", "Have you caught the plague?", "Okay, I'll look for it.").also { stage++ }
                 4 -> when (buttonID) {
-                    1 -> playerl(FaceAnim.FRIENDLY, "Have you caught the plague?").also { stage = 6}
-                    2 -> playerl(FaceAnim.FRIENDLY, "Okay, I'll look for it.").also { stage++ }
+                    1 -> playerl(Chathead.FRIENDLY, "Have you caught the plague?").also { stage = 6}
+                    2 -> playerl(Chathead.FRIENDLY, "Okay, I'll look for it.").also { stage++ }
                 }
                 5 -> end()
-                6 -> npcl(FaceAnim.HALF_WORRIED, "No, I have none of the symptoms.").also { stage++ }
-                7 -> playerl(FaceAnim.THINKING, "Strange, I was told this house was plague infected.").also { stage++ }
-                8 -> playerl(FaceAnim.THINKING, "I suppose that was a cover up by the kidnappers.").also { stage = 5 }
+                6 -> npcl(Chathead.HALF_WORRIED, "No, I have none of the symptoms.").also { stage++ }
+                7 -> playerl(Chathead.THINKING, "Strange, I was told this house was plague infected.").also { stage++ }
+                8 -> playerl(Chathead.THINKING, "I suppose that was a cover up by the kidnappers.").also { stage = 5 }
             }
         }
     }
@@ -508,15 +508,15 @@ class PlagueCityPlugin : InteractionListener {
     inner class TedDialogue : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when (stage) {
-                0 -> playerl(FaceAnim.FRIENDLY, "I'm a friend of Jethick's, I have come to return a book he borrowed.").also { stage++ }
-                1 -> npcl(FaceAnim.HALF_THINKING, "Oh... why didn't you say, come in then.").also { stage++ }
+                0 -> playerl(Chathead.FRIENDLY, "I'm a friend of Jethick's, I have come to return a book he borrowed.").also { stage++ }
+                1 -> npcl(Chathead.HALF_THINKING, "Oh... why didn't you say, come in then.").also { stage++ }
                 2 -> sendItemDialogue(player!!, Items.BOOK_1509, "You hand the book to Ted as you enter.").also { stage++ }
                 3 -> {
                     end()
                     removeItem(player!!, Items.BOOK_1509)
                     DoorActionHandler.handleAutowalkDoor(player!!, getScenery(2531, 3328, 0)!!)
                     setQuestStage(player!!, Quests.PLAGUE_CITY.questName, 9)
-                    sendNPCDialogue(player!!, npc!!.id, "Thanks, I've been missing that.", FaceAnim.NEUTRAL)
+                    sendNPCDialogue(player!!, npc!!.id, "Thanks, I've been missing that.", Chathead.NEUTRAL)
                 }
             }
         }

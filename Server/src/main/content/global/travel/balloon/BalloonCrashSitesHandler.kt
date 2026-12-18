@@ -2,7 +2,7 @@ package content.global.travel.balloon
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
@@ -321,22 +321,22 @@ class BalloonCrashDialogue : DialogueFile()
             BalloonCrashHandler.NPC_OCEAN_AUGUSTE -> {
                 when(stage)
                 {
-                    0 -> npcl(FaceAnim.SCARED, "Great Scott! Ocean! Ahhh!").also { stage++ }
-                    1 -> playerl(FaceAnim.HALF_ASKING, "What happened?").also { stage++ }
-                    2 -> npcl(FaceAnim.NEUTRAL, "Crashed, off course. Ocean! Oh dear... I feel very...").also { stage++ }
-                    3 -> playerl(FaceAnim.THINKING, "Contemplative? Concerned for your life? Desperate?").also { stage++ }
-                    4 -> npcl(FaceAnim.NEUTRAL, "No... more along the lines of ill... You might want to swim away now. Use the plank...").also { stage++ }
-                    5 -> playerl(FaceAnim.ASKING, "How are you going to get back? What about the balloon?").also { stage++ }
-                    6 -> npcl(FaceAnim.NEUTRAL, "I'm sure a fishing trawler will come by and give me a lift. Don't worry, I shall return.").also { stage = END_DIALOGUE }
+                    0 -> npcl(Chathead.SCARED, "Great Scott! Ocean! Ahhh!").also { stage++ }
+                    1 -> playerl(Chathead.HALF_ASKING, "What happened?").also { stage++ }
+                    2 -> npcl(Chathead.NEUTRAL, "Crashed, off course. Ocean! Oh dear... I feel very...").also { stage++ }
+                    3 -> playerl(Chathead.THINKING, "Contemplative? Concerned for your life? Desperate?").also { stage++ }
+                    4 -> npcl(Chathead.NEUTRAL, "No... more along the lines of ill... You might want to swim away now. Use the plank...").also { stage++ }
+                    5 -> playerl(Chathead.ASKING, "How are you going to get back? What about the balloon?").also { stage++ }
+                    6 -> npcl(Chathead.NEUTRAL, "I'm sure a fishing trawler will come by and give me a lift. Don't worry, I shall return.").also { stage = END_DIALOGUE }
                 }
             }
 
             BalloonCrashHandler.NPC_WOODLAND_AUGUSTE -> {
                 when(stage)
                 {
-                    0 -> npcl(FaceAnim.NEUTRAL, "Well, that didn't go as planned.").also { stage++ }
-                    1 -> playerl(FaceAnim.ASKING, "So what now? How will we get the balloon back?").also { stage++ }
-                    2 -> npcl(FaceAnim.NEUTRAL, "I'll have to get one of the monks to come pick it up. You head back on your own; just follow the path. I'll meet you back at Entrana.").also { stage = END_DIALOGUE }
+                    0 -> npcl(Chathead.NEUTRAL, "Well, that didn't go as planned.").also { stage++ }
+                    1 -> playerl(Chathead.ASKING, "So what now? How will we get the balloon back?").also { stage++ }
+                    2 -> npcl(Chathead.NEUTRAL, "I'll have to get one of the monks to come pick it up. You head back on your own; just follow the path. I'll meet you back at Entrana.").also { stage = END_DIALOGUE }
                 }
             }
         }

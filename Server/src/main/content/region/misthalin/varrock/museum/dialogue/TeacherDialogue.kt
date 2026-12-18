@@ -2,7 +2,7 @@ package content.region.misthalin.varrock.museum.dialogue
 
 import core.api.sendNPCDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -22,7 +22,7 @@ class TeacherDialogue(player: Player? = null) : Dialogue(player) {
                 player,
                 NPCs.VM_FEMALE_SCHOOL_TEACHER_DUMMY_5950,
                 "Stop pulling, we've plenty of time to see everything.",
-                FaceAnim.ANGRY,
+                Chathead.ANGRY,
             )
             stage = 0
         } else {
@@ -30,7 +30,7 @@ class TeacherDialogue(player: Player? = null) : Dialogue(player) {
                 player,
                 NPCs.SCHOOLGIRL_5951,
                 "That man over there talks funny, miss.",
-                FaceAnim.HALF_GUILTY,
+                Chathead.HALF_GUILTY,
             )
             stage = 1
         }
@@ -44,7 +44,7 @@ class TeacherDialogue(player: Player? = null) : Dialogue(player) {
                     player,
                     NPCs.SCHOOLGIRL_5951,
                     "Aww, but miss, it's sooo exciting.",
-                    FaceAnim.CHILD_FRIENDLY,
+                    Chathead.CHILD_FRIENDLY,
                 )
                 stage = END_DIALOGUE
             }
@@ -54,7 +54,7 @@ class TeacherDialogue(player: Player? = null) : Dialogue(player) {
                     player,
                     NPCs.VM_FEMALE_SCHOOL_TEACHER_DUMMY_5950,
                     "That's because he's an art critic, dear. They have some very funny ideas.",
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                 )
                 stage = END_DIALOGUE
             }

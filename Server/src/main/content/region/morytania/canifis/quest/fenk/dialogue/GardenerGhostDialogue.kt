@@ -6,7 +6,7 @@ import content.data.Quests
 import content.region.morytania.canifis.quest.fenk.npc.GardenerGhostNPC
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -33,7 +33,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (!player.equipment.containsAtLeastOneItem(Items.GHOSTSPEAK_AMULET_552)) {
-            npc(FaceAnim.OLD_DEFAULT, "Wooo wooo wooooo.")
+            npc(Chathead.OLD_DEFAULT, "Wooo wooo wooooo.")
             stage = END_DIALOGUE
             return true
         }
@@ -69,7 +69,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
                     questStage == 4 -> {
                         when (buttonId) {
                             1 -> {
-                                playerl(FaceAnim.HALF_ASKING,"Can you tell me anything about Fenkenstrain?")
+                                playerl(Chathead.HALF_ASKING,"Can you tell me anything about Fenkenstrain?")
                                 stage = 10
                             }
 
@@ -84,7 +84,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
                             }
 
                             4 -> {
-                                playerl(FaceAnim.HALF_ASKING,"What happened to your head?")
+                                playerl(Chathead.HALF_ASKING,"What happened to your head?")
                                 stage = 40
                             }
                         }
@@ -93,17 +93,17 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
                     questStage < 4 -> {
                         when (buttonId) {
                             1 -> {
-                                playerl(FaceAnim.HALF_ASKING,"Can you tell me anything about Fenkenstrain?")
+                                playerl(Chathead.HALF_ASKING,"Can you tell me anything about Fenkenstrain?")
                                 stage = 10
                             }
 
                             2 -> {
-                                playerl(FaceAnim.HALF_ASKING,"What happened to your head?")
+                                playerl(Chathead.HALF_ASKING,"What happened to your head?")
                                 stage = 40
                             }
 
                             3 -> {
-                                playerl(FaceAnim.HALF_ASKING,"What's your name?")
+                                playerl(Chathead.HALF_ASKING,"What's your name?")
                                 stage = 50
                             }
                         }
@@ -112,12 +112,12 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
                     else -> {
                         when (buttonId) {
                             1 -> {
-                                playerl(FaceAnim.HALF_ASKING,"Can you tell me anything about Fenkenstrain?")
+                                playerl(Chathead.HALF_ASKING,"Can you tell me anything about Fenkenstrain?")
                                 stage = 10
                             }
 
                             2 -> {
-                                playerl(FaceAnim.HALF_ASKING,"What happened to your head?")
+                                playerl(Chathead.HALF_ASKING,"What happened to your head?")
                                 stage = 40
                             }
                         }
@@ -127,23 +127,23 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
 
             // Fenkenstrain
             10 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Oi could tell you a few things about old Fenky, yeah.")
+                npc(Chathead.OLD_DEFAULT, "Oi could tell you a few things about old Fenky, yeah.")
                 stage++
             }
 
             11 -> {
-                playerl(FaceAnim.NEUTRAL,"Go on.")
+                playerl(Chathead.NEUTRAL,"Go on.")
                 stage++
             }
 
             12 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "Once, this castle were full o' good folk - my friends. Fenky was just the castle doctor, you know, to the lord and the castle folk. I don't know what happened to them all, but one by one they all disappeared.")
+                npcl(Chathead.OLD_DEFAULT, "Once, this castle were full o' good folk - my friends. Fenky was just the castle doctor, you know, to the lord and the castle folk. I don't know what happened to them all, but one by one they all disappeared.")
                 stage++
             }
 
             13 -> {
                 npcl(
-                    FaceAnim.OLD_DEFAULT,
+                    Chathead.OLD_DEFAULT,
                     "When they were gone a while, I went an dug graves for 'em in the forest. After a while there weren't no one left, but the lord, Fenkenstrain and meself.",
                 )
                 stage++
@@ -151,30 +151,30 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
 
             14 -> {
                 npcl(
-                    FaceAnim.OLD_DEFAULT,
+                    Chathead.OLD_DEFAULT,
                     "Old Fenky sent me into the forest to dig 'im a pit - never said what for - then would you believe it, someone chops me 'ead off.",
                 )
                 stage++
             }
 
             15 -> {
-                playerl(FaceAnim.HALF_ASKING,"Did you see who did it...before...?")
+                playerl(Chathead.HALF_ASKING,"Did you see who did it...before...?")
                 stage++
             }
 
             16 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Before oi kicked the bucket, you mean?")
+                npc(Chathead.OLD_DEFAULT, "Before oi kicked the bucket, you mean?")
                 stage++
             }
 
             17 -> {
-                playerl(FaceAnim.THINKING,"Umm...")
+                playerl(Chathead.THINKING,"Umm...")
                 stage++
             }
 
             18 -> {
                 npcl(
-                    FaceAnim.OLD_DEFAULT,
+                    Chathead.OLD_DEFAULT,
                     "Don't worry yerself. I'm not worried about bein' dead. Worse things could happen, I suppose.",
                 )
                 stage++
@@ -182,7 +182,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
 
             19 -> {
                 npcl(
-                    FaceAnim.OLD_DEFAULT,
+                    Chathead.OLD_DEFAULT,
                     "One thing I do know is, there ain't no lord of the castle anymore, 'cept for old Fenky. Makes ya think a bit, don't it?",
                 )
                 stage = END_DIALOGUE
@@ -190,7 +190,7 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
 
             // Shed key
             20 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Got it right 'ere in my pocket. Here you go.")
+                npc(Chathead.OLD_DEFAULT, "Got it right 'ere in my pocket. Here you go.")
                 stage++
             }
 
@@ -207,22 +207,22 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
 
             // Lightning conductor mould
             30 -> {
-                npc(FaceAnim.OLD_DEFAULT, "A conductor mould, you say? Let me see...")
+                npc(Chathead.OLD_DEFAULT, "A conductor mould, you say? Let me see...")
                 stage++
             }
 
             31 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "There used to be a bloke 'ere, sort of an 'andyman 'e was. Did everything 'round the place - fixed what was broke, swept the chimneys and the like. He would 'ave had a mould, I imagine.")
+                npcl(Chathead.OLD_DEFAULT, "There used to be a bloke 'ere, sort of an 'andyman 'e was. Did everything 'round the place - fixed what was broke, swept the chimneys and the like. He would 'ave had a mould, I imagine.")
                 stage++
             }
 
             32 -> {
-                playerl(FaceAnim.HALF_ASKING,"Where is he now?")
+                playerl(Chathead.HALF_ASKING,"Where is he now?")
                 stage++
             }
 
             33 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "E's dead, just like everyone else round 'ere... 'cept for me.")
+                npcl(Chathead.OLD_DEFAULT, "E's dead, just like everyone else round 'ere... 'cept for me.")
                 stage = END_DIALOGUE
             }
 
@@ -233,27 +233,27 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             41 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "Oi was in the old 'aunted Forest to the south, diggin' a pit for moi old master, old Fenkenstrain, when would you believe it, someone chops me head off. Awful bad luck weren't it?")
+                npcl(Chathead.OLD_DEFAULT, "Oi was in the old 'aunted Forest to the south, diggin' a pit for moi old master, old Fenkenstrain, when would you believe it, someone chops me head off. Awful bad luck weren't it?")
                 stage++
             }
 
             42 -> {
-                playerl(FaceAnim.NEUTRAL,"Oh yes, dreadful bad luck.")
+                playerl(Chathead.NEUTRAL,"Oh yes, dreadful bad luck.")
                 stage++
             }
 
             43 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "So oi thinks to meself, I don't needs any 'ead to be getting on with me gardenin', long as I got me hands and me spade.")
+                npcl(Chathead.OLD_DEFAULT, "So oi thinks to meself, I don't needs any 'ead to be getting on with me gardenin', long as I got me hands and me spade.")
                 stage++
             }
 
             44 -> {
-                playerl(FaceAnim.HALF_ASKING,"Would you show me where the place was?")
+                playerl(Chathead.HALF_ASKING,"Would you show me where the place was?")
                 stage++
             }
 
             45 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Well, oi s'pose oi've got ten minutes to spare.")
+                npc(Chathead.OLD_DEFAULT, "Well, oi s'pose oi've got ten minutes to spare.")
                 stage++
             }
 
@@ -270,27 +270,27 @@ class GardenerGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             51 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "Me name? It's been a moivellous long while, mate, since I had any use for such a thing as a name.")
+                npcl(Chathead.OLD_DEFAULT, "Me name? It's been a moivellous long while, mate, since I had any use for such a thing as a name.")
                 stage++
             }
 
             52 -> {
-                playerl(FaceAnim.FRIENDLY,"Don't worry, I was just trying to make conversation.")
+                playerl(Chathead.FRIENDLY,"Don't worry, I was just trying to make conversation.")
                 stage++
             }
 
             53 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "No, no, I can't be havin' that. I'll remember in a minute...")
+                npcl(Chathead.OLD_DEFAULT, "No, no, I can't be havin' that. I'll remember in a minute...")
                 stage++
             }
 
             54 -> {
-                playerl(FaceAnim.NEUTRAL,"Please, don't worry.")
+                playerl(Chathead.NEUTRAL,"Please, don't worry.")
                 stage++
             }
 
             55 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Lestwit, that's it! Ed Lestwit.")
+                npc(Chathead.OLD_DEFAULT, "Lestwit, that's it! Ed Lestwit.")
                 stage = END_DIALOGUE
             }
         }

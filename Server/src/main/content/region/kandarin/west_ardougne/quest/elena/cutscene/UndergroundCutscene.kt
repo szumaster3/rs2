@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import core.game.world.map.Location
@@ -66,7 +66,7 @@ class UndergroundCutscene(player: Player) : Cutscene(player) {
             5 -> {
                 dialogueUpdate(
                     EDMOND,
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Once you're in the city look for a man called Jethick, he's an old friend and should help you. Send",
                 )
                 sendChat(getNPC(EDMOND)!!, "Once you're in the city")
@@ -90,7 +90,7 @@ class UndergroundCutscene(player: Player) : Cutscene(player) {
             9 -> {
                 dialogueUpdate(
                     EDMOND,
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "him my regards, I Haven't seen him since before Elena was born.",
                 )
                 sendChat(getNPC(EDMOND)!!, "him my regards, I haven't")

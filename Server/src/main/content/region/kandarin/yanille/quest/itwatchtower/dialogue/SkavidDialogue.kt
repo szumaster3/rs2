@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -32,7 +32,7 @@ class SkavidDialogue(player: Player? = null) : Dialogue(player) {
             NPCs.MAD_SKAVID_864 -> "Gor nod..."
             else -> "Gor cur..."
         }
-        npc(FaceAnim.OLD_NEUTRAL, line)
+        npc(Chathead.OLD_NEUTRAL, line)
         sendMessage(player, "The skavid is trying to communicate...")
         return true
     }
@@ -58,7 +58,7 @@ class SkavidDialogue(player: Player? = null) : Dialogue(player) {
             }
             1 -> {
                 player.incrementAttribute(GameAttributes.WATCHTOWER_SKAVID_UPSET)
-                npc(FaceAnim.OLD_DEFAULT, " ???")
+                npc(Chathead.OLD_DEFAULT, " ???")
                 sendMessage(player, "The response was wrong.")
                 if(getAttribute(player, GameAttributes.WATCHTOWER_SKAVID_UPSET, 0) > 3) {
                     sendMessage(player, "It seems your response has upset the skavid.")
@@ -66,40 +66,40 @@ class SkavidDialogue(player: Player? = null) : Dialogue(player) {
                 stage = END_DIALOGUE
             }
             2 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Cur, cur tanath!")
+                npc(Chathead.OLD_DEFAULT, "Cur, cur tanath!")
                 sendMessage(player, "It seems the skavid understood you.")
                 setQuestStage(player, Quests.WATCHTOWER.questName, 30)
                 stage = END_DIALOGUE
             }
             3 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Ar, ar cur!")
+                npc(Chathead.OLD_DEFAULT, "Ar, ar cur!")
                 sendMessage(player, "It seems the skavid understood you.")
                 setQuestStage(player, Quests.WATCHTOWER.questName, 35)
                 stage = END_DIALOGUE
             }
             4 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Ig! Bidth ig!")
+                npc(Chathead.OLD_DEFAULT, "Ig! Bidth ig!")
                 sendMessage(player, "It seems the skavid understood you.")
                 setQuestStage(player, Quests.WATCHTOWER.questName, 40)
                 stage = END_DIALOGUE
             }
             5 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Nod, gor nod!")
+                npc(Chathead.OLD_DEFAULT, "Nod, gor nod!")
                 sendMessage(player, "It seems the skavid understood you.")
                 setQuestStage(player, Quests.WATCHTOWER.questName, 45)
                 stage = END_DIALOGUE
             }
             6 -> {
-                npc(FaceAnim.OLD_DEFAULT, "Hehe! So you speak a little skavid, eh?")
+                npc(Chathead.OLD_DEFAULT, "Hehe! So you speak a little skavid, eh?")
                 addItemOrDrop(player, Items.CRYSTAL_2381, 1)
                 stage++
             }
             7 -> {
-                npc(FaceAnim.OLD_DEFAULT, "I'm impressed. Here, take this prize. The others are", "with the shamans in the enclave - you'll never get them", "back.")
+                npc(Chathead.OLD_DEFAULT, "I'm impressed. Here, take this prize. The others are", "with the shamans in the enclave - you'll never get them", "back.")
                 stage++
             }
             8 -> {
-                npc(FaceAnim.OLD_DEFAULT, "They hid one in the sacred rock - nothing can touch it", "now.")
+                npc(Chathead.OLD_DEFAULT, "They hid one in the sacred rock - nothing can touch it", "now.")
                 stage++
             }
             9 -> {

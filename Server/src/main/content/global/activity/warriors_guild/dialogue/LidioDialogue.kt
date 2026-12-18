@@ -2,7 +2,7 @@ package content.global.activity.warriors_guild.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -16,13 +16,13 @@ class LidioDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.ASKING, "Greetings, warrior, how can I fill your stomach today?")
+        npcl(Chathead.ASKING, "Greetings, warrior, how can I fill your stomach today?")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> playerl(FaceAnim.NEUTRAL, "With food preferable.").also { stage++ }
+            0 -> playerl(Chathead.NEUTRAL, "With food preferable.").also { stage++ }
             1 -> {
                 end()
                 openNpcShop(player, npc.id)

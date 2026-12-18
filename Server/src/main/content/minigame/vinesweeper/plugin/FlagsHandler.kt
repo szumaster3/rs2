@@ -3,7 +3,7 @@ package content.minigame.vinesweeper.plugin
 import core.api.getAttribute
 import core.api.setAttribute
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -57,16 +57,16 @@ abstract class FlagsHandler : DialogueFile() {
         lines: Array<String>,
     ) {
         when (stage) {
-            20 -> npcl(FaceAnim.OLD_NORMAL, lines[0]).also { stage++ }
+            20 -> npcl(Chathead.OLD_NORMAL, lines[0]).also { stage++ }
             21 -> {
                 val flags = getAttribute(player!!, "vinesweeper:stored-flags", 10)
                 if (flags > 0) {
                     if (!player!!.inventory.add(Item(Items.FLAG_12625, flags))) {
-                        npcl(FaceAnim.OLD_NORMAL, lines[1])
+                        npcl(Chathead.OLD_NORMAL, lines[1])
                         stage = END_DIALOGUE
                     } else {
                         setAttribute(player!!, "/save:vinesweeper:stored-flags", 0)
-                        npcl(FaceAnim.OLD_NORMAL, lines[2])
+                        npcl(Chathead.OLD_NORMAL, lines[2])
                         stage++
                     }
                 } else {
@@ -79,7 +79,7 @@ abstract class FlagsHandler : DialogueFile() {
                 val flags = player!!.inventory.getAmount(Items.FLAG_12625)
                 if (flags < 10) {
                     val price = 500 * (10 - flags)
-                    npcl(FaceAnim.OLD_NORMAL, String.format(lines[3], price))
+                    npcl(Chathead.OLD_NORMAL, String.format(lines[3], price))
                     stage = 220
                 } else {
                     stage = 23
@@ -99,23 +99,23 @@ abstract class FlagsHandler : DialogueFile() {
                 val price = Item(Items.COINS_995, 500 * (10 - flags))
                 if (player!!.inventory.containsItem(price) && player!!.inventory.remove(price)) {
                     if (player!!.inventory.add(Item(Items.FLAG_12625, 10 - flags))) {
-                        npcl(FaceAnim.OLD_NORMAL, lines[4])
+                        npcl(Chathead.OLD_NORMAL, lines[4])
                         stage = 22
                         stage = END_DIALOGUE
                     } else {
-                        npcl(FaceAnim.OLD_NORMAL, lines[5])
+                        npcl(Chathead.OLD_NORMAL, lines[5])
 
                         player!!.inventory.add(price)
                         stage = END_DIALOGUE
                     }
                 } else {
-                    npcl(FaceAnim.OLD_NORMAL, lines[6])
+                    npcl(Chathead.OLD_NORMAL, lines[6])
                     stage = END_DIALOGUE
                 }
             }
 
-            223 -> npcl(FaceAnim.OLD_NORMAL, lines[7]).also { stage = END_DIALOGUE }
-            23 -> npcl(FaceAnim.OLD_NORMAL, lines[8]).also { stage = END_DIALOGUE }
+            223 -> npcl(Chathead.OLD_NORMAL, lines[7]).also { stage = END_DIALOGUE }
+            23 -> npcl(Chathead.OLD_NORMAL, lines[8]).also { stage = END_DIALOGUE }
         }
     }
 }

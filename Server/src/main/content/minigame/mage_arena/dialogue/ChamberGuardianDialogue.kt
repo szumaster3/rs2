@@ -3,7 +3,7 @@ package content.minigame.mage_arena.dialogue
 import content.data.GodType
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -22,26 +22,26 @@ class ChamberGuardianDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (player.getSavedData().activityData.hasReceivedMageArenaReward()) {
-            player(FaceAnim.FRIENDLY, "Hello again.")
+            player(Chathead.FRIENDLY, "Hello again.")
             return true
         } else if (player.getSavedData().activityData.hasCompletedMageArena()) {
-            npcl(FaceAnim.HALF_ASKING, "Hello adventurer, have you made your choice?")
+            npcl(Chathead.HALF_ASKING, "Hello adventurer, have you made your choice?")
             return true
         }
-        npc(FaceAnim.ANNOYED, "YOU SHOULD NOT BE IN HERE!")
+        npc(Chathead.ANNOYED, "YOU SHOULD NOT BE IN HERE!")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         if (player.getSavedData().activityData.hasReceivedMageArenaReward()) {
             when (stage) {
-                0 -> npcl(FaceAnim.FRIENDLY, "Hello adventurer, are you looking for another staff?").also { stage++ }
+                0 -> npcl(Chathead.FRIENDLY, "Hello adventurer, are you looking for another staff?").also { stage++ }
                 1 -> options("What do you have to offer?", "No thanks.").also { stage++ }
                 2 -> when (buttonId) {
                     1 -> end().also { openNpcShop(player, NPCs.MAGEARENA_GUARDIAN_904) }
-                    2 -> player(FaceAnim.NEUTRAL, "No thanks.").also { stage++ }
+                    2 -> player(Chathead.NEUTRAL, "No thanks.").also { stage++ }
                 }
-                3 -> npc(FaceAnim.FRIENDLY, "Well let me know if you need one.").also { stage = END_DIALOGUE }
+                3 -> npc(Chathead.FRIENDLY, "Well let me know if you need one.").also { stage = END_DIALOGUE }
             }
             return true
         } else if (player.getSavedData().activityData.hasCompletedMageArena()) {
@@ -49,16 +49,16 @@ class ChamberGuardianDialogue(player: Player? = null) : Dialogue(player) {
                 0 -> {
                     godType = GodType.values().firstOrNull { inEquipmentOrInventory(player, it.capeId) }
                     if (godType == null) {
-                        player(FaceAnim.HALF_GUILTY, "Sorry, I'm still looking.").also { stage = END_DIALOGUE }
+                        player(Chathead.HALF_GUILTY, "Sorry, I'm still looking.").also { stage = END_DIALOGUE }
                     } else {
-                        player(FaceAnim.NEUTRAL, "I have.").also { stage++ }
+                        player(Chathead.NEUTRAL, "I have.").also { stage++ }
                     }
                 }
-                1 -> npc(FaceAnim.FRIENDLY, "Good, good, I hope you have chosen well. I will now", "present you with a magic staff. This, along with the", "cape awarded to you by your chosen god, are all the", "weapons and armour you will need here.").also { stage++ }
+                1 -> npc(Chathead.FRIENDLY, "Good, good, I hope you have chosen well. I will now", "present you with a magic staff. This, along with the", "cape awarded to you by your chosen god, are all the", "weapons and armour you will need here.").also { stage++ }
                 2 -> {
                     end()
                     if (!hasSpaceFor(player, godType!!.staffId.asItem())) {
-                        player(FaceAnim.HALF_GUILTY, "Sorry, I don't have enough inventory space.")
+                        player(Chathead.HALF_GUILTY, "Sorry, I don't have enough inventory space.")
                         return true
                     }
                     godType?.let { god ->

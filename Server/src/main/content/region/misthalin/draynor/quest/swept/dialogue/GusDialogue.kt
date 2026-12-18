@@ -3,7 +3,7 @@ package content.region.misthalin.draynor.quest.swept.dialogue
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -220,7 +220,7 @@ class GusDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             23 -> {
-                npcl(FaceAnim.NEUTRAL, "Here are three labels that you can paste on the crates.")
+                npcl(Chathead.NEUTRAL, "Here are three labels that you can paste on the crates.")
                 addItemOrDrop(player, Items.NEWT_LABEL_14065, 1)
                 addItemOrDrop(player, Items.TOAD_LABEL_14066, 1)
                 addItemOrDrop(player, Items.NEWTS_AND_TOADS_LABEL_14067, 1)
@@ -239,20 +239,20 @@ class GusDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             26 -> {
-                npcl(FaceAnim.NEUTRAL, "No. I'm afraid that these newts and toads are the property of Numinous Magical Supplies Ltd up until the time that they have been properly delivered.")
+                npcl(Chathead.NEUTRAL, "No. I'm afraid that these newts and toads are the property of Numinous Magical Supplies Ltd up until the time that they have been properly delivered.")
                 stage++
             }
 
             27 -> {
                 npcl(
-                    FaceAnim.HALF_ASKING,
+                    Chathead.HALF_ASKING,
                     "So, what do you say? Will you help me in return for a newt that you can take to Ms Hetty?"
                 )
                 stage = 11
             }
 
             28 -> {
-                npcl(FaceAnim.NEUTRAL, "Hmmph. Well, I wish you the best of luck finding a quality newt somewhere else!")
+                npcl(Chathead.NEUTRAL, "Hmmph. Well, I wish you the best of luck finding a quality newt somewhere else!")
                 stage = END_DIALOGUE
             }
 

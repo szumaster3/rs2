@@ -7,7 +7,7 @@ import content.data.GameAttributes;
 import content.global.skill.construction.servants.Servant;
 import core.api.regionspec.RegionSpecification;
 import core.api.regionspec.contracts.FillChunkContract;
-import core.game.dialogue.FaceAnim;
+import core.game.dialogue.Chathead;
 import core.game.node.entity.player.Player;
 import core.game.node.entity.skill.Skills;
 import core.game.node.scenery.Scenery;
@@ -200,7 +200,7 @@ public final class HouseManager {
             public boolean pulse() {
                 spawnServant();
                 if (servant.isGreet()) {
-                    player.getDialogueInterpreter().sendDialogues(servant.getType().getId(), servant.getType().getId() == NPCs.POH_SERVANT_DEMON_4243 ? FaceAnim.OLD_DEFAULT : FaceAnim.HALF_GUILTY, DARK_BLUE + "Welcome.");
+                    player.getDialogueInterpreter().sendDialogues(servant.getType().getId(), servant.getType().getId() == NPCs.POH_SERVANT_DEMON_4243 ? Chathead.OLD_DEFAULT : Chathead.HALF_GUILTY, DARK_BLUE + "Welcome.");
                 }
                 return true;
             }

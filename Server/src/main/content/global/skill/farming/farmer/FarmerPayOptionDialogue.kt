@@ -12,7 +12,7 @@ import core.api.note
 import core.api.removeItem
 import core.api.sendDialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
@@ -44,9 +44,9 @@ class FarmerPayOptionDialogue(val patch: Patch, private val quickPay: Boolean = 
 
     override fun handle(componentID: Int, buttonID: Int) {
         val faceAnim = if (npc?.id in OLD_FACE_NPCS)
-            FaceAnim.OLD_NORMAL
+            Chathead.OLD_NORMAL
         else
-            FaceAnim.HALF_GUILTY
+            Chathead.HALF_GUILTY
         when (stage) {
             START_DIALOGUE -> {
                 if (patch.patch.type == PatchType.TREE_PATCH && patch.plantable != null && patch.isGrown()) {
@@ -105,7 +105,7 @@ class FarmerPayOptionDialogue(val patch: Patch, private val quickPay: Boolean = 
                     }
                     else if (patch.patch.type == PatchType.SPIRIT_TREE_PATCH && quickPay && !hasAllItems()) {
                         val amount = if (item?.amount == 1) "one" else item?.amount
-                        npc(FaceAnim.HAPPY, "I want $amount $protectionText, one monkey bar,", "and one ground tooth for that.")
+                        npc(Chathead.HAPPY, "I want $amount $protectionText, one monkey bar,", "and one ground tooth for that.")
                         stage = 200
                     } else if (quickPay) {
                         val amount = if (item?.amount == 1) "one" else item?.amount
@@ -133,8 +133,8 @@ class FarmerPayOptionDialogue(val patch: Patch, private val quickPay: Boolean = 
                     player("I'm afraid I don't have any of those at the moment.").also { stage = 10 }
                 } else {
                     showTopics(
-                        Topic(FaceAnim.NEUTRAL, "Okay, it's a deal.", 20),
-                        Topic(FaceAnim.NEUTRAL, "No, that's too much.", 10),
+                        Topic(Chathead.NEUTRAL, "Okay, it's a deal.", 20),
+                        Topic(Chathead.NEUTRAL, "No, that's too much.", 10),
                     )
                 }
             }
@@ -158,7 +158,7 @@ class FarmerPayOptionDialogue(val patch: Patch, private val quickPay: Boolean = 
 
             100 -> player("Oh sorry, I forgot.").also { stage = END_DIALOGUE }
 
-            200 -> player(FaceAnim.NEUTRAL, "Thanks, maybe another time.").also { stage = END_DIALOGUE }
+            200 -> player(Chathead.NEUTRAL, "Thanks, maybe another time.").also { stage = END_DIALOGUE }
 
             300 -> if (removeItem(player!!, Item(Items.COINS_995, 200))) {
                 patch.clear()

@@ -6,7 +6,7 @@ import core.api.inInventory
 import core.api.removeAll
 import content.region.misthalin.draynor.quest.swept.plugin.SweptUtils
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -26,7 +26,7 @@ class LottieDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.NEUTRAL, "So, what do you want, then?")
+        npc(Chathead.NEUTRAL, "So, what do you want, then?")
         return true
     }
 
@@ -182,7 +182,7 @@ class LottieDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             20 -> {
-                npcl(FaceAnim.NEUTRAL, "My name is Lottie and it should be rather obvious what I'm doing here.")
+                npcl(Chathead.NEUTRAL, "My name is Lottie and it should be rather obvious what I'm doing here.")
                 stage++
             }
 
@@ -197,12 +197,12 @@ class LottieDialogue(player: Player? = null) : Dialogue(player) {
             22 -> {
                 when (buttonId) {
                     1 -> {
-                        npcl(FaceAnim.NEUTRAL, "I most certainly am not! I'm learning the ways of witchcraft from Betty.")
+                        npcl(Chathead.NEUTRAL, "I most certainly am not! I'm learning the ways of witchcraft from Betty.")
                         stage = 23
                     }
 
                     2 -> {
-                        npcl(FaceAnim.NEUTRAL, "Oh, is my witchly prowess that obvious? How flattering.")
+                        npcl(Chathead.NEUTRAL, "Oh, is my witchly prowess that obvious? How flattering.")
                         stage = 24
                     }
                 }
@@ -210,7 +210,7 @@ class LottieDialogue(player: Player? = null) : Dialogue(player) {
 
             23 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "If you knew anything at all, you'd be able to tell from my witchly deportment, and aura of mysticism and enchantment that radiates from my every pore."
                 )
                 stage = 0
@@ -218,7 +218,7 @@ class LottieDialogue(player: Player? = null) : Dialogue(player) {
 
             24 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "In actuality, it is I who is the apprentice, but I'm sure it is only a matter of time before I'm a fully licensed witch."
                 )
                 stage = 0
@@ -226,7 +226,7 @@ class LottieDialogue(player: Player? = null) : Dialogue(player) {
 
             25 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Well, if you'd use your eyes, you could tell it is - I know this is going to be difficult to believe - A basement."
                 )
                 stage++
@@ -234,7 +234,7 @@ class LottieDialogue(player: Player? = null) : Dialogue(player) {
 
             26 -> {
                 playerl(
-                    FaceAnim.THINKING,
+                    Chathead.THINKING,
                     "Oh, very helpful. I can see it's a basement, but what are these cages doing down here?"
                 )
                 stage++
@@ -242,32 +242,32 @@ class LottieDialogue(player: Player? = null) : Dialogue(player) {
 
             27 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "I see you don't know your witchcraft very well. This is Betty's menagerie. Many witches keep some creatures on hand for their spells and incantations."
                 )
                 stage++
             }
 
             28 -> {
-                npcl(FaceAnim.NEUTRAL, "Not to mention the company.")
+                npcl(Chathead.NEUTRAL, "Not to mention the company.")
                 stage = 0
             }
 
             29 -> {
-                npcl(FaceAnim.NEUTRAL, "Sorry, it's just that I'm very busy.")
+                npcl(Chathead.NEUTRAL, "Sorry, it's just that I'm very busy.")
                 stage++
             }
 
             30 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "I've lots of studying to do and all of these creatures to look after. It's not easy to keep track of everything and make casual conversation as well."
                 )
                 stage = END_DIALOGUE
             }
 
             31 -> {
-                npc(FaceAnim.NEUTRAL, "Of course. Give me a moment.")
+                npc(Chathead.NEUTRAL, "Of course. Give me a moment.")
                 stage++
             }
 
@@ -275,7 +275,7 @@ class LottieDialogue(player: Player? = null) : Dialogue(player) {
                 SweptUtils.resetBettyBasementNPCs()
                 SweptUtils.Pen.values().filter { it.itemId != -1 }
                     .forEach { if (inInventory(player, it.itemId)) removeAll(player, it.itemId) }
-                npc(FaceAnim.HAPPY, "There. Everything is back the way it was when you", "arrived.")
+                npc(Chathead.HAPPY, "There. Everything is back the way it was when you", "arrived.")
                 stage = END_DIALOGUE
             }
         }

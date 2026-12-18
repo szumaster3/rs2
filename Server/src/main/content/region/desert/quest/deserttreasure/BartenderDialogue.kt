@@ -39,7 +39,7 @@ class BartenderDialogueFile : DialogueFile() {
             START_DIALOGUE -> {
                 when (questStage) {
                     in 0..4 -> {
-                        npcl(FaceAnim.ANNOYED, "Get out of here. I have nothing to say to the likes of you.")
+                        npcl(Chathead.ANNOYED, "Get out of here. I have nothing to say to the likes of you.")
                         stage = 1
                     }
 

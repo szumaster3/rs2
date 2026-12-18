@@ -2,7 +2,7 @@ package content.region.other.braindeath.plugin
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -57,10 +57,10 @@ class BraindeathIslandPlugin : InteractionListener {
     inner class LukeFiftyPercentDialogue(val n: Node) : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when (stage) {
-                0 -> sendNPCDialogueLines(player!!, NPCs.DEAL_50LUKE_2828, FaceAnim.OLD_DEFAULT, false, "Hey! What are you doing out there?").also { stage++ }
+                0 -> sendNPCDialogueLines(player!!, NPCs.DEAL_50LUKE_2828, Chathead.OLD_DEFAULT, false, "Hey! What are you doing out there?").also { stage++ }
                 1 -> player("Nothing.").also { stage++ }
-                2 -> sendNPCDialogueLines(player!!, NPCs.DEAL_50LUKE_2828, FaceAnim.OLD_DEFAULT, false, "Well Cap'n Donnie said no livin' landlubbers were", "allowed out of the compound.").also { stage++ }
-                3 -> sendNPCDialogueLines(player!!, NPCs.DEAL_50LUKE_2828, FaceAnim.OLD_DEFAULT, false, "So get yerself back in here, or yer for it!").also { stage++ }
+                2 -> sendNPCDialogueLines(player!!, NPCs.DEAL_50LUKE_2828, Chathead.OLD_DEFAULT, false, "Well Cap'n Donnie said no livin' landlubbers were", "allowed out of the compound.").also { stage++ }
+                3 -> sendNPCDialogueLines(player!!, NPCs.DEAL_50LUKE_2828, Chathead.OLD_DEFAULT, false, "So get yerself back in here, or yer for it!").also { stage++ }
                 4 -> {
                     end()
                     DoorActionHandler.handleAutowalkDoor(player!!, n.asScenery())
@@ -83,8 +83,8 @@ class BraindeathIslandPlugin : InteractionListener {
             val index = distractionDialogue.random()
 
             when (stage) {
-                0 -> sendNPCDialogueLines(player!!, NPCs.DEAL_50LUKE_2828, FaceAnim.OLD_DEFAULT, false, "Arr! Tryin' ter get away eh? Well ye'll never sneak", "past me, I'm the best lookout this crew has ever seen!").also { stage++ }
-                1 -> playerl(FaceAnim.FRIENDLY, index).also { stage++ }
+                0 -> sendNPCDialogueLines(player!!, NPCs.DEAL_50LUKE_2828, Chathead.OLD_DEFAULT, false, "Arr! Tryin' ter get away eh? Well ye'll never sneak", "past me, I'm the best lookout this crew has ever seen!").also { stage++ }
+                1 -> playerl(Chathead.FRIENDLY, index).also { stage++ }
                 2 -> {
                     end()
                     val npc = NPC(NPCs.DEAL_50LUKE_2828)

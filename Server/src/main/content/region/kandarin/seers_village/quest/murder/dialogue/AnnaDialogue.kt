@@ -32,8 +32,8 @@ class AnnaDialogueFile : DialogueFile() {
         when (getQuestStage(player!!, Quests.MURDER_MYSTERY.questName)) {
             0 -> sendDialogue(player!!, "They are ignoring you.").also { stage = END_DIALOGUE }
             1 -> when (stage) {
-                0 -> playerl(FaceAnim.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
-                1 -> npcl(FaceAnim.ASKING, "Oh really? What do you want to know then?").also { stage++ }
+                0 -> playerl(Chathead.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
+                1 -> npcl(Chathead.ASKING, "Oh really? What do you want to know then?").also { stage++ }
                 2 -> showTopics(
                     Topic("Who do you think is responsible?", 3),
                     Topic("Where were you when the murder happened?", 6),
@@ -70,7 +70,7 @@ class AnnaDialogueFile : DialogueFile() {
                 9 -> npcl("Not really, no. Thread is fairly common.").also { stage = END_DIALOGUE }
 
                 10 -> npcl(
-                    FaceAnim.ANNOYED,
+                    Chathead.ANNOYED,
                     "That useless Gardener Stanford let his compost heap fester. It's an eyesore to the garden! So I bought some poison from a travelling salesman so that I could kill off some of the wildlife living in it."
                 )
                     .also { setAttribute(player!!, MurderMystery.attributeAskPoisonAnna, true) }

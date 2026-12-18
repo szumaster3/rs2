@@ -1,7 +1,7 @@
 package content.region.misthalin.varrock.guild.cooks_guild.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.Skillcape
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -23,7 +23,7 @@ class HeadChefDialogue(player: Player? = null) : Dialogue(player) {
         if (door) {
             interpreter.sendDialogues(
                 NPCs.HEAD_CHEF_847,
-                FaceAnim.NEUTRAL,
+                Chathead.NEUTRAL,
                 "You can't come in here unless you're wearing a chef's",
                 "hat or something like that.",
             )
@@ -33,7 +33,7 @@ class HeadChefDialogue(player: Player? = null) : Dialogue(player) {
         if (player.getSkills().getStaticLevel(Skills.COOKING) >= 99) {
             interpreter.sendDialogues(
                 NPCs.HEAD_CHEF_847,
-                FaceAnim.HAPPY,
+                Chathead.HAPPY,
                 "Hello, welcome to the Cooking Guild. It's always great to",
                 "have such an accomplished chef visit. Say would you be",
                 "interested in a Skillcape of Cooking? They're only available",
@@ -44,7 +44,7 @@ class HeadChefDialogue(player: Player? = null) : Dialogue(player) {
         }
         interpreter.sendDialogues(
             NPCs.HEAD_CHEF_847,
-            FaceAnim.HAPPY,
+            Chathead.HAPPY,
             "Hello, welcome to the Cooking Guild. Only accomplished",
             "chefs and cooks are allowed in here. Feel free to use any",
             "of our facilities.",
@@ -63,12 +63,12 @@ class HeadChefDialogue(player: Player? = null) : Dialogue(player) {
 
             2 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HAPPY, "Nice cape, you're wearing!")
+                    player(Chathead.HAPPY, "Nice cape, you're wearing!")
                     stage = 10
                 }
 
                 2 -> {
-                    player(FaceAnim.FRIENDLY, "Thanks, bye.")
+                    player(Chathead.FRIENDLY, "Thanks, bye.")
                     stage = 3
                 }
             }
@@ -77,7 +77,7 @@ class HeadChefDialogue(player: Player? = null) : Dialogue(player) {
             10 -> {
                 interpreter.sendDialogues(
                     NPCs.HEAD_CHEF_847,
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "Thank you! It's my most prized possession, it's a Skillcape",
                     "of Cooking; it shows that I've achieved level 99 Cooking",
                     "and am one of the best chefs in the land!",
@@ -93,7 +93,7 @@ class HeadChefDialogue(player: Player? = null) : Dialogue(player) {
 
             101 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.FRIENDLY, "No thanks.")
+                    player(Chathead.FRIENDLY, "No thanks.")
                     stage = 110
                 }
 
@@ -104,7 +104,7 @@ class HeadChefDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             110 -> {
-                interpreter.sendDialogues(NPCs.HEAD_CHEF_847, FaceAnim.HAPPY, "Okay, come back to me if you change your mind.")
+                interpreter.sendDialogues(NPCs.HEAD_CHEF_847, Chathead.HAPPY, "Okay, come back to me if you change your mind.")
                 stage = 111
             }
 
@@ -112,7 +112,7 @@ class HeadChefDialogue(player: Player? = null) : Dialogue(player) {
             150 -> {
                 interpreter.sendDialogues(
                     NPCs.HEAD_CHEF_847,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Most certainly, just as soon as you give me 99000 gold",
                     "coins.",
                 )
@@ -126,25 +126,25 @@ class HeadChefDialogue(player: Player? = null) : Dialogue(player) {
 
             152 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.EXTREMELY_SHOCKED, "That's much too expensive.")
+                    player(Chathead.EXTREMELY_SHOCKED, "That's much too expensive.")
                     stage = 160
                 }
 
                 2 -> {
-                    player(FaceAnim.HAPPY, "Sure.")
+                    player(Chathead.HAPPY, "Sure.")
                     stage = 200
                 }
             }
 
             160 -> {
-                interpreter.sendDialogues(NPCs.HEAD_CHEF_847, FaceAnim.HALF_GUILTY, "I'm sorry you feel that way.")
+                interpreter.sendDialogues(NPCs.HEAD_CHEF_847, Chathead.HALF_GUILTY, "I'm sorry you feel that way.")
                 stage = 161
             }
 
             161 -> end()
             200 -> {
                 if (Skillcape.purchase(player, Skills.COOKING)) {
-                    interpreter.sendDialogues(NPCs.HEAD_CHEF_847, FaceAnim.HAPPY, "Now you can use the title Master Chef.")
+                    interpreter.sendDialogues(NPCs.HEAD_CHEF_847, Chathead.HAPPY, "Now you can use the title Master Chef.")
                 }
                 stage = 202
             }

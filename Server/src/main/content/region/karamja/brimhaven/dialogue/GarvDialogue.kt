@@ -28,12 +28,12 @@ class GarvDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Can I go in there?", "I want for nothing!").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_ASKING, "Can I go in there?").also { stage++ }
-                2 -> player(FaceAnim.HALF_GUILTY, "I want for nothing!").also { stage = 3 }
+                1 -> player(Chathead.HALF_ASKING, "Can I go in there?").also { stage++ }
+                2 -> player(Chathead.HALF_GUILTY, "I want for nothing!").also { stage = 3 }
             }
 
-            2 -> npc(FaceAnim.HALF_GUILTY, "No. In there is private.").also { stage = END_DIALOGUE }
-            3 -> npc(FaceAnim.HALF_GUILTY, "You're one of a very lucky few then.").also { stage = END_DIALOGUE }
+            2 -> npc(Chathead.HALF_GUILTY, "No. In there is private.").also { stage = END_DIALOGUE }
+            3 -> npc(Chathead.HALF_GUILTY, "You're one of a very lucky few then.").also { stage = END_DIALOGUE }
         }
         return true
     }

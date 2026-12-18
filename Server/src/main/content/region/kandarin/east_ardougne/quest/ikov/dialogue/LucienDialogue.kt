@@ -120,7 +120,7 @@ class LucienDialogueFile : DialogueFile() {
             3 -> {
                 when (buttonID) {
                     1 -> {
-                        playerl(FaceAnim.ANGRY, "I'm a mighty hero!")
+                        playerl(Chathead.ANGRY, "I'm a mighty hero!")
                         stage = 4
                     }
 
@@ -169,7 +169,7 @@ class LucienDialogueFile : DialogueFile() {
 
                     // That sounds like a laugh!
                     2 -> {
-                        playerl(FaceAnim.FRIENDLY, "That sounds like a laugh!")
+                        playerl(Chathead.FRIENDLY, "That sounds like a laugh!")
                         stage = 20
                     }
 
@@ -207,7 +207,7 @@ class LucienDialogueFile : DialogueFile() {
             }
 
             21 -> {
-                playerl(FaceAnim.FRIENDLY, "I'm up for it!")
+                playerl(Chathead.FRIENDLY, "I'm up for it!")
                 stage = 22
             }
 

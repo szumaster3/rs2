@@ -2,7 +2,7 @@ package content.region.misthalin.lumbridge.quest.lost_tribe.dialogue
 
 import content.region.misthalin.lumbridge.quest.lost_tribe.plugin.GoblinFollower
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -16,7 +16,7 @@ class KazgarDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = (args[0] as NPC).getShownNPC(player)
-        npc(FaceAnim.OLD_NORMAL, "Hello, surface-dweller.")
+        npc(Chathead.OLD_NORMAL, "Hello, surface-dweller.")
         return true
     }
 
@@ -30,11 +30,11 @@ class KazgarDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
             10 ->
-                npc(FaceAnim.OLD_NORMAL, "I'm Kazgar, I guide people through the mines.").also {
+                npc(Chathead.OLD_NORMAL, "I'm Kazgar, I guide people through the mines.").also {
                     stage = 1000
                 }
 
-            20 -> npc(FaceAnim.OLD_NORMAL, "All right. Follow me.").also { stage++ }
+            20 -> npc(Chathead.OLD_NORMAL, "All right. Follow me.").also { stage++ }
             21 ->
                 end().also {
                     GoblinFollower.sendToMines(player)

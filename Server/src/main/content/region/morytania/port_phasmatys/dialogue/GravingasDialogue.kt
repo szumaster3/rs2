@@ -9,7 +9,7 @@ import core.api.inEquipment
 import core.api.openDialogue
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -35,12 +35,12 @@ class GravingasDialogue(player: Player? = null) : Dialogue(player) {
 
             // If the player does not have the Ghostspeak Amulet.
             !hasGhostspeak(player) -> {
-                npcl(FaceAnim.FRIENDLY, "Woooo wooo wooooo woooo")
+                npcl(Chathead.FRIENDLY, "Woooo wooo wooooo woooo")
                 return true
             }
 
             else -> {
-                npc(FaceAnim.FRIENDLY, "Will you join with me and protect against the evil ban", "of Necrovarus and his disciples?").also { stage = 1 }
+                npc(Chathead.FRIENDLY, "Will you join with me and protect against the evil ban", "of Necrovarus and his disciples?").also { stage = 1 }
             }
         }
         return true

@@ -5,7 +5,7 @@ import content.region.asgarnia.falador.quest.rd.RDUtils
 import content.region.asgarnia.falador.quest.rd.RecruitmentDrive
 import content.region.asgarnia.falador.quest.rd.dialogue.*
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -49,7 +49,7 @@ class RecruitmentDrivePlugin : InteractionListener, MapArea {
             if (node.id == Rooms.statueIDs[correctStatue]) {
                 setAttribute(player, RecruitmentDrive.stagePass, true)
                 playJingle(player, 156)
-                sendNPCDialogueLines(player, NPCs.LADY_TABLE_2283, FaceAnim.NEUTRAL, false, "Excellent work, ${player.name}.", "Please step through the portal to meet your next challenge.")
+                sendNPCDialogueLines(player, NPCs.LADY_TABLE_2283, Chathead.NEUTRAL, false, "Excellent work, ${player.name}.", "Please step through the portal to meet your next challenge.")
             } else {
                 setAttribute(player, RecruitmentDrive.stageFail, true)
                 openDialogue(player, LadyTableDialogue(2), NPC(NPCs.LADY_TABLE_2283))

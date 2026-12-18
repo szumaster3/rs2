@@ -6,7 +6,7 @@ import content.global.plugins.iface.tab.QuestOverviewInterface
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -28,22 +28,22 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
         if (getQuestStage(player, Quests.COOKS_ASSISTANT.questName) <= 0) {
-            npc(FaceAnim.SAD, "What am I to do?")
+            npc(Chathead.SAD, "What am I to do?")
             stage = 0
             return true
         } else if (getQuestStage(player, Quests.COOKS_ASSISTANT.questName) in 10..99) {
             if (getAttribute(player, GameAttributes.ALL_SUBMITTED, false) || (getAttribute(player, GameAttributes.MILK_SUBMITTED, false) && getAttribute(player, GameAttributes.FLOUR_SUBMITTED, false) && getAttribute(player, GameAttributes.EGG_SUBMITTED, false))) {
-                npc(FaceAnim.HAPPY, "You've brought me everything I need! I am saved!", "Thank you!")
+                npc(Chathead.HAPPY, "You've brought me everything I need! I am saved!", "Thank you!")
                 stage = 200
                 return true
             } else {
-                npc(FaceAnim.SAD, "How are you getting on with finding the ingredients?")
+                npc(Chathead.SAD, "How are you getting on with finding the ingredients?")
                 gave = false
                 stage = 100
                 return true
             }
         }
-        npc(FaceAnim.HAPPY, "Hello friend, how is the adventuring going?")
+        npc(Chathead.HAPPY, "Hello friend, how is the adventuring going?")
         stage = 300
         return true
     }
@@ -67,14 +67,14 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("What's wrong?", "Can you make me a cake?", "You don't look very happy.", "Nice hat!").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.NEUTRAL, "What's wrong?").also { stage = 10 }
-                2 -> player(FaceAnim.ASKING, "You're a cook, why don't you bake me a cake?").also { stage = 20 }
-                3 -> player(FaceAnim.NEUTRAL, "You don't look very happy.").also { stage = 30 }
-                4 -> player(FaceAnim.HAPPY, "Nice hat!").also { stage = 40 }
+                1 -> player(Chathead.NEUTRAL, "What's wrong?").also { stage = 10 }
+                2 -> player(Chathead.ASKING, "You're a cook, why don't you bake me a cake?").also { stage = 20 }
+                3 -> player(Chathead.NEUTRAL, "You don't look very happy.").also { stage = 30 }
+                4 -> player(Chathead.HAPPY, "Nice hat!").also { stage = 40 }
             }
 
-            10 -> npc(FaceAnim.SCARED, "Oh dear, oh dear, oh dear, I'm in a terrible terrible", "mess! It's the Duke's birthday today, and I should be", "making him a lovely big birthday cake.").also { stage++ }
-            11 -> npc(FaceAnim.SAD, "I've forgotten to buy the ingredients. I'll never get", "them in time now. He'll sack me! What will I do? I have", "four children and a goat to look after. Would you help", "me? Please?").also { stage++ }
+            10 -> npc(Chathead.SCARED, "Oh dear, oh dear, oh dear, I'm in a terrible terrible", "mess! It's the Duke's birthday today, and I should be", "making him a lovely big birthday cake.").also { stage++ }
+            11 -> npc(Chathead.SAD, "I've forgotten to buy the ingredients. I'll never get", "them in time now. He'll sack me! What will I do? I have", "four children and a goat to look after. Would you help", "me? Please?").also { stage++ }
             12 -> {
                 if (!QuestOverviewInterface.offer(player, Quests.COOKS_ASSISTANT.id,
                         { stage = 13; handle(interfaceId, 1) }, { stage = 13; handle(interfaceId, 2) })) {
@@ -83,46 +83,46 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
             13 -> when (buttonId) {
-                1 -> player(FaceAnim.HAPPY, "Yes, I'll help you.").also { stage = 50 }
-                2 -> player(FaceAnim.ANNOYED, "No, I don't feel like it. Maybe later.").also { stage++ }
+                1 -> player(Chathead.HAPPY, "Yes, I'll help you.").also { stage = 50 }
+                2 -> player(Chathead.ANNOYED, "No, I don't feel like it. Maybe later.").also { stage++ }
             }
-            14 -> npc(FaceAnim.SAD, "Fine. I always knew you Adventurer types were callous", "beasts. Go on your merry way!").also { stage = 1000 }
-            20 -> npc(FaceAnim.SAD, "*sniff* Don't talk to me about cakes...").also { stage++ }
-            21 -> player(FaceAnim.NEUTRAL, "What's wrong?").also { stage = 10 }
-            30 -> npc(FaceAnim.SAD, "No, I'm not. The world is caving in around me - I am", "overcome by dark feelings of impending doom.").also { stage++ }
+            14 -> npc(Chathead.SAD, "Fine. I always knew you Adventurer types were callous", "beasts. Go on your merry way!").also { stage = 1000 }
+            20 -> npc(Chathead.SAD, "*sniff* Don't talk to me about cakes...").also { stage++ }
+            21 -> player(Chathead.NEUTRAL, "What's wrong?").also { stage = 10 }
+            30 -> npc(Chathead.SAD, "No, I'm not. The world is caving in around me - I am", "overcome by dark feelings of impending doom.").also { stage++ }
             31 -> options("What's wrong?", "I'd take the rest of the day off if I were you.").also { stage++ }
             32 -> when (buttonId) {
-                1 -> player(FaceAnim.NEUTRAL, "What's wrong?").also { stage = 10 }
-                2 -> player(FaceAnim.NEUTRAL, "I'd take the rest of the day off if I were you.").also { stage++ }
+                1 -> player(Chathead.NEUTRAL, "What's wrong?").also { stage = 10 }
+                2 -> player(Chathead.NEUTRAL, "I'd take the rest of the day off if I were you.").also { stage++ }
             }
-            33 -> npc(FaceAnim.SAD, "No, that's the worst thing I could do. I'd get in terrible", "trouble.").also { stage++ }
-            34 -> player(FaceAnim.ASKING, "Well maybe you need to take a holiday...").also { stage++ }
-            35 -> npc(FaceAnim.SAD, "That would be nice, but the Duke doesn't allow holidays", "for core staff").also { stage++ }
-            36 -> player(FaceAnim.SUSPICIOUS, "Hmm, why not run away to the sea and start a new", "life as a Pirate?").also { stage++ }
-            37 -> npc(FaceAnim.SAD, "My wife gets sea sick, and I have an irrational fear of", "eyepatches. I don't see it working myself.").also { stage++ }
-            38 -> player(FaceAnim.NEUTRAL, "I'm afraid I've run out of ideas.").also { stage++ }
-            39 -> npc(FaceAnim.SAD, "I know I'm doomed.").also { stage = 21 }
-            40 -> npcl(FaceAnim.SAD, "Er, thank you. It's a pretty ordinary cook's hat, really.").also { stage++ }
-            41 -> playerl(FaceAnim.HAPPY, "Still, it suits you. The trousers are pretty special too.").also { stage++ }
-            42 -> npc(FaceAnim.SAD, "It's all standard-issue cook's uniform.").also { stage++ }
-            43 -> player(FaceAnim.HAPPY, "The whole hat, apron, stripy trousers ensemble. It", "works. It makes you looks like a real cook.").also { stage++ }
-            44 -> npc(FaceAnim.ANGRY, "I AM a real cook! I haven't got time to be chatting", "about culinary fashion. I'm in desperate need of help!").also { stage = 21 }
-            50 -> npc(FaceAnim.HAPPY, "Oh thank you, thank you. I need milk, an egg and", "flour. I'd be very grateful if you can get them for me.").also {
+            33 -> npc(Chathead.SAD, "No, that's the worst thing I could do. I'd get in terrible", "trouble.").also { stage++ }
+            34 -> player(Chathead.ASKING, "Well maybe you need to take a holiday...").also { stage++ }
+            35 -> npc(Chathead.SAD, "That would be nice, but the Duke doesn't allow holidays", "for core staff").also { stage++ }
+            36 -> player(Chathead.SUSPICIOUS, "Hmm, why not run away to the sea and start a new", "life as a Pirate?").also { stage++ }
+            37 -> npc(Chathead.SAD, "My wife gets sea sick, and I have an irrational fear of", "eyepatches. I don't see it working myself.").also { stage++ }
+            38 -> player(Chathead.NEUTRAL, "I'm afraid I've run out of ideas.").also { stage++ }
+            39 -> npc(Chathead.SAD, "I know I'm doomed.").also { stage = 21 }
+            40 -> npcl(Chathead.SAD, "Er, thank you. It's a pretty ordinary cook's hat, really.").also { stage++ }
+            41 -> playerl(Chathead.HAPPY, "Still, it suits you. The trousers are pretty special too.").also { stage++ }
+            42 -> npc(Chathead.SAD, "It's all standard-issue cook's uniform.").also { stage++ }
+            43 -> player(Chathead.HAPPY, "The whole hat, apron, stripy trousers ensemble. It", "works. It makes you looks like a real cook.").also { stage++ }
+            44 -> npc(Chathead.ANGRY, "I AM a real cook! I haven't got time to be chatting", "about culinary fashion. I'm in desperate need of help!").also { stage = 21 }
+            50 -> npc(Chathead.HAPPY, "Oh thank you, thank you. I need milk, an egg and", "flour. I'd be very grateful if you can get them for me.").also {
                 player?.questRepository?.getQuest(Quests.COOKS_ASSISTANT.questName)?.start(player!!)
                 stage++
             }
 
-            51 -> player(FaceAnim.NEUTRAL, "So where do I find these ingredients then?").also { stage = 60 }
+            51 -> player(Chathead.NEUTRAL, "So where do I find these ingredients then?").also { stage = 60 }
             60 -> options("Where do I find some flour?", "How about milk?", "And eggs? Where are they found?", "Actually, I know where to find this stuff.").also { stage++ }
             61 -> when (buttonId) {
-                1 -> npc(FaceAnim.NEUTRAL, "There is a Mill fairly close, go North and then West.", "Mill Lane Mill is just off the road to Draynor. I", "usually get my flour from there.").also { stage = 70 }
-                2 -> npc(FaceAnim.NEUTRAL, "There is a cattle field on the other side of the river,", "just across the road from the Groats' Farm.").also { stage = 71 }
-                3 -> npc(FaceAnim.NEUTRAL, "I normally get my eggs from the Groats' farm, on the", "other side of the river.").also { stage = 73 }
-                4 -> player(FaceAnim.NEUTRAL, "Actually, I know where to find this stuff.").also { stage = 1000 }
+                1 -> npc(Chathead.NEUTRAL, "There is a Mill fairly close, go North and then West.", "Mill Lane Mill is just off the road to Draynor. I", "usually get my flour from there.").also { stage = 70 }
+                2 -> npc(Chathead.NEUTRAL, "There is a cattle field on the other side of the river,", "just across the road from the Groats' Farm.").also { stage = 71 }
+                3 -> npc(Chathead.NEUTRAL, "I normally get my eggs from the Groats' farm, on the", "other side of the river.").also { stage = 73 }
+                4 -> player(Chathead.NEUTRAL, "Actually, I know where to find this stuff.").also { stage = 1000 }
             }
 
             70 -> npc(
-                FaceAnim.SUSPICIOUS,
+                Chathead.SUSPICIOUS,
                 "Talk to Millie, she'll help, she's a lovely girl and a fine",
                 "Miler. Make sure you take a pot with you for the flour",
                 "though, " + if (inInventory(player, EMPTY_POT, 1)) {
@@ -132,39 +132,39 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
                 }
             ).also { stage = 80 }
 
-            71 -> npc(FaceAnim.SUSPICIOUS, "Talk to Gillie Groats, she looks after the DairyProduct cows -", "she'll tell you everything you need to know about", "milking cows!").also { stage++ }
+            71 -> npc(Chathead.SUSPICIOUS, "Talk to Gillie Groats, she looks after the DairyProduct cows -", "she'll tell you everything you need to know about", "milking cows!").also { stage++ }
             72 -> if (inInventory(player, EMPTY_BUCKET, 1)) {
-                npc(FaceAnim.NEUTRAL, "You'll need an empty bucket for the milk itself. I do see", "you've got a bucket with you already luckily!").also { stage = 80 }
+                npc(Chathead.NEUTRAL, "You'll need an empty bucket for the milk itself. I do see", "you've got a bucket with you already luckily!").also { stage = 80 }
             } else {
-                npc(FaceAnim.NEUTRAL, "You'll need an empty bucket for the milk itself. The", "general store just north of the castle will sell you one", "for a couple of coins.").also { stage = 80 }
+                npc(Chathead.NEUTRAL, "You'll need an empty bucket for the milk itself. The", "general store just north of the castle will sell you one", "for a couple of coins.").also { stage = 80 }
             }
 
-            73 -> npc(FaceAnim.NEUTRAL, "But any chicken should lay eggs.").also { stage = 80 }
+            73 -> npc(Chathead.NEUTRAL, "But any chicken should lay eggs.").also { stage = 80 }
             80 -> options("Where do I find some flour?", "How about milk?", "And eggs? Where are they found?", "I've got all the information I need. Thanks.").also { stage++ }
             81 -> when (buttonId) {
-                1 -> npc(FaceAnim.NEUTRAL, "There is a Mill fairly close, go North and then West.", "Mill Lane Mill is just off the road to Draynor. I", "usually get my flour from there.").also { stage = 70 }
-                2 -> npc(FaceAnim.NEUTRAL, "There is a cattle field on the other side of the river,", "just across the road from the Groats' Farm.").also { stage = 71 }
-                3 -> npc(FaceAnim.NEUTRAL, "I normally get my eggs from the Groats' farm, on the", "other side of the river.").also { stage = 73 }
-                4 -> player(FaceAnim.NEUTRAL, "I've got all the information I need. Thanks.").also { stage = 1000 }
+                1 -> npc(Chathead.NEUTRAL, "There is a Mill fairly close, go North and then West.", "Mill Lane Mill is just off the road to Draynor. I", "usually get my flour from there.").also { stage = 70 }
+                2 -> npc(Chathead.NEUTRAL, "There is a cattle field on the other side of the river,", "just across the road from the Groats' Farm.").also { stage = 71 }
+                3 -> npc(Chathead.NEUTRAL, "I normally get my eggs from the Groats' farm, on the", "other side of the river.").also { stage = 73 }
+                4 -> player(Chathead.NEUTRAL, "I've got all the information I need. Thanks.").also { stage = 1000 }
             }
 
             100 -> if (!getAttribute(player, GameAttributes.MILK_SUBMITTED, false) && inInventory(player, MILK, 1)) {
                 setAttribute(player, "/save:${GameAttributes.MILK_SUBMITTED}", true).also {
-                    player(FaceAnim.HAPPY, "Here's a bucket of milk.")
+                    player(Chathead.HAPPY, "Here's a bucket of milk.")
                     player.inventory.remove(Item(MILK))
                     gave = true
                     stage = 100
                 }
             } else if (!getAttribute(player, GameAttributes.FLOUR_SUBMITTED, false) && inInventory(player, FLOUR, 1)) {
                 setAttribute(player, "/save:${GameAttributes.FLOUR_SUBMITTED}", true).also {
-                    player(FaceAnim.HAPPY, "Here's a pot of flour.")
+                    player(Chathead.HAPPY, "Here's a pot of flour.")
                     player.inventory.remove(Item(FLOUR))
                     gave = true
                     stage = 100
                 }
             } else if (!getAttribute(player, GameAttributes.EGG_SUBMITTED, false) && inInventory(player, EGG, 1)) {
                 setAttribute(player, "/save:${GameAttributes.EGG_SUBMITTED}", true).also {
-                    player(FaceAnim.HAPPY, "Here's a fresh egg.")
+                    player(Chathead.HAPPY, "Here's a fresh egg.")
                     player.inventory.remove(Item(EGG))
                     gave = true
                     stage = 100
@@ -175,16 +175,16 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
                         setAttribute(player, "/save:${GameAttributes.PART_SUBMITTED}", true)
                     }
                     if (getAttribute(player, GameAttributes.MILK_SUBMITTED, false) && getAttribute(player, GameAttributes.FLOUR_SUBMITTED, false) && getAttribute(player, GameAttributes.MILK_SUBMITTED, false)) {
-                        npc(FaceAnim.HAPPY, "You've brought me everything I need! I am saved!", "Thank you!").also {
+                        npc(Chathead.HAPPY, "You've brought me everything I need! I am saved!", "Thank you!").also {
                             setAttribute(player, "/save:${GameAttributes.ALL_SUBMITTED}", true)
                             stage = 200
                         }
                     } else {
-                        npc(FaceAnim.WORRIED, "Thanks for the ingredients you have got so far, please get", "the rest quickly. I'm running out of time! The Duke", "will throw me into the streets!").also { stage = 151 }
+                        npc(Chathead.WORRIED, "Thanks for the ingredients you have got so far, please get", "the rest quickly. I'm running out of time! The Duke", "will throw me into the streets!").also { stage = 151 }
                     }
                 } else {
                     if (!getAttribute(player, GameAttributes.PART_SUBMITTED, false)) {
-                        player(FaceAnim.NEUTRAL, "I haven't gotten any of them yet, I'm still looking.").also {
+                        player(Chathead.NEUTRAL, "I haven't gotten any of them yet, I'm still looking.").also {
                             stage = 155
                         }
                     } else {
@@ -194,7 +194,7 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
                     }
                 }
             }
-            150 -> npc(FaceAnim.WORRIED, "Thanks for the ingredients you have got so far, please get", "the rest quickly. I'm running out of time! The Duke", "will throw me into the streets!").also { stage++ }
+            150 -> npc(Chathead.WORRIED, "Thanks for the ingredients you have got so far, please get", "the rest quickly. I'm running out of time! The Duke", "will throw me into the streets!").also { stage++ }
             151 -> leftoverItems = "".also {
                 if (!getAttribute(player, GameAttributes.MILK_SUBMITTED, false)) {
                     leftoverItems += "A bucket of milk. "
@@ -208,23 +208,23 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
                 if (leftoverItems != "") {
                     sendDialogue("You still need to get:", leftoverItems).also { stage = 160 }
                 } else {
-                    npc(FaceAnim.HAPPY, "You've brought me everything I need! I am saved!", "Thank you!").also {
+                    npc(Chathead.HAPPY, "You've brought me everything I need! I am saved!", "Thank you!").also {
                         setAttribute(player, "/save:${GameAttributes.ALL_SUBMITTED}", true)
                         stage = 200
                     }
                 }
             }
-            155 -> npc(FaceAnim.WORRIED, "Please get the ingredients quickly. I'm running out of", "time! The Duke will throw me into the streets!").also { stage++ }
+            155 -> npc(Chathead.WORRIED, "Please get the ingredients quickly. I'm running out of", "time! The Duke will throw me into the streets!").also { stage++ }
             156 -> sendDialogue("You still need to get:", "A bucket of milk. A pot of flour. An egg.").also { stage = 160 }
             160 -> options("I'll get right on it.", "Can you remind me how to find these things again?").also { stage++ }
             161 -> when (buttonId) {
-                1 -> player(FaceAnim.NEUTRAL, "I'll get right on it.").also { stage = 1000 }
-                2 -> player(FaceAnim.ASKING, "Can you remind me how to find these things again?").also { stage = 60 }
+                1 -> player(Chathead.NEUTRAL, "I'll get right on it.").also { stage = 1000 }
+                2 -> player(Chathead.ASKING, "Can you remind me how to find these things again?").also { stage = 60 }
             }
-            200 -> player(FaceAnim.HAPPY, "So do I get to go to the Duke's Party?").also { stage++ }
-            201 -> npc(FaceAnim.SAD, "I'm afraid not, only the big cheeses get to dine with the", "Duke.").also { stage++ }
-            202 -> player(FaceAnim.NEUTRAL, "Well, maybe one day I'll be important enough to sit on", "the Duke's table.").also { stage++ }
-            203 -> npc(FaceAnim.NEUTRAL, "Maybe, but I won't be holding my breath.").also { stage++ }
+            200 -> player(Chathead.HAPPY, "So do I get to go to the Duke's Party?").also { stage++ }
+            201 -> npc(Chathead.SAD, "I'm afraid not, only the big cheeses get to dine with the", "Duke.").also { stage++ }
+            202 -> player(Chathead.NEUTRAL, "Well, maybe one day I'll be important enough to sit on", "the Duke's table.").also { stage++ }
+            203 -> npc(Chathead.NEUTRAL, "Maybe, but I won't be holding my breath.").also { stage++ }
             204 -> end().also { finishQuest(player, Quests.COOKS_ASSISTANT.questName) }
             300 -> if (getQuestStage(player, Quests.THE_LOST_TRIBE.questName) == 10) {
                 player("Do you know what happened in the castle cellar?").also { stage = 600 }
@@ -232,17 +232,17 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
                 options("I am getting strong and mighty.", "I keep on dying.", "Can I use your range?").also { stage++ }
             }
             301 -> when (buttonId) {
-                1 -> player(FaceAnim.HAPPY, "I am getting strong and mighty. Grrr").also { stage = 310 }
-                2 -> player(FaceAnim.SAD, "I keep on dying.").also { stage = 320 }
-                3 -> player(FaceAnim.ASKING, "Can I use your range?").also { stage = 330 }
+                1 -> player(Chathead.HAPPY, "I am getting strong and mighty. Grrr").also { stage = 310 }
+                2 -> player(Chathead.SAD, "I keep on dying.").also { stage = 320 }
+                3 -> player(Chathead.ASKING, "Can I use your range?").also { stage = 330 }
             }
-            310 -> npc(FaceAnim.HAPPY, "Glad to hear it!").also { stage = 1000 }
-            320 -> npc(FaceAnim.HAPPY, "Ah, well, at least you keep coming back to life too!").also { stage = 1000 }
-            330 -> npc(FaceAnim.HAPPY, "Go ahead! It's a very good range; it's better than most", "other ranges.").also { stage++ }
-            331 -> npc(FaceAnim.NEUTRAL, "It's called the Cook-o-Matic 100 and it uses a combination", "of state-of-the-art temperature regulation and magic.").also { stage++ }
-            332 -> player(FaceAnim.ASKING, "Will it mean my food will burn less often?").also { stage++ }
-            333 -> npc(FaceAnim.NEUTRAL, "Well, that's what the salesman told us anyway...").also { stage++ }
-            334 -> player(FaceAnim.THINKING, "Thanks?").also { stage = 1000 }
+            310 -> npc(Chathead.HAPPY, "Glad to hear it!").also { stage = 1000 }
+            320 -> npc(Chathead.HAPPY, "Ah, well, at least you keep coming back to life too!").also { stage = 1000 }
+            330 -> npc(Chathead.HAPPY, "Go ahead! It's a very good range; it's better than most", "other ranges.").also { stage++ }
+            331 -> npc(Chathead.NEUTRAL, "It's called the Cook-o-Matic 100 and it uses a combination", "of state-of-the-art temperature regulation and magic.").also { stage++ }
+            332 -> player(Chathead.ASKING, "Will it mean my food will burn less often?").also { stage++ }
+            333 -> npc(Chathead.NEUTRAL, "Well, that's what the salesman told us anyway...").also { stage++ }
+            334 -> player(Chathead.THINKING, "Thanks?").also { stage = 1000 }
             1000 -> end()
         }
         return true

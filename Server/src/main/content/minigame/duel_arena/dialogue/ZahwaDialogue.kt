@@ -1,7 +1,7 @@
 package content.minigame.duel_arena.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class ZahwaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.HALF_GUILTY, "Hi!")
+        player(Chathead.HALF_GUILTY, "Hi!")
         stage = 0
         return true
     }
@@ -25,7 +25,7 @@ class ZahwaDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> when ((1..7).random()) {
-                1 -> npc(FaceAnim.HALF_GUILTY, "Ughhhh....").also { stage = END_DIALOGUE }
+                1 -> npc(Chathead.HALF_GUILTY, "Ughhhh....").also { stage = END_DIALOGUE }
                 2 -> npc("I could've 'ad 'im!").also { stage = 10 }
                 3 -> player("Are you alright?").also { stage = 16 }
                 4 -> player("Are you alright?").also { stage = 17 }

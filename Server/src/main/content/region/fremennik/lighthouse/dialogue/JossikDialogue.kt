@@ -5,7 +5,7 @@ import content.data.GodBook
 import content.data.Quests
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -34,7 +34,7 @@ class JossikDialogue : Dialogue {
             stage = 100
             return handle(0, 0)
         }
-        npc(FaceAnim.FRIENDLY,"Hello again, adventurer.", "What brings you this way?")
+        npc(Chathead.FRIENDLY,"Hello again, adventurer.", "What brings you this way?")
         return true
     }
 
@@ -44,7 +44,7 @@ class JossikDialogue : Dialogue {
                 Topic("Can I see your wares?", 1),
                 Topic("Have you found any prayerbooks?", 3),
             )
-            1 -> npc(FaceAnim.HAPPY,"Sure thing!", "I think you'll agree, my prices are remarkable!").also {stage++ }
+            1 -> npc(Chathead.HAPPY,"Sure thing!", "I think you'll agree, my prices are remarkable!").also {stage++ }
             2 -> {
                 end()
                 openNpcShop(player, npc.id)
@@ -52,7 +52,7 @@ class JossikDialogue : Dialogue {
 
             3 -> {
                 if (!isQuestComplete(player, Quests.HORROR_FROM_THE_DEEP.questName)) {
-                    npc(FaceAnim.HALF_GUILTY, "No, sorry adventurer, I haven't.")
+                    npc(Chathead.HALF_GUILTY, "No, sorry adventurer, I haven't.")
                     stage = END_DIALOGUE
                     return true
                 }
@@ -69,7 +69,7 @@ class JossikDialogue : Dialogue {
                     if (!addItem(player, damaged.damagedBookId)) return noRoom()
                 }
                 if (missing) {
-                    npc(FaceAnim.HAPPY, "As a matter of fact, I did! This book washed up on the", "beach, and I recognised it as yours!")
+                    npc(Chathead.HAPPY, "As a matter of fact, I did! This book washed up on the", "beach, and I recognised it as yours!")
                     stage = END_DIALOGUE
                     return true
                 }
@@ -81,11 +81,11 @@ class JossikDialogue : Dialogue {
                 }
                 val hasUncompleted = GodBook.hasDamagedBook(player)
                 if (uncompleted!!.isEmpty() || hasAnItem(player, Items.RUSTY_CASKET_3849).exists() || hasUncompleted || player.savedData.globalData.godPages.any { it }) {
-                    npc(FaceAnim.HALF_GUILTY, "No, sorry adventurer, I haven't.")
+                    npc(Chathead.HALF_GUILTY, "No, sorry adventurer, I haven't.")
                     stage = END_DIALOGUE
                     return true
                 }
-                npc(FaceAnim.FRIENDLY, "Funnily enough I have! I found some books in caskets", "just the other day! I'll sell one to you for 5000 coins;", "what do you say?")
+                npc(Chathead.FRIENDLY, "Funnily enough I have! I found some books in caskets", "just the other day! I'll sell one to you for 5000 coins;", "what do you say?")
                 stage++
             }
 
@@ -120,7 +120,7 @@ class JossikDialogue : Dialogue {
                         end()
                         return true
                     }
-                    npc(FaceAnim.HAPPY,"Here you go!")
+                    npc(Chathead.HAPPY,"Here you go!")
                     player.savedData.globalData.godBook = purchase.ordinal
                     setAttribute(player, GameAttributes.GOD_BOOKS, true)
                     stage = END_DIALOGUE
@@ -133,49 +133,49 @@ class JossikDialogue : Dialogue {
              * Handles reward dialogue for Horror from the deep.
              */
 
-            100 -> npcl(FaceAnim.FRIENDLY, "It seems I was not as injured as I thought I was after all! I must thank you for all of your help!").also { stage++ }
-            101 -> npcl(FaceAnim.FRIENDLY, "Now, about that casket you found on that monster's corpse...").also { stage++ }
-            102 -> playerl(FaceAnim.FRIENDLY, "I have it here. You said you might be able to tell me something about it...?").also { stage++ }
-            103 -> npcl(FaceAnim.FRIENDLY, "I can indeed! Here, let me have a closer look...").also { stage++ }
-            104 -> npcl(FaceAnim.FRIENDLY, "Yes! There is something written on it!").also { stage++ }
-            105 -> npcl(FaceAnim.FRIENDLY, "It is very faint however... Can you read it?").also { stage++ }
+            100 -> npcl(Chathead.FRIENDLY, "It seems I was not as injured as I thought I was after all! I must thank you for all of your help!").also { stage++ }
+            101 -> npcl(Chathead.FRIENDLY, "Now, about that casket you found on that monster's corpse...").also { stage++ }
+            102 -> playerl(Chathead.FRIENDLY, "I have it here. You said you might be able to tell me something about it...?").also { stage++ }
+            103 -> npcl(Chathead.FRIENDLY, "I can indeed! Here, let me have a closer look...").also { stage++ }
+            104 -> npcl(Chathead.FRIENDLY, "Yes! There is something written on it!").also { stage++ }
+            105 -> npcl(Chathead.FRIENDLY, "It is very faint however... Can you read it?").also { stage++ }
             106 -> options("Saradomin", "Zamorak", "Guthix").also { stage++ }
             107 -> when (buttonId) {
-                1 -> playerl(FaceAnim.FRIENDLY, "I think it says... Saradomin...").also { stage = 108 }
-                2 -> playerl(FaceAnim.FRIENDLY, "I think it says... Zamorak...").also { stage = 114 }
-                3 -> playerl(FaceAnim.FRIENDLY, "I think it says... Guthix...").also { stage = 120 }
+                1 -> playerl(Chathead.FRIENDLY, "I think it says... Saradomin...").also { stage = 108 }
+                2 -> playerl(Chathead.FRIENDLY, "I think it says... Zamorak...").also { stage = 114 }
+                3 -> playerl(Chathead.FRIENDLY, "I think it says... Guthix...").also { stage = 120 }
             }
 
-            108 -> npc(FaceAnim.FRIENDLY, "Are you sure? I mean, are you REALLY sure?", "Maybe you'd better look again...").also { stage++ }
+            108 -> npc(Chathead.FRIENDLY, "Are you sure? I mean, are you REALLY sure?", "Maybe you'd better look again...").also { stage++ }
             109 -> options("Saradomin", "Zamorak", "Guthix").also { stage++ }
             110 -> when (buttonId) {
-                1 -> playerl(FaceAnim.FRIENDLY, "Nope, it definitely says Saradomin.").also { stage = 111 }
-                2 -> playerl(FaceAnim.FRIENDLY, "I think it says... Zamorak...").also { stage = 114 }
-                3 -> playerl(FaceAnim.FRIENDLY, "I think it says... Guthix...").also { stage = 120 }
+                1 -> playerl(Chathead.FRIENDLY, "Nope, it definitely says Saradomin.").also { stage = 111 }
+                2 -> playerl(Chathead.FRIENDLY, "I think it says... Zamorak...").also { stage = 114 }
+                3 -> playerl(Chathead.FRIENDLY, "I think it says... Guthix...").also { stage = 120 }
             }
-            111 -> npcl(FaceAnim.FRIENDLY, "I think you're right! Hand it over, and let's see what's inside!").also { stage++ }
-            112 -> npcl(FaceAnim.FRIENDLY, "Wow! It's an Holy Book of Saradomin! I thought these things had all vanished! Well, it's all yours, I hope you appreciate it.").also { stage++ }
+            111 -> npcl(Chathead.FRIENDLY, "I think you're right! Hand it over, and let's see what's inside!").also { stage++ }
+            112 -> npcl(Chathead.FRIENDLY, "Wow! It's an Holy Book of Saradomin! I thought these things had all vanished! Well, it's all yours, I hope you appreciate it.").also { stage++ }
             113 -> receiveBook(GodBook.HOLY_BOOK)
 
-            114 -> npc(FaceAnim.FRIENDLY, "Are you sure? I mean, are you REALLY sure?", "Maybe you'd better look again...").also { stage++ }
+            114 -> npc(Chathead.FRIENDLY, "Are you sure? I mean, are you REALLY sure?", "Maybe you'd better look again...").also { stage++ }
             115 -> options("Saradomin", "Zamorak", "Guthix").also { stage++ }
             116 -> when (buttonId) {
-                1 -> playerl(FaceAnim.FRIENDLY, "I think it says... Saradomin...").also { stage = 108 }
-                2 -> playerl(FaceAnim.FRIENDLY, "Nope, it definitely says Zamorak.").also { stage = 117 }
-                3 -> playerl(FaceAnim.FRIENDLY, "I think it says... Guthix...").also { stage = 120 }
+                1 -> playerl(Chathead.FRIENDLY, "I think it says... Saradomin...").also { stage = 108 }
+                2 -> playerl(Chathead.FRIENDLY, "Nope, it definitely says Zamorak.").also { stage = 117 }
+                3 -> playerl(Chathead.FRIENDLY, "I think it says... Guthix...").also { stage = 120 }
             }
-            117 -> npcl(FaceAnim.FRIENDLY, "I think you're right! Hand it over, and let's see what's inside!").also { stage++ }
-            118 -> npcl(FaceAnim.FRIENDLY, "Wow! It's an Unholy Book of Zamorak! I thought these things had all vanished! Well, it's all yours, I hope you appreciate it.").also { stage++ }
+            117 -> npcl(Chathead.FRIENDLY, "I think you're right! Hand it over, and let's see what's inside!").also { stage++ }
+            118 -> npcl(Chathead.FRIENDLY, "Wow! It's an Unholy Book of Zamorak! I thought these things had all vanished! Well, it's all yours, I hope you appreciate it.").also { stage++ }
             119 -> receiveBook(GodBook.UNHOLY_BOOK)
-            120 -> npc(FaceAnim.FRIENDLY, "Are you sure? I mean, are you REALLY sure?", "Maybe you'd better look again...").also { stage++ }
+            120 -> npc(Chathead.FRIENDLY, "Are you sure? I mean, are you REALLY sure?", "Maybe you'd better look again...").also { stage++ }
             121 -> options("Saradomin", "Zamorak", "Guthix").also { stage++ }
             122 -> when (buttonId) {
-                1 -> playerl(FaceAnim.FRIENDLY, "I think it says... Saradomin...").also { stage = 108 }
-                2 -> playerl(FaceAnim.FRIENDLY, "I think it says... Zamorak...").also { stage = 114 }
-                3 -> playerl(FaceAnim.FRIENDLY, "Nope, it definitely says Guthix.").also { stage = 123 }
+                1 -> playerl(Chathead.FRIENDLY, "I think it says... Saradomin...").also { stage = 108 }
+                2 -> playerl(Chathead.FRIENDLY, "I think it says... Zamorak...").also { stage = 114 }
+                3 -> playerl(Chathead.FRIENDLY, "Nope, it definitely says Guthix.").also { stage = 123 }
             }
-            123 -> npcl(FaceAnim.FRIENDLY, "I think you're right! Hand it over, and let's see what's inside!").also { stage++ }
-            124 -> npcl(FaceAnim.FRIENDLY, "Wow! It's an Balance Book of Guthix! I thought these things had all vanished! Well, it's all yours, I hope you appreciate it.").also { stage++ }
+            123 -> npcl(Chathead.FRIENDLY, "I think you're right! Hand it over, and let's see what's inside!").also { stage++ }
+            124 -> npcl(Chathead.FRIENDLY, "Wow! It's an Balance Book of Guthix! I thought these things had all vanished! Well, it's all yours, I hope you appreciate it.").also { stage++ }
             125 -> receiveBook(GodBook.BOOK_OF_BALANCE)
         }
         return true

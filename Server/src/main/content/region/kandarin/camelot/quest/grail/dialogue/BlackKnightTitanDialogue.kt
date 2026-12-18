@@ -2,7 +2,7 @@ package content.region.kandarin.camelot.quest.grail.dialogue
 
 import core.api.sendMessage
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.world.repository.Repository
@@ -21,10 +21,10 @@ class BlackKnightTitanDialogue(val forced: Boolean) : DialogueFile() {
 
         if (!forced) {
             when (stage) {
-                0 -> npc(FaceAnim.OLD_HAPPY, "<col=ff0000>I am the Black Knight Titan! <col=ff0000>You must pass through", "<col=ff0000>me before you can <col=ff0000>continue in this realm!").also { stage++ }
+                0 -> npc(Chathead.OLD_HAPPY, "<col=ff0000>I am the Black Knight Titan! <col=ff0000>You must pass through", "<col=ff0000>me before you can <col=ff0000>continue in this realm!").also { stage++ }
                 1 -> showTopics(
-                    Topic(FaceAnim.ANGRY, "Okay, have at ye oh evil knight!", 2),
-                    Topic(FaceAnim.NEUTRAL, "Actually I think I'll run away!", END_DIALOGUE),
+                    Topic(Chathead.ANGRY, "Okay, have at ye oh evil knight!", 2),
+                    Topic(Chathead.NEUTRAL, "Actually I think I'll run away!", END_DIALOGUE),
                 )
                 2 -> {
                     attackPlayer()
@@ -37,7 +37,7 @@ class BlackKnightTitanDialogue(val forced: Boolean) : DialogueFile() {
                 0 -> {
                     player!!.properties.combatPulse.stop()
                     sendMessage(player!!, "Maybe you ned something more to beat the titan?")
-                    npc(FaceAnim.OLD_HAPPY, "<col=ff0000>Puny mortal... You cannot defeat me...").also { stage++ }
+                    npc(Chathead.OLD_HAPPY, "<col=ff0000>Puny mortal... You cannot defeat me...").also { stage++ }
                 }
                 1 -> {
                     attackPlayer()

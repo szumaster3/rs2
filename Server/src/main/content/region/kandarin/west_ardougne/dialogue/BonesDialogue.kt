@@ -2,7 +2,7 @@ package content.region.kandarin.west_ardougne.dialogue
 
 import core.api.inEquipment
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -26,9 +26,9 @@ class BonesDialogue(player: Player? = null) : Dialogue(player) {
             0 -> {
                 end()
                 if (!inEquipment(player, Items.CATSPEAK_AMULET_4677)) {
-                    npcl(FaceAnim.CHILD_NEUTRAL, "Miaow!")
+                    npcl(Chathead.CHILD_NEUTRAL, "Miaow!")
                 } else {
-                    npcl(FaceAnim.CHILD_NEUTRAL, "Jimmy doesn't like me talking to strangers.")
+                    npcl(Chathead.CHILD_NEUTRAL, "Jimmy doesn't like me talking to strangers.")
                 }
             }
         }

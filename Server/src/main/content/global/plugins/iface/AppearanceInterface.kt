@@ -6,7 +6,7 @@ import core.cache.def.impl.DataMap
 import core.cache.def.impl.Struct
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.interaction.QueueStrength
@@ -831,8 +831,8 @@ class AppearanceInterface : InterfaceListener {
         class EndDialogue : DialogueFile() {
             override fun handle(componentID: Int, buttonID: Int) {
                 when (stage) {
-                    0 -> npc(NPCs.YRSA_1301, FaceAnim.FRIENDLY, "I think they suit you.").also { stage++ }
-                    1 -> player(FaceAnim.HAPPY, "Thanks!").also { stage++ }
+                    0 -> npc(NPCs.YRSA_1301, Chathead.FRIENDLY, "I think they suit you.").also { stage++ }
+                    1 -> player(Chathead.HAPPY, "Thanks!").also { stage++ }
                     2 -> end()
                 }
             }

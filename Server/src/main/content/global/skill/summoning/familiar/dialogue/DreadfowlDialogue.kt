@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -39,9 +39,9 @@ class DreadfowlDialogue : Dialogue {
             return true
         }
         when (branch) {
-            0 -> { playerl(FaceAnim.HALF_ASKING, "It always worries me when you're so happy saying that."); stage = END_DIALOGUE }
-            1 -> { playerl(FaceAnim.FRIENDLY, "Look I'll find something for you to fight, just give me a second."); stage = END_DIALOGUE }
-            2 -> { playerl(FaceAnim.FRIENDLY, "I'll find something for you in a minute - just be patient."); stage = END_DIALOGUE }
+            0 -> { playerl(Chathead.HALF_ASKING, "It always worries me when you're so happy saying that."); stage = END_DIALOGUE }
+            1 -> { playerl(Chathead.FRIENDLY, "Look I'll find something for you to fight, just give me a second."); stage = END_DIALOGUE }
+            2 -> { playerl(Chathead.FRIENDLY, "I'll find something for you in a minute - just be patient."); stage = END_DIALOGUE }
         }
         return true
     }
@@ -51,9 +51,9 @@ class DreadfowlDialogue : Dialogue {
         stage = 0
 
         when (branch) {
-            0 -> npcl(FaceAnim.OLD_NORMAL, "Attack! Fight! Annihilate!")
-            1 -> npcl(FaceAnim.OLD_NORMAL, "Can it be fightin' time, please?")
-            2 -> npcl(FaceAnim.OLD_NORMAL, "I want to fight something.")
+            0 -> npcl(Chathead.OLD_NORMAL, "Attack! Fight! Annihilate!")
+            1 -> npcl(Chathead.OLD_NORMAL, "Can it be fightin' time, please?")
+            2 -> npcl(Chathead.OLD_NORMAL, "I want to fight something.")
         }
     }
 

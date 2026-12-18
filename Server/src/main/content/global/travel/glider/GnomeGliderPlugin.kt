@@ -6,7 +6,7 @@ import core.api.*
 import core.api.utils.PlayerCamera
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
@@ -210,15 +210,15 @@ class GliderPulse(
 class GnomeCaptainDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when(stage) {
-            0 -> npcl(FaceAnim.OLD_DEFAULT, "What do you want human?").also { stage++ }
-            1 -> playerl(FaceAnim.HALF_GUILTY, "May you fly me somewhere on your glider?").also { stage++ }
+            0 -> npcl(Chathead.OLD_DEFAULT, "What do you want human?").also { stage++ }
+            1 -> playerl(Chathead.HALF_GUILTY, "May you fly me somewhere on your glider?").also { stage++ }
             2 -> if (!isQuestComplete(player!!, Quests.THE_GRAND_TREE.questName)) {
                 end()
-                npcl(FaceAnim.OLD_ANGRY3, "I only fly friends of the gnomes!")
+                npcl(Chathead.OLD_ANGRY3, "I only fly friends of the gnomes!")
                 sendMessage(player!!, "You must complete The Grand Tree Quest to access the gnome glider.")
                 stage = END_DIALOGUE
             } else {
-                npc(FaceAnim.OLD_DEFAULT, "If you wish.")
+                npc(Chathead.OLD_DEFAULT, "If you wish.")
                 stage++
             }
             3 -> {

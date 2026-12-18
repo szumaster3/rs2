@@ -6,7 +6,7 @@ import core.api.addItemOrDrop
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import shared.consts.Items
@@ -21,7 +21,7 @@ class AlShabimDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args.firstOrNull() as? NPC ?: return false
         when (getQuestStage(player, Quests.THE_TOURIST_TRAP.questName)) {
-            else -> npcl(FaceAnim.FRIENDLY, "Hello Effendi! I am Al Shabim, greetings on behalf of the Bedabin nomads.")
+            else -> npcl(Chathead.FRIENDLY, "Hello Effendi! I am Al Shabim, greetings on behalf of the Bedabin nomads.")
         }
         return true
     }
@@ -77,7 +77,7 @@ class AlShabimDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 22 -> if (player.inventory.containsItem(TouristTrap.TECHNICAL_PLANS)) {
-                    npcl(FaceAnim.NEUTRAL, "We will take the technical plans for the weapon as well.")
+                    npcl(Chathead.NEUTRAL, "We will take the technical plans for the weapon as well.")
                     stage++
                 } else {
                     npc(

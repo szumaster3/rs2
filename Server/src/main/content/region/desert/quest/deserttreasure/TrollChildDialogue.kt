@@ -77,7 +77,7 @@ class TrollChildDialogueFile : DialogueFile() {
             }
 
             11 -> {
-                npcl(FaceAnim.OLD_NEARLY_CRYING, "Waaaaaaa!")
+                npcl(Chathead.OLD_NEARLY_CRYING, "Waaaaaaa!")
                 stage = 12
             }
 
@@ -96,7 +96,7 @@ class TrollChildDialogueFile : DialogueFile() {
             }
 
             21 -> {
-                npc(FaceAnim.OLD_SAD, "-sniff-", "H-hello there.")
+                npc(Chathead.OLD_SAD, "-sniff-", "H-hello there.")
                 stage = 22
             }
 
@@ -107,7 +107,7 @@ class TrollChildDialogueFile : DialogueFile() {
 
             23 -> {
                 npc(
-                    FaceAnim.OLD_NEARLY_CRYING,
+                    Chathead.OLD_NEARLY_CRYING,
                     "It was the bad man!",
                     "He hurt my mommy and daddy!",
                     "He made them all freezey!"
@@ -122,7 +122,7 @@ class TrollChildDialogueFile : DialogueFile() {
 
             25 -> {
                 npcl(
-                    FaceAnim.OLD_NEARLY_CRYING,
+                    Chathead.OLD_NEARLY_CRYING,
                     "He said it was because they stole his diamond! But they never did! They found it, and didn't know who it belonged to!"
                 )
                 stage = 26
@@ -130,7 +130,7 @@ class TrollChildDialogueFile : DialogueFile() {
 
             26 -> {
                 npcl(
-                    FaceAnim.OLD_NEARLY_CRYING,
+                    Chathead.OLD_NEARLY_CRYING,
                     "My mommy always told me stealing is wrong, they would never steal from someone!"
                 )
                 stage = 27
@@ -138,7 +138,7 @@ class TrollChildDialogueFile : DialogueFile() {
 
             27 -> {
                 npcl(
-                    FaceAnim.OLD_NEARLY_CRYING,
+                    Chathead.OLD_NEARLY_CRYING,
                     "Then he did some wavey hand thing and my mommy and daddy got frozified!"
                 )
                 stage = 28
@@ -151,7 +151,7 @@ class TrollChildDialogueFile : DialogueFile() {
 
             29 -> {
                 npcl(
-                    FaceAnim.OLD_NEARLY_CRYING,
+                    Chathead.OLD_NEARLY_CRYING,
                     "-sniff- I don't think they really wanted it anyway, they would have given it back to the bad man if he'd asked before freezifying them..."
                 )
                 stage = 30
@@ -159,14 +159,14 @@ class TrollChildDialogueFile : DialogueFile() {
 
             30 -> {
                 npcl(
-                    FaceAnim.OLD_NEARLY_CRYING,
+                    Chathead.OLD_NEARLY_CRYING,
                     "I give you my promise mister that if you unfreeze my mommy and daddy, you can have the stupid diamond."
                 )
                 stage = 31
             }
 
             31 -> {
-                npcl(FaceAnim.OLD_NEARLY_CRYING, "Do we have a deal?")
+                npcl(Chathead.OLD_NEARLY_CRYING, "Do we have a deal?")
                 stage = 32
             }
 
@@ -199,13 +199,13 @@ class TrollChildDialogueFile : DialogueFile() {
 
             // No to help
             35 -> {
-                npcl(FaceAnim.OLD_NEARLY_CRYING, "Waaaaaaa!")
+                npcl(Chathead.OLD_NEARLY_CRYING, "Waaaaaaa!")
                 stage = END_DIALOGUE
             }
 
             // Have you freed them?
             50 -> {
-                npcl(FaceAnim.OLD_SAD, "You didn't free my mommy and daddy yet?")
+                npcl(Chathead.OLD_SAD, "You didn't free my mommy and daddy yet?")
                 stage = 51
             }
 
@@ -215,7 +215,7 @@ class TrollChildDialogueFile : DialogueFile() {
             }
 
             52 -> {
-                npc(FaceAnim.OLD_SAD, "Please try harder!", "I love my mommy and daddy!")
+                npc(Chathead.OLD_SAD, "Please try harder!", "I love my mommy and daddy!")
                 stage = END_DIALOGUE
             }
 
@@ -228,7 +228,7 @@ class TrollChildDialogueFile : DialogueFile() {
                     stage = 72
                 } else {
                     npc(
-                        FaceAnim.OLD_CALM_TALK1,
+                        Chathead.OLD_CALM_TALK1,
                         "Thanks for all of your help!",
                         "I'm surprised you managed to survive the blizzard,",
                         "being a thin skinned fleshy and all!"
@@ -239,7 +239,7 @@ class TrollChildDialogueFile : DialogueFile() {
 
             72 -> {
                 npcl(
-                    FaceAnim.OLD_CALM_TALK1,
+                    Chathead.OLD_CALM_TALK1,
                     "That's okay, it blew back on an icy wind... It's almost like it wants to stay here! Here, take it back, you've earned it."
                 )
                 stage = 73

@@ -5,7 +5,7 @@ import content.data.Quests
 import content.region.morytania.mort_myre.npc.GhastNPC
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.PickupHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -300,7 +300,7 @@ class NatureSpiritPlugin : InteractionListener {
                 0 -> {
                     npcl(
                         NPCs.FILLIMAN_TARLOCK_SPIRIT_1050,
-                        FaceAnim.NEUTRAL,
+                        Chathead.NEUTRAL,
                         "Well, hello there again. I was just enjoying the grotto. Many thanks for your help, I couldn't have become a Spirit of nature without you."
                     )
                     stage++
@@ -309,7 +309,7 @@ class NatureSpiritPlugin : InteractionListener {
                 1 -> {
                     npcl(
                         NPCs.FILLIMAN_TARLOCK_SPIRIT_1050,
-                        FaceAnim.NEUTRAL,
+                        Chathead.NEUTRAL,
                         "I must complete the transformation now. Just stand there and watch the show, apparently it's quite good!"
                     )
                     stage++

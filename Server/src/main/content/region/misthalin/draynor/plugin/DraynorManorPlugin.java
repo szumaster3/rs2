@@ -2,7 +2,7 @@ package content.region.misthalin.draynor.plugin;
 
 import content.global.skill.agility.AgilityHandler;
 import core.cache.def.impl.SceneryDefinition;
-import core.game.dialogue.FaceAnim;
+import core.game.dialogue.Chathead;
 import core.game.global.action.ClimbActionHandler;
 import core.game.global.action.DoorActionHandler;
 import core.game.interaction.OptionHandler;
@@ -87,7 +87,7 @@ public final class DraynorManorPlugin extends OptionHandler {
                 break;
             case 152:
                 if (!player.getInventory().containsItem(SPADE)) {
-                    player.getDialogueInterpreter().sendDialogues(player, FaceAnim.FURIOUS, "I'm not looking through that with my hands!");
+                    player.getDialogueInterpreter().sendDialogues(player, Chathead.FURIOUS, "I'm not looking through that with my hands!");
                     return true;
                 }
                 player.lock(3);

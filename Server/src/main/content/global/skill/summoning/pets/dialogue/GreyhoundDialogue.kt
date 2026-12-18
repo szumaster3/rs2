@@ -1,7 +1,7 @@
 package content.global.skill.summoning.pets.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -50,11 +50,11 @@ class GreyhoundDialogue(player: Player? = null) : Dialogue(player) {
         branch = candidates[RandomFunction.randomInclusive(0, candidates.lastIndex)]
         stage = 0
         when (branch) {
-            0 -> { npc(FaceAnim.CHILD_NORMAL, "Yipyip yip yap?", "(Where to now?)") }
-            1 -> { npc(FaceAnim.CHILD_NORMAL, "Whiiiiiiine.", "(Boring!)") }
-            2 -> { npc(FaceAnim.CHILD_NORMAL, "Whinewhine.", "(Bored now.)") }
-            3 -> { npc(FaceAnim.CHILD_NORMAL, "Woofwoof!", "(Hurry up, slowpoke!)") }
-            4 -> { npc(FaceAnim.CHILD_NORMAL, "Woofwoof woof whine.", "(Any reason we are stood here idly?)") }
+            0 -> { npc(Chathead.CHILD_NORMAL, "Yipyip yip yap?", "(Where to now?)") }
+            1 -> { npc(Chathead.CHILD_NORMAL, "Whiiiiiiine.", "(Boring!)") }
+            2 -> { npc(Chathead.CHILD_NORMAL, "Whinewhine.", "(Bored now.)") }
+            3 -> { npc(Chathead.CHILD_NORMAL, "Woofwoof!", "(Hurry up, slowpoke!)") }
+            4 -> { npc(Chathead.CHILD_NORMAL, "Woofwoof woof whine.", "(Any reason we are stood here idly?)") }
         }
         return true
     }
@@ -62,29 +62,29 @@ class GreyhoundDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (branch) {
             0 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "I haven't decided yet!"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Yipyip! Yipyip!", "(Race you! Race you!)"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "Alright, first one there wins!"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "I haven't decided yet!"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Yipyip! Yipyip!", "(Race you! Race you!)"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "Alright, first one there wins!"); stage = END_DIALOGUE }
             }
             1 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Well if you give me a moment we can move on."); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Woofwoof.", "(We'd better.)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Well if you give me a moment we can move on."); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Woofwoof.", "(We'd better.)"); stage = END_DIALOGUE }
             }
             2 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Want me to dance for your entertainment or something?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Woof!", "(That would help!)"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "That's so not happening!"); stage++ }
-                3 -> { npc(FaceAnim.CHILD_NORMAL, "Whiiiine.", "(Awwwww.)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Want me to dance for your entertainment or something?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Woof!", "(That would help!)"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "That's so not happening!"); stage++ }
+                3 -> { npc(Chathead.CHILD_NORMAL, "Whiiiine.", "(Awwwww.)"); stage = END_DIALOGUE }
             }
             3 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "You're the one always behind me, why should I hurry up?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Woofwoof whine woof.", "(Because if I was running, I'd beat you.)"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "Well, why don't you run ahead?"); stage++ }
-                3 -> { npc(FaceAnim.CHILD_NORMAL, "Woofwoof woof!", "(Because you haven't told me where we are going!)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "You're the one always behind me, why should I hurry up?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Woofwoof whine woof.", "(Because if I was running, I'd beat you.)"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "Well, why don't you run ahead?"); stage++ }
+                3 -> { npc(Chathead.CHILD_NORMAL, "Woofwoof woof!", "(Because you haven't told me where we are going!)"); stage = END_DIALOGUE }
             }
             4 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Well, I do have things to do here."); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Woofwoofwoof.", "(Well, chop-chop.)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Well, I do have things to do here."); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Woofwoofwoof.", "(Well, chop-chop.)"); stage = END_DIALOGUE }
             }
         }
         return true

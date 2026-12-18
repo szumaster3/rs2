@@ -2,7 +2,7 @@ package content.region.desert.al_kharid.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -25,18 +25,18 @@ class ShantayDialogue(player: Player? = null) : Dialogue(player) {
         npc = args.firstOrNull() as? NPC
         if (args.size == 2 && getAttribute(player, "shantay-jail", false)) {
             sendMessage(player, "Shantay saunters over to talk with you.")
-            npc(FaceAnim.HALF_GUILTY, "If you want to be let out, you have to pay a fine of", "five gold. Do you want to pay now?")
+            npc(Chathead.HALF_GUILTY, "If you want to be let out, you have to pay a fine of", "five gold. Do you want to pay now?")
             stage = 25
             return true
         }
-        npc(FaceAnim.HALF_GUILTY, "Hello effendi, I am Shantay.")
+        npc(Chathead.HALF_GUILTY, "Hello effendi, I am Shantay.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_GUILTY, "I see you're new. Please read the billboard poster", "before going into the desert. It'll give yer details on the", "dangers you can face.").also { stage++ }
-            1 -> npc(FaceAnim.HALF_GUILTY, "There is a heartbroken mother just past the gates and", "in the desert. Her name is Irena and she mourns her", "lost daughter. Such a shame.").also { stage++ }
+            0 -> npc(Chathead.HALF_GUILTY, "I see you're new. Please read the billboard poster", "before going into the desert. It'll give yer details on the", "dangers you can face.").also { stage++ }
+            1 -> npc(Chathead.HALF_GUILTY, "There is a heartbroken mother just past the gates and", "in the desert. Her name is Irena and she mourns her", "lost daughter. Such a shame.").also { stage++ }
 
             2 -> options(
                 "What is this place?",
@@ -46,29 +46,29 @@ class ShantayDialogue(player: Player? = null) : Dialogue(player) {
             ).also { stage++ }
 
             3 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "What is this place?").also { stage = 10 }
-                2 -> player(FaceAnim.HALF_GUILTY, "Can I see what you have to sell please?").also { stage = 20 }
-                3 -> player(FaceAnim.HALF_GUILTY, "I must be going.").also { stage++ }
-                4 -> player(FaceAnim.HALF_GUILTY, "I want to buy a Shantay pass for 5 gold coins.").also {
+                1 -> player(Chathead.HALF_GUILTY, "What is this place?").also { stage = 10 }
+                2 -> player(Chathead.HALF_GUILTY, "Can I see what you have to sell please?").also { stage = 20 }
+                3 -> player(Chathead.HALF_GUILTY, "I must be going.").also { stage++ }
+                4 -> player(Chathead.HALF_GUILTY, "I want to buy a Shantay pass for 5 gold coins.").also {
                     stage = 34
                 }
             }
 
-            4 -> npc(FaceAnim.HALF_GUILTY, "So long...").also { stage = END_DIALOGUE }
-            10 -> npc(FaceAnim.HALF_GUILTY, "This is the pass of Shantay. I guard this area with my", "men. I am responsible for keeping this pass open and", "repaired.").also { stage++ }
+            4 -> npc(Chathead.HALF_GUILTY, "So long...").also { stage = END_DIALOGUE }
+            10 -> npc(Chathead.HALF_GUILTY, "This is the pass of Shantay. I guard this area with my", "men. I am responsible for keeping this pass open and", "repaired.").also { stage++ }
 
-            11 -> npc(FaceAnim.HALF_GUILTY, "My men and I prevent outlaws from getting out of the", "desert. And we stop the inexeperienced from a dry death", "in the sands. Which would you say you were?").also { stage++ }
+            11 -> npc(Chathead.HALF_GUILTY, "My men and I prevent outlaws from getting out of the", "desert. And we stop the inexeperienced from a dry death", "in the sands. Which would you say you were?").also { stage++ }
 
             12 -> options("I am definitely an outlaw, prepare to die!", "I am a little inexperienced.", "Er, neither, I'm an adventurer.").also { stage++ }
             13 -> when (buttonId) {
-                1 -> player(FaceAnim.ANGRY, "I am definitely an outlaw, prepare to die.").also { stage = 22 }
+                1 -> player(Chathead.ANGRY, "I am definitely an outlaw, prepare to die.").also { stage = 22 }
                 2 -> player("I am a little inexperienced.").also { stage = 36 }
                 3 -> player("Er, neither, I'm an adventurer.").also { stage = 38 }
             }
-            20 -> npc(FaceAnim.HALF_GUILTY, "Absolutely Effendi!").also { stage++ }
+            20 -> npc(Chathead.HALF_GUILTY, "Absolutely Effendi!").also { stage++ }
             21 -> end().also { openNpcShop(player, NPCs.SHANTAY_836) }
-            22 -> npc(FaceAnim.LAUGH, "Ha, very funny.....").also { stage++ }
-            23 -> npc(FaceAnim.NEUTRAL, "Guards arrest him!").also { stage++ }
+            22 -> npc(Chathead.LAUGH, "Ha, very funny.....").also { stage++ }
+            23 -> npc(Chathead.NEUTRAL, "Guards arrest him!").also { stage++ }
             24 -> {
                 end()
                 lock(player, 10)
@@ -115,12 +115,12 @@ class ShantayDialogue(player: Player? = null) : Dialogue(player) {
             34 -> {
                 val random = RandomFunction.random(1, 20)
                 if (freeSlots(player) == 0 && amountInInventory(player, Items.COINS_995) != 5) {
-                    npcl(FaceAnim.NEUTRAL, "Sorry friend, you'll need more inventory space to buy a pass.").also { stage = END_DIALOGUE }
+                    npcl(Chathead.NEUTRAL, "Sorry friend, you'll need more inventory space to buy a pass.").also { stage = END_DIALOGUE }
                     return true
                 }
                 if (!removeItem(player, Item(Items.COINS_995, 5))) {
                     npcl(
-                        FaceAnim.NEUTRAL,
+                        Chathead.NEUTRAL,
                         "Sorry friend, the Shantay Pass is 5 gold coins. You don't seem to have enough money!",
                     ).also { stage = END_DIALOGUE }
                 } else {
@@ -155,12 +155,12 @@ class ShantayDialogue(player: Player? = null) : Dialogue(player) {
             ).also { stage++ }
 
             42 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "Can I see what you have to sell please?").also { stage = 20 }
-                2 -> player(FaceAnim.HALF_GUILTY, "I must be going.").also { stage = 4 }
-                3 -> player(FaceAnim.HALF_ASKING, "Why do I have to pay to go into the desert?").also { stage++ }
+                1 -> player(Chathead.HALF_GUILTY, "Can I see what you have to sell please?").also { stage = 20 }
+                2 -> player(Chathead.HALF_GUILTY, "I must be going.").also { stage = 4 }
+                3 -> player(Chathead.HALF_ASKING, "Why do I have to pay to go into the desert?").also { stage++ }
             }
-            43 -> npcl(FaceAnim.NEUTRAL, " Effendi, you insult me! I am not interested in making a profit from you! I merely seek to cover my expenses in keeping this pass open.").also { stage++ }
-            44 -> npcl(FaceAnim.HALF_GUILTY, "There is repair work to carry out and also the men's wages to consider. For the paltry sum of 5 Gold pieces, I think we offer a great service.").also { stage = 2 }
+            43 -> npcl(Chathead.NEUTRAL, " Effendi, you insult me! I am not interested in making a profit from you! I merely seek to cover my expenses in keeping this pass open.").also { stage++ }
+            44 -> npcl(Chathead.HALF_GUILTY, "There is repair work to carry out and also the men's wages to consider. For the paltry sum of 5 Gold pieces, I think we offer a great service.").also { stage = 2 }
         }
         return true
     }

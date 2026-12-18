@@ -5,7 +5,7 @@ import content.region.asgarnia.falador.dwarven_mine.dialogue.DwarvenMineShopkeep
 import core.api.getDynLevel
 import core.api.openDialogue
 import core.api.sendNPCDialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler.climb
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
@@ -44,7 +44,7 @@ class MiningGuildPlugin : InteractionListener {
             val destination = ladderMap[location] ?: return@on false
 
             if (getDynLevel(player, Skills.MINING) < REQUIRED_MINING_LEVEL) {
-                sendNPCDialogue(player, NPCs.GUILDDWARF_382, "Sorry, but you need level 60 Mining to go in there.", FaceAnim.OLD_NORMAL)
+                sendNPCDialogue(player, NPCs.GUILDDWARF_382, "Sorry, but you need level 60 Mining to go in there.", Chathead.OLD_NORMAL)
                 return@on false
             }
 
@@ -58,7 +58,7 @@ class MiningGuildPlugin : InteractionListener {
 
         on(Scenery.DOOR_2112, IntType.SCENERY, "open") { player, node ->
             if (getDynLevel(player, Skills.MINING) < REQUIRED_MINING_LEVEL) {
-                sendNPCDialogue(player, NPCs.GUILDDWARF_382, "Sorry, but you need level 60 Mining to go in there.", FaceAnim.OLD_NORMAL)
+                sendNPCDialogue(player, NPCs.GUILDDWARF_382, "Sorry, but you need level 60 Mining to go in there.", Chathead.OLD_NORMAL)
                 return@on false
             }
             DoorActionHandler.handleAutowalkDoor(player, node.asScenery())

@@ -7,7 +7,7 @@ import core.api.getQuestStage
 import core.api.setQuestStage
 import core.api.updateQuestTab
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -24,22 +24,22 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         when (getQuestStage(player, Quests.ERNEST_THE_CHICKEN.questName)) {
             0 -> {
-                npc(FaceAnim.HALF_ASKING, "Can you please help me? I'm in a terrible spot of", "trouble.")
+                npc(Chathead.HALF_ASKING, "Can you please help me? I'm in a terrible spot of", "trouble.")
                 stage = 0
             }
 
             10 -> {
-                npc(FaceAnim.HALF_ASKING, "Have you found my sweetheart yet?")
+                npc(Chathead.HALF_ASKING, "Have you found my sweetheart yet?")
                 stage = 0
             }
 
             20 -> {
-                npc(FaceAnim.HALF_ASKING, "Have you found my sweetheart yet?")
+                npc(Chathead.HALF_ASKING, "Have you found my sweetheart yet?")
                 stage = 0
             }
 
             100 -> {
-                npc(FaceAnim.HALF_ASKING, "Thank you for rescuing Ernest.")
+                npc(Chathead.HALF_ASKING, "Thank you for rescuing Ernest.")
                 stage = 0
             }
         }
@@ -56,25 +56,25 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
 
                 1 -> when (buttonId) {
                     1 -> {
-                        player(FaceAnim.HALF_GUILTY, "Aha, sounds like a quest. I'll help.")
+                        player(Chathead.HALF_GUILTY, "Aha, sounds like a quest. I'll help.")
                         stage = 4
                     }
 
                     2 -> {
-                        player(FaceAnim.HALF_GUILTY, "No, I'm looking for something to kill.")
+                        player(Chathead.HALF_GUILTY, "No, I'm looking for something to kill.")
                         stage = 2
                     }
                 }
 
                 2 -> {
-                    npc(FaceAnim.HALF_GUILTY, "Oooh, you violent person you.")
+                    npc(Chathead.HALF_GUILTY, "Oooh, you violent person you.")
                     stage = 3
                 }
 
                 3 -> end()
                 4 -> {
                     npc(
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                         "Yes yes, I suppose it is a quest. My fiance Ernest and",
                         "I came upon this house.",
                     )
@@ -83,7 +83,7 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
 
                 5 -> {
                     npc(
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                         "Seeing as we were a little lost Ernest decided to go in",
                         "and ask for direction.",
                     )
@@ -92,7 +92,7 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
 
                 6 -> {
                     npc(
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                         "That was an hour ago. That house looks spooky, can",
                         "you go and see if you can find him for me?",
                     )
@@ -101,17 +101,17 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
 
                 7 -> {
                     val accept = {
-                        player(FaceAnim.HALF_GUILTY, "Ok, I'll see what I can do.")
+                        player(Chathead.HALF_GUILTY, "Ok, I'll see what I can do.")
                         stage = 8
                     }
                     if (!QuestOverviewInterface.offer(player, Quests.ERNEST_THE_CHICKEN.id, accept) {
-                            player(FaceAnim.NEUTRAL, "Not right now.")
+                            player(Chathead.NEUTRAL, "Not right now.")
                             stage = 3
                         }) accept()
                 }
 
                 8 -> {
-                    npc(FaceAnim.HALF_GUILTY, "Thank you, thank you. I'm very grateful.")
+                    npc(Chathead.HALF_GUILTY, "Thank you, thank you. I'm very grateful.")
                     setQuestStage(player, Quests.ERNEST_THE_CHICKEN.questName, 10)
                     updateQuestTab(player)
                     stage = 9
@@ -123,7 +123,7 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
             10 -> when (stage) {
                 9 -> end()
                 0 -> {
-                    player(FaceAnim.HALF_GUILTY, "No, not yet.")
+                    player(Chathead.HALF_GUILTY, "No, not yet.")
                     stage = 1
                 }
 
@@ -132,13 +132,13 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
 
             20 -> when (stage) {
                 0 -> {
-                    player(FaceAnim.HALF_GUILTY, "Yes, he's a chicken.")
+                    player(Chathead.HALF_GUILTY, "Yes, he's a chicken.")
                     stage = 1
                 }
 
                 1 -> {
                     npc(
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                         "I know he's not exactly brave but I think you're being",
                         "a bit harsh.",
                     )
@@ -147,7 +147,7 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
 
                 2 -> {
                     player(
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                         "No no, he's been turned into an actual chicken by a",
                         "mad scientist.",
                     )
@@ -155,22 +155,22 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 3 -> {
-                    npc(FaceAnim.HALF_GUILTY, "Eeeeeek!")
+                    npc(Chathead.HALF_GUILTY, "Eeeeeek!")
                     stage = 4
                 }
 
                 4 -> {
-                    npc(FaceAnim.HALF_GUILTY, "My poor darling, why must these things happen to us.")
+                    npc(Chathead.HALF_GUILTY, "My poor darling, why must these things happen to us.")
                     stage = 5
                 }
 
                 5 -> {
-                    player(FaceAnim.HALF_GUILTY, "Well I'm doing my best to turn him back.")
+                    player(Chathead.HALF_GUILTY, "Well I'm doing my best to turn him back.")
                     stage = 6
                 }
 
                 6 -> {
-                    npc(FaceAnim.HALF_GUILTY, "Well be quick, I'm sure being a chicken can't be good", "for him.")
+                    npc(Chathead.HALF_GUILTY, "Well be quick, I'm sure being a chicken can't be good", "for him.")
                     stage = 7
                 }
 
@@ -179,13 +179,13 @@ class VeronicaDialogue(player: Player? = null) : Dialogue(player) {
 
             100 -> when (stage) {
                 0 -> {
-                    player(FaceAnim.HALF_ASKING, "Where is he now?")
+                    player(Chathead.HALF_ASKING, "Where is he now?")
                     stage = 1
                 }
 
                 1 -> {
                     npc(
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                         "Oh he went off to talk to some green warty guy. I'm",
                         "sure he'll be back soon.",
                     )

@@ -2,7 +2,7 @@ package content.region.other.keldagrim.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class HerviDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.OLD_NORMAL, "Greetings, human... can I interest you in", "some fine gems?")
+        npc(Chathead.OLD_NORMAL, "Greetings, human... can I interest you in", "some fine gems?")
         return true
     }
 

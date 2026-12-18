@@ -8,7 +8,7 @@ import content.global.activity.jobs.impl.ProductionJobs
 import core.api.addItem
 import core.api.hasAnItem
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
@@ -25,7 +25,7 @@ class TutorDialogue : DialogueFile() {
         val playerJobManager = JobManager.getInstance(player!!)
         when (stage) {
             0 ->
-                playerl(FaceAnim.ASKING, "Do you have any jobs for me?").also {
+                playerl(Chathead.ASKING, "Do you have any jobs for me?").also {
                     stage =
                         if (hasAnItem(player!!, Items.TASK_LIST_13464).exists()) {
                             if (JobManager.getInstance(player!!).hasJob()) 100 else 10

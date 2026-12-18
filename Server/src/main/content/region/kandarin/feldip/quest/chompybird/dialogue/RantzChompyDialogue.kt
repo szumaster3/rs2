@@ -5,7 +5,7 @@ import content.data.Quests
 import content.region.kandarin.feldip.quest.chompybird.plugin.ChompyBird
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
@@ -52,36 +52,36 @@ class RantzChompyDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(componentId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npcl(FaceAnim.OLD_NORMAL, "Creature done good, cooking da chompy. Maybe you wants a free hatsie? Rantz got lots of hatsies for chompy shooters.").also { stage++ }
+            0 -> npcl(Chathead.OLD_NORMAL, "Creature done good, cooking da chompy. Maybe you wants a free hatsie? Rantz got lots of hatsies for chompy shooters.").also { stage++ }
             1 -> options("What are these 'hatsies'?", "Okay, show me your 'hatsies'.", "No thanks.").also { stage++ }
             2 -> when (buttonId) {
-                1 -> playerl(FaceAnim.FRIENDLY, "What are these 'hatsies'?").also { stage = 3 }
-                2 -> playerl(FaceAnim.FRIENDLY, "Okay, show me your 'hatsies'.").also { stage = 100 }
-                3 -> playerl(FaceAnim.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
+                1 -> playerl(Chathead.FRIENDLY, "What are these 'hatsies'?").also { stage = 3 }
+                2 -> playerl(Chathead.FRIENDLY, "Okay, show me your 'hatsies'.").also { stage = 100 }
+                3 -> playerl(Chathead.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
             }
-            3 -> npcl(FaceAnim.OLD_NORMAL, "Creature stupid? Hatsies to wear on head, make you look good. Huh huh huh.").also { stage++ }
-            4 -> playerl(FaceAnim.FRIENDLY, "Ah, I see, you're offering me hats.").also { stage++ }
-            5 -> npcl(FaceAnim.OLD_NORMAL, "Dat's what Rantz said. You want hatsies or not?").also { stage = 1 }
+            3 -> npcl(Chathead.OLD_NORMAL, "Creature stupid? Hatsies to wear on head, make you look good. Huh huh huh.").also { stage++ }
+            4 -> playerl(Chathead.FRIENDLY, "Ah, I see, you're offering me hats.").also { stage++ }
+            5 -> npcl(Chathead.OLD_NORMAL, "Dat's what Rantz said. You want hatsies or not?").also { stage = 1 }
             100 -> {
                 val hasBow = inInventory(player, Items.OGRE_BOW_2883) || inEquipment(player, Items.OGRE_BOW_2883)
 
                 if (!hasBow) {
-                    npcl(FaceAnim.OLD_NORMAL, "Stupid creature. Me need bow to see how many chompy creature kill. Bring bow.")
+                    npcl(Chathead.OLD_NORMAL, "Stupid creature. Me need bow to see how many chompy creature kill. Bring bow.")
                     stage = 200
                     return true
                 }
 
                 val hats = ChompyBird.getApplicableHats(player)
                 if (hats.isEmpty()) {
-                    npcl(FaceAnim.OLD_NORMAL, "Sorry, creature, no hatsies for you. Come back when kill more chompy.")
+                    npcl(Chathead.OLD_NORMAL, "Sorry, creature, no hatsies for you. Come back when kill more chompy.")
                 } else {
                     val spaces = freeSlots(player)
                     if (spaces < hats.size) {
                         for (i in 0 until spaces) addItem(player, hats[i])
-                        npcl(FaceAnim.OLD_NORMAL, "There all hats you can fit, creature. Come back when have more room for hatsies.")
+                        npcl(Chathead.OLD_NORMAL, "There all hats you can fit, creature. Come back when have more room for hatsies.")
                     } else {
                         for (hat in hats) addItem(player, hat)
-                        npcl(FaceAnim.OLD_NORMAL, "There all hats, creature. Come back when kill more chompy. Unless you kill all chompy already.")
+                        npcl(Chathead.OLD_NORMAL, "There all hats, creature. Come back when kill more chompy. Unless you kill all chompy already.")
                     }
                 }
                 stage = END_DIALOGUE
@@ -92,15 +92,15 @@ class RantzChompyDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("Okay.", END_DIALOGUE),
             )
 
-            201 -> npcl(FaceAnim.OLD_NORMAL, "Yes, creature?").also { stage++ }
-            202 -> playerl(FaceAnim.HALF_GUILTY, "I lost my bow.").also { stage++ }
-            203 -> npcl(FaceAnim.OLD_NORMAL, "Haha! Stupid creature! That okay, me can sell new one.").also { stage++ }
-            204 -> playerl(FaceAnim.FRIENDLY, "Really? How much?").also { stage++ }
-            205 -> npcl(FaceAnim.OLD_NORMAL, "Hmm.. let me think...").also { stage++ }
+            201 -> npcl(Chathead.OLD_NORMAL, "Yes, creature?").also { stage++ }
+            202 -> playerl(Chathead.HALF_GUILTY, "I lost my bow.").also { stage++ }
+            203 -> npcl(Chathead.OLD_NORMAL, "Haha! Stupid creature! That okay, me can sell new one.").also { stage++ }
+            204 -> playerl(Chathead.FRIENDLY, "Really? How much?").also { stage++ }
+            205 -> npcl(Chathead.OLD_NORMAL, "Hmm.. let me think...").also { stage++ }
             206 -> {
                 val cost = RandomFunction.random(500, 550)
                 setAttribute(player, "/save:chompybird:new-bow-cost", cost)
-                npcl(FaceAnim.OLD_NORMAL, "Me think $cost shiny coins be ok.")
+                npcl(Chathead.OLD_NORMAL, "Me think $cost shiny coins be ok.")
                 stage++
             }
 
@@ -115,9 +115,9 @@ class RantzChompyDialogue(player: Player? = null) : Dialogue(player) {
                 }
                 if (removeItem(player, Item(Items.COINS_995, getAttribute(player, "chompybird:new-bow-cost", 500)))) {
                     addItemOrDrop(player, Items.OGRE_BOW_2883)
-                    npcl(FaceAnim.OLD_NORMAL, "There you go, creature, now hunt chompy.")
+                    npcl(Chathead.OLD_NORMAL, "There you go, creature, now hunt chompy.")
                 } else {
-                    playerl(FaceAnim.FRIENDLY, "Actually, I can't afford it right now.")
+                    playerl(Chathead.FRIENDLY, "Actually, I can't afford it right now.")
                 }
                 stage = END_DIALOGUE
             }

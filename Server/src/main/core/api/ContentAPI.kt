@@ -2830,12 +2830,12 @@ fun setTitle(player: Player, options: Int, expanded: Boolean = true) {
  *
  * @param player The player who will receive the dialogue.
  * @param msg The message to display to the player.
- * @param expr The facial expression of the player while the dialogue is being displayed. Defaults to [FaceAnim.FRIENDLY].
+ * @param expr The chathead of the player while the dialogue is being displayed. Defaults to [Chathead.FRIENDLY].
  */
 fun sendPlayerDialogue(
     player: Player,
     msg: String,
-    expr: FaceAnim = FaceAnim.FRIENDLY,
+    expr: Chathead = Chathead.FRIENDLY,
 ) {
     player.dialogueInterpreter.sendDialogues(player, expr, *splitLines(msg))
 }
@@ -2879,13 +2879,13 @@ fun sendNpcOnInterface(
  * @param player The player receiving the dialogue.
  * @param npc The NPC ID sending the message.
  * @param msg The message to display.
- * @param expr The facial expression of the NPC. Defaults to [FaceAnim.FRIENDLY].
+ * @param expr The chathead of the NPC. Defaults to [Chathead.FRIENDLY].
  */
 fun sendNPCDialogue(
     player: Player,
     npc: Int,
     msg: String,
-    expr: FaceAnim = FaceAnim.FRIENDLY,
+    expr: Chathead = Chathead.FRIENDLY,
 ) {
     player.dialogueInterpreter.sendDialogues(npc, expr, *splitLines(msg))
 }
@@ -2897,14 +2897,14 @@ fun sendNPCDialogue(
  * @param tick The delay (in game ticks) before the dialogue is shown.
  * @param npc The NPC ID sending the message.
  * @param msg The message to display.
- * @param expr The facial expression of the NPC. Defaults to [FaceAnim.FRIENDLY].
+ * @param expr The chathead of the NPC. Defaults to [Chathead.FRIENDLY].
  */
 fun sendNPCDialogueWithDelay(
     player: Player,
     tick: Int,
     npc: Int,
     msg: String,
-    expr: FaceAnim = FaceAnim.FRIENDLY,
+    expr: Chathead = Chathead.FRIENDLY,
 ) {
     player.dialogueInterpreter.sendDialogues(tick, npc, expr, *splitLines(msg))
 }
@@ -2914,14 +2914,14 @@ fun sendNPCDialogueWithDelay(
  *
  * @param player The player receiving the dialogue.
  * @param npc The NPC ID sending the message.
- * @param expr The facial expression of the NPC.
+ * @param expr The chathead of the NPC.
  * @param hideContinue If true, the "Continue" button will be hidden.
  * @param msgs The dialogue lines to send.
  */
 fun sendNPCDialogueLines(
     player: Player,
     npc: Int,
-    expr: FaceAnim,
+    expr: Chathead,
     hideContinue: Boolean,
     vararg msgs: String,
 ) {

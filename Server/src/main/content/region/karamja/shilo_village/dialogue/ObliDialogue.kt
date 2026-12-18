@@ -2,7 +2,7 @@ package content.region.karamja.shilo_village.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -18,7 +18,7 @@ class ObliDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_ASKING, "Welcome to Obli's General Store Bwana!", "Would you like to see my items?")
+        npc(Chathead.HALF_ASKING, "Welcome to Obli's General Store Bwana!", "Would you like to see my items?")
         return true
     }
 
@@ -26,8 +26,8 @@ class ObliDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Yes please!", "No, but thanks for the offer.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.FRIENDLY, "Yes, please.").also { stage++ }
-                2 -> player(FaceAnim.FRIENDLY, "No, but thanks for the offer.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.FRIENDLY, "Yes, please.").also { stage++ }
+                2 -> player(Chathead.FRIENDLY, "No, but thanks for the offer.").also { stage = END_DIALOGUE }
             }
 
             2 -> {

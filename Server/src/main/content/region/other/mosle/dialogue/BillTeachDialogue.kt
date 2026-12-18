@@ -3,7 +3,7 @@ package content.region.other.mosle.dialogue
 import core.api.addItemOrDrop
 import core.api.inInventory
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -33,15 +33,15 @@ class BillTeachDialogue(player: Player? = null) : Dialogue(player) {
             1 -> when (buttonId) {
                 1 -> end()
                 2 -> if (!inInventory(player, Items.BOOK_O_PIRACY_7144)) {
-                    playerl(FaceAnim.SAD, "Cap'n, I lost that book you gave me.").also { stage = 2 }
+                    playerl(Chathead.SAD, "Cap'n, I lost that book you gave me.").also { stage = 2 }
                 } else {
                     npc("If yer after a lift go to the ship and I'll take ye where ye", " want to go.").also { stage = END_DIALOGUE }
                 }
             }
-            2 -> npc(FaceAnim.NEUTRAL, "Ye'll notice I'm not fallin' to the floor in shock right", "now.").also { stage++ }
-            3 -> npc(FaceAnim.HALF_GUILTY, "Look, if I gives ye another copy will ye keep a better", "eye on it?").also { stage++ }
-            4 -> player(FaceAnim.HAPPY, "Aye Cap'n!").also { stage++ }
-            5 -> npc(FaceAnim.NEUTRAL, "Then here, have this other copy I dug up.").also {
+            2 -> npc(Chathead.NEUTRAL, "Ye'll notice I'm not fallin' to the floor in shock right", "now.").also { stage++ }
+            3 -> npc(Chathead.HALF_GUILTY, "Look, if I gives ye another copy will ye keep a better", "eye on it?").also { stage++ }
+            4 -> player(Chathead.HAPPY, "Aye Cap'n!").also { stage++ }
+            5 -> npc(Chathead.NEUTRAL, "Then here, have this other copy I dug up.").also {
                 addItemOrDrop(player, Items.BOOK_O_PIRACY_7144)
                 stage = END_DIALOGUE
             }

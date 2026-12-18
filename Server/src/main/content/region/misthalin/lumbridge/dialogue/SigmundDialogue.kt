@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -27,7 +27,7 @@ class SigmundDialogue : Dialogue {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        interpreter.sendDialogues(npc, FaceAnim.HALF_GUILTY, "Can I help you?")
+        interpreter.sendDialogues(npc, Chathead.HALF_GUILTY, "Can I help you?")
         if (getQuestStage(player, Quests.THE_LOST_TRIBE.questName) in 1..99) {
             npc("Have you found out what it was?")
             stage = 34
@@ -47,30 +47,30 @@ class SigmundDialogue : Dialogue {
             1 ->
                 when (buttonId) {
                     1 -> {
-                        interpreter.sendDialogues(player, FaceAnim.HALF_GUILTY, "Do you have any quests for me?")
+                        interpreter.sendDialogues(player, Chathead.HALF_GUILTY, "Do you have any quests for me?")
                         stage = 10
                     }
 
                     2 -> {
-                        interpreter.sendDialogues(player, FaceAnim.HALF_GUILTY, "Who are you?")
+                        interpreter.sendDialogues(player, Chathead.HALF_GUILTY, "Who are you?")
                         stage = 20
                     }
                 }
 
             20 -> {
-                interpreter.sendDialogues(npc, FaceAnim.HALF_GUILTY, "I'm the Duke's advisor.")
+                interpreter.sendDialogues(npc, Chathead.HALF_GUILTY, "I'm the Duke's advisor.")
                 stage = 21
             }
 
             21 -> {
-                interpreter.sendDialogues(player, FaceAnim.HALF_GUILTY, "Can you give me any advice then?")
+                interpreter.sendDialogues(player, Chathead.HALF_GUILTY, "Can you give me any advice then?")
                 stage = 22
             }
 
             22 -> {
                 interpreter.sendDialogues(
                     npc,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "I only advise the Duke. But if you want to make",
                     "yourself useful, there are evil goblins to slay on the",
                     "other side of the river.",
@@ -99,7 +99,7 @@ class SigmundDialogue : Dialogue {
                 }
                 interpreter.sendDialogues(
                     npc,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "I hear the Duke has a task for an adventurer.",
                     "Otherwise, if you want to make yourself useful, there",
                     "are always evil monsters to slay.",
@@ -108,7 +108,7 @@ class SigmundDialogue : Dialogue {
             }
 
             11 -> {
-                interpreter.sendDialogues(player, FaceAnim.HALF_GUILTY, "Okay, I might just do that.")
+                interpreter.sendDialogues(player, Chathead.HALF_GUILTY, "Okay, I might just do that.")
                 stage = 12
             }
 

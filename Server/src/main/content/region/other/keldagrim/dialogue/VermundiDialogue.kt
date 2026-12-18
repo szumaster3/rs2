@@ -2,7 +2,7 @@ package content.region.other.keldagrim.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class VermundiDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.OLD_DEFAULT, "Welcome to my clothes stall, can I help you", "with anything?")
+        npc(Chathead.OLD_DEFAULT, "Welcome to my clothes stall, can I help you", "with anything?")
         return true
     }
 
@@ -25,11 +25,11 @@ class VermundiDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Yes, what clothes do you have in stock?", "No, I'm just browsing.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_ASKING,"Yes, what clothes do you have in stock?").also { stage++ }
+                1 -> player(Chathead.HALF_ASKING,"Yes, what clothes do you have in stock?").also { stage++ }
                 2 -> player("No, I'm just browsing.").also { stage = END_DIALOGUE }
             }
 
-            2 -> npc(FaceAnim.OLD_NORMAL, "Not a lot, I'm afraid, most of what I produce goes to my", "sister. Her shop is in Keldagrim-West.").also { stage++ }
+            2 -> npc(Chathead.OLD_NORMAL, "Not a lot, I'm afraid, most of what I produce goes to my", "sister. Her shop is in Keldagrim-West.").also { stage++ }
             3 -> player("Well, show me what you do have then.").also { stage++ }
             4 -> {
                 end()

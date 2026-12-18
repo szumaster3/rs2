@@ -1,7 +1,7 @@
 package content.region.kandarin.seers_village.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -20,16 +20,16 @@ class LegendsGuardDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.FRIENDLY, "! ! ! Attention ! ! !")
+        npc(Chathead.FRIENDLY, "! ! ! Attention ! ! !")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.FRIENDLY, "Legends Guild Member Approaching").also { stage++ }
-            1 -> npc(FaceAnim.FRIENDLY, "Welcome " + gender() + "!", "I hope you enjoy your time in the Legends Guild.").also { stage = 21 }
-            10 -> npc(FaceAnim.FRIENDLY, "I hope the quest is going well " + gender() + ".").also { stage = 21 }
-            20 -> npc(FaceAnim.FRIENDLY, "Legends Guild Member Approaching!").also { stage = 21 }
+            0 -> npc(Chathead.FRIENDLY, "Legends Guild Member Approaching").also { stage++ }
+            1 -> npc(Chathead.FRIENDLY, "Welcome " + gender() + "!", "I hope you enjoy your time in the Legends Guild.").also { stage = 21 }
+            10 -> npc(Chathead.FRIENDLY, "I hope the quest is going well " + gender() + ".").also { stage = 21 }
+            20 -> npc(Chathead.FRIENDLY, "Legends Guild Member Approaching!").also { stage = 21 }
             21 -> end()
         }
         return true

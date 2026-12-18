@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -20,16 +20,16 @@ class PriestDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (!isQuestComplete(player, Quests.PLAGUE_CITY.questName)) {
-            playerl(FaceAnim.FRIENDLY, "Hello there.")
+            playerl(Chathead.FRIENDLY, "Hello there.")
         } else {
-            npcl(FaceAnim.HAPPY, "Praise Saradomin! The Mourners are gone, and we can live free of the fear of plague!").also { stage = END_DIALOGUE }
+            npcl(Chathead.HAPPY, "Praise Saradomin! The Mourners are gone, and we can live free of the fear of plague!").also { stage = END_DIALOGUE }
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npcl(FaceAnim.FRIENDLY, "I wish there was more I could do for these people.").also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.FRIENDLY, "I wish there was more I could do for these people.").also { stage = END_DIALOGUE }
             // It's going to take a lot of work to fix the damage done to this city.
         }
         return true

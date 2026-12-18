@@ -3,7 +3,7 @@ package content.region.fremennik.miscellania.quest.misc.dialogue
 import content.region.fremennik.miscellania.dialogue.AdvisorDialogue
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -15,7 +15,7 @@ class AdvisorGhrimDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args.firstOrNull() as? NPC ?: return false
-        npcl(FaceAnim.HALF_GUILTY, "Greetings, ${if (player.isMale) "Sir" else "Madam"}").also { stage = 0 }
+        npcl(Chathead.HALF_GUILTY, "Greetings, ${if (player.isMale) "Sir" else "Madam"}").also { stage = 0 }
         return true
     }
 
@@ -24,12 +24,12 @@ class AdvisorGhrimDialogue(player: Player? = null) : Dialogue(player) {
             0 -> options("How do I make peace with Etceteria?", "About the Achievement Diary...").also { stage++ }
             1 ->
                 when (buttonId) {
-                    1 -> playerl(FaceAnim.ANGRY, "How do I make peace with Etceteria?").also { stage++ }
+                    1 -> playerl(Chathead.ANGRY, "How do I make peace with Etceteria?").also { stage++ }
                     2 -> openDialogue(player, AdvisorDialogue(), npc)
                 }
 
             2 ->
-                npcl(FaceAnim.HALF_GUILTY, "You should go talk to Queen Sigrid of Etceteria.").also {
+                npcl(Chathead.HALF_GUILTY, "You should go talk to Queen Sigrid of Etceteria.").also {
                     stage = END_DIALOGUE
                 }
         }

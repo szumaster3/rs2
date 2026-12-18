@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import content.minigame.greatorbproject.GOPWaitingArea
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.interaction.InteractionListener
@@ -62,7 +62,7 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
             stage = 203
             return true
         }
-        npcl(FaceAnim.HAPPY, "Welcome to the Runecrafting Guild.")
+        npcl(Chathead.HAPPY, "Welcome to the Runecrafting Guild.")
         stage = 0
         return true
     }
@@ -93,7 +93,7 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
                     return true
                 }
                 if (nextTalisman() == null && !allTalismansShown()) {
-                    npcl(FaceAnim.NEUTRAL, "You don't have any new talismans for me. Come back when you find them.")
+                    npcl(Chathead.NEUTRAL, "You don't have any new talismans for me. Come back when you find them.")
                     stage = END_DIALOGUE
                     return true
                 }
@@ -111,10 +111,10 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             // Lost omni-talisman.
-            4 -> npcl(FaceAnim.THINKING, "You lost the talisman? The talisman that some might say was the culmination of my life's work. The only one of its kind. My magnum opus. That talisman?").also { stage = 66 }
+            4 -> npcl(Chathead.THINKING, "You lost the talisman? The talisman that some might say was the culmination of my life's work. The only one of its kind. My magnum opus. That talisman?").also { stage = 66 }
 
             // What is this place?
-            5 -> npc(FaceAnim.FRIENDLY, "This is the Runecrafting Guild, as I said. After the", "secret of Runecrafting was re-discovered, I set up the", "guild as a place for the most advanced runecrafters to", "work together.").also { stage++ }
+            5 -> npc(Chathead.FRIENDLY, "This is the Runecrafting Guild, as I said. After the", "secret of Runecrafting was re-discovered, I set up the", "guild as a place for the most advanced runecrafters to", "work together.").also { stage++ }
 
             6 -> showTopics(
                 Topic("Work together towards what?", 8),
@@ -124,7 +124,7 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("Never mind.", END_DIALOGUE),
             )
 
-            8 -> npcl(FaceAnim.FRIENDLY, "Towards a greater understanding of Runecrafting, of course. The basics of Runecrafting were preserved when the first Tower was destroyed, but many of the more advanced secrets remain unknown.").also { stage = 9 }
+            8 -> npcl(Chathead.FRIENDLY, "Towards a greater understanding of Runecrafting, of course. The basics of Runecrafting were preserved when the first Tower was destroyed, but many of the more advanced secrets remain unknown.").also { stage = 9 }
 
             9 -> showTopics(
                 Topic("What secrets?", 11),
@@ -134,25 +134,25 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("Never mind.", END_DIALOGUE),
             )
 
-            11 -> npc(FaceAnim.FRIENDLY, "Oh, nothing to interest an adventurer such as yourself", "I'm sure.").also { stage++ }
+            11 -> npc(Chathead.FRIENDLY, "Oh, nothing to interest an adventurer such as yourself", "I'm sure.").also { stage++ }
             12 -> showTopics(
                 Topic("I am interested.", 14),
                 Topic("Yeah, I'm not really interested.", 72),
             )
 
-            14 -> npc(FaceAnim.FRIENDLY, "We all have our projects, adventurer. Acantha and Vief", "are happy to involve junior runecrafters in their feud,", "but others prefer to keep their research private until it", "is revealed.").also { stage++ }
-            15 -> npc(FaceAnim.SAD, "An idea may be subject to cruel ridicule if it is aired", "prematurely, as I have learned to my cost. You must", "forgive me if I am not so forthcoming again.").also { stage++ }
+            14 -> npc(Chathead.FRIENDLY, "We all have our projects, adventurer. Acantha and Vief", "are happy to involve junior runecrafters in their feud,", "but others prefer to keep their research private until it", "is revealed.").also { stage++ }
+            15 -> npc(Chathead.SAD, "An idea may be subject to cruel ridicule if it is aired", "prematurely, as I have learned to my cost. You must", "forgive me if I am not so forthcoming again.").also { stage++ }
             16 -> showTopics(
                 Topic("Never mind, then.", 0),
                 Topic("Go on, tell me.", 18),
                 IfTopic("[Charm] You can tell me.", 80, wearsCharosRing()),
             )
 
-            18 -> npc(FaceAnim.FRIENDLY, "Leave me be!").also { stage = END_DIALOGUE }
+            18 -> npc(Chathead.FRIENDLY, "Leave me be!").also { stage = END_DIALOGUE }
 
             // What can I do here?
             19 -> npc("Wizard Acantha and Wizard Vief are running The", "Great Orb Project. It requires large numbers of", "runecrafters, so you should speak with them if you", "want something to do.").also { stage = 73 }
-            73 -> npcl(FaceAnim.FRIENDLY, "Wizard Korvak has visited the Abyss and can repair abyssal pouches, I, myself, am working on a new kind of talisman: the omni-talisman.").also { stage = 20 }
+            73 -> npcl(Chathead.FRIENDLY, "Wizard Korvak has visited the Abyss and can repair abyssal pouches, I, myself, am working on a new kind of talisman: the omni-talisman.").also { stage = 20 }
             20 -> showTopics(
                 Topic("Tell me about Acantha and Vief's project.", 22),
                 Topic("Tell me about the omni-talisman.", 54),
@@ -186,10 +186,10 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("What does that have to do with the guild?", 45),
                 Topic("Not the Astral Altar. That has no pocket dimension.", 43),
             )
-            42 -> npcl(FaceAnim.FRIENDLY, "Quite right. This is a shadow of Wizard's Tower, created by our own magic - also known as the Runespan. What better place to study the mysteries of Runecrafting?").also { stage = END_DIALOGUE }
+            42 -> npcl(Chathead.FRIENDLY, "Quite right. This is a shadow of Wizard's Tower, created by our own magic - also known as the Runespan. What better place to study the mysteries of Runecrafting?").also { stage = END_DIALOGUE }
             43 -> npc("Quite right. I have heard of the Astral Altar,", "although I have not been there myself.").also { stage++ }
             44 -> npc("The lunar wizards have found a way to keep the altar open.", "Their magic has flattened out the space around the altar", "so the pocket dimension becomes part of normal space.").also { stage = END_DIALOGUE }
-            45 -> npcl(FaceAnim.FRIENDLY, "Don't you see? The Runecrafting Guild exists in a similar pocket dimension, created by our own magic - also known as the Runespan. What better place to study the mysteries of Runecrafting?").also { stage = END_DIALOGUE }
+            45 -> npcl(Chathead.FRIENDLY, "Don't you see? The Runecrafting Guild exists in a similar pocket dimension, created by our own magic - also known as the Runespan. What better place to study the mysteries of Runecrafting?").also { stage = END_DIALOGUE }
 
             // Tokens.
             46 -> npc("A fair question. We have agreed on a token scheme", "that allows you to choose from several rewards. When", "you return from the last altar, your senior wizard will", "give you a number of tokens.").also { stage++ }
@@ -214,8 +214,8 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
             )
 
             // Omni-talisman.
-            54 -> npcl(FaceAnim.FRIENDLY, "I have spent many years studying the Runecrafting talismans, and I believe I can create a new form of talisman that combines the properties of all of them.").also { stage++ }
-            55 -> npcl(FaceAnim.FRIENDLY, "This omni-talisman will allow you to access any of the Runecrafting altars. It can be combined with a tiara or a staff, just like an ordinary talisman.").also { stage++ }
+            54 -> npcl(Chathead.FRIENDLY, "I have spent many years studying the Runecrafting talismans, and I believe I can create a new form of talisman that combines the properties of all of them.").also { stage++ }
+            55 -> npcl(Chathead.FRIENDLY, "This omni-talisman will allow you to access any of the Runecrafting altars. It can be combined with a tiara or a staff, just like an ordinary talisman.").also { stage++ }
             56 -> npc("If you show me each type of known talisman, I will", "create an omni-talisman for you. For each talisman you", "show me, I will also teach you a bit about Runecrafting.").also {
                 setAttribute(player, GameAttributes.RC_GUILD_TALISMAN_TASK_START, true)
                 stage = 57
@@ -232,18 +232,18 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
             60 -> player("Oh yeah.").also { stage = END_DIALOGUE }
 
             // Acantha and Vief are hardly working together!
-            61 -> npcl(FaceAnim.THINKING, "Aren't they? They think that their debate about orb colour is so important, but do you really think it matters which team you join?").also { stage++ }
+            61 -> npcl(Chathead.THINKING, "Aren't they? They think that their debate about orb colour is so important, but do you really think it matters which team you join?").also { stage++ }
             62 -> showTopics(
                 Topic("Of course it matters.", 63),
                 Topic("No, I suppose not.", 64),
                 Topic("Never mind.", END_DIALOGUE, true),
             )
-            63 -> npcl(FaceAnim.FRIENDLY, "Of course it does, of course it does. Be careful which team you join, then. I'll accept your reward tokens, either way.").also { stage = 0 }
-            64 -> npcl(FaceAnim.FRIENDLY, "No. The important thing is that the orbs get pushed back into the altars, whatever colour they are.").also { stage = 0 }
+            63 -> npcl(Chathead.FRIENDLY, "Of course it does, of course it does. Be careful which team you join, then. I'll accept your reward tokens, either way.").also { stage = 0 }
+            64 -> npcl(Chathead.FRIENDLY, "No. The important thing is that the orbs get pushed back into the altars, whatever colour they are.").also { stage = 0 }
 
             // Lost omni-talisman.
             66 -> player("Yes.").also { stage++ }
-            67 -> npcl(FaceAnim.FRIENDLY, "I suppose I can make you a new one, but the materials need to be paid for. I suppose I could part with another one for 50,000 coins.").also { stage++ }
+            67 -> npcl(Chathead.FRIENDLY, "I suppose I can make you a new one, but the materials need to be paid for. I suppose I could part with another one for 50,000 coins.").also { stage++ }
             68 -> showTopics(
                 Topic("Pay the 50,000 coins.", 69, true),
                 Topic("Not right now.", 70, true),
@@ -257,48 +257,48 @@ class WizardElrissDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                 }
             }
-            70 -> npcl(FaceAnim.FRIENDLY, "Oh, well. If you change your mind I will be here.").also { stage = END_DIALOGUE }
+            70 -> npcl(Chathead.FRIENDLY, "Oh, well. If you change your mind I will be here.").also { stage = END_DIALOGUE }
 
-            72 -> npc(FaceAnim.FRIENDLY, "Was there something else you wanted?").also { stage = 0 }
+            72 -> npc(Chathead.FRIENDLY, "Was there something else you wanted?").also { stage = 0 }
 
             100 -> showMainMenu(secondPage = true)
 
             // [Charm] Ring of charos (a) branch.
-            80 -> npcl(FaceAnim.FRIENDLY, "You do seem trustworthy. I suppose it can't hurt to tell you a little.").also { stage++ }
-            81 -> npcl(FaceAnim.FRIENDLY, "I am searching for an artefact that gives off a very specific type of energy. After many years of research, I think I'm finally drawing near.").also { stage++ }
+            80 -> npcl(Chathead.FRIENDLY, "You do seem trustworthy. I suppose it can't hurt to tell you a little.").also { stage++ }
+            81 -> npcl(Chathead.FRIENDLY, "I am searching for an artefact that gives off a very specific type of energy. After many years of research, I think I'm finally drawing near.").also { stage++ }
             82 -> showTopics(
                 Topic("How are you looking for it?", 83),
                 Topic("What artefact are you looking for?", 93),
                 Topic("Well, good luck with that.", 0),
             )
             83 -> if (!wearsRunecrafterRobes()) {
-                npcl(FaceAnim.FRIENDLY, "You are barely a member of this guild. Anyone can see you don't fit in here. I don't think I need to explain my methods to you.").also { stage = 84 }
+                npcl(Chathead.FRIENDLY, "You are barely a member of this guild. Anyone can see you don't fit in here. I don't think I need to explain my methods to you.").also { stage = 84 }
             } else {
-                npcl(FaceAnim.FRIENDLY, "You have already been helping me, actually. I am using the Runecrafting altars to triangulate the artefact's position. Every time Acantha and Vief send teams through around the altars, the signal's position becomes a little clearer.").also { stage = 85 }
+                npcl(Chathead.FRIENDLY, "You have already been helping me, actually. I am using the Runecrafting altars to triangulate the artefact's position. Every time Acantha and Vief send teams through around the altars, the signal's position becomes a little clearer.").also { stage = 85 }
             }
             84 -> showTopics(
                 Topic("What artefact are you looking for?", 93),
                 Topic("Well, good luck with that.", 0),
             )
-            85 -> player(FaceAnim.ANNOYED, "You were using me!").also { stage++ }
-            86 -> npcl(FaceAnim.FRIENDLY, "People use one another. That is how life is. Years ago, a treasure hunter used me on his quest for this artefact - used me in a far more hurtful way than I've used you.").also { stage++ }
-            87 -> npcl(FaceAnim.FRIENDLY, "After he left, however, I worked out what he was after and it set me on this line of research. If you are strong enough, you will learn from this. If not, I have no time for you and no sympathy.").also { stage++ }
-            88 -> playerl(FaceAnim.HALF_ASKING, "Who was it? What happened?").also { stage++ }
-            89 -> npcl(FaceAnim.SAD, "We were apprentices together here. He left after graduating, but a few years later he came back. I was young and naive and fell in love. I thought he would stay at the tower but he never wanted me to be a proper wizard.").also { stage++ }
-            90 -> npcl(FaceAnim.SAD, "He was a treasure hunter, stealing magical artefacts from tombs and selling them for base gold. He used me to get at the tower's records and was never interested in me. He only wanted to look in the records for clues about the artefact's location.").also { stage++ }
-            91 -> npcl(FaceAnim.SAD, "I saw what he was reading and tried to help him, but he was angry. He wanted to keep his research secret from me! Once he had what he was looking for, he left without a word.").also { stage++ }
-            92 -> npcl(FaceAnim.ANGRY, "Well, now I have no use for him. I went over what he had been reading and found the clues he had found. I will find that artefact, and I will use its power to crush him like an insect.").also { stage = 82 }
+            85 -> player(Chathead.ANNOYED, "You were using me!").also { stage++ }
+            86 -> npcl(Chathead.FRIENDLY, "People use one another. That is how life is. Years ago, a treasure hunter used me on his quest for this artefact - used me in a far more hurtful way than I've used you.").also { stage++ }
+            87 -> npcl(Chathead.FRIENDLY, "After he left, however, I worked out what he was after and it set me on this line of research. If you are strong enough, you will learn from this. If not, I have no time for you and no sympathy.").also { stage++ }
+            88 -> playerl(Chathead.HALF_ASKING, "Who was it? What happened?").also { stage++ }
+            89 -> npcl(Chathead.SAD, "We were apprentices together here. He left after graduating, but a few years later he came back. I was young and naive and fell in love. I thought he would stay at the tower but he never wanted me to be a proper wizard.").also { stage++ }
+            90 -> npcl(Chathead.SAD, "He was a treasure hunter, stealing magical artefacts from tombs and selling them for base gold. He used me to get at the tower's records and was never interested in me. He only wanted to look in the records for clues about the artefact's location.").also { stage++ }
+            91 -> npcl(Chathead.SAD, "I saw what he was reading and tried to help him, but he was angry. He wanted to keep his research secret from me! Once he had what he was looking for, he left without a word.").also { stage++ }
+            92 -> npcl(Chathead.ANGRY, "Well, now I have no use for him. I went over what he had been reading and found the clues he had found. I will find that artefact, and I will use its power to crush him like an insect.").also { stage = 82 }
             93 -> if (!wearsRunecrafterRobes()) {
-                npcl(FaceAnim.FRIENDLY, "Even if I told you, it would mean nothing to you. You are not yet ready for Runecrafting's inner secrets.").also { stage = 94 }
+                npcl(Chathead.FRIENDLY, "Even if I told you, it would mean nothing to you. You are not yet ready for Runecrafting's inner secrets.").also { stage = 94 }
             } else {
-                npcl(FaceAnim.FRIENDLY, "I know you are an experienced runecrafter, unlike the wizards of the tower. Perhaps you will understand.").also { stage = 95 }
+                npcl(Chathead.FRIENDLY, "I know you are an experienced runecrafter, unlike the wizards of the tower. Perhaps you will understand.").also { stage = 95 }
             }
             94 -> showTopics(
                 Topic("How are you looking for it?", 83),
                 Topic("Well, good luck with that.", 0),
             )
-            95 -> npcl(FaceAnim.FRIENDLY, "Have you ever wondered how the rune essence and rune altars came to be? How the altars and rune essence can work together when they are so spread out?").also { stage++ }
-            96 -> npcl(FaceAnim.FRIENDLY, "The wizards called this the Eye of Saradomin. That is what I am looking for. None of the other wizards believe it is possible, which is why I am working secretly. When I find it, its power will be all mine.").also { stage = 82 }
+            95 -> npcl(Chathead.FRIENDLY, "Have you ever wondered how the rune essence and rune altars came to be? How the altars and rune essence can work together when they are so spread out?").also { stage++ }
+            96 -> npcl(Chathead.FRIENDLY, "The wizards called this the Eye of Saradomin. That is what I am looking for. None of the other wizards believe it is possible, which is why I am working secretly. When I find it, its power will be all mine.").also { stage = 82 }
         }
         return true
     }

@@ -1,7 +1,7 @@
 package content.region.morytania.mortton.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -35,7 +35,7 @@ class AfflictedDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         forceChat.shuffle()
         npc(
-            FaceAnim.ASKING,
+            Chathead.ASKING,
             forceChat.copyOfRange(0, RandomFunction.random(1, 6)).contentToString().replace("[", "").replace("]", "")
                 .replace(",", ""),
         ).also { stage = END_DIALOGUE }

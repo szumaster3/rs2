@@ -5,7 +5,7 @@ import core.api.inBank
 import core.api.inInventory
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.GroundItemManager
@@ -105,18 +105,18 @@ class MagicTutorDialogue(player: Player? = null) : Dialogue(player) {
             300 -> add(false)
             301 -> end()
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "Can you teach me the basics please?").also { stage = 10 }
-                2 -> player(FaceAnim.HALF_GUILTY, "Teach me about making runes.").also { stage = 20 }
-                3 -> player(FaceAnim.HALF_GUILTY, "Goodbye.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.HALF_GUILTY, "Can you teach me the basics please?").also { stage = 10 }
+                2 -> player(Chathead.HALF_GUILTY, "Teach me about making runes.").also { stage = 20 }
+                3 -> player(Chathead.HALF_GUILTY, "Goodbye.").also { stage = END_DIALOGUE }
             }
-            10 -> npc(FaceAnim.HALF_GUILTY, "You can cast different spells according to what runes", "you have in your inventory. To start off with you'll", "need mind runes and air runes. These will allow you to", "cast Wind Strike like you did in the tutorial.").also { stage++ }
-            11 -> npc(FaceAnim.HALF_GUILTY, "Use the spell book icon in the top right of the control", "panel to see what spells you can cast. If you have the", "correct runes, the spell will light up.").also { stage++ }
-            12 -> npc(FaceAnim.HALF_GUILTY, "Nemarti, the Ranged Combat tutor and I both give out", "items every 30 minutes, however you must choose", "whether you want runes or ranged equipment. To", "claim runes, right-click on me and choose Claim, to claim").also { stage++ }
-            13 -> npc(FaceAnim.HALF_GUILTY, "ranged equipment right-click on the Ranged Combat", "tutor and select Claim.").also { stage++ }
-            14 -> npc(FaceAnim.HALF_GUILTY, "When you have the spell available, click on it once, then", "click on your target. A good target would be a monster", "that is below your combat level.").also { stage++ }
-            15 -> npc(FaceAnim.HALF_GUILTY, "Try rats in the castle or if you're feeling brave, the", "goblins to the west of here have been causing a", "nuisance of themselves.").also { stage++ }
+            10 -> npc(Chathead.HALF_GUILTY, "You can cast different spells according to what runes", "you have in your inventory. To start off with you'll", "need mind runes and air runes. These will allow you to", "cast Wind Strike like you did in the tutorial.").also { stage++ }
+            11 -> npc(Chathead.HALF_GUILTY, "Use the spell book icon in the top right of the control", "panel to see what spells you can cast. If you have the", "correct runes, the spell will light up.").also { stage++ }
+            12 -> npc(Chathead.HALF_GUILTY, "Nemarti, the Ranged Combat tutor and I both give out", "items every 30 minutes, however you must choose", "whether you want runes or ranged equipment. To", "claim runes, right-click on me and choose Claim, to claim").also { stage++ }
+            13 -> npc(Chathead.HALF_GUILTY, "ranged equipment right-click on the Ranged Combat", "tutor and select Claim.").also { stage++ }
+            14 -> npc(Chathead.HALF_GUILTY, "When you have the spell available, click on it once, then", "click on your target. A good target would be a monster", "that is below your combat level.").also { stage++ }
+            15 -> npc(Chathead.HALF_GUILTY, "Try rats in the castle or if you're feeling brave, the", "goblins to the west of here have been causing a", "nuisance of themselves.").also { stage++ }
             16 -> options("Can you teach me the basics please?", "Teach me about making runes.", "Goodbye.").also { stage = 1 }
-            20 -> npc(FaceAnim.HALF_GUILTY, "I'd talk to the Duke of Lumbridge if I were you. I", "hear he has an interesting artifact that might just have", "something to do with Runecrafting. I expect there wil", "be a quest involved too!").also { stage++ }
+            20 -> npc(Chathead.HALF_GUILTY, "I'd talk to the Duke of Lumbridge if I were you. I", "hear he has an interesting artifact that might just have", "something to do with Runecrafting. I expect there wil", "be a quest involved too!").also { stage++ }
             21 -> options("Can you teach me the basics please?", "Teach me about making runes.", "Goodbye.").also { stage = 1 }
             200 -> npc("So, every half an hour, you may come back and claim", "either arrows OR runes, but not both. Come back in a", "while for runes, or simply make your own.").also { stage = END_DIALOGUE }
         }

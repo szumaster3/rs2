@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import core.game.world.update.flag.context.Graphics
@@ -42,7 +42,7 @@ class RestlessGhostCutscene(
                 sendNPCDialogueLines(
                     player,
                     NPCs.GHOSTX_457,
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     true,
                     "Release! Thank you stranger..",
                 )

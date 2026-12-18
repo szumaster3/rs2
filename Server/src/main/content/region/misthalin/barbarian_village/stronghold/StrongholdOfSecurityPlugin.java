@@ -6,7 +6,7 @@ import core.game.component.Component;
 import core.game.component.ComponentPlugin;
 import core.game.dialogue.Dialogue;
 import core.game.dialogue.DialogueInterpreter;
-import core.game.dialogue.FaceAnim;
+import core.game.dialogue.Chathead;
 import core.game.global.action.ClimbActionHandler;
 import core.game.global.action.DoorActionHandler;
 import core.game.interaction.Option;
@@ -343,86 +343,86 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
             door = (Scenery) args[0];
             npcId = getNpcId(door.getName());
             if (player.getLocation().getX() == 1859 && player.getLocation().getY() == 5239 || player.getLocation().getX() == 1858 && player.getLocation().getY() == 5239) {
-                sendNPCDialogue(player, npcId, "Greetings Adventurer. This place is kept safe by the spirits within the doors. As you pass through you will be asked questions about security. Hopefully you will learn much from us.", FaceAnim.OLD_NORMAL);
+                sendNPCDialogue(player, npcId, "Greetings Adventurer. This place is kept safe by the spirits within the doors. As you pass through you will be asked questions about security. Hopefully you will learn much from us.", Chathead.OLD_NORMAL);
                 stage = 900;
                 return true;
             }
             final int rand = RandomFunction.random(0, 18);
             switch (rand) {
                 case 0:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What do I do if a moderator asks me for my account details?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What do I do if a moderator asks me for my account details?", Chathead.OLD_NORMAL);
                     stage = 100;
                     break;
                 case 1:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: My friend uses this great add-on program he got from a website, should I?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: My friend uses this great add-on program he got from a website, should I?", Chathead.OLD_NORMAL);
                     stage = 1000;
                     break;
                 case 2:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Who is it ok to share my account with?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Who is it ok to share my account with?", Chathead.OLD_NORMAL);
                     stage = 200;
                     break;
                 case 3:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Why do I need to type in recovery questions?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Why do I need to type in recovery questions?", Chathead.OLD_NORMAL);
                     stage = 300;
                     break;
                 case 4:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Who is it ok to share my account with?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Who is it ok to share my account with?", Chathead.OLD_NORMAL);
                     stage = 400;
                     break;
                 case 5:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Who can I give my password to?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Who can I give my password to?", Chathead.OLD_NORMAL);
                     stage = 500;
                     break;
                 case 6:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: How will " + GameWorld.getSettings().getName() + " contact me if I have been chosen to be a moderator?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: How will " + GameWorld.getSettings().getName() + " contact me if I have been chosen to be a moderator?", Chathead.OLD_NORMAL);
                     stage = 600;
                     break;
                 case 7:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: How often should you change your recovery questions?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: How often should you change your recovery questions?", Chathead.OLD_NORMAL);
                     stage = 700;
                     break;
                 case 8:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: A website says I can become a player moderator by giving them my password what do I do?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: A website says I can become a player moderator by giving them my password what do I do?", Chathead.OLD_NORMAL);
                     stage = 800;
                     break;
                 case 9:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Will " + GameWorld.getSettings().getName() + " block me from saying my PIN in game?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Will " + GameWorld.getSettings().getName() + " block me from saying my PIN in game?", Chathead.OLD_NORMAL);
                     stage = 1900;
                     break;
                 case 10:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Can I leave my account logged in while I'm out of the room?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Can I leave my account logged in while I'm out of the room?", Chathead.OLD_NORMAL);
                     stage = 1100;
                     break;
                 case 11:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Where should I enter my " + GameWorld.getSettings().getName() + " Password?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Where should I enter my " + GameWorld.getSettings().getName() + " Password?", Chathead.OLD_NORMAL);
                     stage = 1111;
                     break;
                 case 12:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What is an example of a good bank PIN?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What is an example of a good bank PIN?", Chathead.OLD_NORMAL);
                     stage = 1200;
                     break;
                 case 13:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What do I do if I think I have a keylogger or virus?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What do I do if I think I have a keylogger or virus?", Chathead.OLD_NORMAL);
                     stage = 1300;
                     break;
                 case 14:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Recovery answers should be...", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Recovery answers should be...", Chathead.OLD_NORMAL);
                     stage = 1400;
                     break;
                 case 15:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What do you do if someone tells you that you have won the " + GameWorld.getSettings().getName() + " Lottery and asks for your password or recoveries?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What do you do if someone tells you that you have won the " + GameWorld.getSettings().getName() + " Lottery and asks for your password or recoveries?", Chathead.OLD_NORMAL);
                     stage = 1500;
                     break;
                 case 16:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What should I do if I think someone knows my recoveries?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What should I do if I think someone knows my recoveries?", Chathead.OLD_NORMAL);
                     stage = 1600;
                     break;
                 case 17:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What do you do if someone asks you for your password or recoveries to make you a player moderator?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: What do you do if someone asks you for your password or recoveries to make you a player moderator?", Chathead.OLD_NORMAL);
                     stage = 1700;
                     break;
                 case 18:
-                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Where can I find cheats for " + GameWorld.getSettings().getName() + "?", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "To pass you must answer me this: Where can I find cheats for " + GameWorld.getSettings().getName() + "?", Chathead.OLD_NORMAL);
                     stage = 1800;
                     break;
             }
@@ -433,12 +433,12 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
         public boolean handle(int interfaceId, int buttonId) {
             switch (stage) {
                 case 900:
-                    sendNPCDialogue(player, npcId, "Please pass through and begin your adventure, beware of the various monsters that dwell within.", FaceAnim.OLD_NORMAL);
+                    sendNPCDialogue(player, npcId, "Please pass through and begin your adventure, beware of the various monsters that dwell within.", Chathead.OLD_NORMAL);
                     stage = 901;
                     break;
                 case 901:
                     openDoor(player, door);
-                    interpreter.sendDialogues(player, FaceAnim.AMAZED, "Oh my! I just got sucked through that door... what a", "weird feeling! Still, I guess I should expect it as these", "evidently aren't your average kind of doors.... they talk", "and look creepy!");
+                    interpreter.sendDialogues(player, Chathead.AMAZED, "Oh my! I just got sucked through that door... what a", "weird feeling! Still, I guess I should expect it as these", "evidently aren't your average kind of doors.... they talk", "and look creepy!");
                     stage = 902;
                     break;
                 case 902:
@@ -451,15 +451,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 101:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Wrong! Never give your account details to anyone! This includes things like recovery answers, contact details and passwords. Never use personal details for recoveries or bank PINs!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! Never give your account details to anyone! This includes things like recovery answers, contact details and passwords. Never use personal details for recoveries or bank PINs!", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Ok! Don't tell them the details. But reporting the incident to " + GameWorld.getSettings().getName() + " would help. Use the Report Abuse button. Never use personal details for recoveries or bank PINs!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Ok! Don't tell them the details. But reporting the incident to " + GameWorld.getSettings().getName() + " would help. Use the Report Abuse button. Never use personal details for recoveries or bank PINs!", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Correct! Report any attempt to gain your account details as it is a very serious breach of " + GameWorld.getSettings().getName() + "'s rules. Never use personal details for recoveries or bank PINs!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! Report any attempt to gain your account details as it is a very serious breach of " + GameWorld.getSettings().getName() + "'s rules. Never use personal details for recoveries or bank PINs!", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                     }
@@ -474,15 +474,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 10001:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Correct! The only safe add-on for " + GameWorld.getSettings().getName() + " is the Window client available from our " + GameWorld.getSettings().getName() + " Website.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! The only safe add-on for " + GameWorld.getSettings().getName() + " is the Window client available from our " + GameWorld.getSettings().getName() + " Website.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Wrong! Some programs steal your password without you even knowing, this only requires running the program once, even if you don't use it.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! Some programs steal your password without you even knowing, this only requires running the program once, even if you don't use it.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Wrong! The program may steal your password and is against the rules to use.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! The program may steal your password and is against the rules to use.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                     }
@@ -494,15 +494,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 201:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Wrong! You account may only be used by you.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! You account may only be used by you.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Wrong! Your account may only be used by you.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! Your account may only be used by you.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Correct! You, can you only may use your account.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! You, can you only may use your account.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                     }
@@ -514,15 +514,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 301:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Correct! Your recovery questions will help " + GameWorld.getSettings().getName() + " staff protect and return your account if it is stolen. Never use personal details for recoveries or bank PINs!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! Your recovery questions will help " + GameWorld.getSettings().getName() + " staff protect and return your account if it is stolen. Never use personal details for recoveries or bank PINs!", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Wrong! " + GameWorld.getSettings().getName() + " values players opinions, but we use polls and forums to see what you think. The recoveries are not there to gain personal information about anybody but to protect your account. Never use personal details", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! " + GameWorld.getSettings().getName() + " values players opinions, but we use polls and forums to see what you think. The recoveries are not there to gain personal information about anybody but to protect your account. Never use personal details", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Wrong! Typing random letters into your recoveries won't help you or the " + GameWorld.getSettings().getName() + " staff - you'll never remember them anyway! Never use personal details for recoveries or bank PINs!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! Typing random letters into your recoveries won't help you or the " + GameWorld.getSettings().getName() + " staff - you'll never remember them anyway! Never use personal details for recoveries or bank PINs!", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                     }
@@ -534,15 +534,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 401:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Wrong! You account may only be used by you.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! You account may only be used by you.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Wrong! You account may only be used by you.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! You account may only be used by you.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Correct! You, and you only may use your account.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! You, and you only may use your account.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                     }
@@ -554,15 +554,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 501:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Wrong! Your password should be kept secret from everyone. You should *never* give it out under any circumstances.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! Your password should be kept secret from everyone. You should *never* give it out under any circumstances.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Wrong! Your password should be kept secret from everyone. You should *never* give it out under any circumstances.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! Your password should be kept secret from everyone. You should *never* give it out under any circumstances.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Correct! Your password should be kept secret from everyone. You should *never* give it out under any circumstances.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! Your password should be kept secret from everyone. You should *never* give it out under any circumstances.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                     }
@@ -574,15 +574,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 601:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Wrong! " + GameWorld.getSettings().getName() + " never uses email to contact you, this is a scam and a fake, do not reply to it and delete it straight away. " + GameWorld.getSettings().getName() + " will only contact you through your Game Inbox available on our website.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! " + GameWorld.getSettings().getName() + " never uses email to contact you, this is a scam and a fake, do not reply to it and delete it straight away. " + GameWorld.getSettings().getName() + " will only contact you through your Game Inbox available on our website.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Wrong! " + GameWorld.getSettings().getName() + " would never use such an insecure method to pick you. We will contact you through your Game Inbox available on our website.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! " + GameWorld.getSettings().getName() + " would never use such an insecure method to pick you. We will contact you through your Game Inbox available on our website.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Correct! We only contact our players via the game Inbox which you can access from our " + GameWorld.getSettings().getName() + " website.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! We only contact our players via the game Inbox which you can access from our " + GameWorld.getSettings().getName() + " website.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                     }
@@ -594,15 +594,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 701:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Never changing your recovery questions will lead to an insecure account due to keyloggers or friends knowing enough about you to guess them. Don't use personal details for your recoveries.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Never changing your recovery questions will lead to an insecure account due to keyloggers or friends knowing enough about you to guess them. Don't use personal details for your recoveries.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Correct! it is the ideal option to change your questions but make sure you can remember the answers! Don't use personal details for your recoveries.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! it is the ideal option to change your questions but make sure you can remember the answers! Don't use personal details for your recoveries.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Normally recovery questions will take 14 days to become active, so there's no point in changing them everyday! Don't use personal details for your recoveries.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Normally recovery questions will take 14 days to become active, so there's no point in changing them everyday! Don't use personal details for your recoveries.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                     }
@@ -614,15 +614,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 801:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "This is one solution, however someone will fall for this scam sooner or later. Tell us about it through the " + GameWorld.getSettings().getName() + " website. Remember that moderators are hand picked by " + GameWorld.getSettings().getName() + ".", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "This is one solution, however someone will fall for this scam sooner or later. Tell us about it through the " + GameWorld.getSettings().getName() + " website. Remember that moderators are hand picked by " + GameWorld.getSettings().getName() + ".", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Wrong! This will almost certainly lead to your account being hijacked. No website can make you a moderator as they are hand picked by " + GameWorld.getSettings().getName() + ".", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! This will almost certainly lead to your account being hijacked. No website can make you a moderator as they are hand picked by " + GameWorld.getSettings().getName() + ".", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Correct! By informing us we can have the site taken down so other people will not have their accounts hijacked by this scam.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! By informing us we can have the site taken down so other people will not have their accounts hijacked by this scam.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                     }
@@ -634,11 +634,11 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 1901:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Wrong! " + GameWorld.getSettings().getName() + " does NOT block your PIN so don't type it!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! " + GameWorld.getSettings().getName() + " does NOT block your PIN so don't type it!", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Correct! " + GameWorld.getSettings().getName() + " will not block your PIN so don't type it! Never use personal details for recoveries or bank PINs!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! " + GameWorld.getSettings().getName() + " will not block your PIN so don't type it! Never use personal details for recoveries or bank PINs!", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                     }
@@ -650,15 +650,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 1101:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Wrong! You should logout in case you are attacked or receive a random event. Leaving your character logged in can also allow someone to steal your items or entire account!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! You should logout in case you are attacked or receive a random event. Leaving your character logged in can also allow someone to steal your items or entire account!", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Correct! This is the safest, both in terms of security and keeping your items! Leaving you character logged in can also allow someone to steal your items or entire account!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! This is the safest, both in terms of security and keeping your items! Leaving you character logged in can also allow someone to steal your items or entire account!", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Wrong! You should logout in case you are attacked or receive a random event. Leaving your character logged in can also allow someone to steal your items or entire account!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! You should logout in case you are attacked or receive a random event. Leaving your character logged in can also allow someone to steal your items or entire account!", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                     }
@@ -670,15 +670,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 1112:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Wrong! Always use a unique password purely for your " + GameWorld.getSettings().getName() + " account.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! Always use a unique password purely for your " + GameWorld.getSettings().getName() + " account.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Correct! Always make sure you are entering your password only on the " + GameWorld.getSettings().getName() + " Website as other sites may try to steal it.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! Always make sure you are entering your password only on the " + GameWorld.getSettings().getName() + " Website as other sites may try to steal it.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Wrong! This is very insecure and will may lead to your account being stolen.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! This is very insecure and will may lead to your account being stolen.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                     }
@@ -690,15 +690,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 1201:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "This is a bad idea as if someone happens to find out your bank PIN on " + GameWorld.getSettings().getName() + ", they then have access to your bank account.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "This is a bad idea as if someone happens to find out your bank PIN on " + GameWorld.getSettings().getName() + ", they then have access to your bank account.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Not a good idea because you know how many presents you get for your birthday. So you can imagine how many people know this date. Never use personal details for recoveries or bank PINs!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Not a good idea because you know how many presents you get for your birthday. So you can imagine how many people know this date. Never use personal details for recoveries or bank PINs!", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Well done! Unless you tell someone, they are unlikely to guess who or what you have chosen, and you can always look it up, Never use personal details for recoveries or bank PINs!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Well done! Unless you tell someone, they are unlikely to guess who or what you have chosen, and you can always look it up, Never use personal details for recoveries or bank PINs!", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                     }
@@ -710,15 +710,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 1301:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Correct! Removing the keylogger must be the priority otherwise anything you type can be given away. Remember to change your password and recovery questions afterwards.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! Removing the keylogger must be the priority otherwise anything you type can be given away. Remember to change your password and recovery questions afterwards.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Wrong! If you change your password and recoveries while you still have the keylogger, they will still be insecure. Remove the keylogger first. Never use personal details for recoveries or bank PINs!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! If you change your password and recoveries while you still have the keylogger, they will still be insecure. Remove the keylogger first. Never use personal details for recoveries or bank PINs!", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Wrong! This could mean your account may be accessed by someone else. Remove the keylogger then change your password and recoveries. Never use personal details for recoveries or bank PINs!", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! This could mean your account may be accessed by someone else. Remove the keylogger then change your password and recoveries. Never use personal details for recoveries or bank PINs!", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                     }
@@ -730,15 +730,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 1401:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Correct! A good recovery answer that not many people will know, you won't forget, will stay the same and that you wouldn't accidentally give away. Remember: Don't use personal details for your recoveries.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! A good recovery answer that not many people will know, you won't forget, will stay the same and that you wouldn't accidentally give away. Remember: Don't use personal details for your recoveries.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "This is a bad idea as anyone who knows you could guess them. Remember: Don't use personal details for your recoveries.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "This is a bad idea as anyone who knows you could guess them. Remember: Don't use personal details for your recoveries.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "This is a bad idea because it is very difficult to remember and you won't be able to recover your account! Remember: Don't use personal details for your recoveries.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "This is a bad idea because it is very difficult to remember and you won't be able to recover your account! Remember: Don't use personal details for your recoveries.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                     }
@@ -750,15 +750,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 1501:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Wrong! There is no " + GameWorld.getSettings().getName() + " Lottery! Never give your account details to anyone. Press the 'Report Abuse' button and fill in the offending player's name and the correct category. Don't tell them anything and click the 'Report Abuse' button.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! There is no " + GameWorld.getSettings().getName() + " Lottery! Never give your account details to anyone. Press the 'Report Abuse' button and fill in the offending player's name and the correct category. Don't tell them anything and click the 'Report Abuse' button.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Quite good. But we should try to stop scammers. So please report them using the 'Report Abuse' button.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Quite good. But we should try to stop scammers. So please report them using the 'Report Abuse' button.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Correct! Press the 'Report Abuse' button and fill in the offending player's name and the correct category.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! Press the 'Report Abuse' button and fill in the offending player's name and the correct category.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                     }
@@ -769,13 +769,13 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                     break;
                 case 1601:
                     if (buttonId == 1) {
-                        sendNPCDialogue(player, npcId, "Wrong! This does nothing to help the security of your account. You should reset your questions through the 'Lost password' link on our website.", FaceAnim.OLD_NORMAL);
+                        sendNPCDialogue(player, npcId, "Wrong! This does nothing to help the security of your account. You should reset your questions through the 'Lost password' link on our website.", Chathead.OLD_NORMAL);
                         stage = 99;
                     } else if (buttonId == 2) {
-                        sendNPCDialogue(player, npcId, "Wrong! If you use the Account Management section to change your recovery questions, it will take 14 days to come into effect, someone may have access to your account this time.", FaceAnim.OLD_NORMAL);
+                        sendNPCDialogue(player, npcId, "Wrong! If you use the Account Management section to change your recovery questions, it will take 14 days to come into effect, someone may have access to your account this time.", Chathead.OLD_NORMAL);
                         stage = 99;
                     } else if (buttonId == 3) {
-                        sendNPCDialogue(player, npcId, "Correct! If you provide all the correct information this will reset your questions within 24 hours and make your account secure again.", FaceAnim.OLD_NORMAL);
+                        sendNPCDialogue(player, npcId, "Correct! If you provide all the correct information this will reset your questions within 24 hours and make your account secure again.", Chathead.OLD_NORMAL);
                         stage = 69;
                     }
                     break;
@@ -786,15 +786,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 1701:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Correct! Press the 'Report Abuse' button and fill in the offending player's name and the correct category.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! Press the 'Report Abuse' button and fill in the offending player's name and the correct category.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Quite good. But we should try to stop scammers. So please report them using the 'Report Abuse' button.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Quite good. But we should try to stop scammers. So please report them using the 'Report Abuse' button.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Wrong! " + GameWorld.getSettings().getName() + " never ask for your account information especially to become a player moderator. Press the 'Report Abuse' button and fill in the offending player's name and the correct category.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! " + GameWorld.getSettings().getName() + " never ask for your account information especially to become a player moderator. Press the 'Report Abuse' button and fill in the offending player's name and the correct category.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                     }
@@ -806,15 +806,15 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 1801:
                     switch (buttonId) {
                         case 1:
-                            sendNPCDialogue(player, npcId, "Wrong! There are NO " + GameWorld.getSettings().getName() + " cheats coded into the game and any sites claiming to have cheats are fakes and may lead to your account being stolen if you give them your password.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! There are NO " + GameWorld.getSettings().getName() + " cheats coded into the game and any sites claiming to have cheats are fakes and may lead to your account being stolen if you give them your password.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 2:
-                            sendNPCDialogue(player, npcId, "Wrong! There are NO " + GameWorld.getSettings().getName() + " cheats coded into the game and any sites claiming to have cheats are fakes and may lead to your account being stolen if you give them your password.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Wrong! There are NO " + GameWorld.getSettings().getName() + " cheats coded into the game and any sites claiming to have cheats are fakes and may lead to your account being stolen if you give them your password.", Chathead.OLD_NORMAL);
                             stage = 99;
                             break;
                         case 3:
-                            sendNPCDialogue(player, npcId, "Correct! There are NO " + GameWorld.getSettings().getName() + " cheats coded into the game. Any sites claiming to have cheats are fakes and may lead to your account being stolen if you give them your password.", FaceAnim.OLD_NORMAL);
+                            sendNPCDialogue(player, npcId, "Correct! There are NO " + GameWorld.getSettings().getName() + " cheats coded into the game. Any sites claiming to have cheats are fakes and may lead to your account being stolen if you give them your password.", Chathead.OLD_NORMAL);
                             stage = 69;
                             break;
                     }
@@ -881,7 +881,7 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
             switch (button) {
                 case 18:
                     if (player.getInterfaceManager().close())
-                        sendPlayerDialogue(player, "No thanks, I don't want to die!", FaceAnim.AFRAID);
+                        sendPlayerDialogue(player, "No thanks, I don't want to die!", Chathead.AFRAID);
                     return true;
                 case 17:
                     player.getInterfaceManager().close();

@@ -3,7 +3,7 @@ package content.region.other.braindeath.quest.deal.cutscene
 import content.region.other.braindeath.quest.deal.dialogue.CaptainBraindeathDialogue
 import core.api.*
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import core.game.world.map.Location
@@ -39,15 +39,15 @@ class TeleportCutscene(player: Player) : Cutscene(player) {
                 timedUpdate(4)
             }
 
-            2 -> dialogueUpdate(CAPTAIN, FaceAnim.SAD, "Arrr... 'Tis lookin' bleak...")
+            2 -> dialogueUpdate(CAPTAIN, Chathead.SAD, "Arrr... 'Tis lookin' bleak...")
             3 -> {
-                sendNPCDialogue(player, PIRATE, "Cap'n!", FaceAnim.HAPPY)
+                sendNPCDialogue(player, PIRATE, "Cap'n!", Chathead.HAPPY)
                 addNPC(PIRATE, 1, 4, Direction.NORTH_WEST)
                 timedUpdate(3)
             }
 
             4 -> {
-                sendNPCDialogue(player, PIRATE, "Good news Cap'n!", FaceAnim.HAPPY)
+                sendNPCDialogue(player, PIRATE, "Good news Cap'n!", Chathead.HAPPY)
                 timedUpdate(2)
             }
 
@@ -60,25 +60,25 @@ class TeleportCutscene(player: Player) : Cutscene(player) {
             6 -> {
                 face(getNPC(PIRATE)!!, getNPC(CAPTAIN)!!)
                 face(getNPC(CAPTAIN)!!, getNPC(PIRATE)!!)
-                dialogueUpdate(PIRATE, FaceAnim.HAPPY, "I found us a hero down by the docks!")
+                dialogueUpdate(PIRATE, Chathead.HAPPY, "I found us a hero down by the docks!")
             }
 
-            7 -> dialogueUpdate(CAPTAIN, FaceAnim.FRIENDLY, "Be they heroic, brave and true?")
-            8 -> dialogueUpdate(PIRATE, FaceAnim.HAPPY, "Aye! They also be gullible, tied up and unconscious!")
+            7 -> dialogueUpdate(CAPTAIN, Chathead.FRIENDLY, "Be they heroic, brave and true?")
+            8 -> dialogueUpdate(PIRATE, Chathead.HAPPY, "Aye! They also be gullible, tied up and unconscious!")
             9 ->
                 dialogueUpdate(
                     PIRATE,
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "They were willing to help out some random stranger" +
                         "with a good enough sob story, so I smacked them with a" +
                         "bottle and rowed them over.",
                 )
 
-            10 -> dialogueUpdate(CAPTAIN, FaceAnim.HAPPY, "Brilliant! The island's location will remain a secret!")
-            11 -> dialogueUpdate(CAPTAIN, FaceAnim.HAPPY, "Bring 'em here and wake 'em up.")
+            10 -> dialogueUpdate(CAPTAIN, Chathead.HAPPY, "Brilliant! The island's location will remain a secret!")
+            11 -> dialogueUpdate(CAPTAIN, Chathead.HAPPY, "Bring 'em here and wake 'em up.")
             12 -> {
                 getNPC(CAPTAIN)!!.location.transform(Direction.NORTH)!!
-                dialogueUpdate(CAPTAIN, FaceAnim.HAPPY, "We may make it through this yet...")
+                dialogueUpdate(CAPTAIN, Chathead.HAPPY, "We may make it through this yet...")
                 setQuestStageNonmonotonic(player, 101, 2)
             }
 

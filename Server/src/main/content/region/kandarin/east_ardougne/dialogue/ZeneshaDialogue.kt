@@ -2,7 +2,7 @@ package content.region.kandarin.east_ardougne.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class ZeneshaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.SUSPICIOUS, "Hello there! I sell plate armour. Are you interested?")
+        npcl(Chathead.SUSPICIOUS, "Hello there! I sell plate armour. Are you interested?")
         return true
     }
 

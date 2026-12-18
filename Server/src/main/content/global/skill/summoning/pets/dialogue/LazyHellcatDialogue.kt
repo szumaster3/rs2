@@ -1,7 +1,7 @@
 package content.global.skill.summoning.pets.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -20,34 +20,34 @@ class LazyHellcatDialogue : Dialogue {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.CHILD_NORMAL, "Curling up on a nice rug... or maybe in the fire. Either way is good.")
+        npcl(Chathead.CHILD_NORMAL, "Curling up on a nice rug... or maybe in the fire. Either way is good.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                playerl(FaceAnim.HALF_ASKING, "How are you doing?")
+                playerl(Chathead.HALF_ASKING, "How are you doing?")
                 stage++
             }
 
             1 -> {
-                npcl(FaceAnim.CHILD_NORMAL, "Old, but still ready to scratch your cheeky face!")
+                npcl(Chathead.CHILD_NORMAL, "Old, but still ready to scratch your cheeky face!")
                 stage++
             }
 
             2 -> {
-                playerl(FaceAnim.FRIENDLY, "How old are you now?")
+                playerl(Chathead.FRIENDLY, "How old are you now?")
                 stage++
             }
 
             3 -> {
-                npcl(FaceAnim.CHILD_NORMAL, "Too old to waste time talking to you about the price of fish.")
+                npcl(Chathead.CHILD_NORMAL, "Too old to waste time talking to you about the price of fish.")
                 stage++
             }
 
             4 -> {
-                player(FaceAnim.THINKING, "Fish?")
+                player(Chathead.THINKING, "Fish?")
                 stage = END_DIALOGUE
             }
         }

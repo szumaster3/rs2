@@ -5,7 +5,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.START_DIALOGUE
 import shared.consts.Items
 
@@ -27,7 +27,7 @@ class KatrineDialogueFile : DialogueFile() {
                     }
 
                     2, 3, 4 -> {
-                        playerl(FaceAnim.ASKING,"What am I supposed to be doing again?")
+                        playerl(Chathead.ASKING,"What am I supposed to be doing again?")
                         stage = 10
                     }
 
@@ -39,7 +39,7 @@ class KatrineDialogueFile : DialogueFile() {
                             )
                             stage = 20
                         } else {
-                            playerl(FaceAnim.ASKING,"What am I supposed to be doing again?")
+                            playerl(Chathead.ASKING,"What am I supposed to be doing again?")
                             stage = 10
                         }
                     }
@@ -68,12 +68,12 @@ class KatrineDialogueFile : DialogueFile() {
             3 -> {
                 when (buttonID) {
                     1 -> {
-                        playerl(FaceAnim.ASKING,"Who are all those people in there?")
+                        playerl(Chathead.ASKING,"Who are all those people in there?")
                         stage = 4
                     }
 
                     2 -> {
-                        playerl(FaceAnim.ASKING,"Is there any way I can get the rank of master thief?")
+                        playerl(Chathead.ASKING,"Is there any way I can get the rank of master thief?")
                         stage = 5
                     }
                 }
@@ -105,7 +105,7 @@ class KatrineDialogueFile : DialogueFile() {
             }
 
             9 -> {
-                playerl(FaceAnim.ASKING,"Anything you can suggest?")
+                playerl(Chathead.ASKING,"Anything you can suggest?")
                 stage = 11
             }
 
@@ -188,7 +188,7 @@ class KatrineDialogueFile : DialogueFile() {
             20 -> {
                 when (buttonID) {
                     1 -> {
-                        playerl(FaceAnim.ASKING,"Who are all those people in there?")
+                        playerl(Chathead.ASKING,"Who are all those people in there?")
                         stage = 25
                     }
 

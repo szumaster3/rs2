@@ -3,7 +3,7 @@ package content.region.fremennik.rellekka.miniquest.shadow_maj.dialogue
 import content.region.fremennik.rellekka.miniquest.shadow_maj.GeneralShadow
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.plugin.Initializable
@@ -27,7 +27,7 @@ class SinSeerDialogue(player: Player? = null) : Dialogue(player) {
             !getAttribute(player, GeneralShadow.GS_TRUSTWORTHY, false)
         return when {
             needsNote && !hasNote && getAttribute(player, GeneralShadow.GS_RECEIVED_NOTE, false) -> {
-                npcl(FaceAnim.HALF_ASKING, "Whatcha lookin' at chicken legs? Don't you have a General you should speak to?")
+                npcl(Chathead.HALF_ASKING, "Whatcha lookin' at chicken legs? Don't you have a General you should speak to?")
                 stage = 26
                 true
             }
@@ -38,7 +38,7 @@ class SinSeerDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             else -> {
-                npcl(FaceAnim.SCARED, "My inner eye is clouded from the wave of darkness; give me a moment. What do you want? Augh! Your sins! They BLIND me!")
+                npcl(Chathead.SCARED, "My inner eye is clouded from the wave of darkness; give me a moment. What do you want? Augh! Your sins! They BLIND me!")
                 stage = END_DIALOGUE
                 true
             }
@@ -48,13 +48,13 @@ class SinSeerDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         val hasNote = hasAnItem(player, Items.SIN_SEERS_NOTE_10856).container != null
         when (stage) {
-            0 -> npc(FaceAnim.THINKING, "Are you another one of those 'holier than thou' fools", "wanting to redeem themselves?").also { stage++ }
-            1 -> player(FaceAnim.CALM, "Uh, no actually. I'm trying to join a really evil guy's", "team.").also { stage++ }
-            2 -> npcl(FaceAnim.FRIENDLY, "Really? Finally, something worthwhile.").also { stage++ }
+            0 -> npc(Chathead.THINKING, "Are you another one of those 'holier than thou' fools", "wanting to redeem themselves?").also { stage++ }
+            1 -> player(Chathead.CALM, "Uh, no actually. I'm trying to join a really evil guy's", "team.").also { stage++ }
+            2 -> npcl(Chathead.FRIENDLY, "Really? Finally, something worthwhile.").also { stage++ }
             3 -> npc("It was fun messing with those devotees the first few", "times but, after a while, condemning people to an", "eternity of damnation gets a bit dull.").also { stage++ }
-            4 -> npcl(FaceAnim.HALF_ASKING, "So, whom are you trying to hook up with? Dark priest? Warlord? Penguin?").also { stage++ }
-            5 -> playerl(FaceAnim.FRIENDLY, "Uh, I want to prove to General Khazard I'm trustworthy.").also { stage++ }
-            6 -> npcl(FaceAnim.FRIENDLY, "Oh, that old fart? Is he still around? Humph. I dunno if I can be bothered.").also { stage++ }
+            4 -> npcl(Chathead.HALF_ASKING, "So, whom are you trying to hook up with? Dark priest? Warlord? Penguin?").also { stage++ }
+            5 -> playerl(Chathead.FRIENDLY, "Uh, I want to prove to General Khazard I'm trustworthy.").also { stage++ }
+            6 -> npcl(Chathead.FRIENDLY, "Oh, that old fart? Is he still around? Humph. I dunno if I can be bothered.").also { stage++ }
             7 -> options("Bribe", "Plead").also { stage++ }
             8 -> when (buttonId) {
                 1 -> player("What if I pay you for the trouble - would you then? I", "can't imagine you make much money, seeing people's", "sins and all.").also { stage++ }
@@ -81,7 +81,7 @@ class SinSeerDialogue(player: Player? = null) : Dialogue(player) {
                 addItemOrDrop(player, Items.SIN_SEERS_NOTE_10856)
                 setAttribute(player, GeneralShadow.GS_RECEIVED_NOTE, true)
             }
-            18 -> npcl(FaceAnim.HALF_ASKING, "Ooooh, you're going to learn of his plans and then stab him in the back?").also { stage++ }
+            18 -> npcl(Chathead.HALF_ASKING, "Ooooh, you're going to learn of his plans and then stab him in the back?").also { stage++ }
             19 -> player("Absolutely.").also { stage++ }
             20 -> npc("Fine, give me 40 gold coins and I'll take a look at", "your sins.").also { stage++ }
             21 -> options("Here's the money.", "Never mind.").also { stage++ }
@@ -90,12 +90,12 @@ class SinSeerDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> player("Never mind.").also { stage = END_DIALOGUE }
             }
             23 -> if (!removeItem(player, Item(Items.COINS_995, 40))) {
-                npcl(FaceAnim.HALF_GUILTY, "Sorry, you don't have enough money.").also { stage = END_DIALOGUE }
+                npcl(Chathead.HALF_GUILTY, "Sorry, you don't have enough money.").also { stage = END_DIALOGUE }
             } else {
-                npcl(FaceAnim.NEUTRAL, "You have done many great deeds...but many terrible deeds. Sometimes you do them by accident, but they are still sins.").also { stage++ }
+                npcl(Chathead.NEUTRAL, "You have done many great deeds...but many terrible deeds. Sometimes you do them by accident, but they are still sins.").also { stage++ }
             }
             24 -> npc("No, I would not trust you to walk my dog.").also { stage++ }
-            25 -> npcl(FaceAnim.FRIENDLY, "Give this note to Khazard it will prove you have been to see me.").also { stage = 17 }
+            25 -> npcl(Chathead.FRIENDLY, "Give this note to Khazard it will prove you have been to see me.").also { stage = 17 }
             26 -> options("I lost the note.", "Yes, I should get to that.").also { stage = 28 }
             28 -> when (buttonId) {
                 1 -> player("I lost the note.").also { stage++ }

@@ -2,7 +2,7 @@ package content.region.desert.quest.deserttreasure
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -38,7 +38,7 @@ class DiamondOfIceListeners : InteractionListener {
                                 "Take this and dry those tears..."
                             ).also { stage++ }
 
-                            1 -> npc(FaceAnim.OLD_NEARLY_CRYING, "(sniff)").also {
+                            1 -> npc(Chathead.OLD_NEARLY_CRYING, "(sniff)").also {
                                 stage = END_DIALOGUE
                             }
                         }

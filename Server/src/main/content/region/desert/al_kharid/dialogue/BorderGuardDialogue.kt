@@ -6,7 +6,7 @@ import core.api.isQuestComplete
 import core.game.dialogue.DialogueFile
 import core.game.world.map.Location
 import core.tools.END_DIALOGUE
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import shared.consts.NPCs
 
 /**
@@ -30,9 +30,9 @@ class BorderGuardDialogue(private var gateLocation: Location? = null) : Dialogue
                 stage++
             }
             1 -> if (!isQuestComplete(p, Quests.PRINCE_ALI_RESCUE.questName)) {
-                npcl(NPCs.BORDER_GUARD_7912, FaceAnim.FRIENDLY, "You must pay a toll of 10 gold coins to pass.").also { stage++ }
+                npcl(NPCs.BORDER_GUARD_7912, Chathead.FRIENDLY, "You must pay a toll of 10 gold coins to pass.").also { stage++ }
             } else {
-                npcl(NPCs.BORDER_GUARD_7912, FaceAnim.FRIENDLY, "You may pass for free, you are a friend of Al-Kharid.").also { stage = 100 }
+                npcl(NPCs.BORDER_GUARD_7912, Chathead.FRIENDLY, "You may pass for free, you are a friend of Al-Kharid.").also { stage = 100 }
             }
 
             2 -> options("Okay, I'll pay.", "Who does my money go to?", "No thanks, I'll walk around.").also { stage++ }
@@ -43,7 +43,7 @@ class BorderGuardDialogue(private var gateLocation: Location? = null) : Dialogue
                 3 -> player("No thanks, I'll walk around.").also { stage++ }
             }
 
-            4 -> npcl(NPCs.BORDER_GUARD_7912, FaceAnim.FRIENDLY, "As you wish. Don't go too near the scorpions.").also { stage = END_DIALOGUE }
+            4 -> npcl(NPCs.BORDER_GUARD_7912, Chathead.FRIENDLY, "As you wish. Don't go too near the scorpions.").also { stage = END_DIALOGUE }
             20 -> npc(NPCs.BORDER_GUARD_7912, "The money goes to the city of Al-Kharid.", "Will you pay the toll?").also { stage++ }
             21 -> options("Okay, I'll pay.", "No thanks, I'll walk around.").also { stage++ }
             22 -> when (buttonID) {

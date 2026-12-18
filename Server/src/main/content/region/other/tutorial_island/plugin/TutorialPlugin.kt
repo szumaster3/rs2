@@ -3,7 +3,7 @@ package content.region.other.tutorial_island.plugin
 import content.data.GameAttributes
 import content.region.other.tutorial_island.dialogue.BankerGuideDialogue
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
@@ -137,7 +137,7 @@ class TutorialPlugin : InteractionListener {
 
         on(QUEST_LADDER_DOWN, IntType.SCENERY, "climb-down") { player, node ->
             if (getAttribute(player, GameAttributes.TUTORIAL_STAGE, 0) < 29) {
-                sendNPCDialogue(player, NPCs.NEWBIE_QUEST_INSTRUCTOR_949, "I don't think you're ready to go down there yet.", FaceAnim.HALF_GUILTY)
+                sendNPCDialogue(player, NPCs.NEWBIE_QUEST_INSTRUCTOR_949, "I don't think you're ready to go down there yet.", Chathead.HALF_GUILTY)
                 return@on false
             }
 
@@ -198,11 +198,11 @@ class TutorialPlugin : InteractionListener {
                 return@on true
             }
             if (stage == 54) {
-                sendNPCDialogueLines(player, NPCs.NEWBIE_COMBAT_INSTRUCTOR_944, FaceAnim.ANNOYED, false, "No, don't enter the pit. Range the rats from outside the cage.")
+                sendNPCDialogueLines(player, NPCs.NEWBIE_COMBAT_INSTRUCTOR_944, Chathead.ANNOYED, false, "No, don't enter the pit. Range the rats from outside the cage.")
                 return@on false
             }
             if (stage !in 50..53) {
-                sendNPCDialogueLines(player, NPCs.NEWBIE_COMBAT_INSTRUCTOR_944, FaceAnim.ANNOYED, false, "Oi, get away from there!", "Don't enter my rat pen unless I say so!")
+                sendNPCDialogueLines(player, NPCs.NEWBIE_COMBAT_INSTRUCTOR_944, Chathead.ANNOYED, false, "Oi, get away from there!", "Don't enter my rat pen unless I say so!")
                 return@on false
             }
             if (stage == 50) {

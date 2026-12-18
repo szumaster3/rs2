@@ -6,7 +6,7 @@ import content.region.misthalin.varrock.quest.romeo.cutscene.RomeoAndJulietCutsc
 import core.api.*
 import core.game.activity.ActivityManager
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -42,25 +42,25 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
         }
         when (getQuestStage(player, Quests.ROMEO_JULIET.questName)) {
             0 -> {
-                npc(FaceAnim.HALF_GUILTY, "Juliet. Juliet, where art thou Juliet?", "Have you seen my Juliet?")
+                npc(Chathead.HALF_GUILTY, "Juliet. Juliet, where art thou Juliet?", "Have you seen my Juliet?")
                 stage = 0
             }
 
             10 -> {
-                npc(FaceAnim.HALF_GUILTY, "Go and speak with Juliet!")
+                npc(Chathead.HALF_GUILTY, "Go and speak with Juliet!")
                 stage = 457
             }
 
             20 -> if (!player.inventory.contains(755, 1)) {
-                player(FaceAnim.HALF_GUILTY, "Romeo...great news...I've been in touch with Juliet!")
+                player(Chathead.HALF_GUILTY, "Romeo...great news...I've been in touch with Juliet!")
                 stage = 300
             } else {
-                player(FaceAnim.HALF_GUILTY, "Romeo...great news...I've been in touch with Juliet!", "She's written a message for you...")
+                player(Chathead.HALF_GUILTY, "Romeo...great news...I've been in touch with Juliet!", "She's written a message for you...")
                 stage = 400
             }
 
             30 -> {
-                player(FaceAnim.HALF_GUILTY, "Hey again Romeo!")
+                player(Chathead.HALF_GUILTY, "Hey again Romeo!")
                 stage = 800
             }
 
@@ -104,59 +104,59 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
 
             1 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_GUILTY, "No sorry. I haven't seen her.")
+                    player(Chathead.HALF_GUILTY, "No sorry. I haven't seen her.")
                     stage = 200
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_GUILTY, "Perhaps I can help find her for you? What does she", "look like?")
+                    player(Chathead.HALF_GUILTY, "Perhaps I can help find her for you? What does she", "look like?")
                     stage = 10
                 }
             }
 
             10 -> {
-                npc(FaceAnim.HALF_GUILTY, "Oh would you? That would be great! She has this sort", "of hair...")
+                npc(Chathead.HALF_GUILTY, "Oh would you? That would be great! She has this sort", "of hair...")
                 stage = 11
             }
 
             11 -> {
-                player(FaceAnim.HALF_GUILTY, "Hair...check..")
+                player(Chathead.HALF_GUILTY, "Hair...check..")
                 stage = 12
             }
 
             12 -> {
-                npc(FaceAnim.HALF_GUILTY, "...and she these...great lips...")
+                npc(Chathead.HALF_GUILTY, "...and she these...great lips...")
                 stage = 13
             }
 
             13 -> {
-                player(FaceAnim.HALF_GUILTY, "Lips...right.")
+                player(Chathead.HALF_GUILTY, "Lips...right.")
                 stage = 14
             }
 
             14 -> {
-                npc(FaceAnim.HALF_GUILTY, "Oh and she has these lovely shoulders as well..")
+                npc(Chathead.HALF_GUILTY, "Oh and she has these lovely shoulders as well..")
                 stage = 15
             }
 
             15 -> {
-                player(FaceAnim.HALF_GUILTY, "Shoulders...right so she has hair, lips and shoulders...that", "should cut it down a bit.")
+                player(Chathead.HALF_GUILTY, "Shoulders...right so she has hair, lips and shoulders...that", "should cut it down a bit.")
                 stage = 16
             }
 
             16 -> {
-                npc(FaceAnim.HALF_GUILTY, "Oh yes, Juliet Is very different...please tell her that she", "is the love of my long and that I life to be with her?")
+                npc(Chathead.HALF_GUILTY, "Oh yes, Juliet Is very different...please tell her that she", "is the love of my long and that I life to be with her?")
                 stage = 17
             }
 
             17 -> {
-                player(FaceAnim.HALF_GUILTY, "What?", "Surely you mean that 'she is the love of your life and", "that you long to be with her?")
+                player(Chathead.HALF_GUILTY, "What?", "Surely you mean that 'she is the love of your life and", "that you long to be with her?")
                 stage = 18
             }
 
             18 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Oh yeah...what you said...tell her that, it sounds much",
                     "better!",
                     "Oh you're so good at this!",
@@ -175,13 +175,13 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
 
             20 -> when (buttonId) {
                 1 -> {
-                    playerl(FaceAnim.HALF_GUILTY, "Yes, ok, I'll let her know.")
+                    playerl(Chathead.HALF_GUILTY, "Yes, ok, I'll let her know.")
                     stage = 100
                 }
 
                 2 -> {
                     playerl(
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                         "Sorry Romeo, I've got better things to do right now but maybe latter?",
                     )
                     stage = END_DIALOGUE
@@ -191,32 +191,32 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             100 -> {
-                npcl(FaceAnim.HALF_GUILTY, "Oh great! And tell her that I want to kiss her a give.")
+                npcl(Chathead.HALF_GUILTY, "Oh great! And tell her that I want to kiss her a give.")
                 setQuestStage(player, Quests.ROMEO_JULIET.questName, 10)
                 updateQuestTab(player)
                 stage = 101
             }
 
             101 -> {
-                playerl(FaceAnim.HALF_GUILTY, "You mean you want to give her a kiss!")
+                playerl(Chathead.HALF_GUILTY, "You mean you want to give her a kiss!")
                 stage = 102
             }
 
             102 -> {
-                npcl(FaceAnim.HALF_GUILTY, "Oh you're good...you are good!")
+                npcl(Chathead.HALF_GUILTY, "Oh you're good...you are good!")
                 stage = 103
             }
 
             103 -> {
                 npcl(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "I see I've picked a true professional...!",
                 )
                 stage = 104
             }
 
             104 -> {
-                npc(FaceAnim.HALF_GUILTY, "Ok, thanks.")
+                npc(Chathead.HALF_GUILTY, "Ok, thanks.")
                 stage = 106
             }
 
@@ -224,32 +224,32 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> {}
                 2 -> {}
                 3 -> {
-                    npc(FaceAnim.HALF_GUILTY, "Ok, thanks.")
+                    npc(Chathead.HALF_GUILTY, "Ok, thanks.")
                     stage = 106
                 }
             }
 
             106 -> end()
             200 -> {
-                npc(FaceAnim.HALF_GUILTY, "If you do see her please tell me!")
+                npc(Chathead.HALF_GUILTY, "If you do see her please tell me!")
                 stage = 201
             }
 
             201 -> end()
             230 -> {
-                npcl(FaceAnim.HALF_GUILTY, "Please, oh please! Tell me where you have seen my juliet.")
+                npcl(Chathead.HALF_GUILTY, "Please, oh please! Tell me where you have seen my juliet.")
                 stage = 231
             }
 
             231 -> {
-                player(FaceAnim.HALF_GUILTY, "I found her alone on a balcony!")
+                player(Chathead.HALF_GUILTY, "I found her alone on a balcony!")
                 stage = 255
             }
 
             255 -> end()
             300 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Oh great! That is great news! Well done...well done...",
                     "what a total success!",
                 )
@@ -257,47 +257,47 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             301 -> {
-                player(FaceAnim.HALF_GUILTY, "Yes, and she gave me a message to give you...")
+                player(Chathead.HALF_GUILTY, "Yes, and she gave me a message to give you...")
                 stage = 302
             }
 
             302 -> {
-                npc(FaceAnim.HALF_GUILTY, "Ohh great! A message...wow!")
+                npc(Chathead.HALF_GUILTY, "Ohh great! A message...wow!")
                 stage = 303
             }
 
             303 -> {
-                player(FaceAnim.HALF_GUILTY, "Yes!")
+                player(Chathead.HALF_GUILTY, "Yes!")
                 stage = 304
             }
 
             304 -> {
-                npc(FaceAnim.HALF_GUILTY, "A message...oh, I can't wait to read what my dear Juliet", "has to say....")
+                npc(Chathead.HALF_GUILTY, "A message...oh, I can't wait to read what my dear Juliet", "has to say....")
                 stage = 305
             }
 
             305 -> {
-                player(FaceAnim.HALF_GUILTY, "I know...it's exiting isn't it...?")
+                player(Chathead.HALF_GUILTY, "I know...it's exiting isn't it...?")
                 stage = 306
             }
 
             306 -> {
-                npc(FaceAnim.HALF_GUILTY, "Yes...yes...")
+                npc(Chathead.HALF_GUILTY, "Yes...yes...")
                 stage = 307
             }
 
             307 -> {
-                npc(FaceAnim.HALF_GUILTY, "...")
+                npc(Chathead.HALF_GUILTY, "...")
                 stage = 308
             }
 
             308 -> {
-                npc(FaceAnim.OLD_SNEAKY, "You've lost the message haven't you?")
+                npc(Chathead.OLD_SNEAKY, "You've lost the message haven't you?")
                 stage = 309
             }
 
             309 -> {
-                player(FaceAnim.HALF_GUILTY, "Yep, haven't got a clue where it is.")
+                player(Chathead.HALF_GUILTY, "Yep, haven't got a clue where it is.")
                 stage = 310
             }
 
@@ -370,7 +370,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             411 -> {
-                npcl(FaceAnim.NEUTRAL, "What? '...great affection for you. Father opposes our..")
+                npcl(Chathead.NEUTRAL, "What? '...great affection for you. Father opposes our..")
                 stage = 412
             }
 
@@ -579,7 +579,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             500 -> {
-                npcl(FaceAnim.NEUTRAL, "Not so good my friend...I miss Judi..., Junie..., Jooopie...")
+                npcl(Chathead.NEUTRAL, "Not so good my friend...I miss Judi..., Junie..., Jooopie...")
                 stage = 501
             }
 
@@ -644,7 +644,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             241 -> {
-                playerl(FaceAnim.NEUTRAL, "Yeah, I think so...but the word potion-ey doesn't exist.")
+                playerl(Chathead.NEUTRAL, "Yeah, I think so...but the word potion-ey doesn't exist.")
                 stage = 242
             }
 
@@ -786,7 +786,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
                             PacketRepository.send(Encoders578.CAMERA_VIEW_PACKET, rot!!)
                             interpreter.sendDialogues(
                                 player,
-                                FaceAnim.HALF_GUILTY,
+                                Chathead.HALF_GUILTY,
                                 "You go over to her...and I'll go and wait over here...",
                             )
                             stage = 743
@@ -843,7 +843,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             747 -> {
-                interpreter.sendDialogues(phill!!, FaceAnim.HALF_GUILTY, "Hi Romeo...I'm Phillipa!")
+                interpreter.sendDialogues(phill!!, Chathead.HALF_GUILTY, "Hi Romeo...I'm Phillipa!")
                 stage = 748
             }
 
@@ -854,7 +854,7 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             749 -> {
-                interpreter.sendDialogues(phill!!, FaceAnim.HALF_GUILTY, "It's a shame about Juliet...but perhaps we can meet up", "later?")
+                interpreter.sendDialogues(phill!!, Chathead.HALF_GUILTY, "It's a shame about Juliet...but perhaps we can meet up", "later?")
                 stage = 750
             }
 

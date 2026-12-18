@@ -3,7 +3,7 @@ package content.global.random.event.pillory
 import content.data.GameAttributes
 import content.data.RandomEvent
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.system.timer.impl.AntiMacro
 import core.game.world.map.Location
@@ -116,7 +116,7 @@ object PilloryUtils {
             sendNPCDialogueLines(
                 player,
                 NPCs.PILLORY_TRAMP_THROWER_YANILLE_2794,
-                FaceAnim.OLD_ANGRY1,
+                Chathead.OLD_ANGRY1,
                 false,
                 "Bah, that's not right.",
                 "Use the key that matches the hole",

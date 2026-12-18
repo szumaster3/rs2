@@ -5,7 +5,7 @@ import content.data.Quests
 import content.global.skill.summoning.pets.Pets
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -20,7 +20,7 @@ class WendyDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any): Boolean {
         npc = args[0] as NPC
-        playerl(FaceAnim.HAPPY, "Oh, hello.")
+        playerl(Chathead.HAPPY, "Oh, hello.")
         stage = 0
         return true
     }
@@ -42,11 +42,11 @@ class WendyDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             1 -> when (buttonId) {
-                1 -> { playerl(FaceAnim.HALF_ASKING, "Who are you?"); stage = 10 }
-                2 -> { playerl(FaceAnim.HALF_ASKING, "What are you doing?"); stage = 20 }
-                3 -> { playerl(FaceAnim.HALF_ASKING, "If you don't mind my saying so, you look a little lost."); stage = 30 }
-                4 -> { playerl(FaceAnim.HALF_ASKING, "Can you make my cat purple?"); stage = 60 }
-                5 -> { playerl(FaceAnim.HALF_ASKING, "Can you remove the purple from a cat?"); stage = 70 }
+                1 -> { playerl(Chathead.HALF_ASKING, "Who are you?"); stage = 10 }
+                2 -> { playerl(Chathead.HALF_ASKING, "What are you doing?"); stage = 20 }
+                3 -> { playerl(Chathead.HALF_ASKING, "If you don't mind my saying so, you look a little lost."); stage = 30 }
+                4 -> { playerl(Chathead.HALF_ASKING, "Can you make my cat purple?"); stage = 60 }
+                5 -> { playerl(Chathead.HALF_ASKING, "Can you remove the purple from a cat?"); stage = 70 }
             }
 
             10 -> {
@@ -55,27 +55,27 @@ class WendyDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             20 -> {
-                npcl(FaceAnim.FRIENDLY, "I'm travelling with Maggie, trying to learn the ways of witchcraft.")
+                npcl(Chathead.FRIENDLY, "I'm travelling with Maggie, trying to learn the ways of witchcraft.")
                 stage++
             }
 
             21 -> { player("And what are you learning at the moment?"); stage++ }
-            22 -> { npcl(FaceAnim.FRIENDLY, "I'm learning all about - um, hold on...let me just think..."); stage++ }
-            23 -> { npcl(FaceAnim.FRIENDLY, "It was something really quite fascinating, I'm sure..."); stage++ }
-            24 -> { npcl(FaceAnim.THINKING, "Uh..."); stage++ }
-            25 -> { npcl(FaceAnim.THINKING, "Hmm..."); stage++ }
+            22 -> { npcl(Chathead.FRIENDLY, "I'm learning all about - um, hold on...let me just think..."); stage++ }
+            23 -> { npcl(Chathead.FRIENDLY, "It was something really quite fascinating, I'm sure..."); stage++ }
+            24 -> { npcl(Chathead.THINKING, "Uh..."); stage++ }
+            25 -> { npcl(Chathead.THINKING, "Hmm..."); stage++ }
             26 -> { player("Look, don't worry about it, really."); stage++ }
             27 -> {
-                npcl(FaceAnim.FRIENDLY, "Sorry, I can't quite recall at the moment, but I'm sure it will come back to me, sooner or later.")
+                npcl(Chathead.FRIENDLY, "Sorry, I can't quite recall at the moment, but I'm sure it will come back to me, sooner or later.")
                 stage = 0
             }
 
             30 -> {
-                npcl(FaceAnim.FRIENDLY, "It's funny - I get that a lot! I don't think I'm lost...not at the moment, at least.")
+                npcl(Chathead.FRIENDLY, "It's funny - I get that a lot! I don't think I'm lost...not at the moment, at least.")
                 stage++
             }
             31 -> {
-                npcl(FaceAnim.FRIENDLY, "Keeping track of where one is isn't a problem, is it? I think it's more that I keep forgetting where I'm going.")
+                npcl(Chathead.FRIENDLY, "Keeping track of where one is isn't a problem, is it? I think it's more that I keep forgetting where I'm going.")
                 stage++
             }
             32 -> {
@@ -83,13 +83,13 @@ class WendyDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 33
             }
             33 -> when (buttonId) {
-                1 -> { playerl(FaceAnim.HALF_ASKING, "What do you mean?"); stage = 40 }
-                2 -> { playerl(FaceAnim.HALF_ASKING, "So where are you going?"); stage = 50 }
+                1 -> { playerl(Chathead.HALF_ASKING, "What do you mean?"); stage = 40 }
+                2 -> { playerl(Chathead.HALF_ASKING, "So where are you going?"); stage = 50 }
             }
 
-            40 -> { npcl(FaceAnim.FRIENDLY, "Well, it's just that there are so many interesting things to do and see, really!"); stage++ }
-            41 -> { npcl(FaceAnim.FRIENDLY, "It's all well and good to make plans for myself, but I always seem to get distracted along the way."); stage++ }
-            42 -> { playerl(FaceAnim.HALF_ASKING, "Distracted? By what?"); stage++ }
+            40 -> { npcl(Chathead.FRIENDLY, "Well, it's just that there are so many interesting things to do and see, really!"); stage++ }
+            41 -> { npcl(Chathead.FRIENDLY, "It's all well and good to make plans for myself, but I always seem to get distracted along the way."); stage++ }
+            42 -> { playerl(Chathead.HALF_ASKING, "Distracted? By what?"); stage++ }
             43 -> { npcl(null, "Oh, well, you know. A pretty flower. A little impling flying by. A fluffy cat that looks like it needs a scratch under its chin."); stage++ }
             44 -> { npcl(null, "I see things like that and my best-laid plans just seem to fly right out of my head!"); stage++ }
             45 -> { player("Hmm, I can see how they might."); stage = 0 }
@@ -115,11 +115,11 @@ class WendyDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             70 -> {
-                npcl(FaceAnim.AFRAID, "I'm afraid that once the spell is cast, it's cast for good. I haven't figured out how to undo the purple yet.")
+                npcl(Chathead.AFRAID, "I'm afraid that once the spell is cast, it's cast for good. I haven't figured out how to undo the purple yet.")
                 stage++
             }
 
-            71 -> { player(FaceAnim.HALF_CRYING, "Ah, right. Hmm."); stage = 100 }
+            71 -> { player(Chathead.HALF_CRYING, "Ah, right. Hmm."); stage = 100 }
             100 -> end()
         }
         return true

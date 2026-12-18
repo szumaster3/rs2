@@ -2,7 +2,7 @@ package content.region.other.ape_atoll.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -20,9 +20,9 @@ class SolihibDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if(!inEquipment(player, Items.MSPEAK_AMULET_4022)) {
-            npc(FaceAnim.OLD_DEFAULT, "Ah! Ah Uh Ah! Ook Ook! Ah Uh Ah!")
+            npc(Chathead.OLD_DEFAULT, "Ah! Ah Uh Ah! Ook Ook! Ah Uh Ah!")
         } else {
-            npc(FaceAnim.OLD_DEFAULT, "Would you like to buy or sell some food?")
+            npc(Chathead.OLD_DEFAULT, "Would you like to buy or sell some food?")
             stage = 1
         }
 

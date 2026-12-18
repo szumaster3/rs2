@@ -6,7 +6,7 @@ import content.region.kandarin.east_ardougne.quest.biohazard.dialogue.KingLathas
 import content.region.kandarin.gnome_stronghold.quest.makinghistory.MHUtils
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -35,17 +35,17 @@ class KingLathasDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             historyStage == 99 && hasAnItem(player, Items.LETTER_6757).exists() -> {
-                npcl(FaceAnim.FRIENDLY, "Have you taken that letter to Jorral yet?")
+                npcl(Chathead.FRIENDLY, "Have you taken that letter to Jorral yet?")
                 stage = 9
             }
 
             historyStage == 99 && !hasAnItem(player, Items.LETTER_6757).exists() -> {
-                playerl(FaceAnim.FRIENDLY, "Excuse me sire, but I seem to have lost that letter you gave me.")
+                playerl(Chathead.FRIENDLY, "Excuse me sire, but I seem to have lost that letter you gave me.")
                 stage = 10
             }
 
             historyStage in 1..98 && progress == 3 && inInventory(player, Items.LETTER_6756) -> {
-                npcl(FaceAnim.FRIENDLY, "What would you like to talk about?")
+                npcl(Chathead.FRIENDLY, "What would you like to talk about?")
             }
 
             else -> {
@@ -62,26 +62,26 @@ class KingLathasDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Jorral and the outpost", "West Ardougne").also { stage++ }
             1 -> when (buttonId) {
-                1 -> playerl(FaceAnim.FRIENDLY, "Jorral and the outpost").also { stage++ }
-                2 -> playerl(FaceAnim.FRIENDLY, "West Ardougne").also { stage++ }
+                1 -> playerl(Chathead.FRIENDLY, "Jorral and the outpost").also { stage++ }
+                2 -> playerl(Chathead.FRIENDLY, "West Ardougne").also { stage++ }
             }
-            2 -> playerl(FaceAnim.FRIENDLY, "Excuse me. I have been asked to hand you this from Jorral at the outpost.").also { stage++ }
-            3 -> npcl(FaceAnim.FRIENDLY, "I see.").also { stage++ }
+            2 -> playerl(Chathead.FRIENDLY, "Excuse me. I have been asked to hand you this from Jorral at the outpost.").also { stage++ }
+            3 -> npcl(Chathead.FRIENDLY, "I see.").also { stage++ }
             4 -> sendItemDialogue(player, Items.LETTER_6756, "The King reads the letter.").also { stage++ }
-            5 -> npcl(FaceAnim.FRIENDLY, "I had no idea that place had any value at all! All this about my great-grandfather and Jorral's plans to make it into a museum makes for a convincing case.").also { stage++ }
-            6 -> playerl(FaceAnim.FRIENDLY, "I am sure he only wants what is best.").also { stage++ }
-            7 -> npcl(FaceAnim.FRIENDLY, "Very well, I will comply with his request. Take this letter back to him with my kind regards.").also { stage++ }
+            5 -> npcl(Chathead.FRIENDLY, "I had no idea that place had any value at all! All this about my great-grandfather and Jorral's plans to make it into a museum makes for a convincing case.").also { stage++ }
+            6 -> playerl(Chathead.FRIENDLY, "I am sure he only wants what is best.").also { stage++ }
+            7 -> npcl(Chathead.FRIENDLY, "Very well, I will comply with his request. Take this letter back to him with my kind regards.").also { stage++ }
             8 -> {
                 if (getQuestStage(player, Quests.MAKING_HISTORY.questName) in 1..98 &&
                     getVarbit(player, MHUtils.PROGRESS) == 3 && removeItem(player, Items.LETTER_6756)) {
                     end()
-                    playerl(FaceAnim.FRIENDLY, "Thank you.")
+                    playerl(Chathead.FRIENDLY, "Thank you.")
                     addItemOrDrop(player, Items.LETTER_6757)
                     setQuestStage(player, Quests.MAKING_HISTORY.questName, 99)
                 }
             }
-            9 -> playerl(FaceAnim.FRIENDLY, "I'm working on it!").also { stage = END_DIALOGUE }
-            10 -> npcl(FaceAnim.FRIENDLY, "Very well, take another.").also { stage++ }
+            9 -> playerl(Chathead.FRIENDLY, "I'm working on it!").also { stage = END_DIALOGUE }
+            10 -> npcl(Chathead.FRIENDLY, "Very well, take another.").also { stage++ }
             11 -> {
                 end()
                 if (getQuestStage(player, Quests.MAKING_HISTORY.questName) == 99 && !hasAnItem(player, Items.LETTER_6757).exists()) {

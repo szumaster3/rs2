@@ -1,7 +1,7 @@
 package content.global.skill.summoning.pets.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -36,11 +36,11 @@ class SquirrelDialogue(player: Player? = null) : Dialogue(player) {
         stage = 0
 
         when (branch) {
-            0 -> npcl(FaceAnim.CHILD_NORMAL, "Throw a ball for me!")
-            1 -> npcl(FaceAnim.CHILD_NORMAL, "Gimme a nut!")
-            2 -> npcl(FaceAnim.CHILD_NORMAL, "Stop doing that and play with me!")
-            3 -> npcl(FaceAnim.CHILD_NORMAL, "This is boring, take me someplace fun.")
-            4 -> npcl(FaceAnim.CHILD_NORMAL, "Is it nearly nut time?")
+            0 -> npcl(Chathead.CHILD_NORMAL, "Throw a ball for me!")
+            1 -> npcl(Chathead.CHILD_NORMAL, "Gimme a nut!")
+            2 -> npcl(Chathead.CHILD_NORMAL, "Stop doing that and play with me!")
+            3 -> npcl(Chathead.CHILD_NORMAL, "This is boring, take me someplace fun.")
+            4 -> npcl(Chathead.CHILD_NORMAL, "Is it nearly nut time?")
         }
 
         return true
@@ -49,32 +49,32 @@ class SquirrelDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(componentID: Int, buttonID: Int): Boolean {
         when (branch) {
             0 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Are you part-dog or something?"); stage++ }
-                1 -> { npcl(FaceAnim.CHILD_NORMAL, "What's a dog?"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "It's another kind of animal. Squirrels are more famous for eating nuts than chasing balls."); stage++ }
-                3 -> { npcl(FaceAnim.CHILD_NORMAL, "Give me a nut, then!"); stage++ }
-                4 -> { playerl(FaceAnim.FRIENDLY, "I walked into that one, didn't I?"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Are you part-dog or something?"); stage++ }
+                1 -> { npcl(Chathead.CHILD_NORMAL, "What's a dog?"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "It's another kind of animal. Squirrels are more famous for eating nuts than chasing balls."); stage++ }
+                3 -> { npcl(Chathead.CHILD_NORMAL, "Give me a nut, then!"); stage++ }
+                4 -> { playerl(Chathead.FRIENDLY, "I walked into that one, didn't I?"); stage = END_DIALOGUE }
             }
 
             1 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Not just now, I wouldn't want to spoil your dinner with one."); stage++ }
-                1 -> { npcl(FaceAnim.CHILD_NORMAL, "Awww..."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Not just now, I wouldn't want to spoil your dinner with one."); stage++ }
+                1 -> { npcl(Chathead.CHILD_NORMAL, "Awww..."); stage = END_DIALOGUE }
             }
 
             2 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Okay, but just for a minute, I'm busy."); stage++ }
-                1 -> { npcl(FaceAnim.CHILD_NORMAL, "Yay!"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Okay, but just for a minute, I'm busy."); stage++ }
+                1 -> { npcl(Chathead.CHILD_NORMAL, "Yay!"); stage = END_DIALOGUE }
             }
 
             3 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "I'll be done in a moment, and you can play here if you want."); stage++ }
-                1 -> { npcl(FaceAnim.CHILD_NORMAL, "Huzzah!"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "I'll be done in a moment, and you can play here if you want."); stage++ }
+                1 -> { npcl(Chathead.CHILD_NORMAL, "Huzzah!"); stage = END_DIALOGUE }
             }
 
             4 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Didn't you just ask me that a little while ago?"); stage++ }
-                1 -> { npcl(FaceAnim.CHILD_NORMAL, "Maybe."); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "Then whatever answer I gave still applies now."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Didn't you just ask me that a little while ago?"); stage++ }
+                1 -> { npcl(Chathead.CHILD_NORMAL, "Maybe."); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "Then whatever answer I gave still applies now."); stage = END_DIALOGUE }
             }
         }
         return true

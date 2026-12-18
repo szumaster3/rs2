@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -87,49 +87,49 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
             START_DIALOGUE -> {
                 when (it) {
                     Items.UNIDENTIFIED_LIQUID_702 -> {
-                        player(FaceAnim.THINKING, "Do you know what this is?")
+                        player(Chathead.THINKING, "Do you know what this is?")
                         stage = 1
                     }
 
                     Items.NITROGLYCERIN_703 -> {
-                        player(FaceAnim.THINKING, "Can you tell me any more about this?")
+                        player(Chathead.THINKING, "Can you tell me any more about this?")
                         stage = 10
                     }
 
                     Items.CHEMICAL_POWDER_700 -> {
-                        player(FaceAnim.THINKING, "Do you know what this powder is?")
+                        player(Chathead.THINKING, "Do you know what this powder is?")
                         stage = 20
                     }
 
                     Items.ANCIENT_TALISMAN_681 -> {
                         if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) !in 6..7) {
-                            npcl(FaceAnim.FRIENDLY, "Unusual... A ceremonial ornament to the god Zaros.")
+                            npcl(Chathead.FRIENDLY, "Unusual... A ceremonial ornament to the god Zaros.")
                             stage = END_DIALOGUE
                             return
                         }
-                        npcl(FaceAnim.FRIENDLY, "Unusual... This object doesn't appear right...")
+                        npcl(Chathead.FRIENDLY, "Unusual... This object doesn't appear right...")
                         stage = 30
                     }
 
                     Items.STONE_TABLET_699 -> {
                         if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) != 11) {
-                            npcl(FaceAnim.FRIENDLY, "An ancient tablet bearing the name of Zaros.")
+                            npcl(Chathead.FRIENDLY, "An ancient tablet bearing the name of Zaros.")
                             stage = END_DIALOGUE
                             return
                         }
-                        playerl(FaceAnim.FRIENDLY, "I found this in a hidden cavern beneath the site.")
+                        playerl(Chathead.FRIENDLY, "I found this in a hidden cavern beneath the site.")
                         stage = 50
                     }
 
                     else -> {
-                        npcl(FaceAnim.FRIENDLY, "I don't think that has any archaeological significance.")
+                        npcl(Chathead.FRIENDLY, "I don't think that has any archaeological significance.")
                         stage = 100
                     }
                 }
             }
 
             1 -> {
-                npcl(FaceAnim.WORRIED, "Where did you get this?")
+                npcl(Chathead.WORRIED, "Where did you get this?")
                 stage = 2
             }
 
@@ -140,7 +140,7 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
 
             3 -> {
                 npcl(
-                    FaceAnim.WORRIED,
+                    Chathead.WORRIED,
                     "This is a VERY dangerous liquid called nitroglycerin. Be careful how you handle it. Don't drop it or it will explode!",
                 )
                 stage = 4
@@ -153,14 +153,14 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
 
             10 -> {
                 npcl(
-                    FaceAnim.WORRIED,
+                    Chathead.WORRIED,
                     "Nitroglycerin! This is a dangerous substance. This is normally mixed with other chemicals to produce a potent compound.",
                 )
                 stage = 11
             }
 
             11 -> {
-                npcl(FaceAnim.WORRIED, "Be sure not to drop it! That stuff is highly volatile...")
+                npcl(Chathead.WORRIED, "Be sure not to drop it! That stuff is highly volatile...")
                 stage = 12
             }
 
@@ -168,7 +168,7 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
 
             20 -> {
                 npcl(
-                    FaceAnim.WORRIED,
+                    Chathead.WORRIED,
                     "Really, you do find the most unusual items. I know what this is - it's a strong chemical called ammonium nitrate. Why you want this I'll never know...",
                 )
                 stage = 21
@@ -180,18 +180,18 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
             }
 
             30 -> {
-                npcl(FaceAnim.FRIENDLY, "Hmmm...")
+                npcl(Chathead.FRIENDLY, "Hmmm...")
                 stage = 31
             }
 
             31 -> {
-                npcl(FaceAnim.FRIENDLY, "I wonder... Let me check my guide... Could it be? Surely not!")
+                npcl(Chathead.FRIENDLY, "I wonder... Let me check my guide... Could it be? Surely not!")
                 stage = 32
             }
 
             32 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "From the markings on it, it seems to be a ceremonial ornament to a god named...",
                 )
                 stage = 33
@@ -199,7 +199,7 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
 
             33 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "...Zaros? I haven't heard much about him before. This is a great discovery; we know very little of the ancient gods that people worshipped.",
                 )
                 stage = 34
@@ -207,20 +207,20 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
 
             34 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "There is some strange writing embossed upon it - it says, 'Zaros will return and wreak his vengeance upon Zamorak the pretender.'",
                 )
                 stage = 35
             }
 
             35 -> {
-                npcl(FaceAnim.FRIENDLY, "I wonder what it means by that. Some silly superstition, probably.")
+                npcl(Chathead.FRIENDLY, "I wonder what it means by that. Some silly superstition, probably.")
                 stage = 36
             }
 
             36 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Still, I wonder what this is doing around here. I'll tell you what; as you have found this, I will allow you to use the private dig shafts.",
                 )
                 stage = 37
@@ -228,7 +228,7 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
 
             37 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "You obviously have a keen eye. Take this letter and give it to one of the workmen, and they will allow you to use them.",
                 )
                 stage = 38
@@ -245,18 +245,18 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
             }
 
             50 -> {
-                npcl(FaceAnim.FRIENDLY, "Incredible!")
+                npcl(Chathead.FRIENDLY, "Incredible!")
                 stage = 51
             }
 
             51 -> {
-                playerl(FaceAnim.FRIENDLY, "There is an altar down there. The place is crawling with skeletons!")
+                playerl(Chathead.FRIENDLY, "There is an altar down there. The place is crawling with skeletons!")
                 stage = 52
             }
 
             52 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Yuck! This is an amazing discovery! All this while we were convinced that no other race had lived here.",
                 )
                 stage = 53

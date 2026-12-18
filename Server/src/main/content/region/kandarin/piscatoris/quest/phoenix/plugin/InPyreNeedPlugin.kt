@@ -14,7 +14,7 @@ import core.ServerStore
 import core.ServerStore.Companion.getBoolean
 import core.api.*
 import core.api.utils.PlayerCamera
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -40,21 +40,21 @@ class InPyreNeedPlugin : InteractionListener {
             if (player.familiarManager.hasFamiliar() && familiar != null) {
                 when (familiar.id) {
                     NPCs.LORE_PHOENIX_8575, NPCs.LORE_PHOENIX_COMBAT_8576 -> {
-                        sendNPCDialogue(player, familiar.id, "${player.username}, this is my lair. You must dismiss my summoned form if you wish to enter; I will only duel you when I am at full strength.", FaceAnim.CHILD_NEUTRAL)
+                        sendNPCDialogue(player, familiar.id, "${player.username}, this is my lair. You must dismiss my summoned form if you wish to enter; I will only duel you when I am at full strength.", Chathead.CHILD_NEUTRAL)
                         return@on true
                     }
 
                     NPCs.LORE_PHOENIX_EVIL_EGGLING_8577, NPCs.LORE_PHOENIX_EGGLING_8578 -> {
-                        sendNPCDialogue(player, familiar.id, "Why am you bringing me here? I no want to see you fight my mummy! Put me in your bag if you want to go in.", FaceAnim.CHILD_NEUTRAL)
+                        sendNPCDialogue(player, familiar.id, "Why am you bringing me here? I no want to see you fight my mummy! Put me in your bag if you want to go in.", Chathead.CHILD_NEUTRAL)
                         return@on true
                     }
                 }
             }
 
             if (getQuestStage(player, Quests.IN_PYRE_NEED.questName) < 1) {
-                sendNPCDialogue(player, NPCs.PHOENIX_GUTHIX_PRIEST_NONAME_8555, "Hey, wait! I have something to ask you before going down there.", FaceAnim.FRIENDLY)
+                sendNPCDialogue(player, NPCs.PHOENIX_GUTHIX_PRIEST_NONAME_8555, "Hey, wait! I have something to ask you before going down there.", Chathead.FRIENDLY)
                 addDialogueAction(player) { p, _ ->
-                    sendPlayerDialogue(p, "Maybe I should see what he has to say before entering this dark, scary, and unreasonably warm cave.", FaceAnim.THINKING)
+                    sendPlayerDialogue(p, "Maybe I should see what he has to say before entering this dark, scary, and unreasonably warm cave.", Chathead.THINKING)
                 }
             } else {
                 teleport(player, Location.create(3461, 5218, 0), TeleportManager.TeleportType.INSTANT)
@@ -265,7 +265,7 @@ class InPyreNeedPlugin : InteractionListener {
          */
 
         onUseWith(IntType.NPC, Items.TINDERBOX_590, NPCs.PHOENIX_QUESTPHOENIX_8547) { player, _, _ ->
-            sendNPCDialogue(player, NPCs.PHOENIX_QUESTPHOENIX_8547, "Light the pyre, not me!", FaceAnim.CHILD_NEUTRAL)
+            sendNPCDialogue(player, NPCs.PHOENIX_QUESTPHOENIX_8547, "Light the pyre, not me!", Chathead.CHILD_NEUTRAL)
             return@onUseWith true
         }
 

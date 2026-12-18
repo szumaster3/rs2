@@ -1,7 +1,7 @@
 package content.region.kandarin.catherby
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.Skillcape.isMaster
 import core.game.global.Skillcape.purchase
 import core.game.node.entity.npc.NPC
@@ -20,7 +20,7 @@ class HicktonDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_ASKING, "Welcome to Hickton's Archery Emporium. Do you", "want to see my wares?")
+        npc(Chathead.HALF_ASKING, "Welcome to Hickton's Archery Emporium. Do you", "want to see my wares?")
         return true
     }
 
@@ -35,13 +35,13 @@ class HicktonDialogue(player: Player? = null) : Dialogue(player) {
             }
             1 -> when (buttonId) {
                 1 -> end().also { npc.openShop(player) }
-                2 -> player(FaceAnim.EVIL_LAUGH, "No, I prefer to bash things close up.").also { stage = END_DIALOGUE }
+                2 -> player(Chathead.EVIL_LAUGH, "No, I prefer to bash things close up.").also { stage = END_DIALOGUE }
 
             }
             2 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_ASKING,"Can I buy a Skillcape of Fletching?").also { stage++ }
+                1 -> player(Chathead.HALF_ASKING,"Can I buy a Skillcape of Fletching?").also { stage++ }
                 2 -> end().also { npc.openShop(player) }
-                3 -> player(FaceAnim.EVIL_LAUGH, "No, I prefer to bash things close up.").also { stage = END_DIALOGUE }
+                3 -> player(Chathead.EVIL_LAUGH, "No, I prefer to bash things close up.").also { stage = END_DIALOGUE }
 
             }
             3 -> npc("You will have to pay a fee of 99,000 gp.").also { stage++ }

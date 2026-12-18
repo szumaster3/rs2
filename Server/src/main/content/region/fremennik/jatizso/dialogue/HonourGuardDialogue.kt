@@ -6,7 +6,7 @@ import core.api.anyInEquipment
 import core.api.inBorders
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.map.zone.ZoneBorders
@@ -28,7 +28,7 @@ class HonourGuardDialogue(player: Player? = null) : Dialogue(player) {
 
         if (jesterSet) {
             if (player.location.z == 1) {
-                npcl(FaceAnim.NEUTRAL, "Hey jester, this area is not a suitable place for civilians to wander about in. Trolls everywhere.").also { stage = 12 }
+                npcl(Chathead.NEUTRAL, "Hey jester, this area is not a suitable place for civilians to wander about in. Trolls everywhere.").also { stage = 12 }
             } else {
                 npc("Good day, jester! Got any new jokes?").also { stage = 6 }
             }
@@ -60,15 +60,15 @@ class HonourGuardDialogue(player: Player? = null) : Dialogue(player) {
             3 -> player("Have you killed many trolls?").also { stage++ }
             4 -> npc("Of course. It's all part of growing up around here. You", "get used to it.").also { stage++ }
             5 -> player("See you later.").also { stage = END_DIALOGUE }
-            6 -> playerl(FaceAnim.WORRIED, "No. I only use old, recycled jokes. It's better for the environment.").also { stage++ }
-            7 -> npc(FaceAnim.LAUGH, "HaHa!").also { stage = END_DIALOGUE }
+            6 -> playerl(Chathead.WORRIED, "No. I only use old, recycled jokes. It's better for the environment.").also { stage++ }
+            7 -> npc(Chathead.LAUGH, "HaHa!").also { stage = END_DIALOGUE }
             8 -> player("Good day!").also { stage++ }
             9 -> npc("Are you here to help with the trolls?").also { stage++ }
             10 -> player("I'm afraid not, I have other things to do.").also { stage++ }
-            11 -> npcl(FaceAnim.NEUTRAL, "Well, watch yourself. Those rocks that the trolls throw can take your arm off.").also { stage = END_DIALOGUE }
+            11 -> npcl(Chathead.NEUTRAL, "Well, watch yourself. Those rocks that the trolls throw can take your arm off.").also { stage = END_DIALOGUE }
             12 -> player("Good day!").also { stage++ }
-            13 -> npcl(FaceAnim.NEUTRAL, "I hope you're not heading north. There are lots of trolls, very dangerous.").also { stage++ }
-            14 -> playerl(FaceAnim.FRIENDLY, "Thanks for the warning. I'll keep my eyes peeled.").also { stage = END_DIALOGUE }
+            13 -> npcl(Chathead.NEUTRAL, "I hope you're not heading north. There are lots of trolls, very dangerous.").also { stage++ }
+            14 -> playerl(Chathead.FRIENDLY, "Thanks for the warning. I'll keep my eyes peeled.").also { stage = END_DIALOGUE }
         }
         return true
     }

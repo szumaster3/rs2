@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.node.entity.npc.NPC
 import shared.consts.NPCs
@@ -29,7 +29,7 @@ class DoorSupportDialogue(
             0 -> {
                 if (isQuestComplete(player!!, Quests.FIGHT_ARENA.questName)) {
                     npcl(
-                        FaceAnim.ANGRY,
+                        Chathead.ANGRY,
                         "You're " +
                             if (!player!!.isMale) "her"
                             else "him" + "! The one who beat the " +
@@ -38,13 +38,13 @@ class DoorSupportDialogue(
                     stage = 3
                 } else {
                     face(player!!, firstFaceLoc)
-                    playerl(FaceAnim.NEUTRAL, "This door appears to be locked.")
+                    playerl(Chathead.NEUTRAL, "This door appears to be locked.")
                     stage++
                 }
             }
             1 -> {
                 face(player!!, secondFaceLoc)
-                npcl(FaceAnim.NEUTRAL, "Nice observation guard. You could have just asked to be let in like a normal person.")
+                npcl(Chathead.NEUTRAL, "Nice observation guard. You could have just asked to be let in like a normal person.")
                 stage++
             }
             2 -> {

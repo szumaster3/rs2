@@ -184,7 +184,7 @@ class KoscheiNPC(id: Int = 0, location: Location? = null, session: KoscheiSessio
                 1 -> if (form.appearDialogues.isNotEmpty()) {
                     player.dialogueInterpreter.sendDialogues(
                         form.npcId,
-                        core.game.dialogue.FaceAnim.NEUTRAL,
+                        core.game.dialogue.Chathead.NEUTRAL,
                         *form.appearDialogues,
                     )
                 } else {

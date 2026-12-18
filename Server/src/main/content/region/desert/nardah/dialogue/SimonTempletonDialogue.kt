@@ -2,7 +2,7 @@ package content.region.desert.nardah.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -68,12 +68,12 @@ class SimonTempletonDialogue(player: Player? = null) : Dialogue(player) {
         npc = args.firstOrNull() as? NPC ?: return false
 
         if (args.size == 4 && (args[3] as? Int) in arrayOf(Items.PHARAOHS_SCEPTRE_3_9044, Items.PHARAOHS_SCEPTRE_2_9046, Items.PHARAOHS_SCEPTRE_1_9048, Items.PHARAOHS_SCEPTRE_9050)) {
-            npc(FaceAnim.FRIENDLY, "You sellin' me this gold colored", "stick thing. Looks fake to me.", "I'll give you 100 gold for it.")
+            npc(Chathead.FRIENDLY, "You sellin' me this gold colored", "stick thing. Looks fake to me.", "I'll give you 100 gold for it.")
             stage = 30
             return true
         }
 
-        npc(FaceAnim.HALF_ASKING, "G'day, mate. Got any new", "pyramid artefacts for me?")
+        npc(Chathead.HALF_ASKING, "G'day, mate. Got any new", "pyramid artefacts for me?")
         return true
     }
 
@@ -84,29 +84,29 @@ class SimonTempletonDialogue(player: Player? = null) : Dialogue(player) {
             0 -> {
                 when {
                     hasPyramidTopper -> {
-                        player(FaceAnim.FRIENDLY, "Yes, actually. The top of that pyramid.")
+                        player(Chathead.FRIENDLY, "Yes, actually. The top of that pyramid.")
                         stage = 6
                     }
                     hasArtifacts() -> {
-                        player(FaceAnim.HAPPY, "Why, yes I do!")
+                        player(Chathead.HAPPY, "Why, yes I do!")
                         stage = 1
                     }
                     else -> {
-                        player(FaceAnim.HALF_GUILTY, "No, I haven't.")
+                        player(Chathead.HALF_GUILTY, "No, I haven't.")
                         stage = 3
                     }
                 }
             }
 
-            1 -> { npc(FaceAnim.FRIENDLY, "Excellent! I would like to buy them."); stage = 2 }
+            1 -> { npc(Chathead.FRIENDLY, "Excellent! I would like to buy them."); stage = 2 }
             2 -> { sendOptions(player, "Sell artefacts?", "Yes, I need money!!", "No, I'll hang onto them."); stage = 10 }
-            3 -> { npc(FaceAnim.FRIENDLY, "Well, keep my offer in mind", "if you do find one."); stage = 4 }
-            4 -> { player(FaceAnim.FRIENDLY, "I will. Goodbye, Simon."); stage = 5 }
-            5 -> { npc(FaceAnim.FRIENDLY, "Bye, mate."); stage = END_DIALOGUE }
+            3 -> { npc(Chathead.FRIENDLY, "Well, keep my offer in mind", "if you do find one."); stage = 4 }
+            4 -> { player(Chathead.FRIENDLY, "I will. Goodbye, Simon."); stage = 5 }
+            5 -> { npc(Chathead.FRIENDLY, "Bye, mate."); stage = END_DIALOGUE }
 
             6 -> {
                 val goldReward = (1000 + getStatLevel(player, Skills.AGILITY) / 99.0 * 9000).toInt()
-                npc(FaceAnim.FRIENDLY, "Hmmm, very nice. I'll buy them for $goldReward each.")
+                npc(Chathead.FRIENDLY, "Hmmm, very nice. I'll buy them for $goldReward each.")
                 stage = 7
             }
 
@@ -118,11 +118,11 @@ class SimonTempletonDialogue(player: Player? = null) : Dialogue(player) {
 
             10 -> when (buttonId) {
                 1 -> { sendOptions(player, "Which ones do you want to sell?", "Clay and Ivory", "Stone", "Gold", "Sell them all!"); stage = 20 }
-                2 -> { npc(FaceAnim.FRIENDLY, "Aww, alright. Well, keep my", "offer in mind, will ya?"); stage = 11 }
+                2 -> { npc(Chathead.FRIENDLY, "Aww, alright. Well, keep my", "offer in mind, will ya?"); stage = 11 }
             }
 
-            11 -> { player(FaceAnim.FRIENDLY, "Sure thing, Simon."); stage = 12 }
-            12 -> { npc(FaceAnim.FRIENDLY, "Thanks, mate."); stage = END_DIALOGUE }
+            11 -> { player(Chathead.FRIENDLY, "Sure thing, Simon."); stage = 12 }
+            12 -> { npc(Chathead.FRIENDLY, "Thanks, mate."); stage = END_DIALOGUE }
 
             20 -> when (buttonId) {
                 1 -> { sellArtifacts("clay"); end() }
@@ -131,12 +131,12 @@ class SimonTempletonDialogue(player: Player? = null) : Dialogue(player) {
                 4 -> { ARTIFACTS.keys.forEach { sellArtifacts(it) }; end() }
             }
 
-            30 -> { player(FaceAnim.FRIENDLY, "What! This is a genuine pharaoh's scepter - made out of", "solid gold and finely jewelled with precious gems", " by the finest craftsmen in the area."); stage = 31 }
-            31 -> { npc(FaceAnim.FRIENDLY, "Strewth! I can tell a pile of croc when I hear it!", "You've got the patter mate, but I'm no mug.", "That's a fake."); stage = 32 }
-            32 -> { player(FaceAnim.HAPPY, "It has magical powers!"); stage = 33 }
-            33 -> { npc(FaceAnim.HALF_THINKING, "Oh, magical powers... yeah yeah yeah. Heard it all before", "mate. I'll give you 100 gold, or some 'magic beans'.", "Take it or leave it."); stage = 34 }
-            34 -> { player(FaceAnim.FRIENDLY, "I don't think so! I'll find someone who'll give me", "what it's worth."); stage = 35 }
-            35 -> { npc(FaceAnim.FRIENDLY, "Suit yerself..."); stage = END_DIALOGUE }
+            30 -> { player(Chathead.FRIENDLY, "What! This is a genuine pharaoh's scepter - made out of", "solid gold and finely jewelled with precious gems", " by the finest craftsmen in the area."); stage = 31 }
+            31 -> { npc(Chathead.FRIENDLY, "Strewth! I can tell a pile of croc when I hear it!", "You've got the patter mate, but I'm no mug.", "That's a fake."); stage = 32 }
+            32 -> { player(Chathead.HAPPY, "It has magical powers!"); stage = 33 }
+            33 -> { npc(Chathead.HALF_THINKING, "Oh, magical powers... yeah yeah yeah. Heard it all before", "mate. I'll give you 100 gold, or some 'magic beans'.", "Take it or leave it."); stage = 34 }
+            34 -> { player(Chathead.FRIENDLY, "I don't think so! I'll find someone who'll give me", "what it's worth."); stage = 35 }
+            35 -> { npc(Chathead.FRIENDLY, "Suit yerself..."); stage = END_DIALOGUE }
         }
         return true
     }

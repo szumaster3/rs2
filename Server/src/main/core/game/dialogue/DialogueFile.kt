@@ -39,12 +39,12 @@ abstract class DialogueFile {
      */
     open fun player(vararg msg: String?): Component? = interpreter!!.sendDialogues(player, null, *msg)
 
-    open fun player(expr: FaceAnim?, vararg msg: String?): Component? = interpreter!!.sendDialogues(player, expr, *msg)
+    open fun player(expr: Chathead?, vararg msg: String?): Component? = interpreter!!.sendDialogues(player, expr, *msg)
 
     /**
      * Sends player dialogue with optional facial animation.
      */
-    open fun playerl(expr: FaceAnim?, msg: String?): Component? = player(expr, *splitLines(msg!!))
+    open fun playerl(expr: Chathead?, msg: String?): Component? = player(expr, *splitLines(msg!!))
 
     open fun playerl(msg: String?): Component? = player(*splitLines(msg!!))
 
@@ -55,25 +55,25 @@ abstract class DialogueFile {
         if (npc != null) {
             return interpreter!!.sendDialogues(
                 npc,
-                if (npc!!.id > 8591) FaceAnim.OLD_NORMAL else FaceAnim.FRIENDLY,
+                if (npc!!.id > 8591) Chathead.OLD_NORMAL else Chathead.FRIENDLY,
                 *msg,
             )
         }
         return null
     }
 
-    open fun npc(id: Int, vararg msg: String?): Component? = interpreter!!.sendDialogues(id, FaceAnim.FRIENDLY, *msg)
+    open fun npc(id: Int, vararg msg: String?): Component? = interpreter!!.sendDialogues(id, Chathead.FRIENDLY, *msg)
 
-    open fun npc(expr: FaceAnim?, vararg msg: String?): Component? = if (npc == null) {
+    open fun npc(expr: Chathead?, vararg msg: String?): Component? = if (npc == null) {
         interpreter!!.sendDialogues(0, expr, *msg)
     } else {
         interpreter!!.sendDialogues(npc, expr, *msg)
     }
 
-    open fun npc(id: Int, expr: FaceAnim?, vararg msg: String?): Component? =
+    open fun npc(id: Int, expr: Chathead?, vararg msg: String?): Component? =
         interpreter!!.sendDialogues(id, expr, *msg)
 
-    open fun npc(id: Int, title: String, expr: FaceAnim?, vararg msg: String?): Component? {
+    open fun npc(id: Int, title: String, expr: Chathead?, vararg msg: String?): Component? {
         val chatBoxComponent = interpreter!!.sendDialogues(id, expr, *msg)
         player!!.packetDispatch.sendString(title, chatBoxComponent.id, 3)
         return chatBoxComponent
@@ -82,11 +82,11 @@ abstract class DialogueFile {
     /**
      * Sends NPC dialogue with line splitting.
      */
-    open fun npcl(expr: FaceAnim?, msg: String?): Component? = npc(expr, *splitLines(msg!!))
+    open fun npcl(expr: Chathead?, msg: String?): Component? = npc(expr, *splitLines(msg!!))
 
-    open fun npcl(id: Int, expr: FaceAnim?, msg: String?): Component? = npc(id, expr, *splitLines(msg!!))
+    open fun npcl(id: Int, expr: Chathead?, msg: String?): Component? = npc(id, expr, *splitLines(msg!!))
 
-    open fun npcl(id: Int, title: String, expr: FaceAnim?, msg: String?): Component? =
+    open fun npcl(id: Int, title: String, expr: Chathead?, msg: String?): Component? =
         npc(id, title, expr, *splitLines(msg!!))
 
     open fun npcl(msg: String?): Component? = npc(*splitLines(msg!!))
@@ -105,7 +105,7 @@ abstract class DialogueFile {
     /**
      * Sends a normal dialogue message.
      */
-    open fun sendNormalDialogue(id: Entity?, expr: FaceAnim?, vararg msg: String?) {
+    open fun sendNormalDialogue(id: Entity?, expr: Chathead?, vararg msg: String?) {
         interpreter!!.sendDialogues(id, expr, *msg)
     }
 

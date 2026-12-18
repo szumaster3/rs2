@@ -2,7 +2,7 @@ package content.region.kandarin.guild.wizards.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.Skillcape
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -48,7 +48,7 @@ class RobeStoreDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> npc("Welcome to the Magic Guild Store. Would you like to", "buy some magic supplies?").also { stage = 0 }
             }
 
-            4 -> npc(FaceAnim.HAPPY,"Certainly! Right when you give me 99000 coins.").also { stage++ }
+            4 -> npc(Chathead.HAPPY,"Certainly! Right when you give me 99000 coins.").also { stage++ }
             5 -> options("Okay, here you go.", "No, thanks.").also { stage++ }
             6 -> when (buttonId) {
                 1 -> {

@@ -3,7 +3,7 @@ package content.global.random.event.drunkdwarf
 import content.global.random.RandomEventNPC
 import core.api.*
 import core.api.utils.WeightBasedTable
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.system.timer.impl.AntiMacro
 import core.game.world.update.flag.context.Animation
@@ -67,7 +67,7 @@ class DrunkenDwarfNPC(override var loot: WeightBasedTable? = null) : RandomEvent
     override fun talkTo(npc: NPC) {
         attackDelay = getWorldTicks() + 10
         this.pulseManager.clear()
-        sendNPCDialogue(player, npc.id, "I 'new it were you matey! 'Ere, have some ob the good stuff!", FaceAnim.OLD_DRUNK_RIGHT)
+        sendNPCDialogue(player, npc.id, "I 'new it were you matey! 'Ere, have some ob the good stuff!", Chathead.OLD_DRUNK_RIGHT)
         addItemOrDrop(player, Items.BEER_1917)
         addItemOrDrop(player, Items.KEBAB_1971)
         AntiMacro.terminateEventNpc(player)

@@ -6,7 +6,7 @@ import core.api.getQuestStage
 import core.api.getScenery
 import core.api.sendDialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
@@ -31,7 +31,7 @@ class DoorPlateauDialogueFile(val door: Int) : DialogueFile() {
                     sendDialogue(player!!, "You knock on the door.").also { stage++ }
                 }
 
-                1 -> npcl(FaceAnim.FRIENDLY, "Come on in!").also { stage++ }
+                1 -> npcl(Chathead.FRIENDLY, "Come on in!").also { stage++ }
                 2 -> {
                     end()
                     DoorActionHandler.handleAutowalkDoor(player!!, getScenery(2906, 3543, 1)!!)
@@ -53,7 +53,7 @@ class DoorPlateauDialogueFile(val door: Int) : DialogueFile() {
                             }
                         }
 
-                        1 -> npcl(FaceAnim.FRIENDLY, "No milk today! Thank you!").also { stage = END_DIALOGUE }
+                        1 -> npcl(Chathead.FRIENDLY, "No milk today! Thank you!").also { stage = END_DIALOGUE }
                     }
                 }
 
@@ -69,9 +69,9 @@ class DoorPlateauDialogueFile(val door: Int) : DialogueFile() {
                             }
                         }
 
-                        1 -> npcl(FaceAnim.FRIENDLY, "No milk today! Thank you!").also { stage++ }
-                        2 -> playerl(FaceAnim.FRIENDLY, "I'm not the milkman, I need your help!").also { stage++ }
-                        3 -> npcl(FaceAnim.FRIENDLY, "Oh...OK. You'd better come in then.").also { stage++ }
+                        1 -> npcl(Chathead.FRIENDLY, "No milk today! Thank you!").also { stage++ }
+                        2 -> playerl(Chathead.FRIENDLY, "I'm not the milkman, I need your help!").also { stage++ }
+                        3 -> npcl(Chathead.FRIENDLY, "Oh...OK. You'd better come in then.").also { stage++ }
                         4 -> {
                             end()
                             DoorActionHandler.handleAutowalkDoor(player!!, getScenery(2823, 3555, 0)!!)
@@ -91,7 +91,7 @@ class DoorPlateauDialogueFile(val door: Int) : DialogueFile() {
                 in 0..24 -> {
                     when (stage) {
                         0 -> npcl(
-                            FaceAnim.FRIENDLY,
+                            Chathead.FRIENDLY,
                             "Where do you think you're going? This is private property!",
                         ).also { stage = END_DIALOGUE }
                     }

@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -65,7 +65,7 @@ class BlackKnightsFortressPlugin : InteractionListener {
         onUseWith(IntType.SCENERY, CABBAGE_ID, Scenery.HOLE_2336) { player, used, _ ->
             when {
                 getQuestStage(player, Quests.BLACK_KNIGHTS_FORTRESS.questName) < 20 -> {
-                    sendPlayerDialogue(player, "Why exactly would I want to do that?", FaceAnim.THINKING)
+                    sendPlayerDialogue(player, "Why exactly would I want to do that?", Chathead.THINKING)
                 }
                 getQuestStage(player, Quests.BLACK_KNIGHTS_FORTRESS.questName) >= 30 -> {
                     sendPlayerDialogue(player, "Looks like my work here is done.")
@@ -140,13 +140,13 @@ class BlackKnightsFortressPlugin : InteractionListener {
 private class AfterSabotageDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when(stage) {
-            0 -> sendNPCDialogue(player!!, NPCs.WITCH_611, "It's RUINED! All that work, FIVE years down the drain, who was it! I'll find them and when I do....", FaceAnim.ANGRY).also { stage++ }
-            1 -> sendNPCDialogue(player!!, NPCs.BLACK_KNIGHT_CAPTAIN_610, "Erm.. maybe we can save some of it?", FaceAnim.THINKING).also { stage++ }
-            2 -> sendNPCDialogue(player!!, NPCs.WITCH_611, "SAVE some of it? Are you mad!? That cabbage was a normal cabbage, it spoilt the whole thing and now I have to start all over again!", FaceAnim.ANGRY).also { stage++ }
-            3 -> sendNPCDialogue(player!!, NPCs.BLACK_KNIGHT_CAPTAIN_610, "No need to... get upset... you're scaring the cat.", FaceAnim.CALM).also { stage++ }
-            4 -> sendNPCDialogue(player!!, NPCs.WITCH_611, "'The CAT'? She's not 'THE CAT'!", FaceAnim.SAD).also { stage++ }
-            5 -> sendNPCDialogue(player!!, NPCs.WITCH_611, "She's Maemi... aren't you dear....", FaceAnim.CALM).also { stage++ }
-            6 -> sendNPCDialogue(player!!, NPCs.BLACK_CAT_4607, "Purrr....", FaceAnim.CHILD_FRIENDLY).also { stage++ }
+            0 -> sendNPCDialogue(player!!, NPCs.WITCH_611, "It's RUINED! All that work, FIVE years down the drain, who was it! I'll find them and when I do....", Chathead.ANGRY).also { stage++ }
+            1 -> sendNPCDialogue(player!!, NPCs.BLACK_KNIGHT_CAPTAIN_610, "Erm.. maybe we can save some of it?", Chathead.THINKING).also { stage++ }
+            2 -> sendNPCDialogue(player!!, NPCs.WITCH_611, "SAVE some of it? Are you mad!? That cabbage was a normal cabbage, it spoilt the whole thing and now I have to start all over again!", Chathead.ANGRY).also { stage++ }
+            3 -> sendNPCDialogue(player!!, NPCs.BLACK_KNIGHT_CAPTAIN_610, "No need to... get upset... you're scaring the cat.", Chathead.CALM).also { stage++ }
+            4 -> sendNPCDialogue(player!!, NPCs.WITCH_611, "'The CAT'? She's not 'THE CAT'!", Chathead.SAD).also { stage++ }
+            5 -> sendNPCDialogue(player!!, NPCs.WITCH_611, "She's Maemi... aren't you dear....", Chathead.CALM).also { stage++ }
+            6 -> sendNPCDialogue(player!!, NPCs.BLACK_CAT_4607, "Purrr....", Chathead.CHILD_FRIENDLY).also { stage++ }
             7 -> {
                 end()
                 animate(player!!, Animations.DTTD_STANDING_AFTER_LISTEN_AT_DOOR_4197)

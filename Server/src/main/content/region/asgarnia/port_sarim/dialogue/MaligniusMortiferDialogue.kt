@@ -1,7 +1,7 @@
 package content.region.asgarnia.port_sarim.dialogue
 
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
@@ -15,7 +15,7 @@ class MaligniusMortiferDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            0 -> npc(FaceAnim.NEUTRAL, "So, ${player!!.username}, your curiosity leads you to speak to me?").also { stage++ }
+            0 -> npc(Chathead.NEUTRAL, "So, ${player!!.username}, your curiosity leads you to speak to me?").also { stage++ }
 
             1 -> showTopics(
                 Topic("Who are you and what are you doing here?", 10),
@@ -24,7 +24,7 @@ class MaligniusMortiferDialogue : DialogueFile() {
                 Topic("Actually, I don't want to talk to you.", 40)
             )
 
-            10 -> npc(FaceAnim.FRIENDLY, "I am the great Malignius Mortifer, wielder of strange", "and terrible powers. These lowly followers of mine are", "dedicated students of the magical arts.").also { stage++ }
+            10 -> npc(Chathead.FRIENDLY, "I am the great Malignius Mortifer, wielder of strange", "and terrible powers. These lowly followers of mine are", "dedicated students of the magical arts.").also { stage++ }
             11 -> player("They don't look very tough.").also { stage++ }
             12 -> npc("You may believe that, but even if you strike one down,", "another will rise up within minutes.").also { stage++ }
             13 -> player("Yeah, right.").also { stage++ }

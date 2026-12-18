@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
@@ -34,14 +34,14 @@ class CartConductorDialogue(player: Player? = null) : Dialogue(player) {
         visitedKeldagrim = player.getAttribute(GameAttributes.MINECART_TRAVEL_UNLOCK, false)
 
         if (!visitedKeldagrim) {
-            npcl(FaceAnim.OLD_NORMAL, "Sorry, but I can only take people who have been there before.")
+            npcl(Chathead.OLD_NORMAL, "Sorry, but I can only take people who have been there before.")
             stage = 100
         } else {
             when (npc.id) {
-                KELDAGRIM_CONDUCTOR -> npcl(FaceAnim.OLD_NORMAL, "Tickets, tickets, get your tickets here!")
-                SECOND_KELDAGRIM_CONDUCTOR -> npcl(FaceAnim.OLD_NORMAL, "Yes ${if (player.isMale) "sir" else "m'am"}? Can I help you at all?")
-                RESTING_CONDUCTOR -> npcl(FaceAnim.OLD_NORMAL, "Wot you want?")
-                else -> npcl(FaceAnim.OLD_NORMAL, "Anything I can help you with?")
+                KELDAGRIM_CONDUCTOR -> npcl(Chathead.OLD_NORMAL, "Tickets, tickets, get your tickets here!")
+                SECOND_KELDAGRIM_CONDUCTOR -> npcl(Chathead.OLD_NORMAL, "Yes ${if (player.isMale) "sir" else "m'am"}? Can I help you at all?")
+                RESTING_CONDUCTOR -> npcl(Chathead.OLD_NORMAL, "Wot you want?")
+                else -> npcl(Chathead.OLD_NORMAL, "Anything I can help you with?")
             }
         }
         return true
@@ -61,56 +61,56 @@ class CartConductorDialogue(player: Player? = null) : Dialogue(player) {
 
             1 -> {
                 when (npc.id) {
-                    WHITE_WOLF_CONDUCTOR -> npcl(FaceAnim.OLD_DRUNK_LEFT, "Whooooo? Meeeee? Oh, I make sure *hic* the cart traffic proceedsh *hic* in an orderly fishion. Fashion. Yes.")
-                    else -> npcl(FaceAnim.OLD_NORMAL, "I'm an employee of the Keldagrim carts. I make sure the carts in this area run on time and that people pay their fares.")
+                    WHITE_WOLF_CONDUCTOR -> npcl(Chathead.OLD_DRUNK_LEFT, "Whooooo? Meeeee? Oh, I make sure *hic* the cart traffic proceedsh *hic* in an orderly fishion. Fashion. Yes.")
+                    else -> npcl(Chathead.OLD_NORMAL, "I'm an employee of the Keldagrim carts. I make sure the carts in this area run on time and that people pay their fares.")
                 }
                 stage = 0
             }
 
             2 -> {
                 when (npc.id) {
-                    RESTING_CONDUCTOR -> npcl(FaceAnim.OLD_DEFAULT, "Can't you see I'm 'aving a li'l break?")
-                    KELDAGRIM_CONDUCTOR -> npcl(FaceAnim.OLD_DEFAULT, "This is the Keldagrim cart-station, human.")
-                    else -> npcl(FaceAnim.OLD_DEFAULT, "You're in the main waiting area of Keldagrim cart-station.")
+                    RESTING_CONDUCTOR -> npcl(Chathead.OLD_DEFAULT, "Can't you see I'm 'aving a li'l break?")
+                    KELDAGRIM_CONDUCTOR -> npcl(Chathead.OLD_DEFAULT, "This is the Keldagrim cart-station, human.")
+                    else -> npcl(Chathead.OLD_DEFAULT, "You're in the main waiting area of Keldagrim cart-station.")
                 }
                 stage = 5
             }
 
             3 -> when (npc.id) {
-                DWARVEN_MINE_CONDUCTOR -> npcl(FaceAnim.OLD_DEFAULT, "This track leads right up to Keldagrim. Only stop.").also { stage = 0 }
-                WHITE_WOLF_CONDUCTOR -> npcl(FaceAnim.OLD_DRUNK_LEFT, "North, north, north *hic* north to Keldagrim!").also { stage = 0 }
-                else -> npcl(FaceAnim.OLD_NORMAL, "Let's see, we can take you to the mines under Ice Mountain and to the Grand Exchange in Varrock.").also { stage = if (isQuestComplete(player, Quests.FISHING_CONTEST.questName)) 4 else 0 }
+                DWARVEN_MINE_CONDUCTOR -> npcl(Chathead.OLD_DEFAULT, "This track leads right up to Keldagrim. Only stop.").also { stage = 0 }
+                WHITE_WOLF_CONDUCTOR -> npcl(Chathead.OLD_DRUNK_LEFT, "North, north, north *hic* north to Keldagrim!").also { stage = 0 }
+                else -> npcl(Chathead.OLD_NORMAL, "Let's see, we can take you to the mines under Ice Mountain and to the Grand Exchange in Varrock.").also { stage = if (isQuestComplete(player, Quests.FISHING_CONTEST.questName)) 4 else 0 }
             }
 
             4 -> {
-                npcl(FaceAnim.OLD_NORMAL, "And since you're a friend of our brothers under White Wolf Mountain, we could take you there as well.")
+                npcl(Chathead.OLD_NORMAL, "And since you're a friend of our brothers under White Wolf Mountain, we could take you there as well.")
                 stage = 0
             }
 
             5 -> when (npc.id) {
-                RESTING_CONDUCTOR -> player(FaceAnim.NEUTRAL, "Now that you mention it, yes.").also { stage = END_DIALOGUE }
-                else -> player(FaceAnim.HALF_ASKING, "Cart-station? What goes on here then?").also { stage++ }
+                RESTING_CONDUCTOR -> player(Chathead.NEUTRAL, "Now that you mention it, yes.").also { stage = END_DIALOGUE }
+                else -> player(Chathead.HALF_ASKING, "Cart-station? What goes on here then?").also { stage++ }
             }
 
-            6 -> npcl(FaceAnim.OLD_DEFAULT, "Keldagrim is the hub of all the traffic of the dwarven realm. Almost every dwarven outpost has railtracks leading to Keldagrim, connecting them for easy travel and transportation of goods.").also { stage++ }
+            6 -> npcl(Chathead.OLD_DEFAULT, "Keldagrim is the hub of all the traffic of the dwarven realm. Almost every dwarven outpost has railtracks leading to Keldagrim, connecting them for easy travel and transportation of goods.").also { stage++ }
 
-            7 -> player(FaceAnim.THINKING, "Amazing! And what powers the carts? Magic?").also { stage++ }
-            8 -> npcl(FaceAnim.OLD_DEFAULT, "Oh, no no, we dwarves don't use magic. All of this is powered by steam engines, developed over the past few centuries after the Consortium came to power.").also { stage++ }
+            7 -> player(Chathead.THINKING, "Amazing! And what powers the carts? Magic?").also { stage++ }
+            8 -> npcl(Chathead.OLD_DEFAULT, "Oh, no no, we dwarves don't use magic. All of this is powered by steam engines, developed over the past few centuries after the Consortium came to power.").also { stage++ }
             9 -> player("Thanks for the info.").also { stage = 0 }
             10 -> {
                 when (npc.id) {
-                    DWARVEN_MINE_CONDUCTOR -> npcl(FaceAnim.OLD_NORMAL, "Oh, you don't need a ticket. The Consortium has decided to grant humans free mine cart travel to and from Keldagrim.")
-                    WHITE_WOLF_CONDUCTOR -> npcl(FaceAnim.OLD_DRUNK_LEFT, "One ticket to ehm...*hic* Keldagrim. That's 2... 3...*hic* nothing! It's free! Issa new econo...ec'nomic 'nitiative. All humans travel to Keldagrim...for free!")
-                    else -> npcl(FaceAnim.OLD_NORMAL, "You don't need a ticket. The Consortium has decided to grant free mine cart travel to all humans.")
+                    DWARVEN_MINE_CONDUCTOR -> npcl(Chathead.OLD_NORMAL, "Oh, you don't need a ticket. The Consortium has decided to grant humans free mine cart travel to and from Keldagrim.")
+                    WHITE_WOLF_CONDUCTOR -> npcl(Chathead.OLD_DRUNK_LEFT, "One ticket to ehm...*hic* Keldagrim. That's 2... 3...*hic* nothing! It's free! Issa new econo...ec'nomic 'nitiative. All humans travel to Keldagrim...for free!")
+                    else -> npcl(Chathead.OLD_NORMAL, "You don't need a ticket. The Consortium has decided to grant free mine cart travel to all humans.")
                 }
                 stage++
             }
 
             11 -> {
                 when (npc.id) {
-                    DWARVEN_MINE_CONDUCTOR -> npcl(FaceAnim.OLD_NORMAL, "Just remember, wherever you go, you go there faster through Keldagrim carts.")
-                    WHITE_WOLF_CONDUCTOR -> npcl(FaceAnim.OLD_DRUNK_LEFT, "Just remember, wherever you go...ehm...*hic* oh, forget it.")
-                    else -> npcl(FaceAnim.OLD_NORMAL, "Safe travels!")
+                    DWARVEN_MINE_CONDUCTOR -> npcl(Chathead.OLD_NORMAL, "Just remember, wherever you go, you go there faster through Keldagrim carts.")
+                    WHITE_WOLF_CONDUCTOR -> npcl(Chathead.OLD_DRUNK_LEFT, "Just remember, wherever you go...ehm...*hic* oh, forget it.")
+                    else -> npcl(Chathead.OLD_NORMAL, "Safe travels!")
                 }
                 stage = 100
             }

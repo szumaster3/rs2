@@ -5,7 +5,7 @@ import content.data.Quests
 import content.region.misthalin.draynor.quest.swept.plugin.SweptUtils.resetLines
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager
@@ -43,15 +43,15 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
                 player("Woah, I felt that down to my toes!")
                 stage = 911
             } else if(getQuestStage(player, Quests.SWEPT_AWAY.questName) == 2 && player.getAttribute("total_sweeps", 0) >= 0) {
-                npcl(FaceAnim.SAD, "Hmm, that doesn't look quite right. To enchant the broom, you need to sweep away 4 lines to make a pattern of 4 small triangles - and no extra lines or shapes.").also { stage = 921 }
+                npcl(Chathead.SAD, "Hmm, that doesn't look quite right. To enchant the broom, you need to sweep away 4 lines to make a pattern of 4 small triangles - and no extra lines or shapes.").also { stage = 921 }
             } else {
-                player(FaceAnim.HALF_ASKING,"Woah! Where are we and what are we doing here?")
+                player(Chathead.HALF_ASKING,"Woah! Where are we and what are we doing here?")
                 stage = 900
             }
             return true
         }
         quest = player.getQuestRepository().getQuest(Quests.PRINCE_ALI_RESCUE.questName)
-        npc(FaceAnim.HALF_ASKING,"What can I help you with?")
+        npc(Chathead.HALF_ASKING,"What can I help you with?")
         stage = 0
         return true
     }
@@ -100,27 +100,27 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
             720 ->
                 when (buttonId) {
                     1 -> {
-                        player(FaceAnim.HALF_ASKING,"Could you think of a way to make skin paste?")
+                        player(Chathead.HALF_ASKING,"Could you think of a way to make skin paste?")
                         stage = 721
                     }
 
                     2 -> {
-                        player(FaceAnim.HALF_ASKING,"What could you make for me?")
+                        player(Chathead.HALF_ASKING,"What could you make for me?")
                         stage = 10
                     }
 
                     3 -> {
-                        player(FaceAnim.HALF_ASKING,"Cool, do you turn people into frogs?")
+                        player(Chathead.HALF_ASKING,"Cool, do you turn people into frogs?")
                         stage = 20
                     }
 
                     4 -> {
-                        player(FaceAnim.FURIOUS, "You mad old witch, you can't help me.")
+                        player(Chathead.FURIOUS, "You mad old witch, you can't help me.")
                         stage = 30
                     }
 
                     5 -> {
-                        player(FaceAnim.HALF_ASKING,"Can you make dyes for me please?")
+                        player(Chathead.HALF_ASKING,"Can you make dyes for me please?")
                         stage = 40
                     }
                 }
@@ -148,7 +148,7 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             723 -> {
-                player(FaceAnim.HALF_ASKING,"What do you need to make it?")
+                player(Chathead.HALF_ASKING,"What do you need to make it?")
                 stage = 724
             }
 
@@ -171,12 +171,12 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
             727 ->
                 when (buttonId) {
                     1 -> {
-                        player(FaceAnim.HALF_GUILTY, "Yes please. Mix me some skin paste.")
+                        player(Chathead.HALF_GUILTY, "Yes please. Mix me some skin paste.")
                         stage = 731
                     }
 
                     2 -> {
-                        player(FaceAnim.HALF_GUILTY, "No thank you, I don't need any skin paste right now.")
+                        player(Chathead.HALF_GUILTY, "No thank you, I don't need any skin paste right now.")
                         stage = 729
                     }
                 }
@@ -205,7 +205,7 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
             733 -> {
-                npcl(FaceAnim.NEUTRAL, "Tourniquet, Fenderbaum, Tottenham, Marshmallow, Marblearch.")
+                npcl(Chathead.NEUTRAL, "Tourniquet, Fenderbaum, Tottenham, Marshmallow, Marblearch.")
                 stage = 734
             }
 
@@ -225,49 +225,49 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
                 if (!isQuestComplete(player, Quests.SWEPT_AWAY.questName)) {
                     when (buttonId) {
                         1 -> {
-                            player(FaceAnim.HALF_ASKING,"What could you make for me?")
+                            player(Chathead.HALF_ASKING,"What could you make for me?")
                             stage = 10
                         }
 
                         2 -> {
-                            player(FaceAnim.HALF_ASKING,"Cool, do you turn people into frogs?")
+                            player(Chathead.HALF_ASKING,"Cool, do you turn people into frogs?")
                             stage = 20
                         }
 
                         3 -> {
-                            player(FaceAnim.HAPPY, "Could we talk about brooms?")
+                            player(Chathead.HAPPY, "Could we talk about brooms?")
                             stage = 800
                         }
 
                         4 -> {
-                            player(FaceAnim.FURIOUS, "You mad old witch, you can't help me.")
+                            player(Chathead.FURIOUS, "You mad old witch, you can't help me.")
                             stage = 30
                         }
 
                         5 -> {
-                            player(FaceAnim.HALF_ASKING, "Can you make dyes for me please?")
+                            player(Chathead.HALF_ASKING, "Can you make dyes for me please?")
                             stage = 40
                         }
                     }
                 } else {
                     when (buttonId) {
                         1 -> {
-                            player(FaceAnim.HALF_ASKING,"What could you make for me?")
+                            player(Chathead.HALF_ASKING,"What could you make for me?")
                             stage = 10
                         }
 
                         2 -> {
-                            player(FaceAnim.HALF_ASKING,"Cool, do you turn people into frogs?")
+                            player(Chathead.HALF_ASKING,"Cool, do you turn people into frogs?")
                             stage = 20
                         }
 
                         3 -> {
-                            player(FaceAnim.FURIOUS, "You mad old witch, you can't help me.")
+                            player(Chathead.FURIOUS, "You mad old witch, you can't help me.")
                             stage = 30
                         }
 
                         4 -> {
-                            player(FaceAnim.HALF_ASKING, "Can you make dyes for me please?")
+                            player(Chathead.HALF_ASKING, "Can you make dyes for me please?")
                             stage = 40
                         }
                     }
@@ -275,7 +275,7 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
 
             40 -> {
                 npc(
-                    FaceAnim.FURIOUS,
+                    Chathead.FURIOUS,
                     "What sort of dye would you like? Red, yellow or blue?",
                 )
                 stage = 41
@@ -293,17 +293,17 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
             42 ->
                 when (buttonId) {
                     1 -> {
-                        player(FaceAnim.HALF_ASKING, "What do you need to make red dye?")
+                        player(Chathead.HALF_ASKING, "What do you need to make red dye?")
                         stage = 410
                     }
 
                     2 -> {
-                        player(FaceAnim.HALF_ASKING, "What do you need to make yellow dye?")
+                        player(Chathead.HALF_ASKING, "What do you need to make yellow dye?")
                         stage = 420
                     }
 
                     3 -> {
-                        player(FaceAnim.HALF_ASKING, "What do you need to make blue dye?")
+                        player(Chathead.HALF_ASKING, "What do you need to make blue dye?")
                         stage = 430
                     }
                 }
@@ -314,7 +314,7 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             431 -> {
-                player(FaceAnim.FRIENDLY, "Okay, make me some blue dye please.")
+                player(Chathead.FRIENDLY, "Okay, make me some blue dye please.")
                 stage = 432
             }
 
@@ -345,7 +345,7 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             421 -> {
-                player(FaceAnim.FRIENDLY, "Okay, make me some yellow dye please.")
+                player(Chathead.FRIENDLY, "Okay, make me some yellow dye please.")
                 stage = 422
             }
 
@@ -373,7 +373,7 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             411 -> {
-                player(FaceAnim.FRIENDLY, "Okay, make me some red dye please.")
+                player(Chathead.FRIENDLY, "Okay, make me some red dye please.")
                 stage = 412
             }
 
@@ -396,7 +396,7 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
 
             413 -> end()
             30 -> {
-                npc(FaceAnim.HALF_ASKING,"Oh, you like to call a witch names do you?")
+                npc(Chathead.HALF_ASKING,"Oh, you like to call a witch names do you?")
                 stage = 31
             }
 
@@ -533,11 +533,11 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
             900 -> npc("Oh, this is just a little place that some of us witches use", "on occasion. It's rather convenient for the occasional", "ritual or spell.").also { stage++ }
             901 -> npc("Not only is it infused with a bit of magical peace, but", "it's out of the way enough that we don't get a lot of", "unnecessary interruptions.").also { stage++ }
             902 -> player("Ah, right. Which leaves the question of what we're doing", "here.").also { stage++ }
-            903 -> npc(FaceAnim.HALF_ASKING,"You want that broom of yours enchanted, right?").also { stage++ }
+            903 -> npc(Chathead.HALF_ASKING,"You want that broom of yours enchanted, right?").also { stage++ }
             904 -> player("Right.").also { stage++ }
             905 -> npc("Well the best way to enchant that hunk of dead wood", "is to harness the power latent in this magical symbol", "here.").also { stage++ }
-            906 -> npc(FaceAnim.HALF_ASKING,"Do you see that pattern of 16 lines thrown out of sand", "on the ground?").also { stage++ }
-            907 -> player(FaceAnim.HALF_ASKING,"How could I miss it?").also { stage++ }
+            906 -> npc(Chathead.HALF_ASKING,"Do you see that pattern of 16 lines thrown out of sand", "on the ground?").also { stage++ }
+            907 -> player(Chathead.HALF_ASKING,"How could I miss it?").also { stage++ }
             908 -> npc("In order to enchant the broom, you need to sweep", "away 4 lines of those 16 lines, such that you leave only 4", "small triangles on the ground - and nothing else.").also { stage++ }
             909 -> npc("If you run into any trouble, let me know and I'll", "reconfigure the original pattern for you. I can also", "teleport you back to Draynor when you're ready to", "leave.").also { stage++ }
             910 -> {
@@ -546,13 +546,13 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
                 setQuestStage(player, Quests.SWEPT_AWAY.questName, 2)
                 stage = END_DIALOGUE
             }
-            911 -> npcl(FaceAnim.HAPPY, "You did it! The enchantment form the sand pattern has infused Maggie's broom. There's nothing more to do here howl come have a chat when you're ready and I'll take you back to Draynor with me.").also { stage++ }
+            911 -> npcl(Chathead.HAPPY, "You did it! The enchantment form the sand pattern has infused Maggie's broom. There's nothing more to do here howl come have a chat when you're ready and I'll take you back to Draynor with me.").also { stage++ }
             912 -> player("Wow that was impressive.").also { stage++ }
             913 -> npc("Yes, there is a lot of power in these types of magical", "symbols.").also { stage++ }
             914 -> options("Is there anything else that needs to be done here?", "Where are we?", "I'd like to go back to Draynor, please.").also { stage++ }
             915 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_ASKING,"Is there anything else that needs to be done here?").also { stage = 918 }
-                2 -> player(FaceAnim.HALF_ASKING,"Where are we?").also { stage = 919 }
+                1 -> player(Chathead.HALF_ASKING,"Is there anything else that needs to be done here?").also { stage = 918 }
+                2 -> player(Chathead.HALF_ASKING,"Where are we?").also { stage = 919 }
                 3 -> player("I'd like to go back to Draynor, please.").also { stage++ }
 
             }
@@ -585,11 +585,11 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
                     },
                 )
             }
-            918 -> npc(FaceAnim.HALF_GUILTY, "Not everything you were supposed to do has been done.").also { stage = 914 }
+            918 -> npc(Chathead.HALF_GUILTY, "Not everything you were supposed to do has been done.").also { stage = 914 }
             919 -> npc("Oh, this is just a little place that some of us witches use", "on occasion. It's rather convenient for the occasional", "ritual or spell.").also { stage++ }
             920 -> npc("Not only is it infused with a bit of magical peace, but", "it's out of the way enough that we don't get a lot of", "unnecessary interruptions.").also { stage = 914 }
 
-            921 -> npcl(FaceAnim.HAPPY, "Would you like me to lay out the sand lines so that you can try again?").also { stage++ }
+            921 -> npcl(Chathead.HAPPY, "Would you like me to lay out the sand lines so that you can try again?").also { stage++ }
             922 -> options("Yes, please.", "No, thank you.").also { stage++ }
             923 -> when (buttonId) {
                 1 -> {
@@ -609,7 +609,7 @@ class AggieDialogue(player: Player? = null) : Dialogue(player) {
                     stage++
                 }
             }
-            924 -> npcl(FaceAnim.HAPPY, "All right. If you change your mind, just let me know.").also { stage = END_DIALOGUE }
+            924 -> npcl(Chathead.HAPPY, "All right. If you change your mind, just let me know.").also { stage = END_DIALOGUE }
         }
         return true
     }

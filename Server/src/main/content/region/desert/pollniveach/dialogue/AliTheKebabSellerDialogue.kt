@@ -2,7 +2,7 @@ package content.region.desert.pollniveach.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -33,7 +33,7 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
             5 -> player("Why is that?").also { stage++ }
             6 -> npc("Seeing as I'm in the kebab construction industry.", "I mainly help people who have want of a kebab.").also { stage++ }
 
-            7 -> player(FaceAnim.THINKING, "Well then, what kind of kebabs do you, erm, construct?").also { stage++ }
+            7 -> player(Chathead.THINKING, "Well then, what kind of kebabs do you, erm, construct?").also { stage++ }
             8 -> npc("I offer two different types of kebabs: the standard", "run-of-the-mill kebab seen throughout Gielinor and", "enjoyed by many a intoxicated dwarf, and my specialty,", "the extra-hot kebab. So which shall it be?").also {
                 stage++
             }
@@ -59,7 +59,7 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("I want a kebab, please.").also { stage = 20 }
                 2 -> player("Could I have one of those crazy hot kebabs of yours?").also { stage = 30 }
                 3 -> player("Would you sell me that bottle of special kebab sauce?").also { stage = 40 }
-                4 -> playerl(FaceAnim.NEUTRAL, "What is the difference between the standard and extra hot?").also { stage = 50 }
+                4 -> playerl(Chathead.NEUTRAL, "What is the difference between the standard and extra hot?").also { stage = 50 }
                 5 -> player("I need some information.").also { stage = 60 }
             }
 
@@ -74,7 +74,7 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
 
             21 -> {
                 if (!removeItem(player, Item(Items.COINS_995, 3))) {
-                    playerl(FaceAnim.NEUTRAL, "I seem to have not brought enough money with me. Sorry.")
+                    playerl(Chathead.NEUTRAL, "I seem to have not brought enough money with me. Sorry.")
                 } else if (!addItem(player, Items.KEBAB_1971)) {
                     addItemOrDrop(player, Items.COINS_995, 3)
                     sendDialogue(player, "You don't have enough inventory space.")
@@ -85,7 +85,7 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             22 -> npc("Is there anything else I can do for you?").also { stage = 10 }
-            25 -> playerl(FaceAnim.NEUTRAL, "I seem to have not brought enough money with me. Sorry.").also { stage = 22 }
+            25 -> playerl(Chathead.NEUTRAL, "I seem to have not brought enough money with me. Sorry.").also { stage = 22 }
             30 -> npc("A super kebab it is so. Be careful, they really are as hot as", "they are made out to be.").also { stage++ }
             31 -> player("Sure, sure.").also { stage++ }
             32 -> {
@@ -106,7 +106,7 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
             }
             41 -> player("Set yourself at east, I have no intention of setting up a", "rival kebab shop.").also { stage++ }
             42 -> npc("Well, then, what do you want it for?").also { stage++ }
-            43 -> playerl(FaceAnim.NEUTRAL, "I don't know, but I think I could have a little fun with it.").also { stage++ }
+            43 -> playerl(Chathead.NEUTRAL, "I don't know, but I think I could have a little fun with it.").also { stage++ }
             44 -> npc("You're not going to put it in drunken Ali's drink", "now, are you? That's what happened last time", "I gave someone the sauce.").also { stage++ }
             45 -> player("No, that would be a bit cliche, I think I'll come up with", "something more original.").also { stage++ }
             46 -> {
@@ -124,7 +124,7 @@ class AliTheKebabSellerDialogue(player: Player? = null) : Dialogue(player) {
             47 -> player("Thank you very much.").also { stage = 22 }
             50 -> npc("If I told you that I would have to kill you. Kebab sales is", "a cut-throat industry. The extra-hot kebab gives", "me the competitive edge on the rest and if I were to", "divulge my secrets to every passing adventurer, well it").also { stage++ }
             51 -> npc("would soon disappear.").also { stage++ }
-            52 -> playerl(FaceAnim.NEUTRAL, "So there's no difference except the sauce you use then!").also { stage++ }
+            52 -> playerl(Chathead.NEUTRAL, "So there's no difference except the sauce you use then!").also { stage++ }
             53 -> npc("Shh! Keep your voice down. You should have told me you", "were from the union.").also {
                 stage = 22
             }

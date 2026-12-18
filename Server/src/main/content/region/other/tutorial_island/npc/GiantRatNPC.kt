@@ -7,7 +7,7 @@ import core.api.getAttribute
 import core.api.hasStarted
 import core.api.produceGroundItem
 import core.api.sendNPCDialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
@@ -56,7 +56,7 @@ class GiantRatNPC : AbstractNPC {
                 killer,
                 NPCs.NEWBIE_COMBAT_INSTRUCTOR_944,
                 "I admire your thirst for violence! Let's have a chat before you kill another one, though, eh?",
-                FaceAnim.ANNOYED,
+                Chathead.ANNOYED,
             )
         }
     }

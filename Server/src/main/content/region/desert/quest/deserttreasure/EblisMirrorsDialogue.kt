@@ -73,7 +73,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
 
                     5 -> {
                         player(
-                            FaceAnim.THINKING,
+                            Chathead.THINKING,
                             "So you can't be anymore specific about where to look",
                             "for these warriors and their diamonds?"
                         )
@@ -108,7 +108,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
                     START_DIALOGUE -> {
                         if (DesertTreasure.completedAllSubstages(player!!)) {
                             player(
-                                FaceAnim.THINKING,
+                                Chathead.THINKING,
                                 "So I have all four of these Diamonds of Azzanadra, now",
                                 "what?"
                             )
@@ -170,7 +170,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
 
                     21 -> {
                         npc(
-                            FaceAnim.SAD,
+                            Chathead.SAD,
                             "In the end, they cast a spell upon him, to trap him in",
                             "the stone structure to the South of here."
                         )
@@ -179,7 +179,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
 
                     22 -> {
                         npc(
-                            FaceAnim.ANNOYED,
+                            Chathead.ANNOYED,
                             "They stole his very life force, the essence of his power,",
                             "and trapped it within four crystals - the very same",
                             "Four Diamonds which you have now recovered from",
@@ -190,7 +190,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
 
                     23 -> {
                         npc(
-                            FaceAnim.ANNOYED,
+                            Chathead.ANNOYED,
                             "The four pillars surrounding the structure are keeping",
                             "the containment spell intact.",
                             "By placing a diamond into each, you will breach the",
@@ -200,7 +200,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
                     }
 
                     24 -> {
-                        npcl(FaceAnim.ANNOYED, "power, and be able to enter the structure.")
+                        npcl(Chathead.ANNOYED, "power, and be able to enter the structure.")
                         stage++
                     }
 
@@ -211,7 +211,7 @@ class EblisMirrorsDialogueFile : DialogueFile() {
 
                     26 -> {
                         npc(
-                            FaceAnim.FRIENDLY,
+                            Chathead.FRIENDLY,
                             "The path will be hard, for his prison is full of traps",
                             "and danger to prevent his rescue, but he will reward you",
                             "beyond your wildest dreams when freed!"

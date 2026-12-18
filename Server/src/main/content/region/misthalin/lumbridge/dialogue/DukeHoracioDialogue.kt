@@ -9,7 +9,7 @@ import content.region.misthalin.varrock.quest.dragon.dialogue.DukeDragonSlayerDi
 import core.api.getQuestStage
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.tools.DIALOGUE_INITIAL_OPTIONS_HANDLE
@@ -45,7 +45,7 @@ class DukeHoracioDialogue(player: Player? = null) : Dialogue(player) {
             )
         }
         if (!sendChoices()) {
-            interpreter.sendDialogues(npc, FaceAnim.HALF_GUILTY, "Greetings. Welcome to my castle.")
+            interpreter.sendDialogues(npc, Chathead.HALF_GUILTY, "Greetings. Welcome to my castle.")
         }
         return true
     }
@@ -64,12 +64,12 @@ class DukeHoracioDialogue(player: Player? = null) : Dialogue(player) {
             1 ->
                 when (buttonId) {
                     1 -> {
-                        player(FaceAnim.HALF_GUILTY, "Have any quests for me?")
+                        player(Chathead.HALF_GUILTY, "Have any quests for me?")
                         stage = 20
                     }
                     2 -> {
                         npc(
-                            FaceAnim.HALF_GUILTY,
+                            Chathead.HALF_GUILTY,
                             "I hear many of the local people earn money by learning a",
                             "skill. Many people get by in life by becoming accomplished",
                             "smiths, cooks, miners and woodcutters.",

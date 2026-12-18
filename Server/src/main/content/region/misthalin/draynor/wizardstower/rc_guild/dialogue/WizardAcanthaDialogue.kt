@@ -3,7 +3,7 @@ package content.region.misthalin.draynor.wizardstower.rc_guild.dialogue
 import content.minigame.greatorbproject.GOPWaitingArea
 import content.minigame.greatorbproject.Team
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -47,14 +47,14 @@ class WizardAcanthaDialogue(player: Player? = null) : Dialogue(player) {
             10 -> npc("To further this cause, we've set up a project to repair", "the altars. I wanted to just call it The Orb Project, but", "the buffoon wanted it to sound grander, so now it's", "The Great Orb Project. As if it needed an adjective.").also { stage++ }
             11 -> options("Okay, okay. Green orbs into the altar, yellow orbs away.", "Right, yellow orbs into altar, green orbs away.", "So, what do I get for all this hard work?", "How can you be sure about which orb is good?").also { stage++ }
             12 -> when (buttonId) {
-                1 -> playerl(FaceAnim.NEUTRAL, "Okay, okay. Green orbs into the altar, yellow orbs away.").also { stage = 16 }
+                1 -> playerl(Chathead.NEUTRAL, "Okay, okay. Green orbs into the altar, yellow orbs away.").also { stage = 16 }
                 2 -> player("Right, yellow orbs into altar, green orbs away.").also { stage = 17 }
                 3 -> player("So, what do I get for all this hard work?").also { stage = 13 }
                 4 -> player("How can you be sure about which orb is good?").also { stage = 19 }
             }
             13 -> npc("Aaaah, a true mercenary. Although we cannot agree", "scientifically, Vief and I have decided to reward those", "who help us. If you get more green orbs into the altar", "than the yellow team gets yellow orbs, you win the").also { stage++ }
             14 -> npc("altar. You will receive rune essence each round you", "win. The team who winds the most altars will receive", "tokens which you can give to Wizard Elriss in exchange", "for a reward. I don't know the exact details, so it's best").also { stage++ }
-            15 -> npc(FaceAnim.LAUGH, "to speak to her.").also { stage = END_DIALOGUE }
+            15 -> npc(Chathead.LAUGH, "to speak to her.").also { stage = END_DIALOGUE }
             16 -> npc("Well, at least you aren't as thick as that Wizard Vief.", "Make sure to stop his apprentices putting yellow orbs into altars.", "Use your wands intelligently and you'll come out victorious.").also { stage = END_DIALOGUE }
             17 -> npc("Read my lips, whippersnapper! NO YELLOW ORBS", "IN THE ALTAR.").also { stage++ }
             18 -> player("Eek! Okay, okay. Green orbs into the altar,", "yellow orbs away.").also { stage = END_DIALOGUE }

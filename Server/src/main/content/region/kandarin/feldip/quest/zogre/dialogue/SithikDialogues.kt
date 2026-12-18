@@ -3,7 +3,7 @@ package content.region.kandarin.feldip.quest.zogre.dialogue
 import content.region.kandarin.feldip.quest.zogre.plugin.ZogreUtils
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.item.Item
@@ -24,16 +24,16 @@ class SithikDialogue : DialogueFile() {
             2 -> npc("What do you expect when you just go snooping around a", "person's place against their express permission.").also { stage++ }
             3 -> options("What do you do?", "Why do you spend most of your time in bed?", "Ok, thanks.").also { stage++ }
             4 -> when (buttonID) {
-                1 -> playerl(FaceAnim.HALF_ASKING,"What do you do?").also { stage++ }
-                2 -> playerl(FaceAnim.HALF_ASKING,"Why do you spend most of your time in bed?").also { stage = 11 }
-                3 -> playerl(FaceAnim.NEUTRAL,"Ok, thanks.").also { stage = END_DIALOGUE }
+                1 -> playerl(Chathead.HALF_ASKING,"What do you do?").also { stage++ }
+                2 -> playerl(Chathead.HALF_ASKING,"Why do you spend most of your time in bed?").also { stage = 11 }
+                3 -> playerl(Chathead.NEUTRAL,"Ok, thanks.").also { stage = END_DIALOGUE }
             }
-            5 -> npc(FaceAnim.HALF_GUILTY, "I'm a scholarly student of the magical arts. When I was", "younger I used to be an adventurer, probably just like", "yourself. But I lost interest in the constant fighting,", "looting and gaining abilities.").also { stage++ }
-            6 -> npc(FaceAnim.CALM, "Instead I decided to focus my attention and time to", "study the purer form of the lost arts.").also { stage++ }
-            7 -> player(FaceAnim.HALF_ASKING,"The lost arts? What are they?").also { stage++ }
-            8 -> npc(FaceAnim.HALF_GUILTY, "Ignorant people call them the 'dark arts'. I'm talking", "about Necromancy, the power to bring the dead back to", "life - the power of the gods! Surely the most awesome", "power known to man.").also { stage++ }
-            9 -> player(FaceAnim.HALF_GUILTY, "Hmm, well I guess I must be an ignorant person then,", "because bringing the dead back to life sounds very", "unnatural.").also { stage = 3 }
-            10 -> npc(FaceAnim.HALF_GUILTY, "I'm actually quite old and not so very well and I'd like", "to get over this illness I have, then I'll return to my", "very serious and important studies.").also { stage = 3 }
+            5 -> npc(Chathead.HALF_GUILTY, "I'm a scholarly student of the magical arts. When I was", "younger I used to be an adventurer, probably just like", "yourself. But I lost interest in the constant fighting,", "looting and gaining abilities.").also { stage++ }
+            6 -> npc(Chathead.CALM, "Instead I decided to focus my attention and time to", "study the purer form of the lost arts.").also { stage++ }
+            7 -> player(Chathead.HALF_ASKING,"The lost arts? What are they?").also { stage++ }
+            8 -> npc(Chathead.HALF_GUILTY, "Ignorant people call them the 'dark arts'. I'm talking", "about Necromancy, the power to bring the dead back to", "life - the power of the gods! Surely the most awesome", "power known to man.").also { stage++ }
+            9 -> player(Chathead.HALF_GUILTY, "Hmm, well I guess I must be an ignorant person then,", "because bringing the dead back to life sounds very", "unnatural.").also { stage = 3 }
+            10 -> npc(Chathead.HALF_GUILTY, "I'm actually quite old and not so very well and I'd like", "to get over this illness I have, then I'll return to my", "very serious and important studies.").also { stage = 3 }
         }
     }
 }
@@ -42,8 +42,8 @@ class SithikPermissionDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.ZOGRE_SITHIK_MAN_2061)
         when (stage) {
-            0 -> npc(FaceAnim.NEUTRAL, "Hey...who gave you permission to come in here!").also { stage++ }
-            1 -> npc(FaceAnim.ANNOYED, "Get out, get out I say.").also { stage++ }
+            0 -> npc(Chathead.NEUTRAL, "Hey...who gave you permission to come in here!").also { stage++ }
+            1 -> npc(Chathead.ANNOYED, "Get out, get out I say.").also { stage++ }
             2 -> playerl("Alright, alright...keep your night cap on.").also { stage = END_DIALOGUE }
         }
     }
@@ -53,9 +53,9 @@ class SithikQuestDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.ZOGRE_SITHIK_MAN_2061)
         when (stage) {
-            0 -> npc(FaceAnim.CALM, "Hey...who gave you permission to come in here!").also { stage++ }
+            0 -> npc(Chathead.CALM, "Hey...who gave you permission to come in here!").also { stage++ }
             1 -> player("Zavistic Rarve said that I could come and talk to you", "and ask you a few questions.").also { stage++ }
-            2 -> npc(FaceAnim.HALF_THINKING, "Oh, Zavistic...why...why would he send you to me?").also { stage++ }
+            2 -> npc(Chathead.HALF_THINKING, "Oh, Zavistic...why...why would he send you to me?").also { stage++ }
             3 -> if (getAttribute(player!!, ZogreUtils.ASK_SITHIK_ABOUT_OGRES, false)) {
                 options("Do you know anything about the undead ogres at Jiggig?", "What do you do?", "Do you mind if I look around?", "Ok, thanks.").also { stage++ }
             } else if (getAttribute(player!!, ZogreUtils.ASK_SITHIK_AGAIN, false)) {
@@ -63,52 +63,52 @@ class SithikQuestDialogueFile : DialogueFile() {
             }
             4 -> if (!getAttribute(player!!, ZogreUtils.ASK_SITHIK_AGAIN, false)) {
                 when (buttonID) {
-                    1 -> player(FaceAnim.HALF_GUILTY, "Do you know anything about the undead ogres at", "Jiggig?").also { stage++ }
-                    2 -> playerl(FaceAnim.HALF_GUILTY, "What do you do?").also { stage = 14 }
+                    1 -> player(Chathead.HALF_GUILTY, "Do you know anything about the undead ogres at", "Jiggig?").also { stage++ }
+                    2 -> playerl(Chathead.HALF_GUILTY, "What do you do?").also { stage = 14 }
                     3 -> if (getAttribute(player!!, ZogreUtils.ASK_SITHIK_ABOUT_OGRES, false)) {
-                        playerl(FaceAnim.HALF_GUILTY, "Do you mind if I look around?").also { stage = 19 }
+                        playerl(Chathead.HALF_GUILTY, "Do you mind if I look around?").also { stage = 19 }
                     } else {
-                        playerl(FaceAnim.HALF_GUILTY, "Why do you spend most of your time in bed?").also { stage = 23 }
+                        playerl(Chathead.HALF_GUILTY, "Why do you spend most of your time in bed?").also { stage = 23 }
                     }
-                    4 -> playerl(FaceAnim.HALF_GUILTY, "Ok, thanks.").also { stage = END_DIALOGUE }
+                    4 -> playerl(Chathead.HALF_GUILTY, "Ok, thanks.").also { stage = END_DIALOGUE }
                 }
             } else {
                 when (buttonID) {
-                    1 -> playerl(FaceAnim.HALF_GUILTY, "What do you do?").also { stage = 14 }
+                    1 -> playerl(Chathead.HALF_GUILTY, "What do you do?").also { stage = 14 }
                     2 -> if (getAttribute(player!!, ZogreUtils.ASK_SITHIK_ABOUT_OGRES, false)) {
-                        playerl(FaceAnim.HALF_GUILTY, "Do you mind if I look around?").also { stage = 19 }
+                        playerl(Chathead.HALF_GUILTY, "Do you mind if I look around?").also { stage = 19 }
                     } else {
-                        playerl(FaceAnim.HALF_GUILTY, "Why do you spend most of your time in bed?").also { stage = 23 }
+                        playerl(Chathead.HALF_GUILTY, "Why do you spend most of your time in bed?").also { stage = 23 }
                     }
-                    3 -> playerl(FaceAnim.HALF_GUILTY, "Ok, thanks.").also { stage = END_DIALOGUE }
+                    3 -> playerl(Chathead.HALF_GUILTY, "Ok, thanks.").also { stage = END_DIALOGUE }
                 }
             }
 
-            5 -> npc(FaceAnim.HALF_GUILTY, "Er...undead ogres...no, sorry, no idea what you're", "talking about there.").also { stage++ }
-            6 -> playerl(FaceAnim.HALF_GUILTY, "Hmm, is that right...").also { stage++ }
-            7 -> npcl(FaceAnim.HALF_GUILTY, "Well, yes, yes it is. If I knew something, I'd tell you.").also { stage++ }
-            8 -> npc(FaceAnim.HAPPY, "Anyways, dead ogres you say? How strange? That must", "be a strange sight?").also { stage++ }
-            9 -> player(FaceAnim.HALF_GUILTY, "Very well, if you don't know anything about it, you", "won't mind if I look around then?").also { stage++ }
-            10 -> npc(FaceAnim.ANNOYED, "Well, err....well, actually yes I do mind...it's my place", "and I don't want strangers going through my things.").also { stage++ }
-            11 -> player(FaceAnim.NEUTRAL,"Well, I'm going to have a look around anyway, if", "you're not involved in this whole thing, you won't have", "anything to hide.").also { stage++ }
-            12 -> npc(FaceAnim.ANNOYED, "Why, if I was a few years younger I'd give you a", "good hiding!").also { stage++ }
-            13 -> player(FaceAnim.FRIENDLY,"I'm sure!").also {
+            5 -> npc(Chathead.HALF_GUILTY, "Er...undead ogres...no, sorry, no idea what you're", "talking about there.").also { stage++ }
+            6 -> playerl(Chathead.HALF_GUILTY, "Hmm, is that right...").also { stage++ }
+            7 -> npcl(Chathead.HALF_GUILTY, "Well, yes, yes it is. If I knew something, I'd tell you.").also { stage++ }
+            8 -> npc(Chathead.HAPPY, "Anyways, dead ogres you say? How strange? That must", "be a strange sight?").also { stage++ }
+            9 -> player(Chathead.HALF_GUILTY, "Very well, if you don't know anything about it, you", "won't mind if I look around then?").also { stage++ }
+            10 -> npc(Chathead.ANNOYED, "Well, err....well, actually yes I do mind...it's my place", "and I don't want strangers going through my things.").also { stage++ }
+            11 -> player(Chathead.NEUTRAL,"Well, I'm going to have a look around anyway, if", "you're not involved in this whole thing, you won't have", "anything to hide.").also { stage++ }
+            12 -> npc(Chathead.ANNOYED, "Why, if I was a few years younger I'd give you a", "good hiding!").also { stage++ }
+            13 -> player(Chathead.FRIENDLY,"I'm sure!").also {
                 setAttribute(player!!, ZogreUtils.ASK_SITHIK_ABOUT_OGRES, true)
                 stage = 3
             }
-            14 -> npc(FaceAnim.HALF_GUILTY, "I'm a scholarly student of the magical arts. When I was", "younger I used to be an adventurer, probably just like", "yourself. But I lost interest in the constant fighting,", "looting and gaining abilities.").also { stage++ }
-            15 -> npc(FaceAnim.CALM, "Instead I decided to focus my attention and time to", "study the purer form of the lost arts.").also { stage++ }
-            16 -> player(FaceAnim.HALF_ASKING,"The lost arts? What are they?").also { stage++ }
-            17 -> npc(FaceAnim.HALF_GUILTY, "Ignorant people call them the 'dark arts'. I'm talking", "about Necromancy, the power to bring the dead back to", "life - the power of the gods! Surely the most awesome", "power known to man.").also { stage++ }
-            18 -> player(FaceAnim.HALF_GUILTY, "Hmm, well I guess I must be an ignorant person then,", "because bringing the dead back to life sounds very", "unnatural.").also { stage = 3 }
-            19 -> npc(FaceAnim.CALM, "Well, err....well, actually yes I do mind...it's my place", "and I don't want strangers going through my things.").also { stage++ }
+            14 -> npc(Chathead.HALF_GUILTY, "I'm a scholarly student of the magical arts. When I was", "younger I used to be an adventurer, probably just like", "yourself. But I lost interest in the constant fighting,", "looting and gaining abilities.").also { stage++ }
+            15 -> npc(Chathead.CALM, "Instead I decided to focus my attention and time to", "study the purer form of the lost arts.").also { stage++ }
+            16 -> player(Chathead.HALF_ASKING,"The lost arts? What are they?").also { stage++ }
+            17 -> npc(Chathead.HALF_GUILTY, "Ignorant people call them the 'dark arts'. I'm talking", "about Necromancy, the power to bring the dead back to", "life - the power of the gods! Surely the most awesome", "power known to man.").also { stage++ }
+            18 -> player(Chathead.HALF_GUILTY, "Hmm, well I guess I must be an ignorant person then,", "because bringing the dead back to life sounds very", "unnatural.").also { stage = 3 }
+            19 -> npc(Chathead.CALM, "Well, err....well, actually yes I do mind...it's my place", "and I don't want strangers going through my things.").also { stage++ }
             20 -> player("Well, I'm going to have a look around anyway, if", "you're not involved in this whole thing, you won't have", "anything to hide.").also { stage++ }
-            21 -> npc(FaceAnim.ANNOYED, "Why, if I was a few years younger I'd give you a", "good hiding!").also { stage++ }
-            22 -> playerl(FaceAnim.FRIENDLY,"I'm sure!").also {
+            21 -> npc(Chathead.ANNOYED, "Why, if I was a few years younger I'd give you a", "good hiding!").also { stage++ }
+            22 -> playerl(Chathead.FRIENDLY,"I'm sure!").also {
                 setAttribute(player!!, ZogreUtils.ASK_SITHIK_AGAIN, true)
                 stage = 3
             }
-            23 -> npc(FaceAnim.HALF_GUILTY, "I'm actually quite old and not so very well and I'd like", "to get over this illness I have, then I'll return to my", "very serious and important studies.").also { stage = 3 }
+            23 -> npc(Chathead.HALF_GUILTY, "I'm actually quite old and not so very well and I'd like", "to get over this illness I have, then I'll return to my", "very serious and important studies.").also { stage = 3 }
         }
     }
 }
@@ -232,14 +232,14 @@ class SithikIntsUsedPortraitDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.ZOGRE_SITHIK_MAN_2061)
         when (stage) {
-            0 -> playerl(FaceAnim.HAPPY, "Here you go, what do you think?").also { stage++ }
+            0 -> playerl(Chathead.HAPPY, "Here you go, what do you think?").also { stage++ }
             1 -> if (inInventory(player!!, ZogreUtils.REALIST_PORTRAIT)) {
                 sendItemDialogue(player!!, ZogreUtils.REALIST_PORTRAIT, "You get a portrait of Sithik.").also { stage++ }
             } else {
                 sendItemDialogue(player!!, ZogreUtils.UNREALIST_PORTRAIT, "You show the sketch...").also { stage = 3 }
             }
-            2 -> npcl(FaceAnim.THINKING, "Hmmm, well it's not the most flattering of portraits, but I like the 'honesty' of the work...well done.").also { stage = END_DIALOGUE }
-            3 -> npcl(FaceAnim.HAPPY, "Hmmm, well it's an interesting interpretation, but not really classic realist representation is it? It's not my favourite, but I like the 'truth' of the work...well done.").also { stage = END_DIALOGUE }
+            2 -> npcl(Chathead.THINKING, "Hmmm, well it's not the most flattering of portraits, but I like the 'honesty' of the work...well done.").also { stage = END_DIALOGUE }
+            3 -> npcl(Chathead.HAPPY, "Hmmm, well it's an interesting interpretation, but not really classic realist representation is it? It's not my favourite, but I like the 'truth' of the work...well done.").also { stage = END_DIALOGUE }
         }
     }
 }
@@ -254,9 +254,9 @@ class SithikIntsSignedPortraitDialogueFile : DialogueFile() {
             3 -> playerl("I don't think so! This is a signed picture of you, someone recognised you, you're in deep trouble!").also { stage++ }
             4 -> npcl("Ok, I'll pay you to keep this secret - how much do you want for the picture?").also { stage++ }
             5 -> playerl("You can't buy me Sithik!").also { stage++ }
-            6 -> playerl(FaceAnim.HALF_THINKING, "Ok, let's say two million...two million to keep quiet and give me the picture.").also { stage++ }
+            6 -> playerl(Chathead.HALF_THINKING, "Ok, let's say two million...two million to keep quiet and give me the picture.").also { stage++ }
             7 -> sendDoubleItemDialogue(player!!, Items.COINS_8897, Items.COINS_8897, "Sithik shows you a chest brimming over with coins...").also { stage++ }
-            8 -> playerl(FaceAnim.HALF_WORRIED, "Oh...erm...well, that is a lot of money actually...er....").also { stage++ }
+            8 -> playerl(Chathead.HALF_WORRIED, "Oh...erm...well, that is a lot of money actually...er....").also { stage++ }
             9 -> npcl("Yes, and you deserve it, you're very clever! Now, take the money...").also { stage++ }
             10 -> {
                 setTitle(player!!, 2)
@@ -268,12 +268,12 @@ class SithikIntsSignedPortraitDialogueFile : DialogueFile() {
                 stage++
             }
             11 -> when (buttonID) {
-                1 -> playerl(FaceAnim.GUILTY, "No, I won't take the money, I'm going to bring you to justice!").also { stage++ }
+                1 -> playerl(Chathead.GUILTY, "No, I won't take the money, I'm going to bring you to justice!").also { stage++ }
                 2 -> playerl("Ok, I'll shut up for two million!").also { stage = 13 }
             }
             12 -> npcl("Oh well, suit yourself! I wasn't going to give you the money anyway! No one will believe some crazy adventurer and an Inn keep.").also { stage = END_DIALOGUE }
-            13 -> npcl(FaceAnim.LAUGH, "Ha! Ha! You believed me! I'm not going to give you all my money! No one will believe a crazy adventurer and a local Inn keep!").also { stage++ }
-            14 -> playerl(FaceAnim.SAD, "You're a mean and cruel man Sithik, a mean and cruel man!").also { stage = END_DIALOGUE }
+            13 -> npcl(Chathead.LAUGH, "Ha! Ha! You believed me! I'm not going to give you all my money! No one will believe a crazy adventurer and a local Inn keep!").also { stage++ }
+            14 -> playerl(Chathead.SAD, "You're a mean and cruel man Sithik, a mean and cruel man!").also { stage = END_DIALOGUE }
         }
     }
 }
@@ -282,8 +282,8 @@ class SithikIntsStrangePotionDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.ZOGRE_SITHIK_MAN_2061)
         when (stage) {
-            0 -> playerl(FaceAnim.HAPPY, "Here, try some of this potion, it'll make you feel better!").also { stage++ }
-            1 -> npc(FaceAnim.SCARED, "Err, yuck....no way am I taking any potions or", "medication off you...I don't trust you!").also { stage = END_DIALOGUE }
+            0 -> playerl(Chathead.HAPPY, "Here, try some of this potion, it'll make you feel better!").also { stage++ }
+            1 -> npc(Chathead.SCARED, "Err, yuck....no way am I taking any potions or", "medication off you...I don't trust you!").also { stage = END_DIALOGUE }
         }
     }
 }
@@ -292,12 +292,12 @@ class SithikIntsAfterTransformDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.ZOGRE_SITHIK_OGRE_2062)
         when (stage) {
-            0 -> npcl(FaceAnim.OLD_ANGRY1, "Arghhhh..what's happened to me...you beast!").also { stage++ }
+            0 -> npcl(Chathead.OLD_ANGRY1, "Arghhhh..what's happened to me...you beast!").also { stage++ }
             1 -> player("It's your own fault, you shouldn't have lied about your", "involvement with the undead Ogres at Jiggig. The", "potion will wear off once you've told the truth!").also {
                 setAttribute(player!!, ZogreUtils.TALK_WITH_SITHIK_OGRE_DONE, true)
                 stage++
             }
-            2 -> npc(FaceAnim.OLD_DEFAULT, "Ok, ok, I admit it, I got Brentle Vahn to cast the spell", "to put an end to those awful Ogres...they're just", "disgusting creatures...").also { stage++ }
+            2 -> npc(Chathead.OLD_DEFAULT, "Ok, ok, I admit it, I got Brentle Vahn to cast the spell", "to put an end to those awful Ogres...they're just", "disgusting creatures...").also { stage++ }
             3 -> player("Ok, that's a start...now I want some answers.").also { stage++ }
             4 -> options("How do I remove the effects of the spell from the area?", "How do I get rid of the undead ogres?", "How do I get rid of the disease?", "Sorry, I have to go.").also { stage++ }
             5 -> when (buttonID) {
@@ -306,19 +306,19 @@ class SithikIntsAfterTransformDialogueFile : DialogueFile() {
                 3 -> player("How do I get rid of the disease?").also { stage = 15 }
                 4 -> player("Sorry, I have to go.").also { stage = 18 }
             }
-            6 -> npc(FaceAnim.OLD_DEFAULT, "Unfortunately you can't. The spell is permanent, it will", "last forever, the only option you have is to move the", "ceremonial area.").also { stage++ }
+            6 -> npc(Chathead.OLD_DEFAULT, "Unfortunately you can't. The spell is permanent, it will", "last forever, the only option you have is to move the", "ceremonial area.").also { stage++ }
             7 -> player("You're an evil man and I'm going to make you pay for", "this...you can stay like that forever as far as I'm", "concerned.").also { stage++ }
-            8 -> npc(FaceAnim.OLD_DEFAULT, "No...no, let me try to make amends...please I can help", "you. Just don't leave me like this.").also { stage = 4 }
-            9 -> npc(FaceAnim.OLD_DEFAULT, "Ok, similar spells have been cast before and the only", "way to deal with the resulting creatures is to cordon off", "the area and not go in there again.").also { stage++ }
-            10 -> npc(FaceAnim.OLD_DEFAULT, "The undead creatures usually manifest some sort of", "disease so it's best to attack them from a distance with a", "ranged weapon.").also { stage++ }
-            11 -> npc(FaceAnim.OLD_DEFAULT, "Normal missiles like arrows and darts do very little", "damage to them because they're designed to destroy", "internal organs. This is a waste of time with undead", "creatures like undead ogres.").also { stage++ }
+            8 -> npc(Chathead.OLD_DEFAULT, "No...no, let me try to make amends...please I can help", "you. Just don't leave me like this.").also { stage = 4 }
+            9 -> npc(Chathead.OLD_DEFAULT, "Ok, similar spells have been cast before and the only", "way to deal with the resulting creatures is to cordon off", "the area and not go in there again.").also { stage++ }
+            10 -> npc(Chathead.OLD_DEFAULT, "The undead creatures usually manifest some sort of", "disease so it's best to attack them from a distance with a", "ranged weapon.").also { stage++ }
+            11 -> npc(Chathead.OLD_DEFAULT, "Normal missiles like arrows and darts do very little", "damage to them because they're designed to destroy", "internal organs. This is a waste of time with undead", "creatures like undead ogres.").also { stage++ }
             12 -> player("Yeah, clearly so what should we use?").also { stage++ }
-            13 -> npc(FaceAnim.OLD_DEFAULT, "From my research it looks like a flat ended arrow was", "designed called a 'Brutal arrow'. This does large", "amounts of crushing damage to the creature. You can", "make them by using larger arrows.").also { stage++ }
-            14 -> npc(FaceAnim.OLD_DEFAULT, "I think some Ogre hunters make them. But instead of", "adding an arrowhead, you hammer a large nail into the", "end of the shaft.").also { stage = 4 }
-            15 -> npc(FaceAnim.OLD_DEFAULT, "My research shows that two jungle based herbs can be", "used, one is found near river tributaries and looks like", "a vine, the other is found in caves and grows on the", "wall.").also { stage++ }
-            16 -> npc(FaceAnim.OLD_DEFAULT, "It's quite well camouflaged so it's unlikely that you'll", "find it.").also { stage++ }
+            13 -> npc(Chathead.OLD_DEFAULT, "From my research it looks like a flat ended arrow was", "designed called a 'Brutal arrow'. This does large", "amounts of crushing damage to the creature. You can", "make them by using larger arrows.").also { stage++ }
+            14 -> npc(Chathead.OLD_DEFAULT, "I think some Ogre hunters make them. But instead of", "adding an arrowhead, you hammer a large nail into the", "end of the shaft.").also { stage = 4 }
+            15 -> npc(Chathead.OLD_DEFAULT, "My research shows that two jungle based herbs can be", "used, one is found near river tributaries and looks like", "a vine, the other is found in caves and grows on the", "wall.").also { stage++ }
+            16 -> npc(Chathead.OLD_DEFAULT, "It's quite well camouflaged so it's unlikely that you'll", "find it.").also { stage++ }
             17 -> player("We'll see about that!").also { stage = 4 }
-            18 -> npc(FaceAnim.OLD_DEFAULT, "But...you can't just leave me here like this!").also { stage = END_DIALOGUE }
+            18 -> npc(Chathead.OLD_DEFAULT, "But...you can't just leave me here like this!").also { stage = END_DIALOGUE }
         }
     }
 }
@@ -327,9 +327,9 @@ class SithikTalkAgainAfterTransformDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.ZOGRE_SITHIK_OGRE_2062)
         when (stage) {
-            0 -> npc(FaceAnim.OLD_DEFAULT, "Arghhhh..what do you want now...you've turned me into", "a beast!").also { stage++ }
+            0 -> npc(Chathead.OLD_DEFAULT, "Arghhhh..what do you want now...you've turned me into", "a beast!").also { stage++ }
             1 -> player("I've got some questions for you...and you'd", "better answer them well or else!").also { stage++ }
-            2 -> npc(FaceAnim.OLD_DEFAULT, "Ok, ok, I'll tell you anything, just turn me back into a", "human again!").also { stage++ }
+            2 -> npc(Chathead.OLD_DEFAULT, "Ok, ok, I'll tell you anything, just turn me back into a", "human again!").also { stage++ }
             3 -> end().also { openDialogue(player!!, SithikIntsAfterTransformDialogueFile()) }
         }
     }

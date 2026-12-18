@@ -7,7 +7,7 @@ import core.api.sendMessage
 import core.api.sendPlayerDialogue
 import core.api.teleport
 import core.api.utils.PlayerCamera
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -29,7 +29,7 @@ class LunarIslePlugin : InteractionListener {
         internal fun returnWithoutSeal(player: Player) {
             if (player.location.regionId !in 8252..8253 || hasSealOfPassage(player)) return
             if (teleport(player, location(2663, 3644, 0), TeleportType.LUNAR)) {
-                sendPlayerDialogue(player, "Oops. Suppose I need a seal of passage when I'm walking around that island.", FaceAnim.WORRIED)
+                sendPlayerDialogue(player, "Oops. Suppose I need a seal of passage when I'm walking around that island.", Chathead.WORRIED)
             }
         }
     }

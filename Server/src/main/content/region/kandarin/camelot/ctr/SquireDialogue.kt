@@ -8,7 +8,7 @@ import core.api.hasRequirement
 import core.api.sendMessage
 import core.api.setAttribute
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -29,7 +29,7 @@ class SquireDialogue(player: Player? = null) : Dialogue(player) {
         when {
             getAttribute(player, GameAttributes.KW_COMPLETE, false) -> npc("Congratulations on succeeding in the Knight Waves,", "my ${if(male) "lord" else "lady"}.").also { stage = 29 }
             getAttribute(player, GameAttributes.KW_BEGIN, false) -> npc("Good day, my ${if(male) "lord" else "lady"}. Is there anything I can do", "for you?").also { stage = 14 }
-            else -> npc(FaceAnim.HAPPY,"Greetings, brave knight!")
+            else -> npc(Chathead.HAPPY,"Greetings, brave knight!")
         }
         return true
     }
@@ -37,9 +37,9 @@ class SquireDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         val male = player.isMale
         when (stage) {
-            0 -> player(FaceAnim.THINKING, "Hello. What's through that door?").also { stage++ }
-            1 -> npc(FaceAnim.HAPPY, "That door leads to the training ground for the Knights", "of the Round Table.").also { stage++ }
-            2 -> playerl(FaceAnim.FRIENDLY, "Can I go in there?").also { stage++ }
+            0 -> player(Chathead.THINKING, "Hello. What's through that door?").also { stage++ }
+            1 -> npc(Chathead.HAPPY, "That door leads to the training ground for the Knights", "of the Round Table.").also { stage++ }
+            2 -> playerl(Chathead.FRIENDLY, "Can I go in there?").also { stage++ }
             3 -> npc("Of course, my ${if(male) "lord" else "lady"}. But I must tell you the rules first.", "Would you like to hear them now?").also { stage++ }
             4 -> options("Yes please.", "No, thank you.").also { stage++ }
             5 -> when (buttonId) {
@@ -76,8 +76,8 @@ class SquireDialogue(player: Player? = null) : Dialogue(player) {
             26 -> npc("If you are a great warrior and defeat Sir Lancelot,", "mightiest of all knights, you will receive great rewards.", "Two new prayers will become available to you and your", "respawn point will be set to Camelot, as well as 20,000").also { stage++ }
             27 -> npc("XP in to each of your combat stats.").also { stage++ }
             28 -> npc("If you do not want your respawn point set to Camelot,", "Merlin can change it for you.").also { stage = 14 }
-            29 -> player(FaceAnim.HALF_ASKING, "Thank you. Can I go back inside?").also { stage++ }
-            30 -> npcl(FaceAnim.NEUTRAL, "I'm afraid not. Once you have won, you cannot re-enter.").also { stage = END_DIALOGUE }
+            29 -> player(Chathead.HALF_ASKING, "Thank you. Can I go back inside?").also { stage++ }
+            30 -> npcl(Chathead.NEUTRAL, "I'm afraid not. Once you have won, you cannot re-enter.").also { stage = END_DIALOGUE }
         }
         return true
     }

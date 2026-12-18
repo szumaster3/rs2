@@ -5,7 +5,7 @@ import content.data.Quests
 import content.region.kandarin.feldip.quest.chompybird.BigChompyBirdHunting
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -32,22 +32,22 @@ class FycieChompyDialogue(player: Player? = null) : Dialogue(player) {
         when (getQuestStage(player!!, Quests.BIG_CHOMPY_BIRD_HUNTING.questName)) {
             in 0 until 70 -> {
                 when (stage) {
-                    0 -> npcl(FaceAnim.OLD_NORMAL, "You's better talk to Dad, We not talk to wierdly 'umans.").also { stage = END_DIALOGUE }
+                    0 -> npcl(Chathead.OLD_NORMAL, "You's better talk to Dad, We not talk to wierdly 'umans.").also { stage = END_DIALOGUE }
                 }
             }
 
             in 70 until 90 -> {
                 val fycieIngredient = getAttribute(player!!, BigChompyBirdHunting.ATTR_ING_FYCIE, -1)
 
-                npcl(FaceAnim.OLD_NORMAL, "Dad say's you's roasting da chompy for us! Slurp! Me's wants ${getItemName(fycieIngredient)} wiv mine! Yummy can't wait to eats it.").also {
+                npcl(Chathead.OLD_NORMAL, "Dad say's you's roasting da chompy for us! Slurp! Me's wants ${getItemName(fycieIngredient)} wiv mine! Yummy can't wait to eats it.").also {
                     setAttribute(player!!, BigChompyBirdHunting.ATTR_FYCIE_ASKED, true)
                     stage = END_DIALOGUE
                 }
             }
-            100 -> npcl(FaceAnim.OLD_NORMAL, "Thanks for da chompy, it was deloverly!").also { stage = END_DIALOGUE }
+            100 -> npcl(Chathead.OLD_NORMAL, "Thanks for da chompy, it was deloverly!").also { stage = END_DIALOGUE }
 
             else -> {
-                npcl(FaceAnim.OLD_NORMAL, "You's better talk to Dad, We not talk to wierdly 'umans.").also { stage = END_DIALOGUE }
+                npcl(Chathead.OLD_NORMAL, "You's better talk to Dad, We not talk to wierdly 'umans.").also { stage = END_DIALOGUE }
             }
         }
         return true

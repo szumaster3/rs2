@@ -5,7 +5,7 @@ import content.region.fremennik.rellekka.miniquest.shadow_maj.GeneralShadow
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -50,7 +50,7 @@ private class ScoutDialogueFile : DialogueFile() {
                     }
                 }
                 !GeneralShadow.isComplete(player!!) && receivedLeg -> {
-                    playerl(FaceAnim.FRIENDLY, "The General said I would find my reward near where the fish-men gather. I don't know what he means!")
+                    playerl(Chathead.FRIENDLY, "The General said I would find my reward near where the fish-men gather. I don't know what he means!")
                     stage = 401
                 }
                 GeneralShadow.isComplete(player!!) || getAttribute(player!!, GeneralShadow.GS_LAST_SCOUT, false) -> {
@@ -62,10 +62,10 @@ private class ScoutDialogueFile : DialogueFile() {
                     stage = END_DIALOGUE
                 }
             }
-            1 -> npc(FaceAnim.SCARED, "Gah! Don't sneak up on me!").also { stage++ }
-            2 -> player(FaceAnim.GUILTY, "Uh, sorry.").also { stage++ }
+            1 -> npc(Chathead.SCARED, "Gah! Don't sneak up on me!").also { stage++ }
+            2 -> player(Chathead.GUILTY, "Uh, sorry.").also { stage++ }
             3 -> npc("I think I can see my heart pounding!").also { stage++ }
-            4 -> player(FaceAnim.LAUGH, "You're pretty jumpy for a scout. I thought you'd be", "made of sterner stuff.").also { stage++ }
+            4 -> player(Chathead.LAUGH, "You're pretty jumpy for a scout. I thought you'd be", "made of sterner stuff.").also { stage++ }
             5 -> npc("What is it you want exactly?").also { stage++ }
             6 -> player("I bring a message from the General!").also { stage++ }
             7 -> player("Khazard says: 'The planets are nearly alignment; we", "will meet in the place of half light and ice soon. Beware", "of the others, for though they are weak and few, they", "are cunning.'").also { stage++ }
@@ -88,7 +88,7 @@ private class ScoutDialogueFile : DialogueFile() {
                 player("The Desert seems to be a hotbed of information.", "Do you want me to relay any of this to the", "General?").also { stage++ }
             }
             16 -> npc("Not at this time. I must investigate further.").also { stage++ }
-            17 -> player(FaceAnim.SAD, "Any idea where I can find the other scouts?").also { stage++ }
+            17 -> player(Chathead.SAD, "Any idea where I can find the other scouts?").also { stage++ }
             18 -> npc("Hmm. I left one of them near a haunted wood - the", "trees kept trying to hit us. One scout headed for a", "jungle and the other for the gnomes.").also { stage++ }
             19 -> {
                 end()
@@ -110,8 +110,8 @@ private class ScoutDialogueFile : DialogueFile() {
                 player("Have you been in touch with any of the other scouts?").also { stage = 111 }
             }
             110 -> npc("Other than that, nothing of interest.").also { stage = 113 }
-            111 -> npc(FaceAnim.FRIENDLY, "I'm too busy scouting to be in touch. One headed this", "direction with me seeking the place of heat and sand, another sought a place of moisture and growth and the last sought gnomes.").also { stage++ }
-            112 -> npcl(FaceAnim.FRIENDLY, "One headed this direction with me seeking the place of heat and sand, another sought a place of moisture and growth and the last sought gnomes.").also { stage++ }
+            111 -> npc(Chathead.FRIENDLY, "I'm too busy scouting to be in touch. One headed this", "direction with me seeking the place of heat and sand, another sought a place of moisture and growth and the last sought gnomes.").also { stage++ }
+            112 -> npcl(Chathead.FRIENDLY, "One headed this direction with me seeking the place of heat and sand, another sought a place of moisture and growth and the last sought gnomes.").also { stage++ }
             113 -> {
                 end()
                 GeneralShadow.setShadowProgress(player!!, 3)
@@ -149,9 +149,9 @@ private class ScoutDialogueFile : DialogueFile() {
             302 -> player("Hey, no need to be rude.").also { stage++ }
             303 -> npc("Your smell disgusts me, so make it quick.").also { stage++ }
             304 -> player("Khazard says: 'The planets are nearly alignment; we", "will meet in the place of half light and ice soon. Beware", "of the others, for though they are weak and few, they", "are cunning.'").also { stage++ }
-            305 -> npc(FaceAnim.ANNOYED, "I'll be glad when all this is over. The General will be", "strong again and we will push back this tide of filth that", "is humanity.").also { stage++ }
-            306 -> player(FaceAnim.ANGRY, "Oi! I am one of the filth, I mean, humans! Besides, we", "were here first.").also { stage++ }
-            307 -> npc(FaceAnim.EXTREMELY_SHOCKED, "Haa, haa, haa. Oh, you naive mortals. There were many", "here before you. The last time the General went north,", "all this land belonged to the elves. Do not think so", "highly of your race.").also { stage++ }
+            305 -> npc(Chathead.ANNOYED, "I'll be glad when all this is over. The General will be", "strong again and we will push back this tide of filth that", "is humanity.").also { stage++ }
+            306 -> player(Chathead.ANGRY, "Oi! I am one of the filth, I mean, humans! Besides, we", "were here first.").also { stage++ }
+            307 -> npc(Chathead.EXTREMELY_SHOCKED, "Haa, haa, haa. Oh, you naive mortals. There were many", "here before you. The last time the General went north,", "all this land belonged to the elves. Do not think so", "highly of your race.").also { stage++ }
             308 -> player("Discovered anything interesting on your travels?").also { stage++ }
             309 -> if (hasRequirement(player!!, Quests.BIOHAZARD.questName, message = false) || isQuestComplete(player!!, Quests.PLAGUE_CITY.questName)) {
                 npc("As I passed through Ardougne, I overheard some news.", "The plague in the west grows worse. King Lathas's", "popularity continues to increase, while the people are", "becoming more and more hostile to Tyras. I suspect").also { stage++ }
@@ -161,22 +161,22 @@ private class ScoutDialogueFile : DialogueFile() {
 
             310 -> npc("there is more to be learned, but my mission is to", "observe gnomes, not humans.").also { stage++ }
             311 -> if (!hasRequirement(player!!, Quests.HAZEEL_CULT.questName, message = false)) {
-                npcl(FaceAnim.FRIENDLY, "I have heard that the cultists, who think they are so well hidden in the sewers, have failed in their ritual.").also { stage++ }
+                npcl(Chathead.FRIENDLY, "I have heard that the cultists, who think they are so well hidden in the sewers, have failed in their ritual.").also { stage++ }
             } else {
-                npcl(FaceAnim.FRIENDLY, "I have heard that the cultists, who think they are so well hidden in the sewers, have succeeded in their ritual.").also { stage++ }
+                npcl(Chathead.FRIENDLY, "I have heard that the cultists, who think they are so well hidden in the sewers, have succeeded in their ritual.").also { stage++ }
             }
             312 -> if (!isQuestComplete(player!!, Quests.THE_GRAND_TREE.questName)) {
                 player("That is all that I have heard.").also { stage = 314 }
             } else {
-                npcl(FaceAnim.FRIENDLY, "I head to the land of the gnomes; rumours say it is peaceful right now.").also { stage++ }
+                npcl(Chathead.FRIENDLY, "I head to the land of the gnomes; rumours say it is peaceful right now.").also { stage++ }
             }
-            313 -> npcl(FaceAnim.FRIENDLY, "But I hear Glough has lost his position as advisor.").also { stage++ }
+            313 -> npcl(Chathead.FRIENDLY, "But I hear Glough has lost his position as advisor.").also { stage++ }
             314 -> {
                 end()
                 setAttribute(player!!, GeneralShadow.GS_LAST_SCOUT, true)
             }
 
-            401 -> npcl(FaceAnim.NEUTRAL, "The General is a bit...cliche. Fish-men are fishermen. Now, away with you!").also { stage = END_DIALOGUE }
+            401 -> npcl(Chathead.NEUTRAL, "The General is a bit...cliche. Fish-men are fishermen. Now, away with you!").also { stage = END_DIALOGUE }
         }
     }
 }

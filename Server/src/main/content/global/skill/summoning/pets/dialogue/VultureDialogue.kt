@@ -1,7 +1,7 @@
 package content.global.skill.summoning.pets.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -59,11 +59,11 @@ class VultureDialogue(player: Player? = null) : Dialogue(player) {
         branch = candidates[RandomFunction.randomInclusive(0, candidates.lastIndex)]
         stage = 0
         when (branch) {
-            0 -> { npc(FaceAnim.CHILD_NORMAL, "Chirrup!", "(Carry me!)") }
-            1 -> { npc(FaceAnim.CHILD_NORMAL, "Awk craaaawawk! Awk craaaawawk!", "(Pay attention to me!)") }
-            2 -> { npc(FaceAnim.CHILD_NORMAL, "Craaaawawk?", "(Do you smell that?)") }
-            3 -> { npc(FaceAnim.CHILD_NORMAL, "Craaaawk awwwk craaaw?", "(Can we go digging up dead things?)") }
-            4 -> { npc(FaceAnim.CHILD_NORMAL, "Awk! Awk!", "(I smell dead people!)") }
+            0 -> { npc(Chathead.CHILD_NORMAL, "Chirrup!", "(Carry me!)") }
+            1 -> { npc(Chathead.CHILD_NORMAL, "Awk craaaawawk! Awk craaaawawk!", "(Pay attention to me!)") }
+            2 -> { npc(Chathead.CHILD_NORMAL, "Craaaawawk?", "(Do you smell that?)") }
+            3 -> { npc(Chathead.CHILD_NORMAL, "Craaaawk awwwk craaaw?", "(Can we go digging up dead things?)") }
+            4 -> { npc(Chathead.CHILD_NORMAL, "Awk! Awk!", "(I smell dead people!)") }
         }
         return true
     }
@@ -71,25 +71,25 @@ class VultureDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (branch) {
             0 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Are you tired already?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Chirrrrup twitter!", "(I likes the bag!)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Are you tired already?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Chirrrrup twitter!", "(I likes the bag!)"); stage = END_DIALOGUE }
             }
             1 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Do you have to be that noisy?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Craaaaw!", "(Yes!)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Do you have to be that noisy?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Craaaaw!", "(Yes!)"); stage = END_DIALOGUE }
             }
             2 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Smell what?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Crawcawwww.", "(Dead Stuff.)"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "No, thankfully."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Smell what?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Crawcawwww.", "(Dead Stuff.)"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "No, thankfully."); stage = END_DIALOGUE }
             }
             3 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Well, if we do will you stop making that racket?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Craaaawk.", "(I makes no promises.)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Well, if we do will you stop making that racket?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Craaaawk.", "(I makes no promises.)"); stage = END_DIALOGUE }
             }
             4 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "How often do you smell them?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Craaaaw crawk!", "(All the time...)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "How often do you smell them?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Craaaaw crawk!", "(All the time...)"); stage = END_DIALOGUE }
             }
         }
         return true

@@ -2,7 +2,7 @@ package content.region.asgarnia.port_sarim.dialogue
 
 import core.api.anyInEquipment
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 
@@ -17,13 +17,13 @@ class CatBellemordeDialogue : DialogueFile() {
             1 -> {
                 val hasCatSpeakAmulet = anyInEquipment(player!!, Items.CATSPEAK_AMULET_4677, Items.CATSPEAK_AMULET_E_6544)
                 if (!hasCatSpeakAmulet) {
-                    npc(FaceAnim.CHILD_FRIENDLY, "Hiss!").also { stage = END_DIALOGUE }
+                    npc(Chathead.CHILD_FRIENDLY, "Hiss!").also { stage = END_DIALOGUE }
                 } else {
-                    npc(FaceAnim.CHILD_FRIENDLY, "Hello human.").also { stage++ }
+                    npc(Chathead.CHILD_FRIENDLY, "Hello human.").also { stage++ }
                 }
             }
-            2 -> player(FaceAnim.HALF_ASKING, "Would you like a fish?").also { stage++ }
-            3 -> npc(FaceAnim.CHILD_FRIENDLY, "I don't want your fish. I hunt and eat what I", "need by myself.").also { stage = END_DIALOGUE }
+            2 -> player(Chathead.HALF_ASKING, "Would you like a fish?").also { stage++ }
+            3 -> npc(Chathead.CHILD_FRIENDLY, "I don't want your fish. I hunt and eat what I", "need by myself.").also { stage = END_DIALOGUE }
         }
     }
 }

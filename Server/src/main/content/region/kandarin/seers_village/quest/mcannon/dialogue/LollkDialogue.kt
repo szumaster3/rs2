@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -21,7 +21,7 @@ class LollkDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         quest = player.getQuestRepository().getQuest(Quests.DWARF_CANNON.questName)
         when (quest!!.getStage(player)) {
-            40 -> npc(FaceAnim.OLD_DEFAULT, "Thank the heavens, you saved me!", "I thought I'd be goblin lunch for sure!")
+            40 -> npc(Chathead.OLD_DEFAULT, "Thank the heavens, you saved me!", "I thought I'd be goblin lunch for sure!")
             else -> end(). also { sendMessage(player, "The dwarf doesn't seem interested in talking to you.")
         }}
         return true
@@ -32,9 +32,9 @@ class LollkDialogue(player: Player? = null) : Dialogue(player) {
             40 ->
                 when (stage) {
                     0 -> player("Are you ok?").also { stage++ }
-                    1 -> npc(FaceAnim.OLD_DEFAULT,"I think so, I'd better run off home.").also { stage++ }
+                    1 -> npc(Chathead.OLD_DEFAULT,"I think so, I'd better run off home.").also { stage++ }
                     2 -> player("That's right, you get going. I'll catch up.").also { stage++ }
-                    3 -> npc(FaceAnim.OLD_DEFAULT,"Thanks again, brave adventurer.").also { stage++ }
+                    3 -> npc(Chathead.OLD_DEFAULT,"Thanks again, brave adventurer.").also { stage++ }
                     4 -> {
                         npc.isInvisible = true
                         end()

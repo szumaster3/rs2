@@ -5,7 +5,7 @@ import content.data.Quests
 import content.region.karamja.tbw.quest.junglepotion.plugin.JunglePotionListener
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
 import core.tools.END_DIALOGUE
@@ -47,30 +47,30 @@ class TrufitusDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (quest!!.getStage(player)) {
             0 -> when (stage) {
-                0 -> npc(FaceAnim.FRIENDLY, "Welcome to our humble village.").also { stage++ }
+                0 -> npc(Chathead.FRIENDLY, "Welcome to our humble village.").also { stage++ }
                 1 -> options("What does Bwana mean?", "Tai Bwo Wannai? What does that mean?", "It's a nice village, but where is everyone?").also { stage++ }
                 2 -> when (buttonId) {
-                    1 -> player(FaceAnim.FRIENDLY, "What does Bwana mean?").also { stage = 10 }
+                    1 -> player(Chathead.FRIENDLY, "What does Bwana mean?").also { stage = 10 }
                     2 -> player("Tai Bwo Wannai? What does that mean?").also { stage = 24 }
                     3 -> player("It's a nice village, where is everyone?").also { stage = 30 }
                 }
-                10 -> npc(FaceAnim.FRIENDLY, "Gracious sir, it means friend. And friends come in", "peace. I assume that you come in peace?").also { stage++ }
+                10 -> npc(Chathead.FRIENDLY, "Gracious sir, it means friend. And friends come in", "peace. I assume that you come in peace?").also { stage++ }
                 11 -> options("Yes, of course I do.", "What does a warrior like me know about peace?").also { stage++ }
                 12 -> when (buttonId) {
                     1 -> player("Yes, of course I do.").also { stage = 15 }
                     2 -> player("What does a warrior like me know about peace?").also { stage++ }
                 }
-                13 -> npcl(FaceAnim.HAPPY, "When you grow weary of violence and seek a more enlightened path, please pay me a visit as I may have a proposition for you.").also { stage++ }
-                14 -> npcl(FaceAnim.FRIENDLY, " For now, I must attend to the plight of my people. Please excuse me.").also { stage = END_DIALOGUE }
+                13 -> npcl(Chathead.HAPPY, "When you grow weary of violence and seek a more enlightened path, please pay me a visit as I may have a proposition for you.").also { stage++ }
+                14 -> npcl(Chathead.FRIENDLY, " For now, I must attend to the plight of my people. Please excuse me.").also { stage = END_DIALOGUE }
 
-                15 -> npcl(FaceAnim.HAPPY, "Well, that is good news, as I may have a proposition for you.").also { stage++ }
+                15 -> npcl(Chathead.HAPPY, "Well, that is good news, as I may have a proposition for you.").also { stage++ }
                 16 -> options("A proposition, eh? Sounds interesting.", "I am sorry, but I am very busy.").also { stage++ }
                 17 -> when (buttonId) {
                     1 -> player("A proposition, eh? Sounds interesting.").also { stage = 20 }
                     2 -> player("I am sorry, but I am very busy.").also { stage++ }
                 }
-                18 -> npcl(FaceAnim.FRIENDLY, "Very well, then. May your journeys bring you much joy. Perhaps you will pass this way again, and then take up my proposal?").also { stage++ }
-                19 -> npcl(FaceAnim.FRIENDLY, "But for now, fare thee well.").also { stage = END_DIALOGUE }
+                18 -> npcl(Chathead.FRIENDLY, "Very well, then. May your journeys bring you much joy. Perhaps you will pass this way again, and then take up my proposal?").also { stage++ }
+                19 -> npcl(Chathead.FRIENDLY, "But for now, fare thee well.").also { stage = END_DIALOGUE }
                 20 -> npc("I hoped you would think so. My people are afraid to", "stay in the village.").also { stage++ }
                 21 -> npc("They have returned to the jungle and I need to", "commune with the gods").also { stage++ }
                 22 -> npc("to see what fate befalls us. You can help me by", "collecting some herbs that I need.").also { stage++ }
@@ -116,7 +116,7 @@ class TrufitusDialogue(player: Player? = null) : Dialogue(player) {
                     npc("I really need that $herbName if I am to make this", "potion.")
                     stage = END_DIALOGUE
                 }
-                20 -> npcl(FaceAnim.FRIENDLY, objective!!.clue).also { stage = 11 }
+                20 -> npcl(Chathead.FRIENDLY, objective!!.clue).also { stage = 11 }
                 50 -> {
                     objective = JunglePotionListener.Herb.forStage(quest!!.getStage(player))
                     val herbName = getItemName(objective!!.productId)

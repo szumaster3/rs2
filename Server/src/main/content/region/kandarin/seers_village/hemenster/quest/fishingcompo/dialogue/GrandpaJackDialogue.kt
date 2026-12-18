@@ -1,6 +1,6 @@
 package content.region.kandarin.seers_village.hemenster.quest.fishingcompo.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.api.addItem
 import core.api.removeItem
 import core.api.sendDoubleItemDialogue
@@ -73,7 +73,7 @@ class GrandpaJackDialogue(player: Player? = null) : Dialogue(player) {
                 stage = END_DIALOGUE
             }
             22 -> npc("Right you are. I'll be here.").also { stage = END_DIALOGUE }
-            23 -> npcl(FaceAnim.NEUTRAL, "If you're sure... passing up an opportunity of a lifetime you are.").also { stage = END_DIALOGUE }
+            23 -> npcl(Chathead.NEUTRAL, "If you're sure... passing up an opportunity of a lifetime you are.").also { stage = END_DIALOGUE }
             24 -> npc("Of course! Let me see now... You'll need a rod and bait.", "You can fish with a net too, but not in the competition.").also { stage++ }
             25 -> player("Ok... I think I can get those in Catherby.").also { stage++ }
             26 -> npc("Then simply find yourself a fishing spot,", "either in the competition near here, or wherever you can.", "I recommend net fishing in Catherby.").also { stage++ }

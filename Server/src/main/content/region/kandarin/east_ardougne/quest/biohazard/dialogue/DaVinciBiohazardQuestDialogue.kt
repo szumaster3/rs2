@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
@@ -33,11 +33,11 @@ class DaVinciBiohazardQuestDialogue(player: Player? = null) : Dialogue(player) {
 
         when {
             inRimmington && delivered -> {
-                npcl(FaceAnim.NEUTRAL, "Oh, it's you again. Please don't distract me now, I'm contemplating the sublime.").also { stage = END_DIALOGUE }
+                npcl(Chathead.NEUTRAL, "Oh, it's you again. Please don't distract me now, I'm contemplating the sublime.").also { stage = END_DIALOGUE }
             }
 
             !GameWorld.settings!!.isMembers -> {
-                npcl(FaceAnim.ANNOYED, "Bah! A great artist such as myself should not have to suffer the HUMILIATION of spending time on these dreadful worlds where non-members wander everywhere!").also { stage = END_DIALOGUE }
+                npcl(Chathead.ANNOYED, "Bah! A great artist such as myself should not have to suffer the HUMILIATION of spending time on these dreadful worlds where non-members wander everywhere!").also { stage = END_DIALOGUE }
             }
 
             !inRimmington && delivered -> {
@@ -87,10 +87,10 @@ class DaVinciBiohazardQuestDialogue(player: Player? = null) : Dialogue(player) {
 
             8 -> {
                 if (getAttribute(player, GameAttributes.SECOND_VIAL_CORRECT, false)) {
-                    playerl(FaceAnim.FRIENDLY, "Well, as they say, it's always sunny in Gielinor.")
+                    playerl(Chathead.FRIENDLY, "Well, as they say, it's always sunny in Gielinor.")
                     stage = 9
                 } else {
-                    playerl(FaceAnim.FRIENDLY, "Yep. Anyway, I'll take the package off you now.")
+                    playerl(Chathead.FRIENDLY, "Yep. Anyway, I'll take the package off you now.")
                     stage = 11
                 }
             }
@@ -102,18 +102,18 @@ class DaVinciBiohazardQuestDialogue(player: Player? = null) : Dialogue(player) {
                 player("Thanks, you've been a big help.")
                 stage = 21
             }
-            11 -> npcl(FaceAnim.HALF_THINKING, "Package? That's a funny way to describe a liquid of such exquisite beauty!").also { stage++ }
+            11 -> npcl(Chathead.HALF_THINKING, "Package? That's a funny way to describe a liquid of such exquisite beauty!").also { stage++ }
             12 -> options("I'm getting a bad feeling about this.", "Just give me the stuff now please.").also { stage++ }
             13 -> when (buttonId) {
                 1 -> player("I'm getting a bad feeling about this.").also { stage++ }
                 2 -> player("Just give me the stuff now please.").also { stage++ }
             }
             14 -> player("You do still have it don't you?").also { stage++ }
-            15 -> npcl(FaceAnim.FRIENDLY, "Absolutely. It's just not stored in a vial anymore.").also { stage++ }
-            16 -> player(FaceAnim.ASKING, "What?").also { stage++ }
-            17 -> npcl(FaceAnim.FRIENDLY, "Instead it has been liberated. It now gleams from the canvas of my latest epic: The Majesty of Varrock!").also { stage++ }
-            18 -> playerl(FaceAnim.FRIENDLY, "That's great. Thanks to you I'll have to walk back to East Ardougne to get another vial.").also { stage++ }
-            19 -> npcl(FaceAnim.FRIENDLY, "Well you can't put a price on art.").also { stage++ }
+            15 -> npcl(Chathead.FRIENDLY, "Absolutely. It's just not stored in a vial anymore.").also { stage++ }
+            16 -> player(Chathead.ASKING, "What?").also { stage++ }
+            17 -> npcl(Chathead.FRIENDLY, "Instead it has been liberated. It now gleams from the canvas of my latest epic: The Majesty of Varrock!").also { stage++ }
+            18 -> playerl(Chathead.FRIENDLY, "That's great. Thanks to you I'll have to walk back to East Ardougne to get another vial.").also { stage++ }
+            19 -> npcl(Chathead.FRIENDLY, "Well you can't put a price on art.").also { stage++ }
             20 -> {
                 end()
                 removeAttribute(player!!, GameAttributes.SECOND_VIAL_WRONG)

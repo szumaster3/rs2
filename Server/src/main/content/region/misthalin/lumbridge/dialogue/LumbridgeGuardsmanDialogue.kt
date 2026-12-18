@@ -1,7 +1,7 @@
 package content.region.misthalin.lumbridge.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -19,7 +19,7 @@ class LumbridgeGuardsmanDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         if (npc == null) return false
         val randomGreetings = listOf("Greetings.", "Good day.", "Howdy.", "Salutations!", "Nice to meet you.")
-        player(FaceAnim.FRIENDLY, RandomUtils.randomChoice(randomGreetings))
+        player(Chathead.FRIENDLY, RandomUtils.randomChoice(randomGreetings))
         return true
     }
 
@@ -28,7 +28,7 @@ class LumbridgeGuardsmanDialogue(player: Player? = null) : Dialogue(player) {
             0 -> {
                 val randomResponse =
                     listOf("Well met, adventurer.", "Well, hello there.", "Good day to you, adventurer.")
-                npcl(FaceAnim.FRIENDLY, RandomUtils.randomChoice(randomResponse)).also { stage++ }
+                npcl(Chathead.FRIENDLY, RandomUtils.randomChoice(randomResponse)).also { stage++ }
             }
             1 -> options("Tell me more about the Lumbridge Guardsmen.", "What is there to do around here?", "Tell me about Lumbridge.", "What are you guarding?", "Bye.").also { stage++ }
             2 -> when (buttonId) {
@@ -38,7 +38,7 @@ class LumbridgeGuardsmanDialogue(player: Player? = null) : Dialogue(player) {
                         "I won't pretend that we're an elite fighting force, but we know how to work with the castle's defences. That means just a few of us can hold a fairly strong defence, if we ever need to again.",
                         "The Guardsmen are mainly local farmers who come to the town's defence in hours of need. We were here and ready, for example, when Saradomin and Zamorak fought the Battle of Lumbridge.",
                     )
-                    npcl(FaceAnim.FRIENDLY, RandomUtils.randomChoice(randomDialogue)).also { stage = 1 }
+                    npcl(Chathead.FRIENDLY, RandomUtils.randomChoice(randomDialogue)).also { stage = 1 }
                 }
 
                 2 -> {
@@ -47,7 +47,7 @@ class LumbridgeGuardsmanDialogue(player: Player? = null) : Dialogue(player) {
                         "Although the battle is over, the problems of the world have not gone away. There are many people who need help nearby. Perhaps Xenia or Explorer Jack have some work!",
                         "If you want to train your creative skills, there are trees to cut, or you could collect leather from the cow fields to the east.",
                     )
-                    npcl(FaceAnim.FRIENDLY, RandomUtils.randomChoice(randomDialogue)).also { stage = 1 }
+                    npcl(Chathead.FRIENDLY, RandomUtils.randomChoice(randomDialogue)).also { stage = 1 }
                 }
 
                 3 -> {
@@ -56,7 +56,7 @@ class LumbridgeGuardsmanDialogue(player: Player? = null) : Dialogue(player) {
                         "It used to be much nicer here, before the Battle of Lumbridge. Sure, we had goblins raiding from time to time, but they're easy compared to Zamorakian demons!",
                         "Lumbridge was devastated by the battle between Zamorak and Saradomin. I'm glad it's over, and we have a chance to rebuild.",
                     )
-                    npcl(FaceAnim.FRIENDLY, RandomUtils.randomChoice(randomDialogue)).also { stage = 1 }
+                    npcl(Chathead.FRIENDLY, RandomUtils.randomChoice(randomDialogue)).also { stage = 1 }
                 }
 
                 4 -> {
@@ -65,10 +65,10 @@ class LumbridgeGuardsmanDialogue(player: Player? = null) : Dialogue(player) {
                         "We work for the safety of the people and the Duke, and must be vigilant at all times against potential threats, be they acts of god or goblin invasion.",
                         "Although we are in a time of relative peace, the Battle of Lumbridge taught us that we always need to be prepared for any eventuality.",
                     )
-                    npcl(FaceAnim.FRIENDLY, RandomUtils.randomChoice(randomDialogue)).also { stage = 1 }
+                    npcl(Chathead.FRIENDLY, RandomUtils.randomChoice(randomDialogue)).also { stage = 1 }
                 }
 
-                5 -> playerl(FaceAnim.FRIENDLY, "Bye.").also { stage = END_DIALOGUE }
+                5 -> playerl(Chathead.FRIENDLY, "Bye.").also { stage = END_DIALOGUE }
             }
         }
         return true

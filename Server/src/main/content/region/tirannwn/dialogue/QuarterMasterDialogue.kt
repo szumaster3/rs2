@@ -6,7 +6,7 @@ import core.api.hasRequirement
 import core.api.openNpcShop
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -28,13 +28,13 @@ class QuarterMasterDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.FRIENDLY, "Good day ${if (player.isMale) "Sir" else "Miss"}. I'm the quartermaster for King Tyras's camp. We have a little we could trade here. We have a new stock of dragon halberds.")
+        npcl(Chathead.FRIENDLY, "Good day ${if (player.isMale) "Sir" else "Miss"}. I'm the quartermaster for King Tyras's camp. We have a little we could trade here. We have a new stock of dragon halberds.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_ASKING,"Would you like a look at what we have now?").also { stage++ }
+            0 -> npc(Chathead.HALF_ASKING,"Would you like a look at what we have now?").also { stage++ }
             1 -> options("Yes please.", "No thanks.").also { stage++ }
             2 -> when (buttonId) {
                 1 -> {
@@ -45,7 +45,7 @@ class QuarterMasterDialogue(player: Player? = null) : Dialogue(player) {
                         sendMessage(player, "You need to have completed Regicide Quest to access this shop.")
                     }
                 }
-                2 -> playerl(FaceAnim.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
+                2 -> playerl(Chathead.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
             }
         }
         return true

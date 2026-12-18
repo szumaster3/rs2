@@ -6,7 +6,7 @@ import core.api.isQuestComplete
 import core.api.isQuestInProgress
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -23,7 +23,7 @@ class KilronDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         when {
             isQuestComplete(player, Quests.PLAGUE_CITY.questName) && isQuestComplete(player, Quests.BIOHAZARD.questName) ->
-                npcl(FaceAnim.FRIENDLY, "Looks like you won't be needing the rope ladder any more, adventurer.")
+                npcl(Chathead.FRIENDLY, "Looks like you won't be needing the rope ladder any more, adventurer.")
 
             isQuestInProgress(player, Quests.BIOHAZARD.questName, 1, 99) -> {
                 end()
@@ -37,7 +37,7 @@ class KilronDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npcl(FaceAnim.FRIENDLY, "I heard it was you who started the revolution and freed West Ardougne!").also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.FRIENDLY, "I heard it was you who started the revolution and freed West Ardougne!").also { stage = END_DIALOGUE }
         }
         return true
     }

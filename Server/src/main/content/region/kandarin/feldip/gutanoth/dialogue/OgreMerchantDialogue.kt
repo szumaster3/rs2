@@ -2,7 +2,7 @@ package content.region.kandarin.feldip.gutanoth.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -14,7 +14,7 @@ class OgreMerchantDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.OLD_CALM_TALK2, "Does the little creature want to buy sumfin'?")
+        npc(Chathead.OLD_CALM_TALK2, "Does the little creature want to buy sumfin'?")
         return true
     }
 
@@ -25,8 +25,8 @@ class OgreMerchantDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("Yes I do.").also { stage = 3 }
                 2 -> player("No I don't.").also { stage++ }
             }
-            2 -> npcl(FaceAnim.OLD_CALM_TALK2, "Suit yourself.").also { stage = END_DIALOGUE }
-            3 -> npc(FaceAnim.OLD_CALM_TALK2, "Welcome to Grud's Herblore Stall.").also { stage++ }
+            2 -> npcl(Chathead.OLD_CALM_TALK2, "Suit yourself.").also { stage = END_DIALOGUE }
+            3 -> npc(Chathead.OLD_CALM_TALK2, "Welcome to Grud's Herblore Stall.").also { stage++ }
             4 -> {
                 end()
                 openNpcShop(player, NPCs.OGRE_MERCHANT_874)

@@ -2,7 +2,7 @@ package content.region.misthalin.lumbridge.dialogue.tutors
 
 import core.api.sendItemDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -105,17 +105,17 @@ class RangedTutorDialogue(player: Player? = null) : Dialogue(player) {
             1 ->
                 when (buttonId) {
                     1 -> {
-                        player(FaceAnim.HALF_GUILTY, "Can you teach me the basics please?")
+                        player(Chathead.HALF_GUILTY, "Can you teach me the basics please?")
                         stage = 10
                     }
 
                     2 -> {
-                        player(FaceAnim.HALF_GUILTY, "What about fletching?")
+                        player(Chathead.HALF_GUILTY, "What about fletching?")
                         stage = 20
                     }
 
                     3 -> {
-                        player(FaceAnim.HALF_GUILTY, "Goodbye.")
+                        player(Chathead.HALF_GUILTY, "Goodbye.")
                         stage = 30
                     }
                 }
@@ -190,7 +190,7 @@ class RangedTutorDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             21 -> {
-                npc(FaceAnim.HALF_GUILTY, "General store upstairs.")
+                npc(Chathead.HALF_GUILTY, "General store upstairs.")
                 stage = 22
             }
 
@@ -223,12 +223,12 @@ class RangedTutorDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             25 -> {
-                npc(FaceAnim.HALF_GUILTY, "to make a working bow!")
+                npc(Chathead.HALF_GUILTY, "to make a working bow!")
                 stage = 26
             }
 
             26 -> {
-                player(FaceAnim.HALF_GUILTY, "Brilliant. If I forget anything I'll come talk to you", "again.")
+                player(Chathead.HALF_GUILTY, "Brilliant. If I forget anything I'll come talk to you", "again.")
                 stage = 27
             }
 

@@ -6,7 +6,7 @@ import content.minigame.greatorbproject.GOPOverlay.GOP_OVERLAY
 import core.api.*
 import content.data.Quests
 import core.game.bots.AIPlayer
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.skill.Skills
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -139,7 +139,7 @@ object GOPWaitingArea {
 
                 return true
             } else {
-                if (team == Team.GREEN) sendNPCDialogue(player, NPCs.RCGUILD_WIZARD_ACANTHA_8031, "You need your head, right hand, and two free inventory slots, or I can't give you the necessary equipment.", FaceAnim.ANGRY)
+                if (team == Team.GREEN) sendNPCDialogue(player, NPCs.RCGUILD_WIZARD_ACANTHA_8031, "You need your head, right hand, and two free inventory slots, or I can't give you the necessary equipment.", Chathead.ANGRY)
                 else sendNPCDialogue(player, NPCs.RCGUILD_WIZARD_VIEF_8030, "All that junk you're carrying will interfere with the magic. I'll need to give you a hat, put something in your hand, and two things in your inventory.")
 
                 return false

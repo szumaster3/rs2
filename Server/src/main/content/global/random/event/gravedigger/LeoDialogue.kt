@@ -5,7 +5,7 @@ import content.global.random.event.CostumeReward
 import core.api.*
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.emote.Emotes
@@ -56,10 +56,10 @@ class LeoDialogue : DialogueFile() {
                 lock(player!!, 3)
                 runTask(player!!, 3) {
                     if(getAttribute(player!!, GameAttributes.GRAVEDIGGER_SCORE, 0) < 5) {
-                        Component.setUnclosable(player!!, player!!.dialogueInterpreter.sendDialogues(NPC(NPCs.LEO_3508), FaceAnim.FRIENDLY, "Well, that's a good attempt, but it's just not right."))
+                        Component.setUnclosable(player!!, player!!.dialogueInterpreter.sendDialogues(NPC(NPCs.LEO_3508), Chathead.FRIENDLY, "Well, that's a good attempt, but it's just not right."))
                         stage = 15
                     } else {
-                        Component.setUnclosable(player!!, player!!.dialogueInterpreter.sendDialogues(NPC(NPCs.LEO_3508), FaceAnim.FRIENDLY, "Wonderful! That's taken care of all of them."))
+                        Component.setUnclosable(player!!, player!!.dialogueInterpreter.sendDialogues(NPC(NPCs.LEO_3508), Chathead.FRIENDLY, "Wonderful! That's taken care of all of them."))
                         stage++
                     }
                 }

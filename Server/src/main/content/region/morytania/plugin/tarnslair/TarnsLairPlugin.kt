@@ -1,7 +1,7 @@
 package content.region.morytania.plugin.tarnslair
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item
@@ -49,7 +49,7 @@ class TarnsLairPlugin : MapArea, InteractionListener {
                             player,
                             node.id,
                             "I'm afraid you don't have the necessary funds with you at this time so I can't allow you to access your account.",
-                            FaceAnim.HALF_GUILTY,
+                            Chathead.HALF_GUILTY,
                         )
                     } else {
                         sendMessage(player, "You pay 100 coins to use the travelling bank.")

@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.hasRequirement
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.shops.Shops
 import core.tools.END_DIALOGUE
@@ -30,21 +30,21 @@ class SirVyvinDialogue: DialogueFile() {
                 when {
                     !hasRequirement(player!!, Quests.WANTED.questName) -> npc("No, I'm sorry.").also { stage = END_DIALOGUE }
                     rank == WhiteKnightsRank.UNRANKED -> {
-                        npcl(FaceAnim.NEUTRAL,"Well, maybe I do, but you need to prove yourself worthy as a White Knight before I will sell you anything.")
+                        npcl(Chathead.NEUTRAL,"Well, maybe I do, but you need to prove yourself worthy as a White Knight before I will sell you anything.")
                         stage++
                     }
                     else -> {
-                        npc(FaceAnim.HAPPY,"Well, of course!", "I AM the White Knights armourer after all!")
+                        npc(Chathead.HAPPY,"Well, of course!", "I AM the White Knights armourer after all!")
                         stage = 15
                     }
                 }
             }
-            11 -> playerl(FaceAnim.ASKING, "And how can I do that?").also { stage++ }
-            12 -> npcl(FaceAnim.HALF_GUILTY,"Kill Black Knights and make sure you don't kill any White Knights!").also { stage++ }
-            13 -> playerl(FaceAnim.HALF_GUILTY,"Well, okay then.").also { stage = END_DIALOGUE }
+            11 -> playerl(Chathead.ASKING, "And how can I do that?").also { stage++ }
+            12 -> npcl(Chathead.HALF_GUILTY,"Kill Black Knights and make sure you don't kill any White Knights!").also { stage++ }
+            13 -> playerl(Chathead.HALF_GUILTY,"Well, okay then.").also { stage = END_DIALOGUE }
 
             15 -> {
-                npcl(FaceAnim.HAPPY, getRankDialogue(rank))
+                npcl(Chathead.HAPPY, getRankDialogue(rank))
                 stage++
             }
             16 -> {
@@ -57,18 +57,18 @@ class SirVyvinDialogue: DialogueFile() {
             }
 
             // Why so many knights?
-            30 -> npcl(FaceAnim.FRIENDLY, "We are the White Knights of Falador. We are the most powerful order of knights in the land.").also { stage++ }
-            31 -> npcl(FaceAnim.FRIENDLY,"We are helping King Vallance rule the kingdom as he is getting old and tired.").also { stage = 2 }
+            30 -> npcl(Chathead.FRIENDLY, "We are the White Knights of Falador. We are the most powerful order of knights in the land.").also { stage++ }
+            31 -> npcl(Chathead.FRIENDLY,"We are helping King Vallance rule the kingdom as he is getting old and tired.").also { stage = 2 }
 
             // Distraction.
-            40 -> playerl(FaceAnim.HALF_ASKING, "while I distract you, so that my friend over there can do something while you're busy being distracted by me?").also { stage++ }
-            41 -> npcl(FaceAnim.ASKING,"... ...what?").also { stage++ }
-            42 -> npcl(FaceAnim.HALF_THINKING,"I'm... not sure what you're asking me... you want to join the White Knights?").also { stage++ }
-            43 -> playerl(FaceAnim.FRIENDLY, "Nope. I'm just trying to distract you.").also { stage++ }
-            44 -> npc(FaceAnim.THINKING, "... ...you are very odd.").also { stage++ }
-            45 -> player(FaceAnim.HALF_ASKING,"So can I distract you some more?").also { stage++ }
-            46 -> npcl(FaceAnim.NEUTRAL,"... ...I don't think I want to talk to you anymore.").also { stage++ }
-            47 -> player(FaceAnim.HALF_GUILTY, "Ok. My work here is done. 'Bye!").also { stage = END_DIALOGUE }
+            40 -> playerl(Chathead.HALF_ASKING, "while I distract you, so that my friend over there can do something while you're busy being distracted by me?").also { stage++ }
+            41 -> npcl(Chathead.ASKING,"... ...what?").also { stage++ }
+            42 -> npcl(Chathead.HALF_THINKING,"I'm... not sure what you're asking me... you want to join the White Knights?").also { stage++ }
+            43 -> playerl(Chathead.FRIENDLY, "Nope. I'm just trying to distract you.").also { stage++ }
+            44 -> npc(Chathead.THINKING, "... ...you are very odd.").also { stage++ }
+            45 -> player(Chathead.HALF_ASKING,"So can I distract you some more?").also { stage++ }
+            46 -> npcl(Chathead.NEUTRAL,"... ...I don't think I want to talk to you anymore.").also { stage++ }
+            47 -> player(Chathead.HALF_GUILTY, "Ok. My work here is done. 'Bye!").also { stage = END_DIALOGUE }
         }
     }
 

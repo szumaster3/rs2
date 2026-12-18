@@ -27,25 +27,25 @@ class LarxusDialogue(player: Player? = null) : Dialogue(player) {
         val defeatAll = getAttribute(player, GameAttributes.ACTIVITY_CHAMPIONS_CHALLENGE_DEFEAT_ALL, false)
         val activityComplete = getAttribute(player, GameAttributes.ACTIVITY_CHAMPIONS_COMPLETE, false)
         if(defeatAll && !activityComplete) {
-            npc(FaceAnim.NEUTRAL, "Leon D'Cour has issued you a challenge, he has stated", "there will be no items allowed expect those you're", "wearing. Do you want to accept the challenge?")
+            npc(Chathead.NEUTRAL, "Leon D'Cour has issued you a challenge, he has stated", "there will be no items allowed expect those you're", "wearing. Do you want to accept the challenge?")
             stage = 4
             return true
         }
         when (stage) {
-            START_DIALOGUE -> npcl(FaceAnim.NEUTRAL, "Is there something I can help you with?").also { stage++ }
+            START_DIALOGUE -> npcl(Chathead.NEUTRAL, "Is there something I can help you with?").also { stage++ }
             1 -> showTopics(
-                IfTopic(FaceAnim.HALF_ASKING,"I've defeated all the champions, what now?", 5, activityComplete),
-                IfTopic(FaceAnim.HALF_ASKING,"I was given a challenge, what now?", 2, hasScroll(player) && !activityComplete),
-                Topic(FaceAnim.HALF_ASKING,"What is this place?", 3),
-                Topic(FaceAnim.NEUTRAL,"Nothing thanks.",END_DIALOGUE)
+                IfTopic(Chathead.HALF_ASKING,"I've defeated all the champions, what now?", 5, activityComplete),
+                IfTopic(Chathead.HALF_ASKING,"I was given a challenge, what now?", 2, hasScroll(player) && !activityComplete),
+                Topic(Chathead.HALF_ASKING,"What is this place?", 3),
+                Topic(Chathead.NEUTRAL,"Nothing thanks.",END_DIALOGUE)
             )
-            2 -> npcl(FaceAnim.NEUTRAL, "Well pass it here and we'll get you started.").also { stage = END_DIALOGUE }
-            3 -> npcl(FaceAnim.NEUTRAL, "This is the champions' arena, the champions of various races use it to duel those they deem worthy of the honour.").also { stage = END_DIALOGUE }
+            2 -> npcl(Chathead.NEUTRAL, "Well pass it here and we'll get you started.").also { stage = END_DIALOGUE }
+            3 -> npcl(Chathead.NEUTRAL, "This is the champions' arena, the champions of various races use it to duel those they deem worthy of the honour.").also { stage = END_DIALOGUE }
             4 -> {
                 end()
                 openDialogue(player, LarxusDialogueFile(false))
             }
-            5 -> npc(FaceAnim.NEUTRAL, "Well keep a watch out, more champions may rise to test", "your mettle in the future.").also { stage = END_DIALOGUE }
+            5 -> npc(Chathead.NEUTRAL, "Well keep a watch out, more champions may rise to test", "your mettle in the future.").also { stage = END_DIALOGUE }
         }
         return true
     }
@@ -78,7 +78,7 @@ class LarxusDialogueFile(private val challengeStart: Boolean = false, private va
                     if (getVarbit(player, varbitId) == 1) {
                         end()
                         removeItem(player, scrollId)
-                        npc(FaceAnim.NEUTRAL, "You've already defeated this Champion, the challenge is", "void.")
+                        npc(Chathead.NEUTRAL, "You've already defeated this Champion, the challenge is", "void.")
                         return
                     }
                 }
@@ -99,16 +99,16 @@ class LarxusDialogueFile(private val challengeStart: Boolean = false, private va
                     Items.CHAMPIONS_SCROLL_6807 to "$prefix not allowed to use any Magic attacks. $question" // Zombie
                 )
                 scrollMessages[scrollId]?.let { message ->
-                    npcl(FaceAnim.NEUTRAL, message)
+                    npcl(Chathead.NEUTRAL, message)
                 }
                 stage = 1
             }
             1 -> showTopics(
-                Topic(FaceAnim.FRIENDLY,"Yes, let me at him!", 2),
-                Topic(FaceAnim.NEUTRAL,"No, thanks I'll pass.", END_DIALOGUE)
+                Topic(Chathead.FRIENDLY,"Yes, let me at him!", 2),
+                Topic(Chathead.NEUTRAL,"No, thanks I'll pass.", END_DIALOGUE)
             )
             2 -> {
-                npcl(FaceAnim.NEUTRAL, "Your challenger is ready, please go down through the trapdoor when you're ready.")
+                npcl(Chathead.NEUTRAL, "Your challenger is ready, please go down through the trapdoor when you're ready.")
                 val trapdoorLoc = getScenery(Location.create(3184, 9766, 0))
                 replaceScenery(trapdoorLoc!!.asScenery(), Scenery.CHAMPION_STATUE_10557, 100)
                 scrollItem.let { item ->

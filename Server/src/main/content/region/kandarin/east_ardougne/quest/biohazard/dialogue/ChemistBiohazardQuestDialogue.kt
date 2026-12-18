@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import shared.consts.Items
 import shared.consts.NPCs
@@ -49,7 +49,7 @@ class ChemistBiohazardQuestDialogue : DialogueFile() {
                     15 -> npc("With touch paper as well? You're asking for trouble.", "You'd better use my errand boys, outside. Give them a", "vial each.").also { stage++ }
                     16 -> npc("They're not the most reliable people in the world. One's", "a painter, one's a gambler, and one's a drunk. Still if", "you pay peanuts you'll get monkeys, right?").also { stage++ }
                     17 -> npc("It's better than entering Varrock with half a laboratory", "in your napsack.").also { stage++ }
-                    18 -> player(FaceAnim.NOD_YES, "Ok, thanks for your help. I know Elena appreciates it.").also { stage++ }
+                    18 -> player(Chathead.NOD_YES, "Ok, thanks for your help. I know Elena appreciates it.").also { stage++ }
                     19 -> npc("Yes well don't stand around here gassing. You'd better", "hurry if you want to see Guidor... He won't be around", "for much longer.").also { stage++ }
                     20 -> {
                         end()

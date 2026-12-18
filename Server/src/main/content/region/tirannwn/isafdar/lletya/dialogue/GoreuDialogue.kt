@@ -1,7 +1,7 @@
 package content.region.tirannwn.isafdar.lletya.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,16 +17,16 @@ class GoreuDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.FRIENDLY, "Hello.")
+        player(Chathead.FRIENDLY, "Hello.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npcl(FaceAnim.FRIENDLY, "Good day, can I help you?").also { stage++ }
-            1 -> playerl(FaceAnim.FRIENDLY, "No thanks I'm just watching the world go by.").also { stage++ }
-            2 -> npcl(FaceAnim.FRIENDLY, "Well I can think of no better place to do it, it is beautiful here is it not?").also { stage++ }
-            3 -> playerl(FaceAnim.FRIENDLY, "Indeed it is.").also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.FRIENDLY, "Good day, can I help you?").also { stage++ }
+            1 -> playerl(Chathead.FRIENDLY, "No thanks I'm just watching the world go by.").also { stage++ }
+            2 -> npcl(Chathead.FRIENDLY, "Well I can think of no better place to do it, it is beautiful here is it not?").also { stage++ }
+            3 -> playerl(Chathead.FRIENDLY, "Indeed it is.").also { stage = END_DIALOGUE }
         }
         return true
     }

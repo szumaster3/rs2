@@ -1,7 +1,7 @@
 package content.region.kandarin.miniquest.barcrawl
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -122,7 +122,7 @@ enum class BarcrawlType {
         override fun effect(player: Player) {
             addBonus(player, 1, Skills.ATTACK, Skills.DEFENCE, Skills.STRENGTH, Skills.MINING, Skills.CRAFTING, Skills.MAGIC)
             impact(player, 1, ImpactHandler.HitsplatType.NORMAL)
-            sendPlayerDialogue(player, "Thanksh very mush...", FaceAnim.DRUNK)
+            sendPlayerDialogue(player, "Thanksh very mush...", Chathead.DRUNK)
         }
 
         override fun message(player: Player, start: Boolean) {

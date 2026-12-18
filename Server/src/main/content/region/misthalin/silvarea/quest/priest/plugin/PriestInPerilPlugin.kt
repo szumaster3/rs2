@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import content.region.misthalin.silvarea.quest.priest.dialogue.MysteriousVoiceDialogue
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -43,7 +43,7 @@ class PriestInPerilPlugin: InteractionListener {
             if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) <= 13) {
                 player.dialogueInterpreter.sendDialogues(
                     player,
-                    FaceAnim.THINKING,
+                    Chathead.THINKING,
                     "Hmmm... from the looks of things, it seems as though",
                     "somebody has been trying to force this door open. It's",
                     "still securely locked however."
@@ -262,7 +262,7 @@ class PriestInPerilPlugin: InteractionListener {
             }
             if (!removeItemFromSlot(player, used.asItem())) return@onUseWith true
             setQuestStage(player, Quests.PRIEST_IN_PERIL.questName, 15)
-            sendNPCDialogue(player, NPCs.MYQ4_CUTSCENE_DREZEL_7690, "Oh! Thank you! You have found the key!", FaceAnim.HALF_GUILTY)
+            sendNPCDialogue(player, NPCs.MYQ4_CUTSCENE_DREZEL_7690, "Oh! Thank you! You have found the key!", Chathead.HALF_GUILTY)
             sendMessage(player, "You unlock the cell door.")
             return@onUseWith true
         }

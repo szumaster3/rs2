@@ -11,7 +11,7 @@ import core.api.getQuestStage
 import core.api.isQuestComplete
 import core.api.setQuestStage
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -81,7 +81,7 @@ class HorrorFromTheDeepPlugin : InteractionListener {
                     return@queueScript stopExecuting(player)
                 }
             } else {
-                sendPlayerDialogue(player, "I have no reason to go down there.", FaceAnim.HALF_THINKING)
+                sendPlayerDialogue(player, "I have no reason to go down there.", Chathead.HALF_THINKING)
             }
             return@on true
         }

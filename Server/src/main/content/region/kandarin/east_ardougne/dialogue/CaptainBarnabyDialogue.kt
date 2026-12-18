@@ -5,7 +5,7 @@ import core.api.inEquipment
 import core.api.removeItem
 import core.api.sendMessage
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -69,7 +69,7 @@ class CaptainBarnabyDialogue : DialogueFile() {
             4 -> {
                 end()
                 if (!removeItem(player!!, Item(Items.COINS_995, amount))) {
-                    player(FaceAnim.SAD, "Oh dear, I don't seem to have enough money.")
+                    player(Chathead.SAD, "Oh dear, I don't seem to have enough money.")
                     sendMessage(player!!, "You can not afford that.")
                 } else {
                     sendMessage(player!!, "You pay $amount coins and board the ship.")

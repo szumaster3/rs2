@@ -5,7 +5,7 @@ import content.data.Quests
 import content.region.kandarin.feldip.quest.chompybird.BigChompyBirdHunting
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -32,28 +32,28 @@ class BugsChompyDialogue(player: Player? = null) : Dialogue(player) {
         when (getQuestStage(player!!, Quests.BIG_CHOMPY_BIRD_HUNTING.questName)) {
             in 0 until 20 -> {
                 when (stage) {
-                    0 -> npc(FaceAnim.OLD_NORMAL, "You's better talk to Dad, him chasey sneaky da chompy.").also { stage = END_DIALOGUE }
+                    0 -> npc(Chathead.OLD_NORMAL, "You's better talk to Dad, him chasey sneaky da chompy.").also { stage = END_DIALOGUE }
                 }
             }
 
             in 20 until 70 -> handleBellowsDialogue()
             in 70 until 90 -> {
                 val bugsIngredient = getAttribute(player!!, BigChompyBirdHunting.ATTR_ING_BUGS, -1)
-                npcl(FaceAnim.OLD_NORMAL, "Dad say's you's making da chompy for us! Slurp! Me's has to have ${getItemName(bugsIngredient)} wiv mine! Chompy is our favourite yummms!").also {
+                npcl(Chathead.OLD_NORMAL, "Dad say's you's making da chompy for us! Slurp! Me's has to have ${getItemName(bugsIngredient)} wiv mine! Chompy is our favourite yummms!").also {
                     setAttribute(player!!, BigChompyBirdHunting.ATTR_BUGS_ASKED, true)
                     stage = END_DIALOGUE
                 }
             }
-            100 -> npcl(FaceAnim.OLD_NORMAL, "Thanks for da chompy, it was deloverly!").also { stage = END_DIALOGUE }
-            else -> npcl(FaceAnim.OLD_NORMAL, "You's better talk to Dad, him chasey sneaky da chompy.").also { stage = END_DIALOGUE }
+            100 -> npcl(Chathead.OLD_NORMAL, "Thanks for da chompy, it was deloverly!").also { stage = END_DIALOGUE }
+            else -> npcl(Chathead.OLD_NORMAL, "You's better talk to Dad, him chasey sneaky da chompy.").also { stage = END_DIALOGUE }
         }
         return true
     }
 
     private fun handleBellowsDialogue() {
         when (stage) {
-            0 -> playerl(FaceAnim.HALF_THINKING,"Rantz said that you play with the fatsy toadies, what are they?").also { stage++ }
-            1 -> npcl(FaceAnim.OLD_NORMAL, "Oh, we sometimes use da blower on da toadies but Dad don't let us get in da locked box no more. He he it was good fun making da toadies fat on da swamp gas.").also { stage = END_DIALOGUE }
+            0 -> playerl(Chathead.HALF_THINKING,"Rantz said that you play with the fatsy toadies, what are they?").also { stage++ }
+            1 -> npcl(Chathead.OLD_NORMAL, "Oh, we sometimes use da blower on da toadies but Dad don't let us get in da locked box no more. He he it was good fun making da toadies fat on da swamp gas.").also { stage = END_DIALOGUE }
         }
     }
 

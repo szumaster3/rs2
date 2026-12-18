@@ -5,7 +5,7 @@ import core.api.getStatLevel
 import core.api.hasAnItem
 import core.api.sendItemDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.Skillcape.purchase
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -31,18 +31,18 @@ class HarlanDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "Can you tell me about different weapon types I can", "use?").also { stage = 10 }
-                2 -> player(FaceAnim.HALF_GUILTY, "Please tell me about Skillcapes.").also { stage = 20 }
-                3 -> player(FaceAnim.HALF_GUILTY, "Bye.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.HALF_GUILTY, "Can you tell me about different weapon types I can", "use?").also { stage = 10 }
+                2 -> player(Chathead.HALF_GUILTY, "Please tell me about Skillcapes.").also { stage = 20 }
+                3 -> player(Chathead.HALF_GUILTY, "Bye.").also { stage = END_DIALOGUE }
             }
-            10 -> npc(FaceAnim.HALF_GUILTY, "Well let me see now...There are stabbing type weapons", "such as daggers, then you have swords which are", "slashing, maces that have great crushing abilities, battle", "axes which are powerful and spears which can be good").also { stage++ }
-            11 -> npc(FaceAnim.HALF_GUILTY, "for Defence and many forms of Attack.").also { stage++ }
-            12 -> npc(FaceAnim.HALF_GUILTY, "It depends a lot on how you want to fight. Experiment", "and find out what is best for you. Never be scared to", "try out a new weapon; you never know, you might like", "it! Why, I tried all of them for a while and settled on").also { stage++ }
-            13 -> npc(FaceAnim.HALF_GUILTY, "this rather good sword!").also { stage++ }
+            10 -> npc(Chathead.HALF_GUILTY, "Well let me see now...There are stabbing type weapons", "such as daggers, then you have swords which are", "slashing, maces that have great crushing abilities, battle", "axes which are powerful and spears which can be good").also { stage++ }
+            11 -> npc(Chathead.HALF_GUILTY, "for Defence and many forms of Attack.").also { stage++ }
+            12 -> npc(Chathead.HALF_GUILTY, "It depends a lot on how you want to fight. Experiment", "and find out what is best for you. Never be scared to", "try out a new weapon; you never know, you might like", "it! Why, I tried all of them for a while and settled on").also { stage++ }
+            13 -> npc(Chathead.HALF_GUILTY, "this rather good sword!").also { stage++ }
             14 -> options("I'd like a training sword and shield.", "Bye").also { stage++ }
             15 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "I'd like a training sword and shield.").also { stage++ }
-                2 -> player(FaceAnim.HALF_GUILTY, "Bye.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.HALF_GUILTY, "I'd like a training sword and shield.").also { stage++ }
+                2 -> player(Chathead.HALF_GUILTY, "Bye.").also { stage = END_DIALOGUE }
             }
             16 -> {
                 if (hasAnItem(player, Items.TRAINING_SWORD_9703).container != null && hasAnItem(player, Items.TRAINING_SHIELD_9704).container != null) {

@@ -1,7 +1,7 @@
 package content.minigame.mage_training.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -27,24 +27,24 @@ class CharmedWarriorDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (npc.id) {
             NPCs.CHARMED_WARRIOR_3107 -> when (stage) {
-                0 -> npc(FaceAnim.OLD_NORMAL, "Can't you see I'm busy?").also { stage++ }
+                0 -> npc(Chathead.OLD_NORMAL, "Can't you see I'm busy?").also { stage++ }
                 1 -> player("Well, I can't really see YOU.").also { stage = END_DIALOGUE }
             }
 
             NPCs.CHARMED_WARRIOR_3106 -> when (stage) {
-                0 -> npc(FaceAnim.OLD_NORMAL, "Hey! You haven't paid for your Magic Training Arena", "Membership money!").also { stage++ }
+                0 -> npc(Chathead.OLD_NORMAL, "Hey! You haven't paid for your Magic Training Arena", "Membership money!").also { stage++ }
 
                 1 -> player("You're lying. I can see right through you!").also { stage++ }
-                2 -> npc(FaceAnim.OLD_NORMAL, "Oh, HA HA, very funny.").also { stage = END_DIALOGUE }
+                2 -> npc(Chathead.OLD_NORMAL, "Oh, HA HA, very funny.").also { stage = END_DIALOGUE }
             }
 
             NPCs.CHARMED_WARRIOR_3105 -> when (stage) {
-                0 -> npc(FaceAnim.OLD_NORMAL, "Wooo wooo! Be afraid for I'm a scary ghost. Wooo!").also { stage++ }
+                0 -> npc(Chathead.OLD_NORMAL, "Wooo wooo! Be afraid for I'm a scary ghost. Wooo!").also { stage++ }
                 1 -> player("Er, whatever.").also { stage = END_DIALOGUE }
             }
 
             NPCs.CHARMED_WARRIOR_3104 -> when (stage) {
-                0 -> npc(FaceAnim.OLD_NORMAL, "What do you think?").also { stage = END_DIALOGUE }
+                0 -> npc(Chathead.OLD_NORMAL, "What do you think?").also { stage = END_DIALOGUE }
             }
         }
         return true

@@ -6,7 +6,7 @@ import content.region.karamja.quest.mm.cutscene.DungeonPlanCutscene
 import core.api.*
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.item.Item
 import core.game.world.update.flag.context.Graphics
 import core.tools.END_DIALOGUE
@@ -33,7 +33,7 @@ class ZooknockDialogueFile(private val itemUsed: Int, private val offered: Item?
         when (stage) {
             0 -> when {
                 getAttribute(owner, "mm:amulet-pending", false) && getQuestStage(owner, Quests.MONKEY_MADNESS.questName) in 30..31 -> {
-                    npc(FaceAnim.OLD_CALM_TALK1, "Nicely done.").also { stage = 17 }
+                    npc(Chathead.OLD_CALM_TALK1, "Nicely done.").also { stage = 17 }
                 }
                 offered != null -> {
                     val (key, next) = when (itemUsed) {
@@ -50,7 +50,7 @@ class ZooknockDialogueFile(private val itemUsed: Int, private val offered: Item?
                         !removeItemFromSlot(owner, offered)) return end()
                     setAttribute(owner, "/save:$key", true)
                     if (validateAmuletItemsGiven() == null) setAttribute(owner, "/save:mm:amulet-pending", true)
-                    playerl(FaceAnim.HALF_ASKING, "What do you think of this?")
+                    playerl(Chathead.HALF_ASKING, "What do you think of this?")
                     stage = next
                 }
 
@@ -70,9 +70,9 @@ class ZooknockDialogueFile(private val itemUsed: Int, private val offered: Item?
                 else -> end()
             }
 
-            2 -> npcl(FaceAnim.ASKING, "Nicely done!").also { stage++ }
+            2 -> npcl(Chathead.ASKING, "Nicely done!").also { stage++ }
             3 -> if (validateTalismanItemsGiven() != null) {
-                npcl(FaceAnim.OLD_CALM_TALK1, validateTalismanItemsGiven()).also { stage = END_DIALOGUE }
+                npcl(Chathead.OLD_CALM_TALK1, validateTalismanItemsGiven()).also { stage = END_DIALOGUE }
             } else {
                 npcl("Excellent!").also { stage = 5 }
             }
@@ -105,37 +105,37 @@ class ZooknockDialogueFile(private val itemUsed: Int, private val offered: Item?
                 stage = 99
             }
             15 -> sendItemDialogue(player!!, Items.GOLD_BAR_2357, "You hand Zooknock the gold bar.").also { stage++ }
-            16 -> npc(FaceAnim.OLD_CALM_TALK1, "Nicely done.").also { stage++ }
+            16 -> npc(Chathead.OLD_CALM_TALK1, "Nicely done.").also { stage++ }
             17 -> {
                 if (validateAmuletItemsGiven() != null) {
-                    npcl(FaceAnim.OLD_CALM_TALK1, validateAmuletItemsGiven()).also { stage = END_DIALOGUE }
+                    npcl(Chathead.OLD_CALM_TALK1, validateAmuletItemsGiven()).also { stage = END_DIALOGUE }
                 } else {
-                    npcl(FaceAnim.OLD_CALM_TALK1, "Now listen closely, human. I will cast a spell to enchant this gold bar with the power contained in these monkey dentures.").also { stage = 40 }
+                    npcl(Chathead.OLD_CALM_TALK1, "Now listen closely, human. I will cast a spell to enchant this gold bar with the power contained in these monkey dentures.").also { stage = 40 }
                 }
             }
 
             20 -> sendItemDialogue(player!!, Items.MAMULET_MOULD_4020, "You hand Zooknock the monkey amulet mould.").also { stage++ }
-            21 -> npc(FaceAnim.OLD_CALM_TALK1, "Good work.").also { stage++ }
+            21 -> npc(Chathead.OLD_CALM_TALK1, "Good work.").also { stage++ }
             22 -> {
                 if (validateAmuletItemsGiven() != null) {
-                    npcl(FaceAnim.OLD_CALM_TALK1, validateAmuletItemsGiven()).also { stage = END_DIALOGUE }
+                    npcl(Chathead.OLD_CALM_TALK1, validateAmuletItemsGiven()).also { stage = END_DIALOGUE }
                 } else {
-                    npcl(FaceAnim.OLD_CALM_TALK1, "Now listen closely, human. I will cast a spell to enchant this gold bar with the power contained in these monkey dentures.").also { stage = 40 }
+                    npcl(Chathead.OLD_CALM_TALK1, "Now listen closely, human. I will cast a spell to enchant this gold bar with the power contained in these monkey dentures.").also { stage = 40 }
                 }
             }
             30 -> sendItemDialogue(player!!, Items.MONKEY_DENTURES_4006, "You hand Zooknock the magical monkey dentures.").also { stage++ }
-            31 -> npc(FaceAnim.OLD_CALM_TALK1, "Nicely done.").also { stage++ }
+            31 -> npc(Chathead.OLD_CALM_TALK1, "Nicely done.").also { stage++ }
             32 -> {
                 if (validateAmuletItemsGiven() != null) {
-                    npcl(FaceAnim.OLD_CALM_TALK1, validateAmuletItemsGiven()).also { stage = END_DIALOGUE }
+                    npcl(Chathead.OLD_CALM_TALK1, validateAmuletItemsGiven()).also { stage = END_DIALOGUE }
                 } else {
-                    npcl(FaceAnim.OLD_CALM_TALK1, "Now listen closely, human. I will cast a spell to enchant this gold bar with the power contained in these monkey dentures.").also { stage = 40 }
+                    npcl(Chathead.OLD_CALM_TALK1, "Now listen closely, human. I will cast a spell to enchant this gold bar with the power contained in these monkey dentures.").also { stage = 40 }
                 }
             }
-            40 -> npcl(FaceAnim.OLD_CALM_TALK1, "You must then smith the gold using the monkey amulet mould. However, unless you do this in a place of religious significance to the monkeys, the spirits").also { stage++ }
-            41 -> npcl(FaceAnim.OLD_CALM_TALK2, "contained within will likely depart.").also { stage++ }
-            42 -> playerl(FaceAnim.FRIENDLY, "Where do I find a place of religious significance to monkeys?").also { stage++ }
-            43 -> npcl(FaceAnim.OLD_CALM_TALK1, "Somewhere in the village. It out to be obvious. Now give me a moment.").also {
+            40 -> npcl(Chathead.OLD_CALM_TALK1, "You must then smith the gold using the monkey amulet mould. However, unless you do this in a place of religious significance to the monkeys, the spirits").also { stage++ }
+            41 -> npcl(Chathead.OLD_CALM_TALK2, "contained within will likely depart.").also { stage++ }
+            42 -> playerl(Chathead.FRIENDLY, "Where do I find a place of religious significance to monkeys?").also { stage++ }
+            43 -> npcl(Chathead.OLD_CALM_TALK1, "Somewhere in the village. It out to be obvious. Now give me a moment.").also {
                 npc!!.graphics(Graphics(shared.consts.Graphics.NECKLACE_TELEPORT_REWORK_SPOTANIM_NPC_2_134, 96))
                 stage++
             }

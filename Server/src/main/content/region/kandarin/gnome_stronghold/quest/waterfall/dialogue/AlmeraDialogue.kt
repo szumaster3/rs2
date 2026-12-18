@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.NPCs
@@ -18,10 +18,10 @@ class AlmeraDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         stage = if (getQuestStage(player, Quests.WATERFALL_QUEST.questName) == 100) {
-            player(FaceAnim.HALF_GUILTY, "Hello Almera.")
+            player(Chathead.HALF_GUILTY, "Hello Almera.")
             7
         } else {
-            player(FaceAnim.NEUTRAL, "Hello.")
+            player(Chathead.NEUTRAL, "Hello.")
             0
         }
         return true
@@ -31,16 +31,16 @@ class AlmeraDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> if (getQuestStage(player, Quests.WATERFALL_QUEST.questName) == 0) {
                 npc(
-                    FaceAnim.ASKING,
+                    Chathead.ASKING,
                     "Ah, hello there. Nice to see an outsider for a change,",
                     "are you busy? I have a problem.",
                 )
                 stage = 1
             } else if (getQuestStage(player, Quests.WATERFALL_QUEST.questName) == 10) {
-                npc(FaceAnim.JOLLY, "Hello brave adventurer, have you seen my boy yet?")
+                npc(Chathead.JOLLY, "Hello brave adventurer, have you seen my boy yet?")
                 stage = 200
             } else if (getQuestStage(player, Quests.WATERFALL_QUEST.questName) >= 20) {
-                npc(FaceAnim.JOLLY, "Well hello, you're still around then.")
+                npc(Chathead.JOLLY, "Well hello, you're still around then.")
                 stage = 202
             } else {
             }
@@ -52,19 +52,19 @@ class AlmeraDialogue(player: Player? = null) : Dialogue(player) {
 
             2 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_GUILTY, "I'm afraid I am in a rush.")
+                    player(Chathead.HALF_GUILTY, "I'm afraid I am in a rush.")
                     stage = 99
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_GUILTY, "How can I help?")
+                    player(Chathead.HALF_GUILTY, "How can I help?")
                     stage = 3
                 }
             }
 
             3 -> {
                 npc(
-                    FaceAnim.DISGUSTED,
+                    Chathead.DISGUSTED,
                     "It's my son Hudon, he's always getting into trouble, the",
                     "boy's convinced there's hidden treasure in the river and",
                     "I'm a bit worried about his safety, the poor lad can't",
@@ -74,13 +74,13 @@ class AlmeraDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             4 -> {
-                player(FaceAnim.HALF_GUILTY, "I could go and take a look for you if you like?")
+                player(Chathead.HALF_GUILTY, "I could go and take a look for you if you like?")
                 stage = 5
             }
 
             5 -> {
                 npc(
-                    FaceAnim.DISGUSTED,
+                    Chathead.DISGUSTED,
                     "Would you? You are kind. You can use the small raft",
                     "out back if you wish, do be careful, the current down",
                     "stream is very strong.",
@@ -91,7 +91,7 @@ class AlmeraDialogue(player: Player? = null) : Dialogue(player) {
 
             6 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Perhaps you can speak to Hadley a further bit down",
                     "south for more information on how to find the treasure.",
                 )
@@ -99,13 +99,13 @@ class AlmeraDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             7 -> {
-                player(FaceAnim.HALF_GUILTY, "I did it, I found the treasure under the waterfall!")
+                player(Chathead.HALF_GUILTY, "I did it, I found the treasure under the waterfall!")
                 stage = 8
             }
 
             8 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Ah, very well done, adventurer!",
                     "My boy Hudon was searching for that treasure too.",
                 )
@@ -113,39 +113,39 @@ class AlmeraDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             9 -> {
-                npc(FaceAnim.HALF_GUILTY, "Maybe you could share it with him, he's just a boy.")
+                npc(Chathead.HALF_GUILTY, "Maybe you could share it with him, he's just a boy.")
                 stage = 10
             }
 
             10 -> {
-                player(FaceAnim.HALF_GUILTY, "On second thought, I really have to go.")
+                player(Chathead.HALF_GUILTY, "On second thought, I really have to go.")
                 stage = 100
             }
 
             99 -> {
-                npc(FaceAnim.HALF_GUILTY, "Oh okay, never mind.")
+                npc(Chathead.HALF_GUILTY, "Oh okay, never mind.")
                 stage = 100
             }
 
             100 -> end()
             200 -> {
-                player(FaceAnim.HALF_GUILTY, "I'm afraid not, but I'm sure he hasn't gone far.")
+                player(Chathead.HALF_GUILTY, "I'm afraid not, but I'm sure he hasn't gone far.")
                 stage = 201
             }
 
             201 -> {
-                npc(FaceAnim.HALF_GUILTY, "I do hope so, you can't be too careful these days.")
+                npc(Chathead.HALF_GUILTY, "I do hope so, you can't be too careful these days.")
                 stage = 100
             }
 
             202 -> {
-                player(FaceAnim.HALF_GUILTY, "I saw Hudon by the river but he refused to come back", "with me.")
+                player(Chathead.HALF_GUILTY, "I saw Hudon by the river but he refused to come back", "with me.")
                 stage = 203
             }
 
             203 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Yes he told me, the foolish lad came in drenched to the",
                     "bone, he had fallen into the waterfall, lucky he wasn't",
                     "killed! Now he can spend the rest of the summer in his",
@@ -155,12 +155,12 @@ class AlmeraDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             204 -> {
-                player(FaceAnim.HALF_GUILTY, "Any ideas on what I could do while I'm here?")
+                player(Chathead.HALF_GUILTY, "Any ideas on what I could do while I'm here?")
                 stage = 205
             }
 
             205 -> {
-                npc(FaceAnim.HALF_GUILTY, "Why don't you visit the tourist centre south of the", "waterfall?")
+                npc(Chathead.HALF_GUILTY, "Why don't you visit the tourist centre south of the", "waterfall?")
                 stage = 100
             }
         }

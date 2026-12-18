@@ -7,7 +7,7 @@ import content.global.skill.agility.AgilityHandler
 import content.region.kandarin.east_ardougne.quest.biohazard.dialogue.GuidorDialogue
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -255,7 +255,7 @@ class BiohazardPlugin : InteractionListener {
                 else -> null
             }
             if (isQuestComplete(player, Quests.BIOHAZARD.questName)) {
-                sendNPCDialogueLines(player, NPCs.GUARD_344, FaceAnim.NEUTRAL, false, "The king has granted you access to this training area.", "Make good use of it, soon all your strength will be", "needed.")
+                sendNPCDialogueLines(player, NPCs.GUARD_344, Chathead.NEUTRAL, false, "The king has granted you access to this training area.", "Make good use of it, soon all your strength will be", "needed.")
                 addDialogueAction(player) { _, _ ->
                     if (gatePair != null) {
                         DoorActionHandler.autowalkFence(player, node.asScenery(), gatePair.first, gatePair.second)

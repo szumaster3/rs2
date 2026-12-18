@@ -5,7 +5,7 @@ import core.api.openDialogue
 import core.api.removeItem
 import core.api.replaceSlot
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item
@@ -39,17 +39,17 @@ class TaxidermistPlugin : InteractionListener {
             val stuffed = stuffed ?: return end()
             when (stage) {
                 0 -> {
-                    npcl(FaceAnim.FRIENDLY, stuffed.message)
+                    npcl(Chathead.FRIENDLY, stuffed.message)
                     stage = 1
                 }
 
                 1 -> {
-                    player(FaceAnim.FRIENDLY, "I want to preserve this item.")
+                    player(Chathead.FRIENDLY, "I want to preserve this item.")
                     stage = 2
                 }
 
                 2 -> {
-                    npcl(FaceAnim.HALF_THINKING, "I can preserve that for you for ${stuffed.price} coins.")
+                    npcl(Chathead.HALF_THINKING, "I can preserve that for you for ${stuffed.price} coins.")
                     stage = 3
                 }
 
@@ -61,23 +61,23 @@ class TaxidermistPlugin : InteractionListener {
                 4 -> when (buttonID) {
                     1 -> {
                         if (stuffed.dropId != used.id) {
-                            npcl(FaceAnim.HALF_THINKING, "Don't be silly, I can't preserve that!")
+                            npcl(Chathead.HALF_THINKING, "Don't be silly, I can't preserve that!")
                             stage = END_DIALOGUE
                             return
                         }
                         if (!inInventory(player, Items.COINS_995, stuffed.price)) {
-                            npcl(FaceAnim.HALF_THINKING, "You don't have enough coins in order to do that.")
+                            npcl(Chathead.HALF_THINKING, "You don't have enough coins in order to do that.")
                             stage = END_DIALOGUE
                             return
                         }
                         removeItem(player, Item(Items.COINS_995, stuffed.price))
                         replaceSlot(player, used.slot, Item(stuffed.stuffedId, 1))
-                        npc(FaceAnim.FRIENDLY, "There you go!")
+                        npc(Chathead.FRIENDLY, "There you go!")
                         stage = END_DIALOGUE
                     }
 
                     2 -> {
-                        npcl(FaceAnim.HAPPY, "All right, come back if you change your mind, eh?")
+                        npcl(Chathead.HAPPY, "All right, come back if you change your mind, eh?")
                         stage = END_DIALOGUE
                     }
 

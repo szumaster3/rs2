@@ -5,7 +5,7 @@ import content.data.Quests
 
 import content.global.skill.smithing.bar.BarItem
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.event.ResourceProducedEvent
 import core.game.interaction.Clocks
 import core.game.interaction.IntType
@@ -136,13 +136,13 @@ class SmeltingPlugin : InteractionListener {
                 if (!GameWorld.settings!!.isMembers) {
                     sendNPCDialogue(player, NPCs.JEFFERY_6298, "Keep away from that! It's dangerous!")
                 } else {
-                    sendNPCDialogue(player, NPCs.JEFFERY_6298, "You want to use my furnace?", FaceAnim.HALF_ASKING)
+                    sendNPCDialogue(player, NPCs.JEFFERY_6298, "You want to use my furnace?", Chathead.HALF_ASKING)
                     addDialogueAction(player) { _, _ ->
                         sendNPCDialogue(
                             player,
                             NPCs.JEFFERY_6298,
                             "No one can use my furnace! Only I can use my furnace!",
-                            FaceAnim.ANNOYED
+                            Chathead.ANNOYED
                         )
                     }
                     sendMessage(
@@ -199,13 +199,13 @@ class SmeltingPlugin : InteractionListener {
                 if (!GameWorld.settings!!.isMembers) {
                     sendNPCDialogue(player, NPCs.JEFFERY_6298, "Keep away from that! It's dangerous!")
                 } else {
-                    sendNPCDialogue(player, NPCs.JEFFERY_6298, "You want to use my furnace?", FaceAnim.HALF_ASKING)
+                    sendNPCDialogue(player, NPCs.JEFFERY_6298, "You want to use my furnace?", Chathead.HALF_ASKING)
                     addDialogueAction(player) { _, _ ->
                         sendNPCDialogue(
                             player,
                             NPCs.JEFFERY_6298,
                             "No one can use my furnace! Only I can use my furnace!",
-                            FaceAnim.ANNOYED
+                            Chathead.ANNOYED
                         )
                     }
                 }

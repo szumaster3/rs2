@@ -1,6 +1,6 @@
 package content.region.desert.al_kharid.quest.desertrescue.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import content.data.Quests
 import core.api.getQuestStage
 import core.game.dialogue.Dialogue
@@ -100,7 +100,7 @@ class MercenaryCaptainDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 12 -> {
-                    npcl(FaceAnim.NEUTRAL, "Very well, if you're challenging me, let's get on with it!")
+                    npcl(Chathead.NEUTRAL, "Very well, if you're challenging me, let's get on with it!")
                     stage++
                 }
 

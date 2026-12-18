@@ -7,7 +7,7 @@ import core.api.sendMessage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -28,14 +28,14 @@ class DadDialogue(player: Player? = null) : Dialogue(player) {
         when (getQuestStage(player!!, Quests.TROLL_STRONGHOLD.questName)) {
             in 3..4 -> {
                 when (stage) {
-                    START_DIALOGUE -> npcl(FaceAnim.OLD_HAPPY, "What tiny human do in troll arena? Dad challenge human to fight!").also { stage++ }
+                    START_DIALOGUE -> npcl(Chathead.OLD_HAPPY, "What tiny human do in troll arena? Dad challenge human to fight!").also { stage++ }
                     1 -> showTopics(
-                        Topic(FaceAnim.THINKING, "Why are you called Dad?", 2),
-                        Topic(FaceAnim.FRIENDLY, "I accept your challenge!", 3),
-                        Topic(FaceAnim.SCARED, "Eek! No thanks.", END_DIALOGUE),
+                        Topic(Chathead.THINKING, "Why are you called Dad?", 2),
+                        Topic(Chathead.FRIENDLY, "I accept your challenge!", 3),
+                        Topic(Chathead.SCARED, "Eek! No thanks.", END_DIALOGUE),
                     )
-                    2 -> npcl(FaceAnim.OLD_HAPPY, "Troll named after first thing try to eat!").also { stage = 1 }
-                    3 -> npcl(FaceAnim.OLD_HAPPY, "Tiny human brave. Dad squish!").also { stage++ }
+                    2 -> npcl(Chathead.OLD_HAPPY, "Troll named after first thing try to eat!").also { stage = 1 }
+                    3 -> npcl(Chathead.OLD_HAPPY, "Tiny human brave. Dad squish!").also { stage++ }
                     4 -> npc!!.attack(player).also {
                         npc!!.skills.lifepoints = npc!!.skills.maximumLifepoints
                         setQuestStage(player!!, Quests.TROLL_STRONGHOLD.questName, 4)
@@ -66,7 +66,7 @@ class DadDialogueFile(private val dialogueNum: Int = 0) : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when (dialogueNum) {
             1 -> when (stage) {
-                START_DIALOGUE -> npcl(FaceAnim.OLD_HAPPY, "No human pass through arena without defeating Dad!").also {
+                START_DIALOGUE -> npcl(Chathead.OLD_HAPPY, "No human pass through arena without defeating Dad!").also {
                     stage = END_DIALOGUE
                     if (getQuestStage(player!!, Quests.TROLL_STRONGHOLD.questName) in 1..2) {
                         setQuestStage(player!!, Quests.TROLL_STRONGHOLD.questName, 3)
@@ -75,7 +75,7 @@ class DadDialogueFile(private val dialogueNum: Int = 0) : DialogueFile() {
             }
 
             2 -> when (stage) {
-                START_DIALOGUE -> npcl(FaceAnim.OLD_NORMAL, "Tiny human brave. Dad squish!").also { stage++ }
+                START_DIALOGUE -> npcl(Chathead.OLD_NORMAL, "Tiny human brave. Dad squish!").also { stage++ }
                 1 -> npc!!.attack(player).also {
                     npc!!.skills.lifepoints = npc!!.skills.maximumLifepoints
                     setQuestStage(player!!, Quests.TROLL_STRONGHOLD.questName, 4)
@@ -84,10 +84,10 @@ class DadDialogueFile(private val dialogueNum: Int = 0) : DialogueFile() {
             }
 
             3 -> when (stage) {
-                START_DIALOGUE -> npcl(FaceAnim.OLD_NORMAL, "Stop! You win. Not hurt Dad.").also { stage++ }
+                START_DIALOGUE -> npcl(Chathead.OLD_NORMAL, "Stop! You win. Not hurt Dad.").also { stage++ }
                 1 -> showTopics(
-                    Topic(FaceAnim.FRIENDLY, "I'll be going now.", END_DIALOGUE),
-                    Topic(FaceAnim.ANGRY_WITH_SMILE, "I'm not done yet! Prepare to die!", 2),
+                    Topic(Chathead.FRIENDLY, "I'll be going now.", END_DIALOGUE),
+                    Topic(Chathead.ANGRY_WITH_SMILE, "I'm not done yet! Prepare to die!", 2),
                 )
 
                 2 -> player!!.attack(npc).also {

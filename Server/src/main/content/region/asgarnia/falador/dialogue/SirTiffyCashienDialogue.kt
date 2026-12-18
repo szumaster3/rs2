@@ -27,7 +27,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
             openDialogue(player, SirTiffyCashienDialogueFile(), npc)
             return true
         } else {
-            playerl(FaceAnim.HAPPY, "Hello.")
+            playerl(Chathead.HAPPY, "Hello.")
         }
         return true
     }
@@ -35,64 +35,64 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> npc("What ho, " + (if (player.isMale) "sirrah" else "milady") + ". Spiffing day for a walk in the park,", "what?").also { stage++ }
-            1 -> player(FaceAnim.HALF_ASKING,"Spiffing?").also { stage++ }
+            1 -> player(Chathead.HALF_ASKING,"Spiffing?").also { stage++ }
             2 -> npc("Absolutely, top-hole! Well, can't stay and chat all day,", "dontchaknow! Ta-ta for now!").also { stage++ }
             3 -> if (!isQuestComplete(player, Quests.RECRUITMENT_DRIVE.questName)) {
-                playerl(FaceAnim.HALF_GUILTY, "Erm...goodbye.").also { stage = END_DIALOGUE }
+                playerl(Chathead.HALF_GUILTY, "Erm...goodbye.").also { stage = END_DIALOGUE }
             } else {
                 options("Do you have any jobs for me yet?", "Can you explain the Gaze of Saradomin to me?", "Can I buy some armours?", "Can I switch respawns please?", "Goodbye.").also {
                     stage = 10
                 }
             }
             10 -> when (buttonId) {
-                1 -> playerl(FaceAnim.HALF_ASKING, "Do you have any jobs for me yet?").also { stage = 11 }
-                2 -> playerl(FaceAnim.HALF_THINKING, "I don't really understand this 'Gaze of Saradomin' thing... Do you think you could explain what it does for me?").also { stage = 13 }
-                3 -> playerl(FaceAnim.HALF_ASKING, "Can I buy some armours?").also { stage = 19 }
+                1 -> playerl(Chathead.HALF_ASKING, "Do you have any jobs for me yet?").also { stage = 11 }
+                2 -> playerl(Chathead.HALF_THINKING, "I don't really understand this 'Gaze of Saradomin' thing... Do you think you could explain what it does for me?").also { stage = 13 }
+                3 -> playerl(Chathead.HALF_ASKING, "Can I buy some armours?").also { stage = 19 }
                 4 -> if (player.properties.spawnLocation == ServerConstants.HOME_LOCATION) {
-                    playerl(FaceAnim.FRIENDLY, "Hi Tiffy, I was wondering, can I change my respawn point to Falador?").also { stage = 22 }
+                    playerl(Chathead.FRIENDLY, "Hi Tiffy, I was wondering, can I change my respawn point to Falador?").also { stage = 22 }
                 } else {
-                    playerl(FaceAnim.FRIENDLY, "Can I change my respawn point back to Lumbridge?").also { stage = 21 }
+                    playerl(Chathead.FRIENDLY, "Can I change my respawn point back to Lumbridge?").also { stage = 21 }
                 }
-                5 -> playerl(FaceAnim.FRIENDLY, "Goodbye.").also { stage = END_DIALOGUE }
+                5 -> playerl(Chathead.FRIENDLY, "Goodbye.").also { stage = END_DIALOGUE }
             }
 
-            11 -> npcl(FaceAnim.FRIENDLY, "Sorry dear " + (if (player!!.isMale) "boy" else "gal") + " but we are still in the process of organising. I'm sure that we will have something for you soon, so please feel free to check back later.").also { stage++ }
+            11 -> npcl(Chathead.FRIENDLY, "Sorry dear " + (if (player!!.isMale) "boy" else "gal") + " but we are still in the process of organising. I'm sure that we will have something for you soon, so please feel free to check back later.").also { stage++ }
 
-            12 -> npcl(FaceAnim.FRIENDLY, "Anything else I can do for you in the meantime?").also { stage = 3 }
-            13 -> npcl(FaceAnim.FRIENDLY, "Certainly " + (if (player!!.isMale) "sirrah" else "milady") + " As you know, we Temple Knights are personally favoured by Saradomin himself. And when I say personally favoured, I don't mean that some time in the future he's going to buy us all a drink!").also { stage++ }
-            14 -> npcl(FaceAnim.FRIENDLY, "He watches over us, and, when we die, we're offered the chance to respawn in Falador Castle, ready to get on with our adventures.").also { stage++ }
-            15 -> npcl(FaceAnim.FRIENDLY, "Now, this doesn't happen if we die in especially evil places like the Wilderness, but it can be a big help if you're out slaying dragons or whatever.").also { stage++ }
-            16 -> npcl(FaceAnim.FRIENDLY, "Our equipment isn't protected any more than usual, but it's a small price to pay to be hale and hearty again, what?").also { stage++ }
-            17 -> playerl(FaceAnim.FRIENDLY, "Thank you.").also { stage = 12 }
-            18 -> npcl(FaceAnim.FRIENDLY, "Was there something else you wanted to ask good old Tiffy, " + (if (player!!.isMale) "sirrah" else "milady") + "?").also { stage = 3 }
-            19 -> npcl(FaceAnim.FRIENDLY, "Of course, dear " + (if (player!!.isMale) "sirrah" else "milady") + ".").also { stage++ }
+            12 -> npcl(Chathead.FRIENDLY, "Anything else I can do for you in the meantime?").also { stage = 3 }
+            13 -> npcl(Chathead.FRIENDLY, "Certainly " + (if (player!!.isMale) "sirrah" else "milady") + " As you know, we Temple Knights are personally favoured by Saradomin himself. And when I say personally favoured, I don't mean that some time in the future he's going to buy us all a drink!").also { stage++ }
+            14 -> npcl(Chathead.FRIENDLY, "He watches over us, and, when we die, we're offered the chance to respawn in Falador Castle, ready to get on with our adventures.").also { stage++ }
+            15 -> npcl(Chathead.FRIENDLY, "Now, this doesn't happen if we die in especially evil places like the Wilderness, but it can be a big help if you're out slaying dragons or whatever.").also { stage++ }
+            16 -> npcl(Chathead.FRIENDLY, "Our equipment isn't protected any more than usual, but it's a small price to pay to be hale and hearty again, what?").also { stage++ }
+            17 -> playerl(Chathead.FRIENDLY, "Thank you.").also { stage = 12 }
+            18 -> npcl(Chathead.FRIENDLY, "Was there something else you wanted to ask good old Tiffy, " + (if (player!!.isMale) "sirrah" else "milady") + "?").also { stage = 3 }
+            19 -> npcl(Chathead.FRIENDLY, "Of course, dear " + (if (player!!.isMale) "sirrah" else "milady") + ".").also { stage++ }
             20 -> {
                 end()
                 openNpcShop(player, NPCs.SIR_TIFFY_CASHIEN_2290)
             }
-            21 -> npcl(FaceAnim.ASKING, "What? You're saying you want to respawn in Lumbridge? Are you sure?").also { stage = 26 }
-            22 -> npcl(FaceAnim.FRIENDLY, "Ah, so you'd like to respawn in Falador, the good old homestead! Are you sure?").also { stage++ }
+            21 -> npcl(Chathead.ASKING, "What? You're saying you want to respawn in Lumbridge? Are you sure?").also { stage = 26 }
+            22 -> npcl(Chathead.FRIENDLY, "Ah, so you'd like to respawn in Falador, the good old homestead! Are you sure?").also { stage++ }
             23 -> options("Yes, I want to respawn in Falador.", "Actually, no thanks. I like my respawn point.").also { stage++ }
             24 -> when (buttonId) {
                 1 -> player("Yes, I want to respawn in Falador.").also { stage++ }
-                2 -> playerl(FaceAnim.FRIENDLY, "Actually, no thanks. I like my respawn point.").also { stage = 29 }
+                2 -> playerl(Chathead.FRIENDLY, "Actually, no thanks. I like my respawn point.").also { stage = 29 }
             }
             25 -> {
-                npcl(FaceAnim.FRIENDLY, "Top-hole, what? Good old Fally is definitely the hot-spot nowadays!")
+                npcl(Chathead.FRIENDLY, "Top-hole, what? Good old Fally is definitely the hot-spot nowadays!")
                 player.setRespawnLocation(RespawnPoint.FALADOR)
                 stage = END_DIALOGUE
             }
             26 -> options("Yes, I want to respawn in Lumbridge.", "Actually, no thanks. I like my respawn point.").also { stage++ }
             27 -> when (buttonId) {
                 1 -> player("Yes, I want to respawn in Lumbridge.").also { stage++ }
-                2 -> playerl(FaceAnim.FRIENDLY, "Actually, no thanks. I like my respawn point.").also { stage = 29 }
+                2 -> playerl(Chathead.FRIENDLY, "Actually, no thanks. I like my respawn point.").also { stage = 29 }
             }
             28 -> {
-                npcl(FaceAnim.HALF_GUILTY, "Why anyone would want to visit that smelly little swamp village of oiks is quite beyond me, I'm afraid, but the deed is done now.")
+                npcl(Chathead.HALF_GUILTY, "Why anyone would want to visit that smelly little swamp village of oiks is quite beyond me, I'm afraid, but the deed is done now.")
                 player.setRespawnLocation(RespawnPoint.LUMBRIDGE)
                 stage = END_DIALOGUE
             }
-            29 -> npcl(FaceAnim.FRIENDLY, " As you wish, what? Ta-ta for now.").also { stage = END_DIALOGUE }
+            29 -> npcl(Chathead.FRIENDLY, " As you wish, what? Ta-ta for now.").also { stage = END_DIALOGUE }
         }
         return true
     }
@@ -123,7 +123,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                     when (getQuestStage(player!!, Quests.RECRUITMENT_DRIVE.questName)) {
                         1 -> {
                             playerl(
-                                FaceAnim.FRIENDLY,
+                                Chathead.FRIENDLY,
                                 "Sir Amik Varze sent me to meet you here for some sort of testing..."
                             )
                             stage = 1
@@ -131,7 +131,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                         2 -> {
                             npc(
-                                FaceAnim.FRIENDLY,
+                                Chathead.FRIENDLY,
                                 "Ah, what ho!",
                                 "Back for another go at the old testing, what?"
                             )
@@ -140,7 +140,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                         3 -> {
                             npc(
-                                FaceAnim.HAPPY,
+                                Chathead.HAPPY,
                                 "Oh, jolly well done!",
                                 "Your performance will need to be evaluated by Sir Vey",
                                 "personally, but I don't think it's going too far ahead of",
@@ -154,20 +154,20 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                 // Initial conversation.
                 1 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Ah, @name! Amik told me all about you, dontchaknow! Spliffing job you you did with the old Black Knights there, absolutely first class."
                     )
                     stage = 2
                 }
 
                 2 -> {
-                    playerl(FaceAnim.GUILTY, "...Thanks I think.")
+                    playerl(Chathead.GUILTY, "...Thanks I think.")
                     stage = 3
                 }
 
                 3 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Well, not in those exact words, but you get my point, what?"
                     )
                     stage = 4
@@ -175,14 +175,14 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 4 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "A top-notch filly like yourself is just the right sort we've been looking for for our organisation."
                     )
                     stage = 5
                 }
 
                 5 -> {
-                    npcl(FaceAnim.FRIENDLY, "So, are you ready to begin testing?")
+                    npcl(Chathead.FRIENDLY, "So, are you ready to begin testing?")
                     stage = 6
                 }
 
@@ -193,7 +193,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                     when (buttonID) {
                         1 -> {
                             playerl(
-                                FaceAnim.THINKING,
+                                Chathead.THINKING,
                                 "Testing? What exactly do you mean by testing?"
                             )
                             stage = 10
@@ -201,7 +201,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                         2 -> {
                             playerl(
-                                FaceAnim.FRIENDLY,
+                                Chathead.FRIENDLY,
                                 "This organisation you keep mentioning.. Perhaps you could tell me a little about it?"
                             )
                             stage = 40
@@ -209,7 +209,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                         3 -> {
                             player(
-                                FaceAnim.FRIENDLY,
+                                Chathead.FRIENDLY,
                                 "Yeah. this sounds right up my street.",
                                 "Let's go!"
                             )
@@ -226,7 +226,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                 // "Testing..?" branch.
                 10 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Jolly bad show! Varze was supposed to have informed you about all this before sending you here!"
                     )
                     stage = 11
@@ -234,7 +234,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 11 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Well, not your fault I suppose, what? Anywho, our organisation is looking for a certain specific type of person to join."
                     )
                     stage = 12
@@ -242,7 +242,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 12 -> {
                     playerl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "So... You want me to go kill some monster or something for you?"
                     )
                     stage = 13
@@ -250,7 +250,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 13 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Not at all, old bean. There's plenty of warriors around should we require dumb muscle."
                     )
                     stage = 14
@@ -258,7 +258,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 14 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "That's really not the kind of thing our organisation is after, what?"
                     )
                     stage = 15
@@ -266,20 +266,20 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 15 -> {
                     playerl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "So you want me to go and fetch you some kind of common item, and then take it for delivery somewhere on the other side of the country?"
                     )
                     stage = 16
                 }
 
                 16 -> {
-                    playerl(FaceAnim.SAD, "Because I really hate doing that!")
+                    playerl(Chathead.SAD, "Because I really hate doing that!")
                     stage = 17
                 }
 
                 17 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Haw, haw, haw! What a dull thing to ask of someone, what?"
                     )
                     stage = 18
@@ -287,20 +287,20 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 18 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "I know what you mean, though. I did my fair share of running errands when I was a young adventurer, myself!"
                     )
                     stage = 19
                 }
 
                 19 -> {
-                    playerl(FaceAnim.FRIENDLY, "So what exactly will this test consist of?")
+                    playerl(Chathead.FRIENDLY, "So what exactly will this test consist of?")
                     stage = 20
                 }
 
                 20 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Can't let just any old riff-raff in, what? The mindless thugs and bully boys are best left in the White Knights or the city guard. We look for the top-shelf brains to join us."
                     )
                     stage = 21
@@ -308,53 +308,53 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 21 -> {
                     playerl(
-                        FaceAnim.HALF_ASKING,
+                        Chathead.HALF_ASKING,
                         "So you want to test my brains? Will it hurt?"
                     )
                     stage = 22
                 }
 
                 22 -> {
-                    npcl(FaceAnim.FRIENDLY, "Haw, haw, haw! That's a good one!")
+                    npcl(Chathead.FRIENDLY, "Haw, haw, haw! That's a good one!")
                     stage = 23
                 }
 
                 23 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Not in the slightest.. Well, maybe a bit, but we all have to make sacrifices occasionally, what?"
                     )
                     stage = 24
                 }
 
                 24 -> {
-                    playerl(FaceAnim.FRIENDLY, "What do you want me to do then?")
+                    playerl(Chathead.FRIENDLY, "What do you want me to do then?")
                     stage = 25
                 }
 
                 25 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "It's a test of wits, what? I'll take you to our secret training grounds, and you will have to pass through a series of five separate intelligence test to prove you're our sort of adventurer."
                     )
                     stage = 26
                 }
 
                 26 -> {
-                    npcl(FaceAnim.FRIENDLY, "Standard puzzle room rules will apply.")
+                    npcl(Chathead.FRIENDLY, "Standard puzzle room rules will apply.")
                     stage = 27
                 }
 
                 27 -> {
                     playerl(
-                        FaceAnim.THINKING,
+                        Chathead.THINKING,
                         "Erm... What are standard puzzle room rules exactly?"
                     )
                     stage = 28
                 }
 
                 28 -> {
-                    npcl(FaceAnim.HAPPY, "Never done this sort of thing before, what?")
+                    npcl(Chathead.HAPPY, "Never done this sort of thing before, what?")
                     stage = 29
                 }
 
@@ -370,7 +370,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 30 -> {
                     npcl(
-                        FaceAnim.HAPPY,
+                        Chathead.HAPPY,
                         "Of course, if you quit a room, then all your progress up to that point will be cleared, and you'll have to start again from scratch."
                     )
                     stage = 31
@@ -378,7 +378,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 31 -> {
                     npc(
-                        FaceAnim.HAPPY,
+                        Chathead.HAPPY,
                         "Our organisation manages to filter all the top-notch",
                         "adventurers this way.",
                         "So, are you ready to go?"
@@ -391,7 +391,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                 // "Organisation?" branch.
                 40 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Oh, that Amik! Jolly bad form. Did he not tell you anything that he was supposed to?"
                     )
                     stage = 41
@@ -399,7 +399,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 41 -> {
                     playerl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "No. He didn't really tell me anything except to come here and meet you."
                     )
                     stage = 42
@@ -407,7 +407,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 42 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Well, now, old sport, let me give you the heads up and the low down, what?"
                     )
                     stage = 43
@@ -415,7 +415,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 43 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "I represent the Temple Knights. We are the premier order of Knights in Asgarnia, if not the world. Saradomin himself personally founded our order centuries ago, and we answer only to him."
                     )
                     stage = 44
@@ -423,7 +423,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 44 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Only the very best of the best are permitted to join, and the powers we command are formidable indeed."
                     )
                     stage = 45
@@ -431,7 +431,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 45 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "You might say that we are the front line of defence for the entire kingdom!"
                     )
                     stage = 46
@@ -439,7 +439,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 46 -> {
                     playerl(
-                        FaceAnim.THINKING,
+                        Chathead.THINKING,
                         "So what's the difference between you and the White Knights?"
                     )
                     stage = 47
@@ -447,7 +447,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 47 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Well, in simple terms, we're better! Any fool with a sword can manage to get into the White Knights, which is mostly the reason they are so very, very incompetent, what?"
                     )
                     stage = 48
@@ -455,7 +455,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 48 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "The Temple Knights, on the other hand, have to be smarter, stronger and better than all others. We are the elite. No man controls us, for our orders come directly from Saradomin himself!"
                     )
                     stage = 49
@@ -463,7 +463,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 49 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "According to Sir Vey Lance, our head of operations, that is. He claims that everything he tells us to do is done with Saradomin's implicit permission."
                     )
                     stage = 51
@@ -471,33 +471,33 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 51 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "It's not every job where you have more authority than the king, though, is it?"
                     )
                     stage = 52
                 }
 
                 52 -> {
-                    playerl(FaceAnim.THINKING, "Wait... You can order the King around?")
+                    playerl(Chathead.THINKING, "Wait... You can order the King around?")
                     stage = 53
                 }
 
                 53 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Well, not me personally. I'm only in the recruitment side of things, dontchaknow, but the higher ranking members of the organisation have almost absolute power over the kingdom."
                     )
                     stage = 54
                 }
 
                 54 -> {
-                    npcl(FaceAnim.NEUTRAL, "Plus a few others, so I hear...")
+                    npcl(Chathead.NEUTRAL, "Plus a few others, so I hear...")
                     stage = 55
                 }
 
                 55 -> {
                     npcl(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Anyway, this is why we keep our organisation shrouded in secrecy, and why we demand such rigorous testing for all potential recruits. Speaking of which, are you ready to begin your testing?"
                     )
                     stage = 56
@@ -515,13 +515,13 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                     if (!canStart) {
                         npcl(
-                            FaceAnim.FRIENDLY,
+                            Chathead.FRIENDLY,
                             "To start the test you can't have anything in the inventory and equipment."
                         )
                         stage = 61
                     } else {
                         npcl(
-                            FaceAnim.FRIENDLY,
+                            Chathead.FRIENDLY,
                             "Jolly good show! Now, the training grounds location is a secret, so..."
                         )
                         stage = 62
@@ -534,7 +534,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                     if (!player!!.inventory.isEmpty() || !player!!.equipment.isEmpty() ||
                         player!!.familiarManager.hasFamiliar() || player!!.familiarManager.hasPet()
                     ) {
-                        npcl(FaceAnim.NEUTRAL, "You'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.")
+                        npcl(Chathead.NEUTRAL, "You'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.")
                         stage = 61
                         return
                     }
@@ -562,7 +562,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                     when (buttonID) {
                         1 -> {
                             player(
-                                FaceAnim.FRIENDLY,
+                                Chathead.FRIENDLY,
                                 "Yeah. this sounds right up my street.",
                                 "Let's go!"
                             )
@@ -584,11 +584,11 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                                         player!!.familiarManager.hasPet())
 
                     if (!canStart) {
-                        npcl(FaceAnim.NEUTRAL, "Well, bad luck, old @g[guy,gal]. You'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.")
+                        npcl(Chathead.NEUTRAL, "Well, bad luck, old @g[guy,gal]. You'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.")
                         stage = 82
                     } else {
                         npc(
-                            FaceAnim.FRIENDLY,
+                            Chathead.FRIENDLY,
                             "Jolly good show!",
                             "Now the training grounds location is a secret, so..."
                         )
@@ -598,7 +598,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 82 -> {
                     npcl(
-                        FaceAnim.HAPPY,
+                        Chathead.HAPPY,
                         "Don't want people cheating by smuggling stuff in, what? That includes things carried by familiars, too! Come and see me again after you've been to the old bank to drop your stuff off, what?"
                     )
                     stage = 83
@@ -610,7 +610,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                     if (!player!!.inventory.isEmpty() || !player!!.equipment.isEmpty() ||
                         player!!.familiarManager.hasFamiliar() || player!!.familiarManager.hasPet()
                     ) {
-                        npcl(FaceAnim.NEUTRAL, "You'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.")
+                        npcl(Chathead.NEUTRAL, "You'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.")
                         stage = 61
                         return
                     }
@@ -637,7 +637,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
             when (stage) {
                 START_DIALOGUE -> {
                     npc(
-                        FaceAnim.SAD,
+                        Chathead.SAD,
                         "Oh, jolly bad luck, what?",
                         "Not quite the brainbox you thought you were, eh?"
                     )
@@ -646,7 +646,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 1 -> {
                     npc(
-                        FaceAnim.HAPPY,
+                        Chathead.HAPPY,
                         "Well, never mind!",
                         "You have an open invitation to join our organization, so",
                         "when you're feeling a little smarter, come back and talk",

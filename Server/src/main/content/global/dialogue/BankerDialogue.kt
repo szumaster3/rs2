@@ -3,7 +3,7 @@ package content.global.dialogue
 import content.global.plugins.npc.BankerNPC
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -39,9 +39,9 @@ class BankerDialogue(player: Player? = null) : Dialogue(player) {
         } ?: false
 
         val checkFaceAnim = when (npc.id) {
-            in OLD_MODELS -> FaceAnim.OLD_NORMAL
-            in INCOMPATIBLE_MODELS -> FaceAnim.CHILD_NORMAL
-            else -> FaceAnim.FRIENDLY
+            in OLD_MODELS -> Chathead.OLD_NORMAL
+            in INCOMPATIBLE_MODELS -> Chathead.CHILD_NORMAL
+            else -> Chathead.FRIENDLY
         }
 
         when (stage) {
@@ -54,13 +54,13 @@ class BankerDialogue(player: Player? = null) : Dialogue(player) {
             }
             1 -> npcl(checkFaceAnim, "Before we go any further, I should inform you that you " + "have items ready for collection from the Grand Exchange.").also { stage++ }
             2 -> showTopics(
-                Topic(FaceAnim.FRIENDLY, "I'd like to access my bank account, please.", 10),
-                Topic(FaceAnim.FRIENDLY, "I'd like to check my PIN settings.", 11),
-                Topic(FaceAnim.FRIENDLY, "I'd like to collect items.", 12),
-                Topic(FaceAnim.ASKING, "What is this place?", 3),
+                Topic(Chathead.FRIENDLY, "I'd like to access my bank account, please.", 10),
+                Topic(Chathead.FRIENDLY, "I'd like to check my PIN settings.", 11),
+                Topic(Chathead.FRIENDLY, "I'd like to collect items.", 12),
+                Topic(Chathead.ASKING, "What is this place?", 3),
             )
             3 -> npcl(checkFaceAnim, "This is a branch of the Bank of Gielinor. We have branches in many towns.").also { stage++ }
-            4 -> playerl(FaceAnim.ASKING, "And what do you do?").also { stage++ }
+            4 -> playerl(Chathead.ASKING, "And what do you do?").also { stage++ }
             5 -> npcl(checkFaceAnim, "We will look after your items and money for you. " + "Leave your valuables with us if you want to keep them safe.").also { stage = END_DIALOGUE }
             10 -> {
                 end()

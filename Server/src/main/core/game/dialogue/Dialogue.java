@@ -86,14 +86,14 @@ public abstract class Dialogue implements Plugin<Player> {
     }
 
     /**
-     * Sends a normal dialogue line from the given entity with optional expression.
+     * Sends a normal dialogue line from the given entity with optional chathead.
      *
      * @param entity     speaker (player or NPC)
-     * @param expression facial animation
+     * @param chathead   facial animation
      * @param messages   dialogue lines
      */
-    public void sendNormalDialogue(Entity entity, FaceAnim expression, String... messages) {
-        interpreter.sendDialogues(entity, expression, messages);
+    public void sendNormalDialogue(Entity entity, Chathead chathead, String... messages) {
+        interpreter.sendDialogues(entity, chathead, messages);
     }
 
     /**
@@ -180,16 +180,16 @@ public abstract class Dialogue implements Plugin<Player> {
     public abstract int[] getIds();
 
     /**
-     * Sends NPC dialogue with default expression.
+     * Sends NPC dialogue with default chathead.
      *
      * @param messages dialogue lines
      * @return dialogue component
      */
     public Component npc(final String... messages) {
         if (npc == null) {
-            return interpreter.sendDialogues(getIds()[0], getIds()[0] > 8591 ? FaceAnim.OLD_NORMAL : FaceAnim.FRIENDLY, messages);
+            return interpreter.sendDialogues(getIds()[0], getIds()[0] > 8591 ? Chathead.OLD_NORMAL : Chathead.FRIENDLY, messages);
         }
-        return interpreter.sendDialogues(npc, npc.getId() > 8591 ? FaceAnim.OLD_NORMAL : FaceAnim.FRIENDLY, messages);
+        return interpreter.sendDialogues(npc, npc.getId() > 8591 ? Chathead.OLD_NORMAL : Chathead.FRIENDLY, messages);
     }
 
     /**
@@ -200,7 +200,7 @@ public abstract class Dialogue implements Plugin<Player> {
      * @return dialogue component
      */
     public Component npc(int id, final String... messages) {
-        return interpreter.sendDialogues(id, FaceAnim.FRIENDLY, messages);
+        return interpreter.sendDialogues(id, Chathead.FRIENDLY, messages);
     }
 
     /**
@@ -214,21 +214,21 @@ public abstract class Dialogue implements Plugin<Player> {
     }
 
     /**
-     * Sends NPC dialogue with specified expression.
+     * Sends NPC dialogue with specified chathead.
      *
-     * @param expression facial animation
+     * @param chathead   facial animation
      * @param messages   dialogue lines
      * @return dialogue component
      */
-    public Component npc(FaceAnim expression, final String... messages) {
+    public Component npc(Chathead chathead, final String... messages) {
         if (npc == null) {
-            return interpreter.sendDialogues(getIds()[0], expression, messages);
+            return interpreter.sendDialogues(getIds()[0], chathead, messages);
         }
-        return interpreter.sendDialogues(npc, expression, messages);
+        return interpreter.sendDialogues(npc, chathead, messages);
     }
 
     /**
-     * Sends player dialogue lines without expression.
+     * Sends player dialogue lines without chathead.
      *
      * @param messages dialogue lines
      * @return dialogue component
@@ -238,14 +238,14 @@ public abstract class Dialogue implements Plugin<Player> {
     }
 
     /**
-     * Sends player dialogue lines with expression.
+     * Sends player dialogue lines with chathead.
      *
-     * @param expression facial animation
+     * @param chathead facial animation
      * @param messages   dialogue lines
      * @return dialogue component
      */
-    public Component player(FaceAnim expression, final String... messages) {
-        return interpreter.sendDialogues(player, expression, messages);
+    public Component player(Chathead chathead, final String... messages) {
+        return interpreter.sendDialogues(player, chathead, messages);
     }
 
     /**
@@ -334,25 +334,25 @@ public abstract class Dialogue implements Plugin<Player> {
     }
 
     /**
-     * Sends NPC dialogue with expression, splitting long lines.
+     * Sends NPC dialogue with chathead, splitting long lines.
      *
-     * @param expr facial animation
+     * @param chathead facial animation
      * @param msg  dialogue text
      * @return dialogue component
      */
-    public Component npcl(FaceAnim expr, String msg) {
-        return npc(expr, splitLines(msg, 54));
+    public Component npcl(Chathead chathead, String msg) {
+        return npc(chathead, splitLines(msg, 54));
     }
 
     /**
-     * Sends player dialogue with expression, splitting long lines.
+     * Sends player dialogue with chathead, splitting long lines.
      *
      * @param expr facial animation
      * @param msg  dialogue text
      * @return dialogue component
      */
-    public Component playerl(FaceAnim expr, String msg) {
-        return player(expr, splitLines(msg, 54));
+    public Component playerl(Chathead chathead, String msg) {
+        return player(chathead, splitLines(msg, 54));
     }
 
     /**

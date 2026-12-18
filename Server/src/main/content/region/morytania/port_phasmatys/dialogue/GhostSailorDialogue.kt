@@ -3,7 +3,7 @@ package content.region.morytania.port_phasmatys.dialogue
 import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils.hasGhostspeak
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -20,7 +20,7 @@ class GhostSailorDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (!hasGhostspeak(player)) {
-            npcl(FaceAnim.FRIENDLY, "Woooo wooo wooooo woooo").also { stage = 3 }
+            npcl(Chathead.FRIENDLY, "Woooo wooo wooooo woooo").also { stage = 3 }
             return true
         }
         player("Hi there. Why do you still bother having ships here? I", "mean - you're dead, what use are they to you?")

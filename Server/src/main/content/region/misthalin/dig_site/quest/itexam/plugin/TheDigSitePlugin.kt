@@ -11,7 +11,7 @@ import core.api.utils.PlayerCamera
 import core.api.utils.WeightBasedTable
 import core.api.utils.WeightedItem
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -450,13 +450,13 @@ class TheDigSitePlugin : InteractionListener {
 
         on(Scenery.BRICK_2362, SCENERY, "search") { player, _ ->
             if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 8) {
-                sendPlayerDialogue(player, "Hmmm, there's a room past these bricks. If I could move them out of the way then I could find out what's inside. Maybe there's someone around here who can help...", FaceAnim.THINKING)
+                sendPlayerDialogue(player, "Hmmm, there's a room past these bricks. If I could move them out of the way then I could find out what's inside. Maybe there's someone around here who can help...", Chathead.THINKING)
                 setQuestStage(player, Quests.THE_DIG_SITE.questName, 9)
             } else if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 9) {
-                sendPlayerDialogue(player, "Hmmm, there's a room past these bricks. If I could move them out of the way then I could find out what's inside. Maybe there's someone around here who can help...", FaceAnim.THINKING)
+                sendPlayerDialogue(player, "Hmmm, there's a room past these bricks. If I could move them out of the way then I could find out what's inside. Maybe there's someone around here who can help...", Chathead.THINKING)
             }
             if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 10) {
-                sendPlayerDialogue(player, "The brick is covered with the chemicals I made.", FaceAnim.THINKING)
+                sendPlayerDialogue(player, "The brick is covered with the chemicals I made.", Chathead.THINKING)
             }
             return@on true
         }
@@ -565,7 +565,7 @@ class TheDigSitePlugin : InteractionListener {
             sendPlayerDialogue(
                 player,
                 "Mmmm... The lid is shut tight; I'll have to find something to lever it off.",
-                FaceAnim.THINKING,
+                Chathead.THINKING,
             )
             return@on true
         }
@@ -585,7 +585,7 @@ class TheDigSitePlugin : InteractionListener {
          */
 
         on(Scenery.BARREL_17297, SCENERY, "search") { player, _ ->
-            sendPlayerDialogue(player, "I can't pick this up with my bare hands! I'll need something to put it in. It looks and smells rather dangerous though, so it'll need to be something small and capable of containing dangerous chemicals.", FaceAnim.THINKING)
+            sendPlayerDialogue(player, "I can't pick this up with my bare hands! I'll need something to put it in. It looks and smells rather dangerous though, so it'll need to be something small and capable of containing dangerous chemicals.", Chathead.THINKING)
             return@on true
         }
 
@@ -635,7 +635,7 @@ class TheDigSitePlugin : InteractionListener {
             replaceSlot(player, with.asItem().slot, Item(Items.CHEMICAL_COMPOUND_707))
             sendMessage(player, "You mix the root into the mixture.")
             sendMessage(player, "You produce a potentially explosive compound.")
-            sendPlayerDialogue(player, "Excellent! This looks just right!", FaceAnim.HAPPY)
+            sendPlayerDialogue(player, "Excellent! This looks just right!", Chathead.HAPPY)
             return@onUseWith true
         }
 
@@ -652,7 +652,7 @@ class TheDigSitePlugin : InteractionListener {
                     sendPlayerDialogue(
                         player,
                         "Ok, the mixture is all over the bricks. I need some way to ignite this compound.",
-                        FaceAnim.THINKING,
+                        Chathead.THINKING,
                     )
                     setQuestStage(player, Quests.THE_DIG_SITE.questName, 10)
                 }
@@ -679,7 +679,7 @@ class TheDigSitePlugin : InteractionListener {
 
                         1 -> {
                             sendMessage(player, "Fizz..")
-                            sendPlayerDialogue(player, "Woah! This is going to blow! I'd better run!", FaceAnim.EXTREMELY_SHOCKED)
+                            sendPlayerDialogue(player, "Woah! This is going to blow! I'd better run!", Chathead.EXTREMELY_SHOCKED)
                             return@queueScript delayScript(player, BENDING_DOWN_ANIMATION.duration)
                         }
 
@@ -698,7 +698,7 @@ class TheDigSitePlugin : InteractionListener {
                             PlayerCamera(player).reset()
                             teleport(player, Location(3366, 9766))
                             unlock(player)
-                            sendPlayerDialogue(player, "Wow, that was a big explosion! What's that noise I can hear? Sounds like bones moving or something...", FaceAnim.EXTREMELY_SHOCKED)
+                            sendPlayerDialogue(player, "Wow, that was a big explosion! What's that noise I can hear? Sounds like bones moving or something...", Chathead.EXTREMELY_SHOCKED)
                             return@queueScript stopExecuting(player)
                         }
 
@@ -956,7 +956,7 @@ class TheDigSitePlugin : InteractionListener {
                 player,
                 NPCs.DIGWORKMAN1_613,
                 "Oi! What do you think you're doing? There's fragile specimens around here!",
-                FaceAnim.ANGRY
+                Chathead.ANGRY
             )
         }
 

@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import content.region.kandarin.camelot.quest.arthur.npc.BeggarNPC
 import core.api.sendDialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.global.action.DoorActionHandler
 import core.game.node.entity.npc.NPC
@@ -32,17 +32,17 @@ class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
         when (stage) {
             0 -> {
                 if (player!!.getAttribute(GameAttributes.ATTR_STATE_TALK_BEGGAR, false) == true) {
-                    npcl(FaceAnim.NEUTRAL, "Have you got any bread for me yet?")
+                    npcl(Chathead.NEUTRAL, "Have you got any bread for me yet?")
                     stage = 30
                 } else {
-                    npcl(FaceAnim.SAD, "Please kind sir... my family and I are starving...").also { stage++ }
+                    npcl(Chathead.SAD, "Please kind sir... my family and I are starving...").also { stage++ }
                 }
             }
 
-            1 -> npcl(FaceAnim.SAD, "Could you find it in your heart to spare me a simple loaf of bread?").also { stage++ }
+            1 -> npcl(Chathead.SAD, "Could you find it in your heart to spare me a simple loaf of bread?").also { stage++ }
             2 -> showTopics(
-                Topic(FaceAnim.NEUTRAL, "Yes certainly.", 3),
-                Topic(FaceAnim.NEUTRAL, "No I don't have any bread with me.", 20),
+                Topic(Chathead.NEUTRAL, "Yes certainly.", 3),
+                Topic(Chathead.NEUTRAL, "No I don't have any bread with me.", 20),
             )
             3 -> {
                 player!!.setAttribute(GameAttributes.ATTR_STATE_TALK_BEGGAR, true)
@@ -50,18 +50,18 @@ class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
                     sendDialogue(player!!, "You give the bread to the beggar.")
                     stage++
                 } else {
-                    playerl(FaceAnim.NEUTRAL, "... except I don't have any bread on me at the moment...")
+                    playerl(Chathead.NEUTRAL, "... except I don't have any bread on me at the moment...")
                     stage = END_DIALOGUE
                 }
             }
 
             4 -> {
                 if (!player!!.inventory.remove(Item(Items.BREAD_2309, 1))) {
-                    playerl(FaceAnim.NEUTRAL, "I don't have any bread on me.")
+                    playerl(Chathead.NEUTRAL, "I don't have any bread on me.")
                     stage = END_DIALOGUE
                     return
                 }
-                npcl(FaceAnim.HAPPY, "Thank you very much!")
+                npcl(Chathead.HAPPY, "Thank you very much!")
                 stage++
             }
 
@@ -73,13 +73,13 @@ class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
 
             6 -> {
                 npc = NPC(NPCs.LADYOFTHELAKE_250)
-                npcl(FaceAnim.NEUTRAL, "Well done. You have passed my test.")
+                npcl(Chathead.NEUTRAL, "Well done. You have passed my test.")
                 stage++
             }
 
             7 -> {
                 npc = NPC(NPCs.LADYOFTHELAKE_250)
-                npcl(FaceAnim.NEUTRAL, "Here is Excalibur, guard it well.")
+                npcl(Chathead.NEUTRAL, "Here is Excalibur, guard it well.")
                 stage++
             }
 
@@ -94,7 +94,7 @@ class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
             }
 
             20 -> {
-                npcl(FaceAnim.NEUTRAL, "Well, if you get some, you know where to come.").also { stage++ }
+                npcl(Chathead.NEUTRAL, "Well, if you get some, you know where to come.").also { stage++ }
             }
 
             21 -> {
@@ -106,8 +106,8 @@ class BeggarDialogueFile(val door: Scenery?) : DialogueFile() {
 
             30 -> {
                 showTopics(
-                    Topic(FaceAnim.NEUTRAL, "Yes, here you go.", 4),
-                    Topic(FaceAnim.NEUTRAL, "No, I still have none.", END_DIALOGUE),
+                    Topic(Chathead.NEUTRAL, "Yes, here you go.", 4),
+                    Topic(Chathead.NEUTRAL, "No, I still have none.", END_DIALOGUE),
                 )
             }
         }

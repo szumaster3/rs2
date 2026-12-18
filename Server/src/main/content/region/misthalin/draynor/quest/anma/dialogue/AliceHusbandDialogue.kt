@@ -1,6 +1,6 @@
 package content.region.misthalin.draynor.quest.anma.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import content.data.Quests
 
 import content.region.misthalin.draynor.quest.anma.AnimalMagnetism
@@ -432,7 +432,7 @@ class AliceHusbandDialogue(player: Player? = null) : Dialogue(player) {
                             }
 
                             3 -> {
-                                playerl(FaceAnim.NEUTRAL, "Your animals don't look too healthy; I'll buy elsewhere.")
+                                playerl(Chathead.NEUTRAL, "Your animals don't look too healthy; I'll buy elsewhere.")
                                 stage++
                             }
                         }

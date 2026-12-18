@@ -2,7 +2,7 @@ package content.region.other.zanaris.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class JukatDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.OLD_DEFAULT, "Dragon swords! Here, dragon swords! Straight from Frenaskrae!")
+        npcl(Chathead.OLD_DEFAULT, "Dragon swords! Here, dragon swords! Straight from Frenaskrae!")
         return true
     }
 

@@ -1,7 +1,7 @@
 package content.region.other.mosle.plugin
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.world.map.Location
@@ -37,12 +37,12 @@ class MosLeHarmlessPlugin : InteractionListener {
 
         onUseWith(IntType.NPC, BERET_AND_MASK, NPCs.PATCHY_THE_PIRATE_4359) { player, used, _ ->
             if (!inInventory(player, used.id)) {
-                sendNPCDialogue(player, NPCs.PATCHY_THE_PIRATE_4359, "Sorry, I can't do anythin' with that.", FaceAnim.SAD)
+                sendNPCDialogue(player, NPCs.PATCHY_THE_PIRATE_4359, "Sorry, I can't do anythin' with that.", Chathead.SAD)
                 return@onUseWith false
             }
 
             if (freeSlots(player) < 2) {
-                sendNPCDialogueLines(player, NPCs.PATCHY_THE_PIRATE_4359, FaceAnim.STRUGGLE, false, "Ye don't seem te have enough free space few the two items.", "Ye might want te visit the bank.")
+                sendNPCDialogueLines(player, NPCs.PATCHY_THE_PIRATE_4359, Chathead.STRUGGLE, false, "Ye don't seem te have enough free space few the two items.", "Ye might want te visit the bank.")
                 return@onUseWith false
             }
 

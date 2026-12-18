@@ -1,7 +1,7 @@
 package content.region.fremennik.jatizso.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -16,12 +16,12 @@ class EricDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.HALF_GUILTY, "Spare us a few coppers, mister?")
+        npcl(Chathead.HALF_GUILTY, "Spare us a few coppers, mister?")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        playerl(FaceAnim.ANGRY, "No, go away!").also { stage = END_DIALOGUE }
+        playerl(Chathead.ANGRY, "No, go away!").also { stage = END_DIALOGUE }
 
         // Collecting the window tax during The Fremennik Isles
         /*

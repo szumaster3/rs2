@@ -2,7 +2,7 @@ package content.global.random.event.drill_demon
 
 import content.data.GameAttributes
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -35,7 +35,7 @@ class DrillDemonPlugin : InteractionListener, MapArea {
             if (inBorders(player, DrillDemonUtils.DD_AREA)) {
                 openDialogue(player, SergeantDamienDialogue(isCorrect = true), DrillDemonUtils.DD_NPC)
             } else {
-                sendNPCDialogue(player, NPCs.SERGEANT_DAMIEN_2790, "I Haven't given you the order yet, worm!", FaceAnim.OLD_DEFAULT)
+                sendNPCDialogue(player, NPCs.SERGEANT_DAMIEN_2790, "I Haven't given you the order yet, worm!", Chathead.OLD_DEFAULT)
             }
             return@on true
         }

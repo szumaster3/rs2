@@ -2,7 +2,7 @@ package content.minigame.pyramid_plunder.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.plugin.Initializable
@@ -19,7 +19,7 @@ class RechargeDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         usedSceptre = args[0] as Item
         sendMessage(player, "" + args[0])
-        sendNPCDialogueLines(player, NPCs.NTK_MUMMY_GUARDIAN_4476, FaceAnim.OLD_NOT_INTERESTED, false, "Mrrrh, how do you have this? You shouldn't.", "Nevertheless, I can recharge this for you.")
+        sendNPCDialogueLines(player, NPCs.NTK_MUMMY_GUARDIAN_4476, Chathead.OLD_NOT_INTERESTED, false, "Mrrrh, how do you have this? You shouldn't.", "Nevertheless, I can recharge this for you.")
         return true
     }
 

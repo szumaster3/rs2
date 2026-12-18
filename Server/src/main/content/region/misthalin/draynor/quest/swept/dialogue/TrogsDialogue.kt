@@ -5,7 +5,7 @@ import content.global.plugins.iface.DiangoReclaimableInterface.Companion.getElig
 import core.api.getAttribute
 import core.api.inEquipment
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -26,7 +26,7 @@ class TrogsDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (!inEquipment(player, Items.CATSPEAK_AMULET_4677, 1)) {
-            npc(FaceAnim.CHILD_NEUTRAL, "Meow?")
+            npc(Chathead.CHILD_NEUTRAL, "Meow?")
             stage = END_DIALOGUE
             return true
         }
@@ -34,11 +34,11 @@ class TrogsDialogue(player: Player? = null) : Dialogue(player) {
         if (isHalloween) {
             val eligibleItems = getEligibleItems(player)
             if (hasCostumeItems(player, eligibleItems)) {
-                npcl(FaceAnim.CHILD_NEUTRAL, "Rather nice costume, that. Are you trick-or-treating this year, then?")
+                npcl(Chathead.CHILD_NEUTRAL, "Rather nice costume, that. Are you trick-or-treating this year, then?")
             } else if (hasAnyCostumeItem(player, eligibleItems)) {
-                npcl(FaceAnim.CHILD_NEUTRAL, "Oh, I see you're wearing one costume item! Aren't you planning on trick-or-treating this year?")
+                npcl(Chathead.CHILD_NEUTRAL, "Oh, I see you're wearing one costume item! Aren't you planning on trick-or-treating this year?")
             } else {
-                npcl(FaceAnim.CHILD_NEUTRAL, "No costume, eh? Aren't you planning on trick-or-treating this year?")
+                npcl(Chathead.CHILD_NEUTRAL, "No costume, eh? Aren't you planning on trick-or-treating this year?")
             }
 
             stage = END_DIALOGUE
@@ -81,14 +81,14 @@ class TrogsDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.CHILD_NEUTRAL, "Yes. Well spotted.").also { stage++ }
-            1 -> playerl(FaceAnim.HALF_ASKING, "Are you naturally, you know, that colour? It's a rather vibrant hue.").also { stage++ }
-            2 -> npcl(FaceAnim.CHILD_NEUTRAL, "Oh, no, I used to be more of a tortoiseshell until Wendy there started playing around.").also { stage++ }
+            0 -> npc(Chathead.CHILD_NEUTRAL, "Yes. Well spotted.").also { stage++ }
+            1 -> playerl(Chathead.HALF_ASKING, "Are you naturally, you know, that colour? It's a rather vibrant hue.").also { stage++ }
+            2 -> npcl(Chathead.CHILD_NEUTRAL, "Oh, no, I used to be more of a tortoiseshell until Wendy there started playing around.").also { stage++ }
             3 -> player("Playing around?").also { stage++ }
-            4 -> npc(FaceAnim.CHILD_NEUTRAL, "Yes. I'm sure she'll tell you about it if you ask.").also { stage = END_DIALOGUE }
-            10 -> npcl(FaceAnim.CHILD_NEUTRAL, "Well, I felt rather conspicuous at first, but now I've grown to rather like the colour.").also { stage++ }
+            4 -> npc(Chathead.CHILD_NEUTRAL, "Yes. I'm sure she'll tell you about it if you ask.").also { stage = END_DIALOGUE }
+            10 -> npcl(Chathead.CHILD_NEUTRAL, "Well, I felt rather conspicuous at first, but now I've grown to rather like the colour.").also { stage++ }
             11 -> player("That's lucky.").also { stage++ }
-            12 -> npcl(FaceAnim.CHILD_NEUTRAL, "Quite. As far as I know, Wendy doesn't know how to reverse the process.").also { stage = END_DIALOGUE }
+            12 -> npcl(Chathead.CHILD_NEUTRAL, "Quite. As far as I know, Wendy doesn't know how to reverse the process.").also { stage = END_DIALOGUE }
         }
         return true
     }

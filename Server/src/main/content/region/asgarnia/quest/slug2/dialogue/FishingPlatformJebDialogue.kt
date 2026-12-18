@@ -3,7 +3,7 @@ package content.region.asgarnia.quest.slug2.dialogue
 import content.region.kandarin.witchaven.plugin.FishingPlatformBoat
 import content.region.kandarin.witchaven.plugin.Travel
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -15,7 +15,7 @@ class FishingPlatformJebDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.FRIENDLY, "Hey, Jeb.")
+        player(Chathead.FRIENDLY, "Hey, Jeb.")
         return true
     }
 

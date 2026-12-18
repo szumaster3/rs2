@@ -5,7 +5,7 @@ import content.data.Quests
 import content.global.travel.EssenceTeleport
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -19,7 +19,7 @@ class BrimstailDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.OLD_NORMAL, "Hello adventurer, what can I do for you?")
+        npcl(Chathead.OLD_NORMAL, "Hello adventurer, what can I do for you?")
         return true
     }
 
@@ -31,19 +31,19 @@ class BrimstailDialogue(player: Player? = null) : Dialogue(player) {
                 options("Hello, just wanted a chat.", "Nothing for now, thanks!").also { stage++ }
             }
             1 -> when (buttonId) {
-                1 -> playerl(FaceAnim.FRIENDLY, "Hello, just wanted a chat.").also { stage++ }
-                2 -> playerl(FaceAnim.FRIENDLY, "Nothing for now, thanks!").also { stage = 7 }
-                3 -> playerl(FaceAnim.NEUTRAL, "Can you teleport me to the Rune Essence?").also { stage = 5 }
+                1 -> playerl(Chathead.FRIENDLY, "Hello, just wanted a chat.").also { stage++ }
+                2 -> playerl(Chathead.FRIENDLY, "Nothing for now, thanks!").also { stage = 7 }
+                3 -> playerl(Chathead.NEUTRAL, "Can you teleport me to the Rune Essence?").also { stage = 5 }
             }
-            2 -> npcl(FaceAnim.OLD_NORMAL, "It's always a pleasure to catch up with another mage! Especially one who has helped me so much! How are your researches going?").also { stage++ }
-            3 -> playerl(FaceAnim.HALF_ASKING, "Oh, not so bad. I'll let you know if I find anything I think you'll find interesting...").also { stage++ }
-            4 -> npcl(FaceAnim.OLD_NORMAL, "Thanks! I'd appreciate that.").also { stage = 8 }
-            5 -> npcl(FaceAnim.OLD_NORMAL, "Okay. Hold onto your hat!").also { stage++ }
+            2 -> npcl(Chathead.OLD_NORMAL, "It's always a pleasure to catch up with another mage! Especially one who has helped me so much! How are your researches going?").also { stage++ }
+            3 -> playerl(Chathead.HALF_ASKING, "Oh, not so bad. I'll let you know if I find anything I think you'll find interesting...").also { stage++ }
+            4 -> npcl(Chathead.OLD_NORMAL, "Thanks! I'd appreciate that.").also { stage = 8 }
+            5 -> npcl(Chathead.OLD_NORMAL, "Okay. Hold onto your hat!").also { stage++ }
             6 -> {
                 end()
                 EssenceTeleport.teleport(npc, player)
             }
-            7 -> npcl(FaceAnim.OLD_NORMAL, "Ok. Just remember that a friend of a wizard is a friend of mine!").also { stage++ }
+            7 -> npcl(Chathead.OLD_NORMAL, "Ok. Just remember that a friend of a wizard is a friend of mine!").also { stage++ }
             8 -> end()
         }
         return true

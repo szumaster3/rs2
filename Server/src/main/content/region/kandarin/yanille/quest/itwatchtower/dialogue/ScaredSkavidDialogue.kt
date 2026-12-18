@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -31,40 +31,40 @@ class ScaredSkavidDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if(getQuestStage(player, Quests.WATCHTOWER.questName) in 25..40) {
-            npcl(FaceAnim.OLD_DEFAULT, "Master, how are you doing learning our language?")
+            npcl(Chathead.OLD_DEFAULT, "Master, how are you doing learning our language?")
             stage = 18
             return true
         }
 
         if(getQuestStage(player, Quests.WATCHTOWER.questName) >= 45) {
-            npc(FaceAnim.OLD_DEFAULT, "Master, my kinsmen tell me you have learned skavid.", "You should speak to the ad ones in their cave.")
+            npc(Chathead.OLD_DEFAULT, "Master, my kinsmen tell me you have learned skavid.", "You should speak to the ad ones in their cave.")
             return true
         }
 
-        npc(FaceAnim.OLD_DEFAULT, "Tanath cur, tanath cur!")
+        npc(Chathead.OLD_DEFAULT, "Tanath cur, tanath cur!")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> player(FaceAnim.NEUTRAL, " ???").also { stage++ }
-            1 -> npc(FaceAnim.OLD_DEFAULT, "Don't hurt me, don't hurt me!").also { stage++ }
-            2 -> player(FaceAnim.NEUTRAL, "Stop moaning, creature. I know about you skavids -", "you serve those monsters, the ogres.").also { stage++ }
-            3 -> npc(FaceAnim.OLD_DEFAULT, "Please don't touch me!").also { stage++ }
-            4 -> player(FaceAnim.ANNOYED, "You have something that belongs to me...").also { stage++ }
-            5 -> npc(FaceAnim.OLD_DEFAULT, "I don't have anything; please believe me!").also { stage++ }
-            6 -> player(FaceAnim.NEUTRAL, "Somehow, I find your words hard to believe.").also { stage++ }
-            7 -> npc(FaceAnim.OLD_DEFAULT, "I'm begging your kindness; I don't have it!").also { stage++ }
+            0 -> player(Chathead.NEUTRAL, " ???").also { stage++ }
+            1 -> npc(Chathead.OLD_DEFAULT, "Don't hurt me, don't hurt me!").also { stage++ }
+            2 -> player(Chathead.NEUTRAL, "Stop moaning, creature. I know about you skavids -", "you serve those monsters, the ogres.").also { stage++ }
+            3 -> npc(Chathead.OLD_DEFAULT, "Please don't touch me!").also { stage++ }
+            4 -> player(Chathead.ANNOYED, "You have something that belongs to me...").also { stage++ }
+            5 -> npc(Chathead.OLD_DEFAULT, "I don't have anything; please believe me!").also { stage++ }
+            6 -> player(Chathead.NEUTRAL, "Somehow, I find your words hard to believe.").also { stage++ }
+            7 -> npc(Chathead.OLD_DEFAULT, "I'm begging your kindness; I don't have it!").also { stage++ }
             8 -> showTopics(
                 Topic("I don't believe you, hand it over!", 9),
-                Topic(FaceAnim.HAPPY, "Okay, okay, I'm not going to hurt you.", 11),
+                Topic(Chathead.HAPPY, "Okay, okay, I'm not going to hurt you.", 11),
             )
-            9 -> npc(FaceAnim.OLD_DEFAULT, "Ahhhhh, help!").also { stage++ }
-            10 -> player(FaceAnim.HALF_WORRIED, "Oh great, I'm not getting anywhere.").also { stage = END_DIALOGUE }
+            9 -> npc(Chathead.OLD_DEFAULT, "Ahhhhh, help!").also { stage++ }
+            10 -> player(Chathead.HALF_WORRIED, "Oh great, I'm not getting anywhere.").also { stage = END_DIALOGUE }
 
-            11 -> npc(FaceAnim.OLD_DEFAULT, "Thank you, kind sir.").also { stage++ }
-            12 -> npc(FaceAnim.OLD_DEFAULT, "I'll tells you where that things you wants is. The mad", "skavids have it in their cave in the city.").also { stage++ }
-            13 -> npc(FaceAnim.OLD_NEUTRAL, "You will have to learn skavid, otherwise they will not", "talks to you. Here, I'll tell you what you need to", "know...").also { stage++ }
+            11 -> npc(Chathead.OLD_DEFAULT, "Thank you, kind sir.").also { stage++ }
+            12 -> npc(Chathead.OLD_DEFAULT, "I'll tells you where that things you wants is. The mad", "skavids have it in their cave in the city.").also { stage++ }
+            13 -> npc(Chathead.OLD_NEUTRAL, "You will have to learn skavid, otherwise they will not", "talks to you. Here, I'll tell you what you need to", "know...").also { stage++ }
             14 -> {
                 lock(player, 5)
                 val ogreChieftain = NPC.create(NPCs.OGRE_CHIEFTAN_CAVES_5174, Location.create(2500, 9434, 0), Direction.SOUTH_WEST)
@@ -87,7 +87,7 @@ class ScaredSkavidDialogue(player: Player? = null) : Dialogue(player) {
                                     sendGraphics(86, ogreChieftain.location)
                                     setQuestStage(player, Quests.WATCHTOWER.questName, 25)
                                     ogreChieftain.clear()
-                                    npc(FaceAnim.OLD_NEUTRAL, "I cannot help you, but the others can.").also { stage = 15 }
+                                    npc(Chathead.OLD_NEUTRAL, "I cannot help you, but the others can.").also { stage = 15 }
                                     return true
                                 }
                             }
@@ -96,10 +96,10 @@ class ScaredSkavidDialogue(player: Player? = null) : Dialogue(player) {
                     }
                 )
             }
-            15 -> npc(FaceAnim.OLD_NEUTRAL, "Let me tells you the most common skavid words:").also { stage++ }
-            16 -> npc(FaceAnim.OLD_NEUTRAL, "Ar, nod, gor, ig and cur.").also { stage++ }
-            17 -> npc(FaceAnim.OLD_NEUTRAL, "Those will gets you started.").also { stage = END_DIALOGUE }
-            18 -> player(FaceAnim.NEUTRAL, "I am studying the speech of your kind...").also {
+            15 -> npc(Chathead.OLD_NEUTRAL, "Let me tells you the most common skavid words:").also { stage++ }
+            16 -> npc(Chathead.OLD_NEUTRAL, "Ar, nod, gor, ig and cur.").also { stage++ }
+            17 -> npc(Chathead.OLD_NEUTRAL, "Those will gets you started.").also { stage = END_DIALOGUE }
+            18 -> player(Chathead.NEUTRAL, "I am studying the speech of your kind...").also {
                 setAttribute(player, GameAttributes.WATCHTOWER_SKAVID_UPSET, 0)
                 stage = END_DIALOGUE
             }

@@ -6,7 +6,7 @@ import content.data.skill.SkillingTool
 import content.global.skill.gather.SkillUtils
 import content.global.skill.gather.woodcutting.WoodcuttingNode
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.Clocks
 import core.game.interaction.IntType
@@ -160,17 +160,17 @@ class KaramjaPlugin : InteractionListener {
 
             when {
                 ess == 0 -> {
-                    sendNPCDialogue(player, NPCs.JIMINUA_560, "You don't have any essence for me to un-note.", FaceAnim.HALF_GUILTY)
+                    sendNPCDialogue(player, NPCs.JIMINUA_560, "You don't have any essence for me to un-note.", Chathead.HALF_GUILTY)
                     return@onUseWith false
                 }
 
                 freeSpace == 0 -> {
-                    sendNPCDialogue(player, NPCs.JIMINUA_560, "You don't have any free space.", FaceAnim.HALF_GUILTY)
+                    sendNPCDialogue(player, NPCs.JIMINUA_560, "You don't have any free space.", Chathead.HALF_GUILTY)
                     return@onUseWith false
                 }
 
                 coins <= 1 -> {
-                    sendNPCDialogue(player, NPCs.JIMINUA_560, "I charge 2 gold coins to un-note each pure essence.", FaceAnim.HALF_GUILTY)
+                    sendNPCDialogue(player, NPCs.JIMINUA_560, "I charge 2 gold coins to un-note each pure essence.", Chathead.HALF_GUILTY)
                     return@onUseWith false
                 }
 

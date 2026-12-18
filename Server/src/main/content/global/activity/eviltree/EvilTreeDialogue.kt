@@ -3,7 +3,7 @@ package content.global.activity.eviltree
 import content.data.skill.SkillingTool
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
@@ -17,12 +17,12 @@ internal class EvilTreeDialogue : DialogueFile() {
     private val address get() = if (player!!.isMale) "lad" else "lass"
 
     private fun say(text: String, next: Int = MENU) {
-        npcl(FaceAnim.FRIENDLY, text)
+        npcl(Chathead.FRIENDLY, text)
         stage = next
     }
 
     private fun reply(text: String, next: Int) {
-        playerl(FaceAnim.FRIENDLY, text)
+        playerl(Chathead.FRIENDLY, text)
         stage = next
     }
 

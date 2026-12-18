@@ -6,7 +6,7 @@ import content.region.morytania.port_phasmatys.quest.ahoy.dialogue.AkharanuAhoyD
 import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -30,7 +30,7 @@ class AkharanuDialogue(player: Player? = null) : Dialogue(player) {
             end()
             openDialogue(player, AkharanuAhoyDialogue())
         } else {
-            npc(FaceAnim.FRIENDLY, "Hello, there, friend!")
+            npc(Chathead.FRIENDLY, "Hello, there, friend!")
         }
         return true
     }
@@ -43,10 +43,10 @@ class AkharanuDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> player("Do you sell anything?").also { stage = 5 }
             }
 
-            2 -> npc(FaceAnim.FRIENDLY, "I have extremely severe arthritis. It really sucks.").also { stage++ }
+            2 -> npc(Chathead.FRIENDLY, "I have extremely severe arthritis. It really sucks.").also { stage++ }
             3 -> player("Oh. Well I'm sorry to hear that.").also { stage++ }
-            4 -> npc(FaceAnim.FRIENDLY, "Yes, thank you for your concern.").also { stage = END_DIALOGUE }
-            5 -> npc(FaceAnim.FRIENDLY, "Why, yes I do!").also { stage++ }
+            4 -> npc(Chathead.FRIENDLY, "Yes, thank you for your concern.").also { stage = END_DIALOGUE }
+            5 -> npc(Chathead.FRIENDLY, "Why, yes I do!").also { stage++ }
             6 -> {
                 end()
                 openNpcShop(player, NPCs.AHOY_AKHARANU_1688)

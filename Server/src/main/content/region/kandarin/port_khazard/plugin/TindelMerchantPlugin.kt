@@ -3,7 +3,7 @@ package content.region.kandarin.port_khazard.plugin
 import content.data.items.RustyItem
 import content.region.kandarin.port_khazard.dialogue.TindelMerchantDialogue
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -51,7 +51,7 @@ class TindelMerchantPlugin : InteractionListener {
 
             val weaponEntry = weaponToType.entries.firstOrNull { player.inventory.contains(it.key, 1) }
                 ?: run {
-                    sendNPCDialogue(player, TINDEL, "Sorry my friend, but you don't seem to have any swords that need to be identified.", FaceAnim.HALF_GUILTY)
+                    sendNPCDialogue(player, TINDEL, "Sorry my friend, but you don't seem to have any swords that need to be identified.", Chathead.HALF_GUILTY)
                     return
                 }
 
@@ -59,7 +59,7 @@ class TindelMerchantPlugin : InteractionListener {
             val equipType = weaponEntry.value
 
             if (!player.inventory.contains(COINS, COINS_REQUIRED)) {
-                sendNPCDialogue(player, TINDEL, "Sorry, you don't have enough coins.", FaceAnim.HALF_GUILTY)
+                sendNPCDialogue(player, TINDEL, "Sorry, you don't have enough coins.", Chathead.HALF_GUILTY)
                 return
             }
 
@@ -80,7 +80,7 @@ class TindelMerchantPlugin : InteractionListener {
                     sendItemDialogue(player, repaired.id, "Tindel gives you a ${getItemName(repaired.id).lowercase()}.")
                     addItemOrDrop(player, repaired.id)
                 } else {
-                    sendNPCDialogue(player, TINDEL, "Sorry my friend, but the item wasn't worth anything. I've disposed of it for you.", FaceAnim.HALF_GUILTY)
+                    sendNPCDialogue(player, TINDEL, "Sorry my friend, but the item wasn't worth anything. I've disposed of it for you.", Chathead.HALF_GUILTY)
                 }
             }
         }

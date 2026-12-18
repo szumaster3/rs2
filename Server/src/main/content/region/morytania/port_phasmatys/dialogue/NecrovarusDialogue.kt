@@ -9,7 +9,7 @@ import core.api.isQuestInProgress
 import core.api.openDialogue
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -50,12 +50,12 @@ class NecrovarusDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> player("What happened to everyone here?").also { stage = 2 }
                 3 -> player("How do I get into the town?").also { stage = 3 }
             }
-            1 -> npc(FaceAnim.ANNOYED, "Speak to me again and I will rend the soul from your", "flesh.").also { stage = END_DIALOGUE }
-            2 -> npc(FaceAnim.ANNOYED, "You dare to speak to me??? Have you lost your", "wits????").also { stage = END_DIALOGUE }
-            3 -> npc(FaceAnim.ANNOYED, "I do not answer questions, mortal fool!").also { stage = END_DIALOGUE }
+            1 -> npc(Chathead.ANNOYED, "Speak to me again and I will rend the soul from your", "flesh.").also { stage = END_DIALOGUE }
+            2 -> npc(Chathead.ANNOYED, "You dare to speak to me??? Have you lost your", "wits????").also { stage = END_DIALOGUE }
+            3 -> npc(Chathead.ANNOYED, "I do not answer questions, mortal fool!").also { stage = END_DIALOGUE }
             4 -> npc("I should fry you for what you have done...").also { stage++ }
             5 -> player("Quiet, evil priest!! If you try anything I will command you", "again, but this time it will be to throw yourself into the", "Endless Void for the rest of eternity.").also { stage++ }
-            6 -> npc(FaceAnim.SCARED, "Please no! I will do whatever you say!!").also { stage = END_DIALOGUE }
+            6 -> npc(Chathead.SCARED, "Please no! I will do whatever you say!!").also { stage = END_DIALOGUE }
         }
         return true
     }

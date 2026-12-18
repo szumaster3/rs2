@@ -15,7 +15,7 @@ import content.minigame.vinesweeper.plugin.VinesweeperPlugin.Companion.scheduleN
 import content.minigame.vinesweeper.plugin.VinesweeperPlugin.Companion.sendPoints
 import core.api.*
 import core.game.component.Component
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
@@ -591,7 +591,7 @@ class VinesweeperPlugin :
                 player: Player,
             ) {
                 if (hasTimerActive(player, GameAttributes.TELEBLOCK_TIMER)) {
-                    sendNPCDialogue(player, npc.id, "I can't do that, you're teleblocked!", FaceAnim.OLD_ANGRY1)
+                    sendNPCDialogue(player, npc.id, "I can't do that, you're teleblocked!", Chathead.OLD_ANGRY1)
                     return
                 }
                 when (npc.id) {

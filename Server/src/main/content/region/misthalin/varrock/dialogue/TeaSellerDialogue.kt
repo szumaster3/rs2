@@ -3,7 +3,7 @@ package content.region.misthalin.varrock.dialogue
 import content.global.skill.thieving.stall.Stall
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -28,10 +28,10 @@ class TeaSellerDialogue(player: Player? = null) : Dialogue(player) {
         if (!canTrade) return false
 
         if (args.size > 1) {
-            npc(FaceAnim.FURIOUS, "Hey! Put that back! Those are for display only!")
+            npc(Chathead.FURIOUS, "Hey! Put that back! Those are for display only!")
             stage = END_DIALOGUE
         } else {
-            npc(FaceAnim.HALF_GUILTY, "Greetings! Are you in need of refreshment?")
+            npc(Chathead.HALF_GUILTY, "Greetings! Are you in need of refreshment?")
         }
 
         return true
@@ -41,17 +41,17 @@ class TeaSellerDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Yes, please.", "No, thanks.", "What are you selling?").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "Yes, please.").also { stage = 2 }
-                2 -> player(FaceAnim.HALF_GUILTY, "No, thanks.").also { stage = 3 }
-                3 -> player(FaceAnim.HALF_GUILTY, "What are you selling?").also { stage = 4 }
+                1 -> player(Chathead.HALF_GUILTY, "Yes, please.").also { stage = 2 }
+                2 -> player(Chathead.HALF_GUILTY, "No, thanks.").also { stage = 3 }
+                3 -> player(Chathead.HALF_GUILTY, "What are you selling?").also { stage = 4 }
             }
 
             2 -> {
                 end()
                 openNpcShop(player, NPCs.TEA_SELLER_595)
             }
-            3 -> npcl(FaceAnim.HALF_GUILTY, "Well, if you're sure. You know where to come if you do.").also { stage = END_DIALOGUE }
-            4 -> npc(FaceAnim.HALF_GUILTY, "Only the most delicious infusion of the leaves of the tea", "plant. Grown in the exotic regions of this world. Buy", "yourself a cup.").also { stage = END_DIALOGUE }
+            3 -> npcl(Chathead.HALF_GUILTY, "Well, if you're sure. You know where to come if you do.").also { stage = END_DIALOGUE }
+            4 -> npc(Chathead.HALF_GUILTY, "Only the most delicious infusion of the leaves of the tea", "plant. Grown in the exotic regions of this world. Buy", "yourself a cup.").also { stage = END_DIALOGUE }
         }
         return true
     }

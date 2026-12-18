@@ -2,7 +2,7 @@ package content.region.morytania.mort_myre.miniquest.lotr
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.ge.ExchangeHistory
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -24,7 +24,7 @@ class OdovacarDialogue(player: Player? = null) : Dialogue(player) {
             } == true
         } ?: false
         if (hasOffer) {
-            npcl(FaceAnim.HALF_GUILTY, "Before we go any further, I should inform you that you have items ready for collection from the Grand Exchange.")
+            npcl(Chathead.HALF_GUILTY, "Before we go any further, I should inform you that you have items ready for collection from the Grand Exchange.")
         } else {
             npc("Well met, fellow adventurer! How can I help you?")
         }
@@ -43,10 +43,10 @@ class OdovacarDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             1 -> when (buttonId) {
-                1 -> npcl(FaceAnim.HALF_GUILTY, "How frightfully rude of me, my dear ${if (player.isMale) "chap" else "lady"}. My name is Odovacar and I work for that excellent enterprise, the Bank of Gielinor.").also { stage++ }
+                1 -> npcl(Chathead.HALF_GUILTY, "How frightfully rude of me, my dear ${if (player.isMale) "chap" else "lady"}. My name is Odovacar and I work for that excellent enterprise, the Bank of Gielinor.").also { stage++ }
 
                 2 -> if (!removeItem(player, Item(Items.COINS_995, 100))) {
-                    npcl(FaceAnim.HALF_GUILTY, "I'm afraid you don't have the necessary funds with you at this time so I can't allow you to access your account.").also { stage = 13 }
+                    npcl(Chathead.HALF_GUILTY, "I'm afraid you don't have the necessary funds with you at this time so I can't allow you to access your account.").also { stage = 13 }
                 } else {
                     end()
                     sendMessage(player, "You pay 100 coins to use the travelling bank.")
@@ -74,10 +74,10 @@ class OdovacarDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             3 -> when (buttonId) {
-                1 -> npcl(FaceAnim.HALF_GUILTY, "As part of our ongoing service to provide you, the customer, with an absolutely world-class banking experience, we are investigating the option of opening a chain of travelling banks.").also { stage++ }
+                1 -> npcl(Chathead.HALF_GUILTY, "As part of our ongoing service to provide you, the customer, with an absolutely world-class banking experience, we are investigating the option of opening a chain of travelling banks.").also { stage++ }
 
                 2 -> if (!removeItem(player, Item(Items.COINS_995, 100))) {
-                    npcl(FaceAnim.HALF_GUILTY, "I'm afraid you don't have the necessary funds with you at this time so I can't allow you to access your account.").also { stage = 13 }
+                    npcl(Chathead.HALF_GUILTY, "I'm afraid you don't have the necessary funds with you at this time so I can't allow you to access your account.").also { stage = 13 }
                 } else {
                     end()
                     sendMessage(player, "You pay 100 coins to use the travelling bank.")
@@ -94,26 +94,26 @@ class OdovacarDialogue(player: Player? = null) : Dialogue(player) {
                     openGrandExchangeCollectionBox(player)
                 }
             }
-            4 -> npcl(FaceAnim.HALF_GUILTY, "These will provide you, our esteemed customer, with the convenience of having banking facilities where they will be of optimum use to you.").also { stage++ }
+            4 -> npcl(Chathead.HALF_GUILTY, "These will provide you, our esteemed customer, with the convenience of having banking facilities where they will be of optimum use to you.").also { stage++ }
             5 -> npc("Such as here!").also { stage++ }
-            6 -> player(FaceAnim.ASKING, "Huh?").also { stage++ }
-            7 -> npcl(FaceAnim.HALF_GUILTY, "I am the first of a new generation of travelling bankers that will wander the perilous areas of the world to provide you, the valued customer, with a bank when you need it most!").also { stage++ }
+            6 -> player(Chathead.ASKING, "Huh?").also { stage++ }
+            7 -> npcl(Chathead.HALF_GUILTY, "I am the first of a new generation of travelling bankers that will wander the perilous areas of the world to provide you, the valued customer, with a bank when you need it most!").also { stage++ }
             8 -> player("So I can access my bank account simply by talking to", "you?").also { stage++ }
-            9 -> npcl(FaceAnim.HALF_GUILTY, "Absolutely correct, dear ${if (player.isMale) "sir" else "lady"}. I must warn you, however, that due to the significantly increased overheads of an enterprise such as this,").also { stage++ }
-            10 -> npcl(FaceAnim.HALF_GUILTY, "there is a small bank charge of 100gp every time you want to access your account.").also { stage++ }
+            9 -> npcl(Chathead.HALF_GUILTY, "Absolutely correct, dear ${if (player.isMale) "sir" else "lady"}. I must warn you, however, that due to the significantly increased overheads of an enterprise such as this,").also { stage++ }
+            10 -> npcl(Chathead.HALF_GUILTY, "there is a small bank charge of 100gp every time you want to access your account.").also { stage++ }
             11 -> options("Sounds fair; here's the money. Can I access my account now?", "Let me open my account and then I'll pay you.", "That's preposterous! I'm not paying to withdraw my own money!").also { stage++ }
             12 -> when (buttonId) {
-                1, 2 -> npcl(FaceAnim.HALF_GUILTY, "It's not that I don't trust you, old ${if (player.isMale) "chap" else "girl"}, but as the old adage goes, 'money comes before friends'.").also { stage = END_DIALOGUE }
-                3 -> npcl(FaceAnim.HALF_GUILTY, "I'm sorry to hear that, ${if (player.isMale) "sir" else "madam"}. If you should reconsider, because I believe this service offers excellent value for money, do not hesitate to contact me.").also { stage = END_DIALOGUE }
+                1, 2 -> npcl(Chathead.HALF_GUILTY, "It's not that I don't trust you, old ${if (player.isMale) "chap" else "girl"}, but as the old adage goes, 'money comes before friends'.").also { stage = END_DIALOGUE }
+                3 -> npcl(Chathead.HALF_GUILTY, "I'm sorry to hear that, ${if (player.isMale) "sir" else "madam"}. If you should reconsider, because I believe this service offers excellent value for money, do not hesitate to contact me.").also { stage = END_DIALOGUE }
             }
-            13 -> npcl(FaceAnim.HALF_GUILTY, "Please come again, when you have 100 gold to cover the fee.").also { stage = END_DIALOGUE }
-            14 -> npcl(FaceAnim.FRIENDLY, "This is a branch of the Bank of Gielinor. We have branches in many towns.").also { stage++ }
+            13 -> npcl(Chathead.HALF_GUILTY, "Please come again, when you have 100 gold to cover the fee.").also { stage = END_DIALOGUE }
+            14 -> npcl(Chathead.FRIENDLY, "This is a branch of the Bank of Gielinor. We have branches in many towns.").also { stage++ }
             15 -> options("And what do you do?", "Didn't you used to be called the Bank of Varrock?").also { stage++ }
             16 -> when (buttonId) {
-                1 -> npcl(FaceAnim.HALF_GUILTY, "We will look after your items and money for you. Leave your valuables with us if you want to keep them safe.").also { stage = END_DIALOGUE }
-                2 -> npcl(FaceAnim.HALF_GUILTY, "Yes we did, but people kept on coming into our branches outside of Varrock and telling us that our signs were wrong.").also { stage++ }
+                1 -> npcl(Chathead.HALF_GUILTY, "We will look after your items and money for you. Leave your valuables with us if you want to keep them safe.").also { stage = END_DIALOGUE }
+                2 -> npcl(Chathead.HALF_GUILTY, "Yes we did, but people kept on coming into our branches outside of Varrock and telling us that our signs were wrong.").also { stage++ }
             }
-            17 -> npcl(FaceAnim.HALF_GUILTY, "They acted as if we didn't know what town we were in or something.").also { stage = END_DIALOGUE }
+            17 -> npcl(Chathead.HALF_GUILTY, "They acted as if we didn't know what town we were in or something.").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.isQuestComplete
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
@@ -23,7 +23,7 @@ class ScavvoDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_GUILTY, "'Ello matey! D'ya wanna buy some exiting new toys?")
+        npc(Chathead.HALF_GUILTY, "'Ello matey! D'ya wanna buy some exiting new toys?")
         return true
     }
 
@@ -32,10 +32,10 @@ class ScavvoDialogue(player: Player? = null) : Dialogue(player) {
             0 -> showTopics(
                 Topic("No - toys are for kids.", END_DIALOGUE),
                 Topic("Let's have a look, then.", 6),
-                Topic(FaceAnim.HAPPY, "Ooh, goody-goody - toys!", 6),
-                IfTopic(FaceAnim.HALF_ASKING, "Why do you sell most rune armour but not platebodies?", 5, !isQuestComplete(player, Quests.DRAGON_SLAYER.questName)),
+                Topic(Chathead.HAPPY, "Ooh, goody-goody - toys!", 6),
+                IfTopic(Chathead.HALF_ASKING, "Why do you sell most rune armour but not platebodies?", 5, !isQuestComplete(player, Quests.DRAGON_SLAYER.questName)),
             )
-            5 -> npcl(FaceAnim.FRIENDLY, "Oh, you have to complete a special quest in order to wear rune platebodies. You should talk to the guild master downstairs about that").also { stage = END_DIALOGUE }
+            5 -> npcl(Chathead.FRIENDLY, "Oh, you have to complete a special quest in order to wear rune platebodies. You should talk to the guild master downstairs about that").also { stage = END_DIALOGUE }
             6 -> {
                 end()
                 openNpcShop(player, NPCs.SCAVVO_537)

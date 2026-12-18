@@ -6,7 +6,7 @@ import content.global.plugins.iface.Page
 import content.global.plugins.iface.PageSet
 import core.api.getAttribute
 import core.api.setAttribute
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.system.command.Privilege
 import core.plugin.Initializable
@@ -95,7 +95,7 @@ class ModelViewerCommandSet : CommandSet(Privilege.ADMIN) {
 
         private const val FEMALE_NPC_ID = 5
 
-        private val EXPRESSIONS = enumValues<FaceAnim>()
+        private val EXPRESSIONS = enumValues<Chathead>()
             .filterNot { it.name.startsWith("OLD_") }
             .filterNot { it.name.startsWith("CHILD_") }
             .filterNot { it.name.startsWith("NEW_") }
@@ -184,16 +184,16 @@ class ModelViewerCommandSet : CommandSet(Privilege.ADMIN) {
          */
 
         define(
-            name = "expression",
+            name = "chathead",
             privilege = Privilege.ADMIN,
-            usage = "::expression id",
+            usage = "::chathead id",
             description = "Visualizes chathead animations from ID.",
         ) { player, args ->
             if (args.size != 2) {
-                reject(player, "Usage: ::expression id")
+                reject(player, "Usage: ::chathead id")
             }
             val id = args[1].toIntOrNull() ?: 9804
-            player.dialogueInterpreter.sendDialogues(player, id, "Expression ID: $id")
+            player.dialogueInterpreter.sendDialogues(player, id, "Chathead ID: $id")
         }
 
     }

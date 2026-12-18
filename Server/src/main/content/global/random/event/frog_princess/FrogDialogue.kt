@@ -3,7 +3,7 @@ package content.global.random.event.frog_princess
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.world.update.flag.context.Animation
@@ -23,11 +23,11 @@ class FrogDialogue(player: Player? = null) : Dialogue(player) {
         val royalNPC = if (p.isMale) "Princess" else "Prince"
         val failRandom = getAttribute(player, GameAttributes.KTF_KISS_FAIL, -1)
         if (stage == 0 && failRandom == 1) {
-            npcl(FaceAnim.OLD_ANGRY1, "Don't talk to me! Speak to the frog $royalNPC!")
+            npcl(Chathead.OLD_ANGRY1, "Don't talk to me! Speak to the frog $royalNPC!")
             stage = END_DIALOGUE
         } else {
             when (stage) {
-                0 -> sendNPCDialogue(p, FrogUtils.FROG_HERALD_NPC, "Well, we'll see how you like being a frog!", FaceAnim.OLD_NORMAL).also { stage++ }
+                0 -> sendNPCDialogue(p, FrogUtils.FROG_HERALD_NPC, "Well, we'll see how you like being a frog!", Chathead.OLD_NORMAL).also { stage++ }
                 1 -> transformPlayerIntoFrog(p)
             }
         }

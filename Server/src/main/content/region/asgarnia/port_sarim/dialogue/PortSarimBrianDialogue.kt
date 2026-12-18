@@ -2,7 +2,7 @@ package content.region.asgarnia.port_sarim.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -25,12 +25,12 @@ class PortSarimBrianDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> when (buttonId) {
-                1 -> player(FaceAnim.FRIENDLY, "So, are you selling something?").also { stage++ }
-                2 -> player(FaceAnim.HAPPY, "'Ello.").also { stage = 3 }
+                1 -> player(Chathead.FRIENDLY, "So, are you selling something?").also { stage++ }
+                2 -> player(Chathead.HAPPY, "'Ello.").also { stage = 3 }
             }
-            1 -> npc(FaceAnim.HAPPY, "Yep, take a look at these great axes.").also { stage++ }
+            1 -> npc(Chathead.HAPPY, "Yep, take a look at these great axes.").also { stage++ }
             2 -> end().also { openNpcShop(player, npc.id) }
-            3 -> npc(FaceAnim.HAPPY, "'Ello.").also { stage = END_DIALOGUE }
+            3 -> npc(Chathead.HAPPY, "'Ello.").also { stage = END_DIALOGUE }
         }
         return true
     }

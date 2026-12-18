@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -28,10 +28,10 @@ class AlbinoRatDialogue : Dialogue {
         stage = 0
 
         when (branch) {
-            0 -> playerl(FaceAnim.FRIENDLY, "Well, I don't know why we would: I tend not to go around being wicked.")
-            1 -> playerl(FaceAnim.HALF_ASKING, "Well, what did you have in mind?")
-            2 -> playerl(FaceAnim.FRIENDLY, "Oh I'm sure we'll find something to occupy our time.")
-            3 -> playerl(FaceAnim.HALF_ASKING, "I wonder what gave you that impression?")
+            0 -> playerl(Chathead.FRIENDLY, "Well, I don't know why we would: I tend not to go around being wicked.")
+            1 -> playerl(Chathead.HALF_ASKING, "Well, what did you have in mind?")
+            2 -> playerl(Chathead.FRIENDLY, "Oh I'm sure we'll find something to occupy our time.")
+            3 -> playerl(Chathead.HALF_ASKING, "I wonder what gave you that impression?")
         }
 
         stage++
@@ -42,35 +42,35 @@ class AlbinoRatDialogue : Dialogue {
         when (branch) {
             0 -> {
                 when (stage) {
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Not even a little?"); stage++ }
-                    2 -> { playerl(FaceAnim.FRIENDLY, "Well there was that one time... I'm sorry, no wickedness today."); stage++ }
-                    3 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Awwwwww..."); stage = END_DIALOGUE }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "Not even a little?"); stage++ }
+                    2 -> { playerl(Chathead.FRIENDLY, "Well there was that one time... I'm sorry, no wickedness today."); stage++ }
+                    3 -> { npcl(Chathead.CHILD_NEUTRAL, "Awwwwww..."); stage = END_DIALOGUE }
                 }
             }
 
             1 -> {
                 when (stage) {
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "I dunno - where are we headed?"); stage++ }
-                    2 -> { playerl(FaceAnim.FRIENDLY, "I hadn't decided yet."); stage++ }
-                    3 -> { npcl(FaceAnim.CHILD_NEUTRAL, "When we get there, let's loot something nearby!"); stage++ }
-                    4 -> { playerl(FaceAnim.FRIENDLY, "Sounds like a plan, certainly."); stage = END_DIALOGUE }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "I dunno - where are we headed?"); stage++ }
+                    2 -> { playerl(Chathead.FRIENDLY, "I hadn't decided yet."); stage++ }
+                    3 -> { npcl(Chathead.CHILD_NEUTRAL, "When we get there, let's loot something nearby!"); stage++ }
+                    4 -> { playerl(Chathead.FRIENDLY, "Sounds like a plan, certainly."); stage = END_DIALOGUE }
                 }
             }
 
             2 -> {
                 when (stage) {
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Let's go robbin' graves again!"); stage++ }
-                    2 -> { playerl(FaceAnim.ASKING, "What do you mean 'again'?"); stage++ }
-                    3 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Nuffin'..."); stage = END_DIALOGUE }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "Let's go robbin' graves again!"); stage++ }
+                    2 -> { playerl(Chathead.ASKING, "What do you mean 'again'?"); stage++ }
+                    3 -> { npcl(Chathead.CHILD_NEUTRAL, "Nuffin'..."); stage = END_DIALOGUE }
                 }
             }
 
             3 -> {
                 when (stage) {
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Well, I worked with a lot of evil people; some of the best."); stage++ }
-                    2 -> { playerl(FaceAnim.HALF_ASKING, "Such as?"); stage++ }
-                    3 -> { npcl(FaceAnim.CHILD_NEUTRAL, "I'm not telling! I've got my principles to uphold."); stage++ }
-                    4 -> { playerl(FaceAnim.FRIENDLY, "There is honour amongst thieves, it would seem."); stage = END_DIALOGUE }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "Well, I worked with a lot of evil people; some of the best."); stage++ }
+                    2 -> { playerl(Chathead.HALF_ASKING, "Such as?"); stage++ }
+                    3 -> { npcl(Chathead.CHILD_NEUTRAL, "I'm not telling! I've got my principles to uphold."); stage++ }
+                    4 -> { playerl(Chathead.FRIENDLY, "There is honour amongst thieves, it would seem."); stage = END_DIALOGUE }
                 }
             }
         }

@@ -8,7 +8,7 @@ import core.api.hasRequirement
 import core.api.openDialogue
 import core.api.sendMessage
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.shops.Shops
 import core.tools.END_DIALOGUE
@@ -22,9 +22,9 @@ class AliMorrisaneDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            0 -> npcl(FaceAnim.FRIENDLY, "Good day and welcome back to Al Kharid.").also { stage++ }
-            1 -> playerl(FaceAnim.FRIENDLY, "Hello to you too.").also { stage++ }
-            2 -> npc(FaceAnim.FRIENDLY, "My name is Ali Morrisane - the greatest salesman in", "the world.").also { stage++ }
+            0 -> npcl(Chathead.FRIENDLY, "Good day and welcome back to Al Kharid.").also { stage++ }
+            1 -> playerl(Chathead.FRIENDLY, "Hello to you too.").also { stage++ }
+            2 -> npc(Chathead.FRIENDLY, "My name is Ali Morrisane - the greatest salesman in", "the world.").also { stage++ }
             3 -> showTopics(
                 Topic("If you are, then why are you still selling goods from a stall?",5),
                 Topic("So what are you selling then?", 4),

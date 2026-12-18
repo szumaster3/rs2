@@ -7,7 +7,7 @@ import core.api.getQuestStage
 import core.api.inInventory
 import core.api.sendItemDialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
@@ -23,18 +23,18 @@ class KhazardLaundererDialogue : DialogueFile() {
         val questStage = getQuestStage(player!!, Quests.WHILE_GUTHIX_SLEEPS.questName)
         npc = NPC(NPCs.LUC2_KHAZARDIAN_CIVILIAN_WASHING_8428)
         when (questStage) {
-            0 -> npc(FaceAnim.NEUTRAL,"I just do the washing around here.").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.NEUTRAL,"I just do the washing around here.").also { stage = END_DIALOGUE }
             1 -> {
                 when (stage) {
-                    0 -> npcl(FaceAnim.ASKING,"What can I do for you?").also { stage++ }
+                    0 -> npcl(Chathead.ASKING,"What can I do for you?").also { stage++ }
                     1 -> showTopics(
-                        Topic(FaceAnim.HALF_ASKING,"What do you do here?", stage++),
-                        Topic(FaceAnim.HALF_ASKING,"Do you know someone called Movario?", stage++),
-                        IfTopic(FaceAnim.HALF_ASKING,"Do you have more dirty clothes belonging to Movario I could have?", stage++, !inInventory(player!!, Items.DIRTY_LAUNDRY_14460))
+                        Topic(Chathead.HALF_ASKING,"What do you do here?", stage++),
+                        Topic(Chathead.HALF_ASKING,"Do you know someone called Movario?", stage++),
+                        IfTopic(Chathead.HALF_ASKING,"Do you have more dirty clothes belonging to Movario I could have?", stage++, !inInventory(player!!, Items.DIRTY_LAUNDRY_14460))
                     )
                     2 -> npcl("I mainly take in washing and make sure it's good and clean for my customers.").also { stage++ }
                     3 -> npcl("Times are tough, though. Not everyone can afford such a service and it's affecting my takings.").also { stage++ }
-                    4 -> player(FaceAnim.HALF_ASKING,"Do you find that very fulfilling?").also { stage++ }
+                    4 -> player(Chathead.HALF_ASKING,"Do you find that very fulfilling?").also { stage++ }
                     5 -> npcl("Ah, well, it can be a bit monotonous and the pay isn't good, but I set myself some goals and deliver my washing clean.").also { stage++ }
                     6 -> npcl("My customers rarely complain, so I guess I must be doing something right.").also { stage++ }
                     7 -> player("Either that or they're afraid of you!").also { stage++ }

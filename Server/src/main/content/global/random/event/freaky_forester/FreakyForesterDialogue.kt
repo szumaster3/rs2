@@ -3,7 +3,7 @@ package content.global.random.event.freaky_forester
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -21,14 +21,14 @@ class FreakyForesterDialogue : DialogueFile() {
 
         when {
             removeItem(player, Items.RAW_PHEASANT_6179) && !getAttribute(player, GameAttributes.RE_FREAK_COMPLETE, false) -> {
-                npcl(FaceAnim.NEUTRAL, "That's not the right one.")
+                npcl(Chathead.NEUTRAL, "That's not the right one.")
                 setAttribute(player, GameAttributes.RE_FREAK_KILLS, false)
                 stage = END_DIALOGUE
             }
 
             removeItem(player, Items.RAW_PHEASANT_6178) || getAttribute(player, GameAttributes.RE_FREAK_COMPLETE, false) -> {
                 val message = "Thanks, $username, you may leave the area now."
-                npcl(FaceAnim.NEUTRAL, message)
+                npcl(Chathead.NEUTRAL, message)
                 sendChat(findNPC(FreakyForesterUtils.FREAK_NPC)!!, message)
                 setAttribute(player, GameAttributes.RE_FREAK_COMPLETE, true)
                 stage = END_DIALOGUE

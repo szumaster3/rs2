@@ -3,7 +3,7 @@ package content.region.misthalin.lumbridge.quest.priest.plugin
 import content.data.Quests
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -24,7 +24,7 @@ class RestlessGhostDialogue(player: Player? = null) : Dialogue(player) {
             npc("If you put it in my coffin, that should do the trick.")
             stage = END_DIALOGUE
         } else {
-            player(FaceAnim.HALF_GUILTY, "Hello, ghost, how are you?")
+            player(Chathead.HALF_GUILTY, "Hello, ghost, how are you?")
             stage = 0
         }
         return true
@@ -131,7 +131,7 @@ class RestlessGhostDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("Okay, but do you know why you're a ghost?").also { stage = 63 }
                 2 -> player("No, you're scary!").also { stage = 75 }
             }
-            63 -> npcl(FaceAnim.NEUTRAL, "Nope. I just know I can't do much of anything like this.").also { stage++ }
+            63 -> npcl(Chathead.NEUTRAL, "Nope. I just know I can't do much of anything like this.").also { stage++ }
             64 -> npc("I should think it's because I've lost my head.").also { stage++ }
             65 -> player("What? I can see your head perfectly fine. Well, see", "through it at least.").also { stage++ }
             66 -> npc("No, no, I mean from my REAL body. If you look in my", "coffin you'll see my corpse is without its skull.").also { stage++ }
@@ -148,7 +148,7 @@ class RestlessGhostDialogue(player: Player? = null) : Dialogue(player) {
             }
             71 -> npc("Ah, well. Keep on looking. I'm pretty sure it's somewhere", "near the mining spot south of here.").also { stage++ }
             72 -> npc("I really hope it's still there somewhere.").also { stage = END_DIALOGUE }
-            73 -> npc(FaceAnim.HAPPY, "Hurrah! Now I can stop being a ghost! You just need to", "put it in my coffin there, then I'll be free!").also { stage = END_DIALOGUE }
+            73 -> npc(Chathead.HAPPY, "Hurrah! Now I can stop being a ghost! You just need to", "put it in my coffin there, then I'll be free!").also { stage = END_DIALOGUE }
             75 -> npc("Great.").also { stage++ }
             76 -> npc("The first person I can speak to in ages...").also { stage++ }
             77 -> npc("...and they're an idiot.").also { stage = END_DIALOGUE }

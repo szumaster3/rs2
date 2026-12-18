@@ -2,7 +2,7 @@ package content.region.misthalin.draynor.dialogue
 
 import core.api.getStatLevel
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.Skillcape.purchase
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -27,24 +27,24 @@ class MartinTheMasterGardenerDialogue(player: Player? = null) : Dialogue(player)
         when (stage) {
             0 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_ASKING, "What is that cape that you're wearing?")
+                    player(Chathead.HALF_ASKING, "What is that cape that you're wearing?")
                     stage = 10
                 }
 
                 2 -> {
-                    npc(FaceAnim.HALF_GUILTY, "I can't chat now, I have too many things to worry", "about.")
+                    npc(Chathead.HALF_GUILTY, "I can't chat now, I have too many things to worry", "about.")
                     stage = 20
                 }
 
                 3 -> {
-                    npc(FaceAnim.HALF_GUILTY, "I can't chat now, I have too many things to worry", "about.")
+                    npc(Chathead.HALF_GUILTY, "I can't chat now, I have too many things to worry", "about.")
                     stage = 20
                 }
             }
 
             20 -> end()
             10 -> {
-                npc(FaceAnim.HALF_GUILTY, "This is a Skillcape of Farming, isn't it incredbile? It's a", "symbol of my ability as the finest farmer in the land!")
+                npc(Chathead.HALF_GUILTY, "This is a Skillcape of Farming, isn't it incredbile? It's a", "symbol of my ability as the finest farmer in the land!")
                 stage = 11
             }
 

@@ -3,7 +3,7 @@ package content.region.karamja.shilo_village.dialogue
 import core.api.removeItem
 import core.api.setAttribute
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -20,7 +20,7 @@ class YohnusDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.FRIENDLY, "Hello.")
+        player(Chathead.FRIENDLY, "Hello.")
         return true
     }
 
@@ -33,7 +33,7 @@ class YohnusDialogue(player: Player? = null) : Dialogue(player) {
                     if (!removeItem(player, Item(Items.COINS_995, 20))) {
                         player("Err, I seem to not have enough gold.").also { stage = END_DIALOGUE }
                     } else {
-                        npc(FaceAnim.FRIENDLY, "Thanks Bwana! Enjoy the facilities!").also { stage = END_DIALOGUE }
+                        npc(Chathead.FRIENDLY, "Thanks Bwana! Enjoy the facilities!").also { stage = END_DIALOGUE }
                         setAttribute(player, "shilo-village:blacksmith-doors", true)
                     }
                 }

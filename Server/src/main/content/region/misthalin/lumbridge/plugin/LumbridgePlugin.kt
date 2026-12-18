@@ -6,7 +6,7 @@ import content.region.misthalin.lumbridge.plugin.cellar.CulinaromancerChestPlugi
 import core.GlobalStatistics
 import core.api.*
 import core.game.activity.ActivityManager
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler.climb
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -86,7 +86,7 @@ class LumbridgePlugin : InteractionListener {
          */
 
         on(NPCs.SHEEP_SHEARER_THE_THING_3579, IntType.NPC, "talk-to") { player, _ ->
-            sendPlayerDialogue(player, "That's a sheep...I think. I can't talk to sheep.", FaceAnim.THINKING)
+            sendPlayerDialogue(player, "That's a sheep...I think. I can't talk to sheep.", Chathead.THINKING)
             setAttribute(player, GameAttributes.FRED_SEEN_THE_THING, true)
             return@on true
         }

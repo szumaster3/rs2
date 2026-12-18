@@ -4,7 +4,7 @@ import core.api.inInventory
 import core.api.openNpcShop
 import core.api.sendOptions
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -43,19 +43,19 @@ class TraderCrewmemberDialogue(player: Player? = null) : Dialogue(player) {
                 stage++
             }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.ASKING, "Yes, who are you?").also { stage++ }
-                2 -> player(FaceAnim.FRIENDLY, "Yes, I would like to charter a ship.").also { stage = 12 }
+                1 -> player(Chathead.ASKING, "Yes, who are you?").also { stage++ }
+                2 -> player(Chathead.FRIENDLY, "Yes, I would like to charter a ship.").also { stage = 12 }
             }
-            2 -> npc(FaceAnim.FRIENDLY, "I'm one of the Trader Stan's crew; we are all part of the", "largest fleet of trading and sailing vessels to ever sail the", "seven seas.").also { stage++ }
-            3 -> npc(FaceAnim.FRIENDLY, "If you want to get to a port in a hurry then you can", "charter one of our ships to take you there - if the price", "is right...").also { stage++ }
-            4 -> player(FaceAnim.HALF_ASKING, "So, where exactly can I go with your ships?").also { stage++ }
-            5 -> npc(FaceAnim.NEUTRAL, "We run ships from Port Phasmatys over to Port Tyras,", "stopping at Port Sarim, Catherby, Karamja,", "the Shipyard and Port Khazard.").also { stage++ }
-            6 -> player(FaceAnim.FRIENDLY, "Wow, that's a lot of ports. I take it you have some exotic", "stuff to trade?").also { stage++ }
-            7 -> npc(FaceAnim.HAPPY, "We certainly do! We have access to items", "bought and sold from around the world.").also { stage++ }
-            8 -> npc(FaceAnim.HALF_ASKING, "Would you like to take a look?").also { stage++ }
+            2 -> npc(Chathead.FRIENDLY, "I'm one of the Trader Stan's crew; we are all part of the", "largest fleet of trading and sailing vessels to ever sail the", "seven seas.").also { stage++ }
+            3 -> npc(Chathead.FRIENDLY, "If you want to get to a port in a hurry then you can", "charter one of our ships to take you there - if the price", "is right...").also { stage++ }
+            4 -> player(Chathead.HALF_ASKING, "So, where exactly can I go with your ships?").also { stage++ }
+            5 -> npc(Chathead.NEUTRAL, "We run ships from Port Phasmatys over to Port Tyras,", "stopping at Port Sarim, Catherby, Karamja,", "the Shipyard and Port Khazard.").also { stage++ }
+            6 -> player(Chathead.FRIENDLY, "Wow, that's a lot of ports. I take it you have some exotic", "stuff to trade?").also { stage++ }
+            7 -> npc(Chathead.HAPPY, "We certainly do! We have access to items", "bought and sold from around the world.").also { stage++ }
+            8 -> npc(Chathead.HALF_ASKING, "Would you like to take a look?").also { stage++ }
             9 -> options("Yes.", "No.").also { stage++ }
             10 -> when (buttonId) {
-                1 -> player(FaceAnim.FRIENDLY, "Yes.").also { stage++ }
+                1 -> player(Chathead.FRIENDLY, "Yes.").also { stage++ }
                 2 -> end()
             }
 
@@ -64,7 +64,7 @@ class TraderCrewmemberDialogue(player: Player? = null) : Dialogue(player) {
                 openNpcShop(player, npc.id)
             }
 
-            12 -> npc(FaceAnim.HAPPY, "Certainly sir, where would you like to go?").also { stage++ }
+            12 -> npc(Chathead.HAPPY, "Certainly sir, where would you like to go?").also { stage++ }
             13 -> {
                 end()
                 CharterShipUtils.open(player)
@@ -78,11 +78,11 @@ class TraderCrewmemberDialogue(player: Player? = null) : Dialogue(player) {
                         destination!!.sail(player)
                     }
                     if (!inInventory(player, Items.COINS_995, cost)) {
-                        player(FaceAnim.HALF_GUILTY, "I don't have the money for that.")
+                        player(Chathead.HALF_GUILTY, "I don't have the money for that.")
                         return true
                     }
                     if (!player.inventory.remove(Item(Items.COINS_995, cost))) {
-                        player(FaceAnim.HALF_GUILTY, "I don't have the money for that.")
+                        player(Chathead.HALF_GUILTY, "I don't have the money for that.")
                         return true
                     }
                     destination!!.sail(player)

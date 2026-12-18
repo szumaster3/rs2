@@ -32,9 +32,9 @@ class FrankDialogueFile : DialogueFile() {
         when (getQuestStage(player!!, Quests.MURDER_MYSTERY.questName)) {
             0 -> sendDialogue(player!!, "They are ignoring you.").also { stage = END_DIALOGUE }
             1 -> when (stage) {
-                0 -> playerl(FaceAnim.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
+                0 -> playerl(Chathead.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
                 1 -> npcl("Good for you. Now what do you want?").also { stage++ }
-                2 -> npcl(FaceAnim.SAD, "...And can you spare me any money? I'm a little short...").also { stage++ }
+                2 -> npcl(Chathead.SAD, "...And can you spare me any money? I'm a little short...").also { stage++ }
                 3 -> showTopics(
                     Topic("Who do you think is responsible?", 4),
                     Topic("Where were you when the murder happened?", 5),

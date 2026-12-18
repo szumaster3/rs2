@@ -1,7 +1,7 @@
 package content.region.misthalin.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -14,13 +14,13 @@ class TassieSlipcastDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.HALF_GUILTY, "Please feel free to use the pottery wheel, I won't be using it all the time. Put your pots in the kiln when you've made one.")
+        npcl(Chathead.HALF_GUILTY, "Please feel free to use the pottery wheel, I won't be using it all the time. Put your pots in the kiln when you've made one.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npcl(FaceAnim.HALF_GUILTY, "And make sure you tidy up after yourself!").also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.HALF_GUILTY, "And make sure you tidy up after yourself!").also { stage = END_DIALOGUE }
         }
         return true
     }

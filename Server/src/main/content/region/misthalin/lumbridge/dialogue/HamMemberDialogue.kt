@@ -1,7 +1,7 @@
 package content.region.misthalin.lumbridge.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -27,24 +27,24 @@ class HamMemberDialogue(player: Player? = null) : Dialogue(player) {
             1 -> {
                 val response = randomDialogue ?: ((1..3).random().also { randomDialogue = it })
                 when (response) {
-                    1 -> npcl(FaceAnim.FRIENDLY, "Many of us disagree with the king about what freedoms the local monster population should have. We're taking a stand and mobilising our forces against the monstrous hordes.").also { stage++ }
-                    2 -> npcl(FaceAnim.FRIENDLY, "I'm totally in awe of Johanhus, he really knows what's what. I know he keeps going on about monsters and it's clear there are too many of them, so hey, I agree with whatever Johanhus says.").also { stage++ }
-                    3 -> npcl(FaceAnim.FRIENDLY, "We're against the monsters..like Johanhus says...we don't like them...you know.").also { stage++ }
+                    1 -> npcl(Chathead.FRIENDLY, "Many of us disagree with the king about what freedoms the local monster population should have. We're taking a stand and mobilising our forces against the monstrous hordes.").also { stage++ }
+                    2 -> npcl(Chathead.FRIENDLY, "I'm totally in awe of Johanhus, he really knows what's what. I know he keeps going on about monsters and it's clear there are too many of them, so hey, I agree with whatever Johanhus says.").also { stage++ }
+                    3 -> npcl(Chathead.FRIENDLY, "We're against the monsters..like Johanhus says...we don't like them...you know.").also { stage++ }
                 }
             }
             2 -> options("Who are you and what do you do here?", "What do you think you're going to achieve?", "Where did all you people come from?", "Ok, thanks.").also { stage++ }
             3 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_ASKING, "Who are you and what do you do here?").also { stage = 4 }
-                2 -> player(FaceAnim.HALF_ASKING, "What do you think you're going to achieve?").also { stage = 5 }
-                3 -> player(FaceAnim.HALF_ASKING, "Where did all you people come from?").also { stage = 8 }
-                4 -> playerl(FaceAnim.FRIENDLY, "Ok, thanks.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.HALF_ASKING, "Who are you and what do you do here?").also { stage = 4 }
+                2 -> player(Chathead.HALF_ASKING, "What do you think you're going to achieve?").also { stage = 5 }
+                3 -> player(Chathead.HALF_ASKING, "Where did all you people come from?").also { stage = 8 }
+                4 -> playerl(Chathead.FRIENDLY, "Ok, thanks.").also { stage = END_DIALOGUE }
             }
-            4 -> npcl(FaceAnim.FRIENDLY, "I'm a strong believer in the non-monsters policy...we should really get rid of them...and if that means I have to live in a cave like a monster, so be it!").also { stage = 2 }
-            5 -> npcl(FaceAnim.FRIENDLY, "We want a world without monsters, to live in safety and without fear of being attacked by these ferocious beasts.").also { stage++ }
-            6 -> playerl(FaceAnim.HALF_GUILTY, "But there aren't that many ferocious beasts in the towns and cities.").also { stage++ }
-            7 -> npcl(FaceAnim.FRIENDLY, "That's not enough, we want to get rid of them totally, we want to enjoy the surrounding lands and not worry about our children playing in caves and so on.").also { stage = 2 }
-            8 -> npcl(FaceAnim.FRIENDLY, "Most of us came from small towns that had been attacked by monsters. We all got fed up with it and so decided to join this movement.").also { stage++ }
-            9 -> npcl(FaceAnim.NEUTRAL, "We're hoping to return to the towns and cities when we've cleaned up the areas that these monsters live in.").also { stage = 2 }
+            4 -> npcl(Chathead.FRIENDLY, "I'm a strong believer in the non-monsters policy...we should really get rid of them...and if that means I have to live in a cave like a monster, so be it!").also { stage = 2 }
+            5 -> npcl(Chathead.FRIENDLY, "We want a world without monsters, to live in safety and without fear of being attacked by these ferocious beasts.").also { stage++ }
+            6 -> playerl(Chathead.HALF_GUILTY, "But there aren't that many ferocious beasts in the towns and cities.").also { stage++ }
+            7 -> npcl(Chathead.FRIENDLY, "That's not enough, we want to get rid of them totally, we want to enjoy the surrounding lands and not worry about our children playing in caves and so on.").also { stage = 2 }
+            8 -> npcl(Chathead.FRIENDLY, "Most of us came from small towns that had been attacked by monsters. We all got fed up with it and so decided to join this movement.").also { stage++ }
+            9 -> npcl(Chathead.NEUTRAL, "We're hoping to return to the towns and cities when we've cleaned up the areas that these monsters live in.").also { stage = 2 }
         }
         return true
     }

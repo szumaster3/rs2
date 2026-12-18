@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.Skillcape
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -34,14 +34,14 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
         npc = args[0] as NPC
         quest = player.getQuestRepository().getQuest(Quests.WOLF_WHISTLE.questName)
         when (quest!!.getStage(player)) {
-            0 -> npc(FaceAnim.FRIENDLY,"You there! What are you doing here, as if I didn't have", "enough troubles?")
+            0 -> npc(Chathead.FRIENDLY,"You there! What are you doing here, as if I didn't have", "enough troubles?")
             10 -> {
-                npc(FaceAnim.HALF_ASKING,"Have you met the monster upstairs?")
+                npc(Chathead.HALF_ASKING,"Have you met the monster upstairs?")
                 stage = 0
             }
 
             20 -> {
-                player(FaceAnim.SCARED,"The teeth!")
+                player(Chathead.SCARED,"The teeth!")
                 stage = 0
             }
 
@@ -90,9 +90,9 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             60 -> if (player.getSkills().getLevel(Skills.SUMMONING) < player.getSkills().getStaticLevel(Skills.SUMMONING)) {
-                npc(FaceAnim.HALF_ASKING,"So, how did it go?")
+                npc(Chathead.HALF_ASKING,"So, how did it go?")
             } else if (player.getSkills().getLevel(Skills.SUMMONING) >= player.getSkills().getStaticLevel(Skills.SUMMONING)) {
-                npc(FaceAnim.HALF_ASKING,"Feeling refreshed?")
+                npc(Chathead.HALF_ASKING,"Feeling refreshed?")
                 stage = 20
             }
 
@@ -104,26 +104,26 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (quest!!.getStage(player)) {
             0 -> when (stage) {
-                0 -> player(FaceAnim.HALF_ASKING,"I'm just a passing adventurer. Who are you?").also { stage++ }
+                0 -> player(Chathead.HALF_ASKING,"I'm just a passing adventurer. Who are you?").also { stage++ }
                 1 -> npc("Who am I? My dear boy, I just so happen to be one", "of the most important druids in this village!").also { stage++ }
                 2 -> player("Wow, I don't meet that many celebrities.").also { stage++ }
-                3 -> player(FaceAnim.HALF_ASKING,"What do you do here?").also { stage++ }
+                3 -> player(Chathead.HALF_ASKING,"What do you do here?").also { stage++ }
                 4 -> npc("Well, firstly, I-").also { stage++ }
                 5 -> sendDialogue("There is a loud crash from upstairs, followed by the tinkling of", "broken glass.").also { stage++ }
-                6 -> npc(FaceAnim.FURIOUS, "Confound you, lapine menace!").also { stage++ }
-                7 -> player(FaceAnim.HALF_ASKING,"What was that?").also { stage++ }
+                6 -> npc(Chathead.FURIOUS, "Confound you, lapine menace!").also { stage++ }
+                7 -> player(Chathead.HALF_ASKING,"What was that?").also { stage++ }
                 8 -> npc("That was the sound of my carefully arranged room", "being destroyed by a fluffy typhoon of wickedness!").also { stage++ }
-                9 -> player(FaceAnim.HALF_ASKING,"What?").also { stage++ }
+                9 -> player(Chathead.HALF_ASKING,"What?").also { stage++ }
                 10 -> player("Wait, I'm good with monsters. Do you want me to go", "kill it for you?").also { stage++ }
-                11 -> npcl(FaceAnim.NEUTRAL, "Well, yes, but it's a little more complicated than that.").also { stage++ }
-                12 -> player(FaceAnim.HALF_ASKING,"How complicated can it be?").also { stage++ }
+                11 -> npcl(Chathead.NEUTRAL, "Well, yes, but it's a little more complicated than that.").also { stage++ }
+                12 -> player(Chathead.HALF_ASKING,"How complicated can it be?").also { stage++ }
                 13 -> sendDialogue(player, "A resounding crash comes from upstairs.").also { stage++ }
                 14 -> npc("Complicated enough for me to waste time explaining it", "to you.").also { stage++ }
                 15 -> npc("Tell me, have you ever heard of Summoning?").also { stage++ }
                 16 -> player("Not really.").also { stage++ }
                 17 -> npc("Well, some of the concepts I am about to discuss might", "go over your head, so I'll stick to the basics.").also { stage++ }
                 18 -> interpreter.sendDialogue("There is a series of loud crunches from upstairs.").also { stage++ }
-                19 -> interpreter.sendDialogues(npc, FaceAnim.FURIOUS, "Gah! That better not be my wardrobe!").also { stage++ }
+                19 -> interpreter.sendDialogues(npc, Chathead.FURIOUS, "Gah! That better not be my wardrobe!").also { stage++ }
                 20 -> npc("Summoners are able to call upon animal familiars for a", "number of uses. These familiars can help the summoner", "practice their skills, fight on the battlefield, or offer any", "number of other benefits.").also { stage++ }
                 21 -> npc("Beneath this house is a monument - an obelisk - that", "allows us druids to trap this Summoning power.").also { stage++ }
                 22 -> interpreter.sendDialogue("A loud gnawing begins upstairs.").also { stage++ }
@@ -136,7 +136,7 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
                 29 -> player("A rabbit!").also { stage++ }
                 30 -> npc("Well yes, rabbit-like, but-").also { stage++ }
                 31 -> player("Oh, don't worry, I'll deal with this myself. One rabbit", "stew coming right up.").also { stage++ }
-                32 -> interpreter.sendDialogues(npc, FaceAnim.FURIOUS, "Very well, young fool. You go see how well you do", "against it.").also { stage++ }
+                32 -> interpreter.sendDialogues(npc, Chathead.FURIOUS, "Very well, young fool. You go see how well you do", "against it.").also { stage++ }
                 33 -> end().also { quest!!.start(player) }
             }
 
@@ -151,20 +151,20 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
                 0 -> npc("So, you finally saw what you're against, eh? Not as", "harmless as you assumed, I take it?").also { stage++ }
                 1 -> player("Horns! Teeth!").also { stage++ }
                 2 -> npc("Are you prepared to treat this situation with the gravity", "it deserves, now?").also { stage++ }
-                3 -> player(FaceAnim.HALF_ASKING,"What IS it?").also { stage++ }
+                3 -> player(Chathead.HALF_ASKING,"What IS it?").also { stage++ }
                 4 -> npc("A wolpertinger, and a pretty big one at that.").also { stage++ }
                 5 -> npc("They are spirits that tend to be on the energetic and", "destructive side when they manifest here, but are a little", "less violent on the spiritual plane.").also { stage++ }
-                6 -> player(FaceAnim.HALF_ASKING,"So, what can be done about it? Can't you banish it?").also { stage++ }
+                6 -> player(Chathead.HALF_ASKING,"So, what can be done about it? Can't you banish it?").also { stage++ }
                 7 -> npc("Well, I could, but in order to do so, I'd need a spirit", "wolf pouch.").also { stage++ }
                 8 -> npc("Wolpertingers are generally afraid of wolves; that's the", "rabbity-side of them. A spirit wolf will scare it and banish", "it.").also { stage++ }
                 9 -> npc("The problem is that I don't have any of the necessary", "spirit wolf pouches, and the only thing keeping the giant", "wolpertingers upstairs is my presence. If I were to leave,", "it would amble downstairs to bring more of its kind.").also { stage++ }
                 10 -> npc("thought, as I said before.").also { stage++ }
-                11 -> player(FaceAnim.THINKING,"Well, what if I were to bring you the elements you", "needed? Would that work?").also { stage++ }
+                11 -> player(Chathead.THINKING,"Well, what if I were to bring you the elements you", "needed? Would that work?").also { stage++ }
                 12 -> npc("Not really; I would need to go down to the obelisk in", "my cellar and use the necessary ingredients to make a", "spirit wolf pouch and some Howl scrolls, but it may slip", "out of the front door.").also { stage++ }
                 13 -> npc("You could infuse the pouch yourself, though. Would", "you like to learn the secrets of Summoning? I can", "sense the spark within you, urging you to master the", "art.").also { stage++ }
                 14 -> player("Certainly!").also { stage++ }
-                15 -> player(FaceAnim.HALF_ASKING,"What do you need me to bring?").also { stage++ }
-                16 -> npc(FaceAnim.FRIENDLY, "That's wonderful!").also { stage++ }
+                15 -> player(Chathead.HALF_ASKING,"What do you need me to bring?").also { stage++ }
+                16 -> npc(Chathead.FRIENDLY, "That's wonderful!").also { stage++ }
                 17 -> npc("You need to bring two lots of wolf bones. I can provide", "the other items you will need.").also { stage++ }
                 18 -> player("I'll get right on it.").also { stage++ }
                 19 -> end().also { quest!!.setStage(player, 30) }
@@ -195,24 +195,24 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
             40 -> when (stage) {
                 0 -> end()
                 1 -> npc("Wonderful! Now, all you have to do is go upstairs and", "summon the spirit wolf, then the Howl effect.").also { stage++ }
-                2 -> player(FaceAnim.HALF_ASKING,"That's it?").also { stage++ }
+                2 -> player(Chathead.HALF_ASKING,"That's it?").also { stage++ }
                 3 -> npc("It's that simple. The spirit wolf will, when you use the", "Howl scroll, chase away the giant wolpertinger and then", "disappear. Under normal circumstances, the spirit wolf", "would follow you around, defend you in combat and").also { stage++ }
                 4 -> npc("often lend you its powers.").also { stage++ }
-                5 -> player(FaceAnim.HALF_ASKING,"What sort of powers?").also { stage++ }
+                5 -> player(Chathead.HALF_ASKING,"What sort of powers?").also { stage++ }
                 6 -> npc("Well, for a start, it has the ability to perform a", "Summoning scroll that forces the opponents to flee. That is", "what it will use on the giant wolpertinger, with the", "difference being that the giant wolpertinger will be so").also { stage++ }
                 7 -> npc("scared that it will retreat to its spiritual plane, rather", "than face the spirit wolf.").also { stage++ }
-                8 -> player(FaceAnim.HALF_ASKING,"Great! So, how will I make it perform that Summoning", "scroll?").also { stage++ }
+                8 -> player(Chathead.HALF_ASKING,"Great! So, how will I make it perform that Summoning", "scroll?").also { stage++ }
                 9 -> npc("All you need to do is use the special move button in", "your Summoning interface, and aim it at the giant", "wolpertinger, once the spirit wolf has been summoned.", "The spirit wolf will then perform its special ability.").also { stage++ }
                 10 -> player("What a relief!").also { stage++ }
                 11 -> npc("Well, I think that I have talked enough. Now you have", "to put it into practice.").also { stage++ }
                 12 -> player("Wish me luck!").also { stage++ }
                 13 -> end().also { quest!!.setStage(player, 50) }
-                20 -> player(FaceAnim.HALF_ASKING,"What are these things?").also { stage++ }
+                20 -> player(Chathead.HALF_ASKING,"What are these things?").also { stage++ }
                 21 -> npc("Well, the wolf bones, spirit shards and gold charms are", "all ingredients to go into the pouch.").also { stage++ }
                 22 -> npc("The wolf bones give a solidity to the spirit, the charm", "attracts the type of familiar that you desire - in this", "case a gold charm - and that shards are the spirit's", "focus.").also { stage++ }
                 23 -> npc("You will first need to make two Summoning pouches:", "one that can be used to summon the spirit wolf, and", "another to tear open at the obelisk, creating some Howl", "scrolls. These Howl scrolls will help make the spirit wolf").also { stage++ }
                 24 -> npc("perform a fear-inducing Howl special move.").also { stage++ }
-                25 -> player(FaceAnim.HALF_THINKING,"Okay, I think I understood that. So, how do I get the", "obelisk to work?").also { stage++ }
+                25 -> player(Chathead.HALF_THINKING,"Okay, I think I understood that. So, how do I get the", "obelisk to work?").also { stage++ }
                 26 -> npc("Well, you stand before the obelisk with the charms,", "pouches, shards and bones necessary to complete two", "Summoning pouches. You should then 'use' your empty", "pouch on the obelisk. Your ingredients will be added to").also { stage++ }
                 27 -> npc("the pouch, mixing with the spirits of a familiar to create a", "spirit wolf pouch.").also { stage++ }
                 28 -> npc("Creating a scroll is a similar process. By using a", "Summoning pouch on an obelisk and breaking it open,", "you are allowing the spirit energy to transform into a", "different form - some scrolls.").also { stage++ }
@@ -235,12 +235,12 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
                 10 -> end()
 
                 20 -> player("Yeah, that does feel a lot better!").also { stage++ }
-                21 -> player(FaceAnim.HALF_ASKING,"Won't my energy renew on its own?").also { stage++ }
+                21 -> player(Chathead.HALF_ASKING,"Won't my energy renew on its own?").also { stage++ }
                 22 -> npc("Not really. Your Summoning skill points need to be", "renewed at the obelisks or mini obelisks scattered", "around the world, while your special move bar will", "recharge slowly over time.").also { stage++ }
                 23 -> npc("The special move bar is like your special attack bar, not", "only because it is useful when attacking, but because it", "recharges slowly overtime.").also { stage++ }
                 24 -> npc("To help you on your way, I can tell you that I know", "of two other obelisks you can use.").also { stage++ }
                 25 -> npc("One is guarded by the ogres in Gu'Tanoth, and the", "other is on the coast near Brimhaven. There will be", "others, however.").also { stage++ }
-                26 -> player(FaceAnim.HAPPY,"Thanks for the information.").also { stage++ }
+                26 -> player(Chathead.HAPPY,"Thanks for the information.").also { stage++ }
                 27 -> npc("My dear boy, it was nothing.").also { stage++ }
                 28 -> npc("Well, from your actions, you have proved yourself", "worthy to learn the secrets of Summoning.").also { stage++ }
                 29 -> npc("Speak to me on the subject if you wish to learn more", "about it. In the meantime, I will use my power to grant", "you access to the skill.").also { stage++ }
@@ -256,9 +256,9 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
                     options("So, what's Summoning all about, then?", "Can I buy some Summoning supplies?", "Please tell me about skillcapes.").also { stage++ }
                 }
                 1 -> when (buttonId) {
-                    1 -> player(FaceAnim.HALF_ASKING,"So, what's summoning all about, then?").also { stage = 10 }
-                    2 -> player(FaceAnim.HALF_ASKING,"Can I buy some summoning supplies, please?").also { stage = 34 }
-                    3 -> player(FaceAnim.HALF_ASKING,"Please tell me about Skillcapes.").also { stage = 400 }
+                    1 -> player(Chathead.HALF_ASKING,"So, what's summoning all about, then?").also { stage = 10 }
+                    2 -> player(Chathead.HALF_ASKING,"Can I buy some summoning supplies, please?").also { stage = 34 }
+                    3 -> player(Chathead.HALF_ASKING,"Please tell me about Skillcapes.").also { stage = 400 }
                 }
                 10 -> npc("In general? Or did you have a specific topic in mind?").also { stage++ }
                 11 -> options("In general.", "Tell me about summoning familiars.", "Tell me about special moves.", "Tell me about pets.").also { stage++ }
@@ -278,99 +278,99 @@ class PikkupstixDialogue(player: Player? = null) : Dialogue(player) {
                 107 -> when (buttonId) {
                     1 -> npc("Summoned familiars are at the very core of Summoning.", "Each familiar is different, and the more powerful the", "summoner, the more powerful the familiar they can", "summon.").also { stage++ }
                     2 -> npc("Well, if a Summoning pouch is split apart at an obelisk,", "then the energy it contained will reconstitute itself -", "transform - into a scroll. This scroll can then be used to", "make your familiar perform its special move.").also { stage = 129 }
-                    3 -> npcl(FaceAnim.FRIENDLY, "Charged items are very simple to create, if you have the correct Crafting level.").also { stage = 149 }
+                    3 -> npcl(Chathead.FRIENDLY, "Charged items are very simple to create, if you have the correct Crafting level.").also { stage = 149 }
                     4 -> npc("Well, these are not really an element of the skill, as such,", "but more like a side-effect of training.").also { stage = 168 }
                 }
                 // Tell me about summoning familiars.
-                108 -> npcl(FaceAnim.FRIENDLY, "The animals themselves are not real, in the sense that you or I are real; they are spirits drawn from the spirit plane.").also { stage++ }
-                109 -> npcl(FaceAnim.FRIENDLY, "As a result, they have powers that the animals they resemble do not.").also { stage++ }
-                110 -> npcl(FaceAnim.FRIENDLY, "They cannot remain in this world indefinitely; they require a constant supply of energy to maintain their link to the spirit plane.").also { stage++ }
-                111 -> npcl(FaceAnim.FRIENDLY, "This energy is drained from your Summoning skill points.").also { stage++ }
-                112 -> npcl(FaceAnim.FRIENDLY, "Your level of the Summoning skill is not drained, and you can refresh your points back up to your maximum level at an obelisk whenever you wish.").also { stage++ }
-                113 -> playerl(FaceAnim.NEUTRAL, "So, my Summoning skill points are like food to them?").also { stage++ }
-                114 -> npcl(FaceAnim.FRIENDLY, "Yes, that is an appropriate analogy.").also { stage++ }
-                115 -> npcl(FaceAnim.FRIENDLY, "The more powerful the familiar, the more it must 'feed' and the more 'food' it will need to be satisfied.").also { stage++ }
-                116 -> npcl(FaceAnim.FRIENDLY, "As a result, only the most powerful summoners are able to maintain a link from a familiar to the spirit plane, since they are able to provide more 'food' with each Summoning level they gain.").also { stage++ }
-                117 -> playerl(FaceAnim.NEUTRAL, "I'm starting to get a little hungry now.").also { stage++ }
-                118 -> npcl(FaceAnim.FRIENDLY, "As you gain mastery of the skill you will be able to have familiars out for the full time they exist. And still have some points over to re-summon them afterwards, if you wish.").also { stage++ }
-                119 -> npcl(FaceAnim.FRIENDLY, "This is because you are able to feed them the energy they need and have leftovers to spare!").also { stage++ }
-                120 -> playerl(FaceAnim.NEUTRAL, "Great!").also { stage++ }
-                121 -> playerl(FaceAnim.HALF_ASKING, "So, what can these familiars do?").also { stage++ }
-                122 -> npcl(FaceAnim.FRIENDLY, "Why not ask me to count every blade of grass on a lawn?").also { stage++ }
-                123 -> npcl(FaceAnim.FRIENDLY, "The familiars each have unique abilities and even the most experienced summoner will not know them all.").also { stage++ }
-                124 -> playerl(FaceAnim.HALF_ASKING, "Well, can you give me some hints?").also { stage++ }
-                125 -> npcl(FaceAnim.FRIENDLY, "Well, some familiars are able to fight with you in combat. They will keep an eye out to see if you are fighting and will intervene, if they can.").also { stage++ }
-                126 -> npcl(FaceAnim.FRIENDLY, "Other familiars will not fight, for various reasons, but they may provide bonuses in other tasks. Some will even carry your items for you, if you need them to.").also { stage++ }
-                127 -> playerl(FaceAnim.HAPPY, "Amazing!").also { stage++ }
-                128 -> npcl(FaceAnim.FRIENDLY, "Would you like to know anything else about Summoning?").also { stage = 106 }
+                108 -> npcl(Chathead.FRIENDLY, "The animals themselves are not real, in the sense that you or I are real; they are spirits drawn from the spirit plane.").also { stage++ }
+                109 -> npcl(Chathead.FRIENDLY, "As a result, they have powers that the animals they resemble do not.").also { stage++ }
+                110 -> npcl(Chathead.FRIENDLY, "They cannot remain in this world indefinitely; they require a constant supply of energy to maintain their link to the spirit plane.").also { stage++ }
+                111 -> npcl(Chathead.FRIENDLY, "This energy is drained from your Summoning skill points.").also { stage++ }
+                112 -> npcl(Chathead.FRIENDLY, "Your level of the Summoning skill is not drained, and you can refresh your points back up to your maximum level at an obelisk whenever you wish.").also { stage++ }
+                113 -> playerl(Chathead.NEUTRAL, "So, my Summoning skill points are like food to them?").also { stage++ }
+                114 -> npcl(Chathead.FRIENDLY, "Yes, that is an appropriate analogy.").also { stage++ }
+                115 -> npcl(Chathead.FRIENDLY, "The more powerful the familiar, the more it must 'feed' and the more 'food' it will need to be satisfied.").also { stage++ }
+                116 -> npcl(Chathead.FRIENDLY, "As a result, only the most powerful summoners are able to maintain a link from a familiar to the spirit plane, since they are able to provide more 'food' with each Summoning level they gain.").also { stage++ }
+                117 -> playerl(Chathead.NEUTRAL, "I'm starting to get a little hungry now.").also { stage++ }
+                118 -> npcl(Chathead.FRIENDLY, "As you gain mastery of the skill you will be able to have familiars out for the full time they exist. And still have some points over to re-summon them afterwards, if you wish.").also { stage++ }
+                119 -> npcl(Chathead.FRIENDLY, "This is because you are able to feed them the energy they need and have leftovers to spare!").also { stage++ }
+                120 -> playerl(Chathead.NEUTRAL, "Great!").also { stage++ }
+                121 -> playerl(Chathead.HALF_ASKING, "So, what can these familiars do?").also { stage++ }
+                122 -> npcl(Chathead.FRIENDLY, "Why not ask me to count every blade of grass on a lawn?").also { stage++ }
+                123 -> npcl(Chathead.FRIENDLY, "The familiars each have unique abilities and even the most experienced summoner will not know them all.").also { stage++ }
+                124 -> playerl(Chathead.HALF_ASKING, "Well, can you give me some hints?").also { stage++ }
+                125 -> npcl(Chathead.FRIENDLY, "Well, some familiars are able to fight with you in combat. They will keep an eye out to see if you are fighting and will intervene, if they can.").also { stage++ }
+                126 -> npcl(Chathead.FRIENDLY, "Other familiars will not fight, for various reasons, but they may provide bonuses in other tasks. Some will even carry your items for you, if you need them to.").also { stage++ }
+                127 -> playerl(Chathead.HAPPY, "Amazing!").also { stage++ }
+                128 -> npcl(Chathead.FRIENDLY, "Would you like to know anything else about Summoning?").also { stage = 106 }
                 // Tell me about special moves.
-                129 -> npcl(FaceAnim.FRIENDLY, "Well, if a Summoning pouch is split apart at an obelisk, then the energy it contained will reconstitute itself - transform - into a scroll.").also { stage++ }
-                130 -> npcl(FaceAnim.FRIENDLY, "This scroll can then be used to make your familiar perform its special move.").also { stage++ }
-                131 -> npcl(FaceAnim.FRIENDLY, "For example, spirit wolves are able to Howl, scaring away an opponent for a short period of time.").also { stage++ }
-                132 -> playerl(FaceAnim.NEUTRAL, "Or longer, in the case of that giant wolpertinger.").also { stage++ }
-                133 -> npcl(FaceAnim.FRIENDLY, "Indeed!").also { stage++ }
-                134 -> npcl(FaceAnim.FRIENDLY, "Well, each familiar has its own special move, and you can only use scrolls on the familiar that it applies to.").also { stage++ }
-                135 -> npcl(FaceAnim.FRIENDLY, "For example, a spirit wolf will only look at you oddly if you wish it to perform a dreadfowl special move.").also { stage++ }
-                136 -> playerl(FaceAnim.HALF_ASKING, "So, what sort of special moves are there?").also { stage++ }
-                137 -> npcl(FaceAnim.FRIENDLY, "The special moves are as varied as the familiars themselves.").also { stage++ }
-                138 -> npcl(FaceAnim.FRIENDLY, "A good rule of thumb is that if a familiar helps you in combat, then its special move is likely to damage attackers when you use a scroll.").also { stage++ }
-                139 -> npcl(FaceAnim.FRIENDLY, "On the other hand, if a familiar is more peaceful by nature, then its special move might heal or provide means to train your other skills - that sort of thing.").also { stage++ }
-                140 -> playerl(FaceAnim.HALF_ASKING, "Are the familiar's special moves similar to its normal abilities?").also { stage++ }
-                141 -> npcl(FaceAnim.FRIENDLY, "In general, no. But some familiars' special moves can be a more powerful version of their normal ability.").also { stage++ }
-                142 -> npcl(FaceAnim.FRIENDLY, "Take the spirit wolf, for example. Its special move and its normal ability are essentially the same.").also { stage++ }
-                143 -> npcl(FaceAnim.FRIENDLY, "However, the special move can be used on any nearby opponent, while the normal ability only works on those opponents you are currently fighting.").also { stage++ }
-                144 -> npcl(FaceAnim.FRIENDLY, "If your familiar is fighting with you, it will use its normal ability whenever it can.").also { stage++ }
-                145 -> npcl(FaceAnim.FRIENDLY, "It won't however, use its special move unless you have expressly asked it to, by activating a scroll.").also { stage++ }
-                146 -> playerl(FaceAnim.HAPPY, "I see. Thanks for the information.").also { stage++ }
-                147 -> npcl(FaceAnim.FRIENDLY, "Would you like to know anything else about Summoning?").also { stage = 106 }
+                129 -> npcl(Chathead.FRIENDLY, "Well, if a Summoning pouch is split apart at an obelisk, then the energy it contained will reconstitute itself - transform - into a scroll.").also { stage++ }
+                130 -> npcl(Chathead.FRIENDLY, "This scroll can then be used to make your familiar perform its special move.").also { stage++ }
+                131 -> npcl(Chathead.FRIENDLY, "For example, spirit wolves are able to Howl, scaring away an opponent for a short period of time.").also { stage++ }
+                132 -> playerl(Chathead.NEUTRAL, "Or longer, in the case of that giant wolpertinger.").also { stage++ }
+                133 -> npcl(Chathead.FRIENDLY, "Indeed!").also { stage++ }
+                134 -> npcl(Chathead.FRIENDLY, "Well, each familiar has its own special move, and you can only use scrolls on the familiar that it applies to.").also { stage++ }
+                135 -> npcl(Chathead.FRIENDLY, "For example, a spirit wolf will only look at you oddly if you wish it to perform a dreadfowl special move.").also { stage++ }
+                136 -> playerl(Chathead.HALF_ASKING, "So, what sort of special moves are there?").also { stage++ }
+                137 -> npcl(Chathead.FRIENDLY, "The special moves are as varied as the familiars themselves.").also { stage++ }
+                138 -> npcl(Chathead.FRIENDLY, "A good rule of thumb is that if a familiar helps you in combat, then its special move is likely to damage attackers when you use a scroll.").also { stage++ }
+                139 -> npcl(Chathead.FRIENDLY, "On the other hand, if a familiar is more peaceful by nature, then its special move might heal or provide means to train your other skills - that sort of thing.").also { stage++ }
+                140 -> playerl(Chathead.HALF_ASKING, "Are the familiar's special moves similar to its normal abilities?").also { stage++ }
+                141 -> npcl(Chathead.FRIENDLY, "In general, no. But some familiars' special moves can be a more powerful version of their normal ability.").also { stage++ }
+                142 -> npcl(Chathead.FRIENDLY, "Take the spirit wolf, for example. Its special move and its normal ability are essentially the same.").also { stage++ }
+                143 -> npcl(Chathead.FRIENDLY, "However, the special move can be used on any nearby opponent, while the normal ability only works on those opponents you are currently fighting.").also { stage++ }
+                144 -> npcl(Chathead.FRIENDLY, "If your familiar is fighting with you, it will use its normal ability whenever it can.").also { stage++ }
+                145 -> npcl(Chathead.FRIENDLY, "It won't however, use its special move unless you have expressly asked it to, by activating a scroll.").also { stage++ }
+                146 -> playerl(Chathead.HAPPY, "I see. Thanks for the information.").also { stage++ }
+                147 -> npcl(Chathead.FRIENDLY, "Would you like to know anything else about Summoning?").also { stage = 106 }
                 // Tell me about charged items.
-                149 -> npcl(FaceAnim.FRIENDLY, "If not, then you can simply buy a set of antlers or a lizard skull from me. You can take an item that can be charged, usually a headdress, and attach scrolls to them.").also { stage++ }
-                150 -> npcl(FaceAnim.FRIENDLY, "The scrolls are then stored in the headdress. Aggressive combat scrolls, however, are the only ones that can be used in this way.").also { stage++ }
-                151 -> playerl(FaceAnim.HALF_ASKING, "Why is that?").also { stage++ }
-                152 -> npcl(FaceAnim.FRIENDLY, "Well, a scroll in a charged item will only be activated when it is hit with enough power.").also { stage++ }
-                153 -> npcl(FaceAnim.FRIENDLY, "Since this can only happen from the impact of combat, it makes sense that only combat-based scrolls can be stored here.").also { stage++ }
-                154 -> npcl(FaceAnim.FRIENDLY, "The activated scroll will then be sensed by your familiar, and it will defend you.").also { stage++ }
-                155 -> playerl(FaceAnim.NEUTRAL, "What sort of impact are we talking about here?").also { stage++ }
-                156 -> npcl(FaceAnim.FRIENDLY, "Oh, nothing too serious: stabbings, explosions, arrows to the torso - that sort of thing.").also { stage++ }
-                157 -> playerl(FaceAnim.HALF_ASKING, "What?").also { stage++ }
-                158 -> npcl(FaceAnim.FRIENDLY, "Oh, come now; a strapping lad like you will barely feel it. Your opponent, however, will certainly feel the power of your retaliation!").also { stage++ }
-                159 -> npcl(FaceAnim.FRIENDLY, "Anyway, one impact is not enough; it will take a series of strikes to activate the power in the charged item.").also { stage++ }
-                160 -> playerl(FaceAnim.NEUTRAL, "So, will this allow familiars to perform the special moves of other familiars? Or will it work if I have no familiar out?").also { stage++ }
-                161 -> npcl(FaceAnim.FRIENDLY, "No. As with the normal method of instigating a special move, the correct scroll is required for the correct familiar.").also { stage++ }
-                162 -> npcl(FaceAnim.FRIENDLY, "Even if some dreadfowl scroll power was hanging in the air, a spirit wolf would not be able to do anything with it.").also { stage++ }
-                163 -> playerl(FaceAnim.NEUTRAL, "What happens when the item runs out of charge? Do they disintegrate or something?").also { stage++ }
-                164 -> npcl(FaceAnim.FRIENDLY, "Only if you've made them shoddily!").also { stage++ }
-                165 -> npcl(FaceAnim.FRIENDLY, "The items should be useful for a long time. When you run out of charges, you simply need to attach more scrolls.").also { stage++ }
-                166 -> playerl(FaceAnim.NEUTRAL, "That's a relief.").also { stage++ }
-                167 -> npcl(FaceAnim.FRIENDLY, "Would you like to know anything else about Summoning?").also { stage = 106 }
+                149 -> npcl(Chathead.FRIENDLY, "If not, then you can simply buy a set of antlers or a lizard skull from me. You can take an item that can be charged, usually a headdress, and attach scrolls to them.").also { stage++ }
+                150 -> npcl(Chathead.FRIENDLY, "The scrolls are then stored in the headdress. Aggressive combat scrolls, however, are the only ones that can be used in this way.").also { stage++ }
+                151 -> playerl(Chathead.HALF_ASKING, "Why is that?").also { stage++ }
+                152 -> npcl(Chathead.FRIENDLY, "Well, a scroll in a charged item will only be activated when it is hit with enough power.").also { stage++ }
+                153 -> npcl(Chathead.FRIENDLY, "Since this can only happen from the impact of combat, it makes sense that only combat-based scrolls can be stored here.").also { stage++ }
+                154 -> npcl(Chathead.FRIENDLY, "The activated scroll will then be sensed by your familiar, and it will defend you.").also { stage++ }
+                155 -> playerl(Chathead.NEUTRAL, "What sort of impact are we talking about here?").also { stage++ }
+                156 -> npcl(Chathead.FRIENDLY, "Oh, nothing too serious: stabbings, explosions, arrows to the torso - that sort of thing.").also { stage++ }
+                157 -> playerl(Chathead.HALF_ASKING, "What?").also { stage++ }
+                158 -> npcl(Chathead.FRIENDLY, "Oh, come now; a strapping lad like you will barely feel it. Your opponent, however, will certainly feel the power of your retaliation!").also { stage++ }
+                159 -> npcl(Chathead.FRIENDLY, "Anyway, one impact is not enough; it will take a series of strikes to activate the power in the charged item.").also { stage++ }
+                160 -> playerl(Chathead.NEUTRAL, "So, will this allow familiars to perform the special moves of other familiars? Or will it work if I have no familiar out?").also { stage++ }
+                161 -> npcl(Chathead.FRIENDLY, "No. As with the normal method of instigating a special move, the correct scroll is required for the correct familiar.").also { stage++ }
+                162 -> npcl(Chathead.FRIENDLY, "Even if some dreadfowl scroll power was hanging in the air, a spirit wolf would not be able to do anything with it.").also { stage++ }
+                163 -> playerl(Chathead.NEUTRAL, "What happens when the item runs out of charge? Do they disintegrate or something?").also { stage++ }
+                164 -> npcl(Chathead.FRIENDLY, "Only if you've made them shoddily!").also { stage++ }
+                165 -> npcl(Chathead.FRIENDLY, "The items should be useful for a long time. When you run out of charges, you simply need to attach more scrolls.").also { stage++ }
+                166 -> playerl(Chathead.NEUTRAL, "That's a relief.").also { stage++ }
+                167 -> npcl(Chathead.FRIENDLY, "Would you like to know anything else about Summoning?").also { stage = 106 }
                 // Tell me about pets.
-                168 -> npcl(FaceAnim.FRIENDLY, "Essentially, the higher the Summoning level an adventurer has, the more they become in tune with nature.").also { stage++ }
-                169 -> npcl(FaceAnim.FRIENDLY, "As a result, they can approach animals that would otherwise run away from them.").also { stage++ }
-                170 -> npcl(FaceAnim.FRIENDLY, "This means that you will be able to befriend and raise various animals from around the world.").also { stage++ }
-                171 -> playerl(FaceAnim.NEUTRAL, "So, what will I need to do to raise these pets?").also { stage++ }
-                172 -> npcl(FaceAnim.FRIENDLY, "Oh, most of them will be quite content to follow you around. You just have to feed them and make sure they are generally healthy.").also { stage++ }
-                173 -> npcl(FaceAnim.FRIENDLY, "It is the goal of every summoner to be able to raise a dragon, yet few have been able to perform this feat.").also { stage++ }
-                174 -> playerl(FaceAnim.NEUTRAL, "Wow! Imagine riding around on a dragon - even fighting with it!").also { stage++ }
-                175 -> npcl(FaceAnim.FRIENDLY, "That's not the right attitude at all!").also { stage++ }
-                176 -> playerl(FaceAnim.HALF_ASKING, "What?").also { stage++ }
-                177 -> npcl(FaceAnim.FRIENDLY, "When you raise a pet it becomes your responsibility - your friend.").also { stage++ }
-                178 -> npcl(FaceAnim.FRIENDLY, "You can't ride into battle on your friend, or make them fight for you. These are not spiritual familiars: if they die, they die!").also { stage++ }
-                179 -> playerl(FaceAnim.NEUTRAL, "I didn't realise.").also { stage++ }
-                180 -> npcl(FaceAnim.FRIENDLY, "Well, now you know.").also { stage++ }
-                181 -> npcl(FaceAnim.FRIENDLY, "Pets do not fight for you, cast spells or have strange abilities, and you may certainly not ride around on them.").also { stage++ }
-                182 -> npcl(FaceAnim.FRIENDLY, "They are animals you raise from birth to follow you wherever you go.").also { stage++ }
-                183 -> npcl(FaceAnim.FRIENDLY, "Remember that and take good care of them.").also { stage++ }
-                184 -> playerl(FaceAnim.HAPPY, "I will!").also { stage++ }
-                185 -> npcl(FaceAnim.FRIENDLY, "Would you like to know anything else about Summoning?").also { stage = 106 }
+                168 -> npcl(Chathead.FRIENDLY, "Essentially, the higher the Summoning level an adventurer has, the more they become in tune with nature.").also { stage++ }
+                169 -> npcl(Chathead.FRIENDLY, "As a result, they can approach animals that would otherwise run away from them.").also { stage++ }
+                170 -> npcl(Chathead.FRIENDLY, "This means that you will be able to befriend and raise various animals from around the world.").also { stage++ }
+                171 -> playerl(Chathead.NEUTRAL, "So, what will I need to do to raise these pets?").also { stage++ }
+                172 -> npcl(Chathead.FRIENDLY, "Oh, most of them will be quite content to follow you around. You just have to feed them and make sure they are generally healthy.").also { stage++ }
+                173 -> npcl(Chathead.FRIENDLY, "It is the goal of every summoner to be able to raise a dragon, yet few have been able to perform this feat.").also { stage++ }
+                174 -> playerl(Chathead.NEUTRAL, "Wow! Imagine riding around on a dragon - even fighting with it!").also { stage++ }
+                175 -> npcl(Chathead.FRIENDLY, "That's not the right attitude at all!").also { stage++ }
+                176 -> playerl(Chathead.HALF_ASKING, "What?").also { stage++ }
+                177 -> npcl(Chathead.FRIENDLY, "When you raise a pet it becomes your responsibility - your friend.").also { stage++ }
+                178 -> npcl(Chathead.FRIENDLY, "You can't ride into battle on your friend, or make them fight for you. These are not spiritual familiars: if they die, they die!").also { stage++ }
+                179 -> playerl(Chathead.NEUTRAL, "I didn't realise.").also { stage++ }
+                180 -> npcl(Chathead.FRIENDLY, "Well, now you know.").also { stage++ }
+                181 -> npcl(Chathead.FRIENDLY, "Pets do not fight for you, cast spells or have strange abilities, and you may certainly not ride around on them.").also { stage++ }
+                182 -> npcl(Chathead.FRIENDLY, "They are animals you raise from birth to follow you wherever you go.").also { stage++ }
+                183 -> npcl(Chathead.FRIENDLY, "Remember that and take good care of them.").also { stage++ }
+                184 -> playerl(Chathead.HAPPY, "I will!").also { stage++ }
+                185 -> npcl(Chathead.FRIENDLY, "Would you like to know anything else about Summoning?").also { stage = 106 }
                 34 -> npc("If you like! It's good to see you training.").also { stage++ }
                 35 -> end().also { openNpcShop(player, NPCs.PIKKUPSTIX_6971) }
                 400 -> npc("Of course. Skillcapes are a symbol of achievement. Only", "people who have mastered a skill and reached level 99 can", "get their hands on them and gain the benefits they carry.", "Is there something else I can help you with perhaps?").also { stage++ }
                 401 -> sendOptions(player, "Choose an option:", "So, what's Summoning all about, then?", "Can I buy some Summoning supplies?", "Please tell me about skillcapes.").also { stage = 1 }
                 599 -> npc("Why yes you can! I must warn you that they cost", "a total of 99000 coins. Do you wish to still", "buy a Skillcape of Summoning?").also { stage = 601 }
                 600 -> when (buttonId) {
-                    1 -> player(FaceAnim.HALF_ASKING,"So, what's summoning all about, then?").also { stage = 10 }
-                    2 -> player(FaceAnim.HALF_ASKING,"Can I buy some summoning supplies, please?").also { stage = 34 }
-                    3 -> player(FaceAnim.HALF_ASKING,"Can I buy a Skillcape of Summoning?").also { stage = 599 }
+                    1 -> player(Chathead.HALF_ASKING,"So, what's summoning all about, then?").also { stage = 10 }
+                    2 -> player(Chathead.HALF_ASKING,"Can I buy some summoning supplies, please?").also { stage = 34 }
+                    3 -> player(Chathead.HALF_ASKING,"Can I buy a Skillcape of Summoning?").also { stage = 599 }
 
                 }
                 601 -> options("Yes.", "No.").also { stage++ }

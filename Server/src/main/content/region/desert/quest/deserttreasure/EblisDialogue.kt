@@ -568,7 +568,7 @@ class EblisDialogueFile : DialogueFile() {
                     // Missing ingredients
                     10 -> {
                         npc(
-                            FaceAnim.NEUTRAL,
+                            Chathead.NEUTRAL,
                             "${12 - getAttribute(player!!, DesertTreasure.attributeCountMagicLogs, 0)} magic logs",
                             "${6 - getAttribute(player!!, DesertTreasure.attributeCountSteelBars, 0)} steel bars",
                             "${6 - getAttribute(player!!, DesertTreasure.attributeCountMoltenGlass, 0)} molten glass"
@@ -578,7 +578,7 @@ class EblisDialogueFile : DialogueFile() {
 
                     11 -> {
                         npc(
-                            FaceAnim.NEUTRAL,
+                            Chathead.NEUTRAL,
                             "${1 - getAttribute(player!!, DesertTreasure.attributeCountBones, 0)} bones,",
                             "${1 - getAttribute(player!!, DesertTreasure.attributeCountAshes, 0)} ashes,",
                             "${1 - getAttribute(player!!, DesertTreasure.attributeCountCharcoal, 0)} charcoal",

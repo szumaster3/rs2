@@ -33,21 +33,21 @@ class CharlieTheCookDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> player("I'm a fellow member of the Phoenix Gang.").also { stage = 3 }
                 3 -> player("Just exploring.").also { stage = 2 }
             }
-            2 -> npc(FaceAnim.ANNOYED, "Well, get out! This kitchen isn't for exploring.", "It's a private establishment! It's out of bounds", "to customers!").also { stage = END_DIALOGUE }
-            3 -> npc(FaceAnim.THINKING, "Ah, a fellow Phoenix! So, tell me compadre...", "What brings you to sunny Brimhaven?").also { stage++ }
+            2 -> npc(Chathead.ANNOYED, "Well, get out! This kitchen isn't for exploring.", "It's a private establishment! It's out of bounds", "to customers!").also { stage = END_DIALOGUE }
+            3 -> npc(Chathead.THINKING, "Ah, a fellow Phoenix! So, tell me compadre...", "What brings you to sunny Brimhaven?").also { stage++ }
             4 -> options("Sun, sand, and the fresh sea air!", "I want to steal Scarface Pete's candlesticks.").also { stage++ }
             5 -> when (buttonId) {
-                1 -> player(FaceAnim.HAPPY, "Sun, sand, and the fresh sea air!").also { stage++ }
-                2 -> player(FaceAnim.NEUTRAL, "I want to steal Scarface Pete's candlesticks.").also { stage = 8 }
+                1 -> player(Chathead.HAPPY, "Sun, sand, and the fresh sea air!").also { stage++ }
+                2 -> player(Chathead.NEUTRAL, "I want to steal Scarface Pete's candlesticks.").also { stage = 8 }
             }
-            6 -> npc(FaceAnim.NEUTRAL, "Well, can't say I blame you, compadre.", "I used to be a city boy myself, but have to admit", "it's a lot nicer living here nowadays. Brimhaven's", "certainly good for it.").also { stage++ }
-            7 -> npc(FaceAnim.NEUTRAL, "I also want to steal Scarface Pete's candlesticks.").also { stage++ }
-            8 -> npc(FaceAnim.NEUTRAL, "Ah yes, of course. The candlesticks.", "Well, I have to be honest with you, compadre, we haven't made", "much progress in that task ourselves so far.").also { stage++ }
-            9 -> npc(FaceAnim.NEUTRAL, "We can however offer a little assistance.", "Setting up this restaurant was the start of things;", "we have a secret door out the back of here that leads", "through the back of Cap'n Arnav's garden.").also { stage++ }
-            10 -> npc(FaceAnim.NEUTRAL,"Now, at the other side of Cap'n Arnav's garden,", "is an old side entrance to Scarface Pete's mansion.", "It seems to have been blocked off from the rest of", "the mansion some years ago and we can't seem to find a way through.").also { stage++ }
-            11 -> npc(FaceAnim.NEUTRAL,"We're positive this is the key to entering", "the house undetected, however, and I promise to let", "you know if we find anything there.").also { stage++ }
-            12 -> player(FaceAnim.HALF_ASKING,"Mind if I check it out for myself?").also { stage++ }
-            13 -> npc(FaceAnim.FRIENDLY,"Not at all! The more minds we have working", "on the problem, the quicker we get that loot!").also { stage = END_DIALOGUE }
+            6 -> npc(Chathead.NEUTRAL, "Well, can't say I blame you, compadre.", "I used to be a city boy myself, but have to admit", "it's a lot nicer living here nowadays. Brimhaven's", "certainly good for it.").also { stage++ }
+            7 -> npc(Chathead.NEUTRAL, "I also want to steal Scarface Pete's candlesticks.").also { stage++ }
+            8 -> npc(Chathead.NEUTRAL, "Ah yes, of course. The candlesticks.", "Well, I have to be honest with you, compadre, we haven't made", "much progress in that task ourselves so far.").also { stage++ }
+            9 -> npc(Chathead.NEUTRAL, "We can however offer a little assistance.", "Setting up this restaurant was the start of things;", "we have a secret door out the back of here that leads", "through the back of Cap'n Arnav's garden.").also { stage++ }
+            10 -> npc(Chathead.NEUTRAL,"Now, at the other side of Cap'n Arnav's garden,", "is an old side entrance to Scarface Pete's mansion.", "It seems to have been blocked off from the rest of", "the mansion some years ago and we can't seem to find a way through.").also { stage++ }
+            11 -> npc(Chathead.NEUTRAL,"We're positive this is the key to entering", "the house undetected, however, and I promise to let", "you know if we find anything there.").also { stage++ }
+            12 -> player(Chathead.HALF_ASKING,"Mind if I check it out for myself?").also { stage++ }
+            13 -> npc(Chathead.FRIENDLY,"Not at all! The more minds we have working", "on the problem, the quicker we get that loot!").also { stage = END_DIALOGUE }
         }
         return true
     }
@@ -61,7 +61,7 @@ class CharlieTheCookDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
             0 -> {
-                npc(FaceAnim.ANGRY, "Hey! What are you doing back here?")
+                npc(Chathead.ANGRY, "Hey! What are you doing back here?")
                 stage = 2
             }
 
@@ -105,7 +105,7 @@ class CharlieTheCookDialogueFile : DialogueFile() {
 
             31 -> {
                 npcl(
-                    FaceAnim.ANGRY,
+                    Chathead.ANGRY,
                     "Well, get out! This kitchen isn't for exploring. It's a private establishment! It's out of bounds to customers!"
                 )
                 endFile()

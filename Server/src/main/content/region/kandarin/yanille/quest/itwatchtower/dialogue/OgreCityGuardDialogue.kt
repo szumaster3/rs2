@@ -6,7 +6,7 @@ import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.QueueStrength
@@ -42,7 +42,7 @@ class OgreCityGuardDialogue(player: Player? = null) : Dialogue(player) {
                 }
             )
         } else {
-            npc(FaceAnim.OLD_DEFAULT, "Stop, creature! Only ogres and their friends allowed in", "this city. Show me a sign of companionship, like a lost", "relic or somefing, and you may pass.")
+            npc(Chathead.OLD_DEFAULT, "Stop, creature! Only ogres and their friends allowed in", "this city. Show me a sign of companionship, like a lost", "relic or somefing, and you may pass.")
             sendMessage(player, "The guard pushes you back down the hill.")
             handleGatePassage(player!!, Location.create(2546, 3065, 0), openGate = false)
         }
@@ -64,7 +64,7 @@ class BattlementDialogue : DialogueFile() {
         when(stage) {
             0 -> {
                 face(player!!, npc!!)
-                npc(FaceAnim.OLD_DEFAULT,"Oi! Where do you think you are going? You are for", "the cooking pot!").also { stage++ }
+                npc(Chathead.OLD_DEFAULT,"Oi! Where do you think you are going? You are for", "the cooking pot!").also { stage++ }
             }
             1 -> if(!getAttribute(player!!, GameAttributes.WATCHTOWER_ROCK_CAKE, false)) {
                 showTopics(
@@ -72,27 +72,27 @@ class BattlementDialogue : DialogueFile() {
                     Topic("Not if I can help it.", 5)
                 )
             } else {
-                npcl(FaceAnim.OLD_DEFAULT, "Stop, creature! Oh it's you. Well, what have you got for us, then?").also { stage = 13 }
+                npcl(Chathead.OLD_DEFAULT, "Stop, creature! Oh it's you. Well, what have you got for us, then?").also { stage = 13 }
             }
-            2 -> npc(FaceAnim.OLD_DEFAULT, "Prove it to us with a gift. Get us something from the", "market.").also { stage++ }
-            3 -> player(FaceAnim.HALF_ASKING, "Like what?").also { stage++ }
-            4 -> npc(FaceAnim.OLD_DEFAULT, "Surprise us...").also {
+            2 -> npc(Chathead.OLD_DEFAULT, "Prove it to us with a gift. Get us something from the", "market.").also { stage++ }
+            3 -> player(Chathead.HALF_ASKING, "Like what?").also { stage++ }
+            4 -> npc(Chathead.OLD_DEFAULT, "Surprise us...").also {
                 setAttribute(player!!, GameAttributes.WATCHTOWER_ROCK_CAKE, true)
                 stage = END_DIALOGUE
             }
-            5 -> npc(FaceAnim.OLD_DEFAULT, "You can help by being tonight's dinner, or", "you can go away.").also { stage++ }
-            6 -> npc(FaceAnim.OLD_NEUTRAL, "Now, which shall it be?").also { stage++ }
+            5 -> npc(Chathead.OLD_DEFAULT, "You can help by being tonight's dinner, or", "you can go away.").also { stage++ }
+            6 -> npc(Chathead.OLD_NEUTRAL, "Now, which shall it be?").also { stage++ }
             7 -> showTopics(
                 Topic("Okay, okay, I'm going.", 8),
                 Topic("I tire of ogres, prepare to die!", 12)
             )
-            8 -> npc(FaceAnim.OLD_DEFAULT, "Back to whence you came!").also { stage++ }
+            8 -> npc(Chathead.OLD_DEFAULT, "Back to whence you came!").also { stage++ }
             9 -> {
                 end()
                 sendMessage(player!!, "The guard pushes you out of the city.")
                 handleGatePassage(player!!, Location.create(2546, 3065), openGate = false)
             }
-            10 -> npc(FaceAnim.OLD_DEFAULT, "Well, well, look at this. My favourite: rock cake! Okay,", "we will let it through.").also { stage++ }
+            10 -> npc(Chathead.OLD_DEFAULT, "Well, well, look at this. My favourite: rock cake! Okay,", "we will let it through.").also { stage++ }
             11 -> {
                 endFile()
                 val destination = player!!.location.transform(2,0,0)
@@ -101,18 +101,18 @@ class BattlementDialogue : DialogueFile() {
             }
             12 -> {
                 end()
-                npc(FaceAnim.OLD_DEFAULT, "Grrrrr!")
+                npc(Chathead.OLD_DEFAULT, "Grrrrr!")
                 animate(npc!!, 359)
                 impact(player!!, 3, ImpactHandler.HitsplatType.NORMAL)
             }
             13 -> {
                 if(!removeItem(player!!, Items.ROCK_CAKE_2379)) {
-                    player(FaceAnim.HALF_GUILTY, "I didn't bring anything.").also { stage++ }
+                    player(Chathead.HALF_GUILTY, "I didn't bring anything.").also { stage++ }
                 } else {
-                    player(FaceAnim.HALF_ASKING, "How about this?").also { stage = 10 }
+                    player(Chathead.HALF_ASKING, "How about this?").also { stage = 10 }
                 }
             }
-            14 -> npc(FaceAnim.OLD_DEFAULT, "Didn't bring anything? In that case shove off!").also { stage = 9 }
+            14 -> npc(Chathead.OLD_DEFAULT, "Didn't bring anything? In that case shove off!").also { stage = 9 }
         }
     }
 }
@@ -124,21 +124,21 @@ class OgreGuardNorthWestGateDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.OGRE_GUARD2_859)
         when(stage) {
-            0 -> npc(FaceAnim.OLD_DEFAULT, "Well, what proof of friendship did you bring?").also { stage++ }
+            0 -> npc(Chathead.OLD_DEFAULT, "Well, what proof of friendship did you bring?").also { stage++ }
             1 -> if(inInventory(player!!, Items.OGRE_RELIC_2372)) {
-                player(FaceAnim.NEUTRAL, "I have a relic from a chieftain.").also { stage++ }
+                player(Chathead.NEUTRAL, "I have a relic from a chieftain.").also { stage++ }
             } else {
-                player(FaceAnim.HALF_GUILTY, "I don't have anything.").also { stage = 4 }
+                player(Chathead.HALF_GUILTY, "I don't have anything.").also { stage = 4 }
             }
 
-            2 -> npc(FaceAnim.OLD_DEFAULT,"It's got the statue of Dalgroth. Welcome to Gu'Tanoth,", "friend of the ogres.").also { stage++ }
+            2 -> npc(Chathead.OLD_DEFAULT,"It's got the statue of Dalgroth. Welcome to Gu'Tanoth,", "friend of the ogres.").also { stage++ }
             3 -> {
                 end()
                 handleGatePassage(player!!, Location.create(2503, 3062, 0), openGate = true)
                 setAttribute(player!!, GameAttributes.WATCHTOWER_GATE_UNLOCK, true)
                 stage = END_DIALOGUE
             }
-            4 -> npc(FaceAnim.OLD_DEFAULT,"Why have you returned with no proof of companionship?", "Back to whence you came!").also { stage++ }
+            4 -> npc(Chathead.OLD_DEFAULT,"Why have you returned with no proof of companionship?", "Back to whence you came!").also { stage++ }
             5 -> {
                 end()
                 sendMessage(player!!, "The guard pushes you back down the hill.")
@@ -159,24 +159,24 @@ class OgreGuardSouthEastGateDialogue : DialogueFile() {
         when(stage) {
             0 -> {
                 if (getAttribute(player!!, GameAttributes.WATCHTOWER_GOLD_GATE_UNLOCK, false)) {
-                    npc(FaceAnim.OLD_DEFAULT, "I know you creature, you may pass")
+                    npc(Chathead.OLD_DEFAULT, "I know you creature, you may pass")
                     stage = END_DIALOGUE
                     return
                 }
 
                 if (getAttribute(player!!, GameAttributes.WATCHTOWER_BRING_GOLD, false)) {
-                    npc(FaceAnim.OLD_DEFAULT, "Creature, did you bring me the gold?").also { stage = 6 }
+                    npc(Chathead.OLD_DEFAULT, "Creature, did you bring me the gold?").also { stage = 6 }
                 } else {
-                    npc(FaceAnim.OLD_DEFAULT, "Halt!").also { stage++ }
+                    npc(Chathead.OLD_DEFAULT, "Halt!").also { stage++ }
                 }
             }
-            1 -> npc(FaceAnim.OLD_DEFAULT,"You cannot pass here.").also { stage++ }
-            2 -> player(FaceAnim.HALF_WORRIED, "I am a friend to ogres.").also { stage++ }
-            3 -> npc(FaceAnim.OLD_DEFAULT,"You will be my friend only with gold.").also { stage++ }
-            4 -> npcl(FaceAnim.OLD_DEFAULT, "Bring me a bar of pure gold and i will let you pass.").also { stage++ }
+            1 -> npc(Chathead.OLD_DEFAULT,"You cannot pass here.").also { stage++ }
+            2 -> player(Chathead.HALF_WORRIED, "I am a friend to ogres.").also { stage++ }
+            3 -> npc(Chathead.OLD_DEFAULT,"You will be my friend only with gold.").also { stage++ }
+            4 -> npcl(Chathead.OLD_DEFAULT, "Bring me a bar of pure gold and i will let you pass.").also { stage++ }
             5 -> {
                 end()
-                npc(FaceAnim.OLD_ANGRY1,"For now - begone!")
+                npc(Chathead.OLD_ANGRY1,"For now - begone!")
                 sendMessage(player!!, "The guard pushes you outside the city.")
                 handleGatePassage(player!!, Location.create(2546, 3065, 0), openGate = false)
                 setAttribute(player!!, GameAttributes.WATCHTOWER_BRING_GOLD, true)
@@ -186,12 +186,12 @@ class OgreGuardSouthEastGateDialogue : DialogueFile() {
             } else {
                 player("No I don't have it.").also { stage = 8 }
             }
-            7 -> npc(FaceAnim.OLD_NEUTRAL, "It's brought it! On your way.").also {
+            7 -> npc(Chathead.OLD_NEUTRAL, "It's brought it! On your way.").also {
                 setAttribute(player!!, GameAttributes.WATCHTOWER_GOLD_GATE_UNLOCK, true)
                 stage = END_DIALOGUE
             }
-            8 -> npc(FaceAnim.OLD_DEFAULT, "No gold, no passage!").also { stage++ }
-            9 -> npc(FaceAnim.OLD_ANGRY1, "Get out of this city!").also {
+            8 -> npc(Chathead.OLD_DEFAULT, "No gold, no passage!").also { stage++ }
+            9 -> npc(Chathead.OLD_ANGRY1, "Get out of this city!").also {
                 handleGatePassage(player!!, Location.create(2546, 3065, 0), openGate = false)
                 stage = END_DIALOGUE
             }

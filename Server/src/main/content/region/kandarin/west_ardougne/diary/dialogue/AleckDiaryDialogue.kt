@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import core.api.*
 import core.game.diary.DiaryLevel
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
@@ -31,31 +31,31 @@ class AleckDiaryDialogue : DialogueFile() {
                     npc("How's the cloak?").also { stage = 20 }
                 else -> showMenu(p, diary)
             }
-            1 -> npcl(FaceAnim.FRIENDLY, "Oh! So you have, well done! I have a lovely cloak here for you.").also { stage = 2 }
+            1 -> npcl(Chathead.FRIENDLY, "Oh! So you have, well done! I have a lovely cloak here for you.").also { stage = 2 }
             2 -> {
                 if (!Diary.flagRewarded(p, DiaryType.ARDOUGNE, 2)) { end(); return }
                 sendDoubleItemDialogue(p, Items.ARDOUGNE_CLOAK_3_15349, Items.ANTIQUE_LAMP_15350, "Aleck hands you a cloak and a lamp.")
                 stage = 3
             }
-            3 -> npcl(FaceAnim.FRIENDLY, "There you are. I think you'll find you can now, umm, shall we say 'expropriate' things around the world more easily while wearing that cloak.").also { stage = 4 }
-            4 -> npcl(FaceAnim.FRIENDLY, "Also, you may find Cromperty can help you out with your runecrafting. There may be other effects, too; it's quite an enigma.").also { stage = 5 }
+            3 -> npcl(Chathead.FRIENDLY, "There you are. I think you'll find you can now, umm, shall we say 'expropriate' things around the world more easily while wearing that cloak.").also { stage = 4 }
+            4 -> npcl(Chathead.FRIENDLY, "Also, you may find Cromperty can help you out with your runecrafting. There may be other effects, too; it's quite an enigma.").also { stage = 5 }
             5 -> player("Thanks!").also { stage = 6 }
             6 -> npc("You're welcome.").also { stage = 0 }
-            10 -> npcl(FaceAnim.FRIENDLY, "My warmest congratulations! I expect you'll be wanting a reward, eh?").also { stage = 11 }
+            10 -> npcl(Chathead.FRIENDLY, "My warmest congratulations! I expect you'll be wanting a reward, eh?").also { stage = 11 }
             11 -> player("Yes please.").also { stage = 12 }
-            12 -> npcl(FaceAnim.FRIENDLY, "Well, it looks like you've explored pretty much everywhere! A suitable reward is in order.").also { stage = 13 }
+            12 -> npcl(Chathead.FRIENDLY, "Well, it looks like you've explored pretty much everywhere! A suitable reward is in order.").also { stage = 13 }
             13 -> player("Great! Thanks.").also { stage = 14 }
-            14 -> npcl(FaceAnim.HAPPY, "Wow, that is impressive! You've far surpassed my expectations, well done.").also { stage = 15 }
+            14 -> npcl(Chathead.HAPPY, "Wow, that is impressive! You've far surpassed my expectations, well done.").also { stage = 15 }
             15 -> {
                 if (!Diary.flagRewarded(p, DiaryType.ARDOUGNE, eliteLevel)) { end(); return }
                 sendItemDialogue(p, Items.ANTIQUE_LAMP_15351, "Aleck hands you four old lamps and does something to your cloak that you can't quite see.")
                 stage = 16
             }
-            16 -> npcl(FaceAnim.FRIENDLY, "There you are. That should help you with the cloak's reluctance to teleport you to the farming patch north of Ardougne more than once a day.").also { stage = 17 }
+            16 -> npcl(Chathead.FRIENDLY, "There you are. That should help you with the cloak's reluctance to teleport you to the farming patch north of Ardougne more than once a day.").also { stage = 17 }
             17 -> player("Thanks!").also { stage = 18 }
             18 -> npc("You're welcome.").also { stage = 0 }
             20 -> player("I lost it.").also { stage = 21 }
-            21 -> npcl(FaceAnim.FRIENDLY, "Really? Here, I found another in the storeroom.").also { stage = 22 }
+            21 -> npcl(Chathead.FRIENDLY, "Really? Here, I found another in the storeroom.").also { stage = 22 }
             22 -> {
                 if (!Diary.grantReplacement(p, DiaryType.ARDOUGNE, 2)) {
                     sendMessage(p, "You do not have enough space in your inventory for another cloak.")
@@ -67,23 +67,23 @@ class AleckDiaryDialogue : DialogueFile() {
             }
             30 -> {
                 if (!diary.unlockArdougneElite(p)) { end(); return }
-                npcl(FaceAnim.FRIENDLY, "There are five more tasks for you to complete. I've added them to your Achievement Diary.")
+                npcl(Chathead.FRIENDLY, "There are five more tasks for you to complete. I've added them to your Achievement Diary.")
                 stage = 90
             }
-            40 -> npcl(FaceAnim.FRIENDLY, "Very well: the Achievement System is a collection of deeds you may wish to complete while adventuring around the world.").also { stage = 41 }
+            40 -> npcl(Chathead.FRIENDLY, "Very well: the Achievement System is a collection of deeds you may wish to complete while adventuring around the world.").also { stage = 41 }
             41 -> npc("You can earn special rewards for completing certain", "achievements.").also { stage = 42 }
-            42 -> npcl(FaceAnim.FRIENDLY, "Some also give items that will help complete other achievements, and many count as progress towards the set for the area they're in.").also { stage = 43 }
+            42 -> npcl(Chathead.FRIENDLY, "Some also give items that will help complete other achievements, and many count as progress towards the set for the area they're in.").also { stage = 43 }
             43 -> showTopics(
                 Topic("Tell me about the set reward for this locality.", 44),
                 Topic("How do I claim these rewards?", 47),
                 Topic("Sorry, I was just leaving.", END_DIALOGUE)
             )
             44 -> npc("For completing the Ardougne set, you are presented", "with a cloak.").also { stage = 45 }
-            45 -> npcl(FaceAnim.FRIENDLY, "This cloak will become increasingly useful with each difficulty level of the set that you complete.").also { stage = 46 }
-            46 -> npcl(FaceAnim.FRIENDLY, "When you are presented with your rewards, you will be told of their uses.").also { stage = 43 }
-            47 -> npcl(FaceAnim.FRIENDLY, "You need to complete all of the Tasks in a set of a particular difficulty, then you can claim your reward.").also { stage = 48 }
-            48 -> npcl(FaceAnim.FRIENDLY, "Some of the Ardougne set's Tasks are simple, some will require certain skill levels, and some might require quests to be started or completed.").also { stage = 49 }
-            49 -> npcl(FaceAnim.FRIENDLY, "To claim your Ardougne set rewards, speak to Ardougne's town crier, Doctor Orbon in East Ardougne church, or myself.").also { stage = 43 }
+            45 -> npcl(Chathead.FRIENDLY, "This cloak will become increasingly useful with each difficulty level of the set that you complete.").also { stage = 46 }
+            46 -> npcl(Chathead.FRIENDLY, "When you are presented with your rewards, you will be told of their uses.").also { stage = 43 }
+            47 -> npcl(Chathead.FRIENDLY, "You need to complete all of the Tasks in a set of a particular difficulty, then you can claim your reward.").also { stage = 48 }
+            48 -> npcl(Chathead.FRIENDLY, "Some of the Ardougne set's Tasks are simple, some will require certain skill levels, and some might require quests to be started or completed.").also { stage = 49 }
+            49 -> npcl(Chathead.FRIENDLY, "To claim your Ardougne set rewards, speak to Ardougne's town crier, Doctor Orbon in East Ardougne church, or myself.").also { stage = 43 }
             50 -> showTopics(
                 IfTopic("Ardougne cloak 1", 51, canBuySpare(p, 0), true),
                 IfTopic("Ardougne cloak 2", 52, canBuySpare(p, 1), true),
@@ -93,7 +93,7 @@ class AleckDiaryDialogue : DialogueFile() {
             in 51..53 -> {
                 spareLevel = stage - 51
                 if (!canBuySpare(p, spareLevel)) { end(); return }
-                npcl(FaceAnim.FRIENDLY, "Ardougne cloak ${spareLevel + 1}? Yes, but I'm afraid it would cost you ${prices[spareLevel]} coins.")
+                npcl(Chathead.FRIENDLY, "Ardougne cloak ${spareLevel + 1}? Yes, but I'm afraid it would cost you ${prices[spareLevel]} coins.")
                 stage = 54
             }
             54 -> {

@@ -1,7 +1,7 @@
 package content.region.other.keldagrim.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,17 +17,17 @@ class InnKeeperDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.HALF_GUILTY, "Hello.")
+        player(Chathead.HALF_GUILTY, "Hello.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.CHILD_NEUTRAL, "Welcome to the King's Axe inn!", "What can I help you with?").also { stage++ }
-            1 -> player(FaceAnim.ASKING, "Can I have some beer please?").also { stage++ }
-            2 -> npc(FaceAnim.CHILD_NORMAL, "Go to the bar downstairs.", "I only deal with residents.").also { stage++ }
-            3 -> player(FaceAnim.THINKING, "Residents? People live here?").also { stage++ }
-            4 -> npc(FaceAnim.CHILD_LOUDLY_LAUGHING, "No, just guests that stay the night.").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.CHILD_NEUTRAL, "Welcome to the King's Axe inn!", "What can I help you with?").also { stage++ }
+            1 -> player(Chathead.ASKING, "Can I have some beer please?").also { stage++ }
+            2 -> npc(Chathead.CHILD_NORMAL, "Go to the bar downstairs.", "I only deal with residents.").also { stage++ }
+            3 -> player(Chathead.THINKING, "Residents? People live here?").also { stage++ }
+            4 -> npc(Chathead.CHILD_LOUDLY_LAUGHING, "No, just guests that stay the night.").also { stage = END_DIALOGUE }
         }
         return true
     }

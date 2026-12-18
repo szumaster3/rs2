@@ -1,6 +1,6 @@
 package content.global.skill.agility.courses.barbarian
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import content.region.kandarin.miniquest.barcrawl.BarcrawlManager
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue
@@ -88,7 +88,7 @@ class BarbarianGuardDialogue(player: Player? = null) : Dialogue(player) {
             12 -> if (!BarcrawlManager.getInstance(player!!).hasCard()) {
                 player("I've lost my barcrawl card...").also { stage = 14 }
             } else if (BarcrawlManager.getInstance(player!!).isFinished) {
-                playerl(FaceAnim.NEUTRAL, "I tink I jusht 'bout done dem all... but I losht count...").also { stage = 15 }
+                playerl(Chathead.NEUTRAL, "I tink I jusht 'bout done dem all... but I losht count...").also { stage = 15 }
             } else {
                 player("I haven't finished it yet.").also { stage++ }
             }

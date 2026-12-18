@@ -3,7 +3,7 @@ package content.region.kandarin.yanille.quest.handsand
 import core.api.*
 import core.game.activity.Cutscene
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import core.game.world.update.flag.context.Animation
@@ -64,8 +64,8 @@ class SandpitCutscene(player: Player) : Cutscene(player) {
 private class SandpitCutsceneEndDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when(stage) {
-            0 ->npcl(FaceAnim.HAPPY, "There, the sand pit will now magically refill. No more work for Bert!").also { stage++ }
-            1 ->npcl(FaceAnim.FRIENDLY, "We must find the rest of Clarence, I've sent some wizards out to some of the sandpits, would you please check the Entrana sandpit?").also {
+            0 ->npcl(Chathead.HAPPY, "There, the sand pit will now magically refill. No more work for Bert!").also { stage++ }
+            1 ->npcl(Chathead.FRIENDLY, "We must find the rest of Clarence, I've sent some wizards out to some of the sandpits, would you please check the Entrana sandpit?").also {
                 stage = END_DIALOGUE
             }
         }

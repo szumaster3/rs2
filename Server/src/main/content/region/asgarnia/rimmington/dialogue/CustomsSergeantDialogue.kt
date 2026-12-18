@@ -6,7 +6,7 @@ import core.api.hasRequirement
 import core.api.sendDialogue
 import core.api.sendPlainDialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.END_DIALOGUE
 
 /**
@@ -21,7 +21,7 @@ class CustomsSergeantDialogue : DialogueFile() {
             } else {
                 sendDialogue(player!!, "Customs Sergeant seems too busy to talk.").also { stage = END_DIALOGUE }
             }
-            1 -> player(FaceAnim.STRUGGLE, "Ahem.").also { stage++ }
+            1 -> player(Chathead.STRUGGLE, "Ahem.").also { stage++ }
             2 -> sendPlainDialogue(player!!, false, "Customs Sergeant: Push off, I'm busy.").also { stage++ }
             3 -> player("Okay.").also { stage++ }
             4 -> sendPlainDialogue(player!!, false, "Customs Sergeant: Now!").also { stage = END_DIALOGUE }

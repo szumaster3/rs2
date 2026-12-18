@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
@@ -33,7 +33,7 @@ class HopsDialogue(player: Player? = null) : Dialogue(player) {
 
         when {
             inRimmington && delivered -> {
-                npcl(FaceAnim.NEUTRAL, "I suppose I'd better get going. I'll meet you at the Dancing Donkey Inn.")
+                npcl(Chathead.NEUTRAL, "I suppose I'd better get going. I'll meet you at the Dancing Donkey Inn.")
                 stage = END_DIALOGUE
             }
 
@@ -94,16 +94,16 @@ class HopsDialogue(player: Player? = null) : Dialogue(player) {
                     stage = 5
                 }
             }
-            5 -> npc(FaceAnim.HAPPY, "Sure, I'm a regular at the Dancing Donkey Inn as it", "happens.").also { stage = 6 }
+            5 -> npc(Chathead.HAPPY, "Sure, I'm a regular at the Dancing Donkey Inn as it", "happens.").also { stage = 6 }
             6 -> end()
 
             8 -> npc("Pretty thirst-inducing actually...").also { stage++ }
             9 -> player("Please tell me that you haven't drunk the contents...").also { stage++ }
             10 -> if (getAttribute(player, GameAttributes.THIRD_VIAL_CORRECT, false)) {
-                npc(FaceAnim.SCARED, "Oh the gods no! What do you take me for?")
+                npc(Chathead.SCARED, "Oh the gods no! What do you take me for?")
                 stage = 11
             } else {
-                npcl(FaceAnim.NEUTRAL, "Of course I can tell you that I haven't drunk the contents...")
+                npcl(Chathead.NEUTRAL, "Of course I can tell you that I haven't drunk the contents...")
                 stage = 13
             }
             11 -> npc("Here's your vial anyway.").also { stage++ }
@@ -114,8 +114,8 @@ class HopsDialogue(player: Player? = null) : Dialogue(player) {
                 player("Thanks, I'll let you get your drink now.")
                 stage = 16
             }
-            13 -> npcl(FaceAnim.HALF_THINKING, "But I'd be lying. Sorry about that me old mucker, can I get you a drink?").also { stage++ }
-            14 -> playerl(FaceAnim.NEUTRAL, "No, I think you've done enough for now.").also { stage++ }
+            13 -> npcl(Chathead.HALF_THINKING, "But I'd be lying. Sorry about that me old mucker, can I get you a drink?").also { stage++ }
+            14 -> playerl(Chathead.NEUTRAL, "No, I think you've done enough for now.").also { stage++ }
             15 -> {
                 end()
                 removeAttribute(player, GameAttributes.THIRD_VIAL_WRONG)

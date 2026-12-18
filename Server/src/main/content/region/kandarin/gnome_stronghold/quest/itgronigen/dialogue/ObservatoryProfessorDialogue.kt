@@ -7,7 +7,7 @@ import content.minigame.trawler.dialogue.MurphyDialogue
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -48,53 +48,53 @@ class ObservatoryProfessorDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> options("I've lost my chart.", "How do these work again?").also { stage = 10 }
                 2 -> player("I'm just passing through.").also { stage++ }
             }
-            2 -> npcl(FaceAnim.NEUTRAL, "Fair enough. Not everyone is interested in this place, I suppose.").also { stage++ }
+            2 -> npcl(Chathead.NEUTRAL, "Fair enough. Not everyone is interested in this place, I suppose.").also { stage++ }
             3 -> sendDialogue(player, "The professor carries on with his studies.").also { stage = 21 }
             4 -> when (buttonId) {
                 1 -> if (getQuestStage(player, Quests.OBSERVATORY_QUEST.questName) < 100) {
                     end().also { openDialogue(player, ProfessorDialogueFile()) }
                 } else {
-                    npcl(FaceAnim.ASKING, "Hello, friend. Welcome back. Thanks for all your help with the telescope. What can I do for you?").also { stage++ }
+                    npcl(Chathead.ASKING, "Hello, friend. Welcome back. Thanks for all your help with the telescope. What can I do for you?").also { stage++ }
                 }
                 2 -> options("I've lost my chart.", "How do these work again?").also { stage = 10 }
             }
 
             5 -> options("Do you need any more help with the telescope?", "Nothing, thanks.").also { stage++ }
             6 -> when (buttonId) {
-                1 -> playerl(FaceAnim.ASKING, "Do you need any more help with the telescope?").also { stage = 8 }
-                2 -> playerl(FaceAnim.CALM, "Nothing, thanks.").also { stage++ }
+                1 -> playerl(Chathead.ASKING, "Do you need any more help with the telescope?").also { stage = 8 }
+                2 -> playerl(Chathead.CALM, "Nothing, thanks.").also { stage++ }
             }
-            7 -> npcl(FaceAnim.NEUTRAL, "Okay, no problem. See you again.").also { stage = 21 }
-            8 -> npcl(FaceAnim.NEUTRAL, "Not right now, but the stars may hold a secret for you.").also { stage = 21 }
+            7 -> npcl(Chathead.NEUTRAL, "Okay, no problem. See you again.").also { stage = 21 }
+            8 -> npcl(Chathead.NEUTRAL, "Not right now, but the stars may hold a secret for you.").also { stage = 21 }
             9 -> options("I've lost my chart.", "How do these work again?").also { stage++ }
             10 -> when (buttonId) {
                 1 -> if (!hasAnItem(player, Items.CHART_2576).exists()) {
                     player("I've lost my chart.")
                     stage = 19
                 } else {
-                    npcl(FaceAnim.THINKING, "Um... Are you sure? I think you've got one stored somewhere.")
+                    npcl(Chathead.THINKING, "Um... Are you sure? I think you've got one stored somewhere.")
                     stage = 21
                 }
                 2 -> player("How do these work again?").also { stage++ }
             }
-            11 -> npc(FaceAnim.FRIENDLY, "Ah, I get asked about Treasure Trails all the time!", "Listen carefully and I shall tell you what I know.", "Lots of clues have " + DARK_RED + "degrees</col> and " + DARK_RED + "minutes</col> written", "on them.").also { stage++ }
-            12 -> npcl(FaceAnim.FRIENDLY, "These are coordinates of the place where the treasure is buried. You will have to walk to the correct spot, so that your coordinates are exactly the same as the values written on the clue scroll.").also { stage++ }
-            13 -> npc(FaceAnim.FRIENDLY, "To do this, you must use a " + DARK_RED + "sextant</col>, a " + DARK_RED + "watch</col> and", "a$DARK_RED chart</col> to find the coordinates of where you are.").also { stage++ }
-            14 -> npcl(FaceAnim.FRIENDLY, "Once you know the coordinates of your position, you know which way you have to walk to get to the treasure's coordinates!").also { stage++ }
-            15 -> playerl(FaceAnim.THINKING, "Riiight. So, where do I get these items from?").also { stage++ }
+            11 -> npc(Chathead.FRIENDLY, "Ah, I get asked about Treasure Trails all the time!", "Listen carefully and I shall tell you what I know.", "Lots of clues have " + DARK_RED + "degrees</col> and " + DARK_RED + "minutes</col> written", "on them.").also { stage++ }
+            12 -> npcl(Chathead.FRIENDLY, "These are coordinates of the place where the treasure is buried. You will have to walk to the correct spot, so that your coordinates are exactly the same as the values written on the clue scroll.").also { stage++ }
+            13 -> npc(Chathead.FRIENDLY, "To do this, you must use a " + DARK_RED + "sextant</col>, a " + DARK_RED + "watch</col> and", "a$DARK_RED chart</col> to find the coordinates of where you are.").also { stage++ }
+            14 -> npcl(Chathead.FRIENDLY, "Once you know the coordinates of your position, you know which way you have to walk to get to the treasure's coordinates!").also { stage++ }
+            15 -> playerl(Chathead.THINKING, "Riiight. So, where do I get these items from?").also { stage++ }
             16 -> {
                 setAttribute(player, MurphyDialogue.ATTR_NAVIGATION, true)
-                npcl(FaceAnim.FRIENDLY, "I think Murphy, the owner of the Fishing Trawler moored at Port Khazard, might be able to spare you a sextant. After that, the nearest clock tower is south of Ardougne - you could probably get a watch there.").also { stage++ }
+                npcl(Chathead.FRIENDLY, "I think Murphy, the owner of the Fishing Trawler moored at Port Khazard, might be able to spare you a sextant. After that, the nearest clock tower is south of Ardougne - you could probably get a watch there.").also { stage++ }
             }
-            17 -> npcl(FaceAnim.FRIENDLY, "I've got plenty of charts myself; just come back here when you've got the sextant and watch, and I'll give you one and teach you how to use them.").also { stage++ }
-            18 -> playerl(FaceAnim.FRIENDLY, "Thanks, I'll see you later.").also { stage = 21 }
+            17 -> npcl(Chathead.FRIENDLY, "I've got plenty of charts myself; just come back here when you've got the sextant and watch, and I'll give you one and teach you how to use them.").also { stage++ }
+            18 -> playerl(Chathead.FRIENDLY, "Thanks, I'll see you later.").also { stage = 21 }
             19 -> {
                 if (freeSlots(player) == 0) {
                     end()
-                    npcl(FaceAnim.NEUTRAL, "You don't have enough space for the chart. Come back to me when you do.")
+                    npcl(Chathead.NEUTRAL, "You don't have enough space for the chart. Come back to me when you do.")
                     return true
                 }
-                npcl(FaceAnim.HAPPY, "That's not a problem, I've got lots of copies.").also { stage++ }
+                npcl(Chathead.HAPPY, "That's not a problem, I've got lots of copies.").also { stage++ }
             }
             20 -> {
                 end()
@@ -126,9 +126,9 @@ private class ProfessorDialogueFile : DialogueFile() {
                 getQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName) == 14 -> npc("Hello, friend.").also { stage = 94 }
                 else -> player("Hi, I was...").also { stage++ }
             }
-            1 -> npcl(FaceAnim.FRIENDLY, "Welcome to the magnificent wonder of the Observatory, where wonder is all around you, where the stars can be clutched from the heavens!").also { stage++ }
+            1 -> npcl(Chathead.FRIENDLY, "Welcome to the magnificent wonder of the Observatory, where wonder is all around you, where the stars can be clutched from the heavens!").also { stage++ }
             2 -> player("Wow, nice intro.").also { stage++ }
-            3 -> npcl(FaceAnim.HAPPY, "Why, thanks! How might I help you?").also { stage++ }
+            3 -> npcl(Chathead.HAPPY, "Why, thanks! How might I help you?").also { stage++ }
             4 -> options("I'm totally lost.", "An Observatory?", "I'm just passing through.").also { stage++ }
             5 -> when (buttonID) {
                 1 -> player("I'm totally lost.").also { stage = 8 }
@@ -137,46 +137,46 @@ private class ProfessorDialogueFile : DialogueFile() {
             }
             6 -> npc("Fair enough. Not everyone is interested in", "this place, I suppose.").also { stage++ }
             7 -> sendDialogue(player!!, "The professor carries on with his studies.").also { stage = END_DIALOGUE }
-            8 -> npcl(FaceAnim.HALF_ASKING, "Lost? It must have been those pesky goblins that led you astray. Head north-east to find the city of Ardougne.").also { stage++ }
+            8 -> npcl(Chathead.HALF_ASKING, "Lost? It must have been those pesky goblins that led you astray. Head north-east to find the city of Ardougne.").also { stage++ }
             9 -> player("I'm sure I'll find the way. Thanks for all", "your help.").also { stage++ }
-            10 -> npcl(FaceAnim.HAPPY, "No problem at all. Come and visit again!").also { stage = 7 }
-            11 -> npcl(FaceAnim.HALF_GUILTY, "Of course. We have a superb telescope up in the Observatory, on the hill.").also { stage++ }
-            12 -> npcl(FaceAnim.HALF_GUILTY, "A truly marvellous invention, the likes of which you'll never behold again.").also { stage++ }
+            10 -> npcl(Chathead.HAPPY, "No problem at all. Come and visit again!").also { stage = 7 }
+            11 -> npcl(Chathead.HALF_GUILTY, "Of course. We have a superb telescope up in the Observatory, on the hill.").also { stage++ }
+            12 -> npcl(Chathead.HALF_GUILTY, "A truly marvellous invention, the likes of which you'll never behold again.").also { stage++ }
             13 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "Well, it would be if it worked.").also { stage++ }
-            14 -> npcl(FaceAnim.HALF_GUILTY, "Don't interrupt!").also { stage++ }
-            15 -> playerl(FaceAnim.HALF_GUILTY, "What? It doesn't work?").also { stage++ }
-            16 -> npcl(FaceAnim.HALF_GUILTY, "Oh, no, no, no. Don't listen to him, he's joking. Aren't you, my FAITHFUL assistant?").also { stage++ }
+            14 -> npcl(Chathead.HALF_GUILTY, "Don't interrupt!").also { stage++ }
+            15 -> playerl(Chathead.HALF_GUILTY, "What? It doesn't work?").also { stage++ }
+            16 -> npcl(Chathead.HALF_GUILTY, "Oh, no, no, no. Don't listen to him, he's joking. Aren't you, my FAITHFUL assistant?").also { stage++ }
             17 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "Nope, dead serious. Hasn't been working for a long time.").also { stage++ }
-            18 -> npcl(FaceAnim.HALF_GUILTY, "Arghhh! Get back to work and stop sticking your nose in!").also { stage++ }
-            19 -> playerl(FaceAnim.HALF_GUILTY, "So, it's broken. How come?").also { stage++ }
-            20 -> npcl(FaceAnim.HALF_GUILTY, "Oh, I suppose there's no use keeping it secret. Did you see those houses outside?").also { stage++ }
-            21 -> playerl(FaceAnim.HALF_GUILTY, "Up on the hill? Yes, I've seen them.").also { stage++ }
-            22 -> npcl(FaceAnim.HALF_GUILTY, "It's a horde of goblins. Since they moved here they have caused nothing but trouble. Last week, my telescope was tampered with.").also { stage++ }
-            23 -> npcl(FaceAnim.HALF_GUILTY, "Now, parts need replacing before it can be used again. They've even been messing around in the dungeons under this area. Something needs to be done.").also { stage++ }
+            18 -> npcl(Chathead.HALF_GUILTY, "Arghhh! Get back to work and stop sticking your nose in!").also { stage++ }
+            19 -> playerl(Chathead.HALF_GUILTY, "So, it's broken. How come?").also { stage++ }
+            20 -> npcl(Chathead.HALF_GUILTY, "Oh, I suppose there's no use keeping it secret. Did you see those houses outside?").also { stage++ }
+            21 -> playerl(Chathead.HALF_GUILTY, "Up on the hill? Yes, I've seen them.").also { stage++ }
+            22 -> npcl(Chathead.HALF_GUILTY, "It's a horde of goblins. Since they moved here they have caused nothing but trouble. Last week, my telescope was tampered with.").also { stage++ }
+            23 -> npcl(Chathead.HALF_GUILTY, "Now, parts need replacing before it can be used again. They've even been messing around in the dungeons under this area. Something needs to be done.").also { stage++ }
             24 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "Strikes me that this visitor could help us.").also { stage++ }
-            25 -> npcl(FaceAnim.HALF_GUILTY, "Stop being so rude. ... Although, he has a point. What do you say?").also { stage++ }
-            26 -> playerl(FaceAnim.HALF_GUILTY, "What, me?").also { stage++ }
+            25 -> npcl(Chathead.HALF_GUILTY, "Stop being so rude. ... Although, he has a point. What do you say?").also { stage++ }
+            26 -> playerl(Chathead.HALF_GUILTY, "What, me?").also { stage++ }
             27 -> options("Not right now", "Sounds interesting").also { stage++ }
             28 -> when (buttonID) {
                 1 -> player("Oh, sorry, I don't have time for that.").also { stage++ }
                 2 -> player("Sounds interesting, what can I do for you?").also { stage = 30 }
             }
-            29 -> npcl(FaceAnim.HALF_GUILTY, "Oh dear. I really do need some help. If you see anyone who can help then please send them my way.").also { stage = END_DIALOGUE }
-            30 -> npcl(FaceAnim.HALF_GUILTY, "Oh, thanks so much. I shall need some materials for the telescope, so it can be used again. Let's start with three planks of wood for the telescope base.").also { stage++ }
-            31 -> npcl(FaceAnim.HALF_GUILTY, "My assistant will help with obtaining these, won't you?").also { stage++ }
+            29 -> npcl(Chathead.HALF_GUILTY, "Oh dear. I really do need some help. If you see anyone who can help then please send them my way.").also { stage = END_DIALOGUE }
+            30 -> npcl(Chathead.HALF_GUILTY, "Oh, thanks so much. I shall need some materials for the telescope, so it can be used again. Let's start with three planks of wood for the telescope base.").also { stage++ }
+            31 -> npcl(Chathead.HALF_GUILTY, "My assistant will help with obtaining these, won't you?").also { stage++ }
             32 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "As if I don't have enough to do. Seems I don't have a choice.").also { stage++ }
-            33 -> npcl(FaceAnim.HALF_GUILTY, "Go talk to him if you need some advice.").also { stage++ }
-            34 -> playerl(FaceAnim.HALF_GUILTY, "Okay, I'll be right back.").also { stage++ }
+            33 -> npcl(Chathead.HALF_GUILTY, "Go talk to him if you need some advice.").also { stage++ }
+            34 -> playerl(Chathead.HALF_GUILTY, "Okay, I'll be right back.").also { stage++ }
             35 -> {
                 end()
                 setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 2)
             }
-            40 -> npcl(FaceAnim.HAPPY, "It's my helping hand, back again.").also { stage++ }
-            41 -> npcl(FaceAnim.ASKING, "Do you have the planks yet?").also { stage++ }
+            40 -> npcl(Chathead.HAPPY, "It's my helping hand, back again.").also { stage++ }
+            41 -> npcl(Chathead.ASKING, "Do you have the planks yet?").also { stage++ }
             42 -> if (!removeItem(player!!, Item(Items.PLANK_960, 3))) {
-                player(FaceAnim.HALF_GUILTY, "Sorry, not yet. Three planks was it?").also { stage++ }
+                player(Chathead.HALF_GUILTY, "Sorry, not yet. Three planks was it?").also { stage++ }
             } else {
-                player(FaceAnim.NOD_YES, "Yes, I've got them. Here they are.").also {
+                player(Chathead.NOD_YES, "Yes, I've got them. Here they are.").also {
                     setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 4)
                     runTask(player!!, 0) {
                         animate(player!!, 4540)
@@ -185,18 +185,18 @@ private class ProfessorDialogueFile : DialogueFile() {
                     stage += 2
                 }
             }
-            43 -> npc(FaceAnim.FRIENDLY, "It was indeed.").also { stage = END_DIALOGUE }
-            44 -> npcl(FaceAnim.FRIENDLY, "Well done. This will make a big difference.").also { stage++ }
+            43 -> npc(Chathead.FRIENDLY, "It was indeed.").also { stage = END_DIALOGUE }
+            44 -> npcl(Chathead.FRIENDLY, "Well done. This will make a big difference.").also { stage++ }
             45 -> npcl("Now, the bronze for the tube. Oh, assistant!").also { stage++ }
-            46 -> npcl(FaceAnim.FRIENDLY, "Okay, okay, ask me if you need any help, ${player!!.username}.").also { stage++ }
+            46 -> npcl(Chathead.FRIENDLY, "Okay, okay, ask me if you need any help, ${player!!.username}.").also { stage++ }
             47 -> {
                 end()
                 setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 4)
             }
             48 -> player("Still working hard?").also { stage++ }
             49 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "Some of us are.").also { stage++ }
-            50 -> npcl(FaceAnim.ANNOYED, "What did I tell you about speaking when spoken to?").also { stage++ }
-            51 -> npcl(FaceAnim.HAPPY, "So, ${player!!.username}, you have the bronze bar?").also { stage++ }
+            50 -> npcl(Chathead.ANNOYED, "What did I tell you about speaking when spoken to?").also { stage++ }
+            51 -> npcl(Chathead.HAPPY, "So, ${player!!.username}, you have the bronze bar?").also { stage++ }
             52 -> if (!removeItem(player!!, Items.BRONZE_BAR_2349)) {
                 player("Not yet.").also { stage++ }
             } else {
@@ -210,13 +210,13 @@ private class ProfessorDialogueFile : DialogueFile() {
                 }
             }
             53 -> npcl("Please bring me one, then.").also { stage = END_DIALOGUE }
-            54 -> npcl(FaceAnim.HAPPY, "Great. Now all I need is the lens made.").also { stage++ }
-            55 -> npcl(FaceAnim.HAPPY, "Please get me some molten glass.").also { stage++ }
-            56 -> npcl(FaceAnim.NEUTRAL, "Oi! Lazy bones!").also { stage++ }
-            57 -> player(FaceAnim.SCARED, "What? I'm not lazy.").also { stage++ }
-            58 -> npcl(FaceAnim.NEUTRAL, "Not you! I'm talking to my assistant.").also { stage++ }
+            54 -> npcl(Chathead.HAPPY, "Great. Now all I need is the lens made.").also { stage++ }
+            55 -> npcl(Chathead.HAPPY, "Please get me some molten glass.").also { stage++ }
+            56 -> npcl(Chathead.NEUTRAL, "Oi! Lazy bones!").also { stage++ }
+            57 -> player(Chathead.SCARED, "What? I'm not lazy.").also { stage++ }
+            58 -> npcl(Chathead.NEUTRAL, "Not you! I'm talking to my assistant.").also { stage++ }
             59 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "Calm down old man, I heard. ${player!!.username}, I'm here if you need any help.").also { stage++ }
-            60 -> npcl(FaceAnim.NEUTRAL, "Thank you. Wait a minute, who are you calling 'old'?").also {
+            60 -> npcl(Chathead.NEUTRAL, "Thank you. Wait a minute, who are you calling 'old'?").also {
                 end()
                 setQuestStage(player!!, Quests.OBSERVATORY_QUEST.questName, 6)
             }
@@ -237,9 +237,9 @@ private class ProfessorDialogueFile : DialogueFile() {
             64 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "It'll need to be made to an exact shape and size.").also { stage++ }
             65 -> npcl("Well, obviously, hence why we have a lens mould.").also { stage++ }
             66 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "Not any more. One of those goblins took it.").also { stage++ }
-            67 -> npcl(FaceAnim.SAD, "Great, just what I need. ${player!!.username}, I don't suppose you could find it?").also { stage++ }
+            67 -> npcl(Chathead.SAD, "Great, just what I need. ${player!!.username}, I don't suppose you could find it?").also { stage++ }
             68 -> playerl("I'll have a look - where should I start?").also { stage++ }
-            69 -> npcl(FaceAnim.HAPPY, "No idea. You could ask my USELESS assistant if you want.").also { stage++ }
+            69 -> npcl(Chathead.HAPPY, "No idea. You could ask my USELESS assistant if you want.").also { stage++ }
             70 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "What have I done to deserve this?").also { stage++ }
             71 -> {
                 end()
@@ -251,10 +251,10 @@ private class ProfessorDialogueFile : DialogueFile() {
                 player("I certainly have. You'll never guess what they were", "doing with it.").also { stage += 2 }
             }
             73 -> npcl("Please try and find it; my assistant may be able to help.").also { stage = END_DIALOGUE }
-            74 -> npc(FaceAnim.HALF_THINKING, "Well, from the smell I'd guess cooking some vile", "concoction.").also { stage++ }
+            74 -> npc(Chathead.HALF_THINKING, "Well, from the smell I'd guess cooking some vile", "concoction.").also { stage++ }
             75 -> player("Wow, good guess. Well, here you go.").also { stage++ }
             76 -> sendNPCDialogue(player!!, NPCs.QIP_OBS_PROFFESORS_ASSISTANT_6118, "Please don't give that to him. Last time he tried any Crafting, I had to spend a week cleaning up after the explosion.").also { stage++ }
-            77 -> player(FaceAnim.SCARED, "Explosion?").also { stage++ }
+            77 -> player(Chathead.SCARED, "Explosion?").also { stage++ }
             78 -> npc("Erm, yes. I think in this instance you had probably", "better do it.").also { stage++ }
             79 -> player("I suppose it's better I don't ask.").also { stage++ }
             80 -> npc("You can use the mould with molten glass to make a", "new lens.").also { stage++ }
@@ -393,7 +393,7 @@ private class ProfessorConstellationsDialogue : DialogueFile() {
 
             in stageToConstellation.keys -> {
                 val constellationId = stageToConstellation[stage]!!
-                player(FaceAnim.HAPPY, "${constellations[constellationId]}!")
+                player(Chathead.HAPPY, "${constellations[constellationId]}!")
                 setAttribute(player!!, GameAttributes.OBSERVATORY_CONSTELLATION, constellationId)
                 stage = 16
             }
@@ -426,7 +426,7 @@ private class ProfessorConstellationsDialogue : DialogueFile() {
                     else -> "I'm afraid not. Have another look. Remember, you can check the star charts on the walls for reference."
                 }
 
-                npcl(FaceAnim.HALF_GUILTY, explanation)
+                npcl(Chathead.HALF_GUILTY, explanation)
                 stage = if (chosenId in constellations.keys) {
                     19 + constellations.keys.indexOf(chosenId)
                 } else {

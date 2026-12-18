@@ -6,7 +6,7 @@ import content.region.kandarin.feldip.quest.zogre.npc.SlashBashNPC
 import content.region.kandarin.feldip.quest.zogre.plugin.ZogreUtils
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -163,7 +163,7 @@ class GutanothPlugin : InteractionListener {
                     player,
                     NPCs.ZOGRE_OGRE_GUARD_2042,
                     "Yous best not touch dem till yous chat wiv Grish - use look at dem again more when yous do stuff for Grish.",
-                    FaceAnim.OLD_DEFAULT,
+                    Chathead.OLD_DEFAULT,
                 )
                 return@on false
             }
@@ -239,7 +239,7 @@ class GutanothPlugin : InteractionListener {
                     player,
                     NPCs.ZOGRE_OGRE_GUARD_2042,
                     "Yous best not touch dem till yous chat wiv Grish - use look at dem again more when yous do stuff for Grish.",
-                    FaceAnim.OLD_DEFAULT
+                    Chathead.OLD_DEFAULT
                 )
                 return@on false
             }

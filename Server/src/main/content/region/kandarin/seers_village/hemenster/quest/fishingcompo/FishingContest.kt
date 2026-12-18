@@ -6,7 +6,7 @@ import content.data.GameAttributes
 import core.api.*
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -96,10 +96,10 @@ class FishingContest : Quest(Quests.FISHING_CONTEST) {
                 0 -> {
                     val isMale = player!!.isMale
                     val gender = if (isMale) "lad" else "lass"
-                    sendNPCDialogueLines(player!!, npcId, FaceAnim.OLD_HAPPY, false, "You've done us proud. Thank you $gender. I think we can", "now trust you enough to let you in...").also { stage++ }
+                    sendNPCDialogueLines(player!!, npcId, Chathead.OLD_HAPPY, false, "You've done us proud. Thank you $gender. I think we can", "now trust you enough to let you in...").also { stage++ }
                 }
-                1 -> sendPlayerDialogue(player!!, "In where?", FaceAnim.HALF_ASKING).also { stage++ }
-                2 -> sendNPCDialogueLines(player!!, npcId, FaceAnim.OLD_HAPPY, false, "Why, the tunnel of course! You may now come and go", "freely, avoiding the wolves and dangers of the cold, high", "mountain. You could even stop in for a beer or two!").also { stage++ }
+                1 -> sendPlayerDialogue(player!!, "In where?", Chathead.HALF_ASKING).also { stage++ }
+                2 -> sendNPCDialogueLines(player!!, npcId, Chathead.OLD_HAPPY, false, "Why, the tunnel of course! You may now come and go", "freely, avoiding the wolves and dangers of the cold, high", "mountain. You could even stop in for a beer or two!").also { stage++ }
                 3 -> sendPlayerDialogue(player!!, "Excellent. That will come in most handy.").also { stage = END_DIALOGUE }
             }
         }

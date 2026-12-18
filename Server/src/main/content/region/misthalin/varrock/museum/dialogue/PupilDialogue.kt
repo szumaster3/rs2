@@ -2,7 +2,7 @@ package content.region.misthalin.varrock.museum.dialogue
 
 import core.api.sendNPCDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class PupilDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        sendNPCDialogue(player, NPCs.SCHOOLBOY_5949, "Teacher! Sir! I need the toilet!", FaceAnim.CHILD_GUILTY)
+        sendNPCDialogue(player, NPCs.SCHOOLBOY_5949, "Teacher! Sir! I need the toilet!", Chathead.CHILD_GUILTY)
         stage = 0
         return true
     }
@@ -29,7 +29,7 @@ class PupilDialogue(player: Player? = null) : Dialogue(player) {
                     player,
                     NPCs.VM_MALE_SCHOOL_TEACHER_CHATHEAD_DUMMY_5948,
                     "I told you to go before we got here.",
-                    FaceAnim.HALF_GUILTY
+                    Chathead.HALF_GUILTY
                 )
                 stage++
             }
@@ -39,7 +39,7 @@ class PupilDialogue(player: Player? = null) : Dialogue(player) {
                     player,
                     NPCs.SCHOOLBOY_5949,
                     "But sir, I didn't need to go then!",
-                    FaceAnim.CHILD_GUILTY
+                    Chathead.CHILD_GUILTY
                 )
                 stage++
             }
@@ -49,7 +49,7 @@ class PupilDialogue(player: Player? = null) : Dialogue(player) {
                     player,
                     NPCs.VM_MALE_SCHOOL_TEACHER_CHATHEAD_DUMMY_5948,
                     "Alright, come on then.",
-                    FaceAnim.HALF_GUILTY
+                    Chathead.HALF_GUILTY
                 )
                 stage = END_DIALOGUE
             }

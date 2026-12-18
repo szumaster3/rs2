@@ -3,7 +3,7 @@ package content.region.misthalin.barbarian_village.dialogue
 import core.api.*
 import core.game.container.Container
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.emote.Emotes
 import core.game.node.item.Item
@@ -92,7 +92,7 @@ class CradleOfLifeDialogue(player: Player? = null) : Dialogue(player) {
             5 ->
                 when (buttonId) {
                     1 -> {
-                        playerl(FaceAnim.HAPPY, "I'll take the colourful ones!")
+                        playerl(Chathead.HAPPY, "I'll take the colourful ones!")
                         if (!claimBoots(Items.FANCY_BOOTS_9005)) return true
                         unlockEmote(player, Emotes.STOMP)
                         stage = 6
@@ -100,7 +100,7 @@ class CradleOfLifeDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     2 -> {
-                        playerl(FaceAnim.HAPPY, "I'll take the fighting ones!")
+                        playerl(Chathead.HAPPY, "I'll take the fighting ones!")
                         if (!claimBoots(Items.FIGHTING_BOOTS_9006)) return true
                         unlockEmote(player, Emotes.STOMP)
                         player.getSavedData().globalData.getStrongHoldRewards()[3] = true
@@ -133,11 +133,11 @@ class CradleOfLifeDialogue(player: Player? = null) : Dialogue(player) {
             200 ->
                 when (buttonId) {
                     1 ->
-                        playerl(FaceAnim.HALF_GUILTY, "Yes, I'd like the other pair instead please!").also {
+                        playerl(Chathead.HALF_GUILTY, "Yes, I'd like the other pair instead please!").also {
                             stage =
                                 800
                         }
-                    2 -> playerl(FaceAnim.HALF_GUILTY, "No thanks, I'll keep these!").also { stage = END_DIALOGUE }
+                    2 -> playerl(Chathead.HALF_GUILTY, "No thanks, I'll keep these!").also { stage = END_DIALOGUE }
                 }
 
             800 -> {

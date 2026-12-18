@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.getQuestStage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -21,15 +21,15 @@ class GuidorsWifeDialogue(player: Player? = null) : Dialogue(player) {
         if (getQuestStage(player, Quests.BIOHAZARD.questName) >= 16) {
             player("Hello again.").also { stage = 2 }
         } else {
-            player(FaceAnim.HALF_GUILTY, "Hello.")
+            player(Chathead.HALF_GUILTY, "Hello.")
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_GUILTY, "Oh hello, I can't chat now. I have to keep an eye on my", "husband. He's very ill!").also { stage++ }
-            1 -> playerl(FaceAnim.HALF_GUILTY, "I'm sorry to hear that!").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.HALF_GUILTY, "Oh hello, I can't chat now. I have to keep an eye on my", "husband. He's very ill!").also { stage++ }
+            1 -> playerl(Chathead.HALF_GUILTY, "I'm sorry to hear that!").also { stage = END_DIALOGUE }
             2 -> npc("Hello there. I fear Guidor may not be long for", "this world!").also { stage = END_DIALOGUE }
         }
         return true

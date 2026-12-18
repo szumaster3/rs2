@@ -5,7 +5,7 @@ import core.api.openBankAccount
 import core.api.openBankPinSettings
 import core.api.openGrandExchangeCollectionBox
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -22,7 +22,7 @@ class EmeraldBenedictDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            START_DIALOGUE -> npcl(FaceAnim.SUSPICIOUS, "Got anything you don't want to lose?").also {
+            START_DIALOGUE -> npcl(Chathead.SUSPICIOUS, "Got anything you don't want to lose?").also {
                     if (hasAwaitingGrandExchangeCollections(player)) {
                         stage++
                     } else {
@@ -30,12 +30,12 @@ class EmeraldBenedictDialogue(player: Player? = null) : Dialogue(player) {
                     }
             }
 
-            1 -> npcl(FaceAnim.SUSPICIOUS, "By the way, a little bird told me you got some stuff waiting for you " + "on the Grand Exchange.").also { stage++ }
+            1 -> npcl(Chathead.SUSPICIOUS, "By the way, a little bird told me you got some stuff waiting for you " + "on the Grand Exchange.").also { stage++ }
             2 -> showTopics(
-                Topic(FaceAnim.ASKING, "Yes, actually. Can you help?", 3),
-                Topic(FaceAnim.ASKING, "Yes, but can you show me my PIN settings?", 5),
-                Topic(FaceAnim.ASKING, "Yes, but can you show me my collection box?", 6),
-                Topic(FaceAnim.ANNOYED, "Yes, thanks. And I'll keep hold of it too.", END_DIALOGUE),
+                Topic(Chathead.ASKING, "Yes, actually. Can you help?", 3),
+                Topic(Chathead.ASKING, "Yes, but can you show me my PIN settings?", 5),
+                Topic(Chathead.ASKING, "Yes, but can you show me my collection box?", 6),
+                Topic(Chathead.ANNOYED, "Yes, thanks. And I'll keep hold of it too.", END_DIALOGUE),
             )
 
             3 -> {

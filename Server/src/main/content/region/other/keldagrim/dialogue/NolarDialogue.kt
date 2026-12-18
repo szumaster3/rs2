@@ -2,7 +2,7 @@ package content.region.other.keldagrim.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -19,10 +19,10 @@ class NolarDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            START_DIALOGUE -> npc(FaceAnim.OLD_DEFAULT, "I have a wide variety of crafting tools on offer,", "care to take a look?").also { stage++ }
+            START_DIALOGUE -> npc(Chathead.OLD_DEFAULT, "I have a wide variety of crafting tools on offer,", "care to take a look?").also { stage++ }
             1 -> showTopics(
-                Topic(FaceAnim.FRIENDLY, "Yes please!", 2),
-                Topic(FaceAnim.FRIENDLY, "No thanks.", END_DIALOGUE),
+                Topic(Chathead.FRIENDLY, "Yes please!", 2),
+                Topic(Chathead.FRIENDLY, "No thanks.", END_DIALOGUE),
             )
             2 -> {
                 end()

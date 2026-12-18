@@ -7,7 +7,7 @@ import core.api.getStatLevel
 import core.api.setQuestStage
 import core.api.updateQuestTab
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.skill.Skills
 import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
@@ -20,8 +20,8 @@ class KingRoaldDialogueFile(val questStage: Int) : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when (questStage) {
             0 -> when (stage) {
-                0 -> player(FaceAnim.HAPPY, "Greetings, your majestry.").also { stage++ }
-                1 -> npc(FaceAnim.NEUTRAL, "Well hello there. What do you want?").also { stage++ }
+                0 -> player(Chathead.HAPPY, "Greetings, your majestry.").also { stage++ }
+                1 -> npc(Chathead.NEUTRAL, "Well hello there. What do you want?").also { stage++ }
                 2 -> npc("Ah, it's you again. Hello there.").also { stage++ }
                 3 -> player("Hello, Your Majesty. I am happy to report that the", "situation at the Temple of Paterdomus has been sorted.", "Misthalin's borders should once again be fully protected", "against the threats of Morytania.").also { stage++ }
                 4 -> npc("Excellent, excellent. The Kingdom of Misthalin is in", "you debt.").also { stage++ }
@@ -57,10 +57,10 @@ class KingRoaldDialogueFile(val questStage: Int) : DialogueFile() {
                 }
             }
             90 -> when (stage) {
-                START_DIALOGUE -> player(FaceAnim.HAPPY, "Greetings, your majestry.").also { stage++ }
-                1 -> npc(FaceAnim.NEUTRAL, "Well hello there. What do you want?").also { stage++ }
+                START_DIALOGUE -> player(Chathead.HAPPY, "Greetings, your majestry.").also { stage++ }
+                1 -> npc(Chathead.NEUTRAL, "Well hello there. What do you want?").also { stage++ }
                 2 -> npc("Ah, it's you again. Hello there.").also { stage++ }
-                3 -> player(FaceAnim.HAPPY, "I'm happy to report that the beacon network seems to", "be working as expected.").also { stage++ }
+                3 -> player(Chathead.HAPPY, "I'm happy to report that the beacon network seems to", "be working as expected.").also { stage++ }
                 4 -> npc("Excellent! I'm delighted to hear it.").also { stage++ }
                 5 -> player("So, about that reward you promised?").also { stage++ }
                 6 -> npc("What happened to the days when adventurers felt", "rewarded in full by the knowledge of a job well done?").also { stage++ }

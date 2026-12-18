@@ -1,6 +1,6 @@
 package content.minigame.sorceress.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import content.data.Quests
 
 import content.data.GameAttributes
@@ -67,7 +67,7 @@ class OsmanDialogue(player: Player? = null) : Dialogue(player) {
                 return true
             }
 
-            10 -> playerl(FaceAnim.NEUTRAL, "The chancellor trusts me. I have come for instructions.")
+            10 -> playerl(Chathead.NEUTRAL, "The chancellor trusts me. I have come for instructions.")
             0 -> player("I'd like to talk about sq'irks.")
             else -> {
             }

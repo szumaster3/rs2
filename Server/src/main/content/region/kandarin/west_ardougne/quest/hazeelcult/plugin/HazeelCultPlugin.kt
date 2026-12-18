@@ -4,7 +4,7 @@ import content.data.Quests
 
 import content.region.kandarin.west_ardougne.quest.hazeelcult.npc.AlomoneNPC
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -37,7 +37,7 @@ class HazeelCultPlugin : InteractionListener {
             val raftUnlock = savedUnlock == true || savedUnlock == 1
 
             if (!raftUnlock) {
-                sendNPCDialogue(player, CLIVET_NPC, "Hey! I don't remember saying you could use that raft!", FaceAnim.ANNOYED)
+                sendNPCDialogue(player, CLIVET_NPC, "Hey! I don't remember saying you could use that raft!", Chathead.ANNOYED)
             } else {
                 val x = node.location.x
                 if (x == 2567) {

@@ -6,7 +6,7 @@ import content.region.misthalin.dig_site.quest.itexam.TheDigSite
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
 import core.plugin.Initializable
@@ -52,7 +52,7 @@ class ExaminerDialogueFile : DialogueFile() {
             // Completed The Dig Site.
             900 -> {
                 npcl(
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "Hello there! My colleague tells me you helped to uncover a hidden altar to the god Zaros."
                 )
                 stage = 901
@@ -60,7 +60,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             901 -> {
                 npcl(
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "A great scholar and archaeologist indeed! Good health and prosperity to you."
                 )
                 stage = 902
@@ -73,7 +73,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             903 -> when (buttonID) {
                 1 -> {
-                    playerl(FaceAnim.HAPPY, "Thanks!")
+                    playerl(Chathead.HAPPY, "Thanks!")
                     stage = END_DIALOGUE
                 }
 
@@ -100,18 +100,18 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             11 -> {
-                npcl(FaceAnim.ANNOYED, "Well, what are you doing here? Get digging!")
+                npcl(Chathead.ANNOYED, "Well, what are you doing here? Get digging!")
                 stage = END_DIALOGUE
             }
 
             12 -> {
-                playerl(FaceAnim.HALF_GUILTY, "I have lost my trowel.")
+                playerl(Chathead.HALF_GUILTY, "I have lost my trowel.")
                 stage = 13
             }
 
             13 -> {
                 npcl(
-                    FaceAnim.THINKING,
+                    Chathead.THINKING,
                     "Deary me. That was a good one as well. It's a good job I have another. Here you go..."
                 )
                 stage = 14
@@ -124,12 +124,12 @@ class ExaminerDialogueFile : DialogueFile() {
 
             // Earth Sciences level 3 exam.
             100 -> {
-                playerl(FaceAnim.FRIENDLY, "Hello.")
+                playerl(Chathead.FRIENDLY, "Hello.")
                 stage = 101
             }
 
             101 -> {
-                npcl(FaceAnim.FRIENDLY, "Ah, hello again.")
+                npcl(Chathead.FRIENDLY, "Ah, hello again.")
                 stage = 102
             }
 
@@ -199,7 +199,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             110 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Attention, this is the final part of the Earth Sciences exam: Earth Sciences level 3 - Advanced."
                 )
                 stage = 111
@@ -207,7 +207,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             111 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Question 1 - Sample preparation. Can you tell me how we prepare samples?"
                 )
                 stage = 112
@@ -252,7 +252,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             115 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Earth Sciences level 3, question 2 - Specimen brush use. What is the proper way to use a specimen brush?"
                 )
                 stage = 116
@@ -297,7 +297,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             119 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Earth Sciences level 3, question 3 - Advanced techniques. Can you describe the technique for handling bones?"
                 )
                 stage = 120
@@ -341,7 +341,7 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             123 -> {
-                npcl(FaceAnim.HAPPY, "Let me add up the results...")
+                npcl(Chathead.HAPPY, "Let me add up the results...")
                 stage = 124
             }
 
@@ -380,44 +380,44 @@ class ExaminerDialogueFile : DialogueFile() {
 
             130 -> {
                 npcl(
-                    FaceAnim.ANGRY,
+                    Chathead.ANGRY,
                     "I cannot believe this! Absolutely none right at all. I doubt you did any research before you took this exam..."
                 )
                 stage = 131
             }
 
             131 -> {
-                playerl(FaceAnim.SAD, "Ah... Yes... Erm.... I think I had better go and revise first!")
+                playerl(Chathead.SAD, "Ah... Yes... Erm.... I think I had better go and revise first!")
                 stage = END_DIALOGUE
             }
 
             140 -> {
-                npcl(FaceAnim.FRIENDLY, "You got one question correct. Try harder!")
+                npcl(Chathead.FRIENDLY, "You got one question correct. Try harder!")
                 stage = 141
             }
 
             141 -> {
-                playerl(FaceAnim.FRIENDLY, "Oh bother!")
+                playerl(Chathead.FRIENDLY, "Oh bother!")
                 stage = END_DIALOGUE
             }
 
             150 -> {
-                npcl(FaceAnim.FRIENDLY, "You got two questions correct. A little more study and you will pass it.")
+                npcl(Chathead.FRIENDLY, "You got two questions correct. A little more study and you will pass it.")
                 stage = 151
             }
 
             151 -> {
-                playerl(FaceAnim.FRIENDLY, "I'm nearly there...")
+                playerl(Chathead.FRIENDLY, "I'm nearly there...")
                 stage = END_DIALOGUE
             }
 
             160 -> {
-                npcl(FaceAnim.FRIENDLY, "You got all the questions correct, well done!")
+                npcl(Chathead.FRIENDLY, "You got all the questions correct, well done!")
                 stage = 161
             }
 
             161 -> {
-                playerl(FaceAnim.FRIENDLY, "Hooray!")
+                playerl(Chathead.FRIENDLY, "Hooray!")
                 stage = 162
             }
 
@@ -434,20 +434,20 @@ class ExaminerDialogueFile : DialogueFile() {
 
             163 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Congratulations! You have now passed the Earth Sciences level 3 exam. Here is your level 3 certificate."
                 )
                 stage = 164
             }
 
             164 -> {
-                playerl(FaceAnim.FRIENDLY, "I can dig wherever I want now!")
+                playerl(Chathead.FRIENDLY, "I can dig wherever I want now!")
                 stage = 165
             }
 
             165 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Perhaps you should use your newfound skills to find an artefact on the digsite that will impress the archaeological expert."
                 )
                 stage = 166
@@ -461,12 +461,12 @@ class ExaminerDialogueFile : DialogueFile() {
 
             // Earth Sciences level 2 exam.
             200 -> {
-                playerl(FaceAnim.FRIENDLY, "Hello.")
+                playerl(Chathead.FRIENDLY, "Hello.")
                 stage = 201
             }
 
             201 -> {
-                npcl(FaceAnim.FRIENDLY, "Hello again.")
+                npcl(Chathead.FRIENDLY, "Hello again.")
                 stage = 202
             }
 
@@ -536,7 +536,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             210 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Okay, this is the next part of the Earth Sciences exam: Earth Sciences level 2 - Intermediate."
                 )
                 stage = 211
@@ -544,7 +544,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             211 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Question 1 - Sample transportation. Can you tell me how we transport samples?"
                 )
                 stage = 212
@@ -589,7 +589,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             215 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Earth Sciences level 2, question 2 - Handling of finds. What is the proper way to handle finds?"
                 )
                 stage = 216
@@ -634,7 +634,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             219 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Earth Sciences level 2, question 3 - Rock pick usage. Can you tell me the proper use for a rock pick?"
                 )
                 stage = 220
@@ -678,7 +678,7 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             223 -> {
-                npcl(FaceAnim.HAPPY, "Let me add up your total...")
+                npcl(Chathead.HAPPY, "Let me add up your total...")
                 stage = 224
             }
 
@@ -716,12 +716,12 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             230 -> {
-                npcl(FaceAnim.ANGRY, "No, no, no! This will not do. They are all wrong. Start again!")
+                npcl(Chathead.ANGRY, "No, no, no! This will not do. They are all wrong. Start again!")
                 stage = 231
             }
 
             231 -> {
-                playerl(FaceAnim.SAD, "Oh no!")
+                playerl(Chathead.SAD, "Oh no!")
                 stage = 232
             }
 
@@ -731,37 +731,37 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             240 -> {
-                npcl(FaceAnim.FRIENDLY, "You got one question correct. At least it's a start.")
+                npcl(Chathead.FRIENDLY, "You got one question correct. At least it's a start.")
                 stage = 241
             }
 
             241 -> {
-                playerl(FaceAnim.FRIENDLY, "Oh well..")
+                playerl(Chathead.FRIENDLY, "Oh well..")
                 stage = 242
             }
 
             242 -> {
-                npcl(FaceAnim.FRIENDLY, "Get out and explore the site, talk to people and learn!")
+                npcl(Chathead.FRIENDLY, "Get out and explore the site, talk to people and learn!")
                 stage = END_DIALOGUE
             }
 
             250 -> {
-                npcl(FaceAnim.FRIENDLY, "You got two questions correct. Not too bad, but you can do better...")
+                npcl(Chathead.FRIENDLY, "You got two questions correct. Not too bad, but you can do better...")
                 stage = 251
             }
 
             251 -> {
-                playerl(FaceAnim.FRIENDLY, "Nearly got it.")
+                playerl(Chathead.FRIENDLY, "Nearly got it.")
                 stage = END_DIALOGUE
             }
 
             260 -> {
-                npcl(FaceAnim.FRIENDLY, "You got all the questions correct, well done!")
+                npcl(Chathead.FRIENDLY, "You got all the questions correct, well done!")
                 stage = 261
             }
 
             261 -> {
-                playerl(FaceAnim.FRIENDLY, "Great, I'm getting good at this.")
+                playerl(Chathead.FRIENDLY, "Great, I'm getting good at this.")
                 stage = 262
             }
 
@@ -778,7 +778,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             263 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "You have now passed the Earth Sciences level 2 intermediate exam. Here is your certificate. Of course, you'll want to get studying for your next exam now!"
                 )
                 stage = 264
@@ -806,17 +806,17 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             301 -> {
-                playerl(FaceAnim.FRIENDLY, "Hello.")
+                playerl(Chathead.FRIENDLY, "Hello.")
                 stage = 302
             }
 
             302 -> {
-                npcl(FaceAnim.FRIENDLY, "Hello again.")
+                npcl(Chathead.FRIENDLY, "Hello again.")
                 stage = 303
             }
 
             303 -> {
-                npcl(FaceAnim.FRIENDLY, "I am still waiting for your letter of recommendation.")
+                npcl(Chathead.FRIENDLY, "I am still waiting for your letter of recommendation.")
                 stage = 304
             }
 
@@ -877,17 +877,17 @@ class ExaminerDialogueFile : DialogueFile() {
 
             // Stage 2: hand in the stamped letter.
             2 -> {
-                playerl(FaceAnim.FRIENDLY, "Hello.")
+                playerl(Chathead.FRIENDLY, "Hello.")
                 stage = 320
             }
 
             320 -> {
-                npcl(FaceAnim.FRIENDLY, "Hello again.")
+                npcl(Chathead.FRIENDLY, "Hello again.")
                 stage = 321
             }
 
             321 -> {
-                playerl(FaceAnim.FRIENDLY, "Here is the stamped letter you asked for.")
+                playerl(Chathead.FRIENDLY, "Here is the stamped letter you asked for.")
                 stage = 322
             }
 
@@ -903,18 +903,18 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             323 -> {
-                npcl(FaceAnim.NEUTRAL, "Good, good. We will begin the exam...")
+                npcl(Chathead.NEUTRAL, "Good, good. We will begin the exam...")
                 stage = 500
             }
 
             // Stage 3: retry the level 1 exam.
             3 -> {
-                playerl(FaceAnim.FRIENDLY, "Hello.")
+                playerl(Chathead.FRIENDLY, "Hello.")
                 stage = 330
             }
 
             330 -> {
-                npcl(FaceAnim.FRIENDLY, "Hello again. Are you ready for another shot at the exam?")
+                npcl(Chathead.FRIENDLY, "Hello again. Are you ready for another shot at the exam?")
                 stage = 331
             }
 
@@ -936,14 +936,14 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             333 -> {
-                npcl(FaceAnim.NEUTRAL, "Okay, take your time if you wish.")
+                npcl(Chathead.NEUTRAL, "Okay, take your time if you wish.")
                 stage = END_DIALOGUE
             }
 
             // Earth Sciences level 1 exam.
             500 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Okay, we will start with the first exam: Earth Sciences level 1 - Beginner."
                 )
                 stage = 501
@@ -951,7 +951,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             501 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Question 1 - Earth Sciences overview. Can you tell me what Earth Sciences is?"
                 )
                 stage = 502
@@ -996,7 +996,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             505 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Earth Sciences level 1, question 2 - Eligibility. Can you tell me which people are allowed to use the digsite?"
                 )
                 stage = 506
@@ -1041,7 +1041,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             509 -> {
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Earth Sciences level 1, question 3 - Health and safety. Can you tell me the proper safety points when working on a digsite?"
                 )
                 stage = 510
@@ -1085,7 +1085,7 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             513 -> {
-                npcl(FaceAnim.HAPPY, "Let's see how you did...")
+                npcl(Chathead.HAPPY, "Let's see how you did...")
                 stage = 514
             }
 
@@ -1124,14 +1124,14 @@ class ExaminerDialogueFile : DialogueFile() {
 
             520 -> {
                 npcl(
-                    FaceAnim.ANGRY,
+                    Chathead.ANGRY,
                     "Oh dear me! This is appalling, none correct at all! I suggest you go and study properly."
                 )
                 stage = 521
             }
 
             521 -> {
-                playerl(FaceAnim.SAD, "Oh dear...")
+                playerl(Chathead.SAD, "Oh dear...")
                 stage = 522
             }
 
@@ -1143,40 +1143,40 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             530 -> {
-                npcl(FaceAnim.FRIENDLY, "You got one question correct. Better luck next time.")
+                npcl(Chathead.FRIENDLY, "You got one question correct. Better luck next time.")
                 stage = 531
             }
 
             531 -> {
-                playerl(FaceAnim.FRIENDLY, "Oh bother!")
+                playerl(Chathead.FRIENDLY, "Oh bother!")
                 stage = 532
             }
 
             532 -> {
-                npcl(FaceAnim.FRIENDLY, "Do some more research. I'm sure other students could help you out.")
+                npcl(Chathead.FRIENDLY, "Do some more research. I'm sure other students could help you out.")
                 stage = END_DIALOGUE
             }
 
             540 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "You got two questions correct. Not bad, just a little more revision needed."
                 )
                 stage = 541
             }
 
             541 -> {
-                playerl(FaceAnim.FRIENDLY, "Oh well...")
+                playerl(Chathead.FRIENDLY, "Oh well...")
                 stage = END_DIALOGUE
             }
 
             550 -> {
-                npcl(FaceAnim.FRIENDLY, "You got all the questions correct. Well done!")
+                npcl(Chathead.FRIENDLY, "You got all the questions correct. Well done!")
                 stage = 551
             }
 
             551 -> {
-                playerl(FaceAnim.FRIENDLY, "Hey! Excellent!")
+                playerl(Chathead.FRIENDLY, "Hey! Excellent!")
                 stage = 552
             }
 
@@ -1194,7 +1194,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             553 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "You have now passed the Earth Sciences level 1 general exam. Here is your certificate to prove it. You also get a decent trowel to dig with. Of course, you'll want to get studying for your next exam now!"
                 )
                 stage = 554
@@ -1208,39 +1208,39 @@ class ExaminerDialogueFile : DialogueFile() {
 
             // Initial conversation with the examiner.
             600 -> {
-                playerl(FaceAnim.FRIENDLY, "Hello.")
+                playerl(Chathead.FRIENDLY, "Hello.")
                 stage = 601
             }
 
             601 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Ah hello there! I am the resident lecturer on antiquities and artefacts. I also set the Earth Sciences exams."
                 )
                 stage = 602
             }
 
             602 -> {
-                playerl(FaceAnim.FRIENDLY, "Earth Sciences?")
+                playerl(Chathead.FRIENDLY, "Earth Sciences?")
                 stage = 603
             }
 
             603 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "That is right dear, the world of ${GameWorld.settings!!.name} holds many wonders beneath its surface. Students come to me to take exams so that they may join in on the archaeological dig going on just north of here."
                 )
                 stage = 604
             }
 
             604 -> {
-                playerl(FaceAnim.FRIENDLY, "So if they don't pass the exams they can't dig at all?")
+                playerl(Chathead.FRIENDLY, "So if they don't pass the exams they can't dig at all?")
                 stage = 605
             }
 
             605 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "That's right! We have to make sure that students know enough to be able to dig safely and not damage the artefacts."
                 )
                 stage = 606
@@ -1265,7 +1265,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             608 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "You can if you get this letter stamped by the Curator of Varrock's museum."
                 )
                 stage = 609
@@ -1283,31 +1283,31 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             610 -> {
-                playerl(FaceAnim.FRIENDLY, "Why's that then?")
+                playerl(Chathead.FRIENDLY, "Why's that then?")
                 stage = 611
             }
 
             611 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Because he is a very knowledgeable man and employs our archaeological expert. I'm sure he knows a lot about your exploits and can judge whether you'd make a good archaeologist or not."
                 )
                 stage = 612
             }
 
             612 -> {
-                npcl(FaceAnim.FRIENDLY, "Besides, the museum contributes funds to the dig.")
+                npcl(Chathead.FRIENDLY, "Besides, the museum contributes funds to the dig.")
                 stage = 613
             }
 
             613 -> {
-                playerl(FaceAnim.FRIENDLY, "But why are you writing the letter? Shouldn't he?")
+                playerl(Chathead.FRIENDLY, "But why are you writing the letter? Shouldn't he?")
                 stage = 614
             }
 
             614 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "He's also a very busy man, so I write the letters and he justs stamps them if he approves."
                 )
                 stage = 615
@@ -1315,7 +1315,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             615 -> {
                 playerl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Oh, I see. I'll ask him if he'll approve me, and bring my stamped letter back here. Thanks."
                 )
                 stage = 616
@@ -1329,7 +1329,7 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             620 -> {
-                npcl(FaceAnim.FRIENDLY, "You could gain much with an understanding of the world below.")
+                npcl(Chathead.FRIENDLY, "You could gain much with an understanding of the world below.")
                 stage = END_DIALOGUE
             }
         }

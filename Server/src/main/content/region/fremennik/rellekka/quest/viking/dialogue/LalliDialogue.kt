@@ -6,7 +6,7 @@ import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.plugin.Initializable
@@ -26,7 +26,7 @@ class LalliDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         when {
             isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
-                playerl(FaceAnim.NEUTRAL, "Hello there.")
+                playerl(Chathead.NEUTRAL, "Hello there.")
                 stage = 100
             }
 
@@ -39,7 +39,7 @@ class LalliDialogue(player: Player? = null) : Dialogue(player) {
                 GameAttributes.QUEST_VIKING_STEW_INGREDIENTS_POTATO,
                 false
             ) && getAttribute(player, GameAttributes.QUEST_VIKING_STEW_INGREDIENTS_ROCK, false) -> {
-                npcl(FaceAnim.OLD_NORMAL, "It am ready now?")
+                npcl(Chathead.OLD_NORMAL, "It am ready now?")
                 stage = 60
             }
 
@@ -52,17 +52,17 @@ class LalliDialogue(player: Player? = null) : Dialogue(player) {
                 GameAttributes.QUEST_VIKING_STEW_INGREDIENTS_POTATO,
                 false
             ) || getAttribute(player, GameAttributes.QUEST_VIKING_STEW_INGREDIENTS_ROCK, false) -> {
-                npcl(FaceAnim.OLD_NORMAL, "It am ready now?")
+                npcl(Chathead.OLD_NORMAL, "It am ready now?")
                 stage = 58
             }
 
             getAttribute(player, GameAttributes.QUEST_VIKING_EAT_STEW, false) -> {
-                playerl(FaceAnim.NEUTRAL, "Hello there.")
+                playerl(Chathead.NEUTRAL, "Hello there.")
                 stage = 65
             }
 
             getAttribute(player, GameAttributes.QUEST_VIKING_HAS_WOOL, false) -> {
-                playerl(FaceAnim.NEUTRAL, "Hello there.")
+                playerl(Chathead.NEUTRAL, "Hello there.")
                 stage = 75
             }
 
@@ -86,56 +86,56 @@ class LalliDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.OLD_SNEAKY, "Bah! Puny humans always try steal Lalli's golden", "apples! You go away now!").also { stage++ }
-            1 -> player(FaceAnim.ANNOYED, "Actually, I'm not after your golden apples. I was", "wondering if I could have some golden wool, I need it", "to string a lyre.").also { stage++ }
-            2 -> npc(FaceAnim.OLD_SNEAKY, "Ha! You not fool me human! Me am smart! Other", "trolls so jealous of how brainy I are, they kick me out", "of camp and make me live down here in cave! But me", "have last funny!").also { stage++ }
-            3 -> npc(FaceAnim.OLD_SNEAKY, "Me find golden apples on tree and me build wall to stop", "anyone who not Lalli eating lovely golden apples! Did", "me not tell you I are smart?").also { stage++ }
+            0 -> npc(Chathead.OLD_SNEAKY, "Bah! Puny humans always try steal Lalli's golden", "apples! You go away now!").also { stage++ }
+            1 -> player(Chathead.ANNOYED, "Actually, I'm not after your golden apples. I was", "wondering if I could have some golden wool, I need it", "to string a lyre.").also { stage++ }
+            2 -> npc(Chathead.OLD_SNEAKY, "Ha! You not fool me human! Me am smart! Other", "trolls so jealous of how brainy I are, they kick me out", "of camp and make me live down here in cave! But me", "have last funny!").also { stage++ }
+            3 -> npc(Chathead.OLD_SNEAKY, "Me find golden apples on tree and me build wall to stop", "anyone who not Lalli eating lovely golden apples! Did", "me not tell you I are smart?").also { stage++ }
             4 -> player("Yes, yes, you are incredibly clever. Now please can I", "have some golden wool?").also { stage++ }
-            5 -> npc(FaceAnim.OLD_SNEAKY, "Hmm, me think you not really think I are clever. Me", "think you is trying to trick Lalli. Me not like you as much", "as other human. He give me present. I give him wool.").also { stage++ }
+            5 -> npc(Chathead.OLD_SNEAKY, "Hmm, me think you not really think I are clever. Me", "think you is trying to trick Lalli. Me not like you as much", "as other human. He give me present. I give him wool.").also { stage++ }
             6 -> options("Other human?", "No, honest, you're REALLY clever.", "Can I give you a present?").also { stage++ }
             7 -> when (buttonId) {
                 1 -> player("Other human? You mean someone else has been here", "and you gave them wool?").also { stage = 10 }
                 2 -> player("No, honest, you're REALLY clever!").also { stage = 20 }
                 3 -> player("Can I give you a present.").also { stage = 30 }
             }
-            10 -> npc(FaceAnim.OLD_SNEAKY, "Human call itself Askeladden! It not trick Lalli. Lalli do", "good deal with human! Stupid human get some dumb", "wool, but did not get golden apples!").also { stage++ }
+            10 -> npc(Chathead.OLD_SNEAKY, "Human call itself Askeladden! It not trick Lalli. Lalli do", "good deal with human! Stupid human get some dumb", "wool, but did not get golden apples!").also { stage++ }
             11 -> player("I see... okay, well, bye!").also {
                 setAttribute(player, GameAttributes.QUEST_VIKING_STEW_START, true)
                 stage = END_DIALOGUE
             }
 
-            20 -> npc(FaceAnim.OLD_SNEAKY, "Me no believe you tell truth. Go away.").also { stage = END_DIALOGUE }
-            30 -> npc(FaceAnim.OLD_SNEAKY, "Me think about that.").also { stage = END_DIALOGUE }
-            50 -> npc(FaceAnim.OLD_SNEAKY, "Bah! Puny humans always try steal Lalli's golden", "apples! You go away now!").also { stage++ }
+            20 -> npc(Chathead.OLD_SNEAKY, "Me no believe you tell truth. Go away.").also { stage = END_DIALOGUE }
+            30 -> npc(Chathead.OLD_SNEAKY, "Me think about that.").also { stage = END_DIALOGUE }
+            50 -> npc(Chathead.OLD_SNEAKY, "Bah! Puny humans always try steal Lalli's golden", "apples! You go away now!").also { stage++ }
             51 -> player("Wait! I have something that might interest you... a pet", "rock!").also { stage++ }
-            52 -> npc(FaceAnim.OLD_LAUGH2, "Hah! You think me stupid or something human? Me", "already got one! Me don't want lots of baby rocks either,", "so me don't want another one around the place!").also { stage++ }
-            53 -> player(FaceAnim.HALF_CRYING, "Please... all I want is some of your golden wool...").also { stage++ }
-            54 -> npc(FaceAnim.OLD_SNEAKY, "Stupid human think he can trick me into giving away", "some golden apples! Hah! Golden apples is all me got to", "eat. you not get them. no way!").also { stage++ }
-            55 -> player(FaceAnim.HALF_THINKING, "Hmm... So you're hungry? I think I will have the", "perfect thing for you to eat... I just need to get myself", "an onion, a potato, and a cabbage...").also { stage++ }
+            52 -> npc(Chathead.OLD_LAUGH2, "Hah! You think me stupid or something human? Me", "already got one! Me don't want lots of baby rocks either,", "so me don't want another one around the place!").also { stage++ }
+            53 -> player(Chathead.HALF_CRYING, "Please... all I want is some of your golden wool...").also { stage++ }
+            54 -> npc(Chathead.OLD_SNEAKY, "Stupid human think he can trick me into giving away", "some golden apples! Hah! Golden apples is all me got to", "eat. you not get them. no way!").also { stage++ }
+            55 -> player(Chathead.HALF_THINKING, "Hmm... So you're hungry? I think I will have the", "perfect thing for you to eat... I just need to get myself", "an onion, a potato, and a cabbage...").also { stage++ }
             56 -> interpreter.sendDialogue("You have a cunning plan to trick this troll. You need your pet rock,", "a cabbage, a potato and an onion.").also {
                 removeAttribute(player, GameAttributes.QUEST_VIKING_STEW_START)
                 stage = END_DIALOGUE
             }
-            58 -> playerl(FaceAnim.NEUTRAL, "Not just yet...").also { stage = END_DIALOGUE }
-            60 -> playerl(FaceAnim.HAPPY, "Indeed it is. Try it and see.").also { stage++ }
-            61 -> npcl(FaceAnim.OLD_HAPPY, "Hmm... YUM! That are delicious! Me never know human know to make soup out of stone? It some special stone?").also { stage++ }
-            62 -> playerl(FaceAnim.NEUTRAL, "Indeed it is. But I'm willing to trade it.").also { stage++ }
-            63 -> npcl(FaceAnim.OLD_SNEAKY, "Let me think about that, me like to think.").also {
+            58 -> playerl(Chathead.NEUTRAL, "Not just yet...").also { stage = END_DIALOGUE }
+            60 -> playerl(Chathead.HAPPY, "Indeed it is. Try it and see.").also { stage++ }
+            61 -> npcl(Chathead.OLD_HAPPY, "Hmm... YUM! That are delicious! Me never know human know to make soup out of stone? It some special stone?").also { stage++ }
+            62 -> playerl(Chathead.NEUTRAL, "Indeed it is. But I'm willing to trade it.").also { stage++ }
+            63 -> npcl(Chathead.OLD_SNEAKY, "Let me think about that, me like to think.").also {
                 setAttribute(player, GameAttributes.QUEST_VIKING_EAT_STEW, true)
                 removeAttributes(player, GameAttributes.QUEST_VIKING_STEW_INGREDIENTS_ONION, GameAttributes.QUEST_VIKING_STEW_INGREDIENTS_POTATO, GameAttributes.QUEST_VIKING_STEW_INGREDIENTS_CABBAGE, GameAttributes.QUEST_VIKING_STEW_INGREDIENTS_ROCK)
                 stage = END_DIALOGUE
             }
-            65 -> npcl(FaceAnim.OLD_HAPPY, "Your soup very tasty, human! But me still not want trade golden apples for your stone. Me think pet rock get jealous.").also { stage++ }
-            66 -> player(FaceAnim.ANGRY, "I. DON'T. WANT. ANY. GOLDEN. APPLES.", "ALL. I. WANT. IS. A. GOLDEN. FLEECE.").also { stage++ }
-            67 -> npcl(FaceAnim.OLD_ALMOST_CRYING, "Gee, sorry human, all you have do is ask, me not need you to shout. You act like you think Lalli am stupid or something...").also {
+            65 -> npcl(Chathead.OLD_HAPPY, "Your soup very tasty, human! But me still not want trade golden apples for your stone. Me think pet rock get jealous.").also { stage++ }
+            66 -> player(Chathead.ANGRY, "I. DON'T. WANT. ANY. GOLDEN. APPLES.", "ALL. I. WANT. IS. A. GOLDEN. FLEECE.").also { stage++ }
+            67 -> npcl(Chathead.OLD_ALMOST_CRYING, "Gee, sorry human, all you have do is ask, me not need you to shout. You act like you think Lalli am stupid or something...").also {
                 stage = if (player.inventory.isFull) {
                     68
                 } else {
                     70
                 }
             }
-            68 -> npcl(FaceAnim.OLD_NORMAL, "Me would give you golden fleece if me think you have enough room in your inventory.").also { stage = END_DIALOGUE }
-            70 -> npcl(FaceAnim.OLD_HAPPY, "Here you go. Hah! Me trick you Human! All you got is worthless golden fleece! Me got very rare soup-making stone!").also { stage = 71 }
+            68 -> npcl(Chathead.OLD_NORMAL, "Me would give you golden fleece if me think you have enough room in your inventory.").also { stage = END_DIALOGUE }
+            70 -> npcl(Chathead.OLD_HAPPY, "Here you go. Hah! Me trick you Human! All you got is worthless golden fleece! Me got very rare soup-making stone!").also { stage = 71 }
             71 -> {
                 if (!getAttribute(player, GameAttributes.QUEST_VIKING_EAT_STEW, false) ||
                     !addItem(player, Items.GOLDEN_FLEECE_3693)
@@ -144,18 +144,18 @@ class LalliDialogue(player: Player? = null) : Dialogue(player) {
                     handle(interfaceId, buttonId)
                     return true
                 }
-                playerl(FaceAnim.HAPPY, "Glad you're happy Lalli!")
+                playerl(Chathead.HAPPY, "Glad you're happy Lalli!")
                 setAttribute(player, GameAttributes.QUEST_VIKING_HAS_WOOL, true)
                 removeAttribute(player, GameAttributes.QUEST_VIKING_EAT_STEW)
                 stage = END_DIALOGUE
             }
-            75 -> npcl(FaceAnim.OLD_HAPPY, "Hah! How you like worthless golden fleece! Me very like rare soup-making stone!").also { stage++ }
-            76 -> playerl(FaceAnim.HAPPY, "Oh it's great, thank you again for the fleece Lalli, I hope you're enjoying your soup").also { stage = END_DIALOGUE }
-            100 -> npcl(FaceAnim.OLD_HAPPY, "Ha! Stupid human! You no get any golden apples! Even though me much like stone soup!").also { stage++ }
-            101 -> playerl(FaceAnim.ASKING, "Can I please have some more golden wool?").also { stage++ }
-            102 -> npcl(FaceAnim.OLD_HAPPY, "Me will sell you some golden wool, but me no sell you any golden apples!").also { stage++ }
-            103 -> playerl(FaceAnim.HAPPY, "How much for the golden wool?").also { stage++ }
-            104 -> npcl(FaceAnim.OLD_HAPPY, "Me want 1000 coins! You pay or go!").also {
+            75 -> npcl(Chathead.OLD_HAPPY, "Hah! How you like worthless golden fleece! Me very like rare soup-making stone!").also { stage++ }
+            76 -> playerl(Chathead.HAPPY, "Oh it's great, thank you again for the fleece Lalli, I hope you're enjoying your soup").also { stage = END_DIALOGUE }
+            100 -> npcl(Chathead.OLD_HAPPY, "Ha! Stupid human! You no get any golden apples! Even though me much like stone soup!").also { stage++ }
+            101 -> playerl(Chathead.ASKING, "Can I please have some more golden wool?").also { stage++ }
+            102 -> npcl(Chathead.OLD_HAPPY, "Me will sell you some golden wool, but me no sell you any golden apples!").also { stage++ }
+            103 -> playerl(Chathead.HAPPY, "How much for the golden wool?").also { stage++ }
+            104 -> npcl(Chathead.OLD_HAPPY, "Me want 1000 coins! You pay or go!").also {
                 stage = if (inInventory(player, Items.COINS_995, 1000)) {
                     105
                 } else {
@@ -176,16 +176,16 @@ class LalliDialogue(player: Player? = null) : Dialogue(player) {
                         end()
                         return true
                     }
-                    playerl(FaceAnim.HAPPY, "Is that all? Here you go!")
+                    playerl(Chathead.HAPPY, "Is that all? Here you go!")
                     stage++
                 }
-                2 -> npcl(FaceAnim.OLD_HAPPY, "You no pay, then you go! You no get any golden apples!").also { stage = END_DIALOGUE }
+                2 -> npcl(Chathead.OLD_HAPPY, "You no pay, then you go! You no get any golden apples!").also { stage = END_DIALOGUE }
             }
-            107 -> npcl(FaceAnim.OLD_LAUGH1, "Ha! Stupid human think he buy golden apples, but he actually get stupid wool! Hahaha!").also { stage = END_DIALOGUE }
-            115 -> playerl(FaceAnim.THINKING, "I don't even have that much cash on me...").also { stage++ }
-            116 -> npcl(FaceAnim.OLD_NORMAL, "Well stupid bad trade human don't get no wool then! Or any golden apples!").also { stage = END_DIALOGUE }
-            200 -> npc(FaceAnim.OLD_SNEAKY, "Bah! Puny humans always try steal Lalli's golden", "apples! You go away now!").also { stage++ }
-            201 -> player(FaceAnim.HALF_THINKING, "Uh.... okay...").also { stage = END_DIALOGUE }
+            107 -> npcl(Chathead.OLD_LAUGH1, "Ha! Stupid human think he buy golden apples, but he actually get stupid wool! Hahaha!").also { stage = END_DIALOGUE }
+            115 -> playerl(Chathead.THINKING, "I don't even have that much cash on me...").also { stage++ }
+            116 -> npcl(Chathead.OLD_NORMAL, "Well stupid bad trade human don't get no wool then! Or any golden apples!").also { stage = END_DIALOGUE }
+            200 -> npc(Chathead.OLD_SNEAKY, "Bah! Puny humans always try steal Lalli's golden", "apples! You go away now!").also { stage++ }
+            201 -> player(Chathead.HALF_THINKING, "Uh.... okay...").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -2,7 +2,7 @@ package content.region.karamja.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class ZemboDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_ASKING, "Hey, are you wanting to try some of my fine wines", "and spririts? All brewed locally on Karamja island.")
+        npc(Chathead.HALF_ASKING, "Hey, are you wanting to try some of my fine wines", "and spririts? All brewed locally on Karamja island.")
         return true
     }
 
@@ -29,7 +29,7 @@ class ZemboDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     openNpcShop(player, NPCs.ZAMBO_568)
                 }
-                2 -> player(FaceAnim.HALF_GUILTY, "No, thank you.").also { stage = END_DIALOGUE }
+                2 -> player(Chathead.HALF_GUILTY, "No, thank you.").also { stage = END_DIALOGUE }
             }
         }
         return true

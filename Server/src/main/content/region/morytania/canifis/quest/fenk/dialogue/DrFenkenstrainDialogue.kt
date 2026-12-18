@@ -89,7 +89,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                     }
 
                     1 -> {
-                        playerl(FaceAnim.THINKING, "What job?")
+                        playerl(Chathead.THINKING, "What job?")
                         stage = 2
                     }
 
@@ -652,7 +652,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
             4 -> {
                 when (stage) {
                     START_DIALOGUE -> {
-                        playerl(FaceAnim.THINKING, "How do I repair the lighting conductor?")
+                        playerl(Chathead.THINKING, "How do I repair the lighting conductor?")
                         stage = 400
                     }
 
@@ -684,7 +684,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                     }
 
                     501 -> {
-                        playerl(FaceAnim.SUSPICIOUS, "I can't see it anywhere.")
+                        playerl(Chathead.SUSPICIOUS, "I can't see it anywhere.")
                         stage = 502
                     }
 
@@ -694,7 +694,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                     }
 
                     503 -> {
-                        playerl(FaceAnim.SUSPICIOUS, "So the creature wasn't all you'd hoped then?")
+                        playerl(Chathead.SUSPICIOUS, "So the creature wasn't all you'd hoped then?")
                         stage = 504
                     }
 
@@ -704,12 +704,12 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                     }
 
                     505 -> {
-                        playerl(FaceAnim.SUSPICIOUS, "Oh, I see, we're developing a sense of right and wrong now are we?")
+                        playerl(Chathead.SUSPICIOUS, "Oh, I see, we're developing a sense of right and wrong now are we?")
                         stage = 506
                     }
 
                     506 -> {
-                        playerl(FaceAnim.SUSPICIOUS, "Bit late for that, I'd say.")
+                        playerl(Chathead.SUSPICIOUS, "Bit late for that, I'd say.")
                         stage = 507
                     }
 
@@ -719,7 +719,7 @@ class DrFenkenstrainDialogueFile : DialogueFile() {
                     }
 
                     508 -> {
-                        playerl(FaceAnim.SUSPICIOUS, "What do you want me to do about it?")
+                        playerl(Chathead.SUSPICIOUS, "What do you want me to do about it?")
                         stage = 509
                     }
 

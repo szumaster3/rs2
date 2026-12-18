@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -39,10 +39,10 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
 
         if (duringContest) {
             if (inInventory(player, Items.RAW_GIANT_CARP_338)) {
-                npc(FaceAnim.HALF_ASKING, "So how are you doing so far?")
+                npc(Chathead.HALF_ASKING, "So how are you doing so far?")
                 stage = 15
             } else {
-                npc(FaceAnim.NEUTRAL, "You've already paid, you don't need to pay me again!")
+                npc(Chathead.NEUTRAL, "You've already paid, you don't need to pay me again!")
                 stage = END_DIALOGUE
             }
             return true
@@ -57,10 +57,10 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
                 stage = END_DIALOGUE
             } else {
                 if(!hasFishingTrophy && getAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_WON, false) && !isQuestComplete(player, Quests.FISHING_CONTEST.questName)) {
-                    npc(FaceAnim.HAPPY, "Hello champ!")
+                    npc(Chathead.HAPPY, "Hello champ!")
                     stage = 11
                 } else {
-                    npc(FaceAnim.HAPPY, "Hello champ! So any hints on how to fish?")
+                    npc(Chathead.HAPPY, "Hello champ! So any hints on how to fish?")
                     stage = 10
                 }
             }
@@ -68,24 +68,24 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (questStage in 20..99 && !hasFishingTrophy) {
-            npc(FaceAnim.HAPPY, "Hello champ!")
+            npc(Chathead.HAPPY, "Hello champ!")
             stage = 11
             return true
         }
 
         if (questStage in 20..99 && duringContest) {
-            npc(FaceAnim.NEUTRAL,"You've already paid, you don't need to pay me again!")
+            npc(Chathead.NEUTRAL,"You've already paid, you don't need to pay me again!")
             stage = END_DIALOGUE
             return true
         }
 
         if (duringContest && inInventory(player, Items.RAW_GIANT_CARP_338)) {
-            npc(FaceAnim.HALF_ASKING,"So how are you doing so far?")
+            npc(Chathead.HALF_ASKING,"So how are you doing so far?")
             stage = 15
             return true
         }
 
-        npc(FaceAnim.HAPPY, "Hello champ! So any hints on how to fish?")
+        npc(Chathead.HAPPY, "Hello champ! So any hints on how to fish?")
         stage = 10
         return true
     }
@@ -94,24 +94,24 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("I'll enter the competition please.", "No thanks, I'll just watch the fun.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.FRIENDLY, "I'll enter the competition please.").also { stage++ }
-                2 -> player(FaceAnim.NEUTRAL, "No thanks, I'll just watch the fun.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.FRIENDLY, "I'll enter the competition please.").also { stage++ }
+                2 -> player(Chathead.NEUTRAL, "No thanks, I'll just watch the fun.").also { stage = END_DIALOGUE }
             }
-            2 -> npc(FaceAnim.HAPPY, "Marvelous!").also { stage++ }
+            2 -> npc(Chathead.HAPPY, "Marvelous!").also { stage++ }
             3 -> if (getAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_CONTEST, false) ||
                 getQuestStage(player, Quests.FISHING_CONTEST.questName) >= 20 ||
                 !inInventory(player, Items.FISHING_ROD_307)) {
                 end()
             } else if (!removeItem(player, Item(Items.COINS_995, 5), Container.INVENTORY)) {
-                player(FaceAnim.HALF_GUILTY, "I don't have the 5gp though...")
+                player(Chathead.HALF_GUILTY, "I don't have the 5gp though...")
                 stage++
             } else {
                 sendItemDialogue(player, Items.COINS_6964, "You pay Bonzo 5 coins.").also { stage = 5 }
             }
-            4 -> npc(FaceAnim.NEUTRAL, "No pay, no play.").also { stage = END_DIALOGUE }
-            5 -> npc(FaceAnim.HAPPY, "Ok, we've got all the fishermen!").also { stage++ }
-            6 -> npc(FaceAnim.HAPPY, "It's time to roll!").also { stage++ }
-            7 -> npcl(FaceAnim.NOD_YES, "Ok, nearly everyone is in their place already. You fish in the spot by the willow tree, and the Sinister Stranger, you fish by the pipes.").also { stage++ }
+            4 -> npc(Chathead.NEUTRAL, "No pay, no play.").also { stage = END_DIALOGUE }
+            5 -> npc(Chathead.HAPPY, "Ok, we've got all the fishermen!").also { stage++ }
+            6 -> npc(Chathead.HAPPY, "It's time to roll!").also { stage++ }
+            7 -> npcl(Chathead.NOD_YES, "Ok, nearly everyone is in their place already. You fish in the spot by the willow tree, and the Sinister Stranger, you fish by the pipes.").also { stage++ }
             8 -> sendDialogue(player, "Your fishing competition spot is by the willow tree.").also { stage++ }
             9 -> {
                 close()
@@ -119,19 +119,19 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
                 lock(player, 3)
                 fishingContestPulse(player)
             }
-            10 -> player(FaceAnim.FRIENDLY, "I think I'll keep them to myself.").also { stage = END_DIALOGUE }
-            11 -> player(FaceAnim.HALF_GUILTY, "I don't feel like a champ...").also { stage++ }
-            12 -> npc(FaceAnim.THINKING, "Why not champ?").also { stage++ }
-            13 -> player(FaceAnim.SAD, "I lost my fishing trophy...").also { stage++ }
+            10 -> player(Chathead.FRIENDLY, "I think I'll keep them to myself.").also { stage = END_DIALOGUE }
+            11 -> player(Chathead.HALF_GUILTY, "I don't feel like a champ...").also { stage++ }
+            12 -> npc(Chathead.THINKING, "Why not champ?").also { stage++ }
+            13 -> player(Chathead.SAD, "I lost my fishing trophy...").also { stage++ }
             14 -> {
                 if (hasAnItem(player, Items.FISHING_TROPHY_26).container != null ||
                     isQuestComplete(player, Quests.FISHING_CONTEST.questName)) {
                     end()
                 } else if (addItem(player, Items.FISHING_TROPHY_26)) {
-                    npc(FaceAnim.FRIENDLY, "Is that all chump? Don't worry, I have a spare!")
+                    npc(Chathead.FRIENDLY, "Is that all chump? Don't worry, I have a spare!")
                     stage = END_DIALOGUE
                 } else {
-                    npc(FaceAnim.NEUTRAL, "Make some room in your inventory first.")
+                    npc(Chathead.NEUTRAL, "Make some room in your inventory first.")
                     stage = END_DIALOGUE
                 }
             }
@@ -139,9 +139,9 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("I have this big fish. Is it enough to win?", 16, true),
                 Topic("I think I might be able to find a bigger fish.", END_DIALOGUE)
             )
-            16 -> player(FaceAnim.HAPPY, "I have the big fish.").also { stage++ }
-            17 -> player(FaceAnim.FRIENDLY, "Is it enough to win?").also { stage++ }
-            18 -> npc(FaceAnim.FRIENDLY, "Well, we'll just wait untill time is up.").also { stage++ }
+            16 -> player(Chathead.HAPPY, "I have the big fish.").also { stage++ }
+            17 -> player(Chathead.FRIENDLY, "Is it enough to win?").also { stage++ }
+            18 -> npc(Chathead.FRIENDLY, "Well, we'll just wait untill time is up.").also { stage++ }
             19 -> sendDialogue(player, "You wait").also { stage = END_DIALOGUE }
         }
         return true
@@ -213,7 +213,7 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
                             sendNPCDialogue(
                                 player, NPCs.SINISTER_STRANGER0_3677,
                                 "Arrgh! WHAT is THAT GHASTLY smell??? I think I will move over here instead...",
-                                FaceAnim.DISGUSTED
+                                Chathead.DISGUSTED
                             )
                         }
                     }
@@ -267,15 +267,15 @@ class BonzoDialogue(player: Player? = null) : Dialogue(player) {
                         }
                     }
 
-                    60 -> npc(FaceAnim.HAPPY, "We have a new winner!")
+                    60 -> npc(Chathead.HAPPY, "We have a new winner!")
 
                     62 -> {
                         if (!getAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_WON, false)) {
                             clean(player, originalLocation, region)
-                            sendNPCDialogue(player, NPCs.BONZO_225, "And our winner is... the stranger who was fishing over by the pipes!", FaceAnim.HAPPY)
+                            sendNPCDialogue(player, NPCs.BONZO_225, "And our winner is... the stranger who was fishing over by the pipes!", Chathead.HAPPY)
                             return true
                         } else {
-                            npc(FaceAnim.HAPPY, "The heroic-looking person who was fishing by the pipes", "has caught the biggest carp I've seen since Grandpa", "Jack used to compete!")
+                            npc(Chathead.HAPPY, "The heroic-looking person who was fishing by the pipes", "has caught the biggest carp I've seen since Grandpa", "Jack used to compete!")
                         }
                     }
 

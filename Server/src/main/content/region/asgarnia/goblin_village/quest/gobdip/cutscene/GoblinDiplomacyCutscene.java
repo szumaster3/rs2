@@ -8,7 +8,7 @@ import core.game.activity.ActivityPlugin;
 import core.game.activity.CutscenePlugin;
 import core.game.component.Component;
 import core.game.dialogue.Dialogue;
-import core.game.dialogue.FaceAnim;
+import core.game.dialogue.Chathead;
 import core.game.node.entity.Entity;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
@@ -176,7 +176,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
 
         @Override
         public Component npc(String... messages) {
-            return npc(FaceAnim.OLD_NORMAL, messages);
+            return npc(Chathead.OLD_NORMAL, messages);
         }
 
         @Override
@@ -194,7 +194,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
             }
             switch (quest.getStage(player)) {
                 case 100:
-                    npc(FaceAnim.OLD_NORMAL, "Now you've solved out argument we gotta think of", "something else to do.");
+                    npc(Chathead.OLD_NORMAL, "Now you've solved out argument we gotta think of", "something else to do.");
                     stage = 0;
                     break;
                 default:
@@ -215,19 +215,19 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
             if (stage >= 5000) {
                 switch (stage) {
                     case 5000:
-                        npc(FaceAnim.OLD_NORMAL, "Dorgeshuun? That old goblin legend. Lost tribe.");
+                        npc(Chathead.OLD_NORMAL, "Dorgeshuun? That old goblin legend. Lost tribe.");
                         stage++;
                         break;
                     case 5001:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "In time of much war there many tribes. Big High War", "God send Dorgesh-tribe to fight beardy short-people", "in mountains.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "In time of much war there many tribes. Big High War", "God send Dorgesh-tribe to fight beardy short-people", "in mountains.");
                         stage++;
                         break;
                     case 5002:
-                        npc(FaceAnim.OLD_NORMAL, "No no, he send them to fight tall people with biting", "blades, that what I hear.");
+                        npc(Chathead.OLD_NORMAL, "No no, he send them to fight tall people with biting", "blades, that what I hear.");
                         stage++;
                         break;
                     case 5003:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "It was beardy short-people, that how legend go.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "It was beardy short-people, that how legend go.");
                         stage++;
                         break;
                     case 5004:
@@ -251,47 +251,47 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                         }
                         break;
                     case 5010:
-                        npc(FaceAnim.OLD_NORMAL, "It was tall people! That what old storyteller say!");
+                        npc(Chathead.OLD_NORMAL, "It was tall people! That what old storyteller say!");
                         stage++;
                         break;
                     case 5011:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "No, beardy-short-people. That how legend always go,", "stupid.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "No, beardy-short-people. That how legend always go,", "stupid.");
                         stage++;
                         break;
                     case 5012:
-                        npc(FaceAnim.OLD_NORMAL, "You stupid!");
+                        npc(Chathead.OLD_NORMAL, "You stupid!");
                         stage = 5004;
                         break;
                     case 5020:
-                        npc(FaceAnim.OLD_NORMAL, "That most stupid idea yet! If it happen it either happen", "one way or the other. You can't just decide whice.");
+                        npc(Chathead.OLD_NORMAL, "That most stupid idea yet! If it happen it either happen", "one way or the other. You can't just decide whice.");
                         stage++;
                         break;
                     case 5021:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "Yeah even goblins know that.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "Yeah even goblins know that.");
                         stage = 5004;
                         break;
                     case 5030:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "Well, they say, 'We not want to fight,' so god punish", "them.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "Well, they say, 'We not want to fight,' so god punish", "them.");
                         stage++;
                         break;
                     case 5031:
-                        npc(FaceAnim.OLD_NORMAL, "That silly. No goblin ever say that.");
+                        npc(Chathead.OLD_NORMAL, "That silly. No goblin ever say that.");
                         stage++;
                         break;
                     case 5032:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "What happen then?");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "What happen then?");
                         stage++;
                         break;
                     case 5033:
-                        npc(FaceAnim.OLD_NORMAL, "They lose battle, that why god punish them.");
+                        npc(Chathead.OLD_NORMAL, "They lose battle, that why god punish them.");
                         stage++;
                         break;
                     case 5034:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "Ha ha! If they lost battle they all be dead!");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "Ha ha! If they lost battle they all be dead!");
                         stage++;
                         break;
                     case 5035:
-                        npc(FaceAnim.OLD_NORMAL, "No no, they losing so they run away, and Big High", "War God punish them for running away.");
+                        npc(Chathead.OLD_NORMAL, "No no, they losing so they run away, and Big High", "War God punish them for running away.");
                         stage++;
                         break;
                     case 5036:
@@ -299,31 +299,31 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                         stage++;
                         break;
                     case 5037:
-                        npc(FaceAnim.OLD_NORMAL, "Yeah I suppose so.");
+                        npc(Chathead.OLD_NORMAL, "Yeah I suppose so.");
                         stage++;
                         break;
                     case 5038:
-                        npc(FaceAnim.OLD_NORMAL, "Anyway, then Big High War God punish them. He turn", "their insides to stone.");
+                        npc(Chathead.OLD_NORMAL, "Anyway, then Big High War God punish them. He turn", "their insides to stone.");
                         stage++;
                         break;
                     case 5039:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "Ha ha ha! That silly!");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "Ha ha ha! That silly!");
                         stage++;
                         break;
                     case 5040:
-                        npc(FaceAnim.OLD_NORMAL, "Not as silly as green armour! What happen then?");
+                        npc(Chathead.OLD_NORMAL, "Not as silly as green armour! What happen then?");
                         stage++;
                         break;
                     case 5041:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "He put them inside stone! Big hole open in ground and", "they all go into cave.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "He put them inside stone! Big hole open in ground and", "they all go into cave.");
                         stage++;
                         break;
                     case 5042:
-                        npc(FaceAnim.OLD_NORMAL, "That not punishment! Caves nice and cool.");
+                        npc(Chathead.OLD_NORMAL, "That not punishment! Caves nice and cool.");
                         stage++;
                         break;
                     case 5043:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "But then he close cave so they not get out!", "You not want to stay in cave all the time.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "But then he close cave so they not get out!", "You not want to stay in cave all the time.");
                         stage++;
                         break;
                     case 5044:
@@ -331,31 +331,31 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                         stage++;
                         break;
                     case 5045:
-                        npc(FaceAnim.OLD_NORMAL, "That not look like goblin brooch.");
+                        npc(Chathead.OLD_NORMAL, "That not look like goblin brooch.");
                         stage++;
                         break;
                     case 5046:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "Goblins not wear jewellery.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "Goblins not wear jewellery.");
                         stage++;
                         break;
                     case 5047:
-                        npc(FaceAnim.OLD_NORMAL, "Well if it is Dorgeshuun tribe they not know who won big", "wars. You should greet them with goblin victory dance!");
+                        npc(Chathead.OLD_NORMAL, "Well if it is Dorgeshuun tribe they not know who won big", "wars. You should greet them with goblin victory dance!");
                         stage++;
                         break;
                     case 5048:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "No no, you greet them with goblin tribal bow.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "No no, you greet them with goblin tribal bow.");
                         stage++;
                         break;
                     case 5049:
-                        npc(FaceAnim.OLD_NORMAL, "Doing bow make you look like a wimp.");
+                        npc(Chathead.OLD_NORMAL, "Doing bow make you look like a wimp.");
                         stage++;
                         break;
                     case 5050:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "It how tribes greet each other in old days.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "It how tribes greet each other in old days.");
                         stage++;
                         break;
                     case 5051:
-                        npc(FaceAnim.OLD_NORMAL, "Only if they wimpy tribes! Goblin salute strong!");
+                        npc(Chathead.OLD_NORMAL, "Only if they wimpy tribes! Goblin salute strong!");
                         stage++;
                         break;
                     case 5052:
@@ -363,7 +363,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                         stage++;
                         break;
                     case 5053:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "That good idea. Watch.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "That good idea. Watch.");
                         stage++;
                         break;
                     case 5054:
@@ -380,11 +380,11 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                         stage++;
                         break;
                     case 5056:
-                        npc(FaceAnim.OLD_NORMAL, "Bye then.");
+                        npc(Chathead.OLD_NORMAL, "Bye then.");
                         stage++;
                         break;
                     case 5057:
-                        sendNormalDialogue(other, FaceAnim.OLD_NORMAL, "Bye.");
+                        sendNormalDialogue(other, Chathead.OLD_NORMAL, "Bye.");
                         stage++;
                         break;
                     case 5058:
@@ -409,7 +409,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                 case 100:
                     switch (stage) {
                         case 0:
-                            interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "Yep we bored now.");
+                            interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "Yep we bored now.");
                             stage = 1;
                             break;
                         case 1:
@@ -460,7 +460,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                 line = line.trim();
                 lines[i] = line;
             }
-            interpreter.sendDialogues(entity, FaceAnim.OLD_NORMAL, lines);
+            interpreter.sendDialogues(entity, Chathead.OLD_NORMAL, lines);
             index++;
         }
 
@@ -470,37 +470,37 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
         public void defaultOptions(int buttonId) {
             switch (stage) {
                 case 10:
-                    npc(FaceAnim.OLD_NORMAL, "We decide to celebrate goblin new century by changing", "colour of our armour, brown get boring after a bit.", "We want change.");
+                    npc(Chathead.OLD_NORMAL, "We decide to celebrate goblin new century by changing", "colour of our armour, brown get boring after a bit.", "We want change.");
                     stage = 11;
                     break;
                 case 11:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "Problem is they want different change to us.");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "Problem is they want different change to us.");
                     stage = 12;
                     break;
                 case 12:
                     end();
                     break;
                 case 20:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "Yeah peace is good as long as it peace wearing my", "armour.");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "Yeah peace is good as long as it peace wearing my", "armour.");
                     stage = 21;
                     break;
                 case 21:
-                    npc(FaceAnim.OLD_NORMAL, "But his color too ugly. Nearly make you look", "like an ugly goblin!");
+                    npc(Chathead.OLD_NORMAL, "But his color too ugly. Nearly make you look", "like an ugly goblin!");
                     stage = 22;
                     break;
                 case 22:
                     end();
                     break;
                 case 30:
-                    npc(FaceAnim.OLD_NORMAL, "Well first you get goblin armour...");
+                    npc(Chathead.OLD_NORMAL, "Well first you get goblin armour...");
                     stage = 31;
                     break;
                 case 31:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "...And then you dye it " + type.name().toLowerCase() + "!");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "...And then you dye it " + type.name().toLowerCase() + "!");
                     stage = 32;
                     break;
                 case 32:
-                    npc(FaceAnim.OLD_NORMAL, "Even human should be able to work that out!");
+                    npc(Chathead.OLD_NORMAL, "Even human should be able to work that out!");
                     stage = 33;
                     break;
                 case 33:
@@ -520,18 +520,18 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                     }
                     break;
                 case 35:
-                    npc(FaceAnim.OLD_NORMAL, "There some spare armour around village somewhere.", "You can take that.");
+                    npc(Chathead.OLD_NORMAL, "There some spare armour around village somewhere.", "You can take that.");
                     stage = 36;
                     break;
                 case 36:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "It in crates somewhere. Can't remember which crates", "now.");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "It in crates somewhere. Can't remember which crates", "now.");
                     stage = 37;
                     break;
                 case 37:
                     end();
                     break;
                 case 38:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "You go north of here into wilderness. There you find", "many ways to die!");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "You go north of here into wilderness. There you find", "many ways to die!");
                     stage = 40;
                     break;
                 case 40:
@@ -539,11 +539,11 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                     stage = 41;
                     break;
                 case 41:
-                    npc(FaceAnim.OLD_NORMAL, "Stupid " + other.getName() + ", you not know how to spell!");
+                    npc(Chathead.OLD_NORMAL, "Stupid " + other.getName() + ", you not know how to spell!");
                     stage = 42;
                     break;
                 case 42:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "Shut up " + npc.getName() + "!");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "Shut up " + npc.getName() + "!");
                     stage = 43;
                     break;
                 case 43:
@@ -551,7 +551,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                     stage = 44;
                     break;
                 case 44:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "Me not know where dye come from.");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "Me not know where dye come from.");
                     stage = 45;
                     break;
                 case 45:
@@ -559,11 +559,11 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                     stage = 46;
                     break;
                 case 46:
-                    npc(FaceAnim.OLD_NORMAL, "Some goblin or other, he steal it. Say he steal it from", "old witch in Draynor Village.");
+                    npc(Chathead.OLD_NORMAL, "Some goblin or other, he steal it. Say he steal it from", "old witch in Draynor Village.");
                     stage = 47;
                     break;
                 case 47:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "Maybe you can get more dye from here?");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "Maybe you can get more dye from here?");
                     stage = 48;
                     break;
                 case 48:
@@ -612,12 +612,12 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                     break;
                 case 60:
                     player.face(grubfoot);
-                    interpreter.sendDialogues(grubfoot, FaceAnim.OLD_NORMAL, "Yes General Wartface sir?");
+                    interpreter.sendDialogues(grubfoot, Chathead.OLD_NORMAL, "Yes General Wartface sir?");
                     Pathfinder.find(grubfoot, npc.getLocation().transform(-1, 0, 0)).walk(grubfoot);
                     stage = 61;
                     break;
                 case 61:
-                    npc(FaceAnim.OLD_NORMAL, "Put on this armour!");
+                    npc(Chathead.OLD_NORMAL, "Put on this armour!");
                     player.face(npc);
                     stage = 62;
                     break;
@@ -641,7 +641,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
             cutscene = (GoblinDiplomacyCutscene) args[1];
             other = cutscene.getNPCS().get(2);
             grubfoot = cutscene.getNPCS().get(0);
-            npc(FaceAnim.OLD_NORMAL, "Grubfoot!");
+            npc(Chathead.OLD_NORMAL, "Grubfoot!");
             player.face(npc);
             stage = 60;
         }
@@ -681,7 +681,7 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                         case 16:
                             stage = endStage;
                             player.faceLocation(grubfoot.getLocation());
-                            player.getDialogueInterpreter().sendDialogues(grubfoot, FaceAnim.OLD_NORMAL, "What do you think?");
+                            player.getDialogueInterpreter().sendDialogues(grubfoot, Chathead.OLD_NORMAL, "What do you think?");
                             return true;
                     }
                     return false;
@@ -717,11 +717,11 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                     }
                     break;
                 case 30:
-                    npc(FaceAnim.OLD_NORMAL, "Yes as long as you pick " + (npc.getId() == 4494 ? "green" : "red") + ".");
+                    npc(Chathead.OLD_NORMAL, "Yes as long as you pick " + (npc.getId() == 4494 ? "green" : "red") + ".");
                     stage = 31;
                     break;
                 case 31:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "No you have to pick " + (npc.getId() == 4493 ? "green" : "red") + "!");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "No you have to pick " + (npc.getId() == 4493 ? "green" : "red") + "!");
                     stage = 32;
                     break;
                 case 32:
@@ -729,28 +729,28 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                     stage = 33;
                     break;
                 case 33:
-                    npc(FaceAnim.OLD_NORMAL, "That would mean me wrong... but at least", other.getName() + " not right!");
+                    npc(Chathead.OLD_NORMAL, "That would mean me wrong... but at least", other.getName() + " not right!");
                     stage = 34;
                     break;
                 case 34:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "Me dunno what that look like. Have to see armour", "before we decide.");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "Me dunno what that look like. Have to see armour", "before we decide.");
                     stage = 35;
                     break;
                 case 35:
-                    npc(FaceAnim.OLD_NORMAL, "Human! You bring us armour in new colour!");
+                    npc(Chathead.OLD_NORMAL, "Human! You bring us armour in new colour!");
                     stage = 36;
                     break;
                 case 36:
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "What colour we try?");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "What colour we try?");
                     stage = 37;
                     break;
                 case 37:
-                    npc(FaceAnim.OLD_NORMAL, "Orange armour might be good.");
+                    npc(Chathead.OLD_NORMAL, "Orange armour might be good.");
                     stage = 38;
                     break;
                 case 38:
                     quest.start(player);
-                    interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "Yes bring us orange armour.");
+                    interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "Yes bring us orange armour.");
                     stage = 39;
                     break;
                 default:
@@ -776,27 +776,27 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                 case 10:
                     switch (stage) {
                         case 100:
-                            interpreter.sendDialogues(npc, FaceAnim.OLD_NORMAL, "No I don't like that much.");
+                            interpreter.sendDialogues(npc, Chathead.OLD_NORMAL, "No I don't like that much.");
                             player.face(npc);
                             stage++;
                             break;
                         case 101:
-                            interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "It clashes with skin colour.");
+                            interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "It clashes with skin colour.");
                             player.face(other);
                             stage++;
                             break;
                         case 102:
-                            interpreter.sendDialogues(npc, FaceAnim.OLD_NORMAL, "We need darker colour, like blue.");
+                            interpreter.sendDialogues(npc, Chathead.OLD_NORMAL, "We need darker colour, like blue.");
                             player.face(npc);
                             stage++;
                             break;
                         case 103:
-                            interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "Yeah blue might be good.");
+                            interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "Yeah blue might be good.");
                             player.face(other);
                             stage++;
                             break;
                         case 104:
-                            interpreter.sendDialogues(npc, FaceAnim.OLD_NORMAL, "Human! Get us blue armour!");
+                            interpreter.sendDialogues(npc, Chathead.OLD_NORMAL, "Human! Get us blue armour!");
                             player.face(npc);
                             stage = 120;
                             break;
@@ -805,27 +805,27 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                 case 20:
                     switch (stage) {
                         case 100:
-                            interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "That not right. Not goblin colour at all.");
+                            interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "That not right. Not goblin colour at all.");
                             player.face(other);
                             stage++;
                             break;
                         case 101:
-                            interpreter.sendDialogues(npc, FaceAnim.OLD_NORMAL, "Goblins wear dark earthy colours like brown.");
+                            interpreter.sendDialogues(npc, Chathead.OLD_NORMAL, "Goblins wear dark earthy colours like brown.");
                             player.face(npc);
                             stage++;
                             break;
                         case 102:
-                            interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "Yeah brown might be good.");
+                            interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "Yeah brown might be good.");
                             player.face(other);
                             stage++;
                             break;
                         case 103:
-                            interpreter.sendDialogues(npc, FaceAnim.OLD_NORMAL, "Human! Get us brown armour!");
+                            interpreter.sendDialogues(npc, Chathead.OLD_NORMAL, "Human! Get us brown armour!");
                             player.face(npc);
                             stage++;
                             break;
                         case 104:
-                            interpreter.sendDialogues(player, FaceAnim.THINKING, "I thought that was the armour you were changing", "from. Never mind, anything is worth a try.");
+                            interpreter.sendDialogues(player, Chathead.THINKING, "I thought that was the armour you were changing", "from. Never mind, anything is worth a try.");
                             stage = 120;
                             break;
                     }
@@ -833,17 +833,17 @@ public final class GoblinDiplomacyCutscene extends CutscenePlugin {
                 case 30:
                     switch (stage) {
                         case 100:
-                            interpreter.sendDialogues(npc, FaceAnim.OLD_NORMAL, "That colour quite nice. Me can see myself wearing", "that.");
+                            interpreter.sendDialogues(npc, Chathead.OLD_NORMAL, "That colour quite nice. Me can see myself wearing", "that.");
                             player.face(npc);
                             stage++;
                             break;
                         case 101:
-                            interpreter.sendDialogues(other, FaceAnim.OLD_NORMAL, "It a deal then. Brown armour it is.");
+                            interpreter.sendDialogues(other, Chathead.OLD_NORMAL, "It a deal then. Brown armour it is.");
                             player.face(other);
                             stage++;
                             break;
                         case 102:
-                            interpreter.sendDialogues(npc, FaceAnim.OLD_NORMAL, "Thank you for sorting out our argument. Take this", "gold bar as reward!");
+                            interpreter.sendDialogues(npc, Chathead.OLD_NORMAL, "Thank you for sorting out our argument. Take this", "gold bar as reward!");
                             npc.face(player);
                             other.face(player);
                             stage++;

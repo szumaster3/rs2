@@ -1,7 +1,7 @@
 package content.region.other.keldagrim.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -16,9 +16,9 @@ class UlifedDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            START_DIALOGUE -> npcl(FaceAnim.OLD_DEFAULT, "Say, aren't you the human who got arrested here the other day, by the boat?").also { stage++ }
-            1 -> playerl(FaceAnim.FRIENDLY, "Yes, but we cleared up the whole situation.").also { stage++ }
-            2 -> npcl(FaceAnim.OLD_DEFAULT, "Right, right.").also { stage = END_DIALOGUE }
+            START_DIALOGUE -> npcl(Chathead.OLD_DEFAULT, "Say, aren't you the human who got arrested here the other day, by the boat?").also { stage++ }
+            1 -> playerl(Chathead.FRIENDLY, "Yes, but we cleared up the whole situation.").also { stage++ }
+            2 -> npcl(Chathead.OLD_DEFAULT, "Right, right.").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -2,7 +2,7 @@ package content.region.kandarin.feldip.gutanoth.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -14,7 +14,7 @@ class OgreTraderDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.OLD_ANGRY1, "Trade with me? Who do you think you are?")
+        npc(Chathead.OLD_ANGRY1, "Trade with me? Who do you think you are?")
         return true
     }
 
@@ -26,8 +26,8 @@ class OgreTraderDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> player("I don't need anything.").also { stage++ }
             }
 
-            2 -> npcl(FaceAnim.OLD_CALM_TALK2, "As you wish.").also { stage = END_DIALOGUE }
-            3 -> npc(FaceAnim.OLD_CALM_TALK2, "I suppose so.").also { stage++ }
+            2 -> npcl(Chathead.OLD_CALM_TALK2, "As you wish.").also { stage = END_DIALOGUE }
+            3 -> npc(Chathead.OLD_CALM_TALK2, "I suppose so.").also { stage++ }
             4 -> {
                 end()
                 openNpcShop(player, NPCs.OGRE_TRADER1_873)

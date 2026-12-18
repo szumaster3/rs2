@@ -2,7 +2,7 @@ package content.region.desert.quest.deserttreasure
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -164,8 +164,8 @@ class DiamondOfShadowListeners : InteractionListener {
                                 ).also { stage++ }
 
                                 1 -> showTopics(
-                                    Topic(FaceAnim.NEUTRAL, "Yes", 2, true),
-                                    Topic(FaceAnim.NEUTRAL, "No", END_DIALOGUE, true),
+                                    Topic(Chathead.NEUTRAL, "Yes", 2, true),
+                                    Topic(Chathead.NEUTRAL, "No", END_DIALOGUE, true),
                                     title = "Try to open the chest?"
                                 )
 

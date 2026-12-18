@@ -4,7 +4,7 @@ import content.data.Quests
 
 import content.global.travel.EssenceTeleport.teleport
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
@@ -28,7 +28,7 @@ class WizardsGuildPlugin : InteractionListener {
 
     override fun defineListeners() {
         on(NPCs.WIZARD_FRUMSCONE_460, IntType.NPC, "talk-to") { player, node ->
-            sendNPCDialogue(player, node.id, "Do you like my magic Zombies? Feel free to kill them, there's plenty more where these came from!", FaceAnim.HALF_GUILTY)
+            sendNPCDialogue(player, node.id, "Do you like my magic Zombies? Feel free to kill them, there's plenty more where these came from!", Chathead.HALF_GUILTY)
             return@on true
         }
 

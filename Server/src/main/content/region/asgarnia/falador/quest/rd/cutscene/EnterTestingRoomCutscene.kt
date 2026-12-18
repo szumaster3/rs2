@@ -5,7 +5,7 @@ import content.region.asgarnia.falador.quest.rd.plugin.RecruitmentDrivePlugin
 import content.region.asgarnia.falador.quest.rd.plugin.RecruitmentDrivePlugin.Companion.initRoomStage
 import core.api.*
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
 import shared.consts.NPCs
@@ -27,21 +27,21 @@ class EnterTestingRoomCutscene(player: Player) : Cutscene(player) {
 
             1 -> {
                 dialogueLinesUpdate(
-                    NPCs.SIR_TIFFY_CASHIEN_2290, FaceAnim.HAPPY, "Here we go!", "Mind your head!"
+                    NPCs.SIR_TIFFY_CASHIEN_2290, Chathead.HAPPY, "Here we go!", "Mind your head!"
                 )
                 timedUpdate(3)
             }
 
             2 -> {
                 dialogueLinesUpdate(
-                    NPCs.SIR_TIFFY_CASHIEN_2290, FaceAnim.HAPPY, "Oops. Ignore the smell!", "Nearly there!"
+                    NPCs.SIR_TIFFY_CASHIEN_2290, Chathead.HAPPY, "Oops. Ignore the smell!", "Nearly there!"
                 )
                 timedUpdate(3)
             }
 
             3 -> {
                 dialogueLinesUpdate(
-                    NPCs.SIR_TIFFY_CASHIEN_2290, FaceAnim.HAPPY, "And...", "Here we are!", "Best of luck!"
+                    NPCs.SIR_TIFFY_CASHIEN_2290, Chathead.HAPPY, "And...", "Here we are!", "Best of luck!"
                 )
                 timedUpdate(3)
             }

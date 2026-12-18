@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -58,12 +58,12 @@ class ExperimentCutscene(player: Player) : Cutscene(player) {
                 face(player,getNPC(AUGUSTE.id)!!,  2)
                 timedUpdate(2)
             }
-            6  -> dialogueUpdate(NPCs.AUGUSTE_5049, FaceAnim.HAPPY, "That was perfect. My hypothesis was right!")
-            7  -> playerDialogueUpdate(FaceAnim.SCARED, "Did you not see the burning?")
-            8  -> dialogueUpdate(NPCs.AUGUSTE_5049, FaceAnim.HAPPY, "One more test. Then we shall proceed.")
-            9 -> playerDialogueUpdate(FaceAnim.SCARED, "Burning? Fire? Hello?")
-            10 -> dialogueUpdate(NPCs.AUGUSTE_5049, FaceAnim.HAPPY, "We shall meekly go! No...no...it needs to sound grander. We shall cautiously go...")
-            11 -> playerDialogueUpdate(FaceAnim.SCARED, "We're doomed.")
+            6  -> dialogueUpdate(NPCs.AUGUSTE_5049, Chathead.HAPPY, "That was perfect. My hypothesis was right!")
+            7  -> playerDialogueUpdate(Chathead.SCARED, "Did you not see the burning?")
+            8  -> dialogueUpdate(NPCs.AUGUSTE_5049, Chathead.HAPPY, "One more test. Then we shall proceed.")
+            9 -> playerDialogueUpdate(Chathead.SCARED, "Burning? Fire? Hello?")
+            10 -> dialogueUpdate(NPCs.AUGUSTE_5049, Chathead.HAPPY, "We shall meekly go! No...no...it needs to sound grander. We shall cautiously go...")
+            11 -> playerDialogueUpdate(Chathead.SCARED, "We're doomed.")
             12 -> end {}
 
             13 -> {
@@ -93,7 +93,7 @@ class ExperimentCutscene(player: Player) : Cutscene(player) {
             }
             16 -> {
                 animate(player, Animations.EMOTE_SHRUG_2113)
-                playerDialogueUpdate(FaceAnim.FRIENDLY, "Well, that went down like a lead balloon.")
+                playerDialogueUpdate(Chathead.FRIENDLY, "Well, that went down like a lead balloon.")
             }
             17 -> end {
 

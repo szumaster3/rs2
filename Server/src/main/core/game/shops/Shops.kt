@@ -8,7 +8,7 @@ import com.google.gson.JsonObject
 import com.google.gson.reflect.TypeToken
 import core.ServerConstants
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.InputType
 import core.game.ge.GrandExchange
 import core.game.interaction.IntType
@@ -200,7 +200,7 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
                 sendNPCDialogueLines(
                     player,
                     NPCs.SIEGFRIED_ERKLE_933,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     false,
                     "I'm sorry but serves of this shop are only for the",
                     "pleasure of those who are rightful members of the",
@@ -211,7 +211,7 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
                 sendNPCDialogueLines(
                     player,
                     NPCs.SIEGFRIED_ERKLE_933,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     false,
                     "I'm sorry but serves of this shop are only for the",
                     "pleasure of those who are rightful members of the",
@@ -244,8 +244,8 @@ class Shops : StartupListener, TickListener, InteractionListener, InterfaceListe
         on(NPCs.OZIACH_747, IntType.NPC, "trade") { player, node ->
             val questStage = getQuestStage(player, Quests.DRAGON_SLAYER.questName)
             when (questStage) {
-                0 -> sendNPCDialogue(player, node.id, "I ain't got nothing to sell ye, adventurer. Leave me be!", FaceAnim.ANNOYED)
-                in 1..99 -> sendNPCDialogue(player, node.id, "I'm not sellin' ye anything till you've slayed that dragon! Now be off wi' ye.", FaceAnim.ANNOYED)
+                0 -> sendNPCDialogue(player, node.id, "I ain't got nothing to sell ye, adventurer. Leave me be!", Chathead.ANNOYED)
+                in 1..99 -> sendNPCDialogue(player, node.id, "I'm not sellin' ye anything till you've slayed that dragon! Now be off wi' ye.", Chathead.ANNOYED)
                 else -> shopsByNpc[node.id]?.openFor(player)
             }
             return@on true

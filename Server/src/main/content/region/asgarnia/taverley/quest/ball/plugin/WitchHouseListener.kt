@@ -3,7 +3,7 @@ package content.region.asgarnia.taverley.quest.ball.plugin
 import content.data.Quests
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -108,7 +108,7 @@ class WitchHouseListener : InteractionListener {
                     sendPlayerDialogue(
                         player,
                         "Strange... I can't see any kind of lock or handle to open this door...",
-                        FaceAnim.THINKING,
+                        Chathead.THINKING,
                     )
                 }
             }
@@ -130,7 +130,7 @@ class WitchHouseListener : InteractionListener {
                 sendPlayerDialogue(
                     player,
                     "I'd better not go in there yet... I think I can hear someone inside!",
-                    FaceAnim.THINKING,
+                    Chathead.THINKING,
                 )
                 return@on true
             }

@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -21,7 +21,7 @@ class BoyDialogue(player: Player? = null) : Dialogue(player) {
         val quest = getQuestStage(player, Quests.WITCHS_HOUSE.questName)
 
         if (quest < 10) {
-            playerl(FaceAnim.FRIENDLY, "Hello young man.")
+            playerl(Chathead.FRIENDLY, "Hello young man.")
             stage = 1
             return true
         }
@@ -33,12 +33,12 @@ class BoyDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (!inInventory(player, Items.BALL_2407)) {
-            npcl(FaceAnim.CHILD_GUILTY, "Have you gotten my ball back yet?")
+            npcl(Chathead.CHILD_GUILTY, "Have you gotten my ball back yet?")
             stage = 11
             return true
         }
 
-        playerl(FaceAnim.FRIENDLY, "Hi, I have got your ball back. It was MUCH harder than I thought it would be.")
+        playerl(Chathead.FRIENDLY, "Hi, I have got your ball back. It was MUCH harder than I thought it would be.")
         stage = 11
         return true
     }
@@ -57,12 +57,12 @@ class BoyDialogue(player: Player? = null) : Dialogue(player) {
 
             3 -> when (buttonId) {
                 1 -> {
-                    playerl(FaceAnim.HALF_ASKING, "What's the matter?")
+                    playerl(Chathead.HALF_ASKING, "What's the matter?")
                     stage = 5
                 }
 
                 2 -> {
-                    playerl(FaceAnim.NEUTRAL, "Well if you're not going to answer then I'll go.")
+                    playerl(Chathead.NEUTRAL, "Well if you're not going to answer then I'll go.")
                     stage++
                 }
             }
@@ -74,7 +74,7 @@ class BoyDialogue(player: Player? = null) : Dialogue(player) {
 
             5 -> {
                 npc(
-                    FaceAnim.CHILD_SAD,
+                    Chathead.CHILD_SAD,
                     "I've kicked my ball over that hedge, into that garden!",
                     "The old lady who lives there is scary... She's locked the",
                     "ball in her wooden shed! Can you get my ball back for",
@@ -90,18 +90,18 @@ class BoyDialogue(player: Player? = null) : Dialogue(player) {
 
             7 -> when (buttonId) {
                 1 -> {
-                    playerl(FaceAnim.HAPPY, "Ok, I'll see what I can do.")
+                    playerl(Chathead.HAPPY, "Ok, I'll see what I can do.")
                     stage = 10
                 }
 
                 2 -> {
-                    player(FaceAnim.NEUTRAL, "Get it back yourself.")
+                    player(Chathead.NEUTRAL, "Get it back yourself.")
                     stage++
                 }
             }
 
             8 -> {
-                npc(FaceAnim.CHILD_SAD, "You're a meany.")
+                npc(Chathead.CHILD_SAD, "You're a meany.")
                 stage++
             }
 
@@ -111,7 +111,7 @@ class BoyDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             10 -> {
-                npc(FaceAnim.CHILD_FRIENDLY, "Thanks ${if (player.isMale) "mister" else "lady"}!")
+                npc(Chathead.CHILD_FRIENDLY, "Thanks ${if (player.isMale) "mister" else "lady"}!")
                 startQuest(player, Quests.WITCHS_HOUSE.questName)
                 stage = END_DIALOGUE
             }
@@ -125,12 +125,12 @@ class BoyDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             12 -> {
-                npc(FaceAnim.CHILD_GUILTY, "Well it's in the shed in that garden.")
+                npc(Chathead.CHILD_GUILTY, "Well it's in the shed in that garden.")
                 stage = END_DIALOGUE
             }
 
             13 -> {
-                npc(FaceAnim.CHILD_FRIENDLY, "Thank you so much!")
+                npc(Chathead.CHILD_FRIENDLY, "Thank you so much!")
                 stage++
             }
 

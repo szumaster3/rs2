@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
 import core.plugin.Initializable
@@ -38,11 +38,11 @@ private class DhalakDialogueFile : DialogueFile() {
                     }
                     // Talk again if lost ghostly item.
                     !hasItem && getAttribute(player!!, GameAttributes.ZAROS_DHALAK_TALK, false) -> {
-                        player(FaceAnim.SAD, "Could I have that hat again? I seem to have", "misplaced it somewhere...").also { stage = 39 }
+                        player(Chathead.SAD, "Could I have that hat again? I seem to have", "misplaced it somewhere...").also { stage = 39 }
                     }
                     // Talk again.
                     getAttribute(player!!, GameAttributes.ZAROS_DHALAK_TALK, false) -> {
-                        player(FaceAnim.ASKING, "Where would you suggest I look for Viggora?").also { stage = (100 + getAttribute(player!!, GameAttributes.ZAROS_PATH_SEQUENCE, 0)) }
+                        player(Chathead.ASKING, "Where would you suggest I look for Viggora?").also { stage = (100 + getAttribute(player!!, GameAttributes.ZAROS_PATH_SEQUENCE, 0)) }
                     }
                     // First talk.
                     else -> {
@@ -55,26 +55,26 @@ private class DhalakDialogueFile : DialogueFile() {
                     }
                 }
             }
-            1 -> npc(FaceAnim.THINKING,"You see my form, hear my words, and know my name,", "yet your face I recognise not...").also { stage++ }
-            2 -> npc(FaceAnim.HALF_THINKING, "Be you some mighty sorcerer to bind me so?").also { stage++ }
+            1 -> npc(Chathead.THINKING,"You see my form, hear my words, and know my name,", "yet your face I recognise not...").also { stage++ }
+            2 -> npc(Chathead.HALF_THINKING, "Be you some mighty sorcerer to bind me so?").also { stage++ }
             3 -> if (getStatLevel(player!!, Skills.MAGIC) < 99) {
-                player(FaceAnim.HALF_GUILTY, "Um...", "Well, not really...").also { stage++ }
+                player(Chathead.HALF_GUILTY, "Um...", "Well, not really...").also { stage++ }
             } else {
-                player(FaceAnim.HALF_GUILTY, "Well, I don't mean to brag,", "but I guess I am with my level 99 magic...").also { stage++ }
+                player(Chathead.HALF_GUILTY, "Well, I don't mean to brag,", "but I guess I am with my level 99 magic...").also { stage++ }
             }
-            4 -> player(FaceAnim.NEUTRAL, "But that is besides the point. It is not I who has trapped", "you here as a ghost.").also { stage++ }
-            5 -> npcl(FaceAnim.HALF_THINKING, "Then how comes it to be that you know my name, stranger?").also { stage++ }
+            4 -> player(Chathead.NEUTRAL, "But that is besides the point. It is not I who has trapped", "you here as a ghost.").also { stage++ }
+            5 -> npcl(Chathead.HALF_THINKING, "Then how comes it to be that you know my name, stranger?").also { stage++ }
             6 -> player("Lennissa told me about you, and where to find you.").also { stage++ }
-            7 -> npc(FaceAnim.SAD, "Lennissa? Oh that poor sweet girl... Has my foolishness", "cursed her as well as myself???").also { stage++ }
-            8 -> player(FaceAnim.HALF_THINKING, "Your foolishness?").also { stage++ }
-            9 -> npc(FaceAnim.HALF_GUILTY,"The story shames me, stranger. I wouldst rather keep it", "unto myself.").also { stage++ }
+            7 -> npc(Chathead.SAD, "Lennissa? Oh that poor sweet girl... Has my foolishness", "cursed her as well as myself???").also { stage++ }
+            8 -> player(Chathead.HALF_THINKING, "Your foolishness?").also { stage++ }
+            9 -> npc(Chathead.HALF_GUILTY,"The story shames me, stranger. I wouldst rather keep it", "unto myself.").also { stage++ }
             10 -> options("Tell em your story", "Goodbye then").also { stage++ }
             11 -> when (buttonID) {
                 1 -> player("Look, I don't want to force you into telling me, but", "perhaps sharing it with someone might relieve your", "guilt?").also { stage++ }
                 2 -> player("Well, that's all fascinating, but I just don't particularly care.", "Bye-bye.").also { stage = END_DIALOGUE }
             }
-            12 -> npc(FaceAnim.HALF_GUILTY, "Aye...", "Perhaps it might at that.").also { stage++ }
-            13 -> npc(FaceAnim.THINKING, "So what has Lennissa told", "you of the events of the day the curse befell me?").also { stage++ }
+            12 -> npc(Chathead.HALF_GUILTY, "Aye...", "Perhaps it might at that.").also { stage++ }
+            13 -> npc(Chathead.THINKING, "So what has Lennissa told", "you of the events of the day the curse befell me?").also { stage++ }
             14 -> player("Well, she told me that she was working as an undercover agent", "of Saradomin amongst the followers of some 'Empty Lord', and", "when news of the theft of a god-weapon reached her, she passed", "the message on to you instead of taking it to Saradomin because", "she was scared her cover might be blown.").also { stage++ }
             15 -> npc("Aye, that is a fair account of events...").also { stage++ }
             16 -> player("But I don't understand why you didn't take her message to", "Saradomin?").also { stage++ }
@@ -110,16 +110,16 @@ private class DhalakDialogueFile : DialogueFile() {
                 if (freeSlots(player!!) == 0) {
                     sendDialogue(player!!, "You don't have space for the reward.")
                 } else {
-                    npcl(FaceAnim.CALM, "Certainly, I am not sure how, but it returned to me by some magic or other.")
+                    npcl(Chathead.CALM, "Certainly, I am not sure how, but it returned to me by some magic or other.")
                     if (hasAnItem(player!!, Items.GHOSTLY_HOOD_6109).container == null) addItem(player!!, Items.GHOSTLY_HOOD_6109, 1)
                 }
             }
             // First path dialogue.
-            101 -> npc(FaceAnim.HALF_GUILTY, "Ah, the evil swordsman Viggora...", "Paddewwa was where he fought many battles, perhaps", "he has returned to one of his old haunts?").also { stage = 39 }
+            101 -> npc(Chathead.HALF_GUILTY, "Ah, the evil swordsman Viggora...", "Paddewwa was where he fought many battles, perhaps", "he has returned to one of his old haunts?").also { stage = 39 }
             // Second path dialogue.
-            102 -> npc(FaceAnim.HALF_GUILTY, "Ah, the evil swordsman Viggora...", "A rogue like him would probably flock to his own kind.").also { stage = 39 }
+            102 -> npc(Chathead.HALF_GUILTY, "Ah, the evil swordsman Viggora...", "A rogue like him would probably flock to his own kind.").also { stage = 39 }
             // Third path dialogue.
-            103 -> npc(FaceAnim.HALF_GUILTY, "Ah, the evil swordsman Viggora...", "Perhaps he has returned to his castle in the dark lands?").also { stage = 39 }
+            103 -> npc(Chathead.HALF_GUILTY, "Ah, the evil swordsman Viggora...", "Perhaps he has returned to his castle in the dark lands?").also { stage = 39 }
         }
     }
 }

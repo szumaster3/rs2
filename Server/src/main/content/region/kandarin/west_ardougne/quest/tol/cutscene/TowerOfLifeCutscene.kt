@@ -3,7 +3,7 @@ package content.region.kandarin.west_ardougne.quest.tol.cutscene
 import content.data.GameAttributes
 import core.api.setAttribute
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld
 
@@ -60,7 +60,7 @@ class TowerOfLifeCutscene(player: Player) : Cutscene(player) {
             39 -> dialogueUpdate(true, "Get out of the tower before it's too late!")
             40 -> dialogueUpdate(true, "Run away!")
             41 -> dialogueUpdate(true, "Flee for your lives!")
-            42 -> playerDialogueUpdate(FaceAnim.FRIENDLY, "They've run away. I must go confront those alchemists downstairs.")
+            42 -> playerDialogueUpdate(Chathead.FRIENDLY, "They've run away. I must go confront those alchemists downstairs.")
             43 -> setAttribute(player, GameAttributes.TOL_CUTSCENE, true)
         }
     }

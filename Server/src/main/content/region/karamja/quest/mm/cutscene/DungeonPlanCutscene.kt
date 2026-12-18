@@ -2,7 +2,7 @@ package content.region.karamja.quest.mm.cutscene
 
 import core.game.activity.Cutscene
 import core.game.component.Component
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
@@ -66,14 +66,14 @@ class DungeonPlanCutscene(
             }
 
             1 -> {
-                dialogueUpdate(NPCs.MM_CARANOCK_1427, FaceAnim.NEUTRAL, "It is good of you to meet me, Waydar.")
+                dialogueUpdate(NPCs.MM_CARANOCK_1427, Chathead.NEUTRAL, "It is good of you to meet me, Waydar.")
                 timedUpdate(6)
             }
 
             2 -> {
                 dialogueUpdate(
                     NPCs.WAYDAR_1408,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "It is good to see you again, Caranock. It is a strange island these monkeys inhabit.",
                 )
                 timedUpdate(6)
@@ -82,7 +82,7 @@ class DungeonPlanCutscene(
             3 -> {
                 dialogueUpdate(
                     NPCs.MM_CARANOCK_1427,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Well observed. How have you been keeping yourself occupied?",
                 )
                 timedUpdate(6)
@@ -91,7 +91,7 @@ class DungeonPlanCutscene(
             4 -> {
                 dialogueUpdate(
                     NPCs.WAYDAR_1408,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "I am now a Flight Commander. My duties include testing Glough's prototype military glider.",
                 )
                 timedUpdate(6)
@@ -100,7 +100,7 @@ class DungeonPlanCutscene(
             5 -> {
                 dialogueUpdate(
                     NPCs.MM_CARANOCK_1427,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "My my. How things have changed somewhat since Glough's time... Now, what of the human?",
                 )
                 timedUpdate(6)
@@ -109,7 +109,7 @@ class DungeonPlanCutscene(
             6 -> {
                 dialogueUpdate(
                     NPCs.WAYDAR_1408,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "The human? Just somebody Narnode appears to have taken a fancy to. It is hard to tell you why. I suspect the human was involved with Glough's fall from grace.",
                 )
                 timedUpdate(6)
@@ -118,7 +118,7 @@ class DungeonPlanCutscene(
             7 -> {
                 dialogueUpdate(
                     NPCs.MM_CARANOCK_1427,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "You may be right. Never mind - There are greater matters afoot. With Glough's gone, it falls to us to continue with his plans.",
                 )
                 timedUpdate(6)
@@ -127,21 +127,21 @@ class DungeonPlanCutscene(
             8 -> {
                 dialogueUpdate(
                     NPCs.MM_CARANOCK_1427,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Also, the shipyard workers are becoming restless.",
                 )
                 timedUpdate(6)
             }
 
             9 -> {
-                dialogueUpdate(NPCs.WAYDAR_1408, FaceAnim.NEUTRAL, "I see. What do you have in mind?")
+                dialogueUpdate(NPCs.WAYDAR_1408, Chathead.NEUTRAL, "I see. What do you have in mind?")
                 timedUpdate(6)
             }
 
             10 -> {
                 dialogueUpdate(
                     NPCs.MM_CARANOCK_1427,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Money for me, Waydar, and promotion for you. As you know, the 10th squad of the Royal Guard are slightly worse for wear on this island.",
                 )
                 timedUpdate(6)
@@ -150,7 +150,7 @@ class DungeonPlanCutscene(
             11 -> {
                 dialogueUpdate(
                     NPCs.WAYDAR_1408,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "This i know. But i don't see how it leads to money or promotion.",
                 )
                 timedUpdate(6)
@@ -159,21 +159,21 @@ class DungeonPlanCutscene(
             12 -> {
                 dialogueUpdate(
                     NPCs.MM_CARANOCK_1427,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "What if they were to die? An entire squad of the Royal Guard goes missing in the jungle of Karamja ... We could blame it on the humans.",
                 )
                 timedUpdate(6)
             }
 
             13 -> {
-                dialogueUpdate(NPCs.WAYDAR_1408, FaceAnim.NEUTRAL, "Narnode would be furious!")
+                dialogueUpdate(NPCs.WAYDAR_1408, Chathead.NEUTRAL, "Narnode would be furious!")
                 timedUpdate(6)
             }
 
             14 -> {
                 dialogueUpdate(
                     NPCs.MM_CARANOCK_1427,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Precisely. He might even order an invasion. at the very last he'll step up the defence. More order for me, promotion for you.",
                 )
                 timedUpdate(6)
@@ -182,7 +182,7 @@ class DungeonPlanCutscene(
             15 -> {
                 dialogueUpdate(
                     NPCs.WAYDAR_1408,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Very clever. It might also serve us well to remind Narnode of Bolren's situation.",
                 )
                 timedUpdate(6)
@@ -191,7 +191,7 @@ class DungeonPlanCutscene(
             16 -> {
                 dialogueUpdate(
                     NPCs.MM_CARANOCK_1427,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Ah yes - All that trouble with the Khazard. Last I heard, Bolren had retrieved the orbs of protection. Apparently some human lent their assistance.",
                 )
                 timedUpdate(6)
@@ -200,7 +200,7 @@ class DungeonPlanCutscene(
             17 -> {
                 dialogueUpdate(
                     NPCs.WAYDAR_1408,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Really? Typically meddling human behaviour. Nevertheless, it will stoke fires of worry. After all, the battle still continues.",
                 )
                 timedUpdate(6)
@@ -209,7 +209,7 @@ class DungeonPlanCutscene(
             18 -> {
                 dialogueUpdate(
                     NPCs.MM_CARANOCK_1427,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "I agree. Anyhow, we don't want your human wondering as to your whereabouts. When the time is right, don't hesitate to ... dispose of it.",
                 )
                 timedUpdate(6)
@@ -218,7 +218,7 @@ class DungeonPlanCutscene(
             19 -> {
                 dialogueUpdate(
                     NPCs.WAYDAR_1408,
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Understood. Military gliders are after all an untested form of transport...",
                 )
                 timedUpdate(6)

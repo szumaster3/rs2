@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.sendMessage
 import core.api.setVarp
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
 import core.game.node.item.Item
@@ -42,7 +42,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                 when (stage) {
                     0 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Guthix be praised, the cavalry has arrived! Hero, how",
                             "would you like to be made an honorary member of the",
                             "Black Guard?",
@@ -57,7 +57,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     2 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Hawhaw! 'What's that' " + (if (player.appearance.isMale) "he" else "she") +
                                 " asks, what a sense of",
                             "humour! The Black Guard is the finest regiment in the",
@@ -69,7 +69,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     3 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "training. However, we are currently in need of a hero,",
                             "so for a limited time only I'm offering you, a human, a",
                             "chance to join this prestigious regiment. What do you",
@@ -86,7 +86,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     5 -> {
                         quest!!.start(player)
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "That's the spirit! Now trooper, we have no time to waste",
                             "- the goblins are attacking from the forests to the",
                             "South. There are so many of them, they are",
@@ -101,13 +101,13 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     0 -> {
                         if (content.region.kandarin.seers_village.quest.mcannon.DwarfCannon.allRailsFixed(player)) {
                             npc(
-                                FaceAnim.OLD_NORMAL,
+                                Chathead.OLD_NORMAL,
                                 "Well done, trooper! The goblins seems to have stopped",
                                 "getting in. I think you've done the job!",
                             )
                             stage = 105
                         }
-                        npc(FaceAnim.OLD_NORMAL, "Hello, trooper, how are you doing with those railings?")
+                        npc(Chathead.OLD_NORMAL, "Hello, trooper, how are you doing with those railings?")
                         stage++
                     }
 
@@ -118,7 +118,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     2 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "The goblins are still getting in, so there must still be",
                             "some broken railings.",
                         )
@@ -136,7 +136,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     4 -> end()
                     5 -> {
-                        npc(FaceAnim.OLD_NORMAL, "That's okay, we've got plenty, here you go.")
+                        npc(Chathead.OLD_NORMAL, "That's okay, we've got plenty, here you go.")
                         stage++
                     }
 
@@ -148,7 +148,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     100 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "perimeter defences; could you please try to fix the",
                             "stockade by replacing the broken rails with these new",
                             "ones?",
@@ -168,7 +168,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     103 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Report back to me once you've fixed the railings.")
+                        npc(Chathead.OLD_NORMAL, "Report back to me once you've fixed the railings.")
                         stage++
                     }
 
@@ -183,13 +183,13 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     106 -> {
-                        npc(FaceAnim.OLD_NORMAL, "What? I'll have you jailed for desertion!")
+                        npc(Chathead.OLD_NORMAL, "What? I'll have you jailed for desertion!")
                         stage++
                     }
 
                     107 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Besides, I have another commission for you. Just",
                             "before the goblins over-ran us we lost contact with our",
                             "watch tower to the South, that's why the goblins",
@@ -200,7 +200,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     108 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "a covert operation into enemy territory, to check up on",
                             "the guards we have stationed there.",
                         )
@@ -208,7 +208,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     109 -> {
-                        npc(FaceAnim.OLD_NORMAL, "They should have reported in by now ...")
+                        npc(Chathead.OLD_NORMAL, "They should have reported in by now ...")
                         stage++
                     }
 
@@ -219,7 +219,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     111 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Excellent! I have two men there, the dwarf-in-charge is",
                             "called Gilob, find him and tell him that I'll send him a",
                             "relief guard just as soon as we mop up these remaining",
@@ -239,10 +239,10 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                 when (stage) {
                     0 -> {
                         if (player.inventory.containsItem(content.region.kandarin.seers_village.quest.mcannon.DwarfCannon.DWARF_REMAINS)) {
-                            npc(FaceAnim.OLD_NORMAL, "Have you been to the watch tower yet?")
+                            npc(Chathead.OLD_NORMAL, "Have you been to the watch tower yet?")
                             stage = 4
                         }
-                        npc(FaceAnim.OLD_NORMAL, "Hello, any news from the watchman?")
+                        npc(Chathead.OLD_NORMAL, "Hello, any news from the watchman?")
                         stage++
                     }
 
@@ -252,7 +252,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     2 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Well, as quick as you can then.")
+                        npc(Chathead.OLD_NORMAL, "Well, as quick as you can then.")
                         stage++
                     }
 
@@ -276,7 +276,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     6 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "I can't believe it, Gilob was the finest lieutenant I had!",
                             "We'll give him a fitting funeral, but what of his",
                             "command? His son, Lollk, was with him. Did you find",
@@ -292,7 +292,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     8 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "The goblins must have taken him. Please traveller, seek",
                             "out the goblin's hideout and return the lad to us. They",
                             "always attack from the South-west, so they must be",
@@ -317,7 +317,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
             30 ->
                 when (stage) {
                     0 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Trooper, have you managed to find the goblins' base?")
+                        npc(Chathead.OLD_NORMAL, "Trooper, have you managed to find the goblins' base?")
                         stage++
                     }
 
@@ -333,7 +333,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                 when (stage) {
                     0 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "He has, and I thank you from the bottom of my heart",
                             "- without you he'd be a goblin barbecue!",
                         )
@@ -346,7 +346,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     2 -> {
-                        npc(FaceAnim.OLD_NORMAL, "In that case could I ask one more favour of you...")
+                        npc(Chathead.OLD_NORMAL, "In that case could I ask one more favour of you...")
                         stage++
                     }
 
@@ -361,7 +361,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     4 -> {
-                        npc(FaceAnim.OLD_NORMAL, "us, please?")
+                        npc(Chathead.OLD_NORMAL, "us, please?")
                         stage++
                     }
 
@@ -371,12 +371,12 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     6 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Thank you, take this toolkit, you'll need it...")
+                        npc(Chathead.OLD_NORMAL, "Thank you, take this toolkit, you'll need it...")
                         stage++
                     }
 
                     7 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Report back to me if you manage to fix it.")
+                        npc(Chathead.OLD_NORMAL, "Report back to me if you manage to fix it.")
                         stage++
                     }
 
@@ -401,7 +401,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                             stage = 3
                         }
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Good stuff, let me know if you have any luck. If we",
                             "manage to get that thing working, those goblins will be",
                             "no trouble at all.",
@@ -411,7 +411,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     2 -> end()
                     3 -> {
-                        npc(FaceAnim.OLD_NORMAL, "That was silly... never mind, here you go.")
+                        npc(Chathead.OLD_NORMAL, "That was silly... never mind, here you go.")
                         stage++
                     }
 
@@ -426,7 +426,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                 when (stage) {
                     -1 -> end()
                     0 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Hello there trooper, how's things?")
+                        npc(Chathead.OLD_NORMAL, "Hello there trooper, how's things?")
                         stage++
                     }
 
@@ -437,16 +437,16 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     2 -> {
                         if (!player.inventory.contains(1, 1)) {
-                            npc(FaceAnim.OLD_NORMAL, "Bring me back the toolkit please.")
+                            npc(Chathead.OLD_NORMAL, "Bring me back the toolkit please.")
                             stage = -1
                         }
-                        npc(FaceAnim.OLD_NORMAL, "That's fantastic, well done!")
+                        npc(Chathead.OLD_NORMAL, "That's fantastic, well done!")
                         stage++
                     }
 
                     3 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Well I don't believe it, it seems to be working perfectly!",
                             "I seem to have underestimated you, trooper!",
                         )
@@ -460,7 +460,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     5 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Not bad at all, your effort is appreciated, my friend.",
                             "Now, if I could figure what the thing uses as ammo...",
                         )
@@ -469,7 +469,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     6 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "The Black Guard forgot to send instructions. I know I",
                             "said that was the last favour, but...",
                         )
@@ -483,7 +483,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     8 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "I can't leave this post, could you go to the Black Guard",
                             "base and find out what this thing actually shoots?",
                         )
@@ -497,7 +497,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     10 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "That's great, we were lucky you came along when you",
                             "did. The base is located just South of the Ice Mountain.",
                         )
@@ -506,7 +506,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     11 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "You'll need to speak to Nulodion, the Dwarf Cannon",
                             "engineer. He's the Weapons Development Chief for the",
                             "Black Guard, so if anyone knows how to fire this thing,",
@@ -532,7 +532,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
             80 ->
                 when (stage) {
                     0 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Hello trooper, any word from the Cannon Engineer?")
+                        npc(Chathead.OLD_NORMAL, "Hello trooper, any word from the Cannon Engineer?")
                         stage++
                     }
 
@@ -553,7 +553,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                         }
 
                     3 -> {
-                        npcl(FaceAnim.OLD_NORMAL, "If you could go back and get another, I'd appreciate it.")
+                        npcl(Chathead.OLD_NORMAL, "If you could go back and get another, I'd appreciate it.")
                         stage++
                     }
 
@@ -565,7 +565,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     5 -> end()
                     6 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Aah, of course, we make the ammo! This is great, now",
                             "we will be able to defend ourselves. I don't know how to",
                             "thank you...",
@@ -579,13 +579,13 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     8 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Hah! You'd be lucky, those things are worth a fortune.")
+                        npc(Chathead.OLD_NORMAL, "Hah! You'd be lucky, those things are worth a fortune.")
                         stage++
                     }
 
                     9 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "I'll tell you what, I'll write to the Cannon",
                             "Engineer requesting him to sell you one. He controls",
                             "production of the cannons.",
@@ -595,7 +595,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     10 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "He won't be able to give you one, but for the right",
                             "price, I'm sure he'll sell one to you.",
                         )
@@ -616,7 +616,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
             100 ->
                 when (stage) {
                     0 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Well hello there, how you doing?")
+                        npc(Chathead.OLD_NORMAL, "Well hello there, how you doing?")
                         stage++
                     }
 
@@ -627,7 +627,7 @@ class CaptainLawgofDialogue(player: Player? = null) : Dialogue(player) {
 
                     2 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "I'm great now, those goblins can't get close with this",
                             "cannon blasting at them!",
                         )

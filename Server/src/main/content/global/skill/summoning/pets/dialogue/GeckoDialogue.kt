@@ -4,7 +4,7 @@ import core.api.getRegionBorders
 import core.api.inBorders
 import core.api.inZone
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -39,16 +39,16 @@ class GeckoDialogue(player: Player? = null) : Dialogue(player) {
         stage = 0
 
         when (branch) {
-            0 -> { npc(FaceAnim.CHILD_NORMAL, "Moop, Gecko presko!", "(You're nice to me!)"); stage = END_DIALOGUE }
-            1 -> npc(FaceAnim.CHILD_NORMAL, "Gronk, Gecko gronk?", "(When can we go back to the jungle?)")
-            2 -> npc(FaceAnim.CHILD_NORMAL, "Hiss gronk. Gecko?", "(Can you carry me?)")
-            3 -> npc(FaceAnim.CHILD_NORMAL, "Hiss, gecko. Gecko!", "(I want to rest.)")
-            4 -> npc(FaceAnim.CHILD_NORMAL, "Meep, gecko! Gecko!", "(Happy happy!)")
+            0 -> { npc(Chathead.CHILD_NORMAL, "Moop, Gecko presko!", "(You're nice to me!)"); stage = END_DIALOGUE }
+            1 -> npc(Chathead.CHILD_NORMAL, "Gronk, Gecko gronk?", "(When can we go back to the jungle?)")
+            2 -> npc(Chathead.CHILD_NORMAL, "Hiss gronk. Gecko?", "(Can you carry me?)")
+            3 -> npc(Chathead.CHILD_NORMAL, "Hiss, gecko. Gecko!", "(I want to rest.)")
+            4 -> npc(Chathead.CHILD_NORMAL, "Meep, gecko! Gecko!", "(Happy happy!)")
             5 -> {
                 if (inBorders(player, getRegionBorders(12598)) || inZone(player, "Desert Zone")) {
-                    npc(FaceAnim.CHILD_NORMAL, "Hss! Hsss! Gecko! Hsss!", "(Too hot! Let's go home!)")
+                    npc(Chathead.CHILD_NORMAL, "Hss! Hsss! Gecko! Hsss!", "(Too hot! Let's go home!)")
                 } else {
-                    npc(FaceAnim.CHILD_NORMAL, "Meep, gecko! Gecko!", "(Happy happy!)")
+                    npc(Chathead.CHILD_NORMAL, "Meep, gecko! Gecko!", "(Happy happy!)")
                 }
             }
         }
@@ -58,20 +58,20 @@ class GeckoDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(componentID: Int, buttonID: Int): Boolean {
         when (branch) {
             1 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "When I have a reason to go there."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "When I have a reason to go there."); stage = END_DIALOGUE }
             }
             2 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Well if you are tired I suppose I could..."); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Gecko! Gronk gronk.", "(It's hard to keep up with you!)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Well if you are tired I suppose I could..."); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Gecko! Gronk gronk.", "(It's hard to keep up with you!)"); stage = END_DIALOGUE }
             }
             3 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "I think I could do with a short rest, too."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "I think I could do with a short rest, too."); stage = END_DIALOGUE }
             }
             4 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Hehe, you seem full of energy today."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Hehe, you seem full of energy today."); stage = END_DIALOGUE }
             }
             5 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Don't worry, we'll be out of the sun soon."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Don't worry, we'll be out of the sun soon."); stage = END_DIALOGUE }
             }
         }
         return true

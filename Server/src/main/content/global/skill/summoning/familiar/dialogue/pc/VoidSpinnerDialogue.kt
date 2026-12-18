@@ -2,7 +2,7 @@ package content.global.skill.summoning.familiar.dialogue.pc
 
 import core.api.anyInInventory
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -28,7 +28,7 @@ class VoidSpinnerDialogue : Dialogue {
 
         if (anyInInventory(player, Items.PURPLE_SWEETS_4561, Items.PURPLE_SWEETS_10476)) {
             branch = 0
-            npcl(FaceAnim.CHILD_NEUTRAL, "You have sweeties for spinner?")
+            npcl(Chathead.CHILD_NEUTRAL, "You have sweeties for spinner?")
             stage = 0
             return true
         }
@@ -37,10 +37,10 @@ class VoidSpinnerDialogue : Dialogue {
         stage = 0
 
         when (branch) {
-            1 -> npcl(FaceAnim.CHILD_NEUTRAL, "Let's go play hide an' seek!")
-            2 -> npcl(FaceAnim.CHILD_NEUTRAL, "My mummy told me I was clever.")
-            3 -> npcl(FaceAnim.CHILD_NEUTRAL, "I'm coming to tickle you!")
-            4 -> npcl(FaceAnim.CHILD_NEUTRAL, "Where's the sweeties?")
+            1 -> npcl(Chathead.CHILD_NEUTRAL, "Let's go play hide an' seek!")
+            2 -> npcl(Chathead.CHILD_NEUTRAL, "My mummy told me I was clever.")
+            3 -> npcl(Chathead.CHILD_NEUTRAL, "I'm coming to tickle you!")
+            4 -> npcl(Chathead.CHILD_NEUTRAL, "Where's the sweeties?")
         }
 
         return true
@@ -50,40 +50,40 @@ class VoidSpinnerDialogue : Dialogue {
         when (branch) {
             0 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.FRIENDLY, "Sweeties? No sweeties here."); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "You do! You do! Gimmie sweeties!"); stage++ }
-                    2 -> { playerl(FaceAnim.FRIENDLY, "I don't have any sweeties!"); stage++ }
-                    3 -> { npcl(FaceAnim.CHILD_NEUTRAL, "What you hiding in your backpack, then?"); stage++ }
-                    4 -> { playerl(FaceAnim.FRIENDLY, "That? Oh, that's...erm...worms! Yes, worms. Purple worms."); stage++ }
-                    5 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Yucky!"); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.FRIENDLY, "Sweeties? No sweeties here."); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "You do! You do! Gimmie sweeties!"); stage++ }
+                    2 -> { playerl(Chathead.FRIENDLY, "I don't have any sweeties!"); stage++ }
+                    3 -> { npcl(Chathead.CHILD_NEUTRAL, "What you hiding in your backpack, then?"); stage++ }
+                    4 -> { playerl(Chathead.FRIENDLY, "That? Oh, that's...erm...worms! Yes, worms. Purple worms."); stage++ }
+                    5 -> { npcl(Chathead.CHILD_NEUTRAL, "Yucky!"); stage = END_DIALOGUE }
                 }
             }
             1 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.FRIENDLY, "Okay, you hide and I'll come find you."); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "You'll never find me!"); stage++ }
-                    2 -> { playerl(FaceAnim.FRIENDLY, "What a disaster that would be..."); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.FRIENDLY, "Okay, you hide and I'll come find you."); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "You'll never find me!"); stage++ }
+                    2 -> { playerl(Chathead.FRIENDLY, "What a disaster that would be..."); stage = END_DIALOGUE }
                 }
             }
             2 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.HALF_ASKING, "Aren't you meant to be the essence of a spinner? How do you have a mother?"); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "What you mean, 'essence'?"); stage++ }
-                    2 -> { playerl(FaceAnim.FRIENDLY, "Never mind, I don't think it matters."); stage++ }
-                    3 -> { npcl(FaceAnim.CHILD_NEUTRAL, "My logimical powers has proved me smarterer than you!"); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.HALF_ASKING, "Aren't you meant to be the essence of a spinner? How do you have a mother?"); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "What you mean, 'essence'?"); stage++ }
+                    2 -> { playerl(Chathead.FRIENDLY, "Never mind, I don't think it matters."); stage++ }
+                    3 -> { npcl(Chathead.CHILD_NEUTRAL, "My logimical powers has proved me smarterer than you!"); stage = END_DIALOGUE }
                 }
             }
             3 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.FRIENDLY, "No! You've got so many tentacles!"); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "I'm coming to tickle you!"); stage++ }
-                    2 -> { playerl(FaceAnim.FRIENDLY, "Aieee!"); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.FRIENDLY, "No! You've got so many tentacles!"); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "I'm coming to tickle you!"); stage++ }
+                    2 -> { playerl(Chathead.FRIENDLY, "Aieee!"); stage = END_DIALOGUE }
                 }
             }
             4 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.FRIENDLY, "They are wherever good spinners go."); stage++ }
-                    1 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Yay for me!"); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.FRIENDLY, "They are wherever good spinners go."); stage++ }
+                    1 -> { npcl(Chathead.CHILD_NEUTRAL, "Yay for me!"); stage = END_DIALOGUE }
                 }
             }
         }

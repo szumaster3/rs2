@@ -4,7 +4,7 @@ import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils
 import core.api.openNpcShop
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -20,9 +20,9 @@ class GhostShopkeeperDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (!hasGhostspeak(player)) {
-            npcl(FaceAnim.FRIENDLY, "Woooo wooo wooooo woooo").also { stage = 2 }
+            npcl(Chathead.FRIENDLY, "Woooo wooo wooooo woooo").also { stage = 2 }
         } else {
-            npcl(FaceAnim.FRIENDLY, "Can I help you at all?")
+            npcl(Chathead.FRIENDLY, "Can I help you at all?")
         }
         return true
     }
@@ -35,7 +35,7 @@ class GhostShopkeeperDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     openNpcShop(player, NPCs.AHOY_GHOST_SHOPKEEPER_1699)
                 }
-                2 -> npc(FaceAnim.HAPPY, "I'm glad you ask! You can buy as many of the items", "stocked as you wish. You can also sell most items to the", "shop.").also { stage = END_DIALOGUE }
+                2 -> npc(Chathead.HAPPY, "I'm glad you ask! You can buy as many of the items", "stocked as you wish. You can also sell most items to the", "shop.").also { stage = END_DIALOGUE }
                 3 -> end()
             }
 

@@ -1,7 +1,7 @@
 package content.minigame.pest_control;
 
 import core.game.component.Component;
-import core.game.dialogue.FaceAnim;
+import core.game.dialogue.Chathead;
 import core.game.node.entity.npc.NPC;
 import core.game.node.entity.player.Player;
 import core.game.node.scenery.Scenery;
@@ -260,7 +260,7 @@ public final class PestControlSession {
 		Location l = region.getBaseLocation();
 		p.getProperties().setTeleportLocation(l.transform(32 + r.nextInt(4), 49 + r.nextInt(6), 0));
                 setVarp(p, 1147, 0);
-		p.getDialogueInterpreter().sendDialogues(3781, FaceAnim.FURIOUS, "You must defend the Void Knight while the portals are", "unsummoned. The ritual takes twenty minutes though,", "so you can help out by destroying them yourselves!", "Now GO GO GO!");
+		p.getDialogueInterpreter().sendDialogues(3781, Chathead.FURIOUS, "You must defend the Void Knight while the portals are", "unsummoned. The ritual takes twenty minutes though,", "so you can help out by destroying them yourselves!", "Now GO GO GO!");
 	}
 
 	/**

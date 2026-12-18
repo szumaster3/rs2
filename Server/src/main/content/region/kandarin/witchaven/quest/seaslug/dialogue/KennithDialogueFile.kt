@@ -6,7 +6,7 @@ import core.api.getQuestStage
 import core.api.isQuestComplete
 import core.api.setQuestStage
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
@@ -35,16 +35,16 @@ class KennithDialogueFile : DialogueFile() {
                 }
                 // Saving Kennith.
                 else if (getQuestStage(player!!, Quests.SEA_SLUG.questName) in 5..10) {
-                    player(FaceAnim.HALF_ASKING, "Are you okay young one?").also { stage++ }
+                    player(Chathead.HALF_ASKING, "Are you okay young one?").also { stage++ }
                 } else {
-                    npc(FaceAnim.CHILD_SAD, "I want daddy!").also { stage = END_DIALOGUE }
+                    npc(Chathead.CHILD_SAD, "I want daddy!").also { stage = END_DIALOGUE }
                 }
             }
-            1 -> npc(FaceAnim.CHILD_SAD, "No, I want daddy!").also { stage++ }
-            2 -> player(FaceAnim.HALF_ASKING, "Where is your father?").also { stage++ }
-            3 -> npc(FaceAnim.CHILD_SAD, "He went to get help days ago.").also { stage++ }
-            4 -> npc(FaceAnim.CHILD_SAD, "The nasty fishermen tried to throw me and daddy into", "the sea. So he told me to hide here.").also { stage++ }
-            5 -> player(FaceAnim.NEUTRAL, "That's good advice, you stay here and I'll go try and", "find your father.").also { stage++ }
+            1 -> npc(Chathead.CHILD_SAD, "No, I want daddy!").also { stage++ }
+            2 -> player(Chathead.HALF_ASKING, "Where is your father?").also { stage++ }
+            3 -> npc(Chathead.CHILD_SAD, "He went to get help days ago.").also { stage++ }
+            4 -> npc(Chathead.CHILD_SAD, "The nasty fishermen tried to throw me and daddy into", "the sea. So he told me to hide here.").also { stage++ }
+            5 -> player(Chathead.NEUTRAL, "That's good advice, you stay here and I'll go try and", "find your father.").also { stage++ }
             6 -> {
                 end()
                 if (getQuestStage(player!!, Quests.SEA_SLUG.questName) in 5..9) {
@@ -52,11 +52,11 @@ class KennithDialogueFile : DialogueFile() {
                 }
             }
 
-            100 -> npc(FaceAnim.CHILD_THINKING, "Are there any sea slugs on the other side?").also { stage++ }
+            100 -> npc(Chathead.CHILD_THINKING, "Are there any sea slugs on the other side?").also { stage++ }
             101 -> player("Not one.").also { stage++ }
-            102 -> npc(FaceAnim.CHILD_NORMAL, "How will I get downstairs?").also { stage++ }
+            102 -> npc(Chathead.CHILD_NORMAL, "How will I get downstairs?").also { stage++ }
             103 -> player("I'll figure that out in a moment.").also { stage++ }
-            104 -> npc(FaceAnim.CHILD_NORMAL, "Ok, when you have I'll come out.").also {
+            104 -> npc(Chathead.CHILD_NORMAL, "Ok, when you have I'll come out.").also {
                 if (getQuestStage(player!!, Quests.SEA_SLUG.questName) == 25) {
                     setQuestStage(player!!, Quests.SEA_SLUG.questName, 30)
                 }

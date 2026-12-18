@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -25,11 +25,11 @@ class AbyssalParasiteDialogue : Dialogue {
     )
 
     private val playerResponses = mapOf(
-        0  to listOf(FaceAnim.HALF_WORRIED to "Oh, I'm not feeling so well.", FaceAnim.SAD to "Please have mercy!", FaceAnim.AFRAID to "I shouldn't have eaten that kebab. Please stop talking!"),
-        5  to listOf(FaceAnim.HALF_ASKING to "What's the matter?", FaceAnim.HALF_ASKING to "Could you...could you mime what the problem is?"),
-        9  to listOf(FaceAnim.HALF_ASKING to "I want to help it but, aside from the language gap its noises make me retch!"),
-        10 to listOf(FaceAnim.HALF_WORRIED to "I think I'm going to be sick... The noises! Oh, the terrifying noises."),
-        12 to listOf(FaceAnim.AFRAID to "Oh, the noises again.")
+        0  to listOf(Chathead.HALF_WORRIED to "Oh, I'm not feeling so well.", Chathead.SAD to "Please have mercy!", Chathead.AFRAID to "I shouldn't have eaten that kebab. Please stop talking!"),
+        5  to listOf(Chathead.HALF_ASKING to "What's the matter?", Chathead.HALF_ASKING to "Could you...could you mime what the problem is?"),
+        9  to listOf(Chathead.HALF_ASKING to "I want to help it but, aside from the language gap its noises make me retch!"),
+        10 to listOf(Chathead.HALF_WORRIED to "I think I'm going to be sick... The noises! Oh, the terrifying noises."),
+        12 to listOf(Chathead.AFRAID to "Oh, the noises again.")
     )
 
     private val npcFollowUps = mapOf(
@@ -42,7 +42,7 @@ class AbyssalParasiteDialogue : Dialogue {
         npc = args[0] as NPC
         val (line, startStage) = npcLines.random()
         stage = startStage
-        npcl(FaceAnim.CHILD_NEUTRAL, line)
+        npcl(Chathead.CHILD_NEUTRAL, line)
         return true
     }
 
@@ -58,7 +58,7 @@ class AbyssalParasiteDialogue : Dialogue {
 
         val followUps = npcFollowUps[stage]
         if (followUps != null && index < followUps.size) {
-            npcl(FaceAnim.CHILD_NEUTRAL, followUps[index])
+            npcl(Chathead.CHILD_NEUTRAL, followUps[index])
         }
 
         stage = END_DIALOGUE

@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -36,11 +36,11 @@ private class KharrimDialogueFile : DialogueFile() {
                     }
                     // Talk again if lost ghostly item.
                     !hasItem && getAttribute(player!!, GameAttributes.ZAROS_KHARRIM_TALK, false) -> {
-                        player(FaceAnim.SAD, "I lost those boots you gave me...", "Can I have some more please?").also { stage = 41 }
+                        player(Chathead.SAD, "I lost those boots you gave me...", "Can I have some more please?").also { stage = 41 }
                     }
                     // Talk again.
                     getAttribute(player!!, GameAttributes.ZAROS_KHARRIM_TALK, false) -> {
-                        player(FaceAnim.ASKING, "But where can I find this Lennissa?").also { stage = (100 + getAttribute(player!!, GameAttributes.ZAROS_PATH_SEQUENCE, 0)) }
+                        player(Chathead.ASKING, "But where can I find this Lennissa?").also { stage = (100 + getAttribute(player!!, GameAttributes.ZAROS_PATH_SEQUENCE, 0)) }
                     }
                     // First talk.
                     else -> {
@@ -53,7 +53,7 @@ private class KharrimDialogueFile : DialogueFile() {
                     }
                 }
             }
-            1 -> npc(FaceAnim.SCARED, "How do you know my name, stranger?").also { stage++ }
+            1 -> npc(Chathead.SCARED, "How do you know my name, stranger?").also { stage++ }
             2 -> player("Well now...", "I had an interesting chat with Rennard the thief.").also { stage++ }
             3 -> player("It seems you redirected his message regarding a", "certain god-weapon for your own ends.").also { stage++ }
             4 -> npc("So THAT is what this is about...", "I should have known the deal was too good to have no", "repercussions...").also { stage++ }
@@ -80,15 +80,15 @@ private class KharrimDialogueFile : DialogueFile() {
             22 -> npc("Yes, he was always quite the connoisseur when it came", "to weaponry...").also { stage++ }
             23 -> npc("But I digress.", "I let Lord Zamorak know that there was some drunken", "fool with an artefact of incredible power that could", "probably be bought off with a few jewels and trinkets,").also { stage++ }
             24 -> npc("and he escorted me to the tavern and made the", "purchase there and then.").also { stage++ }
-            25 -> npc(FaceAnim.HAPPY, "It was a satisfactory deal all around, I got a share of", "the sale price from Rennard, and I greatly increased", "my prestige amongst Zamorak and his followers.").also { stage++ }
-            26 -> npc(FaceAnim.SAD, "But maybe...", "Perhaps the event that followed were responsible for", "my cursed state...").also { stage++ }
-            27 -> player(FaceAnim.HALF_ASKING, "Events that followed?").also { stage++ }
+            25 -> npc(Chathead.HAPPY, "It was a satisfactory deal all around, I got a share of", "the sale price from Rennard, and I greatly increased", "my prestige amongst Zamorak and his followers.").also { stage++ }
+            26 -> npc(Chathead.SAD, "But maybe...", "Perhaps the event that followed were responsible for", "my cursed state...").also { stage++ }
+            27 -> player(Chathead.HALF_ASKING, "Events that followed?").also { stage++ }
             28 -> npc("I can not tell you of them precisely, for I myself was", "not there to witness them.").also { stage++ }
             29 -> npc("I am after all, simply a messenger.", "When...'it' happened, I was busy elsewhere delivering a", "message from Zamorak to the rest of his Mahjarrat ilk.").also { stage++ }
             30 -> player("When 'it' happened?", "What was 'it'?").also { stage++ }
             31 -> npc("As I have explained, I was not there, and I do not", "know what Zamorak did with the staff, but whatever it", "was resulted in his banishment by the other gods for", "so many years.").also { stage++ }
             32 -> npc("The very strange thing was that Saradomin must have", "known about it, whatever it was, before it even", "happened...").also { stage++ }
-            33 -> player(FaceAnim.HALF_ASKING, "Really?", "Why do you say that?").also { stage++ }
+            33 -> player(Chathead.HALF_ASKING, "Really?", "Why do you say that?").also { stage++ }
             34 -> npc("Well, it was the contents of the message I", "was returning to Zamorak;").also { stage++ }
             35 -> npc("Lucien seemed quite certain that there was a spy for", "Saradomin somewhere amongst his followers named", "Lennissa.").also { stage++ }
             36 -> npc("If whatever happened to the staff caused this curse to", "befall me, then it is certain that she too would have been", "afflicted, because she would have been in the very heart", "of the action.").also { stage++ }
@@ -105,16 +105,16 @@ private class KharrimDialogueFile : DialogueFile() {
                 if (freeSlots(player!!) == 0) {
                     sendDialogue(player!!, "You don't have space for the reward.")
                 } else {
-                    npc(FaceAnim.SAD, "How strange...", "They seemed to return to me when you lost them...")
+                    npc(Chathead.SAD, "How strange...", "They seemed to return to me when you lost them...")
                     if (hasAnItem(player!!, Items.GHOSTLY_BOOTS_6106).container == null) addItem(player!!, Items.GHOSTLY_BOOTS_6106, 1)
                 }
             }
             // First path.
-            101 -> npc(FaceAnim.HALF_GUILTY, "Well, she was always sickeningly obedient to Saradomin,", "so I would expect her to have run to some great place of", "worship of him if she was affected by the curse to try", "and gain his blessing.").also { stage = 40 }
+            101 -> npc(Chathead.HALF_GUILTY, "Well, she was always sickeningly obedient to Saradomin,", "so I would expect her to have run to some great place of", "worship of him if she was affected by the curse to try", "and gain his blessing.").also { stage = 40 }
             // Second path.
-            102 -> npc(FaceAnim.HALF_GUILTY, "Well, according to Lucien's intelligence report, she", "had been uncovered as a spy by her constant use of", "ships to ferry information... It is entirely possible", "she would be located somewhere coastal to this day!").also { stage = 40 }
+            102 -> npc(Chathead.HALF_GUILTY, "Well, according to Lucien's intelligence report, she", "had been uncovered as a spy by her constant use of", "ships to ferry information... It is entirely possible", "she would be located somewhere coastal to this day!").also { stage = 40 }
             // Third path.
-            103 -> npc(FaceAnim.HALF_GUILTY, "Well, we knew little about her or she would have been", "caught and exposed as a traitor and a spy, but Lucien", "did mention that he had evidence that she was a great", "fan of ball games...").also { stage = 40 }
+            103 -> npc(Chathead.HALF_GUILTY, "Well, we knew little about her or she would have been", "caught and exposed as a traitor and a spy, but Lucien", "did mention that he had evidence that she was a great", "fan of ball games...").also { stage = 40 }
         }
     }
 }

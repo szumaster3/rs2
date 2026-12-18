@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import content.data.Quests
 
 import core.api.*
@@ -72,7 +72,7 @@ class BaraekDialogue(player: Player? = null) : Dialogue(player) {
                     addItemOrDrop(player, Items.FUR_6814, 12)
                 }
             }
-            16 -> npcl(FaceAnim.NEUTRAL, "Sorry kiddo, I'm a fur trader not a damsel in distress.").also { stage = END_DIALOGUE }
+            16 -> npcl(Chathead.NEUTRAL, "Sorry kiddo, I'm a fur trader not a damsel in distress.").also { stage = END_DIALOGUE }
             17 -> npc("Let's have a look at it.").also { stage++ }
             18 -> sendItemDialogue(player, Items.FUR_6814, "You hand Baraeck your fur to look at.").also { stage++ }
             19 -> npc("It's not in the best condition. I guess I could give you", "12 coins for it.").also { stage++ }

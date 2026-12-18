@@ -7,7 +7,7 @@ import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.isQuestComplete
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -32,12 +32,12 @@ class FurTradeDialogue(player: Player? = null) : Dialogue(player) {
 
         when(npc.id) {
             NPCs.VIKING_FUR_MONGER_1316 -> if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
-                npc(FaceAnim.ANNOYED, "I don't sell to outerlanders.").also { stage = END_DIALOGUE }
+                npc(Chathead.ANNOYED, "I don't sell to outerlanders.").also { stage = END_DIALOGUE }
             } else {
                 if (!canTrade) return false
-                npcl(FaceAnim.FRIENDLY, "Welcome back, ${FremennikTrials.getFremennikName(player)}. Have you seen the furs I have today?").also { stage = 2 }
+                npcl(Chathead.FRIENDLY, "Welcome back, ${FremennikTrials.getFremennikName(player)}. Have you seen the furs I have today?").also { stage = 2 }
             }
-            else -> npc(FaceAnim.HALF_GUILTY, "Would you like to trade in fur?")
+            else -> npc(Chathead.HALF_GUILTY, "Would you like to trade in fur?")
         }
         return true
     }
@@ -50,7 +50,7 @@ class FurTradeDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     openNpcShop(player, NPCs.FUR_MERCHANT_573)
                 }
-                2 -> player(FaceAnim.HALF_GUILTY, "No, thanks.").also { stage = END_DIALOGUE }
+                2 -> player(Chathead.HALF_GUILTY, "No, thanks.").also { stage = END_DIALOGUE }
             }
             2 -> {
                 end()

@@ -5,7 +5,7 @@ import core.api.location
 import core.api.sendMessage
 import core.api.unlock
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import core.game.world.map.Location
@@ -42,7 +42,7 @@ class CavernCutscene(player: Player) : Cutscene(player) {
                 timedUpdate(3)
             }
             2 -> {
-                playerDialogueUpdate(FaceAnim.WORRIED, "What the...! It's Bouncer, Khazard's hell hound.")
+                playerDialogueUpdate(Chathead.WORRIED, "What the...! It's Bouncer, Khazard's hell hound.")
             }
 
             3 -> {
@@ -50,7 +50,7 @@ class CavernCutscene(player: Player) : Cutscene(player) {
                 rotateCamera(31, 30)
                 timedUpdate(1)
             }
-            4 -> playerDialogueUpdate(FaceAnim.ANGRY, "Khazard tricked me! This is no reward, he's trying to get me killed...AGAIN!")
+            4 -> playerDialogueUpdate(Chathead.ANGRY, "Khazard tricked me! This is no reward, he's trying to get me killed...AGAIN!")
             5 -> end {
                 sendMessage(player, "An evil presence in the cave prevents your prayers from being heard.", 10)
                 spawnGhostBouncer(player)

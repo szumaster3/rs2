@@ -3,7 +3,7 @@ package content.global.skill.summoning.familiar.npc
 import content.global.skill.summoning.familiar.Familiar
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.TeleportManager.TeleportType
@@ -48,22 +48,22 @@ class SpiritGraahkDialogue : Dialogue {
                 val randomIndex = (Math.random() * 4).toInt()
                 when (randomIndex) {
                     0 -> {
-                        playerl(FaceAnim.FRIENDLY, "Your spikes are looking particularly spiky today.")
+                        playerl(Chathead.FRIENDLY, "Your spikes are looking particularly spiky today.")
                         stage = 10
                     }
 
                     1 -> {
-                        npcl(FaceAnim.OLD_DEFAULT, "My spikes hurt, could you pet them for me?")
+                        npcl(Chathead.OLD_DEFAULT, "My spikes hurt, could you pet them for me?")
                         stage = 16
                     }
 
                     2 -> {
-                        npcl(FaceAnim.OLD_DEFAULT, "Hi!")
+                        npcl(Chathead.OLD_DEFAULT, "Hi!")
                         stage = 17
                     }
 
                     3 -> {
-                        playerl(FaceAnim.FRIENDLY, "How's your day going?")
+                        playerl(Chathead.FRIENDLY, "How's your day going?")
                         stage = 24
                     }
                 }
@@ -79,102 +79,102 @@ class SpiritGraahkDialogue : Dialogue {
             }
 
             10 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "Really, you think so?")
+                npcl(Chathead.OLD_DEFAULT, "Really, you think so?")
                 stage++
             }
 
             11 -> {
-                playerl(FaceAnim.FRIENDLY, "Yes. Most pointy, indeed.")
+                playerl(Chathead.FRIENDLY, "Yes. Most pointy, indeed.")
                 stage++
             }
 
             12 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "That's really kind of you to say. I was going to spike you but I won't now...")
+                npcl(Chathead.OLD_DEFAULT, "That's really kind of you to say. I was going to spike you but I won't now...")
                 stage++
             }
 
             13 -> {
-                playerl(FaceAnim.FRIENDLY, "Thanks?")
+                playerl(Chathead.FRIENDLY, "Thanks?")
                 stage++
             }
 
             14 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "...I'll do it later instead.")
+                npcl(Chathead.OLD_DEFAULT, "...I'll do it later instead.")
                 stage++
             }
 
             15 -> {
-                playerl(FaceAnim.FRIENDLY, "*sigh!*")
+                playerl(Chathead.FRIENDLY, "*sigh!*")
                 stage = END_DIALOGUE
             }
 
             16 -> {
-                playerl(FaceAnim.FRIENDLY, "Aww, of course I can I'll just... Oww! I think you drew blood that time.")
+                playerl(Chathead.FRIENDLY, "Aww, of course I can I'll just... Oww! I think you drew blood that time.")
                 stage = END_DIALOGUE
             }
 
             17 -> {
-                playerl(FaceAnim.FRIENDLY, "Hello. Are you going to spike me again?")
+                playerl(Chathead.FRIENDLY, "Hello. Are you going to spike me again?")
                 stage++
             }
 
             18 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "No, I got a present to apologise for last time.")
+                npcl(Chathead.OLD_DEFAULT, "No, I got a present to apologise for last time.")
                 stage++
             }
 
             19 -> {
-                playerl(FaceAnim.FRIENDLY, "That's really sweet, thank you.")
+                playerl(Chathead.FRIENDLY, "That's really sweet, thank you.")
                 stage++
             }
 
             20 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "Here you go, it's a special cushion to make you comfortable.")
+                npcl(Chathead.OLD_DEFAULT, "Here you go, it's a special cushion to make you comfortable.")
                 stage++
             }
 
             21 -> {
-                playerl(FaceAnim.FRIENDLY, "It's made of spikes!")
+                playerl(Chathead.FRIENDLY, "It's made of spikes!")
                 stage++
             }
 
             22 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "Yes, but they're therapeutic spikes.")
+                npcl(Chathead.OLD_DEFAULT, "Yes, but they're therapeutic spikes.")
                 stage++
             }
 
             23 -> {
-                playerl(FaceAnim.FRIENDLY, "...")
+                playerl(Chathead.FRIENDLY, "...")
                 stage = END_DIALOGUE
             }
 
             24 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "It's great! Actually I've got something to show you!")
+                npcl(Chathead.OLD_DEFAULT, "It's great! Actually I've got something to show you!")
                 stage++
             }
 
             25 -> {
-                playerl(FaceAnim.FRIENDLY, "Oh? What's that?")
+                playerl(Chathead.FRIENDLY, "Oh? What's that?")
                 stage++
             }
 
             26 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "You'll need to get closer!")
+                npcl(Chathead.OLD_DEFAULT, "You'll need to get closer!")
                 stage++
             }
 
             27 -> {
-                playerl(FaceAnim.FRIENDLY, "I can't see anything...")
+                playerl(Chathead.FRIENDLY, "I can't see anything...")
                 stage++
             }
 
             28 -> {
-                npcl(FaceAnim.OLD_DEFAULT, "It's really small - even closer.")
+                npcl(Chathead.OLD_DEFAULT, "It's really small - even closer.")
                 stage++
             }
 
             29 -> {
-                playerl(FaceAnim.FRIENDLY, "Oww! I'm going to have your spikes trimmed!")
+                playerl(Chathead.FRIENDLY, "Oww! I'm going to have your spikes trimmed!")
                 stage = END_DIALOGUE
             }
         }

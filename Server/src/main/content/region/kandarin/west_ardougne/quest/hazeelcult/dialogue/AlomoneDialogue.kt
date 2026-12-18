@@ -6,7 +6,7 @@ import core.api.getAttribute
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -25,19 +25,19 @@ class AlomoneDialogue(player: Player? = null) : Dialogue(player) {
 
         when {
             questStage == 100 -> {
-                playerl(FaceAnim.FRIENDLY, "Hello again.")
+                playerl(Chathead.FRIENDLY, "Hello again.")
                 stage = if (hasMahjarrat && !hasCarnillean) 1 else 2
             }
             questStage in 2..3 && hasCarnillean && !hasMahjarrat -> {
-                npcl(FaceAnim.FRIENDLY, "How did YOU get in here?")
+                npcl(Chathead.FRIENDLY, "How did YOU get in here?")
                 stage = 1
             }
             hasMahjarrat && !hasCarnillean -> {
-                playerl(FaceAnim.FRIENDLY, "Hello, Alomone.")
+                playerl(Chathead.FRIENDLY, "Hello, Alomone.")
                 stage = END_DIALOGUE
             }
             else -> {
-                playerl(FaceAnim.FRIENDLY, "Hello again.")
+                playerl(Chathead.FRIENDLY, "Hello again.")
                 stage = END_DIALOGUE
             }
         }
@@ -54,10 +54,10 @@ class AlomoneDialogue(player: Player? = null) : Dialogue(player) {
         }
         when (getQuestStage(player!!, Quests.HAZEEL_CULT.questName)) {
             2, 3 -> when (stage) {
-                1 -> playerl(FaceAnim.FRIENDLY, "I've come for the Carnillean family armour. Hand it over, or face the consequences.").also { stage++ }
-                2 -> npcl(FaceAnim.FRIENDLY, "I thought I made it clear to the butler you could not be allowed to interfere with our mission. The incompetent fool must be going soft.").also { stage++ }
-                3 -> playerl(FaceAnim.FRIENDLY, "So, the butler's part of your sordid little cult, huh? Why is it ALWAYS butler? I should have known...").also { stage++ }
-                4 -> npcl(FaceAnim.ANNOYED, "Well, you won't live long enough to tell anyone! Prepare to DIE!!!").also { stage++ }
+                1 -> playerl(Chathead.FRIENDLY, "I've come for the Carnillean family armour. Hand it over, or face the consequences.").also { stage++ }
+                2 -> npcl(Chathead.FRIENDLY, "I thought I made it clear to the butler you could not be allowed to interfere with our mission. The incompetent fool must be going soft.").also { stage++ }
+                3 -> playerl(Chathead.FRIENDLY, "So, the butler's part of your sordid little cult, huh? Why is it ALWAYS butler? I should have known...").also { stage++ }
+                4 -> npcl(Chathead.ANNOYED, "Well, you won't live long enough to tell anyone! Prepare to DIE!!!").also { stage++ }
                 5 -> {
                     end()
                     setQuestStage(player, Quests.HAZEEL_CULT.questName, 3)
@@ -66,9 +66,9 @@ class AlomoneDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             100 -> when (stage) {
-                1 -> npcl(FaceAnim.NEUTRAL, "Welcome, adventurer. Know that as a friend to Hazeel, you are always welcome here.").also { stage = END_DIALOGUE }
-                2 -> npcl(FaceAnim.ANNOYED, "You have crossed my path too many times intruder. Leave or face my wrath.").also { stage++ }
-                3 -> playerl(FaceAnim.FRIENDLY, "Yeah, whatever.").also { stage = END_DIALOGUE }
+                1 -> npcl(Chathead.NEUTRAL, "Welcome, adventurer. Know that as a friend to Hazeel, you are always welcome here.").also { stage = END_DIALOGUE }
+                2 -> npcl(Chathead.ANNOYED, "You have crossed my path too many times intruder. Leave or face my wrath.").also { stage++ }
+                3 -> playerl(Chathead.FRIENDLY, "Yeah, whatever.").also { stage = END_DIALOGUE }
             }
         }
         return true

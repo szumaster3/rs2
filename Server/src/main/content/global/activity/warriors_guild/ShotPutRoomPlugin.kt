@@ -5,7 +5,7 @@ import core.api.removeAttribute
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueInterpreter
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.player.Player
@@ -163,7 +163,7 @@ class ShotPutRoomPlugin(player: Player? = null) : Dialogue(player) {
                             player.getSkills().addExperience(Skills.STRENGTH, yards * (9 + RandomFunction.randomize(4)).toDouble())
                             player.dialogueInterpreter.sendDialogues(
                                 refereeId,
-                                FaceAnim.HALF_GUILTY,
+                                Chathead.HALF_GUILTY,
                                 "Well done. You threw the shot " + yards + " yard" +
                                     (if (yards > 1) "s!" else "!"),
                             )

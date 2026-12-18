@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.*
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
@@ -32,14 +32,14 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
         sendMessage(player, "You may only use the Pay-fare option after completing Pirate's Treasure.")
-        npc(FaceAnim.HALF_GUILTY, "Do you want to go on a trip to Karamja?")
+        npc(Chathead.HALF_GUILTY, "Do you want to go on a trip to Karamja?")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                npc(FaceAnim.HALF_GUILTY, "The trip will cost you 30 coins.")
+                npc(Chathead.HALF_GUILTY, "The trip will cost you 30 coins.")
                 stage = 1
             }
 
@@ -55,15 +55,15 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
 
             2 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_GUILTY, "Yes, please.")
+                    player(Chathead.HALF_GUILTY, "Yes, please.")
                     stage = 3
                 }
                 2 -> {
-                    player(FaceAnim.HALF_GUILTY, "No, thank you.")
+                    player(Chathead.HALF_GUILTY, "No, thank you.")
                     stage = 7
                 }
                 3 -> {
-                    player(FaceAnim.HALF_GUILTY, "Or I could pay you nothing at all...")
+                    player(Chathead.HALF_GUILTY, "Or I could pay you nothing at all...")
                     stage = 5
                 }
             }
@@ -71,12 +71,12 @@ class SeamanDialogue(player: Player? = null) : Dialogue(player) {
             3 -> pay(CharterShip.karamjaFare(player))
 
             5 -> {
-                npc(FaceAnim.HALF_GUILTY, "Mmmm ... Nothing at all you say ...")
+                npc(Chathead.HALF_GUILTY, "Mmmm ... Nothing at all you say ...")
                 stage = 6
             }
 
             6 -> {
-                npc(FaceAnim.HALF_GUILTY, "Yes, why not - jump aboard then.")
+                npc(Chathead.HALF_GUILTY, "Yes, why not - jump aboard then.")
                 if (!hasDiaryTaskComplete(player, DiaryType.FALADOR, 1, 10)) {
                     finishDiaryTask(player, DiaryType.FALADOR, 1, 10)
                 }

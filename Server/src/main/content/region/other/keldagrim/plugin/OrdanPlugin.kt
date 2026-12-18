@@ -2,7 +2,7 @@ package content.region.other.keldagrim.plugin
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -54,19 +54,19 @@ class OrdanPlugin : InteractionListener {
                     1 -> {
                         unnoteAmount = 1
                         unnotePrice = 1 * ITEM_PRICE_MAP[noteTypeId]!!
-                        npcl(FaceAnim.OLD_HAPPY, "I can un-note those for $unnotePrice gold pieces, is that okay?").also { stage++ }
+                        npcl(Chathead.OLD_HAPPY, "I can un-note those for $unnotePrice gold pieces, is that okay?").also { stage++ }
                     }
 
                     2 -> {
                         unnoteAmount = 5
                         unnotePrice = 5 * ITEM_PRICE_MAP[noteTypeId]!!
-                        npcl(FaceAnim.OLD_HAPPY, "I can un-note those for $unnotePrice gold pieces, is that okay?").also { stage++ }
+                        npcl(Chathead.OLD_HAPPY, "I can un-note those for $unnotePrice gold pieces, is that okay?").also { stage++ }
                     }
 
                     3 -> {
                         unnoteAmount = 10
                         unnotePrice = 10 * ITEM_PRICE_MAP[noteTypeId]!!
-                        npcl(FaceAnim.OLD_HAPPY, "I can un-note those for $unnotePrice gold pieces, is that okay?").also { stage++ }
+                        npcl(Chathead.OLD_HAPPY, "I can un-note those for $unnotePrice gold pieces, is that okay?").also { stage++ }
                     }
 
                     4 -> {
@@ -74,20 +74,20 @@ class OrdanPlugin : InteractionListener {
                             unnoteAmount = (value as Int).coerceAtMost(freeSlots(player!!))
                             unnotePrice = unnoteAmount * ITEM_PRICE_MAP[noteTypeId]!!
 
-                            npcl(FaceAnim.OLD_HAPPY, "I can un-note $unnoteAmount $noteTypeName for $unnotePrice gold pieces, is that okay?")
+                            npcl(Chathead.OLD_HAPPY, "I can un-note $unnoteAmount $noteTypeName for $unnotePrice gold pieces, is that okay?")
                             stage = 2
                         }
                     }
                 }
                 2 -> showTopics(
-                    Topic(FaceAnim.HAPPY, "It's a deal.", 3),
+                    Topic(Chathead.HAPPY, "It's a deal.", 3),
                     Topic("No, that's too expensive.", END_DIALOGUE)
                 )
                 3 -> {
                     end()
                     if (freeSlots(player!!) < unnoteAmount)
                     {
-                        npc(FaceAnim.OLD_NORMAL, "You don't have enough room in your inventory for that", "number of un-noted items. Clear some space and try", "again.")
+                        npc(Chathead.OLD_NORMAL, "You don't have enough room in your inventory for that", "number of un-noted items. Clear some space and try", "again.")
                     }
                     else if (amountInInventory(player!!, noteTypeId) < unnoteAmount)
                     {

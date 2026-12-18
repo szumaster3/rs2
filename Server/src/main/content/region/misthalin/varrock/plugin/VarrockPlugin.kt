@@ -11,7 +11,7 @@ import content.region.misthalin.varrock.dialogue.SawmillOperatorDialogue
 import core.GlobalStatistics
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
@@ -47,7 +47,7 @@ class VarrockPlugin : InteractionListener {
             sendNPCDialogueLines(
                 player,
                 node.id,
-                FaceAnim.HALF_GUILTY,
+                Chathead.HALF_GUILTY,
                 false,
                 "Sorry, dearie, if I stop to chat I'll lose count.",
                 "Talk to my sister instead; she likes to chat.",
@@ -119,7 +119,7 @@ class VarrockPlugin : InteractionListener {
                     player,
                     NPCs.GUIDORS_WIFE_342,
                     "Please leave my husband alone. He's very sick, and I don't want anyone bothering him.",
-                    FaceAnim.SAD
+                    Chathead.SAD
                 )
             } else {
                 when {
@@ -132,7 +132,7 @@ class VarrockPlugin : InteractionListener {
                         player,
                         NPCs.GUIDORS_WIFE_342,
                         "Please leave my husband alone. He's very sick, and I don't want anyone bothering him.",
-                        FaceAnim.SAD
+                        Chathead.SAD
                     )
                 }
             }

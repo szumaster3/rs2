@@ -9,7 +9,7 @@ import content.region.kandarin.seers_village.quest.elemental_workshop.plugin.EWU
 import content.region.kandarin.seers_village.quest.elemental_workshop.plugin.EWUtils.WATER_WHEEL_STATE
 import content.region.kandarin.seers_village.quest.elemental_workshop.plugin.EWUtils.currentStage
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.global.action.DoorActionHandler
@@ -196,7 +196,7 @@ class ElementalWorkshopPlugin : InteractionListener {
                 sendPlayerDialogue(
                     player,
                     "Now to explore this area thoroughly, to find what " + "forgotten secrets it contains.",
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                 )
                 setQuestStage(player, Quests.ELEMENTAL_WORKSHOP_I.questName, 7)
             }

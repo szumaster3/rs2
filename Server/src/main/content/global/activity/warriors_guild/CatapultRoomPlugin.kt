@@ -4,7 +4,7 @@ import core.api.playAudio
 import core.api.addItemOrDrop
 import core.game.component.Component
 import core.game.container.impl.EquipmentContainer
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.ImpactHandler.HitsplatType
 import core.game.node.entity.impl.Projectile
@@ -129,7 +129,7 @@ class CatapultRoomPlugin : MapZone("wg catapult", true), Plugin<Any> {
                                         if (p.equipment.getAsId(EquipmentContainer.SLOT_SHIELD) != SHIELD_ID) {
                                             p.dialogueInterpreter.sendDialogues(
                                                 NPCs.WARGUILD_GAMFRED_4287,
-                                                FaceAnim.CHILD_NORMAL,
+                                                Chathead.CHILD_NORMAL,
                                                 "Watch out! You'll need to equip the shield as soon as",
                                                 "you're on the target spot else you could get hit! Speak",
                                                 "to me to get one, and make sure both your hands are",

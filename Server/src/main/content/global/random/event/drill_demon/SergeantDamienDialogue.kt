@@ -5,7 +5,7 @@ import core.api.getAttribute
 import core.api.sendItemDialogue
 import core.api.unlock
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.tools.DARK_RED
 import shared.consts.Items
@@ -23,10 +23,10 @@ class SergeantDamienDialogue(var isCorrect: Boolean = false, var eventStart: Boo
         when (stage) {
             0 -> {
                 if (correctCounter >= 4) {
-                    npc(FaceAnim.OLD_NORMAL, "Well I'll be, you actually did it, private.", "Now take a reward and get out of my sight.")
+                    npc(Chathead.OLD_NORMAL, "Well I'll be, you actually did it, private.", "Now take a reward and get out of my sight.")
                     stage = 100
                 } else if (eventStart) {
-                    npc(FaceAnim.OLD_NORMAL, "You can get back to your business in a minute, private.", "Now, listen up...").also {
+                    npc(Chathead.OLD_NORMAL, "You can get back to your business in a minute, private.", "Now, listen up...").also {
                         stage++
                     }
                     DrillDemonUtils.changeSignsAndAssignTask(player!!)
@@ -34,7 +34,7 @@ class SergeantDamienDialogue(var isCorrect: Boolean = false, var eventStart: Boo
                     eventStart = false
                 } else {
                     npcl(
-                        FaceAnim.OLD_NORMAL,
+                        Chathead.OLD_NORMAL,
                         when (getAttribute(player!!, GameAttributes.DRILL_TASK, -1)) {
                             DrillDemonUtils.DD_SIGN_RUN -> if (!isCorrect) "Wrong exercise, worm! I want to see you jogging on the spot!" else "I want to see you jogging on the spot!"
                             DrillDemonUtils.DD_SIGN_JUMP -> if (!isCorrect) "Wrong exercise, worm! I want to see some star jumps, private!" else "I want to see some star jumps, private!"

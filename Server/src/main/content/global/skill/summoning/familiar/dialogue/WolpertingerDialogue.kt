@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -20,7 +20,7 @@ class WolpertingerDialogue : Dialogue {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.CHILD_NEUTRAL, "Raaar! Mewble, whurf whurf.")
+        npcl(Chathead.CHILD_NEUTRAL, "Raaar! Mewble, whurf whurf.")
         stage = END_DIALOGUE
         return true
     }

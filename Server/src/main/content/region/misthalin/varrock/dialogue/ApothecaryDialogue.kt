@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import content.data.Quests
 
 import core.api.getQuestStage
@@ -90,7 +90,7 @@ class ApothecaryDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 4 -> {
-                    playerl(FaceAnim.NEUTRAL, "Can you make a potion that makes it seems like I'm dead?")
+                    playerl(Chathead.NEUTRAL, "Can you make a potion that makes it seems like I'm dead?")
                     stage = 40
                 }
             }

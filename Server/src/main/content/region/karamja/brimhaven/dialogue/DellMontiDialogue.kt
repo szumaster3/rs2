@@ -1,6 +1,6 @@
 package content.region.karamja.brimhaven.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.ServerStore
 import core.api.note
 import core.game.dialogue.Dialogue
@@ -25,10 +25,10 @@ class DellMontiDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> {
                 if (!Diary.hasClaimedLevelRewards(recipient, DiaryType.KARAMJA, 0)) {
-                    npcl(FaceAnim.NEUTRAL, "Hello. Have you tried completing the Karamja Achievement Diary?")
+                    npcl(Chathead.NEUTRAL, "Hello. Have you tried completing the Karamja Achievement Diary?")
                     stage = END_DIALOGUE
                 } else {
-                    npcl(FaceAnim.NEUTRAL, "Hello! Would you like your daily allowance of pineapples?")
+                    npcl(Chathead.NEUTRAL, "Hello! Would you like your daily allowance of pineapples?")
                     stage = 1
                 }
             }

@@ -2,7 +2,7 @@ package content.region.kandarin.east_ardougne.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class AemadDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HAPPY, "Hello, you look like a bold adventurer. You've come to the", "right place for adventurers' equipment.")
+        npc(Chathead.HAPPY, "Hello, you look like a bold adventurer. You've come to the", "right place for adventurers' equipment.")
         return true
     }
 
@@ -29,8 +29,8 @@ class AemadDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     openNpcShop(player, npc.id)
                 }
-                2 -> npc(FaceAnim.HAPPY, "I'm glad you ask! You can buy as many of the items", "stocked as you wish. You can also sell most items to the", "shop.").also { stage = 0 }
-                3 -> npc(FaceAnim.HALF_GUILTY, "Hmph. Well, perhaps next time you'll need something", "from me?").also { stage = END_DIALOGUE }
+                2 -> npc(Chathead.HAPPY, "I'm glad you ask! You can buy as many of the items", "stocked as you wish. You can also sell most items to the", "shop.").also { stage = 0 }
+                3 -> npc(Chathead.HALF_GUILTY, "Hmph. Well, perhaps next time you'll need something", "from me?").also { stage = END_DIALOGUE }
             }
         }
         return true

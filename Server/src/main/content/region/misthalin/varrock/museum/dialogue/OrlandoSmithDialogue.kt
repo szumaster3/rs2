@@ -1,7 +1,7 @@
 package content.region.misthalin.varrock.museum.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -11,57 +11,57 @@ import shared.consts.NPCs
 class OrlandoSmithDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npcl(FaceAnim.HALF_GUILTY, "G'day there, mate.")
+        npcl(Chathead.HALF_GUILTY, "G'day there, mate.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                playerl(FaceAnim.FRIENDLY, "Good day. Are you alright? You look a little lost.")
+                playerl(Chathead.FRIENDLY, "Good day. Are you alright? You look a little lost.")
                 stage++
             }
 
             1 -> {
-                npcl(FaceAnim.HALF_GUILTY, "Well, mate, to tell you the truth, I think I've come a gutser with these displays.")
+                npcl(Chathead.HALF_GUILTY, "Well, mate, to tell you the truth, I think I've come a gutser with these displays.")
                 stage++
             }
 
             2 -> {
-                playerl(FaceAnim.FRIENDLY, "Come a what?")
+                playerl(Chathead.FRIENDLY, "Come a what?")
                 stage++
             }
 
             3 -> {
                 npcl(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Gutser and no mistake. Me boss asked me to put together a quiz for the visitors.",
                 )
                 stage++
             }
 
             4 -> {
-                npcl(FaceAnim.HALF_GUILTY, "But to be deadset with you, I wasn't paying much attention to me boss over there and I've done a bit of a rush job.")
+                npcl(Chathead.HALF_GUILTY, "But to be deadset with you, I wasn't paying much attention to me boss over there and I've done a bit of a rush job.")
                 stage++
             }
 
             5 -> {
-                playerl(FaceAnim.FRIENDLY, "You mean the natural historian?")
+                playerl(Chathead.FRIENDLY, "You mean the natural historian?")
                 stage++
             }
 
             6 -> {
-                npcl(FaceAnim.HALF_GUILTY, "Yep, that's the bloke. Say, mate, you do me a favour?")
+                npcl(Chathead.HALF_GUILTY, "Yep, that's the bloke. Say, mate, you do me a favour?")
                 stage++
             }
 
             7 -> {
-                playerl(FaceAnim.FRIENDLY, "Perhaps. What do you need?")
+                playerl(Chathead.FRIENDLY, "Perhaps. What do you need?")
                 stage++
             }
 
             8 -> {
-                npcl(FaceAnim.HALF_GUILTY, "Well, you look like a pretty smart cobber. Could you take a look at the display plaques and give 'em a runthrough?")
+                npcl(Chathead.HALF_GUILTY, "Well, you look like a pretty smart cobber. Could you take a look at the display plaques and give 'em a runthrough?")
                 stage++
             }
 
@@ -84,17 +84,17 @@ class OrlandoSmithDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
             11 -> {
-                npcl(FaceAnim.HALF_GUILTY, "Bonza, mate! I reckon three questions per case should be bang to rights.")
+                npcl(Chathead.HALF_GUILTY, "Bonza, mate! I reckon three questions per case should be bang to rights.")
                 stage++
             }
 
             12 -> {
-                npcl(FaceAnim.HALF_GUILTY, "Take a gander at each case and I'll look over your shoulder to give some advice.")
+                npcl(Chathead.HALF_GUILTY, "Take a gander at each case and I'll look over your shoulder to give some advice.")
                 stage = END_DIALOGUE
             }
 
             13 -> {
-                npcl(FaceAnim.HALF_GUILTY, "Fair dinkum mate. I'm sure I'll get someone else to help me.")
+                npcl(Chathead.HALF_GUILTY, "Fair dinkum mate. I'm sure I'll get someone else to help me.")
                 stage = END_DIALOGUE
             }
         }

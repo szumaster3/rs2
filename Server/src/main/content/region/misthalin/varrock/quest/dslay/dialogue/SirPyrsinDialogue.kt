@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.quest.dslay.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import content.data.Quests
 
 import content.region.misthalin.varrock.quest.dslay.plugin.DemonSlayerUtils
@@ -270,7 +270,7 @@ class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     2 -> {
-                        playerl(FaceAnim.NEUTRAL, "Yes, she is still alive. She lives right outside the castle!")
+                        playerl(Chathead.NEUTRAL, "Yes, she is still alive. She lives right outside the castle!")
                         stage = 50
                     }
                 }
@@ -300,7 +300,7 @@ class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
 
                 44 -> when (buttonId) {
                     1 -> {
-                        playerl(FaceAnim.NEUTRAL, "Well the gypsy's crystal ball seems to think otherwise.")
+                        playerl(Chathead.NEUTRAL, "Well the gypsy's crystal ball seems to think otherwise.")
                         stage = 45
                     }
 

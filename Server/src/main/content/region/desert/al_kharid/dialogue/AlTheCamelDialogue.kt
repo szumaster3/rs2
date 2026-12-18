@@ -3,7 +3,7 @@ package content.region.desert.al_kharid.dialogue
 import core.api.playAudio
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -24,8 +24,8 @@ class AlTheCamelDialogue(player: Player? = null) : Dialogue(player) {
         npc = args.firstOrNull() as? NPC
         val rand = RandomFunction.random(0, 2)
         when (rand) {
-            0 -> player(FaceAnim.HALF_GUILTY, "If I go near that camel, it'll probably", "bite my hand off.").also { stage = 0 }
-            1, 2 -> player(FaceAnim.HALF_THINKING, "I wonder if that camel has fleas...").also { stage = 0 }
+            0 -> player(Chathead.HALF_GUILTY, "If I go near that camel, it'll probably", "bite my hand off.").also { stage = 0 }
+            1, 2 -> player(Chathead.HALF_THINKING, "I wonder if that camel has fleas...").also { stage = 0 }
         }
         return true
     }

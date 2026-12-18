@@ -2,7 +2,7 @@ package content.region.desert.quest.deserttreasure
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
@@ -118,12 +118,12 @@ class DessousMeleeBehavior : NPCBehavior(NPCs.DESSOUS_1914, NPCs.DESSOUS_1915) {
                 override fun handle(componentID: Int, buttonID: Int) {
                     when (stage) {
                         0 -> player(
-                            FaceAnim.ANGRY,
+                            Chathead.ANGRY,
                             "Well that's Dessous dead, but where is the Diamond he",
                             "was supposed to have?"
                         ).also { stage++ }
 
-                        1 -> playerl(FaceAnim.ANGRY, "If Malak lied to me about it, he is going to pay!").also {
+                        1 -> playerl(Chathead.ANGRY, "If Malak lied to me about it, he is going to pay!").also {
                             stage = END_DIALOGUE
                         }
                     }

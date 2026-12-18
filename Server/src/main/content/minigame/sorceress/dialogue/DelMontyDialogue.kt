@@ -2,7 +2,7 @@ package content.minigame.sorceress.dialogue
 
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -25,7 +25,7 @@ class DelMontyDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> {
-                npc(FaceAnim.CHILD_NORMAL, "Meow.")
+                npc(Chathead.CHILD_NORMAL, "Meow.")
                 stage = 1
             }
 

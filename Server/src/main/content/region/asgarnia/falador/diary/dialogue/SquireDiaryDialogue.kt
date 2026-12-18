@@ -1,7 +1,7 @@
 package content.region.asgarnia.falador.diary.dialogue
 
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
@@ -42,16 +42,16 @@ class SquireDiaryDialogue : DialogueFile() {
                 options("Can you remind me what my Falador shield does, please?", "What is the Achievement Diary?", "What are the rewards?", "How do I claim the rewards?", "See you later.").also { stage = 107 }
             }
             106 -> when (buttonID) {
-                1 -> player(FaceAnim.HALF_ASKING,"What is the Achievement Diary?").also { stage = 110 }
-                2 -> player(FaceAnim.HALF_ASKING,"What are the rewards?").also { stage = 120 }
-                3 -> player(FaceAnim.HALF_ASKING,"How do I claim the rewards?").also { stage = 130 }
+                1 -> player(Chathead.HALF_ASKING,"What is the Achievement Diary?").also { stage = 110 }
+                2 -> player(Chathead.HALF_ASKING,"What are the rewards?").also { stage = 120 }
+                3 -> player(Chathead.HALF_ASKING,"How do I claim the rewards?").also { stage = 130 }
                 4 -> player("See you later.").also { stage = END_DIALOGUE }
             }
             107 -> when (buttonID) {
-                1 -> player(FaceAnim.HALF_ASKING,"Can you remind me what my Falador shield does, please?").also { stage = 150 }
-                2 -> player(FaceAnim.HALF_ASKING,"What is the Achievement Diary?").also { stage = 110 }
-                3 -> player(FaceAnim.HALF_ASKING,"What are the rewards?").also { stage = 120 }
-                4 -> player(FaceAnim.HALF_ASKING,"How do I claim the rewards?").also { stage = 130 }
+                1 -> player(Chathead.HALF_ASKING,"Can you remind me what my Falador shield does, please?").also { stage = 150 }
+                2 -> player(Chathead.HALF_ASKING,"What is the Achievement Diary?").also { stage = 110 }
+                3 -> player(Chathead.HALF_ASKING,"What are the rewards?").also { stage = 120 }
+                4 -> player(Chathead.HALF_ASKING,"How do I claim the rewards?").also { stage = 130 }
                 5 -> player("See you later.").also { stage = END_DIALOGUE }
             }
             110 -> npc("Ah, well it's a diary that helps you keep track of", "particular achievements you've made here on", "Gielinor.").also { stage++ }
@@ -92,7 +92,7 @@ class SquireDiaryDialogue : DialogueFile() {
             206 -> npc("The new seeds I mentioned were discovered by Wyson,", "who can be found in Falador Park. He'll give you some", "new seeds in return for the skin of the giant mole", "beneath Falador Park..").also { stage++ }
             207 -> npc("He'll only offer them to you if you're wielding the", "Falador shield, though.").also { stage++ }
             208 -> npc("As well as all these features, the shield is pretty handy", "in combat, and gives you a big Prayer boost.").also { stage++ }
-            209 -> player(FaceAnim.AMAZED, "Wow, thanks!").also { stage++ }
+            209 -> player(Chathead.AMAZED, "Wow, thanks!").also { stage++ }
             210 -> npc("If you should lose your shield, come back and see me", "for another one.").also { stage = 105 }
             220 -> npc("Keep it up!").also { stage = 105 }
         }

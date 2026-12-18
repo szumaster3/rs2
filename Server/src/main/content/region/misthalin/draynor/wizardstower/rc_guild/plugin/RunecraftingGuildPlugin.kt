@@ -5,7 +5,7 @@ import content.minigame.greatorbproject.GOPListeners
 
 import content.global.skill.runecrafting.item.Talisman
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.InterfaceListener
@@ -203,7 +203,7 @@ class RunecraftingGuildPlugin : InteractionListener, InterfaceListener, MapArea 
 
         on(NPCs.WIZARD_GRAYZAG_707, IntType.NPC, "talk-to") { player, node ->
             sendNPCDialogueLines(
-                player, node.id, FaceAnim.SILENT, false,
+                player, node.id, Chathead.SILENT, false,
                 "Not now, I'm trying to concentrate on a",
                 "very difficult spell!"
             )

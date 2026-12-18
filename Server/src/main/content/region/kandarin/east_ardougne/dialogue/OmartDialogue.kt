@@ -6,7 +6,7 @@ import content.region.kandarin.east_ardougne.quest.biohazard.dialogue.OmartBioha
 import core.api.getQuestStage
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -33,10 +33,10 @@ class OmartDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when(stage) {
             0 -> npc("Hello.").also { stage++ }
-            1 -> player(FaceAnim.HALF_ASKING, "How are you?").also { stage++ }
-            2 -> npc(FaceAnim.HAPPY, "Fine thanks.").also { stage = END_DIALOGUE }
-            3 -> npcl(FaceAnim.FRIENDLY, "Hello Adventurer.").also { stage++ }
-            4 -> npcl(FaceAnim.FRIENDLY, "I'm afraid it's too risky to use the ladder again, but I believe that Edmond's working on another tunnel.").also { stage = END_DIALOGUE }
+            1 -> player(Chathead.HALF_ASKING, "How are you?").also { stage++ }
+            2 -> npc(Chathead.HAPPY, "Fine thanks.").also { stage = END_DIALOGUE }
+            3 -> npcl(Chathead.FRIENDLY, "Hello Adventurer.").also { stage++ }
+            4 -> npcl(Chathead.FRIENDLY, "I'm afraid it's too risky to use the ladder again, but I believe that Edmond's working on another tunnel.").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -4,7 +4,7 @@ import content.region.asgarnia.falador.quest.rd.RDUtils
 import content.region.asgarnia.falador.quest.rd.RecruitmentDrive
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.system.task.Pulse
 import core.game.world.GameWorld
@@ -38,11 +38,11 @@ class LadyTableDialogue(private val state: Int = 0) : DialogueFile() {
                 removeAttributes(player!!, ATTRIBUTE_STATUES_READY, ATTRIBUTE_STATUES_ATTEMPT)
                 setAttribute(player!!, "rd:statues", (1..12).random())
                 setVarbit(player!!, Vars.VARBIT_RECIPE_FOR_DISASTER_STATUES_STATE_658, getAttribute(player!!, "rd:statues", 0))
-                npcl(FaceAnim.FRIENDLY, "Welcome, ${player!!.name}. This room will test your observation skills.").also { stage++ }
+                npcl(Chathead.FRIENDLY, "Welcome, ${player!!.name}. This room will test your observation skills.").also { stage++ }
             }
-            1 -> npcl(FaceAnim.FRIENDLY, "Study the statues closely. There is one missing statue in this room.").also { stage++ }
-            2 -> npcl(FaceAnim.FRIENDLY, "We will also mix the order up a little, to make things interesting for you!").also { stage++ }
-            3 -> npcl(FaceAnim.FRIENDLY, "You have 10 seconds to memorise the statues... starting NOW!").also { stage++ }
+            1 -> npcl(Chathead.FRIENDLY, "Study the statues closely. There is one missing statue in this room.").also { stage++ }
+            2 -> npcl(Chathead.FRIENDLY, "We will also mix the order up a little, to make things interesting for you!").also { stage++ }
+            3 -> npcl(Chathead.FRIENDLY, "You have 10 seconds to memorise the statues... starting NOW!").also { stage++ }
             4 -> {
                 end()
                 player!!.unlock()
@@ -65,7 +65,7 @@ class LadyTableDialogue(private val state: Int = 0) : DialogueFile() {
                     return when (counter++) {
                         16 -> {
                             openOverlay(participant, Components.FADE_TO_BLACK_120)
-                            sendNPCDialogueLines(participant, NPCs.LADY_TABLE_2283, FaceAnim.FRIENDLY, true, "We will now dim the lights and bring the missing statue", "back in.")
+                            sendNPCDialogueLines(participant, NPCs.LADY_TABLE_2283, Chathead.FRIENDLY, true, "We will now dim the lights and bring the missing statue", "back in.")
                             false
                         }
                         23 -> {
@@ -73,7 +73,7 @@ class LadyTableDialogue(private val state: Int = 0) : DialogueFile() {
                             openOverlay(participant, Components.FADE_FROM_BLACK_170)
                             setAttribute(participant, ATTRIBUTE_STATUES_READY, true)
                             removeAttribute(participant, ATTRIBUTE_STATUES_ATTEMPT)
-                            sendNPCDialogue(participant, NPCs.LADY_TABLE_2283, "Please touch the statue you think has been added.", FaceAnim.FRIENDLY)
+                            sendNPCDialogue(participant, NPCs.LADY_TABLE_2283, "Please touch the statue you think has been added.", Chathead.FRIENDLY)
                             true
                         }
                         else -> false
@@ -92,7 +92,7 @@ class LadyTableDialogue(private val state: Int = 0) : DialogueFile() {
                 ) {
                     setAttribute(player!!, RecruitmentDrive.stageFail, true)
                     npc(
-                        FaceAnim.SAD,
+                        Chathead.SAD,
                         "No... I am very sorry.",
                         "Apparently you are not up to the challenge.",
                         "I will return you where you came from, better luck in the",

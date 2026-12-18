@@ -3,7 +3,7 @@ package content.region.misthalin.draynor.dialogue
 import content.data.Quests
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -220,7 +220,7 @@ class LeelaDialogue(player: Player? = null) : Dialogue(player) {
                     2 ->
                         when (buttonId) {
                             1 -> {
-                                player(FaceAnim.HALF_ASKING,"I must a make a disguise. What do you suggest?")
+                                player(Chathead.HALF_ASKING,"I must a make a disguise. What do you suggest?")
                                 stage = 10
                             }
 
@@ -230,7 +230,7 @@ class LeelaDialogue(player: Player? = null) : Dialogue(player) {
                             }
 
                             3 -> {
-                                player(FaceAnim.HALF_ASKING,"What can I do with the guards?")
+                                player(Chathead.HALF_ASKING,"What can I do with the guards?")
                                 stage = 30
                             }
 

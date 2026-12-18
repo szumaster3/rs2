@@ -3,7 +3,7 @@ package content.region.other.dorgeshuun.dialogue
 import core.api.addItemOrDrop
 import core.api.removeItem
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -21,7 +21,7 @@ class DurgokDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.OLD_NORMAL, "Frogburger! There's nothing like grilled frog in a bun. Do you want one? Only 10gp!")
+        npcl(Chathead.OLD_NORMAL, "Frogburger! There's nothing like grilled frog in a bun. Do you want one? Only 10gp!")
         return true
     }
 
@@ -29,17 +29,17 @@ class DurgokDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Yes, please.", "No, thanks.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.FRIENDLY, "Yes please!").also { stage++ }
-                2 -> player(FaceAnim.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.FRIENDLY, "Yes please!").also { stage++ }
+                2 -> player(Chathead.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
             }
 
             2 -> {
                 if (!removeItem(player, Item(Items.COINS_995, 10))) {
                     end()
-                    npc(FaceAnim.OLD_NORMAL, "I'm sorry, but you need 10gp for that.")
+                    npc(Chathead.OLD_NORMAL, "I'm sorry, but you need 10gp for that.")
                 } else {
                     end()
-                    npc(FaceAnim.OLD_NORMAL, "There you go.")
+                    npc(Chathead.OLD_NORMAL, "There you go.")
                     addItemOrDrop(player, Items.FROGBURGER_10962, 1)
                 }
             }

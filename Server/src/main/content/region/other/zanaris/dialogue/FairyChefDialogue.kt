@@ -1,7 +1,7 @@
 package content.region.other.zanaris.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class FairyChefDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.OLD_DEFAULT, "'Ello, sugar. I'm afraid I can't gossip right now, I've got a cake in the oven.").also { stage = END_DIALOGUE }
+        npcl(Chathead.OLD_DEFAULT, "'Ello, sugar. I'm afraid I can't gossip right now, I've got a cake in the oven.").also { stage = END_DIALOGUE }
         return true
     }
 

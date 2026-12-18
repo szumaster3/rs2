@@ -7,7 +7,7 @@ import core.api.getStatLevel
 import core.api.sendMessage
 import core.api.sendOptions
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -125,10 +125,10 @@ class BeaconKeeperDialogue(player: Player? = null) : Dialogue(player) {
         return Item(logId, amount)
     }
 
-    private fun getFaceExpression(): FaceAnim = when (npc?.id) {
-        NPCs.STUBTHUMB_8054, NPCs.CRATE_8059, NPCs.NANUQ_8063 -> FaceAnim.OLD_ANGRY2
-        NPCs.DORONBOL_8057 -> FaceAnim.CHILD_NEUTRAL
-        else -> FaceAnim.ANNOYED
+    private fun getFaceExpression(): Chathead = when (npc?.id) {
+        NPCs.STUBTHUMB_8054, NPCs.CRATE_8059, NPCs.NANUQ_8063 -> Chathead.OLD_ANGRY2
+        NPCs.DORONBOL_8057 -> Chathead.CHILD_NEUTRAL
+        else -> Chathead.ANNOYED
     }
 
     override fun getIds(): IntArray = intArrayOf(

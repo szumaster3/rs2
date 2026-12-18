@@ -9,7 +9,7 @@ import content.global.skill.slayer.SlayerManager.Companion.getInstance
 import content.global.skill.slayer.SlayerMaster.Companion.forId
 import content.global.skill.slayer.SlayerMaster.Companion.hasSameTask
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.Skillcape.isMaster
 import core.game.global.Skillcape.purchase
 import core.game.node.entity.npc.NPC
@@ -704,7 +704,7 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> {
                     interpreter.sendDialogues(
                         master!!.npc,
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                         "'Ello, and what are you after, then?",
                     )
                     stage = 0
@@ -714,7 +714,7 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
             901 -> {
                 interpreter.sendDialogues(
                     SlayerMaster.DURADEL.npc,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Certainly! Right when you give me 99000 coins.",
                 )
                 stage = 902
@@ -736,7 +736,7 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
 
             904 -> {
                 if (purchase(player, Skills.SLAYER)) {
-                    interpreter.sendDialogues(SlayerMaster.DURADEL.npc, FaceAnim.HALF_GUILTY, "There you go! Enjoy.")
+                    interpreter.sendDialogues(SlayerMaster.DURADEL.npc, Chathead.HALF_GUILTY, "There you go! Enjoy.")
                     stage = 999
                 }
                 stage = 999
@@ -751,7 +751,7 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> {
                     interpreter.sendDialogues(
                         master!!.npc,
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                         "'Ello, and what are you after, then?",
                     )
                     stage = 0
@@ -797,11 +797,11 @@ class SlayerMasterDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    private fun getExpression(master: SlayerMaster?): FaceAnim {
+    private fun getExpression(master: SlayerMaster?): Chathead {
         if (master == SlayerMaster.CHAELDAR) {
-            return FaceAnim.OLD_NORMAL
+            return Chathead.OLD_NORMAL
         }
-        return FaceAnim.HALF_GUILTY
+        return Chathead.HALF_GUILTY
     }
 
     private fun showDiaryOptions() {

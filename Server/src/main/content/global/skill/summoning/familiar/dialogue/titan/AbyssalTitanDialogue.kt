@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue.titan
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -19,7 +19,7 @@ class AbyssalTitanDialogue : Dialogue {
 
     override fun handle(interfaceId: Int, buttonId: Int, ): Boolean {
         if (stage == START_DIALOGUE) {
-            npcl(FaceAnim.CHILD_NEUTRAL, "Scruunt, scraaan.").also { stage = END_DIALOGUE }
+            npcl(Chathead.CHILD_NEUTRAL, "Scruunt, scraaan.").also { stage = END_DIALOGUE }
         }
         return true
     }

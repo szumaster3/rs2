@@ -6,7 +6,7 @@ import core.Util
 import content.region.kandarin.west_ardougne.diary.plugin.ArdougneCloakPlugin
 import core.game.diary.DiaryLevel
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.event.TeleportEvent
 import core.game.interaction.QueueStrength
 import core.game.node.entity.player.Player
@@ -400,7 +400,7 @@ enum class EnchantedJewellery(
                 player,
                 master.npc,
                 "You need something new to hunt. Come and see me when you can and I'll give you a new task.",
-                FaceAnim.HALF_GUILTY
+                Chathead.HALF_GUILTY
             )
             return
         }
@@ -410,7 +410,7 @@ enum class EnchantedJewellery(
             master.npc,
             "You're currently assigned to kill ${getSlayerTaskName(player).lowercase()}'s; " +
                     "only ${getSlayerTaskKillsRemaining(player)} more to go.",
-            FaceAnim.FRIENDLY
+            Chathead.FRIENDLY
         )
 
         setVarp(

@@ -2,7 +2,7 @@ package content.region.other.keldagrim.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -18,7 +18,7 @@ class RandivorDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         npc(
-            FaceAnim.OLD_NORMAL,
+            Chathead.OLD_NORMAL,
             "Welcome to my stall! Come and buy some",
             "tasty bread, freshly baked just 2 months ago!",
         )
@@ -30,8 +30,8 @@ class RandivorDialogue(player: Player? = null) : Dialogue(player) {
             0 -> options("Sounds delicious!", "I think I'll pass.").also { stage++ }
             1 ->
                 when (buttonId) {
-                    1 -> player(FaceAnim.HAPPY, "Sounds delicious!").also { stage++ }
-                    2 -> player(FaceAnim.NEUTRAL, "I think I'll pass.").also { stage = END_DIALOGUE }
+                    1 -> player(Chathead.HAPPY, "Sounds delicious!").also { stage++ }
+                    2 -> player(Chathead.NEUTRAL, "I think I'll pass.").also { stage = END_DIALOGUE }
                 }
             2 -> {
                 end()

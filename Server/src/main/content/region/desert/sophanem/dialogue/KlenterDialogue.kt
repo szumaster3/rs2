@@ -4,7 +4,7 @@ import core.api.inEquipment
 import core.api.sendChat
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -25,17 +25,17 @@ class KlenterDialogue(player: Player? = null) : Dialogue(player) {
         if (!inEquipment(player, Items.GHOSTSPEAK_AMULET_552)) {
             sendDialogue(player, "The spirit tries to converse with you, but it makes no sense. All you can understand from him is his deepest anger which is directed towards you.").also { stage = END_DIALOGUE }
         } else {
-            npc(FaceAnim.ANGRY, "You foul thief, return what is mine.")
+            npc(Chathead.ANGRY, "You foul thief, return what is mine.")
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> player(FaceAnim.ASKING, "What?").also { stage++ }
-            1 -> npc(FaceAnim.ANNOYED, "You heard me, restore what you have stolen from", "my tomb!").also { stage++ }
-            2 -> player(FaceAnim.STRUGGLE, "But...").also { stage++ }
-            3 -> npcl(FaceAnim.ANNOYED, forceDialogue.random()).also { stage = END_DIALOGUE }
+            0 -> player(Chathead.ASKING, "What?").also { stage++ }
+            1 -> npc(Chathead.ANNOYED, "You heard me, restore what you have stolen from", "my tomb!").also { stage++ }
+            2 -> player(Chathead.STRUGGLE, "But...").also { stage++ }
+            3 -> npcl(Chathead.ANNOYED, forceDialogue.random()).also { stage = END_DIALOGUE }
         }
         return true
     }

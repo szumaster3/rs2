@@ -5,7 +5,7 @@ package core.game.dialogue
  *
  * @author Emperor, Empathy.
  */
-enum class FaceAnim(val animationId: Int) {
+enum class Chathead(val animationId: Int) {
     OLD_NEUTRAL(570),
     OLD_HAPPY(588),
     OLD_CALM_TALK1(589),

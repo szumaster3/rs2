@@ -2,7 +2,7 @@ package content.region.kandarin.gnome_stronghold.quest.waterfall.dialogue
 
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueInterpreter
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.GameWorld.settings
 import core.tools.END_DIALOGUE
@@ -14,7 +14,7 @@ import shared.consts.NPCs
 class HadleyDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        player(FaceAnim.HALF_GUILTY, "Hello there.")
+        player(Chathead.HALF_GUILTY, "Hello there.")
         return true
     }
 
@@ -22,7 +22,7 @@ class HadleyDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> if (player.inventory.contains(292, 1)) {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "I hope you're enjoying your stay, there should be lots",
                     "of useful information in that book: places to go, people to",
                     "see.",
@@ -31,7 +31,7 @@ class HadleyDialogue(player: Player? = null) : Dialogue(player) {
                 }
             } else {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Are you on holiday? If so you've come to the right",
                     "place. I'm Hadley the tourist guide, anything you need",
                     "to know just ask me. We have some of the most unspoilt",
@@ -40,24 +40,24 @@ class HadleyDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             1 -> npc(
-                FaceAnim.HALF_GUILTY,
+                Chathead.HALF_GUILTY,
                 "People come from miles around to fish in the clear lakes",
                 "or to wander the beautiful hill sides.",
             ).also {
                 stage++
             }
 
-            2 -> player(FaceAnim.HALF_GUILTY, "It is quite pretty.").also { stage++ }
+            2 -> player(Chathead.HALF_GUILTY, "It is quite pretty.").also { stage++ }
             3 -> npc(
-                FaceAnim.HALF_GUILTY,
+                Chathead.HALF_GUILTY,
                 "Surely pretty is an understatement kind " + (if (player.isMale) "Sir. " else "Lady. ") + "Beautiful,",
                 "amazing or possibly life-changing would be more suitable",
                 "wording. Have you seen the Baxtorian waterfall?",
                 "Named after the elf king who was buried underneath.",
             ).also { stage++ }
 
-            4 -> player(FaceAnim.HALF_GUILTY, "Thanks then, goodbye.").also { stage++ }
-            5 -> npc(FaceAnim.HALF_GUILTY, "Enjoy your visit.").also { stage = END_DIALOGUE }
+            4 -> player(Chathead.HALF_GUILTY, "Thanks then, goodbye.").also { stage++ }
+            5 -> npc(Chathead.HALF_GUILTY, "Enjoy your visit.").also { stage = END_DIALOGUE }
         }
         return true
     }

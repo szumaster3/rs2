@@ -5,7 +5,7 @@ import content.data.Quests
 import content.region.asgarnia.burthorpe.quest.death.dialogue.HaroldDialogueFile
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.update.flag.context.Animation
@@ -27,25 +27,25 @@ class HaroldDialogue(player: Player? = null) : Dialogue(player) {
         if (isQuestInProgress(player!!, Quests.DEATH_PLATEAU.questName, 10, 29)) {
             openDialogue(player!!, HaroldDialogueFile(), npc)
         } else {
-            player(FaceAnim.FRIENDLY, "Hello there.")
+            player(Chathead.FRIENDLY, "Hello there.")
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.FRIENDLY, "Hi.").also { stage++ }
-            1 -> player(FaceAnim.HALF_ASKING, "Can I buy you a drink?").also { stage++ }
-            2 -> npc(FaceAnim.HAPPY, "Now you're talking! An Asgarnian Ale, please!").also { stage++ }
+            0 -> npc(Chathead.FRIENDLY, "Hi.").also { stage++ }
+            1 -> player(Chathead.HALF_ASKING, "Can I buy you a drink?").also { stage++ }
+            2 -> npc(Chathead.HAPPY, "Now you're talking! An Asgarnian Ale, please!").also { stage++ }
             3 -> if (!removeItem(player!!, Items.ASGARNIAN_ALE_1905)) {
-                player(FaceAnim.FRIENDLY, "I'll go and get you one.").also { stage = END_DIALOGUE }
+                player(Chathead.FRIENDLY, "I'll go and get you one.").also { stage = END_DIALOGUE }
             } else {
                 sendMessage(player!!, "You give Harold an Asgarnian Ale.")
                 sendItemDialogue(player!!, Items.ASGARNIAN_ALE_1905, "You give Harold an Asgarnian Ale.").also { stage++ }
             }
             4 -> {
                 animate(npc!!, Animation(Animations.HUMAN_EAT_829), true)
-                npc(FaceAnim.FRIENDLY, "*burp*").also { stage = END_DIALOGUE }
+                npc(Chathead.FRIENDLY, "*burp*").also { stage = END_DIALOGUE }
             }
         }
         return true

@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item

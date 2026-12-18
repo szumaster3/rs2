@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -31,17 +31,17 @@ class AbyssalLurkerDialogue : Dialogue {
         val stageIndex = (Math.random() * responses.size).toInt()
         stage = stageIndex
         when (stageIndex) {
-            0 -> npcl(FaceAnim.CHILD_NEUTRAL, "Djrej gf'ig sgshe...")
-            1 -> npcl(FaceAnim.CHILD_NEUTRAL, "To poshi v'kaa!")
-            2 -> npcl(FaceAnim.CHILD_NEUTRAL, "G-harrve shelmie?")
-            3 -> npcl(FaceAnim.CHILD_NEUTRAL, "Jehifk i'ekfh skjd.")
+            0 -> npcl(Chathead.CHILD_NEUTRAL, "Djrej gf'ig sgshe...")
+            1 -> npcl(Chathead.CHILD_NEUTRAL, "To poshi v'kaa!")
+            2 -> npcl(Chathead.CHILD_NEUTRAL, "G-harrve shelmie?")
+            3 -> npcl(Chathead.CHILD_NEUTRAL, "Jehifk i'ekfh skjd.")
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         if (stage in responses.indices) {
-            playerl(FaceAnim.HALF_ASKING, responses[stage])
+            playerl(Chathead.HALF_ASKING, responses[stage])
             stage = END_DIALOGUE
         }
         return true

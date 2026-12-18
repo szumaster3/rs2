@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
@@ -30,19 +30,19 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
         val questStage = getQuestStage(player, Quests.WATCHTOWER.questName)
         if (npc.id == NPCs.QIP_WATCHTOWER_WIZARD_02_5195) {
             if (questStage == 75) {
-                player(FaceAnim.HALF_ASKING, "Any chance of advice about this potion?")
+                player(Chathead.HALF_ASKING, "Any chance of advice about this potion?")
                 stage = 905
                 return true
             }
 
             if (questStage == 85) {
-                player(FaceAnim.HALF_ASKING, "Any chance of a hand?")
+                player(Chathead.HALF_ASKING, "Any chance of a hand?")
                 stage = 947
                 return true
             }
 
             if (questStage == 95) {
-                player(FaceAnim.HALF_ASKING, "What should I do now?")
+                player(Chathead.HALF_ASKING, "What should I do now?")
                 stage = 1300
                 return true
             }
@@ -90,7 +90,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (questStage == 75) {
-            npc(FaceAnim.HALF_ASKING, "Any more news?")
+            npc(Chathead.HALF_ASKING, "Any more news?")
             stage = 940
             return true
         }
@@ -109,7 +109,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (questStage == 95 && !getAttribute(player, GameAttributes.WATCHTOWER_SYSTEM_ACTIVATED, false)) {
-            npcl(FaceAnim.NEUTRAL, "The system is not activated yet. Throw the switch to start it.")
+            npcl(Chathead.NEUTRAL, "The system is not activated yet. Throw the switch to start it.")
             stage = END_DIALOGUE
             return true
         }
@@ -123,7 +123,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (questStage == 100) {
-            npcl(FaceAnim.HAPPY, "Greetings, friend. I trust all is well with you? Yanille is safe at last!")
+            npcl(Chathead.HAPPY, "Greetings, friend. I trust all is well with you? Yanille is safe at last!")
             stage = 1100
             return true
         }
@@ -207,7 +207,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
             31 -> npc("Oh dear, oh dear, there must be something,", "somewhere...").also { stage = END_DIALOGUE }
 
             32 -> npc("Let me see...").also { stage++ }
-            33 -> npc(FaceAnim.NEUTRAL, "No, sorry, this is not evidence. You need to keep", "searching, I'm afraid.").also { stage = END_DIALOGUE }
+            33 -> npc(Chathead.NEUTRAL, "No, sorry, this is not evidence. You need to keep", "searching, I'm afraid.").also { stage = END_DIALOGUE }
 
             34 -> npc("Interesting, very interesting.").also { stage++ }
             35 -> npc("Long nails...grey in colour...well chewed...").also { stage++ }
@@ -221,7 +221,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("What do you suggest I do?").also { stage++ }
                 2 -> player("Shall I search the caves?").also { stage++ }
             }
-            43 -> npcl(FaceAnim.NEUTRAL, "It's no good searching the caves. Well, not yet, anyway.").also { stage++ }
+            43 -> npcl(Chathead.NEUTRAL, "It's no good searching the caves. Well, not yet, anyway.").also { stage++ }
             44 -> player("Why not?").also { stage++ }
             45 -> npc("They are deep and complex. The only way you will", "navigate the caves is to have a map or something.").also { stage++ }
             46 -> npc("It may be that the ogres have one...").also { stage++ }
@@ -250,12 +250,12 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
 
             100 -> npc("You'll have to speak with the Watchtower Wizard", "about that.").also { stage = END_DIALOGUE }
             200 -> npc("Complaining? Complaining!").also { stage++ }
-            201 -> npcl(FaceAnim.ANNOYED, "What folks these days don't realise is that if it weren't for us wizards, this entire world would be overrun with every creature you could possibly imagine. And some you couldn't even conceive of!").also { stage = END_DIALOGUE }
-            300 -> npcl(FaceAnim.NEUTRAL, "That's typical, nowadays. It's left to us wizards to do all the work.").also { stage = END_DIALOGUE }
+            201 -> npcl(Chathead.ANNOYED, "What folks these days don't realise is that if it weren't for us wizards, this entire world would be overrun with every creature you could possibly imagine. And some you couldn't even conceive of!").also { stage = END_DIALOGUE }
+            300 -> npcl(Chathead.NEUTRAL, "That's typical, nowadays. It's left to us wizards to do all the work.").also { stage = END_DIALOGUE }
             400 -> npc("Hmph! Suit yourself.").also { stage = END_DIALOGUE }
-            500 -> npcl(FaceAnim.NEUTRAL, "Won't bother? Won't bother! Perhaps this quest is too hard for you?").also { stage = END_DIALOGUE }
+            500 -> npcl(Chathead.NEUTRAL, "Won't bother? Won't bother! Perhaps this quest is too hard for you?").also { stage = END_DIALOGUE }
 
-            600 -> npc(FaceAnim.HAPPY, "Excellent! That seems to be all the pieces. Now I can", "assemble it...").also {
+            600 -> npc(Chathead.HAPPY, "Excellent! That seems to be all the pieces. Now I can", "assemble it...").also {
                 playAudio(player, Sounds.WATCHTOWER_MAKE_RELIC_3267, 1)
                 animate(npc, Animations.QIP_WATCHTOWER_WIZARD_RELIC_5352)
                 stage++
@@ -265,7 +265,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
                     stage++
                 }
             }
-            602 -> npc(FaceAnim.HAPPY, "Well, if you ever want to make friends with an ogre,", "this is the item to have!").also {
+            602 -> npc(Chathead.HAPPY, "Well, if you ever want to make friends with an ogre,", "this is the item to have!").also {
                 end()
                 val relics = intArrayOf(Items.RELIC_PART_1_2373, Items.RELIC_PART_2_2374, Items.RELIC_PART_3_2375)
                 if(getQuestStage(player, Quests.WATCHTOWER.questName) in 2..9 && allInInventory(player, *relics) && player.inventory.remove(*relics.map { Item(it) }.toTypedArray())) {
@@ -275,7 +275,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
 
-            700 -> npcl(FaceAnim.HAPPY, "Ah, it's part of an old ogre statue. I'll see if I can fix it up for you. It might come in handy. There may be more parts to find... Bring them all to me.").also { stage = END_DIALOGUE }
+            700 -> npcl(Chathead.HAPPY, "Ah, it's part of an old ogre statue. I'll see if I can fix it up for you. It might come in handy. There may be more parts to find... Bring them all to me.").also { stage = END_DIALOGUE }
             701 -> npc("I already have that part...").also { stage = END_DIALOGUE }
 
             702 -> npc("Have you found a way into Gu'Tanoth yet?").also { stage++ }
@@ -286,7 +286,7 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
                 if(!hasRelic) {
                     options("I have lost the relic you gave me.", "I will find my way in, no problem.").also { stage++ }
                 } else {
-                    npcl(FaceAnim.NEUTRAL, "...Which shouldn't be too hard considering their intelligence!").also { stage = END_DIALOGUE }
+                    npcl(Chathead.NEUTRAL, "...Which shouldn't be too hard considering their intelligence!").also { stage = END_DIALOGUE }
                 }
             }
             706 -> options("I have lost the relic you gave me.", "I will find my way in, no problem.").also { stage++ }
@@ -307,37 +307,37 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
             }
             710 -> npc("Yes, I'm sure you will...good luck.").also { stage = END_DIALOGUE }
 
-            800 -> playerl(FaceAnim.NEUTRAL,"I have worked out the guard's puzzle.").also { stage++ }
+            800 -> playerl(Chathead.NEUTRAL,"I have worked out the guard's puzzle.").also { stage++ }
             801 -> npc("My, my. A wordsmith as well as a hero.").also { stage++ }
             802 -> options("I am still trying to navigate the skavid caves.", "I am trying to get into the shamans' cave.", "It is going well.").also { stage++ }
             803 -> when(buttonId) {
-                1 -> playerl(FaceAnim.NEUTRAL, "I am still trying to navigate the skavid caves.").also { stage++ }
-                2 -> playerl(FaceAnim.NEUTRAL,"I am trying to get into the shamans' cave.").also { stage = 805 }
-                3 -> playerl(FaceAnim.NEUTRAL,"It is going well.").also { stage = 815 }
+                1 -> playerl(Chathead.NEUTRAL, "I am still trying to navigate the skavid caves.").also { stage++ }
+                2 -> playerl(Chathead.NEUTRAL,"I am trying to get into the shamans' cave.").also { stage = 805 }
+                3 -> playerl(Chathead.NEUTRAL,"It is going well.").also { stage = 815 }
             }
-            804 -> npcl(FaceAnim.NEUTRAL, "Take some illumination with you or else it will be dark.").also { stage = END_DIALOGUE }
-            805 -> npcl(FaceAnim.THINKING, "Yes, it will be well guarded. Hmmm, let me see...").also { stage++ }
-            806 -> npcl(FaceAnim.FRIENDLY, "Ah yes, I gather some ogres are allergic to certain herbs. Now what was it? It had white berries and blue leaves...").also { stage++ }
-            807 -> npcl(FaceAnim.HAPPY, "Cave nightshade, that's it! You should try looking through some of the caves.").also { stage++ }
-            808 -> player(FaceAnim.HAPPY, "Alright!").also { stage++ }
-            809 -> npcl(FaceAnim.HAPPY, "And don't forget to look out for the dragons!").also { stage++ }
-            810 -> player(FaceAnim.PANICKED, "The WHAT?").also { stage++ }
+            804 -> npcl(Chathead.NEUTRAL, "Take some illumination with you or else it will be dark.").also { stage = END_DIALOGUE }
+            805 -> npcl(Chathead.THINKING, "Yes, it will be well guarded. Hmmm, let me see...").also { stage++ }
+            806 -> npcl(Chathead.FRIENDLY, "Ah yes, I gather some ogres are allergic to certain herbs. Now what was it? It had white berries and blue leaves...").also { stage++ }
+            807 -> npcl(Chathead.HAPPY, "Cave nightshade, that's it! You should try looking through some of the caves.").also { stage++ }
+            808 -> player(Chathead.HAPPY, "Alright!").also { stage++ }
+            809 -> npcl(Chathead.HAPPY, "And don't forget to look out for the dragons!").also { stage++ }
+            810 -> player(Chathead.PANICKED, "The WHAT?").also { stage++ }
             811 -> npc("Dragons.").also { stage++ }
-            812 -> npcl(FaceAnim.FRIENDLY, "Didn't you know that the ogres keep blue dragons as pets and for magical ingredients?").also { stage++ }
-            813 -> npcl(FaceAnim.FRIENDLY, "Well, regardless, I'm sure a bold, brave adventurer such as yourself won't have any problems.").also { stage++ }
-            814 -> player(FaceAnim.THINKING, "Great...").also { stage = END_DIALOGUE }
-            815 -> npcl(FaceAnim.FRIENDLY, "That's good to hear. We are much closer to fixing the tower now.").also { stage = END_DIALOGUE }
+            812 -> npcl(Chathead.FRIENDLY, "Didn't you know that the ogres keep blue dragons as pets and for magical ingredients?").also { stage++ }
+            813 -> npcl(Chathead.FRIENDLY, "Well, regardless, I'm sure a bold, brave adventurer such as yourself won't have any problems.").also { stage++ }
+            814 -> player(Chathead.THINKING, "Great...").also { stage = END_DIALOGUE }
+            815 -> npcl(Chathead.FRIENDLY, "That's good to hear. We are much closer to fixing the tower now.").also { stage = END_DIALOGUE }
 
-            900 -> npc(FaceAnim.NEUTRAL, "That is because of their magical powers. We must fight", "them with their own methods; do not speak to them! I", "suggest a potion...").also { stage++ }
-            901 -> npc(FaceAnim.NEUTRAL, "Collect a guam leaf, add some jangerberries, then mix in", "some ground bat bones.").also { stage++ }
-            902 -> npc(FaceAnim.NEUTRAL, "It is essential to return it to me before you use it, so", "that I can empower it with my magic.").also { stage++ }
-            903 -> npc(FaceAnim.NEUTRAL, "Be very careful how you mix it as it is extremely", "volatile. Mixing ingredients of this type in the wrong", "order can cause explosions!").also { stage++ }
-            904 -> npc(FaceAnim.NEUTRAL, "I hope you've been brushing up Herblore and Magic? I", "must warn you, only experienced magicians can use the", "potion. It is too dangerous in the hands of the unskilled.").also {
+            900 -> npc(Chathead.NEUTRAL, "That is because of their magical powers. We must fight", "them with their own methods; do not speak to them! I", "suggest a potion...").also { stage++ }
+            901 -> npc(Chathead.NEUTRAL, "Collect a guam leaf, add some jangerberries, then mix in", "some ground bat bones.").also { stage++ }
+            902 -> npc(Chathead.NEUTRAL, "It is essential to return it to me before you use it, so", "that I can empower it with my magic.").also { stage++ }
+            903 -> npc(Chathead.NEUTRAL, "Be very careful how you mix it as it is extremely", "volatile. Mixing ingredients of this type in the wrong", "order can cause explosions!").also { stage++ }
+            904 -> npc(Chathead.NEUTRAL, "I hope you've been brushing up Herblore and Magic? I", "must warn you, only experienced magicians can use the", "potion. It is too dangerous in the hands of the unskilled.").also {
                 setQuestStage(player, Quests.WATCHTOWER.questName, 75)
                 stage = END_DIALOGUE
             }
 
-            905 -> npc(FaceAnim.WORRIED, "Nope. Try the Watchtower Wizard.").also { stage = END_DIALOGUE }
+            905 -> npc(Chathead.WORRIED, "Nope. Try the Watchtower Wizard.").also { stage = END_DIALOGUE }
             940 -> {
                 if(removeItem(player, Items.POTION_2394)) {
                     addItemOrDrop(player, Items.MAGIC_OGRE_POTION_2395)
@@ -345,98 +345,98 @@ class WatchtowerWizardDialogue(player: Player? = null) : Dialogue(player) {
                     player("I have made the potion.")
                     stage = 941
                 } else {
-                    playerl(FaceAnim.HALF_ASKING, "Can you tell me again what I need for the potion?")
+                    playerl(Chathead.HALF_ASKING, "Can you tell me again what I need for the potion?")
                     stage = 950
                 }
             }
-            941 -> npc(FaceAnim.FRIENDLY, "That's great news; let me infuse it with magic...").also { stage++ }
+            941 -> npc(Chathead.FRIENDLY, "That's great news; let me infuse it with magic...").also { stage++ }
             942 -> {
                 lock(player, 2)
                 sendMessage(player, "The wizard mumbles strange words over the liquid...")
                 runTask(player, 2) {
-                    npc(FaceAnim.NEUTRAL, "Here it is - a dangerous substance. I must remind you", "that this potion can only be used if your Magic level is", "high enough.")
+                    npc(Chathead.NEUTRAL, "Here it is - a dangerous substance. I must remind you", "that this potion can only be used if your Magic level is", "high enough.")
                     stage = 943
                 }
             }
 
-            943 -> player(FaceAnim.ASKING, "How high is high enough?").also { stage++ }
-            944 -> npc(FaceAnim.NEUTRAL, "Well, if you can cast Bones to Bananas, or any spells", "beyond that, you should be alright.").also {
+            943 -> player(Chathead.ASKING, "How high is high enough?").also { stage++ }
+            944 -> npc(Chathead.NEUTRAL, "Well, if you can cast Bones to Bananas, or any spells", "beyond that, you should be alright.").also {
                 if(!getAttribute(player, GameAttributes.WATCHTOWER_SHAMAN_SPAWN, false)) {
                     spawnShamanNPC(player)
                 }
                 stage = END_DIALOGUE
             }
 
-            945 -> playerl(FaceAnim.HALF_GUILTY, "I am still working to rid us of the shamans...").also { stage++ }
-            946 -> npc(FaceAnim.FRIENDLY,"May you have success in your task.").also { stage = END_DIALOGUE }
-            947 -> npcl(FaceAnim.FRIENDLY,"Well, you could ask the Watchtower Wizard for one.").also { stage = END_DIALOGUE }
+            945 -> playerl(Chathead.HALF_GUILTY, "I am still working to rid us of the shamans...").also { stage++ }
+            946 -> npc(Chathead.FRIENDLY,"May you have success in your task.").also { stage = END_DIALOGUE }
+            947 -> npcl(Chathead.FRIENDLY,"Well, you could ask the Watchtower Wizard for one.").also { stage = END_DIALOGUE }
 
-            948 -> player(FaceAnim.HAPPY,"Indeed it did! I wiped out those ogre shamans!").also { stage++ }
-            949 -> npc(FaceAnim.HAPPY, "Magnificent! At last you've brought all the crystals.").also { stage = 1200 }
+            948 -> player(Chathead.HAPPY,"Indeed it did! I wiped out those ogre shamans!").also { stage++ }
+            949 -> npc(Chathead.HAPPY, "Magnificent! At last you've brought all the crystals.").also { stage = 1200 }
 
-            950 -> npcl(FaceAnim.FRIENDLY, "Yes indeed, let me see, what was it again...").also { stage++ }
+            950 -> npcl(Chathead.FRIENDLY, "Yes indeed, let me see, what was it again...").also { stage++ }
             951 -> {
                 if (inInventory(player, Items.CLEAN_GUAM_249)) {
-                    npcl(FaceAnim.FRIENDLY,"You need a guam leaf.").also { stage = 960 }
+                    npcl(Chathead.FRIENDLY,"You need a guam leaf.").also { stage = 960 }
                 } else {
-                    npcl(FaceAnim.FRIENDLY,"You will also need a guam leaf. That goes into the mix first.").also { stage = 970 }
+                    npcl(Chathead.FRIENDLY,"You will also need a guam leaf. That goes into the mix first.").also { stage = 970 }
                 }
             }
-            960 -> playerl(FaceAnim.HALF_GUILTY, "I have one right here.").also { stage++ }
-            961 -> npcl(FaceAnim.FRIENDLY,"Wonderful! You will need to add that first.").also { stage = 980 }
-            970 -> playerl(FaceAnim.HALF_GUILTY, "What is the final ingredient?").also { stage = 980 }
+            960 -> playerl(Chathead.HALF_GUILTY, "I have one right here.").also { stage++ }
+            961 -> npcl(Chathead.FRIENDLY,"Wonderful! You will need to add that first.").also { stage = 980 }
+            970 -> playerl(Chathead.HALF_GUILTY, "What is the final ingredient?").also { stage = 980 }
             980 -> {
                 if (inInventory(player, Items.JANGERBERRIES_247)) {
-                    npcl(FaceAnim.FRIENDLY,"You need some jangerberries.").also { stage = 990 }
+                    npcl(Chathead.FRIENDLY,"You need some jangerberries.").also { stage = 990 }
                 } else {
-                    npcl(FaceAnim.FRIENDLY,"You will also need some jangerberries. Those go into the mix before the final ingredient.").also { stage = 1000 }
+                    npcl(Chathead.FRIENDLY,"You will also need some jangerberries. Those go into the mix before the final ingredient.").also { stage = 1000 }
                 }
             }
-            990 -> playerl(FaceAnim.HALF_GUILTY, "I have some of those.").also { stage++ }
-            991 -> npcl(FaceAnim.FRIENDLY,"Wonderful! You will need to add those after the guam leaf has gone in, but before the other ingredient.").also { stage = 1010 }
-            1000 -> playerl(FaceAnim.HALF_GUILTY, "What is the final ingredient?").also { stage = 1010 }
-            1010 -> npcl(FaceAnim.FRIENDLY,"The final ingredient is ground bat bones.").also { stage++ }
+            990 -> playerl(Chathead.HALF_GUILTY, "I have some of those.").also { stage++ }
+            991 -> npcl(Chathead.FRIENDLY,"Wonderful! You will need to add those after the guam leaf has gone in, but before the other ingredient.").also { stage = 1010 }
+            1000 -> playerl(Chathead.HALF_GUILTY, "What is the final ingredient?").also { stage = 1010 }
+            1010 -> npcl(Chathead.FRIENDLY,"The final ingredient is ground bat bones.").also { stage++ }
             1011 -> {
                 when {
                     inInventory(player, Items.GROUND_BAT_BONES_2391) -> {
-                        playerl(FaceAnim.HALF_GUILTY, "Are these ground up well enough?").also { stage = 1020 }
+                        playerl(Chathead.HALF_GUILTY, "Are these ground up well enough?").also { stage = 1020 }
                     }
                     inInventory(player, Items.BAT_BONES_530) -> {
-                        playerl(FaceAnim.HALF_GUILTY, "I have some bat bones; how can I grind them?").also { stage = 1030 }
+                        playerl(Chathead.HALF_GUILTY, "I have some bat bones; how can I grind them?").also { stage = 1030 }
                     }
                     else -> {
-                        npcl(FaceAnim.FRIENDLY,"You will need to find some bat bones and grind them using a pestle and mortar.").also { stage = END_DIALOGUE }
+                        npcl(Chathead.FRIENDLY,"You will need to find some bat bones and grind them using a pestle and mortar.").also { stage = END_DIALOGUE }
                     }
                 }
             }
-            1020 -> npcl(FaceAnim.FRIENDLY,"Yes, those will do nicely.").also { stage++ }
-            1021 -> npcl(FaceAnim.FRIENDLY,"When you have mixed the potion correctly, then I can empower the potion with magic and the ogre shamans can be destroyed.").also { stage = END_DIALOGUE }
-            1030 -> npcl(FaceAnim.FRIENDLY,"A pestle and mortar will more than do the trick.").also { stage++ }
-            1031 -> npcl(FaceAnim.FRIENDLY,"When you have mixed the potion correctly, then I can empower the potion with magic and the ogre shamans can be destroyed.").also { stage = END_DIALOGUE }
+            1020 -> npcl(Chathead.FRIENDLY,"Yes, those will do nicely.").also { stage++ }
+            1021 -> npcl(Chathead.FRIENDLY,"When you have mixed the potion correctly, then I can empower the potion with magic and the ogre shamans can be destroyed.").also { stage = END_DIALOGUE }
+            1030 -> npcl(Chathead.FRIENDLY,"A pestle and mortar will more than do the trick.").also { stage++ }
+            1031 -> npcl(Chathead.FRIENDLY,"When you have mixed the potion correctly, then I can empower the potion with magic and the ogre shamans can be destroyed.").also { stage = END_DIALOGUE }
 
             1100 -> showTopics(
                 IfTopic("Do you have any more quests for me?", 1101, getAttribute(player, GameAttributes.WATCHTOWER_TELEPORT, false), false),
                 IfTopic("I lost the scroll you gave me.", 1002, !getAttribute(player, GameAttributes.WATCHTOWER_TELEPORT, false), false),
                 Topic("That's okay.", 1103, false)
             )
-            1101 -> npcl(FaceAnim.HALF_THINKING, "More quests? No, indeed, adventurer. You have done us a great service, already.").also { stage = END_DIALOGUE }
+            1101 -> npcl(Chathead.HALF_THINKING, "More quests? No, indeed, adventurer. You have done us a great service, already.").also { stage = END_DIALOGUE }
             1102 -> if(inInventory(player, Items.SPELL_SCROLL_2396)) {
-                npcl(FaceAnim.LAUGH, "Ho, ho, ho! A comedian to the finish. There it is, in your backpack!")
+                npcl(Chathead.LAUGH, "Ho, ho, ho! A comedian to the finish. There it is, in your backpack!")
                 stage = END_DIALOGUE
             } else {
                 end()
-                npcl(FaceAnim.THINKING, "Never mind, have another...")
+                npcl(Chathead.THINKING, "Never mind, have another...")
                 addItem(player, Items.SPELL_SCROLL_2396, 1)
             }
-            1103 -> npcl(FaceAnim.FRIENDLY, "We are always in your debt; do come and visit us again.").also { stage = END_DIALOGUE }
+            1103 -> npcl(Chathead.FRIENDLY, "We are always in your debt; do come and visit us again.").also { stage = END_DIALOGUE }
 
-            1200 -> npc(FaceAnim.NEUTRAL, "Now the shield generator can be activated and, once", "again, Yanille will be safe from the threat of the ogres.").also { stage++ }
-            1201 -> npc(FaceAnim.NEUTRAL, "Put the crystals on the pillars there and throw the lever", "to activate the system.").also {
+            1200 -> npc(Chathead.NEUTRAL, "Now the shield generator can be activated and, once", "again, Yanille will be safe from the threat of the ogres.").also { stage++ }
+            1201 -> npc(Chathead.NEUTRAL, "Put the crystals on the pillars there and throw the lever", "to activate the system.").also {
                 setQuestStage(player, Quests.WATCHTOWER.questName, 95)
                 stage = END_DIALOGUE
             }
 
-            1300 -> npcl(FaceAnim.NEUTRAL, "You will need to speak to the Watchtower Wizard. Seriously, he's the one in charge here.").also { stage = END_DIALOGUE }
+            1300 -> npcl(Chathead.NEUTRAL, "You will need to speak to the Watchtower Wizard. Seriously, he's the one in charge here.").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -3,7 +3,7 @@ package core.game.worldevents.events.halloween
 import core.ServerStore
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -30,7 +30,7 @@ class TrickOrTreatHandler : InteractionListener {
                     player,
                     node.id,
                     "My informants tell me you've already collected candy from 5 people today.",
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                 )
                 return@on true
             }
@@ -40,7 +40,7 @@ class TrickOrTreatHandler : InteractionListener {
                     player,
                     node.id,
                     "You've already asked me today! Don't get greedy, now.",
-                    FaceAnim.ANNOYED,
+                    Chathead.ANNOYED,
                 )
                 return@on true
             }
@@ -52,7 +52,7 @@ class TrickOrTreatHandler : InteractionListener {
                         buttonID: Int,
                     ) {
                         when (stage) {
-                            0 -> playerl(FaceAnim.FRIENDLY, "Trick or treat!").also {
+                            0 -> playerl(Chathead.FRIENDLY, "Trick or treat!").also {
                                 if (RandomFunction.roll(20)) {
                                     stage = 10
                                 } else {
@@ -60,7 +60,7 @@ class TrickOrTreatHandler : InteractionListener {
                                 }
                             }
 
-                            1 -> npcl(FaceAnim.FRIENDLY, "Very well, then, here you are my friend.").also { stage++ }
+                            1 -> npcl(Chathead.FRIENDLY, "Very well, then, here you are my friend.").also { stage++ }
 
                             2 -> {
                                 val rand = RandomFunction.random(0, 2)
@@ -97,7 +97,7 @@ class TrickOrTreatHandler : InteractionListener {
                                 stage = END_DIALOGUE
                             }
 
-                            10 -> npcl(FaceAnim.EVIL_LAUGH, "I CHOOSE TRICK!").also {
+                            10 -> npcl(Chathead.EVIL_LAUGH, "I CHOOSE TRICK!").also {
                                 player.lock()
                                 Pulser.submit(
                                     object : Pulse() {

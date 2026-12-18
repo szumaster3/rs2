@@ -1,7 +1,7 @@
 package content.region.misthalin.barbarian_village.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,12 +17,12 @@ class GunthorBraveDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         when ((0..5).random()) {
-            0 -> npcl(FaceAnim.HAPPY, forceChat[0]).also { stage = 0 }
-            1 -> npcl(FaceAnim.LAUGH, forceChat[1]).also { stage = 0 }
-            2 -> npcl(FaceAnim.ASKING, forceChat[2]).also { stage = 0 }
-            3 -> npcl(FaceAnim.ANNOYED, forceChat[3]).also { stage = 0 }
-            4 -> npcl(FaceAnim.ANGRY, forceChat[4]).also { stage = 0 }
-            else -> npcl(FaceAnim.HALF_ASKING, "What do you want?").also { stage = 1 }
+            0 -> npcl(Chathead.HAPPY, forceChat[0]).also { stage = 0 }
+            1 -> npcl(Chathead.LAUGH, forceChat[1]).also { stage = 0 }
+            2 -> npcl(Chathead.ASKING, forceChat[2]).also { stage = 0 }
+            3 -> npcl(Chathead.ANNOYED, forceChat[3]).also { stage = 0 }
+            4 -> npcl(Chathead.ANGRY, forceChat[4]).also { stage = 0 }
+            else -> npcl(Chathead.HALF_ASKING, "What do you want?").also { stage = 1 }
         }
         return true
     }
@@ -30,8 +30,8 @@ class GunthorBraveDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> end().also { npc.attack(player) }
-            1 -> player(FaceAnim.HALF_ASKING, "What are you offering?").also { stage++ }
-            2 -> npcl(FaceAnim.NEUTRAL, "A fight!").also { stage = 0 }
+            1 -> player(Chathead.HALF_ASKING, "What are you offering?").also { stage++ }
+            2 -> npcl(Chathead.NEUTRAL, "A fight!").also { stage = 0 }
         }
         return true
     }

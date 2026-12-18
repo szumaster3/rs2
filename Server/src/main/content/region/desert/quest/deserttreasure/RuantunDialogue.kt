@@ -40,7 +40,7 @@ class RuantunDialogueFile : DialogueFile() {
                     }
 
                     1 -> {
-                        npcl(FaceAnim.OLD_NORMAL, "You ssshould not be down here...")
+                        npcl(Chathead.OLD_NORMAL, "You ssshould not be down here...")
                         stage = 2
                     }
 
@@ -74,7 +74,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     10 -> {
                         npcl(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "My name isss unimportant... I live only to ssserve my massster."
                         )
                         stage = 11
@@ -87,7 +87,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     20 -> {
                         npcl(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Thisss isss where I belong... Beingsss sssuch as myssself cannot abide in the light... It is in the darknesss where we find our homesss..."
                         )
                         stage = 21
@@ -100,7 +100,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     30 -> {
                         npcl(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Of courssse you may... I have very little ussse for it nowadaysss..."
                         )
                         stage = 31
@@ -121,7 +121,7 @@ class RuantunDialogueFile : DialogueFile() {
                     }
 
                     1 -> {
-                        npcl(FaceAnim.OLD_NORMAL, "You sshould not be down here...")
+                        npcl(Chathead.OLD_NORMAL, "You sshould not be down here...")
                         stage = 2
                     }
 
@@ -132,7 +132,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     3 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "I usssed to have that honour...",
                             "Why do you ssseek me?"
                         )
@@ -161,7 +161,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     12 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Yesss, of courssse...",
                             "There you are, put it to good ussse..."
                         )
@@ -169,7 +169,7 @@ class RuantunDialogueFile : DialogueFile() {
                     }
 
                     21 -> {
-                        npcl(FaceAnim.OLD_NORMAL, "And where did you hear thisss?")
+                        npcl(Chathead.OLD_NORMAL, "And where did you hear thisss?")
                         stage = 22
                     }
 
@@ -180,7 +180,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     23 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Ah, I sssee...",
                             "Yesss, I know how to make sssuch an item...",
                             "It has been many yearsss sssince I have needed to however..."
@@ -190,7 +190,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     24 -> {
                         npcl(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "It is not my wisssh to quessstion your desssire for sssuch an item, I wasss merely sssurprisssed that one sssuch as you would make sssuch a requessst..."
                         )
                         stage = 25
@@ -198,7 +198,7 @@ class RuantunDialogueFile : DialogueFile() {
 
                     25 -> {
                         npcl(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "I will happily make you thisss pot, but you mussst bring me a bar of sssilver... Alasss, I can no longer collect my own ingredientsss, and mussst remain here..."
                         )
                         stage = END_DIALOGUE

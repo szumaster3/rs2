@@ -2,7 +2,7 @@ package content.region.other.dorgeshuun.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -24,7 +24,7 @@ class TindarDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
 
             START_DIALOGUE -> {
-                npcl(FaceAnim.OLD_NORMAL, "Creeespy frogs' legs! Get your creeeespy frogs' legs! You want some crispy frogs' legs? Just 10gp.")
+                npcl(Chathead.OLD_NORMAL, "Creeespy frogs' legs! Get your creeeespy frogs' legs! You want some crispy frogs' legs? Just 10gp.")
                 stage = 1
             }
 
@@ -35,28 +35,28 @@ class TindarDialogue(player: Player? = null) : Dialogue(player) {
 
             2 -> {
                 if (freeSlots(p) == 0) {
-                    npcl(FaceAnim.OLD_NORMAL, "Looks like your hands are full. Free up inventory space first.")
+                    npcl(Chathead.OLD_NORMAL, "Looks like your hands are full. Free up inventory space first.")
                     stage = END_DIALOGUE
                     return true
                 }
 
                 if (amountInInventory(p, Items.COINS_995) < 10) {
-                    player(FaceAnim.NEUTRAL, "But I don't have enough money.")
+                    player(Chathead.NEUTRAL, "But I don't have enough money.")
                     stage = END_DIALOGUE
                     return true
                 }
 
                 if (removeItem(p, Item(Items.COINS_995, 10), Container.INVENTORY)) {
                     addItem(p, Items.COATED_FROGS_LEGS_10963)
-                    npcl(FaceAnim.OLD_NORMAL, "There you go.")
+                    npcl(Chathead.OLD_NORMAL, "There you go.")
                 } else {
-                    player(FaceAnim.SAD, "I don't have enough coins.")
+                    player(Chathead.SAD, "I don't have enough coins.")
                 }
                 stage = END_DIALOGUE
             }
 
             3 -> {
-                npcl(FaceAnim.OLD_NORMAL, "Have a good day!")
+                npcl(Chathead.OLD_NORMAL, "Have a good day!")
                 stage = END_DIALOGUE
             }
         }

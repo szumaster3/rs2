@@ -7,7 +7,7 @@ import content.region.morytania.canifis.quest.fenk.dialogue.BookcaseEastDialogue
 import content.region.morytania.canifis.quest.fenk.dialogue.BookcaseWest
 import content.region.morytania.canifis.quest.fenk.dialogue.RoavarDialogueFile
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.global.action.PickupHandler
 import core.game.interaction.InteractionListener
@@ -436,7 +436,7 @@ class CreatureOfFenkenstrainListener : InteractionListener {
                     player,
                     NPCs.FENK_FENKENSTRAIN_MODEL_1670,
                     "What do you think you're doing???",
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                 )
             }
             return@on true

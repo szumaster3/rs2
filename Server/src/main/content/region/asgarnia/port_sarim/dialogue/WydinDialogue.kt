@@ -2,7 +2,7 @@ package content.region.asgarnia.port_sarim.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -21,10 +21,10 @@ class WydinDialogue(player: Player? = null) : Dialogue(player) {
         if (args.size == 2) door = args[1] as Boolean
         if (door) {
             if (player.getSavedData().globalData.isWydinEmployee()) {
-                npc(FaceAnim.HALF_GUILTY, "Can you put your white apron on before going in there", "please.")
+                npc(Chathead.HALF_GUILTY, "Can you put your white apron on before going in there", "please.")
                 stage = END_DIALOGUE
             } else {
-                npc(FaceAnim.ANGRY, "Hey, you can't go in there. Only employees of the", "grocery store can go in.")
+                npc(Chathead.ANGRY, "Hey, you can't go in there. Only employees of the", "grocery store can go in.")
                 stage = END_DIALOGUE
             }
             return true
@@ -32,10 +32,10 @@ class WydinDialogue(player: Player? = null) : Dialogue(player) {
             npc = args[0] as NPC
         }
         if (player.getSavedData().globalData.isWydinEmployee()) {
-            npc(FaceAnim.ASKING, "Is it nice and tidy round the back now?")
+            npc(Chathead.ASKING, "Is it nice and tidy round the back now?")
             stage = 0
         } else {
-            npc(FaceAnim.HAPPY, "Welcome to my food store! Would you like to buy", "anything?")
+            npc(Chathead.HAPPY, "Welcome to my food store! Would you like to buy", "anything?")
             stage = 0
         }
         return true
@@ -56,48 +56,48 @@ class WydinDialogue(player: Player? = null) : Dialogue(player) {
 
                 1 -> when (buttonId) {
                     1 -> {
-                        player(FaceAnim.ASKING, "Yes, can I work out front now?")
+                        player(Chathead.ASKING, "Yes, can I work out front now?")
                         stage = 10
                     }
 
                     2 -> {
-                        player(FaceAnim.ASKING, "Yes, are you going to pay me yet?")
+                        player(Chathead.ASKING, "Yes, are you going to pay me yet?")
                         stage = 20
                     }
 
                     3 -> {
-                        player(FaceAnim.HALF_GUILTY, "No, it's a complete mess.")
+                        player(Chathead.HALF_GUILTY, "No, it's a complete mess.")
                         stage = 30
                     }
 
                     4 -> {
-                        player(FaceAnim.HALF_ASKING, "Can I buy something please?")
+                        player(Chathead.HALF_ASKING, "Can I buy something please?")
                         stage = 40
                     }
                 }
 
                 10 -> {
-                    npc(FaceAnim.NEUTRAL, "No, I'm the one who works here.")
+                    npc(Chathead.NEUTRAL, "No, I'm the one who works here.")
                     stage = END_DIALOGUE
                 }
 
                 20 -> {
-                    npc(FaceAnim.THINKING, "Umm... No, not yet.")
+                    npc(Chathead.THINKING, "Umm... No, not yet.")
                     stage = END_DIALOGUE
                 }
 
                 30 -> {
-                    player(FaceAnim.HALF_GUILTY, "No, it's a complete mess.")
+                    player(Chathead.HALF_GUILTY, "No, it's a complete mess.")
                     stage = 31
                 }
 
                 31 -> {
-                    npc(FaceAnim.THINKING, "Ah well, it'll give you something to do, won't it.")
+                    npc(Chathead.THINKING, "Ah well, it'll give you something to do, won't it.")
                     stage = END_DIALOGUE
                 }
 
                 40 -> {
-                    npc(FaceAnim.HAPPY, "Yes, of course.")
+                    npc(Chathead.HAPPY, "Yes, of course.")
                     stage = 41
                 }
 
@@ -115,22 +115,22 @@ class WydinDialogue(player: Player? = null) : Dialogue(player) {
 
                 1 -> when (buttonId) {
                     1 -> {
-                        player(FaceAnim.HAPPY, "Yes please.")
+                        player(Chathead.HAPPY, "Yes please.")
                         stage = 10
                     }
 
                     2 -> {
-                        player(FaceAnim.HALF_GUILTY, "No, thank you.")
+                        player(Chathead.HALF_GUILTY, "No, thank you.")
                         stage = END_DIALOGUE
                     }
 
                     3 -> {
-                        player(FaceAnim.ASKING, "What can you recommend?")
+                        player(Chathead.ASKING, "What can you recommend?")
                         stage = 30
                     }
 
                     4 -> {
-                        player(FaceAnim.ASKING, "Can I get a job here?")
+                        player(Chathead.ASKING, "Can I get a job here?")
                         stage = 40
                     }
                 }
@@ -142,7 +142,7 @@ class WydinDialogue(player: Player? = null) : Dialogue(player) {
 
                 30 -> {
                     npc(
-                        FaceAnim.HAPPY,
+                        Chathead.HAPPY,
                         "We have this really exotic fruit all the way from",
                         "Karamja. It's called a banana.",
                     )
@@ -156,19 +156,19 @@ class WydinDialogue(player: Player? = null) : Dialogue(player) {
 
                 32 -> when (buttonId) {
                     1 -> {
-                        player(FaceAnim.FRIENDLY, "Hmm, I think I'll try one.")
+                        player(Chathead.FRIENDLY, "Hmm, I think I'll try one.")
                         stage = 10
                     }
 
                     2 -> {
-                        player(FaceAnim.HALF_GUILTY, "I don't like the sound of that.")
+                        player(Chathead.HALF_GUILTY, "I don't like the sound of that.")
                         stage = END_DIALOGUE
                     }
                 }
 
                 40 -> {
                     npc(
-                        FaceAnim.HAPPY,
+                        Chathead.HAPPY,
                         "Well, you're keen, I'll give you that. Okay, I'll give you",
                         "a go. Have you got your own white apron?",
                     )
@@ -180,16 +180,16 @@ class WydinDialogue(player: Player? = null) : Dialogue(player) {
                         1
                     ) && !player.bank.contains(1005, 1)
                 ) {
-                    player(FaceAnim.SAD, "No, I haven't.")
+                    player(Chathead.SAD, "No, I haven't.")
                     stage = 42
                 } else {
-                    player(FaceAnim.HAPPY, "Yes, I have one.")
+                    player(Chathead.HAPPY, "Yes, I have one.")
                     stage = 50
                 }
 
                 42 -> {
                     npc(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Well, you can't work here unless you have a white",
                         "apron. Health and safety regulations, you understand.",
                     )
@@ -197,13 +197,13 @@ class WydinDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 43 -> {
-                    player(FaceAnim.ASKING, "Where can I get one of those?")
+                    player(Chathead.ASKING, "Where can I get one of those?")
                     stage = 44
                 }
 
                 44 -> {
                     npc(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Well, I get all of mine over at the clothing shop in",
                         "Varrock. They sell them cheap there.",
                     )
@@ -212,7 +212,7 @@ class WydinDialogue(player: Player? = null) : Dialogue(player) {
 
                 45 -> {
                     npc(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Oh, and I'm sure that I've seen a spare one over in",
                         "Gerrant's fish store somewhere. It's the little place just",
                         "north of here.",
@@ -223,7 +223,7 @@ class WydinDialogue(player: Player? = null) : Dialogue(player) {
                 50 -> {
                     player.getSavedData().globalData.setWydinEmployee(true)
                     npc(
-                        FaceAnim.HAPPY,
+                        Chathead.HAPPY,
                         "Wow - you are well prepared! You're hired. Go through",
                         "to the back and tidy up for me, please.",
                     )

@@ -5,7 +5,7 @@ import content.global.activity.trails.ClueScroll
 import content.global.activity.trails.TreasureTrailManager
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.Option
 import core.game.node.Node
 import core.game.node.entity.Entity
@@ -84,7 +84,7 @@ abstract class ChallengeClueScroll(
                     NPCs.GNOMEREFEREE_635,
                     NPCs.GNOMETRAINER_162
                 )
-            ) FaceAnim.OLD_DEFAULT else FaceAnim.HALF_ASKING
+            ) Chathead.OLD_DEFAULT else Chathead.HALF_ASKING
 
             override fun handle(componentID: Int, buttonID: Int) {
                 val manager = TreasureTrailManager.getInstance(p)

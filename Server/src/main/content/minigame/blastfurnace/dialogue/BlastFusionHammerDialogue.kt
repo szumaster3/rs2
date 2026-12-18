@@ -2,7 +2,7 @@ package content.minigame.blastfurnace.dialogue
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
 import core.tools.Log
@@ -16,11 +16,11 @@ class BlastFusionHammerDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         npc = NPC(NPCs.BLAST_FURNACE_INSTRUCTOR_2553)
         when (stage) {
-            0 -> npcl(FaceAnim.OLD_DEFAULT, "For that hammer I can offer you 1,000,000 coins for the trade-in. Do you accept?").also { stage++ }
+            0 -> npcl(Chathead.OLD_DEFAULT, "For that hammer I can offer you 1,000,000 coins for the trade-in. Do you accept?").also { stage++ }
             1 -> options("Yes, I'll take your offer.", "Sorry, I'll keep hold of the hammer for now.").also { stage++ }
             2 -> when (buttonID) {
-                1 -> playerl(FaceAnim.FRIENDLY, "Yes, I'll take your offer.").also { stage++ }
-                2 -> playerl(FaceAnim.FRIENDLY, "Sorry, I'll keep hold of the hammer for now.").also { stage = END_DIALOGUE
+                1 -> playerl(Chathead.FRIENDLY, "Yes, I'll take your offer.").also { stage++ }
+                2 -> playerl(Chathead.FRIENDLY, "Sorry, I'll keep hold of the hammer for now.").also { stage = END_DIALOGUE
                 }
             }
 

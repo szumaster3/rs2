@@ -8,7 +8,7 @@ import core.ServerConstants
 import core.Util
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -35,7 +35,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_GUILTY, "Hmm? What's that, young " + (if (player.appearance.isMale) "man" else "woman") + "? What can I do for", "you?")
+        npc(Chathead.HALF_GUILTY, "Hmm? What's that, young " + (if (player.appearance.isMale) "man" else "woman") + "? What can I do for", "you?")
         return true
     }
 
@@ -43,25 +43,25 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("I don't know, what can you do for me?", "Nothing, thanks").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_ASKING, "I don't know, what can you do for me?").also { stage = 3 }
-                2 -> player(FaceAnim.HALF_GUILTY, "Nothing, thanks.").also { stage++ }
+                1 -> player(Chathead.HALF_ASKING, "I don't know, what can you do for me?").also { stage = 3 }
+                2 -> player(Chathead.HALF_GUILTY, "Nothing, thanks.").also { stage++ }
             }
-            2 -> npc(FaceAnim.HALF_GUILTY, "Mmm, well, see you some other time maybe.").also { stage = END_DIALOGUE }
-            3 -> npc(FaceAnim.HALF_ASKING, "Hmm, well, mmm, do you have a family crest? I keep", "track of every " + ServerConstants.SERVER_NAME + " family, you know, so I might", "be able to find yours.").also { stage++ }
-            4 -> npc(FaceAnim.HALF_GUILTY, "I'm also something of an, mmm, a painter. If you've", "met any important persons or visited any nice places I", "could paint them for you.").also { stage++ }
+            2 -> npc(Chathead.HALF_GUILTY, "Mmm, well, see you some other time maybe.").also { stage = END_DIALOGUE }
+            3 -> npc(Chathead.HALF_ASKING, "Hmm, well, mmm, do you have a family crest? I keep", "track of every " + ServerConstants.SERVER_NAME + " family, you know, so I might", "be able to find yours.").also { stage++ }
+            4 -> npc(Chathead.HALF_GUILTY, "I'm also something of an, mmm, a painter. If you've", "met any important persons or visited any nice places I", "could paint them for you.").also { stage++ }
             5 -> showTopics(
-                Topic(FaceAnim.HALF_ASKING,"Can you see if I have a family crest?", 6),
-                Topic(FaceAnim.HALF_ASKING,"Can I buy a painting?", 35)
+                Topic(Chathead.HALF_ASKING,"Can you see if I have a family crest?", 6),
+                Topic(Chathead.HALF_ASKING,"Can I buy a painting?", 35)
             )
-            6 -> npc(FaceAnim.HALF_GUILTY, "What is your name?").also { stage++ }
-            7 -> player(FaceAnim.HALF_GUILTY, player.username + ".").also { stage++ }
-            8 -> npc(FaceAnim.HALF_GUILTY, "Mmm, " + player.username + ", let me see...").also { stage++ }
+            6 -> npc(Chathead.HALF_GUILTY, "What is your name?").also { stage++ }
+            7 -> player(Chathead.HALF_GUILTY, player.username + ".").also { stage++ }
+            8 -> npc(Chathead.HALF_GUILTY, "Mmm, " + player.username + ", let me see...").also { stage++ }
             9 -> {
                 if (getStatLevel(player, Skills.CONSTRUCTION) >= 16) {
                     if (getAttribute(player, "sir-renitee-assigned-crest", false)) {
                         val crestName = player.houseManager.crest.name.lowercase()
                             .replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }
-                        npcl(FaceAnim.HALF_GUILTY, "According to my records, your crest is the symbol of $crestName.")
+                        npcl(Chathead.HALF_GUILTY, "According to my records, your crest is the symbol of $crestName.")
                     } else {
                         val crests =
                             arrayOf(CrestType.VARROCK, CrestType.ASGARNIA, CrestType.KANDARIN, CrestType.MISTHALIN)
@@ -76,7 +76,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                         }
                         val message = if (crest == CrestType.VARROCK) "you can use that city's" else "that can be your"
                         val crestString = Util.enumToString(player.houseManager.crest.name)
-                        npc(FaceAnim.HALF_GUILTY, "Well, I don't think you have any noble blood,", "but I see that your ancestors came from $crestString,", " so $message crest.")
+                        npc(Chathead.HALF_GUILTY, "Well, I don't think you have any noble blood,", "but I see that your ancestors came from $crestString,", " so $message crest.")
                     }
                     if (!player.achievementDiaryManager.getDiary(DiaryType.FALADOR)!!.isComplete(0, 4)) {
                         player.achievementDiaryManager.getDiary(DiaryType.FALADOR)!!.updateTask(player, 0, 4, true)
@@ -84,20 +84,20 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                     stage = 11
                 } else {
                     val title = if (player.appearance.isMale) "man" else "woman"
-                    npc(FaceAnim.HALF_GUILTY, "First thing's first, young $title! There is not much point", "in having a family crest if you cannot display it.").also { stage++ }
+                    npc(Chathead.HALF_GUILTY, "First thing's first, young $title! There is not much point", "in having a family crest if you cannot display it.").also { stage++ }
                 }
             }
-            10 -> npc(FaceAnim.HALF_GUILTY, "You should train construction until you can build a wall", "decoration in your dining room.").also { stage = END_DIALOGUE }
+            10 -> npc(Chathead.HALF_GUILTY, "You should train construction until you can build a wall", "decoration in your dining room.").also { stage = END_DIALOGUE }
             11 -> showTopics(
                 Topic("I don't like that crest. Can I have a different one?", 13),
                 Topic("Thanks!", 12)
             )
-            12 -> npc(FaceAnim.HALF_GUILTY, "You're welcome, my " + (if (player.appearance.isMale) "boy." else "girl.")).also { stage = END_DIALOGUE }
-            13 -> npc(FaceAnim.HALF_GUILTY, "Mmm, very well. Changing your crest will cost", "5,000 coins.").also { stage++ }
+            12 -> npc(Chathead.HALF_GUILTY, "You're welcome, my " + (if (player.appearance.isMale) "boy." else "girl.")).also { stage = END_DIALOGUE }
+            13 -> npc(Chathead.HALF_GUILTY, "Mmm, very well. Changing your crest will cost", "5,000 coins.").also { stage++ }
             14 -> if (!inInventory(player, Items.COINS_995, 5000)) {
-                player(FaceAnim.HALF_GUILTY, "I'll have to go and get some money then.").also { stage = END_DIALOGUE }
+                player(Chathead.HALF_GUILTY, "I'll have to go and get some money then.").also { stage = END_DIALOGUE }
             } else {
-                npc(FaceAnim.HALF_GUILTY, "There are sixteen different symbols; which one would", "you like?").also { stage++ }
+                npc(Chathead.HALF_GUILTY, "There are sixteen different symbols; which one would", "you like?").also { stage++ }
             }
             15 -> showTopics(
                 Topic("Shield of Arrav", 16, true),
@@ -150,7 +150,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                 if (crest.eligible(player) && amountInInventory(player, Items.COINS_995) >= crest.cost && removeItem(player, Item(Items.COINS_995, crest.cost))) {
                     player.houseManager.crest = crest
                     setAttribute(player, GameAttributes.FAMILY_CREST, crest.ordinal + 1)
-                    npcl(FaceAnim.HALF_GUILTY, successMessage)
+                    npcl(Chathead.HALF_GUILTY, successMessage)
                     if (crest == CrestType.SARADOMIN && !player.achievementDiaryManager.getDiary(DiaryType.FALADOR)!!
                             .isComplete(2, 1)
                     ) {
@@ -158,7 +158,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                     }
                 } else {
                     if (failMessage.isNotEmpty()) {
-                        npcl(FaceAnim.HALF_GUILTY, failMessage)
+                        npcl(Chathead.HALF_GUILTY, failMessage)
                     } else {
                         end()
                     }
@@ -166,20 +166,20 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                 stage = END_DIALOGUE
                 return true
             }
-            35 -> npc(FaceAnim.ASKING, "Would you like a portrait or an, mmm, a landscape?", "Or a map, maybe?").also { stage++ }
+            35 -> npc(Chathead.ASKING, "Would you like a portrait or an, mmm, a landscape?", "Or a map, maybe?").also { stage++ }
             36 -> showTopics(
                 Topic("a portrait", 37, true),
                 Topic("a landscape", 39, true),
                 Topic("a map", 41, true)
             )
-            37 -> npcl(FaceAnim.HALF_GUILTY, "Mmm, well, there are a few portraits I can paint. I can only let you have one if you've got some connection with that person though. Who would you like?").also { stage++ }
+            37 -> npcl(Chathead.HALF_GUILTY, "Mmm, well, there are a few portraits I can paint. I can only let you have one if you've got some connection with that person though. Who would you like?").also { stage++ }
             38 -> showTopics(
                 Topic("King Arthur", 47, true),
                 Topic("Elena of Ardougne", 48, true),
                 Topic("King Alvis of Keldagrim", 49, true),
                 Topic("The Prince and Princess of Miscellania", 50, true)
             )
-            39 -> npcl(FaceAnim.HALF_GUILTY, "Mmm, well, I can paint a few places. Where have you had your adventures?").also { stage++ }
+            39 -> npcl(Chathead.HALF_GUILTY, "Mmm, well, I can paint a few places. Where have you had your adventures?").also { stage++ }
             40 -> showTopics(
                 Topic("The River Lum", 54, true),
                 Topic("The Kharid desert", 55, true),
@@ -187,7 +187,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("Karamja", 57, true),
                 Topic("Isafdar", 58, true)
             )
-            41 -> npcl(FaceAnim.HALF_GUILTY, "Mmm, yes, ah, I have painted maps of the known world on several different sizes of parchment. you like?").also { stage++ }
+            41 -> npcl(Chathead.HALF_GUILTY, "Mmm, yes, ah, I have painted maps of the known world on several different sizes of parchment. you like?").also { stage++ }
             42 -> showTopics(
                 Topic("Small", 43, true),
                 Topic("Medium", 44, true),
@@ -197,11 +197,11 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                 val (requiredQP, mapSize, _) = maps[stage]!!
 
                 if (getQuestPoints(player) < requiredQP) {
-                    npcl(FaceAnim.HALF_GUILTY, "Mmm, I'm not sure you've had enough adventures in the world to deserve that map.")
+                    npcl(Chathead.HALF_GUILTY, "Mmm, I'm not sure you've had enough adventures in the world to deserve that map.")
                     sendMessage(player, "To buy a $mapSize map you must have $requiredQP Quest Points.")
                     stage = END_DIALOGUE
                 } else {
-                    npcl(FaceAnim.HALF_GUILTY, "That will be, mmm, 1000 coins please.")
+                    npcl(Chathead.HALF_GUILTY, "That will be, mmm, 1000 coins please.")
                     selectedOfferStage = stage
                     stage = 46
                 }
@@ -219,7 +219,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     return true
                 }
-                npcl(FaceAnim.HALF_GUILTY, "There you go. Enjoy your map!")
+                npcl(Chathead.HALF_GUILTY, "There you go. Enjoy your map!")
                 addItem(player, mapItemId, 1, Container.INVENTORY)
                 stage = END_DIALOGUE
                 return true
@@ -239,11 +239,11 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                         49 to "Have you ever been to Keldagrim? I think I'd need you to jog my memory...",
                         50 to "Do you have some connection with the prince and princess? I wouldn't want to give out their picture to just anyone?"
                     )
-                    npcl(FaceAnim.HALF_GUILTY, messages[stage]!!)
+                    npcl(Chathead.HALF_GUILTY, messages[stage]!!)
                     sendMessage(player, "To buy the portrait of $name you must have completed $quest Quest.")
                     stage = END_DIALOGUE
                 } else {
-                    npcl(FaceAnim.HALF_GUILTY, "That will be, mmm, 1000 coins please.")
+                    npcl(Chathead.HALF_GUILTY, "That will be, mmm, 1000 coins please.")
                     selectedOfferStage = stage
                     stage = 51
                 }
@@ -258,7 +258,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     sendMessage(player, "You don't have enough money")
                 } else {
-                    npcl(FaceAnim.HALF_GUILTY, "There you go. Would you like another painting?")
+                    npcl(Chathead.HALF_GUILTY, "There you go. Would you like another painting?")
                     addItem(player, portraitItemId, 1, Container.INVENTORY)
                     stage = 52
                 }
@@ -270,7 +270,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                 Topic("a map", 42, true),
                 Topic("No thanks", 53, true)
             )
-            53 -> npcl(FaceAnim.HALF_GUILTY, "Mmm, well, see you some other time maybe.").also { stage = END_DIALOGUE }
+            53 -> npcl(Chathead.HALF_GUILTY, "Mmm, well, see you some other time maybe.").also { stage = END_DIALOGUE }
             54,55,56,57,58 -> {
                 val (requiredQuests, locationName, _) = landscapes[stage]!!
                 val hasAll = requiredQuests.all { quest ->
@@ -283,12 +283,12 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                     }
                 }
                 if (!hasAll) {
-                    npcl(FaceAnim.HALF_GUILTY, "Mmm, I'm not sure you've had enough adventures in $locationName to deserve a painting of it.")
+                    npcl(Chathead.HALF_GUILTY, "Mmm, I'm not sure you've had enough adventures in $locationName to deserve a painting of it.")
                     val questNames = requiredQuests.joinToString(", ") { it.toString().replace("_", " ").capitalize() }
                     sendMessage(player, "To buy the painting of $locationName you must have completed $questNames.")
                     stage = END_DIALOGUE
                 } else {
-                    npcl(FaceAnim.HALF_GUILTY, "That will be, mmm, 2000 coins please.")
+                    npcl(Chathead.HALF_GUILTY, "That will be, mmm, 2000 coins please.")
                     selectedOfferStage = stage
                     stage = 59
                 }
@@ -303,7 +303,7 @@ class SirReniteeDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     sendMessage(player, "You don't have enough money")
                 } else {
-                    npcl(FaceAnim.HALF_GUILTY, "There you go. Enjoy your painting!")
+                    npcl(Chathead.HALF_GUILTY, "There you go. Enjoy your painting!")
                     addItem(player, landscapeItemId, 1, Container.INVENTORY)
                     stage = END_DIALOGUE
                 }

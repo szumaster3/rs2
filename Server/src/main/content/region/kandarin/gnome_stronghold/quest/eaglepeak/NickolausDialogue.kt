@@ -1,7 +1,7 @@
 package content.region.kandarin.gnome_stronghold.quest.eaglepeak
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -19,7 +19,7 @@ class NickolausDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npcl(FaceAnim.NEUTRAL, "Shhhh! You'll scare the kebbits.").also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.NEUTRAL, "Shhhh! You'll scare the kebbits.").also { stage = END_DIALOGUE }
         }
         return true
     }

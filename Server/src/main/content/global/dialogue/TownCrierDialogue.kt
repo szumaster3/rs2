@@ -23,9 +23,9 @@ class TownCrierDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         val isMod = player?.rights == Rights.PLAYER_MODERATOR
         if (isMod) {
-            npcl(FaceAnim.FRIENDLY, "Oh great, a P-mod! I know all about the great job you guys do. Want me to prove it?")
+            npcl(Chathead.FRIENDLY, "Oh great, a P-mod! I know all about the great job you guys do. Want me to prove it?")
         } else {
-            npcl(FaceAnim.HAPPY, "Hello citizen! Want to learn about Player Moderators or the rules?")
+            npcl(Chathead.HAPPY, "Hello citizen! Want to learn about Player Moderators or the rules?")
         }
         return true
     }
@@ -45,27 +45,27 @@ class TownCrierDialogue(player: Player? = null) : Dialogue(player) {
             }
             1 -> {
                 when (buttonId) {
-                    1 -> npc(FaceAnim.HALF_ASKING, "Of course. What would you like to know?").also { stage = 50 }
+                    1 -> npc(Chathead.HALF_ASKING, "Of course. What would you like to know?").also { stage = 50 }
                     2 -> npc("At once. Take a look at my book here.").also { stage = 70 }
-                    3 -> player(FaceAnim.HALF_ASKING, "Can you give me a handy tip please?").also { stage = 100 }
+                    3 -> player(Chathead.HALF_ASKING, "Can you give me a handy tip please?").also { stage = 100 }
                     4 -> player("Nothing thanks.").also { stage = END_DIALOGUE }
                     5 -> if (npc?.location?.let { it.x in 2600..2700 && it.y in 3270..3350 } == true) openDialogue(player!!, TownCrierDiaryDialogue(), npc!!)
                 }
             }
             2 -> options("Tell me about Player Moderators.", "Tell me about the Rules of " + settings!!.name + ".", "Can you give me a handy tip please?", "Nothing thanks.").also { stage++ }
             3 -> when (buttonId) {
-                1 -> npc(FaceAnim.HALF_ASKING,"Of course. What would you like to know?").also { stage = 50 }
+                1 -> npc(Chathead.HALF_ASKING,"Of course. What would you like to know?").also { stage = 50 }
                 2 -> npc("At once. Take a look at my book here.").also { stage = 70 }
-                3 -> player(FaceAnim.HALF_ASKING,"Can you give me a handy tip please?").also { stage = 100 }
+                3 -> player(Chathead.HALF_ASKING,"Can you give me a handy tip please?").also { stage = 100 }
                 4 -> player("Nothing thanks.").also { stage++ }
             }
             4 -> npc("Nice meeting you.").also { stage = END_DIALOGUE }
             50 -> options("What is a Player Moderator?", "What can Player Moderators do?", "How do I become a Player Moderator?", "What can Player Moderators not do?", "Nothing thanks.").also { stage++ }
             51 -> when (buttonId) {
                 1 -> player("What is a Player Moderator?").also { stage = 150 }
-                2 -> npc(FaceAnim.HALF_ASKING,"What can Player Moderators do?").also { stage = 160 }
-                3 -> player(FaceAnim.HALF_ASKING,"How do I become a Player Moderator?").also { stage = 170 }
-                4 -> player(FaceAnim.HALF_ASKING,"What can Player Moderators not do?").also { stage = 180 }
+                2 -> npc(Chathead.HALF_ASKING,"What can Player Moderators do?").also { stage = 160 }
+                3 -> player(Chathead.HALF_ASKING,"How do I become a Player Moderator?").also { stage = 170 }
+                4 -> player(Chathead.HALF_ASKING,"What can Player Moderators not do?").also { stage = 180 }
                 5 -> player("Nothing thanks.").also { stage = 4 }
             }
             70 -> {
@@ -77,7 +77,7 @@ class TownCrierDialogue(player: Player? = null) : Dialogue(player) {
             }
             100 -> {
                 randomLine = if (player?.rights == Rights.PLAYER_MODERATOR)  randomGuideDialogue.random() else randomTipDialogue.random()
-                npcl(FaceAnim.FRIENDLY, randomLine)
+                npcl(Chathead.FRIENDLY, randomLine)
                 stage = 153
             }
             150 -> npc("Player Moderators are normal players of the game, just", "like you. However, since they have shown themselves to be", "trustworthy and active reporters, they have been invited", "by Jagex to monitor the game and take appropriate").also { stage++ }

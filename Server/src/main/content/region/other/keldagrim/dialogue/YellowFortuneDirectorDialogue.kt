@@ -1,7 +1,7 @@
 package content.region.other.keldagrim.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,9 +17,9 @@ class YellowFortuneDirectorDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (player.isMale) {
-            npc(FaceAnim.OLD_NORMAL, "Hello there, ${player.username}. You look a little masculine today!").also { stage = END_DIALOGUE }
+            npc(Chathead.OLD_NORMAL, "Hello there, ${player.username}. You look a little masculine today!").also { stage = END_DIALOGUE }
         } else {
-            npc(FaceAnim.OLD_NORMAL, "You are looking more and more like a male these days, ${player.username}... be careful now!").also { stage = END_DIALOGUE }
+            npc(Chathead.OLD_NORMAL, "You are looking more and more like a male these days, ${player.username}... be careful now!").also { stage = END_DIALOGUE }
         }
         return true
     }

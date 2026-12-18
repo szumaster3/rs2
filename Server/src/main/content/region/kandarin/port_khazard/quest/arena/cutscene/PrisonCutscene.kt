@@ -5,7 +5,7 @@ import core.api.face
 import core.api.location
 import core.api.openDialogue
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
@@ -60,7 +60,7 @@ class PrisonCutscene(
 
             6 -> {
                 face(getNPC(KHAZARD_GUARD)!!, player)
-                dialogueUpdate(KHAZARD_GUARD, FaceAnim.FRIENDLY, "The General seems to have taken a liking to you. He'd normally kill imposters like you without a second thought.")
+                dialogueUpdate(KHAZARD_GUARD, Chathead.FRIENDLY, "The General seems to have taken a liking to you. He'd normally kill imposters like you without a second thought.")
             }
 
             7 -> {

@@ -4,7 +4,7 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
@@ -47,7 +47,7 @@ class FireWarriorOfLesarkusNPC(id: Int = 0, val player: Player?, location: Locat
             }
             if (player != null) {
                 runTask(player, 0) {
-                    sendNPCDialogue(player, opponent.id, "Your puny weapons do nothing against me human! Come back when you can give me a real fight!", FaceAnim.ANGRY)
+                    sendNPCDialogue(player, opponent.id, "Your puny weapons do nothing against me human! Come back when you can give me a real fight!", Chathead.ANGRY)
                 }
             }
         }

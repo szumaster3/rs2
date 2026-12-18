@@ -2,7 +2,7 @@ package content.region.misthalin.varrock.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -18,7 +18,7 @@ class LoweDialogue(player: Player? = null) : Dialogue(player) {
     
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HAPPY, "Welcome to Lowe's Archery Emporium. Do you want", "to see my wares?")
+        npc(Chathead.HAPPY, "Welcome to Lowe's Archery Emporium. Do you want", "to see my wares?")
         return true
     }
 
@@ -31,10 +31,10 @@ class LoweDialogue(player: Player? = null) : Dialogue(player) {
                         end()
                         openNpcShop(player, NPCs.LOWE_550)
                     }
-                    2 -> player(FaceAnim.EVIL_LAUGH, "No, I prefer to bash things close up.").also { stage++ }
+                    2 -> player(Chathead.EVIL_LAUGH, "No, I prefer to bash things close up.").also { stage++ }
                 }
 
-            2 -> npc(FaceAnim.ANNOYED, "Humph, philistine.").also { stage = END_DIALOGUE }
+            2 -> npc(Chathead.ANNOYED, "Humph, philistine.").also { stage = END_DIALOGUE }
         }
         return true
     }

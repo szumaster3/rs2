@@ -6,7 +6,7 @@ import content.region.misthalin.varrock.quest.crest.plugin.FamilyCrestListener
 import core.api.getAttribute
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -30,11 +30,11 @@ class CalebDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         when (qstage) {
-            0 -> npc(FaceAnim.HALF_ASKING, "Who are you? What are you after?").also { stage = 2 }
-            10 -> npc(FaceAnim.HALF_ASKING,"Who are you? What are you after?").also { stage = 1 }
-            11 -> npc(FaceAnim.HALF_ASKING,"How is the fish collecting going?").also { stage = 300 }
-            in 12..15 -> player(FaceAnim.HALF_ASKING,"Where did you say I could find Avan again?").also { stage = 400 }
-            in 16..19 -> player(FaceAnim.HALF_ASKING,"How are you doing getting the crest pieces?").also { stage = 402 }
+            0 -> npc(Chathead.HALF_ASKING, "Who are you? What are you after?").also { stage = 2 }
+            10 -> npc(Chathead.HALF_ASKING,"Who are you? What are you after?").also { stage = 1 }
+            11 -> npc(Chathead.HALF_ASKING,"How is the fish collecting going?").also { stage = 300 }
+            in 12..15 -> player(Chathead.HALF_ASKING,"Where did you say I could find Avan again?").also { stage = 400 }
+            in 16..19 -> player(Chathead.HALF_ASKING,"How are you doing getting the crest pieces?").also { stage = 402 }
         }
         return true
     }
@@ -44,8 +44,8 @@ class CalebDialogue(player: Player? = null) : Dialogue(player) {
             1 -> options("Are you Caleb Fitzharmon", "Nothing I will be on my way.", "I see you are a chef... could you cook me anything?").also { stage = 3 }
             2 -> options("Nothing I will be on my way.", "I see you are a chef... could you cook me anything?").also { stage = 4 }
             3 -> when (buttonId) {
-                1 -> npc(FaceAnim.HALF_THINKING,"Why... yes I am, but I don't believe I know you...", "how did you know my name?").also { stage = 5 }
-                2 -> player(FaceAnim.NEUTRAL,"Nothing. I will be on my way.").also { stage = 1000 }
+                1 -> npc(Chathead.HALF_THINKING,"Why... yes I am, but I don't believe I know you...", "how did you know my name?").also { stage = 5 }
+                2 -> player(Chathead.NEUTRAL,"Nothing. I will be on my way.").also { stage = 1000 }
                 3 -> npc("I would, but I am very busy. I am trying to increase", "my renown as one of the world's leading chefs", "by preparing a special and unique fish salad.").also { stage = 1000 }
             }
             4 -> when (buttonId) {
@@ -97,7 +97,7 @@ class CalebDialogue(player: Player? = null) : Dialogue(player) {
             }
             304 -> npc("None of us wanted to give up our rights to our brothers,", "so we didn't want to give up our pieces of the crest,", "but none of us wanted to face our father", "by returning to him with an incomplete crest.").also { stage++ }
             305 -> npc("We each went our separate ways many years past,", "none of us seeing our father or willing to", "give up our fragments.").also { stage++ }
-            306 -> playerl(FaceAnim.NEUTRAL, "So do you know where I could find any of your brothers?").also { stage++ }
+            306 -> playerl(Chathead.NEUTRAL, "So do you know where I could find any of your brothers?").also { stage++ }
             307 -> npc("Well, we haven't really kept in touch...", "what with the dispute over the crest and all...", "I did hear from my brother Avan a while ago though..").also { stage++ }
             308 -> npc("He said he was on some kind of search for treasure,", "or gold, or something out near Al Kharid somewhere.", "Avan always had expensive tastes, so you might try", "asking the gem trader for his wherebouts.").also { stage++ }
             309 -> npc("Be warned though. Avan is quite greedy,", "and you may find he is not prepared to hand over", "his crest piece to you as easily as I have.").also { stage = 1000 }

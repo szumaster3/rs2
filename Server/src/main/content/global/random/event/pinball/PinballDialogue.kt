@@ -5,7 +5,7 @@ import core.api.sendGraphics
 import core.api.unlock
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.world.map.Location
 import core.tools.BLUE
@@ -27,7 +27,7 @@ class PinballDialogue : DialogueFile() {
                 findNPC(NPCs.MYSTERIOUS_OLD_MAN_410)!!.clear()
                 stage++
             }
-            3 -> playerl(FaceAnim.SCARED, "Wait, I didn't ask to play this game!").also { stage++ }
+            3 -> playerl(Chathead.SCARED, "Wait, I didn't ask to play this game!").also { stage++ }
             4 -> {
                 end()
                 unlock(player!!)

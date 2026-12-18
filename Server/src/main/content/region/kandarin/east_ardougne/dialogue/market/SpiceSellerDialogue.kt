@@ -2,7 +2,7 @@ package content.region.kandarin.east_ardougne.dialogue.market
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class SpiceSellerDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HAPPY, "Are you interested in buying or selling spice?")
+        npc(Chathead.HAPPY, "Are you interested in buying or selling spice?")
         return true
     }
 
@@ -30,7 +30,7 @@ class SpiceSellerDialogue(player: Player? = null) : Dialogue(player) {
                     openNpcShop(player, NPCs.SPICE_MERCHANT_572)
                 }
 
-                2 -> player(FaceAnim.HALF_GUILTY, "No, thanks.").also { stage = END_DIALOGUE }
+                2 -> player(Chathead.HALF_GUILTY, "No, thanks.").also { stage = END_DIALOGUE }
             }
         }
         return true

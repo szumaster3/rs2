@@ -5,7 +5,7 @@ import content.minigame.gnomecooking.plugin.GC_TUT_PROG
 import core.api.setAttribute
 import core.game.component.Component
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -32,7 +32,7 @@ class AluftGianneJrDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> npc("Sure, go talk to my dad. I'll put", "a good word in!").also { stage++ }
-            1 -> player(FaceAnim.THINKING, "Th-thanks...?").also { stage++ }
+            1 -> player(Chathead.THINKING, "Th-thanks...?").also { stage++ }
             2 -> {
                 end()
                 setAttribute(player, "/save:$GC_BASE_ATTRIBUTE:$GC_TUT_PROG", 0)
@@ -42,7 +42,7 @@ class AluftGianneJrDialogue(player: Player? = null) : Dialogue(player) {
     }
 
     override fun npc(vararg messages: String?): Component {
-        return super.npc(FaceAnim.OLD_NORMAL,*messages)
+        return super.npc(Chathead.OLD_NORMAL,*messages)
     }
 
     override fun newInstance(player: Player?): Dialogue = AluftGianneJrDialogue(player)

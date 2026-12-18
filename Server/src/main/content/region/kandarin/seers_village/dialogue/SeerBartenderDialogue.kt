@@ -6,7 +6,7 @@ import core.api.freeSlots
 import core.api.removeItem
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -22,7 +22,7 @@ class SeerBartenderDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_GUILTY, "Good morning, what would you like?")
+        npc(Chathead.HALF_GUILTY, "Good morning, what would you like?")
         return true
     }
 
@@ -35,17 +35,17 @@ class SeerBartenderDialogue(player: Player? = null) : Dialogue(player) {
 
             1 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_GUILTY, "What do you have?")
+                    player(Chathead.HALF_GUILTY, "What do you have?")
                     stage = 30
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_GUILTY, "Beer please.")
+                    player(Chathead.HALF_GUILTY, "Beer please.")
                     stage = 20
                 }
 
                 3 -> {
-                    player(FaceAnim.HALF_GUILTY, "I don't really want anything thanks.")
+                    player(Chathead.HALF_GUILTY, "I don't really want anything thanks.")
                     stage = 67
                 }
             }
@@ -53,7 +53,7 @@ class SeerBartenderDialogue(player: Player? = null) : Dialogue(player) {
             67 -> end()
             30 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Well we have beer, or if you want some food, we have",
                     "our home made stew and meat pies."
                 )
@@ -61,7 +61,7 @@ class SeerBartenderDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             20 -> {
-                npc(FaceAnim.HALF_GUILTY, "One beer comng up. Ok, that'll be two coins.")
+                npc(Chathead.HALF_GUILTY, "One beer comng up. Ok, that'll be two coins.")
                 stage = 101
             }
 
@@ -78,41 +78,41 @@ class SeerBartenderDialogue(player: Player? = null) : Dialogue(player) {
 
             32 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_GUILTY, "Beer please.")
+                    player(Chathead.HALF_GUILTY, "Beer please.")
                     stage = 100
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_GUILTY, "I'll try the meat pie.")
+                    player(Chathead.HALF_GUILTY, "I'll try the meat pie.")
                     stage = 200
                 }
 
                 3 -> {
-                    player(FaceAnim.HALF_GUILTY, "Could I have some stew please?")
+                    player(Chathead.HALF_GUILTY, "Could I have some stew please?")
                     stage = 300
                 }
 
                 4 -> {
-                    player(FaceAnim.HALF_GUILTY, "I don't really want anything thanks.")
+                    player(Chathead.HALF_GUILTY, "I don't really want anything thanks.")
                     stage = 99
                 }
             }
 
             99 -> end()
             100 -> {
-                npc(FaceAnim.HALF_GUILTY, "One beer comng up. Ok, that'll be two coins.")
+                npc(Chathead.HALF_GUILTY, "One beer comng up. Ok, that'll be two coins.")
                 stage = 101
             }
 
             101 -> buy(Items.BEER_1917, 2)
             200 -> {
-                npc(FaceAnim.HALF_GUILTY, "Okay, that will be 16 coins.")
+                npc(Chathead.HALF_GUILTY, "Okay, that will be 16 coins.")
                 stage = 201
             }
 
             201 -> buy(Items.MEAT_PIE_2327, 16)
             300 -> {
-                npc(FaceAnim.HALF_GUILTY, "A bowl of stew, that'll be 20 coins please.")
+                npc(Chathead.HALF_GUILTY, "A bowl of stew, that'll be 20 coins please.")
                 stage = 301
             }
 
@@ -132,11 +132,11 @@ class SeerBartenderDialogue(player: Player? = null) : Dialogue(player) {
     private fun buy(item: Int, price: Int) {
         end()
         if (freeSlots(player) == 0) {
-            player(FaceAnim.HALF_GUILTY, "I don't seem to have room, sorry.")
+            player(Chathead.HALF_GUILTY, "I don't seem to have room, sorry.")
             return
         }
         if (!removeItem(player, Item(Items.COINS_995, price))) {
-            player(FaceAnim.HALF_GUILTY, "Sorry, I don't seem to have enough coins.")
+            player(Chathead.HALF_GUILTY, "Sorry, I don't seem to have enough coins.")
         } else {
             if (!addItem(player, item, 1)) {
                 addItemOrDrop(player, Items.COINS_995, price)

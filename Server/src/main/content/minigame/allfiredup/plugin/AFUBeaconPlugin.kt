@@ -3,7 +3,7 @@ package content.minigame.allfiredup.plugin
 import content.data.Quests
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -33,7 +33,7 @@ class AFUBeaconPlugin : InteractionListener {
                 (beacon == AFUBeacon.RIVER_SALVE && questStage < 20 && !questComplete) ||
                 (beacon == AFUBeacon.RAG_AND_BONE && questStage < 50 && !questComplete)
             ) {
-                sendPlayerDialogue(player, "I probably shouldn't mess with this.", FaceAnim.THINKING)
+                sendPlayerDialogue(player, "I probably shouldn't mess with this.", Chathead.THINKING)
                 return@on true
             }
             player.debug(beacon.getState(player).name)
@@ -55,7 +55,7 @@ class AFUBeaconPlugin : InteractionListener {
                 if (getStatLevel(player, Skills.PRAYER) < 31) {
                     player.dialogueInterpreter.sendDialogues(core.game.node.entity.npc
                             .NPC(beacon.keeper)
-                            .getShownNPC(player), FaceAnim.ANGRY, "You must join the monastery to light this beacon!",)
+                            .getShownNPC(player), Chathead.ANGRY, "You must join the monastery to light this beacon!",)
                     return
                 }
             }
@@ -71,7 +71,7 @@ class AFUBeaconPlugin : InteractionListener {
                 if (!isQuestComplete(player, Quests.THE_LOST_TRIBE.questName)) {
                     player.dialogueInterpreter.sendDialogues(core.game.node.entity.npc
                             .NPC(beacon.keeper)
-                            .getShownNPC(player), FaceAnim.THINKING, "We no trust you outsider. You no light our beacon.", "(Complete Lost Tribe to use this beacon.)",)
+                            .getShownNPC(player), Chathead.THINKING, "We no trust you outsider. You no light our beacon.", "(Complete Lost Tribe to use this beacon.)",)
                     return
                 }
             }

@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -50,12 +50,12 @@ class MorrisDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> player(FaceAnim.HALF_GUILTY, "I don't have one of them.").also { stage++ }
-            1 -> npcl(FaceAnim.NEUTRAL, "Oh well. I can't let you past then.").also { stage++ }
+            0 -> player(Chathead.HALF_GUILTY, "I don't have one of them.").also { stage++ }
+            1 -> npcl(Chathead.NEUTRAL, "Oh well. I can't let you past then.").also { stage++ }
             2 -> player("What do I need that for?").also { stage++ }
-            3 -> npcl(FaceAnim.HALF_GUILTY, "This is the entrance to the Hemenster fishing competition. It's a high class competition. Invitation only.").also { stage = END_DIALOGUE }
-            4 -> npc(FaceAnim.HALF_GUILTY, "I'm making sure only those with a competition pass enter", "the fishing contest.").also { stage++ }
-            5 -> player(FaceAnim.HAPPY, "I have one here.").also { stage++ }
+            3 -> npcl(Chathead.HALF_GUILTY, "This is the entrance to the Hemenster fishing competition. It's a high class competition. Invitation only.").also { stage = END_DIALOGUE }
+            4 -> npc(Chathead.HALF_GUILTY, "I'm making sure only those with a competition pass enter", "the fishing contest.").also { stage++ }
+            5 -> player(Chathead.HAPPY, "I have one here.").also { stage++ }
             6 -> sendItemDialogue(player!!, Items.FISHING_PASS_27, "You show Morris your pass.").also { stage++ }
             7 -> {
                 end()
@@ -64,7 +64,7 @@ class MorrisDialogue(player: Player? = null) : Dialogue(player) {
                 setVarbit(player,  Vars.VARBIT_FISHING_CONTEST_PASS_SHOWN_2053, 1, true)
                 stage = END_DIALOGUE
             }
-            8 -> npcl(FaceAnim.HALF_GUILTY, "The whitefish, eh? Okay, since you've won the competition before then I'll let you in.").also { stage = END_DIALOGUE }
+            8 -> npcl(Chathead.HALF_GUILTY, "The whitefish, eh? Okay, since you've won the competition before then I'll let you in.").also { stage = END_DIALOGUE }
         }
         return true
     }

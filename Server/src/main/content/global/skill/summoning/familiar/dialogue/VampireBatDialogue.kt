@@ -2,7 +2,7 @@ package content.global.skill.summoning.familiar.dialogue
 
 import core.api.inBorders
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -30,10 +30,10 @@ class VampireBatDialogue : Dialogue {
         stage = 0
 
         when (branch) {
-            0 -> npc(FaceAnim.CHILD_NEUTRAL, "Ze creatures ov ze dark; vat vonderful music zey make.")
-            1 -> npc(FaceAnim.CHILD_NEUTRAL, "You're vasting all that blood, can I have some?")
-            2 -> npc(FaceAnim.CHILD_NEUTRAL, "Ven are you going to feed me?")
-            3 -> npc(FaceAnim.CHILD_NEUTRAL, "Ven can I eat somethink?")
+            0 -> npc(Chathead.CHILD_NEUTRAL, "Ze creatures ov ze dark; vat vonderful music zey make.")
+            1 -> npc(Chathead.CHILD_NEUTRAL, "You're vasting all that blood, can I have some?")
+            2 -> npc(Chathead.CHILD_NEUTRAL, "Ven are you going to feed me?")
+            3 -> npc(Chathead.CHILD_NEUTRAL, "Ven can I eat somethink?")
         }
 
         return true
@@ -43,31 +43,31 @@ class VampireBatDialogue : Dialogue {
         when (branch) {
             0 -> when (stage) {
                 0 -> {
-                    playerl(FaceAnim.FRIENDLY, "Riiight.")
+                    playerl(Chathead.FRIENDLY, "Riiight.")
                     stage++
                 }
                 1 -> {
-                    npc(FaceAnim.CHILD_NEUTRAL, "I like it down here. Let's stay and eat moths!")
+                    npc(Chathead.CHILD_NEUTRAL, "I like it down here. Let's stay and eat moths!")
                     stage++
                 }
                 2 -> {
-                    playerl(FaceAnim.FRIENDLY, "I think I'll pass, thanks.")
+                    playerl(Chathead.FRIENDLY, "I think I'll pass, thanks.")
                     stage = END_DIALOGUE
                 }
             }
 
             1 -> {
-                playerl(FaceAnim.FRIENDLY, "No!")
+                playerl(Chathead.FRIENDLY, "No!")
                 stage = END_DIALOGUE
             }
 
             2 -> {
-                playerl(FaceAnim.FRIENDLY, "Well for a start, I'm not giving you any of my blood.")
+                playerl(Chathead.FRIENDLY, "Well for a start, I'm not giving you any of my blood.")
                 stage = END_DIALOGUE
             }
 
             3 -> {
-                playerl(FaceAnim.FRIENDLY, "Just as soon as I find something to attack.")
+                playerl(Chathead.FRIENDLY, "Just as soon as I find something to attack.")
                 stage = END_DIALOGUE
             }
         }

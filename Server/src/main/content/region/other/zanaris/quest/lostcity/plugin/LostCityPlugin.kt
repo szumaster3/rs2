@@ -6,7 +6,7 @@ import content.data.skill.SkillingTool
 import content.global.skill.gather.woodcutting.WoodcuttingTask
 import content.region.other.zanaris.quest.lostcity.npc.TreeSpiritNPC
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -62,7 +62,7 @@ class LostCityPlugin : InteractionListener {
             player,
             NPCs.SHAMUS_654,
             "Hey! Yer big elephant! Don't go choppin' down me house, now!",
-            FaceAnim.OLD_EVIL1,
+            Chathead.OLD_EVIL1,
         )
         GameWorld.Pulser.submit(
             object : Pulse(100) {

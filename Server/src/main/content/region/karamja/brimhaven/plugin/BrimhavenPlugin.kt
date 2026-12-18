@@ -3,7 +3,7 @@ package content.region.karamja.brimhaven.plugin
 import content.region.karamja.brimhaven.dialogue.CapnIzzyDialogue
 import content.region.karamja.brimhaven.dialogue.PirateJackieDialogue
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -96,7 +96,7 @@ class BrimhavenPlugin : InteractionListener {
          */
 
         on(KARAMBWAN_FISHING_SPOT, IntType.NPC, "fish") { player, node ->
-            sendNPCDialogue(player, node.id, "Keep off my fishing spot, whippersnapper!", FaceAnim.FURIOUS)
+            sendNPCDialogue(player, node.id, "Keep off my fishing spot, whippersnapper!", Chathead.FURIOUS)
             return@on true
         }
 
@@ -105,9 +105,9 @@ class BrimhavenPlugin : InteractionListener {
          */
 
         on(PIRATE, IntType.NPC, "talk-to") { player, node ->
-            sendPlayerDialogue(player, "Hello!", FaceAnim.HALF_GUILTY)
+            sendPlayerDialogue(player, "Hello!", Chathead.HALF_GUILTY)
             addDialogueAction(player) { _, _ ->
-                sendNPCDialogue(player, node.id, "Man overboard!", FaceAnim.HALF_GUILTY)
+                sendNPCDialogue(player, node.id, "Man overboard!", Chathead.HALF_GUILTY)
             }
             return@on true
         }

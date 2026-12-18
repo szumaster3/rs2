@@ -1,7 +1,7 @@
 package content.region.kandarin.piscatoris.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -16,16 +16,16 @@ class FranklinCaranosDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.ASKING, "Oh, hello again. Want some ore?")
+        npcl(Chathead.ASKING, "Oh, hello again. Want some ore?")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npcl(FaceAnim.FRIENDLY, "Hello again, " + player.username + ".").also { stage++ }
-            1 -> playerl(FaceAnim.ASKING, "Hello. How's the repair work going?").also { stage++ }
-            2 -> npcl(FaceAnim.NEUTRAL, "I'm working on it. I can always do with more iron sheets, so if you've got any more, I'll give you 20 gp per sheet.").also { stage++ }
-            3 -> playerl(FaceAnim.NEUTRAL, "Thanks, I'll remember that.").also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.FRIENDLY, "Hello again, " + player.username + ".").also { stage++ }
+            1 -> playerl(Chathead.ASKING, "Hello. How's the repair work going?").also { stage++ }
+            2 -> npcl(Chathead.NEUTRAL, "I'm working on it. I can always do with more iron sheets, so if you've got any more, I'll give you 20 gp per sheet.").also { stage++ }
+            3 -> playerl(Chathead.NEUTRAL, "Thanks, I'll remember that.").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -2,7 +2,7 @@ package content.region.fremennik.miscellania.plugin
 
 import content.region.fremennik.miscellania.dialogue.*
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -48,7 +48,7 @@ class MiscellaniaPlugin : InteractionListener {
 
     override fun defineListeners() {
         on(MISC_CASTLE_NPC, IntType.NPC, "talk-to") { player, node ->
-            sendPlayerDialogue(player, "Hello.", FaceAnim.FRIENDLY)
+            sendPlayerDialogue(player, "Hello.", Chathead.FRIENDLY)
             addDialogueAction(player) { _, button ->
                 if (button > 0)
                     sendNPCDialogue(player, node.id, "Good day, ${title(player)}.")
@@ -62,7 +62,7 @@ class MiscellaniaPlugin : InteractionListener {
                 NPCs.THORODIN_3936 -> openDialogue(player, ThorodinDialogue(), node.asNpc())
                 NPCs.FULLANGR_3934 -> openDialogue(player, FullangrDialogue(), node.asNpc())
                 else -> {
-                    sendPlayerDialogue(player, "Hello.", FaceAnim.FRIENDLY)
+                    sendPlayerDialogue(player, "Hello.", Chathead.FRIENDLY)
                     addDialogueAction(player) { _, button ->
                         if (button > 0)
                             sendNPCDialogue(player, node.id, "Good day, ${title(player)}.")
@@ -129,9 +129,9 @@ class MiscellaniaPlugin : InteractionListener {
 
         on(NPCs.GREENGROCER_1394, IntType.NPC, "talk-to") { player, node ->
             if (!isRuler(player)) {
-                sendNPCDialogueLines(player, node.id, FaceAnim.NEUTRAL, false, "Welcome, ${if (player.isMale) "Sir" else "Madam"}.", "I sell only the finest and freshest vegetables!")
+                sendNPCDialogueLines(player, node.id, Chathead.NEUTRAL, false, "Welcome, ${if (player.isMale) "Sir" else "Madam"}.", "I sell only the finest and freshest vegetables!")
             } else {
-                sendNPCDialogueLines(player, node.id, FaceAnim.NEUTRAL, false, "Welcome, Your Royal Highness.", "I sell only the finest and freshest vegetables.")
+                sendNPCDialogueLines(player, node.id, Chathead.NEUTRAL, false, "Welcome, Your Royal Highness.", "I sell only the finest and freshest vegetables.")
             }
             addDialogueAction(player) { _, button ->
                 if (button > 0)

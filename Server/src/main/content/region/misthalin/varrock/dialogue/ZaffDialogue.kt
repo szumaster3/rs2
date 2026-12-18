@@ -8,7 +8,7 @@ import core.ServerStore.Companion.getInt
 import core.api.*
 import core.cache.def.impl.NPCDefinition
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.InputType
 import core.game.interaction.OptionHandler
 import core.game.node.Node
@@ -55,9 +55,9 @@ class ZaffDialogue : OptionHandler() {
             npc = args[0] as NPC
             quest = player.questRepository.getQuest(Quests.WHAT_LIES_BELOW.questName)
             if (!GameWorld.settings!!.isMembers || getQuestStage(player, quest!!.name) == 0) {
-                npc(FaceAnim.HALF_GUILTY, "Would you like to buy or sell some staves?")
+                npc(Chathead.HALF_GUILTY, "Would you like to buy or sell some staves?")
             } else {
-                npc(FaceAnim.HALF_GUILTY, "Would you like to buy or sell some staves or is there", "something else you need?")
+                npc(Chathead.HALF_GUILTY, "Would you like to buy or sell some staves or is there", "something else you need?")
             }
             return true
         }
@@ -112,11 +112,11 @@ class ZaffDialogue : OptionHandler() {
                     when {
                         questStage == 60 -> when (buttonId) {
                             1 -> {
-                                sendPlayerDialogue(player, "Yes, please.", FaceAnim.HALF_GUILTY); stage = 10
+                                sendPlayerDialogue(player, "Yes, please.", Chathead.HALF_GUILTY); stage = 10
                             }
 
                             2 -> {
-                                sendPlayerDialogue(player, "No, thank you.", FaceAnim.HALF_GUILTY); stage = 20
+                                sendPlayerDialogue(player, "No, thank you.", Chathead.HALF_GUILTY); stage = 20
                             }
 
                             3 -> {
@@ -126,11 +126,11 @@ class ZaffDialogue : OptionHandler() {
 
                         questStage == 80 -> when (buttonId) {
                             1 -> {
-                                sendPlayerDialogue(player, "Yes, please.", FaceAnim.HALF_GUILTY); stage = 10
+                                sendPlayerDialogue(player, "Yes, please.", Chathead.HALF_GUILTY); stage = 10
                             }
 
                             2 -> {
-                                sendPlayerDialogue(player, "No, thank you.", FaceAnim.HALF_GUILTY); stage = 20
+                                sendPlayerDialogue(player, "No, thank you.", Chathead.HALF_GUILTY); stage = 20
                             }
 
                             3 -> {
@@ -140,55 +140,55 @@ class ZaffDialogue : OptionHandler() {
 
                         questStage in 70 until 100 -> when (buttonId) {
                             1 -> {
-                                sendPlayerDialogue(player, "Yes, please.", FaceAnim.HALF_GUILTY); stage = 10
+                                sendPlayerDialogue(player, "Yes, please.", Chathead.HALF_GUILTY); stage = 10
                             }
 
                             2 -> {
-                                sendPlayerDialogue(player, "No, thank you.", FaceAnim.HALF_GUILTY); stage = 20
+                                sendPlayerDialogue(player, "No, thank you.", Chathead.HALF_GUILTY); stage = 20
                             }
 
                             3 -> {
                                 if (completeDiary) {
                                     player("Do you have any battlestaves?"); stage = 1000
                                 } else {
-                                    playerl(FaceAnim.HALF_ASKING, "Can I have another ring?"); stage = 50
+                                    playerl(Chathead.HALF_ASKING, "Can I have another ring?"); stage = 50
                                 }
                             }
 
                             4 -> {
-                                playerl(FaceAnim.HALF_ASKING, "Can I have the instructions again?"); stage = 60
+                                playerl(Chathead.HALF_ASKING, "Can I have the instructions again?"); stage = 60
                             }
                         }
 
                         questStage == 100 -> when (buttonId) {
                             1 -> {
-                                sendPlayerDialogue(player, "Yes, please.", FaceAnim.HALF_GUILTY); stage = 10
+                                sendPlayerDialogue(player, "Yes, please.", Chathead.HALF_GUILTY); stage = 10
                             }
 
                             2 -> {
-                                sendPlayerDialogue(player, "No, thank you.", FaceAnim.HALF_GUILTY); stage = 20
+                                sendPlayerDialogue(player, "No, thank you.", Chathead.HALF_GUILTY); stage = 20
                             }
 
                             3 -> {
                                 if (completeDiary) {
                                     player("Do you have any battlestaves?"); stage = 1000
                                 } else {
-                                    playerl(FaceAnim.HALF_ASKING, "Can I have another ring?"); stage = 50
+                                    playerl(Chathead.HALF_ASKING, "Can I have another ring?"); stage = 50
                                 }
                             }
 
                             4 -> if (completeDiary) {
-                                playerl(FaceAnim.HALF_ASKING, "Can I have another ring?"); stage = 50
+                                playerl(Chathead.HALF_ASKING, "Can I have another ring?"); stage = 50
                             }
                         }
 
                         else -> when (buttonId) {
                             1 -> {
-                                sendPlayerDialogue(player, "Yes, please.", FaceAnim.HALF_GUILTY); stage = 10
+                                sendPlayerDialogue(player, "Yes, please.", Chathead.HALF_GUILTY); stage = 10
                             }
 
                             2 -> {
-                                sendPlayerDialogue(player, "No, thank you.", FaceAnim.HALF_GUILTY); stage = 20
+                                sendPlayerDialogue(player, "No, thank you.", Chathead.HALF_GUILTY); stage = 20
                             }
                         }
                     }
@@ -197,19 +197,19 @@ class ZaffDialogue : OptionHandler() {
                 // Yes / No
                 10 -> {
                     if (completeDiary) {
-                        npcl(FaceAnim.FRIENDLY, "Would you like to hear about my battlestaves?"); stage = 1000
+                        npcl(Chathead.FRIENDLY, "Would you like to hear about my battlestaves?"); stage = 1000
                     } else {
                         end(); openNpcShop(player, NPCs.ZAFF_546)
                     }
                 }
 
                 20 -> {
-                    npcl(FaceAnim.HALF_GUILTY, "Well, 'stick' your head in again if you change your mind."); stage = 21
+                    npcl(Chathead.HALF_GUILTY, "Well, 'stick' your head in again if you change your mind."); stage = 21
                 }
 
                 21 -> {
                     player(
-                        FaceAnim.HALF_GUILTY, "Huh, terrible pun. You just can't get the 'staff' these", "days!"
+                        Chathead.HALF_GUILTY, "Huh, terrible pun. You just can't get the 'staff' these", "days!"
                     ); stage = 22
                 }
 
@@ -218,25 +218,25 @@ class ZaffDialogue : OptionHandler() {
                 // Something else
                 40 -> when (buttonId) {
                     1 -> if (questStage < 80) {
-                        playerl(FaceAnim.HALF_THINKING, "Why did you teleport us? We were winning!"); stage++
+                        playerl(Chathead.HALF_THINKING, "Why did you teleport us? We were winning!"); stage++
                     } else {
-                        playerl(FaceAnim.HALF_ASKING, "Can I have another ring?"); stage = 50
+                        playerl(Chathead.HALF_ASKING, "Can I have another ring?"); stage = 50
                     }
 
                     2 -> if (questStage <= 80 || questStage == 100) {
-                        playerl(FaceAnim.HALF_ASKING, "Can I have another ring?"); stage = 50
+                        playerl(Chathead.HALF_ASKING, "Can I have another ring?"); stage = 50
                     } else {
-                        playerl(FaceAnim.HALF_ASKING, "Can I have the instructions again?"); stage = 60
+                        playerl(Chathead.HALF_ASKING, "Can I have the instructions again?"); stage = 60
                     }
 
                     3 -> if (questStage <= 80 || questStage == 100) {
-                        playerl(FaceAnim.HALF_ASKING, "Can I have the instructions again?"); stage = 60
+                        playerl(Chathead.HALF_ASKING, "Can I have the instructions again?"); stage = 60
                     }
                 }
 
-                41 -> npcl(FaceAnim.NEUTRAL, "The king was not weak enough and Surok's power over him was still too strong! You must weaken the king further before summoning me. Otherwise, we will fail.").also { stage++ }
-                42 -> playerl(FaceAnim.HALF_ASKING, "So what do I do now?").also { stage++ }
-                43 -> npcl(FaceAnim.NEUTRAL, "I am afraid we must try again. We will defeat Surok this time. I am sure of it!").also { stage++ }
+                41 -> npcl(Chathead.NEUTRAL, "The king was not weak enough and Surok's power over him was still too strong! You must weaken the king further before summoning me. Otherwise, we will fail.").also { stage++ }
+                42 -> playerl(Chathead.HALF_ASKING, "So what do I do now?").also { stage++ }
+                43 -> npcl(Chathead.NEUTRAL, "I am afraid we must try again. We will defeat Surok this time. I am sure of it!").also { stage++ }
                 44 -> end()
 
                 // Ring
@@ -244,32 +244,32 @@ class ZaffDialogue : OptionHandler() {
                     when {
                         inInventory(player, Items.BEACON_RING_11014, 1) -> {
                             npc(
-                                FaceAnim.HALF_GUILTY, "Go and get the one that's in your inventory ${player.username}!"
+                                Chathead.HALF_GUILTY, "Go and get the one that's in your inventory ${player.username}!"
                             ); stage = 51
                         }
 
                         player.bank.contains(Items.BEACON_RING_11014, 1) -> {
                             npc(
-                                FaceAnim.HALF_GUILTY, "Go and get the one that's in your bank ${player.username}!"
+                                Chathead.HALF_GUILTY, "Go and get the one that's in your bank ${player.username}!"
                             ); stage = 51
                         }
 
                         inEquipment(player, Items.BEACON_RING_11014, 1) -> {
                             npc(
-                                FaceAnim.HALF_GUILTY, "Go and get the one that's on your finger ${player.username}!"
+                                Chathead.HALF_GUILTY, "Go and get the one that's on your finger ${player.username}!"
                             ); stage = 51
                         }
 
                         else -> {
                             npcl(
-                                FaceAnim.HALF_GUILTY, "Yes, of course, ${player.username}. Here you are."
+                                Chathead.HALF_GUILTY, "Yes, of course, ${player.username}. Here you are."
                             ); player.inventory.add(BEACON_RING); stage = 52
                         }
                     }
                 }
 
                 51 -> end()
-                52 -> npcl(FaceAnim.NEUTRAL, "Please bear in mind that this ring has no charges left with which to summon me, however.").also { stage++ }
+                52 -> npcl(Chathead.NEUTRAL, "Please bear in mind that this ring has no charges left with which to summon me, however.").also { stage++ }
 
                 53 -> end()
 
@@ -277,15 +277,15 @@ class ZaffDialogue : OptionHandler() {
                 60 -> {
                     when {
                         inInventory(player, Items.ZAFFS_INSTRUCTIONS_11011, 1) -> npc(
-                            FaceAnim.HALF_GUILTY, "Go and get the one that's in your inventory ${player.username}!"
+                            Chathead.HALF_GUILTY, "Go and get the one that's in your inventory ${player.username}!"
                         )
 
                         player.bank.contains(Items.ZAFFS_INSTRUCTIONS_11011, 1) -> npc(
-                            FaceAnim.HALF_GUILTY, "Go and get the one that's in your bank ${player.username}!"
+                            Chathead.HALF_GUILTY, "Go and get the one that's in your bank ${player.username}!"
                         )
 
                         else -> {
-                            npcl(FaceAnim.HALF_GUILTY, "Here, take another copy of the instructions."); addItemOrDrop(
+                            npcl(Chathead.HALF_GUILTY, "Here, take another copy of the instructions."); addItemOrDrop(
                                 player, Items.ZAFFS_INSTRUCTIONS_11011
                             )
                         }
@@ -419,7 +419,7 @@ class ZaffDialogue : OptionHandler() {
 
         override fun open(vararg args: Any?): Boolean {
             ammount = getStoreFile().getInt(player.username.lowercase())
-            player(FaceAnim.HALF_GUILTY, "Do you have any battlestaves?")
+            player(Chathead.HALF_GUILTY, "Do you have any battlestaves?")
             stage = 0
             return true
         }
@@ -428,14 +428,14 @@ class ZaffDialogue : OptionHandler() {
             when (stage) {
                 0 -> {
                     if (ammount >= maxStaffs) {
-                        sendNPCDialogue(player, NPCs.ZAFF_546, "I'm very sorry! I seem to be out of battlestaves at the moment! I expect I'll get some more in by tomorrow, though.", FaceAnim.HALF_GUILTY)
+                        sendNPCDialogue(player, NPCs.ZAFF_546, "I'm very sorry! I seem to be out of battlestaves at the moment! I expect I'll get some more in by tomorrow, though.", Chathead.HALF_GUILTY)
                         stage = 2
                         return true
                     }
                     sendNPCDialogueLines(
                         player,
                         NPCs.ZAFF_546,
-                        FaceAnim.HAPPY,
+                        Chathead.HAPPY,
                         false,
                         "Battlestaves cost 7,000 gold pieces each. I have ${maxStaffs - ammount} left.",
                         "How many would you like to buy?"
@@ -455,7 +455,7 @@ class ZaffDialogue : OptionHandler() {
                         }
 
                         if (amt == 0 || amt.toLong() == 9_999_999_999) {
-                            npcl(FaceAnim.CALM, "Um... right.")
+                            npcl(Chathead.CALM, "Um... right.")
                             return@sendInputDialogue
                         }
 
@@ -466,7 +466,7 @@ class ZaffDialogue : OptionHandler() {
                     }
                 }
 
-                2 -> player(FaceAnim.HALF_GUILTY, "Oh, okay then. I'll try again another time.").also { stage++ }
+                2 -> player(Chathead.HALF_GUILTY, "Oh, okay then. I'll try again another time.").also { stage++ }
 
                 3 -> end()
             }

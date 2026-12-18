@@ -1,7 +1,7 @@
 package content.region.desert.quest.deserttreasure
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
@@ -49,7 +49,7 @@ class FatherTrollBehavior : NPCBehavior(
                             attacker,
                             NPCs.FD_TROLL_DAD_1948,
                             "Oh thank you! It was really cold in there! But please, you must free my wife as well! Our son is depending on us!",
-                            FaceAnim.OLD_CALM_TALK2
+                            Chathead.OLD_CALM_TALK2
                         )
                         return@queueScript stopExecuting(self)
                     }
@@ -93,7 +93,7 @@ class MotherTrollBehavior : NPCBehavior(NPCs.ICE_BLOCK_1945) {
                             attacker,
                             NPCs.FD_TROLL_MUM_1950,
                             "Wow, thanks for breaking me out of that ice! But please, my husband is still trapped in there!",
-                            FaceAnim.OLD_CALM_TALK2
+                            Chathead.OLD_CALM_TALK2
                         )
                         return@queueScript stopExecuting(self)
                     }

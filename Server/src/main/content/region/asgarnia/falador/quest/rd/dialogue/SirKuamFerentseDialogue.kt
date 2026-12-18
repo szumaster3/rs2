@@ -4,7 +4,7 @@ import content.region.asgarnia.falador.quest.rd.RecruitmentDrive
 import content.region.asgarnia.falador.quest.rd.plugin.SirLeyeNPC
 import core.api.getAttribute
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.START_DIALOGUE
 
 /**
@@ -22,7 +22,7 @@ class SirKuamFerentseDialogue(
         when (stage) {
             START_DIALOGUE -> {
                 if (getAttribute(player!!, RecruitmentDrive.stagePass, false)) {
-                    npc(FaceAnim.HAPPY, "Excellent work, ${player!!.name}!", "Please step through the portal to meet your next", "challenge.")
+                    npc(Chathead.HAPPY, "Excellent work, ${player!!.name}!", "Please step through the portal to meet your next", "challenge.")
                     stage = 10
                 } else {
                     npc("Ah, ${player!!.name}, you're finally here.", "Your task for this room is to defeat Sir Leye.", "He has been blessed by Saradomin to be undefeatable", "by any man, so it should be quite the challenge for you.")

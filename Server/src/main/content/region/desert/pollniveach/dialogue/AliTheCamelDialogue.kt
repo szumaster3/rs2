@@ -2,7 +2,7 @@ package content.region.desert.pollniveach.dialogue
 
 import core.api.sendDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.system.task.Pulse
 import core.game.world.GameWorld.Pulser
@@ -22,9 +22,9 @@ class AliTheCamelDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         val phrase = RandomFunction.random(3)
         when (phrase) {
-            0 -> player(FaceAnim.AFRAID, "That beast would probably bite my fingers off", "if I tried to pet it")
-            1 -> player(FaceAnim.DISGUSTED, "I'm not going to pet that! I might get fleas", "or something else that nasty creature", "might have.")
-            2 -> player(FaceAnim.THINKING, "Mmmm... Won't you make the nicest kebab?")
+            0 -> player(Chathead.AFRAID, "That beast would probably bite my fingers off", "if I tried to pet it")
+            1 -> player(Chathead.DISGUSTED, "I'm not going to pet that! I might get fleas", "or something else that nasty creature", "might have.")
+            2 -> player(Chathead.THINKING, "Mmmm... Won't you make the nicest kebab?")
         }
         return true
     }

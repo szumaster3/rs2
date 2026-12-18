@@ -1,7 +1,7 @@
 package content.region.kandarin.guild.wizards.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -26,7 +26,7 @@ class ProfessorImblewynDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.OLD_NORMAL, "Gnomes are interested in everything, lad.").also { stage++ }
+            0 -> npc(Chathead.OLD_NORMAL, "Gnomes are interested in everything, lad.").also { stage++ }
             1 -> player("Of course.").also { stage = END_DIALOGUE }
         }
         return true

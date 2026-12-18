@@ -9,7 +9,7 @@ import core.game.activity.ActivityManager
 import core.game.activity.CutscenePlugin
 import core.game.component.Component
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -177,7 +177,7 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                 55 -> npc("Ye gods! Silverlight was the sword you were holding in", "my vision! You are the one destined to stop the demon", "this time.").also { stage++ }
                 56 -> options("How am I meant to fight a demon who can destroy cities?", "Okay, where is he? I'll kill him for you!", "Wally doesn't sound like a very heroic name.").also { stage = 57 }
                 57 -> when (buttonId) {
-                    1 -> playerl(FaceAnim.NEUTRAL, "How am I meant to fight a demon who can destroy cities?!").also { stage = 110 }
+                    1 -> playerl(Chathead.NEUTRAL, "How am I meant to fight a demon who can destroy cities?!").also { stage = 110 }
                     2 -> player("Okay, where is he? I'll kill him for you!").also { stage = 120 }
                     3 -> player("Wally doesn't sound like a very heroic name.").also { stage = 130 }
                 }
@@ -193,7 +193,7 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                 121 -> npc("Delrith can't be harmed by ordinary weapons. You", "must face him using the same weapon that Wally used.").also { stage++ }
                 122 -> options("How am I meant to fight a demon who can destroy cities?", "Wally doesn't sound like a very heroic name.", "So how did Wally kill Delrith?").also { stage = 123 }
                 123 -> when (buttonId) {
-                    1 -> playerl(FaceAnim.NEUTRAL, "How am I meant to fight a demon who can destroy cities?!").also { stage = 110 }
+                    1 -> playerl(Chathead.NEUTRAL, "How am I meant to fight a demon who can destroy cities?!").also { stage = 110 }
                     2 -> player("Wally doesn't sound like a very heroic name.").also { stage = 130 }
                     3 -> player("So how did Wally kill Delrith?").also { stage = 180 }
                 }
@@ -202,7 +202,7 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                 132 -> npc("It looks like you are going to need to perform similar", "heroics.").also { stage++ }
                 133 -> options("How am I meant to fight a demon who can destroy cities?", "Okay, where is he? I'll kill him for you!", "So how did Wally kill Delrith?").also { stage = 134 }
                 134 -> when (buttonId) {
-                    1 -> playerl(FaceAnim.NEUTRAL, "How am I meant to fight a demon who can destroy cities?!").also { stage = 110 }
+                    1 -> playerl(Chathead.NEUTRAL, "How am I meant to fight a demon who can destroy cities?!").also { stage = 110 }
                     2 -> player("Okay, where is he? I'll kill him for you!").also { stage = 120 }
                     3 -> player("So how did Wally kill Delrith?").also { stage = 180 }
                 }
@@ -251,7 +251,7 @@ class GypsyArisDialogue(player: Player? = null) : Dialogue(player) {
                             10,
                         ),
                     )
-                    interpreter.sendDialogues(wally, FaceAnim.FURIOUS, "Die, foul demon!")
+                    interpreter.sendDialogues(wally, Chathead.FURIOUS, "Die, foul demon!")
                     Pulser.submit(
                         object : Pulse(5) {
                             override fun pulse(): Boolean {

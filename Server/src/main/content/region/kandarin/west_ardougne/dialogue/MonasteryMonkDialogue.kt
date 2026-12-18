@@ -6,7 +6,7 @@ import content.region.kandarin.west_ardougne.quest.drunkmonk.dialogue.MonasteryM
 import core.api.getQuestStage
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -21,7 +21,7 @@ class MonasteryMonkDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (getQuestStage(player, Quests.MONKS_FRIEND.questName) < 1) {
-            npcl(FaceAnim.NEUTRAL, "Peace brother.")
+            npcl(Chathead.NEUTRAL, "Peace brother.")
             stage = 0
             return true
         }

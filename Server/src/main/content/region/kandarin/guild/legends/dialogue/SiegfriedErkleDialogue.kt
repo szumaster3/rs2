@@ -2,7 +2,7 @@ package content.region.kandarin.guild.legends.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -16,7 +16,7 @@ import shared.consts.NPCs
 class SiegfriedErkleDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.HALF_GUILTY, "Hello there and welcome to the shop of useful items. Can I help you at all?")
+        npcl(Chathead.HALF_GUILTY, "Hello there and welcome to the shop of useful items. Can I help you at all?")
         return true
     }
 
@@ -36,18 +36,18 @@ class SiegfriedErkleDialogue(player: Player? = null) : Dialogue(player) {
                 }
             2 ->
                 npcl(
-                    FaceAnim.SUSPICIOUS,
+                    Chathead.SUSPICIOUS,
                     "Silverlight? Oh, Sir Prysin of Varrock explained that was a unique sword and told us to stop selling it.",
                 ).also {
                     stage++
                 }
             3 ->
-                npcl(FaceAnim.NEUTRAL, "If you want Silverlight, but don't have it, you should speak to him.").also {
+                npcl(Chathead.NEUTRAL, "If you want Silverlight, but don't have it, you should speak to him.").also {
                     stage =
                         END_DIALOGUE
                 }
             4 -> end().also { openNpcShop(player, npc.id) }
-            5 -> npcl(FaceAnim.NOD_YES, "Ok, well, if you change your mind, do pop back.").also { stage = END_DIALOGUE }
+            5 -> npcl(Chathead.NOD_YES, "Ok, well, if you change your mind, do pop back.").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -1,7 +1,7 @@
 package content.region.misthalin.barbarian_village.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class BarbarianDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_ASKING, "What do you want, Outlander?")
+        npc(Chathead.HALF_ASKING, "What do you want, Outlander?")
         return true
     }
 
@@ -25,8 +25,8 @@ class BarbarianDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Let's fight!", "Goodbye.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "Let's fight!").also { stage++ }
-                2 -> player(FaceAnim.HALF_GUILTY, "Goodbye.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.HALF_GUILTY, "Let's fight!").also { stage++ }
+                2 -> player(Chathead.HALF_GUILTY, "Goodbye.").also { stage = END_DIALOGUE }
             }
             2 -> end().also { npc.attack(player) }
         }

@@ -4,7 +4,7 @@ import content.region.fremennik.plugin.LyreTeleport
 import core.ServerStore.Companion.getBoolean
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -50,7 +50,7 @@ private class SeaBootsDialogue(private val bootsId: Int, private val bootsTier: 
 
             1 -> when (buttonID) {
                 1 -> {
-                    npc(FaceAnim.FRIENDLY, "Good day, ${player!!.username}. Do you want to make an", "offering?")
+                    npc(Chathead.FRIENDLY, "Good day, ${player!!.username}. Do you want to make an", "offering?")
                     stage = 4
                 }
                 2 -> {
@@ -109,7 +109,7 @@ private class SeaBootsDialogue(private val bootsId: Int, private val bootsTier: 
 
             4 -> {
                 npc(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "Remember that you will gain a greater enchantment",
                     "from offerings if you bring them to my altar.")
                 stage++
@@ -131,7 +131,7 @@ private class SeaBootsDialogue(private val bootsId: Int, private val bootsTier: 
                         removeItem(p, Items.RAW_SHARK_383)) {
                         if (removeItem(p, Items.ENCHANTED_LYRE_3690)) {
                             addItemOrDrop(p, Items.ENCHANTED_LYRE_1_3691, 1)
-                            npc(FaceAnim.FRIENDLY, "I offer you this enchantment for your worthy offering.")
+                            npc(Chathead.FRIENDLY, "I offer you this enchantment for your worthy offering.")
                         } else {
                             addItemOrDrop(p, Items.RAW_SHARK_383, 1)
                             sendDialogue(p, "You need an empty enchanted lyre.")

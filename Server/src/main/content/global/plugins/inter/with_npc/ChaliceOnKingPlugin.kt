@@ -4,7 +4,7 @@ import core.api.isInInventorySlot
 import core.api.openDialogue
 import core.api.removeItemFromSlot
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.link.diary.DiaryType
@@ -29,11 +29,11 @@ class ChaliceOnKingPlugin : InteractionListener {
     inner class ChaliceOnArthurDialogue(private val chalice: Item) : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when(stage) {
-                0 -> npc(FaceAnim.SAD, "You have chosen poorly.").also { stage++ }
-                1 -> player(FaceAnim.ANNOYED, "Excuse me?").also { stage++ }
-                2 -> npcl(FaceAnim.HALF_GUILTY, "Sorry, I meant to say 'thank you'. Most refreshing.").also { stage++ }
-                3 -> playerl(FaceAnim.DISGUSTED_HEAD_SHAKE, "Are you sure that stuff is safe to drink?").also { stage++ }
-                4 -> npcl(FaceAnim.FRIENDLY, "Oh yes, Stankers' creations may be dangerous for those with weak constitutions, but, personally. I find them rather invigorating.").also { stage++ }
+                0 -> npc(Chathead.SAD, "You have chosen poorly.").also { stage++ }
+                1 -> player(Chathead.ANNOYED, "Excuse me?").also { stage++ }
+                2 -> npcl(Chathead.HALF_GUILTY, "Sorry, I meant to say 'thank you'. Most refreshing.").also { stage++ }
+                3 -> playerl(Chathead.DISGUSTED_HEAD_SHAKE, "Are you sure that stuff is safe to drink?").also { stage++ }
+                4 -> npcl(Chathead.FRIENDLY, "Oh yes, Stankers' creations may be dangerous for those with weak constitutions, but, personally. I find them rather invigorating.").also { stage++ }
                 5 -> {
                     val owner = player ?: return
                     val king = npc ?: return

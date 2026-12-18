@@ -9,7 +9,7 @@ import core.api.addItem
 import core.api.amountInInventory
 import core.api.hasAnItem
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
@@ -54,7 +54,7 @@ class CheckJobDialogue : DialogueFile() {
             START_DIALOGUE ->
                 showTopics(
                     IfTopic(
-                        FaceAnim.HAPPY,
+                        Chathead.HAPPY,
                         "I have the items you wanted.",
                         TURN_IN_ITEMS_1,
                         (
@@ -62,9 +62,9 @@ class CheckJobDialogue : DialogueFile() {
                                 amountInInventory(player!!, (job as ProductionJobs).itemId) > 0
                         ),
                     ),
-                    Topic(FaceAnim.HALF_ASKING, "Can you remind me what job you gave me?", REMIND_JOB),
-                    Topic(FaceAnim.HALF_ASKING, "Can I have a task list to remind me of my job?", GET_TASK_LIST),
-                    Topic(FaceAnim.HALF_GUILTY, "I'd like a new job please.", GET_NEW_JOB_1),
+                    Topic(Chathead.HALF_ASKING, "Can you remind me what job you gave me?", REMIND_JOB),
+                    Topic(Chathead.HALF_ASKING, "Can I have a task list to remind me of my job?", GET_TASK_LIST),
+                    Topic(Chathead.HALF_GUILTY, "I'd like a new job please.", GET_NEW_JOB_1),
                 )
 
             TURN_IN_ITEMS_1 -> {

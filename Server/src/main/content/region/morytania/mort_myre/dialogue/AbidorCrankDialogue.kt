@@ -2,7 +2,7 @@ package content.region.morytania.mort_myre.dialogue
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.world.map.Location
 import shared.consts.Animations
@@ -17,7 +17,7 @@ class AbidorCrankDialogue : DialogueFile() {
         buttonID: Int,
     ) {
         when (stage) {
-            0 -> npcl(FaceAnim.WORRIED, "Oh this is no good, you surely will not survive here. Let me take you back.").also { stage++ }
+            0 -> npcl(Chathead.WORRIED, "Oh this is no good, you surely will not survive here. Let me take you back.").also { stage++ }
 
             1 -> {
                 end()

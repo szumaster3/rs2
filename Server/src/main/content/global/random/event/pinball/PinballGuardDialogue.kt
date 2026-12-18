@@ -5,7 +5,7 @@ import core.api.sendPlainDialogue
 import core.api.unlock
 import core.game.component.Component
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.BLUE
 
 /**
@@ -18,7 +18,7 @@ class PinballGuardDialogue : DialogueFile() {
                 if (getVarbit(player!!, PinballUtils.VARBIT_PINBALL_SCORE) >= 10) {
                     Component.setUnclosable(
                         player!!,
-                        interpreter!!.sendDialogues(player, FaceAnim.HALF_ASKING, "So... I'm free to go now right?")
+                        interpreter!!.sendDialogues(player, Chathead.HALF_ASKING, "So... I'm free to go now right?")
                     )
                     stage++
                 } else {
@@ -27,7 +27,7 @@ class PinballGuardDialogue : DialogueFile() {
                         player!!,
                         interpreter!!.sendDialogues(
                             npc,
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "You poke 10 flashing pillars, right? You NOT poke other pillars,",
                             "right? Okay, you go play now."
                         )
@@ -40,7 +40,7 @@ class PinballGuardDialogue : DialogueFile() {
                     player!!,
                     interpreter!!.sendDialogues(
                         npc,
-                        FaceAnim.OLD_NORMAL,
+                        Chathead.OLD_NORMAL,
                         "Yer, get going. We get break now."
                     )
                 )

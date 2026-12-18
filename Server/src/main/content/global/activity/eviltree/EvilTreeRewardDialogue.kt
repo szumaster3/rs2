@@ -4,7 +4,7 @@ import core.api.getItemName
 import core.api.sendItemDialogue
 import core.api.sendMessage
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
@@ -39,7 +39,7 @@ internal class EvilTreeRewardDialogue(
             1 -> {
                 sendMessage(p, "The leprechaun snaps their fingers, and you are granted magical log-banking ability for the next $duration.")
                 val address = if (p.isMale) "lad" else "lass"
-                npc(speaker, FaceAnim.FRIENDLY,
+                npc(speaker, Chathead.FRIENDLY,
                     "Thanks for ya help, $address! For the next $duration, if ya",
                     "got a full inventory, any regular, oak, willow, maple, yew",
                     "or magic logs ya get I'll teleport straight to ya bank.",
@@ -47,7 +47,7 @@ internal class EvilTreeRewardDialogue(
                 stage = 2
             }
             2 -> {
-                npc(speaker, FaceAnim.FRIENDLY,
+                npc(speaker, Chathead.FRIENDLY,
                     "I'll also sort some magic out, makin' ya less likely to fell",
                     "regular, oak, willow, maple, yew or magic trees, but this'll",
                     "only work on trees ya find on ya wanderin', not ones",
@@ -55,7 +55,7 @@ internal class EvilTreeRewardDialogue(
                 stage = 3
             }
             3 -> {
-                player(FaceAnim.FRIENDLY, "Thanks!")
+                player(Chathead.FRIENDLY, "Thanks!")
                 stage = END_DIALOGUE
             }
             else -> end()

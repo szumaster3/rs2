@@ -3,7 +3,7 @@ package content.region.kandarin.piscatoris.quest.phoenix.dialogue
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
@@ -21,9 +21,9 @@ class PhoenixEgglingDialogue : DialogueFile() {
         val hasMeanPet = getAttribute(player!!, GameAttributes.PHOENIX_LAIR_EGGLING_MEAN, false)
 
         when (stage) {
-            0 -> npc(FaceAnim.CHILD_SUSPICIOUS, "Cheep cheep-chirp chirp?").also { stage++ }
-            1 -> player(FaceAnim.EXTREMELY_SHOCKED, "It's trying to climb into my backpack!").also { stage++ }
-            2 -> player(FaceAnim.THINKING, "Hmmm. Should I take it with me?").also { stage++ }
+            0 -> npc(Chathead.CHILD_SUSPICIOUS, "Cheep cheep-chirp chirp?").also { stage++ }
+            1 -> player(Chathead.EXTREMELY_SHOCKED, "It's trying to climb into my backpack!").also { stage++ }
+            2 -> player(Chathead.THINKING, "Hmmm. Should I take it with me?").also { stage++ }
             3 -> options("Hop in the bag, you!", "I have enough mouths to feed.").also { stage++ }
             4 -> when (buttonID) {
                 1 -> {
@@ -73,7 +73,7 @@ class PhoenixEgglingDialogue : DialogueFile() {
                         eggling.clear()
                         addItemOrBank(player!!, item, 1)
                         setAttribute(player!!, attribute, true)
-                        npcl(FaceAnim.CHILD_NEUTRAL, dialogue)
+                        npcl(Chathead.CHILD_NEUTRAL, dialogue)
                         sendMessage(player!!, "The phoenix eggling is now yours!")
                         sendNews("${player!!.username} has found a Phoenix eggling!")
                         stage = END_DIALOGUE
@@ -81,7 +81,7 @@ class PhoenixEgglingDialogue : DialogueFile() {
                     }
                 }
 
-                2 -> npc(FaceAnim.CHILD_NEUTRAL, "Chiiiirp...").also { stage = END_DIALOGUE }
+                2 -> npc(Chathead.CHILD_NEUTRAL, "Chiiiirp...").also { stage = END_DIALOGUE }
             }
         }
     }

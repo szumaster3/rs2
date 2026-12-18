@@ -5,7 +5,7 @@ import content.data.Quests
 import content.region.kandarin.camelot.quest.grail.HolyGrail
 import content.region.kandarin.camelot.quest.grail.dialogue.*
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.DoorActionHandler
 import core.game.global.action.PickupHandler
@@ -63,7 +63,7 @@ class HolyGrailPlugin : InteractionListener {
          */
 
         on(NPCs.UNHAPPY_PEASANT_214, IntType.NPC, "talk-to") { player, node ->
-            sendNPCDialogue(player, node.id, "Woe is me! Our crops are all failing... how shall I feed myself this winter?", FaceAnim.HALF_ASKING)
+            sendNPCDialogue(player, node.id, "Woe is me! Our crops are all failing... how shall I feed myself this winter?", Chathead.HALF_ASKING)
             return@on true
         }
 
@@ -72,7 +72,7 @@ class HolyGrailPlugin : InteractionListener {
          */
 
         on(NPCs.HAPPY_PEASANT_215, IntType.NPC, "talk-to") { player, node ->
-            sendNPCDialogue(player, node.id, "Oh happy day! Suddenly our crops are growing again! It'll be a bumper harvest this year!", FaceAnim.HAPPY)
+            sendNPCDialogue(player, node.id, "Oh happy day! Suddenly our crops are growing again! It'll be a bumper harvest this year!", Chathead.HAPPY)
             return@on true
         }
 

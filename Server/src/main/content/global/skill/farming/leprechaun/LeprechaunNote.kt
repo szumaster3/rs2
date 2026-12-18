@@ -2,7 +2,7 @@ package content.global.skill.farming.leprechaun
 
 import content.global.skill.farming.crop.Plantable
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item
@@ -19,8 +19,8 @@ class LeprechaunNote : InteractionListener {
             val usedItem = used.asItem()
             val npc = with.asNpc()
             val facialExpression = when (npc.id) {
-                NPCs.FARMING_TOOLS_LEPRECHAUN_3021 -> FaceAnim.OLD_NORMAL
-                else -> FaceAnim.FRIENDLY
+                NPCs.FARMING_TOOLS_LEPRECHAUN_3021 -> Chathead.OLD_NORMAL
+                else -> Chathead.FRIENDLY
             }
 
             if (usedItem.noteChange != usedItem.id) {

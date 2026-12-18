@@ -39,7 +39,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
             START_DIALOGUE -> {
                 when (getQuestStage(player!!, DesertTreasure.questName)) {
                     0 -> {
-                        player(FaceAnim.FRIENDLY, "Hello there.")
+                        player(Chathead.FRIENDLY, "Hello there.")
                         stage = 1
                     }
 
@@ -76,7 +76,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
             1 -> {
                 if (DesertTreasure.hasRequirements(player!!)) {
                     npc(
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         "Howdy stranger. What brings you out to these parts?"
                     )
                     stage = 2
@@ -111,7 +111,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
                     // Do you have any quests?
                     2 -> {
                         player(
-                            FaceAnim.FRIENDLY,
+                            Chathead.FRIENDLY,
                             "Do you have any quests?",
                             "Call it a hunch, but you look like the type of man who",
                             "might..."
@@ -121,7 +121,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
                     // Who are you?
                     3 -> {
-                        playerl(FaceAnim.THINKING, "Who are you, anyway?")
+                        playerl(Chathead.THINKING, "Who are you, anyway?")
                         stage = 40
                     }
 
@@ -151,7 +151,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
             // Do you have any quests?
             20 -> {
                 npc(
-                    FaceAnim.HALF_THINKING,
+                    Chathead.HALF_THINKING,
                     "Well, it's funny you should say that.",
                     "I'm not sure if I would really call it a quest as such,",
                     "but I found this ancient stone tablet in one of my",
@@ -162,7 +162,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             21 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "could go and take it back to the digsite for me and get",
                     "it examined."
                 )
@@ -171,7 +171,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             22 -> {
                 npc(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "It's very old, and I don't recognise and of the",
                     "inscriptions on it."
                 )
@@ -218,7 +218,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             25 -> {
                 npc(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "His name's Terry Balando. Give it to nobody but him.",
                     "I'm sorry, I can't entrust you with the actual tablet I",
                     "found, but it is far too valuable to give away, but I took",
@@ -229,7 +229,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             26 -> {
                 npc(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "a preliminary translation on.",
                     "Come back and let me know what he says, I would hate",
                     "to waste my time excavating anything that isn't worth",
@@ -252,7 +252,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
             // Who are you?
             40 -> {
                 npc(
-                    FaceAnim.EXTREMELY_SHOCKED,
+                    Chathead.EXTREMELY_SHOCKED,
                     "You don't recognize me???",
                     "I am the world famous Asgarnia Smith, Archaeologist",
                     "extraordinaire!"
@@ -262,7 +262,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             41 -> {
                 npc(
-                    FaceAnim.HALF_THINKING,
+                    Chathead.HALF_THINKING,
                     "I am the one who discovered the long forgotten",
                     "Temple of Ikov!",
                     "The one who unearthed the strange trap filled arena",
@@ -273,7 +273,7 @@ class ArchaeologistDialogueFile : DialogueFile() {
 
             42 -> {
                 npc(
-                    FaceAnim.HALF_THINKING,
+                    Chathead.HALF_THINKING,
                     "I'm the leading archaeological expert of our time!",
                     "I was voted archaeologist of the year four years",
                     "running by the Varrock Herald! Are you REALLY",
@@ -283,13 +283,13 @@ class ArchaeologistDialogueFile : DialogueFile() {
             }
 
             43 -> {
-                playerl(FaceAnim.THINKING, "No, I really haven't.")
+                playerl(Chathead.THINKING, "No, I really haven't.")
                 stage = 44
             }
 
             44 -> {
                 npc(
-                    FaceAnim.EXTREMELY_SHOCKED,
+                    Chathead.EXTREMELY_SHOCKED,
                     "Well then, I'm confused.",
                     "Why did you come over and speak to me if you don't",
                     "know who I am? What do you want?"

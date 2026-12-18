@@ -2,7 +2,7 @@ package content.minigame.castlewars.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.plugin.Initializable
@@ -45,7 +45,7 @@ class LanthusDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             2 -> {
-                npcl(FaceAnim.FRIENDLY, "This is the great Castle Wars arena! Here you can fight for the glory of Saradomin or Zamorak.")
+                npcl(Chathead.FRIENDLY, "This is the great Castle Wars arena! Here you can fight for the glory of Saradomin or Zamorak.")
                 stage++
             }
 
@@ -73,7 +73,7 @@ class LanthusDialogue(player: Player? = null) : Dialogue(player) {
 
             5 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Easy, you just step through one of the three portals. To join Zamorak, pass through the red portal. To join Saradomin, pass through the blue portal. If you don't mind then pass through the green portal."
                 )
                 stage++
@@ -112,14 +112,14 @@ class LanthusDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             50 -> {
-                npcl(FaceAnim.FRIENDLY, "Sure, here you go.")
+                npcl(Chathead.FRIENDLY, "Sure, here you go.")
                 player.inventory.add(Item(Items.CASTLEWARS_MANUAL_4055))
                 stage = END_DIALOGUE
             }
 
             80 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Of course, there are always rules. Firstly you can't wear a cape as you enter the portal, you'll be given your team colours to wear while in the arena. You're also prohibited from taking non-combat related items in."
                 )
                 stage++
@@ -127,14 +127,14 @@ class LanthusDialogue(player: Player? = null) : Dialogue(player) {
 
             81 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "with you. So you should only have equipment, potions, and runes on you. Secondly, attacking your own team or your team's defences isn't allowed. You don't want to be angering"
                 )
                 stage++
             }
 
             82 -> {
-                npcl(FaceAnim.FRIENDLY, "your patron god, do you? Other than that, just have fun and enjoy it!")
+                npcl(Chathead.FRIENDLY, "your patron god, do you? Other than that, just have fun and enjoy it!")
                 stage++
             }
 
@@ -145,7 +145,7 @@ class LanthusDialogue(player: Player? = null) : Dialogue(player) {
 
             84 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "The aim is to get into your opponents' castle and take their team standard. Then bring that back and capture it on your team's standard."
                 )
                 stage++
@@ -179,7 +179,7 @@ class LanthusDialogue(player: Player? = null) : Dialogue(player) {
 
             90 -> {
                 npcl(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Players on the winning team will receive 2 Castle Wars Tickets which you can trade back to me for other items. In the event of a draw every player will get 1 ticket."
                 )
                 stage++

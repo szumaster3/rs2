@@ -1,7 +1,7 @@
 package content.region.asgarnia.falador.diary.dialogue
 
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.diary.Diary
 import core.game.node.entity.player.link.diary.DiaryType
@@ -23,7 +23,7 @@ class ChemistDiaryDialogue : DialogueFile() {
             0 -> if (Diary.canReplaceReward(player!!, DiaryType.FALADOR, level)) {
                 player("I seem to have lost my Falador shield...").also { stage = 80 }
             } else {
-                npc(FaceAnim.HALF_ASKING,"How are you getting on with the Achievement Diary?").also { stage = 90 }
+                npc(Chathead.HALF_ASKING,"How are you getting on with the Achievement Diary?").also { stage = 90 }
             }
             80 -> {
                 if (Diary.grantReplacement(player!!, DiaryType.FALADOR, level)) {
@@ -45,16 +45,16 @@ class ChemistDiaryDialogue : DialogueFile() {
                 options("Can you remind me what my Falador shield does, please?", "What is the Achievement Diary?", "What are the rewards?", "How do I claim the rewards?", "See you later.").also { stage = 107 }
             }
             106 -> when (buttonID) {
-                1 -> player(FaceAnim.HALF_ASKING,"What is the Achievement Diary?").also { stage = 110 }
-                2 -> player(FaceAnim.HALF_ASKING,"What are the rewards?").also { stage = 120 }
-                3 -> player(FaceAnim.HALF_ASKING,"How do I claim the rewards?").also { stage = 130 }
+                1 -> player(Chathead.HALF_ASKING,"What is the Achievement Diary?").also { stage = 110 }
+                2 -> player(Chathead.HALF_ASKING,"What are the rewards?").also { stage = 120 }
+                3 -> player(Chathead.HALF_ASKING,"How do I claim the rewards?").also { stage = 130 }
                 4 -> player("See you later.").also { stage = 999 }
             }
             107 -> when (buttonID) {
-                1 -> player(FaceAnim.HALF_ASKING,"Can you remind me what my Falador shield does, please?").also { stage = 150 }
-                2 -> player(FaceAnim.HALF_ASKING,"What is the Achievement Diary?").also { stage = 110 }
-                3 -> player(FaceAnim.HALF_ASKING,"What are the rewards?").also { stage = 120 }
-                4 -> player(FaceAnim.HALF_ASKING,"How do I claim the rewards?").also { stage = 130 }
+                1 -> player(Chathead.HALF_ASKING,"Can you remind me what my Falador shield does, please?").also { stage = 150 }
+                2 -> player(Chathead.HALF_ASKING,"What is the Achievement Diary?").also { stage = 110 }
+                3 -> player(Chathead.HALF_ASKING,"What are the rewards?").also { stage = 120 }
+                4 -> player(Chathead.HALF_ASKING,"How do I claim the rewards?").also { stage = 130 }
                 5 -> player("See you later.").also { stage = 999 }
             }
             110 -> npc("Ah, well it's a diary that helps you keep track of", "particular achievements you've made here on", "Gielinor.").also { stage++ }
@@ -103,7 +103,7 @@ class ChemistDiaryDialogue : DialogueFile() {
             205 -> npc("The increased Farming experience is only available at", "the allotments, flower and herb patches found just north", "of Port Sarim.").also { stage++ }
             206 -> npc("As well as all of these features, the shield is pretty", "handy in combat, and gives you a good Prayer boost.").also { stage++ }
             207 -> npc("I've even thrown in an old lamp I found. Try as I", "might, I can't fill it with fuel or get it to light.").also { stage++ }
-            208 -> player(FaceAnim.AMAZED, "Wow, thanks!").also { stage++ }
+            208 -> player(Chathead.AMAZED, "Wow, thanks!").also { stage++ }
             209 -> npc("If you should lose your shield, come back and see me", "for another one.").also { stage = 105 }
             220 -> npc("Keep it up!").also { stage = 105 }
             999 -> end()

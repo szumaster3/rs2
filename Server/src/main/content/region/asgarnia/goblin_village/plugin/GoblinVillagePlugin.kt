@@ -4,7 +4,7 @@ import content.region.asgarnia.goblin_village.dialogue.GoblinVillageGuardDialogu
 import core.api.openDialogue
 import core.api.sendNPCDialogue
 import core.api.sendPlainDialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.combat.DeathTask
@@ -21,7 +21,7 @@ class GoblinVillagePlugin: InteractionListener {
          */
 
         on(NPCs.GOBLIN_444, IntType.NPC, "Talk-To") { player, _ ->
-            sendNPCDialogue(player, NPCs.GOBLIN_444, "Go away, human!", FaceAnim.OLD_ANGRY1)
+            sendNPCDialogue(player, NPCs.GOBLIN_444, "Go away, human!", Chathead.OLD_ANGRY1)
             return@on true
         }
 

@@ -4,7 +4,7 @@ import content.global.plugins.iface.DiangoReclaimableInterface
 import content.region.misthalin.draynor.dialogue.TreeGuardDialogue
 import core.api.*
 import core.game.activity.ActivityManager
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import shared.consts.Items
@@ -91,7 +91,7 @@ class DraynorVillagePlugin : InteractionListener {
         on(Scenery.TREE_10041, IntType.SCENERY, "chop down", "talk to") { player, _ ->
             val treeGuardChat = arrayOf("Hey - gerroff me!", "You'll blow my cover! I'm meant to be hidden!", "Don't draw attention to me!", "Will you stop that?", "Watch what you're doing with that hatchet, you nit!", "Ooooch!", "Ow! That really hurt!", "Oi!")
             when (getUsedOption(player)) {
-                "chop down" -> sendNPCDialogue(player, NPCs.GUARD_345, treeGuardChat.random(), FaceAnim.ANNOYED)
+                "chop down" -> sendNPCDialogue(player, NPCs.GUARD_345, treeGuardChat.random(), Chathead.ANNOYED)
                 "talk to" -> openDialogue(player, TreeGuardDialogue())
                 else -> return@on false
             }

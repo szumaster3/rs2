@@ -1,7 +1,7 @@
 package content.region.karamja.brimhaven.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -15,7 +15,7 @@ import shared.consts.NPCs
 class LubufuDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_GUILTY, "Watch where you're going, young whippersnapper!")
+        npc(Chathead.HALF_GUILTY, "Watch where you're going, young whippersnapper!")
         return true
     }
 
@@ -23,15 +23,15 @@ class LubufuDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("I wasn't going anywhere...", "What's a whippersnapper?", "Who are you?").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.NEUTRAL, "I wasn't going anywhere...").also { stage++ }
-                2 -> player(FaceAnim.HALF_ASKING, "What's a whippersnapper?").also { stage = 3 }
-                3 -> player(FaceAnim.HALF_ASKING, "Who are you?").also { stage = 4 }
+                1 -> player(Chathead.NEUTRAL, "I wasn't going anywhere...").also { stage++ }
+                2 -> player(Chathead.HALF_ASKING, "What's a whippersnapper?").also { stage = 3 }
+                3 -> player(Chathead.HALF_ASKING, "Who are you?").also { stage = 4 }
             }
-            2 -> npc(FaceAnim.HALF_GUILTY, "Well then go away from here!").also { stage = END_DIALOGUE }
-            3 -> npc(FaceAnim.HALF_GUILTY, "It's a whip. Which snaps. Like me. Now leave!").also { stage = END_DIALOGUE }
-            4 -> npc(FaceAnim.NEUTRAL, "I am Lubufu - the only fisherman who knows the secret", "of the Karambwan!").also { stage++ }
-            5 -> player(FaceAnim.HALF_ASKING, "What's a Karambwan?").also { stage++ }
-            6 -> npc(FaceAnim.HALF_GUILTY, "What a foolish question! Now leave!").also { stage = END_DIALOGUE }
+            2 -> npc(Chathead.HALF_GUILTY, "Well then go away from here!").also { stage = END_DIALOGUE }
+            3 -> npc(Chathead.HALF_GUILTY, "It's a whip. Which snaps. Like me. Now leave!").also { stage = END_DIALOGUE }
+            4 -> npc(Chathead.NEUTRAL, "I am Lubufu - the only fisherman who knows the secret", "of the Karambwan!").also { stage++ }
+            5 -> player(Chathead.HALF_ASKING, "What's a Karambwan?").also { stage++ }
+            6 -> npc(Chathead.HALF_GUILTY, "What a foolish question! Now leave!").also { stage = END_DIALOGUE }
         }
         return true
     }

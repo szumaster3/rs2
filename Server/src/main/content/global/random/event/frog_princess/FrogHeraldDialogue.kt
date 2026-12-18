@@ -3,7 +3,7 @@ package content.global.random.event.frog_princess
 import content.data.RandomEvent
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.TeleportManager
@@ -21,15 +21,15 @@ class FrogHeraldDialogue(val isStarted: Boolean = false) : DialogueFile() {
         npc = NPC(FrogUtils.FROG_HERALD_NPC)
         if (isStarted) {
             when (stage) {
-                0 -> npcl(FaceAnim.OLD_NORMAL, "Welcome to the Land of the Frogs.").also { stage++ }
-                1 -> playerl(FaceAnim.HALF_ASKING, "What am I doing here?").also { stage++ }
-                2 -> npcl(FaceAnim.OLD_NORMAL, "The Frog " + (if (player!!.isMale) "Princess" else "Prince") + " sent for you.").also { stage++ }
-                3 -> playerl(FaceAnim.HALF_THINKING, "Who is the Frog " + (if (player!!.isMale) "Princess" else "Prince") + "?").also { stage++ }
-                4 -> npcl(FaceAnim.OLD_NORMAL, "" + (if (player!!.isMale) "She" else "He") + " is the frog with the crown. Make sure you speak to " + (if (player!!.isMale) "Her" else "Him") + ", not the other frogs, or " + (if (player!!.isMale) "She" else "He") + "'ll be offended.").also { stage = END_DIALOGUE }
+                0 -> npcl(Chathead.OLD_NORMAL, "Welcome to the Land of the Frogs.").also { stage++ }
+                1 -> playerl(Chathead.HALF_ASKING, "What am I doing here?").also { stage++ }
+                2 -> npcl(Chathead.OLD_NORMAL, "The Frog " + (if (player!!.isMale) "Princess" else "Prince") + " sent for you.").also { stage++ }
+                3 -> playerl(Chathead.HALF_THINKING, "Who is the Frog " + (if (player!!.isMale) "Princess" else "Prince") + "?").also { stage++ }
+                4 -> npcl(Chathead.OLD_NORMAL, "" + (if (player!!.isMale) "She" else "He") + " is the frog with the crown. Make sure you speak to " + (if (player!!.isMale) "Her" else "Him") + ", not the other frogs, or " + (if (player!!.isMale) "She" else "He") + "'ll be offended.").also { stage = END_DIALOGUE }
             }
         } else {
             when (stage) {
-                START_DIALOGUE -> npcl(FaceAnim.OLD_NORMAL, "Hey, ${player!!.username}, The Frog " + (if (player!!.isMale) "Princess" else "Prince") + " needs your help!").also { stage++ }
+                START_DIALOGUE -> npcl(Chathead.OLD_NORMAL, "Hey, ${player!!.username}, The Frog " + (if (player!!.isMale) "Princess" else "Prince") + " needs your help!").also { stage++ }
                 1 -> {
                     player!!.lock(10)
                     setAttribute(player!!, RandomEvent.save(), player!!.location)

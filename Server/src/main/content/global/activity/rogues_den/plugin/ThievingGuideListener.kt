@@ -2,7 +2,7 @@ package content.global.activity.rogues_den.plugin
 
 import core.Util.random
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -56,7 +56,7 @@ class ThievingGuideListener : InteractionListener {
             sendNPCDialogueLines(
                 player,
                 NPCs.BRIAN_ORICHARD_2266,
-                FaceAnim.THINKING,
+                Chathead.THINKING,
                 false,
                 "And where do you think you're going? A little too eager I think.",
                 "Come and talk to me before you go wandering around in there."

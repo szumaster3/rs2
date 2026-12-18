@@ -3,7 +3,7 @@ package content.region.kandarin.west_ardougne.dialogue
 import content.global.skill.construction.decoration.costumeroom.Storable
 import content.global.skill.construction.decoration.costumeroom.Storable.Companion.hasStorableEquipped
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -18,16 +18,16 @@ class ChildDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        playerl(FaceAnim.FRIENDLY, "Hello there.")
+        playerl(Chathead.FRIENDLY, "Hello there.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> if(!hasStorableEquipped(player, Storable.MournerGear)) {
-                npcl(FaceAnim.CHILD_NEUTRAL, "I'm not allowed to speak with strangers.").also { stage = END_DIALOGUE }
+                npcl(Chathead.CHILD_NEUTRAL, "I'm not allowed to speak with strangers.").also { stage = END_DIALOGUE }
             } else {
-                npcl(FaceAnim.CHILD_NEUTRAL, "I'm not allowed to speak with Mourners.").also { stage = END_DIALOGUE }
+                npcl(Chathead.CHILD_NEUTRAL, "I'm not allowed to speak with Mourners.").also { stage = END_DIALOGUE }
             }
         }
         return true

@@ -4,7 +4,7 @@ import content.global.skill.agility.shortcuts.crossCourseObstacle
 import content.global.skill.agility.AgilityCourse
 import core.api.*
 import core.cache.def.impl.SceneryDefinition
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.Node
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -47,7 +47,7 @@ class WerewolfCourse : AgilityCourse {
             return false
         }
         if (!anyInEquipment(p, Items.RING_OF_CHAROS_4202, Items.RING_OF_CHAROS_A_6465)) {
-            sendNPCDialogue(p, NPCs.WEREWOLF_TRAINER_2_1663, "Grrr - you don't belong in here, human!", FaceAnim.CHILD_NORMAL)
+            sendNPCDialogue(p, NPCs.WEREWOLF_TRAINER_2_1663, "Grrr - you don't belong in here, human!", Chathead.CHILD_NORMAL)
             return false
         }
         return true

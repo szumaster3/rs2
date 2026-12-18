@@ -6,7 +6,7 @@ import content.region.misthalin.draynor.quest.anma.AnimalMagnetism
 import core.api.*
 import core.game.container.Container
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -421,7 +421,7 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 11 -> {
-                    playerl(FaceAnim.NEUTRAL, "They will try to kill me, though, and I can't fight back!")
+                    playerl(Chathead.NEUTRAL, "They will try to kill me, though, and I can't fight back!")
                     stage++
                 }
 
@@ -806,7 +806,7 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
                     stage++
                 }
 
-                13 -> player(FaceAnim.HALF_ASKING, "Why 999?").also { stage++ }
+                13 -> player(Chathead.HALF_ASKING, "Why 999?").also { stage++ }
                 14 -> npc(
                     "Well, it just sounds less expensive than 1000. Do you",
                     "want that replacement or not?",
@@ -814,7 +814,7 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
 
                 15 -> options("Sounds good to me.", "I'd prefer not to, actually.").also { stage++ }
                 16 -> when (buttonId) {
-                    1 -> player(FaceAnim.HAPPY, "Sounds good to me.").also { buy(upgrade = false) }
+                    1 -> player(Chathead.HAPPY, "Sounds good to me.").also { buy(upgrade = false) }
                     2 -> player("I'd prefer not to, actually.").also { stage = 42 }
                 }
 
@@ -833,7 +833,7 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
                         }
                     } else {
                         npc(
-                            FaceAnim.HAPPY,
+                            Chathead.HAPPY,
                             "You are ready to upgrade. I'll take 75 steel arrows and",
                             "the old device, if that's all fine with you?",
                         ).also {
@@ -844,7 +844,7 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
 
                 18 -> options("Sounds good to me.", "I'd prefer not to, actually.").also { stage++ }
                 19 -> when (buttonId) {
-                    1 -> player(FaceAnim.HAPPY, "Sounds good to me.").also { buy(upgrade = true) }
+                    1 -> player(Chathead.HAPPY, "Sounds good to me.").also { buy(upgrade = true) }
                     2 -> player("I'd prefer not to, actually.").also { stage = 42 }
                 }
 
@@ -969,13 +969,13 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (upgrade && !inInventory(player, Items.STEEL_ARROW_886, 75)) {
-            npcl(FaceAnim.HALF_GUILTY, "I need 75 steel arrows for the upgrade process, I'm afraid.")
+            npcl(Chathead.HALF_GUILTY, "I need 75 steel arrows for the upgrade process, I'm afraid.")
             stage++
             return
         }
 
         if (!inInventory(player, Items.COINS_995, 999)) {
-            npcl(FaceAnim.HALF_GUILTY, "You seem not to have enough cash; you could always sell some of your gear, though.")
+            npcl(Chathead.HALF_GUILTY, "You seem not to have enough cash; you could always sell some of your gear, though.")
             end()
             return
         }
@@ -990,7 +990,7 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
         } else {
             "Here's your device; take good care of your chicken."
         }
-        npc(FaceAnim.HAPPY, message)
+        npc(Chathead.HAPPY, message)
         end()
     }
 

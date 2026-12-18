@@ -3,7 +3,7 @@ package content.minigame.trawler.plugin
 import core.api.*
 import core.game.activity.ActivityManager
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -101,7 +101,7 @@ class FishingTrawlerInteractionHandler : InteractionListener {
 
         on(rewardNet, IntType.SCENERY, "inspect") { player, _ ->
             if (!TrawlerLoot.hasPendingCatch(player)) {
-                sendPlayerDialogue(player, "I'd better not go stealing other people's fish.", FaceAnim.HALF_GUILTY)
+                sendPlayerDialogue(player, "I'd better not go stealing other people's fish.", Chathead.HALF_GUILTY)
                 return@on true
             }
             animate(player, Animations.HUMAN_PICKUPFLOOR_827, true)

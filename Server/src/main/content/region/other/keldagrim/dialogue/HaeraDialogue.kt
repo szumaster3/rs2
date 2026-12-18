@@ -4,7 +4,7 @@ import core.api.findNPC
 import core.api.sendChat
 import core.api.sendNPCDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -27,20 +27,20 @@ class HaeraDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.OLD_NORMAL, "What are you doing in our home?")
+        npc(Chathead.OLD_NORMAL, "What are you doing in our home?")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> player("I just came to ask you a question.").also { stage++ }
-            1 -> npc(FaceAnim.OLD_NORMAL, "Hegir, why did you let this human into our home?").also { stage++ }
-            2 -> sendNPCDialogue(player, NPCs.HEGIR_2188, "I didn't let him in, he let himself in!", FaceAnim.OLD_NORMAL).also { stage++ }
-            3 -> npc(FaceAnim.OLD_NORMAL, "Now what do you want, human?", "Speak up, speak up!").also { stage++ }
+            1 -> npc(Chathead.OLD_NORMAL, "Hegir, why did you let this human into our home?").also { stage++ }
+            2 -> sendNPCDialogue(player, NPCs.HEGIR_2188, "I didn't let him in, he let himself in!", Chathead.OLD_NORMAL).also { stage++ }
+            3 -> npc(Chathead.OLD_NORMAL, "Now what do you want, human?", "Speak up, speak up!").also { stage++ }
             4 -> player("I ehm, just wanted some information.").also { stage++ }
-            5 -> npc(FaceAnim.OLD_NORMAL, "Well go ask someone else instead of barging", "into people's homes!").also { stage++ }
-            6 -> sendNPCDialogue(player, NPCs.HEGIR_2188, "There's no need to be rude to the human, Haera dear.", FaceAnim.OLD_NORMAL).also { stage++ }
-            7 -> npc(FaceAnim.OLD_NORMAL, "Now don't you dear me. I'll do whatever I please.").also { stage++ }
+            5 -> npc(Chathead.OLD_NORMAL, "Well go ask someone else instead of barging", "into people's homes!").also { stage++ }
+            6 -> sendNPCDialogue(player, NPCs.HEGIR_2188, "There's no need to be rude to the human, Haera dear.", Chathead.OLD_NORMAL).also { stage++ }
+            7 -> npc(Chathead.OLD_NORMAL, "Now don't you dear me. I'll do whatever I please.").also { stage++ }
             8 -> player("I think this is my cue to leave...").also { stage++ }
             9 -> {
                 end()

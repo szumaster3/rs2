@@ -6,7 +6,7 @@ import content.region.kandarin.witchaven.plugin.FishingPlatformBoat
 import content.region.kandarin.witchaven.plugin.Travel
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -22,9 +22,9 @@ class JebDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (!isQuestComplete(player, Quests.SEA_SLUG.questName)) {
-            npc(FaceAnim.FRIENDLY, "Hello there.").also { stage = END_DIALOGUE }
+            npc(Chathead.FRIENDLY, "Hello there.").also { stage = END_DIALOGUE }
         } else {
-            playerl(FaceAnim.FRIENDLY, "I understand you can take me to the Fishing Platform.")
+            playerl(Chathead.FRIENDLY, "I understand you can take me to the Fishing Platform.")
         }
         return true
     }

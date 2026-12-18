@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -25,17 +25,17 @@ class HoneyBadgerDialogue : Dialogue {
         branch = (0..4).random()
         stage = 0
         when (branch) {
-            0 -> npcl(FaceAnim.CHILD_NEUTRAL, "*An outpouring of sanity-straining abuse*")
-            1 -> npcl(FaceAnim.CHILD_NEUTRAL, "*An outpouring of spittal-flecked insults.*")
-            2 -> npcl(FaceAnim.CHILD_NEUTRAL, "*A lambasting of visibly illustrated obscenities.*")
-            3 -> npcl(FaceAnim.CHILD_NEUTRAL, "*A tirade of biologically questionable threats*")
-            4 -> npcl(FaceAnim.CHILD_NEUTRAL, "*A stream of eye-watering crudities*")
+            0 -> npcl(Chathead.CHILD_NEUTRAL, "*An outpouring of sanity-straining abuse*")
+            1 -> npcl(Chathead.CHILD_NEUTRAL, "*An outpouring of spittal-flecked insults.*")
+            2 -> npcl(Chathead.CHILD_NEUTRAL, "*A lambasting of visibly illustrated obscenities.*")
+            3 -> npcl(Chathead.CHILD_NEUTRAL, "*A tirade of biologically questionable threats*")
+            4 -> npcl(Chathead.CHILD_NEUTRAL, "*A stream of eye-watering crudities*")
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
-        playerl(FaceAnim.FRIENDLY, "Why do I talk to you again?")
+        playerl(Chathead.FRIENDLY, "Why do I talk to you again?")
         stage = END_DIALOGUE
         return true
     }

@@ -5,7 +5,7 @@ import content.region.desert.al_kharid.quest.desertrescue.TouristTrap
 import core.api.getQuestStage
 import core.api.replaceScenery
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.map.RegionManager.getObject
@@ -27,7 +27,7 @@ class BedabinNomadDialogue(player: Player? = null) : Dialogue(player) {
                     stage++
                 } else {
                     npc(
-                        FaceAnim.NEUTRAL,
+                        Chathead.NEUTRAL,
                         "Sorry, but you can't use the tent without permission.",
                         "Orders of Al Shabim."
                     )
@@ -39,12 +39,12 @@ class BedabinNomadDialogue(player: Player? = null) : Dialogue(player) {
                 )
 
                 else -> npc(
-                    FaceAnim.NEUTRAL, "Sorry, but you can't use the tent without permission.", "Orders of Al Shabim."
+                    Chathead.NEUTRAL, "Sorry, but you can't use the tent without permission.", "Orders of Al Shabim."
                 )
             }
 
             NPCs.BEDABIN_833, NPCs.BEDABIN_FIGHTER_1239 -> npc(
-                FaceAnim.FRIENDLY, "Hello Effendi! How can I help you?"
+                Chathead.FRIENDLY, "Hello Effendi! How can I help you?"
             )
         }
         return true

@@ -5,7 +5,7 @@ import content.data.Quests
 import content.region.asgarnia.burthorpe.quest.death.dialogue.DoorPlateauDialogueFile
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -107,9 +107,9 @@ class DeathPlateauPlugin : InteractionListener, MapArea {
     private class ScrollDialogue : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when(stage) {
-                0 -> playerl(FaceAnim.NEUTRAL, "The IOU says that Harold owes me some money.").also { stage++ }
-                1 -> playerl(FaceAnim.EXTREMELY_SHOCKED, "Wait just a minute!").also { stage++ }
-                2 -> playerl(FaceAnim.EXTREMELY_SHOCKED, "The IOU is written on the back of the combination! The stupid guard had it in his back pocket all the time!").also { stage++ }
+                0 -> playerl(Chathead.NEUTRAL, "The IOU says that Harold owes me some money.").also { stage++ }
+                1 -> playerl(Chathead.EXTREMELY_SHOCKED, "Wait just a minute!").also { stage++ }
+                2 -> playerl(Chathead.EXTREMELY_SHOCKED, "The IOU is written on the back of the combination! The stupid guard had it in his back pocket all the time!").also { stage++ }
                 3 -> {
                     val p = player ?: return
                     if (!removeItem(p, Items.IOU_3103)) {

@@ -2,7 +2,7 @@ package content.region.kandarin.guild.ranging.plugin
 
 import core.api.*
 import core.game.container.impl.EquipmentContainer
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
@@ -66,7 +66,7 @@ class RangingGuildListener : InteractionListener, MapArea {
                 sendNPCDialogueLines(
                     player,
                     node.id,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     false,
                     "Greetings. If you are an experienced archer, you may",
                     "want to visit the guild here...",
@@ -86,7 +86,7 @@ class RangingGuildListener : InteractionListener, MapArea {
                 sendNPCDialogueLines(
                     player,
                     node.id,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     false,
                     "Greetings, traveller. Enjoy the time at the Ranging", "Guild.",
                 )
@@ -103,7 +103,7 @@ class RangingGuildListener : InteractionListener, MapArea {
                 sendNPCDialogueLines(
                     player,
                     NPCs.COMPETITION_JUDGE_693,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     false,
                     "Sorry, you may only use the targets for the",
                     "competition, not for practicing.",

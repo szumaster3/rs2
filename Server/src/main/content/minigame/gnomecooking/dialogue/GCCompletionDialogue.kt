@@ -3,7 +3,7 @@ package content.minigame.gnomecooking.dialogue
 import content.minigame.gnomecooking.plugin.*
 import content.minigame.gnomecooking.plugin.GnomeTipper.getTip
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.item.Item
 import core.tools.END_DIALOGUE
 import core.tools.colorize
@@ -18,7 +18,7 @@ class GCCompletionDialogue(val job: GnomeCookingJob) : DialogueFile() {
             0 -> {
                 val neededItem = player!!.getAttribute<Item>("$GC_BASE_ATTRIBUTE:$GC_NEEDED_ITEM", null)
                 if (neededItem != null && player!!.inventory.containsItem(neededItem)) {
-                    player!!.dialogueInterpreter.sendDialogues(job.npc_id, FaceAnim.OLD_HAPPY, "Thank you!")
+                    player!!.dialogueInterpreter.sendDialogues(job.npc_id, Chathead.OLD_HAPPY, "Thank you!")
                     player!!.inventory.remove(neededItem)
                     player!!.inventory.add(getTip(job.level))
                     player!!.removeAttribute("$GC_BASE_ATTRIBUTE:$GC_JOB_ORDINAL")
@@ -38,7 +38,7 @@ class GCCompletionDialogue(val job: GnomeCookingJob) : DialogueFile() {
                     }
                     player!!.setAttribute("/save:$GC_BASE_ATTRIBUTE:$GC_POINTS", curPoints)
                 } else {
-                    player!!.dialogueInterpreter.sendDialogues(job.npc_id, FaceAnim.ANGRY, "Where's my food?!")
+                    player!!.dialogueInterpreter.sendDialogues(job.npc_id, Chathead.ANGRY, "Where's my food?!")
                 }
                 stage = END_DIALOGUE
             }

@@ -3,7 +3,7 @@ package content.region.kandarin.gnome_stronghold.dialogue
 import content.minigame.gnomecooking.plugin.*
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -53,38 +53,38 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
         tutorialProgress = player.getAttribute("$GC_BASE_ATTRIBUTE:$GC_TUT_PROG", -1)
 
         if (tutorialComplete) {
-            npcl(FaceAnim.OLD_NORMAL, "Hello, adventurer. How can I help you?").also { stage = 300 }
+            npcl(Chathead.OLD_NORMAL, "Hello, adventurer. How can I help you?").also { stage = 300 }
             return true
         }
 
         if (tutorialProgress == -1) {
-            npc(FaceAnim.OLD_NORMAL, "Who are you and what do you want?").also { stage = END_DIALOGUE }
+            npc(Chathead.OLD_NORMAL, "Who are you and what do you want?").also { stage = END_DIALOGUE }
             return true
         }
 
         if (tutorialProgress >= 18) {
-            npc(FaceAnim.OLD_NORMAL, "Very nice indeed. Now I'd like you to go see my friend", "Blurberry at the bar.").also { stage = END_DIALOGUE }
+            npc(Chathead.OLD_NORMAL, "Very nice indeed. Now I'd like you to go see my friend", "Blurberry at the bar.").also { stage = END_DIALOGUE }
             return true
         }
 
         if (tutorialProgress == 0) {
-            npc(FaceAnim.OLD_NORMAL, "Hello, adventurer. I heard from my son", "that you'd like to do some work.").also { stage = 0 }
+            npc(Chathead.OLD_NORMAL, "Hello, adventurer. I heard from my son", "that you'd like to do some work.").also { stage = 0 }
             return true
         }
 
-        npcl(FaceAnim.OLD_NORMAL, "Hello, adventurer. How goes the training?")
+        npcl(Chathead.OLD_NORMAL, "Hello, adventurer. How goes the training?")
         stage = tutorialProgress
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> player(FaceAnim.HAPPY, "Yes, how do I get started?").also { stage++ }
-            1 -> npc(FaceAnim.OLD_NORMAL, "Well first thing's first I need to teach", "you how to cook!").also { stage++ }
-            2 -> player(FaceAnim.THINKING, "But I already-").also { stage++ }
-            3 -> npc(FaceAnim.OLD_NORMAL, "Stop whatever it is you're saying, no one knows", "how to cook gnome food except gnomes!").also { stage++ }
+            0 -> player(Chathead.HAPPY, "Yes, how do I get started?").also { stage++ }
+            1 -> npc(Chathead.OLD_NORMAL, "Well first thing's first I need to teach", "you how to cook!").also { stage++ }
+            2 -> player(Chathead.THINKING, "But I already-").also { stage++ }
+            3 -> npc(Chathead.OLD_NORMAL, "Stop whatever it is you're saying, no one knows", "how to cook gnome food except gnomes!").also { stage++ }
             4 -> player("Alright, go on...").also { stage++ }
-            5 -> npc(FaceAnim.OLD_NORMAL, "Alright, first thing I want you to do is", "make me a toad batta. Here's all the", "ingredients, now get to work!").also { stage++ }
+            5 -> npc(Chathead.OLD_NORMAL, "Alright, first thing I want you to do is", "make me a toad batta. Here's all the", "ingredients, now get to work!").also { stage++ }
             6 -> {
                 end()
                 val items = arrayOf(Item(Items.BATTA_TIN_2164), Item(Items.GIANNE_DOUGH_2171), Item(Items.EQUA_LEAVES_2128), Item(Items.GNOME_SPICE_2169), Item(Items.CHEESE_1985), Item(Items.TOADS_LEGS_2152))
@@ -100,7 +100,7 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
             } else {
                 player("Not well, I haven't got the batta yet.").also { stage = END_DIALOGUE }
             }
-            11 -> npc(FaceAnim.OLD_NORMAL, "Very well, hand it over then!").also { stage++ }
+            11 -> npc(Chathead.OLD_NORMAL, "Very well, hand it over then!").also { stage++ }
             12 -> {
                 if (!removeItem(player, Items.TOAD_BATTA_2255)) {
                     end()
@@ -109,7 +109,7 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
                 setAttribute(player, "/save:$GC_BASE_ATTRIBUTE:$GC_TUT_PROG", 13)
                 sendDialogue(player, "You hand over the toad batta.").also { stage++ }
             }
-            13 -> npc(FaceAnim.OLD_NORMAL, "Very nicely done. Now I would like you to make me", "toad crunchies. Here's everything you need.").also { stage++ }
+            13 -> npc(Chathead.OLD_NORMAL, "Very nicely done. Now I would like you to make me", "toad crunchies. Here's everything you need.").also { stage++ }
 
             14 -> {
                 end()
@@ -127,7 +127,7 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
                 player("Not well, I haven't got the crunchies yet.").also { stage = END_DIALOGUE }
             }
 
-            16 -> npc(FaceAnim.OLD_NORMAL, "Very well, hand it over then!").also { stage++ }
+            16 -> npc(Chathead.OLD_NORMAL, "Very well, hand it over then!").also { stage++ }
             17 -> {
                 if (!removeItem(player, Items.TOAD_CRUNCHIES_2217)) {
                     end()
@@ -137,7 +137,7 @@ class AluftGianneSnrDialogue(player: Player? = null) : Dialogue(player) {
                 player.dialogueInterpreter.sendDialogue("You hand over the toad crunchies.").also { stage++ }
             }
 
-            18 -> npc(FaceAnim.OLD_NORMAL, "Very nice indeed. Now I'd like you to go see my friend", "Blurberry at the bar.").also { stage = END_DIALOGUE }
+            18 -> npc(Chathead.OLD_NORMAL, "Very nice indeed. Now I'd like you to go see my friend", "Blurberry at the bar.").also { stage = END_DIALOGUE }
             300 -> options("I'd like to take on a hard job.", "I'd like an easy job please.").also { stage++ }
             301 -> end().also {
                 when (buttonId) {

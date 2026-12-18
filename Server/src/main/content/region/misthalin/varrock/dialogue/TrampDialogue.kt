@@ -4,7 +4,7 @@ import core.api.removeItem
 import core.api.sendMessage
 import core.api.sendOptions
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -22,7 +22,7 @@ class TrampDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_GUILTY, "Got any spare change, mate?")
+        npc(Chathead.HALF_GUILTY, "Got any spare change, mate?")
         return true
     }
 
@@ -30,8 +30,8 @@ class TrampDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> sendOptions(player, "What would you like to say?", "Yes, I can spare a little money.", "Sorry, you'll have to earn it yourself.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "Yes, I can spare a little money.").also { stage = 2 }
-                2 -> playerl(FaceAnim.FURIOUS, "Sorry, you'll have to earn it yourself, just like I did.").also {
+                1 -> player(Chathead.HALF_GUILTY, "Yes, I can spare a little money.").also { stage = 2 }
+                2 -> playerl(Chathead.FURIOUS, "Sorry, you'll have to earn it yourself, just like I did.").also {
                     stage = 3
                 }
             }
@@ -40,11 +40,11 @@ class TrampDialogue(player: Player? = null) : Dialogue(player) {
                 if (!removeItem(player, Item(Items.COINS_995, 1))) {
                     sendMessage(player, "You only need one coin to give to this tramp.")
                 } else {
-                    npc(FaceAnim.HALF_GUILTY, "Thanks mate!")
+                    npc(Chathead.HALF_GUILTY, "Thanks mate!")
                 }
             }
 
-            3 -> npc(FaceAnim.HALF_GUILTY, "Please yourself.").also { stage = END_DIALOGUE }
+            3 -> npc(Chathead.HALF_GUILTY, "Please yourself.").also { stage = END_DIALOGUE }
         }
         return true
     }

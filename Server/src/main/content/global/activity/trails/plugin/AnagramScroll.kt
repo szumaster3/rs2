@@ -5,7 +5,7 @@ import content.global.activity.trails.ClueScroll
 import content.global.activity.trails.TreasureTrailManager
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.Option
 import core.game.node.Node
 import core.game.node.entity.Entity
@@ -82,14 +82,14 @@ abstract class AnagramScroll(
         }
 
         private fun faceAnim(npcId: Int) = when (npcId) {
-            NPCs.ZOGRE_UGLUG_NAR_2039, NPCs.GNOME_BALL_COACH_2802, NPCs.GNOMEREFEREE_635 -> FaceAnim.OLD_DEFAULT
-            else -> FaceAnim.HALF_ASKING
+            NPCs.ZOGRE_UGLUG_NAR_2039, NPCs.GNOME_BALL_COACH_2802, NPCs.GNOMEREFEREE_635 -> Chathead.OLD_DEFAULT
+            else -> Chathead.HALF_ASKING
         }
 
         /**
          * Handles puzzle box logic.
          */
-        private fun handlePuzzleBox(player: Player, npc: NPC, clue: AnagramScroll, puzzle: PuzzleBoxPlugin.PuzzleBox, chatAnim: FaceAnim): Boolean {
+        private fun handlePuzzleBox(player: Player, npc: NPC, clue: AnagramScroll, puzzle: PuzzleBoxPlugin.PuzzleBox, chatAnim: Chathead): Boolean {
             val active = getAttribute(player, "anagram_clue_active", -1) == clue.clueId &&
                 getAttribute(player, "anagram_puzzle_id", -1) == puzzle.id
             val puzzleItem = player.inventory.getItem(Item(puzzle.id))
@@ -147,7 +147,7 @@ abstract class AnagramScroll(
         /**
          * Handles challenge scroll logic.
          */
-        private fun handleChallengeScroll(player: Player, npc: NPC, clue: AnagramScroll, chatAnim: FaceAnim): Boolean {
+        private fun handleChallengeScroll(player: Player, npc: NPC, clue: AnagramScroll, chatAnim: Chathead): Boolean {
             val challengeId = clue.challenge ?: return false
             if (inInventory(player, challengeId, 1)) return false
 

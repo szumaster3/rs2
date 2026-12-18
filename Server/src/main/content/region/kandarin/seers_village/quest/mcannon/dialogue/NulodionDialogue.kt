@@ -7,7 +7,7 @@ import core.api.removeItem
 import core.api.sendMessage
 import core.api.setVarp
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -38,7 +38,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
             70 ->
                 when (stage) {
                     0 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Can I help you?")
+                        npc(Chathead.OLD_NORMAL, "Can I help you?")
                         stage++
                     }
 
@@ -48,7 +48,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     2 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Of course, we forgot to send the ammo mould!")
+                        npc(Chathead.OLD_NORMAL, "Of course, we forgot to send the ammo mould!")
                         stage++
                     }
 
@@ -59,7 +59,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
 
                     4 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "Don't be silly - the ammo's made by using a mould.",
                             "Here, take these to him. The instructions explain",
                             "everything.",
@@ -73,7 +73,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     6 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Thank you, adventurer. The Dwarf Black Guard will", "remember this.")
+                        npc(Chathead.OLD_NORMAL, "Thank you, adventurer. The Dwarf Black Guard will", "remember this.")
                         stage++
                     }
 
@@ -97,7 +97,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                             player("I've lost the cannonball mould.")
                             stage = 102
                         } else {
-                            npc(FaceAnim.OLD_NORMAL, "So has the Captain figured out how to work the cannon", "yet?")
+                            npc(Chathead.OLD_NORMAL, "So has the Captain figured out how to work the cannon", "yet?")
                             stage++
                         }
                     }
@@ -108,13 +108,13 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     2 -> {
-                        npcl(FaceAnim.OLD_NORMAL, "If you can get those items to him it'll be a great help.")
+                        npcl(Chathead.OLD_NORMAL, "If you can get those items to him it'll be a great help.")
                         stage++
                     }
 
                     3 -> end()
                     100 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Here, take these...")
+                        npc(Chathead.OLD_NORMAL, "Here, take these...")
                         stage++
                     }
 
@@ -125,7 +125,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     102 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Deary me, you are trouble. Here, take this one.")
+                        npc(Chathead.OLD_NORMAL, "Deary me, you are trouble. Here, take this one.")
                         stage++
                     }
 
@@ -139,7 +139,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
             else ->
                 when (stage) {
                     0 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Hello traveller, how's things?")
+                        npc(Chathead.OLD_NORMAL, "Hello traveller, how's things?")
                         stage++
                     }
 
@@ -149,7 +149,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     2 -> {
-                        npc(FaceAnim.OLD_NORMAL, "I'm good, just working hard as usual...")
+                        npc(Chathead.OLD_NORMAL, "I'm good, just working hard as usual...")
                         stage++
                     }
 
@@ -187,13 +187,13 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                         }
 
                     10 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Hmmmmmmm...")
+                        npc(Chathead.OLD_NORMAL, "Hmmmmmmm...")
                         stage++
                     }
 
                     11 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "I shouldn't really, but as you helped us so much, well, I",
                             "could sort something out. I'll warn you though, they",
                             "don't come cheap!",
@@ -208,7 +208,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
 
                     13 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "For the full setup, 750,000 coins. Or I can sell you",
                             "the separate parts... but it'll cost extra!",
                         )
@@ -254,14 +254,14 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                         }
 
                     20 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Indeed I will adventurer.")
+                        npc(Chathead.OLD_NORMAL, "Indeed I will adventurer.")
                         stage++
                     }
 
                     21 -> end()
                     30 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "There's only so much I can tell you, adventurer.",
                             "We've been working on this little beauty for some time",
                             "now.",
@@ -276,7 +276,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
 
                     32 -> {
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "In short bursts it's very effective, the most destructive",
                             "weapon to date. The cannon automatically targets",
                             "monsters close by. You just have to make the ammo",
@@ -287,17 +287,17 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
 
                     33 -> end()
                     40 -> {
-                        npc(FaceAnim.OLD_NORMAL, "That's unfortunate... but don't worry, I can sort you", "out.")
+                        npc(Chathead.OLD_NORMAL, "That's unfortunate... but don't worry, I can sort you", "out.")
                         stage++
                     }
 
                     41 -> {
                         if (player.getSavedData().activityData.lostDwarfMulticannon) {
-                            npc(FaceAnim.OLD_NORMAL, "There you go, take better care next time.")
+                            npc(Chathead.OLD_NORMAL, "There you go, take better care next time.")
                             stage = 43
                         } else {
                             npc(
-                                FaceAnim.OLD_NORMAL,
+                                Chathead.OLD_NORMAL,
                                 "Oh dear, I'm only allowed to replace cannons that were",
                                 "stolen in reward. I'm sorry, but you'll have to buy a",
                                 "new set.",
@@ -316,7 +316,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
 
                     42 -> end()
                     110 -> {
-                        npcl(FaceAnim.OLD_NORMAL, "Okay then, but keep it quiet... This thing's top secret!")
+                        npcl(Chathead.OLD_NORMAL, "Okay then, but keep it quiet... This thing's top secret!")
                         stage++
                     }
 
@@ -332,7 +332,7 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                             }
                         }
                         npc(
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                             "There you go adventurer, I hope you enjoy this",
                             "fine work of craftsmanship.",
                         )
@@ -340,13 +340,13 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     112 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Sorry, I can't go any lower than that.")
+                        npc(Chathead.OLD_NORMAL, "Sorry, I can't go any lower than that.")
                         stage++
                     }
 
                     113 -> end()
                     120 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Of course!")
+                        npc(Chathead.OLD_NORMAL, "Of course!")
                         stage++
                     }
 
@@ -356,13 +356,13 @@ class NulodionDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     130 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Fair enough, it's too much for most of us.")
+                        npc(Chathead.OLD_NORMAL, "Fair enough, it's too much for most of us.")
                         stage++
                     }
 
                     131 -> end()
                     140 -> {
-                        npc(FaceAnim.OLD_NORMAL, "Of course!")
+                        npc(Chathead.OLD_NORMAL, "Of course!")
                         stage = 121
                     }
                 }

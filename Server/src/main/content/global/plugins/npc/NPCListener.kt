@@ -12,7 +12,7 @@ import content.minigame.gnomecooking.plugin.GnomeCookingJob
 import content.region.kandarin.miniquest.barcrawl.BarcrawlManager
 import content.region.kandarin.miniquest.barcrawl.BarcrawlType
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.IdleAbstractNPC
@@ -51,7 +51,7 @@ class NPCListener : InteractionListener {
 
         on(PEER_THE_SEER, IntType.NPC, "deposit") { player, _ ->
             if (!isDiaryComplete(player, DiaryType.FREMENNIK, 0)) {
-                sendNPCDialogue(player, NPCs.VIKING_PEER_1288, "Do not pester me, Outlander! I will only deposit items into the banks of those who have earned Fremennik sea boots!", FaceAnim.ANNOYED)
+                sendNPCDialogue(player, NPCs.VIKING_PEER_1288, "Do not pester me, Outlander! I will only deposit items into the banks of those who have earned Fremennik sea boots!", Chathead.ANNOYED)
                 return@on true
             }
 

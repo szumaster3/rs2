@@ -2,7 +2,7 @@ package content.region.other.entrana.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -19,7 +19,7 @@ class FrincosDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.HALF_ASKING, "Hello, how can I help you?").also { stage++ }
+        npcl(Chathead.HALF_ASKING, "Hello, how can I help you?").also { stage++ }
         return true
     }
 
@@ -27,8 +27,8 @@ class FrincosDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> showTopics(
                 Topic("What are you selling?", openNpcShop(player!!, NPCs.FRINCOS_578)),
-                Topic(FaceAnim.NEUTRAL, "You can't; I'm beyond help.", END_DIALOGUE, false),
-                Topic(FaceAnim.NEUTRAL, "I'm okay, thank you.", END_DIALOGUE, false),
+                Topic(Chathead.NEUTRAL, "You can't; I'm beyond help.", END_DIALOGUE, false),
+                Topic(Chathead.NEUTRAL, "I'm okay, thank you.", END_DIALOGUE, false),
             )
         }
         return true

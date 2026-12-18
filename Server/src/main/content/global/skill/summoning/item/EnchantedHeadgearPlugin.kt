@@ -3,7 +3,7 @@ package content.global.skill.summoning.item
 import content.data.Quests
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.player.Player
@@ -150,9 +150,9 @@ class EnchantedHeadgearPlugin : InteractionListener {
                     EnchantedHeadgear.HeadgearType.DEFAULT -> {
                         removeItem(player, item.id)
                         addItem(player, headgear.enchantedItem.id)
-                        sendNPCDialogueLines(player, NPCs.PIKKUPSTIX_6971, FaceAnim.NEUTRAL, false, "Good choice. Here you go, you can now store spells on", "it.")
+                        sendNPCDialogueLines(player, NPCs.PIKKUPSTIX_6971, Chathead.NEUTRAL, false, "Good choice. Here you go, you can now store spells on", "it.")
                         runTask(player, 3) {
-                            sendPlayerDialogue(player, "Excellent. Thank you!", FaceAnim.CALM_TALK)
+                            sendPlayerDialogue(player, "Excellent. Thank you!", Chathead.CALM_TALK)
                         }
                         return true
                     }

@@ -1,7 +1,7 @@
 package content.region.misthalin.varrock.museum.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.map.Location
@@ -13,7 +13,7 @@ class ArtCriticJacquesDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.HALF_GUILTY, "I sit in the sky like a sphinx misunderstood")
+        npcl(Chathead.HALF_GUILTY, "I sit in the sky like a sphinx misunderstood")
         return true
     }
 
@@ -21,7 +21,7 @@ class ArtCriticJacquesDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "I combine a heart of snow to the whiteness of swans;",
                     "I hate the movement that moves the lines;",
                     " ",

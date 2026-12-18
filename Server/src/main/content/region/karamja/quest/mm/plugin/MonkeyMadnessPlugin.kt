@@ -7,7 +7,7 @@ import content.region.karamja.quest.mm.dialogue.*
 import content.region.other.ape_atoll.dialogue.ZooknockAfterBattleDialogueFile
 import content.region.other.ape_atoll.dialogue.ZooknockDialogueFile
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -82,7 +82,7 @@ class MonkeyMadnessPlugin : InteractionListener {
             if (player.equipment.containsItem(Item(Items.MSPEAK_AMULET_4022))) {
                 openDialogue(player, MonkeyChildFirstDialogue(), npc)
             } else {
-                sendNPCDialogue(player, npc.id, "How dare you come near my farmhouse! Guards! Guards! Remove this human!", FaceAnim.OLD_DEFAULT)
+                sendNPCDialogue(player, npc.id, "How dare you come near my farmhouse! Guards! Guards! Remove this human!", Chathead.OLD_DEFAULT)
             }
             return@on true
         }

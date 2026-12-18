@@ -1,7 +1,7 @@
 package content.region.misthalin.lumbridge.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class SethGroatsDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_GUILTY, "M'arnin'... going to milk me cowsies!").also { stage = END_DIALOGUE }
+        npc(Chathead.HALF_GUILTY, "M'arnin'... going to milk me cowsies!").also { stage = END_DIALOGUE }
         return true
     }
 

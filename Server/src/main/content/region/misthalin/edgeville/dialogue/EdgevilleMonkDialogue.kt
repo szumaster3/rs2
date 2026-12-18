@@ -4,7 +4,7 @@ import core.api.getStatLevel
 import core.api.sendMessage
 import core.cache.def.impl.GraphicDefinition
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.skill.Skills
 import core.game.node.entity.npc.NPC
@@ -47,7 +47,7 @@ class EdgevilleMonkDialogue(player: Player? = null) : Dialogue(player) {
             }
         }
 
-        interpreter.sendDialogues(npc, FaceAnim.HALF_GUILTY, "Greetings traveller.")
+        interpreter.sendDialogues(npc, Chathead.HALF_GUILTY, "Greetings traveller.")
         stage = 0
         return true
     }
@@ -61,7 +61,7 @@ class EdgevilleMonkDialogue(player: Player? = null) : Dialogue(player) {
             )
 
             10 -> {
-                interpreter.sendDialogues(npc, FaceAnim.HALF_GUILTY, "Ok.")
+                interpreter.sendDialogues(npc, Chathead.HALF_GUILTY, "Ok.")
                 stage = 11
             }
 
@@ -84,7 +84,7 @@ class EdgevilleMonkDialogue(player: Player? = null) : Dialogue(player) {
             20 -> {
                 interpreter.sendDialogues(
                     npc,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "We like it that way actually! We get disturbed less. We still",
                     "get rather a large amount of travellers looking for",
                     "sanctuary and healing here as it is!"
@@ -94,7 +94,7 @@ class EdgevilleMonkDialogue(player: Player? = null) : Dialogue(player) {
             30 -> {
                 interpreter.sendDialogues(
                     npc,
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "You'll need to talk to Abbot Langley about that. He's",
                     "usually to be found walking the halls of the monastery."
                 )

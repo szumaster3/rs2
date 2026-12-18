@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -30,42 +30,42 @@ class DoricDialogue(private val questStage: Int) : DialogueFile() {
         player ?: return
         when (stage) {
             0 -> if (!isWhetstone) {
-                npcl(FaceAnim.OLD_NORMAL, "My anvils get enough work with my own use. I make pickaxes, and it takes a lot of hard work. If you could get me some more materials, then I could let you use them.")
+                npcl(Chathead.OLD_NORMAL, "My anvils get enough work with my own use. I make pickaxes, and it takes a lot of hard work. If you could get me some more materials, then I could let you use them.")
                 stage = 30
             } else {
-                npcl(FaceAnim.OLD_NORMAL, "The whetstone is for more advanced smithing, but I could let you use it as well as my anvils if you could get me some more materials.")
+                npcl(Chathead.OLD_NORMAL, "The whetstone is for more advanced smithing, but I could let you use it as well as my anvils if you could get me some more materials.")
                 stage = 30
             }
             30 -> showTopics(
-                Topic(FaceAnim.FRIENDLY, "Yes I will get you the materials.", 40),
-                Topic(FaceAnim.HALF_GUILTY, "No, hitting rocks is for the boring people, sorry.", 100),
+                Topic(Chathead.FRIENDLY, "Yes I will get you the materials.", 40),
+                Topic(Chathead.HALF_GUILTY, "No, hitting rocks is for the boring people, sorry.", 100),
             )
-            40 -> npc(FaceAnim.OLD_NORMAL, "Clay is what I use more than anything, to make casts.", "Could you get me 6 clay, 4 copper ore, and 2 iron ore,", "please? I could pay a little, and let you use my anvils.", "Take this pickaxe with you just in case you need it.").also { stage++ }
+            40 -> npc(Chathead.OLD_NORMAL, "Clay is what I use more than anything, to make casts.", "Could you get me 6 clay, 4 copper ore, and 2 iron ore,", "please? I could pay a little, and let you use my anvils.", "Take this pickaxe with you just in case you need it.").also { stage++ }
             41 -> {
-                playerl(FaceAnim.FRIENDLY, "Certainly, I'll be right back!")
+                playerl(Chathead.FRIENDLY, "Certainly, I'll be right back!")
                 startQuest(player, Quests.DORICS_QUEST.questName)
                 if (!inInventory(player, Items.BRONZE_PICKAXE_1265)) addItemOrDrop(player, Items.BRONZE_PICKAXE_1265)
                 stage = END_DIALOGUE
             }
-            100 -> npcl(FaceAnim.OLD_NORMAL, "That is your choice. Nice to meet you anyway.").also { stage = END_DIALOGUE }
+            100 -> npcl(Chathead.OLD_NORMAL, "That is your choice. Nice to meet you anyway.").also { stage = END_DIALOGUE }
         }
     }
 
     private fun handleGiveDoricItemsDialogue(player: Player?) {
         player ?: return
         when (stage) {
-            0 -> npcl(FaceAnim.OLD_NORMAL, "Have you got my materials yet, traveller?").also { stage++ }
+            0 -> npcl(Chathead.OLD_NORMAL, "Have you got my materials yet, traveller?").also { stage++ }
             1 -> if (inInventory(player, Items.CLAY_434, 6) && inInventory(player, Items.COPPER_ORE_436, 4) && inInventory(player, Items.IRON_ORE_440, 2)) {
-                playerl(FaceAnim.HAPPY, "I have everything you need.")
+                playerl(Chathead.HAPPY, "I have everything you need.")
                 stage++
             } else {
-                playerl(FaceAnim.HALF_GUILTY, "Sorry, I don't have them all yet.")
+                playerl(Chathead.HALF_GUILTY, "Sorry, I don't have them all yet.")
                 stage = 50
             }
-            2 -> npcl(FaceAnim.OLD_NORMAL, "Many thanks. Pass them here, please. I can spare you some coins for your trouble, and please use my anvils any time you want.").also { stage++ }
+            2 -> npcl(Chathead.OLD_NORMAL, "Many thanks. Pass them here, please. I can spare you some coins for your trouble, and please use my anvils any time you want.").also { stage++ }
             3 -> {
                 if (!inInventory(player, Items.CLAY_434, 6) || !inInventory(player, Items.COPPER_ORE_436, 4) || !inInventory(player, Items.IRON_ORE_440, 2)) {
-                    npcl(FaceAnim.OLD_NORMAL, "Not to worry, stick at it. Remember, I need 6 clay, 4 copper ore, and 2 iron ore.")
+                    npcl(Chathead.OLD_NORMAL, "Not to worry, stick at it. Remember, I need 6 clay, 4 copper ore, and 2 iron ore.")
                     stage = END_DIALOGUE
                     return
                 }
@@ -75,12 +75,12 @@ class DoricDialogue(private val questStage: Int) : DialogueFile() {
                 }
                 stage = END_DIALOGUE
             }
-            50 -> npcl(FaceAnim.OLD_NORMAL, "Not to worry, stick at it. Remember, I need 6 clay, 4 copper ore, and 2 iron ore.").also { stage++ }
+            50 -> npcl(Chathead.OLD_NORMAL, "Not to worry, stick at it. Remember, I need 6 clay, 4 copper ore, and 2 iron ore.").also { stage++ }
             51 -> showTopics(
-                Topic(FaceAnim.HALF_ASKING, "Where can I find those?", 52),
-                Topic(FaceAnim.HAPPY, "Certainly, I'll be right back.", END_DIALOGUE),
+                Topic(Chathead.HALF_ASKING, "Where can I find those?", 52),
+                Topic(Chathead.HAPPY, "Certainly, I'll be right back.", END_DIALOGUE),
             )
-            52 -> npcl(FaceAnim.OLD_NORMAL, "You'll be able to find all those ores in the rocks just inside the Dwarven Mine. Head east from here and you'll find the entrance in the side of Ice Mountain.").also { stage = END_DIALOGUE }
+            52 -> npcl(Chathead.OLD_NORMAL, "You'll be able to find all those ores in the rocks just inside the Dwarven Mine. Head east from here and you'll find the entrance in the side of Ice Mountain.").also { stage = END_DIALOGUE }
         }
     }
 }

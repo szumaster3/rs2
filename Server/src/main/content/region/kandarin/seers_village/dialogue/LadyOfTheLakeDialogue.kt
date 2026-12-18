@@ -6,7 +6,7 @@ import content.data.GameAttributes
 import core.api.*
 import core.game.container.impl.EquipmentContainer
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
@@ -32,21 +32,21 @@ class LadyOfTheLakeDialogue(player: Player? = null) : Dialogue(player) {
 
         if (!isQuestComplete(player, Quests.MERLINS_CRYSTAL.questName)) {
             when (stage) {
-                0 -> npcl(FaceAnim.NEUTRAL, "Good day to you sir.").also { stage++ }
+                0 -> npcl(Chathead.NEUTRAL, "Good day to you sir.").also { stage++ }
                 1 -> showTopics(
-                    Topic(FaceAnim.NEUTRAL, "Who are you?", 2),
-                    Topic(FaceAnim.NEUTRAL, "Good day.", 5),
-                    IfTopic(FaceAnim.NEUTRAL, "I seek the sword Excalibur.", 10, canSeekSword),
+                    Topic(Chathead.NEUTRAL, "Who are you?", 2),
+                    Topic(Chathead.NEUTRAL, "Good day.", 5),
+                    IfTopic(Chathead.NEUTRAL, "I seek the sword Excalibur.", 10, canSeekSword),
                 )
-                2 -> npcl(FaceAnim.NEUTRAL, "I am the Lady of the Lake.").also { stage = END_DIALOGUE }
-                5 -> npcl(FaceAnim.NEUTRAL, "Good day to you ${if (player!!.isMale) "sir" else "madam"}.").also { stage = END_DIALOGUE }
-                10 -> npcl(FaceAnim.NEUTRAL, "Aye, I have that artefact in my possession.").also { stage++ }
-                11 -> npcl(FaceAnim.NEUTRAL, "'Tis very valuable, and not an artefact to be given away lightly.").also { stage++ }
-                12 -> npcl(FaceAnim.NEUTRAL, "I would want to give it away only to one who is worthy and good.").also { stage++ }
-                13 -> playerl(FaceAnim.NEUTRAL, "And how am I meant to prove that?").also { stage++ }
-                14 -> npcl(FaceAnim.NEUTRAL, "I shall set a test for you.").also { stage++ }
-                15 -> npcl(FaceAnim.NEUTRAL, "First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there.").also { stage++ }
-                16 -> playerl(FaceAnim.NEUTRAL, "Ok. That seems easy enough.").also {
+                2 -> npcl(Chathead.NEUTRAL, "I am the Lady of the Lake.").also { stage = END_DIALOGUE }
+                5 -> npcl(Chathead.NEUTRAL, "Good day to you ${if (player!!.isMale) "sir" else "madam"}.").also { stage = END_DIALOGUE }
+                10 -> npcl(Chathead.NEUTRAL, "Aye, I have that artefact in my possession.").also { stage++ }
+                11 -> npcl(Chathead.NEUTRAL, "'Tis very valuable, and not an artefact to be given away lightly.").also { stage++ }
+                12 -> npcl(Chathead.NEUTRAL, "I would want to give it away only to one who is worthy and good.").also { stage++ }
+                13 -> playerl(Chathead.NEUTRAL, "And how am I meant to prove that?").also { stage++ }
+                14 -> npcl(Chathead.NEUTRAL, "I shall set a test for you.").also { stage++ }
+                15 -> npcl(Chathead.NEUTRAL, "First I need you to travel to Port Sarim. Then go to the upstairs room of the jeweller's shop there.").also { stage++ }
+                16 -> playerl(Chathead.NEUTRAL, "Ok. That seems easy enough.").also {
                     setAttribute(player!!, GameAttributes.ATTR_STATE_TALK_LADY, true)
                     setAttribute(player!!, GameAttributes.ATTR_STATE_TALK_BEGGAR, false)
                     stage = 58
@@ -58,7 +58,7 @@ class LadyOfTheLakeDialogue(player: Player? = null) : Dialogue(player) {
             when (stage) {
                 0 -> {
                     if (Diary.hasClaimedLevelRewards(player, DiaryType.SEERS_VILLAGE, 2) && inEquipmentOrInventory(player, Items.EXCALIBUR_35)) {
-                        npcl(FaceAnim.HAPPY, "I am the Lady of the Lake.")
+                        npcl(Chathead.HAPPY, "I am the Lady of the Lake.")
                         stage = 110
                     } else {
                         npc("Good day to you, " + (if (player!!.isMale) "sir" else "madam") + ".")
@@ -111,12 +111,12 @@ class LadyOfTheLakeDialogue(player: Player? = null) : Dialogue(player) {
                 116 -> npc("I made the blade more powerful, and also gave it a", "rather healthy effect when you use the special.").also { stage++ }
                 117 -> player("Thanks!").also { stage = 58 }
                 1 -> showTopics(
-                    Topic(FaceAnim.NEUTRAL, "Who are you?", 2),
-                    Topic(FaceAnim.NEUTRAL, "Good day.", 5),
-                    IfTopic(FaceAnim.NEUTRAL, "I seek the sword Excalibur.", 50, missingSword),
+                    Topic(Chathead.NEUTRAL, "Who are you?", 2),
+                    Topic(Chathead.NEUTRAL, "Good day.", 5),
+                    IfTopic(Chathead.NEUTRAL, "I seek the sword Excalibur.", 50, missingSword),
                 )
-                2 -> npcl(FaceAnim.NEUTRAL, "I am the Lady of the Lake.").also { stage = END_DIALOGUE }
-                5 -> npcl(FaceAnim.NEUTRAL, "Good day to you ${if (player!!.isMale) "sir" else "madam"}.").also { stage = 58 }
+                2 -> npcl(Chathead.NEUTRAL, "I am the Lady of the Lake.").also { stage = END_DIALOGUE }
+                5 -> npcl(Chathead.NEUTRAL, "Good day to you ${if (player!!.isMale) "sir" else "madam"}.").also { stage = 58 }
                 50 -> npc("... But you have already proved thyself to be worthy", "of wielding it once already. I shall return it to you", "if you can prove yourself to still be worthy.").also { stage++ }
                 51 -> player("... And how can I do that?").also { stage++ }
                 52 -> npc("Why, by proving yourself to be above material goods.").also { stage++ }

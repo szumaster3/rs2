@@ -2,7 +2,7 @@ package content.region.desert.al_kharid.plugin
 
 import content.global.skill.agility.AgilityHandler
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -32,10 +32,10 @@ class ShantayPassPlugin : InteractionListener {
         on(NPCs.SHANTAY_836, IntType.NPC, "buy-pass") { player, _ ->
             when {
                 freeSlots(player) == 0 && amountInInventory(player, Items.COINS_995) != 5 -> {
-                    sendNPCDialogue(player, NPCs.SHANTAY_836, "Sorry friend, you'll need more inventory space to buy a pass.", FaceAnim.NEUTRAL)
+                    sendNPCDialogue(player, NPCs.SHANTAY_836, "Sorry friend, you'll need more inventory space to buy a pass.", Chathead.NEUTRAL)
                 }
                 !removeItem(player, Item(Items.COINS_995, 5)) -> {
-                    sendNPCDialogue(player, NPCs.SHANTAY_836, "Sorry friend, the Shantay Pass is 5 gold coins. You don't seem to have enough money!", FaceAnim.NEUTRAL)
+                    sendNPCDialogue(player, NPCs.SHANTAY_836, "Sorry friend, the Shantay Pass is 5 gold coins. You don't seem to have enough money!", Chathead.NEUTRAL)
                 }
                 else -> {
                     sendItemDialogue(player, Items.SHANTAY_PASS_1854, "You purchase a Shantay Pass.")
@@ -84,7 +84,7 @@ class ShantayPassPlugin : InteractionListener {
                         player,
                         NPCs.SHANTAY_GUARD_STILL_838,
                         "You need a Shantay pass to get through this gate. See Shantay, he will sell you one for a very reasonable price.",
-                        FaceAnim.NEUTRAL
+                        Chathead.NEUTRAL
                     )
                 } else {
                     sendMessage(player, "You go through the gate.")
@@ -105,7 +105,7 @@ class ShantayPassPlugin : InteractionListener {
 
             if (goingSouth) {
                 if (!inInventory(player, Items.SHANTAY_PASS_1854, 1)) {
-                    sendNPCDialogue(player, NPCs.SHANTAY_GUARD_STILL_838, "You need a Shantay pass to get through this gate. See Shantay, he will sell you one for a very reasonable price.", FaceAnim.NEUTRAL)
+                    sendNPCDialogue(player, NPCs.SHANTAY_GUARD_STILL_838, "You need a Shantay pass to get through this gate. See Shantay, he will sell you one for a very reasonable price.", Chathead.NEUTRAL)
                     return@on true
                 }
 

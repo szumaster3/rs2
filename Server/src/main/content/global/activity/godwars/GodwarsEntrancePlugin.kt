@@ -1,7 +1,7 @@
 package content.global.activity.godwars
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -38,7 +38,7 @@ class GodwarsEntrancePlugin : InteractionListener {
                 return@on true
             }
             if (getVarbit(player, 3936) == 0) {
-                sendNPCDialogue(player, NPCs.KNIGHT_6201, "Cough... Hey, over here.", FaceAnim.HALF_GUILTY)
+                sendNPCDialogue(player, NPCs.KNIGHT_6201, "Cough... Hey, over here.", Chathead.HALF_GUILTY)
                 return@on true
             }
             val endLoc = Location(2882, 5311, 2)

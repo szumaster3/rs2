@@ -6,7 +6,7 @@ import content.region.other.tutorial_island.plugin.TutorialSupplies
 import content.region.other.tutorial_island.plugin.TutorialSupplies.Supply
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.GroundItemManager
@@ -32,9 +32,9 @@ class MagicInstructorDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         when (tutStage) {
-            67 -> playerl(FaceAnim.FRIENDLY, "Hello.")
-            69 -> npc(FaceAnim.FRIENDLY, "Good. This is a list of your spells. Currently you can", "only cast one offensive spell called Wind Strike. Let's", "try it out on one of those chickens.")
-            71 -> npc(FaceAnim.FRIENDLY, "Well you're all finished here now. I'll give you a", "reasonable number of runes when you leave.")
+            67 -> playerl(Chathead.FRIENDLY, "Hello.")
+            69 -> npc(Chathead.FRIENDLY, "Good. This is a list of your spells. Currently you can", "only cast one offensive spell called Wind Strike. Let's", "try it out on one of those chickens.")
+            71 -> npc(Chathead.FRIENDLY, "Well you're all finished here now. I'll give you a", "reasonable number of runes when you leave.")
             else -> return false
         }
         return true
@@ -52,7 +52,7 @@ class MagicInstructorDialogue(player: Player? = null) : Dialogue(player) {
         when (tutStage) {
             67 -> when (stage) {
                 0 -> {
-                    npc(FaceAnim.FRIENDLY, "Good day, newcomer. My name is Terrova. I'm here", "to tell you about$DARK_BLUE Magic</col>. Let's start by opening your", "spell list.")
+                    npc(Chathead.FRIENDLY, "Good day, newcomer. My name is Terrova. I'm here", "to tell you about$DARK_BLUE Magic</col>. Let's start by opening your", "spell list.")
                     stage++
                 }
                 1 -> {
@@ -85,15 +85,15 @@ class MagicInstructorDialogue(player: Player? = null) : Dialogue(player) {
                     stage++
                 }
                 1 -> when (buttonId) {
-                    1 -> playerl(FaceAnim.NEUTRAL, "I'm ready to go now, thank you.").also { stage++ }
-                    2 -> playerl(FaceAnim.NEUTRAL, "No.").also { stage = END_DIALOGUE }
+                    1 -> playerl(Chathead.NEUTRAL, "I'm ready to go now, thank you.").also { stage++ }
+                    2 -> playerl(Chathead.NEUTRAL, "No.").also { stage = END_DIALOGUE }
                 }
-                2 -> npcl(FaceAnim.HAPPY, "Good good. I've deactivated the protective spells around the island so now you can teleport yourself out of here").also { stage++ }
+                2 -> npcl(Chathead.HAPPY, "Good good. I've deactivated the protective spells around the island so now you can teleport yourself out of here").also { stage++ }
                 3 -> sendNPCDialogue(player, npc.id, "When you get to the mainland you will find yourself in the town of Lumbridge. If you want some ideas on where to go next, talk to my friend Phileas, also known as the Lumbridge Guide.").also { stage++ }
-                4 -> npcl(FaceAnim.HAPPY, "He is holding a big staff with a question mark on the end. He also has a white beard and carries a rucksack full of scrolls.").also { stage++ }
+                4 -> npcl(Chathead.HAPPY, "He is holding a big staff with a question mark on the end. He also has a white beard and carries a rucksack full of scrolls.").also { stage++ }
                 5 -> player.dialogueInterpreter.sendItemMessage(5079, "When you get to Lumbridge, look for this icon on your minimap.").also { stage++ }
                 6 -> sendItemDialogue(player, 5079, "The Lumbridge Guide should be standing slightly to the north-east of the castle's courtyard.").also { stage++ }
-                7 -> npcl(FaceAnim.HAPPY, "If all else fails visit the ${GameWorld.settings!!.name} website for information on quests, skills and minigames.").also { stage++ }
+                7 -> npcl(Chathead.HAPPY, "If all else fails visit the ${GameWorld.settings!!.name} website for information on quests, skills and minigames.").also { stage++ }
                 8 -> {
                     end()
                     setAttribute(player, GameAttributes.TUTORIAL_STAGE, 72)

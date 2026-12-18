@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.interaction.QueueStrength
 import core.game.node.entity.npc.NPC
@@ -45,7 +45,7 @@ class SirPercivalDialogue(val interactionType: String) : DialogueFile() {
                     }
                 } else {
                     if (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) >= 50) {
-                        npcl(FaceAnim.NEUTRAL, "I said I will see you there then!").also { stage = END_DIALOGUE }
+                        npcl(Chathead.NEUTRAL, "I said I will see you there then!").also { stage = END_DIALOGUE }
                     } else if (getQuestStage(player!!, Quests.HOLY_GRAIL.questName) == 40) {
                         createSirAndSpeak()
                         stage = 2
@@ -60,32 +60,32 @@ class SirPercivalDialogue(val interactionType: String) : DialogueFile() {
                 stage++
             }
             2 -> showTopics(
-                Topic(FaceAnim.NEUTRAL, "How did you end up in a sack?", 3),
-                Topic(FaceAnim.NEUTRAL, "Come with me, I shall make you a king.", STAGE_COME_KING),
-                Topic(FaceAnim.NEUTRAL, "Your father wishes to speak to you.", STAGE_FATHER_SPEAK),
+                Topic(Chathead.NEUTRAL, "How did you end up in a sack?", 3),
+                Topic(Chathead.NEUTRAL, "Come with me, I shall make you a king.", STAGE_COME_KING),
+                Topic(Chathead.NEUTRAL, "Your father wishes to speak to you.", STAGE_FATHER_SPEAK),
             )
-            3 -> npcl(FaceAnim.NEUTRAL, "It's a little embarrassing really.").also { stage++ }
-            4 -> npcl(FaceAnim.NEUTRAL, "After going on a long and challenging quest to retrieve the boots of Arkaneeses, defeating many powerful enemies on the way, I fell into a goblin trap!").also { stage++ }
-            5 -> npcl(FaceAnim.NEUTRAL, "I've been kept as a slave here for the last 3 months!").also { stage++ }
-            6 -> npcl(FaceAnim.NEUTRAL, "A day or so ago, they decided it was a fun game to put me in this sack: then they forgot about me!").also { stage++
+            3 -> npcl(Chathead.NEUTRAL, "It's a little embarrassing really.").also { stage++ }
+            4 -> npcl(Chathead.NEUTRAL, "After going on a long and challenging quest to retrieve the boots of Arkaneeses, defeating many powerful enemies on the way, I fell into a goblin trap!").also { stage++ }
+            5 -> npcl(Chathead.NEUTRAL, "I've been kept as a slave here for the last 3 months!").also { stage++ }
+            6 -> npcl(Chathead.NEUTRAL, "A day or so ago, they decided it was a fun game to put me in this sack: then they forgot about me!").also { stage++
             }
 
-            7 -> npcl(FaceAnim.NEUTRAL, "I'm now very hungry, and my bones feel very stiff.").also { stage++ }
+            7 -> npcl(Chathead.NEUTRAL, "I'm now very hungry, and my bones feel very stiff.").also { stage++ }
             8 -> showTopics(
-                Topic(FaceAnim.NEUTRAL, "Come with me, I shall make you a king.", STAGE_COME_KING),
-                Topic(FaceAnim.NEUTRAL, "Your father wishes to speak to you.", STAGE_FATHER_SPEAK),
+                Topic(Chathead.NEUTRAL, "Come with me, I shall make you a king.", STAGE_COME_KING),
+                Topic(Chathead.NEUTRAL, "Your father wishes to speak to you.", STAGE_FATHER_SPEAK),
             )
-            STAGE_COME_KING -> npcl(FaceAnim.THINKING, "What are you talking about?").also { stage++ }
-            11 -> npcl(FaceAnim.THINKING, "The king of where?").also { stage++ }
-            12 -> playerl(FaceAnim.NEUTRAL, "Your father is apparently someone called the Fisher King. He is dying and wishes you to be his heir.").also { stage++ }
-            STAGE_BEEN_TOLD -> npcl(FaceAnim.SAD, "I have been told that before.").also { stage++ }
-            14 -> npcl(FaceAnim.SAD, "I have not been able to find that castle again though...").also { stage++ }
-            15 -> playerl(FaceAnim.NEUTRAL, "Well, I do have the means to get us there - a magic whistle!").also { stage++ }
+            STAGE_COME_KING -> npcl(Chathead.THINKING, "What are you talking about?").also { stage++ }
+            11 -> npcl(Chathead.THINKING, "The king of where?").also { stage++ }
+            12 -> playerl(Chathead.NEUTRAL, "Your father is apparently someone called the Fisher King. He is dying and wishes you to be his heir.").also { stage++ }
+            STAGE_BEEN_TOLD -> npcl(Chathead.SAD, "I have been told that before.").also { stage++ }
+            14 -> npcl(Chathead.SAD, "I have not been able to find that castle again though...").also { stage++ }
+            15 -> playerl(Chathead.NEUTRAL, "Well, I do have the means to get us there - a magic whistle!").also { stage++ }
             16 -> {
                 if (inInventory(player!!, Items.MAGIC_WHISTLE_16)) {
                     sendDialogueLines(player!!, "You give a whistle to Sir Percival. You tell sir Percival what to do", "with the whistle.").also { stage++ }
                 } else {
-                    playerl(FaceAnim.NEUTRAL, "Or... I thought I did.")
+                    playerl(Chathead.NEUTRAL, "Or... I thought I did.")
                     stage = END_DIALOGUE
                 }
             }
@@ -98,13 +98,13 @@ class SirPercivalDialogue(val interactionType: String) : DialogueFile() {
                     stage = END_DIALOGUE
                     return
                 }
-                npcl(FaceAnim.NEUTRAL, "Ok, I will see you there then!").also {
+                npcl(Chathead.NEUTRAL, "Ok, I will see you there then!").also {
                     setQuestStage(player!!, Quests.HOLY_GRAIL.questName, 50)
                     stage = END_DIALOGUE
                 }
             }
-            STAGE_FATHER_SPEAK -> npcl(FaceAnim.NEUTRAL, "My father? You have spoken to him recently?").also { stage++ }
-            31 -> playerl(FaceAnim.NEUTRAL, "He is dying and wishes you to be his heir.").also { stage = STAGE_BEEN_TOLD }
+            STAGE_FATHER_SPEAK -> npcl(Chathead.NEUTRAL, "My father? You have spoken to him recently?").also { stage++ }
+            31 -> playerl(Chathead.NEUTRAL, "He is dying and wishes you to be his heir.").also { stage = STAGE_BEEN_TOLD }
         }
     }
 
@@ -123,6 +123,6 @@ class SirPercivalDialogue(val interactionType: String) : DialogueFile() {
             }
         }
 
-        npcl(FaceAnim.HAPPY, "Wow, thank you! I could hardly breathe in there!")
+        npcl(Chathead.HAPPY, "Wow, thank you! I could hardly breathe in there!")
     }
 }

@@ -6,7 +6,7 @@ import core.api.finishQuest
 import core.api.getQuestStage
 import core.api.startQuest
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.Skillcape.isMaster
 import core.game.global.Skillcape.purchase
 import core.game.node.entity.npc.NPC
@@ -29,7 +29,7 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
             stage = 1000
             return true
         }
-        player(FaceAnim.FRIENDLY, "Hello there.")
+        player(Chathead.FRIENDLY, "Hello there.")
         stage = 0
         return true
     }
@@ -45,13 +45,13 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     10, 20 -> {
-                        npc(FaceAnim.FRIENDLY, "Hello again.")
+                        npc(Chathead.FRIENDLY, "Hello again.")
                         stage = 40
                     }
 
                     99 -> {
                         npc(
-                            FaceAnim.FRIENDLY,
+                            Chathead.FRIENDLY,
                             "I have word from Sanfew that you have been very",
                             "helpful in assisting him with his preparations for the",
                             "purification ritual. As promised I will now teach you the",
@@ -61,7 +61,7 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     else -> {
-                        npc(FaceAnim.FRIENDLY, "What brings you to our holy monument?")
+                        npc(Chathead.FRIENDLY, "What brings you to our holy monument?")
                         stage = 1
                     }
                 }
@@ -82,24 +82,24 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
 
             2 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.ASKING, "Who are you?")
+                    player(Chathead.ASKING, "Who are you?")
                     stage = 10
                 }
 
                 2 -> {
-                    player(FaceAnim.FRIENDLY, "I'm in search of a quest.")
+                    player(Chathead.FRIENDLY, "I'm in search of a quest.")
                     stage = 20
                 }
 
                 3 -> {
-                    player(FaceAnim.ASKING, "Did you build this?")
+                    player(Chathead.ASKING, "Did you build this?")
                     stage = 30
                 }
             }
 
             10 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "We are the druids of Guthix. We worship our god at",
                     "our famous stone circles. You will find them located",
                     "throughout these lands.",
@@ -108,19 +108,19 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             11 -> {
-                player(FaceAnim.NEUTRAL, "Well, I'll be on my way now.")
+                player(Chathead.NEUTRAL, "Well, I'll be on my way now.")
                 stage = 12
             }
 
             12 -> {
-                npc(FaceAnim.FRIENDLY, "Goodbye adventurer. I feel we shall meet again.")
+                npc(Chathead.FRIENDLY, "Goodbye adventurer. I feel we shall meet again.")
                 stage = 13
             }
 
             13 -> end()
             30 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "What, personally? No, of course I didn't. However, our",
                     "four fathers did. The first Druids of Guthix built many",
                     "stone circles across these lands over eight hundred",
@@ -131,7 +131,7 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
 
             31 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Unfortunately we only know of two remaining and of",
                     "those only one is usable by us anymore.",
                 )
@@ -139,13 +139,13 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             32 -> {
-                player(FaceAnim.NEUTRAL, "Well, I'll be on my way now.")
+                player(Chathead.NEUTRAL, "Well, I'll be on my way now.")
                 stage = 12
             }
 
             20 -> {
                 npc(
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "Hmm. I think I may have a worthwhile quest for you",
                     "actually. I don't know if you are familiar with the stone",
                     "circle south of Varrock or not, but...",
@@ -155,7 +155,7 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
 
             21 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "That used to be our stone circle. Unfortunately,",
                     "many years ago, dark wizards cast a wicked spell",
                     "upon it so that they could corrupt its power for their",
@@ -166,7 +166,7 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
 
             22 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "When they cursed the rocks for their rituals, they made",
                     "them useless to us and our magics. We require a brave",
                     "adventurer to go on a quest for us to help purify the",
@@ -182,19 +182,19 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
 
             24 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_GUILTY, "Ok, I will try and help.")
+                    player(Chathead.HALF_GUILTY, "Ok, I will try and help.")
                     stage = 26
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_GUILTY, "No, that doesn't sound very interesting.")
+                    player(Chathead.HALF_GUILTY, "No, that doesn't sound very interesting.")
                     stage = 25
                 }
             }
 
             25 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "I will not try and change your mind adventurer. Some",
                     "day when you have matured you may reconsider your",
                     "position. We will wait until then.",
@@ -204,7 +204,7 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
 
             26 -> {
                 npc(
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "Excellent. Go to the village south of this place and speak",
                     "to my fellow Sanfew who is working on the purification",
                     "ritual. He knows better than I what is required to",
@@ -215,14 +215,14 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             27 -> {
-                player(FaceAnim.HAPPY, "Will do.")
+                player(Chathead.HAPPY, "Will do.")
                 stage = 28
             }
 
             28 -> end()
             40 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "You will need to speak to my fellow druid Sanfew in",
                     "the village south of here to continue in your quest",
                     "adventurer.",
@@ -238,29 +238,29 @@ class KaqemeexDialogue(player: Player? = null) : Dialogue(player) {
 
             500 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_ASKING, "Who are you?")
+                    player(Chathead.HALF_ASKING, "Who are you?")
                     stage = 10
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_ASKING, "Did you build this?")
+                    player(Chathead.HALF_ASKING, "Did you build this?")
                     stage = 30
                 }
             }
 
             501 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HAPPY, "Can I buy a Skillcape of Herblore?")
+                    player(Chathead.HAPPY, "Can I buy a Skillcape of Herblore?")
                     stage = 800
                 }
 
                 2 -> {
-                    player(FaceAnim.ASKING, "Who are you?")
+                    player(Chathead.ASKING, "Who are you?")
                     stage = 10
                 }
 
                 3 -> {
-                    player(FaceAnim.HALF_ASKING, "Did you build this?")
+                    player(Chathead.HALF_ASKING, "Did you build this?")
                     stage = 30
                 }
             }

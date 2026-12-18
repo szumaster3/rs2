@@ -5,7 +5,7 @@ import core.api.*
 import core.api.utils.CameraShakeType
 import core.api.utils.PlayerCamera
 import core.game.component.Component
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.event.EventHook
 import core.game.event.SelfDeathEvent
 import core.game.interaction.MovementPulse
@@ -166,14 +166,14 @@ abstract class Cutscene(val player: Player) {
      * Updates the dialogue of an NPC during the cutscene.
      *
      * @param npcId The ID of the NPC.
-     * @param expression The facial expression of the NPC.
+     * @param chathead The chathead of the NPC.
      * @param message The message to display.
      * @param onContinue The action to perform when the dialogue is continued.
      * @param hide Whether to hide the dialogue after it's shown.
      */
-    fun dialogueUpdate(npcId: Int, expression: FaceAnim, message: String, onContinue: () -> Unit = { incrementStage() }, hide: Boolean = false) {
+    fun dialogueUpdate(npcId: Int, chathead: Chathead, message: String, onContinue: () -> Unit = { incrementStage() }, hide: Boolean = false) {
         logCutscene("Sending NPC dialogue update.")
-        sendNPCDialogue(player, npcId, message, expression)
+        sendNPCDialogue(player, npcId, message, chathead)
         player.dialogueInterpreter.addAction { _, _ -> onContinue.invoke() }
     }
 
@@ -181,13 +181,13 @@ abstract class Cutscene(val player: Player) {
      * Updates the dialogue with multiple lines for an NPC during the cutscene.
      *
      * @param npcId The ID of the NPC.
-     * @param expression The facial expression of the NPC.
+     * @param chathead The facial chathead of the NPC.
      * @param message The messages to display.
      * @param onContinue The action to perform when the dialogue is continued.
      */
-    fun dialogueLinesUpdate(npcId: Int, expression: FaceAnim, vararg message: String, onContinue: () -> Unit = { incrementStage() }) {
+    fun dialogueLinesUpdate(npcId: Int, chathead: Chathead, vararg message: String, onContinue: () -> Unit = { incrementStage() }) {
         logCutscene("Sending NPC dialogue lines update.")
-        sendNPCDialogueLines(player, npcId, expression, true, *message)
+        sendNPCDialogueLines(player, npcId, chathead, true, *message)
         player.dialogueInterpreter.addAction { _, _ -> onContinue.invoke() }
     }
 
@@ -221,15 +221,15 @@ abstract class Cutscene(val player: Player) {
     }
 
     /**
-     * Updates the player's dialogue with a message and a facial expression during the cutscene.
+     * Updates the player's dialogue with a message and a facial chathead during the cutscene.
      *
-     * @param expression The facial expression of the player.
+     * @param chathead The facial chathead of the player.
      * @param message The message to display.
      * @param onContinue The action to perform when the dialogue is continued.
      */
-    fun playerDialogueUpdate(expression: FaceAnim, message: String, onContinue: () -> Unit = { incrementStage() }) {
+    fun playerDialogueUpdate(chathead: Chathead, message: String, onContinue: () -> Unit = { incrementStage() }) {
         logCutscene("Sending player dialogue update")
-        sendPlayerDialogue(player, message, expression)
+        sendPlayerDialogue(player, message, chathead)
         player.dialogueInterpreter.addAction { _, _ -> onContinue.invoke() }
     }
 

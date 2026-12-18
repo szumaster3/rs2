@@ -3,7 +3,7 @@ package content.global.skill.summoning.familiar.dialogue
 import core.api.anyInEquipment
 import core.api.anyInInventory
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -32,11 +32,11 @@ class ThornySnailDialogue : Dialogue {
 
         stage = 0
         when (branch) {
-            0 -> npcl(FaceAnim.OLD_NORMAL, "...")
-            1 -> npcl(FaceAnim.OLD_NORMAL, "All this running around the place is fun!")
-            2 -> npcl(FaceAnim.CHILD_NEUTRAL, "I think my stomach is drying out...")
-            3 -> npcl(FaceAnim.CHILD_NEUTRAL, "Okay, I have to ask, what are those things you people totter about on?")
-            4 -> npcl(FaceAnim.OLD_NORMAL, "Can you slow down?")
+            0 -> npcl(Chathead.OLD_NORMAL, "...")
+            1 -> npcl(Chathead.OLD_NORMAL, "All this running around the place is fun!")
+            2 -> npcl(Chathead.CHILD_NEUTRAL, "I think my stomach is drying out...")
+            3 -> npcl(Chathead.CHILD_NEUTRAL, "Okay, I have to ask, what are those things you people totter about on?")
+            4 -> npcl(Chathead.OLD_NORMAL, "Can you slow down?")
         }
 
         return true
@@ -45,40 +45,40 @@ class ThornySnailDialogue : Dialogue {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (branch) {
             0 -> when (stage) {
-                0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "..."); stage++ }
-                1 -> { playerl(FaceAnim.FRIENDLY, "What's the matter?"); stage++ }
-                2 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Check your head..."); stage++ }
-                3 -> { playerl(FaceAnim.FRIENDLY, "What about it... Oh, wait! Oh, this is pretty awkward..."); stage++ }
-                4 -> { npcl(FaceAnim.CHILD_NEUTRAL, "You're wearing the spine of one of my relatives as a hat..."); stage++ }
-                5 -> { playerl(FaceAnim.FRIENDLY, "Well more of a faux-pas, then."); stage++ }
-                6 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Just a bit..."); stage = END_DIALOGUE }
+                0 -> { npcl(Chathead.CHILD_NEUTRAL, "..."); stage++ }
+                1 -> { playerl(Chathead.FRIENDLY, "What's the matter?"); stage++ }
+                2 -> { npcl(Chathead.CHILD_NEUTRAL, "Check your head..."); stage++ }
+                3 -> { playerl(Chathead.FRIENDLY, "What about it... Oh, wait! Oh, this is pretty awkward..."); stage++ }
+                4 -> { npcl(Chathead.CHILD_NEUTRAL, "You're wearing the spine of one of my relatives as a hat..."); stage++ }
+                5 -> { playerl(Chathead.FRIENDLY, "Well more of a faux-pas, then."); stage++ }
+                6 -> { npcl(Chathead.CHILD_NEUTRAL, "Just a bit..."); stage = END_DIALOGUE }
             }
 
             1 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "I'll bet it's a step up from your usually sedentary lifestyle!"); stage++ }
-                1 -> { npcl(FaceAnim.OLD_NORMAL, "True, but it's mostly seeing the sort of sights you don't get at home."); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "Such as?"); stage++ }
-                3 -> { npcl(FaceAnim.OLD_NORMAL, "Living things for a start."); stage++ }
-                4 -> { playerl(FaceAnim.FRIENDLY, "Those are in short supply in Mort Myre, I admit."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "I'll bet it's a step up from your usually sedentary lifestyle!"); stage++ }
+                1 -> { npcl(Chathead.OLD_NORMAL, "True, but it's mostly seeing the sort of sights you don't get at home."); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "Such as?"); stage++ }
+                3 -> { npcl(Chathead.OLD_NORMAL, "Living things for a start."); stage++ }
+                4 -> { playerl(Chathead.FRIENDLY, "Those are in short supply in Mort Myre, I admit."); stage = END_DIALOGUE }
             }
 
             2 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Your stomach? How do you know how it's feeling?"); stage++ }
-                1 -> { npcl(FaceAnim.OLD_NORMAL, "I am walking on it, you know..."); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "Urrgh..."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Your stomach? How do you know how it's feeling?"); stage++ }
+                1 -> { npcl(Chathead.OLD_NORMAL, "I am walking on it, you know..."); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "Urrgh..."); stage = END_DIALOGUE }
             }
 
             3 -> when (stage) {
-                0 -> { playerl(FaceAnim.HALF_ASKING, "You mean my legs?"); stage++ }
-                1 -> { npcl(FaceAnim.OLD_NORMAL, "Yes, those. How are you supposed to eat anything through them?"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "Well, we don't. That's what our mouths are for."); stage++ }
-                3 -> { npcl(FaceAnim.OLD_NORMAL, "Oh, right! I thought those were for expelling waste gas and hot air!"); stage++ }
-                4 -> { playerl(FaceAnim.HALF_ASKING, "Well, for a lot of people they are."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.HALF_ASKING, "You mean my legs?"); stage++ }
+                1 -> { npcl(Chathead.OLD_NORMAL, "Yes, those. How are you supposed to eat anything through them?"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "Well, we don't. That's what our mouths are for."); stage++ }
+                3 -> { npcl(Chathead.OLD_NORMAL, "Oh, right! I thought those were for expelling waste gas and hot air!"); stage++ }
+                4 -> { playerl(Chathead.HALF_ASKING, "Well, for a lot of people they are."); stage = END_DIALOGUE }
             }
 
             4 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Are we going too fast for you?"); stage++ }
-                1 -> { npcl(FaceAnim.OLD_NORMAL, "I bet if you had to run on your internal organs you'd want a break now and then!"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Are we going too fast for you?"); stage++ }
+                1 -> { npcl(Chathead.OLD_NORMAL, "I bet if you had to run on your internal organs you'd want a break now and then!"); stage = END_DIALOGUE }
             }
         }
 

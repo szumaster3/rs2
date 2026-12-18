@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue.spirit
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -34,10 +34,10 @@ class SpiritJellyDialogue : Dialogue {
         }
 
         when (branch) {
-            0 -> npcl(FaceAnim.OLD_NORMAL, "Play play play play!")
-            1 -> npcl(FaceAnim.OLD_NORMAL, "It's playtime now!")
-            2 -> npcl(FaceAnim.OLD_NORMAL, "Can we go over there now, pleasepleasepleasepleeeeeease?")
-            3 -> npcl(FaceAnim.OLD_NORMAL, "What game are we playing now?")
+            0 -> npcl(Chathead.OLD_NORMAL, "Play play play play!")
+            1 -> npcl(Chathead.OLD_NORMAL, "It's playtime now!")
+            2 -> npcl(Chathead.OLD_NORMAL, "Can we go over there now, pleasepleasepleasepleeeeeease?")
+            3 -> npcl(Chathead.OLD_NORMAL, "What game are we playing now?")
         }
 
         return true
@@ -47,38 +47,38 @@ class SpiritJellyDialogue : Dialogue {
         when (branch) {
             0 -> {
                 when (stage) {
-                    0 -> { playerl(FaceAnim.FRIENDLY, "The only game I have time to play is the 'Staying Very Still' game."); stage++ }
-                    1 -> { npcl(FaceAnim.OLD_NORMAL, "But that game is soooooo booooooring..."); stage++ }
-                    2 -> { playerl(FaceAnim.FRIENDLY, "How about we use the extra house rule, that makes it the 'Staying Very Still and Very Quiet' game."); stage++ }
-                    3 -> { npcl(FaceAnim.OLD_NORMAL, "Happy happy! I love new games!"); stage = END_DIALOGUE }
+                    0 -> { playerl(Chathead.FRIENDLY, "The only game I have time to play is the 'Staying Very Still' game."); stage++ }
+                    1 -> { npcl(Chathead.OLD_NORMAL, "But that game is soooooo booooooring..."); stage++ }
+                    2 -> { playerl(Chathead.FRIENDLY, "How about we use the extra house rule, that makes it the 'Staying Very Still and Very Quiet' game."); stage++ }
+                    3 -> { npcl(Chathead.OLD_NORMAL, "Happy happy! I love new games!"); stage = END_DIALOGUE }
                 }
             }
             1 -> {
                 when (stage) {
-                    4 -> { playerl(FaceAnim.FRIENDLY, "Okay, how about we play the 'Staying Very Still' game."); stage++ }
-                    5 -> { npcl(FaceAnim.OLD_NORMAL, "But that game is booooooring..."); stage++ }
-                    6 -> { playerl(FaceAnim.FRIENDLY, "If you win then you can pick the next game, how about that?"); stage++ }
-                    7 -> { npcl(FaceAnim.OLD_NORMAL, "Happy happy!"); stage = END_DIALOGUE }
+                    4 -> { playerl(Chathead.FRIENDLY, "Okay, how about we play the 'Staying Very Still' game."); stage++ }
+                    5 -> { npcl(Chathead.OLD_NORMAL, "But that game is booooooring..."); stage++ }
+                    6 -> { playerl(Chathead.FRIENDLY, "If you win then you can pick the next game, how about that?"); stage++ }
+                    7 -> { npcl(Chathead.OLD_NORMAL, "Happy happy!"); stage = END_DIALOGUE }
                 }
             }
             2 -> {
                 when (stage) {
-                    8 -> { playerl(FaceAnim.FRIENDLY, "Go over where?"); stage++ }
-                    9 -> { npcl(FaceAnim.OLD_NORMAL, "I dunno, someplace fun, pleasepleaseplease!"); stage++ }
-                    10 -> { playerl(FaceAnim.FRIENDLY, "Okay, but first, let's play the 'Sitting Very Still' game."); stage++ }
-                    11 -> { npcl(FaceAnim.OLD_NORMAL, "But that game is booooooring..."); stage++ }
-                    12 -> { playerl(FaceAnim.FRIENDLY, "Well, if you win we can go somewhere else, okay?"); stage++ }
-                    13 -> { npcl(FaceAnim.OLD_NORMAL, "Happy happy!"); stage = END_DIALOGUE }
+                    8 -> { playerl(Chathead.FRIENDLY, "Go over where?"); stage++ }
+                    9 -> { npcl(Chathead.OLD_NORMAL, "I dunno, someplace fun, pleasepleaseplease!"); stage++ }
+                    10 -> { playerl(Chathead.FRIENDLY, "Okay, but first, let's play the 'Sitting Very Still' game."); stage++ }
+                    11 -> { npcl(Chathead.OLD_NORMAL, "But that game is booooooring..."); stage++ }
+                    12 -> { playerl(Chathead.FRIENDLY, "Well, if you win we can go somewhere else, okay?"); stage++ }
+                    13 -> { npcl(Chathead.OLD_NORMAL, "Happy happy!"); stage = END_DIALOGUE }
                 }
             }
             3 -> {
                 when (stage) {
-                    14 -> { playerl(FaceAnim.FRIENDLY, "It's called the 'Staying Very Still' game."); stage++ }
-                    15 -> { npcl(FaceAnim.OLD_NORMAL, "This game is booooooring..."); stage++ }
-                    16 -> { playerl(FaceAnim.FRIENDLY, "Hey, all that moping doesn't look very still to me."); stage++ }
-                    17 -> { npcl(FaceAnim.OLD_NORMAL, "I never win at this game..."); stage++ }
-                    18 -> { playerl(FaceAnim.FRIENDLY, "You know what? I think I'll not count it this one time"); stage++ }
-                    19 -> { npcl(FaceAnim.OLD_NORMAL, "Happy happy! You're the best friend ever!"); stage = END_DIALOGUE }
+                    14 -> { playerl(Chathead.FRIENDLY, "It's called the 'Staying Very Still' game."); stage++ }
+                    15 -> { npcl(Chathead.OLD_NORMAL, "This game is booooooring..."); stage++ }
+                    16 -> { playerl(Chathead.FRIENDLY, "Hey, all that moping doesn't look very still to me."); stage++ }
+                    17 -> { npcl(Chathead.OLD_NORMAL, "I never win at this game..."); stage++ }
+                    18 -> { playerl(Chathead.FRIENDLY, "You know what? I think I'll not count it this one time"); stage++ }
+                    19 -> { npcl(Chathead.OLD_NORMAL, "Happy happy! You're the best friend ever!"); stage = END_DIALOGUE }
                 }
             }
         }

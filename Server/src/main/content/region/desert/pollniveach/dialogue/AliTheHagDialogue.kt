@@ -6,7 +6,7 @@ import content.data.GameAttributes
 import content.region.misthalin.draynor.quest.swept.plugin.SweptUtils
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -30,35 +30,35 @@ class AliTheHagDialogue(player: Player? = null) : Dialogue(player) {
         } else if (hasRequirement(player, Quests.THE_FEUD.questName)) {
             player("Good day, Hag.").also { stage = 20 }
         } else {
-            player(FaceAnim.FRIENDLY, "Good day, old hag.")
+            player(Chathead.FRIENDLY, "Good day, old hag.")
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.LAUGH, "Old hag indeed! I have a name you know!").also { stage++ }
-            1 -> player(FaceAnim.THINKING, "Let me guess it wouldn't be Ali would it?").also { stage++ }
-            2 -> npc(FaceAnim.ANNOYED, "Well how else would you abbreviate Alice then?", "And no, you can't call me Al!").also { stage++ }
-            3 -> npc(FaceAnim.ASKING, "Now what do you want from the Old hag of Pollnivneach?", "To hex someone? Power, beauty, eternal youth", "or something else drab like that?").also { stage++ }
-            4 -> player(FaceAnim.HALF_GUILTY, "Actually none of those, I'm new in town and", "I just wanted to get to know the locals.").also { stage++ }
-            5 -> npc(FaceAnim.ANNOYED, "I'm busy brewing potions, so if you", "disturb me again without reason,", "I will turn you into a frog!").also { stage++ }
-            6 -> player(FaceAnim.SCARED, "Oh I'm sorry I won't let it happen again.").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.LAUGH, "Old hag indeed! I have a name you know!").also { stage++ }
+            1 -> player(Chathead.THINKING, "Let me guess it wouldn't be Ali would it?").also { stage++ }
+            2 -> npc(Chathead.ANNOYED, "Well how else would you abbreviate Alice then?", "And no, you can't call me Al!").also { stage++ }
+            3 -> npc(Chathead.ASKING, "Now what do you want from the Old hag of Pollnivneach?", "To hex someone? Power, beauty, eternal youth", "or something else drab like that?").also { stage++ }
+            4 -> player(Chathead.HALF_GUILTY, "Actually none of those, I'm new in town and", "I just wanted to get to know the locals.").also { stage++ }
+            5 -> npc(Chathead.ANNOYED, "I'm busy brewing potions, so if you", "disturb me again without reason,", "I will turn you into a frog!").also { stage++ }
+            6 -> player(Chathead.SCARED, "Oh I'm sorry I won't let it happen again.").also { stage = END_DIALOGUE }
             10 -> when (buttonId) {
                 1 -> if (hasRequirement(player, Quests.THE_FEUD.questName)) {
                     player("Good day, Hag.").also { stage = 20 }
                 } else {
-                    player(FaceAnim.FRIENDLY, "Good day, old hag.").also { stage = 0 }
+                    player(Chathead.FRIENDLY, "Good day, old hag.").also { stage = 0 }
                 }
 
                 2 -> player("Could you enchant this broom for me?").also { stage = 25 }
             }
 
-            20 -> npcl(FaceAnim.HALF_GUILTY, "Good day to you too, Blockhead.").also { stage++ }
-            21 -> npcl(FaceAnim.HALF_GUILTY, "Now what do you want from the old hag of Pollnivneach? Hexes? Curses? Eternal youth? Poisons? You name it, I can brew it.").also { stage++ }
-            22 -> playerl(FaceAnim.HALF_GUILTY, "Actually I don't want any of that stuff, I'm new in town and I wanted to get to know the locals.").also { stage++ }
-            23 -> npcl(FaceAnim.HALF_GUILTY, "I'm busy brewing potions, so if you disturb me again without reason, I will turn you into a frog!").also { stage++ }
-            24 -> playerl(FaceAnim.HALF_GUILTY, "Sorry! I won't let it happen again.").also { stage = END_DIALOGUE }
+            20 -> npcl(Chathead.HALF_GUILTY, "Good day to you too, Blockhead.").also { stage++ }
+            21 -> npcl(Chathead.HALF_GUILTY, "Now what do you want from the old hag of Pollnivneach? Hexes? Curses? Eternal youth? Poisons? You name it, I can brew it.").also { stage++ }
+            22 -> playerl(Chathead.HALF_GUILTY, "Actually I don't want any of that stuff, I'm new in town and I wanted to get to know the locals.").also { stage++ }
+            23 -> npcl(Chathead.HALF_GUILTY, "I'm busy brewing potions, so if you disturb me again without reason, I will turn you into a frog!").also { stage++ }
+            24 -> playerl(Chathead.HALF_GUILTY, "Sorry! I won't let it happen again.").also { stage = END_DIALOGUE }
             25 -> npc("Ah, this is Maggie's broom, is it? Yes, I can enchant it", "for you. Just one moment").also { stage++ }
             26 -> {
                 end()

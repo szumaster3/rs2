@@ -7,7 +7,7 @@ import content.region.kandarin.piscatoris.quest.phoenix.InPyreNeed
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -36,164 +36,164 @@ private class PriestDialogueFile : DialogueFile() {
             0 -> {
                 when {
                     isQuestComplete(player!!, Quests.IN_PYRE_NEED.questName) -> {
-                        npcl(FaceAnim.NEUTRAL, "Hail, ${player!!.username}! How are things?")
+                        npcl(Chathead.NEUTRAL, "Hail, ${player!!.username}! How are things?")
                         stage = 112
                     }
 
                     getVarbit(player!!, InPyreNeed.PROGRESS) == 1 -> {
-                        npc(FaceAnim.FRIENDLY, "You've returned!")
+                        npc(Chathead.FRIENDLY, "You've returned!")
                         stage = 27
                     }
 
                     getVarbit(player!!, InPyreNeed.PROGRESS) in 2..9 -> {
-                        npc(FaceAnim.FRIENDLY, "${player!!.username}! How is your quest to save the phoenix", "progressing?")
+                        npc(Chathead.FRIENDLY, "${player!!.username}! How is your quest to save the phoenix", "progressing?")
                         stage = 111
                     }
 
                     getVarbit(player!!, InPyreNeed.PROGRESS) == 10 -> {
-                        npc(FaceAnim.FRIENDLY, "${player!!.username}! I saw everything through a small vent in", "the roof of the phoenix roost! You have succeeded!")
+                        npc(Chathead.FRIENDLY, "${player!!.username}! I saw everything through a small vent in", "the roof of the phoenix roost! You have succeeded!")
                         stage = 100
                     }
 
                     else -> {
-                        npc(FaceAnim.SCARED, "Please, adventurer, I beg you. You must help her!")
+                        npc(Chathead.SCARED, "Please, adventurer, I beg you. You must help her!")
                         stage++
                     }
                 }
             }
 
             1 -> {
-                player(FaceAnim.FRIENDLY, "Woah, hold your unicorns! Help who?")
+                player(Chathead.FRIENDLY, "Woah, hold your unicorns! Help who?")
                 stage++
             }
 
             2 -> {
-                npc(FaceAnim.HALF_GUILTY, "I...I'm sorry. My emotions have run away with me.", "Allow me to explain.")
+                npc(Chathead.HALF_GUILTY, "I...I'm sorry. My emotions have run away with me.", "Allow me to explain.")
                 stage++
             }
 
             3 -> {
-                npc(FaceAnim.HALF_GUILTY, "This cave is a place of great significance. Do you know", "why?")
+                npc(Chathead.HALF_GUILTY, "This cave is a place of great significance. Do you know", "why?")
                 stage++
             }
 
             4 -> {
-                player(FaceAnim.FRIENDLY, "I can't say I do.")
+                player(Chathead.FRIENDLY, "I can't say I do.")
                 stage++
             }
 
             5 -> {
-                npcl(FaceAnim.HALF_GUILTY, "It is the roost of the legendary firebird, the phoenix!")
+                npcl(Chathead.HALF_GUILTY, "It is the roost of the legendary firebird, the phoenix!")
                 stage++
             }
 
             6 -> {
-                player(FaceAnim.FRIENDLY, "Really?")
+                player(Chathead.FRIENDLY, "Really?")
                 stage++
             }
 
             7 -> {
-                player(FaceAnim.FRIENDLY, "But wait, how is this related to who I have to help?")
+                player(Chathead.FRIENDLY, "But wait, how is this related to who I have to help?")
                 stage++
             }
 
             8 -> {
-                npc(FaceAnim.HALF_GUILTY, "It is related because it is the phoenix that is in need of", "your assistance.")
+                npc(Chathead.HALF_GUILTY, "It is related because it is the phoenix that is in need of", "your assistance.")
                 stage++
             }
 
             9 -> {
-                player(FaceAnim.FRIENDLY, "You're starting to confuse me.")
+                player(Chathead.FRIENDLY, "You're starting to confuse me.")
                 stage++
             }
 
             10 -> {
-                player(FaceAnim.FRIENDLY, "Perhaps you should take a deep breath and start from", "the beginning.")
+                player(Chathead.FRIENDLY, "Perhaps you should take a deep breath and start from", "the beginning.")
                 stage++
             }
 
             11 -> {
-                npc(FaceAnim.HALF_GUILTY, "Okay...*sigh*")
+                npc(Chathead.HALF_GUILTY, "Okay...*sigh*")
                 stage++
             }
 
             12 -> {
-                npc(FaceAnim.HALF_GUILTY, "I have been studying the phoenix for some time now,", "out of curiosity and admiration.")
+                npc(Chathead.HALF_GUILTY, "I have been studying the phoenix for some time now,", "out of curiosity and admiration.")
                 stage++
             }
 
             13 -> {
-                npc(FaceAnim.HALF_GUILTY, "While not truly immortal, the phoenix has the capacity", "to live forever if certain...conditions...are met.")
+                npc(Chathead.HALF_GUILTY, "While not truly immortal, the phoenix has the capacity", "to live forever if certain...conditions...are met.")
                 stage++
             }
 
             14 -> {
-                player(FaceAnim.FRIENDLY, "Conditions?")
+                player(Chathead.FRIENDLY, "Conditions?")
                 stage++
             }
 
             15 -> {
-                npc(FaceAnim.HALF_GUILTY, "The phoenix has a natural lifespan of 500 years. There", "is a set ritual it must go through when its life is ending,", "in order for it to be reborn and live for another five", "centuries.")
+                npc(Chathead.HALF_GUILTY, "The phoenix has a natural lifespan of 500 years. There", "is a set ritual it must go through when its life is ending,", "in order for it to be reborn and live for another five", "centuries.")
                 stage++
             }
 
             16 -> {
-                npc(FaceAnim.HALF_GUILTY, "The end of the phoenix's current lifespan is nigh and it", "has returned to its roost to complete this ritual. I came", "here to witness this once in a lifetime event.")
+                npc(Chathead.HALF_GUILTY, "The end of the phoenix's current lifespan is nigh and it", "has returned to its roost to complete this ritual. I came", "here to witness this once in a lifetime event.")
                 stage++
             }
 
             17 -> {
-                player(FaceAnim.FRIENDLY, "So, the phoenix has returned to its roost and you came", "to watch it be reborn. I fail to see the problem.")
+                player(Chathead.FRIENDLY, "So, the phoenix has returned to its roost and you came", "to watch it be reborn. I fail to see the problem.")
                 stage++
             }
 
             18 -> {
-                npc(FaceAnim.HALF_GUILTY, "The phoenix was gravely wounded on its way back to", "its roost. It barely managed to reach its lair.")
+                npc(Chathead.HALF_GUILTY, "The phoenix was gravely wounded on its way back to", "its roost. It barely managed to reach its lair.")
                 stage++
             }
 
             19 -> {
-                npc(FaceAnim.HALF_GUILTY, "It now rests there, slowly slipping from this world and", "soon it will be gone forever, incapable of completing its", "rebirth ritual owing to its wounds.")
+                npc(Chathead.HALF_GUILTY, "It now rests there, slowly slipping from this world and", "soon it will be gone forever, incapable of completing its", "rebirth ritual owing to its wounds.")
                 stage++
             }
 
             20 -> {
-                player(FaceAnim.FRIENDLY, "A tragic tale, but what can I do about it?")
+                player(Chathead.FRIENDLY, "A tragic tale, but what can I do about it?")
                 stage++
             }
 
             21 -> {
-                npc(FaceAnim.HALF_GUILTY, "I know the ritual that must be completed. To save the", "phoenix, you must go into the cave and perform it.")
+                npc(Chathead.HALF_GUILTY, "I know the ritual that must be completed. To save the", "phoenix, you must go into the cave and perform it.")
                 stage++
             }
 
             22 -> {
-                npc(FaceAnim.HAPPY, "Completing the ritual before the phoenix takes its last", "breath will ensure its revival, and continue the", "potentially eternal life of this magnificent beast.")
+                npc(Chathead.HAPPY, "Completing the ritual before the phoenix takes its last", "breath will ensure its revival, and continue the", "potentially eternal life of this magnificent beast.")
                 stage++
             }
 
             23 -> {
-                player(FaceAnim.FRIENDLY, "If you know the ritual, why can't you venture forth", "and help the phoenix yourself?")
+                player(Chathead.FRIENDLY, "If you know the ritual, why can't you venture forth", "and help the phoenix yourself?")
                 stage++
             }
 
             24 -> {
-                npc(FaceAnim.HALF_GUILTY, "Because I am an old man whose mind and fingers lack", "the necessary skill to complete the ritual...")
+                npc(Chathead.HALF_GUILTY, "Because I am an old man whose mind and fingers lack", "the necessary skill to complete the ritual...")
                 stage++
             }
 
             25 -> {
-                npc(FaceAnim.HALF_GUILTY, "...and whose body lacks the necessary heat-resistance.")
+                npc(Chathead.HALF_GUILTY, "...and whose body lacks the necessary heat-resistance.")
                 stage++
             }
 
             26 -> {
-                player(FaceAnim.FRIENDLY, "...")
+                player(Chathead.FRIENDLY, "...")
                 stage++
             }
 
             27 -> {
-                npc(FaceAnim.HALF_GUILTY, "The task I ask of you will not take long, and you will", "be well rewarded for your efforts. Will you please", "complete the phoenix's ritual?")
+                npc(Chathead.HALF_GUILTY, "The task I ask of you will not take long, and you will", "be well rewarded for your efforts. Will you please", "complete the phoenix's ritual?")
                 stage++
             }
 
@@ -218,32 +218,32 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             30 -> {
-                npcl(FaceAnim.STRUGGLE, "Well, I can't force you. If you change your mind, hurry back. The phoenix's life could fade at any moment.")
+                npcl(Chathead.STRUGGLE, "Well, I can't force you. If you change your mind, hurry back. The phoenix's life could fade at any moment.")
                 stage++
             }
 
             31 -> {
-                npc(FaceAnim.HAPPY, "You'll help? Oh, praise be to Guthix! I knew I could", "trust you from the moment I saw you.")
+                npc(Chathead.HAPPY, "You'll help? Oh, praise be to Guthix! I knew I could", "trust you from the moment I saw you.")
                 stage++
             }
 
             32 -> {
-                npc(FaceAnim.FRIENDLY, "What is your name, adventurer?")
+                npc(Chathead.FRIENDLY, "What is your name, adventurer?")
                 stage++
             }
 
             33 -> {
-                player(FaceAnim.FRIENDLY, "You can call me " + player?.username + ".")
+                player(Chathead.FRIENDLY, "You can call me " + player?.username + ".")
                 stage++
             }
 
             34 -> {
-                npc(FaceAnim.FRIENDLY, "Well, " + player?.username + ", it's nice to meet you. No doubt you", "have questions about the task at hand.")
+                npc(Chathead.FRIENDLY, "Well, " + player?.username + ", it's nice to meet you. No doubt you", "have questions about the task at hand.")
                 stage++
             }
 
             35 -> {
-                npc(FaceAnim.HALF_ASKING, "What would you like to ask about?")
+                npc(Chathead.HALF_ASKING, "What would you like to ask about?")
                 stage++
             }
 
@@ -254,19 +254,19 @@ private class PriestDialogueFile : DialogueFile() {
 
             37 -> when (buttonID) {
                 1 -> {
-                    player(FaceAnim.FRIENDLY, "Could you tell me about the phoenix?")
+                    player(Chathead.FRIENDLY, "Could you tell me about the phoenix?")
                     player?.incrementAttribute(GameAttributes.TALK_WITH_PRIEST)
                     stage++
                 }
 
                 2 -> {
-                    player(FaceAnim.FRIENDLY, "Could you tell me about the phoenix's rebirth ritual?")
+                    player(Chathead.FRIENDLY, "Could you tell me about the phoenix's rebirth ritual?")
                     player?.incrementAttribute(GameAttributes.TALK_WITH_PRIEST)
                     stage = 44
                 }
 
                 3 -> {
-                    player(FaceAnim.FRIENDLY, "Could you tell me about the phoenix's lair?")
+                    player(Chathead.FRIENDLY, "Could you tell me about the phoenix's lair?")
                     player?.incrementAttribute(GameAttributes.TALK_WITH_PRIEST)
                     stage = 72
                 }
@@ -278,38 +278,38 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             38 -> {
-                npc(FaceAnim.FRIENDLY, "The phoenix is an ancient creature - older than either", "of us can comprehend.")
+                npc(Chathead.FRIENDLY, "The phoenix is an ancient creature - older than either", "of us can comprehend.")
                 stage++
             }
 
             39 -> {
-                npc(FaceAnim.FRIENDLY, "It is a large, powerful avian creature, surrounded by", "flames and covered in a fiery plumage. It also has", "strong magical abilities.")
+                npc(Chathead.FRIENDLY, "It is a large, powerful avian creature, surrounded by", "flames and covered in a fiery plumage. It also has", "strong magical abilities.")
                 stage++
             }
 
             40 -> {
-                npc(FaceAnim.FRIENDLY, "Every five hundred years, as it reaches the limits of its", "lifespan, it returns to its roost to complete a ritual and", "be reborn.")
+                npc(Chathead.FRIENDLY, "Every five hundred years, as it reaches the limits of its", "lifespan, it returns to its roost to complete a ritual and", "be reborn.")
                 stage++
             }
 
             41 -> {
-                npc(FaceAnim.FRIENDLY, "You see, while not truly immortal, the phoenix can be", "reborn any number of times, so long as it completes its", "rebirth ritual.")
+                npc(Chathead.FRIENDLY, "You see, while not truly immortal, the phoenix can be", "reborn any number of times, so long as it completes its", "rebirth ritual.")
                 stage++
             }
 
             42 -> {
-                npc(FaceAnim.SAD, "But, thanks to its wounds, the phoenix could soon be", "gone from this world forever.")
+                npc(Chathead.SAD, "But, thanks to its wounds, the phoenix could soon be", "gone from this world forever.")
                 stage++
             }
 
             43 -> {
-                player(FaceAnim.HALF_ASKING, "Thanks for the information. Now, back to my other", "questions.")
+                player(Chathead.HALF_ASKING, "Thanks for the information. Now, back to my other", "questions.")
                 stage = 35
             }
 
             44 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "The ritual is not that complicated, really; it just requires",
                     "certain ingredients and a set of dexterous hands."
                 )
@@ -318,7 +318,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             45 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "In order to be reborn, the phoenix must be burnt alive",
                     "on a funeral pyre woven from the wood of five",
                     "particular trees."
@@ -328,7 +328,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             46 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "You must weave a basket from the fletched twigs of",
                     "cinnamon, sassafras, ailanthus, cedar and mastic trees."
                 )
@@ -337,7 +337,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             47 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "This basket must be placed on the base of the pyre in",
                     "the phoenix's roost, and then it must be lit."
                 )
@@ -346,7 +346,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             48 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Usually, you would also need to best the phoenix in",
                     "combat to weaken it, so that it can succumb to the",
                     "flames."
@@ -355,13 +355,13 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             49 -> {
-                npc(FaceAnim.FRIENDLY, "This time, however, the phoenix is already weak and", "dying.")
+                npc(Chathead.FRIENDLY, "This time, however, the phoenix is already weak and", "dying.")
                 stage++
             }
 
             50 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "The phoenix will enter the pyre and be burnt to ashes.",
                     "From these ashes, it will be reborn - young and strong",
                     "again."
@@ -380,14 +380,14 @@ private class PriestDialogueFile : DialogueFile() {
             } else {
                 // Second time
                 npcl(
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "There are specimens of each tree growing inside the phoenix's lair, tended to by the phoenix's thralls in its absence and revived from the trees ashes whenever they die."
                 )
                 stage++
             }
 
             52 -> {
-                npc(FaceAnim.HAPPY, "While I understand your concern, that won't be a", "problem at all.")
+                npc(Chathead.HAPPY, "While I understand your concern, that won't be a", "problem at all.")
                 stage++
             }
 
@@ -398,7 +398,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             54 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "As I have said, the phoenix is an ancient creature with",
                     "some limited power over life and death."
                 )
@@ -407,7 +407,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             55 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "The trees you require are growing inside its very lair,",
                     "and have been for millenia! The phoenix revives them",
                     "from their own ashes each time they die."
@@ -423,7 +423,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             58 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Each tree is on a separate level of the lair. You must",
                     "collect the twigs before moving on. It's pointless to",
                     "continue on to a deeper level without having the twigs",
@@ -434,7 +434,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             59 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Only fresh twigs will suffice for the ritual. If you leave",
                     "the lair at any time, you will have to go through and",
                     "collect fresh twigs from every tree."
@@ -444,7 +444,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             60 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "There are some other items required for the ritual that",
                     "you cannot get from inside the lair."
                 )
@@ -458,7 +458,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             62 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "Tools. Secateurs, to prune the trees and gather the",
                     "twigs, a knife to fletch them and a tinderbox to light the",
                     "pyre."
@@ -468,7 +468,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             63 -> {
                 npc(
-                    FaceAnim.SAD,
+                    Chathead.SAD,
                     "Given the circumstances, I'd be happy to give you the",
                     "necessary tools for free. I brought a set to complete the",
                     "ritual myself, but...I'm too old."
@@ -483,12 +483,12 @@ private class PriestDialogueFile : DialogueFile() {
 
             65 -> when (buttonID) {
                 1 -> {
-                    player(FaceAnim.FRIENDLY, "Yes, please give me the tools I need.")
+                    player(Chathead.FRIENDLY, "Yes, please give me the tools I need.")
                     stage++
                 }
 
                 2 -> {
-                    player(FaceAnim.FRIENDLY, "No thank you, I will gather the tools myself.")
+                    player(Chathead.FRIENDLY, "No thank you, I will gather the tools myself.")
                     stage = 71
                 }
             }
@@ -512,7 +512,7 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             69 -> {
-                npc(FaceAnim.FRIENDLY, "You should now have all the tools you need for the", "ritual")
+                npc(Chathead.FRIENDLY, "You should now have all the tools you need for the", "ritual")
                 stage++
             }
 
@@ -527,13 +527,13 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             72 -> {
-                npc(FaceAnim.FRIENDLY, "The phoenix's lair is a lava-filled cave, guarded by its", "thralls.")
+                npc(Chathead.FRIENDLY, "The phoenix's lair is a lava-filled cave, guarded by its", "thralls.")
                 stage++
             }
 
             73 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "You see, the phoenix has power over life and death that",
                     "is not limited to itself. It has the ability to resurrect",
                     "lesser creatures."
@@ -543,7 +543,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             74 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "These revived creatures now roam the phoenix's lair,",
                     "guarding it from interlopers during the phoenix's long",
                     "absences."
@@ -553,7 +553,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             75 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "They usually attack anyone who enters, weeding out",
                     "the weaklings to ensure only the worthy reach the",
                     "phoenix in its roost, deep inside the lair."
@@ -563,7 +563,7 @@ private class PriestDialogueFile : DialogueFile() {
 
             76 -> {
                 npc(
-                    FaceAnim.FRIENDLY,
+                    Chathead.FRIENDLY,
                     "I have had a peek inside, however, and the creatures",
                     "seem unusually passive at the moment."
                 )
@@ -571,7 +571,7 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             77 -> {
-                npc(FaceAnim.SAD, "Standing out here, I occasionally hear them cry out, as", "if in pain.")
+                npc(Chathead.SAD, "Standing out here, I occasionally hear them cry out, as", "if in pain.")
                 stage++
             }
 
@@ -581,7 +581,7 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             79 -> {
-                npc(FaceAnim.HALF_GUILTY, "Please, help the phoenix. Such a wondrous creature", "should not be taken from this world in this way.")
+                npc(Chathead.HALF_GUILTY, "Please, help the phoenix. Such a wondrous creature", "should not be taken from this world in this way.")
                 stage++
             }
 
@@ -592,7 +592,7 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             81 -> {
-                playerl(FaceAnim.HALF_ASKING, "I'm a little unsure on what I have to do next. Could I ask you some questions?")
+                playerl(Chathead.HALF_ASKING, "I'm a little unsure on what I have to do next. Could I ask you some questions?")
                 stage = 35
             }
 
@@ -602,7 +602,7 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             101 -> {
-                npc(FaceAnim.FRIENDLY, "The phoenix is saved and you, " + player?.username + ", are a hero", "of nature! As an added bonus, I got to see it. My 50", "years of waiting were not in vain after all!")
+                npc(Chathead.FRIENDLY, "The phoenix is saved and you, " + player?.username + ", are a hero", "of nature! As an added bonus, I got to see it. My 50", "years of waiting were not in vain after all!")
                 stage++
             }
 
@@ -612,7 +612,7 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             103 -> {
-                npc(FaceAnim.SAD, "Come now, Player. It wasn't like that. I'm a frail", "old man! What possible good could I have done?")
+                npc(Chathead.SAD, "Come now, Player. It wasn't like that. I'm a frail", "old man! What possible good could I have done?")
                 stage++
             }
 
@@ -622,7 +622,7 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             105 -> {
-                npc(FaceAnim.FRIENDLY, "Besides, the most important point is that the phoenix is", "saved!")
+                npc(Chathead.FRIENDLY, "Besides, the most important point is that the phoenix is", "saved!")
                 stage++
             }
 
@@ -632,17 +632,17 @@ private class PriestDialogueFile : DialogueFile() {
             }
 
             107 -> {
-                npc(FaceAnim.HALF_ASKING, "She...she knew about me?")
+                npc(Chathead.HALF_ASKING, "She...she knew about me?")
                 stage++
             }
 
             108 -> {
-                npc(FaceAnim.SAD, "I should have known. Had I not been welcome in the", "lair, I would have ended up like the rest of them. I was", "a fool to think it was my skill that kept me alive.")
+                npc(Chathead.SAD, "I should have known. Had I not been welcome in the", "lair, I would have ended up like the rest of them. I was", "a fool to think it was my skill that kept me alive.")
                 stage++
             }
 
             109 -> {
-                npc(FaceAnim.FRIENDLY, "Anyway, " + player?.username + ", I wouldn't expect you to help for", "mere thanks. Here is your reward!")
+                npc(Chathead.FRIENDLY, "Anyway, " + player?.username + ", I wouldn't expect you to help for", "mere thanks. Here is your reward!")
                 stage++
             }
 
@@ -652,219 +652,219 @@ private class PriestDialogueFile : DialogueFile() {
                 updateQuestTab(player!!)
             }
 
-            111 -> playerl(FaceAnim.HALF_ASKING, "I'm a little unsure on what I have to do next. Could I ask you some questions?").also { stage = 36 }
+            111 -> playerl(Chathead.HALF_ASKING, "I'm a little unsure on what I have to do next. Could I ask you some questions?").also { stage = 36 }
 
 
-            112 -> playerl(FaceAnim.NEUTRAL, "I'm doing okay, thanks. Could I ask you some questions?").also { stage++ }
+            112 -> playerl(Chathead.NEUTRAL, "I'm doing okay, thanks. Could I ask you some questions?").also { stage++ }
 
-            113 -> npcl(FaceAnim.HALF_ASKING, "What would you like to ask about?").also { stage++ }
+            113 -> npcl(Chathead.HALF_ASKING, "What would you like to ask about?").also { stage++ }
 
             114 -> options("The phoenix.", "The ritual.", "The phoenix's lair.", "Going back inside.", "No more questions.").also { stage++ }
 
             115 -> when (buttonID) {
                 1 -> {
-                    npcl(FaceAnim.FRIENDLY, "The phoenix is an ancient creature - older than either of us can comprehend.")
+                    npcl(Chathead.FRIENDLY, "The phoenix is an ancient creature - older than either of us can comprehend.")
                     stage++
                 }
 
                 2 -> {
-                    npcl(FaceAnim.FRIENDLY, "The ritual is not that complicated, really; it just requires certain ingredients and a set of dexterous hands.")
+                    npcl(Chathead.FRIENDLY, "The ritual is not that complicated, really; it just requires certain ingredients and a set of dexterous hands.")
                     stage = 121
                 }
 
                 3 -> {
-                    npcl(FaceAnim.FRIENDLY, "The phoenix's lair is a lava-filled cave, guarded by its thralls.")
+                    npcl(Chathead.FRIENDLY, "The phoenix's lair is a lava-filled cave, guarded by its thralls.")
                     stage = 134
                 }
 
                 4 -> {
-                    npcl(FaceAnim.FRIENDLY, "Yes, she told me about this a short while ago. I was quite shocked; I didn't realise she was telepathic!")
+                    npcl(Chathead.FRIENDLY, "Yes, she told me about this a short while ago. I was quite shocked; I didn't realise she was telepathic!")
                     stage = 140
                 }
 
                 5 -> {
-                    npcl(FaceAnim.FRIENDLY, "Good day, " + player?.username + ", saviour of the phoenix, hero of Guthix!")
+                    npcl(Chathead.FRIENDLY, "Good day, " + player?.username + ", saviour of the phoenix, hero of Guthix!")
                     stage = 151
                 }
             }
 
             116 -> {
-                npcl(FaceAnim.FRIENDLY, "It is a large, powerful avian creature, surrounded by flames and covered in a fiery plumage. It also has strong magical abilities.")
+                npcl(Chathead.FRIENDLY, "It is a large, powerful avian creature, surrounded by flames and covered in a fiery plumage. It also has strong magical abilities.")
                 stage++
             }
 
             117 -> {
-                npcl(FaceAnim.FRIENDLY, "Every five hundred years, as it reaches the limits of its lifespan, it returns to its roost to complete a ritual and be reborn.")
+                npcl(Chathead.FRIENDLY, "Every five hundred years, as it reaches the limits of its lifespan, it returns to its roost to complete a ritual and be reborn.")
                 stage++
             }
 
             118 -> {
-                npcl(FaceAnim.FRIENDLY, "You see, while not truly immortal, the phoenix can be reborn any number of times, so long as it completes its rebirth ritual.")
+                npcl(Chathead.FRIENDLY, "You see, while not truly immortal, the phoenix can be reborn any number of times, so long as it completes its rebirth ritual.")
                 stage++
             }
 
             119 -> {
-                npcl(FaceAnim.HAPPY, "Thanks to you, the phoenix will live on!")
+                npcl(Chathead.HAPPY, "Thanks to you, the phoenix will live on!")
                 stage++
             }
 
             120 -> {
-                playerl(FaceAnim.SUSPICIOUS, "Thanks for the information. Now, back to my other questions.")
+                playerl(Chathead.SUSPICIOUS, "Thanks for the information. Now, back to my other questions.")
                 stage++
             }
 
             121 -> {
-                npcl(FaceAnim.FRIENDLY, "In order to be reborn, the phoenix must be burnt alive on a funeral pyre woven from the wood of five particular trees.")
+                npcl(Chathead.FRIENDLY, "In order to be reborn, the phoenix must be burnt alive on a funeral pyre woven from the wood of five particular trees.")
                 stage++
             }
 
             122 -> {
-                npcl(FaceAnim.FRIENDLY, "You must weave a basket from the fletched twigs of cinnamon, sassafras, ailanthus, cedar and mastic trees.")
+                npcl(Chathead.FRIENDLY, "You must weave a basket from the fletched twigs of cinnamon, sassafras, ailanthus, cedar and mastic trees.")
                 stage++
             }
 
             123 -> {
-                npcl(FaceAnim.FRIENDLY, "This basket must be placed on the base of the pyre in the phoenix's roost, and then it must be lit.")
+                npcl(Chathead.FRIENDLY, "This basket must be placed on the base of the pyre in the phoenix's roost, and then it must be lit.")
                 stage++
             }
 
             124 -> {
-                npcl(FaceAnim.FRIENDLY, "You will need to best the phoenix in combat to weaken it so that it can succumb to the flames.")
+                npcl(Chathead.FRIENDLY, "You will need to best the phoenix in combat to weaken it so that it can succumb to the flames.")
                 stage++
             }
 
             125 -> {
-                npcl(FaceAnim.FRIENDLY, "The phoenix will enter the pyre and be burnt to ashes. From these ashes, it will be reborn - young and strong again.")
+                npcl(Chathead.FRIENDLY, "The phoenix will enter the pyre and be burnt to ashes. From these ashes, it will be reborn - young and strong again.")
                 stage++
             }
 
             126 -> {
-                npcl(FaceAnim.FRIENDLY, "There are specimens of each tree growing inside the phoenix's lair, tended to by the phoenix's thralls in its absence and revived from the trees' ashes whenever they die.")
+                npcl(Chathead.FRIENDLY, "There are specimens of each tree growing inside the phoenix's lair, tended to by the phoenix's thralls in its absence and revived from the trees' ashes whenever they die.")
                 stage++
             }
 
             127 -> {
-                npcl(FaceAnim.FRIENDLY, "Each tree is on a separate level of the lair. You must collect the twigs before moving on. It's pointless to continue on to a deeper level without having the twigs from all the levels before it.")
+                npcl(Chathead.FRIENDLY, "Each tree is on a separate level of the lair. You must collect the twigs before moving on. It's pointless to continue on to a deeper level without having the twigs from all the levels before it.")
                 stage++
             }
 
             128 -> {
-                npcl(FaceAnim.FRIENDLY, "Only fresh twigs will suffice for the ritual. If you leave the lair at any time, you will have to go through and collect fresh twigs from every tree.")
+                npcl(Chathead.FRIENDLY, "Only fresh twigs will suffice for the ritual. If you leave the lair at any time, you will have to go through and collect fresh twigs from every tree.")
                 stage++
             }
 
             129 -> {
-                npcl(FaceAnim.FRIENDLY, "There are some other items required for the ritual that you cannot get from inside the lair.")
+                npcl(Chathead.FRIENDLY, "There are some other items required for the ritual that you cannot get from inside the lair.")
                 stage++
             }
 
             130 -> {
-                playerl(FaceAnim.SUSPICIOUS, "Oh? What would those be then?")
+                playerl(Chathead.SUSPICIOUS, "Oh? What would those be then?")
                 stage++
             }
 
             131 -> {
-                npcl(FaceAnim.FRIENDLY, "Tools. Secateurs, to prune the trees and gather the twigs, a knife to fletch them and a tinderbox to light the pyre.")
+                npcl(Chathead.FRIENDLY, "Tools. Secateurs, to prune the trees and gather the twigs, a knife to fletch them and a tinderbox to light the pyre.")
                 stage++
             }
 
             132 -> {
-                npcl(FaceAnim.FRIENDLY, "I did bring a bunch of the necessary tools with me, but I sold them to a passing trader once the phoenix was saved...")
+                npcl(Chathead.FRIENDLY, "I did bring a bunch of the necessary tools with me, but I sold them to a passing trader once the phoenix was saved...")
                 stage++
             }
 
             133 -> {
-                playerl(FaceAnim.HAPPY, "Thanks for the information. Now, back to my other questions.")
+                playerl(Chathead.HAPPY, "Thanks for the information. Now, back to my other questions.")
                 stage++
             }
 
             134 -> {
-                npcl(FaceAnim.FRIENDLY, "The phoenix's lair is a lava-filled cave, guarded by its thralls.")
+                npcl(Chathead.FRIENDLY, "The phoenix's lair is a lava-filled cave, guarded by its thralls.")
                 stage++
             }
 
             135 -> {
-                npcl(FaceAnim.FRIENDLY, "You see, the phoenix has power over life and death that is not limited to itself. It has the ability to resurrect lesser creatures.")
+                npcl(Chathead.FRIENDLY, "You see, the phoenix has power over life and death that is not limited to itself. It has the ability to resurrect lesser creatures.")
                 stage++
             }
 
             136 -> {
-                npcl(FaceAnim.FRIENDLY, "These revived creatures now roam the phoenix's lair, guarding it from interlopers during the phoenix's long absences.")
+                npcl(Chathead.FRIENDLY, "These revived creatures now roam the phoenix's lair, guarding it from interlopers during the phoenix's long absences.")
                 stage++
             }
 
             137 -> {
-                npcl(FaceAnim.FRIENDLY, "They attack all who enter, to weed out the weaklings and ensure only the worthy reach the phoenix in its roost, deep inside the cave.")
+                npcl(Chathead.FRIENDLY, "They attack all who enter, to weed out the weaklings and ensure only the worthy reach the phoenix in its roost, deep inside the cave.")
                 stage++
             }
 
             138 -> {
-                playerl(FaceAnim.HAPPY, "Thanks for the information. Now, back to my other questions.")
+                playerl(Chathead.HAPPY, "Thanks for the information. Now, back to my other questions.")
                 stage++
             }
 
             139 -> {
-                npcl(FaceAnim.HALF_ASKING, "What would you like to ask about?")
+                npcl(Chathead.HALF_ASKING, "What would you like to ask about?")
                 stage = 114
             }
 
             140 -> {
-                playerl(FaceAnim.THINKING, "I see. I'm afraid I've forgotten the terms of our agreement.")
+                playerl(Chathead.THINKING, "I see. I'm afraid I've forgotten the terms of our agreement.")
                 stage++
             }
 
             141 -> {
-                npcl(FaceAnim.FRIENDLY, "Worry not, " + player?.username + "! I shall remind your tired brain.")
+                npcl(Chathead.FRIENDLY, "Worry not, " + player?.username + "! I shall remind your tired brain.")
                 stage++
             }
 
             142 -> {
-                npcl(FaceAnim.FRIENDLY, "Once a day, you may enter into the phoenix's lair, and if you make it to the phoenix's roost you may challenge her to combat.")
+                npcl(Chathead.FRIENDLY, "Once a day, you may enter into the phoenix's lair, and if you make it to the phoenix's roost you may challenge her to combat.")
                 stage++
             }
 
             143 -> {
-                npcl(FaceAnim.FRIENDLY, "You'll need to complete the same ritual as you did when you first helped the phoenix in order for her to appear before you; she will only allow you to fight her if her rebirth is assured.")
+                npcl(Chathead.FRIENDLY, "You'll need to complete the same ritual as you did when you first helped the phoenix in order for her to appear before you; she will only allow you to fight her if her rebirth is assured.")
                 stage++
             }
 
             144 -> {
-                npcl(FaceAnim.FRIENDLY, "If you defeat the phoenix, she will give you another five quills, which you can use to create Summoning pouches for summoning the phoenix's essence.")
+                npcl(Chathead.FRIENDLY, "If you defeat the phoenix, she will give you another five quills, which you can use to create Summoning pouches for summoning the phoenix's essence.")
                 stage++
             }
 
             145 -> {
-                npcl(FaceAnim.FRIENDLY, "You should take care on your way through the lair, though; the phoenix's guardians will try their best to defeat you now that their mistress is safe.")
+                npcl(Chathead.FRIENDLY, "You should take care on your way through the lair, though; the phoenix's guardians will try their best to defeat you now that their mistress is safe.")
                 stage++
             }
 
             146 -> {
-                npcl(FaceAnim.FRIENDLY, "Once the duel with the phoenix is over and you have said your farewells, you must leave the lair and you will be unable to return until the next day.")
+                npcl(Chathead.FRIENDLY, "Once the duel with the phoenix is over and you have said your farewells, you must leave the lair and you will be unable to return until the next day.")
                 stage++
             }
 
             147 -> {
-                npcl(FaceAnim.FRIENDLY, "Immediately after rebirth, the phoenix is small and exhausted. It will quickly regain its former size and strength though, and this is the reason for the day's respite.")
+                npcl(Chathead.FRIENDLY, "Immediately after rebirth, the phoenix is small and exhausted. It will quickly regain its former size and strength though, and this is the reason for the day's respite.")
                 stage++
             }
 
             148 -> {
-                npcl(FaceAnim.FRIENDLY, "I think that's everything.")
+                npcl(Chathead.FRIENDLY, "I think that's everything.")
                 stage++
             }
 
             149 -> {
-                playerl(FaceAnim.HAPPY, "Yes, you covered everything, and in detail. Thank you. Now, back to my other questions.")
+                playerl(Chathead.HAPPY, "Yes, you covered everything, and in detail. Thank you. Now, back to my other questions.")
                 stage++
             }
 
             150 -> {
-                npcl(FaceAnim.HALF_ASKING, "What would you like to ask about?")
+                npcl(Chathead.HALF_ASKING, "What would you like to ask about?")
                 stage = 114
             }
 
             151 -> {
-                playerl(FaceAnim.FRIENDLY, "Farewell!")
+                playerl(Chathead.FRIENDLY, "Farewell!")
                 stage = END_DIALOGUE
             }
         }

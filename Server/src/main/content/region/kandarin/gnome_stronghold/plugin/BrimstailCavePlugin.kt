@@ -5,7 +5,7 @@ import core.api.sendDialogue
 import core.api.sendMessage
 import core.api.sendNPCDialogue
 import core.api.teleport
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.world.map.Location
@@ -53,7 +53,7 @@ class BrimstailCavePlugin : InteractionListener {
                 player,
                 BRIMSTAIL,
                 "Stop, I don't want you to spill water on my books!",
-                FaceAnim.OLD_ANGRY1,
+                Chathead.OLD_ANGRY1,
             )
             return@on true
         }

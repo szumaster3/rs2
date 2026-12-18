@@ -2,7 +2,7 @@ package core.game.worldevents.events.christmas.randoms
 
 import core.api.addItemOrDrop
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.worldevents.events.HolidayRandoms
 import shared.consts.Items
 
@@ -20,7 +20,7 @@ class CookHolidayRandomDialogue : DialogueFile() {
         when (stage) {
             0 ->
                 npcl(
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "Greetings, ${player!!.username}. Every year around christmas I give away cake to the community. Would you care for a fresh baked cake?",
                 ).also {
                     stage++
@@ -28,13 +28,13 @@ class CookHolidayRandomDialogue : DialogueFile() {
             1 -> options("Sure, I will take a cake.", "Why are you giving cakes away?", "No, thanks.").also { stage++ }
             2 ->
                 when (buttonID) {
-                    1 -> playerl(FaceAnim.HAPPY, "Sure, I will take a cake.").also { stage = 40 }
-                    2 -> playerl(FaceAnim.HALF_ASKING, "Why are you giving away cakes?").also { stage = 20 }
-                    3 -> playerl(FaceAnim.NEUTRAL, "No, thanks.").also { stage = 10 }
+                    1 -> playerl(Chathead.HAPPY, "Sure, I will take a cake.").also { stage = 40 }
+                    2 -> playerl(Chathead.HALF_ASKING, "Why are you giving away cakes?").also { stage = 20 }
+                    3 -> playerl(Chathead.NEUTRAL, "No, thanks.").also { stage = 10 }
                 }
             10 ->
                 npcl(
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "Okay, I will find someone else who wants it. Merry Christmas, ${player!!.username}.",
                 ).also {
                     stage++
@@ -46,54 +46,54 @@ class CookHolidayRandomDialogue : DialogueFile() {
 
             20 ->
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "It's just something I do this time of year... Errr... well...",
                 ).also { stage++ }
-            21 -> playerl(FaceAnim.HALF_ASKING, "Is there something else?").also { stage++ }
+            21 -> playerl(Chathead.HALF_ASKING, "Is there something else?").also { stage++ }
             22 ->
                 npcl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "I used to be the cook for the old Duke of Lumbridge. Visiting dignitaries praised me for my fine banquets!",
                 ).also {
                     stage++
                 }
             23 ->
                 npcl(
-                    FaceAnim.ANNOYED,
+                    Chathead.ANNOYED,
                     "But then someone found a rule that said that only one family could hold that post.",
                 ).also {
                     stage++
                 }
             24 ->
                 npcl(
-                    FaceAnim.ANGRY,
+                    Chathead.ANGRY,
                     "Overnight I was fired and replaced by some fool who can't even bake a cake without help!",
                 ).also {
                     stage++
                 }
             25 ->
                 playerl(
-                    FaceAnim.NEUTRAL,
+                    Chathead.NEUTRAL,
                     "I'm sorry to hear that. It sounds as if you are a great cook!",
                 ).also { stage++ }
-            26 -> npcl(FaceAnim.HAPPY, "Thanks, I am!").also { stage++ }
+            26 -> npcl(Chathead.HAPPY, "Thanks, I am!").also { stage++ }
             27 ->
                 npcl(
-                    FaceAnim.LAUGH,
+                    Chathead.LAUGH,
                     "I also do this each year to show everyone how incapable that sorry excuse of a cook they replaced me with is.",
                 ).also {
                     stage++
                 }
-            28 -> npcl(FaceAnim.HAPPY, "So, did you want a cake?").also { stage++ }
+            28 -> npcl(Chathead.HAPPY, "So, did you want a cake?").also { stage++ }
             29 -> options("Sure, I will take a cake.", "No, thanks.").also { stage++ }
             30 ->
                 when (buttonID) {
-                    1 -> playerl(FaceAnim.HAPPY, "Sure, I will take a cake.").also { stage = 40 }
-                    2 -> playerl(FaceAnim.NEUTRAL, "No, thanks.").also { stage = 10 }
+                    1 -> playerl(Chathead.HAPPY, "Sure, I will take a cake.").also { stage = 40 }
+                    2 -> playerl(Chathead.NEUTRAL, "No, thanks.").also { stage = 10 }
                 }
             40 ->
                 npcl(
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     "Here is a the finest cake you will ever have! Merry Christmas, ${player!!.username}.",
                 ).also {
                     stage++

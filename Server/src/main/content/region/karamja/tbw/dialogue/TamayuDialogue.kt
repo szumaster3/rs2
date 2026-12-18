@@ -2,7 +2,7 @@ package content.region.karamja.tbw.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -18,7 +18,7 @@ class TamayuDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (npc.id == NPCs.TBWT_TAMAYU_1167) {
-            npc(FaceAnim.ANNOYED, randomConversation.random()).also { stage = END_DIALOGUE }
+            npc(Chathead.ANNOYED, randomConversation.random()).also { stage = END_DIALOGUE }
         } else {
             player("Hello, Tamayu, first son of Timfraku.")
         }
@@ -27,13 +27,13 @@ class TamayuDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_ASKING, "Stranger, why you have returned?").also { stage++ }
+            0 -> npc(Chathead.HALF_ASKING, "Stranger, why you have returned?").also { stage++ }
             1 -> player("I'm just passing through.").also { stage++ }
-            2 -> npcl(FaceAnim.HALF_GUILTY, "Using your new karambwan poison I have been creating spears. Would you like to buy some?").also { stage++ }
+            2 -> npcl(Chathead.HALF_GUILTY, "Using your new karambwan poison I have been creating spears. Would you like to buy some?").also { stage++ }
             3 -> options("Yes.", "No.").also { stage++ }
             4 -> when (buttonId) {
                 1 -> end().also { openNpcShop(player, NPCs.TBWT_TAMAYU_1167) }
-                2 -> npc(FaceAnim.FRIENDLY, "As you wish, stranger.").also { stage = END_DIALOGUE }
+                2 -> npc(Chathead.FRIENDLY, "As you wish, stranger.").also { stage = END_DIALOGUE }
             }
         }
         return true

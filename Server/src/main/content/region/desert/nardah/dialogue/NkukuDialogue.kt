@@ -1,7 +1,7 @@
 package content.region.desert.nardah.dialogue
 
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.tools.END_DIALOGUE
 
 /**
@@ -11,8 +11,8 @@ class NkukuDialogue : DialogueFile() {
 
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            0 -> player(FaceAnim.FRIENDLY, "Good day to you.").also { stage++ }
-            1 -> npc(FaceAnim.FRIENDLY, "May Saradomin be with you.").also { stage = END_DIALOGUE }
+            0 -> player(Chathead.FRIENDLY, "Good day to you.").also { stage++ }
+            1 -> npc(Chathead.FRIENDLY, "May Saradomin be with you.").also { stage = END_DIALOGUE }
         }
     }
 }

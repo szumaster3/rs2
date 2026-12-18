@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
@@ -69,7 +69,7 @@ class FishingContestPlugin : InteractionListener {
                     if (inBorders(player, 2647, 3468, 2652, 3469)) {
                         lock(player, 1)
                         findNPC(NPCs.MCGRUBORFORESTER_231)?.let { face(it, player, 3) }
-                        sendNPCDialogue(player, NPCs.MCGRUBORFORESTER_231, "Hey! You can't come through here! This is private land!", FaceAnim.ANGRY)
+                        sendNPCDialogue(player, NPCs.MCGRUBORFORESTER_231, "Hey! You can't come through here! This is private land!", Chathead.ANGRY)
                         sendMessage(player, "There might be a gap in the fence somewhere where he wouldn't see you sneak in.")
                         sendMessage(player, "You should look around.")
                     } else {
@@ -149,14 +149,14 @@ class FishingContestPlugin : InteractionListener {
             val scenery = node.asScenery()
             if (scenery.location != Location(2638, 3446, 0)) {
                 faceLocation(player, scenery.location)
-                sendPlayerDialogue(player, "Ewww - it's a smelly sewage pipe.", FaceAnim.DISGUSTED)
+                sendPlayerDialogue(player, "Ewww - it's a smelly sewage pipe.", Chathead.DISGUSTED)
                 return@on true
             }
             if (getAttribute(player, GameAttributes.QUEST_FISHINGCOMPO_STASH_GARLIC, false)) {
                 sendDialogue(player, "I shoved garlic up here.")
             } else {
                 faceLocation(player, scenery.location)
-                sendPlayerDialogue(player, "Ewww - it's a smelly sewage pipe.", FaceAnim.DISGUSTED)
+                sendPlayerDialogue(player, "Ewww - it's a smelly sewage pipe.", Chathead.DISGUSTED)
             }
             return@on true
         }

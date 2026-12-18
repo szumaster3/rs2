@@ -5,7 +5,7 @@ import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import shared.consts.Items
@@ -23,27 +23,27 @@ class SigliTheHuntsmanDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         when {
             inInventory(player, Items.CUSTOM_BOW_STRING_3702, 1) -> {
-                npcl(FaceAnim.HAPPY, "Greetings outerlander.")
+                npcl(Chathead.HAPPY, "Greetings outerlander.")
                 stage = 165
             }
 
             inInventory(player, Items.TRACKING_MAP_3701, 1) -> {
-                playerl(FaceAnim.ASKING, "So you really don't mind giving this away to me?")
+                playerl(Chathead.ASKING, "So you really don't mind giving this away to me?")
                 stage = 170
             }
 
             getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_RETURN, false) -> {
-                playerl(FaceAnim.ASKING, "I have an item to trade.")
+                playerl(Chathead.ASKING, "I have an item to trade.")
                 stage = 175
             }
 
             getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 6 -> {
-                npcl(FaceAnim.HAPPY, "Greetings outerlander.")
+                npcl(Chathead.HAPPY, "Greetings outerlander.")
                 stage = 160
             }
 
             getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 5 -> {
-                npcl(FaceAnim.HAPPY, "Greetings outerlander.")
+                npcl(Chathead.HAPPY, "Greetings outerlander.")
                 stage = 150
             }
 
@@ -62,7 +62,7 @@ class SigliTheHuntsmanDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
-                playerl(FaceAnim.HAPPY, "Hello again Sigli.")
+                playerl(Chathead.HAPPY, "Hello again Sigli.")
                 stage = 180
             }
 
@@ -71,7 +71,7 @@ class SigliTheHuntsmanDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             else -> {
-                npcl(FaceAnim.HAPPY, "I do not speak to outerlanders. If you have anything of import to say, go and speak to the Chieftain.")
+                npcl(Chathead.HAPPY, "I do not speak to outerlanders. If you have anything of import to say, go and speak to the Chieftain.")
                 stage = 1000
             }
         }
@@ -135,38 +135,38 @@ class SigliTheHuntsmanDialogue(player: Player? = null) : Dialogue(player) {
                 removeItem(player, Items.HUNTERS_TALISMAN_3697)
                 stage = 1000
             }
-            150 -> playerl(FaceAnim.ASKING, "I don't suppose you have any idea where I could find a map to unspoiled hunting grounds, do you?").also { stage++ }
-            151 -> npcl(FaceAnim.HAPPY, "Well, of course I do. I wouldn't be much of a huntsman if I didn't know where to find my prey now, would I outerlander?").also { stage++ }
-            152 -> playerl(FaceAnim.ASKING, "No, I guess not. So can I have it?").also { stage++ }
-            153 -> npcl(FaceAnim.ANNOYED, "Directions to my hunting grounds could mean the end of my livelihood. The only way I would be prepared to give them up would be...").also { stage++ }
-            154 -> playerl(FaceAnim.THINKING, "What? Power? Money? Women? Wine?").also { stage++ }
-            155 -> npcl(FaceAnim.HAPPY, "...a new string for my hunting bow. Not just any bowstring; I need a custom bowstring, balanced for my bow precisely to keep my hunt competitive.").also { stage++ }
-            156 -> npcl(FaceAnim.HAPPY, "Only in this way would I allow the knowledge of my hunting grounds to be passed on to strangers.").also { stage++ }
-            157 -> playerl(FaceAnim.THINKING, "So where would I get that?").also { stage++ }
-            158 -> npcl(FaceAnim.HAPPY, "I have no idea. But then again, I'm happy with my old bowstring and being the only person who knows where my hunting ground is.").also {
+            150 -> playerl(Chathead.ASKING, "I don't suppose you have any idea where I could find a map to unspoiled hunting grounds, do you?").also { stage++ }
+            151 -> npcl(Chathead.HAPPY, "Well, of course I do. I wouldn't be much of a huntsman if I didn't know where to find my prey now, would I outerlander?").also { stage++ }
+            152 -> playerl(Chathead.ASKING, "No, I guess not. So can I have it?").also { stage++ }
+            153 -> npcl(Chathead.ANNOYED, "Directions to my hunting grounds could mean the end of my livelihood. The only way I would be prepared to give them up would be...").also { stage++ }
+            154 -> playerl(Chathead.THINKING, "What? Power? Money? Women? Wine?").also { stage++ }
+            155 -> npcl(Chathead.HAPPY, "...a new string for my hunting bow. Not just any bowstring; I need a custom bowstring, balanced for my bow precisely to keep my hunt competitive.").also { stage++ }
+            156 -> npcl(Chathead.HAPPY, "Only in this way would I allow the knowledge of my hunting grounds to be passed on to strangers.").also { stage++ }
+            157 -> playerl(Chathead.THINKING, "So where would I get that?").also { stage++ }
+            158 -> npcl(Chathead.HAPPY, "I have no idea. But then again, I'm happy with my old bowstring and being the only person who knows where my hunting ground is.").also {
                 if (getAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 0) == 5) {
                     setAttribute(player, GameAttributes.QUEST_VIKING_SIGMUND_PROGRESS, 6)
                 }
                 stage = 1000
             }
-            160 -> playerl(FaceAnim.ASKING, "I don't suppose you have any idea where I could find a finely balanced custom bowstring, do you?").also { stage++ }
-            161 -> npcl(FaceAnim.ANNOYED, "If I knew I would not have asked you to go and get me one, now would I?").also { stage = 1000 }
+            160 -> playerl(Chathead.ASKING, "I don't suppose you have any idea where I could find a finely balanced custom bowstring, do you?").also { stage++ }
+            161 -> npcl(Chathead.ANNOYED, "If I knew I would not have asked you to go and get me one, now would I?").also { stage = 1000 }
             165 -> {
                 if (!removeItem(player, Items.CUSTOM_BOW_STRING_3702)) {
                     end()
                     return true
                 }
-                playerl(FaceAnim.HAPPY, "Here. I have your bowstring. Give me your map to the hunting grounds.")
+                playerl(Chathead.HAPPY, "Here. I have your bowstring. Give me your map to the hunting grounds.")
                 addItemOrDrop(player, Items.TRACKING_MAP_3701, 1)
                 stage++
             }
-            166 -> npcl(FaceAnim.HAPPY, "Well met, outerlander. I see some hunting potential within you. Here, take my map, I was getting too dependent on it for my skill anyway.").also { stage = 1000 }
-            170 -> npcl(FaceAnim.HAPPY, "No outerlander... it is hard to explain. That map makes my role as huntsman too easy. I fear my skills are becoming dulled.").also { stage++ }
-            171 -> npcl(FaceAnim.HAPPY, "Now I must track my prey once more. To begin again from scratch... I feel this may keep me sharp.").also { stage = 1000 }
-            175 -> npcl(FaceAnim.ANNOYED, "Not the one I want, outerlander.").also { stage = 1000 }
-            180 -> npcl(FaceAnim.HAPPY, "Hello again to you ${FremennikTrials.getFremennikName(player)}. How goes the hunt?").also { stage++ }
-            181 -> playerl(FaceAnim.ASKING, "They hunt? I've already done your task! That's why I'm a Fremennik now!").also { stage++ }
-            182 -> npcl(FaceAnim.HAPPY, "You think so do you? The Draugen is always out there, just as I and my hunters are always on its trail to keep it at bay. The hunt will never end until I do.").also { stage = 1000 }
+            166 -> npcl(Chathead.HAPPY, "Well met, outerlander. I see some hunting potential within you. Here, take my map, I was getting too dependent on it for my skill anyway.").also { stage = 1000 }
+            170 -> npcl(Chathead.HAPPY, "No outerlander... it is hard to explain. That map makes my role as huntsman too easy. I fear my skills are becoming dulled.").also { stage++ }
+            171 -> npcl(Chathead.HAPPY, "Now I must track my prey once more. To begin again from scratch... I feel this may keep me sharp.").also { stage = 1000 }
+            175 -> npcl(Chathead.ANNOYED, "Not the one I want, outerlander.").also { stage = 1000 }
+            180 -> npcl(Chathead.HAPPY, "Hello again to you ${FremennikTrials.getFremennikName(player)}. How goes the hunt?").also { stage++ }
+            181 -> playerl(Chathead.ASKING, "They hunt? I've already done your task! That's why I'm a Fremennik now!").also { stage++ }
+            182 -> npcl(Chathead.HAPPY, "You think so do you? The Draugen is always out there, just as I and my hunters are always on its trail to keep it at bay. The hunt will never end until I do.").also { stage = 1000 }
             1000 -> end()
         }
         return true

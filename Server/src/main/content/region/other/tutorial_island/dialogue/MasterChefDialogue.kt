@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import content.region.other.tutorial_island.plugin.TutorialStage
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -32,9 +32,9 @@ class MasterChefDialogue(player: Player? = null) : Dialogue(player) {
             }
         }
         when (tutStage) {
-            18 -> npc(FaceAnim.FRIENDLY, "Ah! Welcome, newcomer. I am the Master Chef, Lev. It", "is here I will teach you how to cook food truly fit for a", "king.")
-            19 -> npc(FaceAnim.HAPPY, "Hello again.")
-            in 20..100 -> npc(FaceAnim.HALF_ASKING, "Do you need something?")
+            18 -> npc(Chathead.FRIENDLY, "Ah! Welcome, newcomer. I am the Master Chef, Lev. It", "is here I will teach you how to cook food truly fit for a", "king.")
+            19 -> npc(Chathead.HAPPY, "Hello again.")
+            in 20..100 -> npc(Chathead.HALF_ASKING, "Do you need something?")
             else -> return false
         }
         return true
@@ -53,7 +53,7 @@ class MasterChefDialogue(player: Player? = null) : Dialogue(player) {
         when (tutStage) {
             18 -> when (stage) {
                 0 -> player("I already know how to cook. Brynna taught me just", "now.").also { stage++ }
-                1 -> npc(FaceAnim.LAUGH, "Hahahahahaha! You call THAT cooking? Some shrimp", "on an open log fire? Oh, no, no no. I am going to", "teach you the fine art of cooking bread.").also { stage++ }
+                1 -> npc(Chathead.LAUGH, "Hahahahahaha! You call THAT cooking? Some shrimp", "on an open log fire? Oh, no, no no. I am going to", "teach you the fine art of cooking bread.").also { stage++ }
                 2 -> npc("And no fine meal is complete without good music, so", "we'll cover that while you're here too.").also { stage++ }
                 3 -> {
                     if (!giveIngredients(player)) {
@@ -97,11 +97,11 @@ class MasterChefDialogue(player: Player? = null) : Dialogue(player) {
                     3 -> player("Nothing thanks.").also { stage = 7 }
                 }
 
-                2 -> npcl(FaceAnim.FRIENDLY, "It's quite simple. Just use a pot of flour on a bucket of water, or vice versa, and you'll make dough. You can fill a bucket with water at any sink.").also { stage++ }
-                3 -> npc(FaceAnim.HALF_ASKING, "Do you need anything else?").also { stage = 0 }
+                2 -> npcl(Chathead.FRIENDLY, "It's quite simple. Just use a pot of flour on a bucket of water, or vice versa, and you'll make dough. You can fill a bucket with water at any sink.").also { stage++ }
+                3 -> npc(Chathead.HALF_ASKING, "Do you need anything else?").also { stage = 0 }
 
-                4 -> npcl(FaceAnim.FRIENDLY, "The range is the only place you can cook a lot of the more complex foods in ${GameWorld.settings?.name}. To cook on a range, all you need to do is click on it.").also { stage++ }
-                5 -> npcl(FaceAnim.FRIENDLY, "You'll need to make sure you have the required items in your inventory though.").also { stage = 3 }
+                4 -> npcl(Chathead.FRIENDLY, "The range is the only place you can cook a lot of the more complex foods in ${GameWorld.settings?.name}. To cook on a range, all you need to do is click on it.").also { stage++ }
+                5 -> npcl(Chathead.FRIENDLY, "You'll need to make sure you have the required items in your inventory though.").also { stage = 3 }
                 7 -> {
                     end()
                     TutorialStage.load(player, tutStage)
@@ -141,7 +141,7 @@ class MasterChefDialogue(player: Player? = null) : Dialogue(player) {
                 player, Items.POT_OF_FLOUR_1933,
                 "The master chef gives you some <col=08088A>flour</col>."
             )
-            else -> npc(FaceAnim.FRIENDLY, "You need to make some room in your inventory first.")
+            else -> npc(Chathead.FRIENDLY, "You need to make some room in your inventory first.")
         }
 
         if ((gaveWater || gaveFlour) && ((needsWater && !gaveWater) || (needsFlour && !gaveFlour))) {

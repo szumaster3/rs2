@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -22,7 +22,7 @@ class SanfewDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_GUILTY, "What can I do for you young 'un?")
+        npc(Chathead.HALF_GUILTY, "What can I do for you young 'un?")
         return true
     }
 
@@ -32,7 +32,7 @@ class SanfewDialogue(player: Player? = null) : Dialogue(player) {
             0 -> {
                 when (questStage) {
                     20 -> {
-                        npc(FaceAnim.ASKING, "Did you bring me the required ingredients for the", "potion?")
+                        npc(Chathead.ASKING, "Did you bring me the required ingredients for the", "potion?")
                         stage = 100
                     }
 
@@ -46,7 +46,7 @@ class SanfewDialogue(player: Player? = null) : Dialogue(player) {
 
                     else -> {
                         player(
-                            FaceAnim.HALF_GUILTY,
+                            Chathead.HALF_GUILTY,
                             "Nothing... I'll just be on my way now.",
                         )
                         stage = 1
@@ -58,7 +58,7 @@ class SanfewDialogue(player: Player? = null) : Dialogue(player) {
             2 -> when (buttonId) {
                 1 -> {
                     player(
-                        FaceAnim.HALF_GUILTY,
+                        Chathead.HALF_GUILTY,
                         "I've been sent to assist you with the ritual to purify the",
                         "Varrockian stone circle.",
                     )
@@ -66,20 +66,20 @@ class SanfewDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 2 -> {
-                    player(FaceAnim.NEUTRAL, "Actually, I don't need to speak to you.")
+                    player(Chathead.NEUTRAL, "Actually, I don't need to speak to you.")
                     stage = 3
                 }
             }
 
             3 -> {
-                npc(FaceAnim.FRIENDLY, "Well, we all make mistakes sometimes.")
+                npc(Chathead.FRIENDLY, "Well, we all make mistakes sometimes.")
                 stage = 4
             }
 
             4 -> end()
             5 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Well, what I'm struggling with right now is the meats",
                     "needed for the potion to honour Guthix. I need the raw",
                     "meat of four different animals for it, but not just any",
@@ -90,7 +90,7 @@ class SanfewDialogue(player: Player? = null) : Dialogue(player) {
 
             6 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Each meat has to be dipped individually into the",
                     "Cauldron of Thunder for it to work correctly.",
                 )
@@ -103,13 +103,13 @@ class SanfewDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             8 -> when (buttonId) {
-                1 -> player(FaceAnim.ASKING, "Where can I find this cauldron?").also { stage = 9 }
-                2 -> player(FaceAnim.FRIENDLY, "Ok, I'll do that then.").also { stage = 10 }
+                1 -> player(Chathead.ASKING, "Where can I find this cauldron?").also { stage = 9 }
+                2 -> player(Chathead.FRIENDLY, "Ok, I'll do that then.").also { stage = 10 }
             }
 
             9 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "It is located somewhere in the mysterious underground",
                     "halls which are located somewhere in the woods just",
                     "South of here. They are too dangerous for me to go",
@@ -131,26 +131,26 @@ class SanfewDialogue(player: Player? = null) : Dialogue(player) {
                         Items.ENCHANTED_CHICKEN_525,
                     )
                 ) {
-                    player(FaceAnim.HALF_GUILTY, "No, not yet...")
+                    player(Chathead.HALF_GUILTY, "No, not yet...")
                     stage = 101
                 } else {
-                    player(FaceAnim.HAPPY, "Yes, I have all four now!")
+                    player(Chathead.HAPPY, "Yes, I have all four now!")
                     stage = 200
                 }
             }
 
             101 -> {
-                npc(FaceAnim.HALF_GUILTY, "Well let me know when you do young 'un.")
+                npc(Chathead.HALF_GUILTY, "Well let me know when you do young 'un.")
                 stage = 102
             }
 
             102 -> {
-                player(FaceAnim.HALF_GUILTY, "I'll get on with it.")
+                player(Chathead.HALF_GUILTY, "I'll get on with it.")
                 stage = 103
             }
 
             103 -> {
-                npc(FaceAnim.HALF_GUILTY, "Good, good.")
+                npc(Chathead.HALF_GUILTY, "Good, good.")
                 stage = 104
             }
 

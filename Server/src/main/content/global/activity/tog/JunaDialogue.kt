@@ -7,7 +7,7 @@ import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import content.region.misthalin.lumbridge.quest.tog.TearsOfGuthix
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.dialogue.splitLines
 import core.game.node.entity.player.Player
@@ -37,18 +37,18 @@ class JunaDialogue(player: Player? = null) : Dialogue(player) {
         val qpMissing = TearsOfGuthix.questPointsLeft(player) > 0
 
         if (wait) {
-            npcl(FaceAnim.OLD_DEFAULT, "You must wait longer before entering the Tears of Guthix cave.")
+            npcl(Chathead.OLD_DEFAULT, "You must wait longer before entering the Tears of Guthix cave.")
             stage = 100
             return true
         }
 
         if (getQuestPoints(player) == 0 || (xpMissing && qpMissing)) {
-            npcl(FaceAnim.OLD_DEFAULT, "You need more experience and quest points before entering the Tears of Guthix cave.")
+            npcl(Chathead.OLD_DEFAULT, "You need more experience and quest points before entering the Tears of Guthix cave.")
             stage = 100
             return true
         }
 
-        npc(FaceAnim.OLD_DEFAULT, "Tell me... a story...")
+        npc(Chathead.OLD_DEFAULT, "Tell me... a story...")
         stage = 2
         return true
     }
@@ -636,7 +636,7 @@ class JunaDialogue(player: Player? = null) : Dialogue(player) {
         val node = dialogueNodes[nodeIndex]
         when (node.type) {
             DialogueType.PLAYER -> player(*splitLines(node.text))
-            DialogueType.NPC    -> npc(FaceAnim.OLD_NORMAL, *splitLines(node.text))
+            DialogueType.NPC    -> npc(Chathead.OLD_NORMAL, *splitLines(node.text))
         }
 
         nodeIndex++
@@ -670,44 +670,44 @@ class JunaDialogue(player: Player? = null) : Dialogue(player) {
 
             30 -> showNextNode()
 
-            4 -> npc(FaceAnim.OLD_CALM_TALK1, "I have been waiting here three thousand years,", "guarding the Tears of Guthix. I serve my", "master faithfully, but I am bored.").also { stage++ }
-            5 -> npc(FaceAnim.OLD_CALM_TALK1, "An adventurer such as yourself must have many tales", "to tell. If you can entertain me, I will let you into the", "cave for a time.").also { stage++ }
-            6 -> npc(FaceAnim.OLD_CALM_TALK1, "The more I enjoy your story, the more time I will give", "you in the cave.").also { stage++ }
-            7 -> npc(FaceAnim.OLD_CALM_TALK1, "Then you can drink of the power of balance, which will", "make you stronger in whatever area you are weakest.").also { stage++ }
+            4 -> npc(Chathead.OLD_CALM_TALK1, "I have been waiting here three thousand years,", "guarding the Tears of Guthix. I serve my", "master faithfully, but I am bored.").also { stage++ }
+            5 -> npc(Chathead.OLD_CALM_TALK1, "An adventurer such as yourself must have many tales", "to tell. If you can entertain me, I will let you into the", "cave for a time.").also { stage++ }
+            6 -> npc(Chathead.OLD_CALM_TALK1, "The more I enjoy your story, the more time I will give", "you in the cave.").also { stage++ }
+            7 -> npc(Chathead.OLD_CALM_TALK1, "Then you can drink of the power of balance, which will", "make you stronger in whatever area you are weakest.").also { stage++ }
             8 -> showTopics(
                 Topic("Okay...", 31),
                 Topic("Not now.", 100),
                 Topic("What are the Tears of Guthix?", 10),
             )
-            10 -> npc(FaceAnim.OLD_CALM_TALK1, "The Third Age of the world was a time of great", "conflict, of destruction never seen before or since, when", "all the gods save Guthix warred for control.").also { stage++ }
-            11 -> npc(FaceAnim.OLD_CALM_TALK1, "The colossal wyrms, of whom today's dragons are a", "pale reflection, turned all the sky to fire, while on the", "ground armies of foot soldiers, goblins and trolls and", "humans, filled the valleys and plains with blood.").also { stage++ }
-            12 -> npc(FaceAnim.OLD_CALM_TALK1, "In time the noise of the conflict woke Guthix from His", "deep slumber, and He rose and stood in the centre of", "the battlefield so that the splendour of His wrath filled", "the world, and He called for the conflict to cease!").also { stage++ }
-            13 -> npc(FaceAnim.OLD_CALM_TALK1, "Silence fell, for the gods knew that none could challenge", "the power of the mighty Guthix; for His power is that", "of nature itself, to which all other things are subject, in", "the end.").also { stage++ }
-            14 -> npc(FaceAnim.OLD_CALM_TALK1, "Guthix reclaimed that which had been stolen from Him,", "and went back underground to return to His sleep and", "continue to draw the world's power into Himself.").also { stage++ }
-            15 -> npc(FaceAnim.OLD_CALM_TALK1, "But on His way into the depths of the earth He sat and", "rested in this cave; and, thinking of the battle-scarred", "desert that now stretched from one side of His world to", "the other, He wept.").also { stage++ }
-            16 -> npc(FaceAnim.OLD_CALM_TALK1, "And so great was His sorrow, and so great was His life-", "giving power, that the rocks themselves began to weep", "with Him.").also { stage++ }
-            17 -> npc(FaceAnim.OLD_CALM_TALK1, "Later, Guthix noticed that the rocks continued to weep,", "and that their tears were infused with a small part of", "His power.").also { stage++ }
+            10 -> npc(Chathead.OLD_CALM_TALK1, "The Third Age of the world was a time of great", "conflict, of destruction never seen before or since, when", "all the gods save Guthix warred for control.").also { stage++ }
+            11 -> npc(Chathead.OLD_CALM_TALK1, "The colossal wyrms, of whom today's dragons are a", "pale reflection, turned all the sky to fire, while on the", "ground armies of foot soldiers, goblins and trolls and", "humans, filled the valleys and plains with blood.").also { stage++ }
+            12 -> npc(Chathead.OLD_CALM_TALK1, "In time the noise of the conflict woke Guthix from His", "deep slumber, and He rose and stood in the centre of", "the battlefield so that the splendour of His wrath filled", "the world, and He called for the conflict to cease!").also { stage++ }
+            13 -> npc(Chathead.OLD_CALM_TALK1, "Silence fell, for the gods knew that none could challenge", "the power of the mighty Guthix; for His power is that", "of nature itself, to which all other things are subject, in", "the end.").also { stage++ }
+            14 -> npc(Chathead.OLD_CALM_TALK1, "Guthix reclaimed that which had been stolen from Him,", "and went back underground to return to His sleep and", "continue to draw the world's power into Himself.").also { stage++ }
+            15 -> npc(Chathead.OLD_CALM_TALK1, "But on His way into the depths of the earth He sat and", "rested in this cave; and, thinking of the battle-scarred", "desert that now stretched from one side of His world to", "the other, He wept.").also { stage++ }
+            16 -> npc(Chathead.OLD_CALM_TALK1, "And so great was His sorrow, and so great was His life-", "giving power, that the rocks themselves began to weep", "with Him.").also { stage++ }
+            17 -> npc(Chathead.OLD_CALM_TALK1, "Later, Guthix noticed that the rocks continued to weep,", "and that their tears were infused with a small part of", "His power.").also { stage++ }
             18 -> {
-                npc(FaceAnim.OLD_NORMAL, "So He set me, His servant, to guard the cave, and He", "entrusted to me the task of judging who was and was", "not worthy to access the tears.")
+                npc(Chathead.OLD_NORMAL, "So He set me, His servant, to guard the cave, and He", "entrusted to me the task of judging who was and was", "not worthy to access the tears.")
                 setQuestStage(player, Quests.TEARS_OF_GUTHIX.questName, 1)
                 stage = 100
             }
-            20 -> npc(FaceAnim.OLD_HAPPY, "Your stories have entertained me. I will let you into", "the cave for a short time.").also {
+            20 -> npc(Chathead.OLD_HAPPY, "Your stories have entertained me. I will let you into", "the cave for a short time.").also {
                 stage = if (!isQuestComplete(player, Quests.TEARS_OF_GUTHIX.questName)) {
                     if (inInventory(player, Items.STONE_BOWL_4704)) 25 else 21
                 } else {
                     26
                 }
             }
-            21 -> npc(FaceAnim.OLD_CALM_TALK1, "But first you will need to make a bowl in which to", "collect the tears.").also { stage++ }
-            22 -> npc(FaceAnim.OLD_CALM_TALK1, "There is a cave on the south side of the chasm that is", "infused with Guthix's power. Mine stone from there and", "craft a bowl.").also { stage++ }
+            21 -> npc(Chathead.OLD_CALM_TALK1, "But first you will need to make a bowl in which to", "collect the tears.").also { stage++ }
+            22 -> npc(Chathead.OLD_CALM_TALK1, "There is a cave on the south side of the chasm that is", "infused with Guthix's power. Mine stone from there and", "craft a bowl.").also { stage++ }
             23 -> {
-                npcl(FaceAnim.OLD_CALM_TALK1, "Bring the bowl to me, and then I will let you collect the tears.")
+                npcl(Chathead.OLD_CALM_TALK1, "Bring the bowl to me, and then I will let you collect the tears.")
                 setQuestStage(player, Quests.TEARS_OF_GUTHIX.questName, 1)
                 stage = 100
             }
             24 -> {
-                npc(FaceAnim.OLD_CALM_TALK1, "Mine some stone from that cave, make it into a bowl,", "and bring it to me.")
+                npc(Chathead.OLD_CALM_TALK1, "Mine some stone from that cave, make it into a bowl,", "and bring it to me.")
                 setQuestStage(player, Quests.TEARS_OF_GUTHIX.questName, 1)
                 stage = 100
             }
@@ -715,28 +715,28 @@ class JunaDialogue(player: Player? = null) : Dialogue(player) {
             25 -> player("I have a bowl.").also { stage++ }
             26 -> {
                 if (!isQuestComplete(player, Quests.TEARS_OF_GUTHIX.questName)) {
-                    npc(FaceAnim.OLD_CALM_TALK1, "I will keep your bowl for you, so that you may collect", "the tears many times in the future.")
+                    npc(Chathead.OLD_CALM_TALK1, "I will keep your bowl for you, so that you may collect", "the tears many times in the future.")
                     stage = 27
                 } else {
                     when {
                         daysLeft > 0 && xpLeft > 0 && qpLeft > 0 -> {
-                            npcl(FaceAnim.OLD_CALM_TALK1, "Your stories have entertained me. But I will not permit any adventurer to access the tears more than once a week. Come back in $daysLeft days.")
+                            npcl(Chathead.OLD_CALM_TALK1, "Your stories have entertained me. But I will not permit any adventurer to access the tears more than once a week. Come back in $daysLeft days.")
                             stage = 29
                         }
                         xpLeft > 0 && qpLeft > 0 -> {
-                            npc(FaceAnim.OLD_CALM_TALK1, "Your story has entertained me. But it is a poor sort", "of adventurer who only tells stories of the past and", "does not find new stories to tell. I will not let you", "into the cave again until you have had more adventures.")
+                            npc(Chathead.OLD_CALM_TALK1, "Your story has entertained me. But it is a poor sort", "of adventurer who only tells stories of the past and", "does not find new stories to tell. I will not let you", "into the cave again until you have had more adventures.")
                             stage = 29
                         }
                         daysLeft > 0 -> {
-                            npcl(FaceAnim.OLD_CALM_TALK1, "Your stories have entertained me. But I will not permit any adventurer to access the tears more than once a week. Come back in $daysLeft days.")
+                            npcl(Chathead.OLD_CALM_TALK1, "Your stories have entertained me. But I will not permit any adventurer to access the tears more than once a week. Come back in $daysLeft days.")
                             stage = 100
                         }
                         !hasHandsFree(player) -> {
-                            npc(FaceAnim.OLD_NORMAL, "But you must have both hands free to carry the bowl.", "Speak to me again when your hands are free.")
+                            npc(Chathead.OLD_NORMAL, "But you must have both hands free to carry the bowl.", "Speak to me again when your hands are free.")
                             stage = 100
                         }
                         else -> {
-                            npc(FaceAnim.OLD_CALM_TALK1, "Collect as much as you can from the blue streams. If", "you let in water from the green streams, it will take", "away from the blue. For Guthix is god of balance, and", "balance lies in the juxtaposition of opposites.")
+                            npc(Chathead.OLD_CALM_TALK1, "Collect as much as you can from the blue streams. If", "you let in water from the green streams, it will take", "away from the blue. For Guthix is god of balance, and", "balance lies in the juxtaposition of opposites.")
                             stage = 28
                         }
                     }

@@ -3,7 +3,7 @@ package content.region.kandarin.east_ardougne.quest.biohazard.dialogue
 import core.api.inBorders
 import core.api.inEquipment
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -30,16 +30,16 @@ class MournerHeadquartersDialogue : DialogueFile() {
                 if (inBorders(player!!, 2547, 3321, 2555, 3327)) {
                     player("Hello there.").also { stage = 100 }
                 } else {
-                    playerl(FaceAnim.FRIENDLY, "Hi.").also { stage = 1 }
+                    playerl(Chathead.FRIENDLY, "Hi.").also { stage = 1 }
                 }
             }
 
-            1 -> npcl(FaceAnim.SAD, "What are you up to?").also { stage++ }
-            2 -> playerl(FaceAnim.NEUTRAL, "Just sight-seeing.").also { stage++ }
-            3 -> npcl(FaceAnim.FRIENDLY, "This is no place for sight-seeing. Don't you know there's been a plague outbreak?").also { stage++ }
-            4 -> playerl(FaceAnim.FRIENDLY, "Yes, I had heard.").also { stage++ }
-            5 -> npcl(FaceAnim.FRIENDLY, "Then I suggest you leave as soon as you can.").also { stage++ }
-            6 -> playerl(FaceAnim.FRIENDLY, "Thanks for the advice.").also { stage = END_DIALOGUE }
+            1 -> npcl(Chathead.SAD, "What are you up to?").also { stage++ }
+            2 -> playerl(Chathead.NEUTRAL, "Just sight-seeing.").also { stage++ }
+            3 -> npcl(Chathead.FRIENDLY, "This is no place for sight-seeing. Don't you know there's been a plague outbreak?").also { stage++ }
+            4 -> playerl(Chathead.FRIENDLY, "Yes, I had heard.").also { stage++ }
+            5 -> npcl(Chathead.FRIENDLY, "Then I suggest you leave as soon as you can.").also { stage++ }
+            6 -> playerl(Chathead.FRIENDLY, "Thanks for the advice.").also { stage = END_DIALOGUE }
 
             100 -> if (sourceId == NPCs.MOURNERSTEW2_370) {
                 npc("You're here at last! I don't know what I've", "eaten but I feel like I'm on death's door.").also { stage = 104 }

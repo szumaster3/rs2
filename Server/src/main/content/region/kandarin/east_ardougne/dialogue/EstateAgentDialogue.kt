@@ -4,7 +4,7 @@ import content.global.skill.construction.HouseLocation
 import content.global.skill.construction.HousingStyle
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.Skillcape
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -132,7 +132,7 @@ class EstateAgentDialogue(player: Player? = null) : Dialogue(player) {
             64 -> npc("There are various other people across " + settings!!.name + " who can", "help you furnish your house. You should start buying", "planks from the sawmill operator in Varrock.").also { stage = END_DIALOGUE }
             100 -> npc("As you may know, skillcapes are only available to masters", "in a skill. I have spent my entire life building houses and", "now I spend my time selling them! As a sign of my abilities", "I wear this Skillcape of Construction. If you ever have").also { stage++ }
             101 -> npc("enough skill to build a demonic throne, come and talk to", "me and I'll sell you a skillcape like mine.").also { stage = END_DIALOGUE }
-            102 -> npc(FaceAnim.JOLLY, "I see you have recently achieved 99 construction.", "Would you like to buy a cape for 99,0000 gp?").also { stage++ }
+            102 -> npc(Chathead.JOLLY, "I see you have recently achieved 99 construction.", "Would you like to buy a cape for 99,0000 gp?").also { stage++ }
             103 -> options("Yes, I'll pay the 99k", "No thanks, maybe later.").also { stage++ }
             104 -> when (buttonId) {
                 1 -> {

@@ -2,7 +2,7 @@ package content.region.desert.al_kharid.quest.feud.plugin
 
 import content.region.desert.al_kharid.quest.feud.dialogue.DrunkenAliFeudDialogue
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import shared.consts.Items
@@ -22,7 +22,7 @@ class TheFeudPlugin : InteractionListener {
             val npc = with.asNpc()
 
             if(used.id != Items.BEER_1917) {
-                sendNPCDialogue(player, npc.id, "Eh? What's this? I don't want that, get me a beer.", FaceAnim.DRUNK)
+                sendNPCDialogue(player, npc.id, "Eh? What's this? I don't want that, get me a beer.", Chathead.DRUNK)
                 return@onUseWith true
             }
 

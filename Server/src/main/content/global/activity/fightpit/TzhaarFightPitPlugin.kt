@@ -7,7 +7,7 @@ import core.api.setVarp
 import core.game.activity.ActivityPlugin
 import core.game.component.Component
 import core.game.container.impl.EquipmentContainer
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.Option
 import core.game.node.Node
 import core.game.node.entity.Entity
@@ -221,7 +221,7 @@ class TzhaarFightPitPlugin : ActivityPlugin("fight pits", false, true, true, Zon
 
         private fun sendDialogue(string: String) {
             for (p in WAR_PLAYERS) {
-                p.dialogueInterpreter.sendDialogues(NPCs.TZHAAR_FIGHTPIT_MASTER_2618, FaceAnim.HALF_GUILTY, string)
+                p.dialogueInterpreter.sendDialogues(NPCs.TZHAAR_FIGHTPIT_MASTER_2618, Chathead.HALF_GUILTY, string)
             }
         }
 

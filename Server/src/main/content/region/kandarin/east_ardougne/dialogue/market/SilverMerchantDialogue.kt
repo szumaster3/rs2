@@ -8,7 +8,7 @@ import content.region.kandarin.gnome_stronghold.quest.makinghistory.dialogue.Sil
 import content.region.kandarin.gnome_stronghold.quest.makinghistory.plugin.EnchantedKeyTreasures
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -30,7 +30,7 @@ class SilverMerchantDialogue(player: Player? = null) : Dialogue(player) {
             guardNpcIds = listOf(NPCs.ARDOUGNE_GUARD_32)
         )
         if (!canTrade) return false
-        npc(FaceAnim.HAPPY, "Silver! Silver! Best prices for buying and selling in all", "Kandarin!")
+        npc(Chathead.HAPPY, "Silver! Silver! Best prices for buying and selling in all", "Kandarin!")
         return true
     }
 
@@ -43,7 +43,7 @@ class SilverMerchantDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> {
                 if (isQuestComplete(player, Quests.MAKING_HISTORY.questName)) {
-                    npc(FaceAnim.NEUTRAL,"Hello, I hope Jorral was pleased with that Journal.").also { stage = 5 }
+                    npc(Chathead.NEUTRAL,"Hello, I hope Jorral was pleased with that Journal.").also { stage = 5 }
                 } else if (questStage >= 1) {
                     options("Yes please.", "No, thank you.", "Ask about the outpost.").also { stage = 2 }
                 } else {
@@ -57,7 +57,7 @@ class SilverMerchantDialogue(player: Player? = null) : Dialogue(player) {
                     openNpcShop(player, NPCs.SILVER_MERCHANT_569)
                 }
 
-                2 -> player(FaceAnim.NEUTRAL, "No, thank you.").also { stage = END_DIALOGUE }
+                2 -> player(Chathead.NEUTRAL, "No, thank you.").also { stage = END_DIALOGUE }
             }
 
             2 -> when (buttonId) {
@@ -65,7 +65,7 @@ class SilverMerchantDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     openNpcShop(player, NPCs.SILVER_MERCHANT_569)
                 }
-                2 -> player(FaceAnim.NEUTRAL, "No, thank you.").also { stage = END_DIALOGUE }
+                2 -> player(Chathead.NEUTRAL, "No, thank you.").also { stage = END_DIALOGUE }
                 3 -> {
                     end()
                     when {
@@ -78,48 +78,48 @@ class SilverMerchantDialogue(player: Player? = null) : Dialogue(player) {
                     }
                 }
             }
-            3 -> npc(FaceAnim.NEUTRAL,"Well I suggest you go back to where you found it.").also { stage = END_DIALOGUE }
-            4 -> npc(FaceAnim.NEUTRAL,"I'm sure it's been a valuable find.").also { stage = END_DIALOGUE }
-            5 -> npc(FaceAnim.NEUTRAL,"I'm sure it's been a valuable find.").also { stage++ }
+            3 -> npc(Chathead.NEUTRAL,"Well I suggest you go back to where you found it.").also { stage = END_DIALOGUE }
+            4 -> npc(Chathead.NEUTRAL,"I'm sure it's been a valuable find.").also { stage = END_DIALOGUE }
+            5 -> npc(Chathead.NEUTRAL,"I'm sure it's been a valuable find.").also { stage++ }
             6 -> {
                 if (hasAnItem(player!!, Items.ENCHANTED_KEY_6754).exists()) {
                     end()
-                    npc(FaceAnim.HALF_ASKING,
+                    npc(Chathead.HALF_ASKING,
                         "You know you can use that enchanted key you have on",
                         "your keyring all over Gielinor. Who knows what you might find?",
                     )
                 } else if (getAttribute(player!!, EnchantedKeyTreasures.ENCHANTED_KEY_ATTR, 0) == 11) {
-                    player(FaceAnim.HALF_ASKING,"Oh, You know that key you gave me?").also { stage = 11 }
+                    player(Chathead.HALF_ASKING,"Oh, You know that key you gave me?").also { stage = 11 }
                 } else {
-                    player(FaceAnim.NEUTRAL,"What I came to ask was: I lost that key you gave me.").also { stage++ }
+                    player(Chathead.NEUTRAL,"What I came to ask was: I lost that key you gave me.").also { stage++ }
                 }
             }
 
-            7 -> npc(FaceAnim.NEUTRAL,"Oh dear, luckily I found it, but it'll cost you 500gp", "as I know it's valuable.").also { stage++ }
+            7 -> npc(Chathead.NEUTRAL,"Oh dear, luckily I found it, but it'll cost you 500gp", "as I know it's valuable.").also { stage++ }
             8 -> options("Yes please.", "No thanks.").also { stage++ }
             9 -> when (buttonId) {
-                1 -> player(FaceAnim.NEUTRAL,"Yes please.").also { stage++ }
-                2 -> player(FaceAnim.NEUTRAL,"No thanks.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.NEUTRAL,"Yes please.").also { stage++ }
+                2 -> player(Chathead.NEUTRAL,"No thanks.").also { stage = END_DIALOGUE }
             }
 
             10 -> {
                 end()
                 if (freeSlots(player!!) == 0) {
-                    npc(FaceAnim.CALM_TALK,"You don't have the space to carry it! Empty some space", "in your inventory.")
+                    npc(Chathead.CALM_TALK,"You don't have the space to carry it! Empty some space", "in your inventory.")
                     return true
                 }
                 if (hasAnItem(player!!, Items.ENCHANTED_KEY_6754).exists()) return true
                 if (!removeItem(player!!, Item(Items.COINS_995, 500))) {
-                    npc(FaceAnim.CALM_TALK,"You don't have enough money, sorry.")
+                    npc(Chathead.CALM_TALK,"You don't have enough money, sorry.")
                 } else {
-                    npc(FaceAnim.FRIENDLY,"Thank you, enjoy!")
+                    npc(Chathead.FRIENDLY,"Thank you, enjoy!")
                     addItemOrDrop(player!!, Items.ENCHANTED_KEY_6754, 1)
                 }
             }
 
-            11 -> npc(FaceAnim.HALF_THINKING, "Yes?").also { stage++ }
-            12 -> player(FaceAnim.CALM_TALK, "It dissolved!").also { stage++ }
-            13 -> npc(FaceAnim.ASKING, "Really? I suppose it served its purpose.").also { stage = END_DIALOGUE }
+            11 -> npc(Chathead.HALF_THINKING, "Yes?").also { stage++ }
+            12 -> player(Chathead.CALM_TALK, "It dissolved!").also { stage++ }
+            13 -> npc(Chathead.ASKING, "Really? I suppose it served its purpose.").also { stage = END_DIALOGUE }
         }
         return true
     }

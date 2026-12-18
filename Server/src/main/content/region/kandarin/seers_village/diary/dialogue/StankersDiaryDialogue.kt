@@ -4,7 +4,7 @@ import core.api.addItemOrDrop
 import core.api.sendItemDialogue
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.Diary
@@ -24,7 +24,7 @@ class StankersDiaryDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.OLD_DEFAULT, "Hello bold adventurer.")
+        npc(Chathead.OLD_DEFAULT, "Hello bold adventurer.")
         return true
     }
 
@@ -47,9 +47,9 @@ class StankersDiaryDialogue(player: Player? = null) : Dialogue(player) {
                     else -> player("Hi! Can you help me out with the Achievement Diary", "tasks?").also { stage = 101 }
                 }
             }
-            10 -> npc(FaceAnim.OLD_DEFAULT, "Yes, I use them to transport coal over the river.", "I will let other people use them too, I'm a nice", "person like that...").also { stage++ }
-            11 -> npc(FaceAnim.OLD_DEFAULT, "Just put coal in a truck and I'll move it down to", "my depot over the river.").also { stage = END_DIALOGUE }
-            20 -> npc(FaceAnim.OLD_DEFAULT, "Would you like a poison chalice?").also { stage++ }
+            10 -> npc(Chathead.OLD_DEFAULT, "Yes, I use them to transport coal over the river.", "I will let other people use them too, I'm a nice", "person like that...").also { stage++ }
+            11 -> npc(Chathead.OLD_DEFAULT, "Just put coal in a truck and I'll move it down to", "my depot over the river.").also { stage = END_DIALOGUE }
+            20 -> npc(Chathead.OLD_DEFAULT, "Would you like a poison chalice?").also { stage++ }
             21 -> options("Yes please.", "What's a poison chalice?", "No thank you.").also { stage++ }
             22 -> when (buttonId) {
                 1 -> player("Yes please.").also { stage = 30 }
@@ -61,7 +61,7 @@ class StankersDiaryDialogue(player: Player? = null) : Dialogue(player) {
                 addItemOrDrop(player, Items.POISON_CHALICE_197)
                 end()
             }
-            40 -> npc(FaceAnim.OLD_DEFAULT, "It's an exciting drink I've invented. I don't know", "what it tastes like, I haven't tried it myself.").also { stage++ }
+            40 -> npc(Chathead.OLD_DEFAULT, "It's an exciting drink I've invented. I don't know", "what it tastes like, I haven't tried it myself.").also { stage++ }
             41 -> options("Yes please.", "No thank you.").also { stage++ }
             42 -> when (buttonId) {
                 1 -> player("Yes please.").also { stage = 30 }
@@ -69,17 +69,17 @@ class StankersDiaryDialogue(player: Player? = null) : Dialogue(player) {
             }
             80 -> {
                 if (Diary.grantReplacement(player, DiaryType.SEERS_VILLAGE, diaryLevel)) {
-                    npc(FaceAnim.OLD_DEFAULT, "Here's your replacement. Please be more careful.")
+                    npc(Chathead.OLD_DEFAULT, "Here's your replacement. Please be more careful.")
                 } else {
-                    npc(FaceAnim.OLD_DEFAULT, "I can't give you a replacement right now.")
+                    npc(Chathead.OLD_DEFAULT, "I can't give you a replacement right now.")
                 }
                 stage = END_DIALOGUE
             }
-            90 -> npc(FaceAnim.OLD_DEFAULT, "Your headband will help you get experience when", "woodcutting maple trees, and an extra log or two when", "cutting normal trees. I've also told Geoff to increase").also { stage++ }
-            91 -> npc(FaceAnim.OLD_DEFAULT, "your flax allowance in acknowledgement of your", "standing.").also { stage = 205 }
-            100 -> npc(FaceAnim.OLD_DEFAULT, "I certainly do - we have a set of tasks spanning Seers'", "Village, Catherby, Hemenster and the Sinclair Mansion.", "Just complete the tasks listed in the Achievement Diary", "and they will be ticked off automatically.").also { stage = 205 }
-            101 -> npc(FaceAnim.OLD_DEFAULT, "I'm afraid not. It is important that adventurers", "complete the tasks unaided. That way, only the truly", "worthy collect the spoils.").also { stage = 205 }
-            200 -> npc(FaceAnim.OLD_DEFAULT, "Well done! Yes, I have a reward for you. I'll just", "anoint your headband with one of my mixtures. Oh and", "here's an old lamp I had lying around.").also { stage++ }
+            90 -> npc(Chathead.OLD_DEFAULT, "Your headband will help you get experience when", "woodcutting maple trees, and an extra log or two when", "cutting normal trees. I've also told Geoff to increase").also { stage++ }
+            91 -> npc(Chathead.OLD_DEFAULT, "your flax allowance in acknowledgement of your", "standing.").also { stage = 205 }
+            100 -> npc(Chathead.OLD_DEFAULT, "I certainly do - we have a set of tasks spanning Seers'", "Village, Catherby, Hemenster and the Sinclair Mansion.", "Just complete the tasks listed in the Achievement Diary", "and they will be ticked off automatically.").also { stage = 205 }
+            101 -> npc(Chathead.OLD_DEFAULT, "I'm afraid not. It is important that adventurers", "complete the tasks unaided. That way, only the truly", "worthy collect the spoils.").also { stage = 205 }
+            200 -> npc(Chathead.OLD_DEFAULT, "Well done! Yes, I have a reward for you. I'll just", "anoint your headband with one of my mixtures. Oh and", "here's an old lamp I had lying around.").also { stage++ }
             201 -> {
                 if (!Diary.flagRewarded(player, DiaryType.SEERS_VILLAGE, diaryLevel)) {
                     end()
@@ -89,8 +89,8 @@ class StankersDiaryDialogue(player: Player? = null) : Dialogue(player) {
                 stage++
             }
             202 -> player("Erm, thank you... I guess.").also { stage++ }
-            203 -> npc(FaceAnim.OLD_DEFAULT, "Don't worry, it may be a little sticky for a while, but", "now your headband will help you get experience when", "woodcutting maple trees, and an extra log or two when", "cutting normal trees. I'll also tell Geoff - erm - Flax to").also { stage++ }
-            204 -> npc(FaceAnim.OLD_DEFAULT, "increase your flax allowance in acknowledgement of your", "standing.").also { stage = 205 }
+            203 -> npc(Chathead.OLD_DEFAULT, "Don't worry, it may be a little sticky for a while, but", "now your headband will help you get experience when", "woodcutting maple trees, and an extra log or two when", "cutting normal trees. I'll also tell Geoff - erm - Flax to").also { stage++ }
+            204 -> npc(Chathead.OLD_DEFAULT, "increase your flax allowance in acknowledgement of your", "standing.").also { stage = 205 }
             205 -> end()
         }
         return true

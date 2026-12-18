@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
@@ -928,7 +928,7 @@ class SeersHousePlugin : InteractionListener {
             ) return@crossDoor
             clearPuzzleItems(player)
             sendMessage(player, "You unlock the door with your key.")
-            sendNPCDialogueLines(player, NPCs.VIKING_PEER_1288, FaceAnim.EXTREMELY_SHOCKED, false, "Incredible! To have solved my puzzle so quickly! I have", "no choice but to vote in your favour!")
+            sendNPCDialogueLines(player, NPCs.VIKING_PEER_1288, Chathead.EXTREMELY_SHOCKED, false, "Incredible! To have solved my puzzle so quickly! I have", "no choice but to vote in your favour!")
             addItem(player, Items.HERRING_347)
             setAttribute(player, GameAttributes.QUEST_VIKING_PEER_VOTE, true)
             setAttribute(player, GameAttributes.QUEST_VIKING_VOTES, FremennikTrials.voteCount(player))

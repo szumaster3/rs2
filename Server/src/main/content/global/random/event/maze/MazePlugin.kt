@@ -58,7 +58,7 @@ class MazePlugin : InteractionListener {
             val end = DoorActionHandler.getEndLocation(player, node.asScenery())
 
             // if(node.id != Scenery.WALL_3628) { // TODO: One-way passages.
-            //     sendNPCDialogueLines(player, NPCs.MYSTERIOUS_OLD_MAN_410, FaceAnim.NEUTRAL, false, "That's not the right way.", "Try a different route.")
+            //     sendNPCDialogueLines(player, NPCs.MYSTERIOUS_OLD_MAN_410, Chathead.NEUTRAL, false, "That's not the right way.", "Try a different route.")
             //     return@on true
             // }
 

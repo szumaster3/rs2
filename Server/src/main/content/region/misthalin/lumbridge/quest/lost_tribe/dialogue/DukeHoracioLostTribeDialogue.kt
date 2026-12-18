@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
 import core.tools.START_DIALOGUE
@@ -42,7 +42,7 @@ class DukeHoracioLostTribeDialogue(
                 4 ->
                     sendNormalDialogue(
                         sigmund,
-                        FaceAnim.ANGRY,
+                        Chathead.ANGRY,
                         "Yes your grace, but if there is any possibility that this",
                         "is a goblin incursion then we should take that possibility",
                         "very seriously!",
@@ -52,7 +52,7 @@ class DukeHoracioLostTribeDialogue(
                 6 ->
                     sendNormalDialogue(
                         sigmund,
-                        FaceAnim.WORRIED,
+                        Chathead.WORRIED,
                         "Your grace, I think you should listen to " + (if (player!!.isMale) "him" else "her") + ".",
                     ).also { stage++ }
 
@@ -80,7 +80,7 @@ class DukeHoracioLostTribeDialogue(
                 2 ->
                     sendNormalDialogue(
                         sigmund,
-                        FaceAnim.WORRIED,
+                        Chathead.WORRIED,
                         "It is unknown to me, your grace. But the fact it is",
                         "there is enough to prove the Cook's story. It must have",
                         "been dropped by a goblin as it fled.",
@@ -89,12 +89,12 @@ class DukeHoracioLostTribeDialogue(
                     }
 
                 3 -> npc("I've never heard of a goblin wearing something so well-", "crafted.").also { stage++ }
-                4 -> sendNormalDialogue(sigmund, FaceAnim.ANGRY, "Then it must have been stolen!").also { stage++ }
+                4 -> sendNormalDialogue(sigmund, Chathead.ANGRY, "Then it must have been stolen!").also { stage++ }
                 5 -> npc("But it wasn't stolen from us. Where could it be from?").also { stage++ }
                 6 ->
                     sendNormalDialogue(
                         sigmund,
-                        FaceAnim.ANGRY,
+                        Chathead.ANGRY,
                         "That doesn't matter! You said yourself that goblins",
                         "couldn't have made that, so they must have stolen it",
                         "from somewhere.",
@@ -105,7 +105,7 @@ class DukeHoracioLostTribeDialogue(
                 7 ->
                     sendNormalDialogue(
                         sigmund,
-                        FaceAnim.ANGRY,
+                        Chathead.ANGRY,
                         "Horrible, thieving goblins have broken into our cellar!",
                         "We must retaliate immediately!",
                     ).also {
@@ -115,7 +115,7 @@ class DukeHoracioLostTribeDialogue(
                 8 ->
                     sendNormalDialogue(
                         sigmund,
-                        FaceAnim.ANGRY,
+                        Chathead.ANGRY,
                         "First we should wipe out the goblins east of the river,",
                         "then we can march on the goblin village to the north-",
                         "west...",
@@ -153,7 +153,7 @@ class DukeHoracioLostTribeDialogue(
                 1 ->
                     sendNormalDialogue(
                         sigmund,
-                        FaceAnim.ANGRY,
+                        Chathead.ANGRY,
                         "What more proof do we need? Nasty, smelly goblins",
                         "have been living under our feet all this time! We must",
                         "crush them at once!",
@@ -193,7 +193,7 @@ class DukeHoracioLostTribeDialogue(
                 1 ->
                     sendNormalDialogue(
                         sigmund,
-                        FaceAnim.ANGRY,
+                        Chathead.ANGRY,
                         "And I suppose you believe them, goblin lover?",
                     ).also { stage++ }
 
@@ -227,7 +227,7 @@ class DukeHoracioLostTribeDialogue(
                 2 ->
                     sendNormalDialogue(
                         sigmund,
-                        FaceAnim.WORRIED,
+                        Chathead.WORRIED,
                         "Of...of course not! The goblins must have, um, dropped",
                         "the silverware as they ran away.",
                     ).also {
@@ -246,7 +246,7 @@ class DukeHoracioLostTribeDialogue(
                 4 ->
                     sendNormalDialogue(
                         sigmund,
-                        FaceAnim.THINKING,
+                        Chathead.THINKING,
                         "But don't you see it was for the best? For goblins to be",
                         "living under our feet like this... ugh. It doesn't matter",
                         "how civilised they are: all sub-human species must be",

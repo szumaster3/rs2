@@ -3,7 +3,7 @@ package content.region.asgarnia.burthorpe.plugin
 import content.global.plugins.`object`.ObjectManagerPlugin
 import content.region.asgarnia.burthorpe.dialogue.*
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -125,7 +125,7 @@ class BurthorpePlugin : InteractionListener {
                     player,
                     NPCs.MARTIN_THWAIT_2270,
                     "Sorry, mate. Train up your $skillMessage skill to at least 50 and I might be able to help you out.",
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                 )
             } else {
                 openNpcShop(player, NPCs.MARTIN_THWAIT_2270)

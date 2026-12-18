@@ -2,7 +2,7 @@ package content.region.kandarin.seers_village.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class FionellaDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.FRIENDLY, "Can I help you at all?")
+        npc(Chathead.FRIENDLY, "Can I help you at all?")
         return true
     }
 
@@ -25,11 +25,11 @@ class FionellaDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Yes please. What are you selling?", "No thanks.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.FRIENDLY, "Yes please. What are you selling?").also { stage++ }
-                2 -> player(FaceAnim.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.FRIENDLY, "Yes please. What are you selling?").also { stage++ }
+                2 -> player(Chathead.FRIENDLY, "No thanks.").also { stage = END_DIALOGUE }
             }
 
-            2 -> npc(FaceAnim.FRIENDLY, "Take a look.").also { stage++ }
+            2 -> npc(Chathead.FRIENDLY, "Take a look.").also { stage++ }
             3 -> {
                 end()
                 openNpcShop(player, NPCs.FIONELLA_932)

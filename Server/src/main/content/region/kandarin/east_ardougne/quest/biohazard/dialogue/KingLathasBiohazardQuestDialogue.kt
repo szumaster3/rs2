@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.finishQuest
 import core.api.getQuestStage
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import shared.consts.NPCs
 
@@ -23,8 +23,8 @@ class KingLathasBiohazardQuestDialogue : DialogueFile() {
         when {
             (questStage >= 16) -> {
                 when (stage) {
-                    0 -> player(FaceAnim.SUSPICIOUS, "I assume that you are the King of East Ardougne?").also { stage++ }
-                    1 -> npc(FaceAnim.ANNOYED, "You assume correctly, but where do you get such", "impertinence.").also { stage++ }
+                    0 -> player(Chathead.SUSPICIOUS, "I assume that you are the King of East Ardougne?").also { stage++ }
+                    1 -> npc(Chathead.ANNOYED, "You assume correctly, but where do you get such", "impertinence.").also { stage++ }
                     2 -> player("I get it from finding out that the plague is a hoax.").also { stage++ }
                     3 -> npc("A hoax? I've never heard such a ridiculous thing...").also { stage++ }
                     4 -> player("I have evidence, from Guidor of Varrock.").also { stage++ }

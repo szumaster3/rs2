@@ -32,11 +32,11 @@ class BobDialogueFile : DialogueFile() {
         when (getQuestStage(player!!, Quests.MURDER_MYSTERY.questName)) {
             0 -> sendDialogue(player!!, "They are ignoring you.").also { stage = END_DIALOGUE }
             1 -> when (stage) {
-                0 -> playerl(FaceAnim.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
+                0 -> playerl(Chathead.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
                 1 -> npcl("I suppose I had better talk to you then.").also { stage++ }
                 2 -> showTopics(Topic("Who do you think is responsible?", 3),
                     Topic("Where were you when the murder happened?", 4),
-                    IfTopic(FaceAnim.THINKING, "Do you recognise this thread?", 7, inInventory(player!!, Items.CRIMINALS_THREAD_1808) || inInventory(player!!, Items.CRIMINALS_THREAD_1809) || inInventory(player!!, Items.CRIMINALS_THREAD_1810)),
+                    IfTopic(Chathead.THINKING, "Do you recognise this thread?", 7, inInventory(player!!, Items.CRIMINALS_THREAD_1808) || inInventory(player!!, Items.CRIMINALS_THREAD_1809) || inInventory(player!!, Items.CRIMINALS_THREAD_1810)),
                     IfTopic("Why'd you buy poison the other day?", 10, getAttribute(player!!,
                         MurderMystery.attributePoisonClue, 0) > 0))
 
@@ -49,9 +49,9 @@ class BobDialogueFile : DialogueFile() {
                     ) stage++ else stage = 9
                 }
                 8 -> npcl("It's some red thread. I suppose you think that's some kind of clue? It looks like the material my trousers are made of.").also { stage = 2 }
-                9 -> npcl(FaceAnim.THINKING, "It's some thread. Great clue. No, really.").also { stage = 2 }
-                10 -> npcl(FaceAnim.THINKING, "What's it to you anyway?").also { stage++ }
-                11 -> npcl(FaceAnim.ANGRY, "If you absolutely must know, we had a problem with the beehive in the garden, and as all of our servants are so pathetically useless, I decided I would deal with it myself. So I did.").also { setAttribute(player!!,
+                9 -> npcl(Chathead.THINKING, "It's some thread. Great clue. No, really.").also { stage = 2 }
+                10 -> npcl(Chathead.THINKING, "What's it to you anyway?").also { stage++ }
+                11 -> npcl(Chathead.ANGRY, "If you absolutely must know, we had a problem with the beehive in the garden, and as all of our servants are so pathetically useless, I decided I would deal with it myself. So I did.").also { setAttribute(player!!,
                     MurderMystery.attributeAskPoisonBob, true) }
                     .also { stage = 2 }
             }

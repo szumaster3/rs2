@@ -2,7 +2,7 @@ package content.region.misthalin.varrock.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -18,7 +18,7 @@ class ValaineDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_GUILTY, "Hello there. Want to have a look at what we're selling", "today?")
+        npc(Chathead.HALF_GUILTY, "Hello there. Want to have a look at what we're selling", "today?")
         return true
     }
 
@@ -26,8 +26,8 @@ class ValaineDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("Yes please.", "No thank you.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> playerl(FaceAnim.HALF_GUILTY, "Yes please.").also { stage++ }
-                2 -> playerl(FaceAnim.HALF_GUILTY, "No thank you.").also { stage = END_DIALOGUE }
+                1 -> playerl(Chathead.HALF_GUILTY, "Yes please.").also { stage++ }
+                2 -> playerl(Chathead.HALF_GUILTY, "No thank you.").also { stage = END_DIALOGUE }
             }
             2 -> {
                 end()

@@ -3,7 +3,7 @@ package content.region.misthalin.varrock.dialogue
 import content.global.plugins.iface.AppearanceInterface
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -23,12 +23,12 @@ class ThessaliaDialogue(player: Player? = null) : Dialogue(player) {
                 end()
                 openInterface(player, AppearanceInterface.THESSALIA_INTERFACE_ID)
             } else {
-                npc(FaceAnim.WORRIED, "You're not able to try on my clothes with all that", "armour. Take it off and then speak to me again.").also { stage = END_DIALOGUE }
+                npc(Chathead.WORRIED, "You're not able to try on my clothes with all that", "armour. Take it off and then speak to me again.").also { stage = END_DIALOGUE }
             }
             return true
         }
         npc = args[0] as NPC
-        npc(FaceAnim.ASKING, "Would you like to buy any fine clothes?")
+        npc(Chathead.ASKING, "Would you like to buy any fine clothes?")
         stage = 0
         return true
     }
@@ -37,32 +37,32 @@ class ThessaliaDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("What do you have?", "No, thank you.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.ASKING, "What do you have?").also { stage = 10 }
-                2 -> player(FaceAnim.NEUTRAL, "No, thank you.").also { stage = END_DIALOGUE }
+                1 -> player(Chathead.ASKING, "What do you have?").also { stage = 10 }
+                2 -> player(Chathead.NEUTRAL, "No, thank you.").also { stage = END_DIALOGUE }
             }
-            10 -> npc(FaceAnim.HAPPY, "I have a number of fine pieces of clothing on sale or,", "if you prefer, I can offer you an exclusive", "total clothing makeover?").also { stage++ }
+            10 -> npc(Chathead.HAPPY, "I have a number of fine pieces of clothing on sale or,", "if you prefer, I can offer you an exclusive", "total clothing makeover?").also { stage++ }
             11 -> options("Tell me more about this makeover.", "I'd just like to buy some clothes.").also { stage++ }
             12 -> when (buttonId) {
-                1 -> player(FaceAnim.THINKING, "Tell me more about this makeover.").also { stage = 20 }
-                2 -> player(FaceAnim.NEUTRAL, "I'd just like to buy some clothes.").also { stage = 50 }
+                1 -> player(Chathead.THINKING, "Tell me more about this makeover.").also { stage = 20 }
+                2 -> player(Chathead.NEUTRAL, "I'd just like to buy some clothes.").also { stage = 50 }
             }
 
-            20 -> npc(FaceAnim.HAPPY, "Certainly!").also { stage++ }
-            21 -> npc(FaceAnim.HAPPY, "Here at Thessalia's fine clothing boutique, we offer a", "unique service where we will totally revamp your outfit", "to your choosing, for... wait for it...").also { stage++ }
-            22 -> npc(FaceAnim.AMAZED, "A fee of only 2,000 gold coins! Tired of always wearing", "the same old outfit, day in, day out? This is the service", "for you!").also { stage++ }
-            23 -> npc(FaceAnim.ASKING, "So what do you say? Interested?", "You can choose your top, sleeves and legwear.").also { stage++ }
+            20 -> npc(Chathead.HAPPY, "Certainly!").also { stage++ }
+            21 -> npc(Chathead.HAPPY, "Here at Thessalia's fine clothing boutique, we offer a", "unique service where we will totally revamp your outfit", "to your choosing, for... wait for it...").also { stage++ }
+            22 -> npc(Chathead.AMAZED, "A fee of only 2,000 gold coins! Tired of always wearing", "the same old outfit, day in, day out? This is the service", "for you!").also { stage++ }
+            23 -> npc(Chathead.ASKING, "So what do you say? Interested?", "You can choose your top, sleeves and legwear.").also { stage++ }
             24 -> options("I'd like to change my outfit, please.", "I'd just like to buy some clothes.").also { stage++ }
             25 -> when (buttonId) {
-                1 -> player(FaceAnim.HAPPY, "I'd like to change my outfit, please.").also { stage = 30 }
-                2 -> player(FaceAnim.HAPPY, "I'd just like to buy some clothes.").also { stage = 50 }
+                1 -> player(Chathead.HAPPY, "I'd like to change my outfit, please.").also { stage = 30 }
+                2 -> player(Chathead.HAPPY, "I'd just like to buy some clothes.").also { stage = 50 }
             }
 
             30 -> {
                 if (player.equipment.isEmpty) {
                     playAudio(player, Sounds.GOO_HIT_273)
-                    npc(FaceAnim.HAPPY, "Just select what style and colour you would like from", "this catalogue, and then give me the 2,000 gold when", "you've picked.").also { stage++ }
+                    npc(Chathead.HAPPY, "Just select what style and colour you would like from", "this catalogue, and then give me the 2,000 gold when", "you've picked.").also { stage++ }
                 } else {
-                    npc(FaceAnim.WORRIED, "You can't try them on while wearing armour. Take", "it off and speak to me again.").also { stage = END_DIALOGUE }
+                    npc(Chathead.WORRIED, "You can't try them on while wearing armour. Take", "it off and speak to me again.").also { stage = END_DIALOGUE }
                 }
             }
 
@@ -73,7 +73,7 @@ class ThessaliaDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
 
-            49 -> npc(FaceAnim.FRIENDLY, "That's ok! Just come back when you do have it!").also { stage = END_DIALOGUE }
+            49 -> npc(Chathead.FRIENDLY, "That's ok! Just come back when you do have it!").also { stage = END_DIALOGUE }
             50 -> {
                 end()
                 openNpcShop(player, NPCs.THESSALIA_548)

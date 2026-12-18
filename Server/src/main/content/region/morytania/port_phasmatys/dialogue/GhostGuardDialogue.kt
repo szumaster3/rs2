@@ -6,7 +6,7 @@ import content.region.morytania.port_phasmatys.plugin.EnergyBarrier
 import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils.hasGhostspeak
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -33,7 +33,7 @@ class GhostGuardDialogue(player: Player? = null) : Dialogue(player) {
             }
             isGhostsAhoyComplete && hasGhostspeakAmulet -> {
                 findLocalNPC(player, NPCs.AHOY_GHOST_GUARD_1706)?.let { face(player, it, 1) }
-                npcl(FaceAnim.FRIENDLY, "All visitors to Port Phasmatys must pay a toll charge of 2 Ectotokens. However, you have done the ghosts of our town a service that surpasses all value, so you may pass without charge.")
+                npcl(Chathead.FRIENDLY, "All visitors to Port Phasmatys must pay a toll charge of 2 Ectotokens. However, you have done the ghosts of our town a service that surpasses all value, so you may pass without charge.")
                 stage = 3
                 return true
             }
@@ -43,7 +43,7 @@ class GhostGuardDialogue(player: Player? = null) : Dialogue(player) {
                 return true
             }
             else -> {
-                npc(FaceAnim.FRIENDLY, "All visitors to Port Phasmatys must pay a toll charge of", "2 Ectotokens.")
+                npc(Chathead.FRIENDLY, "All visitors to Port Phasmatys must pay a toll charge of", "2 Ectotokens.")
                 stage = 1
                 return true
             }
@@ -60,7 +60,7 @@ class GhostGuardDialogue(player: Player? = null) : Dialogue(player) {
 
             2 -> when (buttonId) {
                 1 -> player("I would like to enter Port Phasmatys - here's", "2 Ectotokens.").also { stage = 3 }
-                2 -> playerl(FaceAnim.NEUTRAL, "I'm not paying you Ectotockens just to go through a gate.").also { stage = 4 }
+                2 -> playerl(Chathead.NEUTRAL, "I'm not paying you Ectotockens just to go through a gate.").also { stage = 4 }
                 3 -> player("Where can I get Ectotokens?").also { stage = 5 }
             }
             3 -> {

@@ -6,7 +6,7 @@ import core.api.hasAnItem
 import core.api.removeItem
 import core.api.sendOptions
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.splitLines
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -49,7 +49,7 @@ class ProgressHatDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         if (args.size > 1) {
             progressHat = args[0] as? Item
-            npcl(FaceAnim.OLD_NORMAL, "How dare you destroy me? You'll lose your Pizazz Points!")
+            npcl(Chathead.OLD_NORMAL, "How dare you destroy me? You'll lose your Pizazz Points!")
             stage = 4
             return true
         }
@@ -63,18 +63,18 @@ class ProgressHatDialogue(player: Player? = null) : Dialogue(player) {
 
         when (stage) {
             0 -> {
-                npc(FaceAnim.OLD_NORMAL, *splitLines(response[0]))
+                npc(Chathead.OLD_NORMAL, *splitLines(response[0]))
                 stage = 1
             }
 
             1 -> {
-                player(FaceAnim.HALF_ASKING, *splitLines(response[1]))
+                player(Chathead.HALF_ASKING, *splitLines(response[1]))
                 stage = 2
             }
 
             2 -> {
                 npc(
-                    FaceAnim.OLD_NORMAL,
+                    Chathead.OLD_NORMAL,
                     "Ok, I suppose it's my job. You have:",
                     "${MTAZone.getPoints(player,0)} Telekinetic, ${MTAZone.getPoints(player, 1)} Alchemist,",
                     "${MTAZone.getPoints(player, 2)} Enchantment, and ${MTAZone.getPoints(player, 3)} Graveyard Pizazz",
@@ -112,7 +112,7 @@ class ProgressHatDialogue(player: Player? = null) : Dialogue(player) {
                     }
 
                     2 -> {
-                        npc(FaceAnim.OLD_NORMAL, "I think so too!")
+                        npc(Chathead.OLD_NORMAL, "I think so too!")
                         stage = END_DIALOGUE
                     }
                 }

@@ -3,7 +3,7 @@ package content.region.desert.al_kharid.plugin
 import content.data.Quests
 import content.region.desert.al_kharid.dialogue.*
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -65,7 +65,7 @@ class AlkharidPlugin : InteractionListener {
         on(LEAFLET_DROPPER, IntType.NPC, "Take-flyer") { player, node ->
 
             if (inInventory(player, Items.AL_KHARID_FLYER_7922)) {
-                sendNPCDialogue(player, node.id, "Are you trying to be funny or has age turned your brain to mush? You already have a flyer!", FaceAnim.CHILD_SUSPICIOUS)
+                sendNPCDialogue(player, node.id, "Are you trying to be funny or has age turned your brain to mush? You already have a flyer!", Chathead.CHILD_SUSPICIOUS)
                 return@on true
             }
 
@@ -74,7 +74,7 @@ class AlkharidPlugin : InteractionListener {
                 return@on true
             }
 
-            sendNPCDialogue(player, node.id, "Here! Take one and let me get back to work. I still have hundreds of these flyers to hand out, I wonder if Ali would notice if I quietly dumped them somewhere?", FaceAnim.CHILD_THINKING)
+            sendNPCDialogue(player, node.id, "Here! Take one and let me get back to work. I still have hundreds of these flyers to hand out, I wonder if Ali would notice if I quietly dumped them somewhere?", Chathead.CHILD_THINKING)
             addItem(player, Items.AL_KHARID_FLYER_7922, 1)
             return@on true
         }

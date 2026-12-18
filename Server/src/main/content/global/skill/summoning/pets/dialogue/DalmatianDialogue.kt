@@ -1,7 +1,7 @@
 package content.global.skill.summoning.pets.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -50,11 +50,11 @@ class DalmatianDialogue(player: Player? = null) : Dialogue(player) {
         branch = candidates[RandomFunction.randomInclusive(0, candidates.lastIndex)]
         stage = 0
         when (branch) {
-            0 -> { npc(FaceAnim.CHILD_NORMAL, "Yipyipyip!", "(Hello!)") }
-            1 -> { npc(FaceAnim.CHILD_NORMAL, "Woof!", "(Hey!)") }
-            2 -> { npc(FaceAnim.CHILD_NORMAL, "Woofwoof woof?", "(Whatcha doin'?)") }
-            3 -> { npc(FaceAnim.CHILD_NORMAL, "Woofwoof woof woof!", "(I'm a good dog!)") }
-            4 -> { npc(FaceAnim.CHILD_NORMAL, "Woofwoof woof woof!", "(Pay attention to me!)") }
+            0 -> { npc(Chathead.CHILD_NORMAL, "Yipyipyip!", "(Hello!)") }
+            1 -> { npc(Chathead.CHILD_NORMAL, "Woof!", "(Hey!)") }
+            2 -> { npc(Chathead.CHILD_NORMAL, "Woofwoof woof?", "(Whatcha doin'?)") }
+            3 -> { npc(Chathead.CHILD_NORMAL, "Woofwoof woof woof!", "(I'm a good dog!)") }
+            4 -> { npc(Chathead.CHILD_NORMAL, "Woofwoof woof woof!", "(Pay attention to me!)") }
         }
         return true
     }
@@ -62,30 +62,30 @@ class DalmatianDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (branch) {
             0 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Hello there!"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Yipyapyipyipyap!", "(Pay attention to me!)"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "I am!"); stage++ }
-                3 -> { npc(FaceAnim.CHILD_NORMAL, "Yapyapyapyap!", "(Yay!)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Hello there!"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Yipyapyipyipyap!", "(Pay attention to me!)"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "I am!"); stage++ }
+                3 -> { npc(Chathead.CHILD_NORMAL, "Yapyapyapyap!", "(Yay!)"); stage = END_DIALOGUE }
             }
             1 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "What is it?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Woof woof!", "(Hello!)"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "Hello?"); stage++ }
-                3 -> { npc(FaceAnim.CHILD_NORMAL, "Woof! Woof!", "(Yay! Hello!)"); stage++ }
-                4 -> { playerl(FaceAnim.FRIENDLY, "Simple things for simple minds, I suppose."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "What is it?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Woof woof!", "(Hello!)"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "Hello?"); stage++ }
+                3 -> { npc(Chathead.CHILD_NORMAL, "Woof! Woof!", "(Yay! Hello!)"); stage++ }
+                4 -> { playerl(Chathead.FRIENDLY, "Simple things for simple minds, I suppose."); stage = END_DIALOGUE }
             }
             2 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Nothing much. I'll be done in a little while."); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Woofwoofwoof woof woofwoof!", "(Then it's playtime?)"); stage++ }
-                2 -> { playerl(FaceAnim.FRIENDLY, "It certainly will be."); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Nothing much. I'll be done in a little while."); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Woofwoofwoof woof woofwoof!", "(Then it's playtime?)"); stage++ }
+                2 -> { playerl(Chathead.FRIENDLY, "It certainly will be."); stage = END_DIALOGUE }
             }
             3 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "Yes, you are!"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Woof!", "(Hooray!)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "Yes, you are!"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Woof!", "(Hooray!)"); stage = END_DIALOGUE }
             }
             4 -> when (stage) {
-                0 -> { playerl(FaceAnim.FRIENDLY, "I am, I am! What do you want?"); stage++ }
-                1 -> { npc(FaceAnim.CHILD_NORMAL, "Woof woof woofwoof woof woof!", "(For you to pay attention to me!)"); stage = END_DIALOGUE }
+                0 -> { playerl(Chathead.FRIENDLY, "I am, I am! What do you want?"); stage++ }
+                1 -> { npc(Chathead.CHILD_NORMAL, "Woof woof woofwoof woof woof!", "(For you to pay attention to me!)"); stage = END_DIALOGUE }
             }
         }
         return true

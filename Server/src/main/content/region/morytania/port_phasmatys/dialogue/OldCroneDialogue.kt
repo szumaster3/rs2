@@ -8,7 +8,7 @@ import content.region.misthalin.draynor.quest.swept.plugin.SweptUtils
 import content.region.morytania.port_phasmatys.quest.ahoy.dialogue.OldCroneAhoyDialogue
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -104,7 +104,7 @@ class OldCroneDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_GUILTY, "I lived here when this was all just fields, you know.").also {
+            0 -> npc(Chathead.HALF_GUILTY, "I lived here when this was all just fields, you know.").also {
                 stage = END_DIALOGUE
             }
 
@@ -124,7 +124,7 @@ class OldCroneDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             2 -> when (buttonId) {
-                1 -> npc(FaceAnim.HALF_GUILTY, "I lived here when this was all just fields, you know.").also { stage = END_DIALOGUE }
+                1 -> npc(Chathead.HALF_GUILTY, "I lived here when this was all just fields, you know.").also { stage = END_DIALOGUE }
                 2 -> player("Could you enchant this broom for me?").also { stage++ }
             }
 

@@ -4,7 +4,7 @@ import core.api.addItemOrDrop
 import core.api.inInventory
 import core.api.removeItem
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -21,17 +21,17 @@ class HighPriestEntranaDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             START_DIALOGUE -> {
-                npcl(FaceAnim.FRIENDLY, "Many greetings. Welcome to our fair island.").also {
+                npcl(Chathead.FRIENDLY, "Many greetings. Welcome to our fair island.").also {
                     stage = if (hasSilverPot()) 6 else 1
                 }
             }
-            1 -> npcl(FaceAnim.FRIENDLY, "You are standing on the holy island of Entrana. It was here that Saradomin first stepped upon Gielinor.").also { stage++ }
-            2 -> npcl(FaceAnim.FRIENDLY, "In homage to Saradomin's first arrival, we have built a great church, and devoted the island to those who wish peace for the world.").also { stage++ }
-            3 -> npcl(FaceAnim.FRIENDLY, "The inhabitants of this island are mostly monks who spend their time meditating on Saradomin's ways.").also { stage++ }
-            4 -> npcl(FaceAnim.FRIENDLY, "Of course, there are now more pilgrims to this holy site, since Saradomin defeated Zamorak in the battle of Lumbridge.").also { stage++ }
-            5 -> npcl(FaceAnim.FRIENDLY, "It is good that so many see Saradomin's true glory!").also { stage = END_DIALOGUE }
-            6 -> playerl(FaceAnim.FRIENDLY, "Hi, I was wondering, can you quickly bless this for me?").also { stage++ }
-            7 -> npc(FaceAnim.FRIENDLY, "A somewhat strange request, but I see no harm in it.", "There you go.", "May Saradomin walk with you.").also { stage++ }
+            1 -> npcl(Chathead.FRIENDLY, "You are standing on the holy island of Entrana. It was here that Saradomin first stepped upon Gielinor.").also { stage++ }
+            2 -> npcl(Chathead.FRIENDLY, "In homage to Saradomin's first arrival, we have built a great church, and devoted the island to those who wish peace for the world.").also { stage++ }
+            3 -> npcl(Chathead.FRIENDLY, "The inhabitants of this island are mostly monks who spend their time meditating on Saradomin's ways.").also { stage++ }
+            4 -> npcl(Chathead.FRIENDLY, "Of course, there are now more pilgrims to this holy site, since Saradomin defeated Zamorak in the battle of Lumbridge.").also { stage++ }
+            5 -> npcl(Chathead.FRIENDLY, "It is good that so many see Saradomin's true glory!").also { stage = END_DIALOGUE }
+            6 -> playerl(Chathead.FRIENDLY, "Hi, I was wondering, can you quickly bless this for me?").also { stage++ }
+            7 -> npc(Chathead.FRIENDLY, "A somewhat strange request, but I see no harm in it.", "There you go.", "May Saradomin walk with you.").also { stage++ }
             8 -> {
                 end()
                 handleBlessing()

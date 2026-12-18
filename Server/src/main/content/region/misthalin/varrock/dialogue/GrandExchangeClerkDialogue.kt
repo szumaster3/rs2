@@ -3,7 +3,7 @@ package content.region.misthalin.varrock.dialogue
 import content.global.plugins.iface.ge.ExchangeItemSets
 import content.global.plugins.iface.ge.StockMarket
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.ge.ExchangeHistory.Companion.getInstance
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -19,7 +19,7 @@ import shared.consts.NPCs
 class GrandExchangeClerkDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        player(FaceAnim.HALF_GUILTY, "Hi there.")
+        player(Chathead.HALF_GUILTY, "Hi there.")
         stage = 1
         return true
     }
@@ -40,40 +40,40 @@ class GrandExchangeClerkDialogue(player: Player? = null) : Dialogue(player) {
                 when (buttonId) {
                     1 ->
                         player(
-                            FaceAnim.HALF_GUILTY,
+                            Chathead.HALF_GUILTY,
                             "I want to access the Grand Exchange, please.",
                         ).also { stage = 10 }
-                    2 -> player(FaceAnim.HALF_GUILTY, "I want to collect my items.").also { stage = 20 }
-                    3 -> player(FaceAnim.HALF_GUILTY, "Can I see history of my offers?").also { stage = 30 }
-                    4 -> playerl(FaceAnim.HALF_GUILTY, "Can you help me with item sets?").also { stage = 40 }
-                    5 -> player(FaceAnim.HALF_GUILTY, "I'm fine actually.").also { stage = 50 }
+                    2 -> player(Chathead.HALF_GUILTY, "I want to collect my items.").also { stage = 20 }
+                    3 -> player(Chathead.HALF_GUILTY, "Can I see history of my offers?").also { stage = 30 }
+                    4 -> playerl(Chathead.HALF_GUILTY, "Can you help me with item sets?").also { stage = 40 }
+                    5 -> player(Chathead.HALF_GUILTY, "I'm fine actually.").also { stage = 50 }
                 }
 
-            10 -> npc(FaceAnim.HALF_GUILTY, "Only too happy to help you, sir.").also { stage++ }
+            10 -> npc(Chathead.HALF_GUILTY, "Only too happy to help you, sir.").also { stage++ }
             11 -> {
                 end()
                 StockMarket.openFor(player!!)
             }
 
-            20 -> npc(FaceAnim.HALF_GUILTY, "As you wish, sir.").also { stage++ }
+            20 -> npc(Chathead.HALF_GUILTY, "As you wish, sir.").also { stage++ }
             21 -> {
                 end()
                 getInstance(player).openCollectionBox()
             }
 
-            30 -> npc(FaceAnim.HALF_GUILTY, "If that is your wish.").also { stage++ }
+            30 -> npc(Chathead.HALF_GUILTY, "If that is your wish.").also { stage++ }
             31 -> {
                 end()
                 getInstance(player).openHistoryLog(player!!)
             }
 
-            40 -> npc(FaceAnim.HALF_GUILTY, "It would be my pleasure, sir.").also { stage++ }
+            40 -> npc(Chathead.HALF_GUILTY, "It would be my pleasure, sir.").also { stage++ }
             41 -> {
                 end()
                 ExchangeItemSets.openFor(player!!)
             }
 
-            50 -> npc(FaceAnim.HALF_GUILTY, "If you say so, sir.").also { stage = END_DIALOGUE }
+            50 -> npc(Chathead.HALF_GUILTY, "If you say so, sir.").also { stage = END_DIALOGUE }
         }
         return true
     }

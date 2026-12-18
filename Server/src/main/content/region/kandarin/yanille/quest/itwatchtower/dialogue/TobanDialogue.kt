@@ -5,7 +5,7 @@ import content.data.Quests
 import content.data.GameAttributes
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -44,13 +44,13 @@ class TobanDialogue(player: Player? = null) : Dialogue(player) {
         }
 
         if (getAttribute(player, GameAttributes.WATCHTOWER_DRAGON_BONES, false)) {
-            npc(FaceAnim.OLD_NEUTRAL, "Hahaha! Small t'ing returns. Did you bring the dragon", "bone?")
+            npc(Chathead.OLD_NEUTRAL, "Hahaha! Small t'ing returns. Did you bring the dragon", "bone?")
             stage = 10
             return true
         }
 
         if (questStage > 1) {
-            npc(FaceAnim.OLD_NEUTRAL, "What do you want, small t'ing?")
+            npc(Chathead.OLD_NEUTRAL, "What do you want, small t'ing?")
         }
 
         return true
@@ -63,21 +63,21 @@ class TobanDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("I seek entrance to the city of ogres.").also { stage += 2 }
                 2 -> player("Die, creature!").also { stage++ }
             }
-            2 -> npcl(FaceAnim.OLD_NEUTRAL, "Hahaha! It t'inks it's a match for Toban, does it?").also {
+            2 -> npcl(Chathead.OLD_NEUTRAL, "Hahaha! It t'inks it's a match for Toban, does it?").also {
                 end()
                 npc!!.attack(player)
                 sendMessage(player, "You are under attack!")
             }
-            3 -> npc(FaceAnim.OLD_NEUTRAL, "Hahaha! You'll never get in there.").also { stage++ }
+            3 -> npc(Chathead.OLD_NEUTRAL, "Hahaha! You'll never get in there.").also { stage++ }
             4 -> player("I'll find a way, trust me.").also { stage++ }
-            5 -> npc(FaceAnim.OLD_NEUTRAL, "Bold words for a t'ing so small.").also { stage++ }
+            5 -> npc(Chathead.OLD_NEUTRAL, "Bold words for a t'ing so small.").also { stage++ }
             6 -> options("I could do something for you...", "Die, creature!").also { stage++ }
             7 -> when (buttonId) {
                 1 -> player("I could do something for you...").also { stage++ }
                 2 -> player("Die, creature!").also { stage = 2 }
             }
-            8 -> npc(FaceAnim.OLD_NEUTRAL, "Hahaha! This creature t'inks it can help me! I would eat", "you now, but for your punt size.").also { stage++ }
-            9 -> npc(FaceAnim.OLD_NEUTRAL, "Prove to me your might: bring me the bones of an", "adult dragon to chew on, and I'll eat them, not you.").also {
+            8 -> npc(Chathead.OLD_NEUTRAL, "Hahaha! This creature t'inks it can help me! I would eat", "you now, but for your punt size.").also { stage++ }
+            9 -> npc(Chathead.OLD_NEUTRAL, "Prove to me your might: bring me the bones of an", "adult dragon to chew on, and I'll eat them, not you.").also {
                 setAttribute(player, GameAttributes.WATCHTOWER_DRAGON_BONES, true)
                 stage = END_DIALOGUE
             }
@@ -89,16 +89,16 @@ class TobanDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 if (freeSlots(player) == 0) {
-                    npcl(FaceAnim.OLD_NEUTRAL, "Hahaha! Small t'ing has done it. Toban is glad, but you can't hold his reward; you'd best put somet'ing down.")
+                    npcl(Chathead.OLD_NEUTRAL, "Hahaha! Small t'ing has done it. Toban is glad, but you can't hold his reward; you'd best put somet'ing down.")
                     stage = END_DIALOGUE
                     return true
                 }
-                player(FaceAnim.FRIENDLY,"When I say I will get something, I get it!")
+                player(Chathead.FRIENDLY,"When I say I will get something, I get it!")
                 stage = 11
             }
 
             11 -> {
-                npcl(FaceAnim.OLD_NEUTRAL, "Hahaha! Small t'ing has done it. Toban is glad - take this...")
+                npcl(Chathead.OLD_NEUTRAL, "Hahaha! Small t'ing has done it. Toban is glad - take this...")
                 stage = 12
             }
 
@@ -111,19 +111,19 @@ class TobanDialogue(player: Player? = null) : Dialogue(player) {
                 stage = END_DIALOGUE
             }
 
-            13 -> npc(FaceAnim.OLD_NEUTRAL, "Then you shall get nothing from me!").also { stage = END_DIALOGUE }
+            13 -> npc(Chathead.OLD_NEUTRAL, "Then you shall get nothing from me!").also { stage = END_DIALOGUE }
             14 -> {
                 if (getQuestStage(player, Quests.WATCHTOWER.questName) < 10 && hasAnItem(player, Items.RELIC_PART_3_2375).container == null) {
-                    npc(FaceAnim.OLD_NEUTRAL, "Small thing, how could you be so careless?")
+                    npc(Chathead.OLD_NEUTRAL, "Small thing, how could you be so careless?")
                     stage = 16
                 } else {
-                    npc(FaceAnim.OLD_NEUTRAL, "Small thing, you lie to me!")
+                    npc(Chathead.OLD_NEUTRAL, "Small thing, you lie to me!")
                     stage++
                 }
             }
 
-            15 -> npc(FaceAnim.OLD_NEUTRAL, "I always says that small things are big trouble...").also { stage = END_DIALOGUE }
-            16 -> npc(FaceAnim.OLD_NEUTRAL, "Here, take this one.").also { stage++ }
+            15 -> npc(Chathead.OLD_NEUTRAL, "I always says that small things are big trouble...").also { stage = END_DIALOGUE }
+            16 -> npc(Chathead.OLD_NEUTRAL, "Here, take this one.").also { stage++ }
             17 -> {
                 end()
                 sendItemDialogue(player, Items.RELIC_PART_3_2375, "The ogre gives you part of a statue.")

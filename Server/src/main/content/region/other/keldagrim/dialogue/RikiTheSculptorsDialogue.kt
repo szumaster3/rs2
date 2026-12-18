@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.hasRequirement
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -22,7 +22,7 @@ class RikiTheSculptorsDialogue(player: Player? = null) : Dialogue(player) {
         if(!hasRequirement(player, Quests.THE_GIANT_DWARF.questName)){
             player("Hello there, what are you doing here?")
         } else {
-            player(FaceAnim.HAPPY, "I'm glad I don't have to talk to you anymore!")
+            player(Chathead.HAPPY, "I'm glad I don't have to talk to you anymore!")
             stage = 6
         }
         return true
@@ -30,13 +30,13 @@ class RikiTheSculptorsDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.OLD_DEFAULT,"I... am the sculptor's associate.").also { stage++ }
-            1 -> player(FaceAnim.HALF_ASKING,"His associate? What does that mean?").also { stage++ }
-            2 -> npc(FaceAnim.OLD_DEFAULT,"I... am the sculptor's associate.").also { stage++ }
-            3 -> player(FaceAnim.ASKING,"Are you going to say anything meaningful at all?").also { stage++ }
-            4 -> npc(FaceAnim.OLD_DEFAULT,"I...").also { stage++ }
-            5 -> player(FaceAnim.NEUTRAL, "No, apparently not.").also { stage = END_DIALOGUE }
-            6 -> npc(FaceAnim.OLD_DEFAULT, "Hrm.").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.OLD_DEFAULT,"I... am the sculptor's associate.").also { stage++ }
+            1 -> player(Chathead.HALF_ASKING,"His associate? What does that mean?").also { stage++ }
+            2 -> npc(Chathead.OLD_DEFAULT,"I... am the sculptor's associate.").also { stage++ }
+            3 -> player(Chathead.ASKING,"Are you going to say anything meaningful at all?").also { stage++ }
+            4 -> npc(Chathead.OLD_DEFAULT,"I...").also { stage++ }
+            5 -> player(Chathead.NEUTRAL, "No, apparently not.").also { stage = END_DIALOGUE }
+            6 -> npc(Chathead.OLD_DEFAULT, "Hrm.").also { stage = END_DIALOGUE }
         }
         return true
     }

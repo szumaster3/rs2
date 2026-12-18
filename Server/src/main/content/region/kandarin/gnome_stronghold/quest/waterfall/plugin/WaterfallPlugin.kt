@@ -6,7 +6,7 @@ import core.api.*
 import core.cache.def.impl.ItemDefinition
 import core.cache.def.impl.NPCDefinition
 import core.cache.def.impl.SceneryDefinition
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler.climb
 import core.game.global.action.ClimbActionHandler.climbLadder
 import core.game.global.action.DoorActionHandler.handleAutowalkDoor
@@ -215,7 +215,7 @@ class WaterfallPlugin : OptionHandler() {
                 } else {
                     player.dialogueInterpreter.sendDialogues(
                         306,
-                        FaceAnim.OLD_DEFAULT,
+                        Chathead.OLD_DEFAULT,
                         "Hello? Ah yes, the door is still locked.",
                         "If you want to get in here, you'll need to find the key",
                         "that I hid in some crates in the eastern room.",

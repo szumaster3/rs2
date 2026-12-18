@@ -1,7 +1,7 @@
 package content.global.skill.summoning.pets.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -20,17 +20,17 @@ class WilyHellcatDialogue : Dialogue {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.CHILD_NORMAL, "Meeow! I'm ready to take on the world and its dogs!")
+        npcl(Chathead.CHILD_NORMAL, "Meeow! I'm ready to take on the world and its dogs!")
         stage = 0
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> playerl(FaceAnim.HALF_ASKING, "How are you doing?").also { stage++ }
-            1 -> npcl(FaceAnim.CHILD_NORMAL, "I'm as happy as a demon in a lava pit!").also { stage++ }
-            2 -> playerl(FaceAnim.FRIENDLY, "How old are you now?").also { stage++ }
-            3 -> npcl(FaceAnim.CHILD_NORMAL, "I'm feeling a bit like a ghost in a cake shop.").also {  stage = END_DIALOGUE }
+            0 -> playerl(Chathead.HALF_ASKING, "How are you doing?").also { stage++ }
+            1 -> npcl(Chathead.CHILD_NORMAL, "I'm as happy as a demon in a lava pit!").also { stage++ }
+            2 -> playerl(Chathead.FRIENDLY, "How old are you now?").also { stage++ }
+            3 -> npcl(Chathead.CHILD_NORMAL, "I'm feeling a bit like a ghost in a cake shop.").also {  stage = END_DIALOGUE }
         }
         return true
     }

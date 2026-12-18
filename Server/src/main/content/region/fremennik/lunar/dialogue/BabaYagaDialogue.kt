@@ -6,7 +6,7 @@ import content.data.GameAttributes
 import content.region.misthalin.draynor.quest.swept.plugin.SweptUtils
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -34,32 +34,32 @@ class BabaYagaDialogue(player: Player? = null) : Dialogue(player) {
             stage = 20
             return true
         }
-        player(FaceAnim.FRIENDLY, "Hello there.")
+        player(Chathead.FRIENDLY, "Hello there.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.ASKING, "Ah, a stranger to our island. How can I help?").also { stage++ }
+            0 -> npc(Chathead.ASKING, "Ah, a stranger to our island. How can I help?").also { stage++ }
             1 -> options("Have you got anything to trade?", "It's a very interesting house you have here.", "I'm good thanks, bye.").also { stage++ }
             2 -> when (buttonId) {
                 1 -> {
                     end()
                     openNpcShop(player, NPCs.LUNAR_MOONCLAN_BABA_YAGA_4513)
                 }
-                2 -> playerl(FaceAnim.ASKING, "It's a very interesting house you have here. Does he have a name?").also { stage = 10 }
+                2 -> playerl(Chathead.ASKING, "It's a very interesting house you have here. Does he have a name?").also { stage = 10 }
                 3 -> end()
             }
-            10 -> npc(FaceAnim.FRIENDLY, "Why of course. It's Berty.").also { stage++ }
-            11 -> player(FaceAnim.THINKING, "Berty? Berty the Chicken leg house?").also { stage++ }
-            12 -> npc(FaceAnim.LAUGH, "Yes.").also { stage++ }
-            13 -> player(FaceAnim.ASKING, "May I ask why?").also { stage++ }
-            14 -> npcl(FaceAnim.LAUGH, "It just has that certain ring to it, don't you think? Beeerteeee!").also { stage++ }
-            15 -> player(FaceAnim.HALF_WORRIED, "You're ins...").also { stage++ }
+            10 -> npc(Chathead.FRIENDLY, "Why of course. It's Berty.").also { stage++ }
+            11 -> player(Chathead.THINKING, "Berty? Berty the Chicken leg house?").also { stage++ }
+            12 -> npc(Chathead.LAUGH, "Yes.").also { stage++ }
+            13 -> player(Chathead.ASKING, "May I ask why?").also { stage++ }
+            14 -> npcl(Chathead.LAUGH, "It just has that certain ring to it, don't you think? Beeerteeee!").also { stage++ }
+            15 -> player(Chathead.HALF_WORRIED, "You're ins...").also { stage++ }
             16 -> npc("Insane? Very.").also { stage = END_DIALOGUE }
             20 -> when (buttonId) {
                 1 -> player("Could you enchant this broom for me?").also { stage++ }
-                2 -> player(FaceAnim.FRIENDLY, "Hello there.").also { stage = 0 }
+                2 -> player(Chathead.FRIENDLY, "Hello there.").also { stage = 0 }
             }
             21 -> npc("Ah, this looks like Maggie's broom. Of course I can", "enchant it for you. Just one moment.").also { stage++ }
             22 -> {

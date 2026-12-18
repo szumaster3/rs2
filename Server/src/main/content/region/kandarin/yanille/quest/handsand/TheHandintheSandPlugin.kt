@@ -4,7 +4,7 @@ import content.data.Quests
 
 import content.data.GameAttributes
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.interaction.QueueStrength
@@ -68,7 +68,7 @@ class TheHandintheSandPlugin : InteractionListener {
          */
 
         onUseWith(IntType.NPC, BEER_IDS, NPCs.HANDSAND_GUARD_CAPTAIN_3109) { player, _, with ->
-            sendNPCDialogue(player, with.id, "Yeeeuuuch! I hatesh that shtuff, jusht bring ush a beer! Mmmmm beer!", FaceAnim.OLD_DRUNK_LEFT)
+            sendNPCDialogue(player, with.id, "Yeeeuuuch! I hatesh that shtuff, jusht bring ush a beer! Mmmmm beer!", Chathead.OLD_DRUNK_LEFT)
             return@onUseWith true
         }
 

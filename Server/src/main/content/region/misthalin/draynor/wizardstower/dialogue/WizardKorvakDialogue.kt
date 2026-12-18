@@ -2,7 +2,7 @@ package content.region.misthalin.draynor.wizardstower.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
@@ -52,7 +52,7 @@ class WizardKorvakDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npcl(FaceAnim.HAPPY, "AAAAAAAAAAH!")
+        npcl(Chathead.HAPPY, "AAAAAAAAAAH!")
         return true
     }
 
@@ -96,7 +96,7 @@ class WizardKorvakDialogue(player: Player? = null) : Dialogue(player) {
                     npc("Perhaps...transform...carry the three and divide by the", "alteration factor - chickens.")
                     stage = 100
                 } else {
-                    npcl(FaceAnim.NEUTRAL, "A little twist here, a little adhesive spell here. Kapow!")
+                    npcl(Chathead.NEUTRAL, "A little twist here, a little adhesive spell here. Kapow!")
                     stage = 200
                 }
             }
@@ -138,10 +138,10 @@ class WizardKorvakDialogue(player: Player? = null) : Dialogue(player) {
             10 -> player("Beg your pardon?").also { stage++ }
             11 -> npc("Yebno. It's a fast way of saying Yes Maybe No. Since", "I didn't know the answer to your question I gave you", "all of the answers.").also { stage++ }
             12 -> player("How did you end up in your rather peculiar mindset?").also { stage++ }
-            13 -> npc(FaceAnim.SAD, "They sent me to the place. They knew the dark", "wizards were there and someone had betrayed them.", "Us. So they send me to spy. To the place.", "They sent me and would not let me come back.").also { stage++ }
+            13 -> npc(Chathead.SAD, "They sent me to the place. They knew the dark", "wizards were there and someone had betrayed them.", "Us. So they send me to spy. To the place.", "They sent me and would not let me come back.").also { stage++ }
             14 -> player("Who sent you? What betrayal?").also { stage++ }
             15 -> npc("He sits there with the spinning light, always thinking.", "One of us led them to the place where the pickaxe", "hammers and so the betrayal happened.").also { stage++ }
-            16 -> npc(FaceAnim.SAD, "Please don't make me talk about it.").also { stage++ }
+            16 -> npc(Chathead.SAD, "Please don't make me talk about it.").also { stage++ }
             17 -> player("Okay, we don't have to talk about it.").also { stage = END_DIALOGUE }
             18 -> {
                 /*

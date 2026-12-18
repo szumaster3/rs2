@@ -4,7 +4,7 @@ import content.data.Quests
 import content.region.desert.al_kharid.quest.desertrescue.TouristTrap
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.game.system.task.Pulse
@@ -198,7 +198,7 @@ class AnaDialogue(player: Player? = null) : Dialogue(player) {
                                 sendNPCDialogueLines(
                                     player,
                                     NPCs.ANABARREL_823,
-                                    FaceAnim.HALF_GUILTY,
+                                    Chathead.HALF_GUILTY,
                                     false,
                                     "<col=08088A>-- You manage to squeeze Ana into the barrel, --",
                                     "<col=08088A>-- despite her many complaints. --",

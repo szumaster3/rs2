@@ -6,7 +6,7 @@ import core.game.diary.DiaryLevel
 import core.game.node.entity.player.link.diary.DiaryType
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -45,12 +45,12 @@ class JatizsoPlugin : InteractionListener {
         }
 
         on(Scenery.CHEST_21299, IntType.SCENERY, "open") { player, _ ->
-            sendPlayerDialogue(player, "I probably shouldn't mess with that.", FaceAnim.HALF_THINKING)
+            sendPlayerDialogue(player, "I probably shouldn't mess with that.", Chathead.HALF_THINKING)
             return@on true
         }
 
         on(Scenery.CHEST_21300, IntType.SCENERY, "search") { player, _ ->
-            sendPlayerDialogue(player, "I probably shouldn't mess with that.", FaceAnim.HALF_THINKING)
+            sendPlayerDialogue(player, "I probably shouldn't mess with that.", Chathead.HALF_THINKING)
             return@on true
         }
 
@@ -113,10 +113,10 @@ class JatizsoPlugin : InteractionListener {
                 4  -> sendNPCDialogue(player!!, NPCs.FRIS_R_GUARDIZSO_5491, "That's right Leftie, that's right.").also { stage++ }
                 5  -> sendNPCDialogue(player!!, NPCs.FRIS_R_GUARDIZSO2_5492, "Rightie-oh Rightie, or should I call you Leftie?").also { stage++ }
                 6  -> sendNPCDialogue(player!!, NPCs.FRIS_R_GUARDIZSO_5491, "No, Rightie's fine Leftie.").also { stage++ }
-                7  -> playerl(FaceAnim.ANGRY, "Aaagh! Enough! If either of you mention left or right in my presence I'll have to scream! Can I come through the gate?").also { stage++ }
+                7  -> playerl(Chathead.ANGRY, "Aaagh! Enough! If either of you mention left or right in my presence I'll have to scream! Can I come through the gate?").also { stage++ }
                 8  -> sendNPCDialogue(player!!, NPCs.FRIS_R_GUARDIZSO2_5492, "Don't let us stop you.").also { stage++ }
                 9  -> sendNPCDialogue(player!!, NPCs.FRIS_R_GUARDIZSO_5491, "Yes, head right on in, sir.").also { stage++ }
-                10 -> playerl(FaceAnim.ANGRY, "You said it! You said it! ARRRRRRRRGH!").also { stage++ }
+                10 -> playerl(Chathead.ANGRY, "You said it! You said it! ARRRRRRRRGH!").also { stage++ }
                 11 -> end()
             }
         }

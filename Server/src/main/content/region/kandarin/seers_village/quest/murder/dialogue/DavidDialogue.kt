@@ -32,7 +32,7 @@ class DavidDialogueFile : DialogueFile() {
         when (getQuestStage(player!!, Quests.MURDER_MYSTERY.questName)) {
             0 -> sendDialogue(player!!, "They are ignoring you.").also { stage = END_DIALOGUE }
             1 -> when (stage) {
-                0 -> playerl(FaceAnim.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
+                0 -> playerl(Chathead.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
                 1 -> npcl("And? Make this quick. I have better things to do than be interrogated by halfwits all day.").also { stage++ }
                 2 -> showTopics(
                     Topic("Who do you think is responsible?", 3),
@@ -71,12 +71,12 @@ class DavidDialogueFile : DialogueFile() {
                 8 -> npcl("No. Can I go yet? Your face irritates me.").also { stage = END_DIALOGUE }
 
                 9 -> npcl(
-                    FaceAnim.ANGRY,
+                    Chathead.ANGRY,
                     "There was a nest of spiders upstairs between the two servants' quarters. Obviously I had to kill them before our pathetic servants whined at my father some more."
                 ).also { stage++ }
 
                 10 -> npcl(
-                    FaceAnim.THINKING,
+                    Chathead.THINKING,
                     "Honestly, it's like they expect to be treated like royalty! If I had my way I would fire the whole workshy lot of them!"
                 )
                     .also { setAttribute(player!!, MurderMystery.attributeAskPoisonDavid, true) }

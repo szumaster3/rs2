@@ -4,7 +4,7 @@ import content.region.misthalin.varrock.museum.plugin.MuseumPlugin
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -19,14 +19,14 @@ class GateGuardDialogue : DialogueFile() {
         if (npc == null) npc = NPC(NPCs.VM_MUSEUM_GUARD_5941)
         when (stage) {
             0 -> if (npc!!.id == NPCs.VM_MUSEUM_GUARD2_5942) {
-                npc(FaceAnim.FRIENDLY, "Hello there! Sorry, I can't stop to talk. I'm guarding this", "workman's gate. I'm afraid you can't come through here -", "you'll need to find another way around.").also { stage = END_DIALOGUE }
+                npc(Chathead.FRIENDLY, "Hello there! Sorry, I can't stop to talk. I'm guarding this", "workman's gate. I'm afraid you can't come through here -", "you'll need to find another way around.").also { stage = END_DIALOGUE }
             } else {
-                npc(FaceAnim.HALF_GUILTY, "Welcome! Would you like to go into the Dig Site", "archaeology cleaning area?").also { stage++ }
+                npc(Chathead.HALF_GUILTY, "Welcome! Would you like to go into the Dig Site", "archaeology cleaning area?").also { stage++ }
             }
             1 -> options("Yes, I'll go in!", "No thanks, I'll take a look around out there.").also { stage++ }
             2 -> when (buttonID) {
-                1 -> playerl(FaceAnim.HALF_GUILTY, "Yes, I'll go in!").also { stage++ }
-                2 -> playerl(FaceAnim.HALF_GUILTY, "No thanks, I'll take a look around out there.").also { stage = END_DIALOGUE }
+                1 -> playerl(Chathead.HALF_GUILTY, "Yes, I'll go in!").also { stage++ }
+                2 -> playerl(Chathead.HALF_GUILTY, "No thanks, I'll take a look around out there.").also { stage = END_DIALOGUE }
             }
             3 -> {
                 end()

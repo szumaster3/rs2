@@ -10,7 +10,7 @@ import content.region.fremennik.rellekka.quest.viking.dialogue.FremennikFisherma
 import content.region.fremennik.rellekka.quest.viking.npc.KoscheiSession
 import core.api.*
 import core.game.container.impl.EquipmentContainer.SLOT_WEAPON
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.Clocks
@@ -309,10 +309,10 @@ class FremennikTrialsPlugin : InteractionListener {
                 sendMessage(player, "You put the lit strange object into the pipe.")
                 setAttribute(player, GameAttributes.QUEST_VIKING_MANI_BOMB, true)
                 runTask(player, 1) {
-                    sendPlayerDialogue(player, "That is going to make a really loud bang when it goes off! It would be a perfect distraction to help me cheat in the drinking contest!", FaceAnim.HAPPY)
+                    sendPlayerDialogue(player, "That is going to make a really loud bang when it goes off! It would be a perfect distraction to help me cheat in the drinking contest!", Chathead.HAPPY)
                 }
             } else {
-                sendPlayerDialogue(player, "I don't have anything I really want to put inside a smelly old drain pipe.", FaceAnim.THINKING)
+                sendPlayerDialogue(player, "I don't have anything I really want to put inside a smelly old drain pipe.", Chathead.THINKING)
             }
             return@on true
         }
@@ -352,7 +352,7 @@ class FremennikTrialsPlugin : InteractionListener {
                     sendMessage(player, "It looks like the trapdoor can only be opened from the other side.")
                 }
                 getAttribute(player, GameAttributes.QUEST_VIKING_SWENSEN_VOTE, false) || isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName) -> {
-                    sendPlayerDialogue(player, "No way am I doing that maze again!", FaceAnim.SCARED)
+                    sendPlayerDialogue(player, "No way am I doing that maze again!", Chathead.SCARED)
                 }
                 else -> {
                     teleport(player, Location.create(2631, 10006, 0))
@@ -374,14 +374,14 @@ class FremennikTrialsPlugin : InteractionListener {
             }
 
             if (!getAttribute(player, GameAttributes.QUEST_VIKING_THORVALD_START, false)) {
-                sendNPCDialogueLines(player, NPCs.VIKING_THORVALD_1289, FaceAnim.THINKING, false, "Outerlander... do not test my patience. I do not take", "kindly to people wandering in here and acting as though", "they own the place.")
+                sendNPCDialogueLines(player, NPCs.VIKING_THORVALD_1289, Chathead.THINKING, false, "Outerlander... do not test my patience. I do not take", "kindly to people wandering in here and acting as though", "they own the place.")
                 return@on true
             }
 
             if (hasEquippableItems(player)) {
-                sendNPCDialogueLines(player, NPCs.VIKING_THORVALD_1289, FaceAnim.THINKING, false, "You may not enter the battleground with any armour", "or weaponry of any kind.")
+                sendNPCDialogueLines(player, NPCs.VIKING_THORVALD_1289, Chathead.THINKING, false, "You may not enter the battleground with any armour", "or weaponry of any kind.")
                 addDialogueAction(player) { _, _ ->
-                    sendNPCDialogueLines(player, NPCs.VIKING_THORVALD_1289, FaceAnim.THINKING, false, "If you need to place your equipment into your bank", "account, I recommend that you speak to the seer. He", "knows a spell that will do that for you.")
+                    sendNPCDialogueLines(player, NPCs.VIKING_THORVALD_1289, Chathead.THINKING, false, "If you need to place your equipment into your bank", "account, I recommend that you speak to the seer. He", "knows a spell that will do that for you.")
                 }
                 return@on true
             }
@@ -630,7 +630,7 @@ class FremennikTrialsPlugin : InteractionListener {
                     npc.face(player)
                     player.face(npc)
                 }
-                3 -> sendNPCDialogue(player, npc.id, "I will kindly accept this offering, and bestow upon you a gift in return.", FaceAnim.HAPPY)
+                3 -> sendNPCDialogue(player, npc.id, "I will kindly accept this offering, and bestow upon you a gift in return.", Chathead.HAPPY)
                 5 -> {
                     if (!handleLyreReward()) return true
                     setAttribute(player, GameAttributes.QUEST_VIKING_LYRE, true)

@@ -32,7 +32,7 @@ class ElizabethDialogueFile : DialogueFile() {
         when (getQuestStage(player!!, Quests.MURDER_MYSTERY.questName)) {
             0 -> sendDialogue(player!!, "They are ignoring you.").also { stage = END_DIALOGUE }
             1 -> when (stage) {
-                0 -> playerl(FaceAnim.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
+                0 -> playerl(Chathead.NEUTRAL, "I'm here to help the guards with their investigation.").also { stage++ }
                 1 -> npcl("What's so important you need to bother me with then?").also { stage++ }
                 2 -> showTopics(
                     Topic("Who do you think is responsible?", 3),
@@ -51,7 +51,7 @@ class ElizabethDialogueFile : DialogueFile() {
                 10 -> npcl("I suppose it does. So what?").also { stage = 2 }
                 11 -> npcl(" It's some thread. You're not very good at this whole investigation thing are you?").also { stage = 2 }
                 12 -> npcl("There was a nest of mosquitos under the fountain in the garden, which I killed with poison the other day. You can see for yourself if you're capable of managing that, which I somehow doubt.").also { stage++ }
-                13 -> playerl(FaceAnim.ANNOYED, "I hate mosquitos!").also { stage++ }
+                13 -> playerl(Chathead.ANNOYED, "I hate mosquitos!").also { stage++ }
                 14 -> npcl("Doesn't everyone?")
                     .also { setAttribute(player!!, MurderMystery.attributeAskPoisonElizabeth, true) }
                     .also { stage = END_DIALOGUE }

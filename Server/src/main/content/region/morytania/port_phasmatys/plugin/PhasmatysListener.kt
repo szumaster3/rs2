@@ -6,7 +6,7 @@ import content.region.morytania.port_phasmatys.plugin.EnergyBarrier.passGate
 import content.region.morytania.port_phasmatys.plugin.EnergyBarrier.passGateAfterQuest
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -121,11 +121,11 @@ class PhasmatysListener : InteractionListener {
                             }
 
                             if (isQuestComplete(player, Quests.GHOSTS_AHOY.questName) && inEquipment(player, Items.GHOSTSPEAK_AMULET_552)) {
-                                npcl(FaceAnim.FRIENDLY, "All visitors to Port Phasmatys must pay a toll charge of 2 Ectotokens. However, you have done the ghosts of our town a service that surpasses all value, so you may pass without charge.")
+                                npcl(Chathead.FRIENDLY, "All visitors to Port Phasmatys must pay a toll charge of 2 Ectotokens. However, you have done the ghosts of our town a service that surpasses all value, so you may pass without charge.")
                                 stage = 7
                             } else {
                                 findLocalNPC(player, 1706)?.let { face(player, it, 1) }
-                                npc(FaceAnim.FRIENDLY, "All visitors to Port Phasmatys must pay a toll charge of", "2 Ectotokens.")
+                                npc(Chathead.FRIENDLY, "All visitors to Port Phasmatys must pay a toll charge of", "2 Ectotokens.")
                                 stage = 1
                             }
                         }

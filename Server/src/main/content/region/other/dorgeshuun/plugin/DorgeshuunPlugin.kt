@@ -6,7 +6,7 @@ import content.region.other.dorgeshuun.dialogue.CaveGoblinsDialogueFile
 import content.region.other.dorgeshuun.dialogue.SpitgoblinDialogue
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -95,7 +95,7 @@ class DorgeshuunPlugin : InteractionListener {
                             player,
                             NPCs.CAVE_GOBLIN_GUARD1_2073,
                             "Surface-dweller! You may not pass through that door!",
-                            FaceAnim.OLD_NORMAL,
+                            Chathead.OLD_NORMAL,
                         ).also { player.faceLocation(Location(3318, 9604, 0)) }
                     } else {
                         teleport(player, Location(if (node.id == Scenery.DOOR_32952) 2747 else 2748, 5374, 0))
@@ -126,7 +126,7 @@ class DorgeshuunPlugin : InteractionListener {
             when (stage) {
                 0 -> {
                     player(
-                        FaceAnim.HALF_ASKING,
+                        Chathead.HALF_ASKING,
                         "Is this your brooch?"
                     )
                     stage++
@@ -134,7 +134,7 @@ class DorgeshuunPlugin : InteractionListener {
 
                 1 -> {
                     npc(
-                        FaceAnim.OLD_NORMAL,
+                        Chathead.OLD_NORMAL,
                         "Yes! I thought I'd lost it. Thank you. Have one of these",
                         "helmets. It will be useful if you want to work in the mine."
                     )

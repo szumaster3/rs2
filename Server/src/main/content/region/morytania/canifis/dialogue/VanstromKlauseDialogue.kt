@@ -6,7 +6,7 @@ import content.region.morytania.canifis.quest.route.dialogue.VanstromKlauseQuest
 import core.api.getQuestStage
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -20,14 +20,14 @@ class VanstromKlauseDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.HALF_GUILTY, "Hello there, how goes it stranger?")
+        npc(Chathead.HALF_GUILTY, "Hello there, how goes it stranger?")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> playerl(FaceAnim.HALF_GUILTY, "Quite well thanks for asking, how about you?").also { stage++ }
-            1 -> npcl(FaceAnim.HALF_GUILTY, "Quite well my self.").also { stage++ }
+            0 -> playerl(Chathead.HALF_GUILTY, "Quite well thanks for asking, how about you?").also { stage++ }
+            1 -> npcl(Chathead.HALF_GUILTY, "Quite well my self.").also { stage++ }
             2 -> {
                 when {
                     getQuestStage(player, Quests.IN_SEARCH_OF_THE_MYREQUE.questName) > 1 -> {

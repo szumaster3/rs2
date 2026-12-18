@@ -1,7 +1,7 @@
 package content.region.kandarin.piscatoris.quest.phoenix.custcene
 
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
 import core.game.world.map.Location
@@ -17,7 +17,7 @@ class LostCutscene(player: Player) : Cutscene(player) {
 
     override fun runStage(stage: Int) {
         when (stage) {
-            0 -> playerDialogueUpdate(FaceAnim.THINKING, "Ack! This isn't the way out. I'm lost! Hmm... what's that?")
+            0 -> playerDialogueUpdate(Chathead.THINKING, "Ack! This isn't the way out. I'm lost! Hmm... what's that?")
             1 -> {
                 teleport(getNPC(LARGE_EGG)!!, 47,46)
                 teleport(player, 46, 40)

@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -24,78 +24,78 @@ class GertrudeDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         when (getQuestStage(player, Quests.GERTRUDES_CAT.questName)) {
-            0 -> player(FaceAnim.HALF_GUILTY, "Hello, are you ok?")
-            10 -> player(FaceAnim.HALF_GUILTY, "Hello Gertrude.").also { stage = 210 }
-            20 -> player(FaceAnim.HALF_GUILTY, "Hello Gertrude.").also { stage = 230 }
-            30 -> player(FaceAnim.HALF_GUILTY, "Hello again.").also { stage = 236 }
-            50 -> npc(FaceAnim.HALF_WORRIED, "Please bring me my cat back!").also { stage = 235 }
-            40 -> player(FaceAnim.HALF_GUILTY, "Hello Gertrude.").also { stage = 300 }
-            60 -> playerl(FaceAnim.HALF_GUILTY, "Hello Gertrude. Fluffs ran off with her kitten.").also { stage = 320 }
-            100 -> player(FaceAnim.NEUTRAL, "Hello again.").also { stage = 500 }
+            0 -> player(Chathead.HALF_GUILTY, "Hello, are you ok?")
+            10 -> player(Chathead.HALF_GUILTY, "Hello Gertrude.").also { stage = 210 }
+            20 -> player(Chathead.HALF_GUILTY, "Hello Gertrude.").also { stage = 230 }
+            30 -> player(Chathead.HALF_GUILTY, "Hello again.").also { stage = 236 }
+            50 -> npc(Chathead.HALF_WORRIED, "Please bring me my cat back!").also { stage = 235 }
+            40 -> player(Chathead.HALF_GUILTY, "Hello Gertrude.").also { stage = 300 }
+            60 -> playerl(Chathead.HALF_GUILTY, "Hello Gertrude. Fluffs ran off with her kitten.").also { stage = 320 }
+            100 -> player(Chathead.NEUTRAL, "Hello again.").also { stage = 500 }
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_GUILTY, "Do I look ok? Those kids drive me crazy.").also { stage++ }
-            1 -> npc(FaceAnim.HALF_GUILTY, "I'm sorry. It's just that I've lost her.").also { stage++ }
-            2 -> player(FaceAnim.HALF_GUILTY, "Lost who?").also { stage++ }
-            3 -> npc(FaceAnim.HALF_GUILTY, "Fluffs, poor Fluffs. She never hurt anyone.").also { stage++ }
-            4 -> player(FaceAnim.HALF_GUILTY, "Who's Fluffs?").also { stage++ }
-            5 -> npc(FaceAnim.HALF_GUILTY, "My beloved feline friends Fluffs. She's been purring by", "my side for almost a decade. Please, could you go", "search for her while I look over the kids?").also { stage++ }
+            0 -> npc(Chathead.HALF_GUILTY, "Do I look ok? Those kids drive me crazy.").also { stage++ }
+            1 -> npc(Chathead.HALF_GUILTY, "I'm sorry. It's just that I've lost her.").also { stage++ }
+            2 -> player(Chathead.HALF_GUILTY, "Lost who?").also { stage++ }
+            3 -> npc(Chathead.HALF_GUILTY, "Fluffs, poor Fluffs. She never hurt anyone.").also { stage++ }
+            4 -> player(Chathead.HALF_GUILTY, "Who's Fluffs?").also { stage++ }
+            5 -> npc(Chathead.HALF_GUILTY, "My beloved feline friends Fluffs. She's been purring by", "my side for almost a decade. Please, could you go", "search for her while I look over the kids?").also { stage++ }
             6 -> options("Well, I suppose I could.", "Sorry, I'm too busy to play pet rescue.").also { stage++ }
             7 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "Well, I suppose I could.").also { stage = 100 }
-                2 -> player(FaceAnim.HALF_GUILTY, "Sorry, I'm to busy too play pet rescue.").also {
+                1 -> player(Chathead.HALF_GUILTY, "Well, I suppose I could.").also { stage = 100 }
+                2 -> player(Chathead.HALF_GUILTY, "Sorry, I'm to busy too play pet rescue.").also {
                     stage = END_DIALOGUE
                 }
             }
-            100 -> npc(FaceAnim.HALF_GUILTY, "Really? Thank you so much! I really have no idea", "where she could be!").also { stage++ }
-            101 -> npc(FaceAnim.HALF_GUILTY, "I think my sons, Shilop and Wilough, saw the cat last.", "They'll be out in the market place.").also { stage++ }
-            102 -> player(FaceAnim.HALF_GUILTY, "Alright then, I'll see what I can do.").also { stage++ }
+            100 -> npc(Chathead.HALF_GUILTY, "Really? Thank you so much! I really have no idea", "where she could be!").also { stage++ }
+            101 -> npc(Chathead.HALF_GUILTY, "I think my sons, Shilop and Wilough, saw the cat last.", "They'll be out in the market place.").also { stage++ }
+            102 -> player(Chathead.HALF_GUILTY, "Alright then, I'll see what I can do.").also { stage++ }
             103 -> {
                 setQuestStage(player, Quests.GERTRUDES_CAT.questName, 10)
                 updateQuestTab(player)
                 end()
             }
-            210 -> npc(FaceAnim.HALF_GUILTY, "Have you seen my poor Fluffs?").also { stage++ }
-            211 -> player(FaceAnim.HALF_GUILTY, "I'm afraid not.").also { stage++ }
-            212 -> npc(FaceAnim.HALF_ASKING, "What about Shilop?").also { stage++ }
-            213 -> player(FaceAnim.HALF_GUILTY, "No sign of him either.").also { stage++ }
-            214 -> npcl(FaceAnim.HALF_GUILTY, "Hmmm...strange, he should be at the market.").also { stage = END_DIALOGUE }
-            230 -> npc(FaceAnim.HALF_GUILTY, "Hello again, did you manage to find Shilop? I can't keep", "an eye on him for the life of me.").also { stage++ }
-            231 -> player(FaceAnim.HALF_GUILTY, "He does seem quite a handful.").also { stage++ }
-            232 -> npc(FaceAnim.HALF_GUILTY, "You have no idea! Did he help at all?").also { stage++ }
-            233 -> player(FaceAnim.OLD_NORMAL, "I think so, I'm just going to look now.").also { stage++ }
-            234 -> npc(FaceAnim.HAPPY, "Thanks again adventurer!").also { stage = END_DIALOGUE }
-            236 -> npc(FaceAnim.HALF_ASKING, "Hello. How's it going? Any luck?").also { stage++ }
-            237 -> player(FaceAnim.NEUTRAL, "Yes, I've found Fluffs!").also { stage++ }
-            238 -> npc(FaceAnim.HALF_ASKING, "Well well, you are clever!", "Did you bring her back?").also { stage++ }
-            239 -> player(FaceAnim.HALF_WORRIED, "Well, that's the thing, she refuses to leave.").also { stage++ }
-            240 -> npc(FaceAnim.HALF_GUILTY, "Oh dear, oh dear! Maybe she's just hungry.", "She loves doogle sardines but I'm all out.").also { stage++ }
-            241 -> player(FaceAnim.HALF_ASKING, "Doogle sardines?").also { stage++ }
-            242 -> npc(FaceAnim.HALF_ASKING, "Yes, raw sardines seasoned with doogle leaves.", "Unfortunately I've used all my doogle leaves,", "but you may find some in the woods out back.").also { stage = 304 }
-            300 -> npc(FaceAnim.HALF_GUILTY, "Hi! Did you find fluffs?").also { stage++ }
-            301 -> player(FaceAnim.HALF_GUILTY, "Yes! But she won't follow me.").also { stage++ }
-            302 -> npc(FaceAnim.HALF_GUILTY, "You should try tempting her with a", "seasoned sardine! Those are her favourite snacks.").also { stage++ }
-            303 -> player(FaceAnim.HALF_GUILTY, "Thanks for the advice!").also { stage = END_DIALOGUE }
-            320 -> npc(FaceAnim.HALF_GUILTY, "You're back! Thank you! Thank you! Fluffs just came", "back! I think she was just upset as she couldn't find her", "kitten.").also {
+            210 -> npc(Chathead.HALF_GUILTY, "Have you seen my poor Fluffs?").also { stage++ }
+            211 -> player(Chathead.HALF_GUILTY, "I'm afraid not.").also { stage++ }
+            212 -> npc(Chathead.HALF_ASKING, "What about Shilop?").also { stage++ }
+            213 -> player(Chathead.HALF_GUILTY, "No sign of him either.").also { stage++ }
+            214 -> npcl(Chathead.HALF_GUILTY, "Hmmm...strange, he should be at the market.").also { stage = END_DIALOGUE }
+            230 -> npc(Chathead.HALF_GUILTY, "Hello again, did you manage to find Shilop? I can't keep", "an eye on him for the life of me.").also { stage++ }
+            231 -> player(Chathead.HALF_GUILTY, "He does seem quite a handful.").also { stage++ }
+            232 -> npc(Chathead.HALF_GUILTY, "You have no idea! Did he help at all?").also { stage++ }
+            233 -> player(Chathead.OLD_NORMAL, "I think so, I'm just going to look now.").also { stage++ }
+            234 -> npc(Chathead.HAPPY, "Thanks again adventurer!").also { stage = END_DIALOGUE }
+            236 -> npc(Chathead.HALF_ASKING, "Hello. How's it going? Any luck?").also { stage++ }
+            237 -> player(Chathead.NEUTRAL, "Yes, I've found Fluffs!").also { stage++ }
+            238 -> npc(Chathead.HALF_ASKING, "Well well, you are clever!", "Did you bring her back?").also { stage++ }
+            239 -> player(Chathead.HALF_WORRIED, "Well, that's the thing, she refuses to leave.").also { stage++ }
+            240 -> npc(Chathead.HALF_GUILTY, "Oh dear, oh dear! Maybe she's just hungry.", "She loves doogle sardines but I'm all out.").also { stage++ }
+            241 -> player(Chathead.HALF_ASKING, "Doogle sardines?").also { stage++ }
+            242 -> npc(Chathead.HALF_ASKING, "Yes, raw sardines seasoned with doogle leaves.", "Unfortunately I've used all my doogle leaves,", "but you may find some in the woods out back.").also { stage = 304 }
+            300 -> npc(Chathead.HALF_GUILTY, "Hi! Did you find fluffs?").also { stage++ }
+            301 -> player(Chathead.HALF_GUILTY, "Yes! But she won't follow me.").also { stage++ }
+            302 -> npc(Chathead.HALF_GUILTY, "You should try tempting her with a", "seasoned sardine! Those are her favourite snacks.").also { stage++ }
+            303 -> player(Chathead.HALF_GUILTY, "Thanks for the advice!").also { stage = END_DIALOGUE }
+            320 -> npc(Chathead.HALF_GUILTY, "You're back! Thank you! Thank you! Fluffs just came", "back! I think she was just upset as she couldn't find her", "kitten.").also {
                 face(npc, player, 3)
                 stage++
             }
             321 -> sendDialogue(player, "Gertrude gives you a hug.").also { stage++ }
-            322 -> npc(FaceAnim.HALF_GUILTY, "If you hadn't found her kitten it would have died out", "there!").also { stage++ }
-            323 -> player(FaceAnim.HALF_GUILTY, "That's ok, I like to do my bit.").also { stage++ }
-            324 -> npc(FaceAnim.HALF_GUILTY, "I don't know how to thank you. I have no real material", "possessions. I do have kittens! I can only really look", "after one.").also { stage++ }
-            325 -> player(FaceAnim.HALF_GUILTY, "Well, if it needs a home.").also { stage++ }
-            326 -> npc(FaceAnim.HALF_GUILTY, "I would sell it to my cousin in West Ardougne. I hear", "there's a rat epidemic there. But it's too far.").also { stage++ }
+            322 -> npc(Chathead.HALF_GUILTY, "If you hadn't found her kitten it would have died out", "there!").also { stage++ }
+            323 -> player(Chathead.HALF_GUILTY, "That's ok, I like to do my bit.").also { stage++ }
+            324 -> npc(Chathead.HALF_GUILTY, "I don't know how to thank you. I have no real material", "possessions. I do have kittens! I can only really look", "after one.").also { stage++ }
+            325 -> player(Chathead.HALF_GUILTY, "Well, if it needs a home.").also { stage++ }
+            326 -> npc(Chathead.HALF_GUILTY, "I would sell it to my cousin in West Ardougne. I hear", "there's a rat epidemic there. But it's too far.").also { stage++ }
             327 -> if (freeSlots(player) == 0) {
-                player(FaceAnim.HALF_GUILTY, "I don't seem to have enough inventory space.").also { stage = 1000 }
+                player(Chathead.HALF_GUILTY, "I don't seem to have enough inventory space.").also { stage = 1000 }
             } else {
-                npc(FaceAnim.HALF_GUILTY, "Here you go, look after her and thank you again!").also { stage++ }
+                npc(Chathead.HALF_GUILTY, "Here you go, look after her and thank you again!").also { stage++ }
             }
-            328 -> npc(FaceAnim.HALF_GUILTY, "Oh by the way, the kitten can live in your backpack,", "but to make it grow you must take it out and feed and", "stroke it often.").also { stage++ }
+            328 -> npc(Chathead.HALF_GUILTY, "Oh by the way, the kitten can live in your backpack,", "but to make it grow you must take it out and feed and", "stroke it often.").also { stage++ }
             329 -> sendDialogue(player, "Gertrude gives you a kitten.").also { stage++ }
             330 -> {
                 end()
@@ -103,12 +103,12 @@ class GertrudeDialogue(player: Player? = null) : Dialogue(player) {
                 sendMessage(player, "...and some food!", 1)
                 updateQuestTab(player)
             }
-            1000 -> npc(FaceAnim.HALF_GUILTY, "Good good, See you again.").also { stage = END_DIALOGUE }
-            500 -> npc(FaceAnim.HALF_ASKING, "Hello my dear. How's things?").also { stage++ }
+            1000 -> npc(Chathead.HALF_GUILTY, "Good good, See you again.").also { stage = END_DIALOGUE }
+            500 -> npc(Chathead.HALF_ASKING, "Hello my dear. How's things?").also { stage++ }
             501 -> options("I'm fine, thanks.", "Do you have any more kittens?").also { stage++ }
             502 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "I'm fine, thanks.").also { stage = 1000 }
-                2 -> player(FaceAnim.HALF_ASKING, "Do you have any more kittens?").also { stage++ }
+                1 -> player(Chathead.HALF_GUILTY, "I'm fine, thanks.").also { stage = 1000 }
+                2 -> player(Chathead.HALF_ASKING, "Do you have any more kittens?").also { stage++ }
             }
             503 -> {
                 var has = false

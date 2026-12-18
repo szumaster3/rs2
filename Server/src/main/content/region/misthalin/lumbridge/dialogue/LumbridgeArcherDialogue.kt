@@ -1,7 +1,7 @@
 package content.region.misthalin.lumbridge.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,15 +17,15 @@ class LumbridgeArcherDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.HALF_GUILTY, "Why are you guys hanging around here?").also { stage = 0 }
+        player(Chathead.HALF_GUILTY, "Why are you guys hanging around here?").also { stage = 0 }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_GUILTY, "(ahem)...'Guys'?").also { stage++ }
-            1 -> player(FaceAnim.HALF_GUILTY, "Uh... yeah, sorry about that. Why are you all standing", "around out here?").also { stage++ }
-            2 -> npc(FaceAnim.HALF_GUILTY, "Well, that's really none of your business.").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.HALF_GUILTY, "(ahem)...'Guys'?").also { stage++ }
+            1 -> player(Chathead.HALF_GUILTY, "Uh... yeah, sorry about that. Why are you all standing", "around out here?").also { stage++ }
+            2 -> npc(Chathead.HALF_GUILTY, "Well, that's really none of your business.").also { stage = END_DIALOGUE }
         }
         return true
     }

@@ -1,7 +1,7 @@
 package content.region.other.zanaris.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,13 +17,13 @@ class CoordinatorDialogue(player: Player? = null) : Dialogue(player) {
     
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.FRIENDLY, "Hello, what are you doing?")
+        player(Chathead.FRIENDLY, "Hello, what are you doing?")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npcl(FaceAnim.OLD_DISTRESSED, randomDialogue.random()).also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.OLD_DISTRESSED, randomDialogue.random()).also { stage = END_DIALOGUE }
         }
         return true
     }

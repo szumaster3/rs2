@@ -6,7 +6,7 @@ import content.region.kandarin.witchaven.quest.seaslug.dialogue.CarolineDialogue
 import core.api.isQuestComplete
 import core.api.openDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -30,16 +30,16 @@ class CarolineDialogue(player: Player? = null) : Dialogue(player) {
         }
         // Post-Quest Dialogue.
         else {
-            player(FaceAnim.FRIENDLY, "Hello again.")
+            player(Chathead.FRIENDLY, "Hello again.")
         }
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.FRIENDLY, "Hello traveller, how are you?").also { stage++ }
-            1 -> player(FaceAnim.FRIENDLY, "Not bad thanks, yourself?").also { stage++ }
-            2 -> npcl(FaceAnim.FRIENDLY, "I'm good. Busy as always looking after Kent and Kennith but no complaints.").also { stage = END_DIALOGUE }
+            0 -> npc(Chathead.FRIENDLY, "Hello traveller, how are you?").also { stage++ }
+            1 -> player(Chathead.FRIENDLY, "Not bad thanks, yourself?").also { stage++ }
+            2 -> npcl(Chathead.FRIENDLY, "I'm good. Busy as always looking after Kent and Kennith but no complaints.").also { stage = END_DIALOGUE }
         }
         return true
     }

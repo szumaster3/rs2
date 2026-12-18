@@ -2,7 +2,7 @@ package content.minigame.mage_training.dialogue
 
 import content.minigame.mage_training.plugin.rooms.TelekineticTheatrePlugin
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -24,14 +24,14 @@ class MazeGuardianDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.OLD_NORMAL, "Well done on releasing me. Would you like to try", "another maze?").also { stage++ }
+            0 -> npc(Chathead.OLD_NORMAL, "Well done on releasing me. Would you like to try", "another maze?").also { stage++ }
             1 -> options("Yes please!", "No thanks.").also { stage++ }
             2 -> when (buttonId) {
                 1 -> player("Yes please!").also { stage = 4 }
                 2 -> player("No thanks.").also { stage++ }
             }
-            3 -> npc(FaceAnim.OLD_NORMAL, "Very well. Talk to me if you want to move onto the", "next maze, or you can return to the entrance hall", "through the portal.").also { stage = END_DIALOGUE }
-            4 -> npc(FaceAnim.OLD_NORMAL, "Very well, I shall teleport you.").also { stage++ }
+            3 -> npc(Chathead.OLD_NORMAL, "Very well. Talk to me if you want to move onto the", "next maze, or you can return to the entrance hall", "through the portal.").also { stage = END_DIALOGUE }
+            4 -> npc(Chathead.OLD_NORMAL, "Very well, I shall teleport you.").also { stage++ }
             5 -> {
                 npc.clear()
                 TelekineticTheatrePlugin.getZone(player).setUp()

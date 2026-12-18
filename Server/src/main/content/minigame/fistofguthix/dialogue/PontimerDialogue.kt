@@ -2,7 +2,7 @@ package content.minigame.fistofguthix.dialogue
 
 import core.api.sendOptions
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -17,7 +17,7 @@ class PontimerDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        npc(FaceAnim.FRIENDLY, "Welcome to this grand cave of Guthix, traveller.")
+        npc(Chathead.FRIENDLY, "Welcome to this grand cave of Guthix, traveller.")
         return true
     }
 

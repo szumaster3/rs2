@@ -1,7 +1,7 @@
 package content.region.fremennik.neitiznot.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -11,13 +11,13 @@ import shared.consts.NPCs
 class SlugHemliggsenDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
-        npcl(FaceAnim.WORRIED, "Shhh. Go away. I'm not allowed to talk to you.")
+        npcl(Chathead.WORRIED, "Shhh. Go away. I'm not allowed to talk to you.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> playerl(FaceAnim.ANNOYED, "Fine, whatever ...").also { stage = END_DIALOGUE }
+            0 -> playerl(Chathead.ANNOYED, "Fine, whatever ...").also { stage = END_DIALOGUE }
         }
         return true
     }

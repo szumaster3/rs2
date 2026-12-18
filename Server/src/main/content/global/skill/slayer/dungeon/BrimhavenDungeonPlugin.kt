@@ -3,7 +3,7 @@ package content.global.skill.slayer.dungeon
 import content.global.skill.agility.AgilityHandler
 import content.region.karamja.brimhaven.plugin.BrimhavenUtils
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
@@ -26,7 +26,7 @@ class BrimhavenDungeonPlugin : InteractionListener {
 
         on(ENTRANCE, IntType.SCENERY, "enter") { player, _ ->
             if (!getAttribute(player, "saniboch:paid", false) && !Diary.hasClaimedLevelRewards(player, DiaryType.KARAMJA, 2)) {
-                sendNPCDialogue(player, NPCs.SANIBOCH_1595, "You can't go in there without paying!", FaceAnim.NEUTRAL)
+                sendNPCDialogue(player, NPCs.SANIBOCH_1595, "You can't go in there without paying!", Chathead.NEUTRAL)
                 return@on true
             }
 

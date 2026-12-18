@@ -2,7 +2,7 @@ package content.region.misthalin.lumbridge.dialogue.tutors
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -22,7 +22,7 @@ class WoodcuttingTutorDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (getStatLevel(player, Skills.WOODCUTTING) >= 99) {
-            npc(FaceAnim.HALF_GUILTY, "Wow! It's not often I meet somebody as accomplished", "as me in Woodcutting! Seeing as youre so skilled,", "maybe you are interested in buying a Skillcape of", "Woodcutting?").also { stage = 100 }
+            npc(Chathead.HALF_GUILTY, "Wow! It's not often I meet somebody as accomplished", "as me in Woodcutting! Seeing as youre so skilled,", "maybe you are interested in buying a Skillcape of", "Woodcutting?").also { stage = 100 }
         } else {
             options("Tell me about different trees and axes.", "What is that cape you're wearing?", "Goodbye.").also { stage = 500 }
         }
@@ -32,21 +32,21 @@ class WoodcuttingTutorDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "Who are you?").also { stage = 10 }
-                2 -> player(FaceAnim.HALF_GUILTY, "What is that cape you're wearing?").also { stage = 20 }
+                1 -> player(Chathead.HALF_GUILTY, "Who are you?").also { stage = 10 }
+                2 -> player(Chathead.HALF_GUILTY, "What is that cape you're wearing?").also { stage = 20 }
             }
-            10 -> npc(FaceAnim.HALF_GUILTY, "My name is Wilfred and I'm the best woodsman in", "Asgarnia! I've spent my life studying the best methods for", "woodcutting. That's why I have this cape, the Skillcape of", "Woodcutting.").also { stage = END_DIALOGUE }
-            20 -> npc(FaceAnim.HALF_GUILTY, "This is a Skillcape of Woodcutting. Only a person who has", "achieved the highest possible level in a skill can wear one.").also { stage = END_DIALOGUE }
+            10 -> npc(Chathead.HALF_GUILTY, "My name is Wilfred and I'm the best woodsman in", "Asgarnia! I've spent my life studying the best methods for", "woodcutting. That's why I have this cape, the Skillcape of", "Woodcutting.").also { stage = END_DIALOGUE }
+            20 -> npc(Chathead.HALF_GUILTY, "This is a Skillcape of Woodcutting. Only a person who has", "achieved the highest possible level in a skill can wear one.").also { stage = END_DIALOGUE }
             100 -> options("Yes, please.", "No, thank you.").also { stage++ }
             101 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_GUILTY, "Yes, please.").also { stage = 1000 }
-                2 -> player(FaceAnim.HALF_GUILTY, "No, thank you.").also { stage = 2000 }
+                1 -> player(Chathead.HALF_GUILTY, "Yes, please.").also { stage = 1000 }
+                2 -> player(Chathead.HALF_GUILTY, "No, thank you.").also { stage = 2000 }
             }
             2000 -> options("Tell me about different trees and axes.", "What is that cape you're wearing?", "Goodbye.").also { stage = 500 }
-            2002 -> player(FaceAnim.HALF_GUILTY, "Bye!").also { stage = END_DIALOGUE }
+            2002 -> player(Chathead.HALF_GUILTY, "Bye!").also { stage = END_DIALOGUE }
             1000 -> {
                 if (freeSlots(player) == 1) {
-                    player(FaceAnim.HALF_GUILTY, "Sorry, I don't have enough inventory space.").also {
+                    player(Chathead.HALF_GUILTY, "Sorry, I don't have enough inventory space.").also {
                         stage = END_DIALOGUE
                     }
                     return true
@@ -55,16 +55,16 @@ class WoodcuttingTutorDialogue(player: Player? = null) : Dialogue(player) {
                     player.inventory.remove(Item(Items.COINS_995, 99000))
                     player.inventory.add(Item(Items.WOODCUTTING_CAPE_9807 + (if (player.getSkills().masteredSkills > 1) 1 else 0)))
                     player.inventory.add(Item(Items.WOODCUTTING_HOOD_9809, 1))
-                    npc(FaceAnim.HALF_GUILTY, "Excellent! Wear that cape with pride my friend.")
+                    npc(Chathead.HALF_GUILTY, "Excellent! Wear that cape with pride my friend.")
                     stage = 107
                 } else {
-                    player(FaceAnim.HALF_GUILTY, "Sorry, I don't seem to have enough coins.")
+                    player(Chathead.HALF_GUILTY, "Sorry, I don't seem to have enough coins.")
                     stage = 160
                 }
             }
-            160 -> npc(FaceAnim.HALF_GUILTY, "Very well, farewell adventurer.").also { stage = END_DIALOGUE }
-            107 -> player(FaceAnim.HALF_GUILTY, "Will do, Wilfred.").also { stage++ }
-            108 -> npc(FaceAnim.HALF_GUILTY, "Very well, farewell adventurer.").also { stage = END_DIALOGUE }
+            160 -> npc(Chathead.HALF_GUILTY, "Very well, farewell adventurer.").also { stage = END_DIALOGUE }
+            107 -> player(Chathead.HALF_GUILTY, "Will do, Wilfred.").also { stage++ }
+            108 -> npc(Chathead.HALF_GUILTY, "Very well, farewell adventurer.").also { stage = END_DIALOGUE }
             500 -> when (buttonId) {
                 1 -> player("Tell me about different trees and axes.").also { stage = 510 }
                 2 -> player("What is that cape you're wearing?").also { stage = 520 }

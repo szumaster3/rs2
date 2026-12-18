@@ -2,7 +2,7 @@ package content.region.other.entrana.plugin
 
 import core.api.*
 import core.cache.def.impl.ItemDefinition
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.Entity
@@ -86,9 +86,9 @@ class EntranaPlugin : InteractionListener, MapArea {
         }
 
         on(NPCs.GRAIL_CRONE_217, IntType.NPC, "talk-to") { player, node ->
-            sendNPCDialogue(player, node.id, "Hello deary.",  FaceAnim.HALF_GUILTY)
+            sendNPCDialogue(player, node.id, "Hello deary.",  Chathead.HALF_GUILTY)
             runTask(player, 3) {
-                sendPlayerDialogue(player,  "Um... hello.", FaceAnim.HALF_GUILTY)
+                sendPlayerDialogue(player,  "Um... hello.", Chathead.HALF_GUILTY)
             }
             return@on true
         }

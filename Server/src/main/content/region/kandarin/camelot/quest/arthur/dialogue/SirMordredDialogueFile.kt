@@ -1,7 +1,7 @@
 package content.region.kandarin.camelot.quest.arthur.dialogue
 
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.world.repository.Repository.findNPC
 import core.tools.END_DIALOGUE
@@ -19,7 +19,7 @@ class SirMordredDialogueFile : DialogueFile() {
         npc = NPC(NPCs.SIR_MORDRED_247)
 
         when (stage) {
-            0 -> npcl(FaceAnim.ANGRY, "You DARE to invade MY stronghold?!?! Have at thee knave!!!").also { stage++ }
+            0 -> npcl(Chathead.ANGRY, "You DARE to invade MY stronghold?!?! Have at thee knave!!!").also { stage++ }
             1 -> {
                 end()
                 val mord = findNPC(NPCs.SIR_MORDRED_247)

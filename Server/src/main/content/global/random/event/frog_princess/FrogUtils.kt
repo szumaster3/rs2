@@ -4,7 +4,7 @@ import content.data.GameAttributes
 import content.data.RandomEvent
 import content.global.random.event.CostumeReward
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.QueueStrength
 import core.game.node.Node
 import core.game.node.entity.npc.NPC
@@ -69,7 +69,7 @@ object FrogUtils {
                     return@queueScript delayScript(player, 2)
                 }
                 3 -> {
-                    sendNPCDialogueLines(player, royalCouple, FaceAnim.HAPPY, false, "Thank you so much, ${player.username}.", "I must return to my fairy tale kingdom now, but I will", "leave you a reward for your kindness.")
+                    sendNPCDialogueLines(player, royalCouple, Chathead.HAPPY, false, "Thank you so much, ${player.username}.", "I must return to my fairy tale kingdom now, but I will", "leave you a reward for your kindness.")
                     return@queueScript delayScript(player, 1)
                 }
                 4 -> {

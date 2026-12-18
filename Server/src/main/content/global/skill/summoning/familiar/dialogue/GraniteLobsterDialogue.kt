@@ -1,7 +1,7 @@
 package content.global.skill.summoning.familiar.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -28,11 +28,11 @@ class GraniteLobsterDialogue : Dialogue {
         stage = 0
 
         when (branch) {
-            0 -> playerl(FaceAnim.FRIENDLY, "The outerlanders have insulted our heritage for the last time!")
-            1 -> playerl(FaceAnim.FRIENDLY, "Yes! We shall pile gold before the longhall of our tribesmen!").also { stage = END_DIALOGUE }
-            2 -> playerl(FaceAnim.FRIENDLY, "Crush your enemies, see them driven before you, and hear the lamentation of their women!")
-            3 -> playerl(FaceAnim.FRIENDLY, "Well, I suppose we could when I'm done with this.")
-            4 -> playerl(FaceAnim.FRIENDLY, "Fair enough.")
+            0 -> playerl(Chathead.FRIENDLY, "The outerlanders have insulted our heritage for the last time!")
+            1 -> playerl(Chathead.FRIENDLY, "Yes! We shall pile gold before the longhall of our tribesmen!").also { stage = END_DIALOGUE }
+            2 -> playerl(Chathead.FRIENDLY, "Crush your enemies, see them driven before you, and hear the lamentation of their women!")
+            3 -> playerl(Chathead.FRIENDLY, "Well, I suppose we could when I'm done with this.")
+            4 -> playerl(Chathead.FRIENDLY, "Fair enough.")
         }
 
         return true
@@ -43,19 +43,19 @@ class GraniteLobsterDialogue : Dialogue {
         when (branch) {
 
             0 -> when (stage) {
-                0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "The longhall will resound with our celebration!"); stage = END_DIALOGUE }
+                0 -> { npcl(Chathead.CHILD_NEUTRAL, "The longhall will resound with our celebration!"); stage = END_DIALOGUE }
             }
 
             2 -> when (stage) {
-                0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "I would have settled for raw sharks, but that's good too!"); stage = END_DIALOGUE }
+                0 -> { npcl(Chathead.CHILD_NEUTRAL, "I would have settled for raw sharks, but that's good too!"); stage = END_DIALOGUE }
             }
 
             3 -> when (stage) {
-                0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Yes! To the looting and the plunder!"); stage = END_DIALOGUE }
+                0 -> { npcl(Chathead.CHILD_NEUTRAL, "Yes! To the looting and the plunder!"); stage = END_DIALOGUE }
             }
 
             4 -> when (stage) {
-                0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Clonkclonkclonk grind clonk grind? (It's nothing personal, you're just an Outlander, you know?)"); stage = END_DIALOGUE }
+                0 -> { npcl(Chathead.CHILD_NEUTRAL, "Clonkclonkclonk grind clonk grind? (It's nothing personal, you're just an Outlander, you know?)"); stage = END_DIALOGUE }
             }
         }
 

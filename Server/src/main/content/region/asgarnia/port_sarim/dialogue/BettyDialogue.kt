@@ -6,7 +6,7 @@ import content.data.GameAttributes
 import content.region.misthalin.draynor.quest.swept.plugin.SweptUtils
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
@@ -29,7 +29,7 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if(getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) >= 7 && getVarbit(player, Vars.VARBIT_QUEST_THE_HAND_IN_THE_SAND_PROGRESS_1527) == 4 && !inInventory(player, Items.ROSE_TINTED_LENS_6956)) {
-            npcl(FaceAnim.HALF_ASKING, "Hello deary! Have you managed to make that lens yet?").also { stage = 38 }
+            npcl(Chathead.HALF_ASKING, "Hello deary! Have you managed to make that lens yet?").also { stage = 38 }
         } else {
             npc("Welcome to the magic emporium.")
         }
@@ -61,7 +61,7 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
                 3 -> npc("Zavistic told me what a good job you did. If you want", "some more pink dye, I have made up a batch and you", "can have some for 20 gold.").also { stage = 3 }
             }
 
-            2 -> npc(FaceAnim.HAPPY, "Well, if you see anyone who is into Magic, please send", "them my way.").also {
+            2 -> npc(Chathead.HAPPY, "Well, if you see anyone who is into Magic, please send", "them my way.").also {
                 stage = END_DIALOGUE
             }
 
@@ -115,38 +115,38 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
             33 -> options("Can I see your wares?", "Sorry, I'm not into magic.").also { stage = 1 }
             34 -> when {
                 getAttribute(player, GameAttributes.HAND_SAND_BETTY_POTION, false) -> {
-                    npcl(FaceAnim.FRIENDLY, "Wonderful deary. When you're ready, just stand in the open doorway and focus the light on the empty vial on my desk and I'll pour the serum into it.")
+                    npcl(Chathead.FRIENDLY, "Wonderful deary. When you're ready, just stand in the open doorway and focus the light on the empty vial on my desk and I'll pour the serum into it.")
                     stage = 40
                 }
 
                 getQuestStage(player, Quests.THE_HAND_IN_THE_SAND.questName) == 8 && handProgress != 5 -> {
-                    npcl(FaceAnim.FRIENDLY, "Ok, now the last ingredient, something personal from the person you need to tell the truth, else it won't work!")
+                    npcl(Chathead.FRIENDLY, "Ok, now the last ingredient, something personal from the person you need to tell the truth, else it won't work!")
                     stage = 44
                 }
 
                 handProgress == 5 -> {
-                    npcl(FaceAnim.HAPPY, "Hello deary! How did the serum work?")
+                    npcl(Chathead.HAPPY, "Hello deary! How did the serum work?")
                     stage = 48
                 }
 
                 handProgress == 10 -> {
-                    npcl(FaceAnim.FRIENDLY, "Hello again deary. Come back and tell me what happened when all the fuss is over.")
+                    npcl(Chathead.FRIENDLY, "Hello again deary. Come back and tell me what happened when all the fuss is over.")
                     stage = 56
                 }
 
                 else -> {
-                    playerl(FaceAnim.HALF_ASKING, "I've come from Yanille, the wizard says you can make Truth Serum?")
+                    playerl(Chathead.HALF_ASKING, "I've come from Yanille, the wizard says you can make Truth Serum?")
                     stage++
                 }
             }
-            35 -> npcl(FaceAnim.FRIENDLY, "This is true deary, I'll need an empty vial.").also { stage++ }
+            35 -> npcl(Chathead.FRIENDLY, "This is true deary, I'll need an empty vial.").also { stage++ }
             36 -> if(!removeItem(player, Items.VIAL_229)) {
-                playerl(FaceAnim.HAPPY, "I'll have to go find one then, I'll be back!").also { stage = END_DIALOGUE }
+                playerl(Chathead.HAPPY, "I'll have to go find one then, I'll be back!").also { stage = END_DIALOGUE }
             } else {
                 player("I have one here!").also { stage++ }
             }
             37 -> {
-                npcl(FaceAnim.FRIENDLY, "That's good, now you'll need to make a rose tinted lens. Pink dye can be made from red berries in this bottle to make redberry juice, then add white berries. Just use that on a bullseye lens.")
+                npcl(Chathead.FRIENDLY, "That's good, now you'll need to make a rose tinted lens. Pink dye can be made from red berries in this bottle to make redberry juice, then add white berries. Just use that on a bullseye lens.")
                 setVarbit(player, Vars.VARBIT_QUEST_THE_HAND_IN_THE_SAND_PROGRESS_1527, 4, true)
                 addItem(player, Items.BOTTLED_WATER_6953, 1)
                 stage = END_DIALOGUE
@@ -157,9 +157,9 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
                 // Inauthentic.
                 IfTopic("Ask about bottled water.", 42, !hasBottle && freeSlots(player) >= 1, true)
             )
-            39 -> npcl(FaceAnim.FRIENDLY, "Pink dye can be made from red berries in the bottle I gave you. Add white berries to make the pink dye and then you just need to use that on a bullseye lens. Good luck!").also { stage = END_DIALOGUE }
-            40 -> playerl(FaceAnim.HALF_ASKING, "Ok, what does that do?").also { stage++ }
-            41 -> npcl(FaceAnim.FRIENDLY, "Why it makes the person who drinks it unable to hide in the shadow of lies. The light of truth will shine!").also {
+            39 -> npcl(Chathead.FRIENDLY, "Pink dye can be made from red berries in the bottle I gave you. Add white berries to make the pink dye and then you just need to use that on a bullseye lens. Good luck!").also { stage = END_DIALOGUE }
+            40 -> playerl(Chathead.HALF_ASKING, "Ok, what does that do?").also { stage++ }
+            41 -> npcl(Chathead.FRIENDLY, "Why it makes the person who drinks it unable to hide in the shadow of lies. The light of truth will shine!").also {
                 end()
                 player.lock(3)
                 npc.walkingQueue.reset(false)
@@ -175,7 +175,7 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
             }
             42 -> npc("I'll need an empty vial.").also { stage++ }
             43 -> if(!removeItem(player, Items.VIAL_229)) {
-                playerl(FaceAnim.HAPPY, "I'll have to go find one then, I'll be back!").also { stage = END_DIALOGUE }
+                playerl(Chathead.HAPPY, "I'll have to go find one then, I'll be back!").also { stage = END_DIALOGUE }
             } else {
                 player("I have one here!").also {
                     addItem(player, Items.BOTTLED_WATER_6953, 1)
@@ -185,13 +185,13 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
             44 -> if(!inInventory(player, Items.SAND_6958)) {
                 player("Ok, I'll see if I can find something.").also { stage = END_DIALOGUE }
             } else {
-                playerl(FaceAnim.HALF_ASKING, "What about this sand straight from his pocket?").also { stage++ }
+                playerl(Chathead.HALF_ASKING, "What about this sand straight from his pocket?").also { stage++ }
 
             }
-            45 -> npcl(FaceAnim.HAPPY, "That's excellent deary!").also { stage++ }
+            45 -> npcl(Chathead.HAPPY, "That's excellent deary!").also { stage++ }
             46 -> {
                 if (!inInventory(player, Items.TRUTH_SERUM_6952) || !removeItem(player, Items.SAND_6958)) {
-                    npcl(FaceAnim.NEUTRAL, "Bring me the serum and the sand first.")
+                    npcl(Chathead.NEUTRAL, "Bring me the serum and the sand first.")
                     stage = END_DIALOGUE
                     return true
                 }
@@ -199,25 +199,25 @@ class BettyDialogue(player: Player? = null) : Dialogue(player) {
                 sendItemDialogue(player, Items.SAND_6958, "You hand the sand and watch Betty sprinkle it in the serum, it fizzes.")
                 stage++
             }
-            47 -> npcl(FaceAnim.FRIENDLY, "Don't forget to dilute it in something like tea or coffee.").also { stage = END_DIALOGUE }
+            47 -> npcl(Chathead.FRIENDLY, "Don't forget to dilute it in something like tea or coffee.").also { stage = END_DIALOGUE }
 
             48 -> showTopics(
                 Topic("I've forgotten how to use the serum.", 51),
                 Topic("I've lost it!", 49)
             )
             49 -> if(freeSlots(player) == 0){
-                npcl(FaceAnim.FRIENDLY, "That's not a problem, I kept some of it here just in case, but you have no space for it! Come back when you do.").also { stage = END_DIALOGUE }
+                npcl(Chathead.FRIENDLY, "That's not a problem, I kept some of it here just in case, but you have no space for it! Come back when you do.").also { stage = END_DIALOGUE }
             } else {
-                npcl(FaceAnim.FRIENDLY, "That's not a problem, I kept some of it here just in case, here you are!").also { stage++ }
+                npcl(Chathead.FRIENDLY, "That's not a problem, I kept some of it here just in case, here you are!").also { stage++ }
             }
             50 -> sendItemDialogue(player, Items.TRUTH_SERUM_6952, "Betty hands you a new vial of truth serum.").also {
                 if (hasAnItem(player, Items.TRUTH_SERUM_6952).container == null) addItem(player, Items.TRUTH_SERUM_6952, 1)
                 stage = END_DIALOGUE
             }
             51 -> player("I haven't tried it yet.").also { stage++ }
-            52 -> npcl(FaceAnim.FRIENDLY, "Well don't forget to dilute it in a drink or something else bad things might happen.").also { stage++ }
+            52 -> npcl(Chathead.FRIENDLY, "Well don't forget to dilute it in a drink or something else bad things might happen.").also { stage++ }
             53 -> player("Bad things?").also { stage++ }
-            54 -> npc(FaceAnim.FRIENDLY, "Well.... bits might drop off.").also { stage++ }
+            54 -> npc(Chathead.FRIENDLY, "Well.... bits might drop off.").also { stage++ }
             55 -> player("Oh! I... see. I'll remember to dilute it then.").also { stage = END_DIALOGUE }
             56 -> player("Ok Betty, I'll be back!").also { stage = END_DIALOGUE }
 

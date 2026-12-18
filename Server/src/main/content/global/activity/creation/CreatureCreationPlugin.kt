@@ -6,7 +6,7 @@ import core.game.node.item.Item
 import core.tools.RandomFunction
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.scenery.Scenery as SceneryNode
@@ -115,7 +115,7 @@ class CreatureCreationPlugin : InteractionListener {
                 if (hasMaterials(altar, symbol)) {
                     activateAltar(player, symbol, altar)
                 } else {
-                    sendNPCDialogue(player, NPCs.HOMUNCULUS_5581, "You no haveee the two materials need.", FaceAnim.OLD_NORMAL)
+                    sendNPCDialogue(player, NPCs.HOMUNCULUS_5581, "You no haveee the two materials need.", Chathead.OLD_NORMAL)
                 }
             }
             return@on true
@@ -139,7 +139,7 @@ class CreatureCreationPlugin : InteractionListener {
      * Activates the altar with the provided materials.
      */
     private fun activateAltar(player: Player, symbol: CreatureCreation, altar: SceneryNode) {
-        sendNPCDialogue(player, NPCs.HOMUNCULUS_5581, "You have the materials needed. Here goes!", FaceAnim.OLD_NORMAL)
+        sendNPCDialogue(player, NPCs.HOMUNCULUS_5581, "You have the materials needed. Here goes!", Chathead.OLD_NORMAL)
         addDialogueAction(player) { _, button ->
             if (button >= 5) {
                 if (!isCurrentAltar(altar) || !hasMaterials(altar, symbol)) {

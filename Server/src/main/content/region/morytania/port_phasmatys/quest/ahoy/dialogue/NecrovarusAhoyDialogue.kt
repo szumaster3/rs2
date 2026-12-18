@@ -5,7 +5,7 @@ import content.data.Quests
 import content.region.morytania.port_phasmatys.quest.ahoy.plugin.GhostsAhoyUtils
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -21,12 +21,12 @@ class NecrovarusAhoyDialogue : DialogueFile() {
         when (questStage) {
             1 -> when (stage) {
                 0 -> player("I must speak with you on behalf of Velorina.").also { stage++ }
-                1 -> npc(FaceAnim.ANNOYED, "You dare to speak that name in this place?????").also { stage++ }
+                1 -> npc(Chathead.ANNOYED, "You dare to speak that name in this place?????").also { stage++ }
                 2 -> player("She wants to pass-").also { stage++ }
-                3 -> npc(FaceAnim.ANNOYED, "Silence!!").also { stage++ }
-                4 -> npc(FaceAnim.ANNOYED, "Or I will incinerate the flesh from your bones!!!").also { stage++ }
+                3 -> npc(Chathead.ANNOYED, "Silence!!").also { stage++ }
+                4 -> npc(Chathead.ANNOYED, "Or I will incinerate the flesh from your bones!!!").also { stage++ }
                 5 -> player("But she-").also { stage++ }
-                6 -> npc(FaceAnim.ANGRY, "Get out of my sight!! Or I promise you that you will", "regret your insolence for the rest of eternity!!!").also { stage++ }
+                6 -> npc(Chathead.ANGRY, "Get out of my sight!! Or I promise you that you will", "regret your insolence for the rest of eternity!!!").also { stage++ }
                 7 -> {
                     end()
                     GhostsAhoyUtils.advanceQuest(player!!, 2)
@@ -44,13 +44,13 @@ class NecrovarusAhoyDialogue : DialogueFile() {
                         player("Necrovarus, I am presenting you with a petition form", "that has been signed by 10 citizens of Port Phasmatys.").also { stage = 1 }
 
                     getAttribute(player!!, GhostsAhoyUtils.petitionPresented, false) && hasAnItem(player!!, Items.BONE_KEY_4272).container == null ->
-                        npc(FaceAnim.ANGRY, "You again?! Get out of my sight!!").also { stage = 20 }
+                        npc(Chathead.ANGRY, "You again?! Get out of my sight!!").also { stage = 20 }
 
                     questStage == 4 ->
                         player("Wheels have been set in motion, Necrovarus,", "wheels that will set the citizens of Port Phasmatys", "free.").also { stage = 30 }
 
                     else ->
-                        npc(FaceAnim.ANGRY, "Get out of my sight!! Or I promise you that you will", "regret your insolence for the rest of eternity!!!").also { stage = END_DIALOGUE }
+                        npc(Chathead.ANGRY, "Get out of my sight!! Or I promise you that you will", "regret your insolence for the rest of eternity!!!").also { stage = END_DIALOGUE }
                 }
                 1 -> npc("A Petition you say?", "Continue, mortal.").also { stage++ }
                 2 -> player("It says that the citizens of Port Phasmatys should have", "the right to choose whether they pass over into the next", "world or not, and not have this decided by the powers", "that be on their behalf.").also { stage++ }
@@ -84,7 +84,7 @@ class NecrovarusAhoyDialogue : DialogueFile() {
                 0 -> if (inEquipment(player!!, Items.GHOSTSPEAK_AMULET_4250)) {
                     npc("You dare to face me again - you must be truly", "insane!!!!").also { stage++ }
                 } else {
-                    npc(FaceAnim.ANGRY, "Get out of my sight!! Or I promise you that you will", "regret your insolence for the rest of eternity!!!").also { stage = END_DIALOGUE }
+                    npc(Chathead.ANGRY, "Get out of my sight!! Or I promise you that you will", "regret your insolence for the rest of eternity!!!").also { stage = END_DIALOGUE }
                 }
                 1 -> player("No, Necrovarus, I am not insane. With this enchanted", "amulet of ghostspeak I have the power to command you", "to do my will!").also { stage++ }
                 2 -> {
@@ -121,7 +121,7 @@ class NecrovarusAhoyDialogue : DialogueFile() {
             }
 
             in 99..100 -> when (stage) {
-                0 -> npc(FaceAnim.ANNOYED, "Begone, mortal. The barrier is broken... for now.").also { stage = END_DIALOGUE }
+                0 -> npc(Chathead.ANNOYED, "Begone, mortal. The barrier is broken... for now.").also { stage = END_DIALOGUE }
             }
         }
     }

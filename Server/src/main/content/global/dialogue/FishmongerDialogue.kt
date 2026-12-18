@@ -6,7 +6,7 @@ import content.data.Quests
 import content.region.fremennik.rellekka.quest.viking.FremennikTrials
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.END_DIALOGUE
@@ -40,27 +40,27 @@ class FishmongerDialogue(player: Player? = null) : Dialogue(player) {
                     } else {
                         "Greetings, Your Highness. Have some fresh fish!"
                     }
-                    npcl(FaceAnim.FRIENDLY, dialogue)
+                    npcl(Chathead.FRIENDLY, dialogue)
                     stage = 1
                 }
                 NPCs.VIKING_FISH_MONGER_1315 -> {
                     if (!isQuestComplete(player, Quests.THE_FREMENNIK_TRIALS.questName)) {
-                        npc(FaceAnim.ANNOYED, "I don't sell to outerlanders.").also { stage = END_DIALOGUE }
+                        npc(Chathead.ANNOYED, "I don't sell to outerlanders.").also { stage = END_DIALOGUE }
                     } else {
                         if (!canTrade) return false
-                        npcl(FaceAnim.HALF_ASKING, "Hello there, ${FremennikTrials.getFremennikName(player)}. Looking for fresh fish?")
+                        npcl(Chathead.HALF_ASKING, "Hello there, ${FremennikTrials.getFremennikName(player)}. Looking for fresh fish?")
                         stage = 3
                     }
                 }
                 NPCs.ETC_FISH_MONGER_1369 -> {
-                    npcl(FaceAnim.FRIENDLY, "Welcome, ${FremennikTrials.getFremennikName(player)}. My fish is fresher than any in Miscellania.")
+                    npcl(Chathead.FRIENDLY, "Welcome, ${FremennikTrials.getFremennikName(player)}. My fish is fresher than any in Miscellania.")
                     stage = 4
                 }
 
             }
 
             1 -> {
-                npcl(FaceAnim.HAPPY, "I've heard that the Etceterian fish is stored in a cow shed.")
+                npcl(Chathead.HAPPY, "I've heard that the Etceterian fish is stored in a cow shed.")
                 stage = 2
             }
 

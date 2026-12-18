@@ -3,7 +3,7 @@ package content.region.misthalin.varrock.quest.dslay.plugin
 import content.data.Quests
 
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -120,7 +120,7 @@ class DemonSlayerListener : InteractionListener {
                     sendPlayerDialogue(
                         player,
                         "OK, I think I've washed the key down into the sewer. I'd better go down and get it!",
-                        FaceAnim.HAPPY
+                        Chathead.HAPPY
                     )
                     setVarbit(player, Vars.VARBIT_QUEST_DEMON_SLAYER_DRAIN_2568, 1, true)
                 }

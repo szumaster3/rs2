@@ -1,6 +1,6 @@
 package content.minigame.puro_puro.dialogue
 
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC
@@ -30,7 +30,7 @@ class ElnockInquisitorDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             0 -> if (!inInventory(player, Items.IMPLING_SCROLL_11273) && !inBank(player, Items.IMPLING_SCROLL_11273)) {
-                npcl(FaceAnim.NEUTRAL, "Ah, I notice you don't own an impling collector's scroll.").also { stage = 34 }
+                npcl(Chathead.NEUTRAL, "Ah, I notice you don't own an impling collector's scroll.").also { stage = 34 }
             } else {
                 options("Can you remind me how to catch implings again?", "Can I trade some jarred implings please?", "Do you have some spare equipment I can use?").also { stage++ }
             }

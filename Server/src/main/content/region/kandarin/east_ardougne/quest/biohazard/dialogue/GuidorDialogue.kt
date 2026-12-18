@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.tools.END_DIALOGUE
 import shared.consts.Items
@@ -28,7 +28,7 @@ class GuidorDialogue : DialogueFile() {
             } else {
                 player("Hello, you must be Guidor. I understand that you are", "unwell.").also { stage++ }
             }
-            1 -> npc(FaceAnim.ANNOYED, "Is my wife asking priests to visit me now? I'm a man", "of science for god's sake. ").also { stage++ }
+            1 -> npc(Chathead.ANNOYED, "Is my wife asking priests to visit me now? I'm a man", "of science for god's sake. ").also { stage++ }
             2 -> npc("Ever since she heard rumors of a plague carrier", "travelling from Ardougne she's kept me under house", "arrest.").also { stage++ }
             3 -> npc("Of course she means well, and I am quite frail now...", "So what brings you here?").also { stage++ }
             4 -> options("I've come to ask your assistance in stopping a plague.", "I was just going to bless your room and I've done that now.").also { stage++ }
@@ -36,7 +36,7 @@ class GuidorDialogue : DialogueFile() {
                 1 -> player("Well it's funny you should ask actually... I've come to", "ask your assistance in stopping a plague that could kill", "thousands.").also { stage++ }
                 2 -> player("Oh, nothing, I was just going to bless your room", "and I've done that now. Goodbye.").also { stage = END_DIALOGUE }
             }
-            6 -> npc(FaceAnim.SCARED, "So you're the plague carrier!").also { stage++ }
+            6 -> npc(Chathead.SCARED, "So you're the plague carrier!").also { stage++ }
             7 -> options("No! Well, yes...", "I've been sent by your old pupil Elena.").also { stage++ }
             8 -> when (buttonID) {
                 1 -> player("No! Well, yes... but not exactly. It's", "contained in a sealed unit from Elena.").also { stage++ }
@@ -77,9 +77,9 @@ class GuidorDialogue : DialogueFile() {
             19 -> npc("Well that's just it, nothing has happened.").also { stage++ }
             20 -> npc("I don't know what this sample is, but it certainly isn't", "toxic.").also { stage++ }
             21 -> player("So what about the plague?").also { stage++ }
-            22 -> npc(FaceAnim.ANNOYED, "Don't you understand? There is no Plague!").also { stage++ }
-            23 -> npc(FaceAnim.THINKING, "I'm very sorry, I can see that you've worked very", "hard for this... ... but it seems that someone has been", "lying to you.").also { stage++ }
-            24 -> npc(FaceAnim.THINKING, "The only question is... ... why?").also { stage++ }
+            22 -> npc(Chathead.ANNOYED, "Don't you understand? There is no Plague!").also { stage++ }
+            23 -> npc(Chathead.THINKING, "I'm very sorry, I can see that you've worked very", "hard for this... ... but it seems that someone has been", "lying to you.").also { stage++ }
+            24 -> npc(Chathead.THINKING, "The only question is... ... why?").also { stage++ }
             25 -> {
                 end()
             }

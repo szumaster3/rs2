@@ -6,7 +6,7 @@ import core.api.addItem
 import core.api.hasEmote
 import core.api.unlockEmote
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.emote.Emotes
 import core.game.node.item.Item
@@ -36,30 +36,30 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
         buttonId: Int,
     ): Boolean {
         when (stage) {
-            0 -> player(FaceAnim.AFRAID, "W-what... what do you want with", "me?").also { stage++ }
+            0 -> player(Chathead.AFRAID, "W-what... what do you want with", "me?").also { stage++ }
             1 -> npc("I want you.... I NEED you....").also { stage++ }
             2 -> npc("TO BRING ME CANDY! Yes, candy...").also { stage++ }
-            3 -> player(FaceAnim.THINKING, "Candy...? You want me to bring", "you... candy?").also { stage++ }
+            3 -> player(Chathead.THINKING, "Candy...? You want me to bring", "you... candy?").also { stage++ }
             4 -> npc("Yes, candy! Did I not speak clearly", "enough?").also { stage++ }
-            5 -> player(FaceAnim.ASKING, "Well how do I even get candy?").also { stage++ }
-            6 -> npcl(FaceAnim.NEUTRAL, "It's Hallowe'en, you fool. Everyone's giving out candy.").also { stage++ }
+            5 -> player(Chathead.ASKING, "Well how do I even get candy?").also { stage++ }
+            6 -> npcl(Chathead.NEUTRAL, "It's Hallowe'en, you fool. Everyone's giving out candy.").also { stage++ }
             7 -> npc("You'll need to go and ask them for it each day.").also { stage++ }
             8 -> npc("You'll also need to be careful...", "Something vile is on the prowl.").also { stage++ }
-            9 -> player(FaceAnim.THINKING, "And what will I get in exchange?").also { stage++ }
+            9 -> player(Chathead.THINKING, "And what will I get in exchange?").also { stage++ }
             10 -> npc("Well I won't KILL YOU for starters.").also { stage++ }
-            11 -> player(FaceAnim.ANGRY_WITH_SMILE, "Is that it?!").also { stage++ }
+            11 -> player(Chathead.ANGRY_WITH_SMILE, "Is that it?!").also { stage++ }
             12 -> npc("I've prepared a few... rewards, as well.").also { stage++ }
-            13 -> player(FaceAnim.AMAZED, "YOU MEAN CREDITS?!").also { stage++ }
+            13 -> player(Chathead.AMAZED, "YOU MEAN CREDITS?!").also { stage++ }
             14 -> npc("No, we're not doing that again.").also { stage++ }
-            15 -> player(FaceAnim.SAD, "Oh.").also { stage++ }
-            16 -> player(FaceAnim.NEUTRAL, "Ok, so what kind of rewards?").also { stage++ }
+            15 -> player(Chathead.SAD, "Oh.").also { stage++ }
+            16 -> player(Chathead.NEUTRAL, "Ok, so what kind of rewards?").also { stage++ }
             17 -> npcl(
-                FaceAnim.NEUTRAL,
+                Chathead.NEUTRAL,
                 "I've fashioned a special-made staff to give out for this year's event."
             ).also { stage++ }
 
             18 -> npcl(
-                FaceAnim.NEUTRAL,
+                Chathead.NEUTRAL,
                 "It is a decorative symbol of your engagement in this activity. Bring me candies, and it can be yours."
             ).also {
                 player.setAttribute("/save:hween2:grim_spoken", true)
@@ -75,17 +75,17 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
             101 -> if (player.inventory.containsItem(candy)) {
                 player("Yes, I do! Here you go.").also { stage = 150 }
             } else {
-                player(FaceAnim.SAD, "No, I don't.").also { stage++ }
+                player(Chathead.SAD, "No, I don't.").also { stage++ }
             }
 
             102 -> npc("A shame, indeed. Your candy totals right now are ${getCandyTotals(player)}.").also { stage++ }
-            103 -> player(FaceAnim.FRIENDLY, "I'd like to see the reward shop, please.").also { stage++ }
+            103 -> player(Chathead.FRIENDLY, "I'd like to see the reward shop, please.").also { stage++ }
             104, 105 -> handleRewardShop(player, buttonId)
             150 -> {
                 val candies = player.inventory.getAmount(candy)
                 player.inventory.remove(Item(candy.id, candies))
                 addToCandyTotal(player, candies)
-                npcl(FaceAnim.NEUTRAL, "Excellent, you now have ${getCandyTotals(player)} candies.")
+                npcl(Chathead.NEUTRAL, "Excellent, you now have ${getCandyTotals(player)} candies.")
                 stage = 103
             }
 
@@ -117,7 +117,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyStaff(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
 
                     2 -> if (canPurchase(
@@ -127,7 +127,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyEmote(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that")
+                        npc(Chathead.NEUTRAL, "You can't afford that")
                     }
                 }
             }
@@ -150,7 +150,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyRecolor1(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
 
                     2 -> if (canPurchase(
@@ -160,7 +160,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyRecolor2(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
 
                     3 -> if (canPurchase(
@@ -170,7 +170,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyEmote(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
                 }
             }
@@ -187,7 +187,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyRecolor2(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
 
                     2 -> if (canPurchase(
@@ -197,7 +197,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyEmote(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
                 }
             }
@@ -217,7 +217,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyRecolor1(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
 
                     2 -> if (canPurchase(
@@ -227,7 +227,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyEmote(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
                 }
             }
@@ -242,10 +242,10 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyStaff(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
 
-                    2 -> npc(FaceAnim.NEUTRAL, "Huhwuh").also { stage = 104 }
+                    2 -> npc(Chathead.NEUTRAL, "Huhwuh").also { stage = 104 }
                 }
             }
         } else if (hasUnlocked && hasEmote && !hasRecolor1 && !hasRecolor2) {
@@ -266,7 +266,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyRecolor1(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
 
                     2 -> if (canPurchase(
@@ -276,7 +276,7 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyRecolor2(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
                 }
             }
@@ -291,10 +291,10 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyRecolor1(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
 
-                    2 -> npc(FaceAnim.NEUTRAL, "Huhwuh").also { stage = 104 }
+                    2 -> npc(Chathead.NEUTRAL, "Huhwuh").also { stage = 104 }
                 }
             }
         } else if (hasUnlocked && hasEmote && hasRecolor1 && !hasRecolor2) {
@@ -308,14 +308,14 @@ class GrimDialogue(player: Player? = null) : Dialogue(player) {
                     ) {
                         buyRecolor2(player)
                     } else {
-                        npc(FaceAnim.NEUTRAL, "You can't afford that.")
+                        npc(Chathead.NEUTRAL, "You can't afford that.")
                     }
 
-                    2 -> npc(FaceAnim.NEUTRAL, "Huhwuh").also { stage = 104 }
+                    2 -> npc(Chathead.NEUTRAL, "Huhwuh").also { stage = 104 }
                 }
             }
         } else {
-            npcl(FaceAnim.NEUTRAL, "You've already bought everything.").also { stage = END_DIALOGUE }
+            npcl(Chathead.NEUTRAL, "You've already bought everything.").also { stage = END_DIALOGUE }
         }
     }
 

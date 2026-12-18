@@ -11,7 +11,7 @@ import content.region.kandarin.yanille.quest.itwatchtower.dialogue.OgreGuardNort
 import content.region.kandarin.yanille.quest.itwatchtower.dialogue.OgreGuardSouthEastGateDialogue
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.DoorActionHandler
 import core.game.interaction.IntType
@@ -41,12 +41,12 @@ class WatchTowerPlugin : InteractionListener {
 
         on(Scenery.LADDER_2833, IntType.SCENERY, "climb-up") { player, _ ->
             if (getQuestStage(player, Quests.WATCHTOWER.questName) >= 1) {
-                sendNPCDialogue(player, NPCs.TOWER_GUARD_877, "It is the wizards' helping hand - let 'em up.", FaceAnim.FRIENDLY)
+                sendNPCDialogue(player, NPCs.TOWER_GUARD_877, "It is the wizards' helping hand - let 'em up.", Chathead.FRIENDLY)
                 addDialogueAction(player) { _, _ ->
                     ClimbActionHandler.climb(player, Animation(Animations.HUMAN_REACHFORLADDER_828), Location.create(2544, 3112, 1))
                 }
             } else {
-                sendNPCDialogue(player, NPCs.TOWER_GUARD_877, "You can't go up there. That's private, that is.", FaceAnim.ANNOYED)
+                sendNPCDialogue(player, NPCs.TOWER_GUARD_877, "You can't go up there. That's private, that is.", Chathead.ANNOYED)
             }
             return@on true
         }
@@ -56,9 +56,9 @@ class WatchTowerPlugin : InteractionListener {
          */
 
         on(NPCs.TOWER_GUARD_877, IntType.NPC, "talk-to") { player, _ ->
-            sendPlayerDialogue(player, "Hello. What are you doing here?", FaceAnim.HALF_ASKING)
+            sendPlayerDialogue(player, "Hello. What are you doing here?", Chathead.HALF_ASKING)
             addDialogueAction(player) { _, _ ->
-                sendNPCDialogue(player, NPCs.TOWER_GUARD_877, "We are the tower guards - our business is our own!", FaceAnim.ANNOYED)
+                sendNPCDialogue(player, NPCs.TOWER_GUARD_877, "We are the tower guards - our business is our own!", Chathead.ANNOYED)
             }
             return@on true
         }
@@ -160,7 +160,7 @@ class WatchTowerPlugin : InteractionListener {
             lock(player, 3)
             runTask(player, 2) {
                 teleport(player, Location(2554, 3054, 0), TeleportManager.TeleportType.INSTANT)
-                sendPlayerDialogue(player, "Phew! At last I'm out..." + "Next time I will take some light!", FaceAnim.HALF_GUILTY)
+                sendPlayerDialogue(player, "Phew! At last I'm out..." + "Next time I will take some light!", Chathead.HALF_GUILTY)
                 removeAttribute(player, GameAttributes.WATCHTOWER_DARK_AREA)
             }
             return@on true
@@ -200,7 +200,7 @@ class WatchTowerPlugin : InteractionListener {
         on(Scenery.CAVE_ENTRANCE_2811, IntType.SCENERY, "enter") { player, _ ->
             sendMessage(player, "You enter the cave.")
             teleport(player, Location(2576, 3029, 0))
-            sendPlayerDialogue(player, "Wow! That tunnel went a long way.", FaceAnim.EXTREMELY_SHOCKED)
+            sendPlayerDialogue(player, "Wow! That tunnel went a long way.", Chathead.EXTREMELY_SHOCKED)
             return@on true
         }
 
@@ -230,7 +230,7 @@ class WatchTowerPlugin : InteractionListener {
 
         on(NPCs.GORAD_856, IntType.NPC, "attack") { player, node ->
             if (isQuestComplete(player, Quests.WATCHTOWER.questName)) {
-                sendNPCDialogueLines(player, node.id, FaceAnim.OLD_DEFAULT, false, "Ho Ho! why would I want to fight a worm?", "Get lost!")
+                sendNPCDialogueLines(player, node.id, Chathead.OLD_DEFAULT, false, "Ho Ho! why would I want to fight a worm?", "Get lost!")
             } else {
                 player.attack(node)
             }
@@ -244,7 +244,7 @@ class WatchTowerPlugin : InteractionListener {
         on(OGRE_CITY_NW_GATE, IntType.SCENERY, "open") { player, node ->
             if(isQuestComplete(player, Quests.WATCHTOWER.questName) || getAttribute(player, GameAttributes.WATCHTOWER_GATE_UNLOCK, false)) {
                 if (player.location.x < 2504) {
-                    sendNPCDialogue(player, NPCs.OGRE_GUARD2_859, "It's the small creature; you may pass.", FaceAnim.OLD_DEFAULT)
+                    sendNPCDialogue(player, NPCs.OGRE_GUARD2_859, "It's the small creature; you may pass.", Chathead.OLD_DEFAULT)
                 }
                 DoorActionHandler.handleAutowalkDoor(player, node.asScenery())
             } else {
@@ -305,7 +305,7 @@ class WatchTowerPlugin : InteractionListener {
 
         on(NPCs.OGRE_GUARD3_860, IntType.NPC, "talk-to") { player, node ->
             if(isQuestComplete(player, Quests.WATCHTOWER.questName)) {
-                sendNPCDialogue(player, node.id, "It's that creature again. This time we will let it go.", FaceAnim.OLD_DEFAULT)
+                sendNPCDialogue(player, node.id, "It's that creature again. This time we will let it go.", Chathead.OLD_DEFAULT)
             } else {
                 openDialogue(player, BattlementDialogue())
             }
@@ -338,7 +338,7 @@ class WatchTowerPlugin : InteractionListener {
          */
 
         on(NPCs.OGRE_GUARD4_861, IntType.NPC, "talk-to") { player, node ->
-            sendNPCDialogue(player, node.id, "What do you want, small thing? Leave us alone!", FaceAnim.OLD_DEFAULT)
+            sendNPCDialogue(player, node.id, "What do you want, small thing? Leave us alone!", Chathead.OLD_DEFAULT)
             return@on true
         }
 
@@ -370,8 +370,8 @@ class WatchTowerPlugin : InteractionListener {
          */
 
         on(NPCs.OGRE_TRADER2_875, IntType.NPC, "talk-to") { player, node ->
-            // sendNPCDialogue(player, node.id, "Grr! get your hands off those cakes!", FaceAnim.OLD_DEFAULT)
-            sendNPCDialogue(player, node.id, "Arr, small thing wants my food, does it?", FaceAnim.OLD_DEFAULT)
+            // sendNPCDialogue(player, node.id, "Grr! get your hands off those cakes!", Chathead.OLD_DEFAULT)
+            sendNPCDialogue(player, node.id, "Arr, small thing wants my food, does it?", Chathead.OLD_DEFAULT)
             return@on true
         }
 
@@ -381,9 +381,9 @@ class WatchTowerPlugin : InteractionListener {
          */
 
         on(NPCs.OGRE_CHIEFTAN_852, IntType.NPC, "talk-to") { player, node ->
-            sendNPCDialogue(player, node.id, "Arr, small thing wants my food, does it?", FaceAnim.OLD_DEFAULT)
+            sendNPCDialogue(player, node.id, "Arr, small thing wants my food, does it?", Chathead.OLD_DEFAULT)
             runTask(player, 3) {
-                sendNPCDialogue(player, node.id, "I'll teach you to deal with ogres!", FaceAnim.OLD_DEFAULT)
+                sendNPCDialogue(player, node.id, "I'll teach you to deal with ogres!", Chathead.OLD_DEFAULT)
                 RegionManager.getLocalNpcs(player).firstOrNull { it.id == node.id }?.attack(player)
                 sendMessage(player, "You are under attack!")
             }
@@ -430,7 +430,7 @@ class WatchTowerPlugin : InteractionListener {
          */
 
         on(Scenery.CAVE_ENTRANCE_2804, IntType.SCENERY, "enter") { player, _ ->
-            sendNPCDialogue(player, NPCs.ENCLAVE_GUARD_870, "No you don't!", FaceAnim.OLD_DEFAULT)
+            sendNPCDialogue(player, NPCs.ENCLAVE_GUARD_870, "No you don't!", Chathead.OLD_DEFAULT)
             return@on true
         }
 
@@ -442,7 +442,7 @@ class WatchTowerPlugin : InteractionListener {
             sendNPCDialogueLines(
                 player,
                 npc.id,
-                FaceAnim.OLD_DEFAULT,
+                Chathead.OLD_DEFAULT,
                 false,
                 "What is this? Arrrrgh! I cannot stand this plant! Argh,",
                 "it burns! It burns!"
@@ -689,8 +689,8 @@ class WatchTowerPlugin : InteractionListener {
     inner class WatchtowerDialogue(val used : Item) : DialogueFile() {
         override fun handle(componentID: Int, buttonID: Int) {
             when(stage) {
-                0 -> npc(FaceAnim.HALF_ASKING, "Another potion? Ooo no, I don't think so...").also { stage++ }
-                1 -> npc(FaceAnim.WORRIED, "I can't let you use this anymore, it is just too dangerous", "I'd better take it from you before you injure yourself.").also { stage++ }
+                0 -> npc(Chathead.HALF_ASKING, "Another potion? Ooo no, I don't think so...").also { stage++ }
+                1 -> npc(Chathead.WORRIED, "I can't let you use this anymore, it is just too dangerous", "I'd better take it from you before you injure yourself.").also { stage++ }
                 2 -> {
                     end()
                     if (inInventory(player!!, used.id)) {
@@ -708,10 +708,10 @@ class WatchTowerPlugin : InteractionListener {
 
         override fun handle(componentID: Int, buttonID: Int) {
             when (stage) {
-                0 -> npc(FaceAnim.HAPPY, "Marvellous!, It works! The town will now be safe.").also { stage++ }
-                1 -> npc(FaceAnim.HAPPY, "Your help was invaluable. Take this payment as a token", "of my gratitude.").also { stage++ }
-                2 -> npcl(FaceAnim.HAPPY, "Also, let me improve your Magic level for you.").also { stage++ }
-                3 -> npc(FaceAnim.HAPPY, "Here is a special item for you - it's a new spell. Read", "the scroll and you will be able to teleport yourself here.").also { stage++ }
+                0 -> npc(Chathead.HAPPY, "Marvellous!, It works! The town will now be safe.").also { stage++ }
+                1 -> npc(Chathead.HAPPY, "Your help was invaluable. Take this payment as a token", "of my gratitude.").also { stage++ }
+                2 -> npcl(Chathead.HAPPY, "Also, let me improve your Magic level for you.").also { stage++ }
+                3 -> npc(Chathead.HAPPY, "Here is a special item for you - it's a new spell. Read", "the scroll and you will be able to teleport yourself here.").also { stage++ }
                 4 -> end().also {
                     if (getQuestStage(player!!, Quests.WATCHTOWER.questName) == 95) finishQuest(player!!, Quests.WATCHTOWER.questName)
                 }
@@ -727,8 +727,8 @@ class WatchTowerPlugin : InteractionListener {
 
         override fun handle(componentID: Int, buttonID: Int) {
             when (stage) {
-                0 -> player(FaceAnim.HALF_THINKING, "How about this?").also { stage++ }
-                1 -> npc(FaceAnim.OLD_DEFAULT, "Well, well, look at this. My favourite: rock cake! Okay,", "we will let it through.").also { stage++ }
+                0 -> player(Chathead.HALF_THINKING, "How about this?").also { stage++ }
+                1 -> npc(Chathead.OLD_DEFAULT, "Well, well, look at this. My favourite: rock cake! Okay,", "we will let it through.").also { stage++ }
                 2 -> {
                     end ()
                     val startLocation = Location.create(2506, 3012, 0)
@@ -773,21 +773,21 @@ class WatchTowerPlugin : InteractionListener {
 
         override fun handle(componentID: Int, buttonID: Int) {
             when (stage) {
-                0 -> npc(FaceAnim.OLD_DEFAULT, "Oi! Little thing. If you want to cross here, you must", "pay me 20 gold pieces first!").also { stage++ }
-                1 -> player(FaceAnim.HALF_ASKING, "You want me to give you 20 gold pieces to let me", "jump off a bridge?").also { stage++ }
-                2 -> npcl(FaceAnim.OLD_DEFAULT, "That's what I said, like it or lump it.").also { stage++ }
+                0 -> npc(Chathead.OLD_DEFAULT, "Oi! Little thing. If you want to cross here, you must", "pay me 20 gold pieces first!").also { stage++ }
+                1 -> player(Chathead.HALF_ASKING, "You want me to give you 20 gold pieces to let me", "jump off a bridge?").also { stage++ }
+                2 -> npcl(Chathead.OLD_DEFAULT, "That's what I said, like it or lump it.").also { stage++ }
                 3 -> options("Okay, I'll pay it.", "Forget it, I'm not paying.").also { stage++ }
                 4 -> when (buttonID) {
                     1 -> if (!removeItem(player!!, Item(Items.COINS_995, 20))){
-                        npcl(FaceAnim.OLD_DEFAULT, "You don't have enough gold pieces!")
+                        npcl(Chathead.OLD_DEFAULT, "You don't have enough gold pieces!")
                         stage = END_DIALOGUE
                     } else {
-                        player(FaceAnim.HALF_ASKING, "Okay, I'll pay it.").also { stage = 5 }
+                        player(Chathead.HALF_ASKING, "Okay, I'll pay it.").also { stage = 5 }
                     }
-                    2 -> playerl(FaceAnim.HALF_ASKING, "Forget it, I'm not paying.").also { stage = 7 }
+                    2 -> playerl(Chathead.HALF_ASKING, "Forget it, I'm not paying.").also { stage = 7 }
 
                 }
-                5 -> npcl(FaceAnim.OLD_DEFAULT, "A wise choice, little thing.").also { stage++ }
+                5 -> npcl(Chathead.OLD_DEFAULT, "A wise choice, little thing.").also { stage++ }
                 6 -> {
                     end ()
                     val dx = if (player!!.location.x >= 2531) -1 else 1
@@ -798,7 +798,7 @@ class WatchTowerPlugin : InteractionListener {
                 }
                 7 -> {
                     end()
-                    npcl(FaceAnim.OLD_DEFAULT, "In that case you're not crossing.")
+                    npcl(Chathead.OLD_DEFAULT, "In that case you're not crossing.")
                     sendMessage(player!!, "The guard blocks your path.")
                 }
             }
@@ -821,17 +821,17 @@ class WatchTowerPlugin : InteractionListener {
          */
         private fun searchBush(player: Player, item: Pair<Int, String>?): Boolean {
             if (item == null || getQuestStage(player, Quests.WATCHTOWER.questName) < 1) {
-                sendPlayerDialogue(player, "Hmmm, nothing here.", FaceAnim.NEUTRAL)
+                sendPlayerDialogue(player, "Hmmm, nothing here.", Chathead.NEUTRAL)
                 return true
             }
 
             if (!inInventory(player, item.first)) {
-                sendPlayerDialogue(player, item.second, FaceAnim.NEUTRAL)
+                sendPlayerDialogue(player, item.second, Chathead.NEUTRAL)
                 addItem(player, item.first)
                 return true
             }
 
-            sendPlayerDialogue(player, "I have already searched this place.", FaceAnim.NEUTRAL)
+            sendPlayerDialogue(player, "I have already searched this place.", Chathead.NEUTRAL)
             return true
         }
 

@@ -6,7 +6,7 @@ import core.game.activity.CutscenePlugin
 import core.game.component.Component
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueInterpreter
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.Option
 import core.game.node.Node
 import core.game.node.entity.Entity
@@ -88,9 +88,9 @@ class BorkNPC : AbstractNPC {
             object : Pulse(10, player) {
                 override fun pulse(): Boolean {
                     player!!.unlock()
-                    player!!.dialogueInterpreter.sendDialogues(player, FaceAnim.FURIOUS, "That monk - he called to Zamorak for revenge!")
+                    player!!.dialogueInterpreter.sendDialogues(player, Chathead.FURIOUS, "That monk - he called to Zamorak for revenge!")
                     /*
-                     * player!!.dialogueInterpreter.sendDialogues(player, FaceAnim.SCARED, "What, th-? This power again! It must be Zamorak! I can't fight something this strong! I better loot what I can and get out of here!")
+                     * player!!.dialogueInterpreter.sendDialogues(player, Chathead.SCARED, "What, th-? This power again! It must be Zamorak! I can't fight something this strong! I better loot what I can and get out of here!")
                      */
 
                     /*

@@ -1,7 +1,7 @@
 package content.region.tirannwn.isafdar.lletya.dialogue
 
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -16,17 +16,17 @@ import shared.consts.NPCs
 class KelynDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.FRIENDLY, "Hello.")
+        player(Chathead.FRIENDLY, "Hello.")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npcl(FaceAnim.FRIENDLY, "Huh... Oh sorry, you made me jump. I was miles away, day dreaming.").also { stage++ }
-            1 -> player(FaceAnim.HALF_ASKING, "About what may I ask?").also { stage++ }
-            2 -> npcl(FaceAnim.FRIENDLY, "I was thinking about the crystal spires of Prifddinas.").also { stage++ }
-            3 -> player(FaceAnim.FRIENDLY, "It must be beautiful, I've only seen the city walls.").also { stage++ }
-            4 -> npcl(FaceAnim.FRIENDLY, "I have never seen it, all I know are the stories. I hope that changes one day.").also { stage = END_DIALOGUE }
+            0 -> npcl(Chathead.FRIENDLY, "Huh... Oh sorry, you made me jump. I was miles away, day dreaming.").also { stage++ }
+            1 -> player(Chathead.HALF_ASKING, "About what may I ask?").also { stage++ }
+            2 -> npcl(Chathead.FRIENDLY, "I was thinking about the crystal spires of Prifddinas.").also { stage++ }
+            3 -> player(Chathead.FRIENDLY, "It must be beautiful, I've only seen the city walls.").also { stage++ }
+            4 -> npcl(Chathead.FRIENDLY, "I have never seen it, all I know are the stories. I hope that changes one day.").also { stage = END_DIALOGUE }
         }
         return true
     }

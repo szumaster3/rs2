@@ -4,7 +4,7 @@ import core.api.addItemOrDrop
 import core.api.freeSlots
 import core.api.hasAnItem
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.GroundItemManager
@@ -32,7 +32,7 @@ class AliTheSnakeCharmerDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> sendDialogue("The snake charmer fails to acknowledge you,", "he seems too deep into the music to notice you.").also { stage = END_DIALOGUE }
             5 -> sendDialogue("The snake charmer snaps out of his trance", "and directs his full attention to you.").also { stage++ }
-            6 -> player(FaceAnim.JOLLY, "Wow a snake charmer. Can I have a go? Please?").also { stage++ }
+            6 -> player(Chathead.JOLLY, "Wow a snake charmer. Can I have a go? Please?").also { stage++ }
             7 -> {
                 val hasKitOnGround = GroundItemManager.getItems().any {
                     (it.id == Items.SNAKE_CHARM_4605 || it.id == Items.SNAKE_BASKET_4606) &&
@@ -46,9 +46,9 @@ class AliTheSnakeCharmerDialogue(player: Player? = null) : Dialogue(player) {
                         GroundItemManager.create(Item(Items.SNAKE_CHARM_4605), player)
                         GroundItemManager.create(Item(Items.SNAKE_BASKET_4606), player)
                     }
-                    npc(FaceAnim.ANNOYED, "If it means that you'll leave me alone, I would give you", "my snake charming super starter kit complete", "with flute and basket.")
+                    npc(Chathead.ANNOYED, "If it means that you'll leave me alone, I would give you", "my snake charming super starter kit complete", "with flute and basket.")
                 } else {
-                    npc(FaceAnim.ANGRY, "I already gave you one!")
+                    npc(Chathead.ANGRY, "I already gave you one!")
                 }
                 stage = END_DIALOGUE
             }

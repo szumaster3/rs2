@@ -8,7 +8,7 @@ import core.api.inInventory
 import core.api.removeItem
 import core.api.sendItemDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -55,9 +55,9 @@ class CivilianDialogue(player: Player? = null) : Dialogue(player) {
             stage = 20
         }
         when (npc.id) {
-            NPCs.CIVILIAN_785 -> playerl(FaceAnim.FRIENDLY, "Hello there.")
+            NPCs.CIVILIAN_785 -> playerl(Chathead.FRIENDLY, "Hello there.")
             NPCs.CIVILIAN_786 -> player("Hi there.")
-            NPCs.CIVILIAN_787 -> playerl(FaceAnim.FRIENDLY, "Hello there.")
+            NPCs.CIVILIAN_787 -> playerl(Chathead.FRIENDLY, "Hello there.")
             else -> return false
         }
         stage = 0
@@ -68,25 +68,25 @@ class CivilianDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> {
                 when (npc.id) {
-                    NPCs.CIVILIAN_785 -> npcl(FaceAnim.HALF_GUILTY, "Oh hello, I'm sorry, I'm a bit worn out.")
-                    NPCs.CIVILIAN_786 -> npcl(FaceAnim.FRIENDLY, "Good day to you traveller.")
-                    NPCs.CIVILIAN_787 -> npcl(FaceAnim.HALF_GUILTY, "I'm a bit busy to talk right now, sorry.")
+                    NPCs.CIVILIAN_785 -> npcl(Chathead.HALF_GUILTY, "Oh hello, I'm sorry, I'm a bit worn out.")
+                    NPCs.CIVILIAN_786 -> npcl(Chathead.FRIENDLY, "Good day to you traveller.")
+                    NPCs.CIVILIAN_787 -> npcl(Chathead.HALF_GUILTY, "I'm a bit busy to talk right now, sorry.")
                 }
                 stage++
             }
             1 -> {
                 when (npc.id) {
-                    NPCs.CIVILIAN_785 -> playerl(FaceAnim.HALF_ASKING, "Busy day?")
-                    NPCs.CIVILIAN_786 -> playerl(FaceAnim.HALF_ASKING, "What are you up to?")
-                    NPCs.CIVILIAN_787 -> playerl(FaceAnim.HALF_ASKING, "Why? What are you doing?")
+                    NPCs.CIVILIAN_785 -> playerl(Chathead.HALF_ASKING, "Busy day?")
+                    NPCs.CIVILIAN_786 -> playerl(Chathead.HALF_ASKING, "What are you up to?")
+                    NPCs.CIVILIAN_787 -> playerl(Chathead.HALF_ASKING, "Why? What are you doing?")
                 }
                 stage++
             }
             2 -> {
                 when (npc.id) {
-                    NPCs.CIVILIAN_785 -> npcl(FaceAnim.HAPPY, "Oh, It's those mice! They're everywhere! What I really need is a cat. But they're hard to come by nowadays.")
-                    NPCs.CIVILIAN_786 -> npcl(FaceAnim.FRIENDLY, "Chasing mice as usual! It's all I seem to do nowadays.")
-                    NPCs.CIVILIAN_787 -> npcl(FaceAnim.HAPPY, "Trying to kill these mice! What I really need is a cat!")
+                    NPCs.CIVILIAN_785 -> npcl(Chathead.HAPPY, "Oh, It's those mice! They're everywhere! What I really need is a cat. But they're hard to come by nowadays.")
+                    NPCs.CIVILIAN_786 -> npcl(Chathead.FRIENDLY, "Chasing mice as usual! It's all I seem to do nowadays.")
+                    NPCs.CIVILIAN_787 -> npcl(Chathead.HAPPY, "Trying to kill these mice! What I really need is a cat!")
                 }
                 stage++
             }
@@ -94,24 +94,24 @@ class CivilianDialogue(player: Player? = null) : Dialogue(player) {
                 val hasCat = cats.any { inInventory(player, it) }
                 when {
                     hasCat -> {
-                        playerl(FaceAnim.FRIENDLY, "I have a cat that I could sell.")
+                        playerl(Chathead.FRIENDLY, "I have a cat that I could sell.")
                         stage = 10
                     }
                     inInventory(player, Items.WITCHS_CAT_1491) -> {
-                        player(FaceAnim.FRIENDLY, "I have a cat...look!")
+                        player(Chathead.FRIENDLY, "I have a cat...look!")
                         stage = 20
                     }
                     else -> {
-                        playerl(FaceAnim.NEUTRAL, "No, you're right, you don't see many around.")
+                        playerl(Chathead.NEUTRAL, "No, you're right, you don't see many around.")
                         stage = END_DIALOGUE
                     }
                 }
             }
-            10 -> npcl(FaceAnim.HALF_ASKING, "You don't say, is that it?").also { stage++ }
+            10 -> npcl(Chathead.HALF_ASKING, "You don't say, is that it?").also { stage++ }
             11 -> player("Say hello to a real mouse-killer!").also { stage++ }
-            12 -> npcl(FaceAnim.THINKING, "Hmmm, not bad, not bad at all. Looks like it's a lively one.").also { stage++ }
-            13 -> playerl(FaceAnim.HALF_THINKING, "Erm...kind of...").also { stage++ }
-            14 -> npcl(FaceAnim.HAPPY, "I don't have much in the way of money, but I do have these!").also { stage++ }
+            12 -> npcl(Chathead.THINKING, "Hmmm, not bad, not bad at all. Looks like it's a lively one.").also { stage++ }
+            13 -> playerl(Chathead.HALF_THINKING, "Erm...kind of...").also { stage++ }
+            14 -> npcl(Chathead.HAPPY, "I don't have much in the way of money, but I do have these!").also { stage++ }
             15 -> {
                 cats.forEach { catId ->
                     val cat = player.inventory.toArray().firstOrNull { it?.id == catId } ?: return@forEach
@@ -125,8 +125,8 @@ class CivilianDialogue(player: Player? = null) : Dialogue(player) {
                 }
                 stage = END_DIALOGUE
             }
-            20 -> npcl(FaceAnim.NEUTRAL, "Hmmm...doesn't look like it's seen daylight in years. That's not going to catch any mice!").also { stage = END_DIALOGUE }
-            21 -> npcl(FaceAnim.HALF_ASKING, "If you Mourners really wanna help, why don't you do something about these mice?!").also { stage = END_DIALOGUE }
+            20 -> npcl(Chathead.NEUTRAL, "Hmmm...doesn't look like it's seen daylight in years. That's not going to catch any mice!").also { stage = END_DIALOGUE }
+            21 -> npcl(Chathead.HALF_ASKING, "If you Mourners really wanna help, why don't you do something about these mice?!").also { stage = END_DIALOGUE }
         }
         return true
     }

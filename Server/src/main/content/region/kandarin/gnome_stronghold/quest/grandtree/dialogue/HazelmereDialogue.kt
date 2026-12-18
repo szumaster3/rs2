@@ -4,7 +4,7 @@ import content.data.Quests
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.plugin.Initializable
@@ -27,7 +27,7 @@ class HazelmereDialogue(player: Player? = null) : Dialogue(player) {
                 if (player!!.hasItem(Item(Items.BARK_SAMPLE_783))) {
                     when (stage) {
                         0 -> sendDialogue(player!!, "The mage starts to speak but all you hear is").also { stage++ }
-                        1 -> npcl(FaceAnim.NEUTRAL, "Blah. Blah, blah, blah, blah...blah!").also { stage++ }
+                        1 -> npcl(Chathead.NEUTRAL, "Blah. Blah, blah, blah, blah...blah!").also { stage++ }
                         2 ->
                             sendDialogue(
                                 player!!,
@@ -35,13 +35,13 @@ class HazelmereDialogue(player: Player? = null) : Dialogue(player) {
                             ).also {
                                 stage++
                             }
-                        3 -> npcl(FaceAnim.NEUTRAL, "Blah, blah...Daconia...blah, blah.").also { stage++ }
+                        3 -> npcl(Chathead.NEUTRAL, "Blah, blah...Daconia...blah, blah.").also { stage++ }
                         4 ->
                             playerl(
-                                FaceAnim.ASKING,
+                                Chathead.ASKING,
                                 "Can you write this down and I'll try and translate it?",
                             ).also { stage++ }
-                        5 -> npcl(FaceAnim.NEUTRAL, "Blah, blah?").also { stage++ }
+                        5 -> npcl(Chathead.NEUTRAL, "Blah, blah?").also { stage++ }
                         6 ->
                             sendDialogue(
                                 player!!,
@@ -59,7 +59,7 @@ class HazelmereDialogue(player: Player? = null) : Dialogue(player) {
 
             20 -> {
                 when (stage) {
-                    0 -> npcl(FaceAnim.NEUTRAL, "Blah, blah....Daconia...blah, blah.").also { stage++ }
+                    0 -> npcl(Chathead.NEUTRAL, "Blah, blah....Daconia...blah, blah.").also { stage++ }
                     1 ->
                         sendDialogue(
                             player!!,
@@ -73,7 +73,7 @@ class HazelmereDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
 
-            else -> npcl(FaceAnim.NEUTRAL, "Blah, blah...blah, blah.").also { stage = END_DIALOGUE }
+            else -> npcl(Chathead.NEUTRAL, "Blah, blah...blah, blah.").also { stage = END_DIALOGUE }
         }
         return true
     }

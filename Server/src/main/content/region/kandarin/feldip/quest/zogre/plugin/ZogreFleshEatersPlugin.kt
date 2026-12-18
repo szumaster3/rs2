@@ -3,7 +3,7 @@ package content.region.kandarin.feldip.quest.zogre.plugin
 import content.region.kandarin.feldip.quest.zogre.dialogue.*
 import content.region.kandarin.feldip.quest.zogre.npc.ZavisticRarveNPC.Companion.spawnWizard
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.GroundItem
@@ -130,7 +130,7 @@ class ZogreFleshEatersPlugin : InteractionListener {
 
         on(NPCs.ZOGRE_UGLUG_NAR_2039, IntType.NPC, "trade") { player, _ ->
             if (getVarbit(player, Vars.VARBIT_QUEST_ZORGE_FLESH_EATERS_PROGRESS_487) < 7) {
-                sendNPCDialogue(player, NPCs.ZOGRE_UGLUG_NAR_2039, "Me's not got no glug-glugs to sell, yous bring me da sickies glug-glug den me's open da stufsies for ya.", FaceAnim.OLD_DEFAULT)
+                sendNPCDialogue(player, NPCs.ZOGRE_UGLUG_NAR_2039, "Me's not got no glug-glugs to sell, yous bring me da sickies glug-glug den me's open da stufsies for ya.", Chathead.OLD_DEFAULT)
             } else {
                 openNpcShop(player, NPCs.ZOGRE_UGLUG_NAR_2039)
             }
@@ -223,7 +223,7 @@ class ZogreFleshEatersPlugin : InteractionListener {
         on(Items.CUP_OF_TEA_4838, IntType.GROUND_ITEM, "take") { player, node ->
             val cup = node as GroundItem
             if (cup.location == Location(2593, 3103, 1)) {
-                sendNPCDialogue(player, NPCs.ZOGRE_SITHIK_MAN_2061, "Hey! What do you think you're doing? Leave my tea alone!", FaceAnim.ANNOYED)
+                sendNPCDialogue(player, NPCs.ZOGRE_SITHIK_MAN_2061, "Hey! What do you think you're doing? Leave my tea alone!", Chathead.ANNOYED)
             } else if (freeSlots(player) < 1) {
                 sendMessage(player, "You don't have enough inventory space.")
             } else {

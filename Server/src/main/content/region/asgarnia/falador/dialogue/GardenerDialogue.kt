@@ -9,7 +9,7 @@ import content.global.skill.farming.patch.PatchType
 import content.region.karamja.quest.roots.dialogue.GarthDialogue
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
@@ -43,11 +43,11 @@ class GardenerDialogue(player: Player? = null) : Dialogue(player) {
                 val patch = patches[0].getPatchFor(player)
                 showTopics(
                     IfTopic("Talk about the Back o my Roots quest.", 3000, npc.id == 2330 && getQuestStage(player, Quests.BACK_TO_MY_ROOTS.questName) >= 5),
-                    IfTopic(FaceAnim.ASKING, "Would you chop my tree down for me?", 1000, patch.patch.type == PatchType.TREE_PATCH && patch.plantable != null && patch.isGrown()),
-                    IfTopic(FaceAnim.ASKING, "Would you look after my crops for me?", 10, !(patch.patch.type == PatchType.TREE_PATCH && patch.plantable != null && patch.isGrown())),
-                    Topic(FaceAnim.ASKING, "Can you give me any farming advice?", 2000),
-                    Topic(FaceAnim.ASKING, "Can you sell me something?", 30),
-                    Topic(FaceAnim.NEUTRAL, "That's all, thanks.", END_DIALOGUE),
+                    IfTopic(Chathead.ASKING, "Would you chop my tree down for me?", 1000, patch.patch.type == PatchType.TREE_PATCH && patch.plantable != null && patch.isGrown()),
+                    IfTopic(Chathead.ASKING, "Would you look after my crops for me?", 10, !(patch.patch.type == PatchType.TREE_PATCH && patch.plantable != null && patch.isGrown())),
+                    Topic(Chathead.ASKING, "Can you give me any farming advice?", 2000),
+                    Topic(Chathead.ASKING, "Can you sell me something?", 30),
+                    Topic(Chathead.NEUTRAL, "That's all, thanks.", END_DIALOGUE),
                 )
             }
 
@@ -61,31 +61,31 @@ class GardenerDialogue(player: Player? = null) : Dialogue(player) {
 
             20 -> when (npc.id) {
                 Farmers.ELSTAN.id, Farmers.LYRA.id -> showTopics(
-                    Topic(FaceAnim.NEUTRAL, "The north-western allotment.", 21),
-                    Topic(FaceAnim.NEUTRAL, "The south-eastern allotment.", 22),
+                    Topic(Chathead.NEUTRAL, "The north-western allotment.", 21),
+                    Topic(Chathead.NEUTRAL, "The south-eastern allotment.", 22),
                 )
 
                 Farmers.DANTAERA.id, Farmers.KRAGEN.id -> showTopics(
-                    Topic(FaceAnim.NEUTRAL, "The northern allotment.", 21),
-                    Topic(FaceAnim.NEUTRAL, "The southern allotment.", 22),
+                    Topic(Chathead.NEUTRAL, "The northern allotment.", 21),
+                    Topic(Chathead.NEUTRAL, "The southern allotment.", 22),
                 )
             }
 
             21 -> openPayGardenerDialogue(player, patches[0])
             22 -> openPayGardenerDialogue(player, patches[1])
-            30 -> npc(FaceAnim.NEUTRAL, "That depends on whether I have it to sell. What is it", "that you're looking for?").also { stage++ }
+            30 -> npc(Chathead.NEUTRAL, "That depends on whether I have it to sell. What is it", "that you're looking for?").also { stage++ }
             31 -> showTopics(
-                Topic(FaceAnim.NEUTRAL, "Some plant cure.", 100),
-                Topic(FaceAnim.NEUTRAL, "A bucket of compost.", 200),
-                Topic(FaceAnim.NEUTRAL, "A rake.", 300),
+                Topic(Chathead.NEUTRAL, "Some plant cure.", 100),
+                Topic(Chathead.NEUTRAL, "A bucket of compost.", 200),
+                Topic(Chathead.NEUTRAL, "A rake.", 300),
                 Topic("(See more items)", 32, true),
             )
             32 -> showTopics(
-                Topic(FaceAnim.NEUTRAL, "A watering can.", 400),
-                Topic(FaceAnim.NEUTRAL, "A gardening trowel.", 500),
-                Topic(FaceAnim.NEUTRAL, "A seed dibber.", 600),
+                Topic(Chathead.NEUTRAL, "A watering can.", 400),
+                Topic(Chathead.NEUTRAL, "A gardening trowel.", 500),
+                Topic(Chathead.NEUTRAL, "A seed dibber.", 600),
                 Topic("(See previous items)", 31, true),
-                Topic(FaceAnim.NEUTRAL, "Forget it.", 40, true),
+                Topic(Chathead.NEUTRAL, "Forget it.", 40, true),
             )
             40 -> player("Forget it, you don't have anything I need.").also { stage = END_DIALOGUE }
 
@@ -94,17 +94,17 @@ class GardenerDialogue(player: Player? = null) : Dialogue(player) {
 
             3000 -> openDialogue(player, GarthDialogue(), npc)
 
-            1000 -> npc(FaceAnim.THINKING, "Why? You look like you could chop it down yourself!").also { stage++ }
+            1000 -> npc(Chathead.THINKING, "Why? You look like you could chop it down yourself!").also { stage++ }
             1001 -> showTopics(
-                Topic(FaceAnim.NEUTRAL, "Yes, you're right - I'll do it myself.", END_DIALOGUE),
-                Topic(FaceAnim.NEUTRAL, "I can't be bothered - I'd rather pay you to do it.", 1020),
+                Topic(Chathead.NEUTRAL, "Yes, you're right - I'll do it myself.", END_DIALOGUE),
+                Topic(Chathead.NEUTRAL, "I can't be bothered - I'd rather pay you to do it.", 1020),
             )
-            1020 -> npc(FaceAnim.NEUTRAL, "Well, it's a lot of hard work - if you pay me 200 GP", "I'll chop it down for you.").also { stage++ }
+            1020 -> npc(Chathead.NEUTRAL, "Well, it's a lot of hard work - if you pay me 200 GP", "I'll chop it down for you.").also { stage++ }
             1021 -> {
                 if (inInventory(player, Items.COINS_995, 200)) {
                     showTopics(
-                        Topic(FaceAnim.NEUTRAL, "Here's 200GP - chop my tree down please.", 1022),
-                        Topic(FaceAnim.NEUTRAL, "I don't want to pay that much, sorry.", END_DIALOGUE),
+                        Topic(Chathead.NEUTRAL, "Here's 200GP - chop my tree down please.", 1022),
+                        Topic(Chathead.NEUTRAL, "I don't want to pay that much, sorry.", END_DIALOGUE),
                     )
                 } else {
                     player("I don't have that much money on me.").also { stage = END_DIALOGUE }
@@ -153,7 +153,7 @@ class GardenerDialogue(player: Player? = null) : Dialogue(player) {
                     "You can buy all the farming tools from farming shops, which can be found close to the allotments.",
                     "Hops are good for brewing ales. I believe there's a brewery up in Keldagrim somewhere, and I've heard rumours that a place called Phasmatys used to be good for that type of thing. 'Fore they all died, of course.",
                 )
-                npcl(FaceAnim.NEUTRAL, advice.random()).also { stage = START_DIALOGUE }
+                npcl(Chathead.NEUTRAL, advice.random()).also { stage = START_DIALOGUE }
             }
         }
         return true

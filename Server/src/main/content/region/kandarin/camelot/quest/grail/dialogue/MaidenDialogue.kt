@@ -3,7 +3,7 @@ package content.region.kandarin.camelot.quest.grail.dialogue
 import core.api.sendDialogue
 import core.api.teleport
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.world.map.Location
 import core.tools.END_DIALOGUE
@@ -35,7 +35,7 @@ class MaidenDialogue(var forced: Boolean) : DialogueFile() {
                     }
                 }
 
-                1 -> npcl(FaceAnim.NEUTRAL, "Welcome to the Grail castle. You should come inside, it's cold out here.").also { stage++ }
+                1 -> npcl(Chathead.NEUTRAL, "Welcome to the Grail castle. You should come inside, it's cold out here.").also { stage++ }
                 2 -> {
                     sendDialogue(player!!, "Somehow you are now inside the castle.")
                     moveInsideCastle()
@@ -44,7 +44,7 @@ class MaidenDialogue(var forced: Boolean) : DialogueFile() {
             }
         } else {
             when (stage) {
-                0 -> npcl(FaceAnim.NEUTRAL, "Welcome to the Grail castle.").also { stage = END_DIALOGUE }
+                0 -> npcl(Chathead.NEUTRAL, "Welcome to the Grail castle.").also { stage = END_DIALOGUE }
             }
         }
     }

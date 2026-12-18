@@ -5,7 +5,7 @@ import content.data.Quests
 import core.api.hasRequirement
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -23,7 +23,7 @@ class TiadecheDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         if (!hasRequirement(player, Quests.TAI_BWO_WANNAI_TRIO.questName, false)) {
-            npcl(FaceAnim.NEUTRAL, randomConversation.random()).also { stage = END_DIALOGUE }
+            npcl(Chathead.NEUTRAL, randomConversation.random()).also { stage = END_DIALOGUE }
         } else {
             player("Hello, Tiadeche.")
         }
@@ -32,11 +32,11 @@ class TiadecheDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HALF_ASKING, "Hello, Bwana! Would you like to buy some Karambwan?").also { stage++ }
+            0 -> npc(Chathead.HALF_ASKING, "Hello, Bwana! Would you like to buy some Karambwan?").also { stage++ }
             1 -> options("Yes", "No.").also { stage++ }
             2 -> when (buttonId) {
                 1 -> end().also { openNpcShop(player, npc.id) }
-                2 -> npc(FaceAnim.FRIENDLY, "Very well. Let me know if you change your mind.").also { stage = END_DIALOGUE }
+                2 -> npc(Chathead.FRIENDLY, "Very well. Let me know if you change your mind.").also { stage = END_DIALOGUE }
             }
         }
         return true

@@ -3,7 +3,7 @@ package content.region.kandarin.port_khazard.quest.arena.plugin;
 import content.data.Quests;
 
 import core.cache.def.impl.SceneryDefinition;
-import core.game.dialogue.FaceAnim;
+import core.game.dialogue.Chathead;
 import core.game.global.action.DoorActionHandler;
 import core.game.interaction.OptionHandler;
 import core.game.node.Node;
@@ -29,7 +29,7 @@ public final class ArenaDoorPlugin extends OptionHandler {
     public boolean handle(Player player, Node node, String option) {
         if (option.equals("open")) {
             if (player.getQuestRepository().getStage(Quests.FIGHT_ARENA.getQuestName()) <= 67) {
-                player.getDialogueInterpreter().sendDialogues(255, FaceAnim.ANNOYED, "And where do you think you're going? Only General", "Khazard decides who fights in the arena. Get out of", "here.");
+                player.getDialogueInterpreter().sendDialogues(255, Chathead.ANNOYED, "And where do you think you're going? Only General", "Khazard decides who fights in the arena. Get out of", "here.");
 
             } else if (player.getQuestRepository().getStage(Quests.FIGHT_ARENA.getQuestName()) >= 68 && player.getQuestRepository().getStage(Quests.FIGHT_ARENA.getQuestName()) < 91) {
                 player.getDialogueInterpreter().sendDialogue("This door appears to be locked.");

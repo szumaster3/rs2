@@ -4,7 +4,7 @@ import content.region.kandarin.port_khazard.quest.arena.npc.KhazardOgreNPC
 import content.region.kandarin.port_khazard.quest.arena.plugin.FightArenaPlugin
 import core.api.*
 import core.game.activity.Cutscene
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.global.action.DoorActionHandler
 import core.game.node.entity.player.Player
 import core.game.world.map.Direction
@@ -25,18 +25,18 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
         when (stage) {
             0 -> {
                 face(player, Jeremy, 1)
-                playerDialogueUpdate(FaceAnim.NEUTRAL, "Jeremy look, I have the keys.")
+                playerDialogueUpdate(Chathead.NEUTRAL, "Jeremy look, I have the keys.")
             }
 
             1 -> {
                 face(Jeremy, player, 1)
-                dialogueUpdate(NPCs.JEREMY_SERVIL_TATTY_7531, FaceAnim.CHILD_NORMAL, "Wow! Please set me free, then we can find my dad. I overheard a guard talking. I think they're taken him to the arena.")
+                dialogueUpdate(NPCs.JEREMY_SERVIL_TATTY_7531, Chathead.CHILD_NORMAL, "Wow! Please set me free, then we can find my dad. I overheard a guard talking. I think they're taken him to the arena.")
             }
 
             2 -> {
                 resetFace(Jeremy)
                 resetFace(player)
-                playerDialogueUpdate(FaceAnim.NEUTRAL, "Ok, we'd better hurry.")
+                playerDialogueUpdate(Chathead.NEUTRAL, "Ok, we'd better hurry.")
             }
 
             3 -> {
@@ -103,7 +103,7 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
 
             13 -> {
                 face(player, getNPC(JEREMY_RESCUE)!!, 1)
-                playerDialogueUpdate(FaceAnim.HALF_ASKING, "Jeremy, where's your father?")
+                playerDialogueUpdate(Chathead.HALF_ASKING, "Jeremy, where's your father?")
             }
 
             14 -> {
@@ -111,7 +111,7 @@ class FightOneCutscene(player: Player) : Cutscene(player) {
                 face(getNPC(JEREMY_RESCUE)!!, player, 1)
                 dialogueUpdate(
                     JEREMY_RESCUE,
-                    FaceAnim.CHILD_SAD,
+                    Chathead.CHILD_SAD,
                     "Quick help him! That beast will kill him. He's too old to fight.",
                 )
             }

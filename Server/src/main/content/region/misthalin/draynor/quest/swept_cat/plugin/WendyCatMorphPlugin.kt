@@ -6,7 +6,7 @@ import content.global.skill.summoning.pets.Pets
 import content.region.misthalin.varrock.diary.VarrockAchievementDiary
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
@@ -83,11 +83,11 @@ private class WendyRegularCatDialogueExtension(private val usedItemId: Int) : Di
 
         when (stage) {
             0 -> player("Could you make this cat purple for me?").also { stage++ }
-            1 -> npcl(FaceAnim.FRIENDLY, "I can, but I should warn you: I can make cats purple, but I don't know how to change them back. It's a permanent change! Is that okay?").also { stage++ }
+            1 -> npcl(Chathead.FRIENDLY, "I can, but I should warn you: I can make cats purple, but I don't know how to change them back. It's a permanent change! Is that okay?").also { stage++ }
             2 -> options("Yes, please make my cat permanently purple.", "No, I think I'll hold off for the time being.").also { stage++ }
             3 -> when (buttonID) {
                 1 -> player("Yes, please make my cat permanently purple.").also { stage++ }
-                2 -> player(FaceAnim.NEUTRAL, "No, I think I'll hold off for the time being.").also { stage = 6 }
+                2 -> player(Chathead.NEUTRAL, "No, I think I'll hold off for the time being.").also { stage = 6 }
             }
             4 -> {
                 val petData = Pets.forId(usedItemId)
@@ -106,7 +106,7 @@ private class WendyRegularCatDialogueExtension(private val usedItemId: Int) : Di
                 }
 
                 if (purpleCatID == -1) {
-                    npcl(FaceAnim.STRUGGLE, "Hmm, I'm afraid I can't do anything with this one.")
+                    npcl(Chathead.STRUGGLE, "Hmm, I'm afraid I can't do anything with this one.")
                     stage = 7
                     return
                 }
@@ -129,11 +129,11 @@ private class WendyRegularCatDialogueExtension(private val usedItemId: Int) : Di
                 }
                 finishDiaryTask(player!!, DiaryType.VARROCK, 1, VarrockAchievementDiary.Companion.MediumTasks.SELECT_KITTEN_COLOR)
 
-                npcl(FaceAnim.HAPPY, "There you go! Oh, such a beautiful colour.")
+                npcl(Chathead.HAPPY, "There you go! Oh, such a beautiful colour.")
                 stage = 5
             }
             5 -> player("Thank you.").also { stage = 7 }
-            6 -> npcl(FaceAnim.FRIENDLY, "Okay. If you change your mind, let me know.").also { stage++ }
+            6 -> npcl(Chathead.FRIENDLY, "Okay. If you change your mind, let me know.").also { stage++ }
             7 -> end()
         }
     }
@@ -150,8 +150,8 @@ private class WendyPurpleCatDialogueExtension : DialogueFile() {
                 1 -> player("Can you change this cat back to its normal colour?").also { stage++ }
                 2 -> player("Thank you.").also { stage = 6 }
             }
-            4 -> npcl(FaceAnim.STRUGGLE, "Um, did I forget to mention...once the spell is cast, it's cast for good. I can't undo the purple.").also { stage++ }
-            5 -> player(FaceAnim.HALF_CRYING, "Ah, right. Hmm.").also { stage = 6 }
+            4 -> npcl(Chathead.STRUGGLE, "Um, did I forget to mention...once the spell is cast, it's cast for good. I can't undo the purple.").also { stage++ }
+            5 -> player(Chathead.HALF_CRYING, "Ah, right. Hmm.").also { stage = 6 }
             6 -> end()
         }
     }

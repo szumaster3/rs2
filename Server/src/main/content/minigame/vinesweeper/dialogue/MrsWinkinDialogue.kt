@@ -4,7 +4,7 @@ import content.minigame.vinesweeper.plugin.FlagsHandler
 import core.api.openDialogue
 import core.game.component.Component
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.GroundItemManager
@@ -36,7 +36,7 @@ class MrsWinkinDialogueFile : FlagsHandler() {
 
     override fun handle(componentID: Int, buttonID: Int) {
         when (stage) {
-            0 -> npcl(FaceAnim.OLD_NORMAL, "Oh, hello there, dear. How can I help you?").also { stage++ }
+            0 -> npcl(Chathead.OLD_NORMAL, "Oh, hello there, dear. How can I help you?").also { stage++ }
             1 -> options("Where are we?", "Have you got any flags?", "Do you have a spare spade?", "Do you have anything for trade?", "Nothing. I'm fine, thanks.").also { stage++ }
 
             2 -> when (buttonID) {
@@ -47,12 +47,12 @@ class MrsWinkinDialogueFile : FlagsHandler() {
                 5 -> playerl("Nothing. I'm fine, thanks.").also { stage = 51 }
             }
 
-            10 -> npcl(FaceAnim.OLD_NORMAL, "This is Winkin's Farm, dear.").also { stage++ }
+            10 -> npcl(Chathead.OLD_NORMAL, "This is Winkin's Farm, dear.").also { stage++ }
             11 -> playerl("Oh, I see. So where is Mr. Winkin?").also { stage++ }
-            12 -> npcl(FaceAnim.OLD_NORMAL, "Oh, he headed off to the market a while back. We look after the farm while he's gone.").also { stage++ }
-            13 -> npcl(FaceAnim.OLD_NORMAL, "Now, was there anything else you wanted?").also { stage = 1 }
+            12 -> npcl(Chathead.OLD_NORMAL, "Oh, he headed off to the market a while back. We look after the farm while he's gone.").also { stage++ }
+            13 -> npcl(Chathead.OLD_NORMAL, "Now, was there anything else you wanted?").also { stage = 1 }
             20, 21, 22, 220, 221, 222, 223, 23 -> handleFlags(componentID, buttonID, WINKIN_FLAG_LINES)
-            30 -> npcl(FaceAnim.OLD_NORMAL, "Why, of course. I can sell you one for 5 gold pieces.").also { stage++ }
+            30 -> npcl(Chathead.OLD_NORMAL, "Why, of course. I can sell you one for 5 gold pieces.").also { stage++ }
             31 -> options("Okay, thanks.", "Actually, I've changed my mind.").also { stage++ }
             32 -> when (buttonID) {
                 1 -> playerl("Okay, thanks.").also { stage = 320 }
@@ -61,7 +61,7 @@ class MrsWinkinDialogueFile : FlagsHandler() {
             320 -> {
                 val price = Item(Items.COINS_995, 5)
                 if (player!!.inventory.containsItem(price) && player!!.inventory.remove(price)) {
-                    npcl(FaceAnim.OLD_NORMAL, "Here you are, then.")
+                    npcl(Chathead.OLD_NORMAL, "Here you are, then.")
                     val spade = Item(Items.SPADE_952)
                     if (!player!!.inventory.add(spade)) {
                         GroundItemManager.create(spade, player)
@@ -69,19 +69,19 @@ class MrsWinkinDialogueFile : FlagsHandler() {
                     stage = END_DIALOGUE
                 } else {
                     npcl(
-                        FaceAnim.OLD_NORMAL,
+                        Chathead.OLD_NORMAL,
                         "I'm afraid it looks like you don't have enough money, dear. Come back and see me again when you have a bit more.",
                     )
                     stage = END_DIALOGUE
                 }
             }
-            330 -> npcl(FaceAnim.OLD_NORMAL, "Okay then.").also { stage = END_DIALOGUE }
-            40 -> npcl(FaceAnim.OLD_NORMAL, "Of course.").also { stage++ }
+            330 -> npcl(Chathead.OLD_NORMAL, "Okay then.").also { stage = END_DIALOGUE }
+            40 -> npcl(Chathead.OLD_NORMAL, "Of course.").also { stage++ }
             41 -> {
                 end()
                 player!!.interfaceManager.open(Component(Components.RABBIT_SHOP_686))
             }
-            51 -> npcl(FaceAnim.OLD_NORMAL, "Okay, dear.").also { stage = END_DIALOGUE }
+            51 -> npcl(Chathead.OLD_NORMAL, "Okay, dear.").also { stage = END_DIALOGUE }
         }
     }
 }

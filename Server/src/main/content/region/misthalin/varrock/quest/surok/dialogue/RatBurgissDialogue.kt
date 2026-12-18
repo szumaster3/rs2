@@ -6,7 +6,7 @@ import content.region.misthalin.varrock.diary.dialogue.RatBurgissDiaryDialogue
 import content.region.misthalin.varrock.quest.surok.WhatLiesBelow
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -55,26 +55,26 @@ class RatBurgissDialogue(player: Player? = null) : Dialogue(player) {
         }
         if(stage == 1500){
             when(beforeQuestStage){
-                0 -> npcl(FaceAnim.FRIENDLY,"Oh, hello. I'd love to chat right now, but I'm a bit busy. Perhaps you could come back and chat some other time?").also { beforeQuestStage++ }
-                1 -> playerl(FaceAnim.FRIENDLY, "Of course. Sorry to bother you!").also { beforeQuestStage++ }
-                2 -> npcl(FaceAnim.FRIENDLY, "Not at all! Farewell!").also { stage = END_DIALOGUE }
+                0 -> npcl(Chathead.FRIENDLY,"Oh, hello. I'd love to chat right now, but I'm a bit busy. Perhaps you could come back and chat some other time?").also { beforeQuestStage++ }
+                1 -> playerl(Chathead.FRIENDLY, "Of course. Sorry to bother you!").also { beforeQuestStage++ }
+                2 -> npcl(Chathead.FRIENDLY, "Not at all! Farewell!").also { stage = END_DIALOGUE }
             }
         }
         if(stage == 1000){
             when(afterQuestStage){
-                0 -> npcl(FaceAnim.FRIENDLY,"Ah! ${player.username}! You did a fine service for us. You might make a good member of the VPSG one day, with a little training and a bit more muscle!").also { afterQuestStage++ }
-                1 -> playerl(FaceAnim.HALF_ASKING, "So, do you have any more jobs for me to do?").also { afterQuestStage++ }
-                2 -> npcl(FaceAnim.FRIENDLY, "At the moment, no. Things seem pretty quiet. However, I have heard a rumour about something strange going on in...hmm, no, I think we can handle this one for now.").also { afterQuestStage++ }
-                3 -> npcl(FaceAnim.FRIENDLY, "But, who knows? We may need your assistance again soon. Thank you, ${player.username}").also { afterQuestStage++ }
-                4 -> playerl(FaceAnim.FRIENDLY, "Any time, Rat!").also { stage = END_DIALOGUE }
+                0 -> npcl(Chathead.FRIENDLY,"Ah! ${player.username}! You did a fine service for us. You might make a good member of the VPSG one day, with a little training and a bit more muscle!").also { afterQuestStage++ }
+                1 -> playerl(Chathead.HALF_ASKING, "So, do you have any more jobs for me to do?").also { afterQuestStage++ }
+                2 -> npcl(Chathead.FRIENDLY, "At the moment, no. Things seem pretty quiet. However, I have heard a rumour about something strange going on in...hmm, no, I think we can handle this one for now.").also { afterQuestStage++ }
+                3 -> npcl(Chathead.FRIENDLY, "But, who knows? We may need your assistance again soon. Thank you, ${player.username}").also { afterQuestStage++ }
+                4 -> playerl(Chathead.FRIENDLY, "Any time, Rat!").also { stage = END_DIALOGUE }
             }
         }
         when (quest!!.getStage(player)) {
             0 -> when (stage) {
-                5 -> npc(FaceAnim.FRIENDLY, "Oh, hello. I'm Rat.").also { stage++ }
-                6 -> player(FaceAnim.ASKING,"You're a what?").also { stage++ }
-                7 -> npc(FaceAnim.STRUGGLE, "No, no. My name is Rat. Rat Burgiss.").also { stage++ }
-                8 -> player(FaceAnim.NEUTRAL, "Ohhhhh, well, what's up, Ratty?").also { stage++ }
+                5 -> npc(Chathead.FRIENDLY, "Oh, hello. I'm Rat.").also { stage++ }
+                6 -> player(Chathead.ASKING,"You're a what?").also { stage++ }
+                7 -> npc(Chathead.STRUGGLE, "No, no. My name is Rat. Rat Burgiss.").also { stage++ }
+                8 -> player(Chathead.NEUTRAL, "Ohhhhh, well, what's up, Ratty?").also { stage++ }
                 9 -> npc("It's Rat, thank you. And I, uh..heh...I seem to", "be in a bit of trouble here, as", "you can probably see.").also { stage++ }
                 10 -> player("Why, what seems to be the matter?").also { stage++ }
                 11 -> npc("Well, I'm a trader by nature and I was on the way to", "Varrock with my cart here when I was set upon by", "outlaws! They ransacked my cart and stole", "some very important papers that I must get back.").also { stage++ }
@@ -103,7 +103,7 @@ class RatBurgissDialogue(player: Player? = null) : Dialogue(player) {
                     !inBank(player, WhatLiesBelow.USED_FOLDER, 1) &&
                     !inBank(player, WhatLiesBelow.FULL_FOLDER, 1))
                 {
-                    player(FaceAnim.HALF_ASKING, "I lost the folder you gave me. Do you have another", "one?").also { stage = 3 }
+                    player(Chathead.HALF_ASKING, "I lost the folder you gave me. Do you have another", "one?").also { stage = 3 }
                 } else {
                     player("Good!").also { stage++ }
                 }
@@ -196,7 +196,7 @@ class RatBurgissDialogue(player: Player? = null) : Dialogue(player) {
             80, 90 -> when (stage) {
                 0 -> npc("Well, " + player.username + ", how did it go?").also { stage++ }
                 1 -> player("You should have been there! There was this...and Surok", "was like...and I was...and then King...and", "and...uh...ahem! The mission was accomplished and the", "king has been saved.").also { stage++ }
-                2 -> npcl(FaceAnim.NEUTRAL, "I take it that it went alright, then? That's great news!").also { stage++ }
+                2 -> npcl(Chathead.NEUTRAL, "I take it that it went alright, then? That's great news!").also { stage++ }
                 3 -> npc("Zaff has already briefed me on the events. We will", "arrange for Surok to be fed and watched. I think he", "will not to be a problem any more.").also { stage++ }
                 4 -> player("You know, one thing bother's me. He's now stuck in the", "library, but wasn't that the reason we were in this mess", "in the first place?").also { stage++ }
                 5 -> npc("Yes, you are right. But rest assured, we will be", "watching him much more closely from now on.").also { stage++ }

@@ -2,7 +2,7 @@ package content.region.wilderness.plugin.rogue_castle
 
 import core.api.*
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.item.Item
 import shared.consts.Items
 import shared.consts.NPCs
@@ -23,7 +23,7 @@ class RogueJewelleryDialogue(
                 sendNPCDialogueLines(
                     player,
                     NPCs.SUM2_ROGUE_PRISONER_8122,
-                    FaceAnim.HAPPY,
+                    Chathead.HAPPY,
                     false,
                     "That's a nice ${itemName.lowercase()} you've got there. I'll give you",
                     "$total for the bunch. Do we have a deal?"
@@ -59,7 +59,7 @@ class RogueJewelleryDialogue(
                     sendNPCDialogueLines(
                         player,
                         NPCs.SUM2_ROGUE_PRISONER_8122,
-                        FaceAnim.FRIENDLY,
+                        Chathead.FRIENDLY,
                         false,
                         "It was a pleasure doing business with you. Come back if",
                         "you have more jewellery to sell."

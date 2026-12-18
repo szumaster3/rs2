@@ -188,7 +188,7 @@ class FairyRingInterface : InterfaceListener {
                         sendPlayerDialogue(
                             player,
                             "Wow, fairy magic sure is useful, I hardly moved at all!",
-                            core.game.dialogue.FaceAnim.AMAZED,
+                            core.game.dialogue.Chathead.AMAZED,
                         )
                         return true
                     }

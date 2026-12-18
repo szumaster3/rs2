@@ -3,7 +3,7 @@ package content.global.activity.champions.plugin
 import content.data.GameAttributes
 import content.global.activity.champions.dialogue.LarxusDialogueFile
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.Node
@@ -51,12 +51,12 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
             val activeScroll = getActiveChampionScroll(player)
 
             if (activeScroll == null) {
-                sendNPCDialogue(player, NPCs.LARXUS_3050, "You need to arrange a challenge with me before you enter the arena.", FaceAnim.NEUTRAL)
+                sendNPCDialogue(player, NPCs.LARXUS_3050, "You need to arrange a challenge with me before you enter the arena.", Chathead.NEUTRAL)
                 return@on true
             }
 
             if (activeScroll == Items.CHAMPIONS_SCROLL_6805 && player.equipment.toArray().any { it != null }) {
-                sendNPCDialogue(player, NPCs.LARXUS_3050, "For this fight you're not allowed to wear armour or weapons; only inventory items allowed.", FaceAnim.NEUTRAL)
+                sendNPCDialogue(player, NPCs.LARXUS_3050, "For this fight you're not allowed to wear armour or weapons; only inventory items allowed.", Chathead.NEUTRAL)
                 return@on true
             }
 
@@ -116,7 +116,7 @@ class ChampionChallengePlugin : InteractionListener, MapArea {
          */
 
         on(Scenery.CHAMPION_STATUE_10556, IntType.SCENERY, "open") { player, _ ->
-            sendNPCDialogue(player, NPCs.LARXUS_3050, "You need to arrange a challenge with me before you enter the arena.", FaceAnim.NEUTRAL)
+            sendNPCDialogue(player, NPCs.LARXUS_3050, "You need to arrange a challenge with me before you enter the arena.", Chathead.NEUTRAL)
             return@on true
         }
 

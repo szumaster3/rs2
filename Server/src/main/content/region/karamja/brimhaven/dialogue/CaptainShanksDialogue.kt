@@ -6,7 +6,7 @@ import content.global.travel.charter.CharterShip
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -25,7 +25,7 @@ class CaptainShanksDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         if (!hasRequirement(player, Quests.SHILO_VILLAGE.questName, false))
         {
-            npcl(FaceAnim.HALF_GUILTY, "Oh dear, this ship is in a terrible state. And I just can't get the items I need to repair it because Shilo village is overrun with zombies.")
+            npcl(Chathead.HALF_GUILTY, "Oh dear, this ship is in a terrible state. And I just can't get the items I need to repair it because Shilo village is overrun with zombies.")
             return false
         }
 
@@ -57,7 +57,7 @@ class CaptainShanksDialogueFile : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
         when(stage){
             0 -> {
-                npcl(FaceAnim.HALF_ASKING, "Hello there shipmate! I sail to Khazard Port and to Port Sarim. Where are you bound?")
+                npcl(Chathead.HALF_ASKING, "Hello there shipmate! I sail to Khazard Port and to Port Sarim. Where are you bound?")
                 stage = if (inInventory(player!!, Items.SHIP_TICKET_621)) HAS_TICKET else NO_TICKET
             }
             HAS_TICKET -> {
@@ -72,11 +72,11 @@ class CaptainShanksDialogueFile : DialogueFile() {
             }
             NO_TICKET -> {
                 coins = Item(Items.COINS_995, RandomFunction.random(20, 50))
-                npcl(FaceAnim.ASKING, "I see you don't have a ticket. Shall we say ${coins!!.amount} gold pieces?")
+                npcl(Chathead.ASKING, "I see you don't have a ticket. Shall we say ${coins!!.amount} gold pieces?")
                 stage = CONFIRM_PURCHASE
             }
             CANCEL -> {
-                npcl(FaceAnim.HALF_GUILTY, "Very well then me old shipmate, Just let me know if you change your mind.")
+                npcl(Chathead.HALF_GUILTY, "Very well then me old shipmate, Just let me know if you change your mind.")
                 stage = END_DIALOGUE
             }
             SAIL_KHAZARD -> {
@@ -102,15 +102,15 @@ class CaptainShanksDialogueFile : DialogueFile() {
             PURCHASE_CHECK -> {
                 when {
                     freeSlots(player!!) == 0 -> {
-                        npcl(FaceAnim.HALF_GUILTY, "Sorry me old ship mate, you don't have enough space for a ticket. Come back later.")
+                        npcl(Chathead.HALF_GUILTY, "Sorry me old ship mate, you don't have enough space for a ticket. Come back later.")
                         stage = END_DIALOGUE
                     }
                     !inInventory(player!!, coins!!.amount) -> {
-                        npcl(FaceAnim.HALF_GUILTY, "Sorry me old ship mate, you seem to be financially challenged. Come back when your coffers are full!")
+                        npcl(Chathead.HALF_GUILTY, "Sorry me old ship mate, you seem to be financially challenged. Come back when your coffers are full!")
                         stage = END_DIALOGUE
                     }
                     else -> {
-                        npcl(FaceAnim.HALF_GUILTY, "It's a good deal and no mistake. Here you go, here's your ticket.")
+                        npcl(Chathead.HALF_GUILTY, "It's a good deal and no mistake. Here you go, here's your ticket.")
                         removeItem(player!!, coins)
                         addItem(player!!, Items.SHIP_TICKET_621)
                         stage = POST_PURCHASE
@@ -118,7 +118,7 @@ class CaptainShanksDialogueFile : DialogueFile() {
                 }
             }
             POST_PURCHASE -> {
-                npcl(FaceAnim.HALF_ASKING, "Ok, now you have your ticket, do you want to sail anywhere?")
+                npcl(Chathead.HALF_ASKING, "Ok, now you have your ticket, do you want to sail anywhere?")
                 stage = HAS_TICKET
             }
         }

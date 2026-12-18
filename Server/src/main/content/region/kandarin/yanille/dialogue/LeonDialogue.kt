@@ -5,7 +5,7 @@ import core.api.addItem
 import core.api.openNpcShop
 import core.api.removeItem
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -26,43 +26,43 @@ class LeonDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             1 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.ASKING, "What is this place?")
+                    player(Chathead.ASKING, "What is this place?")
                     stage = 10
                 }
 
                 2 -> {
-                    player(FaceAnim.FRIENDLY, "Can I have a go with your crossbow?")
+                    player(Chathead.FRIENDLY, "Can I have a go with your crossbow?")
                     stage = 20
                 }
 
                 3 -> {
-                    player(FaceAnim.ASKING, "What are you holding there?")
+                    player(Chathead.ASKING, "What are you holding there?")
                     stage = 30
                 }
             }
 
             10 -> {
-                npc(FaceAnim.HAPPY, "This is Aleck's Hunter Emporium. Basically, it's just a", "shop with fancy name; you can buy various weapons", "and traps here.")
+                npc(Chathead.HAPPY, "This is Aleck's Hunter Emporium. Basically, it's just a", "shop with fancy name; you can buy various weapons", "and traps here.")
                 stage = 54
             }
 
             20 -> {
-                npc(FaceAnim.HALF_GUILTY, "I'm afraid with it being a prototype, I've only got a few", "for my own testing purposes.")
+                npc(Chathead.HALF_GUILTY, "I'm afraid with it being a prototype, I've only got a few", "for my own testing purposes.")
                 stage = 21
             }
 
             21 -> {
-                npc(FaceAnim.HALF_GUILTY, "Of course, for the right price, it might be worth my while", "to make another prototype.")
+                npc(Chathead.HALF_GUILTY, "Of course, for the right price, it might be worth my while", "to make another prototype.")
                 stage = 22
             }
 
             22 -> {
-                player(FaceAnim.HALF_GUILTY, "How much?")
+                player(Chathead.HALF_GUILTY, "How much?")
                 stage = 23
             }
 
             23 -> {
-                npc(FaceAnim.HALF_GUILTY, "To you, 1300 gold pieces.")
+                npc(Chathead.HALF_GUILTY, "To you, 1300 gold pieces.")
                 stage = 24
             }
 
@@ -73,45 +73,45 @@ class LeonDialogue(player: Player? = null) : Dialogue(player) {
 
             25 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_GUILTY, "Ok, here you go.")
+                    player(Chathead.HALF_GUILTY, "Ok, here you go.")
                     stage = 40
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_GUILTY, "I'll give it a miss, thanks.")
+                    player(Chathead.HALF_GUILTY, "I'll give it a miss, thanks.")
                     stage = 41
                 }
 
                 3 -> {
-                    player(FaceAnim.HALF_GUILTY, "Does it use normal crossbow bolts?")
+                    player(Chathead.HALF_GUILTY, "Does it use normal crossbow bolts?")
                     stage = 42
                 }
             }
 
             30 -> {
-                npc(FaceAnim.HAPPY, "This? This is a prototype for a new type of crossbow", "I've been designing.")
+                npc(Chathead.HAPPY, "This? This is a prototype for a new type of crossbow", "I've been designing.")
                 stage = 54
             }
 
             40 -> if (!removeItem<Item>(player, Item(Items.COINS_995, 1300), Container.INVENTORY)) {
-                player(FaceAnim.HALF_GUILTY, "Oh, actually I don't have enough money with me.")
+                player(Chathead.HALF_GUILTY, "Oh, actually I don't have enough money with me.")
                 stage = 54
             } else if (player.inventory.freeSlots() == 0) {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Well, you look a little overburdened there at the moment.",
                     "Maybe you should free up some space to carry it in first.",
                 )
                 stage = 54
             } else {
-                npc(FaceAnim.HALF_GUILTY, "Here, you might as well take this one.", "Aleck over there doesn't seem interested and it'll save you", "a wait.")
+                npc(Chathead.HALF_GUILTY, "Here, you might as well take this one.", "Aleck over there doesn't seem interested and it'll save you", "a wait.")
                 addItem(player, Items.HUNTERS_CROSSBOW_10156, 1, Container.INVENTORY)
                 stage = 54
             }
 
             41 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Your loss; they'll",
                     "probably become highly valuable and sought after once",
                     "I convince someone to market the things.",
@@ -121,7 +121,7 @@ class LeonDialogue(player: Player? = null) : Dialogue(player) {
 
             42 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Ah, I admit as a result of its er...unique construction, it",
                     "won't take just any old bolts",
                 )
@@ -130,7 +130,7 @@ class LeonDialogue(player: Player? = null) : Dialogue(player) {
 
             43 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "If you can supply the materials and a token fee, I'd",
                     "be happy to make some for you.",
                 )
@@ -138,13 +138,13 @@ class LeonDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             44 -> {
-                player(FaceAnim.HALF_ASKING, "What materials do you need?")
+                player(Chathead.HALF_ASKING, "What materials do you need?")
                 stage = 45
             }
 
             45 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Kebbit spikes. Lots of 'em. Not all kebbits have spikes, mind",
                     "you. You'll be needing to look for prickly kebbits or, even better,",
                     "razor-backed kebbits to get material hard enough.",
@@ -163,17 +163,17 @@ class LeonDialogue(player: Player? = null) : Dialogue(player) {
 
             47 -> when (buttonId) {
                 1 -> {
-                    player(FaceAnim.HALF_GUILTY, "Let's see what you can make then.")
+                    player(Chathead.HALF_GUILTY, "Let's see what you can make then.")
                     stage = 48
                 }
 
                 2 -> {
-                    player(FaceAnim.HALF_GUILTY, "I'll give it a miss, thanks.")
+                    player(Chathead.HALF_GUILTY, "I'll give it a miss, thanks.")
                     stage = 49
                 }
 
                 3 -> {
-                    player(FaceAnim.HALF_GUILTY, "Can't I just make my own?")
+                    player(Chathead.HALF_GUILTY, "Can't I just make my own?")
                     stage = 52
                 }
             }
@@ -185,7 +185,7 @@ class LeonDialogue(player: Player? = null) : Dialogue(player) {
 
             49 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Well, if you ever find yourself in need of that innovative",
                     "edge, you know who to contact.",
                 )
@@ -193,13 +193,13 @@ class LeonDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             50 -> {
-                player(FaceAnim.HALF_GUILTY, "Er, yes, of course.")
+                player(Chathead.HALF_GUILTY, "Er, yes, of course.")
                 stage = 54
             }
 
             51 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "Yes, I suppose you could, although you'll need a steady hand with",
                     "a knife and chisel.",
                 )
@@ -208,7 +208,7 @@ class LeonDialogue(player: Player? = null) : Dialogue(player) {
 
             52 -> {
                 npc(
-                    FaceAnim.HALF_GUILTY,
+                    Chathead.HALF_GUILTY,
                     "The bolts have an unusual diameter, but basically you'll",
                     "just need to be able to carve kebbit spikes into",
                     "straight shafts.",
@@ -217,7 +217,7 @@ class LeonDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             53 -> {
-                player(FaceAnim.HALF_GUILTY, "Great; thanks.")
+                player(Chathead.HALF_GUILTY, "Great; thanks.")
                 stage = 54
             }
             54 -> end()

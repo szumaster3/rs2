@@ -8,7 +8,7 @@ import core.api.removeItem
 import core.api.replaceSlot
 import core.api.sendNPCDialogue
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -49,10 +49,10 @@ class BobDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.FURIOUS, "Get yer own!").also { stage = END_DIALOGUE }
-            1 -> npc(FaceAnim.HAPPY, "Yes! I buy and sell axes! Take your pick or axe!").also { stage++ }
+            0 -> npc(Chathead.FURIOUS, "Get yer own!").also { stage = END_DIALOGUE }
+            1 -> npc(Chathead.HAPPY, "Yes! I buy and sell axes! Take your pick or axe!").also { stage++ }
             2 -> end().also { openNpcShop(player, npc.id) }
-            3 -> sendNPCDialogue(player, npc.id, "Of course I'll repair it, though the materials may cost you. Just hand me the item and I'll have a look.", FaceAnim.FRIENDLY).also { stage = END_DIALOGUE }
+            3 -> sendNPCDialogue(player, npc.id, "Of course I'll repair it, though the materials may cost you. Just hand me the item and I'll have a look.", Chathead.FRIENDLY).also { stage = END_DIALOGUE }
             4 -> when {
                 Diary.canClaimLevelRewards(player, DiaryType.LUMBRIDGE, level) -> player("I've done all the medium tasks in my Lumbridge", "Achievement Diary.").also { stage = 13 }
                 Diary.canReplaceReward(player, DiaryType.LUMBRIDGE, level) -> player("I've seemed to have lost my explorer's ring...").also { stage = 17 }
@@ -63,30 +63,30 @@ class BobDialogue(player: Player? = null) : Dialogue(player) {
                     Topic("See you later.", END_DIALOGUE)
                 )
             }
-            6 ->  npcl(FaceAnim.FRIENDLY, "Ah, well it's a diary that helps you keep track of particular achievements you've made in the world of " + GameWorld.settings!!.name + ". In Lumbridge and Draynor i can help you discover some very useful things indeed.").also { stage++ }
-            7 ->  npc(FaceAnim.FRIENDLY, "Eventually with enough exploration you will be", "rewarded for your explorative efforts.").also { stage++ }
-            8 ->  npc(FaceAnim.FRIENDLY, "You can access your Achievement Diary by going to", "the Quest Journal. When you've opened the Quest", "Journal click on the green star icon on the top right", "hand corner. This will open the diary.").also { stage = 4 }
-            9 ->  npc(FaceAnim.FRIENDLY, "Ah, well there are different rewards for each", "Achievement Diary. For completing the Lumbridge and", "Draynor diary you are presented with an explorer's", "ring.").also { stage++ }
-            10 -> npc(FaceAnim.FRIENDLY, "This ring will become increasingly useful with each", "section of the diary that you complete.").also { stage = 4 }
-            11 -> npc(FaceAnim.FRIENDLY, "You need to complete the tasks so that they're all ticked", "off, then you can claim your reward. Most of them are", "straightforward although you might find some required", "quests to be started, if not finished.").also { stage++ }
-            12 -> npc(FaceAnim.FRIENDLY, "To claim the explorer's ring speak to Explorer Jack", " in Lumbridge, Ned in Draynor Village or myself.").also { stage = 4 }
-            13 -> npc(FaceAnim.FRIENDLY, "Yes I see that, you'll be wanting your", "reward then I assume?").also { stage++ }
-            14 -> player(FaceAnim.HALF_GUILTY, "Yes please.").also { stage++ }
+            6 ->  npcl(Chathead.FRIENDLY, "Ah, well it's a diary that helps you keep track of particular achievements you've made in the world of " + GameWorld.settings!!.name + ". In Lumbridge and Draynor i can help you discover some very useful things indeed.").also { stage++ }
+            7 ->  npc(Chathead.FRIENDLY, "Eventually with enough exploration you will be", "rewarded for your explorative efforts.").also { stage++ }
+            8 ->  npc(Chathead.FRIENDLY, "You can access your Achievement Diary by going to", "the Quest Journal. When you've opened the Quest", "Journal click on the green star icon on the top right", "hand corner. This will open the diary.").also { stage = 4 }
+            9 ->  npc(Chathead.FRIENDLY, "Ah, well there are different rewards for each", "Achievement Diary. For completing the Lumbridge and", "Draynor diary you are presented with an explorer's", "ring.").also { stage++ }
+            10 -> npc(Chathead.FRIENDLY, "This ring will become increasingly useful with each", "section of the diary that you complete.").also { stage = 4 }
+            11 -> npc(Chathead.FRIENDLY, "You need to complete the tasks so that they're all ticked", "off, then you can claim your reward. Most of them are", "straightforward although you might find some required", "quests to be started, if not finished.").also { stage++ }
+            12 -> npc(Chathead.FRIENDLY, "To claim the explorer's ring speak to Explorer Jack", " in Lumbridge, Ned in Draynor Village or myself.").also { stage = 4 }
+            13 -> npc(Chathead.FRIENDLY, "Yes I see that, you'll be wanting your", "reward then I assume?").also { stage++ }
+            14 -> player(Chathead.HALF_GUILTY, "Yes please.").also { stage++ }
             15 -> {
                 Diary.flagRewarded(player, DiaryType.LUMBRIDGE, level)
-                npc(FaceAnim.FRIENDLY, "This ring is a representation of the adventures you", "went on to complete your tasks.").also { stage++ }
+                npc(Chathead.FRIENDLY, "This ring is a representation of the adventures you", "went on to complete your tasks.").also { stage++ }
             }
-            16 -> player(FaceAnim.HAPPY, "Wow, thanks!").also { stage = END_DIALOGUE }
+            16 -> player(Chathead.HAPPY, "Wow, thanks!").also { stage = END_DIALOGUE }
             17 -> {
                 Diary.grantReplacement(player, DiaryType.LUMBRIDGE, level)
-                npc(FaceAnim.FRIENDLY, "You better be more careful this time.")
+                npc(Chathead.FRIENDLY, "You better be more careful this time.")
                 stage = END_DIALOGUE
             }
             18 -> showTopics(
                 Topic("Yes, please.",20),
                 Topic("No, thank you.",19),
             )
-            19 -> player(FaceAnim.NEUTRAL, "On second thoughts, no thanks.").also { stage = END_DIALOGUE }
+            19 -> player(Chathead.NEUTRAL, "On second thoughts, no thanks.").also { stage = END_DIALOGUE }
             20 -> {
                 end()
                 if (!npc.isActive || !player.location.withinMaxnormDistance(npc.location, 1)) return true

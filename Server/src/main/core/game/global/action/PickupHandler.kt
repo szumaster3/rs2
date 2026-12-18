@@ -3,7 +3,7 @@ package core.game.global.action
 import content.data.GodType
 import content.global.skill.runecrafting.item.RunePouch
 import core.api.*
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.event.PickUpEvent
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.info.LogType
@@ -116,7 +116,7 @@ object PickupHandler {
                 player,
                 NPCs.STRENGTH_REFERREE2_4300,
                 "Hey! You can't take that, it's guild property. Take one from the pile.",
-                FaceAnim.FURIOUS,
+                Chathead.FURIOUS,
             )
             return false
         }

@@ -2,7 +2,7 @@ package content.region.asgarnia.port_sarim.dialogue
 
 import core.api.*
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
@@ -20,21 +20,21 @@ class PortSarimBartenderDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        player(FaceAnim.FRIENDLY, "Good day to you!")
+        player(Chathead.FRIENDLY, "Good day to you!")
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> npc(FaceAnim.HAPPY, "Hello there!").also { stage++ }
+            0 -> npc(Chathead.HAPPY, "Hello there!").also { stage++ }
             1 -> sendOptions(player, "Choose an option:", "Could I buy a beer, please.", "Bye, then.").also { stage++ }
             2 -> when (buttonId) {
-                1 -> player(FaceAnim.HALF_ASKING, "Could I buy a beer, please?").also { stage++ }
-                2 -> player(FaceAnim.FRIENDLY, "Bye, then.").also { stage = 6 }
+                1 -> player(Chathead.HALF_ASKING, "Could I buy a beer, please?").also { stage++ }
+                2 -> player(Chathead.FRIENDLY, "Bye, then.").also { stage = 6 }
             }
 
-            3 -> npc(FaceAnim.FRIENDLY, "Sure, that will be two gold coins, please.").also { stage++ }
-            4 -> player(FaceAnim.FRIENDLY, "Okay, here you go.").also { stage++ }
+            3 -> npc(Chathead.FRIENDLY, "Sure, that will be two gold coins, please.").also { stage++ }
+            4 -> player(Chathead.FRIENDLY, "Okay, here you go.").also { stage++ }
             5 -> {
                 end()
                 if (!removeItem(player, Item(Items.COINS_995, 2))) {
@@ -45,7 +45,7 @@ class PortSarimBartenderDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
 
-            6 -> npc(FaceAnim.FRIENDLY, "Come back soon!").also { stage = END_DIALOGUE }
+            6 -> npc(Chathead.FRIENDLY, "Come back soon!").also { stage = END_DIALOGUE }
         }
         return true
     }

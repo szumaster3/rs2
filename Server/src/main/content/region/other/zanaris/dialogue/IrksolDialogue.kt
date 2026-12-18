@@ -2,7 +2,7 @@ package content.region.other.zanaris.dialogue
 
 import core.api.openNpcShop
 import core.game.dialogue.Dialogue
-import core.game.dialogue.FaceAnim
+import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
@@ -25,10 +25,10 @@ class IrksolDialogue(player: Player? = null) : Dialogue(player) {
         when (stage) {
             0 -> options("I'm interested in these deals.", "No thanks, just browsing.").also { stage++ }
             1 -> when (buttonId) {
-                1 -> player(FaceAnim.NEUTRAL, "I'm interested in these deals.").also { stage++ }
+                1 -> player(Chathead.NEUTRAL, "I'm interested in these deals.").also { stage++ }
                 2 -> player("No thanks, just browsing.").also { stage = 4 }
             }
-            2 -> npcl(FaceAnim.FRIENDLY, "Aha! A connoisseur! Check out these beauties!").also { stage++ }
+            2 -> npcl(Chathead.FRIENDLY, "Aha! A connoisseur! Check out these beauties!").also { stage++ }
             3 -> {
                 end()
                 openNpcShop(player, NPCs.IRKSOL_566)
