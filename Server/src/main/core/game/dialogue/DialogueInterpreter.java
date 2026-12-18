@@ -235,15 +235,28 @@ public final class DialogueInterpreter {
     }
 
     public Component sendDestroyItem(int id, String message) {
-        if (message == null) {
-            message = ItemDefinition.forId(id).getConfiguration(
-                    ItemConfigParser.DESTROY_MESSAGE, "Are you sure you want to destroy this object?");
+        ItemDefinition definition = ItemDefinition.forId(id);
+
+        String text = message != null ? message : definition.getConfiguration(ItemConfigParser.DESTROY_MESSAGE,
+                "Are you sure you want to destroy this object?"
+        );
+
+        if (text.length() > 200 && !text.contains("<br>")) {
+            int split = text.indexOf(' ', text.length() / 2);
+            if (split != -1) {
+                text = text.substring(0, split) + "<br>" + text.substring(split + 1);
+            }
         }
-        player.getInterfaceManager().openChatbox(Components.CONFIRM_DESTROY_94);
-        player.getPacketDispatch().sendString(message, Components.CONFIRM_DESTROY_94, 7);
-        player.getPacketDispatch().sendString(ItemDefinition.forId(id).getName(), Components.CONFIRM_DESTROY_94, 8);
-        player.getPacketDispatch().sendItemOnInterface(id, 1, Components.CONFIRM_DESTROY_94, 9);
-        return player.getInterfaceManager().chatbox;
+
+        var dispatch = player.getPacketDispatch();
+        var manager = player.getInterfaceManager();
+
+        dispatch.sendString(text, Components.CONFIRM_DESTROY_94, 7);
+        dispatch.sendString(definition.getName(), Components.CONFIRM_DESTROY_94, 8);
+        dispatch.sendItemOnInterface(id, 1, Components.CONFIRM_DESTROY_94, 9);
+
+        manager.openChatbox(Components.CONFIRM_DESTROY_94);
+        return manager.chatbox;
     }
 
     public Component sendPlaneMessageWithBlueTitle(String title, String... messages) {

@@ -251,7 +251,12 @@ enum class Storable(
     BlackNaval(Items.BLACK_NAVAL_SHIRT_13185, intArrayOf(Items.BLACK_NAVAL_SHIRT_8956, Items.BLACK_NAVY_SLACKS_8995, Items.BLACK_TRICORN_HAT_8963), type = StorableType.ARMOUR_CASE),
     PurpleNaval(Items.PURPLE_NAVAL_SHIRT_13186, intArrayOf(Items.PURPLE_TRICORN_HAT_8964, Items.PURPLE_NAVAL_SHIRT_8957, Items.PURPLE_NAVY_SLACKS_8996), type = StorableType.ARMOUR_CASE),
     GreyNaval(Items.GREY_NAVAL_SHIRT_13187, intArrayOf(Items.GREY_TRICORN_HAT_8965, Items.GREY_NAVAL_SHIRT_8958, Items.GREY_NAVY_SLACKS_8997), type = StorableType.ARMOUR_CASE),
-    EliteBlackArmour(Items.ELITE_BLACK_PLATEBODY_14492, intArrayOf(Items.ELITE_BLACK_FULL_HELM_14494, Items.ELITE_BLACK_PLATEBODY_14492, Items.ELITE_BLACK_PLATELEGS_14490), type = StorableType.ARMOUR_CASE);
+    EliteBlackArmour(Items.ELITE_BLACK_PLATEBODY_14492, intArrayOf(Items.ELITE_BLACK_FULL_HELM_14494, Items.ELITE_BLACK_PLATEBODY_14492, Items.ELITE_BLACK_PLATELEGS_14490), type = StorableType.ARMOUR_CASE),
+    SerjeantCap(Items.SERJEANT_CAP_15021, intArrayOf(Items.SERJEANT_CAP_15336), type = StorableType.ARMOUR_CASE),
+    CommanderCap(Items.COMMANDER_CAP_15027, intArrayOf(Items.COMMANDER_CAP_15337), type = StorableType.ARMOUR_CASE),
+    WarChiefCap(Items.WAR_CHIEF_CAP_15033, intArrayOf(Items.WAR_CHIEF_CAP_15338), type = StorableType.ARMOUR_CASE),
+    LordMarshalCap(Items.LORD_MARSHAL_CAP_15039, intArrayOf(Items.LORD_MARSHAL_CAP_15339), type = StorableType.ARMOUR_CASE),
+    ;
 
     companion object {
         private val byType by lazy { values().groupBy { it.type } }

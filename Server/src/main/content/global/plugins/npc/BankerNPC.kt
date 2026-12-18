@@ -23,10 +23,14 @@ import shared.consts.NPCs
 class BankerNPC : AbstractNPC, InteractionListener {
 
     companion object {
-        /** Lunar Isle bank region ID */
+        /**
+         * Lunar Isle bank region ID
+         */
         private const val LUNAR_ISLE_BANK_REGION = 8253
 
-        /** IDs of banker NPCs handled by this plugin */
+        /**
+         * IDs of banker NPCs handled by this plugin
+         */
         val NPC_IDS = intArrayOf(
             NPCs.SIRSAL_BANKER_4519, NPCs.AIDE_TUTOR_BANKER_4907, NPCs.JADE_4296, NPCs.AFR_OGRESS_BANKER1_7049, NPCs.AFR_OGRESS_BANKER2_7050,
             NPCs.SWAN_ARNOLD_3824, NPCs.BANKER_6538, NPCs.ATVAR_COOKGUILD_BANKER01_44, NPCs.ATVAR_COOKGUILD_BANKER02_45, NPCs.BANKER1_494, NPCs.BANKER2_495,
@@ -36,7 +40,7 @@ class BankerNPC : AbstractNPC, InteractionListener {
             NPCs.STONEMASON_5261, NPCs.DORGESH_FEMALE_BANKER_5776, NPCs.DORGESH_MALE_BANKER_5777, NPCs.BANKER_5912, NPCs.BANKER_5913, NPCs.FALADOR_BANKER_6200,
             NPCs.BANKER_6532, NPCs.BANKER_6533, NPCs.BANKER_6534, NPCs.BANKER_6535,
             NPCs.HVH_BANKER_7605, NPCs.GUNDAI_902, NPCs.AHOY_GHOST_BANKER_1702, NPCs.GNOME_BANKER_166, NPCs.ELID_BANKER_3046,
-            NPCs.MAGNUS_GRAM_5488, NPCs.TZHAAR_BANKER_2619, NPCs.CORNELIUS_3568
+            NPCs.MAGNUS_GRAM_5488, NPCs.TZHAAR_BANKER_2619, NPCs.CORNELIUS_3568, NPCs.BANKER_8948
         )
 
         /**
