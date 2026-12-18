@@ -67,7 +67,7 @@ class GertrudeDialogue(player: Player? = null) : Dialogue(player) {
             230 -> npc(Chathead.HALF_GUILTY, "Hello again, did you manage to find Shilop? I can't keep", "an eye on him for the life of me.").also { stage++ }
             231 -> player(Chathead.HALF_GUILTY, "He does seem quite a handful.").also { stage++ }
             232 -> npc(Chathead.HALF_GUILTY, "You have no idea! Did he help at all?").also { stage++ }
-            233 -> player(Chathead.OLD_NORMAL, "I think so, I'm just going to look now.").also { stage++ }
+            233 -> player(Chathead.HALF_GUILTY, "I think so, I'm just going to look now.").also { stage++ }
             234 -> npc(Chathead.HAPPY, "Thanks again adventurer!").also { stage = END_DIALOGUE }
             236 -> npc(Chathead.HALF_ASKING, "Hello. How's it going? Any luck?").also { stage++ }
             237 -> player(Chathead.NEUTRAL, "Yes, I've found Fluffs!").also { stage++ }
