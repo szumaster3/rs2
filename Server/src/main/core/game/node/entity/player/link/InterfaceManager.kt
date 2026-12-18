@@ -10,7 +10,6 @@ import core.api.isQuestComplete
 import core.api.log
 import core.cache.Cache
 import core.cache.def.impl.IfaceDefinition
-import core.game.component.CloseEvent
 import core.game.component.Component
 import core.game.component.InterfaceType
 import core.game.dialogue.ItemDialogue
@@ -72,13 +71,22 @@ class InterfaceManager(val player: Player) {
      * @param component The modal root component.
      * @return The modal if it remains active after open callbacks, or null.
      */
-    fun openModalPane(component: Component): Component? {
+    fun openModalPane(component: Component): Component? = openMain(component, modal = true)
+
+    private fun openMain(component: Component, modal: Boolean): Component? {
         prepareAttachmentSession()
         if (!close()) return null
-        modalPane = component.id
-        opened = component
-        PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, component.id, 0))
-        component.openModal(player)
+        if (modal) {
+            modalPane = component.id
+            opened = component
+            PacketRepository.send(Encoders578.IF_OPENTOP, WindowsPaneContext(player, component.id, 0))
+            component.openModal(player)
+        } else {
+            if (component.id == 775 || component.id == 795) component.definition!!.type = InterfaceType.VIEWPORT
+            component.open(player)
+            if (opened != null && opened !== component) return null
+            opened = component
+        }
         if (opened !== component) return null
         val afterOpen = component.afterOpen
         component.afterOpen = null
@@ -148,11 +156,6 @@ class InterfaceManager(val player: Player) {
     var overlay: Component? = null
 
     /**
-     * Unused wilderness overlay reference.
-     */
-    private val wildyOverlay: Component? = null
-
-    /**
      * Selected logical tab slot, or -1 when no tab is selected.
      */
     @JvmField
@@ -167,26 +170,7 @@ class InterfaceManager(val player: Player) {
      */
     @JvmOverloads
     fun openWindowsPane(windowsPane: Component, overlap: Boolean = false): Component {
-        prepareAttachmentSession()
-        this.windowsPane = windowsPane
-        if (windowsPane.definition!!.type != InterfaceType.WINDOW_PANE) {
-            log(
-                this.javaClass,
-                Log.WARN,
-                "Set interface type to WINDOW_PANE for component " + windowsPane.id + ", definition requires updating!"
-            )
-            windowsPane.definition.type = InterfaceType.WINDOW_PANE
-        }
-
-        PacketRepository.send(
-            Encoders578.IF_OPENTOP,
-            WindowsPaneContext(player, windowsPane.id, if (overlap) 1 else 0)
-        )
-        windowsPane.open(player)
-        refreshGravestoneTimer()
-
-        if (opened != null) player.dispatch(InterfaceOpenEvent(opened!!))
-
+        openWindowsPane(windowsPane, if (overlap) 1 else 0)
         return windowsPane
     }
 
@@ -212,7 +196,7 @@ class InterfaceManager(val player: Player) {
         windowsPane.open(player)
         refreshGravestoneTimer()
 
-        if (opened != null) player.dispatch(InterfaceOpenEvent(opened!!))
+        player.dispatch(InterfaceOpenEvent(windowsPane))
     }
 
     /**
@@ -231,22 +215,7 @@ class InterfaceManager(val player: Player) {
      * @param component The component to open.
      * @return The main component remaining after callbacks, or null.
      */
-    fun open(component: Component): Component? {
-        if (!close()) {
-            return null
-        }
-        // These two interfaces use script709 via their own viewport sizing hooks.
-        if (component.id == 775 || component.id == 795) component.definition!!.type = InterfaceType.VIEWPORT
-        component.open(player)
-
-        opened = component
-        val afterOpen = component.afterOpen
-        component.afterOpen = null
-        afterOpen?.invoke()
-        if (opened === component) player.dispatch(InterfaceOpenEvent(component))
-
-        return opened
-    }
+    fun open(component: Component): Component? = openMain(component, modal = false)
 
     /**
      * Returns whether a main interface component is active.
@@ -268,54 +237,43 @@ class InterfaceManager(val player: Player) {
      * @return True if no main component was open or none remains; false otherwise.
      */
     fun close(): Boolean {
-        val wasOpened = opened
+        val closing = opened
+        if (overlay?.id == Components.TOTAL_BLACKNESS_333) closeOverlay()
+        if (closing == null || opened !== closing) return opened == null
+        if (!closing.close(player) || opened !== closing) return opened == null
 
-        // Component 333 is an immediate(no-fading) full-screen HD-mode black screen which auto-clears when interrupted.
-        if (overlay != null && overlay!!.id == Components.TOTAL_BLACKNESS_333) {
-            closeOverlay()
+        opened = null
+        if (modalPane == closing.id) {
+            closeModalAttachments(closing.id)
+            modalPane = null
+            val newRoot = Gameframe.root(player.session?.clientInfo?.isResizable == true)
+            val restoreType = if (closing.id == Components.WORLDMAP_755) 2 else 0
+            relocateGameframe(windowPaneId, newRoot, restoreType)
+        } else {
+            closeAttachment(closing)
         }
+        val afterClose = closing.afterClose
+        closing.afterClose = null
+        player.dispatch(InterfaceCloseEvent(closing))
+        afterClose?.invoke()
+        if (opened == null) restoreInputAfterClose(closing)
+        return opened == null
+    }
 
-        if (wasOpened != null && wasOpened.close(player) && opened === wasOpened) {
-            opened = null
-            if (modalPane == wasOpened.id) {
-                closeModalAttachments(wasOpened.id)
-                modalPane = null
-                val oldRoot = windowPaneId
-                val newRoot = Gameframe.root(player.session?.clientInfo?.isResizable == true)
-                // WorldMap switches the client renderer. IF_OPENTOP type 2 invokes
-                // the native world-map cleanup and restores the previous renderer.
-                val restoreType = if (wasOpened.id == Components.WORLDMAP_755) 2 else 0
-                relocateGameframe(oldRoot, newRoot, restoreType)
-            } else {
-                closeAttachment(wasOpened)
+    private fun restoreInputAfterClose(closing: Component) {
+        val stage = player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1)
+        if (!player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false) && stage in 0..72) {
+            val acceptedDesign = stage == 0 && closing.id == 900 && player.getAttribute("char-design:accepted", false)
+            if (!acceptedDesign && !player.isArtificial && !hasChatbox() && player.dialogueInterpreter.dialogue == null) {
+                TutorialStage.load(player, stage, false)
             }
-            val afterClose = wasOpened.afterClose
-            wasOpened.afterClose = null
-            player.dispatch(InterfaceCloseEvent(wasOpened))
-            afterClose?.invoke()
+            return
         }
-
-        if (wasOpened != null && opened == null) {
-            val tutorialComplete = player.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false)
-            val tutorialStage = player.getAttribute(GameAttributes.TUTORIAL_STAGE, -1)
-            if (!tutorialComplete && tutorialStage in 0..72) {
-                // Closing an unrelated window must not replace an existing instruction
-                // or restart a stage (which may schedule scripts and reset hints).
-                if (!player.isArtificial && !hasChatbox() && player.dialogueInterpreter.dialogue == null &&
-                    !(tutorialStage == 0 && wasOpened.id == 900 && player.getAttribute("char-design:accepted", false))) {
-                    TutorialStage.load(player, tutorialStage, false)
-                }
-            } else {
-                if (player.getAttribute<Any?>("runscript", null) != null) {
-                    player.removeAttribute("runscript")
-                    player.removeAttribute("input-type")
-                    player.removeAttribute("parseamount")
-                    player.packetDispatch.sendRunScript(101, "")
-                }
-            }
-        }
-
-        return wasOpened == null || opened == null
+        if (player.getAttribute<Any?>("runscript", null) == null) return
+        player.removeAttribute("runscript")
+        player.removeAttribute("input-type")
+        player.removeAttribute("parseamount")
+        player.packetDispatch.sendRunScript(101, "")
     }
 
     /**
@@ -414,9 +372,6 @@ class InterfaceManager(val player: Player) {
             component.definition.type = InterfaceType.SINGLE_TAB
         }
         component.open(player)
-        if (component.closeEvent == null) {
-            component.closeEvent = CloseEvent { player: Player?, c: Component? -> true }
-        }
         return component.also { singleTab = it }
     }
 
@@ -426,9 +381,9 @@ class InterfaceManager(val player: Player) {
      * @return Always true, including when closure is vetoed.
      */
     fun closeSingleTab(): Boolean {
-        if (singleTab != null && close(singleTab!!)) {
-            singleTab = null
-        }
+        val tab = singleTab ?: return true
+        if (!close(tab)) return false
+        if (singleTab === tab) singleTab = null
         return true
     }
 
@@ -508,86 +463,50 @@ class InterfaceManager(val player: Player) {
      * Restores missing or hidden gameplay tabs, extra tabs and eligible follower details.
      */
     fun restoreTabs() {
+        rebuildTabs(restore = true)
+        if (currentTabIndex == -1) setViewedTab(3)
+    }
+
+    fun openDefaultTabs() {
+        rebuildTabs(restore = false)
+        if (player.properties.autocastSpell != null) AutocastManager.restore(player)
+    }
+
+    private fun defaultTab(slot: Int): Component = when (slot) {
+        0 -> player.getExtension<WeaponInterface>(WeaponInterface::class.java)
+            ?: WeaponInterface(player).also { player.addExtension(WeaponInterface::class.java, it) }
+        6 -> Component(player.spellBookManager.spellBook)
+        else -> Component(DEFAULT_TABS[slot])
+    }
+
+    private fun rebuildTabs(restore: Boolean) {
         prepareAttachmentSession()
         val restoreLogout = removedTabSlots[14]
         removedTabSlots.fill(false)
         followerTabRemoved = false
-        if (!isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, AREA_TASKS_TAB), Components.AREA_TASK_259)) {
-            openExtraTab(AREA_TASKS_TAB, Components.AREA_TASK_259)
-        }
-        if (!isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, NOTES_TAB), NotesInterface.ID)) {
-            openExtraTab(NOTES_TAB, NotesInterface.ID)
-        }
-        for (i in tabs.indices) {
-            val tab = tabs[i]
+        val checkAttachments = player.session?.isActive == true && !player.isArtificial && Gameframe.isGameframe(windowPaneId)
+        for (slot in tabs.indices) {
+            val tab = if (restore) tabs[slot] else null
+            val index = if (slot == 14) LOGOUT_TAB else protocolTabIndex(slot)
             if (tab == null) {
-                when (i) {
-                    0 -> {
-                        var inter = player.getExtension<WeaponInterface>(WeaponInterface::class.java)
-                        if (inter == null) {
-                            player.addExtension(
-                                WeaponInterface::class.java,
-                                WeaponInterface(player).also { inter = it })
-                        }
-                        openTab(0, inter)
-                    }
-
-                    6 -> openTab(6, Component(player.spellBookManager.spellBook)) // Magic
-                    7 -> openTab(7, Component(891))
-
-                    else -> openTab(i, Component(DEFAULT_TABS[i]))
-                }
-            } else if (tab.isHidden || (player.session?.isActive == true && !player.isArtificial &&
-                    Gameframe.isGameframe(windowPaneId) && !isAttached(windowPaneId,
-                        Gameframe.tabChild(windowPaneId, if (i == 14) LOGOUT_TAB else protocolTabIndex(i)), tab.id))) {
-                openTab(i, tab)
+                openTab(slot, defaultTab(slot))
+            } else if (tab.isHidden || (checkAttachments && !isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, index), tab.id))) {
+                openTab(slot, tab)
                 tab.isHidden = false
+            }
+            if (slot == 7) {
+                for ((extra, id) in listOf(AREA_TASKS_TAB to Components.AREA_TASK_259, NOTES_TAB to NotesInterface.ID)) {
+                    if (!restore || !isAttached(windowPaneId, Gameframe.tabChild(windowPaneId, extra), id)) {
+                        openExtraTab(extra, id)
+                    }
+                }
             }
         }
         restoreFollowerDetails()
         if (restoreLogout || logoutButtonHidden) applyLogoutButtonVisibility()
-        if (currentTabIndex == -1) setViewedTab(3)
     }
 
-    /**
-     * Initializes default gameplay tabs, extra tabs, eligible follower details and saved autocast state.
-     */
-    fun openDefaultTabs() {
-        prepareAttachmentSession()
-        val restoreLogout = removedTabSlots[14]
-        removedTabSlots.fill(false)
-        followerTabRemoved = false
-        var inter = player.getExtension<WeaponInterface>(WeaponInterface::class.java)
-        if (inter == null) {
-            player.addExtension(WeaponInterface::class.java, WeaponInterface(player).also { inter = it })
-        }
-        openTab(0, inter)
-        openTab(1, Component(Components.STATS_320))
-        openTab(2, Component(190))
-        openTab(3, Component(Components.INVENTORY_149))
-        openTab(4, Component(Components.WORNITEMS_387))
-        openTab(5, Component(Components.PRAYER_271))
-        openTab(6, Component(player.spellBookManager.spellBook))
-        openTab(7, Component(891))
-        openExtraTab(AREA_TASKS_TAB, Components.AREA_TASK_259)
-        openExtraTab(NOTES_TAB, NotesInterface.ID)
-        openTab(8, Component(Components.FRIENDS2_550))
-        openTab(9, Component(Components.IGNORE2_551))
-        openTab(10, Component(Components.CLANJOIN_589))
-        openTab(11, Component(Components.OPTIONS_261))
-        openTab(12, Component(Components.EMOTES_464))
-        openTab(13, Component(Components.MUSIC_V3_187))
-        openTab(14, Component(Components.LOGOUT_182))
-        restoreFollowerDetails()
-        if (restoreLogout || logoutButtonHidden) applyLogoutButtonVisibility()
-        if (player.properties.autocastSpell != null) {
-            AutocastManager.restore(player)
-        }
-    }
-
-    /**
-     * Attaches status orbs, enables eligible summoning UI and synchronizes gameframe indicators.
-     */
+    /** Attach status orbs to the active gameframe. */
     fun openInfoBars() {
         //Hp orb
         PacketRepository.send(
@@ -808,7 +727,8 @@ class InterfaceManager(val player: Player) {
      * @property id The attached group id.
      * @property walkable Whether the attachment uses the walkable subinterface type.
      */
-    private data class Attachment(val id: Int, val walkable: Boolean)
+    // A replacement in the same slot is a new attachment even if its group and type match.
+    private class Attachment(val id: Int, val walkable: Boolean)
     /**
      * Subinterface attachments keyed by packed parent and child IDs.
      */
@@ -903,6 +823,7 @@ class InterfaceManager(val player: Player) {
             eventOverrides.clear()
             paramOverrides.clear()
             attachmentSession = session
+            gravestoneTimerSent = false
             modalPane = null
             logoutButtonHidden = false
             removedTabSlots.fill(false)
@@ -942,17 +863,22 @@ class InterfaceManager(val player: Player) {
         val eventRanges = eventOverrides.filterKeys { it ushr 16 == id }
         val paramRanges = paramOverrides.filterKeys { it ushr 16 == id }
         PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, parent, child, id, attachment.walkable))
+        replayProperties(eventRanges, paramRanges)
+        return true
+    }
+
+    private fun replayProperties(events: Map<Int, List<PropertyRange>>, params: Map<Int, List<PropertyRange>>) {
         for ((encoder, properties) in listOf(
-            Encoders578.SET_INTERFACE_SETTINGS to eventRanges,
-            Encoders578.WIDGETSTRUCT_SETTING to paramRanges,
+            Encoders578.SET_INTERFACE_SETTINGS to events,
+            Encoders578.WIDGETSTRUCT_SETTING to params,
         )) {
             for ((hash, ranges) in properties) {
                 for (range in ranges) {
-                    PacketRepository.send(encoder, AccessMaskContext(player, range.value, hash and 65535, id, range.first, range.last))
+                    PacketRepository.send(encoder, AccessMaskContext(player, range.value,
+                        hash and 65535, hash ushr 16, range.first, range.last))
                 }
             }
         }
-        return true
     }
 
     /**
@@ -1038,100 +964,88 @@ class InterfaceManager(val player: Player) {
      */
     fun closeFromClient(): Boolean {
         prepareAttachmentSession()
-        val removed = mutableSetOf<Int>()
-        fun collect(key: Int) {
-            if (!removed.add(key)) return
-            val group = attachments[key]?.id ?: return
-            attachments.filter { (hash, value) -> hash ushr 16 == group && value.walkable }
-                .keys.toList().forEach(::collect)
-        }
-        attachments.filterValues { !it.walkable }.keys.toList().forEach(::collect)
-        val lost = removed.mapNotNull { attachments[it] }
-        val previousComponents = listOfNotNull(opened, chatbox, singleTab, overlay) + tabs.filterNotNull()
-        fun wasLost(attachment: Attachment) = lost.any { it === attachment }
-        fun lostComponent(component: Component?) = component != null &&
-            previousComponents.any { it === component } && lost.any { it.id == component.id } &&
-            attachments.values.none { it.id == component.id && !wasLost(it) }
-
+        val dismissed = dismissedAttachments()
+        val previous = managedComponents()
         val accepted = close()
-        var vetoed = false
-        if (accepted) {
-            // Finish managed components that the client dismissed, without touching
-            // protected instructions or replacement instances.
-            if (lostComponent(chatbox) && !isProtectedTutorialInstruction() && !interruptChatbox()) vetoed = true
-            val side = singleTab
-            if (lostComponent(side)) {
-                closeSingleTab()
-                if (singleTab === side) vetoed = true
-            }
-            val previousOverlay = overlay
-            if (lostComponent(previousOverlay)) {
-                closeOverlay()
-                if (overlay === previousOverlay) vetoed = true
-            }
-            for (slot in tabs.indices) {
-                val tab = tabs[slot] ?: continue
-                if (!lostComponent(tab)) continue
-                if (close(tab)) {
-                    if (tabs[slot] === tab) tabs[slot] = null
-                } else vetoed = true
-            }
-        }
+        val finished = accepted && finishDismissedComponents(previous, dismissed)
+        reconcileAttachments(dismissed, accepted)
+        return finished
+    }
 
-        // The accepted main close may have removed or relocated some attachments.
-        // Keep surviving managed components (including close vetoes); discard raw
-        // client-dismissed attachments with no remaining server owner.
-        val survivors = attachments.filterValues(::wasLost).toList()
-        val managedIds = (listOfNotNull(opened, chatbox, singleTab, overlay) + tabs.filterNotNull())
-            .map { it.id }.toSet()
-        val keep = mutableSetOf<Int>()
-        fun keepTree(key: Int) {
-            if (!keep.add(key)) return
-            val group = attachments[key]?.id ?: return
-            attachments.filter { (child, attachment) -> child ushr 16 == group &&
-                (attachment.walkable || wasLost(attachment)) }.keys.toList().forEach(::keepTree)
+    private fun managedComponents() =
+        listOfNotNull(opened, chatbox, singleTab, overlay) + tabs.filterNotNull()
+
+    private fun dismissedAttachments(): Set<Attachment> {
+        val dismissed = mutableSetOf<Attachment>()
+        fun collect(parent: Attachment) {
+            if (!dismissed.add(parent)) return
+            for ((key, child) in attachments) {
+                if (key ushr 16 == parent.id && child.walkable) collect(child)
+            }
         }
-        for ((key, attachment) in survivors) {
-            if (!accepted || attachment.id in managedIds) keepTree(key)
+        attachments.values.filterNot { it.walkable }.forEach(::collect)
+        return dismissed
+    }
+
+    private fun finishDismissedComponents(previous: List<Component>, dismissed: Set<Attachment>): Boolean {
+        // A close callback can replace a component or attach its group elsewhere.
+        fun needsClose(component: Component?): Boolean = component != null &&
+            previous.any { it === component } && dismissed.any { it.id == component.id } &&
+            attachments.values.none { it.id == component.id && it !in dismissed }
+
+        var finished = true
+        if (needsClose(chatbox) && !isProtectedTutorialInstruction() && !interruptChatbox()) finished = false
+        if (needsClose(singleTab) && !closeSingleTab()) finished = false
+        val closingOverlay = overlay
+        if (needsClose(closingOverlay)) {
+            closeOverlay()
+            if (overlay === closingOverlay) finished = false
         }
-        // A kept descendant also needs its client-dismissed parent.
-        var added: Boolean
-        do {
-            added = false
-            for ((key, attachment) in survivors) {
-                if (key !in keep && keep.any { it ushr 16 == attachment.id }) {
-                    keepTree(key)
-                    added = true
+        for (slot in tabs.indices) {
+            val tab = tabs[slot] ?: continue
+            if (!needsClose(tab)) continue
+            if (!close(tab)) finished = false
+            else if (tabs[slot] === tab) tabs[slot] = null
+        }
+        return finished
+    }
+
+    private fun reconcileAttachments(dismissed: Set<Attachment>, accepted: Boolean) {
+        val survivors = attachments.filterValues { it in dismissed }
+        if (survivors.isEmpty()) return
+
+        // Restore a retained component with its dismissed ancestors and nested panels.
+        val managedIds = managedComponents().map { it.id }.toSet()
+        val replay = linkedMapOf<Int, Attachment>()
+        fun retain(key: Int, panel: Attachment) {
+            if (key in replay) return
+            replay[key] = panel
+            for ((parentKey, parent) in survivors) {
+                if (parent.id == key ushr 16) retain(parentKey, parent)
+            }
+            for ((childKey, child) in attachments) {
+                if (childKey ushr 16 == panel.id && (child.walkable || child in dismissed)) {
+                    retain(childKey, child)
                 }
             }
-        } while (added)
-
-        val replay = attachments.filterKeys { it in keep }.toList()
-        val groups = replay.map { it.second.id }.toSet()
+        }
+        for ((key, panel) in survivors) {
+            if (!accepted || panel.id in managedIds) retain(key, panel)
+        }
+        val groups = replay.values.map { it.id }.toSet()
         val events = eventOverrides.filterKeys { it ushr 16 in groups }
         val params = paramOverrides.filterKeys { it ushr 16 in groups }
-        for ((key, attachment) in survivors) {
-            if (attachments[key] === attachment) removeAttachment(key)
-        }
-        // Reattach parents before descendants, because IF_OPENSUB replaces the
-        // group and clears its nested type-3 subinterfaces and access masks.
-        val pending = replay.toMutableList()
-        while (pending.isNotEmpty()) {
-            val next = pending.firstOrNull { (key, _) -> pending.none { it.second.id == key ushr 16 } }
-                ?: pending.first()
-            pending.remove(next)
-            val (key, attachment) = next
+        survivors.keys.forEach(::removeAttachment)
+
+        // IF_OPENSUB clears nested type-3 panels, so send parents first and masks last.
+        while (replay.isNotEmpty()) {
+            val key = replay.keys.firstOrNull { key -> replay.values.none { it.id == key ushr 16 } }
+                ?: replay.keys.first()
+            val panel = replay.remove(key) ?: continue
             PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player,
-                key ushr 16, key and 65535, attachment.id, attachment.walkable))
+                key ushr 16, key and 65535, panel.id, panel.walkable))
         }
-        for ((encoder, properties) in listOf(Encoders578.SET_INTERFACE_SETTINGS to events,
-            Encoders578.WIDGETSTRUCT_SETTING to params)) {
-            for ((hash, ranges) in properties) {
-                for (range in ranges) PacketRepository.send(encoder, AccessMaskContext(player,
-                    range.value, hash and 65535, hash ushr 16, range.first, range.last))
-            }
-        }
-        return accepted && !vetoed
+        replayProperties(events, params)
     }
 
     /**
@@ -1270,26 +1184,13 @@ class InterfaceManager(val player: Player) {
      * @return The matching component, or null if unavailable.
      */
     fun getComponent(componentId: Int): Component? {
-        if (opened != null && opened!!.id == componentId) {
-            return opened
-        }
-        if (chatbox != null && chatbox!!.id == componentId) {
-            return chatbox
-        }
-        if (singleTab != null && singleTab!!.id == componentId) {
-            return singleTab
-        }
-        if (overlay != null && overlay!!.id == componentId) {
-            return overlay
-        }
-        if ((modalPane ?: windowsPane?.id) == componentId && windowsPane?.id == componentId) {
-            return windowsPane
-        }
-        for (c in tabs) {
-            if (c != null && c.id == componentId) {
-                return c
-            }
-        }
+        prepareAttachmentSession()
+        opened?.takeIf { it.id == componentId }?.let { return it }
+        chatbox?.takeIf { it.id == componentId }?.let { return it }
+        singleTab?.takeIf { it.id == componentId }?.let { return it }
+        overlay?.takeIf { it.id == componentId }?.let { return it }
+        if (modalPane == null && windowsPane?.id == componentId) return windowsPane
+        tabs.firstOrNull { it?.id == componentId }?.let { return it }
         val extraTab = when (componentId) {
             Components.AREA_TASK_259 -> AREA_TASKS_TAB
             NotesInterface.ID -> NOTES_TAB
@@ -1300,7 +1201,6 @@ class InterfaceManager(val player: Player) {
         }
         // These directly attached widgets do not have a persistent gameplay Component.
         // Do not synthesize one for a closed/absent orb (notably pre-Wolf Whistle).
-        prepareAttachmentSession()
         val directChild = when (componentId) {
             Components.FILTERBUTTONS_751 -> if (isResizable) 15 else 20
             Components.TOPSTAT_RUN_750 -> if (isResizable) 171 else 137
@@ -1363,9 +1263,8 @@ class InterfaceManager(val player: Player) {
      * Closes the managed overlay and clears its reference if closure is accepted.
      */
     fun closeOverlay() {
-        if (overlay != null && close(overlay!!)) {
-            overlay = null
-        }
+        val closing = overlay ?: return
+        if (close(closing) && overlay === closing) overlay = null
     }
 
     /**

@@ -161,7 +161,7 @@ enum class Chathead(val animationId: Int) {
     DUST_DEVIL_SAD(8464),
     DUST_DEVIL_THINKING(8465),
 
-    EEK_NORMAL(12501),
+    EEK_NEUTRAL(12501),
     EEK_HAPPY(12502),
     EEK_SAD(12503),
 

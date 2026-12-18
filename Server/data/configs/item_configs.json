@@ -16739,9 +16739,10 @@
   {
     "shop_price": "565",
     "turn90cw_anim": "821",
-    "examine": "",
+    "examine": "The blade is covered with poison.",
     "walk_anim": "819",
     "durability": null,
+    "equipment_slot": "3",
     "turn90ccw_anim": "822",
     "turn180_anim": "820",
     "render_anim": "1426",
