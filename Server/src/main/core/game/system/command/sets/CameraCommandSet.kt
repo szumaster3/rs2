@@ -12,6 +12,31 @@ class CameraCommandSet : CommandSet(Privilege.ADMIN) {
     override fun defineCommands() {
 
         /*
+         * Command for setting the camera
+         * pitch and yaw angles.
+         */
+        define(
+            name = "anglecam",
+            privilege = Privilege.ADMIN,
+            usage = "::anglecam <lt>Pitch<gt> <lt>Yaw<gt>",
+            description = "Sets the camera pitch and yaw angles.",
+        ) { player, args ->
+            val pitch = args.getOrNull(1)?.toIntOrNull() ?: return@define
+            val yaw   = args.getOrNull(2)?.toIntOrNull() ?: return@define
+
+            if (pitch !in 128..384 || yaw !in 0..2047) {
+                sendMessage(player, "Pitch must be 128-384 and yaw must be 0-2047.")
+                return@define
+            }
+
+            sendMessage(
+                player,
+                "<col=8e7cc3><shad=000000>CAMERA ANGLE | settings:[pitch:$pitch, yaw:$yaw]</shad></col>",
+            )
+            PlayerCamera(player).forceAngle(pitch, yaw)
+        }
+
+        /*
          * Command for positioning the
          * camera to the given region-local coordinates.
          */
