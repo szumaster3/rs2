@@ -75,7 +75,7 @@ class ItemConfigParser {
                 for ((key, value) in e.entrySet()) {
                     val keyStr = key
                     if (value.isJsonNull) continue
-                    val valStr = value.toString().removeSurrounding("\"")
+                    val valStr = value.asString
                     if (valStr.isEmpty() || valStr == "null") continue
 
                     when (keyStr) {
