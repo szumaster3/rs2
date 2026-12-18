@@ -3,6 +3,8 @@ package content.region.misthalin.edgeville.monastery_guild.dialogue
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
+import core.game.dialogue.IfTopic
+import core.game.dialogue.Topic
 import core.game.global.Skillcape.isMaster
 import core.game.global.Skillcape.purchase
 import core.game.node.entity.npc.NPC
@@ -22,51 +24,24 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        if (isMaster(player, Skills.PRAYER)) {
-            player(FaceAnim.HALF_ASKING,"Can I buy a Skillcape of Prayer?")
-            stage = 200
-        } else if (inInventory(player, Items.HOLY_ELIXIR_13754, 1) &&
-            inInventory(
-                player,
-                Items.SPIRIT_SHIELD_13734,
-                1,
-            )
-        ) {
-            player(FaceAnim.HALF_ASKING,"Can you bless this spirit shield for me?")
-            stage = 100
-        } else {
-            options("What can you do to help a bold adventurer like myself?", "Praise be to Saradomin!")
-        }
+        showTopics(
+            Topic("What can you do to help a bold adventurer like myself?", 400),
+            Topic("Praise be to Saradomin!", 401),
+            IfTopic("Can I buy a Skillcape of Prayer?", 200, isMaster(player, Skills.PRAYER)),
+            IfTopic("Can you bless this spirit shield for me?", 100,
+                inInventory(player, Items.HOLY_ELIXIR_13754) && inInventory(player, Items.SPIRIT_SHIELD_13734)),
+        )
         return true
     }
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 ->
-                when (buttonId) {
-                    1 ->
-                        if (!inInventory(player, Items.UNBLESSED_SYMBOL_1716, 1)) {
-                            npcl(
-                                FaceAnim.HALF_GUILTY,
-                                "I can tell you about holy symbols or the Skillcape of Prayer.",
-                            ).also { stage++ }
-                        } else if (amountInInventory(player, Items.UNBLESSED_SYMBOL_1716) > 1) {
-                            npcl(
-                                FaceAnim.HALF_GUILTY,
-                                "Well I can bless those stars of Saradomin you have, or I could tell you about the Skillcape of Prayer!",
-                            ).also { stage = 9 }
-                        } else {
-                            npcl(
-                                FaceAnim.HALF_GUILTY,
-                                "Well I can bless that star of Saradomin you have, or I could tell you about the Skillcape of Prayer!",
-                            ).also { stage = 8 }
-                        }
-
-                    2 ->
-                        npcl(FaceAnim.HALF_GUILTY, "Yes! Praise he who brings life to this world.").also {
-                            stage = END_DIALOGUE
-                        }
-                }
+            400 -> when (amountInInventory(player, Items.UNBLESSED_SYMBOL_1716)) {
+                0 -> npcl(FaceAnim.HALF_GUILTY, "I can tell you about holy symbols or the Skillcape of Prayer.").also { stage = 1 }
+                1 -> npcl(FaceAnim.HALF_GUILTY, "Well I can bless that star of Saradomin you have, or I could tell you about the Skillcape of Prayer!").also { stage = 8 }
+                else -> npcl(FaceAnim.HALF_GUILTY, "Well I can bless those stars of Saradomin you have, or I could tell you about the Skillcape of Prayer!").also { stage = 8 }
+            }
+            401 -> npcl(FaceAnim.HALF_GUILTY, "Yes! Praise he who brings life to this world.").also { stage = END_DIALOGUE }
 
             1 -> options("Tell me about holy symbols.", "Tell me about the Skillcape of Prayer.").also { stage++ }
             2 ->
@@ -108,26 +83,26 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
                 npcl(
                     FaceAnim.HALF_GUILTY,
                     "I can tell you about holy symbols or the Skillcape of Prayer.",
-                ).also { stage = 0 }
+                ).also { stage = if (inInventory(player, Items.UNBLESSED_SYMBOL_1716, 1)) 8 else 1 }
 
             8 ->
                 options(
-                    "Yes please, bless my star.",
+                    if (amountInInventory(player, Items.UNBLESSED_SYMBOL_1716) > 1) "Yes please, bless my stars." else "Yes please, bless my star.",
                     "Tell me about the Skillcape of Prayer.",
                     "None of those, thanks.",
                 ).also { stage++ }
 
             9 ->
                 when (buttonId) {
-                    1 -> playerl(FaceAnim.HALF_GUILTY, "Yes please, bless my star.").also { stage++ }
+                    1 -> playerl(FaceAnim.HALF_GUILTY, if (amountInInventory(player, Items.UNBLESSED_SYMBOL_1716) > 1) "Yes please, bless my stars." else "Yes please, bless my star.").also { stage++ }
                     2 -> playerl(FaceAnim.HALF_GUILTY, "Tell me about the Skillcape of Prayer.").also { stage = 4 }
                     3 -> playerl(FaceAnim.HALF_GUILTY, "None of those, thanks.").also { stage = END_DIALOGUE }
                 }
 
             10 -> {
                 end()
-                var amount = amountInInventory(player, Items.UNBLESSED_SYMBOL_1716)
-                if (!removeItem(player, Item(Items.UNBLESSED_SYMBOL_1716, amount))) {
+                val amount = amountInInventory(player, Items.UNBLESSED_SYMBOL_1716)
+                if (amount == 0 || !removeItem(player, Item(Items.UNBLESSED_SYMBOL_1716, amount))) {
                     sendMessage(player, "You don't have required items.")
                 } else {
                     sendItemDialogue(
@@ -154,7 +129,13 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
             110 -> {
-                npc("Here you are.")
+                if (!inInventory(player, Items.HOLY_ELIXIR_13754) ||
+                    !inInventory(player, Items.SPIRIT_SHIELD_13734) ||
+                    !inInventory(player, Items.COINS_995, 1000000)
+                ) {
+                    npc("You don't have the required items.").also { stage = END_DIALOGUE }
+                    return true
+                }
                 if (player.inventory.remove(
                         Item(Items.HOLY_ELIXIR_13754),
                         Item(Items.SPIRIT_SHIELD_13734),
@@ -162,8 +143,10 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
                     )
                 ) {
                     player.inventory.add(Item(Items.BLESSED_SPIRIT_SHIELD_13736))
+                    npc("Here you are.").also { stage++ }
+                } else {
+                    end()
                 }
-                stage++
             }
 
             111 -> player("Thank you!").also { stage = END_DIALOGUE }
@@ -179,12 +162,10 @@ class BrotherJeredDialogue(player: Player? = null) : Dialogue(player) {
 
             203 -> {
                 if (purchase(player, Skills.PRAYER)) {
-                    npc("There you go! Enjoy.")
-                    end()
+                    npc("There you go! Enjoy.").also { stage = END_DIALOGUE }
                 } else {
-                    playerl(FaceAnim.HALF_GUILTY, "No thanks, I can't afford one of those.")
+                    stage = END_DIALOGUE
                 }
-                end()
             }
 
             301 -> playerl(FaceAnim.FRIENDLY, "What can you do to help a bold adventurer like myself?").also { stage++ }

@@ -70,17 +70,17 @@ private class MacawDialogueFile : DialogueFile() {
         branch = (0..2).random()
         when (branch) {
             0 -> when (stage) {
-                0 -> { npcl(FaceAnim.FAMILIAR_NEUTRAL, "Awk! Gimme the rum! Gimme the rum!"); stage++ }
+                0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Awk! Gimme the rum! Gimme the rum!"); stage++ }
                 1 -> { playerl(FaceAnim.FRIENDLY, "I don't think you'll like the stuff. Besides, I think there is a law about feeding birds alcohol."); stage = END_DIALOGUE }
             }
 
             1 -> when (stage) {
-                0 -> { npcl(FaceAnim.FAMILIAR_NEUTRAL, "Awk! I'm a pirate! Awk! Yo, ho ho!"); stage++ }
+                0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Awk! I'm a pirate! Awk! Yo, ho ho!"); stage++ }
                 1 -> { playerl(FaceAnim.FRIENDLY, "I'd best not keep you around any customs officers!"); stage = END_DIALOGUE }
             }
 
             2 -> when (stage) {
-                0 -> { npcl(FaceAnim.FAMILIAR_NEUTRAL, "Awk! Caw! Shiver me timbers!"); stage++ }
+                0 -> { npcl(FaceAnim.CHILD_NEUTRAL, "Awk! Caw! Shiver me timbers!"); stage++ }
                 1 -> { playerl(FaceAnim.HALF_ASKING, "I wonder where you picked up all these phrases?"); stage = END_DIALOGUE }
             }
         }

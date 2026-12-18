@@ -11,6 +11,7 @@ import core.game.node.entity.player.Player
 import core.game.world.GameWorld
 import core.plugin.Initializable
 import core.tools.START_DIALOGUE
+import core.tools.END_DIALOGUE
 import shared.consts.Components
 import shared.consts.Vars
 import shared.consts.Items
@@ -45,6 +46,7 @@ class ExaminerDialogueFile : DialogueFile() {
                     in 1..3 -> 300
                     else -> 600
                 }
+                handle(componentID, buttonID)
             }
 
             // Completed The Dig Site.
@@ -72,7 +74,7 @@ class ExaminerDialogueFile : DialogueFile() {
             903 -> when (buttonID) {
                 1 -> {
                     playerl(FaceAnim.HAPPY, "Thanks!")
-                    endFile()
+                    stage = END_DIALOGUE
                 }
 
                 2 -> {
@@ -87,18 +89,19 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             905 -> {
-                addItemOrDrop(player!!, Items.TROWEL_676)
-                endFile()
+                if (hasAnItem(player!!, Items.TROWEL_676).container == null) addItemOrDrop(player!!, Items.TROWEL_676)
+                end()
             }
 
             // Trowel recovery during later quest stages.
             10 -> {
-                stage = if (inInventory(player!!, Items.TROWEL_676)) 11 else 12
+                stage = if (hasAnItem(player!!, Items.TROWEL_676).container != null) 11 else 12
+                handle(componentID, buttonID)
             }
 
             11 -> {
                 npcl(FaceAnim.ANNOYED, "Well, what are you doing here? Get digging!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             12 -> {
@@ -115,8 +118,8 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             14 -> {
-                addItemOrDrop(player!!, Items.TROWEL_676)
-                endFile()
+                if (hasAnItem(player!!, Items.TROWEL_676).container == null) addItemOrDrop(player!!, Items.TROWEL_676)
+                end()
             }
 
             // Earth Sciences level 3 exam.
@@ -166,21 +169,22 @@ class ExaminerDialogueFile : DialogueFile() {
                 npcl(
                     "Well, well, have you not been doing any studies? I am not giving you the answers, talk to the other students and remember the answers."
                 )
-                endFile()
+                stage = END_DIALOGUE
             }
 
             106 -> {
                 npcl("Oh, no problem at all.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             107 -> {
-                stage = if (inInventory(player!!, Items.TROWEL_676)) 108 else 109
+                stage = if (hasAnItem(player!!, Items.TROWEL_676).container != null) 108 else 109
+                handle(componentID, buttonID)
             }
 
             108 -> {
                 npcl("Really? Look in your backpack and make sure first.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             109 -> {
@@ -189,8 +193,8 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             1091 -> {
-                addItemOrDrop(player!!, Items.TROWEL_676)
-                endFile()
+                if (hasAnItem(player!!, Items.TROWEL_676).container == null) addItemOrDrop(player!!, Items.TROWEL_676)
+                end()
             }
 
             110 -> {
@@ -345,14 +349,14 @@ class ExaminerDialogueFile : DialogueFile() {
                 var ansCount = 0
 
                 if (
-                    getAttribute(player!!, TheDigSite.attributeFirstQuestion, -1) == 0 &&
+                    getAttribute(player!!, TheDigSite.attributeFirstQuestion, -1) == 1 &&
                     getAttribute(player!!, TheDigSite.attrPurpleExam3ObtainAnswer, false)
                 ) {
                     ansCount++
                 }
 
                 if (
-                    getAttribute(player!!, TheDigSite.attributeSecondQuestion, -1) == 0 &&
+                    getAttribute(player!!, TheDigSite.attributeSecondQuestion, -1) == 1 &&
                     getAttribute(player!!, TheDigSite.attrGreenExam3ObtainAnswer, false)
                 ) {
                     ansCount++
@@ -371,6 +375,7 @@ class ExaminerDialogueFile : DialogueFile() {
                     2 -> 150
                     else -> 160
                 }
+                handle(componentID, buttonID)
             }
 
             130 -> {
@@ -383,7 +388,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             131 -> {
                 playerl(FaceAnim.SAD, "Ah... Yes... Erm.... I think I had better go and revise first!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             140 -> {
@@ -393,7 +398,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             141 -> {
                 playerl(FaceAnim.FRIENDLY, "Oh bother!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             150 -> {
@@ -403,7 +408,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             151 -> {
                 playerl(FaceAnim.FRIENDLY, "I'm nearly there...")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             160 -> {
@@ -417,8 +422,14 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             162 -> {
+                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) != 5) {
+                    end()
+                    return
+                }
+                setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 6)
                 addItemOrDrop(player!!, Items.LEVEL_3_CERTIFICATE_693)
                 stage = 163
+                handle(componentID, buttonID)
             }
 
             163 -> {
@@ -443,12 +454,9 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             166 -> {
-                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 5) {
-                    setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 6)
-                }
+                end()
                 openInterface(player!!, Components.QIP_DIGSITE_CERT_LV3_444)
                 player!!.packetDispatch.sendVarcString(Vars.VARC_DIGSITE_CERTIFICATE_PLAYER_NAME_210, player!!.username)
-                endFile()
             }
 
             // Earth Sciences level 2 exam.
@@ -498,21 +506,22 @@ class ExaminerDialogueFile : DialogueFile() {
                 npcl(
                     "Well, well, have you not been doing any studies? I am not giving you the answers, talk to the other students and remember the answers."
                 )
-                endFile()
+                stage = END_DIALOGUE
             }
 
             206 -> {
                 npcl("Oh, no problem at all.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             207 -> {
-                stage = if (inInventory(player!!, Items.TROWEL_676)) 208 else 209
+                stage = if (hasAnItem(player!!, Items.TROWEL_676).container != null) 208 else 209
+                handle(componentID, buttonID)
             }
 
             208 -> {
                 npcl("Really? Look in your backpack and make sure first.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             209 -> {
@@ -521,8 +530,8 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             2091 -> {
-                addItemOrDrop(player!!, Items.TROWEL_676)
-                endFile()
+                if (hasAnItem(player!!, Items.TROWEL_676).container == null) addItemOrDrop(player!!, Items.TROWEL_676)
+                end()
             }
 
             210 -> {
@@ -684,7 +693,7 @@ class ExaminerDialogueFile : DialogueFile() {
                 }
 
                 if (
-                    getAttribute(player!!, TheDigSite.attributeSecondQuestion, -1) == 0 &&
+                    getAttribute(player!!, TheDigSite.attributeSecondQuestion, -1) == 1 &&
                     getAttribute(player!!, TheDigSite.attrPurpleExam2ObtainAnswer, false)
                 ) {
                     ansCount++
@@ -703,6 +712,7 @@ class ExaminerDialogueFile : DialogueFile() {
                     2 -> 250
                     else -> 260
                 }
+                handle(componentID, buttonID)
             }
 
             230 -> {
@@ -717,7 +727,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             232 -> {
                 npcl("More studying for you my @g[boy,girl].")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             240 -> {
@@ -732,7 +742,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             242 -> {
                 npcl(FaceAnim.FRIENDLY, "Get out and explore the site, talk to people and learn!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             250 -> {
@@ -742,7 +752,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             251 -> {
                 playerl(FaceAnim.FRIENDLY, "Nearly got it.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             260 -> {
@@ -756,8 +766,14 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             262 -> {
+                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) != 4) {
+                    end()
+                    return
+                }
+                setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 5)
                 addItemOrDrop(player!!, Items.LEVEL_2_CERTIFICATE_692)
                 stage = 263
+                handle(componentID, buttonID)
             }
 
             263 -> {
@@ -769,22 +785,24 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             264 -> {
-                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 4) {
-                    setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 5)
-                }
+                end()
                 openInterface(player!!, Components.QIP_DIGSITE_CERT_LV2_441)
                 player!!.packetDispatch.sendVarcString(Vars.VARC_DIGSITE_CERTIFICATE_PLAYER_NAME_210, player!!.username)
-                endFile()
             }
 
             // Initial letter and level 1 exam.
             300 -> {
+                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 1 && inInventory(player!!, Items.SEALED_LETTER_683)) {
+                    setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 2)
+                }
                 stage = when {
+                    getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 1 -> 301
                     getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 2 &&
                             !inInventory(player!!, Items.SEALED_LETTER_683) -> 301
 
                     else -> getQuestStage(player!!, Quests.THE_DIG_SITE.questName)
                 }
+                handle(componentID, buttonID)
             }
 
             301 -> {
@@ -824,20 +842,22 @@ class ExaminerDialogueFile : DialogueFile() {
 
             306 -> {
                 stage = when {
+                    getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 2 -> 311
                     inInventory(player!!, Items.UNSTAMPED_LETTER_682) -> 307
                     inBank(player!!, Items.UNSTAMPED_LETTER_682) -> 308
                     else -> 309
                 }
+                handle(componentID, buttonID)
             }
 
             307 -> {
                 npcl("Oh now come on. You have it with you!")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             308 -> {
                 npcl("You already have the letter in your bank.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             309 -> {
@@ -847,12 +867,12 @@ class ExaminerDialogueFile : DialogueFile() {
 
             310 -> {
                 addItemOrDrop(player!!, Items.UNSTAMPED_LETTER_682)
-                endFile()
+                end()
             }
 
             311 -> {
                 npcl("I am sure you won't get any problems. Speak to the Curator of Varrock's museum.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Stage 2: hand in the stamped letter.
@@ -872,14 +892,14 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             322 -> {
-                if (inInventory(player!!, Items.SEALED_LETTER_683)) {
-                    removeItem(player!!, Items.SEALED_LETTER_683)
+                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) != 2 || !removeItem(player!!, Items.SEALED_LETTER_683)) {
+                    npcl("Please bring me the stamped letter first.")
+                    stage = END_DIALOGUE
+                    return
                 }
-
-                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 2) {
-                    setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 3)
-                }
+                setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 3)
                 stage = 323
+                handle(componentID, buttonID)
             }
 
             323 -> {
@@ -917,7 +937,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             333 -> {
                 npcl(FaceAnim.NEUTRAL, "Okay, take your time if you wish.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Earth Sciences level 1 exam.
@@ -1099,6 +1119,7 @@ class ExaminerDialogueFile : DialogueFile() {
                     2 -> 540
                     else -> 550
                 }
+                handle(componentID, buttonID)
             }
 
             520 -> {
@@ -1118,7 +1139,7 @@ class ExaminerDialogueFile : DialogueFile() {
                 npcl(
                     "Why don't you use the resources here? There are books and the researchers... and you could even ask other students who are also studying for these exams."
                 )
-                endFile()
+                stage = END_DIALOGUE
             }
 
             530 -> {
@@ -1133,7 +1154,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             532 -> {
                 npcl(FaceAnim.FRIENDLY, "Do some more research. I'm sure other students could help you out.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             540 -> {
@@ -1146,7 +1167,7 @@ class ExaminerDialogueFile : DialogueFile() {
 
             541 -> {
                 playerl(FaceAnim.FRIENDLY, "Oh well...")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             550 -> {
@@ -1160,9 +1181,15 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             552 -> {
+                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) != 3) {
+                    end()
+                    return
+                }
+                setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 4)
                 addItemOrDrop(player!!, Items.TROWEL_676)
                 addItemOrDrop(player!!, Items.LEVEL_1_CERTIFICATE_691)
                 stage = 553
+                handle(componentID, buttonID)
             }
 
             553 -> {
@@ -1174,12 +1201,9 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             554 -> {
-                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 3) {
-                    setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 4)
-                }
+                end()
                 openInterface(player!!, Components.QIP_DIGSITE_CERT_LV1_440)
                 player!!.packetDispatch.sendVarcString(Vars.VARC_DIGSITE_CERTIFICATE_PLAYER_NAME_210, player!!.username)
-                endFile()
             }
 
             // Initial conversation with the examiner.
@@ -1248,8 +1272,14 @@ class ExaminerDialogueFile : DialogueFile() {
             }
 
             609 -> {
+                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) != 0) {
+                    end()
+                    return
+                }
+                setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 1)
                 addItemOrDrop(player!!, Items.UNSTAMPED_LETTER_682)
                 stage = 610
+                handle(componentID, buttonID)
             }
 
             610 -> {
@@ -1295,12 +1325,12 @@ class ExaminerDialogueFile : DialogueFile() {
                 if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 0) {
                     setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 1)
                 }
-                endFile()
+                end()
             }
 
             620 -> {
                 npcl(FaceAnim.FRIENDLY, "You could gain much with an understanding of the world below.")
-                endFile()
+                stage = END_DIALOGUE
             }
         }
     }

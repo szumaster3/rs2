@@ -63,11 +63,10 @@ class DigsiteWorkmanDialogueFile : DialogueFile() {
             }
 
             2 -> {
-                removeItem(player!!, Items.INVITATION_LETTER_696)
-                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 7) {
+                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 7 && removeItem(player!!, Items.INVITATION_LETTER_696)) {
                     setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 8)
                 }
-                endFile()
+                end()
             }
         }
     }

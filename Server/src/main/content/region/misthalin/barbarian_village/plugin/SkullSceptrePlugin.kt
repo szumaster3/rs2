@@ -40,12 +40,25 @@ class SkullSceptrePlugin : InteractionListener {
                         return@on true
                     }
 
-                    if (!inEquipmentOrInventory(player, Items.SKULL_SCEPTRE_9013)) {
+                    val item = node.asItem()
+                    val container = when {
+                        isInInventorySlot(player, item) -> player.inventory
+                        player.equipment[item.slot] === item -> player.equipment
+                        else -> null
+                    }
+                    if (container == null) {
                         sendMessage(player, "You need to have the sceptre in your equipment or inventory to use it.")
                         return@on true
                     }
 
                     if (notEnoughCharges()) return@on true
+
+                    if (charge <= chargeCost) {
+                        if (!container.remove(item, item.slot, true)) return@on true
+                        sendMessage(player, "Your staff crumbles to dust as you use its last charge.")
+                    } else {
+                        setCharge(item, charge - chargeCost)
+                    }
 
                     lock(player, 7)
                     submitIndividualPulse(player, object : Pulse(1, player) {
@@ -67,17 +80,6 @@ class SkullSceptrePlugin : InteractionListener {
                         }
                     })
 
-                    if (charge <= chargeCost) {
-                        val item = node.asItem()
-                        val container = if (player.equipment.toArray().any { it === item }) Container.EQUIPMENT else Container.INVENTORY
-                        if (removeItem(player, item, container)) {
-                            sendMessage(player, "Your staff crumbles to dust as you use its last charge.")
-                        } else {
-                            setCharge(node, 0)
-                        }
-                    } else {
-                        setCharge(node, charge - chargeCost)
-                    }
                 }
 
                 "divine" -> {
@@ -90,25 +92,25 @@ class SkullSceptrePlugin : InteractionListener {
         }
 
         onUseWith(IntType.ITEM, Items.LEFT_SKULL_HALF_9008, Items.RIGHT_SKULL_HALF_9007) { player, used, with ->
-            if (removeItem(player, used.asItem())) {
+            if (isInInventorySlot(player, with.asItem()) && removeItemFromSlot(player, used.asItem())) {
+                replaceSlot(player, with.asItem().slot, Item(Items.STRANGE_SKULL_9009, 1))
                 sendItemDialogue(player, Items.STRANGE_SKULL_9009, "The two halves of the skull fit perfectly.")
-                replaceSlot(player, with.asItem().index, Item(Items.STRANGE_SKULL_9009, 1))
             }
             return@onUseWith true
         }
 
         onUseWith(IntType.ITEM, Items.BOTTOM_OF_SCEPTRE_9011, Items.TOP_OF_SCEPTRE_9010) { player, used, with ->
-            if (removeItem(player, used.asItem())) {
+            if (isInInventorySlot(player, with.asItem()) && removeItemFromSlot(player, used.asItem())) {
+                replaceSlot(player, with.asItem().slot, Item(Items.RUNED_SCEPTRE_9012, 1))
                 sendItemDialogue(player, Items.RUNED_SCEPTRE_9012, "The two halves of the sceptre fit perfectly.")
-                replaceSlot(player, with.asItem().index, Item(Items.RUNED_SCEPTRE_9012, 1))
             }
             return@onUseWith true
         }
 
         onUseWith(IntType.ITEM, Items.STRANGE_SKULL_9009, Items.RUNED_SCEPTRE_9012) { player, used, with ->
-            if (removeItem(player, used.asItem())) {
+            if (isInInventorySlot(player, with.asItem()) && removeItemFromSlot(player, used.asItem())) {
+                replaceSlot(player, with.asItem().slot, Item(Items.SKULL_SCEPTRE_9013, 1))
                 sendItemDialogue(player, Items.SKULL_SCEPTRE_9013, "The skull fits perfectly atop the Sceptre.")
-                replaceSlot(player, with.asItem().index, Item(Items.SKULL_SCEPTRE_9013, 1))
             }
             return@onUseWith true
         }

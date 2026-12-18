@@ -3,6 +3,7 @@ package content.region.misthalin.edgeville.dialogue
 import content.data.Quests
 
 import content.global.skill.summoning.pets.Pet
+import content.global.skill.summoning.pets.Pets
 import core.api.hasRequirement
 import core.api.sendMessage
 import core.game.dialogue.Dialogue
@@ -78,22 +79,32 @@ class DorisDialogue(player: Player? = null) : Dialogue(player) {
             }
             22 -> {
                 end()
+                val familiar = player.familiarManager.familiar as? Pet ?: return true
+                val key = "hellcat:original:${familiar.details.individual}"
+                val original = Pets.forId(player.getAttribute(key, -1))
+                if (original == null || original == Pets.HELLCAT || !original.isKitten(original.babyItemId)) {
+                    sendMessage(player, "Doris cannot restore your cat's original colour.")
+                    stage = END_DIALOGUE
+                    return true
+                }
+                val catId = when (familiar.itemId) {
+                    Pets.HELLCAT.babyItemId -> original.babyItemId
+                    Pets.HELLCAT.grownItemId -> original.grownItemId
+                    Pets.HELLCAT.overgrownItemId -> original.overgrownItemId
+                    else -> return true
+                }
                 player.lock(3)
                 npc.lock(3)
-                npc("Here puss...")
+                npc.sendChat("Here puss...")
                 npc.animate(Animation(Animations.HUMAN_PICKUPFLOOR_827))
-                val familiar = player.familiarManager.familiar
-                if (familiar is Pet) {
-                    val itemId = familiar.itemId
-                    player.familiarManager.morphPet(
-                        Item(itemId),
-                        false,
-                        player.location
-                    )
-                    familiar.sendChat("Meeow!")
+                familiar.sendChat("Meeow!")
+                player.familiarManager.morphPet(Item(catId), false, familiar.location)
+                if ((player.familiarManager.familiar as? Pet)?.itemId == catId) {
+                    player.removeAttribute(key)
                     player.setAttribute("/save:hellcat", false)
                     sendMessage(player, "Your hell-cat transforms into an ordinary cat.")
                 }
+                stage = END_DIALOGUE
             }
             23 -> npcl(FaceAnim.FRIENDLY, "Well, I suppose as long as the cat is all right, it doesn't matter what it looks like.").also { stage = END_DIALOGUE }
         }

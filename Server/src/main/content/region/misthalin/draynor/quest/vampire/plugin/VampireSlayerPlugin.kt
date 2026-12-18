@@ -86,7 +86,7 @@ class VampireSlayerPlugin: InteractionListener {
             return@on true
         }
 
-        on(Scenery.STAIRS_32836, IntType.SCENERY, "walk-up") { player, _ ->
+        on(32578, IntType.SCENERY, "walk-up") { player, _ ->
             if (getAttribute(player, "vs-exit", false)) {
                 sendMessage(player, "You can't do that right now.")
                 return@on true

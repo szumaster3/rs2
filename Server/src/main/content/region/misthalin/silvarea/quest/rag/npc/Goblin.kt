@@ -1,8 +1,7 @@
 package content.region.misthalin.silvarea.quest.rag.npc
 
-import content.data.Quests
-
-import core.api.isQuestInProgress
+import content.region.misthalin.silvarea.quest.rag.RagAndBoneMan
+import content.region.misthalin.silvarea.quest.rag.plugin.BoneBoiler
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
@@ -99,7 +98,6 @@ class Goblin : NPCBehavior(*goblinIds) {
                 NPCs.GODWARS_GOBLIN3_6281,
                 NPCs.GODWARS_GOBLIN4_6282,
                 NPCs.GODWARS_GOBLIN5_6283,
-                NPCs.GOBLIN_6284,
                 NPCs.LOTG_GOBLIN_1_UNARMOURED_6402,
                 NPCs.LOTG_GOBLIN_1_ARMOURED_RED_6403,
                 NPCs.LOTG_GOBLIN_1_ARMOURED_GREEN_6404,
@@ -184,7 +182,7 @@ class Goblin : NPCBehavior(*goblinIds) {
     ) {
         super.onDropTableRolled(self, killer, drops)
 
-        if (killer is Player && isQuestInProgress(killer, Quests.RAG_AND_BONE_MAN.questName, 1, 99)) {
+        if (killer is Player && RagAndBoneMan.needsBone(killer, BoneBoiler.GOBLIN_SKULL)) {
             if (RandomFunction.roll(4)) {
                 drops.add(Item(Items.GOBLIN_SKULL_7812))
             }

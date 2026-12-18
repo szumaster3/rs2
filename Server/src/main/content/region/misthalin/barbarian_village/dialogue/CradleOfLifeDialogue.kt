@@ -29,7 +29,7 @@ class CradleOfLifeDialogue(player: Player? = null) : Dialogue(player) {
             unlockEmote(player, Emotes.SLAP_HEAD)
             unlockEmote(player, Emotes.IDEA)
         }
-        if (freeSlots(player) == 0) {
+        if (freeSlots(player) == 0 && !hasBoots()) {
             sendMessage(player, "You don't have enough inventory space.")
             end()
             return true
@@ -93,7 +93,7 @@ class CradleOfLifeDialogue(player: Player? = null) : Dialogue(player) {
                 when (buttonId) {
                     1 -> {
                         playerl(FaceAnim.HAPPY, "I'll take the colourful ones!")
-                        player.inventory.add(ITEMS[0])
+                        if (!claimBoots(Items.FANCY_BOOTS_9005)) return true
                         unlockEmote(player, Emotes.STOMP)
                         stage = 6
                         player.getSavedData().globalData.getStrongHoldRewards()[3] = true
@@ -101,7 +101,7 @@ class CradleOfLifeDialogue(player: Player? = null) : Dialogue(player) {
 
                     2 -> {
                         playerl(FaceAnim.HAPPY, "I'll take the fighting ones!")
-                        player.inventory.add(ITEMS[1])
+                        if (!claimBoots(Items.FIGHTING_BOOTS_9006)) return true
                         unlockEmote(player, Emotes.STOMP)
                         player.getSavedData().globalData.getStrongHoldRewards()[3] = true
                         stage = 6
@@ -121,13 +121,7 @@ class CradleOfLifeDialogue(player: Player? = null) : Dialogue(player) {
 
             7 -> end()
             100 ->
-                if (!inInventory(player, Items.FANCY_BOOTS_9005, 1) &&
-                    !inBank(player, Items.FIGHTING_BOOTS_9006, 1) &&
-                    !inEquipment(player, Items.FANCY_BOOTS_9005, 1) &&
-                    !inInventory(player, Items.FIGHTING_BOOTS_9006, 1) &&
-                    !inBank(player, Items.FIGHTING_BOOTS_9006, 1) &&
-                    !inBank(player, Items.FIGHTING_BOOTS_9006, 1)
-                ) {
+                if (!hasBoots()) {
                     sendDialogue(player, "You appear to have lost your boots!").also { stage = 101 }
                 } else {
                     options("Yes, I'd like the other pair instead please!", "No thanks, I'll keep these!").also {
@@ -161,13 +155,24 @@ class CradleOfLifeDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
+    private fun hasBoots(): Boolean = hasAnItem(player, Items.FANCY_BOOTS_9005, Items.FIGHTING_BOOTS_9006).container != null
+
+    private fun claimBoots(id: Int): Boolean {
+        if (hasBoots() || !addItem(player, id)) {
+            end()
+            sendMessage(player, if (hasBoots()) "You already have a pair of boots." else "You don't have enough inventory space.")
+            return false
+        }
+        return true
+    }
+
     private fun swap(container: Container): Boolean {
         if (container.contains(Items.FANCY_BOOTS_9005, 1)) {
             container.replace(Item(Items.FIGHTING_BOOTS_9006), container.getSlot(ITEMS[0]))
             return true
         }
         if (container.contains(Items.FIGHTING_BOOTS_9006, 1)) {
-            container.replace(ITEMS[0], container.getSlot(ITEMS[1]))
+            container.replace(Item(Items.FANCY_BOOTS_9005), container.getSlot(ITEMS[1]))
             return true
         }
         return false

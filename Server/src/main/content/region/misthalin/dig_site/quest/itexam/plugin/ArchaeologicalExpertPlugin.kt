@@ -11,6 +11,7 @@ import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.item.Item
 import core.tools.START_DIALOGUE
+import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -43,6 +44,7 @@ class ArchaeologicalExpertPlugin : InteractionListener {
             Items.CERAMIC_REMAINS_694,
             Items.BELT_BUCKLE_684,
             Items.ANIMAL_SKULL_671,
+            Items.ANCIENT_TALISMAN_681,
             Items.SPECIAL_CUP_672,
             Items.TEDDY_673,
             Items.STONE_TABLET_699
@@ -51,8 +53,12 @@ class ArchaeologicalExpertPlugin : InteractionListener {
 
     override fun defineListeners() {
         onUseAnyWith(IntType.NPC, NPCs.ARCHAEOLOGICAL_EXPERT_619) { player, used, with ->
+            if (used.id == Items.ETCHINGS_4654 && getQuestStage(player, Quests.DESERT_TREASURE.questName) == 1) {
+                openDialogue(player, NPCs.ARCHAEOLOGICAL_EXPERT_619, with.asNpc())
+                return@onUseAnyWith true
+            }
             openDialogue(player, ArchaeologicalExpertListenerDialogueFile(used.id), with as NPC)
-            return@onUseAnyWith false
+            return@onUseAnyWith true
         }
     }
 }
@@ -96,11 +102,21 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
                     }
 
                     Items.ANCIENT_TALISMAN_681 -> {
+                        if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) !in 6..7) {
+                            npcl(FaceAnim.FRIENDLY, "Unusual... A ceremonial ornament to the god Zaros.")
+                            stage = END_DIALOGUE
+                            return
+                        }
                         npcl(FaceAnim.FRIENDLY, "Unusual... This object doesn't appear right...")
                         stage = 30
                     }
 
                     Items.STONE_TABLET_699 -> {
+                        if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) != 11) {
+                            npcl(FaceAnim.FRIENDLY, "An ancient tablet bearing the name of Zaros.")
+                            stage = END_DIALOGUE
+                            return
+                        }
                         playerl(FaceAnim.FRIENDLY, "I found this in a hidden cavern beneath the site.")
                         stage = 50
                     }
@@ -132,7 +148,7 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
 
             4 -> {
                 replaceAll(player!!, Items.UNIDENTIFIED_LIQUID_702, Items.NITROGLYCERIN_703)
-                endFile()
+                end()
             }
 
             10 -> {
@@ -148,7 +164,7 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
                 stage = 12
             }
 
-            12 -> endFile()
+            12 -> end()
 
             20 -> {
                 npcl(
@@ -160,7 +176,7 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
 
             21 -> {
                 replaceAll(player!!, Items.CHEMICAL_POWDER_700, Items.AMMONIUM_NITRATE_701)
-                endFile()
+                end()
             }
 
             30 -> {
@@ -219,13 +235,13 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
             }
 
             38 -> {
-                if (removeItem(player!!, Items.ANCIENT_TALISMAN_681)) {
+                val questStage = getQuestStage(player!!, Quests.THE_DIG_SITE.questName)
+                if (questStage in 6..7 && hasAnItem(player!!, Items.INVITATION_LETTER_696).container == null &&
+                    removeItem(player!!, Items.ANCIENT_TALISMAN_681)) {
                     addItemOrDrop(player!!, Items.INVITATION_LETTER_696)
+                    if (questStage == 6) setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 7)
                 }
-                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 6) {
-                    setQuestStage(player!!, Quests.THE_DIG_SITE.questName, 7)
-                }
-                endFile()
+                end()
             }
 
             50 -> {
@@ -266,15 +282,15 @@ class ArchaeologicalExpertListenerDialogueFile(val it: Int, ) : DialogueFile() {
             }
 
             56 -> {
-                if (removeItem(player!!, Items.STONE_TABLET_699)) {
-                    if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 11) {
-                        finishQuest(player!!, Quests.THE_DIG_SITE.questName)
-                    }
+                if (getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 11 && removeItem(player!!, Items.STONE_TABLET_699)) {
+                    end()
+                    finishQuest(player!!, Quests.THE_DIG_SITE.questName)
+                    return
                 }
-                endFile()
+                end()
             }
 
-            100 -> endFile()
+            100 -> end()
         }
     }
 }

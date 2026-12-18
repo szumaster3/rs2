@@ -1,8 +1,7 @@
 package content.region.misthalin.silvarea.quest.rag.npc
 
-import content.data.Quests
-
-import core.api.isQuestInProgress
+import content.region.misthalin.silvarea.quest.rag.RagAndBoneMan
+import content.region.misthalin.silvarea.quest.rag.plugin.BoneBoiler
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
@@ -33,7 +32,7 @@ class BearNPC : NPCBehavior(*bearIds) {
     ) {
         super.onDropTableRolled(self, killer, drops)
 
-        if (killer is Player && isQuestInProgress(killer, Quests.RAG_AND_BONE_MAN.questName, 1, 99)) {
+        if (killer is Player && RagAndBoneMan.needsBone(killer, BoneBoiler.BEAR_RIBS)) {
             if (RandomFunction.roll(4)) {
                 drops.add(Item(Items.BEAR_RIBS_7815))
             }

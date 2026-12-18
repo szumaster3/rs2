@@ -49,7 +49,7 @@ class AnimationCommandSet : CommandSet(Privilege.ADMIN) {
         }
 
         /*
-         * Command for playing animation on the player.nie
+         * Command for playing animation on the player.
          */
 
         define(

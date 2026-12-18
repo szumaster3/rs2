@@ -3,6 +3,7 @@ package content.region.misthalin.silvarea.quest.rag
 import content.data.Quests
 
 import content.region.misthalin.silvarea.quest.rag.plugin.BoneBoiler
+import content.region.misthalin.silvarea.quest.rag.plugin.RagAndBoneManPlugin
 import core.api.*
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
@@ -14,7 +15,7 @@ import shared.consts.Items
  * @author ovenbread
  */
 @Initializable
-class RagAndBoneMan : Quest(Quests.RAG_AND_BONE_MAN, 714, 0, 1, 4) {
+class RagAndBoneMan : Quest(Quests.RAG_AND_BONE_MAN, 0, 6178, 0, 1, 4) {
     companion object {
         const val attributeGoblinBone = "/save:quest:rag_goblinbonesubmit"
         const val attributeBearBone = "/save:quest:rag_bearbonesubmit"
@@ -36,6 +37,18 @@ class RagAndBoneMan : Quest(Quests.RAG_AND_BONE_MAN, 714, 0, 1, 4) {
                 Items.POLISHED_GIANT_RAT_BONE_7826 to attributeGiantRatBone,
                 Items.POLISHED_GIANT_BAT_WING_7829 to attributeGiantBatBone,
             )
+
+        fun needsBone(player: Player, bone: BoneBoiler): Boolean {
+            val attribute = requiredBonesMap[bone.polishedBone] ?: return false
+            return isQuestInProgress(player, Quests.RAG_AND_BONE_MAN.questName, 1, 99) &&
+                !getAttribute(player, attribute, false) &&
+                hasAnItem(player, bone.bone, bone.boneInVinegar, bone.polishedBone).container == null &&
+                getAttribute(player, RagAndBoneManPlugin.ATTRIBUTE_ACTIVE_POT_OF_VINEGAR, 0) != bone.boneInVinegar
+        }
+    }
+
+    override fun reset(player: Player) {
+        requiredBonesMap.values.forEach { removeAttribute(player, it.removePrefix("/save:")) }
     }
 
     override fun drawJournal(
@@ -143,17 +156,7 @@ class RagAndBoneMan : Quest(Quests.RAG_AND_BONE_MAN, 714, 0, 1, 4) {
         rewardXP(player, Skills.COOKING, 500.0)
         rewardXP(player, Skills.PRAYER, 500.0)
 
-        removeAttributes(
-            player,
-            attributeGoblinBone,
-            attributeBearBone,
-            attributeBigFrogBone,
-            attributeRamBone,
-            attributeUnicornBone,
-            attributeMonkeyBone,
-            attributeGiantRatBone,
-            attributeGiantBatBone,
-        )
+        requiredBonesMap.values.forEach { removeAttribute(player, it.removePrefix("/save:")) }
     }
 
     override fun newInstance(`object`: Any?): Quest = this

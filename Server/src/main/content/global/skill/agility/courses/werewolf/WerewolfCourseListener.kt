@@ -40,7 +40,7 @@ class WerewolfCourseListener : InteractionListener {
                 sendNPCDialogueLines(
                     player,
                     NPCs.WAA_WEREWOLF_GUARD_1665,
-                    FaceAnim.FAMILIAR_NEUTRAL,
+                    FaceAnim.WEREWOLF_ANGRY,
                     false,
                     "You can't go down there human. If it wasn't my duty",
                     "to guard this trapdoor, I would be relieving you of the",
@@ -50,7 +50,7 @@ class WerewolfCourseListener : InteractionListener {
                 sendNPCDialogueLines(
                     player,
                     NPCs.WAA_WEREWOLF_GUARD_1665,
-                    FaceAnim.FAMILIAR_NEUTRAL,
+                    FaceAnim.WEREWOLF_NORMAL,
                     false,
                     "Good luck down there, my friend. Remember, to the",
                     "west is the main agility course, while to the east is a",

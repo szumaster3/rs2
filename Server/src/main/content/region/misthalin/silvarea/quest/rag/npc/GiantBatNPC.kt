@@ -1,8 +1,7 @@
 package content.region.misthalin.silvarea.quest.rag.npc
 
-import content.data.Quests
-
-import core.api.isQuestInProgress
+import content.region.misthalin.silvarea.quest.rag.RagAndBoneMan
+import content.region.misthalin.silvarea.quest.rag.plugin.BoneBoiler
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
@@ -19,12 +18,6 @@ class GiantBatNPC : NPCBehavior(*giantBatIds) {
                 NPCs.BAT_78,
                 NPCs.NON_COMBAT_BAT_1005,
                 NPCs.AGILITYARENA_NON_COMBAT_BAT_2482,
-                NPCs.TIADECHE_2483,
-                NPCs.TIADECHE_2484,
-                NPCs.TINSAY_2485,
-                NPCs.TINSAY_2486,
-                NPCs.TAMAYU_2487,
-                NPCs.TAMAYU_2488,
                 NPCs.OLAF2_GIANT_BAT_3711,
             )
     }
@@ -36,7 +29,7 @@ class GiantBatNPC : NPCBehavior(*giantBatIds) {
     ) {
         super.onDropTableRolled(self, killer, drops)
 
-        if (killer is Player && isQuestInProgress(killer, Quests.RAG_AND_BONE_MAN.questName, 1, 99)) {
+        if (killer is Player && RagAndBoneMan.needsBone(killer, BoneBoiler.GIANT_BAT_WING)) {
             if (RandomFunction.roll(4)) {
                 drops.add(Item(Items.GIANT_BAT_WING_7827))
             }

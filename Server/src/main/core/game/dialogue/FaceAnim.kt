@@ -1,9 +1,9 @@
 package core.game.dialogue
 
 /**
- * Represents the entity face expressions.
- * @author Emperor (original FacialExpression)
- * @author Empathy (original FacialExpression)
+ * Represents the chatheads.
+ *
+ * @author Emperor, Empathy.
  */
 enum class FaceAnim(val animationId: Int) {
     OLD_NEUTRAL(570),
@@ -38,11 +38,11 @@ enum class FaceAnim(val animationId: Int) {
     OLD_ANGRY3(616),
     OLD_ANGRY4(617),
 
-    FAMILIAR_SAD(6550),
-    FAMILIAR_NEUTRAL(6551),
-    FAMILIAR_SUSPICIOUS(6552),
-    FAMILIAR_THINKING(6553),
-    FAMILIAR_HAPPY(6555),
+    WEREWOLF_ANGRY(6550),
+    WEREWOLF_NORMAL(6551),
+    WEREWOLF_SAD(6552),
+    WEREWOLF_THINKING(6553),
+    WEREWOLF_HAPPY(6555),
 
     CHILD_EVIL_LAUGH(7171),
     CHILD_FRIENDLY(7172),

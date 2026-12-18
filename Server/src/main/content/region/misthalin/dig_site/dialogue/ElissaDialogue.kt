@@ -1,5 +1,7 @@
 package content.region.misthalin.dig_site.dialogue
 
+import core.api.getAttribute
+import core.api.setAttribute
 import core.game.dialogue.Dialogue
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
@@ -17,6 +19,12 @@ class ElissaDialogue(player: Player? = null) : Dialogue(player) {
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
         npc(FaceAnim.FRIENDLY, "Hello there.")
+        stage = when {
+            getAttribute(player, "the-golem:varmen-notes-read", false) -> 90
+            getAttribute(player, "the-golem:talked-elissa", false) -> 70
+            getAttribute(player, "the-golem:read-elissa-letter", false) -> 50
+            else -> 0
+        }
         return true
     }
 
@@ -46,7 +54,10 @@ class ElissaDialogue(player: Player? = null) : Dialogue(player) {
             60 -> npc(FaceAnim.AMAZED, "Ah, so you've found the ruins of Uzer.").also { stage++ }
             61 -> npcl(FaceAnim.AMAZED, "I wrote that letter to my late husband when he was exploring there.").also { stage++ }
             62 -> npcl(FaceAnim.AMAZED, "That was a great city as well, but the museum could only fund one excavation and this one was closer to home.").also { stage++ }
-            63 -> npcl(FaceAnim.AMAZED, "If you're interested in his expedition, the notes he made are in the library in the Exam Centre.").also { stage = 99 }
+            63 -> npcl(FaceAnim.AMAZED, "If you're interested in his expedition, the notes he made are in the library in the Exam Centre.").also {
+                setAttribute(player, "/save:the-golem:talked-elissa", true)
+                stage = 99
+            }
             70 -> options("What do you do here?", "What is this place?", "Where did you say the notes were?").also { stage++ }
             71 -> when (buttonId) {
                 1 -> player(FaceAnim.ASKING, "What do you do here?").also { stage = 10 }

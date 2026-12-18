@@ -59,9 +59,9 @@ class EdgevillePlugin : InteractionListener {
 
         on(12266, IntType.SCENERY, "open", "close") { player, _ ->
             if (getUsedOption(player) == "open") {
-                setVarp(player, Vars.VARP_EDGEVILLE_TRAPDOOR_STATE_680, 1 shl 22, false)
+                setVarbit(player, Vars.VARBIT_EDGEVILLE_TRAPDOOR_OPEN_1888, 1)
             } else {
-                setVarp(player, Vars.VARP_EDGEVILLE_TRAPDOOR_STATE_680, 0)
+                setVarbit(player, Vars.VARBIT_EDGEVILLE_TRAPDOOR_OPEN_1888, 0)
             }
             return@on true
         }

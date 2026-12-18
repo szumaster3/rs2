@@ -28,27 +28,20 @@ class TempleGuardianNPC(id: Int = 0, location: Location? = null) : AbstractNPC(i
         super.checkImpact(state)
         val player = state.attacker
         if (player is Player) {
-            if (state.style == CombatStyle.MELEE || state.style == CombatStyle.RANGE) {
+            if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) != 11) {
                 state.neutralizeHits()
-                state.estimatedHit = state.maximumHit
+                return
             }
             if (state.style == CombatStyle.MAGIC) {
                 sendMessage(player, "The dog doesn't seem to be affected.")
-                if (state.estimatedHit > -1) {
-                    state.estimatedHit = 0
-                    return
-                }
-                if (state.secondaryHit > -1) {
-                    state.secondaryHit = 0
-                    return
-                }
+                state.neutralizeHits()
             }
         }
     }
 
     override fun finalizeDeath(killer: Entity) {
         super.finalizeDeath(killer)
-        val player = (killer as Player)
+        val player = killer as? Player ?: return
         if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) == 11) {
             setQuestStage(player, Quests.PRIEST_IN_PERIL.questName, 12)
         }

@@ -1,8 +1,7 @@
 package content.region.misthalin.silvarea.quest.rag.npc
 
-import content.data.Quests
-
-import core.api.isQuestInProgress
+import content.region.misthalin.silvarea.quest.rag.RagAndBoneMan
+import content.region.misthalin.silvarea.quest.rag.plugin.BoneBoiler
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
@@ -41,7 +40,7 @@ class GiantRatNPC : NPCBehavior(*giantRatIds) {
     ) {
         super.onDropTableRolled(self, killer, drops)
 
-        if (killer is Player && isQuestInProgress(killer, Quests.RAG_AND_BONE_MAN.questName, 1, 99)) {
+        if (killer is Player && RagAndBoneMan.needsBone(killer, BoneBoiler.GIANT_RAT_BONE)) {
             if (RandomFunction.roll(4)) {
                 drops.add(Item(Items.GIANT_RAT_BONE_7824))
             }

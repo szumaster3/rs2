@@ -42,7 +42,7 @@ class EdgevilleMonkDialogue(player: Player? = null) : Dialogue(player) {
                     "need to talk to Abbot Langley if you want to explore",
                     "the monastery further."
                 )
-                stage = 21
+                stage = END_DIALOGUE
                 return true
             }
         }

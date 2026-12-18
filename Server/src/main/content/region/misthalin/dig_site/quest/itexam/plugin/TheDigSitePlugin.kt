@@ -19,6 +19,7 @@ import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.impl.Animator
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
+import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.map.zone.ZoneBorders
 import core.game.world.update.flag.context.Animation
@@ -29,11 +30,6 @@ import shared.consts.*
 class TheDigSitePlugin : InteractionListener {
 
     override fun defineListeners() {
-        on(NPCs.NISHA_4648, IntType.NPC, "talk-to") { _, _ ->
-            //Panning_archaeologist_(female)?oldid=1169942
-            return@on false
-        }
-
         /*
          * Handles inspecting the certificate items.
          * Displays a certificate interface with the player name.
@@ -82,7 +78,7 @@ class TheDigSitePlugin : InteractionListener {
                 sendMessage(player, "You have been stunned.")
                 playHurtAudio(player, 20)
                 stun(player, 3)
-                impact(npc, 1, ImpactHandler.HitsplatType.NORMAL)
+                impact(player, 1, ImpactHandler.HitsplatType.NORMAL)
                 npc.face(null)
             }
 
@@ -92,7 +88,7 @@ class TheDigSitePlugin : InteractionListener {
                         val loot = roll!!
                         if (loot.isNotEmpty()) {
                             val id = loot[0].id
-                            addItemOrDrop(player, id)
+                            addItemOrDrop(player, id, loot[0].amount)
 
                             when (id) {
                                 Items.ANIMAL_SKULL_671 ->
@@ -132,7 +128,10 @@ class TheDigSitePlugin : InteractionListener {
          */
 
         on(Scenery.BUSH_2358, SCENERY, "search") { player, _ ->
-            if(inInventory(player, Items.TEDDY_673)) return@on false
+            if (hasAnItem(player, Items.TEDDY_673).container != null) {
+                sendMessage(player, "You search the bush... You find nothing of interest.")
+                return@on true
+            }
             sendPlayerDialogue(player, "Hey, something has been dropped here...")
             sendItemDialogue(player, Items.TEDDY_673, "You find... something.")
             addItemOrDrop(player, Items.TEDDY_673)
@@ -145,11 +144,18 @@ class TheDigSitePlugin : InteractionListener {
          */
 
         onUseWith(NPC, Items.CUP_OF_TEA_712, NPCs.PANNING_GUIDE_620) { player, used, with ->
-            if (removeItem(player, used)) {
+            if (getAttribute(player, TheDigSite.attributePanningGuideTea, false)) {
+                sendNPCDialogue(player, with.id, "You're free to pan all you want.")
+            } else if (removeItemFromSlot(player, used.asItem())) {
                 sendNPCDialogue(player, with.id, "Ah! Lovely! You can't beat a good cuppa! You're free to pan all you want.")
                 setAttribute(player, TheDigSite.attributePanningGuideTea, true)
             }
             return@onUseWith true
+        }
+
+        on(NPCs.PANNING_GUIDE_620, NPC, "talk-to") { player, node ->
+            openDialogue(player, PanningGuideDialogue(), node.asNpc())
+            return@on true
         }
 
         /*
@@ -168,9 +174,10 @@ class TheDigSitePlugin : InteractionListener {
                         }
 
                         1 -> {
-                            sendItemDialogue(player, Items.PANNING_TRAY_679, "You lift the full tray from the water")
-                            if (removeItem(player, used)) {
-                                addItemOrDrop(player, Items.PANNING_TRAY_679)
+                            val tray = used.asItem()
+                            if (isInInventorySlot(player, tray)) {
+                                replaceSlot(player, tray.slot, Item(Items.PANNING_TRAY_679))
+                                sendItemDialogue(player, Items.PANNING_TRAY_679, "You lift the full tray from the water.")
                             }
                             return@queueScript stopExecuting(player)
                         }
@@ -179,7 +186,7 @@ class TheDigSitePlugin : InteractionListener {
                     }
                 }
             } else {
-                openDialogue(player, PanningGuideDialogue(), findNPC(NPCs.PANNING_GUIDE_620)!!)
+                openDialogue(player, PanningGuideDialogue())
             }
             return@onUseWith true
         }
@@ -191,12 +198,13 @@ class TheDigSitePlugin : InteractionListener {
 
         on(Scenery.PANNING_POINT_2363, SCENERY, "pan") { player, _ ->
             if (!getAttribute(player, TheDigSite.attributePanningGuideTea, false)) {
-                openDialogue(player, PanningGuideDialogue(), findNPC(NPCs.PANNING_GUIDE_620)!!)
+                openDialogue(player, PanningGuideDialogue())
                 return@on true
             }
 
             when {
                 inInventory(player, Items.PANNING_TRAY_677) -> {
+                    val tray = player.inventory.getItem(Item(Items.PANNING_TRAY_677)) ?: return@on true
                     queueScript(player, 1, QueueStrength.NORMAL) { stage ->
                         when (stage) {
                             0 -> {
@@ -206,9 +214,9 @@ class TheDigSitePlugin : InteractionListener {
                                 return@queueScript delayScript(player, PANNING_ANIMATION.duration)
                             }
                             1 -> {
-                                sendItemDialogue(player, Items.PANNING_TRAY_679, "You lift the full tray from the water.")
-                                if (removeItem(player, Items.PANNING_TRAY_677)) {
-                                    addItemOrDrop(player, Items.PANNING_TRAY_679)
+                                if (isInInventorySlot(player, tray)) {
+                                    replaceSlot(player, tray.slot, Item(Items.PANNING_TRAY_679))
+                                    sendItemDialogue(player, Items.PANNING_TRAY_679, "You lift the full tray from the water.")
                                 }
                                 return@queueScript stopExecuting(player)
                             }
@@ -244,9 +252,9 @@ class TheDigSitePlugin : InteractionListener {
 
         on(Items.PANNING_TRAY_679, ITEM, "search") { player, used ->
             sendMessage(player, "You search the contents of the tray.")
-            if (!removeItem(player, used)) return@on true
-
-            addItemOrDrop(player, Items.PANNING_TRAY_677)
+            val tray = used.asItem()
+            if (!isInInventorySlot(player, tray)) return@on true
+            replaceSlot(player, tray.slot, Item(Items.PANNING_TRAY_677))
 
             val tableRoll = panningTable.roll()
             if (tableRoll.isEmpty()) {
@@ -255,7 +263,7 @@ class TheDigSitePlugin : InteractionListener {
             }
 
             val loot = tableRoll[0]
-            addItemOrDrop(player, loot.id)
+            addItemOrDrop(player, loot.id, loot.amount)
 
             val lootMessages = mapOf(
                 Items.COINS_995       to "You find some coins within the mud.",
@@ -270,9 +278,9 @@ class TheDigSitePlugin : InteractionListener {
             return@on true
         }
 
-        onUseWith(SCENERY, Items.TROWEL_676, Scenery.SOIL_2376, Scenery.SOIL_2377, Scenery.SOIL_2378) { player, _, _ ->
+        onUseWith(SCENERY, Items.TROWEL_676, Scenery.SOIL_2376, Scenery.SOIL_2377, Scenery.SOIL_2378) { player, _, target ->
             val stage = getQuestStage(player, Quests.THE_DIG_SITE.questName)
-            val loc = player.location
+            val loc = target.location
 
             // Level 3.
             val lvl3 = listOf(ZoneBorders(3370, 3437, 3377, 3442), ZoneBorders(3350, 3404, 3357, 3412))
@@ -335,7 +343,12 @@ class TheDigSitePlugin : InteractionListener {
                 val questStage = getQuestStage(player, Quests.THE_DIG_SITE.questName)
 
                 when {
-                    questStage >= 11 -> descendRope(player, locations.first)
+                    questStage >= 11 -> {
+                        if (questStage == 11 && hasAnItem(player, Items.STONE_TABLET_699).container == null) {
+                            setVarbit(player, TheDigSite.tabletVarbit, 0)
+                        }
+                        descendRope(player, locations.first)
+                    }
                     questStage >= 8 -> {
                         if (getAttribute(player, attribute, false)) {
                             descendRope(player, locations.second)
@@ -375,9 +388,12 @@ class TheDigSitePlugin : InteractionListener {
 
         ropeWinches.forEach { (winchId, attribute) ->
             onUseWith(IntType.SCENERY, Items.ROPE_954, winchId) { player, used, _ ->
-                if (!removeItem(player, used)) return@onUseWith true
-
                 if (getQuestStage(player, Quests.THE_DIG_SITE.questName) >= 8) {
+                    if (getAttribute(player, attribute, false)) {
+                        sendMessage(player, "There is already a rope tied to the bucket.")
+                        return@onUseWith true
+                    }
+                    if (!removeItemFromSlot(player, used.asItem())) return@onUseWith true
                     setAttribute(player, attribute, true)
                     sendMessage(player, "You tie the rope to the bucket.")
                 } else {
@@ -436,8 +452,7 @@ class TheDigSitePlugin : InteractionListener {
             if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 8) {
                 sendPlayerDialogue(player, "Hmmm, there's a room past these bricks. If I could move them out of the way then I could find out what's inside. Maybe there's someone around here who can help...", FaceAnim.THINKING)
                 setQuestStage(player, Quests.THE_DIG_SITE.questName, 9)
-            }
-            if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 9) {
+            } else if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 9) {
                 sendPlayerDialogue(player, "Hmmm, there's a room past these bricks. If I could move them out of the way then I could find out what's inside. Maybe there's someone around here who can help...", FaceAnim.THINKING)
             }
             if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 10) {
@@ -450,7 +465,7 @@ class TheDigSitePlugin : InteractionListener {
          * Handles searching the locked chest before obtaining the key.
          */
 
-        on(Scenery.CHEST_2361, SCENERY, "search") { player, _ ->
+        on(Scenery.CHEST_2361, SCENERY, "open", "search") { player, _ ->
             sendMessage(player, "The chest is locked.")
             return@on true
         }
@@ -460,8 +475,8 @@ class TheDigSitePlugin : InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.CHEST_KEY_709, Scenery.CHEST_2361) { player, used, with ->
-            if (!removeItem(player, used)) {
-                return@onUseWith false
+            if (!removeItemFromSlot(player, used.asItem())) {
+                return@onUseWith true
             }
             sendMessage(player, "You use the key in the chest.")
             animate(player, 536)
@@ -499,6 +514,12 @@ class TheDigSitePlugin : InteractionListener {
             return@on true
         }
 
+        on(Scenery.CHEST_2360, SCENERY, "close") { player, node ->
+            replaceScenery(node.asScenery(), Scenery.CHEST_2361, -1)
+            sendMessage(player, "You close the chest.")
+            return@on true
+        }
+
         /*
          * Handles filling a vial with the
          * unidentified liquid from the open barrel.
@@ -523,7 +544,7 @@ class TheDigSitePlugin : InteractionListener {
                                     stage = 2
                                 }
 
-                                2 -> endFile()
+                                2 -> end()
                             }
                         }
                     }
@@ -577,11 +598,10 @@ class TheDigSitePlugin : InteractionListener {
                 sendMessage(player, "You need level 10 Herblore to combine the chemicals.")
                 return@onUseWith true
             }
+            if (!isInInventorySlot(player, with.asItem()) || !removeItemFromSlot(player, used.asItem())) return@onUseWith true
+            replaceSlot(player, with.asItem().slot, Item(Items.MIXED_CHEMICALS_705))
             sendMessage(player, "You mix the nitrate powder into the liquid.")
             sendMessage(player, "It has produced a foul mixture.")
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.MIXED_CHEMICALS_705)
-            }
             return@onUseWith true
         }
 
@@ -594,11 +614,10 @@ class TheDigSitePlugin : InteractionListener {
                 sendMessage(player, "You need level 10 Herblore to combine the chemicals.")
                 return@onUseWith true
             }
+            if (!isInInventorySlot(player, with.asItem()) || !removeItemFromSlot(player, used.asItem())) return@onUseWith true
+            replaceSlot(player, with.asItem().slot, Item(Items.MIXED_CHEMICALS_706))
             sendMessage(player, "You mix the charcoal into the liquid.")
             sendMessage(player, "It has produced an even fouler mixture.")
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.MIXED_CHEMICALS_706)
-            }
             return@onUseWith true
         }
 
@@ -612,12 +631,11 @@ class TheDigSitePlugin : InteractionListener {
                 sendMessage(player, "You need level 10 Herblore to combine the chemicals.")
                 return@onUseWith true
             }
+            if (!isInInventorySlot(player, with.asItem()) || !removeItemFromSlot(player, used.asItem())) return@onUseWith true
+            replaceSlot(player, with.asItem().slot, Item(Items.CHEMICAL_COMPOUND_707))
             sendMessage(player, "You mix the root into the mixture.")
             sendMessage(player, "You produce a potentially explosive compound.")
             sendPlayerDialogue(player, "Excellent! This looks just right!", FaceAnim.HAPPY)
-            if (removeItem(player, used) && removeItem(player, with)) {
-                addItemOrDrop(player, Items.CHEMICAL_COMPOUND_707)
-            }
             return@onUseWith true
         }
 
@@ -696,6 +714,7 @@ class TheDigSitePlugin : InteractionListener {
          */
 
         on(Scenery.STONE_TABLET_17367, SCENERY, "take") { player, _ ->
+            if (getQuestStage(player, Quests.THE_DIG_SITE.questName) < 11 || hasAnItem(player, Items.STONE_TABLET_699).container != null) return@on true
             setVarbit(player, TheDigSite.tabletVarbit, 1)
             addItemOrDrop(player, Items.STONE_TABLET_699)
             sendMessage(player, "You pick the stone tablet up.")
@@ -718,7 +737,7 @@ class TheDigSitePlugin : InteractionListener {
 
         explosiveItems.forEach { (itemId, damage) ->
             on(itemId, ITEM, "drop") { player, node ->
-                removeItem(player, node)
+                if (!removeItemFromSlot(player, node.asItem())) return@on true
                 impact(player, damage)
                 sendChat(player, "Ow! The liquid exploded!")
                 sendMessage(player, "You were injured by the burning liquid.")
@@ -779,8 +798,12 @@ class TheDigSitePlugin : InteractionListener {
          * Handles interaction with workmans.
          */
         onUseWith(IntType.NPC, Items.INVITATION_LETTER_696, NPCs.DIGWORKMAN1_613, NPCs.QIP_DIGSITE_DIGWORKMAN_03_4564, NPCs.QIP_DIGSITE_DIGWORKMAN_04_4565) { player, _, with ->
-            openDialogue(player, DigsiteWorkmanDialogueFile(), with.asNpc())
-            return@onUseWith false
+            if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 7) {
+                openDialogue(player, DigsiteWorkmanDialogueFile(), with.asNpc())
+            } else {
+                sendMessage(player, "You do not need to hand in this letter again.")
+            }
+            return@onUseWith true
         }
 
     }
@@ -938,6 +961,14 @@ class TheDigSitePlugin : InteractionListener {
         }
 
         private fun doDig(player: Player, table: WeightBasedTable): Boolean {
+            if (!inEquipment(player, Items.LEATHER_GLOVES_1059) || !inEquipment(player, Items.LEATHER_BOOTS_1061)) {
+                sendMessage(player, "You need to wear leather gloves and boots while digging.")
+                return true
+            }
+            if (!inInventory(player, Items.SPECIMEN_BRUSH_670) || !inInventory(player, Items.SPECIMEN_JAR_669)) {
+                sendMessage(player, "You need a specimen brush and jar to collect finds.")
+                return true
+            }
             queueScript(player, 0, QueueStrength.NORMAL) { stage ->
                 when (stage) {
                     0 -> {
@@ -954,7 +985,7 @@ class TheDigSitePlugin : InteractionListener {
 
                         if (roll.isNotEmpty()) {
                             val item = roll[0]
-                            addItemOrDrop(player, item.id)
+                            addItemOrDrop(player, item.id, item.amount)
                             sendMessage(player, "You find a ${item.name.lowercase()}.")
                         }
 

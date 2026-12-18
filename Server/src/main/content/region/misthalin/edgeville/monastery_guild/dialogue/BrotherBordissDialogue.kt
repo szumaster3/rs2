@@ -66,7 +66,7 @@ class BrotherBordissDialogue(player: Player? = null) : Dialogue(player) {
                 1 -> player("Yes, that shouldn't be a problem.").also { stage++ }
                 2 -> player("Oh no, that is way too expensive.").also { stage = 14 }
             }
-            11 -> npc(FaceAnim.OLD_NORMAL, "So, you want me to attach the divine sigil to your", "blessed spirit shield for price of 1,500,000 coins?").also { stage++ }
+            11 -> npc(FaceAnim.OLD_NORMAL, "So, you want me to attach a sigil to your", "blessed spirit shield for price of 1,500,000 coins?").also { stage++ }
             12 -> options("Yes, I do.", "No, I've changed my mind.").also { stage++ }
             13 -> when (buttonId) {
                 1 -> {

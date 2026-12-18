@@ -103,7 +103,9 @@ class OddOldManDialogueFile : DialogueFile() {
             in 1..3 -> {
                 when (stage) {
                     START_DIALOGUE -> {
-                        if (checkBonesInInventory(player!!)) {
+                        if (hasAllBones(player!!)) {
+                            npcl(FaceAnim.FRIENDLY, "That's the last of them!").also { stage = 4 }
+                        } else if (checkBonesInInventory(player!!)) {
                             playerl(FaceAnim.FRIENDLY, "I have some bones for you...").also { stage = 1 }
                         } else {
                             npcl(FaceAnim.FRIENDLY, "Have you brought me any bones?").also { stage = 20 }
@@ -128,8 +130,11 @@ class OddOldManDialogueFile : DialogueFile() {
                     8 -> npcl(FaceAnim.FRIENDLY, "I'm always on the lookout for fresh bones, so if you see some bring them right over.").also { stage++ }
                     9 -> playerl(FaceAnim.FRIENDLY, "No problem, I'll be sure to bring anything you might like over if I find something.").also { stage++ }
                     10 -> playerl(FaceAnim.FRIENDLY, "I can't wait to see the displays once they are finished.").also { stage++ }
-                    11 -> finishQuest(player!!, Quests.RAG_AND_BONE_MAN.questName).also {
+                    11 -> {
                         end()
+                        if (isQuestInProgress(player!!, Quests.RAG_AND_BONE_MAN.questName, 1, 99) && hasAllBones(player!!)) {
+                            finishQuest(player!!, Quests.RAG_AND_BONE_MAN.questName)
+                        }
                     }
                     20 -> playerl(FaceAnim.FRIENDLY, "Not at the moment. Can you just give me a run down on which bones I have left to get?").also { stage++ }
                     21 -> npcl(FaceAnim.FRIENDLY, "Sure.").also { stage = 30 }
@@ -177,6 +182,7 @@ class OddOldManDialogueFile : DialogueFile() {
                     115 -> playerl(FaceAnim.FRIENDLY, "Ok, I'll remember.").also { stage = END_DIALOGUE }
                 }
             }
+            100 -> npcl(FaceAnim.FRIENDLY, "Thanks again for helping me with my collection.").also { stage = END_DIALOGUE }
         }
     }
 
@@ -189,7 +195,7 @@ class OddOldManDialogueFile : DialogueFile() {
     private fun checkBonesInInventory(player: Player): Boolean {
         var hasBone = false
         RagAndBoneMan.requiredBonesMap.forEach {
-            if (inInventory(player, it.key)) {
+            if (!getAttribute(player, it.value, false) && inInventory(player, it.key)) {
                 hasBone = true
             }
         }

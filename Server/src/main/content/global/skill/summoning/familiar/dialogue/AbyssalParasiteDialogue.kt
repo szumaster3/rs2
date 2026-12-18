@@ -42,7 +42,7 @@ class AbyssalParasiteDialogue : Dialogue {
         npc = args[0] as NPC
         val (line, startStage) = npcLines.random()
         stage = startStage
-        npcl(FaceAnim.FAMILIAR_NEUTRAL, line)
+        npcl(FaceAnim.CHILD_NEUTRAL, line)
         return true
     }
 
@@ -58,7 +58,7 @@ class AbyssalParasiteDialogue : Dialogue {
 
         val followUps = npcFollowUps[stage]
         if (followUps != null && index < followUps.size) {
-            npcl(FaceAnim.FAMILIAR_NEUTRAL, followUps[index])
+            npcl(FaceAnim.CHILD_NEUTRAL, followUps[index])
         }
 
         stage = END_DIALOGUE

@@ -8,6 +8,7 @@ import core.game.dialogue.*
 import core.game.node.entity.player.Player
 import core.plugin.Initializable
 import core.tools.START_DIALOGUE
+import core.tools.END_DIALOGUE
 import shared.consts.Items
 import shared.consts.NPCs
 
@@ -36,12 +37,13 @@ class StudentGreenDialogueFile : DialogueFile() {
                     getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 3 -> 600
                     else -> 700
                 }
+                handle(componentID, buttonID)
             }
 
             // Quest completed / artefact found
             100 -> {
                 npcl(FaceAnim.FRIENDLY, " Oh, hi again. News of your find has spread fast; you are quite famous around here now.")
-                endFile()
+                stage = END_DIALOGUE
             }
 
             // Earth Sciences Level 3
@@ -77,7 +79,7 @@ class StudentGreenDialogueFile : DialogueFile() {
 
             206 -> {
                 setAttribute(player!!, TheDigSite.attrGreenExam3ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 2
@@ -113,7 +115,7 @@ class StudentGreenDialogueFile : DialogueFile() {
 
             306 -> {
                 setAttribute(player!!, TheDigSite.attrGreenExam2ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 1 - answer already known
@@ -149,7 +151,7 @@ class StudentGreenDialogueFile : DialogueFile() {
 
             406 -> {
                 setAttribute(player!!, TheDigSite.attrGreenExam1ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 1 - animal skull
@@ -178,7 +180,7 @@ class StudentGreenDialogueFile : DialogueFile() {
                 stage = 505
             }
 
-            505 -> endFile()
+            505 -> end()
 
             511 -> {
                 npcl(FaceAnim.FRIENDLY, "Very well, thanks. Have you found my animal skull yet?")
@@ -186,16 +188,18 @@ class StudentGreenDialogueFile : DialogueFile() {
             }
 
             512 -> {
-                if (inInventory(player!!, Items.ANIMAL_SKULL_671)) {
-                    removeItem(player!!, Items.ANIMAL_SKULL_671)
+                if (!removeItem(player!!, Items.ANIMAL_SKULL_671)) {
+                    stage = 503
+                    handle(componentID, buttonID)
+                    return
                 }
+                setAttribute(player!!, TheDigSite.attrGreenExam1ObtainAnswer, true)
                 npcl(FaceAnim.FRIENDLY, "Oh wow! You've found it! Thank you so much. I'll be glad to tell you what I know about the exam. The study of Earth Sciences is: The study of the earth, its contents and history.")
                 stage = 514
             }
 
             514 -> {
-                setAttribute(player!!, TheDigSite.attrGreenExam1ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 1 - initial conversation
@@ -258,7 +262,7 @@ class StudentGreenDialogueFile : DialogueFile() {
 
             609 -> {
                 setAttribute(player!!, TheDigSite.attrGreenExam1Talked, true)
-                endFile()
+                end()
             }
 
             // Default conversation
@@ -287,7 +291,7 @@ class StudentGreenDialogueFile : DialogueFile() {
                 stage = 705
             }
 
-            705 -> endFile()
+            705 -> end()
         }
     }
 }
@@ -318,6 +322,7 @@ class StudentPurpleDialogueFile : DialogueFile() {
                     getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 3 -> 700
                     else -> 800
                 }
+                handle(componentID, buttonID)
             }
 
             // Earth Sciences Level 3 - answer
@@ -329,7 +334,7 @@ class StudentPurpleDialogueFile : DialogueFile() {
             105 -> playerl(FaceAnim.FRIENDLY, "Great, thanks for your advice.").also { stage = 106 }
             106 -> {
                 setAttribute(player!!, TheDigSite.attrPurpleExam3ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 3 - opal
@@ -345,21 +350,21 @@ class StudentPurpleDialogueFile : DialogueFile() {
             202 -> npcl(FaceAnim.FRIENDLY, "Oh, hi again. Did you bring me the opal?").also { stage = 203 }
             203 -> playerl(FaceAnim.FRIENDLY, "I haven't found one yet.").also { stage = 204 }
             204 -> npcl(FaceAnim.FRIENDLY, "Oh, well, tell me when you do. Remember that they can be found around the site; perhaps try panning the river.").also { stage = 205 }
-            205 -> endFile()
+            205 -> end()
             211 -> npcl(FaceAnim.FRIENDLY, "Oh, hi again. Did you bring me the opal?").also { stage = 212 }
             212 -> {
-                if (inInventory(player!!, Items.UNCUT_OPAL_1625)) {
-                    removeItem(player!!, Items.UNCUT_OPAL_1625)
-                } else if (inInventory(player!!, Items.OPAL_1609)) {
-                    removeItem(player!!, Items.OPAL_1609)
+                if (!removeItem(player!!, Items.UNCUT_OPAL_1625) && !removeItem(player!!, Items.OPAL_1609)) {
+                    stage = 203
+                    handle(componentID, buttonID)
+                    return
                 }
+                setAttribute(player!!, TheDigSite.attrPurpleExam3ObtainAnswer, true)
                 playerl(FaceAnim.FRIENDLY, "Would an opal look like this by any chance?").also { stage = 214 }
             }
             214 -> npcl(FaceAnim.FRIENDLY, "Wow, great, you've found one. This will look beautiful set in my necklace. Thanks for that; now I'll tell you what I know... Sample preparation: Samples cleaned, and carried only in specimen jars.").also { stage = 215 }
             215 -> playerl(FaceAnim.FRIENDLY, "Great, thanks for your advice.").also { stage = 216 }
             216 -> {
-                setAttribute(player!!, TheDigSite.attrPurpleExam3ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 3 - first conversation
@@ -374,7 +379,7 @@ class StudentPurpleDialogueFile : DialogueFile() {
             308 -> playerl(FaceAnim.FRIENDLY, "OK, I'll see what I can turn up for you.").also { stage = 309 }
             309 -> {
                 setAttribute(player!!, TheDigSite.attrPurpleExam3Talked, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 2 - answer
@@ -386,7 +391,7 @@ class StudentPurpleDialogueFile : DialogueFile() {
             405 -> playerl(FaceAnim.FRIENDLY, "Great, thanks for your advice.").also { stage = 406 }
             406 -> {
                 setAttribute(player!!, TheDigSite.attrPurpleExam2ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 1 - answer
@@ -398,7 +403,7 @@ class StudentPurpleDialogueFile : DialogueFile() {
             505 -> playerl(FaceAnim.FRIENDLY, "Great, thanks for your advice.").also { stage = 506 }
             506 -> {
                 setAttribute(player!!, TheDigSite.attrPurpleExam1ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 1 - teddy bear
@@ -411,19 +416,21 @@ class StudentPurpleDialogueFile : DialogueFile() {
             }
             602 -> playerl(FaceAnim.FRIENDLY, "No sorry, not yet.").also { stage = 603 }
             603 -> npcl(FaceAnim.FRIENDLY, "I'm sure it's just outside the site somewhere...").also { stage = 604 }
-            604 -> endFile()
+            604 -> end()
             611 -> {
-                if (inInventory(player!!, Items.TEDDY_673)) {
-                    removeItem(player!!, Items.TEDDY_673)
+                if (!removeItem(player!!, Items.TEDDY_673)) {
+                    stage = 602
+                    handle(componentID, buttonID)
+                    return
                 }
+                setAttribute(player!!, TheDigSite.attrPurpleExam1ObtainAnswer, true)
                 playerl(FaceAnim.FRIENDLY, "Guess what I found.").also { stage = 613 }
             }
             613 -> npcl(FaceAnim.FRIENDLY, "Hey! My lucky mascot! Thanks ever so much. Let me help you with those questions now.").also { stage = 614 }
             614 -> npcl(FaceAnim.FRIENDLY, "The proper health and safety points are: Leather gloves and boots to be warn at all times; proper tools must be used.").also { stage = 615 }
             615 -> playerl(FaceAnim.FRIENDLY, "Great, thanks for your advice.").also { stage = 616 }
             616 -> {
-                setAttribute(player!!, TheDigSite.attrPurpleExam1ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 1 - first conversation
@@ -437,14 +444,14 @@ class StudentPurpleDialogueFile : DialogueFile() {
             707 -> npcl(FaceAnim.FRIENDLY, "Oh, great! Thanks!").also { stage = 708 }
             708 -> {
                 setAttribute(player!!, TheDigSite.attrPurpleExam1Talked, true)
-                endFile()
+                end()
             }
 
             // Default conversation
             800 -> playerl(FaceAnim.FRIENDLY, "Hello there.").also { stage = 801 }
             801 -> npcl(FaceAnim.FRIENDLY, "Hi there. I'm studying for the Earth Sciences exam.").also { stage = 802 }
             802 -> playerl(FaceAnim.FRIENDLY, "Interesting... This exam seems to be a popular one!").also { stage = 803 }
-            803 -> endFile()
+            803 -> end()
         }
     }
 }
@@ -476,6 +483,7 @@ class StudentBrownDialogueFile : DialogueFile() {
                     getQuestStage(player!!, Quests.THE_DIG_SITE.questName) == 3 -> 500
                     else -> 600
                 }
+                handle(componentID, buttonID)
             }
 
             // Earth Sciences Level 3 answer
@@ -487,7 +495,7 @@ class StudentBrownDialogueFile : DialogueFile() {
             105 -> playerl(FaceAnim.FRIENDLY, "Thanks for the information.").also { stage = 106 }
             106 -> {
                 setAttribute(player!!, TheDigSite.attrBrownExam3ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 2 answer
@@ -499,7 +507,7 @@ class StudentBrownDialogueFile : DialogueFile() {
             205 -> playerl(FaceAnim.FRIENDLY, "Thanks for the information.").also { stage = 206 }
             206 -> {
                 setAttribute(player!!, TheDigSite.attrBrownExam2ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Earth Sciences Level 1 answer
@@ -507,30 +515,29 @@ class StudentBrownDialogueFile : DialogueFile() {
             301 -> npcl(FaceAnim.FRIENDLY, "How's it going?").also { stage = 302 }
             302 -> playerl(FaceAnim.FRIENDLY, "There are more exam questions I'm stuck on.").also { stage = 303 }
             303 -> npcl(FaceAnim.FRIENDLY, "Hey, I'll tell you what I've learned. That may help.").also { stage = 304 }
-            304 -> npcl(FaceAnim.FRIENDLY, "Correct sample transportation: Samples taken in rough form; kept only in sealed containers.").also { stage = 305 }
+            304 -> npcl(FaceAnim.FRIENDLY, "Eligibility: All that have passed the appropriate Earth Sciences exam.").also { stage = 305 }
             305 -> playerl(FaceAnim.FRIENDLY, "Thanks for the information.").also { stage = 306 }
             306 -> {
                 setAttribute(player!!, TheDigSite.attrBrownExam1ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Student's special cup quest branch
             400 -> playerl(FaceAnim.FRIENDLY, "Hello there. How's the study going?").also { stage = 401 }
             401 -> npcl(FaceAnim.FRIENDLY, "I'm getting there. Have you found my special cup yet?").also { stage = 402 }
             402 -> {
-                if (inInventory(player!!, Items.SPECIAL_CUP_672)) {
-                    removeItem(player!!, Items.SPECIAL_CUP_672)
-                    npcl(FaceAnim.FRIENDLY, "Oh wow! You've found it! Thank you so much. I'll be glad to tell you what I know about the exam. The study of Earth Sciences is: The study of the earth, its contents and history.").also { stage = 411 }
+                if (removeItem(player!!, Items.SPECIAL_CUP_672)) {
+                    setAttribute(player!!, TheDigSite.attrBrownExam1ObtainAnswer, true)
+                    npcl(FaceAnim.FRIENDLY, "Oh wow! You've found it! Thank you so much. I'll be glad to tell you what I know about the exam. Eligibility: All that have passed the appropriate Earth Sciences exam.").also { stage = 411 }
                 } else {
                     playerl(FaceAnim.FRIENDLY, "No, sorry, not yet.").also { stage = 404 }
                 }
             }
             403 -> playerl(FaceAnim.FRIENDLY, "No, sorry, not yet.").also { stage = 404 }
             404 -> npcl(FaceAnim.FRIENDLY, "Oh dear, I hope it didn't fall into the river. I might never find it again.").also { stage = 405 }
-            405 -> endFile()
+            405 -> end()
             411 -> {
-                setAttribute(player!!, TheDigSite.attrBrownExam1ObtainAnswer, true)
-                endFile()
+                end()
             }
 
             // Initial conversation about the special cup
@@ -546,7 +553,7 @@ class StudentBrownDialogueFile : DialogueFile() {
             509 -> npcl(FaceAnim.FRIENDLY, "Yeah, maybe the panning guide saw it? I hope I didn't lose it in the water!").also { stage = 510 }
             510 -> {
                 setAttribute(player!!, TheDigSite.attrBrownExam1Talked, true)
-                endFile()
+                end()
             }
 
             // Default conversation
@@ -555,7 +562,7 @@ class StudentBrownDialogueFile : DialogueFile() {
             602 -> playerl(FaceAnim.FRIENDLY, "What are you doing here?").also { stage = 603 }
             603 -> npcl(FaceAnim.FRIENDLY, "I'm studying for the Earth Sciences exam.").also { stage = 604 }
             604 -> playerl(FaceAnim.FRIENDLY, "Interesting... Perhaps I should study for it as well.").also { stage = 605 }
-            605 -> endFile()
+            605 -> end()
         }
     }
 }

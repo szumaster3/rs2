@@ -4,6 +4,7 @@ import core.api.*
 import core.game.interaction.InterfaceListener
 import core.game.node.entity.player.Player
 import shared.consts.Components
+import shared.consts.Items
 
 /**
  * @author Tyler Telis (original PlayerSafetyTest)
@@ -62,6 +63,10 @@ class PlayerSafetyTestInterface : InterfaceListener {
             }
             onNative(question.interfaceId) { player, component, operation, buttonID, slot, _ ->
                 if (operation != 0 || slot != -1 || player.interfaceManager.opened !== component) return@onNative false
+                if (player.savedData.globalData.getTestStage() != 1 || !inInventory(player, Items.TEST_PAPER_12626)) {
+                    closeInterface(player)
+                    return@onNative true
+                }
 
                 val answer = getAttribute(player, ANSWER_ATTRIBUTE, -1)
                 val feedback = question.answers[buttonID]

@@ -27,5 +27,5 @@ class HoodedMonkDialogue(player: Player? = null) : Dialogue(player) {
         return true
     }
 
-    override fun getIds(): IntArray = intArrayOf(3074)
+    override fun getIds(): IntArray = intArrayOf(3074, 3075)
 }

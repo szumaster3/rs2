@@ -70,6 +70,7 @@ class StrongholdOfSecurityListener : InteractionListener {
                     sendDialogue(player, message)
 
                     addDialogueAction(player) { _, _ ->
+                        if (player.getSavedData().globalData.hasStrongholdReward(rewardIndex + 1)) return@addDialogueAction
                         if (!addItem(player, Items.COINS_995, rewardCoins, Container.INVENTORY)) {
                             sendMessage(player, "You don't have enough inventory space.")
                             return@addDialogueAction
@@ -109,6 +110,7 @@ class StrongholdOfSecurityListener : InteractionListener {
             } else {
                 sendDialogue(player, "You rummage around in the dead explorer's bag.....")
                 addDialogueAction(player) { _, _ ->
+                    if (hasAnItem(player, STRONGHOLD_NOTES).container != null) return@addDialogueAction
                     sendItemDialogue(player, STRONGHOLD_NOTES, "You find a book of hand written notes.")
                     addItemOrDrop(player, STRONGHOLD_NOTES, 1)
                 }

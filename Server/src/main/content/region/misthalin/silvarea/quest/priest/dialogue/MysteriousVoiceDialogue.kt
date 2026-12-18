@@ -31,6 +31,9 @@ class MysteriousVoiceDialogue(private val doors: Scenery) : DialogueFile() {
                         "${BLUE}Who are you, and what do you want?"
                     ).also { stage = 1 }
                 }
+                if (questStage == 11) {
+                    sendDialogueLines(player!!, "You knock at the door...", "${RED}Have you killed the dog yet?").also { stage = END_DIALOGUE }
+                }
                 if (questStage == 12) {
                     sendDialogueLines(
                         player!!,

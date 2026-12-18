@@ -250,15 +250,6 @@ internal class EvilTreeEvent(private val data: JsonObject) {
         return false
     }
 
-    private fun renderFire(slot: Int) {
-        val loc = spots[slot]
-        if (slot in fireObjects || !EvilTreeSite.free(loc)) return
-        val rotation = (slot / 2 + 3) % 4
-        val fire = SceneryBuilder.add(Scenery(Objects.FIRE_11425, loc, 4, rotation))
-        fireObjects[slot] = fire
-        animateScenery(fire, Animations.EVILTREE_FIRE_1713)
-    }
-
     private fun surroundings(now: Long) {
         for (i in offsets.indices) {
             if (i in rootObjects || now < roots.getLong("return$i")) continue
@@ -276,9 +267,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
             sendGraphics(Graphics.EVILTREE_ROOTS_UP_FROM_GROUND_GRAB_314, loc)
             rootObjects[i] = SceneryBuilder.add(Scenery(EvilTreeType.roots[i], loc))
         }
-        for (i in spots.indices) {
-            if (fires.has("$i")) renderFire(i)
-        }
+
         if (attackAt == 0L) attackAt = now + 12_000
         if (now >= attackAt) {
             attackAt = now + 12_000
@@ -412,7 +401,7 @@ internal class EvilTreeEvent(private val data: JsonObject) {
         sendMessage(p, "You crouch to light the kindling.")
         startCutting(p)
         fires.addProperty("$slot", p.username.lowercase())
-        renderFire(slot)
+
         animate(p, Animations.HUMAN_CREATEFIRE_733)
         rewardXP(p, Skills.FIREMAKING, type.fireXp)
     }

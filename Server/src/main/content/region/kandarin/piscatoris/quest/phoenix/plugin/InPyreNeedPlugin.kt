@@ -40,12 +40,12 @@ class InPyreNeedPlugin : InteractionListener {
             if (player.familiarManager.hasFamiliar() && familiar != null) {
                 when (familiar.id) {
                     NPCs.LORE_PHOENIX_8575, NPCs.LORE_PHOENIX_COMBAT_8576 -> {
-                        sendNPCDialogue(player, familiar.id, "${player.username}, this is my lair. You must dismiss my summoned form if you wish to enter; I will only duel you when I am at full strength.", FaceAnim.FAMILIAR_NEUTRAL)
+                        sendNPCDialogue(player, familiar.id, "${player.username}, this is my lair. You must dismiss my summoned form if you wish to enter; I will only duel you when I am at full strength.", FaceAnim.CHILD_NEUTRAL)
                         return@on true
                     }
 
                     NPCs.LORE_PHOENIX_EVIL_EGGLING_8577, NPCs.LORE_PHOENIX_EGGLING_8578 -> {
-                        sendNPCDialogue(player, familiar.id, "Why am you bringing me here? I no want to see you fight my mummy! Put me in your bag if you want to go in.", FaceAnim.FAMILIAR_NEUTRAL)
+                        sendNPCDialogue(player, familiar.id, "Why am you bringing me here? I no want to see you fight my mummy! Put me in your bag if you want to go in.", FaceAnim.CHILD_NEUTRAL)
                         return@on true
                     }
                 }
@@ -265,7 +265,7 @@ class InPyreNeedPlugin : InteractionListener {
          */
 
         onUseWith(IntType.NPC, Items.TINDERBOX_590, NPCs.PHOENIX_QUESTPHOENIX_8547) { player, _, _ ->
-            sendNPCDialogue(player, NPCs.PHOENIX_QUESTPHOENIX_8547, "Light the pyre, not me!", FaceAnim.FAMILIAR_NEUTRAL)
+            sendNPCDialogue(player, NPCs.PHOENIX_QUESTPHOENIX_8547, "Light the pyre, not me!", FaceAnim.CHILD_NEUTRAL)
             return@onUseWith true
         }
 

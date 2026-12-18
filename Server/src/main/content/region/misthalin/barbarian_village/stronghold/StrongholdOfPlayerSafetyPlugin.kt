@@ -80,9 +80,13 @@ class StrongholdOfPlayerSafetyPlugin :
          */
 
         on(Items.TEST_PAPER_12626, IntType.ITEM, "take exam") { player, _ ->
-            if (player.savedData.globalData.getTestStage() == 2) {
+            val stage = player.savedData.globalData.getTestStage()
+            if (stage == 2) {
                 sendDialogue(player, "You have already completed the test. Hand it in to Professor Henry for marking.")
-            } else {
+            } else if (stage >= 3) {
+                sendDialogue(player, "You have already completed the Player Safety test.")
+            } else if (inInventory(player, Items.TEST_PAPER_12626)) {
+                if (stage == 0) player.savedData.globalData.setTestStage(1)
                 openInterface(player, Components.PLAYER_SAFETY_EXAM_697)
             }
             return@on true
@@ -146,9 +150,7 @@ class StrongholdOfPlayerSafetyPlugin :
         }
 
         on(shared.consts.Scenery.ROPE_29729, IntType.SCENERY, "climb") { player, _ ->
-            if (!getAttribute(player, ATTRIBUTE_CLIMB_CREVICE, false)) {
-                setAttribute(player, ATTRIBUTE_CLIMB_CREVICE, true)
-            }
+            setAttribute(player, "/save:$ATTRIBUTE_CLIMB_CREVICE", true)
             teleport(player, Location.create(3077, 3462, 0))
             return@on true
         }
@@ -267,12 +269,11 @@ class StrongholdOfPlayerSafetyPlugin :
         on(shared.consts.Scenery.TREASURE_CHEST_29578, IntType.SCENERY, "search") { player, _ ->
             val hasAnGloves = hasAnItem(player, Items.SAFETY_GLOVES_12629).container != null
 
-            if(freeSlots(player) < 2) {
-                sendDialogue(player, "You do not have enough inventory space!")
-                return@on true
-            }
-
             if (player.globalData.getTestStage() == 3) {
+                if (freeSlots(player) < 2) {
+                    sendDialogue(player, "You do not have enough inventory space!")
+                    return@on true
+                }
                 unlockEmote(player, Emotes.SAFETY_FIRST)
                 addItemOrDrop(player, Items.COINS_995, 10000)
                 addItemOrDrop(player, Items.SAFETY_GLOVES_12629)
@@ -286,6 +287,10 @@ class StrongholdOfPlayerSafetyPlugin :
             }
 
             if(player.globalData.getTestStage() == 4 && !hasAnGloves) {
+                if (freeSlots(player) == 0) {
+                    sendDialogue(player, "You do not have enough inventory space!")
+                    return@on true
+                }
                 sendItemDialogue(
                     player,
                     Items.SAFETY_GLOVES_12629,

@@ -22,13 +22,12 @@ class CuratorHaigHalenDialogue(player: Player? = null) : Dialogue(player) {
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
             START_DIALOGUE -> npcl(FaceAnim.NEUTRAL, "Welcome to Varrock Museum!").also {
-                if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 1 && inInventory(player, Items.UNSTAMPED_LETTER_682)) { stage = 11 }
-                stage++
+                stage = if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 1 && inInventory(player, Items.UNSTAMPED_LETTER_682)) 11 else 1
             }
             1 -> showTopics(
                 Topic(FaceAnim.FRIENDLY, "Have you any interesting news?", 2),
                 Topic(FaceAnim.FRIENDLY, "Do you know where I could find any treasure?", 8),
-                IfTopic(FaceAnim.FRIENDLY, "I've lost the letter of recommendation.", 17, getQuestStage(player, Quests.THE_DIG_SITE.questName) == 2 && !inInventory(player, Items.SEALED_LETTER_683)),
+                IfTopic(FaceAnim.FRIENDLY, "I've lost the letter of recommendation.", 17, getQuestStage(player, Quests.THE_DIG_SITE.questName) == 2 && hasAnItem(player, Items.SEALED_LETTER_683).container == null),
                 IfTopic("I have the ${Quests.SHIELD_OF_ARRAV.questName}", 18, getQuestStage(player, Quests.SHIELD_OF_ARRAV.questName) == 70, false),
                 IfTopic("I'm looking for a statuette recovered from the city of Uzer.", 34, getQuestStage(player, Quests.THE_GOLEM.questName) == 3, false),
             )
@@ -46,20 +45,20 @@ class CuratorHaigHalenDialogue(player: Player? = null) : Dialogue(player) {
             13 -> npcl(FaceAnim.FRIENDLY, "The letter here says you name is ${player.username}. Well ${player.username}, I wouldn't normally do this for just anyone, but as you did us such a great service with the Shield of Arrav I don't see why not.").also { stage++ }
             14 -> npcl(FaceAnim.FRIENDLY, "Run this letter back to the Examiner to begin your adventure into the world of Earth Sciences. Enjoy your studies, Student!").also { stage++ }
             15 -> npc(FaceAnim.FRIENDLY, "There you go, good luck student... Be sure to come", "back and show me your certificates. I would like to see", "how you get on.").also {
-                if (removeItem(player, Items.UNSTAMPED_LETTER_682)) {
+                if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 1 && removeItem(player, Items.UNSTAMPED_LETTER_682)) {
                     addItemOrDrop(player, Items.SEALED_LETTER_683)
+                    setQuestStage(player, Quests.THE_DIG_SITE.questName, 2)
                 }
                 stage++
             }
             16 -> playerl(FaceAnim.FRIENDLY, "Ok, I will. Thanks, see you later.").also {
-                if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 1) {
-                    setQuestStage(player, Quests.THE_DIG_SITE.questName, 2)
-                }
                 stage = 1
             }
             // The Dig Site quest.
             17 -> npcl(FaceAnim.FRIENDLY, "Yes, I saw you drop it as you walked off last time. Here it is.").also {
-                addItemOrDrop(player, Items.SEALED_LETTER_683)
+                if (getQuestStage(player, Quests.THE_DIG_SITE.questName) == 2 && hasAnItem(player, Items.SEALED_LETTER_683).container == null) {
+                    addItemOrDrop(player, Items.SEALED_LETTER_683)
+                }
                 stage = 1
             }
             // The Shield of Arrav quest.

@@ -43,8 +43,7 @@ class GuardDialogue(player: Player? = null) : Dialogue(player) {
             7 -> npc(FaceAnim.NEUTRAL, "Yes. Once you have examined each of the plaques,", "come and speak to me and I will tell you about the", "Report Abuse function.").also { stage++ }
             8 -> npc(FaceAnim.NEUTRAL, "After that, I can let you into the training centre,", "upstairs.").also { stage++ }
             9 -> {
-                end()
-                player(FaceAnim.FRIENDLY, "Okay, thanks for the help.")
+                player(FaceAnim.FRIENDLY, "Okay, thanks for the help.").also { stage = END_DIALOGUE }
                 sendMessage(player, "You need to read the jail plaques before the guard will allow you upstairs.")
             }
             10 -> player(FaceAnim.FRIENDLY, "Can I go upstairs?").also { stage++ }
@@ -58,8 +57,8 @@ class GuardDialogue(player: Player? = null) : Dialogue(player) {
                     player.interfaceManager.openModalPane(Component(Components.SNAPSHOT_MAIN_V2_594))
                 }
                 if (report == null) {
-                    sendMessage(player, "Please close the interface you have open before using 'Report Abuse'")
-                    return false
+                    npc("Simply enter the player's name in the box and click the", "rule that the offender was breaking.").also { stage = 17 }
+                    return true
                 }
                 val owner = player
                 val session = owner.session
@@ -81,7 +80,6 @@ class GuardDialogue(player: Player? = null) : Dialogue(player) {
             17 -> player(FaceAnim.HALF_ASKING, "Okay. Then what?").also { stage++ }
             18 -> npc(FaceAnim.HALF_GUILTY, "That's it! It really is that simple and it only takes a", "moment to do. Now you may enter the training", "centre. Good luck, citizen.").also { stage++ }
             19 -> {
-                end()
                 setAttribute(player, GameAttributes.PLAYER_SAFETY_TRAINING_CENTRE_ACCESS, true)
                 player(FaceAnim.HALF_GUILTY, "Thanks!").also { stage = END_DIALOGUE }
             }

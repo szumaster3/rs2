@@ -48,17 +48,19 @@ class SigurdDialogue(player: Player? = null) : Dialogue(player) {
                 2 -> npc(FaceAnim.HALF_GUILTY, "Okay, if you change your mind you know where", "to find me.").also { stage = END_DIALOGUE }
             }
             16 -> {
+                npc(FaceAnim.HALF_GUILTY, "Then take your axe to it and shape it how you", "like!").also { stage = 27 }
+            }
+            27 -> {
                 val level = getStatLevel(player, Skills.WOODCUTTING)
                 when {
-                    level > 57 -> npcl(FaceAnim.HALF_GUILTY, "You look like you know your way around a tree, you can make a Waka canoe.").also { stage++ }
-                    level in 42..57 -> npcl(FaceAnim.HALF_GUILTY, "Well, you're pretty handy with an axe!").also { stage = 21 }
+                    level >= 57 -> npcl(FaceAnim.HALF_GUILTY, "You look like you know your way around a tree, you can make a Waka canoe.").also { stage = 17 }
+                    level in 42..56 -> npcl(FaceAnim.HALF_GUILTY, "Well, you're pretty handy with an axe!").also { stage = 21 }
                     level in 27..41 -> npcl(FaceAnim.HALF_GUILTY, "You could make a Dugout canoe with your woodcutting skill, but I don't see why you would want to.").also { stage = END_DIALOGUE }
                     level in 12..26 -> npcl(FaceAnim.HALF_GUILTY, "You can make a log canoe like mine! It'll get you 1 stop down the river.").also { stage = 23 }
                     else -> npcl(FaceAnim.HALF_GUILTY, "Well, you don't look like you have the skill to make a canoe.").also { stage = 25 }
                 }
-                npc(FaceAnim.HALF_GUILTY, "Then take your axe to it and shape it how you", "like!").also { stage++ }
             }
-            17 -> npc(FaceAnim.HALF_ASKING, "What's a Waka?").also { stage++ }
+            17 -> player(FaceAnim.HALF_ASKING, "What's a Waka?").also { stage++ }
             18 -> npcl(FaceAnim.HALF_GUILTY, "I've only ever seen Hari using them. People say he's found a way to canoe the river underground and into the Wilderness.").also { stage++ }
             19 -> npcl(FaceAnim.HALF_GUILTY, "Hari hangs around up near Edgeville.").also { stage++ }
             20 -> npcl(FaceAnim.HALF_GUILTY, "He's a nice bloke.").also { stage = END_DIALOGUE }

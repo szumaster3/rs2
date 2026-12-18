@@ -163,8 +163,6 @@ public final class StrongholdOfSecurityPlugin extends MapZone implements Plugin<
                 case 16092:
                 case 16043:
                 case 16044:
-                case 16045:
-                case 16046:
                     handleDoor(player, (Scenery) target);
                     return true;
             }

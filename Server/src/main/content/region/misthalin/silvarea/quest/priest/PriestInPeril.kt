@@ -1,9 +1,11 @@
 package content.region.misthalin.silvarea.quest.priest
 
 import content.data.Quests
+import content.data.GameAttributes
 
 import core.api.addItemOrDrop
 import core.api.drawReward
+import core.api.getAttribute
 import core.api.removeAttribute
 import core.api.rewardXP
 import core.game.node.entity.player.Player
@@ -18,9 +20,13 @@ import shared.consts.Vars
  * @author Vexia
  */
 @Initializable
-class PriestInPeril : Quest(Quests.PRIEST_IN_PERIL, Vars.VARP_QUEST_PRIEST_IN_PERIL_PROGRESS_302, 0, 1, 100) {
+class PriestInPeril : Quest(Quests.PRIEST_IN_PERIL, Vars.VARP_QUEST_PRIEST_IN_PERIL_PROGRESS_302, 0, 1, 60) {
     companion object {
         const val TALKED_DREZEL = "/save:priest-in-peril:talked-drezel"
+        const val ESSENCE_ATTRIBUTE = "${GameAttributes.QUEST_PRIEST_IN_PERIL}:rune"
+        const val ESSENCE_REQUIRED = 50
+
+        fun remainingEssence(player: Player): Int = ESSENCE_REQUIRED - getAttribute(player, ESSENCE_ATTRIBUTE, 0).coerceIn(0, ESSENCE_REQUIRED)
     }
 
     override fun drawJournal(player: Player, stage: Int) {
@@ -142,9 +148,14 @@ class PriestInPeril : Quest(Quests.PRIEST_IN_PERIL, Vars.VARP_QUEST_PRIEST_IN_PE
                 line(player, "used Holy Water to trap the vampire in his coffin.", line++, true)
                 line(player, "I followed Drezel downstairs only to find that the Salve", line++, true)
                 line(player, "had been contaminated and now needed purifying", line++, true)
-                val amt = player.gameAttributes.getAttribute("priest-in-peril:rune", 50)
-                line(player, "I need to bring !!$amt?? rune essence to undo the damage", line++)
-                line(player, "done by the Zamorakians and !!purify the salve??", line)
+                val amt = remainingEssence(player)
+                if (amt > 0) {
+                    line(player, "I need to bring !!$amt?? rune essence to undo the damage", line++)
+                    line(player, "done by the Zamorakians and !!purify the salve??", line)
+                } else {
+                    line(player, "I have brought all the essence Drezel needs.", line++, true)
+                    line(player, "I should speak to !!Drezel?? to finish my task.", line)
+                }
             }
             100 -> {
                 line(player, "I spoke to King Roald who asked me to investigate why his", line++, true)
@@ -185,6 +196,7 @@ class PriestInPeril : Quest(Quests.PRIEST_IN_PERIL, Vars.VARP_QUEST_PRIEST_IN_PE
         addItemOrDrop(player,Items.WOLFBANE_2952)
 
         removeAttribute(player, "priest_in_peril:key")
+        removeAttribute(player, ESSENCE_ATTRIBUTE.removePrefix("/save:"))
         removeAttribute(player, "priest-in-peril:rune")
     }
 

@@ -40,22 +40,19 @@ class TheDigSite : Quest(Quests.THE_DIG_SITE, 131, 0, 1, 9) {
     }
 
     override fun reset(player: Player) {
-        removeAttribute(player, attrGreenExam1Talked)
-        removeAttribute(player, attrGreenExam1ObtainAnswer)
-        removeAttribute(player, attrPurpleExam1Talked)
-        removeAttribute(player, attrPurpleExam1ObtainAnswer)
-        removeAttribute(player, attrBrownExam1Talked)
-        removeAttribute(player, attrBrownExam1ObtainAnswer)
-        removeAttribute(player, attributePanningGuideTea)
-        removeAttribute(player, attrGreenExam2ObtainAnswer)
-        removeAttribute(player, attrPurpleExam2ObtainAnswer)
-        removeAttribute(player, attrBrownExam2ObtainAnswer)
-        removeAttribute(player, attrGreenExam3ObtainAnswer)
-        removeAttribute(player, attrPurpleExam3Talked)
-        removeAttribute(player, attrPurpleExam3ObtainAnswer)
-        removeAttribute(player, attrBrownExam3ObtainAnswer)
-        removeAttribute(player, attributeRopeNorthEastWinch)
-        removeAttribute(player, attributeRopeWestWinch)
+        listOf(
+            attrGreenExam1Talked, attrGreenExam1ObtainAnswer,
+            attrPurpleExam1Talked, attrPurpleExam1ObtainAnswer,
+            attrBrownExam1Talked, attrBrownExam1ObtainAnswer,
+            attributePanningGuideTea, attrGreenExam2ObtainAnswer,
+            attrPurpleExam2ObtainAnswer, attrBrownExam2ObtainAnswer,
+            attrGreenExam3ObtainAnswer, attrPurpleExam3Talked,
+            attrPurpleExam3ObtainAnswer, attrBrownExam3ObtainAnswer,
+            attributeRopeNorthEastWinch, attributeRopeWestWinch,
+            attributeFirstQuestion, attributeSecondQuestion, attributeThirdQuestion,
+        ).forEach { removeAttribute(player, it.removePrefix("/save:")) }
+        setVarbit(player, barrelVarbit, 0)
+        setVarbit(player, tabletVarbit, 0)
     }
 
     override fun drawJournal(

@@ -73,7 +73,7 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
                 "to work on the first try.",
             )
 
-            31 -> if (inInventory(player, Items.UNDEAD_CHICKEN_10487)) {
+            31 -> if (inInventory(player, Items.UNDEAD_TWIGS_10490)) {
                 player("I have that undead wood at last. Well, twigs anyway.")
                 stage++
             } else {
@@ -574,7 +574,7 @@ class AvaDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 5 -> {
-                    if (removeItem(player, Items.UNDEAD_CHICKEN_10487)) {
+                    if (removeItem(player, Items.UNDEAD_TWIGS_10490)) {
                         quest!!.setStage(player, 32)
                     }
                     end()

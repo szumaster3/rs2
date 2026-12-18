@@ -14,6 +14,8 @@ import core.game.node.entity.combat.ImpactHandler
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.link.TeleportManager
 import core.game.node.item.Item
+import core.game.node.scenery.Constructed
+import core.game.node.scenery.SceneryBuilder
 import core.game.world.map.Location
 import shared.consts.*
 
@@ -46,7 +48,7 @@ class PriestInPerilPlugin: InteractionListener {
                     "somebody has been trying to force this door open. It's",
                     "still securely locked however."
                 )
-                return@on false
+                return@on true
             }
             DoorActionHandler.handleDoor(player, node.asScenery())
             return@on true
@@ -78,7 +80,7 @@ class PriestInPerilPlugin: InteractionListener {
                 }
 
                 if (option == "open") {
-                    if (questStage < 12) {
+                    if (questStage < 13 && player.location.x != 3407) {
                         sendMessage(player, "This door is securely locked from inside.")
                     } else {
                         DoorActionHandler.handleDoor(player, node.asScenery())
@@ -145,9 +147,12 @@ class PriestInPerilPlugin: InteractionListener {
             val hasReplaced = "${GameAttributes.QUEST_PRIEST_IN_PERIL}:$goldItem"
 
             onUseWith(IntType.SCENERY, default, sceneryId) { player, used, _ ->
-                if (!getAttribute(player, hasReplaced, false) && removeItem(player, Item(used.id, 1), Container.INVENTORY)) {
+                val recoverKey = goldItem == Items.IRON_KEY_2945 &&
+                    getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) in 13..14 &&
+                    hasAnItem(player, Items.IRON_KEY_2945).container == null
+                if ((!getAttribute(player, hasReplaced, false) || recoverKey) && removeItemFromSlot(player, used.asItem())) {
                     setAttribute(player, hasReplaced, true)
-                    addItem(player, goldItem, 1)
+                    addItemOrDrop(player, goldItem, 1)
                     if (used.id == Items.GOLDEN_KEY_2944)
                         sendMessage(player, "You swap the Golden key for the Iron key.")
                 }
@@ -169,8 +174,11 @@ class PriestInPerilPlugin: InteractionListener {
          * Handles entrance to dungeon.
          */
 
-        on(Scenery.TRAPDOOR_30572, IntType.SCENERY, "climb-down", "close") { player, _ ->
-            val isLowerFloor = player.location.y < 3506
+        on(intArrayOf(Scenery.TRAPDOOR_30572, 30574), IntType.SCENERY, "climb-down", "close") { player, node ->
+            if (node.id == 30574 && node.location != Location(3405, 3507, 0) && node.location != Location(3422, 3484, 0)) {
+                return@on false
+            }
+            val isLowerFloor = node.location.y < 3506
 
             when (getUsedOption(player)) {
                 "climb-down" -> {
@@ -187,10 +195,11 @@ class PriestInPerilPlugin: InteractionListener {
                 }
 
                 "close" -> {
-                    val ladderLocation = if (isLowerFloor) Location.create(3422, 3484, 0) else Location.create(3405, 3507, 0)
-                    removeScenery(core.game.node.scenery.Scenery(Scenery.TRAPDOOR_30572, ladderLocation))
-                    val trapdoorRotation = if (isLowerFloor) 3 else 0
-                    addScenery(Scenery.TRAPDOOR_30573, ladderLocation, rotation = trapdoorRotation)
+                    if (node.id != Scenery.TRAPDOOR_30572) return@on true
+                    val openTrapdoor = node.asScenery()
+                    val original = (openTrapdoor as? Constructed)?.replaced
+                    if (original != null) SceneryBuilder.replace(openTrapdoor, original)
+                    else replaceScenery(openTrapdoor, Scenery.TRAPDOOR_30573, -1)
                 }
             }
             return@on true
@@ -201,9 +210,10 @@ class PriestInPerilPlugin: InteractionListener {
          * Handles exit from the dungeon.
          */
 
-        on(Scenery.LADDER_30575, IntType.SCENERY, "climb-up") { player, _ ->
+        on(Scenery.LADDER_30575, IntType.SCENERY, "climb-up") { player, node ->
             animate(player, Animations.HUMAN_REACHFORLADDER_828)
-            teleport(player, Location(3405, 3506, 0), TeleportManager.TeleportType.INSTANT, 1)
+            val destination = if (node.location.x > 3423) Location(3423, 3484, 0) else Location(3405, 3506, 0)
+            teleport(player, destination, TeleportManager.TeleportType.INSTANT, 1)
             return@on true
         }
 
@@ -225,10 +235,9 @@ class PriestInPerilPlugin: InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.BUCKET_1925, Scenery.WELL_3485) { player, used, _ ->
-            if (!removeItem(player, used)) {
-                return@onUseWith false
-            }
-            addItem(player, Items.BUCKET_OF_WATER_2953)
+            val bucket = used.asItem()
+            if (!isInInventorySlot(player, bucket)) return@onUseWith true
+            replaceSlot(player, bucket.slot, Item(Items.BUCKET_OF_WATER_2953))
             sendMessage(player, "You fill the bucket from the well.")
             return@onUseWith true
         }
@@ -247,9 +256,11 @@ class PriestInPerilPlugin: InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.IRON_KEY_2945, Scenery.CELL_DOOR_3463) { player, used, _ ->
-            if (!removeItem(player, used)) {
-                return@onUseWith false
+            if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) != 14) {
+                sendMessage(player, "You do not need to use the key here right now.")
+                return@onUseWith true
             }
+            if (!removeItemFromSlot(player, used.asItem())) return@onUseWith true
             setQuestStage(player, Quests.PRIEST_IN_PERIL.questName, 15)
             sendNPCDialogue(player, NPCs.MYQ4_CUTSCENE_DREZEL_7690, "Oh! Thank you! You have found the key!", FaceAnim.HALF_GUILTY)
             sendMessage(player, "You unlock the cell door.")
@@ -261,10 +272,13 @@ class PriestInPerilPlugin: InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.BUCKET_OF_WATER_2954, Scenery.MORYTANIA_COFFIN_30728) { player, used, _ ->
-            if (!removeItem(player, used)) {
-                return@onUseWith false
+            if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) != 15) {
+                sendMessage(player, "You do not need to use the blessed water here right now.")
+                return@onUseWith true
             }
-            replaceSlot(player, used.asItem().slot, Item(Items.BUCKET_1925))
+            val bucket = used.asItem()
+            if (!isInInventorySlot(player, bucket)) return@onUseWith true
+            replaceSlot(player, bucket.slot, Item(Items.BUCKET_1925))
             animate(player, Animations.THROW_BUCKETOFWATER_1077)
             playAudio(player, Sounds.HOLY_WATER_POUR_1733)
             setQuestStage(player, Quests.PRIEST_IN_PERIL.questName, 16)
@@ -340,17 +354,11 @@ class PriestInPerilPlugin: InteractionListener {
          */
 
         on(NPCs.TEMPLE_GUARDIAN_7711, IntType.NPC, "attack") { player, node ->
-            if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) > 10) {
-                node.asNpc().attack(player)
-                return@on true
-            }
             when (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName)) {
-                10 -> sendMessage(player, "You have no reason to attack a helpless dog!")
+                11 -> player.attack(node.asNpc())
                 12 -> sendMessage(player, "You've already killed that dog!")
-                13 -> {
-                    player.properties.combatPulse.stop()
-                    sendMessage(player, "I'd better not make the King mad at me again!")
-                }
+                in 13..100 -> sendMessage(player, "I'd better not make the King mad at me again!")
+                else -> sendMessage(player, "You have no reason to attack a helpless dog!")
             }
             return@on true
         }

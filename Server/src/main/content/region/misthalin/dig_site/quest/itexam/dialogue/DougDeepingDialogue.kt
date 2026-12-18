@@ -35,13 +35,13 @@ class DougDeepingDialogue(player: Player? = null) : Dialogue(player) {
             6 -> npcl(FaceAnim.FRIENDLY, "Rumour has it he'd been writing a book on his chemical mixture. I'm not sure what was in it, but he left in such a hurry, he probably left something behind in the other dig shaft.").also { stage++ }
             7 -> npcl(FaceAnim.FRIENDLY, "In fact, I still have a chest key he gave me to look after - perhaps it's more useful to you.").also { stage++ }
             8 -> {
-                end()
                 if (inInventory(player, Items.CHEST_KEY_709)) {
                     playerl(FaceAnim.FRIENDLY, "It's okay, I already have one.")
                 } else {
                     addItemOrDrop(player, Items.CHEST_KEY_709)
                     playerl(FaceAnim.FRIENDLY, "Thanks for the key!")
                 }
+                stage = END_DIALOGUE
             }
         }
         return true

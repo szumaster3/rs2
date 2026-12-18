@@ -1,8 +1,7 @@
 package content.region.misthalin.silvarea.quest.rag.npc
 
-import content.data.Quests
-
-import core.api.isQuestInProgress
+import content.region.misthalin.silvarea.quest.rag.RagAndBoneMan
+import content.region.misthalin.silvarea.quest.rag.plugin.BoneBoiler
 import core.game.node.entity.Entity
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.npc.NPCBehavior
@@ -26,7 +25,6 @@ class MonkeyNPC : NPCBehavior(*monkeyIds) {
                 NPCs.HARMLESS_ISLAND_MONKEY_4344,
                 NPCs.BREW_MONKEY_4363,
                 NPCs.MONKEY_5852,
-                NPCs.SUROK_MAGIS_5853,
                 NPCs.LORE_MONKEY_1_6943,
                 NPCs.LORE_MONKEY_2_7211,
                 NPCs.LORE_MONKEY_3_7213,
@@ -50,7 +48,7 @@ class MonkeyNPC : NPCBehavior(*monkeyIds) {
     ) {
         super.onDropTableRolled(self, killer, drops)
 
-        if (killer is Player && isQuestInProgress(killer, Quests.RAG_AND_BONE_MAN.questName, 1, 99)) {
+        if (killer is Player && RagAndBoneMan.needsBone(killer, BoneBoiler.MONKEY_PAW)) {
             if (RandomFunction.roll(4)) {
                 drops.add(Item(Items.MONKEY_PAW_7854))
             }

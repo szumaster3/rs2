@@ -27,7 +27,12 @@ class ArchaeologicalExpertDialogue(player: Player? = null) : Dialogue(player) {
                 }
             }
             2 -> npcl(FaceAnim.FRIENDLY, "There you go, that book contains the sum of my translating ability.").also { stage = 11 }
-            in 3..15 -> npcl(FaceAnim.FRIENDLY, "Hello again.").also { stage = 14 }
+            3 -> if (hasAnItem(player, Items.TRANSLATION_4655).container == null) {
+                npcl(FaceAnim.FRIENDLY, "I can make another copy of the translation for you.").also { stage = 11 }
+            } else {
+                npcl(FaceAnim.FRIENDLY, "Hello again.").also { stage = 14 }
+            }
+            in 4..15 -> npcl(FaceAnim.FRIENDLY, "Hello again.").also { stage = 14 }
             else -> npcl(FaceAnim.FRIENDLY, "Hello. Who are you?").also { stage = 16 }
         }
         return true
@@ -35,7 +40,8 @@ class ArchaeologicalExpertDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun handle(interfaceId: Int, buttonId: Int): Boolean {
         when (stage) {
-            0 -> playerl(FaceAnim.FRIENDLY, "That's right. I was in the desert down by the Bedabin Camp, and I found an archaeologist who asked me to deliver this to you.").also { stage++ }
+            0 -> npcl(FaceAnim.FRIENDLY, "That's right.").also { stage = 21 }
+            21 -> playerl(FaceAnim.FRIENDLY, "I was in the desert down by the Bedabin Camp, and I found an archaeologist who asked me to deliver this to you.").also { stage = 1 }
 
             1 -> npcl(FaceAnim.FRIENDLY, "You spoke to the legendary Asgarnia Smith??? Quickly, let me see what he had to give you!").also { stage++ }
             2 -> {
@@ -61,7 +67,8 @@ class ArchaeologicalExpertDialogue(player: Player? = null) : Dialogue(player) {
             11 -> npcl(FaceAnim.FRIENDLY, "If you would be so kind as to take that back to Asgarnia, I think it will reassure him that he is on the right track for a find of great archaeological importance!").also { stage++ }
             12 -> playerl(FaceAnim.FRIENDLY, "Wow! You write really quickly don't you?").also { stage++ }
             13 -> {
-                if (getQuestStage(player, Quests.DESERT_TREASURE.questName) != 2) {
+                val questStage = getQuestStage(player, Quests.DESERT_TREASURE.questName)
+                if (questStage !in 2..3) {
                     end()
                     return true
                 }
@@ -72,13 +79,13 @@ class ArchaeologicalExpertDialogue(player: Player? = null) : Dialogue(player) {
                     end()
                     return true
                 }
-                setQuestStage(player, Quests.DESERT_TREASURE.questName, 3)
+                if (questStage == 2) setQuestStage(player, Quests.DESERT_TREASURE.questName, 3)
                 npcl(FaceAnim.FRIENDLY, "What can I say? It's a skill I picked up through my many years of taking field notes!")
                 stage = END_DIALOGUE
             }
             14 -> npcl(FaceAnim.FRIENDLY, "Was that translation any use to Asgarnia?").also { stage++ }
             15 -> playerl(FaceAnim.FRIENDLY, "I think it was, thanks!").also { stage = END_DIALOGUE }
-            16 -> playerl(FaceAnim.FRIENDLY, "Good day to you. My name is Terry Balando, I am an expert archaeologist. I am employed by Varrock Museum to oversee all finds at this site. Anything you find must be reported to me.").also { stage++ }
+            16 -> npcl(FaceAnim.FRIENDLY, "Good day to you. My name is Terry Balando, I am an expert archaeologist. I am employed by Varrock Museum to oversee all finds at this site. Anything you find must be reported to me.").also { stage++ }
             17 -> playerl(FaceAnim.FRIENDLY, "Oh, okay. If I find anything of interest I will bring it here.").also { stage++ }
             18 -> npcl(FaceAnim.FRIENDLY, "Can I help you at all?").also { stage++ }
             19 -> options("I have something I need checking out.", "No thanks.", "Can you tell me anything about the digsite?", "Can you tell me more about the tools an archaeologist uses?").also { stage++ }

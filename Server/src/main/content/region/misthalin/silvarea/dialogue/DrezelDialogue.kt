@@ -33,6 +33,9 @@ class DrezelDialogue(player: Player? = null) : Dialogue(player) {
         } else if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) == 16) {
             player(FaceAnim.HALF_GUILTY, "I poured the blessed water over the vampires coffin. I", "think that should trap him in there long enough for you", "to escape.")
             stage = 800
+        } else {
+            npc(FaceAnim.HALF_GUILTY, "Please, leave me to my prayers.")
+            stage = END_DIALOGUE
         }
         return true
     }
@@ -121,7 +124,7 @@ class DrezelDialogue(player: Player? = null) : Dialogue(player) {
             703 -> npc(FaceAnim.HALF_GUILTY, "Yes, good thinking adventurer! Give it to me, I will bless", "it!").also { stage++ }
             704 -> {
                 end()
-                if (!inInventory(player, Items.BUCKET_OF_WATER_2953)) {
+                if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) != 15 || !inInventory(player, Items.BUCKET_OF_WATER_2953)) {
                     stage = END_DIALOGUE
                     return true
                 }

@@ -1,9 +1,13 @@
 package content.region.misthalin.dig_site.dialogue
 
 import content.region.misthalin.varrock.museum.plugin.MuseumPlugin
+import core.api.openDialogue
+import core.game.dialogue.Dialogue
 import core.game.dialogue.DialogueFile
 import core.game.dialogue.FaceAnim
 import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.plugin.Initializable
 import core.tools.END_DIALOGUE
 import shared.consts.NPCs
 
@@ -12,7 +16,7 @@ import shared.consts.NPCs
  */
 class GateGuardDialogue : DialogueFile() {
     override fun handle(componentID: Int, buttonID: Int) {
-        npc = NPC(NPCs.VM_MUSEUM_GUARD_5941)
+        if (npc == null) npc = NPC(NPCs.VM_MUSEUM_GUARD_5941)
         when (stage) {
             0 -> if (npc!!.id == NPCs.VM_MUSEUM_GUARD2_5942) {
                 npc(FaceAnim.FRIENDLY, "Hello there! Sorry, I can't stop to talk. I'm guarding this", "workman's gate. I'm afraid you can't come through here -", "you'll need to find another way around.").also { stage = END_DIALOGUE }
@@ -30,4 +34,14 @@ class GateGuardDialogue : DialogueFile() {
             }
         }
     }
+}
+
+@Initializable
+class WorkmanGateGuardDialogue(player: Player? = null) : Dialogue(player) {
+    override fun handle(interfaceId: Int, buttonId: Int): Boolean {
+        openDialogue(player, GateGuardDialogue(), npc)
+        return true
+    }
+
+    override fun getIds(): IntArray = intArrayOf(NPCs.VM_MUSEUM_GUARD2_5942)
 }

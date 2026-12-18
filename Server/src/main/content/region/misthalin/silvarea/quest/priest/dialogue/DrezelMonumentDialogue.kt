@@ -4,7 +4,6 @@ import content.region.misthalin.silvarea.quest.priest.PriestInPeril
 
 import content.data.Quests
 
-import content.data.GameAttributes
 import content.region.morytania.mort_myre.quest.druidspirit.dialogue.DrezelDialogueFile
 import core.api.*
 import core.game.dialogue.Dialogue
@@ -32,6 +31,11 @@ class DrezelMonumentDialogue(player: Player? = null) : Dialogue(player) {
             return true
         }
         if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) == 18) {
+            if (PriestInPeril.remainingEssence(player) == 0) {
+                npc(FaceAnim.HAPPY, "Excellent! You have brought all the essence I need.")
+                stage = 152
+                return true
+            }
             stage =
                 if (anyInInventory(player, Items.RUNE_ESSENCE_1436, Items.PURE_ESSENCE_7936)) {
                     player(FaceAnim.HALF_GUILTY, "I brought you some Rune Essence.")
@@ -40,6 +44,11 @@ class DrezelMonumentDialogue(player: Player? = null) : Dialogue(player) {
                     player(FaceAnim.HALF_GUILTY, "How many more essence do I need to bring you?")
                     120
                 }
+            return true
+        }
+        if (!isQuestComplete(player, Quests.PRIEST_IN_PERIL.questName)) {
+            npcl(FaceAnim.HALF_GUILTY, "We still have to secure the temple and the Salve.")
+            stage = END_DIALOGUE
             return true
         }
         if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) == 100 && !player.getAttribute(PriestInPeril.TALKED_DREZEL, false)) {
@@ -134,13 +143,11 @@ class DrezelMonumentDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             426 -> {
-                end()
-                player.dialogueInterpreter.open(DrezelDialogueFile(), npc)
-                player.dialogueInterpreter.handle(0, 0)
+                openDialogue(player, DrezelDialogueFile(), npc)
             }
 
             120 -> {
-                npc(FaceAnim.HALF_GUILTY, "I need " + getAttribute(player, "${GameAttributes.QUEST_PRIEST_IN_PERIL}:rune", 50) + " more.")
+                npc(FaceAnim.HALF_GUILTY, "I need ${PriestInPeril.remainingEssence(player)} more.")
                 stage = 121
             }
 
@@ -151,8 +158,12 @@ class DrezelMonumentDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             101 -> {
-                val requiredEssences = 50
-                var amountBrought = getAttribute(player, "${GameAttributes.QUEST_PRIEST_IN_PERIL}:rune", 0)
+                if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) != 18) {
+                    end()
+                    return true
+                }
+                val requiredEssences = PriestInPeril.ESSENCE_REQUIRED
+                var amountBrought = getAttribute(player, PriestInPeril.ESSENCE_ATTRIBUTE, 0).coerceIn(0, requiredEssences)
 
                 val runeEssence = player.inventory.getAmount(Items.RUNE_ESSENCE_1436)
                 val pureEssence = player.inventory.getAmount(Items.PURE_ESSENCE_7936)
@@ -162,6 +173,10 @@ class DrezelMonumentDialogue(player: Player? = null) : Dialogue(player) {
                 if (totalInInventory == 0) {
                     if (remaining > 0) {
                         npc(FaceAnim.HALF_GUILTY, "I still need $remaining more.")
+                        stage = END_DIALOGUE
+                    } else {
+                        npc(FaceAnim.HAPPY, "Excellent! You have brought all the essence I need.")
+                        stage = 152
                     }
                     return true
                 }
@@ -171,11 +186,9 @@ class DrezelMonumentDialogue(player: Player? = null) : Dialogue(player) {
                 val removeRune = minOf(runeEssence, toGive)
                 val removePure = minOf(pureEssence, toGive - removeRune)
 
-                if (removeRune > 0) player.inventory.remove(Item(Items.RUNE_ESSENCE_1436, removeRune))
-                if (removePure > 0) player.inventory.remove(Item(Items.PURE_ESSENCE_7936, removePure))
-
-                amountBrought += removeRune + removePure
-                setAttribute(player, "${GameAttributes.QUEST_PRIEST_IN_PERIL}:rune", amountBrought)
+                if (removeRune > 0 && player.inventory.remove(Item(Items.RUNE_ESSENCE_1436, removeRune))) amountBrought += removeRune
+                if (removePure > 0 && player.inventory.remove(Item(Items.PURE_ESSENCE_7936, removePure))) amountBrought += removePure
+                setAttribute(player, PriestInPeril.ESSENCE_ATTRIBUTE, amountBrought)
 
                 sendMessage(player, "You give the priest your blank runes.")
 
@@ -203,8 +216,10 @@ class DrezelMonumentDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             154 -> {
-                finishQuest(player, Quests.PRIEST_IN_PERIL.questName)
                 end()
+                if (getQuestStage(player, Quests.PRIEST_IN_PERIL.questName) == 18 && PriestInPeril.remainingEssence(player) == 0) {
+                    finishQuest(player, Quests.PRIEST_IN_PERIL.questName)
+                }
             }
 
             900 -> {

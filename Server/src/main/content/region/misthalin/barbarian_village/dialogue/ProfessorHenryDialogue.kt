@@ -45,8 +45,10 @@ class ProfessorHenryDialogue(player: Player? = null) : Dialogue(player) {
             15 -> npc("Also, there is an old jail block connected to the cells", "below the training centre, which have been overrun with", "vicious creatures. If you search around the jail cells", "downstairs, you should find it easily enough.").also { stage++ }
             16 -> npcl(FaceAnim.HAPPY, "Now, your rewards.").also { stage++ }
             17 -> {
-                end()
-                if (freeSlots(player) >= 1) {
+                if (player.savedData.globalData.getTestStage() != 2 || !inInventory(player, Items.TEST_PAPER_12626)) {
+                    npcl(FaceAnim.SAD, "Please bring your completed test paper.").also { stage = END_DIALOGUE }
+                } else if (freeSlots(player) >= 1) {
+                    end()
                     showReward()
                 } else {
                     npcl(FaceAnim.SAD, "You do not have space in your inventory for the rewards").also {
@@ -73,8 +75,13 @@ class ProfessorHenryDialogue(player: Player? = null) : Dialogue(player) {
                 } else if (amountInInventory(player, Items.TEST_PAPER_12626) > 0) {
                     npcl(FaceAnim.HALF_GUILTY, "You already have a test, please fill it out and return it to me.").also { stage = END_DIALOGUE }
                 } else {
-                    player.savedData.globalData.setTestStage(1)
-                    addItem(player, Items.TEST_PAPER_12626)
+                    if (!addItem(player, Items.TEST_PAPER_12626)) {
+                        npcl(FaceAnim.HALF_GUILTY, "It seems your inventory is full.").also { stage = END_DIALOGUE }
+                        return true
+                    }
+                    if (player.savedData.globalData.getTestStage() == 0) {
+                        player.savedData.globalData.setTestStage(1)
+                    }
                     npcl(FaceAnim.HALF_GUILTY, "Right then. Here is the test paper. " + "When you have completed all the questions, bring it back to me for marking.").also { stage++ }
                 }
             }
@@ -90,10 +97,14 @@ class ProfessorHenryDialogue(player: Player? = null) : Dialogue(player) {
         /*
          * Show the poster tunnel.
          */
+        if (!removeItem(player, Items.TEST_PAPER_12626)) return
+        if (!addItem(player, Items.ANTIQUE_LAMP_4447, 2)) {
+            addItem(player, Items.TEST_PAPER_12626)
+            sendMessage(player, "You do not have space in your inventory for the rewards.")
+            return
+        }
         setVarbit(player, Vars.VARBIT_SCENERY_PLAYER_SAFETY_POSTER_4503, 1, true)
         player.savedData.globalData.setTestStage(3)
-        removeItem(player, Items.TEST_PAPER_12626)
-        addItem(player, Items.ANTIQUE_LAMP_4447, 2)
         unlockEmote(player, Emotes.SAFETY_FIRST)
         openInterface(player, INTERFACE)
 
@@ -101,15 +112,15 @@ class ProfessorHenryDialogue(player: Player? = null) : Dialogue(player) {
          * Clear the other lines.
          */
 
-        for (i in 9..18) {
+        for (i in 10..17) {
             sendString(player, "", INTERFACE, i)
         }
         sendString(player, "You have completed the Player Safety test!", INTERFACE, 4)
         sendString(player, getQuestPoints(player).toString(), INTERFACE, 7)
-        sendString(player, "2 Experience lamps", INTERFACE, 9)
-        sendString(player, "Access to the Stronghold of", INTERFACE, 10)
-        sendString(player, "Player Safety Dungeon", INTERFACE, 11)
-        sendString(player, "The Safety First' emote", INTERFACE, 12)
+        sendString(player, "2 Experience lamps", INTERFACE, 10)
+        sendString(player, "Access to the Stronghold of", INTERFACE, 11)
+        sendString(player, "Player Safety Dungeon", INTERFACE, 12)
+        sendString(player, "The 'Safety First' emote", INTERFACE, 13)
         sendItemZoomOnInterface(player, INTERFACE, 5, Items.TEST_PAPER_12626)
     }
 
