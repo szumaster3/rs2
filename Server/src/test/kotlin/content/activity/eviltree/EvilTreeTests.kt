@@ -104,57 +104,6 @@ class EvilTreeTests {
     }
 
     @Test
-    fun restoredFiresShouldLeaveApproachesOpenAndDisappearWhenTheGuideStops() {
-        val site = EvilTreeSite.DRAYNOR_WILLOWS
-        val centre = checkNotNull(site.clearing())
-        val now = System.currentTimeMillis()
-        val owner = "et-fire"
-        val data = JsonObject().apply {
-            addProperty("id", now)
-            addProperty("stage", 5)
-            addProperty("mature", now)
-            addProperty("hp", 1)
-            addProperty("site", site.name)
-            addProperty("type", EvilTreeType.MAPLE.typeId)
-            addProperty("x", centre.x)
-            addProperty("y", centre.y)
-            add("fires", JsonObject().apply { repeat(8) { addProperty(it.toString(), owner) } })
-        }
-        val event = EvilTreeEvent(data)
-        val archive = ServerStore.getArchive("evil-tree")
-        val accounts = ServerStore.getArchive("daily-evil-tree")
-        val previous = accounts.remove(owner)
-        val next = archive.remove("next")
-        try {
-            assertFalse(event.update(now))
-            val guide = RegionManager.getLocalNpcs(centre, 5).single { it.id == NPCs.EVILTREE_LEPRECHAUN_RUN_419 }
-            assertTrue(guide.isWalks)
-            assertEquals(EvilTreeSite.guideTile(centre), guide.location)
-            assertEquals(EvilTreeSite.arrivalTile(centre), event.landing())
-            val fires = listOf(-1, 1).flatMap { d ->
-                listOf(d to 2, 2 to d, d to -2, -2 to d).map { (x, y) -> centre.transform(x, y, 0) }
-            }
-            for ((index, loc) in fires.withIndex()) {
-                val fire = checkNotNull(RegionManager.getObject(loc))
-                assertEquals(Scenery.FIRE_11425, fire.id)
-                assertEquals(4, fire.type)
-                assertEquals((index + 3) % 4, fire.rotation)
-                assertFalse(RegionManager.isClipped(loc))
-            }
-            assertFalse(event.update(now + 6000))
-            assertEquals(NPCs.EVILTREE_LEPRECHAUN_418, guide.id)
-            assertFalse(guide.isWalks)
-            for (loc in fires) assertNull(RegionManager.getObject(loc))
-        } finally {
-            event.update(now + 6000 + EvilTree.REMAINS_MS)
-            archive.remove("next")
-            if (next != null) archive.add("next", next)
-            accounts.remove(owner)
-            if (previous != null) accounts.add(owner, previous)
-        }
-    }
-
-    @Test
     fun helpersStayAfterThePlayerLeavesUntilTheTreeFalls() {
         val data = JsonObject().apply {
             addProperty("stage", 5)

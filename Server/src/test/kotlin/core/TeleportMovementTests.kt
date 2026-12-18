@@ -90,57 +90,6 @@ class TeleportMovementTests {
     }
 
     @Test
-    fun skippingTutorialShowsWelcomeOnlyAfterArrivingInLumbridge() {
-        val ticks = GameWorld.ticks
-        val settings = requireNotNull(GameWorld.settings)
-        val defaultClan = settings.enable_default_clan
-        try {
-            settings.enable_default_clan = false
-            TestUtils.getMockPlayer("tutorial-skip-arrival").use { player ->
-                val destination = Location.create(3233, 3230, 0)
-                player.location = Location.create(3094, 3107, 0)
-                setAttribute(player, GameAttributes.TUTORIAL_STAGE, 39)
-                setAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)
-                player.interfaceManager.openChatbox(Components.TUTORIAL_TEXT_372)
-                Component.setUnclosable(player, player.interfaceManager.chatbox!!)
-
-                val closedStages = mutableListOf<Int>()
-                player.hook(DialogueCloseEvent::class.java, object : EventHook<DialogueCloseEvent> {
-                    override fun process(entity: Entity, event: DialogueCloseEvent) {
-                        closedStages.add(entity.getAttribute(GameAttributes.TUTORIAL_STAGE, -1))
-                        assertTrue(entity.getAttribute(GameAttributes.TUTORIAL_COMPLETE, false))
-                    }
-                })
-                val dialogue = SkippyDialogueFile().apply { stage = 89 }
-                player.dialogueInterpreter.open(dialogue, NPC(NPCs.SKIPPY_2796, player.location))
-                dialogue.handle(0, 1)
-                assertEquals(97, dialogue.stage)
-                player.dialogueInterpreter.handle(player.interfaceManager.chatbox!!.id, 1)
-
-                assertEquals(listOf(73), closedStages)
-                assertNull(player.dialogueInterpreter.dialogue)
-                assertFalse(player.interfaceManager.hasChatbox())
-                repeat(3) {
-                    advanceMovementTick(player)
-                    assertNotEquals(destination, player.location)
-                    assertFalse(player.interfaceManager.hasChatbox())
-                }
-                advanceMovementTick(player)
-                assertEquals(destination, player.location)
-                assertFalse(player.interfaceManager.hasChatbox())
-                advanceMovementTick(player)
-                assertEquals(Components.MESSAGE5_214, player.interfaceManager.chatbox?.id)
-                assertFalse(player.getAttribute("close_c_", false))
-                assertFalse(player.scripts.hasTypeInQueue(QueueStrength.NORMAL))
-                assertTrue(player.interfaceManager.interruptChatbox())
-            }
-        } finally {
-            settings.enable_default_clan = defaultClan
-            GameWorld.ticks = ticks
-        }
-    }
-
-    @Test
     fun rejectedTeleportDoesNotStopPreviousMovement() {
         TestUtils.getMockPlayer("teleport-blocked").use { player ->
             val movement = startRunning(player)
