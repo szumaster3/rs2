@@ -234,7 +234,7 @@ class DuelArea
                 if (session.hasRule(DuelRule.FUN_WEAPONS) &&
                     (
                         p.equipment[EquipmentContainer.SLOT_WEAPON] == null ||
-                            !p.equipment[EquipmentContainer.SLOT_WEAPON].definition.getConfiguration(
+                            !p.equipment[EquipmentContainer.SLOT_WEAPON]!!.definition.getConfiguration(
                                 "fun_weapon",
                                 false,
                             )

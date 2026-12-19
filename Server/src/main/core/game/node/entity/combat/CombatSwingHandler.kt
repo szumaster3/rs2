@@ -1,29 +1,29 @@
 package core.game.node.entity.combat
 
-import core.game.component.Component
-import core.game.container.impl.EquipmentContainer
-import core.game.node.entity.Entity
-import core.game.node.entity.combat.equipment.*
-import core.game.node.entity.npc.NPC
-import core.game.node.entity.player.Player
-import core.game.node.entity.player.link.audio.Audio
-import core.game.node.entity.player.link.prayer.PrayerType
-import core.game.node.entity.player.link.prayer.CurseType
-import core.game.node.entity.skill.Skills
 import content.global.skill.summoning.familiar.Familiar
 import core.api.log
 import core.api.playGlobalAudio
+import core.game.component.Component
+import core.game.container.impl.EquipmentContainer
+import core.game.node.entity.Entity
+import core.game.node.entity.combat.equipment.ArmourSet
+import core.game.node.entity.combat.equipment.DegradableEquipment
+import core.game.node.entity.combat.equipment.WeaponInterface
+import core.game.node.entity.npc.NPC
+import core.game.node.entity.player.Player
+import core.game.node.entity.player.link.audio.Audio
+import core.game.node.entity.player.link.prayer.CurseType
+import core.game.node.entity.player.link.prayer.PrayerType
+import core.game.node.entity.skill.Skills
+import core.game.system.config.ItemConfigParser
 import core.game.world.map.Direction
-import core.game.world.map.Location
 import core.game.world.map.path.WorldClipMaskSupplier
 import core.game.world.map.path.bfs.StepValidator
 import core.game.world.update.flag.context.Animation
-import core.tools.RandomFunction
-import core.game.system.config.ItemConfigParser
 import core.tools.Log
+import core.tools.RandomFunction
 import shared.consts.Items
 import shared.consts.Sounds
-import java.util.*
 
 /**
  * Handles a combat swing.
@@ -176,7 +176,13 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
      * @param defenceMod The defence modifier.
      * @return `True` if the hit is accurate.
      */
-    fun isAccurateImpact(entity: Entity?, victim: Entity?, style: CombatStyle?, accuracyMod: Double, defenceMod: Double): Boolean {
+    fun isAccurateImpact(
+        entity: Entity?,
+        victim: Entity?,
+        style: CombatStyle?,
+        accuracyMod: Double,
+        defenceMod: Double
+    ): Boolean {
         var mod = 1.0
         if (victim == null || style == null) {
             return false
@@ -217,10 +223,10 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
             if (stepType != InteractionType.STILL_INTERACT) return stepType
         }
 
-        val comp = entity.getAttribute("autocast_component",null) as Component?
-        if((comp != null || type == CombatStyle.MAGIC) && (entity.properties.autocastSpell == null || entity.properties.autocastSpell!!.spellId == 0) && entity is Player){
+        val comp = entity.getAttribute("autocast_component", null) as Component?
+        if ((comp != null || type == CombatStyle.MAGIC) && (entity.properties.autocastSpell == null || entity.properties.autocastSpell!!.spellId == 0) && entity is Player) {
             val weapEx = entity.getExtension<Any>(WeaponInterface::class.java) as WeaponInterface?
-            if(comp != null){
+            if (comp != null) {
                 entity.interfaceManager.close(comp)
                 if (weapEx != null && !entity.interfaceManager.isTabRemoved(0)) {
                     entity.interfaceManager.openTab(weapEx)
@@ -430,8 +436,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
         var attStyle: Int
         var style: CombatStyle
 
-        when(entity)
-        {
+        when (entity) {
             is Familiar -> {
                 player = entity.owner
                 attStyle = player.properties.attackStyle!!.style
@@ -548,7 +553,7 @@ abstract class CombatSwingHandler(var type: CombatStyle?) {
         }
         if (attacker is Player) {
             val player = attacker.asPlayer()
-            if (player.equipment[3] != null && player.equipment[3].id == 14726 && state.style == CombatStyle.MAGIC) {
+            if (player.equipment[3] != null && player.equipment[3]!!.id == 14726 && state.style == CombatStyle.MAGIC) {
                 hit += (hit.toDouble() * 0.15).toInt()
             }
         }

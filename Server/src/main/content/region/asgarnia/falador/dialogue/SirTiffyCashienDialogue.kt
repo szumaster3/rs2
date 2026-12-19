@@ -508,8 +508,8 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                 // "Yes, let's go!" branch.
                 60 -> {
                     val canStart =
-                        player!!.inventory.isEmpty() &&
-                                player!!.equipment.isEmpty() &&
+                        player!!.inventory.isEmpty &&
+                                player!!.equipment.isEmpty &&
                                 !(player!!.familiarManager.hasFamiliar() ||
                                         player!!.familiarManager.hasPet())
 
@@ -531,7 +531,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                 61 -> endFile()
 
                 62 -> {
-                    if (!player!!.inventory.isEmpty() || !player!!.equipment.isEmpty() ||
+                    if (!player!!.inventory.isEmpty || !player!!.equipment.isEmpty ||
                         player!!.familiarManager.hasFamiliar() || player!!.familiarManager.hasPet()
                     ) {
                         npcl(Chathead.NEUTRAL, "You'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.")
@@ -578,8 +578,8 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
 
                 81 -> {
                     val canStart =
-                        player!!.inventory.isEmpty() &&
-                                player!!.equipment.isEmpty() &&
+                        player!!.inventory.isEmpty &&
+                                player!!.equipment.isEmpty &&
                                 !(player!!.familiarManager.hasFamiliar() ||
                                         player!!.familiarManager.hasPet())
 
@@ -607,7 +607,7 @@ class SirTiffyCashienDialogue(player: Player? = null) : Dialogue(player) {
                 83 -> endFile()
 
                 84 -> {
-                    if (!player!!.inventory.isEmpty() || !player!!.equipment.isEmpty() ||
+                    if (!player!!.inventory.isEmpty || !player!!.equipment.isEmpty ||
                         player!!.familiarManager.hasFamiliar() || player!!.familiarManager.hasPet()
                     ) {
                         npcl(Chathead.NEUTRAL, "You'll need to have a completely empty inventory and you can't be wearing any equipment before we can accurately test you.")

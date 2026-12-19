@@ -88,7 +88,7 @@ class ChickenKiller : Script(){
                 timer = 1
                 var hasBone = bot.hasItem(Item(Items.BONES_526))
                 var bone = bot.inventory.getItem(Item(Items.BONES_526))
-                if (hasBone) {
+                if (hasBone && bone != null) {
                     bone.interaction.handleItemOption(bot,bone.interaction.get(0),bot.inventory)
                 }
                 state = State.KILLING

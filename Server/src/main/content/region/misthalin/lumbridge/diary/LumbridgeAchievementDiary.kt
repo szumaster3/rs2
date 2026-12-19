@@ -107,31 +107,11 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
     }
 
     override val areaTasks = arrayOf(
-        DiaryAreaTask(
-            CASTLE_ROOF_AREA,
-            DiaryLevel.BEGINNER,
-            BeginnerTasks.CASTLE_CLIMB_TO_HIGHEST_POINT
-        ),
-        DiaryAreaTask(
-            WIZARDS_TOWER_TOP_FLOOR_AREA,
-            DiaryLevel.BEGINNER,
-            BeginnerTasks.WIZARDS_TOWER_CLIMB_TO_TOP
-        ),
-        DiaryAreaTask(
-            DRAYNOR_MARKET_AREA,
-            DiaryLevel.BEGINNER,
-            BeginnerTasks.DRAYNOR_VISIT_MARKET
-        ),
-        DiaryAreaTask(
-            FRED_HOUSE_AREA,
-            DiaryLevel.BEGINNER,
-            BeginnerTasks.VISIT_FRED_THE_FARMER
-        ),
-        DiaryAreaTask(
-            MANOR_COURTYARD_AREA,
-            DiaryLevel.BEGINNER,
-            BeginnerTasks.DRAYNOR_ENTER_SPOOKY_MANSION_COURTYARD
-        ),
+        DiaryAreaTask(CASTLE_ROOF_AREA, DiaryLevel.BEGINNER, BeginnerTasks.CASTLE_CLIMB_TO_HIGHEST_POINT),
+        DiaryAreaTask(WIZARDS_TOWER_TOP_FLOOR_AREA, DiaryLevel.BEGINNER, BeginnerTasks.WIZARDS_TOWER_CLIMB_TO_TOP),
+        DiaryAreaTask(DRAYNOR_MARKET_AREA, DiaryLevel.BEGINNER, BeginnerTasks.DRAYNOR_VISIT_MARKET),
+        DiaryAreaTask(FRED_HOUSE_AREA, DiaryLevel.BEGINNER, BeginnerTasks.VISIT_FRED_THE_FARMER),
+        DiaryAreaTask(MANOR_COURTYARD_AREA, DiaryLevel.BEGINNER, BeginnerTasks.DRAYNOR_ENTER_SPOOKY_MANSION_COURTYARD),
     )
 
     override fun onResourceProduced(
@@ -141,62 +121,34 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
         when (player.viewport.region!!.id) {
             12439 -> {
                 if (event.itemId == Items.STEEL_LONGSWORD_1295) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.DRAYNOR_JAIL_SEWER_SMITH_STEEL_LONGSWORD
-                    )
+                    finishTask(player, DiaryLevel.MEDIUM, MediumTasks.DRAYNOR_JAIL_SEWER_SMITH_STEEL_LONGSWORD)
                 }
             }
 
             12596 -> {
                 if (event.itemId == Items.CLAY_434) {
-                    finishTask(
-                        player,
-                        DiaryLevel.BEGINNER,
-                        BeginnerTasks.CHAMPIONS_GUILD_MINE_CLAY
-                    )
+                    finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.CHAMPIONS_GUILD_MINE_CLAY)
                 }
             }
             12593, 12849 -> {
                 when (event.itemId) {
                     Items.RAW_SHRIMPS_317 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.BEGINNER,
-                            BeginnerTasks.SWAMP_CATCH_SHRIMPS
-                        )
+                        finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.SWAMP_CATCH_SHRIMPS)
                     }
                     Items.COPPER_ORE_436 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.BEGINNER,
-                            BeginnerTasks.SWAMP_MINE_COPPER_ORE
-                        )
+                        finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.SWAMP_MINE_COPPER_ORE)
                     }
                     Items.COAL_453 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.MEDIUM,
-                            MediumTasks.SWAMP_MINE_COAL
-                        )
+                        finishTask(player, DiaryLevel.MEDIUM, MediumTasks.SWAMP_MINE_COAL)
                     }
                     Items.LOGS_1511 -> {
                         if (event.source.id in DEAD_TREES) {
-                            finishTask(
-                                player,
-                                DiaryLevel.EASY,
-                                EasyTasks.SWAMP_CUT_DEAD_TREE
-                            )
+                            finishTask(player, DiaryLevel.EASY, EasyTasks.SWAMP_CUT_DEAD_TREE)
                         }
                     }
                     Items.COOKED_MEAT_2142, Items.BURNT_MEAT_2146 -> {
                         if (event.original == Items.RAW_RAT_MEAT_2134 && event.source.name.equals("fire", ignoreCase = true)) {
-                            finishTask(
-                                player,
-                                DiaryLevel.EASY,
-                                EasyTasks.SWAMP_COOK_RAT_MEAT_ON_CAMPFIRE
-                            )
+                            finishTask(player, DiaryLevel.EASY, EasyTasks.SWAMP_COOK_RAT_MEAT_ON_CAMPFIRE)
                         }
                     }
                 }
@@ -204,59 +156,31 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
             12850 -> {
                 when (event.itemId) {
                     Items.WILLOW_LOGS_1519 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.MEDIUM,
-                            MediumTasks.RIVER_GATHER_WILLOW_LOGS
-                        )
+                        finishTask(player, DiaryLevel.MEDIUM, MediumTasks.RIVER_GATHER_WILLOW_LOGS)
                     }
                     Items.RAW_PIKE_349 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.RIVER_CATCH_PIKE
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.RIVER_CATCH_PIKE)
                     }
                     Items.RAW_SALMON_331 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.MEDIUM,
-                            MediumTasks.RIVER_CATCH_SALMON
-                        )
+                        finishTask(player, DiaryLevel.MEDIUM, MediumTasks.RIVER_CATCH_SALMON)
                     }
                     Items.LOBSTER_379 -> {
                         if (event.original == Items.RAW_LOBSTER_377 && event.source.id == Scenery.COOKING_RANGE_114) {
-                            finishTask(
-                                player,
-                                DiaryLevel.MEDIUM,
-                                MediumTasks.CASTLE_COOK_LOBSTER_ON_RANGE
-                            )
+                            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.CASTLE_COOK_LOBSTER_ON_RANGE)
                         }
                     }
                     Items.UNSTRUNG_SYMBOL_1714 -> {
                         if (event.original == Items.SILVER_BAR_2355 && event.source.id == Scenery.FURNACE_36956) {
-                            finishTask(
-                                player,
-                                DiaryLevel.MEDIUM,
-                                MediumTasks.CRAFT_HOLY_SYMBOL
-                            )
+                            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.CRAFT_HOLY_SYMBOL)
                         }
                     }
                     Items.SILVER_BAR_2355 -> {
                         if (event.original == Items.SILVER_ORE_442 && event.source.id == Scenery.FURNACE_36956) {
-                            finishTask(
-                                player,
-                                DiaryLevel.MEDIUM,
-                                MediumTasks.SMELT_SILVER_BAR
-                            )
+                            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.SMELT_SILVER_BAR)
                         }
                     }
                     Items.STEEL_BAR_2353 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.SMELT_STEEL_BAR
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.SMELT_STEEL_BAR)
                     }
                 }
             }
@@ -264,18 +188,10 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
             13107 -> {
                 when (event.itemId) {
                     Items.IRON_ORE_440 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.AL_KHARID_MINE_IRON
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.AL_KHARID_MINE_IRON)
                     }
                     Items.SILVER_ORE_442 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.MEDIUM,
-                            MediumTasks.AL_KHARID_MINE_SILVER
-                        )
+                        finishTask(player, DiaryLevel.MEDIUM, MediumTasks.AL_KHARID_MINE_SILVER)
                     }
                 }
             }
@@ -283,18 +199,10 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
             13105 -> {
                 when (event.itemId) {
                     Items.LEATHER_GLOVES_1059 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.CRAFT_LEATHER_GLOVES
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.CRAFT_LEATHER_GLOVES)
                     }
                     Items.LEATHER_1741 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.AL_KHARID_TAN_COW_HIDE
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.AL_KHARID_TAN_COW_HIDE)
                     }
                 }
             }
@@ -305,21 +213,13 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
         when (player.viewport.region!!.id) {
             12593, 12849 -> {
                 if (event.npc.id == NPCs.GIANTRAT_86) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.SWAMP_KILL_GIANT_RAT
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.SWAMP_KILL_GIANT_RAT)
                 }
             }
 
             12438, 12439 -> {
                 if (event.npc.id in ZOMBIES) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.DRAYNOR_JAIL_SEWER_KILL_ZOMBIE
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.DRAYNOR_JAIL_SEWER_KILL_ZOMBIE)
                 }
             }
         }
@@ -329,11 +229,7 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
         when (event.source) {
             is NPC -> {
                 if (event.method == TeleportMethod.NPC && event.source.id == NPCs.SEDRIDOR_300) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.WIZARDS_TOWER_TELEPORT_ESSENCE_MINE
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.WIZARDS_TOWER_TELEPORT_ESSENCE_MINE)
                 }
             }
         }
@@ -343,22 +239,14 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
         when (player.viewport.region!!.id) {
             12593, 12849 -> {
                 if (event.logId == Items.LOGS_1511) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.SWAMP_LIGHT_NORMAL_LOGS
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.SWAMP_LIGHT_NORMAL_LOGS)
                 }
             }
 
             12850 -> {
                 if (event.logId == Items.WILLOW_LOGS_1519) {
                     if (CASTLE_GATEHOUSE_AREA.insideBorder(event.location)) {
-                        finishTask(
-                            player,
-                            DiaryLevel.MEDIUM,
-                            MediumTasks.CASTLE_LIGHT_WILLOW_LOGS
-                        )
+                        finishTask(player, DiaryLevel.MEDIUM, MediumTasks.CASTLE_LIGHT_WILLOW_LOGS)
                     }
                 }
             }
@@ -367,61 +255,33 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
 
     override fun onInteracted(player: Player, event: InteractionEvent) {
         when (player.viewport.region!!.id) {
-            12849 -> if (event.target.id == Scenery.DOOR_2406 &&
-                    event.option == "open" &&
-                !inEquipmentOrInventory(player, Items.DRAMEN_STAFF_772) || !inEquipmentOrInventory(
-                    player,
-                    Items.LUNAR_STAFF_9084
-                )
-                ) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.SWAMP_SEARCH_SHED
-                    )
+            12849 -> if (event.target.id == Scenery.DOOR_2406 && event.option == "open"
+                && !inEquipmentOrInventory(player, Items.DRAMEN_STAFF_772)
+                || !inEquipmentOrInventory(player, Items.LUNAR_STAFF_9084)) {
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.SWAMP_SEARCH_SHED)
                 }
             12850 -> {
                 if (event.target.id == Scenery.FLAG_37335 && event.option == "raise") {
-                    finishTask(
-                        player,
-                        DiaryLevel.BEGINNER,
-                        BeginnerTasks.CASTLE_RAISE_FLAG_ON_ROOF
-                    )
+                    finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.CASTLE_RAISE_FLAG_ON_ROOF)
                 }
 
                 if (event.target.id == Scenery.ORGAN_36978 && event.option == "play") {
-                    finishTask(
-                        player,
-                        DiaryLevel.BEGINNER,
-                        BeginnerTasks.CHURCH_PLAY_ORGAN
-                    )
+                    finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.CHURCH_PLAY_ORGAN)
                 }
                 if (event.target.id == Scenery.BELL_36976 && event.option == "ring") {
-                    finishTask(
-                        player,
-                        DiaryLevel.BEGINNER,
-                        BeginnerTasks.CHURCH_RING_BELL
-                    )
+                    finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.CHURCH_RING_BELL)
                 }
             }
             13104 -> {
                 if (event.target.id == Scenery.SHANTAY_PASS_35542 && event.option == "quick-pass") {
-                    finishTask(
-                        player,
-                        DiaryLevel.BEGINNER,
-                        BeginnerTasks.AL_KHARID_PASS_THROUGH_GATE
-                    )
+                    finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.AL_KHARID_PASS_THROUGH_GATE)
                 }
             }
 
             13899 -> {
                 if (event.target.id == Scenery.ALTAR_2480 && event.option == "craft-rune") {
                     if (inInventory(player, Items.PURE_ESSENCE_7937) || inInventory(player, Items.RUNE_ESSENCE_1436)) {
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.SWAMP_WATER_ALTAR_CRAFT_RUNE
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.SWAMP_WATER_ALTAR_CRAFT_RUNE)
                     }
                 }
             }
@@ -430,11 +290,7 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
 
     override fun onDialogueOpened(player: Player, event: DialogueOpenEvent) {
         if (event.dialogue is DukeHoracioDialogue) {
-            finishTask(
-                player,
-                DiaryLevel.BEGINNER,
-                BeginnerTasks.CASTLE_SPEAK_TO_DUKE_HORACIO
-            )
+            finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.CASTLE_SPEAK_TO_DUKE_HORACIO)
         }
 
         if (event.dialogue is LumbridgeGuideDialogue) {
@@ -442,11 +298,7 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
         }
 
         if (event.dialogue is EndDialogue) {
-            finishTask(
-                player,
-                DiaryLevel.EASY,
-                EasyTasks.DRAYNOR_WISEOLDMAN_PEEK_TELESCOPE
-            )
+            finishTask(player, DiaryLevel.EASY, EasyTasks.DRAYNOR_WISEOLDMAN_PEEK_TELESCOPE)
         }
     }
 
@@ -455,38 +307,22 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
             is DukeDragonSlayerDialogue -> {
                 val dragonSlayerStage = getQuestStage(player, Quests.DRAGON_SLAYER.questName)
                 if ((dragonSlayerStage == 100 && event.currentStage == 4) || event.currentStage == 12) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.CASTLE_OBTAIN_ANTIDRAGON_SHIELD
-                    )
+                    finishTask(player, DiaryLevel.MEDIUM, MediumTasks.CASTLE_OBTAIN_ANTIDRAGON_SHIELD)
                 }
             }
             is WiseOldManDialogue -> {
                 if (event.currentStage == 2) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.DRAYNOR_WISEOLDMAN_CHECK_JUNK
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.DRAYNOR_WISEOLDMAN_CHECK_JUNK)
                 }
             }
             is FatherUhrneyDialogue -> {
                 if (event.currentStage == 21) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.SWAMP_REPLACE_GHOSTSPEAK_AMULET
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.SWAMP_REPLACE_GHOSTSPEAK_AMULET)
                 }
             }
             is TownCrierDialogue -> {
                 if (inBorders(player, DRAYNOR_MARKET_AREA) && event.currentStage == 70) {
-                    finishTask(
-                        player,
-                        DiaryLevel.BEGINNER,
-                        BeginnerTasks.DRAYNOR_TALK_TO_TOWNCRIER_ABOUT_RULES
-                    )
+                    finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.DRAYNOR_TALK_TO_TOWNCRIER_ABOUT_RULES)
                 }
             }
         }
@@ -497,11 +333,7 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
             12850, 12851 -> {
                 if (event.itemId == Items.COWHIDE_1739) {
                     if (inBorders(player, COW_PEN_AREA_1) || inBorders(player, COW_PEN_AREA_2)) {
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.COWFIELD_OBTAIN_COW_HIDE
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.COWFIELD_OBTAIN_COW_HIDE)
                     }
                 }
             }
@@ -509,39 +341,23 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
     }
 
     override fun onInterfaceOpened(player: Player, event: InterfaceOpenEvent) {
-        when (player.viewport.region!!.id) {
+        when (player.viewport.region?.id) {
             12338 ->
                 if (event.component.id == Components.BANK_V2_MAIN_762) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.DRAYNOR_ACCESS_BANK
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.DRAYNOR_ACCESS_BANK)
                 }
             12850 -> {
                 if (event.component.id == Components.SHOP_TEMPLATE_620) {
-                    finishTask(
-                        player,
-                        DiaryLevel.BEGINNER,
-                        BeginnerTasks.BROWSE_GENERAL_STORE
-                    )
+                    finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.BROWSE_GENERAL_STORE)
                 }
 
                 if (event.component.id == Components.GRAVESTONE_SHOP_652) {
-                    finishTask(
-                        player,
-                        DiaryLevel.BEGINNER,
-                        BeginnerTasks.BROWSE_FATHER_AERECK_GRAVES
-                    )
+                    finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.BROWSE_FATHER_AERECK_GRAVES)
                 }
             }
         }
         if(event.component.id == Components.CWS_DOOMSAYER_583) {
-            finishTask(
-                player,
-                DiaryLevel.BEGINNER,
-                BeginnerTasks.SPEAK_TO_DOOMSAYER
-            )
+            finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.SPEAK_TO_DOOMSAYER)
         }
     }
 
@@ -555,11 +371,7 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
                     inInventory(player, Items.AIR_RUNE_556, 3) &&
                     !hasTimerActive(player, GameAttributes.TELEBLOCK_TIMER)
                 ) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.CAST_LUMBRIDGE_TELEPORT
-                    )
+                    finishTask(player, DiaryLevel.MEDIUM, MediumTasks.CAST_LUMBRIDGE_TELEPORT)
                 }
             }
         }
@@ -577,11 +389,7 @@ class LumbridgeAchievementDiary : DiaryEventHookBase(DiaryType.LUMBRIDGE) {
         when (player.viewport.region!!.id) {
             12595 -> {
                 if (event.used == Items.EMPTY_POT_1931 && event.with == Scenery.FLOUR_BIN_36878) {
-                    finishTask(
-                        player,
-                        DiaryLevel.BEGINNER,
-                        BeginnerTasks.WINDMILL_MAKE_FLOUR
-                    )
+                    finishTask(player, DiaryLevel.BEGINNER, BeginnerTasks.WINDMILL_MAKE_FLOUR)
                 }
             }
 

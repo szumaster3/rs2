@@ -2,7 +2,7 @@ package content
 
 import TestUtils
 import core.api.EquipmentSlot
-import core.game.container.impl.EquipmentContainer.updateBonuses
+import core.game.container.impl.EquipmentContainer.Companion.updateBonuses
 import core.game.node.entity.combat.CombatPulse
 import core.game.node.entity.combat.MagicSwingHandler
 import core.game.node.entity.combat.MeleeSwingHandler

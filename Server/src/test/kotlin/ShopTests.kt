@@ -1,4 +1,3 @@
-
 import core.game.node.item.Item
 import core.game.shops.Shop
 import core.game.shops.Shops
@@ -59,7 +58,7 @@ class ShopTests {
         testPlayer.inventory.add(Item(Items.COINS_995, 100))
         Assertions.assertTrue(shop.buy(testPlayer, 0, 100_000_000) is Shop.TransactionStatus.Failure)
         Assertions.assertEquals(100, testPlayer.inventory.getAmount(Items.COINS_995))
-        Assertions.assertEquals(100_000_000, container[0].amount)
+        Assertions.assertEquals(100_000_000, container[0]!!.amount)
     }
 
     @Test fun shouldSellItemToStore() {
@@ -135,7 +134,7 @@ class ShopTests {
 
             assertTransactionSuccess(status)
             val coinItem = testPlayer.inventory[0]
-            Assertions.assertEquals(Items.COINS_995, coinItem.id)
+            Assertions.assertEquals(Items.COINS_995, coinItem!!.id)
             Assertions.assertEquals(
                 expectedCoins,
                 coinItem.amount,
@@ -183,7 +182,7 @@ class ShopTests {
 
             assertTransactionSuccess(status)
             val coinItem = testPlayer.inventory[0]
-            Assertions.assertEquals(Items.COINS_995, coinItem.id)
+            Assertions.assertEquals(Items.COINS_995, coinItem!!.id)
             Assertions.assertEquals(
                 expectedCoins,
                 coinItem.amount,
@@ -220,7 +219,7 @@ class ShopTests {
         val expectedCoins = (alchValue.toDouble() - value * 0.03).roundToInt()
 
         val coinItem = testPlayer.inventory[0]
-        Assertions.assertEquals(Items.COINS_995, coinItem.id)
+        Assertions.assertEquals(Items.COINS_995, coinItem!!.id)
         Assertions.assertEquals(
             expectedCoins,
             coinItem.amount,
@@ -234,7 +233,7 @@ class ShopTests {
         val status = general.sell(testPlayer, 0, 1)
         assertTransactionSuccess(status)
         val coinItem = testPlayer.inventory[0]
-        Assertions.assertEquals(Items.COINS_995, coinItem.id)
+        Assertions.assertEquals(Items.COINS_995, coinItem!!.id)
         Assertions.assertEquals(
             1,
             coinItem.amount,
@@ -251,10 +250,10 @@ class ShopTests {
         assertTransactionSuccess(status)
         Assertions.assertEquals(
             Items.TOKKUL_6529,
-            testPlayer.inventory[0].id,
+            testPlayer.inventory[0]!!.id,
             "Pre-assertion: First item should still be the currency used.",
         )
-        val cost = startingTokkul - testPlayer.inventory[0].amount
+        val cost = startingTokkul - testPlayer.inventory[0]!!.amount
         status = tokkulShop.sell(testPlayer, 1, 1) // back to starting stock
         assertTransactionSuccess(status)
         testPlayer.inventory.clear()
@@ -263,10 +262,10 @@ class ShopTests {
         status = tokkulShop.sell(testPlayer, 0, 1) // sell 1 death rune to fresh shop
         assertTransactionSuccess(status)
 
-        Assertions.assertEquals(Items.TOKKUL_6529, testPlayer.inventory[0].id, "Expected same currency back.")
+        Assertions.assertEquals(Items.TOKKUL_6529, testPlayer.inventory[0]!!.id, "Expected same currency back.")
         Assertions.assertEquals(
             (cost / 10.0).toInt(),
-            testPlayer.inventory[0].amount,
+            testPlayer.inventory[0]!!.amount,
             "Expected 10 times less for selling than for cost of buying.",
         )
     }
@@ -362,7 +361,7 @@ class ShopTests {
         testPlayer.inventory.add(Item(995, Integer.MAX_VALUE))
         testPlayer.setAttribute("shop-cont", general.getContainer(testPlayer))
         testPlayer.setAttribute("shop-main", true)
-        val inStockAmount = general.getContainer(testPlayer).get(0).amount
+        val inStockAmount = general.getContainer(testPlayer).get(0)!!.amount
 
         // Buy out existing stock
         var status: Shop.TransactionStatus = Shop.TransactionStatus.Success()

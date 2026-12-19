@@ -15,7 +15,6 @@ import core.tools.Log
 import java.io.FileReader
 import java.io.PrintWriter
 import java.io.StringWriter
-import java.nio.ByteBuffer
 
 class GroundSpawnLoader {
     private val gson = Gson()
@@ -63,15 +62,6 @@ class GroundSpawnLoader {
     ) : GroundItem(item, location) {
         override fun toString(): String =
             "GroundSpawn [name=${getName()}, respawnRate=$respawnRate, loc=${getLocation()}]"
-
-        fun save(buffer: ByteBuffer) {
-            buffer.putInt(respawnRate)
-            buffer.putShort(id.toShort())
-            buffer.putInt(amount)
-            buffer.putShort((getLocation().x and 0xFFFF).toShort())
-                .putShort((getLocation().y and 0xFFFF).toShort())
-                .put(getLocation().z.toByte())
-        }
 
         fun init(): GroundItem = GroundItemManager.create(this)
 

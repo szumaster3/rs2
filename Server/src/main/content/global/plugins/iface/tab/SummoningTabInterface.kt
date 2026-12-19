@@ -130,7 +130,7 @@ class SummoningTabInterface : InterfaceListener {
             familiar.isInvisible || !familiar.location.withinDistance(player.location) ->
                 sendMessage(player, "Your familiar is too far away to use that Scroll, or it cannot see you.")
             familiar !is BurdenBeast -> sendMessage(player, "Your familiar is not a beast of burden.")
-            familiar.container.isEmpty() -> sendMessage(player, "Your familiar is not carrying any items.")
+            familiar.container.isEmpty -> sendMessage(player, "Your familiar is not carrying any items.")
             else -> familiar.withdrawAll()
         }
     }

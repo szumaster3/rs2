@@ -344,19 +344,19 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
     fun restock() {
         stockInstances.filter { needsUpdate[it.key] == true }.forEach { (player, cont) ->
             for (i in 0 until cont.capacity()) {
-                if (cont[i] == null) continue
+                val item = cont[i] ?: continue
                 if (stock.size < i + 1) break
                 if (stock[i].restockRate == 0) continue
                 if (GameWorld.ticks % stock[i].restockRate != 0) continue
 
-                if (cont[i].amount < stock[i].amount) {
-                    cont[i].amount++
-                    cont.event.flag(i, cont[i])
-                } else if (cont[i].amount > stock[i].amount) {
-                    cont[i].amount--
-                    cont.event.flag(i, cont[i])
+                if (item.amount < stock[i].amount) {
+                    item.amount++
+                    cont.event.flag(i, item)
+                } else if (item.amount > stock[i].amount) {
+                    item.amount--
+                    cont.event.flag(i, item)
                 }
-                if (cont[i].amount != stock[i].amount) needsUpdate[player] = true
+                if (item.amount != stock[i].amount) needsUpdate[player] = true
             }
             cont.update()
         }
@@ -544,12 +544,17 @@ class Shop(val title: String, val stock: Array<ShopItem>, val general: Boolean =
                     sendMessage(player, "You don't have enough inventory space to buy that many.")
                     return TransactionStatus.Failure("Not enough inventory space")
                 }
-                if (!isMainStock && cont[slot].amount - item.amount == 0) {
-                    cont.remove(cont[slot], false)
+                val remainingStock = cont[slot]
+                if (remainingStock == null || remainingStock.id != inStock.id || remainingStock.amount < item.amount) {
+                    addItem(player, cost.id, cost.amount)
+                    return TransactionStatus.Failure("Shop stock changed during purchase")
+                }
+                if (!isMainStock && remainingStock.amount - item.amount == 0) {
+                    cont.remove(remainingStock, false)
                     cont.refresh()
                 } else {
-                    cont[slot].amount -= item.amount
-                    cont.event.flag(slot, cont[slot])
+                    remainingStock.amount -= item.amount
+                    cont.event.flag(slot, remainingStock)
                     cont.update()
                 }
                 addItem(player, item.id, item.amount)

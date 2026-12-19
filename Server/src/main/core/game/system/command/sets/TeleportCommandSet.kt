@@ -237,6 +237,7 @@ class TeleportCommandSet : CommandSet(Privilege.ADMIN) {
             description = "Teleports to HOME_LOCATION",
         ) { player, _ ->
             val destination = player.getRespawnLocation()
+            player.hintIconManager.clear()
 
             if (!getAttribute(player, GameAttributes.TUTORIAL_COMPLETE, false)) {
                 TeleportManager.completeTutorial(player, destination)

@@ -210,17 +210,17 @@ class SystemCommandSet : CommandSet(Privilege.ADMIN) {
 
                 when (itemLoc) {
                     "i", "inv", "inventory" -> {
-                        totalItemAmount = victim!!.inventory.getItem(item).amount
+                        totalItemAmount = victim!!.inventory.getItem(item)?.amount ?: 0
                         victim.inventory.remove(item)
                     }
 
                     "b", "bk", "bank" -> {
-                        totalItemAmount = victim!!.bank.getItem(item).amount
+                        totalItemAmount = victim!!.bank.getItem(item)?.amount ?: 0
                         victim.bank.remove(item)
                     }
 
                     "e", "equip", "equipment" -> {
-                        totalItemAmount = victim!!.equipment.getItem(item).amount
+                        totalItemAmount = victim!!.equipment.getItem(item)?.amount ?: 0
                         victim.equipment.remove(item)
                     }
 

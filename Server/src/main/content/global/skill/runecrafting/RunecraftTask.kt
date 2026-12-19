@@ -223,17 +223,17 @@ class RunecraftTask(
         repeat(amount) {
             if (RandomFunction.random(1, 3) == 1 || bound) {
                 addItemOrDrop(player, product.id, 1)
-                player.skills.addExperience(Skills.RUNECRAFTING, product.experience, true)
+                rewardXP(player, Skills.RUNECRAFTING, product.experience)
                 produced++
             }
         }
         if (produced > 0) sendMessage(player, "You bind the temple's power into " + getItemName(product.id) + ".")
         if (bound) {
-            val necklace = player.equipment[EquipmentContainer.SLOT_AMULET]
+            val necklace = player.equipment[EquipmentContainer.SLOT_AMULET] ?: return
             necklace.charge -= 1
             if (1000 - necklace.charge > 14) {
                 player.equipment.remove(Item(Items.BINDING_NECKLACE_5521), true)
-                player.packetDispatch.sendMessage("Your binding necklace crumbles into dust.")
+                sendMessage(player, "Your binding necklace crumbles into dust.")
             }
         }
     }

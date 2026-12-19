@@ -112,9 +112,9 @@ class RangingGuildListener : InteractionListener, MapArea {
             }
             if (!inEquipment(player, Items.BRONZE_ARROW_882) ||
                 player.equipment[EquipmentContainer.SLOT_WEAPON] == null || (
-                        !player.equipment[EquipmentContainer.SLOT_WEAPON].definition.name.lowercase()
+                        !player.equipment[EquipmentContainer.SLOT_WEAPON]!!.definition.name.lowercase()
                             .contains("shortbow", true) &&
-                                !player.equipment[EquipmentContainer.SLOT_WEAPON].definition.name.lowercase()
+                                !player.equipment[EquipmentContainer.SLOT_WEAPON]!!.definition.name.lowercase()
                                     .contains("longbow", true))
             ) {
                 sendMessage(player, "You must have bronze arrows and a bow equipped.")

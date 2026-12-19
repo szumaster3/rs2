@@ -61,7 +61,7 @@ class BankInterface : InterfaceListener {
         resetSearch(player)
 
         when (opcode) {
-            InterfaceOperation.OP1 -> if (player.bank.getTabIndex() != (if (clickedTabIndex == 0) 10 else clickedTabIndex)) player.bank.setTabIndex(clickedTabIndex)
+            InterfaceOperation.OP1 -> if (player.bank.tabIndex != (if (clickedTabIndex == 0) 10 else clickedTabIndex)) player.bank.tabIndex = clickedTabIndex
             InterfaceOperation.OP2 -> if (clickedTabIndex in 1..8) player.bank.collapseTab(clickedTabIndex)
         }
 
@@ -121,7 +121,7 @@ class BankInterface : InterfaceListener {
      */
     private fun resetSearch(player: Player) {
         val lastTab = getAttribute(player, "bank:lasttab", 0)
-        player.bank.setTabIndex(lastTab)
+        player.bank.tabIndex = lastTab
         setVarc(player, Vars.VARC_BANK_SEARCH_RESET_190, 1)
     }
 

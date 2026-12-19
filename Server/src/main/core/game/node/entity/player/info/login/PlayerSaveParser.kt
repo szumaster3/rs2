@@ -346,39 +346,29 @@ class PlayerSaveParser(val player: Player) {
         val inventory = coreData.getAsJsonArray("inventory")
         val bank = coreData.getAsJsonArray("bank")
         val equipment = coreData.getAsJsonArray("equipment")
-        val bBars = coreData.getAsJsonArray("blastBars")
-        val bOre = coreData.getAsJsonArray("blastOre")
-        val bCoal = coreData.getAsJsonArray("blastCoal")
         val varpData = coreData.getAsJsonArray("varp")
         val timerData = coreData.getAsJsonObject("timers")
         val location = coreData.get("location")?.asString ?: ""
 
-        val bankTabData = coreData.getAsJsonArray("bankTabs")
-        if (bankTabData != null) {
-            for (i in bankTabData) {
-                val tab = i.asJsonObject
-                val index = tab.get("index")?.asString?.toIntOrNull() ?: continue
-                val startSlot = tab.get("startSlot")?.asString?.toIntOrNull() ?: continue
-                player.bank.tabStartSlot[index] = startSlot
-            }
+        coreData.getAsJsonArray("bankTabs")?.forEach { element ->
+            val tab = element.asJsonObject
+            val index = tab.get("index")?.asString?.toIntOrNull() ?: return@forEach
+            val startSlot = tab.get("startSlot")?.asString?.toIntOrNull() ?: return@forEach
+            player.bank.tabStartSlot[index] = startSlot
         }
 
-        player.inventory.parse(inventory)
-        player.bank.parse(bank)
-        player.equipment.parse(equipment)
-        bBars?.let { player.blastBars.parse(it) }
-        bOre?.let { player.blastOre.parse(it) }
-        bCoal?.let { player.blastCoal.parse(it) }
+        inventory?.let { player.inventory.parse(it) }
+        bank?.let { player.bank.parse(it) }
+        equipment?.let { player.equipment.parse(it) }
+
         player.location = Util.parseLocation(location)
 
-        if (varpData != null) {
-            for (e in varpData) {
-                val varp = e.asJsonObject
-                val index = varp.get("index")?.asString?.toIntOrNull() ?: continue
-                val value = varp.get("value")?.asString?.toIntOrNull() ?: continue
-                player.varpMap[index] = value
-                player.saveVarp[index] = true
-            }
+        varpData?.forEach { element ->
+            val varp = element.asJsonObject
+            val index = varp.get("index")?.asString?.toIntOrNull() ?: return@forEach
+            val value = varp.get("value")?.asString?.toIntOrNull() ?: return@forEach
+            player.varpMap[index] = value
+            player.saveVarp[index] = true
         }
 
         timerData?.let { player.timers.parseTimers(it) }

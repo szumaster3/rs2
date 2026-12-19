@@ -30,13 +30,12 @@ import shared.consts.*
 
 class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
     companion object {
-        private val VARROCK_ROOF_AREA = ZoneBorders(3201, 3467, 3225, 3497, 3, true)
-        private val SOS_LEVEL_2_AREA = ZoneBorders(2040, 5241, 2046, 5246)
+        private val VARROCK_ROOF_AREA    = ZoneBorders(3201, 3467, 3225, 3497, 3, true)
+        private val SOS_LEVEL_2_AREA     = ZoneBorders(2040, 5241, 2046, 5246)
         private val CHAMPIONS_GUILD_AREA = ZoneBorders(3188, 3361, 3194, 3362)
-        private val OZIACH_SHOP_AREA = ZoneBorders(3066, 3514, 3070, 3518)
-        private val AIR_OBELISK_AREA = ZoneBorders(3087, 3568, 3089, 3570)
-        private val FARMING_PATCH_AREA = ZoneBorders(3180, 3356, 3183, 3359)
-        private val EARTH_ALTAR_AREA = getRegionBorders(10571)
+        private val OZIACH_SHOP_AREA     = ZoneBorders(3066, 3514, 3070, 3518)
+        private val FARMING_PATCH_AREA   = ZoneBorders(3180, 3356, 3183, 3359)
+        private val EARTH_ALTAR_AREA     = getRegionBorders(10571)
 
         private val STRAY_DOGS = arrayOf(NPCs.MYQ3_DOG_STRAY_01_4766, NPCs.MYQ3_DOG_STRAY_02_4767, NPCs.DOG_STRAY_5917, NPCs.DOG_STRAY2_5918)
 
@@ -104,26 +103,10 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
     }
 
     override val areaTasks = arrayOf(
-        DiaryAreaTask(
-            VARROCK_ROOF_AREA,
-            DiaryLevel.EASY,
-            EasyTasks.FIND_HIGHEST_POINT
-        ),
-        DiaryAreaTask(
-            SOS_LEVEL_2_AREA,
-            DiaryLevel.EASY,
-            EasyTasks.VISIT_SOS_LEVEL2
-        ),
-        DiaryAreaTask(
-            CHAMPIONS_GUILD_AREA,
-            DiaryLevel.MEDIUM,
-            MediumTasks.CHAMPIONS_GUILD_VISIT
-        ),
-        DiaryAreaTask(
-            EARTH_ALTAR_AREA,
-            DiaryLevel.EASY,
-            EasyTasks.ENTER_EARTH_ALTAR
-        ),
+        DiaryAreaTask(VARROCK_ROOF_AREA, DiaryLevel.EASY, EasyTasks.FIND_HIGHEST_POINT),
+        DiaryAreaTask(SOS_LEVEL_2_AREA, DiaryLevel.EASY, EasyTasks.VISIT_SOS_LEVEL2),
+        DiaryAreaTask(CHAMPIONS_GUILD_AREA, DiaryLevel.MEDIUM, MediumTasks.CHAMPIONS_GUILD_VISIT),
+        DiaryAreaTask(EARTH_ALTAR_AREA, DiaryLevel.EASY, EasyTasks.ENTER_EARTH_ALTAR),
     )
 
     override fun onResourceProduced(player: Player, event: ResourceProducedEvent) {
@@ -131,33 +114,21 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
             12341 -> {
                 when (event.itemId) {
                     Items.RAW_TROUT_335 ->
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.BARBARIAN_VILLAGE_CATCH_TROUT
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.BARBARIAN_VILLAGE_CATCH_TROUT)
                 }
             }
 
             12853 -> {
                 when (event.itemId) {
                     Items.ADAMANT_MED_HELM_1145 ->
-                        finishTask(
-                            player,
-                            DiaryLevel.HARD,
-                            HardTasks.SMITH_ADAMANT_MED_HELM_SOUTHEAST
-                        )
+                        finishTask(player, DiaryLevel.HARD, HardTasks.SMITH_ADAMANT_MED_HELM_SOUTHEAST)
                 }
             }
 
             13108 -> {
                 when (event.itemId) {
                     Items.IRON_ORE_440 ->
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.MINE_IRON_SOUTHEAST
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.MINE_IRON_SOUTHEAST)
                 }
             }
 
@@ -165,11 +136,7 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
                 when (event.itemId) {
                     Items.LOGS_1511 ->
                         if (event.source.id == Scenery.DYING_TREE_24168) {
-                            finishTask(
-                                player,
-                                DiaryLevel.EASY,
-                                EasyTasks.LUMBERYARD_CHOP_DYING_TREE
-                            )
+                            finishTask(player, DiaryLevel.EASY, EasyTasks.LUMBERYARD_CHOP_DYING_TREE)
                         }
                 }
             }
@@ -177,22 +144,14 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
             13366 -> {
                 when (event.itemId) {
                     Items.LIMESTONE_3211 ->
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.PATERDOMUS_MINE_LIMESTONE
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.PATERDOMUS_MINE_LIMESTONE)
                 }
             }
 
             10571 -> {
                 when (event.itemId) {
                     Items.EARTH_TIARA_5535 ->
-                        finishTask(
-                            player,
-                            DiaryLevel.MEDIUM,
-                            MediumTasks.CRAFT_EARTH_TIARA
-                        )
+                        finishTask(player, DiaryLevel.MEDIUM, MediumTasks.CRAFT_EARTH_TIARA)
                 }
             }
         }
@@ -202,21 +161,13 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
         when (event.source) {
             is NPC -> {
                 if (event.method == TeleportMethod.NPC && event.source.id == NPCs.AUBURY_553) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.AUBURY_TELEPORT_ESSENCE_MINE
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.AUBURY_TELEPORT_ESSENCE_MINE)
                 }
             }
 
             is Item -> {
                 if (event.source.id in 11190..11194) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.DIGSITE_PENDANT_TELEPORT
-                    )
+                    finishTask(player, DiaryLevel.MEDIUM, MediumTasks.DIGSITE_PENDANT_TELEPORT)
                 }
             }
         }
@@ -226,41 +177,25 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
         when (player.viewport.region!!.id) {
             12342 -> {
                 if (event.target.id == Scenery.TRAPDOOR_26934) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.EDGEVILLE_ENTER_DUNGEON_SOUTH
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.EDGEVILLE_ENTER_DUNGEON_SOUTH)
                 }
             }
 
             12698 -> {
                 if (event.target.id == Scenery.PIPE_29370 && hasLevelStat(player, Skills.AGILITY, 51)) {
-                    finishTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.USE_MOSS_GIANT_PIPE_SHORTCUT
-                    )
+                    finishTask(player, DiaryLevel.HARD, HardTasks.USE_MOSS_GIANT_PIPE_SHORTCUT)
                 }
             }
         }
 
         if (isQuestComplete(player, Quests.DRAGON_SLAYER.questName)) {
             if (event.target.id == NPCs.OZIACH_747 && event.option == "trade" && inBorders(player, OZIACH_SHOP_AREA)) {
-                finishTask(
-                    player,
-                    DiaryLevel.MEDIUM,
-                    MediumTasks.OZIACH_BROWSE_STORE
-                )
+                finishTask(player, DiaryLevel.MEDIUM, MediumTasks.OZIACH_BROWSE_STORE)
             }
         }
 
         if (event.target.id == Items.SKULL_SCEPTRE_9013 && (event.option == "invoke" || event.option == "operate")) {
-            finishTask(
-                player,
-                DiaryLevel.HARD,
-                HardTasks.BARBARIAN_VILLAGE_TELEPORT_USING_SKULL_SCEPTRE
-            )
+            finishTask(player, DiaryLevel.HARD, HardTasks.BARBARIAN_VILLAGE_TELEPORT_USING_SKULL_SCEPTRE)
         }
     }
 
@@ -272,11 +207,7 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
                         event.buttonId ==
                         CanoePlugin.SHAPING_BUTTONS[CanoePlugin.CanoeType.WAKA.ordinal]
                     ) {
-                        finishTask(
-                            player,
-                            DiaryLevel.HARD,
-                            HardTasks.EDGEVILLE_MAKE_WAKA_CANOE
-                        )
+                        finishTask(player, DiaryLevel.HARD, HardTasks.EDGEVILLE_MAKE_WAKA_CANOE)
                     }
                 }
             }
@@ -288,39 +219,23 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
             is BennyDialogue -> {
                 if (event.currentStage == 4) {
                     if (inInventory(player, Items.COINS_995, 50)) {
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.BUY_VARROCK_HERALD
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.BUY_VARROCK_HERALD)
                     }
                 }
             }
             is ElsieDialogue -> {
                 if (event.currentStage == 4) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.ELSIE_TELL_A_STORY
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.ELSIE_TELL_A_STORY)
                 }
             }
             is DimintheisDialogue -> {
                 if (event.currentStage == 6000) {
-                    finishTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.OBTAIN_NEW_SET_OF_FAMILY_CREST_GAUNTLETS
-                    )
+                    finishTask(player, DiaryLevel.HARD, HardTasks.OBTAIN_NEW_SET_OF_FAMILY_CREST_GAUNTLETS)
                 }
             }
             is OrlandoSmithDialogue -> {
                 if (event.currentStage >= 1 && getVarbit(player, Vars.VARBIT_KUDOS_VALUE_3637) >= 153) {
-                    finishTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.SPEAK_TO_ORLANDO_SMITH_153_KUDOS
-                    )
+                    finishTask(player, DiaryLevel.HARD, HardTasks.SPEAK_TO_ORLANDO_SMITH_153_KUDOS)
                 }
             }
         }
@@ -330,11 +245,7 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
         when (event.used) {
             in Bones.array -> {
                 if (event.with in STRAY_DOGS) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.GIVE_STRAY_DOG_A_BONE
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.GIVE_STRAY_DOG_A_BONE)
                 }
             }
         }
@@ -344,11 +255,7 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
         when (event.component.id) {
             AppearanceInterface.THESSALIA_INTERFACE_ID -> {
                 if (player.viewport.region!!.id == 12853) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.THESSALIA_BROWSE_CLOTHES
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.THESSALIA_BROWSE_CLOTHES)
                 }
             }
         }
@@ -365,21 +272,13 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
             if (WildernessZone.isInZone(player)) {
                 return
             }
-            finishTask(
-                player,
-                DiaryLevel.MEDIUM,
-                MediumTasks.CAST_VARROCK_TELEPORT_SPELL
-            )
+            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.CAST_VARROCK_TELEPORT_SPELL)
         }
     }
 
     override fun onFairyRingDialed(player: Player, event: FairyRingDialEvent) {
         if (event.fairyRing == FairyRing.DKR) {
-            finishTask(
-                player,
-                DiaryLevel.MEDIUM,
-                MediumTasks.DIAL_FAIRY_RING_WEST
-            )
+            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.DIAL_FAIRY_RING_WEST)
         }
     }
 
@@ -387,11 +286,7 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
         when {
             inBorders(player, FARMING_PATCH_AREA) -> {
                 if (event.itemId == Items.POISON_IVY_BERRIES_6018) {
-                    finishTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.PICK_POISON_IVY_FARMING_PATCH
-                    )
+                    finishTask(player, DiaryLevel.HARD, HardTasks.PICK_POISON_IVY_FARMING_PATCH)
                 }
             }
         }
@@ -401,11 +296,7 @@ class VarrockAchievementDiary : DiaryEventHookBase(DiaryType.VARROCK) {
         when (event.dialogue) {
             is CuratorHaigHalenDialogue -> {
                 if (getVarbit(player, Vars.VARBIT_KUDOS_VALUE_3637) >= 50) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.SPEAK_TO_HAIG_HALEN_50_KUDOS
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.SPEAK_TO_HAIG_HALEN_50_KUDOS)
                 }
             }
         }

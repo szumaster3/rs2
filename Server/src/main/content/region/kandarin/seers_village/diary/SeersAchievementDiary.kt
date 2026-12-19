@@ -80,21 +80,13 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
 
     override fun onAreaVisited(player: Player) {
         if (inBorders(player, SEERS_COURTHOUSE_AREA) && isPrayerActive(player, PrayerType.PIETY)) {
-            finishTask(
-                player,
-                DiaryLevel.HARD,
-                HardTasks.ENTER_SEERS_COURTHOUSE_WITH_PIETY
-            )
+            finishTask(player, DiaryLevel.HARD, HardTasks.ENTER_SEERS_COURTHOUSE_WITH_PIETY)
         }
     }
 
     override fun onResourceProduced(player: Player, event: ResourceProducedEvent) {
         if (event.source.id == Scenery.OBELISK_OF_WATER_2151 && event.amount >= 5) {
-            finishTask(
-                player,
-                DiaryLevel.HARD,
-                HardTasks.CHARGE_5_WATER_ORBS_AT_ONCE
-            )
+            finishTask(player, DiaryLevel.HARD, HardTasks.CHARGE_5_WATER_ORBS_AT_ONCE)
         }
 
         when (player.viewport.region?.id) {
@@ -112,22 +104,14 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
 
             10807 -> {
                 if (event.itemId in CHURN_PRODUCT) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.SINCLAIR_MANSION_USE_CHURN
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.SINCLAIR_MANSION_USE_CHURN)
                 }
             }
 
             11317 ->
                 when (event.itemId) {
                     Items.RAW_MACKEREL_353 -> {
-                        finishTask(
-                            player,
-                            DiaryLevel.EASY,
-                            EasyTasks.CATCH_MACKEREL
-                        )
+                        finishTask(player, DiaryLevel.EASY, EasyTasks.CATCH_MACKEREL)
                     }
 
                     Items.RAW_BASS_363 -> {
@@ -172,11 +156,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
             is Item -> {
                 if (event.source.id in COMBAT_BRACELETS) {
                     if (event.location == RANGING_GUILD_LOCATION) {
-                        finishTask(
-                            player,
-                            DiaryLevel.HARD,
-                            HardTasks.RANGING_GUILD_TELEPORT
-                        )
+                        finishTask(player, DiaryLevel.HARD, HardTasks.RANGING_GUILD_TELEPORT)
                     }
                 }
             }
@@ -187,11 +167,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
         when {
             inBorders(player, SEERS_VILLAGE_AREA) -> {
                 if (event.logId == Items.MAGIC_LOGS_1513) {
-                    finishTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.LIGHT_MAGIC_LOG
-                    )
+                    finishTask(player, DiaryLevel.HARD, HardTasks.LIGHT_MAGIC_LOG)
                 }
             }
         }
@@ -201,11 +177,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
         when (event.dialogue) {
             is GalahadDialogue -> {
                 if (event.currentStage == 5) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.SIR_GALAHAD_MAKE_TEA
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.SIR_GALAHAD_MAKE_TEA)
                 }
             }
         }
@@ -214,61 +186,37 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
     override fun onItemAlchemized(player: Player, event: ItemAlchemizationEvent) {
         if (inBorders(player, SEERS_BANK_AREA)) {
             if (event.itemId == Items.MAGIC_SHORTBOW_861 && event.isHigh) {
-                finishTask(
-                    player,
-                    DiaryLevel.HARD,
-                    HardTasks.HIGH_ALCH_MAGIC_SHORTBOW_INSIDE_BANK
-                )
+                finishTask(player, DiaryLevel.HARD, HardTasks.HIGH_ALCH_MAGIC_SHORTBOW_INSIDE_BANK)
             }
         }
     }
 
     override fun onFairyRingDialed(player: Player, event: FairyRingDialEvent) {
         if (event.fairyRing == FairyRing.ALS) {
-            finishTask(
-                player,
-                DiaryLevel.HARD,
-                HardTasks.DIAL_FAIRY_RING_MCGRUBORS_WOOD
-            )
+            finishTask(player, DiaryLevel.HARD, HardTasks.DIAL_FAIRY_RING_MCGRUBORS_WOOD)
         }
     }
 
     override fun onItemPurchasedFromShop(player: Player, event: ItemShopPurchaseEvent) {
         if (event.itemId == Items.CANDLE_36 && player.viewport.region?.id == 11061) {
-            finishTask(
-                player,
-                DiaryLevel.EASY,
-                EasyTasks.BUY_CANDLE
-            )
+            finishTask(player, DiaryLevel.EASY, EasyTasks.BUY_CANDLE)
         }
         if (event.itemId in RANGING_GUILD_STOCK && player.viewport.region?.id == 10549) {
-            finishTask(
-                player,
-                DiaryLevel.MEDIUM,
-                MediumTasks.RANGING_GUILD_BUY_SOMETHING_FOR_TICKETS
-            )
+            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.RANGING_GUILD_BUY_SOMETHING_FOR_TICKETS)
         }
     }
 
     override fun onPrayerPointsRecharged(player: Player, event: PrayerPointsRechargeEvent) {
         if (player.viewport.region?.id == 10806) {
             if (event.altar.id == Scenery.ALTAR_409 || event.altar.id == Scenery.ALTAR_19145) {
-                finishTask(
-                    player,
-                    DiaryLevel.EASY,
-                    EasyTasks.PRAY_AT_ALTAR
-                )
+                finishTask(player, DiaryLevel.EASY, EasyTasks.PRAY_AT_ALTAR)
             }
         }
     }
 
     override fun onInterfaceOpened(player: Player, event: InterfaceOpenEvent) {
         if(event.component.id == Components.THORMAC_332) {
-            finishTask(
-                player,
-                DiaryLevel.MEDIUM,
-                MediumTasks.THORMAC_SORCERER_TALK_ABOUT_MYSTIC_STAVES
-            )
+            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.THORMAC_SORCERER_TALK_ABOUT_MYSTIC_STAVES)
         }
     }
 
@@ -279,11 +227,7 @@ class SeersAchievementDiary : DiaryEventHookBase(DiaryType.SEERS_VILLAGE) {
             inInventory(player, Items.AIR_RUNE_556, 5) &&
             !hasTimerActive(player, GameAttributes.TELEBLOCK_TIMER)
         ) {
-            finishTask(
-                player,
-                DiaryLevel.MEDIUM,
-                MediumTasks.TELEPORT_TO_CAMELOT
-            )
+            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.TELEPORT_TO_CAMELOT)
         }
     }
 }

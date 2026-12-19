@@ -64,7 +64,7 @@ class FieldPickingOptionPlugin : OptionHandler() {
         if (plant.name.startsWith("NETTLES", true,) && (
                     player.equipment[EquipmentContainer.SLOT_HANDS] == null ||
                             player.equipment[EquipmentContainer.SLOT_HANDS] != null &&
-                            !player.equipment[EquipmentContainer.SLOT_HANDS].name.contains("glove", true,)
+                            !player.equipment[EquipmentContainer.SLOT_HANDS]!!.name.contains("glove", true,)
                 )
         ) {
             sendMessage(player, "You have been stung by the nettles!")

@@ -213,7 +213,7 @@ public final class CommunicationInfo {
     /**
      * Toggles the loot-share.
      */
-    public void toggleLootshare(final Player player) {
+    public void toggleLootShare(final Player player) {
         if (lootShare) {
             lootShare = false;
             setVarp(player, Vars.VARP_LOOTSHARE_STATE_1083, 0);

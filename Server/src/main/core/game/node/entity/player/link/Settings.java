@@ -378,64 +378,6 @@ public final class Settings {
     }
 
     /**
-     * Writes the player's settings to the buffer using the settings save format.
-     *
-     * @param buffer buffer to write to
-     */
-    public void save(ByteBuffer buffer) {
-        buffer.put((byte) 1).put((byte) brightness).put((byte) musicVolume).put((byte) soundEffectVolume).put((byte) areaSoundVolume).put((byte) (singleMouseButton ? 1 : 0)).put((byte) (disableChatEffects ? 1 : 0)).put((byte) (splitPrivateChat ? 1 : 0)).put((byte) (acceptAid ? 1 : 0)).put((byte) (runToggled ? 1 : 0)).put((byte) publicChatSetting).put((byte) privateChatSetting).put((byte) clanChatSetting).put((byte) tradeSetting).put((byte) assistSetting).put(((byte) runEnergy));
-        if (!player.getProperties().isRetaliating()) {
-            buffer.put((byte) 2);
-        }
-        if (specialEnergy != 100) {
-            buffer.put((byte) 3).put((byte) specialEnergy);
-        }
-        if (attackStyleIndex != 0) {
-            buffer.put((byte) 4).put((byte) attackStyleIndex);
-        }
-        buffer.put((byte) 0);
-    }
-
-    /**
-     * Loads the player's settings from the buffer using the settings save format.
-     *
-     * @param buffer buffer containing the saved settings
-     */
-    public void parse(ByteBuffer buffer) {
-        int opcode;
-        while ((opcode = buffer.get() & 0xFF) != 0) {
-            switch (opcode) {
-                case 1:
-                    brightness = buffer.get();
-                    musicVolume = buffer.get();
-                    soundEffectVolume = buffer.get();
-                    areaSoundVolume = buffer.get();
-                    singleMouseButton = buffer.get() == 1;
-                    disableChatEffects = buffer.get() == 1;
-                    splitPrivateChat = buffer.get() == 1;
-                    acceptAid = buffer.get() == 1;
-                    runToggled = buffer.get() == 1;
-                    publicChatSetting = buffer.get();
-                    privateChatSetting = buffer.get();
-                    clanChatSetting = buffer.get();
-                    tradeSetting = buffer.get();
-                    assistSetting = buffer.get();
-                    runEnergy = buffer.get();
-                    break;
-                case 2:
-                    player.getProperties().setRetaliating(false);
-                    break;
-                case 3:
-                    specialEnergy = buffer.get() & 0xFF;
-                    break;
-                case 4:
-                    attackStyleIndex = buffer.get();
-                    break;
-            }
-        }
-    }
-
-    /**
      * Loads the player's settings from a JSON object.
      *
      * @param settingsData JSON object containing the saved settings

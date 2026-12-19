@@ -63,9 +63,6 @@ class EnchantedHeadgearManager(private val player: Player) {
         sendMessage(player, "You charge the headgear with $toAdd scroll${if (toAdd > 1) "s" else ""}.")
     }
 
-    /**
-     * Withdraw a specified amount of scrolls from the enchanted headgear.
-     */
     fun withdrawScrolls(chargedItemId: Int, scrollId: Int, amount: Int): Boolean {
         val chargedGear = enchantedGear[chargedItemId] ?: return false
         val container = chargedGear.container
@@ -76,7 +73,7 @@ class EnchantedHeadgearManager(private val player: Player) {
         container.shift()
         addItem(player, scrollId, amount)
 
-        if (container.isEmpty()) {
+        if (container.isEmpty) {
             val headgear = EnchantedHeadgear.forItem(chargedItemId.asItem())
                 ?.takeIf { it.second == EnchantedHeadgear.HeadgearType.CHARGED }?.first
                 ?: return false
@@ -162,7 +159,7 @@ class EnchantedHeadgearManager(private val player: Player) {
      */
     fun checkHeadgear(chargedItemId: Int) {
         val chargedGear = enchantedGear[chargedItemId]
-        if (chargedGear == null || chargedGear.container.isEmpty()) {
+        if (chargedGear == null || chargedGear.container.isEmpty) {
             sendMessage(player, "Your headgear holds no scrolls.")
             return
         }

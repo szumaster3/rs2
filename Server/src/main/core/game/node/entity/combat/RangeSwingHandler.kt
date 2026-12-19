@@ -289,8 +289,8 @@ open class RangeSwingHandler(vararg flags: SwingHandlerFlag) : CombatSwingHandle
         var styleStrengthBonus = entity.properties.bonuses[14] + 64
         when (entity) {
             is Player -> {
-                if (entity.equipment[EquipmentContainer.SLOT_WEAPON] != null && RangeWeapon.get(entity.equipment[EquipmentContainer.SLOT_WEAPON].id)!!.ammunitionSlot != EquipmentContainer.SLOT_ARROWS && entity.equipment[EquipmentContainer.SLOT_ARROWS] != null)
-                    styleStrengthBonus -= entity.equipment[EquipmentContainer.SLOT_ARROWS].definition
+                if (entity.equipment[EquipmentContainer.SLOT_WEAPON] != null && RangeWeapon.get(entity.equipment[EquipmentContainer.SLOT_WEAPON]!!.id)!!.ammunitionSlot != EquipmentContainer.SLOT_ARROWS && entity.equipment[EquipmentContainer.SLOT_ARROWS] != null)
+                    styleStrengthBonus -= entity.equipment[EquipmentContainer.SLOT_ARROWS]!!.definition
                         .getConfiguration<IntArray>(ItemConfigParser.BONUS)?.get(14) ?: 0
                 var effectiveStrengthLevel = CurseEffects.level(entity, Skills.RANGE).toDouble()
                 if (flags.contains(SwingHandlerFlag.IGNORE_STAT_REDUCTION)) {

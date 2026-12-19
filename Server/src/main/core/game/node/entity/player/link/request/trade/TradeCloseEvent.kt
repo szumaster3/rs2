@@ -83,6 +83,6 @@ class TradeCloseEvent : CloseEvent {
         if (module.isRetained) return
 
         module.isRetained = true
-        player.inventory.addAll(module.container)
+        module.container?.let(player.inventory::addAll)
     }
 }

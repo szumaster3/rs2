@@ -42,9 +42,6 @@ class MTAShopPlugin : InterfaceListener {
         )
     }
 
-    /**
-     * Updates the shop display for all active viewers.
-     */
     private fun update() {
         for (player in viewers) {
             if (player.isActive) sendStock(player)
@@ -55,9 +52,6 @@ class MTAShopPlugin : InterfaceListener {
         PacketRepository.send(Encoders578.CONTAINER_PACKET, ContainerContext(player, -1, -1, STOCK_INV, container, false))
     }
 
-    /**
-     * Handles the purchase of an item by a player.
-     */
     fun buy(player: Player, item: Item, slot: Int) {
         val prices = PRICES.getOrNull(slot) ?: return
 
@@ -105,7 +99,7 @@ class MTAShopPlugin : InterfaceListener {
         }
 
         if (container.getAmount(purchaseItem) - 1 <= 0) {
-            container[slot].amount = 0
+            container[slot]!!.amount = 0
         } else {
             container.remove(purchaseItem)
         }

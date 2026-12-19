@@ -123,7 +123,7 @@ class SmeltingTask(
             player.dispatch(ResourceProducedEvent(barItem.product.id, 1, player, -1))
             var xp = barItem.experience * amt
 
-            if (((player.equipment[EquipmentContainer.SLOT_HANDS] != null && player.equipment[EquipmentContainer.SLOT_HANDS].id == Items.GOLDSMITH_GAUNTLETS_776)) && barItem.product.id == Items.GOLD_BAR_2357) {
+            if (((player.equipment[EquipmentContainer.SLOT_HANDS] != null && player.equipment[EquipmentContainer.SLOT_HANDS]!!.id == Items.GOLDSMITH_GAUNTLETS_776)) && barItem.product.id == Items.GOLD_BAR_2357) {
                 xp = 56.2 * amt
             }
             rewardXP(player, Skills.SMITHING, xp)

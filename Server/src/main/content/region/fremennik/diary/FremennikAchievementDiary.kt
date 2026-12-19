@@ -24,7 +24,6 @@ import shared.consts.Scenery
 // TODO
 //  [ ] - Increase Miscellania/Etceteria approval faster. (Awaiting Managing Miscellania implementation (approval system).)
 //  [ ] - Sell unnoted flatpack furniture to Advisor Ghrim at 10% of its value, depositing the proceeds into kingdom coffers. (Awaiting Managing Miscellania implementation (kingdom coffers and furniture sales).)
-
 class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
     companion object {
         private val WINDSWEPT_TREE_AREA = ZoneBorders(2743, 3718, 2750, 3737)
@@ -96,11 +95,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
                 finishTask(player, DiaryLevel.EASY, EasyTasks.OTTO_GODBLESSED_LEARN_BARBARIAN_FISHING)
             }
             is RellekkaHuntingExpertDialogue -> {
-                finishTask(
-                    player,
-                    DiaryLevel.EASY,
-                    EasyTasks.FIND_HUNTING_EXPERT
-                )
+                finishTask(player, DiaryLevel.EASY, EasyTasks.FIND_HUNTING_EXPERT)
             }
         }
     }
@@ -115,11 +110,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
             }
             is ChieftanBrundtDialogue -> {
                 if (event.currentStage == 617 && event.optionId == 3) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.LEARN_HISTORY_FROM_CHIEFTAIN_BRUNDT
-                    )
+                    finishTask(player, DiaryLevel.MEDIUM, MediumTasks.LEARN_HISTORY_FROM_CHIEFTAIN_BRUNDT)
                 }
             }
         }
@@ -170,20 +161,12 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
 
             11164 ->
                 if (event.npc.id in CAVE_CRAWLERS) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.SLAYER_CAVE_KILL_CAVE_CRAWLER
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.SLAYER_CAVE_KILL_CAVE_CRAWLER)
                 }
 
             10808, 10809 ->
                 if (event.npc.id == NPCs.BLACK_UNICORN_133) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.KILL_ADULT_BLACK_UNICORN
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.KILL_ADULT_BLACK_UNICORN)
                 }
 
             9886, 10142 ->
@@ -193,20 +176,12 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
 
             6995 ->
                 if (event.npc.id == NPCs.BRUT_MITHRIL_DRAGON_5363) {
-                    finishTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.KILL_MITHRIL_DRAGON
-                    )
+                    finishTask(player, DiaryLevel.HARD, HardTasks.KILL_MITHRIL_DRAGON)
                 }
 
             9275, 9276, 9531, 9532, 9631, 9632 ->
                 if (event.npc.id in ICE_TROLLS && inEquipment(player, Items.YAK_HIDE_ARMOUR_10822, 1)) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.KILL_ICE_TROLL_WHILE_WEARING_YAK_ARMOR
-                    )
+                    finishTask(player, DiaryLevel.MEDIUM, MediumTasks.KILL_ICE_TROLL_WHILE_WEARING_YAK_ARMOR)
                 }
         }
     }
@@ -228,11 +203,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         event: FairyRingDialEvent,
     ) {
         if (event.fairyRing == FairyRing.DKS) {
-            finishTask(
-                player,
-                DiaryLevel.MEDIUM,
-                MediumTasks.DIAL_FAIRY_RING_MOUNTAINTOP
-            )
+            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.DIAL_FAIRY_RING_MOUNTAINTOP)
         }
     }
 
@@ -243,11 +214,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         when (player.location.regionId) {
             10552 ->
                 if (event.obelisk.id == Scenery.SMALL_OBELISK_29944) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.GATE_OBELISK_RECHARGE_POINTS
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.GATE_OBELISK_RECHARGE_POINTS)
                 }
         }
     }
@@ -273,11 +240,7 @@ class FremennikAchievementDiary : DiaryEventHookBase(DiaryType.FREMENNIK) {
         event: InteractionEvent,
     ) {
         if (event.target.id == Items.PET_ROCK_3695 && event.option == "interact") {
-            finishTask(
-                player,
-                DiaryLevel.MEDIUM,
-                MediumTasks.INTERACT_WITH_PET_ROCK
-            )
+            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.INTERACT_WITH_PET_ROCK)
         }
     }
 

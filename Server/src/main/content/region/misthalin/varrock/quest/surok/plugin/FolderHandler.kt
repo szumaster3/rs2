@@ -27,7 +27,7 @@ class FolderHandler : UseWithHandler(WhatLiesBelowListener.EMPTY_FOLDER, WhatLie
         if (removeItem(player, paper)) {
             if (folder.id == Items.AN_EMPTY_FOLDER_11003) {
                 player.inventory.replace(Item(WhatLiesBelowListener.USED_FOLDER), folder.slot)
-                folder = player.inventory[folder.slot]
+                folder = player.inventory[folder.slot]!!
             }
             folder.charge += 1
             val remainingPages = 1005 - folder.charge

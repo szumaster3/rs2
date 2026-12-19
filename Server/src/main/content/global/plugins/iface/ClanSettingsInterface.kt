@@ -31,7 +31,7 @@ class ClanSettingsInterface : InterfaceListener {
             }
 
             if (buttonID == 17) {
-                player.communication.toggleLootshare(player)
+                player.communication.toggleLootShare(player)
             }
             return@onNative true
         }

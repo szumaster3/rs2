@@ -61,7 +61,7 @@ class ZahurDialogue(private val herb: Item? = null, decant: Boolean = false) : D
                 val candidates = inventory.toArray().withIndex().filter { (slot, item) ->
                     item != null && (herb == null || slot == herb.slot && item.id == herb.id) && HerbItem.forItem(item) != null
                 }
-                herbsToClean = candidates.filter { (_, item) -> item.id !in JUNGLE_HERBS }.map { (slot, item) -> slot to item.id }
+                herbsToClean = candidates.filter { (_, item) -> item!!.id !in JUNGLE_HERBS }.map { (slot, item) -> slot to item!!.id }
                 if (herbsToClean.isEmpty()) {
                     if (candidates.isEmpty()) {
                         npc("I didn't find anything that I could clean.")

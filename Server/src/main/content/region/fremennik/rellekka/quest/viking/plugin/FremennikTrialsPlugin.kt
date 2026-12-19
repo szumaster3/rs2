@@ -9,7 +9,7 @@ import content.region.fremennik.rellekka.dialogue.CouncilWorkerDialogue
 import content.region.fremennik.rellekka.quest.viking.dialogue.FremennikFishermanDialogue
 import content.region.fremennik.rellekka.quest.viking.npc.KoscheiSession
 import core.api.*
-import core.game.container.impl.EquipmentContainer.SLOT_WEAPON
+import core.game.container.impl.EquipmentContainer.Companion.SLOT_WEAPON
 import core.game.dialogue.Chathead
 import core.game.global.action.ClimbActionHandler
 import core.game.global.action.DoorActionHandler

@@ -74,7 +74,6 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
                 Items.RUNE_CROSSBOW_9185 -> Diary.CrossbowStep.STRING_CROSSBOW
                 else -> return
             }
-            // Oak roots provide an alternative to sinew for the crossbow string.
             if (step == Diary.CrossbowStep.STRING && original == Items.OAK_ROOTS_6043) {
                 diary.recordArdougneCrossbowStep(player, Diary.CrossbowStep.SINEW)
             }
@@ -157,29 +156,17 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
 
     override fun onPrayerPointsRecharged(player: Player, event: PrayerPointsRechargeEvent) {
         if (player.viewport.region?.id == PLAGUE_CITY_REGION && event.altar.id == Scenery.ALTAR_34616) {
-            finishTask(
-                player,
-                DiaryLevel.EASY,
-                EasyTasks.USE_ALTAR_IN_WEST_ARD
-            )
+            finishTask(player, DiaryLevel.EASY, EasyTasks.USE_ALTAR_IN_WEST_ARD)
         }
     }
 
     override fun onInteracted(player: Player, event: InteractionEvent) {
         when (player.viewport.region?.id) {
             OBSERVATORY_REGION -> if (event.target.id == Scenery.SHOOTING_STAR_NOTICEBOARD_38669 && event.option == "read") {
-                finishTask(
-                    player,
-                    DiaryLevel.EASY,
-                    EasyTasks.USE_NOTICEBOARD_NEAR_OBSERVATORY,
-                )
+                finishTask(player, DiaryLevel.EASY, EasyTasks.USE_NOTICEBOARD_NEAR_OBSERVATORY)
             }
             CASTLE_WAR_REGION -> if(event.target.id in intArrayOf(Scenery.ZAMORAK_PORTAL_4388, Scenery.GUTHIX_PORTAL_4408, Scenery.SARADOMIN_PORTAL_4387)  && event.option == "enter") {
-                finishTask(
-                    player,
-                    DiaryLevel.EASY,
-                    EasyTasks.ENTER_CASTLE_WARS_WAITING_ROOM,
-                )
+                finishTask(player, DiaryLevel.EASY, EasyTasks.ENTER_CASTLE_WARS_WAITING_ROOM)
 
             }
          }
@@ -189,41 +176,25 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
         when (event.dialogue) {
             is CivilianDialogue -> {
                 if (event.currentStage == 3) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.TALK_TO_CIVILIAN_ABOUT_CAT,
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.TALK_TO_CIVILIAN_ABOUT_CAT)
                 }
             }
 
             is TindelMerchantDialogue -> {
                 if (event.currentStage == 5) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.TALK_TO_TINDEL_MERCHANT_ABOUT_SWORDS,
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.TALK_TO_TINDEL_MERCHANT_ABOUT_SWORDS)
                 }
             }
 
             is AleckDialogue -> {
                 if (event.currentStage == 10) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.VIEW_HUNTER_EQUIPMENT_IN_ALECKS_SHOP,
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.VIEW_HUNTER_EQUIPMENT_IN_ALECKS_SHOP)
                 }
             }
 
             is RecruiterDialogue -> {
                 if(event.currentStage == 3) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.GET_CIVILIAN_TO_THROW_TOMATO,
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.GET_CIVILIAN_TO_THROW_TOMATO)
                 }
             }
         }
@@ -235,18 +206,10 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
         when (player.viewport.region?.id) {
             CREATURE_CREATION_UNDERGROUND_REGION -> {
                 if (event.npc.id == NPCs.TOL_UNICOW_5603) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.KILL_UNICOW_IN_TOWER_OF_LIFE,
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.KILL_UNICOW_IN_TOWER_OF_LIFE)
                 }
                 if (event.npc.id == NPCs.TOL_SWORDCHICK_5595) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.KILL_SWORDCHICK_IN_TOWER_OF_LIFE,
-                    )
+                    finishTask(player, DiaryLevel.MEDIUM, MediumTasks.KILL_SWORDCHICK_IN_TOWER_OF_LIFE)
                 }
                 if (event.npc.id == NPCs.TOL_FROGEEL_5593) {
                     finishTask(
@@ -260,20 +223,12 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
             BATTLEFIELD_REGION -> {
                 val name = event.npc.name.lowercase()
                 if (name.contains("gnome") || name.contains("khazard")) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.KILL_SOMETHING_ON_KHAZARD_BATTLEFIELD
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.KILL_SOMETHING_ON_KHAZARD_BATTLEFIELD)
                 }
             }
 
             LEGEND_GUILD_BASEMENT -> if (event.npc.id == NPCs.SHADOW_WARRIOR_158) {
-                finishTask(
-                    player,
-                    DiaryLevel.HARD,
-                    HardTasks.KILL_SHADOW_WARRIOR_IN_LEGENDS_GUILD_BASEMENT
-                )
+                finishTask(player, DiaryLevel.HARD, HardTasks.KILL_SHADOW_WARRIOR_IN_LEGENDS_GUILD_BASEMENT)
             }
         }
     }
@@ -282,31 +237,19 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
         when (event.source) {
             is Item -> if (event.method == TeleportMethod.JEWELRY && event.source.id in RING_OF_DUELING) {
                 if (event.location == CASTLE_WARS_LOCATION) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.USE_RING_OF_DUELING_TO_CASTLE_WARS,
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.USE_RING_OF_DUELING_TO_CASTLE_WARS)
                 }
             }
 
             is core.game.node.scenery.Scenery -> if (event.source.id in WIZARD_PORTAL) {
                 if (event.location == THORMAC_TOWER_LOCATION) {
-                    finishTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.USE_MAGIC_GUILD_PORTAL_TO_THORMACS_TOWER,
-                    )
+                    finishTask(player, DiaryLevel.HARD, HardTasks.USE_MAGIC_GUILD_PORTAL_TO_THORMACS_TOWER)
                 }
             }
 
             is NPC ->
                 if (event.method == TeleportMethod.NPC && event.source.id == NPCs.CROMPERTY_2328) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.WIZARD_CROMPERTY_TELEPORT_TO_ESSENCE_MINE,
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.WIZARD_CROMPERTY_TELEPORT_TO_ESSENCE_MINE)
                 }
         }
     }
@@ -315,54 +258,34 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
         when (player.viewport.region?.id) {
             MONASTERY_REGION -> {
                 if (event.source.id == Scenery.ROCKS_2097 && event.itemId == Items.COAL_453) {
-                    finishTask(
-                        player,
-                        DiaryLevel.MEDIUM,
-                        MediumTasks.MINE_COAL_EAST_OF_ARD,
-                    )
+                    finishTask(player, DiaryLevel.MEDIUM, MediumTasks.MINE_COAL_EAST_OF_ARD)
                 }
             }
 
             OURANIA_SALAMANDERS_REGION -> {
                 if (event.source.id == Scenery.YOUNG_TREE_19663 && event.itemId == Items.RED_SALAMANDER_10147) {
-                    finishTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.CATCH_RED_SALAMANDER_OUTSIDE_OURANIA_ALTAR,
-                    )
+                    finishTask(player, DiaryLevel.HARD, HardTasks.CATCH_RED_SALAMANDER_OUTSIDE_OURANIA_ALTAR)
                 }
             }
 
             FISHING_PLATFORM_REGION -> {
                 if (event.source.id == NPCs.FISHING_SPOT_316) {
                     if (event.itemId == Fish.SARDINE.id || event.itemId == Fish.HERRING.id || event.itemId == Fish.ANCHOVY.id) {
-                        finishTask(
-                            player,
-                            DiaryLevel.MEDIUM,
-                            MediumTasks.CATCH_FISH_AT_FISHING_PLATFORM,
-                        )
+                        finishTask(player, DiaryLevel.MEDIUM, MediumTasks.CATCH_FISH_AT_FISHING_PLATFORM)
                     }
                 }
             }
 
             CHAOS_DRUID_TOWER_UNDERGROUND_REGION -> {
                 if (event.source.id == Scenery.CHEST_2569 && event.itemId == Items.BLOOD_RUNE_565) {
-                    finishTask(
-                        player,
-                        DiaryLevel.HARD,
-                        HardTasks.STEAL_BLOOD_RUNES_FROM_CHAOS_DRUID_TOWER,
-                    )
+                    finishTask(player, DiaryLevel.HARD, HardTasks.STEAL_BLOOD_RUNES_FROM_CHAOS_DRUID_TOWER)
                 }
             }
         }
 
         if (inBorders(player, ARDOUGNE_NATURE_RUNE_CHEST_AREA)) {
             if (event.source.id == Scenery.CHEST_2567 && event.itemId == Items.NATURE_RUNE_561) {
-                finishTask(
-                    player,
-                    DiaryLevel.MEDIUM,
-                    MediumTasks.STEAL_NATURE_RUNE_FROM_CHEST,
-                )
+                finishTask(player, DiaryLevel.MEDIUM, MediumTasks.STEAL_NATURE_RUNE_FROM_CHEST)
             }
         }
     }
@@ -370,11 +293,7 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
     override fun onDialogueOpened(player: Player, event: DialogueOpenEvent) {
         when (event.dialogue) {
             is ChiefServantDialogue -> {
-                finishTask(
-                    player,
-                    DiaryLevel.EASY,
-                    EasyTasks.TALK_TO_HEAD_SERVANT_AT_SERVANTS_GUILD,
-                )
+                finishTask(player, DiaryLevel.EASY, EasyTasks.TALK_TO_HEAD_SERVANT_AT_SERVANTS_GUILD)
             }
 
         }
@@ -382,11 +301,7 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
 
     override fun onFairyRingDialed(player: Player, event: FairyRingDialEvent) {
         if (event.fairyRing == FairyRing.BIS) {
-            finishTask(
-                player,
-                DiaryLevel.MEDIUM,
-                MediumTasks.ENTER_UNICORN_PEN_USING_FAIRY_RINGS,
-            )
+            finishTask(player, DiaryLevel.MEDIUM, MediumTasks.ENTER_UNICORN_PEN_USING_FAIRY_RINGS)
         }
     }
 
@@ -394,14 +309,9 @@ class ArdougneAchievementDiary : DiaryEventHookBase(DiaryType.ARDOUGNE) {
         when (player.viewport.region?.id) {
             FIGHT_ARENA_REGION -> {
                 if (event.obelisk.id == Scenery.SMALL_OBELISK_29954) {
-                    finishTask(
-                        player,
-                        DiaryLevel.EASY,
-                        EasyTasks.USE_SUMMONING_OBELISK,
-                    )
+                    finishTask(player, DiaryLevel.EASY, EasyTasks.USE_SUMMONING_OBELISK)
                 }
             }
         }
     }
-
 }

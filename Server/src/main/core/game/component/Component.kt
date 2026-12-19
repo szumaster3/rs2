@@ -36,15 +36,9 @@ open class Component {
     /**
      * The event triggered when the component is closed.
      */
-    var closeEvent: CloseEvent? = null
-
-    /**
-     * One-shot initialization after the main interface has been opened.
-     */
-    internal var afterOpen: (() -> Unit)? = null
-
-    /** One-shot continuation after the main interface has actually closed. */
-    internal var afterClose: (() -> Unit)? = null
+    var closeEvent: CloseEvent?   = null
+    var afterOpen:  (() -> Unit)? = null
+    var afterClose: (() -> Unit)? = null
 
     /**
      * The associated plugin for this component.
@@ -90,10 +84,7 @@ open class Component {
         runOpen(player, this)
 
         if (definition == null) {
-            PacketRepository.send(
-                Encoders578.IF_OPENSUB,
-                InterfaceContext(player, manager.windowPaneId, manager.defaultChildId, id, false),
-            )
+            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, manager.windowPaneId, manager.defaultChildId, id, false))
             plugin?.open(player, this)
             return
         }
@@ -103,28 +94,15 @@ open class Component {
         }
 
         if (definition.type == InterfaceType.TAB) {
-            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(
-                player,
-                definition.getWindowPaneId(manager.isResizable),
-                definition.getChildId(manager.isResizable) + core.game.node.entity.player.link.InterfaceManager.protocolTabIndex(definition.tabIndex),
-                id,
-                definition.isWalkable
-            ))
+            PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, definition.getWindowPaneId(manager.isResizable), definition.getChildId(manager.isResizable) + core.game.node.entity.player.link.InterfaceManager.protocolTabIndex(definition.tabIndex), id, definition.isWalkable))
             plugin?.open(player, this)
             return
         }
 
-        PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(
-            player,
-            definition.getWindowPaneId(manager.isResizable),
-            definition.getChildId(manager.isResizable),
-            id,
-            definition.isWalkable
-        ))
+        PacketRepository.send(Encoders578.IF_OPENSUB, InterfaceContext(player, definition.getWindowPaneId(manager.isResizable), definition.getChildId(manager.isResizable), id, definition.isWalkable))
         plugin?.open(player, this)
     }
 
-    /** Initialize a full-canvas component whose IF_OPENTOP was sent by the manager. */
     internal fun openModal(player: Player) {
         runOpen(player, this)
         if (player.interfaceManager.opened === this) plugin?.open(player, this)
@@ -137,33 +115,6 @@ open class Component {
      * @return `true` if the component was closed successfully, otherwise `false`.
      */
     open fun close(player: Player): Boolean = (closeEvent == null || closeEvent!!.close(player, this)) && runClose(player, this)
-
-    /**
-     * Handles slot switching within the component.
-     *
-     * @param player     The player interacting with the slots.
-     * @param sourceSlot The source slot index.
-     * @param destSlot   The destination slot index.
-     * @return `true` if the slot switch was handled successfully, otherwise `false`.
-     */
-    fun handleSlotSwitch(player: Player, sourceSlot: Int, destSlot: Int): Boolean = runSlotSwitch(player, this, sourceSlot, destSlot)
-
-    /**
-     * Adds a new slot to this component.
-     *
-     * @param slotId    The slot identifier.
-     * @param container The container associated with the slot.
-     */
-    fun addSlot(slotId: Int, container: Container) {
-        slots.add(Slot(slotId, container))
-    }
-
-    /**
-     * Retrieves the list of slots associated with this component.
-     *
-     * @return A list of slots.
-     */
-    fun getSlots(): List<Slot> = slots
 
     /**
      * Sets the close event for this component.

@@ -54,11 +54,7 @@ class SalamanderSwingHandler(private var style: CombatStyle) : CombatSwingHandle
         return InteractionType.NO_INTERACT
     }
 
-    override fun swing(
-        entity: Entity?,
-        victim: Entity?,
-        state: BattleState?,
-    ): Int {
+    override fun swing(entity: Entity?, victim: Entity?, state: BattleState?): Int {
         state!!.style = style
         if (entity is Player) {
             state.weapon = Weapon(entity.equipment[3])
@@ -82,30 +78,18 @@ class SalamanderSwingHandler(private var style: CombatStyle) : CombatSwingHandle
         return 1
     }
 
-    override fun impact(
-        entity: Entity?,
-        victim: Entity?,
-        state: BattleState?,
-    ) {
+    override fun impact(entity: Entity?, victim: Entity?, state: BattleState?) {
         style.swingHandler.impact(entity, victim, state)
     }
 
-    override fun visualize(
-        entity: Entity,
-        victim: Entity?,
-        state: BattleState?,
-    ) {
+    override fun visualize(entity: Entity, victim: Entity?, state: BattleState?) {
         entity.visualize(
             Animation.create(Animations.HUMAN_ATTACK_SALAMANDER_5247),
             Graphics(shared.consts.Graphics.FIREBREATH_1_952, 100),
         )
     }
 
-    override fun visualizeImpact(
-        entity: Entity?,
-        victim: Entity?,
-        state: BattleState?,
-    ) {
+    override fun visualizeImpact(entity: Entity?, victim: Entity?, state: BattleState?) {
         style.swingHandler.visualizeImpact(entity, victim, state)
     }
 
@@ -115,11 +99,7 @@ class SalamanderSwingHandler(private var style: CombatStyle) : CombatSwingHandle
         return style.swingHandler.calculateAccuracy(entity)
     }
 
-    override fun calculateHit(
-        entity: Entity?,
-        victim: Entity?,
-        modifier: Double,
-    ): Int {
+    override fun calculateHit(entity: Entity?, victim: Entity?, modifier: Double): Int {
         entity ?: return 0
 
         // Checking style is necessary for ::calcmaxhit to function after changing attack style but before attacking
@@ -128,7 +108,7 @@ class SalamanderSwingHandler(private var style: CombatStyle) : CombatSwingHandle
             val level = entity!!.skills.getLevel(Skills.MAGIC, true)
             var bonus = entity.properties.bonuses[13]
             if (entity is Player) {
-                bonus += getSalamanderMagicDamageBonus(entity.equipment[3].id)
+                bonus += getSalamanderMagicDamageBonus(entity.equipment[3]!!.id)
             }
             var cumulativeStr = level.toDouble()
             cumulativeStr *= getSetMultiplier(entity, Skills.MAGIC)
@@ -138,11 +118,7 @@ class SalamanderSwingHandler(private var style: CombatStyle) : CombatSwingHandle
         return style.swingHandler.calculateHit(entity, victim, modifier)
     }
 
-    override fun addExperience(
-        entity: Entity?,
-        victim: Entity?,
-        state: BattleState?,
-    ) {
+    override fun addExperience(entity: Entity?, victim: Entity?, state: BattleState?) {
         entity!!.skills.addExperience(Skills.HITPOINTS, state!!.estimatedHit * 1.33, true)
         if (state.style == CombatStyle.MAGIC) {
             entity.skills.addExperience(Skills.MAGIC, state.estimatedHit * 2.toDouble(), true)
@@ -155,15 +131,9 @@ class SalamanderSwingHandler(private var style: CombatStyle) : CombatSwingHandle
         }
     }
 
-    override fun calculateDefence(
-        victim: Entity?,
-        attacker: Entity?,
-    ): Int = style.swingHandler.calculateDefence(victim, attacker)
+    override fun calculateDefence(victim: Entity?, attacker: Entity?): Int = style.swingHandler.calculateDefence(victim, attacker)
 
-    override fun getSetMultiplier(
-        e: Entity?,
-        skillId: Int,
-    ): Double = style.swingHandler.getSetMultiplier(e, skillId)
+    override fun getSetMultiplier(e: Entity?, skillId: Int): Double = style.swingHandler.getSetMultiplier(e, skillId)
 
     private fun checkStyle(e: Entity?) {
         val index = e!!.properties.attackStyle!!.style
@@ -226,10 +196,7 @@ class SalamanderSwingHandler(private var style: CombatStyle) : CombatSwingHandle
             }
         }
 
-        fun hasAmmo(
-            e: Entity?,
-            state: BattleState?,
-        ): Boolean {
+        fun hasAmmo(e: Entity?, state: BattleState?): Boolean {
             if (e !is Player) {
                 return true
             }

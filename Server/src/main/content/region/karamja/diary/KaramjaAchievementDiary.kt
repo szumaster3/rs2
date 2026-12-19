@@ -18,10 +18,6 @@ import shared.consts.Scenery
 
 class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
     companion object {
-        private const val ATTRIBUTE_SEAWEED_PICKED = "diary:karamja:seaweed-picked"
-        private const val ATTRIBUTE_PALM_LEAF_PICKED = "diary:karamja:palm-leaf-picked"
-        private const val ATTRIBUTE_BANANA_PICKED = "diary:karamja:banana-picked"
-
         private val CAIRN_ISLE_AREA = ZoneBorders(2752, 2963, 2774, 2992)
         private val MAIN_ISLAND_AREA = ZoneBorders(2749, 2886, 2972, 3132)
         private val BANANA_FISHING_SPOT_AREA = ZoneBorders(2923, 3173, 2928, 3182)
@@ -82,39 +78,23 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
     }
 
     override val areaTasks = arrayOf(
-        DiaryAreaTask(
-            zoneBorders = CAIRN_ISLE_AREA,
-            diaryLevel = DiaryLevel.EASY,
-            taskId = EasyTasks.CAIRN_ISLE_VISIT
-        ),
+        DiaryAreaTask(zoneBorders = CAIRN_ISLE_AREA, diaryLevel = DiaryLevel.EASY, taskId = EasyTasks.CAIRN_ISLE_VISIT),
     )
 
     override fun onResourceProduced(player: Player, event: ResourceProducedEvent) {
         when (event.itemId) {
             6297 -> {
-                finishTask(
-                    player = player,
-                    level = DiaryLevel.MEDIUM,
-                    task = MediumTasks.COOK_SPIDER_ON_STICK
-                )
+                finishTask(player = player, level = DiaryLevel.MEDIUM, task = MediumTasks.COOK_SPIDER_ON_STICK)
             }
         }
 
         when (player.viewport.region!!.id) {
             10802 -> if (event.itemId == Items.GOLD_ORE_444) {
-                finishTask(
-                    player = player,
-                    level = DiaryLevel.EASY,
-                    task = EasyTasks.BRIMHAVEN_MINE_GOLD
-                )
+                finishTask(player = player, level = DiaryLevel.EASY, task = EasyTasks.BRIMHAVEN_MINE_GOLD)
             }
 
             11310, 11410 -> if (event.itemId == Items.UNCUT_RED_TOPAZ_1629) {
-                finishTask(
-                    player = player,
-                    level = DiaryLevel.MEDIUM,
-                    task = MediumTasks.MINE_RED_TOPAZ
-                )
+                finishTask(player = player, level = DiaryLevel.MEDIUM, task = MediumTasks.MINE_RED_TOPAZ)
             }
 
             11569 -> if (event.itemId == Items.BANANA_1963) {
@@ -126,11 +106,7 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
             inBorders(player, BANANA_FISHING_SPOT_AREA) -> {
                 when (event.source.id) {
                     NPCs.FISHING_SPOT_323, NPCs.FISHING_SPOT_333 -> {
-                        finishTask(
-                            player = player,
-                            level = DiaryLevel.EASY,
-                            task = EasyTasks.USE_FISHING_SPOTS_BANANA_PLANTATION
-                        )
+                        finishTask(player = player, level = DiaryLevel.EASY, task = EasyTasks.USE_FISHING_SPOTS_BANANA_PLANTATION)
                     }
                 }
             }
@@ -138,19 +114,11 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
             inBorders(player, TAI_BWO_WANNAI_WOODCUTTING_AREA) -> {
                 when (event.itemId) {
                     Items.MAHOGANY_LOGS_6332 -> {
-                        finishTask(
-                            player = player,
-                            level = DiaryLevel.MEDIUM,
-                            task = MediumTasks.CUT_MAHOGANY_TREE
-                        )
+                        finishTask(player = player, level = DiaryLevel.MEDIUM, task = MediumTasks.CUT_MAHOGANY_TREE)
                     }
 
                     Items.TEAK_LOGS_6333 -> {
-                        finishTask(
-                            player = player,
-                            level = DiaryLevel.MEDIUM,
-                            task = MediumTasks.CUT_TEAK_TREE
-                        )
+                        finishTask(player = player, level = DiaryLevel.MEDIUM, task = MediumTasks.CUT_TEAK_TREE)
                     }
                 }
             }
@@ -160,35 +128,19 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
     override fun onNpcKilled(player: Player, event: NPCKillEvent) {
         when (player.viewport.region!!.id) {
             10899, 10900 -> if (event.npc.id in METAL_DRAGONS) {
-                finishTask(
-                    player = player,
-                    level = DiaryLevel.HARD,
-                    task = HardTasks.BRIMHAVEN_DUNGEON_KILL_METAL_DRAGON
-                )
+                finishTask(player = player, level = DiaryLevel.HARD, task = HardTasks.BRIMHAVEN_DUNGEON_KILL_METAL_DRAGON)
             }
 
             11412 -> if (event.npc.id == NPCs.JOGRE_113) {
-                finishTask(
-                    player = player,
-                    level = DiaryLevel.EASY,
-                    task = EasyTasks.POTHOLE_DUNGEON_KILL_JOGRE
-                )
+                finishTask(player = player, level = DiaryLevel.EASY, task = EasyTasks.POTHOLE_DUNGEON_KILL_JOGRE)
             }
 
             11153 -> if(event.npc.id == NPCs.DEATHWING_79) {
-                finishTask(
-                    player = player,
-                    level = DiaryLevel.HARD,
-                    task = HardTasks.KHARAZI_JUNGLE_KILL_DEATHWING
-                )
+                finishTask(player = player, level = DiaryLevel.HARD, task = HardTasks.KHARAZI_JUNGLE_KILL_DEATHWING)
             }
 
             else -> if (event.npc.id in KET_ZEKS) {
-                finishTask(
-                    player = player,
-                    level = DiaryLevel.HARD,
-                    task = HardTasks.FIGHT_CAVE_KILL_KET_ZEK
-                )
+                finishTask(player = player, level = DiaryLevel.HARD, task = HardTasks.FIGHT_CAVE_KILL_KET_ZEK)
             }
         }
     }
@@ -210,29 +162,17 @@ class KaramjaAchievementDiary : DiaryEventHookBase(DiaryType.KARAMJA) {
     override fun onInteracted(player: Player, event: InteractionEvent) {
         when (player.viewport.region!!.id) {
             10644 -> if (event.target.id == Scenery.STAIRS_5097 && event.option == "walk-up") {
-                finishTask(
-                    player = player,
-                    level = DiaryLevel.EASY,
-                    task = MediumTasks.BRIMHAVEN_DUNGEON_CLIMB_STAIRS
-                )
+                finishTask(player = player, level = DiaryLevel.EASY, task = MediumTasks.BRIMHAVEN_DUNGEON_CLIMB_STAIRS)
             }
 
             11058 -> {
                 if (event.target.id in FRUIT_TREES) {
-                    finishTask(
-                        player = player,
-                        level = DiaryLevel.MEDIUM,
-                        task = MediumTasks.BRIMHAVEN_GROW_HEALTHY_FRUIT_TREE
-                    )
+                    finishTask(player = player, level = DiaryLevel.MEDIUM, task = MediumTasks.BRIMHAVEN_GROW_HEALTHY_FRUIT_TREE)
                 }
             }
 
             11054, 11055 -> if (event.target.id == 19231) {
-                finishTask(
-                    player,
-                    DiaryLevel.MEDIUM,
-                    MediumTasks.TRAP_HORNED_GRAAHK
-                )
+                finishTask(player, DiaryLevel.MEDIUM, MediumTasks.TRAP_HORNED_GRAAHK)
             }
         }
     }

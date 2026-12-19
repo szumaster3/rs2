@@ -84,7 +84,8 @@ object PacketProcessor {
         synchronized(queue) { queue.addLast(QueuedPacket(player, session, pkt)) }
     }
 
-    /** Retain the historical definitions for comparison, but never dispatch them
+    /**
+     * Retain the historical definitions for comparison, but never dispatch them
      * through the native 578 queue. Verify acknowledgements are handled by the
      * receiving session itself, before gameplay dispatch.
      */
@@ -256,7 +257,6 @@ object PacketProcessor {
                     pkt.player.sendMessage("You can't report yourself!")
                     return
                 }
-                // Revision 578 uses a different offence table. Preserve its wire ID.
                 val offence = pkt.rule + 1
                 if (offence !in setOf(5, 6, 7, 8, 10, 12, 14, 16, 17, 18, 19, 20, 21, 22)) return
                 val comment = pkt.comment.replace(Regex("[\\r\\n]"), " ").take(80)
@@ -343,15 +343,12 @@ object PacketProcessor {
                 val component = player.interfaceManager.chatbox ?: return
                 if (component.id != pkt.iface || component.isHidden) return
                 if (!allowsWidgetOperation(player, pkt.iface, pkt.child, pkt.slot, 0)) return
-                // Continue is deliberately independent of the ordinary component lock:
-                // dialogue and tutorial progression can use it while other buttons are locked.
                 player.debug("[CONTINUE OPT]----------")
                 player.debug("Iface: ${pkt.iface}")
                 player.debug("Child: ${pkt.child}")
                 player.debug("Slot: ${pkt.slot}")
                 player.debug("------------------------")
                 if (player.dialogueInterpreter.dialogue == null) {
-                    // The owning chatbox must close successfully before its action can run.
                     val action = player.dialogueInterpreter.actions.firstOrNull()
                     player.interfaceManager.closeChatbox()
                     if (player.interfaceManager.hasChatbox() || player.dialogueInterpreter.dialogue != null) return
@@ -366,8 +363,6 @@ object PacketProcessor {
                 player.dialogueInterpreter.handle(pkt.iface, pkt.child)
             }
 
-            //if (!getAttribute(GameAttributes.TUTORIAL_COMPLETE, false)) {
-            //    packetDispatch.sendRunScript(102, "s", messages[0]);
             is Packet.ItemExamine -> {
                 val def = ItemDefinition.forId(pkt.id) ?: return
                 pkt.player.debug("[ITEM] ID: ${pkt.id} Value: ${def.cost} Model: ${def.interfaceModelId}")
@@ -726,7 +721,7 @@ object PacketProcessor {
             x = pkt.destX
             y = pkt.destY
             isRunning = pkt.isRun
-            //there's more data in this packet, we're just not using it
+            //there's more data in this packet, we're just not using it.
         }
 
         val requested = Location.create(x, y, player.location.z)
@@ -1025,13 +1020,8 @@ object PacketProcessor {
             scenery = Scenery(pkt.id, location)
         }
 
-        // Random Event Maze chests are overridden by the walls, which needs to be hacked in.
-        // if ((scenery?.id == 3626 || scenery?.id == 3635) && (objId in 3635..3636)) {
-        //     scenery = MazeInterface.overrideScenery(scenery, objId)
-        // }
-
-        // Family crest levers don't have varps associated with them, so their state is validated with attributes
-        // instead, and they always appear as their down/odd variant in the server's map
+        // Family crest levers don't have varps associated with them, so their state is validated
+        // with attributes instead, and they always appear as their down/odd variant in the server's map.
         if (scenery == null && objId in 2421..2426 && objId % 2 == 0 &&
             player.getAttribute("family-crest:witchaven-lever:${objId - 1}", false)) {
             // Accept the historical alternate visual ID only if the corresponding base exists.
@@ -1206,7 +1196,7 @@ object PacketProcessor {
                 break
             counter += token.length + 1
         }
-        messages.add(message.substring(0, min(counter, message.length)))
+        messages.add(message.substring(0, counter.coerceAtMost(message.length)))
         if (counter < message.length)
             messages.add(message.substring(counter, message.length))
 
