@@ -6,7 +6,6 @@ import core.net.packet.IoBuffer
 import core.net.packet.PacketHeader
 import core.net.packet.ServerProt
 
-/** Protocol.java PACKET_69 / PACKET_100, Static62.method2391. */
 internal object ContainerUpdate {
     data class Entry(val id: Int, val amount: Int)
 

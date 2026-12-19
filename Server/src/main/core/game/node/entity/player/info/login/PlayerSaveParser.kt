@@ -4,6 +4,7 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import content.data.GodBook
 import content.global.plugins.iface.tab.ObjectiveInterface
+import core.JSONUtils
 import core.ServerConstants
 import core.Util
 import core.api.PersistPlayer
@@ -361,7 +362,7 @@ class PlayerSaveParser(val player: Player) {
         bank?.let { player.bank.parse(it) }
         equipment?.let { player.equipment.parse(it) }
 
-        player.location = Util.parseLocation(location)
+        player.location = JSONUtils.parseLocation(location)
 
         varpData?.forEach { element ->
             val varp = element.asJsonObject

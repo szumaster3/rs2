@@ -24,6 +24,7 @@ import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.Scenery
+import kotlin.math.roundToInt
 
 /**
  * Handles interactions with fishbowl.
@@ -211,9 +212,9 @@ class FishbowlOptionPlugin : OptionHandler() {
                 sendMessage(player, "You wave the net around...")
                 rewardXP(player, Skills.FISHING, 1.0)
                 val level = player.getSkills().getLevel(Skills.FISHING)
-                val blueChance = Math.round(Util.clamp(-0.6667 * level.toDouble() + 106.0, 40.0, 60.0)).toInt()
-                val greenChance = Math.round(Util.clamp(0.2941 * level.toDouble() + 19.7059, 20.0, 40.0)).toInt()
-                val spineChance = Math.round(Util.clamp(0.6667 * level.toDouble() - 46.0, 0.0, 20.0)).toInt()
+                val blueChance = Util.clamp(-0.6667 * level + 106.0, 40.0, 60.0).roundToInt()
+                val greenChance = Util.clamp(0.2941 * level + 19.7059, 20.0, 40.0).roundToInt()
+                val spineChance = Util.clamp(0.6667 * level - 46.0, 0.0, 20.0).roundToInt()
 
                 val fishChance =
                     arrayOf(

@@ -371,7 +371,7 @@ class DeathTests {
         Assertions.assertEquals(p.location, g?.location)
 
         setAttribute(p, "interact:option", "drop")
-        val canDrop = DropListener.drop(p, p.inventory[0])
+        val canDrop = DropListener.drop(p, p.inventory[0]!!)
         Assertions.assertEquals(false, canDrop)
     }
 }

@@ -212,8 +212,8 @@ class APITests {
             val updatedConsumable = player.inventory.get(0)
 
             // Maintains slot clicked + Amount is decremented
-            Assertions.assertEquals(0, updatedConsumable.slot)
-            Assertions.assertEquals(998, updatedConsumable.amount)
+            Assertions.assertEquals(0, updatedConsumable?.slot)
+            Assertions.assertEquals(998, updatedConsumable?.amount)
         }
     }
 
@@ -233,7 +233,7 @@ class APITests {
             val lastWholeCakeContainerIndex = 7
             val lastWholeCake = player.inventory.get(lastWholeCakeContainerIndex)
 
-            val consumable = Consumables.getConsumableById(lastWholeCake.id)
+            val consumable = Consumables.getConsumableById(lastWholeCake!!.id)
             consumable?.consumable?.consume(player.inventory.get(lastWholeCakeContainerIndex), player)
             TestUtils.advanceTicks(2, false)
 
@@ -246,8 +246,8 @@ class APITests {
             // Cake was replaced in correct spot
             val inventorySlot0 = player.inventory.get(0)
             val inventorySlot7 = player.inventory.get(7)
-            Assertions.assertEquals(Items.CAKE_1891, inventorySlot0.id)
-            Assertions.assertEquals(Items.OBJ_2_3_CAKE_1893, inventorySlot7.id)
+            Assertions.assertEquals(Items.CAKE_1891, inventorySlot0?.id)
+            Assertions.assertEquals(Items.OBJ_2_3_CAKE_1893, inventorySlot7?.id)
         }
     }
 
@@ -268,7 +268,7 @@ class APITests {
             val lastWholePieContainerIndex = 7
             val lastWholePie = player.inventory.get(lastWholePieContainerIndex)
 
-            val wholePieConsumable = Consumables.getConsumableById(lastWholePie.id)
+            val wholePieConsumable = Consumables.getConsumableById(lastWholePie!!.id)
             wholePieConsumable?.consumable?.consume(player.inventory.get(lastWholePieContainerIndex), player)
             TestUtils.advanceTicks(2, false)
 
@@ -281,13 +281,13 @@ class APITests {
             // Pie was replaced in correct spot
             val inventorySlot0 = player.inventory.get(0)
             val inventorySlot7 = player.inventory.get(7)
-            Assertions.assertEquals(Items.APPLE_PIE_2323, inventorySlot0.id)
-            Assertions.assertEquals(Items.HALF_AN_APPLE_PIE_2335, inventorySlot7.id)
+            Assertions.assertEquals(Items.APPLE_PIE_2323, inventorySlot0?.id)
+            Assertions.assertEquals(Items.HALF_AN_APPLE_PIE_2335, inventorySlot7?.id)
 
             // Tests for pie halves + pie tins
             val firstHalfPieContainerIndex = 7
             val firstHalfPie = player.inventory.get(firstHalfPieContainerIndex)
-            val halfPieConsumable = Consumables.getConsumableById(firstHalfPie.id)
+            val halfPieConsumable = Consumables.getConsumableById(firstHalfPie!!.id)
             halfPieConsumable?.consumable?.consume(player.inventory.get(firstHalfPieContainerIndex), player)
             TestUtils.advanceTicks(2, false)
 
@@ -298,7 +298,7 @@ class APITests {
             Assertions.assertEquals(1, pieDishAmount)
 
             val updatedSlot7 = player.inventory.get(7)
-            Assertions.assertEquals(PIE_DISH_NONCONSUMABLE_2313, updatedSlot7.id)
+            Assertions.assertEquals(PIE_DISH_NONCONSUMABLE_2313, updatedSlot7?.id)
         }
     }
 
@@ -318,7 +318,7 @@ class APITests {
             val lastTroutContainerIndex = 7
             val lastTrout = player.inventory.get(lastTroutContainerIndex)
 
-            val troutConsumable = Consumables.getConsumableById(lastTrout.id)
+            val troutConsumable = Consumables.getConsumableById(lastTrout!!.id)
             troutConsumable?.consumable?.consume(player.inventory.get(lastTroutContainerIndex), player)
             TestUtils.advanceTicks(4, false)
 
@@ -341,7 +341,7 @@ class APITests {
             // Trout was removed from the correct spot
             val inventorySlot0 = player.inventory.get(0)
             val inventorySlot7: Item? = player.inventory.get(7)
-            Assertions.assertEquals(Items.TROUT_333, inventorySlot0.id)
+            Assertions.assertEquals(Items.TROUT_333, inventorySlot0?.id)
             Assertions.assertNull(inventorySlot7)
 
             val sharkAmount = player.inventory.getAmount(Items.SHARK_385)
@@ -359,7 +359,7 @@ class APITests {
                     val inventoryItem: Item? = player.inventory.get(n)
                     Assertions.assertNull(inventoryItem)
                 } else {
-                    val inventoryItem: Item = player.inventory.get(n)
+                    val inventoryItem: Item = player.inventory.get(n)!!
                     Assertions.assertEquals(Items.LOBSTER_379, inventoryItem.id)
                 }
             }

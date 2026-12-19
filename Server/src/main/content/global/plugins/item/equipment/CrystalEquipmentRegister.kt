@@ -1,6 +1,5 @@
 package content.global.plugins.item.equipment
 
-import core.Util.convertToIntegerArray
 import core.api.StartupListener
 import core.plugin.Initializable
 import shared.consts.Items
@@ -11,7 +10,7 @@ import shared.consts.Items
 @Initializable
 class CrystalEquipmentRegister : StartupListener {
 
-    private val shield = intArrayOf(
+    private val shield: Array<Int> = arrayOf(
         Items.NEW_CRYSTAL_SHIELD_4224,
         Items.CRYSTAL_SHIELD_FULL_4225,
         Items.CRYSTAL_SHIELD_9_10_4226,
@@ -26,7 +25,7 @@ class CrystalEquipmentRegister : StartupListener {
         Items.CRYSTAL_SEED_4207
     )
 
-    private val bow = intArrayOf(
+    private val bow: Array<Int> = arrayOf(
         Items.NEW_CRYSTAL_BOW_4212,
         Items.CRYSTAL_BOW_FULL_4214,
         Items.CRYSTAL_BOW_9_10_4215,
@@ -42,10 +41,7 @@ class CrystalEquipmentRegister : StartupListener {
     )
 
     override fun startup() {
-        val shieldWrapper = convertToIntegerArray(shield).requireNoNulls()
-        val bowWrapper = convertToIntegerArray(bow).requireNoNulls()
-
-        EquipmentDegrade.registerSet(250, shieldWrapper)
-        EquipmentDegrade.registerSet(250, bowWrapper)
+        EquipmentDegrade.registerSet(250, shield)
+        EquipmentDegrade.registerSet(250, bow)
     }
 }

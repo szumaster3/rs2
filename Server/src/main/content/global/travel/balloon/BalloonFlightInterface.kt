@@ -2,12 +2,12 @@ package content.global.travel.balloon
 
 import content.data.Quests
 
-import core.Util.random
 import core.api.*
 import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import core.game.system.command.Privilege
+import core.tools.RandomFunction
 import shared.consts.Components
 
 class BalloonFlightInterface : InterfaceListener, Commands {
@@ -96,7 +96,7 @@ class BalloonFlightInterface : InterfaceListener, Commands {
             if (buttonID != sequence.getOrNull(index) || move == null) {
                 BalloonUtils.clearBalloonState(player, routeId, step)
                 BalloonUtils.reset(player, Components.ZEP_INTERFACE_470)
-                when (random(1)) {
+                when (RandomFunction.random(1)) {
                     0 -> BalloonCrashHandler.crashAtOceanSite(player)
                     else -> BalloonCrashHandler.crashAtWoodlandSite(player, BalloonCrashHandler.WoodlandExit.values().random())
                 }

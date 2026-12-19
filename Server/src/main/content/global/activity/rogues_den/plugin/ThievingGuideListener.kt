@@ -1,6 +1,5 @@
 package content.global.activity.rogues_den.plugin
 
-import core.Util.random
 import core.api.*
 import core.game.dialogue.Chathead
 import core.game.interaction.IntType
@@ -12,6 +11,7 @@ import core.game.node.item.ChanceItem
 import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.world.update.flag.context.Animation
+import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Items
 import shared.consts.NPCs
@@ -97,10 +97,10 @@ class ThievingGuideListener : InteractionListener {
                             return@queueScript stopExecuting(player)
                         }
 
-                        if (random(3) == 1) {
+                        if (RandomFunction.random(3) == 1) {
                             sendMessage(player, "You slip and trigger a trap!")
                             animate(player, ANIMATIONS[2])
-                            impact(player, random(2, 6))
+                            impact(player, RandomFunction.random(2, 6))
                             return@queueScript keepRunning(player)
                         }
 
@@ -135,12 +135,12 @@ class ThievingGuideListener : InteractionListener {
 
     private fun addLoot(player: Player) {
 
-        val pool = if (random(2) == 1) GEMS else COINS
+        val pool = if (RandomFunction.random(2) == 1) GEMS else COINS
 
         val chances = pool.toMutableList()
         chances.shuffle()
 
-        val rand = random(100)
+        val rand = RandomFunction.random(100)
 
         var item: Item? = null
         var tries = 0
@@ -182,6 +182,6 @@ class ThievingGuideListener : InteractionListener {
 
         val successChance = kotlin.math.ceil((level * 50 - req * mod) / req / 3 * 4)
 
-        return successChance >= random(99)
+        return successChance >= RandomFunction.random(99)
     }
 }
