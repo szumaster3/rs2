@@ -85,12 +85,17 @@ class DrHarlowDialogue(player: Player? = null) : Dialogue(player) {
             24 -> sendDialogue(player, "Dr Harlow appears to sober up slightly.").also { stage++ }
             25 -> npc("Well you're gonna to need a stake, otherwise he'll just", "regenerate. Yes, you must have a stake to finish it off..", "I just happen to have one with me.").also { stage++ }
             26 -> {
-                if (!player.inventory.add(ITEMS[0])) {
-                    val item = GroundItem(ITEMS[0], npc.location, player)
-                    GroundItemManager.create(item)
+                if (!inInventory(player, Items.STAKE_1549) && !inBank(player, Items.STAKE_1549)) {
+                    if (!player.inventory.add(ITEMS[0])) {
+                        val item = GroundItem(ITEMS[0], npc.location, player)
+                        GroundItemManager.create(item)
+                    }
+                    sendItemDialogue(player, Items.STAKE_1549, "Dr Harlow hands you a stake.")
+                    stage = 27
+                } else {
+                    npc("You'll need a hammer as well, to drive it in properly,", "your everyday general store hammer will do. One last", "thing... It's wise to carry garlic with you, vampires are", "somewhat weakend if they can smell garlic. Morgan")
+                    stage = 28
                 }
-                sendItemDialogue(player, Items.STAKE_1549, "Dr Harlow hands you a stake.")
-                stage = 27
             }
             27 -> npc("You'll need a hammer as well, to drive it in properly,", "your everyday general store hammer will do. One last", "thing... It's wise to carry garlic with you, vampires are", "somewhat weakend if they can smell garlic. Morgan").also { stage++ }
             28 -> npc("alwys liked garlic, you should try his house. But", "remember, a vampire is still a dangerous foe!").also { stage++ }

@@ -1,6 +1,5 @@
 package content.region.misthalin.varrock.quest.surok.plugin
 
-import core.api.removeItem
 import core.api.sendDialogueLines
 import core.api.sendMessage
 import core.game.interaction.NodeUsageEvent
@@ -21,16 +20,21 @@ class FolderHandler : UseWithHandler(WhatLiesBelowListener.EMPTY_FOLDER, WhatLie
 
     override fun handle(event: NodeUsageEvent): Boolean {
         val player = event.player
-        val paper = event.usedItem
-        var folder = event.usedWith.asItem()
+        val used = event.usedItem ?: return false
+        val target = event.baseItem ?: return false
+        val paper = if (used.id == WhatLiesBelowListener.RATS_PAPER) used else target
+        val folder = if (paper === used) target else used
+        if (paper.id != WhatLiesBelowListener.RATS_PAPER ||
+            folder.id !in intArrayOf(WhatLiesBelowListener.EMPTY_FOLDER, WhatLiesBelowListener.USED_FOLDER)) return false
+        if (player.inventory[paper.slot] !== paper || player.inventory[folder.slot] !== folder) return false
 
-        if (removeItem(player, paper)) {
-            if (folder.id == Items.AN_EMPTY_FOLDER_11003) {
-                player.inventory.replace(Item(WhatLiesBelowListener.USED_FOLDER), folder.slot)
-                folder = player.inventory[folder.slot]!!
+        if (player.inventory.remove(Item(paper.id), paper.slot, true)) {
+            val charge = if (folder.id == Items.AN_EMPTY_FOLDER_11003) {
+                Item(WhatLiesBelowListener.USED_FOLDER).charge + 1
+            } else {
+                folder.charge + 1
             }
-            folder.charge += 1
-            val remainingPages = 1005 - folder.charge
+            val remainingPages = 1005 - charge
 
             sendMessage(player, "You add the page to the folder that Rat gave to you.")
             if (remainingPages <= 0) {
@@ -38,6 +42,7 @@ class FolderHandler : UseWithHandler(WhatLiesBelowListener.EMPTY_FOLDER, WhatLie
                 sendMessage(player, "You add the last page to Rat's folder. You should take this back to Rat as soon as possible.")
                 sendDialogueLines(player, "You have added all the pages to the folder that Rat gave to you.", "You should take this folder back to Rat.")
             } else {
+                player.inventory.replace(Item(WhatLiesBelowListener.USED_FOLDER, 1, charge), folder.slot)
                 sendMessage(player, "You need to find $remainingPages more page${if (remainingPages > 1) "s" else "."}")
             }
         }

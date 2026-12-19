@@ -122,24 +122,24 @@ class LostTribe : Quest(Quests.THE_LOST_TRIBE) {
         drawReward(player, "Dorgeshuun mines.", ln)
         rewardXP(player, Skills.MINING, 3000.0)
         addItemOrDrop(player, Items.RING_OF_LIFE_2570)
-        setVarp(player, Vars.VARP_QUEST_LOST_TRIBE_PROGRESS_465, 11)
+        setVarbit(player, Vars.VARBIT_QUEST_LOST_TRIBE_CAVE_HOLE_STATUS_532, 11)
     }
 
     override fun getConfig(player: Player, stage: Int): IntArray {
         if (stage in 50..99) {
-            return intArrayOf(Vars.VARP_QUEST_LOST_TRIBE_PROGRESS_465, 9)
+            return intArrayOf(0, Vars.VARBIT_QUEST_LOST_TRIBE_CAVE_HOLE_STATUS_532, 9)
         }
         if (stage in 46..49) {
-            return intArrayOf(Vars.VARP_QUEST_LOST_TRIBE_PROGRESS_465, 8)
+            return intArrayOf(0, Vars.VARBIT_QUEST_LOST_TRIBE_CAVE_HOLE_STATUS_532, 8)
         }
         if (stage in 44..45) {
-            return intArrayOf(Vars.VARP_QUEST_LOST_TRIBE_PROGRESS_465, 7)
+            return intArrayOf(0, Vars.VARBIT_QUEST_LOST_TRIBE_CAVE_HOLE_STATUS_532, 7)
         }
-        if (stage in 30..43 && getAttribute(player, GameAttributes.QUEST_LOST_TRIBE_LUMBRIDGE_CELLAR, false)) {
-            return intArrayOf(Vars.VARP_QUEST_LOST_TRIBE_PROGRESS_465, 4)
+        if (stage in 40..43 || (stage in 30..39 && getAttribute(player, GameAttributes.QUEST_LOST_TRIBE_LUMBRIDGE_CELLAR, false))) {
+            return intArrayOf(0, Vars.VARBIT_QUEST_LOST_TRIBE_CAVE_HOLE_STATUS_532, 4)
         }
-        if (stage >= 100) return intArrayOf(Vars.VARP_QUEST_LOST_TRIBE_PROGRESS_465, 11)
-        if (stage > 0) return intArrayOf(Vars.VARP_QUEST_LOST_TRIBE_PROGRESS_465, 1)
-        return intArrayOf(Vars.VARP_QUEST_LOST_TRIBE_PROGRESS_465, 0)
+        if (stage >= 100) return intArrayOf(0, Vars.VARBIT_QUEST_LOST_TRIBE_CAVE_HOLE_STATUS_532, 11)
+        if (stage > 0) return intArrayOf(0, Vars.VARBIT_QUEST_LOST_TRIBE_CAVE_HOLE_STATUS_532, 1)
+        return intArrayOf(0, Vars.VARBIT_QUEST_LOST_TRIBE_CAVE_HOLE_STATUS_532, 0)
     }
 }

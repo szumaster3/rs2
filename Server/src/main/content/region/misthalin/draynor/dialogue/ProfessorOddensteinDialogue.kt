@@ -273,12 +273,19 @@ class ProfessorOddensteinDialogue(player: Player? = null) : Dialogue(player) {
                 }
 
                 4 -> {
+                    if (!player.inventory.containsItems(OIL_CAN, PRESSURE_GAUGE, RUBBER_TUBE)) {
+                        end()
+                        return true
+                    }
+                    val chicken = findNPC(288) ?: run {
+                        end()
+                        return true
+                    }
                     end()
-                    player.lock()
+                    player.lock(11)
                     player.packetDispatch.sendMessage("You give a rubber tube, a pressure gauge,")
                     player.packetDispatch.sendMessage("and a can of oil to the professor.")
                     player.packetDispatch.sendMessage("Oddenstein starts up the machine.")
-                    val chicken = findNPC(288)
                     Pulser.submit(
                         object : Pulse(1, player) {
                             var counter = 0
@@ -297,13 +304,16 @@ class ProfessorOddensteinDialogue(player: Player? = null) : Dialogue(player) {
                                     }
 
                                     6 -> {
-                                        val ernest = NPC.create(NPCs.ERNEST_287, chicken!!.location)
+                                        if (!player.inventory.containsItems(OIL_CAN, PRESSURE_GAUGE, RUBBER_TUBE) ||
+                                            !player.inventory.remove(OIL_CAN, PRESSURE_GAUGE, RUBBER_TUBE)) {
+                                            player.unlock()
+                                            return true
+                                        }
+                                        val ernest = NPC.create(NPCs.ERNEST_287, chicken.location)
                                         ernest.setAttribute("target", player)
                                         ernest.init()
                                         setAttribute(player, "ernest-hide", true)
-                                        if (player.inventory.remove(OIL_CAN, PRESSURE_GAUGE, RUBBER_TUBE)) {
-                                            player.dialogueInterpreter.open(NPCs.ERNEST_287, ernest)
-                                        }
+                                        player.dialogueInterpreter.open(NPCs.ERNEST_287, ernest)
                                     }
 
                                     10 -> {

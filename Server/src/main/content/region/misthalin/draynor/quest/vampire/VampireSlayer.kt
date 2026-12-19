@@ -10,13 +10,12 @@ import core.game.node.entity.skill.Skills
 import core.plugin.Initializable
 import shared.consts.Components
 import shared.consts.Items
-import shared.consts.Vars
 
 /**
  * @author 'Vexia
  */
 @Initializable
-class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER, Vars.VARP_QUEST_VAMPIRE_SLAYER_PROGRESS_178, 0, 1, 3) {
+class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER) {
 
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
@@ -26,7 +25,7 @@ class VampireSlayer : Quest(Quests.VAMPIRE_SLAYER, Vars.VARP_QUEST_VAMPIRE_SLAYE
             line(player, "I can start this quest by speaking to !!Morgan who is in??", line++)
             line(player, "!!Draynor Village??.", line++)
             line(player, "Requirements:", line++)
-            line(player, "Must be able to kill a level 34 !!Vampire??.", line++)
+            line(player, "Must be able to kill a level 37 !!Vampire??.", line++)
         }
         if (getStage(player) == 10) {
             line(player, "I spoke to Morgan in Draynor Village. He told me that the", line++, true)

@@ -21,7 +21,7 @@ class SheepShearer : Quest(Quests.SHEEP_SHEARER) {
 
         private fun getBallsOfWoolDelivered(player: Player): Int = getAttribute(player, ATTR_NUM_BALLS_OF_WOOL_DELIVERED, 0)
 
-        fun getBallsOfWoolRequired(player: Player): Int = 20 - getBallsOfWoolDelivered(player)
+        fun getBallsOfWoolRequired(player: Player): Int = (20 - getBallsOfWoolDelivered(player)).coerceAtLeast(0)
 
         private fun getBallsOfWoolToRemove(player: Player): Int =
             min(getBallsOfWoolRequired(player), amountInInventory(player, Items.BALL_OF_WOOL_1759))
@@ -29,7 +29,9 @@ class SheepShearer : Quest(Quests.SHEEP_SHEARER) {
         fun getBallsOfWoolToCollect(player: Player): Int = getBallsOfWoolRequired(player) - getBallsOfWoolToRemove(player)
 
         fun deliverBallsOfWool(player: Player): Int {
+            if (getQuestStage(player, Quests.SHEEP_SHEARER.questName) != 10) return 0
             val removeAmount = getBallsOfWoolToRemove(player)
+            if (removeAmount <= 0) return 0
             if (removeItem(player, Item(Items.BALL_OF_WOOL_1759, removeAmount))) {
                 setAttribute(player, ATTR_NUM_BALLS_OF_WOOL_DELIVERED, getBallsOfWoolDelivered(player) + removeAmount)
                 return removeAmount

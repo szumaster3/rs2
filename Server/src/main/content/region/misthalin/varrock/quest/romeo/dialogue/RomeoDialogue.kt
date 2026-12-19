@@ -428,9 +428,12 @@ class RomeoDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             422 -> {
+                if (!player.inventory.remove(Item(Items.MESSAGE_755))) {
+                    end()
+                    return true
+                }
                 setQuestStage(player, Quests.ROMEO_JULIET.questName, 30)
                 updateQuestTab(player)
-                player.inventory.remove(Item(Items.MESSAGE_755))
                 player("FATHER LAWRENCE!")
                 stage = 423
             }

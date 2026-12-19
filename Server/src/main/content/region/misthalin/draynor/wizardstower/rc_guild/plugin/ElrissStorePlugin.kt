@@ -93,8 +93,11 @@ class ElrissStorePlugin : InterfaceListener {
             return
         }
 
-        player.inventory.remove(tokens)
-        player.inventory.add(reward)
+        if (!player.inventory.remove(tokens)) return
+        if (!player.inventory.add(reward)) {
+            addItemOrDrop(player, TOKEN, tokens.amount)
+            return
+        }
         clearSelection(player)
         sendMessage(player, "Your purchase has been added to your inventory.")
         sendString(player, " ", Components.RCGUILD_REWARDS_779, SELECTED_COMPONENT)

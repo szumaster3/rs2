@@ -26,7 +26,7 @@ class FamilyCrestListener : InteractionListener {
             val returnItem = if (index + 1 == POISON_ITEM_IDS.size) Items.VIAL_229 else POISON_ITEM_IDS[index + 1]
 
             if (stage == 17 && removeItem(player, poisonPotionItem)) {
-                addItem(player, returnItem)
+                addItemOrDrop(player, returnItem)
                 setQuestStage(player, Quests.FAMILY_CREST.questName, 18)
                 openDialogue(player, NPCs.JOHNATHON_FITZHARMON_668, npc)
             }
@@ -108,10 +108,8 @@ class FamilyCrestListener : InteractionListener {
                 return@onUseWith true
             }
 
-            removeItem(player, Items.CREST_PART_779)
-            removeItem(player, Items.CREST_PART_780)
-            removeItem(player, Items.CREST_PART_781)
-            addItem(player, Items.FAMILY_CREST_782)
+            if (!player.inventory.remove(*CREST_PART_IDS.map { Item(it) }.toTypedArray())) return@onUseWith true
+            addItemOrDrop(player, Items.FAMILY_CREST_782)
             sendMessage(player, "You combine the three crest pieces into the Family Crest.")
             return@onUseWith true
         }
@@ -158,10 +156,15 @@ class FamilyCrestListener : InteractionListener {
             if (!shouldBeFree && !inInventory(player, Items.COINS_995, fee)) {
                 return "You do not have enough coins."
             }
-            if ((shouldBeFree || removeItem(player, Item(Items.COINS_995, fee))) && removeItem(player, otherGauntlets)) {
-                addItem(player, givingGauntletsId)
-                setAttribute(player, "/save:family-crest:gauntlets", givingGauntletsId)
+            if (!shouldBeFree && !removeItem(player, Item(Items.COINS_995, fee))) {
+                return "You do not have enough coins."
             }
+            if (!removeItem(player, otherGauntlets)) {
+                if (!shouldBeFree) addItemOrDrop(player, Items.COINS_995, fee)
+                return "You do not have the gauntlets with you in your inventory."
+            }
+            addItemOrDrop(player, givingGauntletsId)
+            setAttribute(player, "/save:family-crest:gauntlets", givingGauntletsId)
             return ""
         }
     }

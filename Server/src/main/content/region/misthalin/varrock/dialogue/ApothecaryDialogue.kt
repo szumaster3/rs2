@@ -2,15 +2,13 @@ package content.region.misthalin.varrock.dialogue
 
 import core.game.dialogue.Chathead
 import content.data.Quests
-
+import core.api.addItemOrDrop
 import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.diary.DiaryType
-import core.game.node.item.GroundItem
-import core.game.node.item.GroundItemManager
 import core.game.node.item.Item
 import core.plugin.Initializable
 import shared.consts.Items
@@ -118,10 +116,12 @@ class ApothecaryDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 51
             }
 
-            51 -> if (player.inventory.remove(*POTION_ITEMS)) {
-                player.inventory.add(POTION)
+            51 -> if (player.inventory.containsItems(*POTION_ITEMS) && player.inventory.remove(*POTION_ITEMS)) {
+                addItemOrDrop(player, POTION.id)
                 end()
                 player.achievementDiaryManager.finishTask(player, DiaryType.VARROCK, 1, 0)
+            } else {
+                end()
             }
 
             11 -> {
@@ -231,22 +231,25 @@ class ApothecaryDialogue(player: Player? = null) : Dialogue(player) {
             }
 
             638 -> {
-                if (player.inventory.remove(CADAVA_BERRIES)) {
-                    npc("Phew! Here is what you need.")
+                val questStage = getQuestStage(player, Quests.ROMEO_JULIET.questName)
+                if ((questStage != 50 && questStage != 60) ||
+                    (questStage == 60 && (player.inventory.containsItem(CADAVA_POTION) || player.bank.containsItem(CADAVA_POTION))) ||
+                    !player.inventory.remove(CADAVA_BERRIES)) {
+                    end()
+                    return true
                 }
+                addItemOrDrop(player, CADAVA_POTION.id)
+                setQuestStage(player, Quests.ROMEO_JULIET.questName, 60)
+                npc("Phew! Here is what you need.")
                 stage = 639
             }
 
             639 -> {
-                if (!player.inventory.add(CADAVA_POTION)) {
-                    GroundItemManager.create(GroundItem(CADAVA_POTION, player.location, player))
-                }
                 interpreter.sendItemMessage(Items.CADAVA_POTION_756, "The Apothecary gives you a Cadava potion.")
                 stage = 640
             }
 
             640 -> {
-                setQuestStage(player, Quests.ROMEO_JULIET.questName, 60)
                 end()
             }
         }

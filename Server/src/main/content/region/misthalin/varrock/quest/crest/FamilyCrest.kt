@@ -7,7 +7,6 @@ import core.game.node.entity.player.Player
 import core.game.node.entity.player.link.quest.Quest
 import core.game.node.entity.skill.Skills
 import core.plugin.Initializable
-import core.tools.Log
 import shared.consts.Items
 import shared.consts.Vars
 
@@ -127,13 +126,7 @@ class FamilyCrest : Quest(Quests.FAMILY_CREST) {
         drawReward(player, "A choice of special abilities for the gauntlets", ln++)
         drawReward(player, "for the gauntlets", ln)
 
-        if (!addItem(player, Items.FAMILY_GAUNTLETS_778)) {
-            log(
-                this::class.java,
-                Log.ERR,
-                "Failed to give gauntlets to ${player.username} at end of quest, this should not occur due to crest item removal needed to finish quest.",
-            )
-        }
+        addItemOrDrop(player, Items.FAMILY_GAUNTLETS_778)
         setAttribute(player, "/save:family-crest:gauntlets", Items.FAMILY_GAUNTLETS_778)
     }
 }

@@ -32,7 +32,7 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
             stage = 0
             return true
         } else if (getQuestStage(player, Quests.COOKS_ASSISTANT.questName) in 10..99) {
-            if (getAttribute(player, GameAttributes.ALL_SUBMITTED, false) || (getAttribute(player, GameAttributes.MILK_SUBMITTED, false) && getAttribute(player, GameAttributes.FLOUR_SUBMITTED, false) && getAttribute(player, GameAttributes.EGG_SUBMITTED, false))) {
+            if (hasSubmittedAllIngredients()) {
                 npc(Chathead.HAPPY, "You've brought me everything I need! I am saved!", "Thank you!")
                 stage = 200
                 return true
@@ -148,24 +148,21 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
                 4 -> player(Chathead.NEUTRAL, "I've got all the information I need. Thanks.").also { stage = 1000 }
             }
 
-            100 -> if (!getAttribute(player, GameAttributes.MILK_SUBMITTED, false) && inInventory(player, MILK, 1)) {
+            100 -> if (!getAttribute(player, GameAttributes.MILK_SUBMITTED, false) && player.inventory.remove(Item(MILK))) {
                 setAttribute(player, "/save:${GameAttributes.MILK_SUBMITTED}", true).also {
                     player(Chathead.HAPPY, "Here's a bucket of milk.")
-                    player.inventory.remove(Item(MILK))
                     gave = true
                     stage = 100
                 }
-            } else if (!getAttribute(player, GameAttributes.FLOUR_SUBMITTED, false) && inInventory(player, FLOUR, 1)) {
+            } else if (!getAttribute(player, GameAttributes.FLOUR_SUBMITTED, false) && player.inventory.remove(Item(FLOUR))) {
                 setAttribute(player, "/save:${GameAttributes.FLOUR_SUBMITTED}", true).also {
                     player(Chathead.HAPPY, "Here's a pot of flour.")
-                    player.inventory.remove(Item(FLOUR))
                     gave = true
                     stage = 100
                 }
-            } else if (!getAttribute(player, GameAttributes.EGG_SUBMITTED, false) && inInventory(player, EGG, 1)) {
+            } else if (!getAttribute(player, GameAttributes.EGG_SUBMITTED, false) && player.inventory.remove(Item(EGG))) {
                 setAttribute(player, "/save:${GameAttributes.EGG_SUBMITTED}", true).also {
                     player(Chathead.HAPPY, "Here's a fresh egg.")
-                    player.inventory.remove(Item(EGG))
                     gave = true
                     stage = 100
                 }
@@ -174,7 +171,7 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
                     if (!player.getAttribute(GameAttributes.PART_SUBMITTED, false)) {
                         setAttribute(player, "/save:${GameAttributes.PART_SUBMITTED}", true)
                     }
-                    if (getAttribute(player, GameAttributes.MILK_SUBMITTED, false) && getAttribute(player, GameAttributes.FLOUR_SUBMITTED, false) && getAttribute(player, GameAttributes.MILK_SUBMITTED, false)) {
+                    if (hasSubmittedAllIngredients()) {
                         npc(Chathead.HAPPY, "You've brought me everything I need! I am saved!", "Thank you!").also {
                             setAttribute(player, "/save:${GameAttributes.ALL_SUBMITTED}", true)
                             stage = 200
@@ -225,7 +222,12 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
             201 -> npc(Chathead.SAD, "I'm afraid not, only the big cheeses get to dine with the", "Duke.").also { stage++ }
             202 -> player(Chathead.NEUTRAL, "Well, maybe one day I'll be important enough to sit on", "the Duke's table.").also { stage++ }
             203 -> npc(Chathead.NEUTRAL, "Maybe, but I won't be holding my breath.").also { stage++ }
-            204 -> end().also { finishQuest(player, Quests.COOKS_ASSISTANT.questName) }
+            204 -> {
+                end()
+                if (getQuestStage(player, Quests.COOKS_ASSISTANT.questName) in 10..99 && hasSubmittedAllIngredients()) {
+                    finishQuest(player, Quests.COOKS_ASSISTANT.questName)
+                }
+            }
             300 -> if (getQuestStage(player, Quests.THE_LOST_TRIBE.questName) == 10) {
                 player("Do you know what happened in the castle cellar?").also { stage = 600 }
             } else {
@@ -247,6 +249,11 @@ class LumbridgeCookDialogue(player: Player? = null) : Dialogue(player) {
         }
         return true
     }
+
+    private fun hasSubmittedAllIngredients(): Boolean =
+        getAttribute(player, GameAttributes.MILK_SUBMITTED, false) &&
+            getAttribute(player, GameAttributes.FLOUR_SUBMITTED, false) &&
+            getAttribute(player, GameAttributes.EGG_SUBMITTED, false)
 
     override fun getIds(): IntArray = intArrayOf(NPCs.COOK_278)
 

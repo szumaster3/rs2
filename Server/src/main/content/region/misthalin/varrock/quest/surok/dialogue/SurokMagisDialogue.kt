@@ -124,8 +124,8 @@ class SurokMagisDialogue : Dialogue {
                 30 -> npc("I have also given you a copy of a diary", "I...uh...acquired. It may also help you to find that which", "you seek.").also { stage++ }
                 31 -> {
                     if(removeItem(player, WhatLiesBelow.RATS_LETTER, Container.INVENTORY)) {
-                        addItem(player, WhatLiesBelow.WAND, 1, Container.INVENTORY)
-                        addItem(player, WhatLiesBelow.SIN_KETH_DIARY, 1, Container.INVENTORY)
+                        addItemOrDrop(player, WhatLiesBelow.WAND)
+                        addItemOrDrop(player, WhatLiesBelow.SIN_KETH_DIARY)
                         quest!!.setStage(player, 30)
                     }
                     end()

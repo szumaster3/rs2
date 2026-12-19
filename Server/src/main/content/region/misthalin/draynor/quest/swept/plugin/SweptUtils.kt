@@ -155,9 +155,9 @@ internal object SweptUtils {
             }
             val (npc, storedItem) = existing
             val npcName = getNPCName(npc.id)
+            if (storedItem != -1 && !addItem(player, storedItem)) return
             CREATURES.remove(pen)
             npc.clear()
-            if (storedItem != -1) addItem(player, storedItem)
             sendMessage(player, "You remove the $npcName from the pen.")
             return
         }
@@ -455,8 +455,8 @@ internal object SweptUtils {
             sendMessage(player, "You don't have enough inventory space.")
             return
         }
+        if (!addItem(player, item)) return
         setVarbit(player, varbit, 0, true)
-        addItem(player, item)
         sendMessage(player, "You peel the label off the crate.")
     }
 
@@ -491,6 +491,10 @@ internal object SweptUtils {
      */
     @JvmStatic
     fun handleCrateLabelling(player: Player, used: Int, varbit: Int, value: Int) {
+        if (getVarbit(player, varbit) != 0) {
+            sendMessage(player, "You need to remove the existing label first.")
+            return
+        }
         if (removeItem(player, used.asItem())) {
             sendMessage(player, "You place the label on the crate.")
             setVarbit(player, varbit, value, true)

@@ -100,9 +100,10 @@ class RestlessGhostCutscene(
             }
 
             8 -> {
-                end()
-                runTask(player, 16) {
-                    finishQuest(player, Quests.THE_RESTLESS_GHOST.questName)
+                end(fade = true) {
+                    if (getQuestStage(player, Quests.THE_RESTLESS_GHOST.questName) == 40) {
+                        finishQuest(player, Quests.THE_RESTLESS_GHOST.questName)
+                    }
                 }
             }
         }

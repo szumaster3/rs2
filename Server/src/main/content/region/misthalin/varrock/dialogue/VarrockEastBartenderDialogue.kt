@@ -1,6 +1,8 @@
 package content.region.misthalin.varrock.dialogue
 
 import core.api.sendMessage
+import core.api.addItemOrDrop
+import core.api.freeSlots
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
 import core.game.node.entity.npc.NPC
@@ -38,9 +40,11 @@ class VarrockEastBartenderDialogue(player: Player? = null) : Dialogue(player) {
                 3 -> player(Chathead.ASKING, "Do you know where I can get some good equipment?").also { stage = 30 }
             }
             10 -> npc(Chathead.FRIENDLY, "No problemo. That'll be 2 coins.").also { stage++ }
-            11 -> if (player.inventory.contains(995, 2)) {
-                player.inventory.remove(Item(Items.COINS_995, 2))
-                player.inventory.add(Item(Items.BEER_1917, 1))
+            11 -> if (freeSlots(player) == 0 && player.inventory.getAmount(Items.COINS_995) > 2) {
+                end()
+                sendMessage(player, "You don't have enough inventory space.")
+            } else if (player.inventory.remove(Item(Items.COINS_995, 2))) {
+                addItemOrDrop(player, Items.BEER_1917)
                 end()
                 sendMessage(player, "You buy a pint of beer.")
             } else {

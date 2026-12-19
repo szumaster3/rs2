@@ -11,6 +11,7 @@ import core.game.dialogue.IfTopic
 import core.game.dialogue.Topic
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
+import core.game.node.item.Item
 import core.game.node.scenery.Scenery
 import core.game.system.task.Pulse
 import core.game.world.map.Location
@@ -94,8 +95,10 @@ class WizardMizgogDialogue(player: Player? = null) : Dialogue(player) {
             19 -> sendDialogueLines(player!!, "You give four coloured beads to Wizard Mizgog.").also { stage++ }
             20 -> {
                 end()
-                if (!player.inventory.removeAll(ImpCatcher.beads))
-                    return false
+                if (getQuestStage(player, Quests.IMP_CATCHER.questName) != 1 ||
+                    !allInInventory(player, *ImpCatcher.beads)) return false
+                val wizard = findLocalNPC(player, NPCs.WIZARD_MIZGOG_706) ?: return false
+                if (!player.inventory.remove(*ImpCatcher.beads.map { Item(it) }.toTypedArray())) return false
 
                 lock(player, 12)
                 PlayerCamera(player).panTo(3103, 3161, 750, 100)
@@ -106,10 +109,10 @@ class WizardMizgogDialogue(player: Player? = null) : Dialogue(player) {
                         override fun pulse(): Boolean {
                             when (counter++) {
                                 1 -> {
-                                    face(findLocalNPC(player!!, NPCs.WIZARD_MIZGOG_706)!!, location(3102, 3163, 2))
+                                    face(wizard, location(3102, 3163, 2))
                                 }
                                 2 -> {
-                                    animate(findLocalNPC(player!!, NPCs.WIZARD_MIZGOG_706)!!, Animations.QIP_IMP_CATCHER_WIZARD_4285)
+                                    animate(wizard, Animations.QIP_IMP_CATCHER_WIZARD_4285)
                                     playAudio(player!!, Sounds.MIZGOG_PLACEBEADS_1632, 0, 0, player.location)
                                 }
                                 6 -> {
@@ -125,6 +128,7 @@ class WizardMizgogDialogue(player: Player? = null) : Dialogue(player) {
                                     PlayerCamera(player).reset()
                                     sendMessage(player!!, "The Wizard hands you an amulet.")
                                     finishQuest(player!!, Quests.IMP_CATCHER.questName)
+                                    return true
                                 }
                             }
                             return false

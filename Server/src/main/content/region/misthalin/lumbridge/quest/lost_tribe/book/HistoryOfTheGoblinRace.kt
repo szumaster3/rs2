@@ -18,14 +18,16 @@ class HistoryOfTheGoblinRace : InterfaceListener {
 
         onOpen(Components.LOST_TRIBE_SYMBOL_BOOK_183) { player, component ->
             setIndex(player, 0)
+            removeAttribute(player, "hgr-dorgeshuun-read")
             component.afterOpen = { update(player) }
-            val qstage = getQuestStage(player, Quests.THE_LOST_TRIBE.questName)
             component.setUncloseEvent { p, _ ->
-                if (qstage == 42 || qstage == 41) {
+                val qstage = getQuestStage(p!!, Quests.THE_LOST_TRIBE.questName)
+                if (qstage in 41..42 && getAttribute(p, "hgr-dorgeshuun-read", false)) {
                     sendPlayerDialogue(p, "Hey... The symbol of the 'Dorgeshuun' tribe looks just, like the symbol on the brooch I found.")
-                    setQuestStage(p!!, Quests.THE_LOST_TRIBE.questName, 43)
+                    setQuestStage(p, Quests.THE_LOST_TRIBE.questName, 43)
                 }
                 removeAttribute(p, "hgr-index")
+                removeAttribute(p, "hgr-dorgeshuun-read")
                 return@setUncloseEvent true
             }
             return@onOpen true
@@ -46,6 +48,9 @@ class HistoryOfTheGoblinRace : InterfaceListener {
 
     fun update(player: Player) {
         val index = getIndex(player)
+        if (pageComponents.getOrNull(index) == 14) {
+            setAttribute(player, "hgr-dorgeshuun-read", true)
+        }
         pageComponents.forEachIndexed { page, component ->
             sendInterfaceConfig(player, Components.LOST_TRIBE_SYMBOL_BOOK_183, component, index != page)
         }

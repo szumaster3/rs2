@@ -5,6 +5,8 @@ import content.data.Quests
 
 import content.region.misthalin.varrock.quest.crest.plugin.FamilyCrestListener
 import core.api.getAttribute
+import core.api.addItemOrDrop
+import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC
@@ -78,11 +80,16 @@ class AvanDialogue(player: Player? = null) : Dialogue(player) {
                 stage = 300
             }
             201 -> npc("Well, I won't entrust you with my piece of the crest", "until you have brought me a necklace of perfect gold", "with a red precious stone, and a perfect gold ring to match.").also { stage = 1000 }
-            300 -> sendDialogue("You hand Avan the perfect gold ring and necklace.").also {
+            300 -> {
+                val jewelry = arrayOf(Item(Items.PERFECT_NECKLACE_774), Item(Items.PERFECT_RING_773))
+                if (getQuestStage(player, Quests.FAMILY_CREST.questName) != 15 ||
+                    !player.inventory.containsItems(*jewelry) || !player.inventory.remove(*jewelry)) {
+                    end()
+                    return true
+                }
+                addItemOrDrop(player, crestAvan.id)
                 setQuestStage(player, Quests.FAMILY_CREST.questName, 16)
-                player.inventory.remove(Item(Items.PERFECT_NECKLACE_774), Item(Items.PERFECT_RING_773))
-                player.inventory.add(crestAvan)
-                stage++
+                sendDialogue("You hand Avan the perfect gold ring and necklace.").also { stage++ }
             }
             301 -> npc("These... these are exquisite!", "EXACTLY what I was searching for all of this time!", "Please, take my crest fragment!").also { stage++ }
             302 -> npc("Now, I suppose you will be wanting to find my brother", "Johnathon who is in possession of the", "final piece of the family's crest?").also { stage++ }

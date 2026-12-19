@@ -3,6 +3,7 @@ package content.region.misthalin.lumbridge.dialogue.tutors
 import core.api.*
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
+import core.game.global.Skillcape
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.node.entity.skill.Skills
@@ -45,16 +46,16 @@ class WoodcuttingTutorDialogue(player: Player? = null) : Dialogue(player) {
             2000 -> options("Tell me about different trees and axes.", "What is that cape you're wearing?", "Goodbye.").also { stage = 500 }
             2002 -> player(Chathead.HALF_GUILTY, "Bye!").also { stage = END_DIALOGUE }
             1000 -> {
-                if (freeSlots(player) == 1) {
+                if (freeSlots(player) < 2) {
                     player(Chathead.HALF_GUILTY, "Sorry, I don't have enough inventory space.").also {
                         stage = END_DIALOGUE
                     }
                     return true
                 }
-                if (player.inventory.contains(Items.COINS_995, 99000)) {
-                    player.inventory.remove(Item(Items.COINS_995, 99000))
-                    player.inventory.add(Item(Items.WOODCUTTING_CAPE_9807 + (if (player.getSkills().masteredSkills > 1) 1 else 0)))
-                    player.inventory.add(Item(Items.WOODCUTTING_HOOD_9809, 1))
+                if (Skillcape.isMaster(player, Skills.WOODCUTTING) && player.inventory.remove(Item(Items.COINS_995, 99000))) {
+                    for (item in Skillcape.getItems(player, Skills.WOODCUTTING)) {
+                        addItemOrDrop(player, item.id, item.amount)
+                    }
                     npc(Chathead.HALF_GUILTY, "Excellent! Wear that cape with pride my friend.")
                     stage = 107
                 } else {

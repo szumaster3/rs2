@@ -84,7 +84,7 @@ class MilkingListener : InteractionListener {
             if(!removeItem(player, EMPTY_BUCKET)) {
                 return@queueScript stopExecuting(player)
             }
-            addItem(player, BUCKET_OF_MILK, 1)
+            addItemOrDrop(player, BUCKET_OF_MILK, 1)
             sendMessage(player, "You milk the cow.")
             return@queueScript stopExecuting(player)
         }

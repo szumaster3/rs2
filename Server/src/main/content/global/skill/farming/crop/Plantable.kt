@@ -70,7 +70,7 @@ enum class Plantable(val itemID: Int, val displayName: String, val value: Int, v
     CALQUAT_SAPLING(Items.CALQUAT_SAPLING_5503, "calquat tree sapling",  4, 8, 130.5, 48.5, 12096.0, 72, PatchType.CALQUAT_TREE_PATCH, Items.CALQUAT_FRUIT_5980, Item(Items.POISON_IVY_BERRIES_6018, 8)),
     ;
 
-    constructor(itemID: Int, displayName: String, value: Int, stages: Int, plantingXP: Double, harvestXP: Double, checkHealthXP: Double, requiredLevel: Int, applicablePatch: PatchType, harvestItem: Int, protectionFlower: Plantable, ) :
+    constructor(itemID: Int, displayName: String, value: Int, stages: Int, plantingXP: Double, harvestXP: Double, checkHealthXP: Double, requiredLevel: Int, applicablePatch: PatchType, harvestItem: Int, protectionFlower: Plantable) :
             this(itemID, displayName, value, stages, plantingXP, harvestXP, checkHealthXP, requiredLevel, applicablePatch, harvestItem, null, protectionFlower)
 
     companion object {

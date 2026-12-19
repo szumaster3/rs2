@@ -260,11 +260,13 @@ class AnimalMagnetism : Quest(Quests.ANIMAL_MAGNETISM) {
      */
 
     override fun getConfig(player: Player, stage: Int): IntArray {
-        if (getStage(player) >= 28 && getStage(player) != 100) {
-            return intArrayOf(939, 150)
+        val value = when {
+            stage >= 100 -> 240
+            stage >= 28 -> 150
+            stage > 0 -> 10
+            else -> 0
         }
-        val `val` = if (stage < 100 && stage > 0) 10 else if (stage >= 100) 240 else 0
-        return intArrayOf(939, `val`)
+        return intArrayOf(0, 3185, value)
     }
 
     override fun newInstance(`object`: Any?): Quest {

@@ -34,7 +34,7 @@ class CooksAssistant : Quest(Quests.COOKS_ASSISTANT) {
                 line(player, "bring him the following ingredients:", line++)
 
                 when {
-                    hasSubmitted(player, "milk") || hasSubmitted(player, "all") ->
+                    hasSubmitted(player, "milk") ->
                         line(player, "---I have given the cook a bucket of milk./--", line++)
                     inInventory(player, BUCKET_OF_MILK, 1) ->
                         line(player, "I have found a !!bucket of milk?? to give to the cook.", line++)
@@ -46,7 +46,7 @@ class CooksAssistant : Quest(Quests.COOKS_ASSISTANT) {
                 }
 
                 when {
-                    hasSubmitted(player, "flour") || hasSubmitted(player, "all") ->
+                    hasSubmitted(player, "flour") ->
                         line(player, "---I have given the cook a pot of flour./--", line++)
                     inInventory(player, POT_OF_FLOUR, 1) ->
                         line(player, "I have found a !!pot of flour?? to give to the cook.", line++)
@@ -57,7 +57,7 @@ class CooksAssistant : Quest(Quests.COOKS_ASSISTANT) {
                 }
 
                 when {
-                    hasSubmitted(player, "egg") || hasSubmitted(player, "all") ->
+                    hasSubmitted(player, "egg") ->
                         line(player, "---I have given the cook an egg./--", line++)
                     inInventory(player, EGG, 1) ->
                         line(player, "I have found an !!egg?? to give to the cook.", line++)
@@ -121,6 +121,5 @@ class CooksAssistant : Quest(Quests.COOKS_ASSISTANT) {
         player.getAttribute("cooks_assistant:${type}_submitted", false)
 
     private fun hasAllIngredients(player: Player): Boolean =
-        hasSubmitted(player, "all") ||
-                (hasSubmitted(player, "milk") && hasSubmitted(player, "flour") && hasSubmitted(player, "egg"))
+        hasSubmitted(player, "milk") && hasSubmitted(player, "flour") && hasSubmitted(player, "egg")
 }

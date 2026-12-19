@@ -31,7 +31,7 @@ class ShieldOfArravPlugin : OptionHandler() {
     @Throws(Throwable::class)
     override fun newInstance(arg: Any?): Plugin<Any> {
         val handlers =
-            mapOf(
+            listOf(
                 2402 to "option:search",
                 2397 to "option:open",
                 2399 to "option:open",

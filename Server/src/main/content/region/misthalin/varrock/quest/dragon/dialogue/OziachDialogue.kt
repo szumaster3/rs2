@@ -5,6 +5,7 @@ import content.data.Quests
 
 import content.region.misthalin.varrock.quest.dragon.DragonSlayer
 import core.api.finishQuest
+import core.api.addItemOrDrop
 import core.api.isQuestComplete
 import core.game.dialogue.Dialogue
 import core.game.node.entity.npc.NPC
@@ -193,10 +194,15 @@ class OziachDialogue(player: Player? = null) : Dialogue(player) {
                 50 -> stage = if (player.inventory.contains(11286, 1)) {
                     if (player.inventory.contains(995, 1250000)) {
                         if (player.inventory.contains(1540, 1)) {
-                            player.inventory.remove(Item(Items.ANTI_DRAGON_SHIELD_1540, 1))
-                            player.inventory.remove(Item(Items.DRACONIC_VISAGE_11286, 1))
-                            player.inventory.remove(Item(Items.COINS_995, 1250000))
-                            player.inventory.add(Item(Items.DRAGONFIRE_SHIELD_11283, 1))
+                            if (!player.inventory.remove(
+                                    Item(Items.ANTI_DRAGON_SHIELD_1540, 1),
+                                    Item(Items.DRACONIC_VISAGE_11286, 1),
+                                    Item(Items.COINS_995, 1250000)
+                                )) {
+                                stage = 41
+                                return true
+                            }
+                            addItemOrDrop(player, Items.DRAGONFIRE_SHIELD_11283)
                             player.dialogueInterpreter.sendItemMessage(
                                 11283,
                                 "Oziach skillfully forges the shield and visage into a new shield.",
@@ -273,8 +279,7 @@ class OziachDialogue(player: Player? = null) : Dialogue(player) {
 
                 6 -> {
                     end()
-                    val heads = player.inventory.getAmount(DragonSlayer.ELVARG_HEAD)
-                    if (player.inventory.remove(Item(DragonSlayer.ELVARG_HEAD.id, heads)) && !isQuestComplete(player, Quests.DRAGON_SLAYER.questName)) {
+                    if (!isQuestComplete(player, Quests.DRAGON_SLAYER.questName) && player.inventory.remove(DragonSlayer.ELVARG_HEAD)) {
                         finishQuest(player, Quests.DRAGON_SLAYER.questName)
                     }
                 }

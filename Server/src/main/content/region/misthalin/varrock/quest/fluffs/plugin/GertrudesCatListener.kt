@@ -17,24 +17,23 @@ import shared.consts.*
  * @author 'Vexia (original GertrudeCatUsePlugin)
  */
 class GertrudesCatListener : InteractionListener {
-    private val CRATE = intArrayOf(Scenery.CRATE_767, Scenery.CRATE_2620)
+    private val CRATE = intArrayOf(Scenery.CRATE_2620)
 
     override fun defineListeners() {
         on(CRATE, IntType.SCENERY, "search") { player, node ->
-            if (getQuestStage(player, Quests.GERTRUDES_CAT.questName) == 50 &&
-                hasAnItem(
-                    player,
-                    Items.THREE_LITTLE_KITTENS_13236,
-                ).container != null
-            ) {
-                setQuestStage(player, Quests.GERTRUDES_CAT.questName, 40)
-            }
-
-            if (getQuestStage(player, Quests.GERTRUDES_CAT.questName) == 40) {
-                if (getAttribute(player, "findkitten", false) && freeSlots(player) > 0) {
-                    setQuestStage(player, Quests.GERTRUDES_CAT.questName, 50)
-                    sendDialogue(player, "You find a kitten! You carefully place it in your backpack.")
+            val stage = getQuestStage(player, Quests.GERTRUDES_CAT.questName)
+            if (stage == 40 || stage == 50) {
+                if (hasAnItem(player, Items.THREE_LITTLE_KITTENS_13236).container != null) {
+                    if (stage == 40) setQuestStage(player, Quests.GERTRUDES_CAT.questName, 50)
+                    sendMessage(player, "You have already found the kittens.")
+                    return@on true
+                }
+                if (getAttribute(player, "findkitten", false) && freeSlots(player) > 0 &&
                     addItem(player, Items.THREE_LITTLE_KITTENS_13236)
+                ) {
+                    setQuestStage(player, Quests.GERTRUDES_CAT.questName, 50)
+                    removeAttribute(player, "findkitten")
+                    sendDialogue(player, "You find a kitten! You carefully place it in your backpack.")
                     return@on true
                 }
 
@@ -53,7 +52,7 @@ class GertrudesCatListener : InteractionListener {
 
         onUseWith(IntType.NPC, Items.BUCKET_OF_MILK_1927, NPCs.VC_GERTRUDESCAT_2997) { player, used, with ->
             if (getQuestStage(player, Quests.GERTRUDES_CAT.questName) == 20 && removeItem(player, used.asItem())) {
-                addItem(player, Items.BUCKET_1925)
+                addItemOrDrop(player, Items.BUCKET_1925)
                 animate(player, Animations.HUMAN_PICKUPFLOOR_827)
                 sendChat(with.asNpc(), "Mew!")
                 setQuestStage(player, Quests.GERTRUDES_CAT.questName, 30)
@@ -62,9 +61,9 @@ class GertrudesCatListener : InteractionListener {
         }
 
         onUseWith(IntType.NPC, Items.DOOGLE_SARDINE_1552, NPCs.VC_GERTRUDESCAT_2997) { player, used, with ->
-            if (getQuestStage(player, Quests.GERTRUDES_CAT.questName) < 30){
+            if (getQuestStage(player, Quests.GERTRUDES_CAT.questName) != 30) {
                 sendMessage(player, "Fluffs doesn't seem to be hungry right now.")
-                        return@onUseWith true
+                return@onUseWith true
             }
             if(removeItem(player, used.asItem())) {
                 animate(player, Animations.HUMAN_PICKUPFLOOR_827)
@@ -81,7 +80,7 @@ class GertrudesCatListener : InteractionListener {
         }
 
         onUseWith(IntType.NPC, Items.THREE_LITTLE_KITTENS_13236, NPCs.VC_GERTRUDESCAT_2997) { player, used, with ->
-            if (removeItem(player, used.asItem())) {
+            if (getQuestStage(player, Quests.GERTRUDES_CAT.questName) == 50 && removeItem(player, used.asItem())) {
                 setQuestStage(player, Quests.GERTRUDES_CAT.questName, 60)
                 Pulser.submit(
                     object : Pulse(1) {

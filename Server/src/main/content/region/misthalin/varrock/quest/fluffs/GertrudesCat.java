@@ -29,6 +29,18 @@ public class GertrudesCat extends Quest {
     }
 
     @Override
+    public int[] getConfig(Player player, int stage) {
+        int progress = 0;
+        if (stage >= 100) progress = 6;
+        else if (stage >= 60) progress = 5;
+        else if (stage >= 40) progress = 4;
+        else if (stage >= 30) progress = 3;
+        else if (stage >= 20) progress = 2;
+        else if (stage > 0) progress = 1;
+        return new int[]{Vars.VARP_QUEST_GERTRUDES_CAT_PROGRESS_180, progress};
+    }
+
+    @Override
     public void drawJournal(Player player, int stage) {
         super.drawJournal(player, stage);
         switch (stage) {
@@ -78,6 +90,7 @@ public class GertrudesCat extends Quest {
 
     @Override
     public void finish(Player player) {
+        if (isCompleted(player)) return;
         super.finish(player);
         final Item kitten = getKitten();
         player.getPacketDispatch().sendString("1 Quest Point", 277, 8 + 2);

@@ -446,21 +446,24 @@ class ZaffDialogue : OptionHandler() {
                 1 -> end().also {
                     sendInputDialogue(player, InputType.AMOUNT, "Enter an amount:") { value ->
                         ammount = getStoreFile().getInt(player.username.lowercase())
-                        var amt = value as Int
-                        if (amt > maxStaffs - ammount) amt = maxStaffs - ammount
+                        val requested = value as? Int ?: return@sendInputDialogue
+                        val amt = minOf(requested, maxStaffs - ammount)
+                        if (amt <= 0) return@sendInputDialogue
                         val coinage = amt * 7000
                         if (!inInventory(player, Items.COINS_995, coinage)) {
                             sendDialogue(player, "You can't afford that many.")
                             return@sendInputDialogue
                         }
 
-                        if (amt == 0 || amt.toLong() == 9_999_999_999) {
-                            npcl(Chathead.CALM, "Um... right.")
+                        val slotsAfterPayment = freeSlots(player) +
+                            if (amountInInventory(player, Items.COINS_995) == coinage) 1 else 0
+                        if (slotsAfterPayment < amt) {
+                            sendDialogue(player, "You don't have enough space in your inventory.")
                             return@sendInputDialogue
                         }
 
                         if (removeItem(player, Item(Items.COINS_995, coinage), Container.INVENTORY)) {
-                            addItem(player, Items.BATTLESTAFF_1392, amt)
+                            addItemOrDrop(player, Items.BATTLESTAFF_1392, amt)
                             getStoreFile().addProperty(player.username.lowercase(), amt + ammount)
                         }
                     }

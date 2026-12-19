@@ -108,7 +108,7 @@ class WhatLiesBelowListener : InteractionListener {
                                     setQuestStage(player, Quests.WHAT_LIES_BELOW.questName, 40)
                                     resetAnimator(player)
                                     playAudio(player, 3535)
-                                    setVarp(player, Vars.VARP_QUEST_WHAT_LIES_BELOW_STATE_992, 1 shl 8, true)
+                                    setVarbit(player, 3524, 1, true)
                                     openDialogue(player, 5837, true, true, true)
                                     unlock(player)
                                     return true

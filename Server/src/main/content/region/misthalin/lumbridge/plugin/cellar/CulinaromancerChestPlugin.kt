@@ -18,8 +18,6 @@ class CulinaromancerChestPlugin : LoginListener {
         if (getQuestPoints(player) >= 18) {
             setVarbit(player, Vars.VARBIT_RECIPE_FOR_DISASTER_PROGRESS_1850, 5)
 
-            setAttribute(player, "culino-tier", player.questRepository.points / 18)
-
             val restockPulse =
                 object : Pulse(100) {
                     override fun pulse(): Boolean {
@@ -66,17 +64,18 @@ class CulinaromancerChestPlugin : LoginListener {
             val uid = player.details.uid
             val points = player.questRepository.points
             val tier = (points / 18)
+            val title = "Culinaromancer's Chest Tier $tier"
 
-            if (tier != getAttribute(player, "culino-tier", 0)) {
+            if (foodShops[uid]?.let { it.title != title } == true || gearShops[uid]?.let { it.title != title } == true) {
                 foodShops.remove(uid)
                 gearShops.remove(uid)
             }
             return if (food) {
-                val shop = foodShops[uid] ?: Shop("Culinaromancer's Chest Tier $tier", generateFoodStock(points), false)
+                val shop = foodShops[uid] ?: Shop(title, generateFoodStock(points), false)
                 foodShops[uid] = shop
                 shop
             } else {
-                val shop = gearShops[uid] ?: Shop("Culinaromancer's Chest Tier $tier", generateGearStock(points), false)
+                val shop = gearShops[uid] ?: Shop(title, generateGearStock(points), false)
                 gearShops[uid] = shop
                 shop
             }

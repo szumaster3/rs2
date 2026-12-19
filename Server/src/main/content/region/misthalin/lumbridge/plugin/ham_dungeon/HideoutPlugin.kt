@@ -10,14 +10,13 @@ import core.game.world.update.flag.context.Animation
 import core.tools.RandomFunction
 import shared.consts.Animations
 import shared.consts.Scenery
-import shared.consts.Vars
 
 /**
  * @author 'Vexia (original HamHideoutPlugin)
  */
 class HideoutPlugin : InteractionListener {
     override fun defineListeners() {
-        on(sceneryIDs, IntType.SCENERY, "pick-lock", "open", "climb-up", "climb-down") { player, node ->
+        on(sceneryIDs, IntType.SCENERY, "pick-lock", "open", "close", "climb-up", "climb-down") { player, node ->
             val id = node.id
             val option = getUsedOption(player)
             when (id) {
@@ -38,10 +37,9 @@ class HideoutPlugin : InteractionListener {
                 Scenery.TRAPDOOR_5490, Scenery.TRAPDOOR_5491 ->
                     when (option) {
                         "open" -> {
-                            if (getVarp(player, Vars.VARP_HAM_HIDEOUT_TRAPDOOR_STATE_174) == 0) {
+                            if (getVarbit(player, TRAPDOOR_STATE) != 1) {
                                 sendMessage(player, "This trapdoor seems totally locked.")
                             } else {
-                                setVarp(player, 346, 272731282)
                                 ClimbActionHandler.climb(
                                     player,
                                     Animation(Animations.HUMAN_PICKUPFLOOR_827),
@@ -51,7 +49,7 @@ class HideoutPlugin : InteractionListener {
                                     player,
                                     object : Pulse(2, player) {
                                         override fun pulse(): Boolean {
-                                            setVarp(player, Vars.VARP_HAM_HIDEOUT_TRAPDOOR_STATE_174, 0)
+                                            setVarbit(player, TRAPDOOR_STATE, 0)
                                             return true
                                         }
                                     },
@@ -60,12 +58,13 @@ class HideoutPlugin : InteractionListener {
                         }
 
                         "close" -> {
-                            setVarp(player, Vars.VARP_HAM_HIDEOUT_TRAPDOOR_STATE_174, 0)
+                            setVarbit(player, TRAPDOOR_STATE, 0)
                         }
 
                         "climb-down" ->
                             when (id) {
                                 Scenery.TRAPDOOR_5491 -> {
+                                    if (getVarbit(player, TRAPDOOR_STATE) != 1) return@on true
                                     player.properties.teleportLocation = Location.create(3149, 9652, 0)
                                     sendMessage(player, "You climb down through the trapdoor...")
                                     sendMessage(player, "...and enter a dimly lit cavern area.")
@@ -89,11 +88,11 @@ class HideoutPlugin : InteractionListener {
                                         )
                                         unlock(player)
                                         if (success) {
-                                            setVarp(player, Vars.VARP_HAM_HIDEOUT_TRAPDOOR_STATE_174, 1 shl 14)
+                                            setVarbit(player, TRAPDOOR_STATE, 1)
                                             submitWorldPulse(
                                                 object : Pulse(40, player) {
                                                     override fun pulse(): Boolean {
-                                                        setVarp(player, Vars.VARP_HAM_HIDEOUT_TRAPDOOR_STATE_174, 0)
+                                                        setVarbit(player, TRAPDOOR_STATE, 0)
                                                         return true
                                                     }
                                                 },
@@ -111,6 +110,7 @@ class HideoutPlugin : InteractionListener {
     }
 
     companion object {
+        private const val TRAPDOOR_STATE = 235
         val sceneryIDs = intArrayOf(Scenery.TRAPDOOR_5490, Scenery.TRAPDOOR_5491, Scenery.LADDER_5493)
     }
 }

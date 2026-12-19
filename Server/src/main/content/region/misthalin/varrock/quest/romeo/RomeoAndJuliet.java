@@ -15,7 +15,7 @@ import shared.consts.Vars;
 public class RomeoAndJuliet extends Quest {
 
     public RomeoAndJuliet() {
-        super(Quests.ROMEO_JULIET, Vars.VARP_QUEST_ROMEO_JULIET_PROGRESS_144, 0, 1, 100);
+        super(Quests.ROMEO_JULIET, Vars.VARP_QUEST_ROMEO_JULIET_PROGRESS_144, 0, 10, 100);
     }
 
     @Override
@@ -35,7 +35,7 @@ public class RomeoAndJuliet extends Quest {
                 line(player, "<str>I have agreed to find Juliet for Romeo and tell her how he", 4 + 7);
                 line(player, "<str>feels. For some reason he can't just do this himself.", 5 + 7);
                 line(player, "<str>I found Juliet on the Western edge of Varrock, and told", 6 + 7);
-                line(player, "<str>her about Romeo. She gave me a message + 7+ 7); take back", 7 + 7);
+                line(player, "<str>her about Romeo. She gave me a message to take back", 7 + 7);
                 line(player, BLUE + "I should take the " + RED + "message " + BLUE + "from" + RED + " Juliet " + BLUE + "to" + RED + " Romeo.", 8 + 7);
                 break;
             case 30:

@@ -164,6 +164,12 @@ class DragonSlayerListener : InteractionListener {
 
         on(Scenery.HOLE_2589, IntType.SCENERY, "repair", "fix", "use") { player, _ ->
 
+            if (getVarbit(player, Vars.VARBIT_QUEST_DRAGON_SLAYER_SHIP_REPAIRED_1837) == 1 ||
+                getAttribute(player, DragonSlayer.SHIP_PLANKS, 0) >= 3) {
+                setVarbit(player, Vars.VARBIT_QUEST_DRAGON_SLAYER_SHIP_REPAIRED_1837, 1, true)
+                sendMessage(player, "The ship has already been repaired.")
+                return@on true
+            }
             val memorized = getAttribute(player, DragonSlayer.SECRET_DOOR, false)
             if (memorized) {
                 sendDialogueLines(player,
@@ -190,8 +196,7 @@ class DragonSlayerListener : InteractionListener {
                 )
 
                 else -> {
-                    player.inventory.remove(DragonSlayer.NAILS)
-                    player.inventory.remove(DragonSlayer.PLANK)
+                    if (!player.inventory.remove(DragonSlayer.NAILS, DragonSlayer.PLANK)) return@on true
                     player.animate(Animation(Animations.HUMAN_POH_BUILD_3676))
                     val planks = getAttribute(player, DragonSlayer.SHIP_PLANKS, 0) + 1
                     player.setAttribute(DragonSlayer.SHIP_PLANKS, planks)

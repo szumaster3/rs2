@@ -244,7 +244,7 @@ class LumbridgePlugin : InteractionListener {
          */
 
         on(Objects.ARCHERY_TARGET_37095, IntType.SCENERY, "shoot-at") { player, node ->
-            if (!anyInEquipment(player, Items.TRAINING_ARROWS_9706, Items.TRAINING_BOW_9705)) {
+            if (!inEquipment(player, Items.TRAINING_ARROWS_9706) || !inEquipment(player, Items.TRAINING_BOW_9705)) {
                 sendMessage(player, "You need a training bow and arrow to practice here.")
                 return@on true
             }
@@ -302,6 +302,7 @@ class LumbridgePlugin : InteractionListener {
         private val node: Scenery,
     ) : Pulse(1, player, node) {
         override fun pulse(): Boolean {
+            if (!inEquipment(player, Items.TRAINING_ARROWS_9706) || !inEquipment(player, Items.TRAINING_BOW_9705)) return true
             if (delay == 1) {
                 delay = player.properties.attackSpeed
             }
@@ -319,9 +320,9 @@ class LumbridgePlugin : InteractionListener {
                     prayer += entity.prayer.getSkillBonus(Skills.RANGE)
                 }
                 var cumulativeStr = floor(level * prayer)
-                if (entity.properties.attackStyle!!.style == WeaponInterface.STYLE_RANGE_ACCURATE) {
+                if (entity.properties.attackStyle?.style == WeaponInterface.STYLE_RANGE_ACCURATE) {
                     cumulativeStr += 3.0
-                } else if (entity.properties.attackStyle!!.style == WeaponInterface.STYLE_LONG_RANGE) {
+                } else if (entity.properties.attackStyle?.style == WeaponInterface.STYLE_LONG_RANGE) {
                     cumulativeStr += 1.0
                 }
                 cumulativeStr *= 1.0

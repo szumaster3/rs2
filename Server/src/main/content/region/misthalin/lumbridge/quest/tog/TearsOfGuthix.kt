@@ -27,9 +27,10 @@ class TearsOfGuthix : Quest(Quests.TEARS_OF_GUTHIX, 449, Vars.VARBIT_QUEST_TEARS
         fun daysLeft(player: Player): Int {
             val currentTime = System.currentTimeMillis()
             val previousTime = getAttribute<Long>(player, GameAttributes.QUEST_TOG_LAST_DATE, 0)
+            if (previousTime <= 0L) return 0
 
             val numberOfDaysLeft = (currentTime - previousTime) / 86400000L
-            return 6 - numberOfDaysLeft.toInt()
+            return (7 - numberOfDaysLeft.toInt()).coerceIn(0, 7)
         }
 
         /**

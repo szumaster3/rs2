@@ -23,8 +23,7 @@ import shared.consts.*
 class LostTribePlugin : InteractionListener {
     override fun defineListeners() {
         on(CHEST, IntType.SCENERY, "open") { player, _ ->
-            if (getQuestStage(player, Quests.THE_LOST_TRIBE.questName) == 47 && inInventory(player, Items.KEY_423, 1)) {
-                removeItem(player, Item(Items.KEY_423))
+            if (getQuestStage(player, Quests.THE_LOST_TRIBE.questName) == 47 && removeItem(player, Item(Items.KEY_423))) {
                 for (item in arrayOf(Items.H_A_M_ROBE_4300, Items.H_A_M_SHIRT_4298, Items.H_A_M_HOOD_4302).map { Item(it) }) {
                     if (!player.inventory.add(item)) {
                         GroundItemManager.create(item, player)
@@ -113,13 +112,18 @@ class LostTribePlugin : InteractionListener {
         }
 
         onUseWith(IntType.SCENERY, pickaxeIDs, *rubbleIDs) { player, used, _ ->
-            if (getQuestStage(player, Quests.THE_LOST_TRIBE.questName) < 30) {
+            val stage = getQuestStage(player, Quests.THE_LOST_TRIBE.questName)
+            if (stage < 30) {
                 sendItemDialogue(
                     player,
                     used.id,
                     "I should probably figure out what happened, before vandalizing the castle more.",
                 )
                 return@onUseWith false
+            }
+            if (stage >= 44 || getVarbit(player, Vars.VARBIT_QUEST_LOST_TRIBE_CAVE_HOLE_STATUS_532) >= 4) {
+                sendMessage(player, "The tunnel has already been cleared.")
+                return@onUseWith true
             }
 
             val tool = SkillingTool.getPickaxe(player)

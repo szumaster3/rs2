@@ -101,15 +101,19 @@ class MuseumDisplayInterface : InterfaceListener, InteractionListener {
                 }
                 in MuseumData.displayCasesBaseFloor.keys -> {
                     val (requiredItem, varbit) = MuseumData.displayCasesBaseFloor[with.location]!!
-                    if (used.id == requiredItem) {
-                        removeItem(player, used.asItem(), Container.INVENTORY)
-                        setVarbit(player, varbit, 1, true)
+                    if (used.id != requiredItem) {
+                        sendMessage(player, "This item belongs in a different display case.")
+                        return@onUseWith true
                     }
+                    if (getVarbit(player, varbit) != 0) {
+                        sendMessage(player, "This display is already complete.")
+                        return@onUseWith true
+                    }
+                    if (!removeItem(player, used.asItem(), Container.INVENTORY)) return@onUseWith true
+                    setVarbit(player, varbit, 1, true)
+                    val itemName = getItemName(used.id).lowercase()
+                    sendMessages(player, "You carefully place the $itemName in the display and update.", "the information.")
                 }
-            }
-            val itemName = getItemName(used.id).lowercase()
-            if (used.id != Items.DISPLAY_CABINET_KEY_4617) {
-                sendMessages(player, "You carefully place the $itemName in the display and update.", "the information.")
             }
             return@onUseWith true
         }
@@ -119,7 +123,9 @@ class MuseumDisplayInterface : InterfaceListener, InteractionListener {
          */
 
         onUseWith(IntType.SCENERY, Items.POTTERY_11178, Scenery.DISPLAY_CASE_24543) { player, used, _ ->
-            if (removeItem(player, used.asItem())) {
+            if (getVarbit(player, Vars.VARBIT_SCENERY_MUSEUM_DISPLAY_39_3649) != 0) {
+                sendMessage(player, "This display is already complete.")
+            } else if (removeItem(player, used.asItem())) {
                 setVarbit(player, Vars.VARBIT_SCENERY_MUSEUM_DISPLAY_39_3649, 1, true)
             }
             return@onUseWith true

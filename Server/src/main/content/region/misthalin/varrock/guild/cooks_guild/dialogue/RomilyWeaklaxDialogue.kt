@@ -101,7 +101,7 @@ class RomilyWeaklaxDialogue(player: Player? = null) : Dialogue(player) {
                     npc("Thank you! If you could bring me the other $pieAmt pies, that'd be great!")
                     setAttribute(player, GameAttributes.DIARY_VARROCK_ROMILY_WEAKLAX_PIE_AMOUNT, pieAmt)
                 }
-                player.inventory.add(Item(Items.COINS_995, reward.reward * delivered))
+                addItemOrDrop(player, Items.COINS_995, reward.reward * delivered)
                 stage = END_DIALOGUE
             }
 

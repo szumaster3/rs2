@@ -158,9 +158,9 @@ class AllFiredUp : Quest(Quests.ALL_FIRED_UP) {
     }
 
     override fun getConfig(player: Player, stage: Int): IntArray {
-        if(stage == 100) return intArrayOf(1282, 90)
-        if(stage > 0) return intArrayOf(1282, 1)
-        else return intArrayOf(1282, 0)
+        if(stage >= 100) return intArrayOf(0, 5133, 90)
+        if(stage > 0) return intArrayOf(0, 5133, 5)
+        else return intArrayOf(0, 5133, 0)
     }
 
     override fun newInstance(`object`: Any?): Quest = this

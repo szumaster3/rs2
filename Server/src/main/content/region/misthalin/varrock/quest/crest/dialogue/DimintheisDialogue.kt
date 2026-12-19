@@ -111,7 +111,7 @@ class DimintheisDialogue(player: Player? = null) : Dialogue(player) {
             5003 -> npc("or if the owner has died.", "I will pledge these to you,", "and if you should lose them return to me,", "and they will be here.").also { stage++ }
             5004 -> npc("They can also be granted extra powers.", "Take them to one of my sons,", "they should be able to imbue them with a skill for you.").also {
                 stage = 1000
-                if (removeItem(player, Items.FAMILY_CREST_782)) {
+                if (getQuestStage(player, Quests.FAMILY_CREST.questName) == 20 && removeItem(player, Items.FAMILY_CREST_782)) {
                     finishQuest(player, Quests.FAMILY_CREST.questName)
                 }
             }

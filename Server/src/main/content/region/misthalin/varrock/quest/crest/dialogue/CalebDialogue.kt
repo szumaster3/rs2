@@ -4,6 +4,8 @@ import content.data.Quests
 
 import content.region.misthalin.varrock.quest.crest.plugin.FamilyCrestListener
 import core.api.getAttribute
+import core.api.addItemOrDrop
+import core.api.getQuestStage
 import core.api.setQuestStage
 import core.game.dialogue.Dialogue
 import core.game.dialogue.Chathead
@@ -83,11 +85,16 @@ class CalebDialogue(player: Player? = null) : Dialogue(player) {
                 player("I didn't manage to get them all yet...").also { stage = 320 }
             }
 
-            301 -> sendDialogue("You exchange the fish for Caleb's piece of the crest.").also {
+            301 -> {
+                val fish = arrayOf(Item(Items.SHRIMPS_315), Item(Items.SALMON_329), Item(Items.TUNA_361), Item(Items.BASS_365), Item(Items.SWORDFISH_373))
+                if (getQuestStage(player, Quests.FAMILY_CREST.questName) != 11 ||
+                    !player.inventory.containsItems(*fish) || !player.inventory.remove(*fish)) {
+                    end()
+                    return true
+                }
+                addItemOrDrop(player, CREST_PIECE.id)
                 setQuestStage(player, Quests.FAMILY_CREST.questName, 12)
-                player.inventory.remove(Item(Items.SHRIMPS_315), Item(Items.SALMON_329), Item(Items.TUNA_361), Item(Items.BASS_365), Item(Items.SWORDFISH_373))
-                player.inventory.add(CREST_PIECE)
-                stage++
+                sendDialogue("You exchange the fish for Caleb's piece of the crest.").also { stage++ }
             }
 
             302 -> options("Uh... what happened to the rest of it?", "Thank you very much!").also { stage++ }

@@ -158,6 +158,7 @@ class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
                     Pulser.submit(
                         object : Pulse(1, player) {
                             var counter = 0
+                            var exchanged = false
 
                             override fun pulse(): Boolean {
                                 when (counter++) {
@@ -175,8 +176,6 @@ class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
 
                                     2 -> npc.animate(Animation(Animations.QIP_DS_PLAYER_OPENING_MANHOLE_4597))
                                     9 -> {
-                                        setVarp(player, Vars.VARP_QUEST_DEMON_SLAYER_PROGRESS_222, 5653570, true)
-                                        setAttribute(player, "/save:demon-slayer:received", true)
                                         npc.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_READY_4607))
                                     }
 
@@ -184,29 +183,39 @@ class SirPyrsinDialogue(player: Player? = null) : Dialogue(player) {
                                     11 -> npc.faceLocation(player.location)
                                     12 -> {
                                         npc.transform(883)
-                                        if (player.inventory.remove(
+                                        if (quest!!.getStage(player) < 30 && player.inventory.containsItems(
+                                                DemonSlayerUtils.FIRST_KEY,
+                                                DemonSlayerUtils.SECOND_KEY,
+                                                DemonSlayerUtils.THIRD_KEY,
+                                            ) && player.inventory.remove(
                                                 DemonSlayerUtils.FIRST_KEY,
                                                 DemonSlayerUtils.SECOND_KEY,
                                                 DemonSlayerUtils.THIRD_KEY,
                                             )
                                         ) {
-                                            if (player.inventory.add(DemonSlayerUtils.SILVERLIGHT)) {
-                                                playAudio(player, Sounds.RECEIVE_SILVERLIGHT_2990)
-                                                npc.animate(Animation(Animations.QIP_DS_MANHOLE_CLOSING_4608))
-                                                player.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_ATTACK_4604))
-                                                quest!!.setStage(player, 30)
-                                            }
+                                            addItemOrDrop(player, DemonSlayerUtils.SILVERLIGHT.id)
+                                            setVarp(player, Vars.VARP_QUEST_DEMON_SLAYER_PROGRESS_222, 5653570, true)
+                                            setAttribute(player, "/save:demon-slayer:received", true)
+                                            playAudio(player, Sounds.RECEIVE_SILVERLIGHT_2990)
+                                            npc.animate(Animation(Animations.QIP_DS_MANHOLE_CLOSING_4608))
+                                            player.animate(Animation(Animations.CLAN_BATTLEFIELD_MELEE_ATTACK_4604))
+                                            quest!!.setStage(player, 30)
+                                            exchanged = true
                                         }
                                     }
 
                                     13 -> {
                                         npc.walkingQueue.reset()
                                         npc.unlock()
-                                        interpreter.sendItemMessage(
-                                            DemonSlayerUtils.SILVERLIGHT.id,
-                                            "Sir Prysin hands you a very shiny sword.",
-                                        )
-                                        stage = 302
+                                        if (exchanged) {
+                                            interpreter.sendItemMessage(
+                                                DemonSlayerUtils.SILVERLIGHT.id,
+                                                "Sir Prysin hands you a very shiny sword.",
+                                            )
+                                            stage = 302
+                                        } else {
+                                            end()
+                                        }
                                         player.unlock()
                                         return true
                                     }

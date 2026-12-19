@@ -187,7 +187,7 @@ class WhatLiesBelow : Quest(Quests.WHAT_LIES_BELOW) {
 
     override fun start(player: Player) {
         super.start(player)
-        addItem(player, WhatLiesBelowListener.EMPTY_FOLDER)
+        addItemOrDrop(player, WhatLiesBelowListener.EMPTY_FOLDER)
     }
 
     override fun finish(player: Player) {
@@ -217,17 +217,16 @@ class WhatLiesBelow : Quest(Quests.WHAT_LIES_BELOW) {
     }
 
     override fun getConfig(player: Player, stage: Int): IntArray {
-        val id = 992
-        if (stage >= 40 && stage != 100) {
-            return intArrayOf(id, (1 shl 8) + 1)
+        setVarbit(player, 3524, if (stage >= 40) 1 else 0, true)
+        if (stage >= 100) {
+            setVarbit(player, 4311, 1, true)
+            setVarbit(player, 4312, 1, true)
         }
-        if (stage == 0) {
-            return intArrayOf(id, 0)
-        } else if (stage in 1..99) {
-            return intArrayOf(id, 1)
-        }
-        setVarp(player, 1181, (1 shl 8) + (1 shl 9), true)
-        return intArrayOf(id, 502)
+        return intArrayOf(0, 3523, when {
+            stage >= 100 -> 150
+            stage > 0 -> 5
+            else -> 0
+        })
     }
 
     companion object {

@@ -3,14 +3,12 @@ package content.region.misthalin.varrock.ge
 import content.global.plugins.iface.ge.ExchangeItemSets
 import content.global.plugins.iface.ge.StockMarket
 import core.api.getUsedOption
-import core.api.openDialogue
 import core.game.ge.ExchangeHistory
 import core.game.ge.GuidePrices
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.entity.npc.NPC
 import shared.consts.NPCs
-import shared.consts.Scenery
 
 /**
  * @author 'Vexia
@@ -44,18 +42,6 @@ class GrandExchangePlugin : InteractionListener {
             if (getUsedOption(player) == "exchange") StockMarket.openFor(player)
             if (getUsedOption(player) == "history") records.openHistoryLog(player)
             if (getUsedOption(player) == "sets") ExchangeItemSets.openFor(player)
-            return@on true
-        }
-
-        on(Scenery.DESK_28089, IntType.SCENERY, "use", "exchange", "collect", "history", "sets") { player, _ ->
-            val records = ExchangeHistory.getInstance(player)
-            when (getUsedOption(player)) {
-                "use" -> openDialogue(player, NPCs.GRAND_EXCHANGE_CLERK_6528)
-                "exchange" -> StockMarket.openFor(player)
-                "collect" -> records.openCollectionBox()
-                "history" -> records.openHistoryLog(player)
-                "sets" -> ExchangeItemSets.openFor(player)
-            }
             return@on true
         }
 

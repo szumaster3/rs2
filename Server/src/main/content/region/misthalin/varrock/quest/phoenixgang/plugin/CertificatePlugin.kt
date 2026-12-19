@@ -1,7 +1,8 @@
 package content.region.misthalin.varrock.quest.phoenixgang.plugin
 
-import core.api.removeItem
-import core.api.replaceSlot
+import core.api.addItemOrDrop
+import core.api.freeSlots
+import core.api.sendMessage
 import core.game.interaction.IntType
 import core.game.interaction.InteractionListener
 import core.game.node.item.Item
@@ -19,9 +20,21 @@ class CertificatePlugin: InteractionListener {
          */
 
         onUseWith(IntType.ITEM, Items.HALF_CERTIFICATE_11173, Items.HALF_CERTIFICATE_11174) { player, used, with ->
-            if (removeItem(player, with.asItem())) {
-                replaceSlot(player, used.asItem().slot, Item(Items.CERTIFICATE_769))
+            val first = used.asItem()
+            val second = with.asItem()
+            val inventory = player.inventory
+            if (inventory[first.slot] !== first || inventory[second.slot] !== second) return@onUseWith true
+            if (first.amount > 1 && second.amount > 1 && freeSlots(player) == 0) {
+                sendMessage(player, "You don't have enough room for the certificate.")
+                return@onUseWith true
             }
+            if (!inventory.remove(Item(first.id), first.slot, false)) return@onUseWith true
+            if (!inventory.remove(Item(second.id), second.slot, false)) {
+                addItemOrDrop(player, first.id)
+            } else {
+                addItemOrDrop(player, Items.CERTIFICATE_769)
+            }
+            inventory.update()
             return@onUseWith true
         }
     }

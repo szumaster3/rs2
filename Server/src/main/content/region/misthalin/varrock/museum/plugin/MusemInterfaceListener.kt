@@ -5,8 +5,6 @@ import core.game.interaction.InterfaceListener
 import core.game.interaction.InterfaceOperation
 import core.game.node.entity.player.Player
 import shared.consts.Components
-import shared.consts.NPCs
-import shared.consts.Sounds
 import shared.consts.Vars
 
 class MusemInterfaceListener : InterfaceListener {
@@ -24,14 +22,13 @@ class MusemInterfaceListener : InterfaceListener {
          * Handles the response to the Natural History exam questions.
          */
 
-        on(NATURAL_HISTORY_EXAM_533) { player, _, _, buttonID, _, _ ->
-            if (buttonID in 29..31) {
+        onNative(NATURAL_HISTORY_EXAM_533) { player, _, operation, buttonID, slot, _ ->
+            if (operation == InterfaceOperation.OP1 && slot == -1 && buttonID in 29..31) {
                 closeInterface(player)
-                setVarbit(player, Vars.VARBIT_KUDOS_VALUE_3637, 1, false)
-                playAudio(player, Sounds.VM_GAIN_KUDOS_3653)
-                sendNPCDialogue(player, NPCs.ORLANDO_SMITH_5965, "Nice job, mate. That looks about right.")
+                sendMessage(player, "The Natural History quiz is not available yet.")
+                return@onNative true
             }
-            return@on true
+            return@onNative false
         }
 
         /*

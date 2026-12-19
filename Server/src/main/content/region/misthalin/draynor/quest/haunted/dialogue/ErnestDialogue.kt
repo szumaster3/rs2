@@ -3,6 +3,7 @@ package content.region.misthalin.draynor.quest.haunted.dialogue
 import content.data.Quests
 
 import core.api.finishQuest
+import core.api.getQuestStage
 import core.api.isQuestComplete
 import core.api.playGlobalAudio
 import core.api.runTask
@@ -52,6 +53,8 @@ class ErnestDialogue(player: Player? = null) : Dialogue(player) {
             npc.clear()
             return
         }
+        if (getQuestStage(player, Quests.ERNEST_THE_CHICKEN.questName) != 20 ||
+            npc.getAttribute<Player?>("target", null) != player) return
         npc.clear()
         finishQuest(player, Quests.ERNEST_THE_CHICKEN.questName)
     }

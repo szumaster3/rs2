@@ -1,6 +1,6 @@
 package content.region.misthalin.varrock.quest.garden
 
-import core.api.addItem
+import core.api.addItemOrDrop
 import core.api.removeItem
 import core.api.sendMessage
 import core.game.interaction.IntType
@@ -15,7 +15,7 @@ class RuneDustPlugin : InteractionListener {
         onUseWith(IntType.ITEM, toolKitID, *essenceIDs) { player, _, with ->
             val withItem = with.asItem()
             if(removeItem(player, withItem)) {
-                addItem(player, Items.RUNE_SHARDS_6466, 1)
+                addItemOrDrop(player, Items.RUNE_SHARDS_6466, 1)
                 sendMessage(player, "You break up the rune essence into shards.")
             }
             return@onUseWith true

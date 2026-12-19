@@ -20,7 +20,7 @@ class SheepShearerListener: InteractionListener {
         on(IntType.NPC, "shear") { player, node ->
             val sheep = node as NPC
             if (sheep.id == NPCs.SHEEP_SHEARER_THE_THING_3579) {
-                if (getQuestStage(player, Quests.SHEEP_SHEARER.questName) > 0) {
+                if (getQuestStage(player, Quests.SHEEP_SHEARER.questName) == 10) {
                     setAttribute(player, SheepShearer.ATTR_IS_PENGUIN_SHEEP_SHEARED, true)
                 }
                 animate(player, Animation(Animations.HUMAN_SHEARING_893))
@@ -46,12 +46,12 @@ class SheepShearerListener: InteractionListener {
             animate(player, Animation(Animations.HUMAN_SHEARING_893))
             val random = RandomFunction.random(1, 5)
             if (random != 4) {
+                if (!addItem(player, Items.WOOL_1737)) {
+                    return@on true
+                }
                 sheep.locks.lockMovement(2)
                 sheep.transform(NPCs.SHEEP_5153)
                 playAudio(player, Sounds.SHEAR_SHEEP_761)
-                if (!addItem(player, Items.WOOL_1737)) {
-                    return@on false
-                }
                 sendMessage(player, "You get some wool.")
                 GameWorld.Pulser.submit(
                     object : Pulse(80, sheep) {

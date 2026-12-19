@@ -87,13 +87,12 @@ class CountDraynorNPC : NPCBehavior(SPAWN_ID, ALTERNATE_ID) {
 
     override fun onDeathFinished(self: NPC, killer: Entity) {
         if (killer !is Player) return
-
+        if (self.getAttribute<Player?>("player", null) != killer) return
+        val quest = killer.questRepository.getQuest(Quests.VAMPIRE_SLAYER.questName) ?: return
+        if (quest.getStage(killer) != 30) return
         if (inInventory(killer, Items.HAMMER_2347) && killer.inventory.remove(Item(Items.STAKE_1549))) {
-            val quest = killer.questRepository.getQuest(Quests.VAMPIRE_SLAYER.questName)
-            if (quest != null && quest.getStage(killer) == 30) {
-                quest.finish(killer)
-                sendMessage(killer, "You hammer the stake into the vampire's chest!")
-            }
+            quest.finish(killer)
+            sendMessage(killer, "You hammer the stake into the vampire's chest!")
         } else {
             sendMessage(killer, "You're unable to push the stake far enough in!")
         }

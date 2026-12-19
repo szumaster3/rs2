@@ -19,7 +19,6 @@ import core.game.node.item.Item
 import core.plugin.ClassScanner
 import core.plugin.Initializable
 import shared.consts.Components
-import shared.consts.Vars
 
 /**
  * Represents the Demon slayer quest journal.
@@ -27,7 +26,16 @@ import shared.consts.Vars
  * @author 'Vexia (original DemonSlayer.CaptainRovinDialogue)
  */
 @Initializable
-class DemonSlayer : Quest(Quests.DEMON_SLAYER, Vars.VARP_QUEST_DEMON_SLAYER_PROGRESS_222, 0, 1, 3) {
+class DemonSlayer : Quest(Quests.DEMON_SLAYER) {
+
+    override fun getConfig(player: Player, stage: Int): IntArray = intArrayOf(
+        0, 2561, when {
+            stage >= 100 -> 3
+            stage >= 30 -> 2
+            stage > 0 -> 1
+            else -> 0
+        }
+    )
 
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)

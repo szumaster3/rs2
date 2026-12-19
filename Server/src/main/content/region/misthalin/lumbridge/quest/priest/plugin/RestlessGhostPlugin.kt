@@ -148,7 +148,10 @@ class RestlessGhostPlugin : InteractionListener {
      */
     private fun searchRocks(player: Player, location: Location) {
         val stage = getQuestStage(player, Quests.THE_RESTLESS_GHOST.questName)
-        if (getAttribute(player, RestlessGhost.CUTSCENE_PENDING, false)) return
+        if (getAttribute(player, RestlessGhost.CUTSCENE_PENDING, false)) {
+            if (player.getCutscene() is RestlessGhostCutscene) return
+            removeAttribute(player, RestlessGhost.CUTSCENE_PENDING)
+        }
         if (stage !in 30..40) {
             val message = "There's nothing there of any interest."
             sendMessage(player, message)

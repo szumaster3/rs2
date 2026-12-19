@@ -160,7 +160,7 @@ public final class DraynorManorPlugin extends OptionHandler {
                             SceneryBuilder.remove(RegionManager.getObject(Location.create(3097, 3359, 0)));
                             SceneryBuilder.remove(RegionManager.getObject(Location.create(3097, 3358, 0)));
                             SceneryBuilder.add(new Scenery(156, new Location(3097, 3357, 0)));
-                            SceneryBuilder.add(new Scenery(157, new Location(3097, 3360, 0)));
+                            SceneryBuilder.add(new Scenery(155, new Location(3097, 3360, 0)));
                             break;
                         case 6:
                             AgilityHandler.walk(player, -1, player.getLocation(), destination, null, 0.0, null, false);
@@ -170,7 +170,7 @@ public final class DraynorManorPlugin extends OptionHandler {
                             SceneryBuilder.remove(RegionManager.getObject(new Location(3097, 3357, 0)));
                             SceneryBuilder.add(new Scenery(155, new Location(3097, 3359, 0)));
                             SceneryBuilder.add(new Scenery(156, new Location(3097, 3358, 0)));
-                            break;
+                            return true;
                     }
                     return false;
                 }
@@ -188,7 +188,7 @@ public final class DraynorManorPlugin extends OptionHandler {
                         SceneryBuilder.remove(RegionManager.getObject(Location.create(3097, 3359, 0)));
                         SceneryBuilder.remove(RegionManager.getObject(Location.create(3097, 3358, 0)));
                         SceneryBuilder.add(new Scenery(156, new Location(3097, 3357, 0)));
-                        SceneryBuilder.add(new Scenery(157, new Location(3097, 3360, 0)));
+                        SceneryBuilder.add(new Scenery(155, new Location(3097, 3360, 0)));
                         break;
                     case 1:
                         AgilityHandler.walk(player, -1, player.getLocation(), destination, null, 0.0, null, false);

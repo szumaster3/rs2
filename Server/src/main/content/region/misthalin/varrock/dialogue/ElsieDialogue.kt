@@ -60,9 +60,13 @@ class ElsieDialogue(player: Player? = null) : Dialogue(player) {
                 Topic(Chathead.ANNOYED, "No, keep your hands off my tea.", 11),
             )
             11 -> npcl(Chathead.SAD, "Aww. Maybe another time, then... Anyway, what can old Elsie do for you?").also { stage = START_DIALOGUE }
-            12 -> sendItemDialogue(player, Items.CUP_OF_TEA_712, "Elsie takes a sip from the cup of tea.").also {
-                stage++
-                removeItem(player, Items.CUP_OF_TEA_712)
+            12 -> {
+                if (removeItem(player, Items.CUP_OF_TEA_712)) {
+                    sendItemDialogue(player, Items.CUP_OF_TEA_712, "Elsie takes a sip from the cup of tea.")
+                    stage++
+                } else {
+                    stage = END_DIALOGUE
+                }
             }
             13 -> npcl(Chathead.HAPPY, "Ahh, there's nothing like a nice cuppa tea. You know what, I'll tell you a story as a thank-you for that lovely tea...").also { stage++ }
             14 -> npcl(Chathead.NEUTRAL, "A long time ago, when I was a little girl, there was a handsome young man living in Varrock...").also { stage++ }
