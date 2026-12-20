@@ -1,6 +1,7 @@
 package content.region.wilderness.npc;
 
 import core.game.node.entity.Entity;
+import core.game.node.entity.combat.DeathTask;
 import core.game.node.entity.combat.ImpactHandler.HitsplatType;
 import core.game.node.entity.impl.Projectile;
 import core.game.node.entity.npc.AbstractNPC;
@@ -20,7 +21,7 @@ import static core.api.ContentAPIKt.isPoisoned;
 import static core.api.ContentAPIKt.isStunned;
 
 /**
- * The type Dark energy core npc.
+ * Handles the Corporeal Beast npc summon.
  * @author Emperor, Player Name
  */
 @Initializable
@@ -29,19 +30,10 @@ public final class DarkEnergyCoreNPC extends AbstractNPC {
     private int ticks = 0;
     private int fails = 0;
 
-    /**
-     * Instantiates a new Dark energy core npc.
-     */
     public DarkEnergyCoreNPC() {
         this(NPCs.SUM2_DARK_ENERGY_CORE_CORP_8127, null);
     }
 
-    /**
-     * Instantiates a new Dark energy core npc.
-     *
-     * @param id       the id
-     * @param location the location
-     */
     public DarkEnergyCoreNPC(int id, Location location) {
         super(id, location, false);
     }
@@ -63,6 +55,10 @@ public final class DarkEnergyCoreNPC extends AbstractNPC {
 
     @Override
     public void handleTickActions() {
+        if (master == null || !master.isActive() || DeathTask.isDead(master)) {
+            clear();
+            return;
+        }
         ticks++;
         boolean poisoned = isPoisoned(this);
         if (isStunned(this) || isInvisible()) {
@@ -103,6 +99,9 @@ public final class DarkEnergyCoreNPC extends AbstractNPC {
         GameWorld.getPulser().submit(new Pulse(2, this) {
             @Override
             public boolean pulse() {
+                if (!DarkEnergyCoreNPC.this.isActive() || master == null || !master.isActive() || DeathTask.isDead(master)) {
+                    return true;
+                }
                 getProperties().setTeleportLocation(location);
                 setInvisible(false);
                 return true;

@@ -12,7 +12,6 @@ import core.game.node.entity.combat.equipment.SwitchAttack
 import core.game.node.entity.impl.Projectile
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.player.Player
-import core.game.node.item.Item
 import core.game.world.map.Location
 import core.game.world.update.flag.context.Animation
 import core.game.world.update.flag.context.Graphics
@@ -74,25 +73,17 @@ class ChaosElementalNPC @JvmOverloads constructor(id: Int = -1, location: Locati
                     if (player.inventory.freeSlots() < 1 || player.equipment.itemCount() < 1) {
                         return
                     }
-                    var e: Item? = null
-                    var tries = 0
-                    while (e == null && tries < 30) {
-                        e = player.equipment.toArray()[RandomFunction.random(player.equipment.itemCount())]
-                        tries++
-                        if (e != null && player.inventory.hasSpaceFor(e)) {
-                            break
-                        }
-                        e = null
-                    }
-                    if (e == null) {
-                        return
-                    }
+                    val e = player.equipment.toArray().filterNotNull()
+                        .filter { player.inventory.hasSpaceFor(it) }.randomOrNull() ?: return
                     player.lock(1)
                     if (!player.equipment.containsItem(e)) {
                         return
                     }
+                    val slot = e.index
                     if (player.equipment.remove(e)) {
-                        player.inventory.add(e)
+                        if (!player.inventory.add(e)) {
+                            player.equipment.replace(e, slot)
+                        }
                     }
                 }
             }

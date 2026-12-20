@@ -91,7 +91,17 @@ class ChaosTunnelPlugin : MapArea, InteractionListener {
             val warning = WARNING_MAP[node.id]
 
             if (warning != null) {
+                val origin = player.location
                 WarningManager.trigger(player, warning) {
+                    if (player.location != origin) return@trigger
+                    if (player.inCombat()) {
+                        sendMessage(player, "You can't enter the rift when you've recently been in combat.")
+                        return@trigger
+                    }
+                    if (anyInInventory(player, *cannonParts)) {
+                        sendMessage(player, "The cannon is too heavy to take it down there - you'll have to leave it behind.")
+                        return@trigger
+                    }
                     if (loc != null) {
                         teleport(player, loc)
                     }
@@ -215,8 +225,7 @@ class ChaosTunnelPlugin : MapArea, InteractionListener {
 
         lock(player, 10)
         visualize(player, -1, Graphics(shared.consts.Graphics.CURSE_IMPACT_110, 100))
-        storeFile.addProperty(usernameKey, true)
-        ActivityManager.start(player, "Bork cutscene", false)
+        if (!ActivityManager.start(player, "Bork cutscene", false)) unlock(player)
     }
 
     /**

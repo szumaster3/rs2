@@ -29,8 +29,11 @@ class IsafdarPlugin: InteractionListener {
         on(Scenery.BOOKCASE_8752, IntType.SCENERY, "search") { player, _ ->
             sendMessage(player, "You search the bookshelves...")
             if (!inInventory(player, Items.PRIFDDINAS_HISTORY_6073)) {
-                sendMessage(player, "and find a book named 'Prifddinas History'.", 1)
-                addItem(player, Items.PRIFDDINAS_HISTORY_6073)
+                if (addItem(player, Items.PRIFDDINAS_HISTORY_6073)) {
+                    sendMessage(player, "and find a book named 'Prifddinas History'.", 1)
+                } else {
+                    sendMessage(player, "You don't have enough room in your inventory.", 1)
+                }
             } else {
                 sendMessage(player, "You don't find anything interesting.", 1)
             }

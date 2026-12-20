@@ -201,10 +201,10 @@ class RevenantController : TickListener, Commands {
          */
         fun getNextLocation(revenantNPC: RevenantNPC): Location {
             val rawNextX = RandomFunction.random(-revenantNPC.walkRadius, revenantNPC.walkRadius)
-            val nextX = maxOf(rawNextX, 2951)
+            val nextX = maxOf(revenantNPC.location.x + rawNextX, 2951)
             val rawNextY = RandomFunction.random(-revenantNPC.walkRadius, revenantNPC.walkRadius)
-            val nextY = maxOf(rawNextY, 3523)
-            return revenantNPC.location.transform(nextX, nextY, 0)
+            val nextY = maxOf(revenantNPC.location.y + rawNextY, 3523)
+            return Location.create(nextX, nextY, revenantNPC.location.z)
         }
 
         /**
@@ -234,11 +234,12 @@ class RevenantController : TickListener, Commands {
 
     override fun tick() {
         taskTimeRemaining.replaceAll { _, t -> t - 1 }
-        currentTask.entries.forEach { entry ->
-            if (entry.value == RevenantTask.NONE) {
-                entry.setValue(assignRandomTask(entry.key))
+        currentTask.keys.toList().forEach { revenant ->
+            val task = currentTask[revenant] ?: return@forEach
+            if (task == RevenantTask.NONE) {
+                currentTask[revenant] = assignRandomTask(revenant)
             } else {
-                entry.value.execute(entry.key)
+                task.execute(revenant)
             }
         }
         spawnMissingRevenants()
@@ -313,7 +314,8 @@ class RevenantController : TickListener, Commands {
                 val nextLoc = getNextLocation(revenantNPC)
                 revenantNPC.pulseManager.run(object : MovementPulse(revenantNPC, nextLoc, Pathfinder.SMART) {
                     override fun pulse(): Boolean {
-                        if (taskTimeRemaining[revenantNPC]!! <= 0) currentTask[revenantNPC] = NONE
+                        val remaining = taskTimeRemaining[revenantNPC] ?: return true
+                        if (remaining <= 0 && currentTask[revenantNPC] == RANDOM_ROAM) currentTask[revenantNPC] = NONE
                         return true
                     }
                 })

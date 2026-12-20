@@ -5,6 +5,8 @@ import content.data.Quests
 import content.region.tirannwn.isafdar.lletya.quest.roving_elves.dialogue.ElunedDialogue
 import content.region.tirannwn.isafdar.lletya.quest.roving_elves.dialogue.IslwynDialogue
 import content.region.tirannwn.isafdar.lletya.quest.roving_elves.npc.MossGiantNPC
+import core.api.hasLevelStat
+import core.api.hasRequirement
 import core.api.inInventory
 import core.api.rewardXP
 import core.api.sendItemZoomOnInterface
@@ -27,7 +29,7 @@ class RovingElves : Quest(Quests.ROVING_ELVES) {
     override fun drawJournal(player: Player, stage: Int) {
         super.drawJournal(player, stage)
         when (stage) {
-            0 -> line(player, "I can start this quest by talking to !!Islwyn?? found in !!Isafdar??.<n><n>Minimum requirements:<n>!!I must have completed the Waterfall quest??<n>!!I must be able to kill a level 84 moss giant unarmed??", 11)
+            0 -> line(player, "I can start this quest by talking to !!Islwyn?? found in !!Isafdar??.<n><n>Minimum requirements:<n>!!I must have completed the Waterfall quest??<n>!!I must have completed Regicide??<n>!!56 Agility??<n>!!I must be able to kill a level 84 moss giant unarmed??", 11)
             10 -> line(player, "It appears that when I recovered !!Glarial's ashes?? from<n>her !!tomb?? near the waterfall, I disturbed her peace.<n><n>I talked to !!Islwyn??, an elf that I found in the woods.<n>When I offered to help he said I should talk with !!Eluned??,<n>she will tell me how !!elven consecration?? is done.", 11)
             15 -> {
                 if (inInventory(player, CONSECRATION_SEED, 1)) {
@@ -47,6 +49,11 @@ class RovingElves : Quest(Quests.ROVING_ELVES) {
     override fun start(player: Player) {
         super.start(player)
     }
+
+    override fun hasRequirements(player: Player): Boolean =
+        hasRequirement(player, Quests.REGICIDE.questName, false) &&
+            hasRequirement(player, Quests.WATERFALL_QUEST.questName, false) &&
+            hasLevelStat(player, Skills.AGILITY, 56)
 
     override fun finish(player: Player) {
         super.finish(player)

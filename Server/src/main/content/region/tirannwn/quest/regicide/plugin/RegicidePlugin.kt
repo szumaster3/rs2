@@ -32,7 +32,7 @@ class RegicidePlugin : InteractionListener {
             val hasGloves = player.equipment.get(EquipmentContainer.SLOT_HANDS) != null
             if (!hasGloves) return@onUseWith true
 
-            if (removeItem(player, used.asItem())) {
+            if (inInventory(player, used.id)) {
                 animate(player, Animations.DUNGEON_ULTHVEN_CRASSIAN_LEVIATHAN_BITE_ATTACK_LEFT_3243)
                 submitIndividualPulse(
                     player,
@@ -43,8 +43,10 @@ class RegicidePlugin : InteractionListener {
                             when (counter++) {
                                 0 -> sendMessage(player, "You put the lime stone in the furnace.")
                                 3 -> {
-                                    sendMessage(player, "You retrieve a block of quicklime.")
-                                    addItem(player, Items.QUICKLIME_3213)
+                                    if (player.equipment.get(EquipmentContainer.SLOT_HANDS) != null && removeItem(player, Items.LIMESTONE_3211)) {
+                                        sendMessage(player, "You retrieve a block of quicklime.")
+                                        addItemOrDrop(player, Items.QUICKLIME_3213)
+                                    }
                                     return true
                                 }
                             }

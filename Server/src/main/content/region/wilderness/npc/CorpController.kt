@@ -3,6 +3,7 @@ package content.region.wilderness.npc
 import content.global.skill.summoning.familiar.Familiar
 import core.api.*
 import core.game.node.entity.Entity
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
 import core.game.world.map.zone.ZoneBorders
@@ -23,7 +24,7 @@ class CorpController : MapArea, TickListener {
 
     override fun areaEnter(entity: Entity) {
         if (entity is Player) {
-            activePlayers.add(entity)
+            if (!activePlayers.contains(entity)) activePlayers.add(entity)
             if (entity.familiarManager.hasFamiliar()) {
                 entity.familiarManager.familiar.call()
             }
@@ -46,7 +47,9 @@ class CorpController : MapArea, TickListener {
     override fun tick() {
         if (activePlayers.size == 0) {
             corpBeast?.let {
-                it.skills.lifepoints = it.skills.maximumLifepoints
+                if (it.isActive && !DeathTask.isDead(it)) {
+                    it.skills.lifepoints = it.skills.maximumLifepoints
+                }
                 val behavior = it.behavior as CorporealBeastNPC
                 if (behavior.darkEnergyCore != null) {
                     behavior.darkEnergyCore!!.clear()
@@ -55,15 +58,17 @@ class CorpController : MapArea, TickListener {
             }
         }
 
-        if (corpBeast?.isActive == true && activePlayers.isNotEmpty()) {
+        if (corpBeast?.let { it.isActive && !DeathTask.isDead(it) } == true && activePlayers.isNotEmpty()) {
             for (player in activePlayers.toTypedArray()) {
                 val familiar = player.familiarManager.familiar ?: continue
                 val timeRemaining = getAttribute(familiar, "corp-time-remaining", -1)
-                if (timeRemaining == 0 && borders.insideBorder(familiar)) {
+                if (timeRemaining < 0 || !borders.insideBorder(familiar)) continue
+                if (timeRemaining == 0) {
                     val healBy = familiar.skills.lifepoints / 4
                     player.familiarManager.dismiss()
                     corpBeast?.skills?.heal(healBy)
                     sendMessage(familiar.owner, "The Beast devoured your familiar!")
+                    continue
                 }
                 setAttribute(familiar, "corp-time-remaining", timeRemaining - 1)
             }

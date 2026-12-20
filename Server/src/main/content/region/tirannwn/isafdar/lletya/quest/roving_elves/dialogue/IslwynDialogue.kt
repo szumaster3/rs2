@@ -30,7 +30,7 @@ class IslwynDialogue(player: Player? = null) : Dialogue(player) {
                 player(Chathead.HALF_GUILTY, "Hello Islwyn.")
                 stage = 0
             }
-            getQuestStage(player, Quests.ROVING_ELVES.questName) == 0 && hasRequirement(player, Quests.WATERFALL_QUEST.questName, false) -> {
+            getQuestStage(player, Quests.ROVING_ELVES.questName) == 0 && getQuest(player, Quests.ROVING_ELVES.questName).hasRequirements(player) -> {
                 player(Chathead.HALF_GUILTY, "Hello there.")
                 stage = 0
             }
@@ -151,7 +151,9 @@ class IslwynDialogue(player: Player? = null) : Dialogue(player) {
 
             18 -> {
                 end()
-                setQuestStage(player, Quests.ROVING_ELVES.questName, 10)
+                if (getQuestStage(player, Quests.ROVING_ELVES.questName) == 0 && getQuest(player, Quests.ROVING_ELVES.questName).hasRequirements(player)) {
+                    setQuestStage(player, Quests.ROVING_ELVES.questName, 10)
+                }
             }
 
             19 -> {

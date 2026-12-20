@@ -25,7 +25,7 @@ import java.util.List;
 import shared.consts.Animations;
 
 /**
- * The type Corporeal beast npc.
+ * Handles the Corporeal beast NPC.
  * @author Emperor
  */
 @Initializable
@@ -43,9 +43,6 @@ public final class CorporealBeastNPC extends NPCBehavior {
      */
     public boolean forceCoreRoll = false;
 
-    /**
-     * Instantiates a new Corporeal beast npc.
-     */
     public CorporealBeastNPC() {
         super(new int[]{NPCs.SUM2_SPIRIT_BEAST_CORPOREAL_8133});
     }
@@ -95,14 +92,11 @@ public final class CorporealBeastNPC extends NPCBehavior {
     }
 
     /**
-     * The type Combat handler.
+     * The Corporeal Beast combat handler.
      * @author Emperor
      */
     static class CombatHandler extends MultiSwingHandler {
 
-        /**
-         * Instantiates a new Combat handler.
-         */
         public CombatHandler() {
             super(
                     // Melee (crush)
@@ -154,15 +148,16 @@ public final class CorporealBeastNPC extends NPCBehavior {
                 return;
             }
             Location l = RegionManager.getTeleportLocation(victim.getLocation(), 3);
-            npc.darkEnergyCore = NPC.create(NPCs.SUM2_DARK_ENERGY_CORE_CORP_8127, l, corp);
-            npc.darkEnergyCore.setActive(true);
+            final NPC core = NPC.create(NPCs.SUM2_DARK_ENERGY_CORE_CORP_8127, l, corp);
+            npc.darkEnergyCore = core;
+            core.setActive(true);
             Projectile.create(corp.getLocation().transform(2, 2, 0), l, 1828, 60, 0, 0, 60, 20, 0).send();
             GameWorld.getPulser().submit(new Pulse(2, corp) {
                 @Override
                 public boolean pulse() {
-                    if (npc.darkEnergyCore == null)
+                    if (npc.darkEnergyCore != core || !corp.isActive() || DeathTask.isDead(corp))
                         return true;
-                    npc.darkEnergyCore.init();
+                    core.init();
                     return true;
                 }
             });
@@ -222,12 +217,6 @@ public final class CorporealBeastNPC extends NPCBehavior {
             });
         }
 
-        /**
-         * Do stomp attack boolean.
-         *
-         * @param entity the entity
-         * @return the boolean
-         */
         public boolean doStompAttack(Entity entity) {
             Location l = entity.getLocation();
             List<Player> stompTargets = null;
@@ -260,7 +249,9 @@ public final class CorporealBeastNPC extends NPCBehavior {
                     int drain = 1 + RandomFunction.random(6);
                     if ((skill == Skills.PRAYER ? victim.getSkills().getPrayerPoints() : victim.getSkills().getLevel(skill)) < 1) {
                         victim.getImpactHandler().manualHit(entity, drain, HitsplatType.NORMAL, 2);
-                        ((Player) victim).getPacketDispatch().sendMessage("Your Hitpoints have been slightly drained!");
+                        if (victim instanceof Player) {
+                            ((Player) victim).getPacketDispatch().sendMessage("Your Hitpoints have been slightly drained!");
+                        }
                     } else {
                         if (skill == Skills.PRAYER) {
                             victim.getSkills().decrementPrayerPoints(drain);

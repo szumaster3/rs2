@@ -1,5 +1,6 @@
 package content.region.wilderness.npc
 
+import content.region.wilderness.plugin.chaos_tunnel.ChaosTunnelPlugin
 import core.api.setMinimapState
 import core.game.activity.ActivityPlugin
 import core.game.activity.CutscenePlugin
@@ -12,6 +13,7 @@ import core.game.node.Node
 import core.game.node.entity.Entity
 import core.game.node.entity.combat.BattleState
 import core.game.node.entity.combat.CombatStyle
+import core.game.node.entity.combat.DeathTask
 import core.game.node.entity.npc.AbstractNPC
 import core.game.node.entity.npc.NPC
 import core.game.node.entity.player.Player
@@ -38,6 +40,7 @@ import shared.consts.Animations
 import shared.consts.Components
 import shared.consts.Items
 import shared.consts.Graphics as Gfx
+import java.util.Locale
 
 /**
  * @author Vexia
@@ -75,6 +78,7 @@ class BorkNPC : AbstractNPC {
         for (l in legions) {
             l.clear()
         }
+        if (player == null || cutscene?.wizard == null) return
         player!!.lock()
         cutscene!!.wizard!!.clear()
         cutscene!!.wizard!!.lock()
@@ -127,20 +131,25 @@ class BorkNPC : AbstractNPC {
     }
 
     override fun handleDrops(p: Player, killer: Entity) {
-        if (player!!.getAttribute("first-bork", false)) {
-            player!!.removeAttribute("first-bork")
-            player!!.getSkills().addExperience(Skills.SLAYER, 5000.0, true)
+        val owner = player ?: p
+        val activityData = owner.savedData.activityData
+        if (!activityData.hasKilledBork()) {
+            owner.removeAttribute("first-bork")
+            owner.getSkills().addExperience(Skills.SLAYER, 5000.0, true)
         } else {
-            player!!.getSkills().addExperience(Skills.SLAYER, 1500.0, true)
+            owner.getSkills().addExperience(Skills.SLAYER, 1500.0, true)
         }
-        val drops = if (Item(player!!.equipment.getId(12)).name.lowercase().contains("ring of wealth")) {
+        activityData.lastBorkActivity = System.currentTimeMillis()
+        if (activityData.borkKillCount < Byte.MAX_VALUE) activityData.borkKillCount++
+        ChaosTunnelPlugin.getBorkStoreFile().addProperty(owner.username.lowercase(Locale.getDefault()), true)
+        val drops = if (Item(owner.equipment.getId(12)).name.lowercase().contains("ring of wealth")) {
             RING_DROPS
         } else {
             DROPS
         }
         for (i in drops.indices) {
             val item = Item(drops[i].id, RandomFunction.random(drops[i].minimumAmount, drops[i].maximumAmount))
-            GroundItemManager.create(item, getLocation(), player!!)
+            GroundItemManager.create(item, getLocation(), owner)
         }
         if (RandomFunction.random(5) == 1) {
             super.handleDrops(p, killer)
@@ -149,7 +158,7 @@ class BorkNPC : AbstractNPC {
 
     override fun checkImpact(state: BattleState) {
         super.checkImpact(state)
-        if (!spawnedLegion && getSkills().lifepoints < (getSkills().getStaticLevel(Skills.HITPOINTS) / 2)) {
+        if (player != null && cutscene?.wizard != null && !spawnedLegion && getSkills().lifepoints < (getSkills().getStaticLevel(Skills.HITPOINTS) / 2)) {
             spawnLegion()
         }
     }
@@ -171,12 +180,14 @@ class BorkNPC : AbstractNPC {
         Pulser.submit(
             object : Pulse(1, player, this) {
                 override fun pulse(): Boolean {
+                    if (!this@BorkNPC.isActive || DeathTask.isDead(this@BorkNPC)) return true
                     animator.forceAnimation(Animation.create(Animations.QUEST_DSD_ORK_BOSS_SUMMON_8757))
                     sendChat("Come to my aid, brothers!")
                     player!!.sendMessage("Bork strikes the ground with his axe.")
                     Pulser.submit(
                         object : Pulse(4, player) {
                             override fun pulse(): Boolean {
+                                if (!this@BorkNPC.isActive || DeathTask.isDead(this@BorkNPC)) return true
                                 player!!.interfaceManager.open(Component(691))
                                 return true
                             }
@@ -185,6 +196,7 @@ class BorkNPC : AbstractNPC {
                     Pulser.submit(
                         object : Pulse(13, player) {
                             override fun pulse(): Boolean {
+                                if (!this@BorkNPC.isActive || DeathTask.isDead(this@BorkNPC)) return true
                                 player!!.interfaceManager.close()
                                 for (i in 0..2) {
                                     val legion = create(

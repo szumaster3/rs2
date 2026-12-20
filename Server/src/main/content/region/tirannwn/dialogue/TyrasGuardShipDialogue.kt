@@ -16,7 +16,7 @@ class TyrasGuardShipDialogue(player: Player? = null) : Dialogue(player) {
 
     override fun open(vararg args: Any?): Boolean {
         npc = args[0] as NPC
-        sendDialogue(player, "General seems too busy to talk.").also { stage = END_DIALOGUE }
+        sendDialogue(player, "The guard seems too busy to talk.").also { stage = END_DIALOGUE }
         return true
     }
 

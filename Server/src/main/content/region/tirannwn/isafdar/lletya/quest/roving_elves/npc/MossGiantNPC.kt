@@ -4,6 +4,8 @@ import content.data.Quests
 
 import content.region.tirannwn.isafdar.lletya.quest.roving_elves.RovingElves
 import core.api.getQuestStage
+import core.api.inBank
+import core.api.inInventory
 import core.api.produceGroundItem
 import core.api.sendMessage
 import core.cache.def.impl.NPCDefinition
@@ -38,7 +40,10 @@ class MossGiantNPC : AbstractNPC {
 
         if (killer is Player) {
             if (getQuestStage(killer, Quests.ROVING_ELVES.questName) == 15 &&
-                !killer.inventory.contains(RovingElves.CONSECRATION_SEED, 1)
+                !inInventory(killer, RovingElves.CONSECRATION_SEED) &&
+                !inInventory(killer, RovingElves.CONSECRATION_SEED_CHARGED) &&
+                !inBank(killer, RovingElves.CONSECRATION_SEED) &&
+                !inBank(killer, RovingElves.CONSECRATION_SEED_CHARGED)
             ) {
                 sendMessage(killer,"A small grey seed drops on the ground.")
                 produceGroundItem(killer, RovingElves.CONSECRATION_SEED, 1, getLocation())
