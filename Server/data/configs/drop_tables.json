@@ -34239,14 +34239,7 @@
     ]
   },
   {
-    "default": [
-      {
-        "minAmount": "1",
-        "weight": "1.0",
-        "id": "799",
-        "maxAmount": "1"
-      }
-    ],
+    "default": [],
     "charm": [],
     "ids": "3200",
     "description": "Chaos Elemental (level: 305)",
@@ -34282,7 +34275,7 @@
         "maxAmount": "50"
       },
       {
-        "minAmount": "200",
+        "minAmount": "41",
         "weight": "25.0",
         "id": "892",
         "maxAmount": "200"

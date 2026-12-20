@@ -50899,7 +50899,7 @@
     "melee_animation": "3146",
     "attack_speed": "4",
     "poisonous": "false",
-    "respawn_delay": "100",
+    "respawn_delay": "450",
     "weakness": "4",
     "magic_animation": "5443",
     "death_animation": "3147",
