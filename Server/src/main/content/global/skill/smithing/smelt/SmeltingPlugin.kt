@@ -161,25 +161,16 @@ class SmeltingPlugin : InteractionListener {
          */
 
         on(Scenery.FURNACE_3044, IntType.SCENERY, "use") { player, _ ->
-            fun tutorialMessage() = sendPlainDialogue(
-                player,
-                false,
-                "This is a furnace for smelting metal. To use it simply click on the",
-                "ore you wish to smelt then click on the furnace you would like to",
-                "use."
-            )
+            fun tutorialMessage() = sendChatboxMessage(player, "This is a furnace for smelting metal. To use it simply click on the ore you wish to smelt then click on the furnace you would like to use.")
 
             when {
                 inBorders(player, getRegionBorders(TUTORIAL_REGION)) -> {
                     if (!anyInInventory(player, *tutorialOres)) {
                         tutorialMessage()
                     } else if (!inInventory(player, Items.TIN_ORE_438) || !inInventory(player, Items.COPPER_ORE_436)) {
-                        sendPlainDialogue(
+                        sendChatboxMessage(
                             player,
-                            false,
-                            "",
                             "You do not have the required ores to make this bar.",
-                            ""
                         )
                     } else {
                         tutorialMessage()
@@ -221,11 +212,8 @@ class SmeltingPlugin : InteractionListener {
 
         onUseWith(IntType.SCENERY, tutorialOres, Scenery.FURNACE_3044) { player, used, _ ->
             if (!inInventory(player, Items.TIN_ORE_438) || !inInventory(player, Items.COPPER_ORE_436)) {
-                player.dialogueInterpreter.sendPlainMessage(
-                    false,
-                    "",
+                sendChatboxMessage(player,
                     "You do not have the required ores to make this bar.",
-                    "",
                 )
                 return@onUseWith false
             }

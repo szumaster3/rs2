@@ -208,7 +208,6 @@ object TutorialStage {
                     player,
                     "",
                     "",
-                    "",
                     "Please wait.",
                     "Your character is now attempting to cut down the tree. Sit back for a",
                     "moment while " + (if (player.appearance.isMale) "he" else "she") + " does all the hard work."
